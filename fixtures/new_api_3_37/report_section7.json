@@ -1,0 +1,676 @@
+{
+ "source": "STAGING_REPORT.md section 7 (corrected), numbers from analysis.json approved_w100 and w100_checks, branch ccr-7ead4a40-t4kd5c commit 0976e79",
+ "diseases": {
+  "MONDO_0002050": {
+   "name": "depressive disorder",
+   "live_count": 33,
+   "staging_count": 29,
+   "gained": [
+    [
+     "AGOMELATINE",
+     [
+      "CHEMBL10878",
+      "CHEMBL10878"
+     ]
+    ],
+    [
+     "ZURANOLONE",
+     [
+      "CHEMBL4105630",
+      "CHEMBL4105630"
+     ]
+    ]
+   ],
+   "lost": [
+    [
+     "APREPITANT",
+     [
+      "CHEMBL1471",
+      "CHEMBL1471"
+     ]
+    ],
+    [
+     "BUSPIRONE",
+     [
+      "CHEMBL49",
+      "CHEMBL1200399"
+     ]
+    ],
+    [
+     "CYCLOBENZAPRINE",
+     [
+      "CHEMBL669",
+      "CHEMBL669"
+     ]
+    ],
+    [
+     "GLAZIOVINE",
+     [
+      "CHEMBL1980854",
+      "CHEMBL1980854"
+     ]
+    ],
+    [
+     "PROGABIDE",
+     [
+      "CHEMBL287631",
+      "CHEMBL287631"
+     ]
+    ],
+    [
+     "URIDINE",
+     [
+      "CHEMBL100259",
+      "CHEMBL100259"
+     ]
+    ]
+   ],
+   "same_name_different_forms": [
+    [
+     "CITALOPRAM",
+     [
+      "CHEMBL549",
+      "CHEMBL1200781",
+      "CHEMBL549"
+     ],
+     [
+      "CHEMBL549",
+      "CHEMBL549"
+     ]
+    ],
+    [
+     "ESKETAMINE",
+     [
+      "CHEMBL395091",
+      "CHEMBL2364609",
+      "CHEMBL395091"
+     ],
+     [
+      "CHEMBL395091",
+      "CHEMBL395091"
+     ]
+    ],
+    [
+     "FLUOXETINE",
+     [
+      "CHEMBL41",
+      "CHEMBL1201082",
+      "CHEMBL41"
+     ],
+     [
+      "CHEMBL41",
+      "CHEMBL41"
+     ]
+    ],
+    [
+     "IMIPRAMINE",
+     [
+      "CHEMBL11",
+      "CHEMBL11",
+      "CHEMBL1692"
+     ],
+     [
+      "CHEMBL11",
+      "CHEMBL11"
+     ]
+    ],
+    [
+     "TRAZODONE",
+     [
+      "CHEMBL621",
+      "CHEMBL1200798",
+      "CHEMBL621"
+     ],
+     [
+      "CHEMBL621",
+      "CHEMBL621"
+     ]
+    ]
+   ],
+   "rows": 175,
+   "count": 175,
+   "pages": 2,
+   "withdrawn_families": 7
+  },
+  "MONDO_0004979": {
+   "name": "asthma",
+   "live_count": 70,
+   "staging_count": 64,
+   "gained": [
+    [
+     "DYPHYLLINE",
+     [
+      "CHEMBL1752",
+      "CHEMBL1752"
+     ]
+    ],
+    [
+     "OXITROPIUM",
+     [
+      "CHEMBL4297364",
+      "CHEMBL4297109"
+     ]
+    ]
+   ],
+   "lost": [
+    [
+     "CINALUKAST",
+     [
+      "CHEMBL283754",
+      "CHEMBL283754"
+     ]
+    ],
+    [
+     "ENPROFYLLINE",
+     [
+      "CHEMBL279898",
+      "CHEMBL279898"
+     ]
+    ],
+    [
+     "IPRATROPIUM",
+     [
+      "CHEMBL1621597",
+      "CHEMBL1621597",
+      "CHEMBL2134724"
+     ]
+    ],
+    [
+     "KRYPTON KR 81M",
+     [
+      "CHEMBL1201096",
+      "CHEMBL1201096"
+     ]
+    ],
+    [
+     "LODOXAMIDE",
+     [
+      "CHEMBL1201266",
+      "CHEMBL1201266"
+     ]
+    ],
+    [
+     "OXITROPIUM BROMIDE",
+     [
+      "CHEMBL4297109",
+      "CHEMBL4297109"
+     ]
+    ],
+    [
+     "ROFLUMILAST",
+     [
+      "CHEMBL193240",
+      "CHEMBL193240"
+     ]
+    ],
+    [
+     "THEOBROMINE",
+     [
+      "CHEMBL1114",
+      "CHEMBL1114"
+     ]
+    ]
+   ],
+   "same_name_different_forms": [
+    [
+     "INDACATEROL",
+     [
+      "CHEMBL1095777",
+      "CHEMBL1095777",
+      "CHEMBL1789842",
+      "CHEMBL4297657"
+     ],
+     [
+      "CHEMBL1095777",
+      "CHEMBL1095777",
+      "CHEMBL4297657"
+     ]
+    ],
+    [
+     "PROCATEROL",
+     [
+      "CHEMBL160519",
+      "CHEMBL1322218",
+      "CHEMBL160519"
+     ],
+     [
+      "CHEMBL160519",
+      "CHEMBL160519"
+     ]
+    ]
+   ],
+   "rows": 376,
+   "count": 376,
+   "pages": 4,
+   "withdrawn_families": 12
+  },
+  "MONDO_0005027": {
+   "name": "epilepsy",
+   "live_count": 53,
+   "staging_count": 46,
+   "gained": [],
+   "lost": [
+    [
+     "AMINO(DIPHENYLHYDANTOIN) VALERIC ACID",
+     [
+      "CHEMBL3707389",
+      "CHEMBL3707389"
+     ]
+    ],
+    [
+     "CARISBAMATE",
+     [
+      "CHEMBL2087003",
+      "CHEMBL2087003"
+     ]
+    ],
+    [
+     "ETEROBARB",
+     [
+      "CHEMBL327407",
+      "CHEMBL327407"
+     ]
+    ],
+    [
+     "ETHADIONE",
+     [
+      "CHEMBL93047",
+      "CHEMBL93047"
+     ]
+    ],
+    [
+     "GAMMA-AMINOBUTYRIC ACID",
+     [
+      "CHEMBL96",
+      "CHEMBL96"
+     ]
+    ],
+    [
+     "PROGABIDE",
+     [
+      "CHEMBL287631",
+      "CHEMBL287631"
+     ]
+    ],
+    [
+     "VALPROMIDE",
+     [
+      "CHEMBL93836",
+      "CHEMBL93836"
+     ]
+    ]
+   ],
+   "same_name_different_forms": [],
+   "rows": 121,
+   "count": 121,
+   "pages": 2,
+   "withdrawn_families": 4
+  },
+  "MONDO_0005148": {
+   "name": "type 2 diabetes mellitus",
+   "live_count": 59,
+   "staging_count": 56,
+   "gained": [],
+   "lost": [
+    [
+     "FENOFIBRIC ACID",
+     [
+      "CHEMBL981",
+      "CHEMBL981"
+     ]
+    ],
+    [
+     "FINERENONE",
+     [
+      "CHEMBL2181927",
+      "CHEMBL2181927"
+     ]
+    ],
+    [
+     "TICAGRELOR",
+     [
+      "CHEMBL398435",
+      "CHEMBL398435"
+     ]
+    ]
+   ],
+   "same_name_different_forms": [],
+   "rows": 365,
+   "count": 365,
+   "pages": 4,
+   "withdrawn_families": 7
+  },
+  "MONDO_0005180": {
+   "name": "Parkinson disease",
+   "live_count": 43,
+   "staging_count": 33,
+   "gained": [],
+   "lost": [
+    [
+     "BUDIPINE",
+     [
+      "CHEMBL334491",
+      "CHEMBL334491"
+     ]
+    ],
+    [
+     "DEXETIMIDE",
+     [
+      "CHEMBL1908364",
+      "CHEMBL1908364"
+     ]
+    ],
+    [
+     "DIHYDROERGOCRYPTINE",
+     [
+      "CHEMBL1743263",
+      "CHEMBL3707289"
+     ]
+    ],
+    [
+     "DOPAMINE",
+     [
+      "CHEMBL59",
+      "CHEMBL59"
+     ]
+    ],
+    [
+     "ETANAUTINE",
+     [
+      "CHEMBL3707215",
+      "CHEMBL3707215"
+     ]
+    ],
+    [
+     "ETHYBENZTROPINE",
+     [
+      "CHEMBL2104273",
+      "CHEMBL2104273"
+     ]
+    ],
+    [
+     "MAZATICOL",
+     [
+      "CHEMBL2105187",
+      "CHEMBL2105187"
+     ]
+    ],
+    [
+     "PHENGLUTARIMIDE",
+     [
+      "CHEMBL1096643",
+      "CHEMBL1096643"
+     ]
+    ],
+    [
+     "RIMABOTULINUMTOXINB",
+     [
+      "CHEMBL1201569",
+      "CHEMBL1201569"
+     ]
+    ],
+    [
+     "TROPATEPINE",
+     [
+      "CHEMBL2107294",
+      "CHEMBL2107294"
+     ]
+    ]
+   ],
+   "same_name_different_forms": [
+    [
+     "PIRIBEDIL",
+     [
+      "CHEMBL1371770",
+      "CHEMBL1256997",
+      "CHEMBL1371770"
+     ],
+     [
+      "CHEMBL1371770",
+      "CHEMBL1371770"
+     ]
+    ]
+   ],
+   "rows": 250,
+   "count": 250,
+   "pages": 3,
+   "withdrawn_families": 2
+  },
+  "MONDO_0008383": {
+   "name": "rheumatoid arthritis",
+   "live_count": 69,
+   "staging_count": 66,
+   "gained": [],
+   "lost": [
+    [
+     "CANAKINUMAB",
+     [
+      "CHEMBL1201834",
+      "CHEMBL1201834"
+     ]
+    ],
+    [
+     "INOSINE",
+     [
+      "CHEMBL1556",
+      "CHEMBL3833327"
+     ]
+    ],
+    [
+     "TRIENTINE",
+     [
+      "CHEMBL609",
+      "CHEMBL3989777"
+     ]
+    ]
+   ],
+   "same_name_different_forms": [
+    [
+     "DEXAMETHASONE PHOSPHORIC ACID",
+     [
+      "CHEMBL1201302",
+      "CHEMBL2021430"
+     ],
+     [
+      "CHEMBL1201302",
+      "CHEMBL1201302",
+      "CHEMBL2021430"
+     ]
+    ],
+    [
+     "ESOMEPRAZOLE",
+     [
+      "CHEMBL1201320",
+      "CHEMBL5314366"
+     ],
+     [
+      "CHEMBL1201320",
+      "CHEMBL1201320",
+      "CHEMBL5314366"
+     ]
+    ]
+   ],
+   "rows": 386,
+   "count": 386,
+   "pages": 4,
+   "withdrawn_families": 7
+  },
+  "MONDO_0011996": {
+   "name": "chronic myeloid leukemia",
+   "live_count": 9,
+   "staging_count": 12,
+   "gained": [
+    [
+     "INTERFERON ALFA-N1",
+     [
+      "CHEMBL2108509",
+      "CHEMBL2108509"
+     ]
+    ],
+    [
+     "OMACETAXINE MEPESUCCINATE",
+     [
+      "CHEMBL46286",
+      "CHEMBL46286"
+     ]
+    ],
+    [
+     "PIPOBROMAN",
+     [
+      "CHEMBL1585",
+      "CHEMBL1585"
+     ]
+    ]
+   ],
+   "lost": [],
+   "same_name_different_forms": [],
+   "rows": 129,
+   "count": 129,
+   "pages": 2,
+   "withdrawn_families": 2
+  },
+  "MONDO_0018874": {
+   "name": "acute myeloid leukemia",
+   "live_count": 15,
+   "staging_count": 18,
+   "gained": [
+    [
+     "CEDAZURIDINE",
+     [
+      "CHEMBL3237547",
+      "CHEMBL3237547"
+     ]
+    ],
+    [
+     "DECITABINE",
+     [
+      "CHEMBL1201129",
+      "CHEMBL1201129"
+     ]
+    ],
+    [
+     "VENETOCLAX",
+     [
+      "CHEMBL3137309",
+      "CHEMBL3137309"
+     ]
+    ]
+   ],
+   "lost": [],
+   "same_name_different_forms": [
+    [
+     "DAUNORUBICIN",
+     [
+      "CHEMBL178",
+      "CHEMBL1563",
+      "CHEMBL178"
+     ],
+     [
+      "CHEMBL178",
+      "CHEMBL1200475",
+      "CHEMBL1563",
+      "CHEMBL178"
+     ]
+    ]
+   ],
+   "rows": 510,
+   "count": 510,
+   "pages": 6,
+   "withdrawn_families": 3
+  },
+  "MONDO_0018912": {
+   "name": "Cushing syndrome",
+   "live_count": 3,
+   "staging_count": 3,
+   "gained": [],
+   "lost": [],
+   "same_name_different_forms": [],
+   "rows": 12,
+   "count": 12,
+   "pages": 1,
+   "withdrawn_families": 2
+  },
+  "MONDO_0015924": {
+   "name": "pulmonary arterial hypertension",
+   "live_count": 13,
+   "staging_count": 13,
+   "gained": [],
+   "lost": [],
+   "same_name_different_forms": [
+    [
+     "TREPROSTINIL",
+     [
+      "CHEMBL1237119",
+      "CHEMBL1237119",
+      "CHEMBL2107815",
+      "CHEMBL561157"
+     ],
+     [
+      "CHEMBL1237119",
+      "CHEMBL1237119",
+      "CHEMBL2107815"
+     ]
+    ]
+   ],
+   "rows": 95,
+   "count": 95,
+   "pages": 1,
+   "withdrawn_families": 2
+  },
+  "MONDO_0005249": {
+   "name": "pneumonia",
+   "live_count": 47,
+   "staging_count": 47,
+   "gained": [
+    [
+     "DORIPENEM",
+     [
+      "CHEMBL491571",
+      "CHEMBL491571"
+     ]
+    ],
+    [
+     "TELAVANCIN",
+     [
+      "CHEMBL507870",
+      "CHEMBL507870"
+     ]
+    ]
+   ],
+   "lost": [
+    [
+     "ASCORBIC ACID",
+     [
+      "CHEMBL196",
+      "CHEMBL196"
+     ]
+    ],
+    [
+     "FOSCARNET",
+     [
+      "CHEMBL666",
+      "CHEMBL754"
+     ]
+    ]
+   ],
+   "same_name_different_forms": [
+    [
+     "AZTREONAM",
+     [
+      "CHEMBL158",
+      "CHEMBL158"
+     ],
+     [
+      "CHEMBL158",
+      "CHEMBL158",
+      "CHEMBL3833340"
+     ]
+    ]
+   ],
+   "rows": 212,
+   "count": 212,
+   "pages": 3,
+   "withdrawn_families": 4
+  }
+ }
+}

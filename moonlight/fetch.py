@@ -312,6 +312,78 @@ STUDY_SOURCE = "ClinicalTrials.gov"
 # The two "which medicines?" questions. Both are asked twice, see below.
 MEDICINE_QUERIES = (TARGET_DRUGS_QUERY, DISEASE_DRUGS_QUERY)
 
+# Ticket 3.37. Open Targets is moving to a new API (staging showed it on
+# 2026-11-29, see STAGING_REPORT.md of ticket 3.36). Moonlight works on both.
+# Which one is answering is read once per data version, from the version
+# question (see data_version). The OLD API gets every query text above, word
+# for word. The NEW API gets the same texts with these changes, all read from
+# fixtures/new_api_3_37/ (the staging schema and saved answers):
+#   1. "iteration" is gone from the version; "revision" took its place.
+#   2. "datatypeScores" is gone; "datasourceScores" is asked for instead.
+#   3. "drugWarnings" is a page {count rows} with a page of its own whose
+#      default size is 10. Moonlight asks for 100 and "count", and pages each
+#      list until its rows equal its count (see _complete_warnings).
+#   4. "drugAndClinicalCandidates" takes "page" and "sort". Without "page" it
+#      silently gives 10 rows, so every page is asked for until the rows
+#      read equal "count" (see _send_every_page).
+OLD_API = "old"
+NEW_API = "new"
+NEW_VERSION_TEXT = """
+query DataVersion {
+  meta { dataVersion { year month revision } }
+}
+"""
+# Open Targets' own list of which source belongs to which kind of evidence.
+# Asked once per data version, on the new API only.
+SOURCES_TEXT = """
+query AssociationDatasources {
+  associationDatasources { datasource datatype }
+}
+"""
+# The sort Moonlight asks for on the new API. Fixed and written out, so a
+# change of Open Targets' default cannot change the order or break paging:
+# staging's own default (strongest stage first, then most clinical reports,
+# both from the staging schema answer) plus the drug name, A to Z, so that
+# two rows can never swap places between pages. Moonlight names a family
+# after the form Open Targets mentions first, so this order decides it.
+NEW_API_SORT = (
+    "[{key: MAX_CLINICAL_STAGE, direction: DESCENDING}, "
+    "{key: CLINICAL_REPORT_COUNT, direction: DESCENDING}, "
+    "{key: DRUG_NAME, direction: ASCENDING}]"
+)
+# The sizes tried, biggest first: (medicine rows per page, warnings per page).
+# Staging counts the two together when it judges a question's complexity
+# (ticket 3.36, STAGING_REPORT.md sections 5 and 6): 100 medicines with 100
+# warnings was accepted for all 11 diseases; 1000 medicines with 100 warnings
+# was refused. So Moonlight starts at the proven (100, 100) and, when a size
+# is refused ("Query is too complex."), goes down the list. A refused size is
+# not tried again in this run.
+NEW_API_SIZES = ((100, 100), (50, 50), (25, 25), (10, 10))
+TOO_COMPLEX = "Query is too complex."
+
+
+def _swap(text: str, old: str, new: str, times: int = -1) -> str:
+    if old not in text:
+        raise AssertionError(f"new-API change did not apply: {old!r}")
+    return text.replace(old, new, times)
+
+
+def for_new_api(query: str, warnings: int = NEW_API_SIZES[0][1]) -> str:
+    """The text of an old question, changed for the new API (see above).
+    "warnings" is how many warnings one page of a drug's warnings holds."""
+    if "datatypeScores { id score }" in query:
+        query = _swap(query, "datatypeScores { id score }", "datasourceScores { id score }")
+    if "drugWarnings { warningType }" in query:
+        query = _swap(query, "drugWarnings { warningType }",
+                      f"drugWarnings(page: {{index: 0, size: {warnings}}}) {{ count rows {{ warningType }} }}")
+    if "drugAndClinicalCandidates {" in query:
+        # The first ") {" is the end of the operation's variable list.
+        query = _swap(query, ") {", ", $page: Page!) {", 1)
+        query = _swap(query, "drugAndClinicalCandidates {",
+                      f"drugAndClinicalCandidates(page: $page, sort: {NEW_API_SORT}) {{")
+    return query
+
+
 
 class FetchError(RuntimeError):
     """Open Targets answered, but with an error instead of data."""
@@ -333,6 +405,8 @@ _session = requests.Session()
 _session.mount("https://", HTTPAdapter(pool_connections=1, pool_maxsize=AT_ONCE))
 
 _version: Optional[str] = None
+_api: Optional[str] = None  # OLD_API or NEW_API, read together with _version
+_size_step = 0  # which of NEW_API_SIZES is in use
 _version_read_at = 0.0
 _version_lock = threading.Lock()
 _turn = threading.local()  # see started()
@@ -351,16 +425,24 @@ def data_version() -> str:
     It is read once and remembered, because every saved result is filed
     under it. A program that runs for a long time reads it again every hour.
     """
-    global _version, _version_read_at
+    global _version, _version_read_at, _api
     with _version_lock:
         now = time.monotonic()
         if _version is None or now - _version_read_at > VERSION_CHECK_SECONDS:
             answer = _send({"query": VERSION_QUERY, "variables": {}})
             if answer.get("errors") or not answer.get("data"):
-                raise FetchError(f"Open Targets did not give its data version: {answer}")
+                # Ticket 3.37. The old question has no answer: ask the new
+                # one. If neither shape answers, nothing is guessed.
+                answer = _send({"query": NEW_VERSION_TEXT, "variables": {}})
+                if answer.get("errors") or not answer.get("data"):
+                    raise FetchError(f"Open Targets did not give its data version: {answer}")
+                shape, last = NEW_API, "revision"
+            else:
+                shape, last = OLD_API, "iteration"
             version = answer["data"]["meta"]["dataVersion"]
-            parts = [version["year"], version["month"], version["iteration"]]
+            parts = [version["year"], version["month"], version[last]]
             _version = ".".join(str(part) for part in parts if part)
+            _api = shape
             _version_read_at = now
         return _version
 
@@ -380,9 +462,11 @@ def remembered_version() -> Optional[str]:
 
 def forget_version() -> None:
     """Forget the data version, so the next question reads it again."""
-    global _version
+    global _version, _api, _size_step
     with _version_lock:
         _version = None
+        _api = None
+        _size_step = 0
 
 
 def _is_good(answer: dict) -> bool:
@@ -405,7 +489,7 @@ def _medicine_ids(answer: dict) -> List[str]:
     return sorted((row.get("drug") or {}).get("id") or "" for row in _rows(answer))
 
 
-def _send_keeping_the_fullest(body: dict) -> dict:
+def _send_keeping_the_fullest(body: dict, send=None) -> dict:
     """Ask twice. Ask a third time only if the first two answers differ.
     Keep the answer with the most clinical reports in total.
 
@@ -415,7 +499,7 @@ def _send_keeping_the_fullest(body: dict) -> dict:
     """
     answers: List[dict] = []
     while len(answers) < ASKS_AT_MOST:
-        answer = _send(body)
+        answer = (send or _send)(body)
         if not _is_good(answer):
             return answer
         answers.append(answer)
@@ -435,16 +519,150 @@ def _post_json(body: dict) -> dict:
     are saved. Tests replace this.
     """
     version = data_version()
-    saved = cache.load("open-targets", version, body, max_age_seconds=USE_BY_SECONDS)
+    # Ticket 3.37. On the new API the question is asked with the new text; the
+    # saved answer is filed under that text, so old and new never mix.
+    on_new_api = _api == NEW_API
+    key = body
+    if on_new_api:
+        # Filed under the new text at the first sizes, whatever size is in use.
+        key = {"query": for_new_api(body["query"]), "variables": body["variables"]}
+    saved = cache.load("open-targets", version, key, max_age_seconds=USE_BY_SECONDS)
     if saved is not None:
         return saved
-    if body["query"] in MEDICINE_QUERIES:
+    if on_new_api:
+        answer = _send_keeping_the_fullest(body, _send_new_api) \
+            if "drugAndClinicalCandidates" in body["query"] else _send_new_api(body)
+    elif body["query"] in MEDICINE_QUERIES:
         answer = _send_keeping_the_fullest(body)
     else:
         answer = _send(body)
     if _is_good(answer):
-        cache.save("open-targets", version, body, answer)
+        cache.save("open-targets", version, key, answer)
     return answer
+
+
+class _TooComplex(Exception):
+    pass
+
+
+def _send_checked(body: dict) -> dict:
+    answer = _send(body)
+    if TOO_COMPLEX in [str(error.get("message")) for error in answer.get("errors") or ()]:
+        raise _TooComplex()
+    return answer
+
+
+def _asked_page(body: dict, index: int, size: int) -> dict:
+    return _send_checked({"query": body["query"],
+                          "variables": {**body["variables"], "page": {"index": index, "size": size}}})
+
+
+def _read_pages(body: dict, size: int) -> dict:
+    """Every page of a "which medicines?" answer, as one answer. FetchError
+    unless the rows read equal "count" and every medicine form is there once."""
+    first = _asked_page(body, 0, size)
+    if not _is_good(first):
+        return first
+    asked_about = first["data"].get("target") or first["data"].get("disease")
+    if asked_about is None:
+        return first  # not known: the same answer as the old API gives
+    count = asked_about["drugAndClinicalCandidates"]["count"]
+    rows: List[dict] = list(asked_about["drugAndClinicalCandidates"]["rows"] or [])
+    index = 0
+    while len(rows) < count:
+        index += 1
+        page = _asked_page(body, index, size)
+        if not _is_good(page):
+            return page
+        node = page["data"].get("target") or page["data"].get("disease") or {}
+        candidates = node.get("drugAndClinicalCandidates") or {}
+        got = candidates.get("rows") or []
+        if candidates.get("count") != count or not got:
+            raise FetchError(
+                f"Open Targets gave {len(rows)} of {count} medicine rows and then page "
+                f"{index} did not continue the list ({body['variables']}). Nothing was saved.")
+        rows.extend(got)
+    ids = [row["drug"]["id"] for row in rows if row.get("drug")]
+    if len(rows) != count or len(ids) != len(set(ids)):
+        raise FetchError(
+            f"Open Targets gave {len(rows)} medicine rows for a count of {count}, or one "
+            f"twice ({body['variables']}). Nothing was saved.")
+    asked_about["drugAndClinicalCandidates"]["rows"] = rows
+    return first
+
+
+WARNINGS_TEXT = (
+    "query Warnings($id0: String!, $page: Page!) "
+    "{ id0: drug(chemblId: $id0) { id drugWarnings(page: $page) { count rows { warningType } } } }"
+)
+
+
+def _molecules_with_warnings(node) -> List[dict]:
+    """Every drug, parent or child form in the answer that carries a page of warnings."""
+    found: List[dict] = []
+    if isinstance(node, dict):
+        if node.get("id") and isinstance(node.get("drugWarnings"), dict):
+            found.append(node)
+        for value in node.values():
+            found.extend(_molecules_with_warnings(value))
+    elif isinstance(node, list):
+        for item in node:
+            found.extend(_molecules_with_warnings(item))
+    return found
+
+
+def _complete_warnings(answer: dict, size: int) -> None:
+    """Ticket 3.37, new API. Page each drug's warnings until its rows equal its
+    count, on the drug, its parent and its child forms. The answer is changed
+    in place. FetchError if a list never reaches its count."""
+    short: Dict[str, List[dict]] = {}
+    for molecule in _molecules_with_warnings(answer.get("data")):
+        page = molecule["drugWarnings"]
+        if page.get("rows") is not None and (page.get("count") or 0) > len(page["rows"]):
+            short.setdefault(molecule["id"], []).append(molecule)
+    for drug_id, molecules in short.items():
+        page = molecules[0]["drugWarnings"]
+        count, rows = page["count"], list(page["rows"])
+        index = 0
+        while len(rows) < count:
+            index += 1
+            got = _send_checked({"query": WARNINGS_TEXT, "variables": {
+                "id0": drug_id, "page": {"index": index, "size": size}}})
+            drug = ((got.get("data") or {}).get("id0") or {}).get("drugWarnings") or {}
+            if got.get("errors") or drug.get("count") != count or not drug.get("rows"):
+                raise FetchError(
+                    f"Open Targets gave {len(rows)} of {count} warnings for {drug_id} and "
+                    f"then page {index} did not continue the list. Nothing was saved.")
+            rows.extend(drug["rows"])
+        if len(rows) != count:
+            raise FetchError(f"Open Targets gave {len(rows)} warnings for a count of {count} "
+                             f"for {drug_id}. Nothing was saved.")
+        for molecule in molecules:
+            molecule["drugWarnings"] = {"count": count, "rows": rows}
+
+
+def _send_new_api(body: dict) -> dict:
+    """Ticket 3.37, new API only. Ask the new text, page by page when the
+    question has medicine rows, then page the warnings. A size that is refused
+    as too complex is left and the next smaller one is tried, from the
+    start; when none is left, FetchError."""
+    global _size_step
+    while True:
+        rows_size, warnings_size = NEW_API_SIZES[_size_step]
+        new = {"query": for_new_api(body["query"], warnings_size), "variables": body["variables"]}
+        try:
+            if "drugAndClinicalCandidates" in new["query"]:
+                answer = _read_pages(new, rows_size)
+            else:
+                answer = _send_checked(new)
+            if _is_good(answer):
+                _complete_warnings(answer, warnings_size)
+            return answer
+        except _TooComplex:
+            if _size_step + 1 >= len(NEW_API_SIZES):
+                raise FetchError(
+                    "Open Targets refused even the smallest page of medicines as too complex.")
+            _size_step += 1
 
 
 def started(tell) -> None:
@@ -598,6 +816,57 @@ def fetch_family(disease: Disease) -> Family:
     return Family(parents=entries("parents"), children=entries("children"))
 
 
+def kind_scores_from_sources(source_scores: Dict[str, float],
+                             kind_of: Dict[str, str]) -> Optional[Tuple[Tuple[str, float], ...]]:
+    """Ticket 3.37, new API. Each kind's score, built from its sources' scores.
+
+    Open Targets' page https://platform-docs.opentargets.org/associations ("By
+    data type") says a kind's score is a harmonic sum of its sources' scores:
+    sorted high to low, term i is score / i squared, divided by the same sum for
+    as many ones as there are sources. The sources counted are the ones the
+    answer lists for the kind (a listed 0 counts).
+
+    The page also lists "data source weights" (0.2 for Europe PMC, Expression
+    Atlas and IMPC, 0.5 for Cancer Biomarkers). They are NOT applied here: the
+    source scores the API sends already agree with the kind scores the live API
+    sends without them. Checked on the 11 diseases' live answers
+    (fixtures/new_api_3_37/live_evidence): all 894 kind scores equal this rule's
+    to 1e-9 and all 275 evidence lines are identical; with the weights applied
+    only 488 of 894 scores agree.
+
+    Which source belongs to which kind comes only from kind_of (the API's own
+    list, never a table of ours). None when nothing can be built without a
+    guess: the list is empty, or a source in the answer has no kind in it.
+    """
+    if not kind_of or any(source not in kind_of for source in source_scores):
+        return None
+    by_kind: Dict[str, List[float]] = {}
+    for source, score in source_scores.items():
+        by_kind.setdefault(kind_of[source], []).append(score)
+    built = []
+    for kind, scores in by_kind.items():
+        scores.sort(reverse=True)
+        top = sum(score / (place + 1) ** 2 for place, score in enumerate(scores))
+        most = sum(1 / (place + 1) ** 2 for place in range(len(scores)))
+        built.append((kind, top / most))
+    return tuple(built)
+
+
+def _source_kinds() -> Dict[str, str]:
+    """The API's own list: source id -> kind id. {} if it holds nothing."""
+    data = _ask(SOURCES_TEXT, {})
+    return {entry["datasource"]: entry["datatype"]
+            for entry in data.get("associationDatasources") or ()}
+
+
+def _evidence_scores(row: dict, kind_of: Dict[str, str]) -> Tuple[Tuple[str, float], ...]:
+    if "datatypeScores" in row:  # the old API, exactly as before
+        return tuple((kind["id"], kind["score"]) for kind in row.get("datatypeScores") or ())
+    sources = {entry["id"]: entry["score"] for entry in row.get("datasourceScores") or ()}
+    # None (no list, or a source with no kind): no scores, so no line. Never guessed.
+    return kind_scores_from_sources(sources, kind_of) or ()
+
+
 def fetch_targets(disease: Disease, limit: int = 25) -> List[Target]:
     """The proteins most strongly linked to the disease, highest score first."""
     data = _ask(TARGETS_QUERY, {"diseaseId": disease.id, "size": limit})
@@ -606,6 +875,11 @@ def fetch_targets(disease: Disease, limit: int = 25) -> List[Target]:
     # Ticket 3.1, decision 1 of 25 Nov. The disease's therapeutic areas, on
     # the same answer. Old saved answers do not hold them: then there are none.
     areas = tuple(area["id"] for area in data["disease"].get("therapeuticAreas") or ())
+    rows = data["disease"]["associatedTargets"]["rows"]
+    # Ticket 3.37. The new API has no kinds, only sources. Its list of which
+    # source is which kind is read only if an answer needs it.
+    kind_of = _source_kinds() if any(
+        "datatypeScores" not in row and row.get("datasourceScores") for row in rows) else {}
     targets = [
         Target(
             id=row["target"]["id"],
@@ -616,11 +890,10 @@ def fetch_targets(disease: Disease, limit: int = 25) -> List[Target]:
             function_texts=row["target"].get("functionDescriptions") or (),
             # Ticket 3.1. Each kind of evidence and its score, as sent. Old
             # saved answers do not hold this field: then there are none.
-            evidence_scores=tuple(
-                (kind["id"], kind["score"]) for kind in row.get("datatypeScores") or ()),
+            evidence_scores=_evidence_scores(row, kind_of),
             disease_areas=areas,
         )
-        for row in data["disease"]["associatedTargets"]["rows"]
+        for row in rows
     ]
     # Rows arrive highest first already. Sorting keeps the promise even if
     # that ever changes; equal scores keep the order they arrived in.
@@ -685,6 +958,16 @@ def _was_withdrawn(drug: dict) -> Optional[bool]:
         if warnings is None:
             told_everything = False
             continue
+        if isinstance(warnings, dict):
+            # Ticket 3.37, new API: a page {count, rows}. A page that holds
+            # fewer rows than its count is not the whole list.
+            rows = warnings.get("rows")
+            if rows is None:
+                told_everything = False
+                continue
+            if (warnings.get("count") or 0) > len(rows):
+                told_everything = False
+            warnings = rows
         for warning in warnings:
             if (warning.get("warningType") or "").strip().lower() == WITHDRAWN:
                 return True

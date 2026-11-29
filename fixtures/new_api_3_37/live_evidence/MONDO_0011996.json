@@ -1,0 +1,908 @@
+{
+ "side": "live",
+ "url": "https://api.platform.opentargets.org/api/v4/graphql",
+ "request": {
+  "query": "\nquery BothScores($diseaseId: String!, $size: Int!) {\n  disease(efoId: $diseaseId) {\n    id\n    therapeuticAreas { id }\n    associatedTargets(page: {index: 0, size: $size}) {\n      count\n      rows { score datatypeScores { id score } datasourceScores { id score } target { id approvedSymbol } }\n    }\n  }\n}\n",
+  "variables": {
+   "diseaseId": "MONDO_0011996",
+   "size": 25
+  }
+ },
+ "http_status": 200,
+ "answer": {
+  "data": {
+   "disease": {
+    "id": "MONDO_0011996",
+    "therapeuticAreas": [
+     {
+      "id": "OTAR_0000018"
+     },
+     {
+      "id": "OTAR_0000006"
+     },
+     {
+      "id": "MONDO_0005046"
+     },
+     {
+      "id": "MONDO_0005570"
+     },
+     {
+      "id": "MONDO_0045024"
+     }
+    ],
+    "associatedTargets": {
+     "count": 4461,
+     "rows": [
+      {
+       "score": 0.8358327889605259,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.994334089130933
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.9671529481664186
+        },
+        {
+         "id": "literature",
+         "score": 0.9956248874851469
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.8634395684036567
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.7234376491578292
+        },
+        {
+         "id": "animal_model",
+         "score": 0.5309299788207343
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.994334089130933
+        },
+        {
+         "id": "eva",
+         "score": 0.8634395684036567
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.57753425773104
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.9671529481664186
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9956248874851469
+        },
+        {
+         "id": "impc",
+         "score": 0.5309299788207343
+        }
+       ],
+       "target": {
+        "id": "ENSG00000097007",
+        "approvedSymbol": "ABL1"
+       }
+      },
+      {
+       "score": 0.8286846828220631,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.9943131123265906
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.9190679877429972
+        },
+        {
+         "id": "literature",
+         "score": 0.992782377707834
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.2774325968833834
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.7599134970145264
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9943131123265906
+        },
+        {
+         "id": "reactome",
+         "score": 0.9190679877429972
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "eva",
+         "score": 0.2774325968833834
+        },
+        {
+         "id": "europepmc",
+         "score": 0.992782377707834
+        }
+       ],
+       "target": {
+        "id": "ENSG00000186716",
+        "approvedSymbol": "BCR"
+       }
+      },
+      {
+       "score": 0.7093002190279202,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.9867056601987737
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "literature",
+         "score": 0.8081632140821071
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.5319394479101685
+        },
+        {
+         "id": "animal_model",
+         "score": 0.397313172779075
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9867056601987737
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.5319394479101685
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.8081632140821071
+        },
+        {
+         "id": "impc",
+         "score": 0.397313172779075
+        }
+       ],
+       "target": {
+        "id": "ENSG00000157404",
+        "approvedSymbol": "KIT"
+       }
+      },
+      {
+       "score": 0.6777497893566422,
+       "datatypeScores": [
+        {
+         "id": "rna_expression",
+         "score": 0.021623300964245834
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "literature",
+         "score": 0.09516745851646759
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.865457038266544
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.7219178221638001
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "uniprot_variants",
+         "score": 0.865457038266544
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.7219178221638001
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.09516745851646759
+        },
+        {
+         "id": "expression_atlas",
+         "score": 0.021623300964245834
+        }
+       ],
+       "target": {
+        "id": "ENSG00000152217",
+        "approvedSymbol": "SETBP1"
+       }
+      },
+      {
+       "score": 0.6514606136146885,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.14793349828773641
+        },
+        {
+         "id": "animal_model",
+         "score": 0.31756785040237057
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.3039653988058105
+        },
+        {
+         "id": "clinical",
+         "score": 0.9867056601987737
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9867056601987737
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.3039653988058105
+        },
+        {
+         "id": "impc",
+         "score": 0.31756785040237057
+        },
+        {
+         "id": "europepmc",
+         "score": 0.14793349828773641
+        }
+       ],
+       "target": {
+        "id": "ENSG00000113721",
+        "approvedSymbol": "PDGFRB"
+       }
+      },
+      {
+       "score": 0.6367469194074407,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.7012077816400382
+        },
+        {
+         "id": "animal_model",
+         "score": 0.48994325067182565
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.7087194366523157
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.7219178221638001
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "gene_burden",
+         "score": 0.8289057835393051
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.7219178221638001
+        },
+        {
+         "id": "eva",
+         "score": 0.2279740491043579
+        },
+        {
+         "id": "europepmc",
+         "score": 0.7012077816400382
+        },
+        {
+         "id": "impc",
+         "score": 0.48994325067182565
+        }
+       ],
+       "target": {
+        "id": "ENSG00000168769",
+        "approvedSymbol": "TET2"
+       }
+      },
+      {
+       "score": 0.60230752424238,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.7712138962289898
+        },
+        {
+         "id": "clinical",
+         "score": 0.9521894474887379
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9521894474887379
+        },
+        {
+         "id": "europepmc",
+         "score": 0.7712138962289898
+        }
+       ],
+       "target": {
+        "id": "ENSG00000010810",
+        "approvedSymbol": "FYN"
+       }
+      },
+      {
+       "score": 0.6006660686626161,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.2531815099216948
+        },
+        {
+         "id": "animal_model",
+         "score": 0.48162810831782665
+        },
+        {
+         "id": "clinical",
+         "score": 0.9583424113203604
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9583424113203604
+        },
+        {
+         "id": "impc",
+         "score": 0.48162810831782665
+        },
+        {
+         "id": "europepmc",
+         "score": 0.2531815099216948
+        }
+       ],
+       "target": {
+        "id": "ENSG00000254087",
+        "approvedSymbol": "LYN"
+       }
+      },
+      {
+       "score": 0.5979722746817968,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.6285907694647264
+        },
+        {
+         "id": "clinical",
+         "score": 0.9521894474887379
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9521894474887379
+        },
+        {
+         "id": "europepmc",
+         "score": 0.6285907694647264
+        }
+       ],
+       "target": {
+        "id": "ENSG00000136573",
+        "approvedSymbol": "BLK"
+       }
+      },
+      {
+       "score": 0.5891957436472656,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.2167969503806802
+        },
+        {
+         "id": "clinical",
+         "score": 0.9583424113203604
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9583424113203604
+        },
+        {
+         "id": "europepmc",
+         "score": 0.2167969503806802
+        }
+       ],
+       "target": {
+        "id": "ENSG00000197122",
+        "approvedSymbol": "SRC"
+       }
+      },
+      {
+       "score": 0.5875278590279017,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.15246105242309269
+        },
+        {
+         "id": "rna_expression",
+         "score": 0.021296310600521225
+        },
+        {
+         "id": "clinical",
+         "score": 0.9583424113203604
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9583424113203604
+        },
+        {
+         "id": "europepmc",
+         "score": 0.15246105242309269
+        },
+        {
+         "id": "expression_atlas",
+         "score": 0.021296310600521225
+        }
+       ],
+       "target": {
+        "id": "ENSG00000101336",
+        "approvedSymbol": "HCK"
+       }
+      },
+      {
+       "score": 0.5839106606076007,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.1575207210231053
+        },
+        {
+         "id": "rna_expression",
+         "score": 0.01904467554002646
+        },
+        {
+         "id": "clinical",
+         "score": 0.9521894474887379
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9521894474887379
+        },
+        {
+         "id": "europepmc",
+         "score": 0.1575207210231053
+        },
+        {
+         "id": "expression_atlas",
+         "score": 0.01904467554002646
+        }
+       ],
+       "target": {
+        "id": "ENSG00000000938",
+        "approvedSymbol": "FGR"
+       }
+      },
+      {
+       "score": 0.5829944180729763,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.1358420333367253
+        },
+        {
+         "id": "clinical",
+         "score": 0.9521894474887379
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9521894474887379
+        },
+        {
+         "id": "europepmc",
+         "score": 0.1358420333367253
+        }
+       ],
+       "target": {
+        "id": "ENSG00000176105",
+        "approvedSymbol": "YES1"
+       }
+      },
+      {
+       "score": 0.5829047555579578,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.13313346728362496
+        },
+        {
+         "id": "clinical",
+         "score": 0.9521773877625406
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9521773877625406
+        },
+        {
+         "id": "europepmc",
+         "score": 0.13313346728362496
+        }
+       ],
+       "target": {
+        "id": "ENSG00000142627",
+        "approvedSymbol": "EPHA2"
+       }
+      },
+      {
+       "score": 0.5813242369839849,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.08089561194952401
+        },
+        {
+         "id": "clinical",
+         "score": 0.9521894474887379
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9521894474887379
+        },
+        {
+         "id": "europepmc",
+         "score": 0.08089561194952401
+        }
+       ],
+       "target": {
+        "id": "ENSG00000182866",
+        "approvedSymbol": "LCK"
+       }
+      },
+      {
+       "score": 0.5788652902891972,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.9521894474887379
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9521894474887379
+        }
+       ],
+       "target": {
+        "id": "ENSG00000125508",
+        "approvedSymbol": "SRMS"
+       }
+      },
+      {
+       "score": 0.5788652902891972,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.9521894474887379
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9521894474887379
+        }
+       ],
+       "target": {
+        "id": "ENSG00000111816",
+        "approvedSymbol": "FRK"
+       }
+      },
+      {
+       "score": 0.5458896124058167,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.26518277943129803
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.865457038266544
+        },
+        {
+         "id": "clinical",
+         "score": 0.10638788958203368
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "reactome",
+         "score": 0.865457038266544
+        },
+        {
+         "id": "clinical_precedence",
+         "score": 0.10638788958203368
+        },
+        {
+         "id": "europepmc",
+         "score": 0.26518277943129803
+        }
+       ],
+       "target": {
+        "id": "ENSG00000177885",
+        "approvedSymbol": "GRB2"
+       }
+      },
+      {
+       "score": 0.5405999759145493,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.4757774535981673
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.865457038266544
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "reactome",
+         "score": 0.865457038266544
+        },
+        {
+         "id": "europepmc",
+         "score": 0.4757774535981673
+        }
+       ],
+       "target": {
+        "id": "ENSG00000033327",
+        "approvedSymbol": "GAB2"
+       }
+      },
+      {
+       "score": 0.5263513381785369,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.19514071994335028
+        },
+        {
+         "id": "clinical",
+         "score": 0.8560509478168034
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.8560509478168034
+        },
+        {
+         "id": "europepmc",
+         "score": 0.19514071994335028
+        }
+       ],
+       "target": {
+        "id": "ENSG00000159110",
+        "approvedSymbol": "IFNAR2"
+       }
+      },
+      {
+       "score": 0.5243998025541955,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.13093816162558297
+        },
+        {
+         "id": "clinical",
+         "score": 0.8560509478168034
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.8560509478168034
+        },
+        {
+         "id": "europepmc",
+         "score": 0.13093816162558297
+        }
+       ],
+       "target": {
+        "id": "ENSG00000142166",
+        "approvedSymbol": "IFNAR1"
+       }
+      },
+      {
+       "score": 0.5147615780352384,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.1653031386572399
+        },
+        {
+         "id": "rna_expression",
+         "score": 0.026641154072424837
+        },
+        {
+         "id": "clinical",
+         "score": 0.8378865258457654
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.8378865258457654
+        },
+        {
+         "id": "europepmc",
+         "score": 0.1653031386572399
+        },
+        {
+         "id": "expression_atlas",
+         "score": 0.026641154072424837
+        }
+       ],
+       "target": {
+        "id": "ENSG00000171848",
+        "approvedSymbol": "RRM2"
+       }
+      },
+      {
+       "score": 0.509927384267596,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.01654922726831635
+        },
+        {
+         "id": "clinical",
+         "score": 0.837964365388821
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.837964365388821
+        },
+        {
+         "id": "europepmc",
+         "score": 0.01654922726831635
+        }
+       ],
+       "target": {
+        "id": "ENSG00000167325",
+        "approvedSymbol": "RRM1"
+       }
+      },
+      {
+       "score": 0.5094243450209418,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.837964365388821
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.837964365388821
+        }
+       ],
+       "target": {
+        "id": "ENSG00000048392",
+        "approvedSymbol": "RRM2B"
+       }
+      },
+      {
+       "score": 0.4928917898366631,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.33803803926564463
+        },
+        {
+         "id": "rna_expression",
+         "score": 0.07413170843898097
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "clinical",
+         "score": 0.6503482652923598
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.6503482652923598
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.33803803926564463
+        },
+        {
+         "id": "expression_atlas",
+         "score": 0.07413170843898097
+        }
+       ],
+       "target": {
+        "id": "ENSG00000119535",
+        "approvedSymbol": "CSF3R"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

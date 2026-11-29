@@ -1,0 +1,1516 @@
+{
+ "side": "live",
+ "url": "https://api.platform.opentargets.org/api/v4/graphql",
+ "request": {
+  "query": "\nquery BothScores($diseaseId: String!, $size: Int!) {\n  disease(efoId: $diseaseId) {\n    id\n    therapeuticAreas { id }\n    associatedTargets(page: {index: 0, size: $size}) {\n      count\n      rows { score datatypeScores { id score } datasourceScores { id score } target { id approvedSymbol } }\n    }\n  }\n}\n",
+  "variables": {
+   "diseaseId": "MONDO_0018874",
+   "size": 25
+  }
+ },
+ "http_status": 200,
+ "answer": {
+  "data": {
+   "disease": {
+    "id": "MONDO_0018874",
+    "therapeuticAreas": [
+     {
+      "id": "MONDO_0005570"
+     },
+     {
+      "id": "MONDO_0005046"
+     },
+     {
+      "id": "MONDO_0045024"
+     },
+     {
+      "id": "OTAR_0000018"
+     },
+     {
+      "id": "OTAR_0000006"
+     }
+    ],
+    "associatedTargets": {
+     "count": 12979,
+     "rows": [
+      {
+       "score": 0.8671412517988655,
+       "datatypeScores": [
+        {
+         "id": "genetic_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "clinical",
+         "score": 0.9768591552473952
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "literature",
+         "score": 0.9922044037282132
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.8473914419889641
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8529484250316455
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9768591552473952
+        },
+        {
+         "id": "eva",
+         "score": 0.8886835563434999
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8826395267823723
+        },
+        {
+         "id": "intogen",
+         "score": 0.8349749973583718
+        },
+        {
+         "id": "uniprot_variants",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "gene_burden",
+         "score": 0.6725877889906272
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.6261687215399697
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9922044037282132
+        }
+       ],
+       "target": {
+        "id": "ENSG00000119772",
+        "approvedSymbol": "DNMT3A"
+       }
+      },
+      {
+       "score": 0.8517501108623642,
+       "datatypeScores": [
+        {
+         "id": "genetic_literature",
+         "score": 0.8032989973513947
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.35547372614899714
+        },
+        {
+         "id": "literature",
+         "score": 0.9901434266396878
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.8722145847036695
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.887783762614505
+        },
+        {
+         "id": "animal_model",
+         "score": 0.5624308925430433
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "eva",
+         "score": 0.9296547218584053
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.9125459924976419
+        },
+        {
+         "id": "genomics_england",
+         "score": 0.8860591375189377
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8681167355060948
+        },
+        {
+         "id": "uniprot_variants",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "intogen",
+         "score": 0.7091745046601965
+        },
+        {
+         "id": "gene2phenotype",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "clingen",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "orphanet",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "crispr",
+         "score": 0.35547372614899714
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9901434266396878
+        },
+        {
+         "id": "impc",
+         "score": 0.5624308925430433
+        }
+       ],
+       "target": {
+        "id": "ENSG00000245848",
+        "approvedSymbol": "CEBPA"
+       }
+      },
+      {
+       "score": 0.8499100479960616,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.977557693556863
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.3039653988058105
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.8403921691290585
+        },
+        {
+         "id": "literature",
+         "score": 0.9990763387838122
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.547137717850459
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8749189368575546
+        },
+        {
+         "id": "animal_model",
+         "score": 0.6740784296854642
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.977557693556863
+        },
+        {
+         "id": "intogen",
+         "score": 0.8814615120460061
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8699743018321302
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.8271611889686975
+        },
+        {
+         "id": "eva",
+         "score": 0.547137717850459
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.9513974960387728
+        },
+        {
+         "id": "crispr",
+         "score": 0.39637086149020134
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.3039653988058105
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9990763387838122
+        },
+        {
+         "id": "impc",
+         "score": 0.6740784296854642
+        }
+       ],
+       "target": {
+        "id": "ENSG00000122025",
+        "approvedSymbol": "FLT3"
+       }
+      },
+      {
+       "score": 0.7956756903418111,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.9461084755835116
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.8274613634158176
+        },
+        {
+         "id": "literature",
+         "score": 0.9917801498859935
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.5592963338026914
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.7980312169602208
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9461084755835116
+        },
+        {
+         "id": "intogen",
+         "score": 0.8533484413537522
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.6612513946521403
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "eva",
+         "score": 0.5592963338026914
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.8274613634158176
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9917801498859935
+        }
+       ],
+       "target": {
+        "id": "ENSG00000138413",
+        "approvedSymbol": "IDH1"
+       }
+      },
+      {
+       "score": 0.7933827898246997,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.9813503369496455
+        },
+        {
+         "id": "animal_model",
+         "score": 0.7132701803293002
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.7840630935548533
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8685018146862428
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "gene_burden",
+         "score": 0.9800788669435666
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.9025635626309675
+        },
+        {
+         "id": "intogen",
+         "score": 0.7322548229073437
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9813503369496455
+        },
+        {
+         "id": "impc",
+         "score": 0.7132701803293002
+        },
+        {
+         "id": "eva",
+         "score": 0
+        }
+       ],
+       "target": {
+        "id": "ENSG00000168769",
+        "approvedSymbol": "TET2"
+       }
+      },
+      {
+       "score": 0.789156539563359,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.9222653429067857
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.9457828548257851
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8287709649072712
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "gene_burden",
+         "score": 0.9457828548257851
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8963601871451347
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.6565652614205508
+        },
+        {
+         "id": "intogen",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9222653429067857
+        }
+       ],
+       "target": {
+        "id": "ENSG00000161547",
+        "approvedSymbol": "SRSF2"
+       }
+      },
+      {
+       "score": 0.7802712663061161,
+       "datatypeScores": [
+        {
+         "id": "genetic_literature",
+         "score": 0.8274613634158176
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.44257363921383575
+        },
+        {
+         "id": "literature",
+         "score": 0.9951325944652222
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.8747371123870415
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8483664785707694
+        },
+        {
+         "id": "animal_model",
+         "score": 0.7955683798186389
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "eva",
+         "score": 0.8747371123870415
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8699743018321302
+        },
+        {
+         "id": "genomics_england",
+         "score": 0.8274613634158176
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.801247621772545
+        },
+        {
+         "id": "intogen",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "crispr",
+         "score": 0.44257363921383575
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9951325944652222
+        },
+        {
+         "id": "impc",
+         "score": 0.7955683798186389
+        }
+       ],
+       "target": {
+        "id": "ENSG00000159216",
+        "approvedSymbol": "RUNX1"
+       }
+      },
+      {
+       "score": 0.7709756251796646,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.9456016931187449
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.8274613634158176
+        },
+        {
+         "id": "literature",
+         "score": 0.9880075623035721
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.31574308752648705
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.6558949839801368
+        },
+        {
+         "id": "animal_model",
+         "score": 0.6851066865587628
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9456016931187449
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.6673307026282566
+        },
+        {
+         "id": "intogen",
+         "score": 0.6584886721119593
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.547137717850459
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.8274613634158176
+        },
+        {
+         "id": "eva",
+         "score": 0.31574308752648705
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9880075623035721
+        },
+        {
+         "id": "impc",
+         "score": 0.6851066865587628
+        }
+       ],
+       "target": {
+        "id": "ENSG00000157404",
+        "approvedSymbol": "KIT"
+       }
+      },
+      {
+       "score": 0.7653427006536345,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.9701796575453406
+        },
+        {
+         "id": "animal_model",
+         "score": 0.557681115981692
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.7469774742086777
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8659176065310363
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "gene_burden",
+         "score": 0.933721842760847
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.886861268432453
+        },
+        {
+         "id": "intogen",
+         "score": 0.7821429589253693
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9701796575453406
+        },
+        {
+         "id": "impc",
+         "score": 0.557681115981692
+        },
+        {
+         "id": "eva",
+         "score": 0
+        }
+       ],
+       "target": {
+        "id": "ENSG00000171456",
+        "approvedSymbol": "ASXL1"
+       }
+      },
+      {
+       "score": 0.7606538925858312,
+       "datatypeScores": [
+        {
+         "id": "genetic_literature",
+         "score": 0.8897742701710087
+        },
+        {
+         "id": "literature",
+         "score": 0.962801307212729
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.8328062746851076
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8242126681869907
+        },
+        {
+         "id": "animal_model",
+         "score": 0.5744794054730415
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "genomics_england",
+         "score": 0.8897742701710087
+        },
+        {
+         "id": "eva",
+         "score": 0.8328062746851076
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8295722342408579
+        },
+        {
+         "id": "intogen",
+         "score": 0.8027744039715221
+        },
+        {
+         "id": "europepmc",
+         "score": 0.962801307212729
+        },
+        {
+         "id": "impc",
+         "score": 0.5744794054730415
+        }
+       ],
+       "target": {
+        "id": "ENSG00000179348",
+        "approvedSymbol": "GATA2"
+       }
+      },
+      {
+       "score": 0.7544159003562182,
+       "datatypeScores": [
+        {
+         "id": "genetic_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.5687800579559478
+        },
+        {
+         "id": "literature",
+         "score": 0.8815073571952782
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.8026003573206445
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8068459875355128
+        },
+        {
+         "id": "animal_model",
+         "score": 0.6151099676704379
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "intogen",
+         "score": 0.8521404811030221
+        },
+        {
+         "id": "eva",
+         "score": 0.8512677472479004
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.6839221473130737
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.6757741859284179
+        },
+        {
+         "id": "uniprot_variants",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "crispr",
+         "score": 0.41217709933325475
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.8815073571952782
+        },
+        {
+         "id": "impc",
+         "score": 0.6151099676704379
+        }
+       ],
+       "target": {
+        "id": "ENSG00000133703",
+        "approvedSymbol": "KRAS"
+       }
+      },
+      {
+       "score": 0.7463210310779104,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.814843265863357
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.58458625869385
+        },
+        {
+         "id": "genetic_association",
+         "score": 0
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8671264135557328
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "intogen",
+         "score": 0.8898101250572095
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8699743018321302
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.6565652614205508
+        },
+        {
+         "id": "crispr",
+         "score": 0.4912081030227654
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.814843265863357
+        },
+        {
+         "id": "eva",
+         "score": 0
+        }
+       ],
+       "target": {
+        "id": "ENSG00000213281",
+        "approvedSymbol": "NRAS"
+       }
+      },
+      {
+       "score": 0.7460771195276444,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.8550652511288787
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "literature",
+         "score": 0.9892241883220821
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.3244721967385699
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8722771794784341
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8836949621948925
+        },
+        {
+         "id": "clinical_precedence",
+         "score": 0.8550652511288787
+        },
+        {
+         "id": "intogen",
+         "score": 0.8266060486126007
+        },
+        {
+         "id": "gene_burden",
+         "score": 0.3244721967385699
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9892241883220821
+        }
+       ],
+       "target": {
+        "id": "ENSG00000182054",
+        "approvedSymbol": "IDH2"
+       }
+      },
+      {
+       "score": 0.7384294639725906,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.5177526526082977
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "literature",
+         "score": 0.9966578301575165
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.6839221473130737
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8332996420595307
+        },
+        {
+         "id": "animal_model",
+         "score": 0.6314650453901836
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "eva_somatic",
+         "score": 0.8691490067797942
+        },
+        {
+         "id": "intogen",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "eva",
+         "score": 0.6839221473130737
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.6757741859284179
+        },
+        {
+         "id": "clinical_precedence",
+         "score": 0.5177526526082977
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9966578301575165
+        },
+        {
+         "id": "impc",
+         "score": 0.6314650453901836
+        }
+       ],
+       "target": {
+        "id": "ENSG00000141510",
+        "approvedSymbol": "TP53"
+       }
+      },
+      {
+       "score": 0.7317331787437837,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.6804232301403479
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "literature",
+         "score": 0.9189658499797358
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.743418446275044
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.7856264884033034
+        },
+        {
+         "id": "animal_model",
+         "score": 0.7221873919338079
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8277568853313232
+        },
+        {
+         "id": "uniprot_variants",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.6960807632653061
+        },
+        {
+         "id": "clinical_precedence",
+         "score": 0.6804232301403479
+        },
+        {
+         "id": "eva",
+         "score": 0.6774382433171148
+        },
+        {
+         "id": "intogen",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9189658499797358
+        },
+        {
+         "id": "impc",
+         "score": 0.7221873919338079
+        }
+       ],
+       "target": {
+        "id": "ENSG00000096968",
+        "approvedSymbol": "JAK2"
+       }
+      },
+      {
+       "score": 0.7165814719146385,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.8987532191157074
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.9269998522301032
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "gene_burden",
+         "score": 0.9586265958488535
+        },
+        {
+         "id": "eva",
+         "score": 0.8004928777551021
+        },
+        {
+         "id": "europepmc",
+         "score": 0.8987532191157074
+        }
+       ],
+       "target": {
+        "id": "ENSG00000183258",
+        "approvedSymbol": "DDX41"
+       }
+      },
+      {
+       "score": 0.7112441325825508,
+       "datatypeScores": [
+        {
+         "id": "genetic_literature",
+         "score": 0.9066612367713315
+        },
+        {
+         "id": "clinical",
+         "score": 0.14353921610274387
+        },
+        {
+         "id": "literature",
+         "score": 0.838638100768653
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.7855836385967372
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.4559480982087158
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "genomics_england",
+         "score": 0.9066612367713315
+        },
+        {
+         "id": "eva",
+         "score": 0.7855836385967372
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.4559480982087158
+        },
+        {
+         "id": "europepmc",
+         "score": 0.838638100768653
+        },
+        {
+         "id": "clinical_precedence",
+         "score": 0.14353921610274387
+        }
+       ],
+       "target": {
+        "id": "ENSG00000164362",
+        "approvedSymbol": "TERT"
+       }
+      },
+      {
+       "score": 0.7027427101771705,
+       "datatypeScores": [
+        {
+         "id": "genetic_literature",
+         "score": 0.3039653988058105
+        },
+        {
+         "id": "clinical",
+         "score": 0.12158615952232422
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "literature",
+         "score": 0.9968830989312781
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.015198269940290528
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8646832077501914
+        },
+        {
+         "id": "animal_model",
+         "score": 0.5633045180482968
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8657525601820495
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.8604057980227588
+        },
+        {
+         "id": "cancer_biomarkers",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "genomics_england",
+         "score": 0.3039653988058105
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9968830989312781
+        },
+        {
+         "id": "clinical_precedence",
+         "score": 0.12158615952232422
+        },
+        {
+         "id": "impc",
+         "score": 0.5633045180482968
+        },
+        {
+         "id": "eva",
+         "score": 0.015198269940290528
+        }
+       ],
+       "target": {
+        "id": "ENSG00000181163",
+        "approvedSymbol": "NPM1"
+       }
+      },
+      {
+       "score": 0.6942693879557139,
+       "datatypeScores": [
+        {
+         "id": "genetic_literature",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.3234191889675263
+        },
+        {
+         "id": "literature",
+         "score": 0.8469648233661515
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8130199604259142
+        },
+        {
+         "id": "animal_model",
+         "score": 0.6780365284424711
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "eva_somatic",
+         "score": 0.8452944137041243
+        },
+        {
+         "id": "genomics_england",
+         "score": 0.7599134970145264
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.6839221473130737
+        },
+        {
+         "id": "crispr",
+         "score": 0.3234191889675263
+        },
+        {
+         "id": "europepmc",
+         "score": 0.8469648233661515
+        },
+        {
+         "id": "impc",
+         "score": 0.6780365284424711
+        }
+       ],
+       "target": {
+        "id": "ENSG00000102145",
+        "approvedSymbol": "GATA1"
+       }
+      },
+      {
+       "score": 0.6942501702436652,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.947726242916246
+        },
+        {
+         "id": "affected_pathway",
+         "score": 0.3815594823235525
+        },
+        {
+         "id": "genetic_association",
+         "score": 0
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.8159212916768239
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "intogen",
+         "score": 0.8521572838461402
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.8390711529535394
+        },
+        {
+         "id": "eva_somatic",
+         "score": 0.4377101742803672
+        },
+        {
+         "id": "crispr",
+         "score": 0.3815594823235525
+        },
+        {
+         "id": "europepmc",
+         "score": 0.947726242916246
+        },
+        {
+         "id": "eva",
+         "score": 0
+        }
+       ],
+       "target": {
+        "id": "ENSG00000179295",
+        "approvedSymbol": "PTPN11"
+       }
+      },
+      {
+       "score": 0.690176979822201,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.9903041593084033
+        },
+        {
+         "id": "genetic_association",
+         "score": 0
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "clinical",
+         "score": 0.9612992660300336
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9612992660300336
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.9903041593084033
+        },
+        {
+         "id": "eva",
+         "score": 0
+        }
+       ],
+       "target": {
+        "id": "ENSG00000131759",
+        "approvedSymbol": "RARA"
+       }
+      },
+      {
+       "score": 0.6885862792360756,
+       "datatypeScores": [
+        {
+         "id": "clinical",
+         "score": 0.9471003669384966
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.3039653988058105
+        },
+        {
+         "id": "literature",
+         "score": 0.4556614659462933
+        },
+        {
+         "id": "genetic_association",
+         "score": 0
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.5699351227608948
+        },
+        {
+         "id": "animal_model",
+         "score": 0.4522867122049599
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9471003669384966
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.5699351227608948
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.3039653988058105
+        },
+        {
+         "id": "europepmc",
+         "score": 0.4556614659462933
+        },
+        {
+         "id": "impc",
+         "score": 0.4522867122049599
+        },
+        {
+         "id": "eva",
+         "score": 0
+        }
+       ],
+       "target": {
+        "id": "ENSG00000113721",
+        "approvedSymbol": "PDGFRB"
+       }
+      },
+      {
+       "score": 0.6723814271005562,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.8058694336312843
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.6923656306132352
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.6517524759394587
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.607930797611621
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "uniprot_variants",
+         "score": 0.865457038266544
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.6517524759394587
+        },
+        {
+         "id": "uniprot_literature",
+         "score": 0.607930797611621
+        },
+        {
+         "id": "europepmc",
+         "score": 0.8058694336312843
+        },
+        {
+         "id": "eva",
+         "score": 0
+        }
+       ],
+       "target": {
+        "id": "ENSG00000152217",
+        "approvedSymbol": "SETBP1"
+       }
+      },
+      {
+       "score": 0.664240901441549,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.7296998207658617
+        },
+        {
+         "id": "genetic_association",
+         "score": 0
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.5319394479101685
+        },
+        {
+         "id": "clinical",
+         "score": 0.9434254314492705
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "clinical_precedence",
+         "score": 0.9434254314492705
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.5319394479101685
+        },
+        {
+         "id": "europepmc",
+         "score": 0.7296998207658617
+        },
+        {
+         "id": "eva",
+         "score": 0
+        }
+       ],
+       "target": {
+        "id": "ENSG00000134853",
+        "approvedSymbol": "PDGFRA"
+       }
+      },
+      {
+       "score": 0.6596136029225194,
+       "datatypeScores": [
+        {
+         "id": "literature",
+         "score": 0.8916232772022991
+        },
+        {
+         "id": "genetic_association",
+         "score": 0.8261425257875297
+        },
+        {
+         "id": "somatic_mutation",
+         "score": 0.3588480402568597
+        },
+        {
+         "id": "genetic_literature",
+         "score": 0.8274613634158176
+        }
+       ],
+       "datasourceScores": [
+        {
+         "id": "genomics_england",
+         "score": 0.8274613634158176
+        },
+        {
+         "id": "eva",
+         "score": 0.8261425257875297
+        },
+        {
+         "id": "cancer_gene_census",
+         "score": 0.3588480402568597
+        },
+        {
+         "id": "europepmc",
+         "score": 0.8916232772022991
+        }
+       ],
+       "target": {
+        "id": "ENSG00000165671",
+        "approvedSymbol": "NSD1"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}
