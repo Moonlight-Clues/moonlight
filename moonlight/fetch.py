@@ -320,8 +320,9 @@ MEDICINE_QUERIES = (TARGET_DRUGS_QUERY, DISEASE_DRUGS_QUERY)
 # fixtures/new_api_3_37/ (the staging schema and saved answers):
 #   1. "iteration" is gone from the version; "revision" took its place.
 #   2. "datatypeScores" is gone; "datasourceScores" is asked for instead.
-#   3. "drugWarnings" is a page {count rows}. It has a page of its own whose
-#      default size is 10, so "count" is asked for and compared with the rows.
+#   3. "drugWarnings" is a page {count rows} with a page of its own whose
+#      default size is 10. Moonlight asks for 100 and "count", and pages each
+#      list until its rows equal its count (see _complete_warnings).
 #   4. "drugAndClinicalCandidates" takes "page" and "sort". Without "page" it
 #      silently gives 10 rows, so every page is asked for until the rows
 #      read equal "count" (see _send_every_page).
@@ -343,10 +344,14 @@ NEW_API_SORT = (
     "{key: CLINICAL_REPORT_COUNT, direction: DESCENDING}, "
     "{key: DRUG_NAME, direction: ASCENDING}]"
 )
-# The page sizes tried, biggest first. Staging accepted 500 for a protein's
-# medicines and refused 1000 ("Query is too complex."); the ticket says start
-# at 200. A refused size is never tried again in this run.
-NEW_API_PAGE_SIZES = (200, 100, 50, 25, 10)
+# The sizes tried, biggest first: (medicine rows per page, warnings per page).
+# Staging counts the two together when it judges a question's complexity
+# (ticket 3.36, STAGING_REPORT.md sections 5 and 6): 100 medicines with 100
+# warnings was accepted for all 11 diseases; 1000 medicines with 100 warnings
+# was refused. So Moonlight starts at the proven (100, 100) and, when a size
+# is refused ("Query is too complex."), goes down the list. A refused size is
+# not tried again in this run.
+NEW_API_SIZES = ((100, 100), (50, 50), (25, 25), (10, 10))
 TOO_COMPLEX = "Query is too complex."
 
 
@@ -356,13 +361,14 @@ def _swap(text: str, old: str, new: str, times: int = -1) -> str:
     return text.replace(old, new, times)
 
 
-def for_new_api(query: str) -> str:
-    """The text of an old question, changed for the new API (see above)."""
+def for_new_api(query: str, warnings: int = NEW_API_SIZES[0][1]) -> str:
+    """The text of an old question, changed for the new API (see above).
+    "warnings" is how many warnings one page of a drug's warnings holds."""
     if "datatypeScores { id score }" in query:
         query = _swap(query, "datatypeScores { id score }", "datasourceScores { id score }")
     if "drugWarnings { warningType }" in query:
         query = _swap(query, "drugWarnings { warningType }",
-                      "drugWarnings { count rows { warningType } }")
+                      f"drugWarnings(page: {{index: 0, size: {warnings}}}) {{ count rows {{ warningType }} }}")
     if "drugAndClinicalCandidates {" in query:
         # The first ") {" is the end of the operation's variable list.
         query = _swap(query, ") {", ", $page: Page!) {", 1)
@@ -393,7 +399,7 @@ _session.mount("https://", HTTPAdapter(pool_connections=1, pool_maxsize=AT_ONCE)
 
 _version: Optional[str] = None
 _api: Optional[str] = None  # OLD_API or NEW_API, read together with _version
-_page_size = NEW_API_PAGE_SIZES[0]
+_size_step = 0  # which of NEW_API_SIZES is in use
 _version_read_at = 0.0
 _version_lock = threading.Lock()
 _turn = threading.local()  # see started()
@@ -449,11 +455,11 @@ def remembered_version() -> Optional[str]:
 
 def forget_version() -> None:
     """Forget the data version, so the next question reads it again."""
-    global _version, _api, _page_size
+    global _version, _api, _size_step
     with _version_lock:
         _version = None
         _api = None
-        _page_size = NEW_API_PAGE_SIZES[0]
+        _size_step = 0
 
 
 def _is_good(answer: dict) -> bool:
@@ -509,17 +515,22 @@ def _post_json(body: dict) -> dict:
     # Ticket 3.37. On the new API the question is asked with the new text; the
     # saved answer is filed under that text, so old and new never mix.
     on_new_api = _api == NEW_API
+    key = body
     if on_new_api:
-        body = {"query": for_new_api(body["query"]), "variables": body["variables"]}
-    saved = cache.load("open-targets", version, body, max_age_seconds=USE_BY_SECONDS)
+        # Filed under the new text at the first sizes, whatever size is in use.
+        key = {"query": for_new_api(body["query"]), "variables": body["variables"]}
+    saved = cache.load("open-targets", version, key, max_age_seconds=USE_BY_SECONDS)
     if saved is not None:
         return saved
-    if body["query"] in MEDICINE_QUERIES or (on_new_api and "drugAndClinicalCandidates" in body["query"]):
-        answer = _send_keeping_the_fullest(body, _send_every_page if on_new_api else None)
+    if on_new_api:
+        answer = _send_keeping_the_fullest(body, _send_new_api) \
+            if "drugAndClinicalCandidates" in body["query"] else _send_new_api(body)
+    elif body["query"] in MEDICINE_QUERIES:
+        answer = _send_keeping_the_fullest(body)
     else:
         answer = _send(body)
     if _is_good(answer):
-        cache.save("open-targets", version, body, answer)
+        cache.save("open-targets", version, key, answer)
     return answer
 
 
@@ -527,13 +538,16 @@ class _TooComplex(Exception):
     pass
 
 
-def _asked_page(body: dict, index: int, size: int) -> dict:
-    answer = _send({"query": body["query"],
-                    "variables": {**body["variables"], "page": {"index": index, "size": size}}})
-    messages = [str(error.get("message")) for error in answer.get("errors") or ()]
-    if TOO_COMPLEX in messages:
+def _send_checked(body: dict) -> dict:
+    answer = _send(body)
+    if TOO_COMPLEX in [str(error.get("message")) for error in answer.get("errors") or ()]:
         raise _TooComplex()
     return answer
+
+
+def _asked_page(body: dict, index: int, size: int) -> dict:
+    return _send_checked({"query": body["query"],
+                          "variables": {**body["variables"], "page": {"index": index, "size": size}}})
 
 
 def _read_pages(body: dict, size: int) -> dict:
@@ -570,20 +584,78 @@ def _read_pages(body: dict, size: int) -> dict:
     return first
 
 
-def _send_every_page(body: dict) -> dict:
-    """Ticket 3.37, new API only. Ask page by page until the rows equal
-    "count". A page that is refused as too complex is asked again, from the
-    start, at the next smaller size; when none is left, FetchError."""
-    global _page_size
+WARNINGS_TEXT = (
+    "query Warnings($id0: String!, $page: Page!) "
+    "{ id0: drug(chemblId: $id0) { id drugWarnings(page: $page) { count rows { warningType } } } }"
+)
+
+
+def _molecules_with_warnings(node) -> List[dict]:
+    """Every drug, parent or child form in the answer that carries a page of warnings."""
+    found: List[dict] = []
+    if isinstance(node, dict):
+        if node.get("id") and isinstance(node.get("drugWarnings"), dict):
+            found.append(node)
+        for value in node.values():
+            found.extend(_molecules_with_warnings(value))
+    elif isinstance(node, list):
+        for item in node:
+            found.extend(_molecules_with_warnings(item))
+    return found
+
+
+def _complete_warnings(answer: dict, size: int) -> None:
+    """Ticket 3.37, new API. Page each drug's warnings until its rows equal its
+    count, on the drug, its parent and its child forms. The answer is changed
+    in place. FetchError if a list never reaches its count."""
+    short: Dict[str, List[dict]] = {}
+    for molecule in _molecules_with_warnings(answer.get("data")):
+        page = molecule["drugWarnings"]
+        if page.get("rows") is not None and (page.get("count") or 0) > len(page["rows"]):
+            short.setdefault(molecule["id"], []).append(molecule)
+    for drug_id, molecules in short.items():
+        page = molecules[0]["drugWarnings"]
+        count, rows = page["count"], list(page["rows"])
+        index = 0
+        while len(rows) < count:
+            index += 1
+            got = _send_checked({"query": WARNINGS_TEXT, "variables": {
+                "id0": drug_id, "page": {"index": index, "size": size}}})
+            drug = ((got.get("data") or {}).get("id0") or {}).get("drugWarnings") or {}
+            if got.get("errors") or drug.get("count") != count or not drug.get("rows"):
+                raise FetchError(
+                    f"Open Targets gave {len(rows)} of {count} warnings for {drug_id} and "
+                    f"then page {index} did not continue the list. Nothing was saved.")
+            rows.extend(drug["rows"])
+        if len(rows) != count:
+            raise FetchError(f"Open Targets gave {len(rows)} warnings for a count of {count} "
+                             f"for {drug_id}. Nothing was saved.")
+        for molecule in molecules:
+            molecule["drugWarnings"] = {"count": count, "rows": rows}
+
+
+def _send_new_api(body: dict) -> dict:
+    """Ticket 3.37, new API only. Ask the new text, page by page when the
+    question has medicine rows, then page the warnings. A size that is refused
+    as too complex is left and the next smaller one is tried, from the
+    start; when none is left, FetchError."""
+    global _size_step
     while True:
+        rows_size, warnings_size = NEW_API_SIZES[_size_step]
+        new = {"query": for_new_api(body["query"], warnings_size), "variables": body["variables"]}
         try:
-            return _read_pages(body, _page_size)
+            if "drugAndClinicalCandidates" in new["query"]:
+                answer = _read_pages(new, rows_size)
+            else:
+                answer = _send_checked(new)
+            if _is_good(answer):
+                _complete_warnings(answer, warnings_size)
+            return answer
         except _TooComplex:
-            smaller = [size for size in NEW_API_PAGE_SIZES if size < _page_size]
-            if not smaller:
+            if _size_step + 1 >= len(NEW_API_SIZES):
                 raise FetchError(
                     "Open Targets refused even the smallest page of medicines as too complex.")
-            _page_size = smaller[0]
+            _size_step += 1
 
 
 def started(tell) -> None:

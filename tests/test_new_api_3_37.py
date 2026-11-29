@@ -128,6 +128,38 @@ def check_against_staging_schema(query):
     return problems
 
 
+# --- the saved staging answers, 100 rows and 100 warnings at a time ----------
+
+_lists = {}
+
+
+def disease_list(disease_id):
+    """The whole list of a disease, put together from its saved pages
+    (fixtures/new_api_3_37/staging/disease_drugs_w100/<id>.page<N>.json)."""
+    if disease_id not in _lists:
+        files = sorted((FX / "staging" / "disease_drugs_w100").glob(f"{disease_id}.page*.json"),
+                       key=lambda path: int(path.stem.split("page")[1]))
+        rows, whole = [], None
+        for path in files:
+            answer = json.loads(path.read_text(encoding="utf-8"))["answer"]
+            whole = whole or answer
+            rows.extend(answer["data"]["disease"]["drugAndClinicalCandidates"]["rows"])
+        whole["data"]["disease"]["drugAndClinicalCandidates"]["rows"] = rows
+        _lists[disease_id] = whole
+    return _lists[disease_id]
+
+
+def all_warnings():
+    """Every warning row of every drug, parent and child form in the saved lists."""
+    if "warnings" not in _lists:
+        found = {}
+        for disease_id in DISEASES:
+            for molecule in fetch._molecules_with_warnings(disease_list(disease_id)["data"]):
+                found[molecule["id"]] = molecule["drugWarnings"]["rows"]
+        _lists["warnings"] = found
+    return _lists["warnings"]
+
+
 # --- fakes -------------------------------------------------------------------
 
 class Fake:
@@ -167,22 +199,42 @@ class Fake:
     def new(self, query, variables):
         if "AssociatedTargets" in query:
             return load("staging", "targets", f"{variables['diseaseId']}.json")
+        if "query Warnings" in query:
+            return self.warnings(variables)
         if "DiseaseDrugs" in query:
-            saved = load("staging", "disease_drugs", f"{variables['diseaseId']}.json")
-            return self.page(saved, "disease", variables["page"])
+            return self.page(disease_list(variables["diseaseId"]), "disease", query, variables["page"])
         if "TargetDrugs" in query:
             saved = load("staging", "target_drugs", f"{variables['targetId']}.json")
-            return self.page(saved, "target", variables["page"])
+            return self.page(saved, "target", query, variables["page"])
         raise AssertionError(query)
 
-    def page(self, saved, key, page):
-        if page["size"] > self.too_complex_above:
+    def page(self, saved, key, query, page):
+        if page["size"] > self.too_complex_above or self.warnings_size(query) > self.too_complex_above:
             return {"errors": [{"message": "Query is too complex."}], "data": None}
         answer = copy.deepcopy(saved)
         candidates = answer["data"][key]["drugAndClinicalCandidates"]
         start = page["index"] * page["size"]
         candidates["rows"] = candidates["rows"][start:start + page["size"]]
+        size = self.warnings_size(query)
+        for molecule in fetch._molecules_with_warnings(candidates["rows"]):
+            warnings = molecule["drugWarnings"]
+            if "count" in warnings:  # the saved answers of the target lists have none
+                warnings["rows"] = warnings["rows"][:size]
         return answer
+
+    @staticmethod
+    def warnings_size(query):
+        found = re.search(r"drugWarnings\(page: \{index: 0, size: (\d+)\}\)", query)
+        return int(found.group(1)) if found else 10
+
+    def warnings(self, variables):
+        page = variables["page"]
+        if page["size"] > self.too_complex_above:
+            return {"errors": [{"message": "Query is too complex."}], "data": None}
+        all_rows = all_warnings()[variables["id0"]]
+        start = page["index"] * page["size"]
+        return {"data": {"id0": {"id": variables["id0"], "drugWarnings": {
+            "count": len(all_rows), "rows": all_rows[start:start + page["size"]]}}}}
 
     def pages_asked(self):
         return [body["variables"]["page"] for body in self.bodies if "page" in body["variables"]]
@@ -288,14 +340,15 @@ def test_example_type_2_diabetes_count_365_rows_365_every_row_once():
     candidates = answer["disease"]["drugAndClinicalCandidates"]
     ids = [row["drug"]["id"] for row in candidates["rows"]]
     assert candidates["count"] == 365 and len(ids) == 365 and len(set(ids)) == 365
-    # asked twice (Kashish's rule), each time in pages of 200: 200 + 165
-    assert fake.pages_asked() == [{"index": 0, "size": 200}, {"index": 1, "size": 200}] * 2
+    # asked twice (Kashish's rule), each time 100 at a time: 100+100+100+65, the
+    # same four pages the staging report saved (sizes proven on staging)
+    assert fake.pages_asked() == [{"index": i, "size": 100} for i in range(4)] * 2
 
 
 def test_b_a_list_that_pages_never_add_up_to_the_count_is_a_fetch_error():
     class Short(Fake):
-        def page(self, saved, key, page):
-            answer = super().page(saved, key, page)
+        def page(self, saved, key, query, page):
+            answer = super().page(saved, key, query, page)
             if page["index"] == 1:
                 answer["data"][key]["drugAndClinicalCandidates"]["rows"] = []  # list stops early
             return answer
@@ -307,8 +360,8 @@ def test_b_a_list_that_pages_never_add_up_to_the_count_is_a_fetch_error():
 
 def test_b_a_page_that_repeats_a_row_is_a_fetch_error_not_a_full_list():
     class Repeats(Fake):
-        def page(self, saved, key, page):
-            answer = super().page(saved, key, page)
+        def page(self, saved, key, query, page):
+            answer = super().page(saved, key, query, page)
             if page["index"] == 1:
                 rows = answer["data"][key]["drugAndClinicalCandidates"]["rows"]
                 rows[0] = copy.deepcopy(saved["data"][key]["drugAndClinicalCandidates"]["rows"][0])
@@ -321,8 +374,8 @@ def test_b_a_page_that_repeats_a_row_is_a_fetch_error_not_a_full_list():
 
 def test_b_a_count_that_changes_between_pages_is_a_fetch_error():
     class Moves(Fake):
-        def page(self, saved, key, page):
-            answer = super().page(saved, key, page)
+        def page(self, saved, key, query, page):
+            answer = super().page(saved, key, query, page)
             if page["index"] == 1:
                 answer["data"][key]["drugAndClinicalCandidates"]["count"] += 1
             return answer
@@ -340,13 +393,13 @@ def test_b_an_unknown_disease_is_still_not_known_not_an_error():
 
 
 def test_b_a_page_refused_as_too_complex_is_asked_again_smaller():
-    fake = Fake("new", too_complex_above=100)
+    fake = Fake("new", too_complex_above=60)  # 100 is refused, 50 is not
     with patch("moonlight.fetch._send", side_effect=fake):
         answer = fetch._ask(fetch.DISEASE_DRUGS_QUERY, {"diseaseId": "MONDO_0005148"})
     assert len(answer["disease"]["drugAndClinicalCandidates"]["rows"]) == 365
     sizes = [page["size"] for page in fake.pages_asked()]
-    assert sizes[0] == 200 and sizes[1] == 100  # 200 was refused, 100 was tried
-    assert set(sizes[1:]) == {100}  # and the refused size is not tried again
+    assert sizes[0] == 100 and sizes[1] == 50  # the first size was refused, the next tried
+    assert set(sizes[1:]) == {50}  # and the refused size is not tried again
 
 
 def test_b_when_every_size_is_refused_it_is_a_fetch_error():
@@ -354,7 +407,47 @@ def test_b_when_every_size_is_refused_it_is_a_fetch_error():
     with patch("moonlight.fetch._send", side_effect=fake):
         with pytest.raises(fetch.FetchError):
             fetch._ask(fetch.DISEASE_DRUGS_QUERY, {"diseaseId": "MONDO_0005148"})
-    assert [p["size"] for p in fake.pages_asked()] == list(fetch.NEW_API_PAGE_SIZES)
+    assert [p["size"] for p in fake.pages_asked()] == [rows for rows, _ in fetch.NEW_API_SIZES]
+
+
+def test_the_sizes_start_at_the_ones_proven_on_staging():
+    assert fetch.NEW_API_SIZES[0] == (100, 100)
+    assert "drugWarnings(page: {index: 0, size: 100})" in fetch.for_new_api(fetch.DISEASE_DRUGS_QUERY)
+
+
+# --- warnings paged until rows equal count ----------------------------------
+
+METHOTREXATE = "CHEMBL34259"  # 20 warnings on staging
+
+
+def test_c_warnings_are_paged_until_rows_equal_count_on_drug_parent_and_children():
+    fake = Fake("new", too_complex_above=10)  # sizes go down to (10, 10): 20 warnings need 2 pages
+    with patch("moonlight.fetch._send", side_effect=fake):
+        answer = fetch._ask(fetch.DISEASE_DRUGS_QUERY, {"diseaseId": "MONDO_0004979"})
+    seen = [m for m in fetch._molecules_with_warnings(answer) if m["id"] == METHOTREXATE]
+    assert seen
+    for molecule in seen:
+        assert molecule["drugWarnings"]["count"] == len(molecule["drugWarnings"]["rows"]) == 20
+    for molecule in fetch._molecules_with_warnings(answer):
+        assert molecule["drugWarnings"]["count"] == len(molecule["drugWarnings"]["rows"])
+    follow_ups = [b for b in fake.bodies if "query Warnings" in b["query"]]
+    assert follow_ups and all(b["variables"]["page"]["size"] == 10 for b in follow_ups)
+    assert {b["variables"]["id0"] for b in follow_ups} >= {METHOTREXATE}
+
+
+def test_c_a_warning_list_that_never_reaches_its_count_is_a_fetch_error():
+    class Stops(Fake):
+        def warnings(self, variables):
+            answer = super().warnings(variables)
+            answer["data"]["id0"]["drugWarnings"]["rows"] = []
+            return answer
+    with patch("moonlight.fetch._send", side_effect=Stops("new", too_complex_above=10)):
+        with pytest.raises(fetch.FetchError):
+            fetch._ask(fetch.DISEASE_DRUGS_QUERY, {"diseaseId": "MONDO_0004979"})
+
+
+def test_c_the_warnings_question_is_valid_on_the_staging_schema():
+    assert check_against_staging_schema(fetch.WARNINGS_TEXT) == []
 
 
 def test_b_another_error_from_open_targets_is_handed_on_as_it_is():
@@ -429,26 +522,47 @@ def approved_summary(listed):
     return [(item.name, sorted(form_id for form_id, _ in item.forms)) for item in listed]
 
 
+def listed_by_name(items):
+    """The report's way (tools/analyze2.py): name -> [family id] + sorted form ids."""
+    return {item.name: [item.id] + sorted(form[0] for form in item.forms) for item in items}
+
+
+REPORT = json.loads((FX / "report_section7.json").read_text(encoding="utf-8"))["diseases"]
+
+
+# The report was made with the real hand list of salt parents, so this test uses it too.
+@pytest.mark.salt_parents
 @pytest.mark.parametrize("disease_id", sorted(DISEASES))
-def test_eleven_diseases_on_staging_answers_lists_are_whole_and_match_the_report(disease_id):
+def test_eleven_diseases_on_staging_answers_match_section_7_of_the_report(disease_id):
+    """Offline, the saved answers of STAGING_REPORT.md (rows 100 at a time, warnings
+    100 at a time): rows equal count, and Moonlight's Approved list and its list of
+    withdrawn families are the report's."""
     disease = Disease(id=disease_id, name=DISEASES[disease_id])
+    report = REPORT[disease_id]
     fake, patched = on("new")
     with patched:
-        got = fetch.fetch_approved(disease)
-        listed = fetch.fetch_listed_medicines(disease)
-    with patched:
+        approved = fetch.fetch_approved(disease)
+        withdrawn = fetch.fetch_withdrawn(disease)
         whole = fetch._ask(fetch.DISEASE_DRUGS_QUERY, {"diseaseId": disease_id})
     candidates = whole["disease"]["drugAndClinicalCandidates"]
-    assert len(candidates["rows"]) == candidates["count"]  # rows read equal "count"
-    count = candidates["count"]
-    # the report's large-page list: the saved big page read by today's code
-    saved = old_shape(load("staging", "disease_drugs", f"{disease_id}.json"))
+    assert len(candidates["rows"]) == candidates["count"] == report["count"] == report["rows"]
+    pages = [p for p in fake.pages_asked() if p["size"] == 100]
+    assert max(p["index"] for p in pages) + 1 == report["pages"]
+    for molecule in fetch._molecules_with_warnings(whole):
+        assert molecule["drugWarnings"]["count"] == len(molecule["drugWarnings"]["rows"])
+    assert len(withdrawn) == report["withdrawn_families"]
+    # the report's Approved list is the live list plus its gained, minus its lost
+    live = {}
     fetch.forget_version()
     cache.forget_memory()
-    with patch("moonlight.fetch._post_json", return_value=saved):
-        expected = fetch.fetch_approved(disease)
-    assert approved_summary(got) == approved_summary(expected)
-    assert listed or count == 0
+    with patch("moonlight.fetch._send", side_effect=Fake("old")):
+        live = listed_by_name(fetch.fetch_approved(disease))
+    ours = listed_by_name(approved)
+    assert len(ours) == report["staging_count"] and len(live) == report["live_count"]
+    assert sorted([n, v] for n, v in ours.items() if n not in live) == report["gained"]
+    assert sorted([n, v] for n, v in live.items() if n not in ours) == report["lost"]
+    assert sorted([n, live[n], ours[n]] for n in live if n in ours and live[n] != ours[n]) \
+        == report["same_name_different_forms"]
 
 
 @pytest.mark.parametrize("disease_id", sorted(DISEASES))
@@ -488,3 +602,14 @@ def test_evidence_line_new_api_is_left_off_every_card():
     assert all(target.evidence_scores == () for target in targets)
     assert all(engine.evidence_ids(target) == () for target in targets)
     assert all(engine.evidence_line(engine.evidence_ids(target)) is None for target in targets)
+
+
+def test_step_1b_the_documented_method_does_not_give_the_same_lines_so_the_new_api_line_stays_off():
+    """fixtures/new_api_3_37/evidence_comparison.json (made by compare_evidence.py from saved
+    answers only). With the documented weights, some lines differ: so, by Shreshth's rule of
+    29 Nov (for Kashish to confirm), the new API shows no line. If this ever reads 0, the
+    decision is open again; it is not a reason to turn the line on by itself."""
+    result = json.loads((FX / "evidence_comparison.json").read_text(encoding="utf-8"))
+    documented = result["variants"]["documented_weights"]
+    assert documented["proteins"] == 275 and documented["lines_that_differ"] == len(documented["differences"]) > 0
+    assert result["source_to_kind_list"]["europepmc"] == "literature"  # read from the API's own list

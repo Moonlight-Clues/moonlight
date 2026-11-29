@@ -1,0 +1,2004 @@
+{
+ "source_to_kind_list": {
+  "europepmc": "literature",
+  "reactome": "affected_pathway",
+  "gwas_credible_sets": "genetic_association",
+  "clinical_precedence": "clinical",
+  "gene_burden": "genetic_association",
+  "cancer_gene_census": "somatic_mutation",
+  "eva": "genetic_association",
+  "intogen": "somatic_mutation",
+  "cancer_biomarkers": "affected_pathway",
+  "genomics_england": "genetic_literature",
+  "expression_atlas": "rna_expression",
+  "impc": "animal_model",
+  "uniprot_literature": "genetic_literature",
+  "uniprot_variants": "genetic_association",
+  "eva_somatic": "somatic_mutation",
+  "crispr": "affected_pathway",
+  "orphanet": "genetic_association",
+  "gene2phenotype": "genetic_literature",
+  "clingen": "genetic_literature",
+  "crispr_screen": "affected_pathway"
+ },
+ "variants": {
+  "documented_weights": {
+   "kind_scores": 894,
+   "equal_within_1e-9": 488,
+   "largest_error": 0.7992610710270498,
+   "proteins": 275,
+   "lines_that_differ": 169,
+   "differences": [
+    {
+     "disease": "MONDO_0002050",
+     "protein": "DRD2",
+     "id": "ENSG00000149295",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "HTR2A",
+     "id": "ENSG00000102468",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "GRIN2A",
+     "id": "ENSG00000183454",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "SLC6A4",
+     "id": "ENSG00000108576",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "HTR1A",
+     "id": "ENSG00000178394",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "SLC6A3",
+     "id": "ENSG00000142319",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "SLC6A2",
+     "id": "ENSG00000103546",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "SCN11A",
+     "id": "ENSG00000168356",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "MAOA",
+     "id": "ENSG00000189221",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "SCN1A",
+     "id": "ENSG00000144285",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "DRD3",
+     "id": "ENSG00000151577",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0002050",
+     "protein": "DRD4",
+     "id": "ENSG00000069696",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "IL4R",
+     "id": "ENSG00000077238",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "TSLP",
+     "id": "ENSG00000145777",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "IL5",
+     "id": "ENSG00000113525",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "IL33",
+     "id": "ENSG00000137033",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "IL13",
+     "id": "ENSG00000169194",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "NR3C1",
+     "id": "ENSG00000113580",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "ADRB2",
+     "id": "ENSG00000169252",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "IGHE",
+     "id": "ENSG00000211891",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "CYSLTR1",
+     "id": "ENSG00000173198",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "PDE4A",
+     "id": "ENSG00000065989",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "ADRA2A",
+     "id": "ENSG00000150594",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0004979",
+     "protein": "IL33R",
+     "id": "ENSG00000115602",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "SCN1A",
+     "id": "ENSG00000144285",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "SCN2A",
+     "id": "ENSG00000136531",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "SCN8A",
+     "id": "ENSG00000196876",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "GABRG2",
+     "id": "ENSG00000113327",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "KCNQ2",
+     "id": "ENSG00000075043",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "SLC2A1",
+     "id": "ENSG00000117394",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "GABRA1",
+     "id": "ENSG00000022355",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "GRIN2A",
+     "id": "ENSG00000183454",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "CACNA1A",
+     "id": "ENSG00000141837",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "GABRB3",
+     "id": "ENSG00000166206",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "TPP1",
+     "id": "ENSG00000166340",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "CLN6",
+     "id": "ENSG00000128973",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "STXBP1",
+     "id": "ENSG00000136854",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "KCNT1",
+     "id": "ENSG00000107147",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "CDKL5",
+     "id": "ENSG00000008086",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "PCDH19",
+     "id": "ENSG00000165194",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "DEPDC5",
+     "id": "ENSG00000100150",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "PPT1",
+     "id": "ENSG00000131238",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "CLN8",
+     "id": "ENSG00000182372",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "WWOX",
+     "id": "ENSG00000186153",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "NHLRC1",
+     "id": "ENSG00000187566",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005027",
+     "protein": "PRRT2",
+     "id": "ENSG00000167371",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "KCNJ11",
+     "id": "ENSG00000187486",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "ABCC8",
+     "id": "ENSG00000006071",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "GCK",
+     "id": "ENSG00000106633",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "PPARG",
+     "id": "ENSG00000132170",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "HNF1A",
+     "id": "ENSG00000135100",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "HNF4A",
+     "id": "ENSG00000101076",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "HNF1B",
+     "id": "ENSG00000275410",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "INSR",
+     "id": "ENSG00000171105",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "GLP1R",
+     "id": "ENSG00000112164",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "WFS1",
+     "id": "ENSG00000109501",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "SLC2A2",
+     "id": "ENSG00000163581",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "PAX4",
+     "id": "ENSG00000106331",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "SLC30A8",
+     "id": "ENSG00000164756",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "AKT2",
+     "id": "ENSG00000105221",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "GPD2",
+     "id": "ENSG00000115159",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "GIPR",
+     "id": "ENSG00000010310",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "CDKAL1",
+     "id": "ENSG00000145996",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "TCF7L2",
+     "id": "ENSG00000148737",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "IRS1",
+     "id": "ENSG00000169047",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "GIGYF1",
+     "id": "ENSG00000146830",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005148",
+     "protein": "ENPP1",
+     "id": "ENSG00000197594",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "LRRK2",
+     "id": "ENSG00000188906",
+     "line_from_kinds": [
+      "genetic_association",
+      "affected_pathway",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "affected_pathway"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "ATP13A2",
+     "id": "ENSG00000159363",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "SNCA",
+     "id": "ENSG00000145335",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "PRKN",
+     "id": "ENSG00000185345",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "PINK1",
+     "id": "ENSG00000158828",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "PLA2G6",
+     "id": "ENSG00000184381",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "DNAJC6",
+     "id": "ENSG00000116675",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "PARK7",
+     "id": "ENSG00000116288",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "FBXO7",
+     "id": "ENSG00000100225",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "VPS35",
+     "id": "ENSG00000069329",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "GBA1",
+     "id": "ENSG00000177628",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "MAPT",
+     "id": "ENSG00000186868",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "PSAP",
+     "id": "ENSG00000197746",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "affected_pathway"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "affected_pathway"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "DRD2",
+     "id": "ENSG00000149295",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "DRD3",
+     "id": "ENSG00000151577",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "GRIN2B",
+     "id": "ENSG00000273079",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "COMT",
+     "id": "ENSG00000093010",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "GRIN2A",
+     "id": "ENSG00000183454",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "DRD1",
+     "id": "ENSG00000184845",
+     "line_from_kinds": [
+      "affected_pathway",
+      "literature"
+     ],
+     "line_from_sources": [
+      "affected_pathway"
+     ]
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "MAOB",
+     "id": "ENSG00000069535",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "DDC",
+     "id": "ENSG00000132437",
+     "line_from_kinds": [
+      "animal_model"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005180",
+     "protein": "ACHE",
+     "id": "ENSG00000087085",
+     "line_from_kinds": [
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005249",
+     "protein": "NR3C1",
+     "id": "ENSG00000113580",
+     "line_from_kinds": [
+      "animal_model"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0005249",
+     "protein": "CRP",
+     "id": "ENSG00000132693",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005249",
+     "protein": "CFTR",
+     "id": "ENSG00000001626",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0005249",
+     "protein": "TNFRSF1A",
+     "id": "ENSG00000067182",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "TYK2",
+     "id": "ENSG00000105397",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "IL6R",
+     "id": "ENSG00000160712",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "IL12B",
+     "id": "ENSG00000113302",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "JAK1",
+     "id": "ENSG00000162434",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "TRAF3IP2",
+     "id": "ENSG00000056972",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "TNF",
+     "id": "ENSG00000232810",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "PADI4",
+     "id": "ENSG00000159339",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "JAK2",
+     "id": "ENSG00000096968",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "PTPN22",
+     "id": "ENSG00000134242",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "MIF",
+     "id": "ENSG00000240972",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "NR3C1",
+     "id": "ENSG00000113580",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "IRF5",
+     "id": "ENSG00000128604",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "PTGS2",
+     "id": "ENSG00000073756",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "IL17A",
+     "id": "ENSG00000112115",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "IL23A",
+     "id": "ENSG00000110944",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "TLR7",
+     "id": "ENSG00000196664",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "JAK3",
+     "id": "ENSG00000105639",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "CD80",
+     "id": "ENSG00000121594",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "FCRL3",
+     "id": "ENSG00000160856",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "CD86",
+     "id": "ENSG00000114013",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "TLR9",
+     "id": "ENSG00000239732",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0008383",
+     "protein": "CTLA4",
+     "id": "ENSG00000163599",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0011996",
+     "protein": "ABL1",
+     "id": "ENSG00000097007",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0011996",
+     "protein": "KIT",
+     "id": "ENSG00000157404",
+     "line_from_kinds": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ],
+     "line_from_sources": [
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0011996",
+     "protein": "TET2",
+     "id": "ENSG00000168769",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0011996",
+     "protein": "FYN",
+     "id": "ENSG00000010810",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0011996",
+     "protein": "BLK",
+     "id": "ENSG00000136573",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "BMPR2",
+     "id": "ENSG00000204217",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "EIF2AK4",
+     "id": "ENSG00000128829",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "KCNK3",
+     "id": "ENSG00000171303",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "SMAD9",
+     "id": "ENSG00000120693",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "ATP13A3",
+     "id": "ENSG00000133657",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "CAV1",
+     "id": "ENSG00000105974",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "ACVRL1",
+     "id": "ENSG00000139567",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "TBX4",
+     "id": "ENSG00000121075",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "SOX17",
+     "id": "ENSG00000164736",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "EDNRB",
+     "id": "ENSG00000136160",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "ENG",
+     "id": "ENSG00000106991",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "GDF2",
+     "id": "ENSG00000263761",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "PDE5A",
+     "id": "ENSG00000138735",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "GUCY1A1",
+     "id": "ENSG00000164116",
+     "line_from_kinds": [
+      "animal_model"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "INHBA",
+     "id": "ENSG00000122641",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "PAH",
+     "id": "ENSG00000171759",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "KDR",
+     "id": "ENSG00000128052",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0015924",
+     "protein": "ABCC8",
+     "id": "ENSG00000006071",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "DNMT3A",
+     "id": "ENSG00000119772",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "affected_pathway"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "CEBPA",
+     "id": "ENSG00000245848",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "FLT3",
+     "id": "ENSG00000122025",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "IDH1",
+     "id": "ENSG00000138413",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "affected_pathway"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "TET2",
+     "id": "ENSG00000168769",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "SRSF2",
+     "id": "ENSG00000161547",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "affected_pathway"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "RUNX1",
+     "id": "ENSG00000159216",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "KIT",
+     "id": "ENSG00000157404",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "ASXL1",
+     "id": "ENSG00000171456",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "GATA2",
+     "id": "ENSG00000179348",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "KRAS",
+     "id": "ENSG00000133703",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "NRAS",
+     "id": "ENSG00000213281",
+     "line_from_kinds": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ],
+     "line_from_sources": [
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "IDH2",
+     "id": "ENSG00000182054",
+     "line_from_kinds": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ],
+     "line_from_sources": [
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "TP53",
+     "id": "ENSG00000141510",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "JAK2",
+     "id": "ENSG00000096968",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "DDX41",
+     "id": "ENSG00000183258",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "TERT",
+     "id": "ENSG00000164362",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "NPM1",
+     "id": "ENSG00000181163",
+     "line_from_kinds": [
+      "somatic_mutation",
+      "animal_model",
+      "affected_pathway"
+     ],
+     "line_from_sources": [
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "GATA1",
+     "id": "ENSG00000102145",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "PTPN11",
+     "id": "ENSG00000179295",
+     "line_from_kinds": [
+      "somatic_mutation",
+      "literature"
+     ],
+     "line_from_sources": [
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "RARA",
+     "id": "ENSG00000131759",
+     "line_from_kinds": [
+      "somatic_mutation",
+      "literature"
+     ],
+     "line_from_sources": [
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "SETBP1",
+     "id": "ENSG00000152217",
+     "line_from_kinds": [
+      "genetic_association",
+      "somatic_mutation",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association",
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "PDGFRA",
+     "id": "ENSG00000134853",
+     "line_from_kinds": [
+      "somatic_mutation",
+      "literature"
+     ],
+     "line_from_sources": [
+      "somatic_mutation"
+     ]
+    },
+    {
+     "disease": "MONDO_0018874",
+     "protein": "NSD1",
+     "id": "ENSG00000165671",
+     "line_from_kinds": [
+      "genetic_association",
+      "literature"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0018912",
+     "protein": "ARMC5",
+     "id": "ENSG00000140691",
+     "line_from_kinds": [
+      "genetic_association",
+      "animal_model"
+     ],
+     "line_from_sources": [
+      "genetic_association"
+     ]
+    },
+    {
+     "disease": "MONDO_0018912",
+     "protein": "CYP11B1",
+     "id": "ENSG00000160882",
+     "line_from_kinds": [
+      "animal_model"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0018912",
+     "protein": "NR3C1",
+     "id": "ENSG00000113580",
+     "line_from_kinds": [
+      "animal_model"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0018912",
+     "protein": "CYP11A1",
+     "id": "ENSG00000140459",
+     "line_from_kinds": [
+      "animal_model"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0018912",
+     "protein": "CYP11B2",
+     "id": "ENSG00000179142",
+     "line_from_kinds": [
+      "animal_model"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0018912",
+     "protein": "POMC",
+     "id": "ENSG00000115138",
+     "line_from_kinds": [
+      "animal_model",
+      "literature"
+     ],
+     "line_from_sources": []
+    },
+    {
+     "disease": "MONDO_0018912",
+     "protein": "GH1",
+     "id": "ENSG00000259384",
+     "line_from_kinds": [
+      "literature"
+     ],
+     "line_from_sources": []
+    }
+   ]
+  },
+  "no_weights": {
+   "kind_scores": 894,
+   "equal_within_1e-9": 894,
+   "largest_error": 2.220446049250313e-16,
+   "proteins": 275,
+   "lines_that_differ": 0,
+   "differences": []
+  }
+ }
+}
