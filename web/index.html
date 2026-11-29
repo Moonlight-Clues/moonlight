@@ -705,7 +705,7 @@ body.registering>:not(.register){display:none!important}
       <!-- Ticket T11. A picture of a trial row. No link and no address. -->
       <div class="guide-trial">
         <ul class="studies">
-          <li><span class="study-row"><span class="sr1"><span class="nct">NCT number</span><span class="phase-t">Phase 3</span></span><span class="sr2">Finished 2016 · Was tested</span></span></li>
+          <li><span class="study-row"><span class="sr1"><span class="nct">NCT number</span><span class="phase-t">Phase 3 · Started 2012</span></span><span class="sr2">Finished 2016 · Was tested</span></span></li>
         </ul>
       </div>
       <p class="guide-trial-line">Each row is one trial on ClinicalTrials.gov. Tap it to open the trial.</p>
@@ -1140,7 +1140,7 @@ body.registering>:not(.register){display:none!important}
 
   /* ---- Ticket R3. "Recruiting now" ----
      The API's "recruiting" key is null, or {checked, total, countries: [{name, count}],
-     trials: [{nct_id, title, phases, countries, url}]}. The panel shows only when it is not
+     trials: [{nct_id, title, phases, countries, url, start_year}]}. The panel shows only when it is not
      null and total is at least 1. The country and the open list live in these variables
      and nowhere else: not in the address, not in storage, not sent to analytics. */
   let currentTab = FIRST_TAB;
@@ -1201,7 +1201,7 @@ body.registering>:not(.register){display:none!important}
     nct.className = "r-nct";
     nct.textContent = item.nct_id;
     top.append(nct);
-    const phase = studyPhaseWords(item.phases);
+    const phase = phaseAndStarted(item.phases, item.start_year);
     if (phase) {
       const stage = document.createElement("span");
       stage.className = "r-phase";
@@ -1934,6 +1934,14 @@ body.registering>:not(.register){display:none!important}
     return found.map(item => (item.early ? "Early " : "") + "Phase " + item.number).join(" / ");
   }
 
+  /* Ticket 3.40. The phase text of a trial row: "Phase 3 \u00b7 Started 2024". The year is what the API
+     sent as start_year and nothing else: no year sent, nothing shown, never a guess. */
+  function phaseAndStarted(tokens, year) {
+    const parts = [studyPhaseWords(tokens)];
+    if (Number.isInteger(year)) parts.push("Started " + year);
+    return parts.filter(Boolean).join(" \u00b7 ");
+  }
+
   function studyRow(trial) {
     const item = document.createElement("li");
     const link = document.createElement(trial.url ? "a" : "span");  // no address sent: a plain row, never a made-up link
@@ -1945,7 +1953,7 @@ body.registering>:not(.register){display:none!important}
     number.className = "nct";
     number.textContent = trial.nct_id;
     top.append(number);
-    const phase = studyPhaseWords(trial.phases);
+    const phase = phaseAndStarted(trial.phases, trial.start_year);
     if (phase) {
       const stage = document.createElement("span");
       stage.className = "phase-t";

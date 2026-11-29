@@ -26,7 +26,9 @@ MAIN 5, 26 Nov). Ties go to the higher NCT number, so the order never changes
 between two asks.
 
 Each trial is what moonlight/ctgov.py reads (ticket T1): nct_id, status, end,
-phases, role; and (ticket T4) "url", its page on ClinicalTrials.gov. A card
+phases, role; and (ticket T4) "url", its page on ClinicalTrials.gov. Ticket
+3.40: and "start_year", the year of studies.start_date by the rule above, or
+None when that rule gives no date (on a recruiting_for item too). A card
 also gets "studies_url", the register's search for the card's medicine and
 the page's disease, for the page's "All [N] trials" link. The page holds no
 address of its own: it uses these. The role is read for the card's medicine, trying its name and
@@ -178,7 +180,7 @@ class Trials:
             for nct in order[:max(limit, 0)]:
                 trial = self._read(nct, names)
                 if trial is not None:
-                    shown.append(_plain(trial))
+                    shown.append({**_plain(trial), "start_year": _year(dated[nct])})
         return _Found(shown, len(starts), newest)
 
     def for_cards(self, cards: Sequence[Tuple[Iterable[str], Sequence[str]]],
@@ -241,7 +243,8 @@ class Trials:
                     "title": (section.get("identificationModule") or {}).get("briefTitle"),
                     "phases": list(trial.phases) if trial is not None else [],
                     "countries": list(json.loads(countries)),
-                    "url": study_url(shown) + CONTACTS_ANCHOR}))
+                    "url": study_url(shown) + CONTACTS_ANCHOR,
+                    "start_year": _year(start_key(start, today))}))
         # The same two stable sorts as for_card.
         items.sort(key=lambda item: item[0], reverse=True)
         items.sort(key=lambda item: (item[1] is None, -item[1].toordinal() if item[1] else 0))
@@ -296,6 +299,12 @@ def condition_search_url(disease_name: str) -> str:
     counted, so the link is that search."""
     return (SEARCH_URL + "?cond=" + urllib.parse.quote(disease_name or "", safe="")
             + "&term=" + urllib.parse.quote(DISEASE_FILTER, safe=""))
+
+
+def _year(day: Optional[datetime.date]) -> Optional[int]:
+    """Ticket 3.40. The year a trial started, from start_key's answer and
+    from nothing else; None when start_key gives no date. Never a guess."""
+    return day.year if day is not None else None
 
 
 def _plain(trial: ctgov.Trial) -> dict:

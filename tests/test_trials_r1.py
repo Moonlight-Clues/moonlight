@@ -39,7 +39,7 @@ TODAY = datetime.date(2026, 11, 27)
 
 PAH = "MONDO_0015924"
 PSC = "MONDO_0018646"
-ITEM_KEYS = {"nct_id", "title", "phases", "countries", "url"}
+ITEM_KEYS = {"nct_id", "title", "phases", "countries", "url", "start_year"}  # ticket 3.40: + start_year
 
 
 def _builder():
@@ -237,7 +237,8 @@ def test_recruiting_for_items_filter_and_order(tmp_path):
     first = found[2]
     assert first == {"nct_id": "NCT00000001", "title": "A study NCT00000001",
                      "phases": ["PHASE1", "PHASE2"], "countries": ["Canada", "United States"],
-                     "url": "https://clinicaltrials.gov/study/NCT00000001#contacts-and-locations"}
+                     "url": "https://clinicaltrials.gov/study/NCT00000001#contacts-and-locations",
+                     "start_year": 2019}  # ticket 3.40
     assert all(set(item) == ITEM_KEYS for item in found)
     json.dumps(found)
 
