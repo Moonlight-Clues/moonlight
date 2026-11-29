@@ -1,0 +1,95 @@
+{
+ "proteins": [
+  {
+   "disease": "MONDO_0011996",
+   "protein": "ENSG00000097007"
+  },
+  {
+   "disease": "MONDO_0011996",
+   "protein": "ENSG00000157404"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "protein": "ENSG00000159339"
+  }
+ ],
+ "datasources_tried": [
+  "cancer_gene_census",
+  "eva_somatic",
+  "uniprot_literature",
+  "cancer_biomarkers",
+  "eva",
+  "clinical_precedence",
+  "gwas_credible_sets",
+  "impc",
+  "expression_atlas",
+  "europepmc"
+ ],
+ "values_tried": [
+  0.2,
+  0.5,
+  1.0
+ ],
+ "best": [
+  {
+   "summed_error": 0.0005197466612469892,
+   "weights": {
+    "cancer_gene_census": 1.0,
+    "eva_somatic": 1.0,
+    "uniprot_literature": 1.0,
+    "cancer_biomarkers": 0.5,
+    "eva": 1.0,
+    "clinical_precedence": 1.0,
+    "gwas_credible_sets": 1.0,
+    "impc": 0.2,
+    "expression_atlas": 0.2,
+    "europepmc": 0.2
+   }
+  },
+  {
+   "summed_error": 0.0014715646480918387,
+   "weights": {
+    "cancer_gene_census": 1.0,
+    "eva_somatic": 1.0,
+    "uniprot_literature": 1.0,
+    "cancer_biomarkers": 0.5,
+    "eva": 1.0,
+    "clinical_precedence": 1.0,
+    "gwas_credible_sets": 1.0,
+    "impc": 0.2,
+    "expression_atlas": 0.5,
+    "europepmc": 0.2
+   }
+  },
+  {
+   "summed_error": 0.0033053254509246566,
+   "weights": {
+    "cancer_gene_census": 1.0,
+    "eva_somatic": 1.0,
+    "uniprot_literature": 1.0,
+    "cancer_biomarkers": 0.5,
+    "eva": 1.0,
+    "clinical_precedence": 1.0,
+    "gwas_credible_sets": 1.0,
+    "impc": 0.2,
+    "expression_atlas": 1.0,
+    "europepmc": 0.2
+   }
+  },
+  {
+   "summed_error": 0.006094211003924599,
+   "weights": {
+    "cancer_gene_census": 1.0,
+    "eva_somatic": 0.5,
+    "uniprot_literature": 1.0,
+    "cancer_biomarkers": 0.5,
+    "eva": 1.0,
+    "clinical_precedence": 1.0,
+    "gwas_credible_sets": 1.0,
+    "impc": 0.2,
+    "expression_atlas": 0.2,
+    "europepmc": 0.2
+   }
+  }
+ ]
+}

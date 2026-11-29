@@ -1,0 +1,45 @@
+{
+ "database_bytes": 143683584,
+ "database_gzip_bytes": 41163362,
+ "rows": {
+  "meta": 1,
+  "disease": 45896,
+  "top_target": 488436,
+  "top_target_kind": 639866,
+  "target": 16882,
+  "drug": 12049,
+  "drug_warning": 2869,
+  "moa": 7223,
+  "report": 171539,
+  "indication": 86451,
+  "indication_report": 321785,
+  "target_drug": 13170,
+  "target_drug_report": 788465
+ },
+ "bytes_per_table_and_index": {
+  "disease": 18333696,
+  "drug": 647168,
+  "drug_warning": 102400,
+  "indication": 3723264,
+  "indication_report": 4677632,
+  "meta": 4096,
+  "moa": 499712,
+  "report": 14692352,
+  "sqlite_autoindex_disease_1": 929792,
+  "sqlite_autoindex_drug_1": 253952,
+  "sqlite_autoindex_meta_1": 4096,
+  "sqlite_autoindex_target_1": 393216,
+  "sqlite_autoindex_top_target_1": 11407360,
+  "sqlite_schema": 4096,
+  "target": 14041088,
+  "target_drug": 483328,
+  "target_drug_report": 10993664,
+  "top_target": 23265280,
+  "top_target_kind": 39227392
+ },
+ "associations_in_indirect_overall": 17459960,
+ "repo_files_bytes": {
+  "trials.sqlite": 49065984,
+  "disease_search.sqlite": 90112
+ }
+}

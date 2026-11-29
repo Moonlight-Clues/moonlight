@@ -1,0 +1,7076 @@
+{
+ "disease": {
+  "id": "MONDO_0011996",
+  "name": "chronic myeloid leukemia"
+ },
+ "about_disease": {
+  "description": "A chronic myeloproliferative neoplasm characterized by the expression of the BCR-ABL1 fusion gene. It presents with neutrophilic leukocytosis. It can appear at any age, but it mostly affects middle aged and older individuals. Patients usually present with fatigue, weight loss, anemia, night sweats, and splenomegaly. If untreated, it follows a biphasic or triphasic natural course; an initial indolent chronic phase which is followed by an accelerated phase, a blast phase, or both. Allogeneic stem cell transplantation and tyrosine kinase inhibitors delay disease progression and prolong overall survival.",
+  "source": "Open Targets",
+  "also_called": [
+   "BCR-ABL Positive chronic myelogenous leukaemia",
+   "BCR-ABL Positive chronic myelogenous leukemia",
+   "CML",
+   "CML - chronic myelogenous leukaemia",
+   "CML - chronic myelogenous leukemia",
+   "chronic granulocytic leukemia",
+   "chronic myelocytic leukaemia",
+   "chronic myelocytic leukemia",
+   "chronic myelogenous leukaemia (CML)",
+   "chronic myelogenous leukemia",
+   "chronic myelogenous leukemia (CML)",
+   "chronic myelogenous leukemia, BCR-ABL1 Positive",
+   "chronic myelogenous leukemias",
+   "hematopoeitic - chronic myelocytic leukaemia (CML)",
+   "hematopoeitic - chronic myelocytic leukemia (CML)",
+   "leukimia, chronic myeloid",
+   "myeloid leukemia, chronic"
+  ]
+ },
+ "rule_text": "Ordered by how strongly the proteins are linked to the disease. Pieces of the same machine count once. If a medicine acts on different machines, the scores are added. Ties: more reports first, then alphabetical. Being first on the list does not mean best.",
+ "approved": [
+  {
+   "id": "CHEMBL4208229",
+   "medicine": "Asciminib",
+   "forms": [
+    "Asciminib",
+    "Asciminib Hydrochloride"
+   ],
+   "proteins": [
+    {
+     "symbol": "ABL1",
+     "points": 84,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "BCR",
+     "points": 83,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    }
+   ],
+   "reports": 78,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/scemblix",
+   "first_approved": {
+    "year": 2021,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215358"
+   }
+  },
+  {
+   "id": "CHEMBL288441",
+   "medicine": "Bosutinib",
+   "forms": [
+    "Bosutinib",
+    "Bosutinib Monohydrate"
+   ],
+   "proteins": [
+    {
+     "symbol": "ABL1",
+     "points": 84,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "BCR",
+     "points": 83,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "LYN",
+     "points": 60,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "SRC",
+     "points": 59,
+     "direction": "down",
+     "machine": 3,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "HCK",
+     "points": 59,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 251,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=adc84ad5-a04d-4fee-9ba8-91f7abd928e3",
+   "first_approved": {
+    "year": 2012,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203341"
+   }
+  },
+  {
+   "id": "CHEMBL820",
+   "medicine": "Busulfan",
+   "forms": [
+    "Busulfan"
+   ],
+   "proteins": [],
+   "reports": 35,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03dc50f9-c7bd-4c0c-8bbb-c1216ec90c95",
+   "first_approved": {
+    "year": 1954,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009386"
+   }
+  },
+  {
+   "id": "CHEMBL1421",
+   "medicine": "Dasatinib Anhydrous",
+   "forms": [
+    "Dasatinib Anhydrous",
+    "Dasatinib"
+   ],
+   "proteins": [
+    {
+     "symbol": "ABL1",
+     "points": 84,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "BCR",
+     "points": 83,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 3,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "FYN",
+     "points": 60,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "LYN",
+     "points": 60,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "BLK",
+     "points": 60,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "SRC",
+     "points": 59,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "HCK",
+     "points": 59,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "FGR",
+     "points": 58,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "YES1",
+     "points": 58,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "EPHA2",
+     "points": 58,
+     "direction": "down",
+     "machine": 5,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "LCK",
+     "points": 58,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "FRK",
+     "points": 58,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "SRMS",
+     "points": 58,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": true
+    }
+   ],
+   "reports": 3743,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e7f054c-7a27-4192-bd1c-6115d8be858f",
+   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region.",
+   "first_approved": {
+    "year": 2006,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021986"
+   }
+  },
+  {
+   "id": "CHEMBL467",
+   "medicine": "Hydroxyurea",
+   "forms": [
+    "Hydroxyurea"
+   ],
+   "proteins": [
+    {
+     "symbol": "RRM2",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "RRM1",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "RRM2B",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    }
+   ],
+   "reports": 552,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=050bd2a2-a125-721a-e366-255c5466f018",
+   "first_approved": {
+    "year": 1967,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016295"
+   }
+  },
+  {
+   "id": "CHEMBL941",
+   "medicine": "Imatinib",
+   "forms": [
+    "Imatinib",
+    "Imatinib Mesylate"
+   ],
+   "proteins": [
+    {
+     "symbol": "ABL1",
+     "points": 84,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "BCR",
+     "points": 83,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 3,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 2040,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e9927ab-771e-4c2d-881e-7031c40bf205",
+   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region.",
+   "first_approved": {
+    "year": 2001,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021335"
+   }
+  },
+  {
+   "id": "CHEMBL1201558",
+   "medicine": "Interferon ALFA-2B",
+   "forms": [
+    "Interferon ALFA-2B"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true
+    }
+   ],
+   "reports": 612,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/introna",
+   "proof_note": "The database lists this as approved, but gives no regulator record for it.",
+   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region.",
+   "first_approved": {
+    "year": 1986,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=103132"
+   }
+  },
+  {
+   "id": "CHEMBL255863",
+   "medicine": "Nilotinib",
+   "forms": [
+    "Nilotinib",
+    "Nilotinib Hydrochloride Monohydrate"
+   ],
+   "proteins": [
+    {
+     "symbol": "ABL1",
+     "points": 84,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "BCR",
+     "points": 83,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    }
+   ],
+   "reports": 366,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/tasigna",
+   "first_approved": {
+    "year": 2007,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022068"
+   }
+  },
+  {
+   "id": "CHEMBL1171837",
+   "medicine": "Ponatinib",
+   "forms": [
+    "Ponatinib",
+    "Ponatinib Hydrochloride"
+   ],
+   "proteins": [
+    {
+     "symbol": "ABL1",
+     "points": 84,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    },
+    {
+     "symbol": "BCR",
+     "points": 83,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true
+    }
+   ],
+   "reports": 152,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=16d804b6-4957-43ee-b18c-3b36ec37c5ac",
+   "first_approved": {
+    "year": 2012,
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203469"
+   }
+  }
+ ],
+ "being_studied": [
+  {
+   "id": "CHEMBL1336",
+   "medicine": "Sorafenib",
+   "forms": [
+    "Sorafenib",
+    "Sorafenib Tosylate"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 1334,
+   "source": "https://clinicaltrials.gov/study/NCT00661180",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00217646",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00217646"
+    },
+    {
+     "nct_id": "NCT00131989",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00131989"
+    },
+    {
+     "nct_id": "NCT00661180",
+     "status": "Finished 2005",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00661180"
+    }
+   ],
+   "study_total": 3,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Sorafenib"
+  },
+  {
+   "id": "CHEMBL608533",
+   "medicine": "Midostaurin",
+   "forms": [
+    "Midostaurin"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 104,
+   "source": "https://clinicaltrials.gov/study/NCT02115295",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02115295",
+     "status": "Recruiting",
+     "end": "Expected to end 2030",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02115295"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Midostaurin"
+  },
+  {
+   "id": "CHEMBL3545413",
+   "medicine": "Flumatinib",
+   "forms": [
+    "Flumatinib"
+   ],
+   "proteins": [
+    {
+     "symbol": "ABL1",
+     "points": 84,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ]
+    }
+   ],
+   "reports": 9,
+   "source": "https://clinicaltrials.gov/study/NCT02204644",
+   "trial_phase": "Phase 3",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT06530810",
+     "status": "Not yet recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT06530810"
+    },
+    {
+     "nct_id": "NCT05433532",
+     "status": "Finished 2024",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT05433532"
+    },
+    {
+     "nct_id": "NCT02204644",
+     "status": "Finished 2017",
+     "end": "",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02204644"
+    }
+   ],
+   "study_total": 5,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Flumatinib"
+  },
+  {
+   "id": "CHEMBL1201560",
+   "medicine": "Peginterferon ALFA-2A",
+   "forms": [
+    "Peginterferon ALFA-2A"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 900,
+   "source": "https://clinicaltrials.gov/study/NCT00050531",
+   "trial_phase": "Phase 3",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02381379",
+     "status": "Status unknown",
+     "end": "Expected to end 2021",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02381379"
+    },
+    {
+     "nct_id": "NCT01725204",
+     "status": "Finished 2016",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01725204"
+    },
+    {
+     "nct_id": "NCT01294618",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01294618"
+    }
+   ],
+   "study_total": 10,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Peginterferon%20ALFA-2A"
+  },
+  {
+   "id": "CHEMBL1201561",
+   "medicine": "Peginterferon ALFA-2B",
+   "forms": [
+    "Peginterferon ALFA-2B"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 536,
+   "source": "https://clinicaltrials.gov/study/NCT00037882",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02001818",
+     "status": "Finished 2022",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02001818"
+    },
+    {
+     "nct_id": "NCT01872442",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01872442"
+    },
+    {
+     "nct_id": "NCT00415857",
+     "status": "Stopped early",
+     "end": "Ended 2013",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00415857"
+    }
+   ],
+   "study_total": 6,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Peginterferon%20ALFA-2B"
+  },
+  {
+   "id": "CHEMBL2108508",
+   "medicine": "Interferon ALFA-2A",
+   "forms": [
+    "Interferon ALFA-2A"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 306,
+   "source": "https://clinicaltrials.gov/study/NCT02201459",
+   "trial_phase": "Phase 3",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02201459",
+     "status": "Finished 2022",
+     "end": "",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02201459"
+    },
+    {
+     "nct_id": "NCT01392170",
+     "status": "Stopped early",
+     "end": "Ended 2014",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01392170"
+    },
+    {
+     "nct_id": "NCT01294618",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01294618"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Interferon%20ALFA-2A"
+  },
+  {
+   "id": "CHEMBL4297819",
+   "medicine": "Ropeginterferon ALFA-2B",
+   "forms": [
+    "Ropeginterferon ALFA-2B"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 192,
+   "source": "https://clinicaltrials.gov/study/NCT00037882",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT07269470",
+     "status": "Recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT07269470"
+    },
+    {
+     "nct_id": "NCT03831776",
+     "status": "Finished 2024",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT03831776"
+    },
+    {
+     "nct_id": "NCT01227356",
+     "status": "Finished 2009",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01227356"
+    }
+   ],
+   "study_total": 5,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Ropeginterferon%20ALFA-2B"
+  },
+  {
+   "id": "CHEMBL888",
+   "medicine": "Gemcitabine",
+   "forms": [
+    "Gemcitabine",
+    "Gemcitabine Hydrochloride"
+   ],
+   "proteins": [
+    {
+     "symbol": "RRM2",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM1",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM2B",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Plays a pivotal role in cell survival by repairing damaged DNA in a p53/TP53-dependent manner."
+    }
+   ],
+   "reports": 8454,
+   "source": "https://clinicaltrials.gov/study/NCT00003727",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003727",
+     "status": "Finished 2008",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00003727"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Gemcitabine"
+  },
+  {
+   "id": "CHEMBL1096882",
+   "medicine": "Fludarabine Phosphate",
+   "forms": [
+    "Fludarabine Phosphate"
+   ],
+   "proteins": [
+    {
+     "symbol": "RRM2",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM1",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM2B",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Plays a pivotal role in cell survival by repairing damaged DNA in a p53/TP53-dependent manner."
+    }
+   ],
+   "reports": 897,
+   "source": "https://clinicaltrials.gov/study/NCT00002833",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT06904066",
+     "status": "Recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT06904066"
+    },
+    {
+     "nct_id": "NCT02861417",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02861417"
+    },
+    {
+     "nct_id": "NCT01690520",
+     "status": "Finished 2020",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01690520"
+    }
+   ],
+   "study_total": 18,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Fludarabine%20Phosphate"
+  },
+  {
+   "id": "CHEMBL1750",
+   "medicine": "Clofarabine",
+   "forms": [
+    "Clofarabine"
+   ],
+   "proteins": [
+    {
+     "symbol": "RRM2",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM1",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM2B",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Plays a pivotal role in cell survival by repairing damaged DNA in a p53/TP53-dependent manner."
+    }
+   ],
+   "reports": 510,
+   "source": "https://clinicaltrials.gov/study/NCT00067028",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00697671",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00697671"
+    },
+    {
+     "nct_id": "NCT00469014",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00469014"
+    },
+    {
+     "nct_id": "NCT00293410",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00293410"
+    }
+   ],
+   "study_total": 5,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Clofarabine"
+  },
+  {
+   "id": "CHEMBL1201567",
+   "medicine": "Filgrastim",
+   "forms": [
+    "Filgrastim"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 869,
+   "source": "https://clinicaltrials.gov/study/NCT00002789",
+   "trial_phase": "Phase 3",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT07604233",
+     "status": "Not yet recruiting",
+     "end": "Expected to end 2033",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT07604233"
+    },
+    {
+     "nct_id": "NCT01390402",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01390402"
+    },
+    {
+     "nct_id": "NCT01297543",
+     "status": "Finished 2015",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01297543"
+    }
+   ],
+   "study_total": 28,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Filgrastim"
+  },
+  {
+   "id": "CHEMBL1201568",
+   "medicine": "Pegfilgrastim",
+   "forms": [
+    "Pegfilgrastim"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 419,
+   "source": "https://clinicaltrials.gov/study/NCT00001144",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01297543",
+     "status": "Finished 2015",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01297543"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    },
+    {
+     "nct_id": "NCT00446173",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2009",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00446173"
+    }
+   ],
+   "study_total": 6,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Pegfilgrastim"
+  },
+  {
+   "id": "CHEMBL2109128",
+   "medicine": "Lenograstim",
+   "forms": [
+    "Lenograstim"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 276,
+   "source": "https://clinicaltrials.gov/study/NCT00001144",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01297543",
+     "status": "Finished 2015",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01297543"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    },
+    {
+     "nct_id": "NCT00446173",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2009",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00446173"
+    }
+   ],
+   "study_total": 6,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Lenograstim"
+  },
+  {
+   "id": "CHEMBL2107881",
+   "medicine": "Regramostim",
+   "forms": [
+    "Regramostim"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 246,
+   "source": "https://clinicaltrials.gov/study/NCT00267085",
+   "trial_phase": "Phase 2",
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00446173",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2009",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00446173"
+    },
+    {
+     "nct_id": "NCT00415857",
+     "status": "Stopped early",
+     "end": "Ended 2013",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00415857"
+    },
+    {
+     "nct_id": "NCT00270452",
+     "status": "Finished 2007",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00270452"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Regramostim"
+  }
+ ],
+ "new_clues": [
+  {
+   "id": "CHEMBL1946170",
+   "medicine": "Regorafenib",
+   "forms": [
+    "Regorafenib"
+   ],
+   "proteins": [
+    {
+     "symbol": "ABL1",
+     "points": 84,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "genetic_association",
+      "somatic_mutation",
+      "animal_model"
+     ]
+    },
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 3,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "EPHA2",
+     "points": 58,
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": false,
+     "function": "Receptor tyrosine kinase which binds promiscuously membrane-bound ephrin-A family ligands residing on adjacent cells, leading to contact-dependent bidirectional signaling into neighboring cells."
+    },
+    {
+     "symbol": "FRK",
+     "points": 58,
+     "direction": "down",
+     "machine": 5,
+     "piece_of_machine": false,
+     "function": "Non-receptor tyrosine-protein kinase that negatively regulates cell proliferation."
+    }
+   ],
+   "reports": 1420,
+   "source": "https://clinicaltrials.gov/study/NCT02287025",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL477772",
+   "medicine": "Pazopanib",
+   "forms": [
+    "Pazopanib",
+    "Pazopanib Hydrochloride"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "LCK",
+     "points": 58,
+     "direction": "down",
+     "machine": 3,
+     "piece_of_machine": false,
+     "function": "Non-receptor tyrosine-protein kinase that plays an essential role in the selection and maturation of developing T-cells in the thymus and in the function of mature T-cells."
+    }
+   ],
+   "reports": 780,
+   "source": "https://clinicaltrials.gov/study/NCT01205230",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL535",
+   "medicine": "Sunitinib",
+   "forms": [
+    "Sunitinib",
+    "Sunitinib Malate"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 882,
+   "source": "https://clinicaltrials.gov/study/NCT00930345",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL4303201",
+   "medicine": "Catequentinib",
+   "forms": [
+    "Catequentinib"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 726,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0G2CG",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL491473",
+   "medicine": "Cediranib",
+   "forms": [
+    "Cediranib"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 136,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=L01EK02",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL1908391",
+   "medicine": "Masitinib",
+   "forms": [
+    "Masitinib"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 88,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL1289494",
+   "medicine": "Tivozanib",
+   "forms": [
+    "Tivozanib",
+    "Tivozanib Hydrochloride"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 80,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0W7JZ",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL24828",
+   "medicine": "Vandetanib",
+   "forms": [
+    "Vandetanib"
+   ],
+   "proteins": [
+    {
+     "symbol": "SRC",
+     "points": 59,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "EPHA2",
+     "points": 58,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false,
+     "function": "Receptor tyrosine kinase which binds promiscuously membrane-bound ephrin-A family ligands residing on adjacent cells, leading to contact-dependent bidirectional signaling into neighboring cells."
+    }
+   ],
+   "reports": 220,
+   "source": "https://clinicaltrials.gov/study/NCT01496313",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL3813873",
+   "medicine": "Pexidartinib",
+   "forms": [
+    "Pexidartinib",
+    "Pexidartinib Hydrochloride"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    }
+   ],
+   "reports": 30,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=24c5a6f1-b640-4d14-b44b-dd293ed002b1",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL4204794",
+   "medicine": "Avapritinib",
+   "forms": [
+    "Avapritinib"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    }
+   ],
+   "reports": 28,
+   "source": "https://clinicaltrials.gov/study/NCT04825574",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL4216467",
+   "medicine": "Ripretinib",
+   "forms": [
+    "Ripretinib"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "evidence": [
+      "somatic_mutation",
+      "affected_pathway",
+      "literature"
+     ]
+    }
+   ],
+   "reports": 16,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D09AAK",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL502835",
+   "medicine": "Nintedanib",
+   "forms": [
+    "Nintedanib",
+    "Nintedanib Esylate"
+   ],
+   "proteins": [
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 163,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL1201556",
+   "medicine": "Becaplermin",
+   "forms": [
+    "Becaplermin"
+   ],
+   "proteins": [
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "opposite_way": "Opposite way to the approved medicines for this disease."
+    }
+   ],
+   "reports": 21,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/regranex",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL571546",
+   "medicine": "Tirbanibulin",
+   "forms": [
+    "Tirbanibulin"
+   ],
+   "proteins": [
+    {
+     "symbol": "SRC",
+     "points": 59,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 28,
+   "source": "https://clinicaltrials.gov/study/NCT05741294",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL1201562",
+   "medicine": "Interferon BETA-1A",
+   "forms": [
+    "Interferon BETA-1A"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 254,
+   "source": "https://clinicaltrials.gov/study/NCT00037115",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL1201563",
+   "medicine": "Interferon BETA-1B",
+   "forms": [
+    "Interferon BETA-1B"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 136,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/extavia",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL2108677",
+   "medicine": "Peginterferon BETA-1A",
+   "forms": [
+    "Peginterferon BETA-1A"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 32,
+   "source": "https://clinicaltrials.gov/study/NCT02234869",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL1201557",
+   "medicine": "Interferon ALFACON-1",
+   "forms": [
+    "Interferon ALFACON-1"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 24,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/infergen",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL2107842",
+   "medicine": "Albinterferon ALFA-2B",
+   "forms": [
+    "Albinterferon ALFA-2B"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 22,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=L03AB12",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL2109047",
+   "medicine": "Interferon ALFA-N3",
+   "forms": [
+    "Interferon ALFA-N3"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR2",
+     "points": 53,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR1, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    },
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 12,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D07CMM",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL2364653",
+   "medicine": "Anifrolumab",
+   "forms": [
+    "Anifrolumab"
+   ],
+   "proteins": [
+    {
+     "symbol": "IFNAR1",
+     "points": 52,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "function": "Together with IFNAR2, forms the heterodimeric receptor for type I interferons (including interferons alpha, beta, epsilon, omega and kappa)."
+    }
+   ],
+   "reports": 34,
+   "source": "https://clinicaltrials.gov/study/NCT06594068",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL3544910",
+   "medicine": "Motexafin Gadolinium",
+   "forms": [
+    "Motexafin Gadolinium"
+   ],
+   "proteins": [
+    {
+     "symbol": "RRM2",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM1",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM2B",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Plays a pivotal role in cell survival by repairing damaged DNA in a p53/TP53-dependent manner."
+    }
+   ],
+   "reports": 96,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D05BJD",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL1200983",
+   "medicine": "Gallium Nitrate",
+   "forms": [
+    "Gallium Nitrate"
+   ],
+   "proteins": [
+    {
+     "symbol": "RRM2",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM1",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Provides the precursors necessary for DNA synthesis."
+    },
+    {
+     "symbol": "RRM2B",
+     "points": 51,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Plays a pivotal role in cell survival by repairing damaged DNA in a p53/TP53-dependent manner."
+    }
+   ],
+   "reports": 24,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0R4ZT",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL3833384",
+   "medicine": "Eflapegrastim",
+   "forms": [
+    "Eflapegrastim"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 9,
+   "source": "https://clinicaltrials.gov/study/NCT05949333",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL4297950",
+   "medicine": "Efbemalenograstim Alfa",
+   "forms": [
+    "Efbemalenograstim Alfa"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 6,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/ryzneuta",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL4594230",
+   "medicine": "Lipegfilgrastim",
+   "forms": [
+    "Lipegfilgrastim"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 5,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/lonquex",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL2108572",
+   "medicine": "Balugrastim",
+   "forms": [
+    "Balugrastim"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 3,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=L03AA15",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  },
+  {
+   "id": "CHEMBL4297800",
+   "medicine": "Pegteograstim",
+   "forms": [
+    "Pegteograstim"
+   ],
+   "proteins": [
+    {
+     "symbol": "CSF3R",
+     "points": 49,
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "function": "Receptor for granulocyte colony-stimulating factor (CSF3), essential for granulocytic maturation.",
+     "evidence": [
+      "somatic_mutation"
+     ]
+    }
+   ],
+   "reports": 2,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=L03AA17",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  }
+ ],
+ "left_out": {
+  "not_approved": 50,
+  "unclear_link": 0
+ },
+ "wider_group": [
+  {
+   "id": "CHEMBL3237547",
+   "medicine": "Cedazuridine",
+   "forms": [
+    "Cedazuridine"
+   ],
+   "proteins": [],
+   "reports": 4,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/inaqovi",
+   "label": "Not listed as approved for this exact disease. Approved for myeloid leukemia, a wider group the database puts this disease in."
+  },
+  {
+   "id": "CHEMBL1201129",
+   "medicine": "Decitabine",
+   "forms": [
+    "Decitabine"
+   ],
+   "proteins": [],
+   "reports": 11,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/dacogen",
+   "label": "Not listed as approved for this exact disease. Approved for myeloid leukemia, a wider group the database puts this disease in."
+  },
+  {
+   "id": "CHEMBL3301622",
+   "medicine": "Gilteritinib",
+   "forms": [
+    "Gilteritinib",
+    "Gilteritinib Fumarate"
+   ],
+   "proteins": [],
+   "reports": 4,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b5ff59aa-9c0d-49a8-9053-1f179b482383",
+   "label": "Not listed as approved for this exact disease. Approved for myeloid leukemia, a wider group the database puts this disease in."
+  },
+  {
+   "id": "CHEMBL576982",
+   "medicine": "Quizartinib",
+   "forms": [
+    "Quizartinib"
+   ],
+   "proteins": [
+    {
+     "symbol": "KIT",
+     "points": 71,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false
+    },
+    {
+     "symbol": "PDGFRB",
+     "points": 65,
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false
+    }
+   ],
+   "reports": 78,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vanflyta",
+   "label": "Not listed as approved for this exact disease. Approved for myeloid leukemia, a wider group the database puts this disease in."
+  }
+ ],
+ "more_in_trials": [
+  {
+   "id": "CHEMBL803",
+   "medicine": "Cytarabine",
+   "forms": [
+    "Cytarabine"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT07604233",
+     "status": "Not yet recruiting",
+     "end": "Expected to end 2033",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT07604233"
+    },
+    {
+     "nct_id": "NCT03589729",
+     "status": "Recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03589729"
+    },
+    {
+     "nct_id": "NCT02115295",
+     "status": "Recruiting",
+     "end": "Expected to end 2030",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02115295"
+    }
+   ],
+   "study_total": 39,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Cytarabine"
+  },
+  {
+   "id": "CHEMBL1568",
+   "medicine": "Fludarabine",
+   "forms": [
+    "Fludarabine"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT01366612",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT07604233",
+     "status": "Not yet recruiting",
+     "end": "Expected to end 2033",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT07604233"
+    },
+    {
+     "nct_id": "NCT06802315",
+     "status": "Recruiting",
+     "end": "Expected to end 2032",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT06802315"
+    },
+    {
+     "nct_id": "NCT05201183",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT05201183"
+    }
+   ],
+   "study_total": 33,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Fludarabine"
+  },
+  {
+   "id": "CHEMBL1117",
+   "medicine": "Idarubicin",
+   "forms": [
+    "Idarubicin"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002771",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT07604233",
+     "status": "Not yet recruiting",
+     "end": "Expected to end 2033",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT07604233"
+    },
+    {
+     "nct_id": "NCT03589729",
+     "status": "Recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03589729"
+    },
+    {
+     "nct_id": "NCT02115295",
+     "status": "Recruiting",
+     "end": "Expected to end 2030",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02115295"
+    }
+   ],
+   "study_total": 15,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Idarubicin"
+  },
+  {
+   "id": "CHEMBL3137309",
+   "medicine": "Venetoclax",
+   "forms": [
+    "Venetoclax"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT02115295",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT07604233",
+     "status": "Not yet recruiting",
+     "end": "Expected to end 2033",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT07604233"
+    },
+    {
+     "nct_id": "NCT06757855",
+     "status": "Recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT06757855"
+    },
+    {
+     "nct_id": "NCT05701215",
+     "status": "Finished 2026",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT05701215"
+    }
+   ],
+   "study_total": 8,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Venetoclax"
+  },
+  {
+   "id": "CHEMBL88",
+   "medicine": "Cyclophosphamide Anhydrous",
+   "forms": [
+    "Cyclophosphamide"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT06904066",
+     "status": "Recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT06904066"
+    },
+    {
+     "nct_id": "NCT06802315",
+     "status": "Recruiting",
+     "end": "Expected to end 2032",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT06802315"
+    },
+    {
+     "nct_id": "NCT04888741",
+     "status": "Recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT04888741"
+    }
+   ],
+   "study_total": 44,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Cyclophosphamide%20Anhydrous"
+  },
+  {
+   "id": "CHEMBL1201438",
+   "medicine": "Aldesleukin",
+   "forms": [
+    "Aldesleukin"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00005948",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT06904066",
+     "status": "Recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT06904066"
+    },
+    {
+     "nct_id": "NCT01390402",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01390402"
+    },
+    {
+     "nct_id": "NCT00697671",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00697671"
+    }
+   ],
+   "study_total": 6,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Aldesleukin"
+  },
+  {
+   "id": "CHEMBL852",
+   "medicine": "Melphalan",
+   "forms": [
+    "Melphalan"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002989",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT07259161",
+     "status": "Not yet recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT07259161"
+    },
+    {
+     "nct_id": "NCT02581007",
+     "status": "Finished 2020",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02581007"
+    },
+    {
+     "nct_id": "NCT02061800",
+     "status": "Status unknown",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02061800"
+    }
+   ],
+   "study_total": 9,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Melphalan"
+  },
+  {
+   "id": "CHEMBL671",
+   "medicine": "Thiotepa",
+   "forms": [
+    "Thiotepa"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00028730",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT07259161",
+     "status": "Not yet recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT07259161"
+    },
+    {
+     "nct_id": "NCT04151706",
+     "status": "Finished 2023",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT04151706"
+    },
+    {
+     "nct_id": "NCT02861417",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02861417"
+    }
+   ],
+   "study_total": 9,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Thiotepa"
+  },
+  {
+   "id": "CHEMBL1489",
+   "medicine": "Azacitidine",
+   "forms": [
+    "Azacitidine"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00813124",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT06757855",
+     "status": "Recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT06757855"
+    },
+    {
+     "nct_id": "NCT05433532",
+     "status": "Finished 2024",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT05433532"
+    },
+    {
+     "nct_id": "NCT03895671",
+     "status": "Finished 2025",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT03895671"
+    }
+   ],
+   "study_total": 6,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Azacitidine"
+  },
+  {
+   "id": "CHEMBL925",
+   "medicine": "Tyrosine",
+   "forms": [
+    "Tyrosine"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT05753384",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT05753384",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT05753384"
+    },
+    {
+     "nct_id": "NCT03610971",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT03610971"
+    },
+    {
+     "nct_id": "NCT03817398",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT03817398"
+    }
+   ],
+   "study_total": 6,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Tyrosine"
+  },
+  {
+   "id": "CHEMBL3707227",
+   "medicine": "Atezolizumab",
+   "forms": [
+    "Atezolizumab"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT04793399",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04793399",
+     "status": "Stopped early",
+     "end": "Ended 2021",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04793399"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Atezolizumab"
+  },
+  {
+   "id": "CHEMBL413",
+   "medicine": "Sirolimus",
+   "forms": [
+    "Sirolimus"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00993343",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04888741",
+     "status": "Recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT04888741"
+    },
+    {
+     "nct_id": "NCT01488253",
+     "status": "Stopped early",
+     "end": "Ended 2014",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01488253"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    }
+   ],
+   "study_total": 5,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Sirolimus"
+  },
+  {
+   "id": "CHEMBL160",
+   "medicine": "Cyclosporine",
+   "forms": [
+    "Cyclosporine"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00001144",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04888741",
+     "status": "Recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04888741"
+    },
+    {
+     "nct_id": "NCT01690520",
+     "status": "Finished 2020",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01690520"
+    },
+    {
+     "nct_id": "NCT01426334",
+     "status": "Stopped early",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01426334"
+    }
+   ],
+   "study_total": 11,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Cyclosporine"
+  },
+  {
+   "id": "CHEMBL460026",
+   "medicine": "Icosapent",
+   "forms": [
+    "Icosapent"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT04006847",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04006847",
+     "status": "Stopped early",
+     "end": "Ended 2021",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04006847"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Icosapent"
+  },
+  {
+   "id": "CHEMBL180022",
+   "medicine": "Neratinib",
+   "forms": [
+    "Neratinib"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT04006847",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04006847",
+     "status": "Stopped early",
+     "end": "Ended 2021",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04006847"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Neratinib"
+  },
+  {
+   "id": "CHEMBL3989868",
+   "medicine": "Tucatinib",
+   "forms": [
+    "Tucatinib"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT04006847",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04006847",
+     "status": "Stopped early",
+     "end": "Ended 2021",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04006847"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Tucatinib"
+  },
+  {
+   "id": "CHEMBL25",
+   "medicine": "Aspirin",
+   "forms": [
+    "Aspirin"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT04160546",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04160546",
+     "status": "Finished 2025",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04160546"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Aspirin"
+  },
+  {
+   "id": "CHEMBL1742992",
+   "medicine": "Blinatumomab",
+   "forms": [
+    "Blinatumomab"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT03595917",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04260022",
+     "status": "Recruiting",
+     "end": "Expected to end 2030",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT04260022"
+    },
+    {
+     "nct_id": "NCT03595917",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03595917"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Blinatumomab"
+  },
+  {
+   "id": "CHEMBL1789941",
+   "medicine": "Ruxolitinib",
+   "forms": [
+    "Ruxolitinib"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT03610971",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03610971",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03610971"
+    },
+    {
+     "nct_id": "NCT03654768",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03654768"
+    },
+    {
+     "nct_id": "NCT02973711",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2021",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02973711"
+    }
+   ],
+   "study_total": 7,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Ruxolitinib"
+  },
+  {
+   "id": "CHEMBL46286",
+   "medicine": "Omacetaxine Mepesuccinate",
+   "forms": [
+    "Omacetaxine Mepesuccinate"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00004933",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04126681",
+     "status": "Finished 2024",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04126681"
+    },
+    {
+     "nct_id": "NCT02078960",
+     "status": "Stopped early",
+     "end": "Ended 2017",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02078960"
+    },
+    {
+     "nct_id": "NCT00462943",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00462943"
+    }
+   ],
+   "study_total": 10,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Omacetaxine%20Mepesuccinate"
+  },
+  {
+   "id": "CHEMBL1456",
+   "medicine": "Mycophenolate Mofetil",
+   "forms": [
+    "Mycophenolate Mofetil"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00044954",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03983850",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03983850"
+    },
+    {
+     "nct_id": "NCT02861417",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02861417"
+    },
+    {
+     "nct_id": "NCT01690520",
+     "status": "Finished 2020",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01690520"
+    }
+   ],
+   "study_total": 6,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Mycophenolate%20Mofetil"
+  },
+  {
+   "id": "CHEMBL3137343",
+   "medicine": "Pembrolizumab",
+   "forms": [
+    "Pembrolizumab"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT03516279",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03516279",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2031",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03516279"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Pembrolizumab"
+  },
+  {
+   "id": "CHEMBL1619",
+   "medicine": "Cladribine",
+   "forms": [
+    "Cladribine"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00002833",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03589729",
+     "status": "Recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03589729"
+    },
+    {
+     "nct_id": "NCT02115295",
+     "status": "Recruiting",
+     "end": "Expected to end 2030",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02115295"
+    },
+    {
+     "nct_id": "NCT00258271",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00258271"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Cladribine"
+  },
+  {
+   "id": "CHEMBL1738",
+   "medicine": "Dexrazoxane",
+   "forms": [
+    "Dexrazoxane Hydrochloride"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT03589729",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03589729",
+     "status": "Recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03589729"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Dexrazoxane"
+  },
+  {
+   "id": "CHEMBL2216870",
+   "medicine": "Idelalisib",
+   "forms": [
+    "Idelalisib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT03151057",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03151057",
+     "status": "Stopped early",
+     "end": "Ended 2022",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT03151057"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Idelalisib"
+  },
+  {
+   "id": "CHEMBL635",
+   "medicine": "Prednisone",
+   "forms": [
+    "Prednisone"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03595917",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03595917"
+    },
+    {
+     "nct_id": "NCT01670084",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2017",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01670084"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    }
+   ],
+   "study_total": 7,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Prednisone"
+  },
+  {
+   "id": "CHEMBL384467",
+   "medicine": "Dexamethasone",
+   "forms": [
+    "Dexamethasone"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00905034",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03576547",
+     "status": "Stopped early",
+     "end": "Ended 2024",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT03576547"
+    },
+    {
+     "nct_id": "NCT01670084",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2017",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01670084"
+    },
+    {
+     "nct_id": "NCT00905034",
+     "status": "Finished 2015",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00905034"
+    }
+   ],
+   "study_total": 3,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Dexamethasone"
+  },
+  {
+   "id": "CHEMBL595",
+   "medicine": "Pioglitazone",
+   "forms": [
+    "Pioglitazone",
+    "Pioglitazone Hydrochloride"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT02730195",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04883125",
+     "status": "Finished 2021",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04883125"
+    },
+    {
+     "nct_id": "NCT02889003",
+     "status": "Recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02889003"
+    },
+    {
+     "nct_id": "NCT02767063",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02767063"
+    }
+   ],
+   "study_total": 7,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Pioglitazone"
+  },
+  {
+   "id": "CHEMBL1289926",
+   "medicine": "Axitinib",
+   "forms": [
+    "Axitinib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT02782403",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02782403",
+     "status": "Stopped early",
+     "end": "Ended 2019",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02782403"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Axitinib"
+  },
+  {
+   "id": "CHEMBL4298190",
+   "medicine": "Omidubicel",
+   "forms": [
+    "Omidubicel"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT02730299",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02730299",
+     "status": "Finished 2025",
+     "end": "",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02730299"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Omidubicel"
+  },
+  {
+   "id": "CHEMBL269732",
+   "medicine": "Tacrolimus Anhydrous",
+   "forms": [
+    "Tacrolimus Anhydrous",
+    "Tacrolimus"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00993343",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02861417",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02861417"
+    },
+    {
+     "nct_id": "NCT02061800",
+     "status": "Status unknown",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02061800"
+    },
+    {
+     "nct_id": "NCT01488253",
+     "status": "Stopped early",
+     "end": "Ended 2014",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01488253"
+    }
+   ],
+   "study_total": 10,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Tacrolimus%20Anhydrous"
+  },
+  {
+   "id": "CHEMBL3833373",
+   "medicine": "Avelumab",
+   "forms": [
+    "Avelumab"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02767063",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02767063",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02767063"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Avelumab"
+  },
+  {
+   "id": "CHEMBL1201821",
+   "medicine": "Palifermin",
+   "forms": [
+    "Palifermin"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02356159",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02356159",
+     "status": "Finished 2025",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02356159"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Palifermin"
+  },
+  {
+   "id": "CHEMBL408513",
+   "medicine": "Belinostat",
+   "forms": [
+    "Belinostat"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT02381548",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02381548",
+     "status": "Stopped early",
+     "end": "Ended 2018",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02381548"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Belinostat"
+  },
+  {
+   "id": "CHEMBL2108611",
+   "medicine": "Inotuzumab Ozogamicin",
+   "forms": [
+    "Inotuzumab Ozogamicin"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02311998",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02311998",
+     "status": "Finished 2022",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02311998"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Inotuzumab%20Ozogamicin"
+  },
+  {
+   "id": "CHEMBL3187723",
+   "medicine": "Binimetinib",
+   "forms": [
+    "Binimetinib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT02225574",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02225574",
+     "status": "Stopped early",
+     "end": "Ended 2017",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02225574"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Binimetinib"
+  },
+  {
+   "id": "CHEMBL5095030",
+   "medicine": "Motixafortide",
+   "forms": [
+    "Motixafortide"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02115672",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02115672",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2018",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02115672"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Motixafortide"
+  },
+  {
+   "id": "CHEMBL2108506",
+   "medicine": "Interferon Alfa",
+   "forms": [
+    "Interferon Alfa"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002771",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02001818",
+     "status": "Finished 2022",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02001818"
+    },
+    {
+     "nct_id": "NCT01725204",
+     "status": "Finished 2016",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01725204"
+    },
+    {
+     "nct_id": "NCT01220648",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01220648"
+    }
+   ],
+   "study_total": 25,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Interferon%20Alfa"
+  },
+  {
+   "id": "CHEMBL2108738",
+   "medicine": "Nivolumab",
+   "forms": [
+    "Nivolumab"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT02011945",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02011945",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02011945"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Nivolumab"
+  },
+  {
+   "id": "CHEMBL93",
+   "medicine": "Zileuton",
+   "forms": [
+    "Zileuton"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT01130688",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02047149",
+     "status": "Stopped early",
+     "end": "Ended 2016",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02047149"
+    },
+    {
+     "nct_id": "NCT01130688",
+     "status": "Stopped early",
+     "end": "Ended 2014",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01130688"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Zileuton"
+  },
+  {
+   "id": "CHEMBL1908360",
+   "medicine": "Everolimus",
+   "forms": [
+    "Everolimus"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00081874",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01188889",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2017",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01188889"
+    },
+    {
+     "nct_id": "NCT00093639",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00093639"
+    },
+    {
+     "nct_id": "NCT00081874",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00081874"
+    }
+   ],
+   "study_total": 3,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Everolimus"
+  },
+  {
+   "id": "CHEMBL650",
+   "medicine": "Methylprednisolone",
+   "forms": [
+    "Methylprednisolone"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00006451",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02061800",
+     "status": "Status unknown",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02061800"
+    },
+    {
+     "nct_id": "NCT00006451",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2000",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00006451"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Methylprednisolone"
+  },
+  {
+   "id": "CHEMBL1201587",
+   "medicine": "Alemtuzumab",
+   "forms": [
+    "Alemtuzumab"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00069992",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02061800",
+     "status": "Status unknown",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02061800"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    },
+    {
+     "nct_id": "NCT00818961",
+     "status": "Stopped early",
+     "end": "Ended 2012",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00818961"
+    }
+   ],
+   "study_total": 7,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Alemtuzumab"
+  },
+  {
+   "id": "CHEMBL53463",
+   "medicine": "Doxorubicin",
+   "forms": [
+    "Doxorubicin",
+    "Doxorubicin Hydrochloride"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01670084",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2017",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01670084"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    },
+    {
+     "nct_id": "NCT00080925",
+     "status": "Finished 2010",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00080925"
+    }
+   ],
+   "study_total": 5,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Doxorubicin"
+  },
+  {
+   "id": "CHEMBL34259",
+   "medicine": "Methotrexate",
+   "forms": [
+    "Methotrexate"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01670084",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2017",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01670084"
+    },
+    {
+     "nct_id": "NCT01390402",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01390402"
+    },
+    {
+     "nct_id": "NCT00448201",
+     "status": "Finished 2012",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "url": "https://clinicaltrials.gov/study/NCT00448201"
+    }
+   ],
+   "study_total": 13,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Methotrexate"
+  },
+  {
+   "id": "CHEMBL90555",
+   "medicine": "Vincristine",
+   "forms": [
+    "Vincristine",
+    "Vincristine Sulfate"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01670084",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2017",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01670084"
+    },
+    {
+     "nct_id": "NCT00905034",
+     "status": "Finished 2015",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00905034"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    }
+   ],
+   "study_total": 7,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Vincristine"
+  },
+  {
+   "id": "CHEMBL1679",
+   "medicine": "Leucovorin",
+   "forms": [
+    "Leucovorin Calcium"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT01670084",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01670084",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2017",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01670084"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Leucovorin"
+  },
+  {
+   "id": "CHEMBL1201576",
+   "medicine": "Rituximab",
+   "forms": [
+    "Rituximab"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00051311",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01670084",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2017",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01670084"
+    },
+    {
+     "nct_id": "NCT00905034",
+     "status": "Finished 2015",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00905034"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    }
+   ],
+   "study_total": 7,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Rituximab"
+  },
+  {
+   "id": "CHEMBL178",
+   "medicine": "Daunorubicin",
+   "forms": [
+    "Daunorubicin",
+    "Daunorubicin Hydrochloride"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01690065",
+     "status": "Status unknown",
+     "end": "Expected to end 2019",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01690065"
+    },
+    {
+     "nct_id": "NCT00219765",
+     "status": "Stopped early",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00219765"
+    },
+    {
+     "nct_id": "NCT00015860",
+     "status": "Finished 2003",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00015860"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Daunorubicin"
+  },
+  {
+   "id": "CHEMBL2108494",
+   "medicine": "Interferon",
+   "forms": [
+    "Interferon"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00219739",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01725204",
+     "status": "Finished 2016",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01725204"
+    },
+    {
+     "nct_id": "NCT00297570",
+     "status": "Status unknown",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00297570"
+    },
+    {
+     "nct_id": "NCT00219739",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00219739"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Interferon"
+  },
+  {
+   "id": "CHEMBL2108981",
+   "medicine": "Antilymphocyte Immunoglobulin (HORSE)",
+   "forms": [
+    "Antilymphocyte Immunoglobulin (HORSE)"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00006451",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01390402",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01390402"
+    },
+    {
+     "nct_id": "NCT00448201",
+     "status": "Finished 2012",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00448201"
+    },
+    {
+     "nct_id": "NCT00392782",
+     "status": "Stopped early",
+     "end": "Ended 2011",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00392782"
+    }
+   ],
+   "study_total": 12,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Antilymphocyte%20Immunoglobulin%20%28HORSE%29"
+  },
+  {
+   "id": "CHEMBL2105737",
+   "medicine": "Sonidegib",
+   "forms": [
+    "Sonidegib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT01456676",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01456676",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01456676"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Sonidegib"
+  },
+  {
+   "id": "CHEMBL5483015",
+   "medicine": "Arsenic Trioxide",
+   "forms": [
+    "Arsenic Trioxide"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00003885",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01397734",
+     "status": "Stopped early",
+     "end": "Ended 2018",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01397734"
+    },
+    {
+     "nct_id": "NCT00250042",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00250042"
+    },
+    {
+     "nct_id": "NCT00081133",
+     "status": "Finished 2005",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00081133"
+    }
+   ],
+   "study_total": 8,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Arsenic%20Trioxide"
+  },
+  {
+   "id": "CHEMBL1201199",
+   "medicine": "Leuprolide",
+   "forms": [
+    "Leuprolide"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT01338987",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01338987",
+     "status": "Finished 2020",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01338987"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Leuprolide"
+  },
+  {
+   "id": "CHEMBL1201670",
+   "medicine": "Sargramostim",
+   "forms": [
+    "Sargramostim"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00448201",
+     "status": "Finished 2012",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "url": "https://clinicaltrials.gov/study/NCT00448201"
+    },
+    {
+     "nct_id": "NCT00488592",
+     "status": "Finished 2010",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00488592"
+    },
+    {
+     "nct_id": "NCT00466726",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00466726"
+    }
+   ],
+   "study_total": 17,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Sargramostim"
+  },
+  {
+   "id": "CHEMBL1535",
+   "medicine": "Hydroxychloroquine",
+   "forms": [
+    "Hydroxychloroquine"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT01227135",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01227135",
+     "status": "Status unknown",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01227135"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Hydroxychloroquine"
+  },
+  {
+   "id": "CHEMBL109",
+   "medicine": "Valproic Acid",
+   "forms": [
+    "Valproic Acid"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT01011998",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01011998",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2010",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01011998"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Valproic%20Acid"
+  },
+  {
+   "id": "CHEMBL44657",
+   "medicine": "Etoposide",
+   "forms": [
+    "Etoposide"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00973804",
+     "status": "Stopped early",
+     "end": "Ended 2013",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00973804"
+    },
+    {
+     "nct_id": "NCT00520130",
+     "status": "Finished 2018",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00520130"
+    },
+    {
+     "nct_id": "NCT00697671",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00697671"
+    }
+   ],
+   "study_total": 15,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Etoposide"
+  },
+  {
+   "id": "CHEMBL1789844",
+   "medicine": "Ipilimumab",
+   "forms": [
+    "Ipilimumab"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00732186",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00732186",
+     "status": "Withdrawn before starting",
+     "end": "Expected to end 2011",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00732186"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Ipilimumab"
+  },
+  {
+   "id": "CHEMBL2108989",
+   "medicine": "Asparaginase",
+   "forms": [
+    "Asparaginase"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00905034",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00905034",
+     "status": "Finished 2015",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00905034"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Asparaginase"
+  },
+  {
+   "id": "CHEMBL18442",
+   "medicine": "Plerixafor",
+   "forms": [
+    "Plerixafor"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00822770",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00822770",
+     "status": "Finished 2012",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00822770"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Plerixafor"
+  },
+  {
+   "id": "CHEMBL487253",
+   "medicine": "Bendamustine",
+   "forms": [
+    "Bendamustine"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00790855",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00790855",
+     "status": "Stopped early",
+     "end": "Ended 2012",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00790855"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Bendamustine"
+  },
+  {
+   "id": "CHEMBL98",
+   "medicine": "Vorinostat",
+   "forms": [
+    "Vorinostat"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00275080",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00816283",
+     "status": "Finished 2011",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00816283"
+    },
+    {
+     "nct_id": "NCT00357708",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00357708"
+    },
+    {
+     "nct_id": "NCT00331513",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was used for comparison",
+     "url": "https://clinicaltrials.gov/study/NCT00331513"
+    }
+   ],
+   "study_total": 5,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Vorinostat"
+  },
+  {
+   "id": "CHEMBL483254",
+   "medicine": "Panobinostat",
+   "forms": [
+    "Panobinostat"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00449761",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00686218",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00686218"
+    },
+    {
+     "nct_id": "NCT00449761",
+     "status": "Stopped early",
+     "end": "Ended 2008",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00449761"
+    },
+    {
+     "nct_id": "NCT00451035",
+     "status": "Stopped early",
+     "end": "Ended 2008",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00451035"
+    }
+   ],
+   "study_total": 3,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Panobinostat"
+  },
+  {
+   "id": "CHEMBL2109134",
+   "medicine": "Molgramostim",
+   "forms": [
+    "Molgramostim"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00267085",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00446173",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2009",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00446173"
+    },
+    {
+     "nct_id": "NCT00270452",
+     "status": "Finished 2007",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00270452"
+    },
+    {
+     "nct_id": "NCT00267085",
+     "status": "Finished 2008",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00267085"
+    }
+   ],
+   "study_total": 3,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Molgramostim"
+  },
+  {
+   "id": "CHEMBL112",
+   "medicine": "Acetaminophen",
+   "forms": [
+    "Acetaminophen"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00428909",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00428909",
+     "status": "Finished 2008",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00428909"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Acetaminophen"
+  },
+  {
+   "id": "CHEMBL325041",
+   "medicine": "Bortezomib",
+   "forms": [
+    "Bortezomib"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00023881",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00383474",
+     "status": "Finished 2012",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00383474"
+    },
+    {
+     "nct_id": "NCT00511069",
+     "status": "Finished 2008",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00511069"
+    },
+    {
+     "nct_id": "NCT00023881",
+     "status": "Stopped early",
+     "end": "Ended 2005",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00023881"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Bortezomib"
+  },
+  {
+   "id": "CHEMBL1201182",
+   "medicine": "Temsirolimus",
+   "forms": [
+    "Temsirolimus"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00084916",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00101088",
+     "status": "Stopped early",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00101088"
+    },
+    {
+     "nct_id": "NCT00084916",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00084916"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Temsirolimus"
+  },
+  {
+   "id": "CHEMBL4650410",
+   "medicine": "Novaferon",
+   "forms": [
+    "Novaferon"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00037882",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01227356",
+     "status": "Finished 2009",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01227356"
+    },
+    {
+     "nct_id": "NCT00037882",
+     "status": "Stopped early",
+     "end": "Ended 2003",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00037882"
+    },
+    {
+     "nct_id": "NCT00303290",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00303290"
+    }
+   ],
+   "study_total": 3,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Novaferon"
+  },
+  {
+   "id": "CHEMBL2103839",
+   "medicine": "Ridaforolimus",
+   "forms": [
+    "Ridaforolimus"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00086125",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00086125",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00086125"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Ridaforolimus"
+  },
+  {
+   "id": "CHEMBL1201608",
+   "medicine": "MUROMONAB-CD3",
+   "forms": [
+    "MUROMONAB-CD3"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00202917",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00202917",
+     "status": "Finished 2010",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00202917"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=MUROMONAB-CD3"
+  },
+  {
+   "id": "CHEMBL298734",
+   "medicine": "Lonafarnib",
+   "forms": [
+    "Lonafarnib"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00038597",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00047502",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00047502"
+    },
+    {
+     "nct_id": "NCT00038597",
+     "status": "Finished 2004",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00038597"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Lonafarnib"
+  },
+  {
+   "id": "CHEMBL1351",
+   "medicine": "Carboplatin",
+   "forms": [
+    "Carboplatin"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00053287",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00053287",
+     "status": "Finished 2007",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00053287"
+    },
+    {
+     "nct_id": "NCT00002693",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00002693"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Carboplatin"
+  },
+  {
+   "id": "CHEMBL84",
+   "medicine": "Topotecan",
+   "forms": [
+    "Topotecan Hydrochloride"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00003735",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00053287",
+     "status": "Finished 2007",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00053287"
+    },
+    {
+     "nct_id": "NCT00003735",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00003735"
+    },
+    {
+     "nct_id": "NCT00002693",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00002693"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Topotecan"
+  },
+  {
+   "id": "CHEMBL1201583",
+   "medicine": "Bevacizumab",
+   "forms": [
+    "Bevacizumab"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00023920",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00023920",
+     "status": "Stopped early",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00023920"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Bevacizumab"
+  },
+  {
+   "id": "CHEMBL58",
+   "medicine": "Mitoxantrone",
+   "forms": [
+    "Mitoxantrone"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003407",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2004",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00003407"
+    },
+    {
+     "nct_id": "NCT00002766",
+     "status": "Finished 2011",
+     "end": "",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00002766"
+    },
+    {
+     "nct_id": "NCT00002674",
+     "status": "Finished 2000",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00002674"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Mitoxantrone"
+  },
+  {
+   "id": "CHEMBL1006",
+   "medicine": "Amifostine",
+   "forms": [
+    "Amifostine"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00003407",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003407",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2004",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00003407"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Amifostine"
+  },
+  {
+   "id": "CHEMBL481",
+   "medicine": "Irinotecan",
+   "forms": [
+    "Irinotecan Hydrochloride"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00053144",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00053144",
+     "status": "Finished 2003",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00053144"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Irinotecan"
+  },
+  {
+   "id": "CHEMBL513",
+   "medicine": "Carmustine",
+   "forms": [
+    "Carmustine"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00003727",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003727",
+     "status": "Finished 2008",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00003727"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Carmustine"
+  },
+  {
+   "id": "CHEMBL428647",
+   "medicine": "Paclitaxel",
+   "forms": [
+    "Paclitaxel"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00003230",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003230",
+     "status": "Finished 2000",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00003230"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Paclitaxel"
+  },
+  {
+   "id": "CHEMBL1580",
+   "medicine": "Pentostatin",
+   "forms": [
+    "Pentostatin"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00003005",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003005",
+     "status": "Finished 2001",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00003005"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Pentostatin"
+  },
+  {
+   "id": "CHEMBL1554",
+   "medicine": "Dactinomycin",
+   "forms": [
+    "Dactinomycin"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00002766",
+     "status": "Finished 2011",
+     "end": "",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00002766"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Dactinomycin"
+  },
+  {
+   "id": "CHEMBL1425",
+   "medicine": "Mercaptopurine Anhydrous",
+   "forms": [
+    "Mercaptopurine"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00002766",
+     "status": "Finished 2011",
+     "end": "",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00002766"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Mercaptopurine%20Anhydrous"
+  },
+  {
+   "id": "CHEMBL2108546",
+   "medicine": "Pegaspargase",
+   "forms": [
+    "Pegaspargase"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT00002766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00002766",
+     "status": "Finished 2011",
+     "end": "",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00002766"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Pegaspargase"
+  },
+  {
+   "id": "CHEMBL1201564",
+   "medicine": "Interferon GAMMA-1B",
+   "forms": [
+    "Interferon GAMMA-1B"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00002761",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00002761",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2007",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00002761"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Interferon%20GAMMA-1B"
+  }
+ ],
+ "new_in_trials": [
+  {
+   "id": "CHEMBL2316582",
+   "medicine": "Olverembatinib",
+   "forms": [
+    "Olverembatinib"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT05311943",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT06817720",
+     "status": "Recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT06817720"
+    },
+    {
+     "nct_id": "NCT06757855",
+     "status": "Recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT06757855"
+    },
+    {
+     "nct_id": "NCT06401603",
+     "status": "Recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT06401603"
+    }
+   ],
+   "study_total": 12,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Olverembatinib"
+  },
+  {
+   "id": "CHEMBL4650374",
+   "medicine": "APG-2575",
+   "forms": [
+    "APG-2575"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT06401603",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT06401603",
+     "status": "Recruiting",
+     "end": "Expected to end 2029",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT06401603"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=APG-2575"
+  },
+  {
+   "id": "CHEMBL3125702",
+   "medicine": "Navtemadlin",
+   "forms": [
+    "Navtemadlin"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT04835584",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT04835584",
+     "status": "Status unknown",
+     "end": "Expected to end 2026",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT04835584"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Navtemadlin"
+  },
+  {
+   "id": "CHEMBL4297772",
+   "medicine": "INTERLEUKIN-7",
+   "forms": [
+    "INTERLEUKIN-7"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT03941769",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03941769",
+     "status": "Finished 2023",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT03941769"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=INTERLEUKIN-7"
+  },
+  {
+   "id": "CHEMBL5314888",
+   "medicine": "Troculeucel",
+   "forms": [
+    "Troculeucel"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT01904136",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03348033",
+     "status": "Status unknown",
+     "end": "Expected to end 2023",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT03348033"
+    },
+    {
+     "nct_id": "NCT01904136",
+     "status": "Finished 2022",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01904136"
+    },
+    {
+     "nct_id": "NCT00640796",
+     "status": "Finished 2014",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00640796"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Troculeucel"
+  },
+  {
+   "id": "CHEMBL4297524",
+   "medicine": "Radotinib",
+   "forms": [
+    "Radotinib"
+   ],
+   "trial_phase": "Phase 3",
+   "source": "https://clinicaltrials.gov/study/NCT01511289",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT03722420",
+     "status": "Running, not recruiting",
+     "end": "Expected to end 2027",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT03722420"
+    },
+    {
+     "nct_id": "NCT03459534",
+     "status": "Recruiting",
+     "end": "Expected to end 2028",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT03459534"
+    },
+    {
+     "nct_id": "NCT02422719",
+     "status": "Status unknown",
+     "end": "Expected to end 2019",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02422719"
+    }
+   ],
+   "study_total": 5,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Radotinib"
+  },
+  {
+   "id": "CHEMBL3989978",
+   "medicine": "Prexigebersen",
+   "forms": [
+    "Prexigebersen"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02923986",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02923986",
+     "status": "Withdrawn before starting",
+     "end": "Ended 2020",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02923986"
+    },
+    {
+     "nct_id": "NCT01159028",
+     "status": "Finished 2017",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01159028"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Prexigebersen"
+  },
+  {
+   "id": "CHEMBL4297478",
+   "medicine": "Vamotinib",
+   "forms": [
+    "Vamotinib"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02885766",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02885766",
+     "status": "Status unknown",
+     "end": "Expected to end 2020",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02885766"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Vamotinib"
+  },
+  {
+   "id": "CHEMBL4130229",
+   "medicine": "Vodobatinib",
+   "forms": [
+    "Vodobatinib"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02629692",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02629692",
+     "status": "Stopped early",
+     "end": "Ended 2025",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02629692"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Vodobatinib"
+  },
+  {
+   "id": "CHEMBL3688339",
+   "medicine": "Melk Inhibitor",
+   "forms": [
+    "Melk Inhibitor"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02795520",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02795520",
+     "status": "Stopped early",
+     "end": "Ended 2021",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT02795520"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Melk%20Inhibitor"
+  },
+  {
+   "id": "CHEMBL1976040",
+   "medicine": "Adavosertib",
+   "forms": [
+    "Adavosertib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT02381548",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02381548",
+     "status": "Stopped early",
+     "end": "Ended 2018",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT02381548"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Adavosertib"
+  },
+  {
+   "id": "CHEMBL2105107",
+   "medicine": "Inecalcitol",
+   "forms": [
+    "Inecalcitol"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT02949570",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT02949570",
+     "status": "Status unknown",
+     "end": "Expected to end 2018",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "url": "https://clinicaltrials.gov/study/NCT02949570"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Inecalcitol"
+  },
+  {
+   "id": "CHEMBL4297813",
+   "medicine": "PRI-724",
+   "forms": [
+    "PRI-724"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT01606579",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01606579",
+     "status": "Finished 2016",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01606579"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=PRI-724"
+  },
+  {
+   "id": "CHEMBL3545403",
+   "medicine": "BMS-833923",
+   "forms": [
+    "BMS-833923"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT01357655",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01357655",
+     "status": "Stopped early",
+     "end": "Ended 2016",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01357655"
+    },
+    {
+     "nct_id": "NCT01218477",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT01218477"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=BMS-833923"
+  },
+  {
+   "id": "CHEMBL260046",
+   "medicine": "Evofosfamide",
+   "forms": [
+    "Evofosfamide"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT01149915",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT01149915",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT01149915"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Evofosfamide"
+  },
+  {
+   "id": "CHEMBL2103879",
+   "medicine": "Ganetespib",
+   "forms": [
+    "Ganetespib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00964873",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00964873",
+     "status": "Finished 2011",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00964873"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Ganetespib"
+  },
+  {
+   "id": "CHEMBL1738757",
+   "medicine": "Rebastinib",
+   "forms": [
+    "Rebastinib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00827138",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00827138",
+     "status": "Finished 2013",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00827138"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Rebastinib"
+  },
+  {
+   "id": "CHEMBL2386346",
+   "medicine": "RO-5045337",
+   "forms": [
+    "RO-5045337"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00623870",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00623870",
+     "status": "Finished 2012",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00623870"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=RO-5045337"
+  },
+  {
+   "id": "CHEMBL572878",
+   "medicine": "Tozasertib",
+   "forms": [
+    "Tozasertib",
+    "Tozasertib Lactate"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00405054",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00500006",
+     "status": "Stopped early",
+     "end": "Ended 2007",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00500006"
+    },
+    {
+     "nct_id": "NCT00405054",
+     "status": "Stopped early",
+     "end": "Ended 2009",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00405054"
+    },
+    {
+     "nct_id": "NCT00111683",
+     "status": "Finished 2008",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00111683"
+    }
+   ],
+   "study_total": 3,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Tozasertib"
+  },
+  {
+   "id": "CHEMBL4650400",
+   "medicine": "Incomplete FREUND'S Adjuvant",
+   "forms": [
+    "Incomplete FREUND'S Adjuvant"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00488592",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00488592",
+     "status": "Finished 2010",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00488592"
+    },
+    {
+     "nct_id": "NCT00004918",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00004918"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Incomplete%20FREUND%27S%20Adjuvant"
+  },
+  {
+   "id": "CHEMBL3545085",
+   "medicine": "XL-228",
+   "forms": [
+    "XL-228"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00464113",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00464113",
+     "status": "Stopped early",
+     "end": "Ended 2011",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00464113"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=XL-228"
+  },
+  {
+   "id": "CHEMBL402548",
+   "medicine": "Danusertib",
+   "forms": [
+    "Danusertib"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00335868",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00335868",
+     "status": "Status unknown",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00335868"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Danusertib"
+  },
+  {
+   "id": "CHEMBL4297763",
+   "medicine": "GTI-2040",
+   "forms": [
+    "GTI-2040"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00459212",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00459212",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00459212"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=GTI-2040"
+  },
+  {
+   "id": "CHEMBL495727",
+   "medicine": "AT-9283",
+   "forms": [
+    "AT-9283"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00522990",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00522990",
+     "status": "Stopped early",
+     "end": "Ended 2009",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00522990"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=AT-9283"
+  },
+  {
+   "id": "CHEMBL231616",
+   "medicine": "Triapine",
+   "forms": [
+    "Triapine"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00381550",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00381550",
+     "status": "Finished 2011",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00381550"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Triapine"
+  },
+  {
+   "id": "CHEMBL289228",
+   "medicine": "Tipifarnib",
+   "forms": [
+    "Tipifarnib"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT02210858",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00383474",
+     "status": "Finished 2012",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00383474"
+    },
+    {
+     "nct_id": "NCT00040105",
+     "status": "Finished 2009",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00040105"
+    },
+    {
+     "nct_id": "NCT00005967",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00005967"
+    }
+   ],
+   "study_total": 5,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Tipifarnib"
+  },
+  {
+   "id": "CHEMBL1908397",
+   "medicine": "KW-2449",
+   "forms": [
+    "KW-2449"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00346632",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00346632",
+     "status": "Stopped early",
+     "end": "Ended 2008",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00346632"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=KW-2449"
+  },
+  {
+   "id": "CHEMBL428690",
+   "medicine": "Alvocidib",
+   "forms": [
+    "Alvocidib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00101231",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00278330",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00278330"
+    },
+    {
+     "nct_id": "NCT00101231",
+     "status": "Stopped early",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00101231"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Alvocidib"
+  },
+  {
+   "id": "CHEMBL372764",
+   "medicine": "Perifosine",
+   "forms": [
+    "Perifosine"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00301938",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00301938",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00301938"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Perifosine"
+  },
+  {
+   "id": "CHEMBL16498",
+   "medicine": "SJG-136",
+   "forms": [
+    "SJG-136"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00301769",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00301769",
+     "status": "Stopped early",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00301769"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=SJG-136"
+  },
+  {
+   "id": "CHEMBL574737",
+   "medicine": "UCN-01",
+   "forms": [
+    "UCN-01"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00301938",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00301938",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00301938"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=UCN-01"
+  },
+  {
+   "id": "CHEMBL228814",
+   "medicine": "Ispinesib",
+   "forms": [
+    "Ispinesib"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00098826",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00098826",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00098826"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Ispinesib"
+  },
+  {
+   "id": "CHEMBL109480",
+   "medicine": "Tanespimycin",
+   "forms": [
+    "Tanespimycin"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00004065",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00098423",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00098423"
+    },
+    {
+     "nct_id": "NCT00100997",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00100997"
+    },
+    {
+     "nct_id": "NCT00066326",
+     "status": "Finished 2005",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00066326"
+    }
+   ],
+   "study_total": 4,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Tanespimycin"
+  },
+  {
+   "id": "CHEMBL101253",
+   "medicine": "Vatalanib",
+   "forms": [
+    "Vatalanib"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00088231",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00088231",
+     "status": "Finished 2006",
+     "end": "",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00088231"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Vatalanib"
+  },
+  {
+   "id": "CHEMBL370100",
+   "medicine": "Rebeccamycin",
+   "forms": [
+    "Rebeccamycin"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00087204",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00087204",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00087204"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Rebeccamycin"
+  },
+  {
+   "id": "CHEMBL359164",
+   "medicine": "Troxacitabine",
+   "forms": [
+    "Troxacitabine"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00012259",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00104286",
+     "status": "Stopped early",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00104286"
+    },
+    {
+     "nct_id": "NCT00012259",
+     "status": "Finished 2002",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00012259"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Troxacitabine"
+  },
+  {
+   "id": "CHEMBL2109229",
+   "medicine": "Oblimersen Sodium",
+   "forms": [
+    "Oblimersen Sodium"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00049192",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00049192",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00049192"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Oblimersen%20Sodium"
+  },
+  {
+   "id": "CHEMBL351706",
+   "medicine": "BMS-214662",
+   "forms": [
+    "BMS-214662"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00006213",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00006213",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00006213"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=BMS-214662"
+  },
+  {
+   "id": "CHEMBL4297811",
+   "medicine": "PR1 Leukemia Peptide Vaccine",
+   "forms": [
+    "PR1 Leukemia Peptide Vaccine"
+   ],
+   "trial_phase": "Phase 1/2",
+   "source": "https://clinicaltrials.gov/study/NCT00004918",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00004918",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00004918"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=PR1%20Leukemia%20Peptide%20Vaccine"
+  },
+  {
+   "id": "CHEMBL118218",
+   "medicine": "Irofulven",
+   "forms": [
+    "Irofulven"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00003997",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003997",
+     "status": "Finished",
+     "end": "End date not recorded",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00003997"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Irofulven"
+  },
+  {
+   "id": "CHEMBL39541",
+   "medicine": "DOLASTATIN-10",
+   "forms": [
+    "DOLASTATIN-10"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00003693",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003693",
+     "status": "Finished 2001",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00003693"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=DOLASTATIN-10"
+  },
+  {
+   "id": "CHEMBL305686",
+   "medicine": "Cordycepin",
+   "forms": [
+    "Cordycepin"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00003005",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003005",
+     "status": "Finished 2001",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "url": "https://clinicaltrials.gov/study/NCT00003005"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Cordycepin"
+  },
+  {
+   "id": "CHEMBL449158",
+   "medicine": "Bryostatin 1",
+   "forms": [
+    "Bryostatin 1"
+   ],
+   "trial_phase": "Phase 1",
+   "source": "https://clinicaltrials.gov/study/NCT00003079",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00003079",
+     "status": "Finished 2001",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00003079"
+    }
+   ],
+   "study_total": 1,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Bryostatin%201"
+  },
+  {
+   "id": "CHEMBL2109150",
+   "medicine": "Lintuzumab",
+   "forms": [
+    "Lintuzumab"
+   ],
+   "trial_phase": "Phase 2",
+   "source": "https://clinicaltrials.gov/study/NCT00002800",
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "studies": [
+    {
+     "nct_id": "NCT00002890",
+     "status": "Finished 2001",
+     "end": "",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00002890"
+    },
+    {
+     "nct_id": "NCT00002800",
+     "status": "Finished 2003",
+     "end": "",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "url": "https://clinicaltrials.gov/study/NCT00002800"
+    }
+   ],
+   "study_total": 2,
+   "trials_checked": "2026-11-26",
+   "studies_url": "https://clinicaltrials.gov/search?cond=chronic%20myeloid%20leukemia&intr=Lintuzumab"
+  }
+ ],
+ "opposite_way_box": [
+  "CHEMBL1201556",
+  "CHEMBL2364653"
+ ],
+ "no_regulator_box": [
+  "CHEMBL1201558"
+ ],
+ "recruiting": {
+  "checked": "2026-11-26",
+  "total": 29,
+  "countries": [
+   {
+    "name": "Argentina",
+    "count": 1
+   },
+   {
+    "name": "Australia",
+    "count": 3
+   },
+   {
+    "name": "Austria",
+    "count": 1
+   },
+   {
+    "name": "Belgium",
+    "count": 2
+   },
+   {
+    "name": "Brazil",
+    "count": 1
+   },
+   {
+    "name": "Bulgaria",
+    "count": 1
+   },
+   {
+    "name": "Canada",
+    "count": 4
+   },
+   {
+    "name": "China",
+    "count": 3
+   },
+   {
+    "name": "Czechia",
+    "count": 1
+   },
+   {
+    "name": "Denmark",
+    "count": 1
+   },
+   {
+    "name": "France",
+    "count": 7
+   },
+   {
+    "name": "Germany",
+    "count": 4
+   },
+   {
+    "name": "Hungary",
+    "count": 1
+   },
+   {
+    "name": "India",
+    "count": 1
+   },
+   {
+    "name": "Israel",
+    "count": 1
+   },
+   {
+    "name": "Italy",
+    "count": 4
+   },
+   {
+    "name": "Japan",
+    "count": 3
+   },
+   {
+    "name": "Lebanon",
+    "count": 1
+   },
+   {
+    "name": "Malaysia",
+    "count": 1
+   },
+   {
+    "name": "Mexico",
+    "count": 1
+   },
+   {
+    "name": "Netherlands",
+    "count": 1
+   },
+   {
+    "name": "New Zealand",
+    "count": 1
+   },
+   {
+    "name": "Oman",
+    "count": 1
+   },
+   {
+    "name": "Poland",
+    "count": 3
+   },
+   {
+    "name": "Portugal",
+    "count": 1
+   },
+   {
+    "name": "Romania",
+    "count": 1
+   },
+   {
+    "name": "Russia",
+    "count": 3
+   },
+   {
+    "name": "Saudi Arabia",
+    "count": 1
+   },
+   {
+    "name": "Singapore",
+    "count": 2
+   },
+   {
+    "name": "South Korea",
+    "count": 6
+   },
+   {
+    "name": "Spain",
+    "count": 5
+   },
+   {
+    "name": "Taiwan",
+    "count": 1
+   },
+   {
+    "name": "Turkey (T\u00fcrkiye)",
+    "count": 3
+   },
+   {
+    "name": "Ukraine",
+    "count": 1
+   },
+   {
+    "name": "United Kingdom",
+    "count": 5
+   },
+   {
+    "name": "United States",
+    "count": 19
+   },
+   {
+    "name": "Vietnam",
+    "count": 1
+   }
+  ],
+  "trials": [
+   {
+    "nct_id": "NCT06904066",
+    "title": "Autologous T Cells Transduced With Retroviral Vectors Expressing TCRs for Participant-specific Neoantigens in Patients With Hematologic Malignancies",
+    "phases": [
+     "PHASE1"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06904066#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT07269470",
+    "title": "Phase I/II Study Assessing the Safety and Efficacy of Dasatinib in Combination With Ropeginterferon in Patients With Newly Diagnosed Chronic Myeloid Leukemia in Chronic Phase",
+    "phases": [
+     "PHASE1",
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT07269470#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06817720",
+    "title": "Phase II Study Assessing the Efficacy and Toxicity of Olverembatinib Monotherapy in Patients With Chronic Myeloid Leukemia in Chronic Phase After Failing One Prior Therapy With a Second Generation Tyrosine Kinase Inhibitor or Asciminib",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06817720#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06994676",
+    "title": "A Study of CBX-250 in Participants With Relapsed or Refractory Myeloid Leukemias",
+    "phases": [
+     "PHASE1"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06994676#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06409936",
+    "title": "PEARL Study: PotEntial of Asciminib in the eaRly Treatment of CML",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "Spain"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06409936#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06514534",
+    "title": "Open-label Study of Asciminib for CML-CP or CML-AP Patients With T315I Mutation Who Are Resistant, Intolerant or Ineligible to Ponatinib.",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "France"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06514534#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06629584",
+    "title": "Phase II Study of Asciminib for Second-line Treatment of Chronic Phase Chronic Myeloid Leukemia",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06629584#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06802315",
+    "title": "Intensity Modulated Total Marrow Irradiation in Fully Human Leukocyte Antigen (HLA)-Matched and Partially-HLA Mismatched Allogeneic Transplantation Patients With High-Risk Acute Myeloid Leukemia (AML), Chronic Myeloid Leukemia (CML), and Myelodysplastic Syndrome (MDS)",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06802315#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06757855",
+    "title": "Olverembatinib Combined With Venetoclax and Azacitidine in Blast Phase Ph Chromosome-positive CML",
+    "phases": [
+     "PHASE1",
+     "PHASE2"
+    ],
+    "countries": [
+     "China"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06757855#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06787144",
+    "title": "ELVN-001 for the Treatment of Chronic Myeloid Leukemia With and Without T315I Mutation in Japanese Participants",
+    "phases": [
+     "PHASE1"
+    ],
+    "countries": [
+     "Japan"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06787144#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06401603",
+    "title": "A Phase I Study of Decitabine, Lisaftoclax, and Olverembatinib in Patients With Advanced Chronic Myeloid Leukemia and Philadelphia Chromosome-Positive Acute Myeloid Leukemia",
+    "phases": [
+     "PHASE1"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06401603#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06453902",
+    "title": "TGRX-678 Chinese Phase II in Chronic Myelogenous Leukemia (CML) Patients",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "China"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06453902#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06088888",
+    "title": "TGRX-678 US Phase I for Chronic Myelogenous Leukemia Patients",
+    "phases": [
+     "PHASE1"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06088888#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06163430",
+    "title": "A Clinical Study of MK-4208/TERN-701 in Participants With Chronic Myeloid Leukemia (CML) (MK-4208-003/Tern701-1012/CARDINAL)",
+    "phases": [
+     "PHASE1",
+     "PHASE2"
+    ],
+    "countries": [
+     "Australia",
+     "France",
+     "Germany",
+     "Italy",
+     "New Zealand",
+     "South Korea",
+     "Spain",
+     "United Kingdom",
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06163430#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06368414",
+    "title": "A Study of Treatment-free Remission in Chronic Phase Chronic Myeloid Leukemia",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "South Korea"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06368414#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06423911",
+    "title": "Study of Olverembatinib (HQP1351) in Patients With CML-CP",
+    "phases": [
+     "PHASE3"
+    ],
+    "countries": [
+     "Australia",
+     "Belgium",
+     "Canada",
+     "France",
+     "Germany",
+     "India",
+     "Italy",
+     "Japan",
+     "Poland",
+     "Russia",
+     "Singapore",
+     "South Korea",
+     "Spain",
+     "Turkey (T\u00fcrkiye)",
+     "United Kingdom",
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06423911#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06236724",
+    "title": "Phase II Study Assessing Efficacy and Safety of Asciminib in Patients With Newly Diagnosed Chronic Myeloid Leukemia in Chronic Phase.",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06236724#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT06130787",
+    "title": "Value of Biological Age, in Addition to Individual Frailty, for Personalising the Management of Cancer Treated with Targeted Therapy",
+    "phases": [
+     "NA"
+    ],
+    "countries": [
+     "France"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT06130787#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT04877522",
+    "title": "Asciminib Roll-over Study",
+    "phases": [
+     "PHASE4"
+    ],
+    "countries": [
+     "Argentina",
+     "Austria",
+     "Brazil",
+     "Bulgaria",
+     "Canada",
+     "China",
+     "Czechia",
+     "Denmark",
+     "France",
+     "Germany",
+     "Italy",
+     "Japan",
+     "Lebanon",
+     "Malaysia",
+     "Mexico",
+     "Oman",
+     "Poland",
+     "Portugal",
+     "Romania",
+     "Russia",
+     "Saudi Arabia",
+     "Singapore",
+     "South Korea",
+     "Spain",
+     "Taiwan",
+     "Turkey (T\u00fcrkiye)",
+     "United Kingdom",
+     "United States",
+     "Vietnam"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT04877522#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT05304377",
+    "title": "A Phase 1a/1b Study of ELVN-001 for the Treatment Chronic Myeloid Leukemia",
+    "phases": [
+     "PHASE1"
+    ],
+    "countries": [
+     "Australia",
+     "Belgium",
+     "Canada",
+     "France",
+     "Germany",
+     "Hungary",
+     "Israel",
+     "Italy",
+     "Netherlands",
+     "Poland",
+     "South Korea",
+     "Spain",
+     "United Kingdom",
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT05304377#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT04838041",
+    "title": "Protocol Number: HJKC3-0003. Treatment Free Remission After Asciminib Based Therapy in Chronic Phase Chronic Myeloid Leukemia (CP-CML) Patients Who Relapsed After a Prior Attempt at TKI Discontinuation",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT04838041#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT04888741",
+    "title": "Methods of T Cell Depletion Trial (MoTD)",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United Kingdom"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT04888741#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT04260022",
+    "title": "Study of HQP1351 in Subjects With Refractory CML and Ph+ ALL",
+    "phases": [
+     "PHASE1"
+    ],
+    "countries": [
+     "Canada",
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT04260022#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT03589729",
+    "title": "Dexrazoxane Hydrochloride in Preventing Heart-Related Side Effects of Chemotherapy in Participants With Blood Cancers",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT03589729#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT03459534",
+    "title": "A Phase 3 Study for the Efficacy and Safety of Radotinib in CP-CML Patients With Failure or Intolerance to Previous TKIs",
+    "phases": [
+     "PHASE3"
+    ],
+    "countries": [
+     "Russia",
+     "South Korea",
+     "Turkey (T\u00fcrkiye)",
+     "Ukraine"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT03459534#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT02889003",
+    "title": "Second STOP After Pioglitazone Priming in CML Patients",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "France"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT02889003#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT02115295",
+    "title": "Cladribine, Idarubicin, Cytarabine, and Venetoclax in Treating Patients With Acute Myeloid Leukemia, High-Risk Myelodysplastic Syndrome, or Blastic Phase Chronic Myeloid Leukemia",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT02115295#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT01746836",
+    "title": "Ponatinib Hydrochloride as Second Line Therapy in Treating Patients With Chronic Myeloid Leukemia in Chronic Phase Resistant or Intolerant to Imatinib Mesylate, Dasatinib, or Nilotinib",
+    "phases": [
+     "PHASE2"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT01746836#contacts-and-locations"
+   },
+   {
+    "nct_id": "NCT00785525",
+    "title": "Filgrastim-Mobilized Stem Cells for Transplantation Using Unrelated Donors",
+    "phases": [
+     "PHASE3"
+    ],
+    "countries": [
+     "United States"
+    ],
+    "url": "https://clinicaltrials.gov/study/NCT00785525#contacts-and-locations"
+   }
+  ]
+ }
+}

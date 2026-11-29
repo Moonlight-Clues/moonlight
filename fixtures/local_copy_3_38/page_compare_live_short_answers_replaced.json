@@ -1,0 +1,375 @@
+{
+ "MONDO_0002050": {
+  "name": "depressive disorder",
+  "identical": true,
+  "live_counts": {
+   "approved": 33,
+   "being_studied": 31,
+   "new_clues": 169,
+   "narrower": 46,
+   "wider_group": 1,
+   "more_in_trials": 95,
+   "new_in_trials": 33,
+   "opposite_way_box": 26,
+   "wrong_approvals_box": 1,
+   "no_regulator_box": 26,
+   "left_out": {
+    "not_approved": 128,
+    "unclear_link": 13
+   }
+  },
+  "local_counts": {
+   "approved": 33,
+   "being_studied": 31,
+   "new_clues": 169,
+   "narrower": 46,
+   "wider_group": 1,
+   "more_in_trials": 95,
+   "new_in_trials": 33,
+   "opposite_way_box": 26,
+   "wrong_approvals_box": 1,
+   "no_regulator_box": 26,
+   "left_out": {
+    "not_approved": 128,
+    "unclear_link": 13
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0004979": {
+  "name": "asthma",
+  "identical": true,
+  "live_counts": {
+   "approved": 72,
+   "being_studied": 13,
+   "new_clues": 126,
+   "more_in_trials": 97,
+   "new_in_trials": 158,
+   "opposite_way_box": 24,
+   "wrong_approvals_box": 4,
+   "no_regulator_box": 20,
+   "left_out": {
+    "not_approved": 110,
+    "unclear_link": 0
+   }
+  },
+  "local_counts": {
+   "approved": 72,
+   "being_studied": 13,
+   "new_clues": 126,
+   "more_in_trials": 97,
+   "new_in_trials": 158,
+   "opposite_way_box": 24,
+   "wrong_approvals_box": 4,
+   "no_regulator_box": 20,
+   "left_out": {
+    "not_approved": 110,
+    "unclear_link": 0
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0005027": {
+  "name": "epilepsy",
+  "identical": true,
+  "live_counts": {
+   "approved": 54,
+   "being_studied": 3,
+   "new_clues": 74,
+   "narrower": 1,
+   "more_in_trials": 29,
+   "new_in_trials": 27,
+   "opposite_way_box": 5,
+   "no_regulator_box": 31,
+   "left_out": {
+    "not_approved": 42,
+    "unclear_link": 1
+   }
+  },
+  "local_counts": {
+   "approved": 54,
+   "being_studied": 3,
+   "new_clues": 74,
+   "narrower": 1,
+   "more_in_trials": 29,
+   "new_in_trials": 27,
+   "opposite_way_box": 5,
+   "no_regulator_box": 31,
+   "left_out": {
+    "not_approved": 42,
+    "unclear_link": 1
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0005148": {
+  "name": "type 2 diabetes mellitus",
+  "identical": true,
+  "live_counts": {
+   "approved": 60,
+   "being_studied": 10,
+   "new_clues": 11,
+   "wider_group": 42,
+   "more_in_trials": 187,
+   "new_in_trials": 201,
+   "opposite_way_box": 2,
+   "wrong_approvals_box": 16,
+   "no_regulator_box": 6,
+   "left_out": {
+    "not_approved": 65,
+    "unclear_link": 1
+   }
+  },
+  "local_counts": {
+   "approved": 60,
+   "being_studied": 10,
+   "new_clues": 11,
+   "wider_group": 42,
+   "more_in_trials": 187,
+   "new_in_trials": 201,
+   "opposite_way_box": 2,
+   "wrong_approvals_box": 16,
+   "no_regulator_box": 6,
+   "left_out": {
+    "not_approved": 65,
+    "unclear_link": 1
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0005180": {
+  "name": "Parkinson disease",
+  "identical": true,
+  "live_counts": {
+   "approved": 44,
+   "being_studied": 9,
+   "new_clues": 94,
+   "more_in_trials": 120,
+   "new_in_trials": 99,
+   "opposite_way_box": 48,
+   "no_regulator_box": 23,
+   "left_out": {
+    "not_approved": 68,
+    "unclear_link": 2
+   }
+  },
+  "local_counts": {
+   "approved": 44,
+   "being_studied": 9,
+   "new_clues": 94,
+   "more_in_trials": 120,
+   "new_in_trials": 99,
+   "opposite_way_box": 48,
+   "no_regulator_box": 23,
+   "left_out": {
+    "not_approved": 68,
+    "unclear_link": 2
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0008383": {
+  "name": "rheumatoid arthritis",
+  "identical": true,
+  "live_counts": {
+   "approved": 70,
+   "being_studied": 21,
+   "new_clues": 76,
+   "narrower": 8,
+   "wider_group": 61,
+   "more_in_trials": 115,
+   "new_in_trials": 174,
+   "opposite_way_box": 3,
+   "wrong_approvals_box": 8,
+   "no_regulator_box": 12,
+   "left_out": {
+    "not_approved": 111,
+    "unclear_link": 0
+   }
+  },
+  "local_counts": {
+   "approved": 70,
+   "being_studied": 21,
+   "new_clues": 76,
+   "narrower": 8,
+   "wider_group": 61,
+   "more_in_trials": 115,
+   "new_in_trials": 174,
+   "opposite_way_box": 3,
+   "wrong_approvals_box": 8,
+   "no_regulator_box": 12,
+   "left_out": {
+    "not_approved": 111,
+    "unclear_link": 0
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0011996": {
+  "name": "chronic myeloid leukemia",
+  "identical": true,
+  "live_counts": {
+   "approved": 9,
+   "being_studied": 14,
+   "new_clues": 28,
+   "wider_group": 4,
+   "more_in_trials": 85,
+   "new_in_trials": 44,
+   "opposite_way_box": 2,
+   "no_regulator_box": 1,
+   "left_out": {
+    "not_approved": 50,
+    "unclear_link": 0
+   }
+  },
+  "local_counts": {
+   "approved": 9,
+   "being_studied": 14,
+   "new_clues": 28,
+   "wider_group": 4,
+   "more_in_trials": 85,
+   "new_in_trials": 44,
+   "opposite_way_box": 2,
+   "no_regulator_box": 1,
+   "left_out": {
+    "not_approved": 50,
+    "unclear_link": 0
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0018874": {
+  "name": "acute myeloid leukemia",
+  "identical": true,
+  "live_counts": {
+   "approved": 16,
+   "being_studied": 19,
+   "new_clues": 21,
+   "narrower": 7,
+   "wider_group": 5,
+   "more_in_trials": 217,
+   "new_in_trials": 257,
+   "opposite_way_box": 1,
+   "wrong_approvals_box": 1,
+   "left_out": {
+    "not_approved": 75,
+    "unclear_link": 0
+   }
+  },
+  "local_counts": {
+   "approved": 16,
+   "being_studied": 19,
+   "new_clues": 21,
+   "narrower": 7,
+   "wider_group": 5,
+   "more_in_trials": 217,
+   "new_in_trials": 257,
+   "opposite_way_box": 1,
+   "wrong_approvals_box": 1,
+   "left_out": {
+    "not_approved": 75,
+    "unclear_link": 0
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0018912": {
+  "name": "Cushing syndrome",
+  "identical": true,
+  "live_counts": {
+   "approved": 4,
+   "being_studied": 2,
+   "new_clues": 102,
+   "wider_group": 4,
+   "new_in_trials": 3,
+   "opposite_way_box": 72,
+   "left_out": {
+    "not_approved": 78,
+    "unclear_link": 3
+   }
+  },
+  "local_counts": {
+   "approved": 4,
+   "being_studied": 2,
+   "new_clues": 102,
+   "wider_group": 4,
+   "new_in_trials": 3,
+   "opposite_way_box": 72,
+   "left_out": {
+    "not_approved": 78,
+    "unclear_link": 3
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0015924": {
+  "name": "pulmonary arterial hypertension",
+  "identical": true,
+  "live_counts": {
+   "approved": 13,
+   "being_studied": 4,
+   "new_clues": 50,
+   "wider_group": 1,
+   "more_in_trials": 48,
+   "new_in_trials": 27,
+   "opposite_way_box": 1,
+   "wrong_approvals_box": 1,
+   "no_regulator_box": 1,
+   "left_out": {
+    "not_approved": 74,
+    "unclear_link": 1
+   }
+  },
+  "local_counts": {
+   "approved": 13,
+   "being_studied": 4,
+   "new_clues": 50,
+   "wider_group": 1,
+   "more_in_trials": 48,
+   "new_in_trials": 27,
+   "opposite_way_box": 1,
+   "wrong_approvals_box": 1,
+   "no_regulator_box": 1,
+   "left_out": {
+    "not_approved": 74,
+    "unclear_link": 1
+   }
+  },
+  "differences": []
+ },
+ "MONDO_0005249": {
+  "name": "pneumonia",
+  "identical": true,
+  "live_counts": {
+   "approved": 47,
+   "being_studied": 6,
+   "new_clues": 74,
+   "narrower": 13,
+   "wider_group": 7,
+   "more_in_trials": 71,
+   "new_in_trials": 19,
+   "opposite_way_box": 2,
+   "no_regulator_box": 6,
+   "left_out": {
+    "not_approved": 60,
+    "unclear_link": 2
+   }
+  },
+  "local_counts": {
+   "approved": 47,
+   "being_studied": 6,
+   "new_clues": 74,
+   "narrower": 13,
+   "wider_group": 7,
+   "more_in_trials": 71,
+   "new_in_trials": 19,
+   "opposite_way_box": 2,
+   "no_regulator_box": 6,
+   "left_out": {
+    "not_approved": 60,
+    "unclear_link": 2
+   }
+  },
+  "differences": []
+ }
+}

@@ -1,0 +1,319 @@
+{
+ "output/disease": {
+  "files": 1,
+  "bytes": 6346458,
+  "parts": {
+   "00000000.parquet": 6346458
+  }
+ },
+ "output/target": {
+  "files": 4,
+  "bytes": 21633116,
+  "parts": {
+   "_SUCCESS": -1,
+   "part-00000-ddfc1f8c-60a1-40fe-885a-2c1dd3f9a9c1-c000.zstd.parquet": 7165956,
+   "part-00001-ddfc1f8c-60a1-40fe-885a-2c1dd3f9a9c1-c000.zstd.parquet": 7196171,
+   "part-00002-ddfc1f8c-60a1-40fe-885a-2c1dd3f9a9c1-c000.zstd.parquet": 7270990
+  }
+ },
+ "output/clinical_indication": {
+  "files": 1,
+  "bytes": 4989955,
+  "parts": {
+   "00000000.parquet": 4989955
+  }
+ },
+ "output/clinical_report": {
+  "files": 1,
+  "bytes": 75924085,
+  "parts": {
+   "00000000.parquet": 75924085
+  }
+ },
+ "output/clinical_target": {
+  "files": 1,
+  "bytes": 2815006,
+  "parts": {
+   "00000000.parquet": 2815006
+  }
+ },
+ "output/drug_molecule": {
+  "files": 1,
+  "bytes": 6867467,
+  "parts": {
+   "00000000.parquet": 6867467
+  }
+ },
+ "output/drug_mechanism_of_action": {
+  "files": 1,
+  "bytes": 322830,
+  "parts": {
+   "00000000.parquet": 322830
+  }
+ },
+ "output/drug_warning": {
+  "files": 1,
+  "bytes": 167517,
+  "parts": {
+   "00000000.parquet": 167517
+  }
+ },
+ "output/association_overall_indirect": {
+  "files": 40,
+  "bytes": 2411937430,
+  "parts": {
+   "_SUCCESS": -1,
+   "part-00000-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 58110265,
+   "part-00001-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62181555,
+   "part-00002-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62859569,
+   "part-00003-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62872907,
+   "part-00004-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 63106231,
+   "part-00005-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 58155081,
+   "part-00006-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62901285,
+   "part-00007-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 61895759,
+   "part-00008-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62899548,
+   "part-00009-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62860264,
+   "part-00010-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62527681,
+   "part-00011-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 58305811,
+   "part-00012-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62189588,
+   "part-00013-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62184456,
+   "part-00014-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62472746,
+   "part-00015-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62908964,
+   "part-00016-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 57380995,
+   "part-00017-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62930598,
+   "part-00018-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62047320,
+   "part-00019-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 63010730,
+   "part-00020-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62732212,
+   "part-00021-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62100487,
+   "part-00022-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 58079145,
+   "part-00023-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62905392,
+   "part-00024-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 63591308,
+   "part-00025-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 63018512,
+   "part-00026-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62837964,
+   "part-00027-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 57956906,
+   "part-00028-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62538850,
+   "part-00029-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 63145956,
+   "part-00030-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62504028,
+   "part-00031-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 61860461,
+   "part-00032-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 63005173,
+   "part-00033-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 58448285,
+   "part-00034-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62836621,
+   "part-00035-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62677363,
+   "part-00036-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 62952644,
+   "part-00037-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 63045652,
+   "part-00038-3674162f-e2e6-4aaa-bc45-86ea584c3d56-c000.zstd.parquet": 61899119
+  }
+ },
+ "output/association_by_datatype_indirect": {
+  "files": 42,
+  "bytes": 2695525481,
+  "parts": {
+   "_SUCCESS": -1,
+   "part-00000-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64668948,
+   "part-00001-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64704043,
+   "part-00002-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 65374450,
+   "part-00003-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64497760,
+   "part-00004-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64692824,
+   "part-00005-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 70138967,
+   "part-00006-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64540200,
+   "part-00007-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64369334,
+   "part-00008-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64500530,
+   "part-00009-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64532087,
+   "part-00010-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 69569025,
+   "part-00011-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 65109159,
+   "part-00012-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64438943,
+   "part-00013-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64300262,
+   "part-00014-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 65928719,
+   "part-00015-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 69900148,
+   "part-00016-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64777384,
+   "part-00017-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 65054588,
+   "part-00018-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 65049817,
+   "part-00019-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 65288173,
+   "part-00020-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 69548964,
+   "part-00021-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 65233053,
+   "part-00022-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64489861,
+   "part-00023-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64559304,
+   "part-00024-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64785172,
+   "part-00025-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 70043654,
+   "part-00026-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64576480,
+   "part-00027-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64689746,
+   "part-00028-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64306035,
+   "part-00029-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64627025,
+   "part-00030-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 70050737,
+   "part-00031-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64678177,
+   "part-00032-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64703940,
+   "part-00033-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64636961,
+   "part-00034-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64593075,
+   "part-00035-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 69633742,
+   "part-00036-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64585060,
+   "part-00037-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64655109,
+   "part-00038-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 65084703,
+   "part-00039-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 64627956,
+   "part-00040-10181acd-244f-4d33-87fb-a2d902b95546-c000.zstd.parquet": 69981367
+  }
+ },
+ "output/association_overall_direct": {
+  "files": 15,
+  "bytes": 839148847,
+  "parts": {
+   "_SUCCESS": -1,
+   "part-00000-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 56805103,
+   "part-00001-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 63040976,
+   "part-00002-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 56267917,
+   "part-00003-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 62823845,
+   "part-00004-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 56429764,
+   "part-00005-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 62944211,
+   "part-00006-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 62993707,
+   "part-00007-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 56006350,
+   "part-00008-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 63109060,
+   "part-00009-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 56995477,
+   "part-00010-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 62998841,
+   "part-00011-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 56700280,
+   "part-00012-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 63024391,
+   "part-00013-a3ed3cdf-4640-405e-af76-16c0f0fba85a-c000.zstd.parquet": 59008926
+  }
+ },
+ "output/association_by_datatype_direct": {
+  "files": 16,
+  "bytes": 860236410,
+  "parts": {
+   "_SUCCESS": -1,
+   "part-00000-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 52058481,
+   "part-00001-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58426776,
+   "part-00002-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58189772,
+   "part-00003-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 57227429,
+   "part-00004-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58125231,
+   "part-00005-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58215982,
+   "part-00006-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58278193,
+   "part-00007-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58303610,
+   "part-00008-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 56975147,
+   "part-00009-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58460071,
+   "part-00010-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 57746599,
+   "part-00011-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 57702684,
+   "part-00012-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58593460,
+   "part-00013-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 58188358,
+   "part-00014-3d8673e2-3337-48a5-97f4-a27c4a57b281-c000.zstd.parquet": 53744618
+  }
+ },
+ "view/search_disease": {
+  "files": 1,
+  "bytes": 110366602,
+  "parts": {
+   "00000000.parquet": 110366602
+  }
+ },
+ "view/search_drug": {
+  "files": 1,
+  "bytes": 7472206,
+  "parts": {
+   "00000000.parquet": 7472206
+  }
+ },
+ "view/search_target": {
+  "files": 1,
+  "bytes": 435258908,
+  "parts": {
+   "00000000.parquet": 435258908
+  }
+ },
+ "view/search_facet_disease": {
+  "files": 5,
+  "bytes": 1125925,
+  "parts": {
+   "_SUCCESS": -1,
+   "part-00000-126c8855-9a1f-4254-84af-3fb9f04600c1-c000.zstd.parquet": 271702,
+   "part-00001-126c8855-9a1f-4254-84af-3fb9f04600c1-c000.zstd.parquet": 272939,
+   "part-00002-126c8855-9a1f-4254-84af-3fb9f04600c1-c000.zstd.parquet": 271028,
+   "part-00003-126c8855-9a1f-4254-84af-3fb9f04600c1-c000.zstd.parquet": 310257
+  }
+ },
+ "view/association_otf": {
+  "files": 83,
+  "bytes": 1191472978,
+  "parts": {
+   "_SUCCESS": -1,
+   "part-00000-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 13905598,
+   "part-00001-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14490014,
+   "part-00002-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14919493,
+   "part-00003-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14403518,
+   "part-00004-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 13954145,
+   "part-00005-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14123606,
+   "part-00006-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15382629,
+   "part-00007-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14598239,
+   "part-00008-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15252479,
+   "part-00009-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14422547,
+   "part-00010-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15152841,
+   "part-00011-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14116837,
+   "part-00012-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14495995,
+   "part-00013-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14276170,
+   "part-00014-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14186741,
+   "part-00015-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14388360,
+   "part-00016-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15144378,
+   "part-00017-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14488634,
+   "part-00018-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 16138527,
+   "part-00019-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14497154,
+   "part-00020-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14115767,
+   "part-00021-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14572514,
+   "part-00022-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14061408,
+   "part-00023-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14651938,
+   "part-00024-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15601930,
+   "part-00025-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 13826420,
+   "part-00026-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 13952689,
+   "part-00027-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14935554,
+   "part-00028-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14505064,
+   "part-00029-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14252613,
+   "part-00030-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14655747,
+   "part-00031-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15124632,
+   "part-00032-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15178232,
+   "part-00033-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14209863,
+   "part-00034-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14799301,
+   "part-00035-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14605439,
+   "part-00036-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15363919,
+   "part-00037-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15254855,
+   "part-00038-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14863655,
+   "part-00039-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14519899,
+   "part-00040-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14464382,
+   "part-00041-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14215580,
+   "part-00042-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14860232,
+   "part-00043-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 13867274,
+   "part-00044-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15030368,
+   "part-00045-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14102501,
+   "part-00046-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15165702,
+   "part-00047-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14849116,
+   "part-00048-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14806656,
+   "part-00049-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15277923,
+   "part-00050-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14370977,
+   "part-00051-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 13901798,
+   "part-00052-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14081957,
+   "part-00053-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14119844,
+   "part-00054-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14698136,
+   "part-00055-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14590809,
+   "part-00056-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14534362,
+   "part-00057-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14413005,
+   "part-00058-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14388593,
+   "part-00059-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15210816,
+   "part-00060-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14410208,
+   "part-00061-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14744410,
+   "part-00062-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14427397,
+   "part-00063-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14413017,
+   "part-00064-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14289305,
+   "part-00065-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14137338,
+   "part-00066-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14020690,
+   "part-00067-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15077674,
+   "part-00068-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14376542,
+   "part-00069-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15052584,
+   "part-00070-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14051309,
+   "part-00071-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14228229,
+   "part-00072-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14409717,
+   "part-00073-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14000006,
+   "part-00074-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14629083,
+   "part-00075-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14371307,
+   "part-00076-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 15009094,
+   "part-00077-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14375178,
+   "part-00078-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14636969,
+   "part-00079-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14796908,
+   "part-00080-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 14855758,
+   "part-00081-71ad9c7f-5061-4160-b8f2-9d3a05c14f4d-c000.zstd.parquet": 10820881
+  }
+ }
+}

@@ -1,0 +1,254 @@
+{
+ "proteins": 246,
+ "identical": 237,
+ "differ": [
+  {
+   "protein": "ENSG00000065989",
+   "asks_recorded": 3,
+   "live_rows": 28,
+   "local_rows": 28,
+   "live_reports_kept": 17,
+   "live_reports_per_ask": [
+    17,
+    8,
+    8
+   ],
+   "local_reports": 754,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 28,
+   "links_that_differ": [],
+   "links_that_differ_count": 0,
+   "live_reports_fresh_asks": [
+    17,
+    8,
+    8,
+    17
+   ]
+  },
+  {
+   "protein": "ENSG00000103546",
+   "asks_recorded": 2,
+   "live_rows": 104,
+   "local_rows": 104,
+   "live_reports_kept": 2898,
+   "live_reports_per_ask": [
+    2898,
+    2898
+   ],
+   "local_reports": 2898,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 1,
+   "links_that_differ": [
+    {
+     "medicine": "CHEMBL3989830",
+     "live_link": "https://www.ema.europa.eu/en/medicines/human/referrals/sibutramine#:~:text=The%20Agency\ufffds%20Committee%20for%20Medicinal,should%20be%20suspended%20throughout%20Europe.",
+     "file_link": "https://www.ema.europa.eu/en/medicines/human/referrals/sibutramine#:~:text=The%20Agency\"s%20Committee%20for%20Medicinal,should%20be%20suspended%20throughout%20Europe.",
+     "live_characters_not_in_file_link": [
+      "\ufffd"
+     ],
+     "file_characters_not_in_live_link": [
+      "\""
+     ]
+    }
+   ],
+   "links_that_differ_count": 1,
+   "live_reports_fresh_asks": [
+    2898,
+    2898,
+    2898,
+    2898
+   ]
+  },
+  {
+   "protein": "ENSG00000105650",
+   "asks_recorded": 3,
+   "live_rows": 28,
+   "local_rows": 28,
+   "live_reports_kept": 327,
+   "live_reports_per_ask": [
+    327,
+    31,
+    327
+   ],
+   "local_reports": 754,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 22,
+   "links_that_differ": [],
+   "links_that_differ_count": 0,
+   "live_reports_fresh_asks": [
+    327,
+    31,
+    327,
+    327
+   ]
+  },
+  {
+   "protein": "ENSG00000108576",
+   "asks_recorded": 2,
+   "live_rows": 67,
+   "local_rows": 67,
+   "live_reports_kept": 2875,
+   "live_reports_per_ask": [
+    2875,
+    2875
+   ],
+   "local_reports": 2875,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 1,
+   "links_that_differ": [
+    {
+     "medicine": "CHEMBL3989830",
+     "live_link": "https://www.ema.europa.eu/en/medicines/human/referrals/sibutramine#:~:text=The%20Agency\ufffds%20Committee%20for%20Medicinal,should%20be%20suspended%20throughout%20Europe.",
+     "file_link": "https://www.ema.europa.eu/en/medicines/human/referrals/sibutramine#:~:text=The%20Agency\"s%20Committee%20for%20Medicinal,should%20be%20suspended%20throughout%20Europe.",
+     "live_characters_not_in_file_link": [
+      "\ufffd"
+     ],
+     "file_characters_not_in_live_link": [
+      "\""
+     ]
+    }
+   ],
+   "links_that_differ_count": 1,
+   "live_reports_fresh_asks": [
+    2875,
+    2875,
+    2875,
+    2875
+   ]
+  },
+  {
+   "protein": "ENSG00000113448",
+   "asks_recorded": 3,
+   "live_rows": 29,
+   "local_rows": 29,
+   "live_reports_kept": 10,
+   "live_reports_per_ask": [
+    10,
+    4,
+    10
+   ],
+   "local_reports": 763,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 29,
+   "links_that_differ": [],
+   "links_that_differ_count": 0,
+   "live_reports_fresh_asks": [
+    4,
+    10,
+    10,
+    4
+   ]
+  },
+  {
+   "protein": "ENSG00000138735",
+   "asks_recorded": 3,
+   "live_rows": 13,
+   "local_rows": 13,
+   "live_reports_kept": 30,
+   "live_reports_per_ask": [
+    20,
+    30,
+    30
+   ],
+   "local_reports": 894,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 13,
+   "links_that_differ": [],
+   "links_that_differ_count": 0,
+   "live_reports_fresh_asks": [
+    30,
+    20,
+    20,
+    20
+   ]
+  },
+  {
+   "protein": "ENSG00000142319",
+   "asks_recorded": 2,
+   "live_rows": 41,
+   "local_rows": 41,
+   "live_reports_kept": 1434,
+   "live_reports_per_ask": [
+    1434,
+    1434
+   ],
+   "local_reports": 1434,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 1,
+   "links_that_differ": [
+    {
+     "medicine": "CHEMBL3989830",
+     "live_link": "https://www.ema.europa.eu/en/medicines/human/referrals/sibutramine#:~:text=The%20Agency\ufffds%20Committee%20for%20Medicinal,should%20be%20suspended%20throughout%20Europe.",
+     "file_link": "https://www.ema.europa.eu/en/medicines/human/referrals/sibutramine#:~:text=The%20Agency\"s%20Committee%20for%20Medicinal,should%20be%20suspended%20throughout%20Europe.",
+     "live_characters_not_in_file_link": [
+      "\ufffd"
+     ],
+     "file_characters_not_in_live_link": [
+      "\""
+     ]
+    }
+   ],
+   "links_that_differ_count": 1,
+   "live_reports_fresh_asks": [
+    1434,
+    1434,
+    1434,
+    1434
+   ]
+  },
+  {
+   "protein": "ENSG00000172572",
+   "asks_recorded": 3,
+   "live_rows": 18,
+   "local_rows": 18,
+   "live_reports_kept": 151,
+   "live_reports_per_ask": [
+    5,
+    151,
+    5
+   ],
+   "local_reports": 571,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 15,
+   "links_that_differ": [],
+   "links_that_differ_count": 0,
+   "live_reports_fresh_asks": [
+    151,
+    151,
+    5,
+    151
+   ]
+  },
+  {
+   "protein": "ENSG00000184588",
+   "asks_recorded": 2,
+   "live_rows": 28,
+   "local_rows": 28,
+   "live_reports_kept": 136,
+   "live_reports_per_ask": [
+    136,
+    136
+   ],
+   "local_reports": 754,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "rows_with_different_content": 25,
+   "links_that_differ": [],
+   "links_that_differ_count": 0,
+   "live_reports_fresh_asks": [
+    265,
+    136,
+    136,
+    265
+   ]
+  }
+ ]
+}

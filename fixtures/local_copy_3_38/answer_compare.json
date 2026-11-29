@@ -1,0 +1,697 @@
+{
+ "MONDO_0002050": {
+  "name": "depressive disorder",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 301,
+   "rows_local": 301,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 301,
+   "stage_any_disease_same": 301,
+   "reports_total_live": 964,
+   "reports_total_local": 964,
+   "report_lists_identical_in_order": 301,
+   "forms_same (parent + tablet forms)": 301,
+   "rows_identical_all_fields": 301,
+   "approved_rows_live": 42,
+   "approved_rows_local": 42,
+   "withdrawal_report_rows_live": 3,
+   "withdrawal_report_rows_local": 3
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 10,
+   "rows_flagged_local": 10,
+   "same_rows": true,
+   "warning_lists_identical": 301,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 6926,
+   "count_all_associated_local": 6926,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 9.040339471910741e-06,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 0,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "literature"
+   ],
+   "evidence_kind_ids_local": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "literature"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0004979": {
+  "name": "asthma",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 423,
+   "rows_local": 423,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 423,
+   "stage_any_disease_same": 423,
+   "reports_total_live": 3042,
+   "reports_total_local": 3042,
+   "report_lists_identical_in_order": 423,
+   "forms_same (parent + tablet forms)": 423,
+   "rows_identical_all_fields": 423,
+   "approved_rows_live": 90,
+   "approved_rows_local": 90,
+   "withdrawal_report_rows_live": 7,
+   "withdrawal_report_rows_local": 7
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 15,
+   "rows_flagged_local": 15,
+   "same_rows": true,
+   "warning_lists_identical": 423,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 7772,
+   "count_all_associated_local": 7772,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 9.108000994628718e-06,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 0,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "literature",
+    "rna_expression"
+   ],
+   "evidence_kind_ids_local": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "literature",
+    "rna_expression"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0005027": {
+  "name": "epilepsy",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 139,
+   "rows_local": 139,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 139,
+   "stage_any_disease_same": 139,
+   "reports_total_live": 1210,
+   "reports_total_local": 1210,
+   "report_lists_identical_in_order": 139,
+   "forms_same (parent + tablet forms)": 139,
+   "rows_identical_all_fields": 139,
+   "approved_rows_live": 60,
+   "approved_rows_local": 60,
+   "withdrawal_report_rows_live": 3,
+   "withdrawal_report_rows_local": 3
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 6,
+   "rows_flagged_local": 6,
+   "same_rows": true,
+   "warning_lists_identical": 139,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 7575,
+   "count_all_associated_local": 7581,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 1.127179880067164e-05,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 0,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "somatic_mutation"
+   ],
+   "evidence_kind_ids_local": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "somatic_mutation"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0005148": {
+  "name": "type 2 diabetes mellitus",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 613,
+   "rows_local": 613,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 613,
+   "stage_any_disease_same": 613,
+   "reports_total_live": 6201,
+   "reports_total_local": 6201,
+   "report_lists_identical_in_order": 613,
+   "forms_same (parent + tablet forms)": 613,
+   "rows_identical_all_fields": 613,
+   "approved_rows_live": 70,
+   "approved_rows_local": 70,
+   "withdrawal_report_rows_live": 11,
+   "withdrawal_report_rows_local": 11
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 15,
+   "rows_flagged_local": 15,
+   "same_rows": true,
+   "warning_lists_identical": 613,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 10206,
+   "count_all_associated_local": 10206,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 1.0665566456125042e-05,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 0,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "rna_expression",
+    "somatic_mutation"
+   ],
+   "evidence_kind_ids_local": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "rna_expression",
+    "somatic_mutation"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0005180": {
+  "name": "Parkinson disease",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 333,
+   "rows_local": 333,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 333,
+   "stage_any_disease_same": 333,
+   "reports_total_live": 1439,
+   "reports_total_local": 1439,
+   "report_lists_identical_in_order": 333,
+   "forms_same (parent + tablet forms)": 333,
+   "rows_identical_all_fields": 333,
+   "approved_rows_live": 57,
+   "approved_rows_local": 57,
+   "withdrawal_report_rows_live": 6,
+   "withdrawal_report_rows_local": 6
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 2,
+   "rows_flagged_local": 2,
+   "same_rows": true,
+   "warning_lists_identical": 333,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 8994,
+   "count_all_associated_local": 8994,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 1.0686922524705267e-05,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 0,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "affected_pathway",
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "rna_expression",
+    "somatic_mutation"
+   ],
+   "evidence_kind_ids_local": [
+    "affected_pathway",
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "rna_expression",
+    "somatic_mutation"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0008383": {
+  "name": "rheumatoid arthritis",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 454,
+   "rows_local": 454,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 454,
+   "stage_any_disease_same": 454,
+   "reports_total_live": 2851,
+   "reports_total_local": 2851,
+   "report_lists_identical_in_order": 454,
+   "forms_same (parent + tablet forms)": 454,
+   "rows_identical_all_fields": 454,
+   "approved_rows_live": 81,
+   "approved_rows_local": 81,
+   "withdrawal_report_rows_live": 3,
+   "withdrawal_report_rows_local": 3
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 7,
+   "rows_flagged_local": 7,
+   "same_rows": true,
+   "warning_lists_identical": 454,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 8420,
+   "count_all_associated_local": 8534,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 0.0005009602476816477,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 0,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "rna_expression"
+   ],
+   "evidence_kind_ids_local": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "rna_expression"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0011996": {
+  "name": "chronic myeloid leukemia",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 179,
+   "rows_local": 179,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 179,
+   "stage_any_disease_same": 179,
+   "reports_total_live": 1205,
+   "reports_total_local": 1205,
+   "report_lists_identical_in_order": 179,
+   "forms_same (parent + tablet forms)": 179,
+   "rows_identical_all_fields": 179,
+   "approved_rows_live": 14,
+   "approved_rows_local": 14,
+   "withdrawal_report_rows_live": 3,
+   "withdrawal_report_rows_local": 3
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 5,
+   "rows_flagged_local": 5,
+   "same_rows": true,
+   "warning_lists_identical": 179,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 4461,
+   "count_all_associated_local": 4461,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 1.0162426381965517e-05,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 3,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "affected_pathway",
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "rna_expression",
+    "somatic_mutation"
+   ],
+   "evidence_kind_ids_local": [
+    "affected_pathway",
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "rna_expression",
+    "somatic_mutation"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0018874": {
+  "name": "acute myeloid leukemia",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 587,
+   "rows_local": 587,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 587,
+   "stage_any_disease_same": 587,
+   "reports_total_live": 5528,
+   "reports_total_local": 5528,
+   "report_lists_identical_in_order": 587,
+   "forms_same (parent + tablet forms)": 587,
+   "rows_identical_all_fields": 587,
+   "approved_rows_live": 19,
+   "approved_rows_local": 19,
+   "withdrawal_report_rows_live": 1,
+   "withdrawal_report_rows_local": 1
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 5,
+   "rows_flagged_local": 5,
+   "same_rows": true,
+   "warning_lists_identical": 587,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 12979,
+   "count_all_associated_local": 12979,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 1.0543088582393167e-05,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 0,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "affected_pathway",
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "somatic_mutation"
+   ],
+   "evidence_kind_ids_local": [
+    "affected_pathway",
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "somatic_mutation"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0018912": {
+  "name": "Cushing syndrome",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 14,
+   "rows_local": 14,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 14,
+   "stage_any_disease_same": 14,
+   "reports_total_live": 29,
+   "reports_total_local": 29,
+   "report_lists_identical_in_order": 14,
+   "forms_same (parent + tablet forms)": 14,
+   "rows_identical_all_fields": 14,
+   "approved_rows_live": 5,
+   "approved_rows_local": 5,
+   "withdrawal_report_rows_live": 0,
+   "withdrawal_report_rows_local": 0
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 1,
+   "rows_flagged_local": 1,
+   "same_rows": true,
+   "warning_lists_identical": 14,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 1204,
+   "count_all_associated_local": 1204,
+   "top25_ids_live_equal_local_in_order": false,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 1.005366638917593e-05,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 8,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "somatic_mutation"
+   ],
+   "evidence_kind_ids_local": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature",
+    "somatic_mutation"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0015924": {
+  "name": "pulmonary arterial hypertension",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 118,
+   "rows_local": 118,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 118,
+   "stage_any_disease_same": 118,
+   "reports_total_live": 486,
+   "reports_total_local": 486,
+   "report_lists_identical_in_order": 118,
+   "forms_same (parent + tablet forms)": 118,
+   "rows_identical_all_fields": 118,
+   "approved_rows_live": 14,
+   "approved_rows_local": 14,
+   "withdrawal_report_rows_live": 1,
+   "withdrawal_report_rows_local": 1
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 4,
+   "rows_flagged_local": 4,
+   "same_rows": true,
+   "warning_lists_identical": 118,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 4549,
+   "count_all_associated_local": 4549,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 1.0389409257571813e-05,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 1,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature"
+   ],
+   "evidence_kind_ids_local": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "genetic_literature",
+    "literature"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "MONDO_0005249": {
+  "name": "pneumonia",
+  "disease_record_identical": true,
+  "family_identical": true,
+  "list": {
+   "rows_live": 198,
+   "rows_local": 198,
+   "live_ask1_equals_ask2": true,
+   "rows_only_in_live": [],
+   "rows_only_in_local": [],
+   "row_order_identical": true,
+   "stage_for_disease_same": 198,
+   "stage_any_disease_same": 198,
+   "reports_total_live": 805,
+   "reports_total_local": 805,
+   "report_lists_identical_in_order": 198,
+   "forms_same (parent + tablet forms)": 198,
+   "rows_identical_all_fields": 198,
+   "approved_rows_live": 51,
+   "approved_rows_local": 51,
+   "withdrawal_report_rows_live": 1,
+   "withdrawal_report_rows_local": 1
+  },
+  "withdrawn_warnings": {
+   "rows_flagged_live": 2,
+   "rows_flagged_local": 2,
+   "same_rows": true,
+   "warning_lists_identical": 198,
+   "only_live": [],
+   "only_local": []
+  },
+  "proteins": {
+   "count_all_associated_live": 3587,
+   "count_all_associated_local": 3587,
+   "top25_ids_live_equal_local_in_order": true,
+   "top25_same_set": true,
+   "scores_exactly_equal": 0,
+   "max_score_difference": 7.595821885031384e-06,
+   "evidence_kinds_and_scores_equal": 0,
+   "evidence_kinds_same_order": 5,
+   "therapeutic_areas_same": true,
+   "evidence_kind_ids_live": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "literature"
+   ],
+   "evidence_kind_ids_local": [
+    "animal_model",
+    "clinical",
+    "genetic_association",
+    "literature"
+   ],
+   "descriptions_equal": 25,
+   "sentence_equal": 25,
+   "compared": 25
+  }
+ },
+ "_batched_drugs": {
+  "files": 2,
+  "drugs": 80,
+  "identical": 80
+ },
+ "_mechanisms_of_action": {
+  "proteins": 246,
+  "medicine_rows": 3709,
+  "moa_rows_identical_in_order": 3709,
+  "action_types_same": 3709,
+  "indications_same_set": 3709,
+  "indications_same_order": 3709
+ }
+}

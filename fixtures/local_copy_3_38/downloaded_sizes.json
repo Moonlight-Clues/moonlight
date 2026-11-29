@@ -1,0 +1,51 @@
+{
+ "output/association_by_datatype_indirect": {
+  "files": 41,
+  "bytes_on_disk": 2695525482
+ },
+ "output/association_overall_indirect": {
+  "files": 39,
+  "bytes_on_disk": 2411937431
+ },
+ "output/clinical_indication": {
+  "files": 1,
+  "bytes_on_disk": 4989955
+ },
+ "output/clinical_report": {
+  "files": 1,
+  "bytes_on_disk": 75924085
+ },
+ "output/clinical_target": {
+  "files": 1,
+  "bytes_on_disk": 2815006
+ },
+ "output/disease": {
+  "files": 1,
+  "bytes_on_disk": 6346458
+ },
+ "output/drug_mechanism_of_action": {
+  "files": 1,
+  "bytes_on_disk": 322830
+ },
+ "output/drug_molecule": {
+  "files": 1,
+  "bytes_on_disk": 6867467
+ },
+ "output/drug_warning": {
+  "files": 1,
+  "bytes_on_disk": 167517
+ },
+ "output/target": {
+  "files": 3,
+  "bytes_on_disk": 21633117
+ },
+ "view/association_otf": {
+  "files": 82,
+  "bytes_on_disk": 1191472979
+ },
+ "view/search_disease": {
+  "files": 1,
+  "bytes_on_disk": 110366602
+ },
+ "_total_bytes_on_disk": 6528368929
+}

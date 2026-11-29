@@ -1,0 +1,441 @@
+{
+ "weights_other_datasources": 1.0,
+ "weights": {},
+ "diseases": {
+  "MONDO_0002050": {
+   "name": "depressive disorder",
+   "associated_live": 6926,
+   "associated_rebuilt": 6926,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.11797790921171458,
+   "compared": 17,
+   "kinds_names_equal": 25,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 25,
+   "kinds_max_score_difference": 6.076260411713719e-06,
+   "kind_name_differences": {},
+   "first_order_mismatch": {
+    "position": 3,
+    "live_protein": "ENSG00000183454",
+    "rebuilt_protein": "ENSG00000108576",
+    "live_score_of_live_protein": 0.6808509757800338,
+    "live_score_of_rebuilt_protein": 0.6371295467922664,
+    "rebuilt_score_of_live_protein": 0.740986847135744,
+    "rebuilt_score_of_rebuilt_protein": 0.755107456003981
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.117978,
+     "ENSG00000108576"
+    ],
+    [
+     0.110025,
+     "ENSG00000189221"
+    ],
+    [
+     0.096189,
+     "ENSG00000178394"
+    ]
+   ]
+  },
+  "MONDO_0004979": {
+   "name": "asthma",
+   "associated_live": 7772,
+   "associated_rebuilt": 7772,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.12362850641287637,
+   "compared": 16,
+   "kinds_names_equal": 25,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 25,
+   "kinds_max_score_difference": 6.072011746960371e-06,
+   "kind_name_differences": {},
+   "first_order_mismatch": {
+    "position": 1,
+    "live_protein": "ENSG00000143631",
+    "rebuilt_protein": "ENSG00000169194",
+    "live_score_of_live_protein": 0.7491090795778099,
+    "live_score_of_rebuilt_protein": 0.7009923410497906,
+    "rebuilt_score_of_live_protein": 0.7711988243282082,
+    "rebuilt_score_of_rebuilt_protein": 0.8000938874393346
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.123629,
+     "ENSG00000211891"
+    ],
+    [
+     0.114054,
+     "ENSG00000115602"
+    ],
+    [
+     0.107963,
+     "ENSG00000113580"
+    ]
+   ]
+  },
+  "MONDO_0005027": {
+   "name": "epilepsy",
+   "associated_live": 7575,
+   "associated_rebuilt": 7581,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.027336410106452824,
+   "compared": 21,
+   "kinds_names_equal": 25,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 25,
+   "kinds_max_score_difference": 6.07071257485714e-06,
+   "kind_name_differences": {},
+   "first_order_mismatch": {
+    "position": 2,
+    "live_protein": "ENSG00000136531",
+    "rebuilt_protein": "ENSG00000196876",
+    "live_score_of_live_protein": 0.9062003141860748,
+    "live_score_of_rebuilt_protein": 0.904973416740029,
+    "rebuilt_score_of_live_protein": 0.9166372743650154,
+    "rebuilt_score_of_rebuilt_protein": 0.9212577463573698
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.027336,
+     "ENSG00000165194"
+    ],
+    [
+     0.023297,
+     "ENSG00000075043"
+    ],
+    [
+     0.018151,
+     "ENSG00000107147"
+    ]
+   ]
+  },
+  "MONDO_0005148": {
+   "name": "type 2 diabetes mellitus",
+   "associated_live": 10206,
+   "associated_rebuilt": 10206,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.11793624687792204,
+   "compared": 19,
+   "kinds_names_equal": 25,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 25,
+   "kinds_max_score_difference": 6.07075557168546e-06,
+   "kind_name_differences": {},
+   "first_order_mismatch": {
+    "position": 1,
+    "live_protein": "ENSG00000187486",
+    "rebuilt_protein": "ENSG00000106633",
+    "live_score_of_live_protein": 0.8772147341544883,
+    "live_score_of_rebuilt_protein": 0.8679864643690597,
+    "rebuilt_score_of_live_protein": 0.8914073885849858,
+    "rebuilt_score_of_rebuilt_protein": 0.8962415220998687
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.117936,
+     "ENSG00000148737"
+    ],
+    [
+     0.104449,
+     "ENSG00000169047"
+    ],
+    [
+     0.066747,
+     "ENSG00000145996"
+    ]
+   ]
+  },
+  "MONDO_0005180": {
+   "name": "Parkinson disease",
+   "associated_live": 8994,
+   "associated_rebuilt": 8994,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.13923272372061668,
+   "compared": 21,
+   "kinds_names_equal": 24,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 24,
+   "kinds_max_score_difference": 6.071241622884749e-06,
+   "kind_name_differences": {
+    "somatic_mutation: only in live": 1
+   },
+   "first_order_mismatch": {
+    "position": 2,
+    "live_protein": "ENSG00000159363",
+    "rebuilt_protein": "ENSG00000145335",
+    "live_score_of_live_protein": 0.871459791049066,
+    "live_score_of_rebuilt_protein": 0.8706361661916207,
+    "rebuilt_score_of_live_protein": 0.8839927518808086,
+    "rebuilt_score_of_rebuilt_protein": 0.9063546513588703
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.139233,
+     "ENSG00000087085"
+    ],
+    [
+     0.138411,
+     "ENSG00000186868"
+    ],
+    [
+     0.130501,
+     "ENSG00000149295"
+    ]
+   ]
+  },
+  "MONDO_0008383": {
+   "name": "rheumatoid arthritis",
+   "associated_live": 8420,
+   "associated_rebuilt": 8534,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.1398468510912806,
+   "compared": 20,
+   "kinds_names_equal": 23,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 22,
+   "kinds_max_score_difference": 0.00763995359857117,
+   "kind_name_differences": {
+    "rna_expression: only rebuilt": 2
+   },
+   "first_order_mismatch": {
+    "position": 1,
+    "live_protein": "ENSG00000105397",
+    "rebuilt_protein": "ENSG00000232810",
+    "live_score_of_live_protein": 0.763825465200706,
+    "live_score_of_rebuilt_protein": 0.7164118889890062,
+    "rebuilt_score_of_live_protein": 0.8166664347381047,
+    "rebuilt_score_of_rebuilt_protein": 0.8174866048608469
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.139847,
+     "ENSG00000112115"
+    ],
+    [
+     0.134074,
+     "ENSG00000163599"
+    ],
+    [
+     0.129965,
+     "ENSG00000110944"
+    ]
+   ]
+  },
+  "MONDO_0011996": {
+   "name": "chronic myeloid leukemia",
+   "associated_live": 4461,
+   "associated_rebuilt": 4461,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.09376047260588538,
+   "compared": 16,
+   "kinds_names_equal": 25,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 25,
+   "kinds_max_score_difference": 6.052643250709089e-06,
+   "kind_name_differences": {},
+   "first_order_mismatch": {
+    "position": 4,
+    "live_protein": "ENSG00000152217",
+    "rebuilt_protein": "ENSG00000096968",
+    "live_score_of_live_protein": 0.6777497893566422,
+    "live_score_of_rebuilt_protein": null,
+    "rebuilt_score_of_live_protein": 0.6810549251950103,
+    "rebuilt_score_of_rebuilt_protein": 0.724298863375272
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.09376,
+     "ENSG00000010810"
+    ],
+    [
+     0.084303,
+     "ENSG00000157404"
+    ],
+    [
+     0.07642,
+     "ENSG00000136573"
+    ]
+   ]
+  },
+  "MONDO_0018874": {
+   "name": "acute myeloid leukemia",
+   "associated_live": 12979,
+   "associated_rebuilt": 12979,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.1423382819100497,
+   "compared": 20,
+   "kinds_names_equal": 20,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 20,
+   "kinds_max_score_difference": 6.073625454572351e-06,
+   "kind_name_differences": {
+    "genetic_association: only in live": 5
+   },
+   "first_order_mismatch": {
+    "position": 1,
+    "live_protein": "ENSG00000119772",
+    "rebuilt_protein": "ENSG00000122025",
+    "live_score_of_live_protein": 0.8671412517988655,
+    "live_score_of_rebuilt_protein": 0.8499100479960616,
+    "rebuilt_score_of_live_protein": 0.9008994971221751,
+    "rebuilt_score_of_rebuilt_protein": 0.9071934373351491
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.142338,
+     "ENSG00000181163"
+    ],
+    [
+     0.120554,
+     "ENSG00000141510"
+    ],
+    [
+     0.099027,
+     "ENSG00000182054"
+    ]
+   ]
+  },
+  "MONDO_0018912": {
+   "name": "Cushing syndrome",
+   "associated_live": 1204,
+   "associated_rebuilt": 1204,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.5122019873534319,
+   "compared": 18,
+   "kinds_names_equal": 25,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 25,
+   "kinds_max_score_difference": 5.648154212223311e-06,
+   "kind_name_differences": {},
+   "first_order_mismatch": {
+    "position": 3,
+    "live_protein": "ENSG00000138592",
+    "rebuilt_protein": "ENSG00000160882",
+    "live_score_of_live_protein": 0.6195646839724089,
+    "live_score_of_rebuilt_protein": 0.5830153609183492,
+    "rebuilt_score_of_live_protein": 0.6236840317697178,
+    "rebuilt_score_of_rebuilt_protein": 0.6557821116100457
+   },
+   "scores_within_1e-4": 1,
+   "worst_proteins": [
+    [
+     0.512202,
+     "ENSG00000115138"
+    ],
+    [
+     0.391341,
+     "ENSG00000259384"
+    ],
+    [
+     0.092824,
+     "ENSG00000113580"
+    ]
+   ]
+  },
+  "MONDO_0015924": {
+   "name": "pulmonary arterial hypertension",
+   "associated_live": 4549,
+   "associated_rebuilt": 4549,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.15934736597581112,
+   "compared": 18,
+   "kinds_names_equal": 25,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 25,
+   "kinds_max_score_difference": 6.015051685182016e-06,
+   "kind_name_differences": {},
+   "first_order_mismatch": {
+    "position": 5,
+    "live_protein": "ENSG00000133657",
+    "rebuilt_protein": "ENSG00000164736",
+    "live_score_of_live_protein": 0.7546551907259683,
+    "live_score_of_rebuilt_protein": 0.6325927943252849,
+    "rebuilt_score_of_live_protein": 0.7691868449390559,
+    "rebuilt_score_of_rebuilt_protein": 0.7800977057349404
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.159347,
+     "ENSG00000263761"
+    ],
+    [
+     0.151535,
+     "ENSG00000128052"
+    ],
+    [
+     0.147505,
+     "ENSG00000164736"
+    ]
+   ]
+  },
+  "MONDO_0005249": {
+   "name": "pneumonia",
+   "associated_live": 3587,
+   "associated_rebuilt": 3587,
+   "top25_same_order": false,
+   "top25_same_set": false,
+   "scores_equal_1e-9": 0,
+   "max_score_difference": 0.18051666004272937,
+   "compared": 10,
+   "kinds_names_equal": 25,
+   "kinds_names_and_scores_equal_1e-9": 0,
+   "kinds_same_names_and_scores_within_1e-4": 25,
+   "kinds_max_score_difference": 6.054342045702654e-06,
+   "kind_name_differences": {},
+   "first_order_mismatch": {
+    "position": 1,
+    "live_protein": "ENSG00000113580",
+    "rebuilt_protein": "ENSG00000132693",
+    "live_score_of_live_protein": 0.6247363328403897,
+    "live_score_of_rebuilt_protein": 0.5358427701006775,
+    "rebuilt_score_of_live_protein": 0.7019094766244812,
+    "rebuilt_score_of_rebuilt_protein": 0.7163594301434069
+   },
+   "scores_within_1e-4": 0,
+   "worst_proteins": [
+    [
+     0.180517,
+     "ENSG00000132693"
+    ],
+    [
+     0.079657,
+     "ENSG00000001626"
+    ],
+    [
+     0.077173,
+     "ENSG00000113580"
+    ]
+   ]
+  }
+ }
+}

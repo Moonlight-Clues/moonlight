@@ -1,0 +1,218 @@
+[
+ {
+  "question": "DataVersion",
+  "reads": "meta.dataVersion.year/month/iteration",
+  "datasets": [],
+  "how": "Not a column in any Parquet file. The release is the folder name (26.09).",
+  "query_text_chars": 71
+ },
+ {
+  "question": "DiseaseSearch",
+  "reads": "search(...) hits id/name/category, object.synonyms",
+  "datasets": [],
+  "how": "No dataset under output/ holds search. See step 5 (view/search_disease).",
+  "query_text_chars": 285
+ },
+ {
+  "question": "DiseaseRecord",
+  "reads": "disease.id name description synonyms{relation terms}",
+  "datasets": [
+   {
+    "dataset": "disease",
+    "columns": {
+     "id": "VARCHAR",
+     "name": "VARCHAR",
+     "description": "VARCHAR",
+     "synonyms": "STRUCT(hasExactSynonym VARCHAR[], hasRelatedSynonym VARCHAR[], hasNarrowSynonym VARCHAR[], hasBroadSynonym VARCHAR[])"
+    }
+   }
+  ],
+  "how": "synonyms is a struct: hasExactSynonym, hasRelatedSynonym, hasNarrowSynonym, hasBroadSynonym.",
+  "query_text_chars": 127
+ },
+ {
+  "question": "DiseaseFamily",
+  "reads": "disease.parents{id name}, children{id name}",
+  "datasets": [
+   {
+    "dataset": "disease",
+    "columns": {
+     "id": "VARCHAR",
+     "name": "VARCHAR",
+     "parents": "VARCHAR[]",
+     "children": "VARCHAR[]"
+    }
+   }
+  ],
+  "how": "parents and children hold ids; the names come from the same table (id -> name).",
+  "query_text_chars": 146
+ },
+ {
+  "question": "AssociatedTargets",
+  "reads": "disease.therapeuticAreas{id}; associatedTargets count, rows score, datatypeScores{id score}, target{id approvedSymbol approvedName functionDescriptions}",
+  "datasets": [
+   {
+    "dataset": "disease",
+    "columns": {
+     "id": "VARCHAR",
+     "therapeuticAreas": "VARCHAR[]"
+    }
+   },
+   {
+    "dataset": "association_overall_indirect",
+    "columns": {
+     "diseaseId": "VARCHAR",
+     "targetId": "VARCHAR",
+     "associationScore": "DOUBLE"
+    }
+   },
+   {
+    "dataset": "association_by_datatype_indirect",
+    "columns": {
+     "diseaseId": "VARCHAR",
+     "targetId": "VARCHAR",
+     "aggregationValue": "VARCHAR",
+     "associationScore": "DOUBLE"
+    }
+   },
+   {
+    "dataset": "target",
+    "columns": {
+     "id": "VARCHAR",
+     "approvedSymbol": "VARCHAR",
+     "approvedName": "VARCHAR",
+     "functionDescriptions": "VARCHAR[]"
+    }
+   }
+  ],
+  "how": "The API's default is the indirect association (count 7772 for asthma matches association_overall_indirect). Top 25 = order by associationScore desc.",
+  "query_text_chars": 348
+ },
+ {
+  "question": "TargetDrugs",
+  "reads": "target.drugAndClinicalCandidates rows: drug{id name maximumClinicalStage drugWarnings parentMolecule childMolecules mechanismsOfAction indications}, clinicalReports{url}",
+  "datasets": [
+   {
+    "dataset": "clinical_target",
+    "columns": {
+     "id": "VARCHAR",
+     "drugId": "VARCHAR",
+     "targetId": "VARCHAR",
+     "clinicalReportIds": "VARCHAR[]"
+    }
+   },
+   {
+    "dataset": "drug_molecule",
+    "columns": {
+     "id": "VARCHAR",
+     "name": "VARCHAR",
+     "maximumClinicalStage": "VARCHAR",
+     "parentId": "VARCHAR",
+     "childChemblIds": "VARCHAR[]"
+    }
+   },
+   {
+    "dataset": "drug_warning",
+    "columns": {
+     "chemblIds": "VARCHAR[]",
+     "warningType": "VARCHAR"
+    }
+   },
+   {
+    "dataset": "drug_mechanism_of_action",
+    "columns": {
+     "chemblIds": "VARCHAR[]",
+     "actionType": "VARCHAR",
+     "targets": "VARCHAR[]"
+    }
+   },
+   {
+    "dataset": "clinical_indication",
+    "columns": {
+     "id": "VARCHAR",
+     "drugId": "VARCHAR",
+     "diseaseId": "VARCHAR",
+     "maxClinicalStage": "VARCHAR"
+    }
+   },
+   {
+    "dataset": "clinical_report",
+    "columns": {
+     "id": "VARCHAR",
+     "url": "VARCHAR"
+    }
+   }
+  ],
+  "how": "Rows are clinical_target rows for the protein, in ascending id order. A report's link is clinical_report.url, found through clinicalReportIds.",
+  "query_text_chars": 664
+ },
+ {
+  "question": "DiseaseDrugs",
+  "reads": "disease.drugAndClinicalCandidates rows: maxClinicalStage, drug{...as above without MoA/indications}, clinicalReports{url clinicalStage source}",
+  "datasets": [
+   {
+    "dataset": "clinical_indication",
+    "columns": {
+     "id": "VARCHAR",
+     "drugId": "VARCHAR",
+     "diseaseId": "VARCHAR",
+     "maxClinicalStage": "VARCHAR",
+     "clinicalReportIds": "VARCHAR[]"
+    }
+   },
+   {
+    "dataset": "drug_molecule",
+    "columns": {
+     "id": "VARCHAR",
+     "name": "VARCHAR",
+     "maximumClinicalStage": "VARCHAR",
+     "parentId": "VARCHAR",
+     "childChemblIds": "VARCHAR[]"
+    }
+   },
+   {
+    "dataset": "drug_warning",
+    "columns": {
+     "chemblIds": "VARCHAR[]",
+     "warningType": "VARCHAR"
+    }
+   },
+   {
+    "dataset": "clinical_report",
+    "columns": {
+     "id": "VARCHAR",
+     "url": "VARCHAR",
+     "clinicalStage": "VARCHAR",
+     "source": "VARCHAR"
+    }
+   }
+  ],
+  "how": "Rows are clinical_indication rows for the disease, in ascending id order.",
+  "query_text_chars": 491
+ },
+ {
+  "question": "Drugs (batched, fetch_drug_facts)",
+  "reads": "drug(chemblId) id name maximumClinicalStage drugWarnings parentMolecule childMolecules",
+  "datasets": [
+   {
+    "dataset": "drug_molecule",
+    "columns": {
+     "id": "VARCHAR",
+     "name": "VARCHAR",
+     "maximumClinicalStage": "VARCHAR",
+     "parentId": "VARCHAR",
+     "childChemblIds": "VARCHAR[]"
+    }
+   },
+   {
+    "dataset": "drug_warning",
+    "columns": {
+     "chemblIds": "VARCHAR[]",
+     "warningType": "VARCHAR"
+    }
+   }
+  ],
+  "how": "A drug id that is not in drug_molecule is answered null, as the API does.",
+  "query_text_chars": 195
+ }
+]
