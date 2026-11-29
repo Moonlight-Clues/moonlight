@@ -1,0 +1,1 @@
+{"side":"live","kind":"version","url":"https://api.platform.opentargets.org/api/v4/graphql","request":{"query":"\nquery DataVersion {\n  meta { dataVersion { year month iteration } }\n}\n","variables":{}},"http_status":200,"seconds":0.53,"answer":{"data":{"meta":{"dataVersion":{"year":"26","month":"09","iteration":null}}}}}

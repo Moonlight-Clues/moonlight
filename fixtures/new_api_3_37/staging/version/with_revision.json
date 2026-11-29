@@ -1,0 +1,1 @@
+{"side":"staging","kind":"version_VARIANT","url":"https://api.staging.platform.opentargets.xyz/api/v4/graphql","http_status":200,"request":{"query":"query DataVersion {\n  meta { dataVersion { year month revision } }\n}\n","variables":{}},"answer":{"data":{"meta":{"dataVersion":{"year":"26","month":"12","revision":""}}}}}
