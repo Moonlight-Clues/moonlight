@@ -150,12 +150,14 @@ w("5. **Silent change, not in 4512:** `drugAndClinicalCandidates` now takes `pag
   "Moonlight sends no `page`, so it would see 10 medicines where live gives hundreds. Details in section 6.")
 w("6. **Complexity limit:** staging refuses with `Query is too complex.` for a large page "
   "(target-drugs question at page size 1000; disease-drugs question at 100000). See section 5.")
-gain = sum(len(x["gained"]) for x in A["approved"])
-lose = sum(len(x["lost"]) for x in A["approved"])
-nodiff = [x["name"] for x in A["approved"] if not x["gained"] and not x["lost"] and not x["same_name_different_forms"]]
-w(f"7. **Approved lists** (section 7, adapted and paged question, so not Moonlight's own): across the 11 diseases "
+gain = sum(len(x["gained"]) for x in A["approved_w100"])
+lose = sum(len(x["lost"]) for x in A["approved_w100"])
+nodiff = [x["name"] for x in A["approved_w100"] if not x["gained"] and not x["lost"] and not x["same_name_different_forms"]]
+w(f"7. **Approved lists** (section 7, adapted and paged question, so not Moonlight's own; corrected to page `drugWarnings` at 100): across the 11 diseases "
   f"{gain} medicines gained and {lose} lost on staging. No difference at all for: {', '.join(nodiff) if nodiff else 'none'}. "
-  f"Live is 26.09 and staging is 26.12, so some of this is plain new data.")
+  f"Live is 26.09 and staging is 26.12, so some of this is plain new data. Paging the warnings moved "
+  f"{len(A['w100_moved'])} medicines between Approved and left out.")
+w("8. **Warnings are cut at 10 too** (change 7 in section 6): `drugWarnings` has the same default page.")
 w("")
 
 # ---- scope notes ----
@@ -187,7 +189,11 @@ w("  - `extra_introspection/`: schema questions about `Version`, `Drug`, `DrugWa
 w("  - `extra_variants/`: Moonlight's text with only `drugWarnings { warningType }` -> `drugWarnings { rows { warningType } }` "
   "and `datatypeScores { id score }` -> `datasourceScores { id score }`, plus a version question with `revision`. "
   "These show what is *behind* the rejected questions.")
-w("  - `extra_paged/`: the variant plus `drugAndClinicalCandidates(page: {index: 0, size: N})`.")
+w("  - `extra_paged/`: the variant plus `drugAndClinicalCandidates(page: {index: 0, size: N})`; and "
+  "`extra_paged/staging/disease_drugs_warnings100/`, the disease-drugs question with `drugWarnings(page: {index: 0, size: 100}) { count rows { warningType } }` "
+  "on every drug, parent and child form, fetched 100 rows at a time (section 7).")
+w("  - `extra_introspection/staging/`: also `full_schema.json` and `full_schema_second_request.json` (full schema, two slightly different requests), "
+  "`associationDatasources.json`, `drug_warnings_paged.json`, `drug_warnings_default_diclofenac.json`.")
 w("  - `extra_notfound/`: unknown disease, unknown target, a target with no medicines, an unknown medicine id "
   "(4512 says some calls now return an Error when not found).")
 w(f"- Saved files: live {n_live}, staging {n_stag}, variants {n_var}, not-found {n_nf}, paged {n_pg}, introspection {n_in}.")
@@ -294,7 +300,7 @@ w("")
 w("Live: " + ("no errors entries in any live answer." if not any(r["live"]["errors"] for r in recs)
               else "errors present (see saved files)."))
 w("")
-sp = sorted((FX / "extra_paged" / "staging" / "size_probe").glob("*.json"))
+sp = sorted((FX / "extra_paged" / "staging" / "size_probe").glob("*.json")) + sorted((FX / "extra_paged" / "staging" / "disease_drugs_warnings100").glob("*REFUSED*.json"))
 w("Size and complexity refusals seen in the paged probes (`extra_paged/staging/size_probe/` and `.../disease_drugs`, `.../target_drugs`):")
 w("")
 w("| Question | Page size | Result | File |")
@@ -306,9 +312,11 @@ for f in sp:
     res = ("refused: " + "; ".join(e["message"] for e in errs)) if errs else \
         "answered: " + str(len(((a["data"].get("target") or a["data"].get("disease"))["drugAndClinicalCandidates"]["rows"]))) + " rows"
     q = "TargetDrugs" if "target(" in rec["request"]["query"] else "DiseaseDrugs"
-    w(f"| {q} | {rec['page_size']} | {res} | `extra_paged/staging/size_probe/{f.name}` |")
+    ws = f" (warnings page {rec['warnings_page_size']})" if rec.get("warnings_page_size") else ""
+    w(f"| {q} | {rec['page_size']}{ws} | {res} | `{f.relative_to(FX)}` |")
 w("")
-w("Between 500 (works) and 1000 (refused) for the target-drugs question; at least 1000 (works) and below 100000 "
+w("Medicine rows 1000 together with warnings 100: refused for the disease-drugs question; rows 100 with warnings 100: accepted. "
+  "Between 500 (works) and 1000 (refused) for the target-drugs question; at least 1000 (works) and below 100000 "
   "(refused) for the disease-drugs question. The exact limit was not searched for (politeness).")
 w("")
 
@@ -344,9 +352,26 @@ w("| 5 | `Query is too complex.` refusal for large page sizes (section 5). Moonl
 w("| 6 | Default `sort` on staging lists (`MAX_CLINICAL_STAGE`, then `CLINICAL_REPORT_COUNT`, descending). "
   "Row order differs from live. Moonlight keeps \"the order Open Targets first mentions them\". | "
   "`extra_introspection/staging/args_Disease.json` | **No** |")
-w("| 7 | Not-found behaviour: unknown disease, unknown target, a target with no medicines, and an unknown medicine id "
+dwp = J("extra_introspection/staging/drug_warnings_paged.json")["answer"]["data"]
+dwd = J("extra_introspection/staging/drug_warnings_default_diclofenac.json")["answer"]["data"]["d"]["drugWarnings"]
+w("| 7 | **Silent 10-row cut on warnings too.** `Drug.drugWarnings` takes `page` (default `{index: 0, size: 10}`) "
+  f"and returns `{{count, rows}}`. Diclofenac with no page: count {dwd['count']}, {len(dwd['rows'])} rows. "
+  "The eight drugs whose warning lists were exactly 10 rows long in the saved staging answers are tabulated just below. | "
+  "`extra_introspection/staging/drug_warnings_default_diclofenac.json`, `drug_warnings_paged.json`, `full_schema_second_request.json` | **No** |")
+w("| 8 | Not-found behaviour: unknown disease, unknown target, a target with no medicines, and an unknown medicine id "
   "all gave `null` or empty rows with **no error**, same as live. 4512's \"Error when not found\" did **not** "
   "show up in these four cases (other `indications` cases were not tried). | `extra_notfound/` | Named, but not reproduced |")
+w("")
+w("Change 7 in detail: the eight drugs, each asked with `drugWarnings(page: {index: 0, size: 100})` in one request "
+  "(`drug_warnings_paged.json`; page size 100 was accepted on the first try, 50 was never needed). "
+  "Their ids were found by scanning the saved staging answers for warning lists of exactly 10 rows.")
+w("")
+w("| Drug | Id | Warnings (`count`) | Rows returned at page 100 | Rows in the earlier saved answer | Cut off by the default page? |")
+w("|---|---|---|---|---|---|")
+for i in range(8):
+    node = dwp[f"d{i}"]
+    c = node["drugWarnings"]["count"]
+    w(f"| {node['name']} | {node['id']} | {c} | {len(node['drugWarnings']['rows'])} | 10 | {'yes, ' + str(c - 10) + ' hidden' if c > 10 else 'no, exactly 10'} |")
 w("")
 sigs = A["sig"]
 w("### Field-level comparison of the answered questions (live vs staging, same text)")
@@ -417,22 +442,67 @@ w("")
 # ---- Approved ----
 w("## 7. Approved lists, live against staging: medicines gained and lost")
 w("")
+w("**Correction:** the first version of this section used the default warnings page (`{index: 0, size: 10}`) and has been corrected; "
+  "its numbers are kept below, marked \"default warnings page\".")
+w("")
+W = A["approved_w100"]
 w("How it was made, so you can judge it: live = `fetch_approved` run offline on the saved live answer. "
-  "Staging = `fetch_approved` run offline on the saved staging answer of the **adapted** question with a **large page** "
-  "(Moonlight's own question is rejected), with `drugWarnings` turned back into the old list shape so the reader can run. "
+  "Staging = `fetch_approved` run offline on the saved staging answer of the **adapted** question, with `drugWarnings` "
+  "paged at 100 on every drug, parent and child form, and the medicine rows paged 100 at a time "
+  "(`extra_paged/staging/disease_drugs_warnings100/`), with `drugWarnings` turned back into the old list shape so the reader can run. "
+  "Rows and warnings at page size 1000 and 100 together were refused as too complex (the two `_REFUSED` files in that folder; "
+  "I stopped after two refusals), so rows are fetched 100 at a time. "
   "Both go through Moonlight's real rules (withdrawal, salt forms, regulator records). "
   "Differences include the 26.09 -> 26.12 data change; they are not all API changes. "
   "**On the unmodified Moonlight question staging gives no Approved list at all.**")
 w("")
-w("| Disease | Approved on live | Approved on staging | Gained | Lost | Same medicine, different forms |")
+w("| Disease | Approved on live | Staging, default warnings page | Staging, warnings paged at 100 | Gained | Lost | Same medicine, different forms |")
+w("|---|---|---|---|---|---|---|")
+for x in W:
+    w(f"| {x['name']} ({x['disease']}) | {x['live_count']} | {x['staging_default_warnings_count']} | {x['staging_count']} | "
+      f"{len(x['gained'])} | {len(x['lost'])} | {len(x['same_name_different_forms'])} |")
+w("")
+same_lists = all(o["gained"] == n["gained"] and o["lost"] == n["lost"] and o["same_name_different_forms"] == n["same_name_different_forms"]
+                 for o, n in zip(A["approved"], W))
+w(f"The gained, lost and different-forms lists of the default-warnings-page version are identical to the corrected ones: "
+  f"{'yes, for all 11 diseases' if same_lists else 'NO, see the saved analysis'}.")
+w("")
+moved = A["w100_moved"]
+chk = A["w100_checks"]
+w("### Did any medicine move between Approved and left out because of the change?")
+w("")
+if not moved:
+    w("**No.** With `drugWarnings` paged at 100, the Approved list is the same as with the default warnings page for all 11 diseases, "
+      "and the list of families withdrawn in any country is the same too.")
+else:
+    w("**Yes.** These medicines moved:")
+    w("")
+    w("| Disease | Medicine | Ids | Direction | First withdrawal seen beyond warning row 10 (role, id, name, warning count) |")
+    w("|---|---|---|---|---|")
+    for m in moved:
+        w(f"| {m['name']} | {m['medicine']} | {', '.join(sorted(set(m['ids'])))} | {m['direction']} | {esc(m['first_withdrawal_seen_beyond_row_10'])} |")
+w("")
+w("Why nothing moved: only the warning lists longer than 10 rows could differ, and only a `Withdrawn` warning in a hidden row could change a decision. "
+  "Across the 11 diseases these are the warning lists longer than 10 (the corrected answers have every list complete: `count` equals the rows returned, none over 100):")
+w("")
+w("| Disease | Drug, parent or child with more than 10 warnings (id, role, name, count) |")
+w("|---|---|")
+for c in chk:
+    if c["hidden_nodes"]:
+        w(f"| {dname[c['disease']]} | " + "; ".join(f"{i} ({r}) {n}: {k}" for i, r, n, k in c["hidden_nodes"]) + " |")
+if not any(c["hidden_nodes"] for c in chk):
+    w("| (none) | |")
+w("")
+w("| Disease | Row pages (100 each) | Rows / count | Same medicines as the earlier large-page answer? | Families withdrawn, default / paged | Approved list identical? |")
 w("|---|---|---|---|---|---|")
-for x in A["approved"]:
-    w(f"| {x['name']} ({x['disease']}) | {x['live_count']} | {x['staging_count']} | {len(x['gained'])} | {len(x['lost'])} | {len(x['same_name_different_forms'])} |")
+for c in chk:
+    w(f"| {dname[c['disease']]} | {c['pages']} | {c['rows']} / {c['count']} | {'yes' if c['same_medicine_ids_as_old_paged'] else 'NO'} | "
+      f"{c['withdrawn_families_before']} / {c['withdrawn_families_after']} | {'yes' if c['approved_list_same_before_and_after'] else 'NO'} |")
 w("")
 w("Medicines gained (on staging, not on live) and lost (on live, not on staging), by name and Open Targets id "
   "(the family id and its form ids, sorted):")
 w("")
-for x in A["approved"]:
+for x in W:
     w(f"### {x['name']} ({x['disease']})")
     w("")
     if not x["gained"] and not x["lost"] and not x["same_name_different_forms"]:
@@ -468,6 +538,8 @@ w("- **Moonlight's own text on staging beyond the first failure.** Staging valid
 w(f"- **All {nprot} proteins and all {n_batches} batches on staging.** Not sent, to be polite, because the answer is the same "
   "validation error whatever the protein or medicine. One protein per disease page, and batches 0 and 62, were sent on both sides.")
 w("- **A twelfth disease** (see section 2).")
+w("- **Warning lists beyond 100.** None seen in the corrected answers (every `count` equals the rows returned), so one page of 100 was enough; only page index 0 of warnings was asked.")
+w("- **Target-drugs and batched questions with paged warnings.** Only the disease-drugs question was re-run with paged warnings; the others are rejected as written and were not needed for the Approved-list comparison.")
 w("- **The second ask of the target-drugs and batched questions.** `fetch.py` asks these twice (a third time if they differ); "
   f"I asked them once. The disease-drugs question was asked twice on both sides; identical asks: {'yes' if asks_same else 'NO'}. "
   "Because staging is rejecting these questions, `AnswersDisagree` could not be exercised on staging at all.")
@@ -489,7 +561,7 @@ w("- `fixtures/staging_3_36/extra_*`: my extra probes (section 2).")
 w("- `fixtures/staging_3_36/diseases.json`, `proteins_used.json`, `medicines_used.json`: the lists used.")
 w("- `fixtures/staging_3_36/replay_results.json`: the offline replay of `fetch.py`'s reading code (control on live, staging as is, staging with the version step bypassed).")
 w("- `fixtures/staging_3_36/analysis.json`: the computed comparisons the tables above are built from.")
-w("- `fixtures/staging_3_36/tools/`: the scripts that made and analysed these files (`probe.py`, `intro.py`, `intro2.py`, `variants.py`, `notfound.py`, `paged.py`, `replay.py`, `analyze.py`, `gen_report.py`). "
+w("- `fixtures/staging_3_36/tools/`: the scripts that made and analysed these files (`probe.py`, `intro.py`, `intro2.py`, `variants.py`, `notfound.py`, `paged.py`, `paged_warnings.py`, `paged_warnings2.py`, `replay.py`, `analyze.py`, `analyze2.py`, `gen_report.py`). "
   "They keep this session's scratch paths in them. Three small requests were sent inline and have no script: the size probes below 1000 for the target-drugs question, the re-run of the twelve target-drugs at size 500, and the staging version question with `revision`; each one's request and answer is saved in its folder.")
 w("- `scripts/` and `moonlight/` were not touched.")
 w("")

@@ -1,6 +1,6 @@
 # STAGING_REPORT.md: Moonlight's questions on Open Targets staging (ticket 3.36)
 
-Written 2026-11-29 from `main` at b568d5c. Nothing in `moonlight/`, `web/` or `tests/` was changed. No pull request. Every number below was computed from the saved requests and answers in `fixtures/staging_3_36/` (264 saved request/answer files).
+Written 2026-11-29 from `main` at b568d5c. Nothing in `moonlight/`, `web/` or `tests/` was changed. No pull request. Every number below was computed from the saved requests and answers in `fixtures/staging_3_36/` (303 saved request/answer files).
 
 Plain-language answer: **yes, Moonlight would break on the new API, and in one place it would not even notice.** Three renamed fields make staging reject Moonlight's questions outright (Moonlight stops with `FetchError`). A fourth change is silent: staging now returns only the first 10 medicines of a list unless `page` is asked for.
 
@@ -12,20 +12,22 @@ Plain-language answer: **yes, Moonlight would break on the new API, and in one p
 4. **Staging rejects whole questions, with no data.** Not one answer came with both data and errors (0 found). The errors are validation errors, so `data` is `null` every time; the `FetchError` rule is not what hurts, the missing fields are.
 5. **Silent change, not in 4512:** `drugAndClinicalCandidates` now takes `page`, **default `{index: 0, size: 10}`**, and a default `sort`. Without `page` staging returns 10 rows whatever the count. Moonlight sends no `page`, so it would see 10 medicines where live gives hundreds. Details in section 6.
 6. **Complexity limit:** staging refuses with `Query is too complex.` for a large page (target-drugs question at page size 1000; disease-drugs question at 100000). See section 5.
-7. **Approved lists** (section 7, adapted and paged question, so not Moonlight's own): across the 11 diseases 12 medicines gained and 39 lost on staging. No difference at all for: Cushing syndrome. Live is 26.09 and staging is 26.12, so some of this is plain new data.
+7. **Approved lists** (section 7, adapted and paged question, so not Moonlight's own; corrected to page `drugWarnings` at 100): across the 11 diseases 12 medicines gained and 39 lost on staging. No difference at all for: Cushing syndrome. Live is 26.09 and staging is 26.12, so some of this is plain new data. Paging the warnings moved 0 medicines between Approved and left out.
+8. **Warnings are cut at 10 too** (change 7 in section 6): `drugWarnings` has the same default page.
 
 ## 2. How this was run, and where I departed from the ticket
 
 - **11 diseases, not 12.** `fixtures/old_withdrawn_flag/` holds 9 diseases and one of them is `MONDO_0005148` (type 2 diabetes), which the ticket adds again. So there are 11 distinct diseases: depressive disorder (MONDO_0002050), asthma (MONDO_0004979), epilepsy (MONDO_0005027), type 2 diabetes mellitus (MONDO_0005148), Parkinson disease (MONDO_0005180), rheumatoid arthritis (MONDO_0008383), chronic myeloid leukemia (MONDO_0011996), acute myeloid leukemia (MONDO_0018874), Cushing syndrome (MONDO_0018912), pulmonary arterial hypertension (MONDO_0015924), pneumonia (MONDO_0005249). I did not invent a twelfth. Say which one you want added and I will run it.
 - **Query texts are taken from `fetch.py` unchanged** (imported, not retyped): version, search, disease, family, targets, target-drugs, disease-drugs, and the batched many-medicines question built by `fetch_drug_facts` itself. Search was typed with each disease's name; targets with size 25 (`TOP_TARGETS`); disease-drugs asked twice, as `fetch.py` asks it (the two asks were identical on both sides: yes).
-- **One request at a time, 1.5 s pause after each**, a plain `User-Agent: moonlight-staging-check`. Of 264 saved calls, 0 had an HTTP status other than 200. The stop rule (4 refusals in a row) was never reached.
+- **One request at a time, 1.5 s pause after each**, a plain `User-Agent: moonlight-staging-check`. Of 303 saved calls, 0 had an HTTP status other than 200. The stop rule (4 refusals in a row) was never reached.
 - **Proteins and medicines.** The 11 pages need 246 distinct proteins (top 25 per disease, union of both sides) and the batched question would cover 2520 medicines in 63 batches of up to 40. Because staging checks a question's words before looking at the protein or medicine, and the first answer was a validation failure, I did **not** send 246 identical failing requests. I asked the top protein of each disease page, plus the first protein in the list (12 proteins in all) and the first and last batch (2 of 63) on both sides. Full lists are in `proteins_used.json` and `medicines_used.json`. No medicines are listed for these diseases in `moonlight/disease_search.sqlite`, so no page asks the batched question today; the batch ids are the medicines on the 11 live and staging Approved-list answers.
 - **Extra probes, clearly not Moonlight's own text** (in separate folders, so they can't be mistaken):
   - `extra_introspection/`: schema questions about `Version`, `Drug`, `DrugWarning(Page)`, `TargetAssociation`, `Disease`, `Target`, on both sides.
   - `extra_variants/`: Moonlight's text with only `drugWarnings { warningType }` -> `drugWarnings { rows { warningType } }` and `datatypeScores { id score }` -> `datasourceScores { id score }`, plus a version question with `revision`. These show what is *behind* the rejected questions.
-  - `extra_paged/`: the variant plus `drugAndClinicalCandidates(page: {index: 0, size: N})`.
+  - `extra_paged/`: the variant plus `drugAndClinicalCandidates(page: {index: 0, size: N})`; and `extra_paged/staging/disease_drugs_warnings100/`, the disease-drugs question with `drugWarnings(page: {index: 0, size: 100}) { count rows { warningType } }` on every drug, parent and child form, fetched 100 rows at a time (section 7).
+  - `extra_introspection/staging/`: also `full_schema.json` and `full_schema_second_request.json` (full schema, two slightly different requests), `associationDatasources.json`, `drug_warnings_paged.json`, `drug_warnings_default_diclofenac.json`.
   - `extra_notfound/`: unknown disease, unknown target, a target with no medicines, an unknown medicine id (4512 says some calls now return an Error when not found).
-- Saved files: live 81, staging 81, variants 37, not-found 10, paged 37, introspection 18.
+- Saved files: live 81, staging 81, variants 37, not-found 10, paged 71, introspection 23.
 
 ## 3. Data versions (`meta { dataVersion }`)
 
@@ -152,8 +154,10 @@ Size and complexity refusals seen in the paged probes (`extra_paged/staging/size
 | TargetDrugs | 1000 | refused: Query is too complex. | `extra_paged/staging/size_probe/ENSG00000188906_size1000_REFUSED.json` |
 | TargetDrugs | 1000 | refused: Query is too complex. | `extra_paged/staging/size_probe/ENSG00000204217_size1000_REFUSED.json` |
 | DiseaseDrugs | 100000 | refused: Query is too complex. | `extra_paged/staging/size_probe/MONDO_0005148_size100000.json` |
+| DiseaseDrugs | 1000 (warnings page 100) | refused: Query is too complex. | `extra_paged/staging/disease_drugs_warnings100/MONDO_0002050_size1000_warnings100_REFUSED.json` |
+| DiseaseDrugs | 1000 (warnings page 100) | refused: Query is too complex. | `extra_paged/staging/disease_drugs_warnings100/MONDO_0004979_size1000_warnings100_REFUSED.json` |
 
-Between 500 (works) and 1000 (refused) for the target-drugs question; at least 1000 (works) and below 100000 (refused) for the disease-drugs question. The exact limit was not searched for (politeness).
+Medicine rows 1000 together with warnings 100: refused for the disease-drugs question; rows 100 with warnings 100: accepted. Between 500 (works) and 1000 (refused) for the target-drugs question; at least 1000 (works) and below 100000 (refused) for the disease-drugs question. The exact limit was not searched for (politeness).
 
 ## 6. Differences found, and whether issue 4512 names them
 
@@ -167,7 +171,21 @@ Issue 4512 ("List of breaking changes from the API rewrite") was read by a helpe
 | 4 | **Silent 10-row cut.** `Disease.drugAndClinicalCandidates` and `Target.drugAndClinicalCandidates` now take `page` (default `{index: 0, size: 10}`) and `sort`; live takes no arguments and returns every row. On the adapted question without `page`, staging gave 10 rows for each of the 11 diseases where the count was far larger (table below). Moonlight would not see an error. | `extra_variants/staging/disease_drugs/*.json`, `extra_introspection/staging/args_Disease.json` | **No** |
 | 5 | `Query is too complex.` refusal for large page sizes (section 5). Moonlight would have to page, in small pages. | `extra_paged/staging/size_probe/` | **No** |
 | 6 | Default `sort` on staging lists (`MAX_CLINICAL_STAGE`, then `CLINICAL_REPORT_COUNT`, descending). Row order differs from live. Moonlight keeps "the order Open Targets first mentions them". | `extra_introspection/staging/args_Disease.json` | **No** |
-| 7 | Not-found behaviour: unknown disease, unknown target, a target with no medicines, and an unknown medicine id all gave `null` or empty rows with **no error**, same as live. 4512's "Error when not found" did **not** show up in these four cases (other `indications` cases were not tried). | `extra_notfound/` | Named, but not reproduced |
+| 7 | **Silent 10-row cut on warnings too.** `Drug.drugWarnings` takes `page` (default `{index: 0, size: 10}`) and returns `{count, rows}`. Diclofenac with no page: count 13, 10 rows. The eight drugs whose warning lists were exactly 10 rows long in the saved staging answers are tabulated just below. | `extra_introspection/staging/drug_warnings_default_diclofenac.json`, `drug_warnings_paged.json`, `full_schema_second_request.json` | **No** |
+| 8 | Not-found behaviour: unknown disease, unknown target, a target with no medicines, and an unknown medicine id all gave `null` or empty rows with **no error**, same as live. 4512's "Error when not found" did **not** show up in these four cases (other `indications` cases were not tried). | `extra_notfound/` | Named, but not reproduced |
+
+Change 7 in detail: the eight drugs, each asked with `drugWarnings(page: {index: 0, size: 100})` in one request (`drug_warnings_paged.json`; page size 100 was accepted on the first try, 50 was never needed). Their ids were found by scanning the saved staging answers for warning lists of exactly 10 rows.
+
+| Drug | Id | Warnings (`count`) | Rows returned at page 100 | Rows in the earlier saved answer | Cut off by the default page? |
+|---|---|---|---|---|---|
+| EFALIZUMAB | CHEMBL1201575 | 10 | 10 | 10 | no, exactly 10 |
+| DACLIZUMAB | CHEMBL1201605 | 17 | 17 | 10 | yes, 7 hidden |
+| DICLOFENAC | CHEMBL139 | 13 | 13 | 10 | yes, 3 hidden |
+| MYCOPHENOLATE MOFETIL | CHEMBL1456 | 10 | 10 | 10 | no, exactly 10 |
+| METHOTREXATE SODIUM | CHEMBL3244648 | 10 | 10 | 10 | no, exactly 10 |
+| METHOTREXATE | CHEMBL34259 | 20 | 20 | 10 | yes, 10 hidden |
+| VALDECOXIB | CHEMBL865 | 14 | 14 | 10 | yes, 4 hidden |
+| MYCOPHENOLIC ACID | CHEMBL866 | 10 | 10 | 10 | no, exactly 10 |
 
 ### Field-level comparison of the answered questions (live vs staging, same text)
 
@@ -248,21 +266,51 @@ The last two columns compare live with the large-page staging answer. They mix A
 
 ## 7. Approved lists, live against staging: medicines gained and lost
 
-How it was made, so you can judge it: live = `fetch_approved` run offline on the saved live answer. Staging = `fetch_approved` run offline on the saved staging answer of the **adapted** question with a **large page** (Moonlight's own question is rejected), with `drugWarnings` turned back into the old list shape so the reader can run. Both go through Moonlight's real rules (withdrawal, salt forms, regulator records). Differences include the 26.09 -> 26.12 data change; they are not all API changes. **On the unmodified Moonlight question staging gives no Approved list at all.**
+**Correction:** the first version of this section used the default warnings page (`{index: 0, size: 10}`) and has been corrected; its numbers are kept below, marked "default warnings page".
 
-| Disease | Approved on live | Approved on staging | Gained | Lost | Same medicine, different forms |
+How it was made, so you can judge it: live = `fetch_approved` run offline on the saved live answer. Staging = `fetch_approved` run offline on the saved staging answer of the **adapted** question, with `drugWarnings` paged at 100 on every drug, parent and child form, and the medicine rows paged 100 at a time (`extra_paged/staging/disease_drugs_warnings100/`), with `drugWarnings` turned back into the old list shape so the reader can run. Rows and warnings at page size 1000 and 100 together were refused as too complex (the two `_REFUSED` files in that folder; I stopped after two refusals), so rows are fetched 100 at a time. Both go through Moonlight's real rules (withdrawal, salt forms, regulator records). Differences include the 26.09 -> 26.12 data change; they are not all API changes. **On the unmodified Moonlight question staging gives no Approved list at all.**
+
+| Disease | Approved on live | Staging, default warnings page | Staging, warnings paged at 100 | Gained | Lost | Same medicine, different forms |
+|---|---|---|---|---|---|---|
+| depressive disorder (MONDO_0002050) | 33 | 29 | 29 | 2 | 6 | 5 |
+| asthma (MONDO_0004979) | 70 | 64 | 64 | 2 | 8 | 2 |
+| epilepsy (MONDO_0005027) | 53 | 46 | 46 | 0 | 7 | 0 |
+| type 2 diabetes mellitus (MONDO_0005148) | 59 | 56 | 56 | 0 | 3 | 0 |
+| Parkinson disease (MONDO_0005180) | 43 | 33 | 33 | 0 | 10 | 1 |
+| rheumatoid arthritis (MONDO_0008383) | 69 | 66 | 66 | 0 | 3 | 2 |
+| chronic myeloid leukemia (MONDO_0011996) | 9 | 12 | 12 | 3 | 0 | 0 |
+| acute myeloid leukemia (MONDO_0018874) | 15 | 18 | 18 | 3 | 0 | 1 |
+| Cushing syndrome (MONDO_0018912) | 3 | 3 | 3 | 0 | 0 | 0 |
+| pulmonary arterial hypertension (MONDO_0015924) | 13 | 13 | 13 | 0 | 0 | 1 |
+| pneumonia (MONDO_0005249) | 47 | 47 | 47 | 2 | 2 | 1 |
+
+The gained, lost and different-forms lists of the default-warnings-page version are identical to the corrected ones: yes, for all 11 diseases.
+
+### Did any medicine move between Approved and left out because of the change?
+
+**No.** With `drugWarnings` paged at 100, the Approved list is the same as with the default warnings page for all 11 diseases, and the list of families withdrawn in any country is the same too.
+
+Why nothing moved: only the warning lists longer than 10 rows could differ, and only a `Withdrawn` warning in a hidden row could change a decision. Across the 11 diseases these are the warning lists longer than 10 (the corrected answers have every list complete: `count` equals the rows returned, none over 100):
+
+| Disease | Drug, parent or child with more than 10 warnings (id, role, name, count) |
+|---|---|
+| asthma | CHEMBL1201605 (drug) DACLIZUMAB: 17; CHEMBL34259 (drug) METHOTREXATE: 20 |
+| rheumatoid arthritis | CHEMBL139 (parent) DICLOFENAC: 13; CHEMBL34259 (parent) METHOTREXATE: 20; CHEMBL865 (drug) VALDECOXIB: 14 |
+| acute myeloid leukemia | CHEMBL34259 (drug) METHOTREXATE: 20 |
+
+| Disease | Row pages (100 each) | Rows / count | Same medicines as the earlier large-page answer? | Families withdrawn, default / paged | Approved list identical? |
 |---|---|---|---|---|---|
-| depressive disorder (MONDO_0002050) | 33 | 29 | 2 | 6 | 5 |
-| asthma (MONDO_0004979) | 70 | 64 | 2 | 8 | 2 |
-| epilepsy (MONDO_0005027) | 53 | 46 | 0 | 7 | 0 |
-| type 2 diabetes mellitus (MONDO_0005148) | 59 | 56 | 0 | 3 | 0 |
-| Parkinson disease (MONDO_0005180) | 43 | 33 | 0 | 10 | 1 |
-| rheumatoid arthritis (MONDO_0008383) | 69 | 66 | 0 | 3 | 2 |
-| chronic myeloid leukemia (MONDO_0011996) | 9 | 12 | 3 | 0 | 0 |
-| acute myeloid leukemia (MONDO_0018874) | 15 | 18 | 3 | 0 | 1 |
-| Cushing syndrome (MONDO_0018912) | 3 | 3 | 0 | 0 | 0 |
-| pulmonary arterial hypertension (MONDO_0015924) | 13 | 13 | 0 | 0 | 1 |
-| pneumonia (MONDO_0005249) | 47 | 47 | 2 | 2 | 1 |
+| depressive disorder | 2 | 175 / 175 | yes | 7 / 7 | yes |
+| asthma | 4 | 376 / 376 | yes | 12 / 12 | yes |
+| epilepsy | 2 | 121 / 121 | yes | 4 / 4 | yes |
+| type 2 diabetes mellitus | 4 | 365 / 365 | yes | 7 / 7 | yes |
+| Parkinson disease | 3 | 250 / 250 | yes | 2 / 2 | yes |
+| rheumatoid arthritis | 4 | 386 / 386 | yes | 7 / 7 | yes |
+| chronic myeloid leukemia | 2 | 129 / 129 | yes | 2 / 2 | yes |
+| acute myeloid leukemia | 6 | 510 / 510 | yes | 3 / 3 | yes |
+| Cushing syndrome | 1 | 12 / 12 | yes | 2 / 2 | yes |
+| pulmonary arterial hypertension | 1 | 95 / 95 | yes | 2 / 2 | yes |
+| pneumonia | 3 | 212 / 212 | yes | 4 / 4 | yes |
 
 Medicines gained (on staging, not on live) and lost (on live, not on staging), by name and Open Targets id (the family id and its form ids, sorted):
 
@@ -348,6 +396,8 @@ Before Moonlight's own rules (rows whose own stage for the disease is `APPROVAL`
 - **Moonlight's own text on staging beyond the first failure.** Staging validates the whole question first, so nothing behind the rejected fields (`iteration`, `datatypeScores`, `warningType`) could be observed with Moonlight's own words. The adapted variants stand in; they are my guess at the new shape, not Moonlight's question.
 - **All 246 proteins and all 63 batches on staging.** Not sent, to be polite, because the answer is the same validation error whatever the protein or medicine. One protein per disease page, and batches 0 and 62, were sent on both sides.
 - **A twelfth disease** (see section 2).
+- **Warning lists beyond 100.** None seen in the corrected answers (every `count` equals the rows returned), so one page of 100 was enough; only page index 0 of warnings was asked.
+- **Target-drugs and batched questions with paged warnings.** Only the disease-drugs question was re-run with paged warnings; the others are rejected as written and were not needed for the Approved-list comparison.
 - **The second ask of the target-drugs and batched questions.** `fetch.py` asks these twice (a third time if they differ); I asked them once. The disease-drugs question was asked twice on both sides; identical asks: yes. Because staging is rejecting these questions, `AnswersDisagree` could not be exercised on staging at all.
 - **Moonlight's reading code on the adapted answers.** Not run as-is: `drugWarnings` is a different shape, so it would fail. I reshaped it only for the Approved comparison in section 7.
 - **Reading the other 4512 items and issues 4612 and 4764.** Only 4512's page text was read, by a helper agent. The `Variant`, `ProteinCodingCoordinate` and `ClinRepDrugListItem` changes do not touch Moonlight's questions.
@@ -363,6 +413,6 @@ Before Moonlight's own rules (rows whose own stage for the disease is `APPROVAL`
 - `fixtures/staging_3_36/diseases.json`, `proteins_used.json`, `medicines_used.json`: the lists used.
 - `fixtures/staging_3_36/replay_results.json`: the offline replay of `fetch.py`'s reading code (control on live, staging as is, staging with the version step bypassed).
 - `fixtures/staging_3_36/analysis.json`: the computed comparisons the tables above are built from.
-- `fixtures/staging_3_36/tools/`: the scripts that made and analysed these files (`probe.py`, `intro.py`, `intro2.py`, `variants.py`, `notfound.py`, `paged.py`, `replay.py`, `analyze.py`, `gen_report.py`). They keep this session's scratch paths in them. Three small requests were sent inline and have no script: the size probes below 1000 for the target-drugs question, the re-run of the twelve target-drugs at size 500, and the staging version question with `revision`; each one's request and answer is saved in its folder.
+- `fixtures/staging_3_36/tools/`: the scripts that made and analysed these files (`probe.py`, `intro.py`, `intro2.py`, `variants.py`, `notfound.py`, `paged.py`, `paged_warnings.py`, `paged_warnings2.py`, `replay.py`, `analyze.py`, `analyze2.py`, `gen_report.py`). They keep this session's scratch paths in them. Three small requests were sent inline and have no script: the size probes below 1000 for the target-drugs question, the re-run of the twelve target-drugs at size 500, and the staging version question with `revision`; each one's request and answer is saved in its folder.
 - `scripts/` and `moonlight/` were not touched.
 
