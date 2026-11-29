@@ -14,4 +14,4 @@ Made in this ticket, from the LIVE API only (nothing was sent to staging): `live
 - `association_datasources.json`: live has `Query.associationDatasources` but answers an EMPTY list; the list is read from the staging answer in `staging/probes/` instead.
 - `MONDO_*.json`: the 25 proteins of each of the 11 diseases with `datatypeScores` AND `datasourceScores` together (20 source ids, 8 kind ids).
 
-`compare_evidence.py` (offline) writes `evidence_comparison.json`: each kind's score rebuilt from its sources, and the evidence line built both ways for the 275 proteins of the 11 pages.
+`compare_evidence.py` (offline) writes `evidence_comparison.json`: each kind score rebuilt from its sources (the rule in `fetch.kind_scores_from_sources`, and the documented-weights variant kept as the record of why weights are not applied), and the evidence line built both ways for the 275 proteins of the 11 pages.

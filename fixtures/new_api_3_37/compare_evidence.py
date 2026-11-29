@@ -1,4 +1,5 @@
-"""Ticket 3.37, step 1b, items 2 and 3. Offline. Reads only saved files:
+"""Ticket 3.37, step 1b, items 2 and 3. "no_weights" runs fetch.kind_scores_from_sources, the rule
+Moonlight uses on the new API; "documented_weights" is kept as the record of why weights are not applied. Offline. Reads only saved files:
   staging/probes/associationDatasources.json  (the API's own source -> kind list)
   live_evidence/MONDO_*.json                  (live: datatypeScores AND datasourceScores)
 Rebuilds each kind's score from its sources, builds the "Linked to this disease by"
@@ -8,7 +9,7 @@ import glob, json, pathlib, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent))
-from moonlight import engine  # noqa: E402
+from moonlight import engine, fetch  # noqa: E402
 from moonlight.records import Target  # noqa: E402
 
 LIST = json.loads((HERE / "staging/probes/associationDatasources.json").read_text())
@@ -40,7 +41,7 @@ def line_ids(scores, areas):
 
 def main():
     out = {"source_to_kind_list": KIND_OF, "variants": {}}
-    for name, weights in (("documented_weights", DOCUMENTED_WEIGHTS), ("no_weights", {})):
+    for name, weights in (("documented_weights", DOCUMENTED_WEIGHTS), ("no_weights", None)):
         exact = total = 0
         worst = 0.0
         differences = []
@@ -52,8 +53,10 @@ def main():
                 sources = {s["id"]: s["score"] for s in row["datasourceScores"]}
                 live = [(k["id"], k["score"]) for k in row["datatypeScores"]]
                 rebuilt = []
+                built = None if weights is not None else dict(
+                    fetch.kind_scores_from_sources(sources, KIND_OF))  # the rule Moonlight uses
                 for kind, score in live:
-                    mine = kind_score(kind, sources, weights)
+                    mine = kind_score(kind, sources, weights) if weights is not None else built[kind]
                     total += 1
                     error = abs(mine - score)
                     worst = max(worst, error)

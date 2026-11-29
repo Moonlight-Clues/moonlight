@@ -166,8 +166,9 @@ class Fake:
     """Stands in for fetch._send. mode "old" answers like the live API, "new"
     like the staging one. Remembers every body it was sent."""
 
-    def __init__(self, mode, too_complex_above=10**9):
+    def __init__(self, mode, too_complex_above=10**9, no_sources=False):
         self.mode = mode
+        self.no_sources = no_sources
         self.too_complex_above = too_complex_above
         self.bodies = []
 
@@ -199,6 +200,9 @@ class Fake:
     def new(self, query, variables):
         if "AssociatedTargets" in query:
             return load("staging", "targets", f"{variables['diseaseId']}.json")
+        if "AssociationDatasources" in query:
+            return {"data": {"associationDatasources": [] if self.no_sources else load(
+                "staging", "probes", "associationDatasources.json")["data"]["associationDatasources"]}}
         if "query Warnings" in query:
             return self.warnings(variables)
         if "DiseaseDrugs" in query:
@@ -582,9 +586,9 @@ def test_eleven_diseases_on_staging_answers_proteins_and_their_medicines_read_fi
 
 
 # --- the evidence line, one test per side -----------------------------------
-# Shreshth, 29 Nov 2026, for Kashish to confirm: on the new API the line is
-# left off the card and nothing is shown in its place, until the check of
-# step 1b says the new API's sources can be turned into kinds without guessing.
+# Shreshth, 29 Nov 2026: on the new API each kind's score is built from its
+# sources without weights, using Open Targets' own source-to-kind list. If the
+# list is empty or a source has no kind, the line is left off.
 
 def test_evidence_line_old_api_is_built_from_kinds_as_today():
     _, patched = on("old")
@@ -594,22 +598,70 @@ def test_evidence_line_old_api_is_built_from_kinds_as_today():
     assert line and line.startswith(engine.EVIDENCE_START)
 
 
-def test_evidence_line_new_api_is_left_off_every_card():
-    _, patched = on("new")
+def test_evidence_line_new_api_is_built_from_the_sources_as_today():
+    fake, patched = on("new")
     with patched:
         targets = fetch.fetch_targets(Disease(id="MONDO_0005148", name="t2d"))
     assert len(targets) == 25
-    assert all(target.evidence_scores == () for target in targets)
-    assert all(engine.evidence_ids(target) == () for target in targets)
-    assert all(engine.evidence_line(engine.evidence_ids(target)) is None for target in targets)
+    rows = load("staging", "targets", "MONDO_0005148.json")["data"]["disease"]["associatedTargets"]["rows"]
+    kind_of = {e["datasource"]: e["datatype"] for e in load(
+        "staging", "probes", "associationDatasources.json")["data"]["associationDatasources"]}
+    for target, row in zip(targets, rows):
+        assert dict(target.evidence_scores).keys() == {
+            kind_of[s["id"]] for s in row["datasourceScores"]}
+    lines = [engine.evidence_line(engine.evidence_ids(target)) for target in targets]
+    assert any(line and line.startswith(engine.EVIDENCE_START) for line in lines)
+    assert sum("AssociationDatasources" in b["query"] for b in fake.bodies) == 1  # asked once
 
 
-def test_step_1b_the_documented_method_does_not_give_the_same_lines_so_the_new_api_line_stays_off():
-    """fixtures/new_api_3_37/evidence_comparison.json (made by compare_evidence.py from saved
-    answers only). With the documented weights, some lines differ: so, by Shreshth's rule of
-    29 Nov (for Kashish to confirm), the new API shows no line. If this ever reads 0, the
-    decision is open again; it is not a reason to turn the line on by itself."""
+def test_evidence_line_new_api_empty_list_leaves_the_line_off():
+    with patch("moonlight.fetch._send", side_effect=Fake("new", no_sources=True)):
+        targets = fetch.fetch_targets(Disease(id="MONDO_0005148", name="t2d"))
+    assert len(targets) == 25
+    assert all(t.evidence_scores == () and engine.evidence_line(engine.evidence_ids(t)) is None
+               for t in targets)
+
+
+def test_evidence_line_new_api_a_source_with_no_kind_leaves_that_line_off():
+    kind_of = {"eva": "genetic_association", "europepmc": "literature"}
+    assert fetch.kind_scores_from_sources({"eva": 0.9, "impc": 0.9}, kind_of) is None
+    assert fetch.kind_scores_from_sources({"eva": 0.9}, {}) is None
+    assert dict(fetch.kind_scores_from_sources({"eva": 0.9, "europepmc": 0.7}, kind_of)) == {
+        "genetic_association": 0.9, "literature": 0.7}  # weights are not applied
+
+
+def test_step_1b_the_rule_reproduces_all_894_live_scores_and_all_275_lines():
+    """The 11 diseases' live answers carry datatypeScores AND datasourceScores. The rule that
+    fetch.py uses on the new API, with the source-to-kind list read from associationDatasources,
+    must give every kind's score and so every evidence line the live API gives."""
+    kind_of = {e["datasource"]: e["datatype"] for e in load(
+        "staging", "probes", "associationDatasources.json")["data"]["associationDatasources"]}
+    scores = lines = 0
+    for disease_id in DISEASES:
+        data = load("live_evidence", f"{disease_id}.json")["data"]["disease"]
+        areas = tuple(a["id"] for a in data["therapeuticAreas"])
+        for row in data["associatedTargets"]["rows"]:
+            built = dict(fetch.kind_scores_from_sources(
+                {s["id"]: s["score"] for s in row["datasourceScores"]}, kind_of))
+            live = [(k["id"], k["score"]) for k in row["datatypeScores"]]
+            for kind, score in live:
+                assert built[kind] == pytest.approx(score, abs=1e-9)
+                scores += 1
+            as_target = lambda pairs: Target(id="x", symbol="x", name="x", score=1.0,
+                                             evidence_scores=tuple(pairs), disease_areas=areas)
+            assert engine.evidence_ids(as_target(built.items())) == engine.evidence_ids(as_target(live))
+            lines += 1
+    assert (scores, lines) == (894, 275)
+
+
+def test_step_1b_the_documented_weights_are_not_applied_because_they_do_not_match():
+    """evidence_comparison.json (compare_evidence.py): applying the documented weights
+    reproduces only 488 of 894 scores and changes 169 of 275 lines."""
     result = json.loads((FX / "evidence_comparison.json").read_text(encoding="utf-8"))
-    documented = result["variants"]["documented_weights"]
-    assert documented["proteins"] == 275 and documented["lines_that_differ"] == len(documented["differences"]) > 0
-    assert result["source_to_kind_list"]["europepmc"] == "literature"  # read from the API's own list
+    weighted, ours = result["variants"]["documented_weights"], result["variants"]["no_weights"]
+    assert (weighted["equal_within_1e-9"], weighted["lines_that_differ"]) == (488, 169)
+    assert (ours["equal_within_1e-9"], ours["lines_that_differ"], ours["kind_scores"]) == (894, 0, 894)
+
+
+def test_the_sources_question_is_valid_on_the_staging_schema():
+    assert check_against_staging_schema(fetch.SOURCES_TEXT) == []

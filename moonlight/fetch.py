@@ -333,6 +333,13 @@ query DataVersion {
   meta { dataVersion { year month revision } }
 }
 """
+# Open Targets' own list of which source belongs to which kind of evidence.
+# Asked once per data version, on the new API only.
+SOURCES_TEXT = """
+query AssociationDatasources {
+  associationDatasources { datasource datatype }
+}
+"""
 # The sort Moonlight asks for on the new API. Fixed and written out, so a
 # change of Open Targets' default cannot change the order or break paging:
 # staging's own default (strongest stage first, then most clinical reports,
@@ -809,6 +816,57 @@ def fetch_family(disease: Disease) -> Family:
     return Family(parents=entries("parents"), children=entries("children"))
 
 
+def kind_scores_from_sources(source_scores: Dict[str, float],
+                             kind_of: Dict[str, str]) -> Optional[Tuple[Tuple[str, float], ...]]:
+    """Ticket 3.37, new API. Each kind's score, built from its sources' scores.
+
+    Open Targets' page https://platform-docs.opentargets.org/associations ("By
+    data type") says a kind's score is a harmonic sum of its sources' scores:
+    sorted high to low, term i is score / i squared, divided by the same sum for
+    as many ones as there are sources. The sources counted are the ones the
+    answer lists for the kind (a listed 0 counts).
+
+    The page also lists "data source weights" (0.2 for Europe PMC, Expression
+    Atlas and IMPC, 0.5 for Cancer Biomarkers). They are NOT applied here: the
+    source scores the API sends already agree with the kind scores the live API
+    sends without them. Checked on the 11 diseases' live answers
+    (fixtures/new_api_3_37/live_evidence): all 894 kind scores equal this rule's
+    to 1e-9 and all 275 evidence lines are identical; with the weights applied
+    only 488 of 894 scores agree.
+
+    Which source belongs to which kind comes only from kind_of (the API's own
+    list, never a table of ours). None when nothing can be built without a
+    guess: the list is empty, or a source in the answer has no kind in it.
+    """
+    if not kind_of or any(source not in kind_of for source in source_scores):
+        return None
+    by_kind: Dict[str, List[float]] = {}
+    for source, score in source_scores.items():
+        by_kind.setdefault(kind_of[source], []).append(score)
+    built = []
+    for kind, scores in by_kind.items():
+        scores.sort(reverse=True)
+        top = sum(score / (place + 1) ** 2 for place, score in enumerate(scores))
+        most = sum(1 / (place + 1) ** 2 for place in range(len(scores)))
+        built.append((kind, top / most))
+    return tuple(built)
+
+
+def _source_kinds() -> Dict[str, str]:
+    """The API's own list: source id -> kind id. {} if it holds nothing."""
+    data = _ask(SOURCES_TEXT, {})
+    return {entry["datasource"]: entry["datatype"]
+            for entry in data.get("associationDatasources") or ()}
+
+
+def _evidence_scores(row: dict, kind_of: Dict[str, str]) -> Tuple[Tuple[str, float], ...]:
+    if "datatypeScores" in row:  # the old API, exactly as before
+        return tuple((kind["id"], kind["score"]) for kind in row.get("datatypeScores") or ())
+    sources = {entry["id"]: entry["score"] for entry in row.get("datasourceScores") or ()}
+    # None (no list, or a source with no kind): no scores, so no line. Never guessed.
+    return kind_scores_from_sources(sources, kind_of) or ()
+
+
 def fetch_targets(disease: Disease, limit: int = 25) -> List[Target]:
     """The proteins most strongly linked to the disease, highest score first."""
     data = _ask(TARGETS_QUERY, {"diseaseId": disease.id, "size": limit})
@@ -817,6 +875,11 @@ def fetch_targets(disease: Disease, limit: int = 25) -> List[Target]:
     # Ticket 3.1, decision 1 of 25 Nov. The disease's therapeutic areas, on
     # the same answer. Old saved answers do not hold them: then there are none.
     areas = tuple(area["id"] for area in data["disease"].get("therapeuticAreas") or ())
+    rows = data["disease"]["associatedTargets"]["rows"]
+    # Ticket 3.37. The new API has no kinds, only sources. Its list of which
+    # source is which kind is read only if an answer needs it.
+    kind_of = _source_kinds() if any(
+        "datatypeScores" not in row and row.get("datasourceScores") for row in rows) else {}
     targets = [
         Target(
             id=row["target"]["id"],
@@ -827,11 +890,10 @@ def fetch_targets(disease: Disease, limit: int = 25) -> List[Target]:
             function_texts=row["target"].get("functionDescriptions") or (),
             # Ticket 3.1. Each kind of evidence and its score, as sent. Old
             # saved answers do not hold this field: then there are none.
-            evidence_scores=tuple(
-                (kind["id"], kind["score"]) for kind in row.get("datatypeScores") or ()),
+            evidence_scores=_evidence_scores(row, kind_of),
             disease_areas=areas,
         )
-        for row in data["disease"]["associatedTargets"]["rows"]
+        for row in rows
     ]
     # Rows arrive highest first already. Sorting keeps the promise even if
     # that ever changes; equal scores keep the order they arrived in.
