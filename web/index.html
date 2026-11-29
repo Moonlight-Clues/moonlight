@@ -331,7 +331,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 /* the last strip: the navy block, shorter */
 .idea.strip{padding:20px;gap:8px}
 .guide .idea.strip h2{max-width:none}
-.not-reference{margin-top:18px;padding:15px 16px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);font-size:15px;font-weight:700;color:var(--navy)}
+.guide-missing{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
 .idea .contact a{color:var(--cream)}
 .guide .idea .contact a{display:inline-flex;align-items:center;height:44px}
 .limits{display:grid;border-top:1px solid var(--line)}
@@ -730,25 +730,11 @@ body.registering>:not(.register){display:none!important}
           <li><span>anything in place of your doctor</span></li>
         </ul></div>
       </div>
+      <p class="guide-missing">Missing a medicine? It may be withdrawn somewhere, or not recorded yet.</p>
     </section>
 
-    <!-- Two folded parts, closed at first. The same pattern as the wider-group box. -->
+    <!-- One folded part, closed at first. The same pattern as the wider-group box. -->
     <div class="folds">
-      <details class="wider-box">
-        <summary id="guide-doctors-title">For doctors: how far to trust each part</summary>
-        <ul class="limits">
-          <li><div><b>Source.</b> <span>Open Targets Platform. Trial details from ClinicalTrials.gov.</span></div></li>
-          <li><div><b>“Approved”.</b> <span>In at least one country, per the database. Not a measure of efficacy.</span></div></li>
-          <li><div><b>Left out.</b> <span>Withdrawn anywhere, or approved nowhere: counted, never named. Unclear link to the disease: counted separately.</span></div></li>
-          <li><div><b>Wider and narrower diseases.</b> <span>Shown with a label, each in its own folded box.</span></div></li>
-          <li><div><b>Trials.</b> <span>Rows are the trials the database links to the medicine. Medicines found only on ClinicalTrials.gov are matched by exact name. A finished trial is a record, not a result.</span></div></li>
-          <li><div><b>Known gaps.</b> <span>A missing medicine may be withdrawn somewhere, filed further away, or not recorded yet.</span></div></li>
-          <li><div><b>Weak proof.</b> <span>Japan-list-only approvals say so. Approvals with no regulator record say so. Confirmed mistakes carry a red warning.</span></div></li>
-          <li><div><b>Ranking.</b> <span>Link strength across the top 25 proteins. One protein machine counts once.</span></div></li>
-          <li><div><b>AI.</b> <span>Gemini suggests which disease you mean, and Open Targets confirms it.</span></div></li>
-        </ul>
-        <p class="not-reference">Moonlight is not a prescribing reference.</p>
-      </details>
       <details class="wider-box">
         <summary id="guide-facts-title">Where the facts come from</summary>
         <ul class="limits">

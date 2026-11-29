@@ -147,15 +147,14 @@ def test_the_guide_has_these_seven_headings_in_this_order(guide):
     assert headings == HEADINGS
 
 
-def test_the_two_folds_come_after_the_boxes_and_before_the_last_strip(guide):
+def test_the_one_fold_comes_after_the_boxes_and_before_the_last_strip(guide):
     places = [guide.index(mark) for mark in (
         ">What Moonlight can and cannot tell you</h2>",
-        ">%s</summary>" % DOCTORS_TITLE,
         ">%s</summary>" % FACTS_TITLE,
         ">Doctor, pharmacist or researcher?</h2>",
     )]
     assert places == sorted(places)
-    assert guide.count("<details") == 2
+    assert guide.count("<details") == 1  # ticket 3.34: the fold for doctors is gone
 
 
 # ---- a. the opening ----
@@ -278,7 +277,7 @@ def test_good_ways_to_use_it_and_the_six_long_points_are_removed(guide):
 
 # ---- g. the two folded parts ----
 
-@pytest.mark.parametrize("title", [DOCTORS_TITLE, FACTS_TITLE])
+@pytest.mark.parametrize("title", [FACTS_TITLE])
 def test_each_fold_is_closed_at_first_and_uses_the_wider_group_pattern(page, guide, title):
     opening, _ = fold(guide, title)
     # The same pattern as the wider-group box: <details> with a <summary>.
@@ -290,11 +289,11 @@ def test_each_fold_is_closed_at_first_and_uses_the_wider_group_pattern(page, gui
     assert "tabindex" not in guide
 
 
-def test_the_fold_for_doctors_holds_these_nine_lines_then_the_sentence_set_apart(guide):
-    _, inside = fold(guide, DOCTORS_TITLE)
-    assert lines_of(inside) == DOCTORS
-    assert inside.index("</ul>") < inside.index('<p class="not-reference">%s</p>' % NOT_REFERENCE)
-    assert guide.count(NOT_REFERENCE) == 1
+def test_the_fold_for_doctors_its_nine_lines_and_the_sentence_set_apart_are_gone(page, guide):
+    assert DOCTORS_TITLE not in page  # ticket 3.34
+    for label, words in DOCTORS:
+        assert "<b>%s</b> <span>%s</span>" % (label, words) not in page
+    assert NOT_REFERENCE not in page
 
 
 def test_the_fold_of_sources_holds_these_six_lines(guide):
