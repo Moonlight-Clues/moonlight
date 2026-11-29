@@ -1,0 +1,2750 @@
+{
+ "about_disease": {
+  "also_called": [
+   "Cushing's syndrome",
+   "cortisol Excess",
+   "hyperadrenocorticism",
+   "pituitary basophilism",
+   "suprarenogenic syndrome",
+   "Cushing's syndrome NOS",
+   "Cushing's syndrome NOS (disorder)",
+   "hypercorticism"
+  ],
+  "description": "Cushing's syndrome (CS) encompasses a group of hormonal disorders caused by prolonged and high exposure levels to glucocorticoids that can be of either endogenous (adrenal cortex production) or exogenous (iatrogenic) origin.",
+  "source": "Open Targets"
+ },
+ "approved": [
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018533",
+    "year": 1981
+   },
+   "forms": [
+    "Ketoconazole"
+   ],
+   "id": "CHEMBL157101",
+   "medicine": "Ketoconazole",
+   "proteins": [],
+   "reports": 2,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/ketoconazole-esteve",
+   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=214133",
+    "year": 2021
+   },
+   "forms": [
+    "Levoketoconazole"
+   ],
+   "id": "CHEMBL295698",
+   "medicine": "Levoketoconazole",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 59,
+     "symbol": "CYP11B1"
+    },
+    {
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 50,
+     "symbol": "CYP11A1"
+    },
+    {
+     "direction": "down",
+     "machine": 3,
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "CYP11B2"
+    },
+    {
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "CYP17A1"
+    }
+   ],
+   "reports": 40,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d4c5fead-bc4a-fb02-e053-2a95a90ae4fc"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020687",
+    "year": 2000
+   },
+   "forms": [
+    "Mifepristone"
+   ],
+   "id": "CHEMBL1276308",
+   "medicine": "Mifepristone",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    },
+    {
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 224,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=542f3fae-8bc8-4f00-9228-e4b66c9ad6a9"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=212801",
+    "year": 2020
+   },
+   "forms": [
+    "Osilodrostat",
+    "Osilodrostat Phosphate"
+   ],
+   "id": "CHEMBL3099695",
+   "medicine": "Osilodrostat",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 59,
+     "symbol": "CYP11B1"
+    }
+   ],
+   "reports": 21,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/isturisa"
+  }
+ ],
+ "being_studied": [
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Metyrapone"
+   ],
+   "id": "CHEMBL934",
+   "medicine": "Metyrapone",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "A cytochrome P450 monooxygenase mainly involved in the biosynthesis of adrenal corticoids.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 59,
+     "symbol": "CYP11B1"
+    }
+   ],
+   "reports": 13,
+   "source": "https://clinicaltrials.gov/study/NCT02297945",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT02297945",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2020",
+     "url": "https://clinicaltrials.gov/study/NCT02297945"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=Cushing%20syndrome&intr=Metyrapone",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Relacorilant"
+   ],
+   "id": "CHEMBL4068611",
+   "medicine": "Relacorilant",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 16,
+   "source": "https://clinicaltrials.gov/study/NCT03697109",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03697109",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2024",
+     "url": "https://clinicaltrials.gov/study/NCT03697109"
+    },
+    {
+     "end": "Expected to end 2026",
+     "nct_id": "NCT03604198",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Running, not recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT03604198"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT02804750",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT02804750"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=Cushing%20syndrome&intr=Relacorilant",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Abiraterone"
+   ],
+   "id": "CHEMBL254328",
+   "medicine": "Abiraterone",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "A cytochrome P450 monooxygenase involved in corticoid and androgen biosynthesis.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "CYP17A1"
+    }
+   ],
+   "reports": 85,
+   "source": "https://clinicaltrials.gov/study/NCT03145285",
+   "studies": [
+    {
+     "end": "Expected to end 2021",
+     "nct_id": "NCT03145285",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT03145285"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=Cushing%20syndrome&intr=Abiraterone",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "disease": {
+  "id": "MONDO_0018912",
+  "name": "Cushing syndrome"
+ },
+ "left_out": {
+  "not_approved": 83,
+  "unclear_link": 0
+ },
+ "more_in_trials": [
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Gefitinib"
+   ],
+   "id": "CHEMBL939",
+   "medicine": "Gefitinib",
+   "source": "https://clinicaltrials.gov/study/NCT02484755",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=Cushing%20syndrome&intr=Gefitinib",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "new_clues": [
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pasireotide",
+    "Pasireotide Pamoate",
+    "Pasireotide Diaspartate"
+   ],
+   "id": "CHEMBL3349607",
+   "medicine": "Pasireotide",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "SSTR2"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin 28 and to a lesser extent for somatostatin-14.",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "SSTR5"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin with higher affinity for somatostatin-14 than -28.",
+     "machine": 3,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "SSTR1"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 4,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "SSTR3"
+    }
+   ],
+   "reports": 284,
+   "source": "https://clinicaltrials.gov/study/NCT01794793",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mitotane"
+   ],
+   "id": "CHEMBL1670",
+   "medicine": "Mitotane",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "A cytochrome P450 monooxygenase mainly involved in the biosynthesis of adrenal corticoids.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 59,
+     "symbol": "CYP11B1"
+    },
+    {
+     "direction": "down",
+     "function": "A cytochrome P450 monooxygenase that catalyzes the side-chain hydroxylation and cleavage of cholesterol to pregnenolone, the precursor of most steroid hormones.",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 50,
+     "symbol": "CYP11A1"
+    }
+   ],
+   "reports": 20,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0Z5OE",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Lanreotide",
+    "Lanreotide Acetate"
+   ],
+   "id": "CHEMBL1201185",
+   "medicine": "Lanreotide",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "SSTR2"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin 28 and to a lesser extent for somatostatin-14.",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "SSTR5"
+    }
+   ],
+   "reports": 108,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dexamethasone"
+   ],
+   "id": "CHEMBL384467",
+   "medicine": "Dexamethasone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1162,
+   "source": "https://clinicaltrials.gov/study/NCT00870103",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Budesonide"
+   ],
+   "id": "CHEMBL1370",
+   "medicine": "Budesonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 386,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/budesonide-formoterol-teva",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluticasone Propionate"
+   ],
+   "id": "CHEMBL1473",
+   "medicine": "Fluticasone Propionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 247,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/aerivio-spiromax",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednisolone"
+   ],
+   "id": "CHEMBL131",
+   "medicine": "Prednisolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 226,
+   "source": "https://clinicaltrials.gov/study/NCT00257933",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Triamcinolone Acetonide"
+   ],
+   "id": "CHEMBL1504",
+   "medicine": "Triamcinolone Acetonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 225,
+   "source": "https://clinicaltrials.gov/study/NCT00449072",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mometasone Furoate"
+   ],
+   "id": "CHEMBL1161",
+   "medicine": "Mometasone Furoate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 137,
+   "source": "https://clinicaltrials.gov/study/NCT00358527",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Beclomethasone Dipropionate"
+   ],
+   "id": "CHEMBL1200500",
+   "medicine": "Beclomethasone Dipropionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 127,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/riarify",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluticasone Furoate"
+   ],
+   "id": "CHEMBL1676",
+   "medicine": "Fluticasone Furoate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 125,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/alisade",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Triamcinolone"
+   ],
+   "id": "CHEMBL1451",
+   "medicine": "Triamcinolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 121,
+   "source": "https://clinicaltrials.gov/study/NCT02398539",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone"
+   ],
+   "id": "CHEMBL632",
+   "medicine": "Betamethasone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 116,
+   "source": "https://clinicaltrials.gov/study/NCT01524913",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Dipropionate"
+   ],
+   "id": "CHEMBL1200384",
+   "medicine": "Betamethasone Dipropionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 91,
+   "source": "https://clinicaltrials.gov/study/NCT00248456",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ciclesonide"
+   ],
+   "id": "CHEMBL2040682",
+   "medicine": "Ciclesonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 86,
+   "source": "https://clinicaltrials.gov/study/NCT00404547",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Clobetasol Propionate"
+   ],
+   "id": "CHEMBL1159650",
+   "medicine": "Clobetasol Propionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 78,
+   "source": "https://clinicaltrials.gov/study/NCT00436540",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dexamethasone Phosphoric Acid",
+    "Dexamethasone Sodium Phosphate"
+   ],
+   "id": "CHEMBL1201302",
+   "medicine": "Dexamethasone Phosphoric Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 61,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2b626a48-c7aa-4443-9164-a08ff069ccd1",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednisolone Acetate"
+   ],
+   "id": "CHEMBL1152",
+   "medicine": "Prednisolone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 60,
+   "source": "https://clinicaltrials.gov/study/NCT00345046",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluocinolone Acetonide"
+   ],
+   "id": "CHEMBL989",
+   "medicine": "Fluocinolone Acetonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 54,
+   "source": "https://clinicaltrials.gov/study/NCT00469183",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Loteprednol Etabonate"
+   ],
+   "id": "CHEMBL1200865",
+   "medicine": "Loteprednol Etabonate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 48,
+   "source": "https://clinicaltrials.gov/study/NCT01443442",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Halobetasol Propionate"
+   ],
+   "id": "CHEMBL1200908",
+   "medicine": "Halobetasol Propionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 40,
+   "source": "https://clinicaltrials.gov/study/NCT00990561",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluorometholone"
+   ],
+   "id": "CHEMBL1200600",
+   "medicine": "Fluorometholone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 36,
+   "source": "https://clinicaltrials.gov/study/NCT06876116",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Methylprednisolone Acetate"
+   ],
+   "id": "CHEMBL1364144",
+   "medicine": "Methylprednisolone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 36,
+   "source": "https://clinicaltrials.gov/study/NCT04177433",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Cortisone Acetate"
+   ],
+   "id": "CHEMBL1650",
+   "medicine": "Cortisone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 28,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=85cfed58-e5f1-4170-8d83-60e6bebd3610",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Sodium Phosphate"
+   ],
+   "id": "CHEMBL1201207",
+   "medicine": "Betamethasone Phosphoric Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 26,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2fb9fb11-d4ab-4c19-b5d1-c0177b3d8ef6",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Desoximetasone"
+   ],
+   "id": "CHEMBL1766",
+   "medicine": "Desoximetasone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 25,
+   "source": "https://clinicaltrials.gov/study/NCT02340169",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Difluprednate"
+   ],
+   "id": "CHEMBL1201749",
+   "medicine": "Difluprednate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 23,
+   "source": "https://clinicaltrials.gov/study/NCT04631315",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Triamcinolone Diacetate"
+   ],
+   "id": "CHEMBL1200449",
+   "medicine": "Triamcinolone Diacetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 23,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011685",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Valerate"
+   ],
+   "id": "CHEMBL1497",
+   "medicine": "Betamethasone Valerate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 22,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1faf8d75-af60-4438-b6d5-c1b06d5ac703",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluorometholone Acetate"
+   ],
+   "id": "CHEMBL1201064",
+   "medicine": "Fluorometholone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 20,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019079",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Butyrate"
+   ],
+   "id": "CHEMBL1683",
+   "medicine": "Hydrocortisone Butyrate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 20,
+   "source": "https://clinicaltrials.gov/study/NCT00693693",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednisolone Sodium Phosphate"
+   ],
+   "id": "CHEMBL1201231",
+   "medicine": "Prednisolone Phosphoric Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 19,
+   "source": "https://clinicaltrials.gov/study/NCT01534195",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Acetate"
+   ],
+   "id": "CHEMBL1091",
+   "medicine": "Hydrocortisone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 18,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1eb217be-34f1-4b3b-a3a5-4dfb83fb6143",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Desonide"
+   ],
+   "id": "CHEMBL1201109",
+   "medicine": "Desonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 17,
+   "source": "https://clinicaltrials.gov/study/NCT00690833",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluocinonide"
+   ],
+   "id": "CHEMBL1501",
+   "medicine": "Fluocinonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 15,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=34b91547-31f6-4043-b91c-16c9ebd81349",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Methylprednisolone Sodium Succinate"
+   ],
+   "id": "CHEMBL1201265",
+   "medicine": "Methylprednisolone Hemisuccinate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 14,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=091d865c-6881-43fc-b7e9-4b1abdd6b055",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Triamcinolone Hexacetonide"
+   ],
+   "id": "CHEMBL1200878",
+   "medicine": "Triamcinolone Hexacetonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 14,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f280d8f5-4224-4f3b-be1b-ceb7587b15c3",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vamorolone"
+   ],
+   "id": "CHEMBL2348780",
+   "medicine": "Vamorolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 13,
+   "source": "https://clinicaltrials.gov/study/NCT06713135",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Deflazacort"
+   ],
+   "id": "CHEMBL1201891",
+   "medicine": "Deflazacort",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 12,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31b347d2-f156-4055-9d8f-7cf0df420296",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Flunisolide"
+   ],
+   "id": "CHEMBL1512",
+   "medicine": "Flunisolide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 10,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0FM2P",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Flurandrenolide"
+   ],
+   "id": "CHEMBL1201012",
+   "medicine": "Flurandrenolide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 9,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3086e1b7-7a9a-7196-e054-00144ff8d46c",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednicarbate"
+   ],
+   "id": "CHEMBL1200386",
+   "medicine": "Prednicarbate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 9,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D09IEE",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Halcinonide"
+   ],
+   "id": "CHEMBL1200845",
+   "medicine": "Halcinonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 8,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06IIB",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Diflorasone Diacetate"
+   ],
+   "id": "CHEMBL1200545",
+   "medicine": "Diflorasone Diacetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 7,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0G7KJ",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Alclometasone Dipropionate"
+   ],
+   "id": "CHEMBL1200989",
+   "medicine": "Alclometasone Dipropionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6aacce3f-aa2f-4f2c-a5bd-8cff157a3dab",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Amcinonide"
+   ],
+   "id": "CHEMBL1200732",
+   "medicine": "Amcinonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06XHC",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Acetate"
+   ],
+   "id": "CHEMBL1200538",
+   "medicine": "Betamethasone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1addcff1-1c03-44d9-b751-5c2ffbec7520",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dexamethasone Acetate"
+   ],
+   "id": "CHEMBL1530428",
+   "medicine": "Dexamethasone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016675",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rimexolone"
+   ],
+   "id": "CHEMBL1200617",
+   "medicine": "Rimexolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0D2TN",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Medrysone"
+   ],
+   "id": "CHEMBL1201173",
+   "medicine": "Medrysone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 3,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D04SFH",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Benzoate"
+   ],
+   "id": "CHEMBL1200376",
+   "medicine": "Betamethasone Benzoate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06CWH",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortamate",
+    "Hydrocortamate Hydrochloride"
+   ],
+   "id": "CHEMBL1201263",
+   "medicine": "Hydrocortamate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D05RXI",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Sodium Succinate"
+   ],
+   "id": "CHEMBL977",
+   "medicine": "Hydrocortisone Hemisuccinate Anhydrous",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2009/009866s77s79lbl.pdf",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Probutate"
+   ],
+   "id": "CHEMBL1200953",
+   "medicine": "Hydrocortisone Probutate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=361338e6-d719-4bea-aca0-7dd591fcfa08",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Valerate"
+   ],
+   "id": "CHEMBL1200562",
+   "medicine": "Hydrocortisone Valerate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017950",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Clocortolone Pivalate"
+   ],
+   "id": "CHEMBL1200975",
+   "medicine": "Clocortolone Pivalate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017765",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Flumethasone Pivalate"
+   ],
+   "id": "CHEMBL1200877",
+   "medicine": "Flumethasone Pivalate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0F7NQ",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluprednisolone"
+   ],
+   "id": "CHEMBL1200774",
+   "medicine": "Fluprednisolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0V9DZ",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Cypionate"
+   ],
+   "id": "CHEMBL1549",
+   "medicine": "Hydrocortisone Cypionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009900",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Sodium Phosphate"
+   ],
+   "id": "CHEMBL1641",
+   "medicine": "Hydrocortisone Phosphoric Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012052",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Paramethasone Acetate"
+   ],
+   "id": "CHEMBL1200342",
+   "medicine": "Paramethasone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012772",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednisolone Tebutate"
+   ],
+   "id": "CHEMBL1200909",
+   "medicine": "Prednisolone Tebutate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010562",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Octreotide",
+    "Octreotide Acetate"
+   ],
+   "id": "CHEMBL1680",
+   "medicine": "Octreotide",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR2"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin 28 and to a lesser extent for somatostatin-14.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR5"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin with higher affinity for somatostatin-14 than -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR1"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR3"
+    }
+   ],
+   "reports": 480,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Lutetium Oxodotreotide LU-177"
+   ],
+   "id": "CHEMBL4302409",
+   "medicine": "Lutetium Oxodotreotide",
+   "proteins": [
+    {
+     "direction": "unknown",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR2"
+    },
+    {
+     "direction": "unknown",
+     "function": "Receptor for somatostatin 28 and to a lesser extent for somatostatin-14.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR5"
+    },
+    {
+     "direction": "unknown",
+     "function": "Receptor for somatostatin with higher affinity for somatostatin-14 than -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR1"
+    },
+    {
+     "direction": "unknown",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR3"
+    }
+   ],
+   "reports": 300,
+   "source": "https://clinicaltrials.gov/study/NCT06016855",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Somatostatin"
+   ],
+   "id": "CHEMBL1823872",
+   "medicine": "Somatostatin",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR2"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin 28 and to a lesser extent for somatostatin-14.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR5"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin with higher affinity for somatostatin-14 than -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR1"
+    },
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR3"
+    }
+   ],
+   "reports": 44,
+   "source": "https://clinicaltrials.gov/study/NCT03349424",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Edotreotide Gallium GA-68"
+   ],
+   "id": "CHEMBL262135",
+   "medicine": "Gallium Oxodotreotide",
+   "proteins": [
+    {
+     "direction": "unknown",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR2"
+    },
+    {
+     "direction": "unknown",
+     "function": "Receptor for somatostatin 28 and to a lesser extent for somatostatin-14.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR5"
+    },
+    {
+     "direction": "unknown",
+     "function": "Receptor for somatostatin with higher affinity for somatostatin-14 than -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR1"
+    },
+    {
+     "direction": "unknown",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "SSTR3"
+    }
+   ],
+   "reports": 16,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D1HEN2",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Paltusotine"
+   ],
+   "id": "CHEMBL5267842",
+   "medicine": "Paltusotine",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "Receptor for somatostatin-14 and -28.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "SSTR2"
+    }
+   ],
+   "reports": 10,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/palsonify",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Aminoglutethimide"
+   ],
+   "id": "CHEMBL488",
+   "medicine": "Aminoglutethimide",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "A cytochrome P450 monooxygenase that catalyzes the side-chain hydroxylation and cleavage of cholesterol to pregnenolone, the precursor of most steroid hormones.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 50,
+     "symbol": "CYP11A1"
+    }
+   ],
+   "reports": 5,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0M6DO",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Progesterone"
+   ],
+   "id": "CHEMBL103",
+   "medicine": "Progesterone",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 121,
+   "source": "https://clinicaltrials.gov/study/NCT00160199",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Levonorgestrel"
+   ],
+   "id": "CHEMBL1389",
+   "medicine": "Levonorgestrel",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 108,
+   "source": "https://clinicaltrials.gov/study/NCT00206622",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Medroxyprogesterone Acetate"
+   ],
+   "id": "CHEMBL717",
+   "medicine": "Medroxyprogesterone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 67,
+   "source": "https://clinicaltrials.gov/study/NCT01056042",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Drospirenone"
+   ],
+   "id": "CHEMBL1509",
+   "medicine": "Drospirenone",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 51,
+   "source": "https://clinicaltrials.gov/study/NCT00185328",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Norethindrone Acetate"
+   ],
+   "id": "CHEMBL1201146",
+   "medicine": "Norethindrone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 49,
+   "source": "https://clinicaltrials.gov/study/NCT01391052",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Norethindrone"
+   ],
+   "id": "CHEMBL1162",
+   "medicine": "Norethindrone",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 45,
+   "source": "https://clinicaltrials.gov/study/NCT04047875",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Megestrol Acetate"
+   ],
+   "id": "CHEMBL1201139",
+   "medicine": "Megestrol Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 40,
+   "source": "https://clinicaltrials.gov/study/NCT03815019",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Danazol"
+   ],
+   "id": "CHEMBL1479",
+   "medicine": "Danazol",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 25,
+   "source": "https://clinicaltrials.gov/study/NCT01779232",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Etonogestrel"
+   ],
+   "id": "CHEMBL1531",
+   "medicine": "Etonogestrel",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 22,
+   "source": "https://clinicaltrials.gov/study/NCT05156658",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Norgestimate"
+   ],
+   "id": "CHEMBL1200934",
+   "medicine": "Norgestimate",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 22,
+   "source": "https://clinicaltrials.gov/study/NCT01466673",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dydrogesterone"
+   ],
+   "id": "CHEMBL1200853",
+   "medicine": "Dydrogesterone",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 18,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0F1UL",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Desogestrel"
+   ],
+   "id": "CHEMBL1533",
+   "medicine": "Desogestrel",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 13,
+   "source": "https://clinicaltrials.gov/study/NCT04728659",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ethynodiol Diacetate"
+   ],
+   "id": "CHEMBL1200624",
+   "medicine": "Ethynodiol Diacetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 7,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0R2KY",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Norelgestromin"
+   ],
+   "id": "CHEMBL1200807",
+   "medicine": "Norelgestromin",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 7,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/evra",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Norgestrel"
+   ],
+   "id": "CHEMBL2107797",
+   "medicine": "Norgestrel",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 7,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dcbd6aa2-b3fa-479a-a676-56ea742962fc",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nomegestrol Acetate",
+    "Nomegestrol"
+   ],
+   "id": "CHEMBL1476022",
+   "medicine": "Nomegestrol Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 4,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zoely",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ulipristal"
+   ],
+   "id": "CHEMBL2103846",
+   "medicine": "Ulipristal",
+   "proteins": [
+    {
+     "direction": "unknown",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 4,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/esmya",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Segesterone Acetate"
+   ],
+   "id": "CHEMBL3707377",
+   "medicine": "Segesterone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 3,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06LDT",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Trimegestone"
+   ],
+   "id": "CHEMBL2104765",
+   "medicine": "Trimegestone",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 3,
+   "source": "https://clinicaltrials.gov/study/NCT00195455",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Norethynodrel"
+   ],
+   "id": "CHEMBL1387",
+   "medicine": "Norethynodrel",
+   "proteins": [
+    {
+     "direction": "up",
+     "function": "The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PGR"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010976",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Abiraterone Acetate"
+   ],
+   "id": "CHEMBL271227",
+   "medicine": "Abiraterone Acetate",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "A cytochrome P450 monooxygenase involved in corticoid and androgen biosynthesis.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "CYP17A1"
+    }
+   ],
+   "reports": 75,
+   "source": "https://clinicaltrials.gov/study/NCT02405858",
+   "trial_phase": null
+  }
+ ],
+ "new_in_trials": [
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Clofutriben"
+   ],
+   "id": "CHEMBL5314513",
+   "medicine": "Clofutriben",
+   "source": "https://clinicaltrials.gov/study/NCT05307328",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT05307328",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT05307328"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=Cushing%20syndrome&intr=Clofutriben",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Seliciclib"
+   ],
+   "id": "CHEMBL14762",
+   "medicine": "Seliciclib",
+   "source": "https://clinicaltrials.gov/study/NCT02160730",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=Cushing%20syndrome&intr=Seliciclib",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "opposite_way_box": [
+  "CHEMBL384467",
+  "CHEMBL1370",
+  "CHEMBL1473",
+  "CHEMBL131",
+  "CHEMBL1504",
+  "CHEMBL1161",
+  "CHEMBL1200500",
+  "CHEMBL1676",
+  "CHEMBL1451",
+  "CHEMBL632",
+  "CHEMBL1200384",
+  "CHEMBL2040682",
+  "CHEMBL1159650",
+  "CHEMBL1201302",
+  "CHEMBL1152",
+  "CHEMBL989",
+  "CHEMBL1200865",
+  "CHEMBL1200908",
+  "CHEMBL1200600",
+  "CHEMBL1364144",
+  "CHEMBL1650",
+  "CHEMBL1201207",
+  "CHEMBL1766",
+  "CHEMBL1201749",
+  "CHEMBL1200449",
+  "CHEMBL1497",
+  "CHEMBL1201064",
+  "CHEMBL1683",
+  "CHEMBL1201231",
+  "CHEMBL1091",
+  "CHEMBL1201109",
+  "CHEMBL1501",
+  "CHEMBL1201265",
+  "CHEMBL1200878",
+  "CHEMBL2348780",
+  "CHEMBL1201891",
+  "CHEMBL1512",
+  "CHEMBL1201012",
+  "CHEMBL1200386",
+  "CHEMBL1200845",
+  "CHEMBL1200545",
+  "CHEMBL1200989",
+  "CHEMBL1200732",
+  "CHEMBL1200538",
+  "CHEMBL1530428",
+  "CHEMBL1200617",
+  "CHEMBL1201173",
+  "CHEMBL1200376",
+  "CHEMBL1201263",
+  "CHEMBL977",
+  "CHEMBL1200953",
+  "CHEMBL1200562",
+  "CHEMBL1200975",
+  "CHEMBL1200877",
+  "CHEMBL1200774",
+  "CHEMBL1549",
+  "CHEMBL1641",
+  "CHEMBL1200342",
+  "CHEMBL1200909",
+  "CHEMBL103",
+  "CHEMBL1389",
+  "CHEMBL717",
+  "CHEMBL1509",
+  "CHEMBL1201146",
+  "CHEMBL1162",
+  "CHEMBL1201139",
+  "CHEMBL1479",
+  "CHEMBL1531",
+  "CHEMBL1200934",
+  "CHEMBL1200853",
+  "CHEMBL1533",
+  "CHEMBL1200624",
+  "CHEMBL1200807",
+  "CHEMBL2107797",
+  "CHEMBL1476022",
+  "CHEMBL3707377",
+  "CHEMBL2104765",
+  "CHEMBL1387"
+ ],
+ "rule_text": "Ordered by how strongly the proteins are linked to the disease. Pieces of the same machine count once. If a medicine acts on different machines, the scores are added. Ties: more reports first, then alphabetical. Being first on the list does not mean best.",
+ "wider_group": [
+  {
+   "forms": [
+    "Hydrocortisone"
+   ],
+   "id": "CHEMBL389621",
+   "label": "Not listed as approved for this exact disease. Approved for endocrine system disorder, a wider group the database puts this disease in.",
+   "medicine": "Hydrocortisone",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 237,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e16f4eb-5bd1-4143-9bf8-d852175a598a"
+  },
+  {
+   "forms": [
+    "Methylprednisolone"
+   ],
+   "id": "CHEMBL650",
+   "label": "Not listed as approved for this exact disease. Approved for endocrine system disorder, a wider group the database puts this disease in.",
+   "medicine": "Methylprednisolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 332,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f27afd42-f81e-483a-ad1a-e0ea03c4f63e"
+  },
+  {
+   "forms": [
+    "Prednisone"
+   ],
+   "id": "CHEMBL635",
+   "label": "Not listed as approved for this exact disease. Approved for endocrine system disorder, a wider group the database puts this disease in.",
+   "medicine": "Prednisone",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 550,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0102376b-8b25-43fc-9657-bee3d3041f6d"
+  },
+  {
+   "forms": [
+    "Somatropin"
+   ],
+   "id": "CHEMBL1201621",
+   "label": "Not listed as approved for this exact disease. Approved for endocrine system disorder, a wider group the database puts this disease in.",
+   "medicine": "Somatropin",
+   "proteins": [],
+   "reports": 3,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=139d2038-e6a9-4ab1-ab00-aa7d8aa8df5f"
+  }
+ ]
+}

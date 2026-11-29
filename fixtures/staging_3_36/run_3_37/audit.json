@@ -1,0 +1,18 @@
+{
+ "medicine_lists": 409,
+ "lists_rows_equal_count": 409,
+ "mismatch": [],
+ "duplicate_ids": [],
+ "by_kind": {
+  "disease_drugs": 160,
+  "target_drugs": 249
+ },
+ "warnings": {
+  "lists": 25816,
+  "rows_equal_count": 25816,
+  "short": [],
+  "max_count": 22,
+  "over_10": 91,
+  "over_100": 0
+ }
+}

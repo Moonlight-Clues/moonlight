@@ -1,0 +1,10 @@
+{
+ "requests": 934,
+ "requests_that_overlapped_another": 295,
+ "max_in_flight": 15,
+ "kinds_that_overlapped": {
+  "disease_drugs": 295
+ },
+ "first_overlapping_seq": 66,
+ "note": "computed from the time each answer file was written minus its recorded seconds"
+}

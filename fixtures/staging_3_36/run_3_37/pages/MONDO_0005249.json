@@ -1,0 +1,6366 @@
+{
+ "about_disease": {
+  "also_called": [
+   "Pneumonia (disorder)",
+   "Pneumonia (disorder) [Ambiguous]",
+   "Pneumonia NOS",
+   "Pneumonia NOS (disorder)",
+   "Pneumonia due to other specified organism",
+   "Pneumonia due to other specified organisms",
+   "Pneumonia due to other specified organisms (disorder)",
+   "Pneumonitis",
+   "Pneumonitis (disorder)",
+   "acute pneumonia",
+   "chest infection due to pneumonia",
+   "pneumonia with infectious disease"
+  ],
+  "description": "An acute, acute and chronic, or chronic inflammation focally or diffusely affecting the lung parenchyma, caused by an infection in one or both of the lungs (by bacteria, viruses, fungi, or mycoplasma.). Symptoms include cough, shortness of breath, fevers, chills, chest pain, headache, sweating, and weakness.",
+  "source": "Open Targets"
+ },
+ "approved": [
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050459",
+    "year": 1974
+   },
+   "forms": [
+    "Amoxicillin",
+    "Amoxicillin Sodium"
+   ],
+   "id": "CHEMBL1082",
+   "medicine": "Amoxicillin",
+   "proteins": [],
+   "reports": 31,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=046da5ed-06d5-46fc-b734-de5c2978d261"
+  },
+  {
+   "forms": [
+    "Arbekacin"
+   ],
+   "id": "CHEMBL426926",
+   "medicine": "Arbekacin",
+   "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease.",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html"
+  },
+  {
+   "forms": [
+    "Avibactam",
+    "Avibactam Sodium"
+   ],
+   "id": "CHEMBL1689063",
+   "medicine": "Avibactam",
+   "proteins": [],
+   "reports": 7,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zavicefta"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050670",
+    "year": 1991
+   },
+   "forms": [
+    "Azithromycin"
+   ],
+   "id": "CHEMBL529",
+   "medicine": "Azithromycin",
+   "proteins": [],
+   "reports": 110,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=011fa7e7-e135-429e-9e42-75124132555f"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050580",
+    "year": 1986
+   },
+   "forms": [
+    "Aztreonam",
+    "Aztreonam Lysine"
+   ],
+   "id": "CHEMBL158",
+   "medicine": "Aztreonam",
+   "proteins": [],
+   "reports": 9,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b11750e-4db4-4dd3-8b21-c9917b00aeaa"
+  },
+  {
+   "forms": [
+    "Bacitracin"
+   ],
+   "id": "CHEMBL1200558",
+   "medicine": "Bacitracin",
+   "proteins": [],
+   "reports": 5,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1054045a-0cda-4684-9675-312415316e83"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050521",
+    "year": 1979
+   },
+   "forms": [
+    "Cefaclor"
+   ],
+   "id": "CHEMBL680",
+   "medicine": "Cefaclor Anhydrous",
+   "proteins": [],
+   "reports": 11,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f61354e-bcb0-41aa-955f-51eabc11387b"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050739",
+    "year": 1997
+   },
+   "forms": [
+    "Cefdinir"
+   ],
+   "id": "CHEMBL927",
+   "medicine": "Cefdinir",
+   "proteins": [],
+   "reports": 8,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=145e4a41-286e-4033-97c4-92d674d7bb89"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050679",
+    "year": 1996
+   },
+   "forms": [
+    "Cefepime",
+    "Cefepime Hydrochloride"
+   ],
+   "id": "CHEMBL186",
+   "medicine": "Cefepime",
+   "proteins": [],
+   "reports": 16,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1eb8794e-2502-43cc-8a32-dcba78031f15"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050547",
+    "year": 1981
+   },
+   "forms": [
+    "Cefotaxime Sodium"
+   ],
+   "id": "CHEMBL1730",
+   "medicine": "Cefotaxime",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ed23b6bc-32c7-4c50-a53d-313ae78e5623"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050517",
+    "year": 1978
+   },
+   "forms": [
+    "Cefoxitin Sodium"
+   ],
+   "id": "CHEMBL996",
+   "medicine": "Cefoxitin",
+   "proteins": [],
+   "reports": 2,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6c7e9485-1ede-411c-8c46-911439332864"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=200327",
+    "year": 2010
+   },
+   "forms": [
+    "Ceftaroline Fosamil"
+   ],
+   "id": "CHEMBL501122",
+   "medicine": "Ceftaroline Fosamil",
+   "proteins": [],
+   "reports": 4,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zinforo"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050578",
+    "year": 1985
+   },
+   "forms": [
+    "Ceftazidime"
+   ],
+   "id": "CHEMBL44354",
+   "medicine": "Ceftazidime",
+   "proteins": [],
+   "reports": 15,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=112c5457-8d71-49f5-b531-9761d7d38c93"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050558",
+    "year": 1983
+   },
+   "forms": [
+    "Cefuroxime Sodium"
+   ],
+   "id": "CHEMBL1436",
+   "medicine": "Cefuroxime",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65daa2aa-cc4a-4eba-b7dc-7a151806865a"
+  },
+  {
+   "forms": [
+    "Cilastatin",
+    "Cilastatin Sodium"
+   ],
+   "id": "CHEMBL766",
+   "medicine": "Cilastatin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 57,
+     "symbol": "DPEP1"
+    }
+   ],
+   "reports": 20,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a1dd9b9-ada1-4bff-9dcb-18961254e9e8"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050662",
+    "year": 1991
+   },
+   "forms": [
+    "Clarithromycin"
+   ],
+   "id": "CHEMBL1741",
+   "medicine": "Clarithromycin",
+   "proteins": [],
+   "reports": 25,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=05c41447-f0d7-4a7c-8d44-a749ff55fc9d"
+  },
+  {
+   "forms": [
+    "Clavulanic Acid",
+    "Clavulanate Potassium"
+   ],
+   "id": "CHEMBL777",
+   "medicine": "Clavulanic Acid",
+   "proteins": [],
+   "reports": 8,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=046da5ed-06d5-46fc-b734-de5c2978d261"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050162",
+    "year": 1970
+   },
+   "forms": [
+    "Clindamycin Hydrochloride"
+   ],
+   "id": "CHEMBL1753",
+   "medicine": "Clindamycin",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4703aa24-edc1-4d63-85e5-0ce85df45172"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050162",
+    "year": 1970
+   },
+   "forms": [
+    "Clindamycin Phosphate"
+   ],
+   "id": "CHEMBL3184512",
+   "medicine": "Clindamycin Phosphate",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00088ecd-e45d-4080-b124-e66376ad7694"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=007110",
+    "year": 1950
+   },
+   "forms": [
+    "Cortisone Acetate"
+   ],
+   "id": "CHEMBL1650",
+   "medicine": "Cortisone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 28,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7548498-142c-4feb-83ed-4c20dcd6108b"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011664",
+    "year": 1958
+   },
+   "forms": [
+    "Dexamethasone"
+   ],
+   "id": "CHEMBL384467",
+   "medicine": "Dexamethasone",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1162,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=320747b3-5cf1-4e0c-b670-c6a9e72a8845"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011664",
+    "year": 1958
+   },
+   "forms": [
+    "Dexamethasone Phosphoric Acid",
+    "Dexamethasone Sodium Phosphate"
+   ],
+   "id": "CHEMBL1201302",
+   "medicine": "Dexamethasone Phosphoric Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 61,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a760c03f-c675-4d63-a20e-0600a980130b"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022106",
+    "year": 2007
+   },
+   "forms": [
+    "Doripenem"
+   ],
+   "id": "CHEMBL491571",
+   "medicine": "Doripenem",
+   "proof_note": "The database lists this as approved, but gives no regulator record for it.",
+   "proteins": [],
+   "reports": 4,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/doribax",
+   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050007",
+    "year": 1967
+   },
+   "forms": [
+    "Doxycycline",
+    "Doxycycline Hyclate",
+    "Doxycycline Calcium"
+   ],
+   "id": "CHEMBL1433",
+   "medicine": "Doxycycline Anhydrous",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 47,
+     "symbol": "MMP7"
+    },
+    {
+     "direction": "down",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 47,
+     "symbol": "MMP13"
+    },
+    {
+     "direction": "down",
+     "machine": 3,
+     "piece_of_machine": false,
+     "points": 47,
+     "symbol": "MMP8"
+    },
+    {
+     "direction": "down",
+     "machine": 4,
+     "piece_of_machine": false,
+     "points": 47,
+     "symbol": "MMP1"
+    }
+   ],
+   "reports": 1116,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e0e80435-1b6a-4361-8c8a-e432f8f23a1b"
+  },
+  {
+   "first_approved": {
+    "region": "Japan",
+    "source": "https://www.pmda.go.jp/files/000153135.pdf",
+    "year": 2007
+   },
+   "forms": [
+    "Garenoxacin Mesylate"
+   ],
+   "id": "CHEMBL215303",
+   "medicine": "Garenoxacin",
+   "proof_note": "Approved in Japan (English summary, 2007). The full label is in Japanese.",
+   "proteins": [],
+   "reports": 2,
+   "source": "https://www.pmda.go.jp/files/000153135.pdf"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228",
+    "year": 1951
+   },
+   "forms": [
+    "Hydrocortisone"
+   ],
+   "id": "CHEMBL389621",
+   "medicine": "Hydrocortisone",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 237,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2596b87c-de70-4bfa-b2fc-cc5ad47093ce"
+  },
+  {
+   "forms": [
+    "Imipenem"
+   ],
+   "id": "CHEMBL148",
+   "medicine": "Imipenem Anhydrous",
+   "proteins": [],
+   "reports": 8,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a1dd9b9-ada1-4bff-9dcb-18961254e9e8"
+  },
+  {
+   "forms": [
+    "Lascufloxacin"
+   ],
+   "id": "CHEMBL6068006",
+   "medicine": "Lascufloxacin",
+   "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease.",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020634",
+    "year": 1996
+   },
+   "forms": [
+    "Levofloxacin"
+   ],
+   "id": "CHEMBL33",
+   "medicine": "Levofloxacin Anhydrous",
+   "proteins": [],
+   "reports": 99,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=070375be-3b67-4299-ae8f-4a7b157ac16f"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021130",
+    "year": 2000
+   },
+   "forms": [
+    "Linezolid"
+   ],
+   "id": "CHEMBL126",
+   "medicine": "Linezolid",
+   "proteins": [],
+   "reports": 10,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=50630775-7f76-413e-9278-ba298dd7f187"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050706",
+    "year": 1996
+   },
+   "forms": [
+    "Meropenem"
+   ],
+   "id": "CHEMBL127",
+   "medicine": "Meropenem",
+   "proteins": [],
+   "reports": 7,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vaborem"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011153",
+    "year": 1957
+   },
+   "forms": [
+    "Methylprednisolone"
+   ],
+   "id": "CHEMBL650",
+   "medicine": "Methylprednisolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 332,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d7c3b1f-d60e-43f3-8d7d-fb0cd6036350"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012623",
+    "year": 1963
+   },
+   "forms": [
+    "Metronidazole"
+   ],
+   "id": "CHEMBL137",
+   "medicine": "Metronidazole",
+   "proteins": [],
+   "reports": 59,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ff3b187-4773-1d14-e054-00144ff88e88"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021085",
+    "year": 1999
+   },
+   "forms": [
+    "Moxifloxacin",
+    "Moxifloxacin Hydrochloride"
+   ],
+   "id": "CHEMBL32",
+   "medicine": "Moxifloxacin",
+   "proteins": [],
+   "reports": 21,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1ed191f5-7df5-488c-bb72-91ac0b618d9a"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019264",
+    "year": 1984
+   },
+   "forms": [
+    "Pentamidine Isethionate"
+   ],
+   "id": "CHEMBL55",
+   "medicine": "Pentamidine",
+   "proteins": [],
+   "reports": 2,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cb8e8155-5505-44d5-9dee-525e2e45b95d"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050545",
+    "year": 1981
+   },
+   "forms": [
+    "Piperacillin",
+    "Piperacillin Sodium"
+   ],
+   "id": "CHEMBL702",
+   "medicine": "Piperacillin",
+   "proteins": [],
+   "reports": 5,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010255",
+    "year": 1955
+   },
+   "forms": [
+    "Prednisolone"
+   ],
+   "id": "CHEMBL131",
+   "medicine": "Prednisolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 226,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=863ad743-eec0-46f0-beba-c1556384c636"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009766",
+    "year": 1955
+   },
+   "forms": [
+    "Prednisone"
+   ],
+   "id": "CHEMBL635",
+   "medicine": "Prednisone",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 550,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0016c77a-64fa-45a1-8721-4fd3a826a885"
+  },
+  {
+   "forms": [
+    "Sitafloxacin"
+   ],
+   "id": "CHEMBL108821",
+   "medicine": "Sitafloxacin Anhydrous",
+   "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease.",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html"
+  },
+  {
+   "forms": [
+    "Streptomycin Sulfate"
+   ],
+   "id": "CHEMBL372795",
+   "medicine": "Streptomycin",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abd1f64e-4283-4370-aae8-3666316aa36e"
+  },
+  {
+   "forms": [
+    "Tazobactam",
+    "Tazobactam Sodium"
+   ],
+   "id": "CHEMBL404",
+   "medicine": "Tazobactam",
+   "proteins": [],
+   "reports": 6,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215960",
+    "year": 2026
+   },
+   "forms": [
+    "Tebipenem Pivoxil"
+   ],
+   "id": "CHEMBL2107486",
+   "medicine": "Tebipenem Pivoxil",
+   "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease.",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022110",
+    "year": 2009
+   },
+   "forms": [
+    "Telavancin"
+   ],
+   "id": "CHEMBL507870",
+   "medicine": "Telavancin",
+   "proof_note": "The database lists this as approved, but gives no regulator record for it.",
+   "proteins": [],
+   "reports": 3,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vibativ-0",
+   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+  },
+  {
+   "first_approved": {
+    "region": "EU",
+    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/ketek",
+    "year": 2001
+   },
+   "forms": [
+    "Telithromycin"
+   ],
+   "id": "CHEMBL1136",
+   "medicine": "Telithromycin",
+   "proteins": [],
+   "reports": 6,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4471223e-9023-457e-be2e-8e4e0c2d94d1",
+   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+  },
+  {
+   "forms": [
+    "Tosufloxacin"
+   ],
+   "id": "CHEMBL273348",
+   "medicine": "Tosufloxacin",
+   "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease.",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html"
+  },
+  {
+   "forms": [
+    "Vaborbactam"
+   ],
+   "id": "CHEMBL3317857",
+   "medicine": "Vaborbactam",
+   "proteins": [],
+   "reports": 2,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vaborem"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050606",
+    "year": 1986
+   },
+   "forms": [
+    "Vancomycin",
+    "Vancomycin Hydrochloride"
+   ],
+   "id": "CHEMBL262777",
+   "medicine": "Vancomycin",
+   "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease.",
+   "proteins": [],
+   "reports": 2,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html"
+  }
+ ],
+ "being_studied": [
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Baricitinib"
+   ],
+   "id": "CHEMBL2105759",
+   "medicine": "Baricitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "JAK2"
+    },
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 276,
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2027",
+     "nct_id": "NCT06439615",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Not yet recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06439615"
+    },
+    {
+     "end": "Expected to end 2025",
+     "nct_id": "NCT05914584",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT05914584"
+    },
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04399798",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04399798"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Baricitinib",
+   "study_total": 5,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sarilumab"
+   ],
+   "id": "CHEMBL2108730",
+   "medicine": "Sarilumab",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Part of the receptor for interleukin 6.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 38,
+     "symbol": "IL6R"
+    }
+   ],
+   "reports": 59,
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT04322773",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04322773"
+    },
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Sarilumab",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "disease": {
+  "id": "MONDO_0005249",
+  "name": "pneumonia"
+ },
+ "left_out": {
+  "not_approved": 103,
+  "unclear_link": 0
+ },
+ "more_in_trials": [
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Polymyxin B"
+   ],
+   "id": "CHEMBL5314354",
+   "medicine": "Polymyxin B",
+   "source": "https://clinicaltrials.gov/study/NCT07326540",
+   "studies": [
+    {
+     "end": "Expected to end 2028",
+     "nct_id": "NCT07431307",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Not yet recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT07431307"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Polymyxin%20B",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rifabutin"
+   ],
+   "id": "CHEMBL444633",
+   "medicine": "Rifabutin",
+   "source": "https://clinicaltrials.gov/study/NCT07326540",
+   "studies": [
+    {
+     "end": "Expected to end 2028",
+     "nct_id": "NCT07431307",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Not yet recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT07431307"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Rifabutin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nogapendekin Alfa Inbakicept"
+   ],
+   "id": "CHEMBL6068330",
+   "medicine": "Nogapendekin Alfa Inbakicept",
+   "source": "https://clinicaltrials.gov/study/NCT07492875",
+   "studies": [
+    {
+     "end": "Expected to end 2027",
+     "nct_id": "NCT07492888",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT07492888"
+    },
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT07492875",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT07492875"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Nogapendekin%20Alfa%20Inbakicept",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nitric Oxide"
+   ],
+   "id": "CHEMBL1200689",
+   "medicine": "Nitric Oxide",
+   "source": "https://clinicaltrials.gov/study/NCT06950294",
+   "studies": [
+    {
+     "end": "Expected to end 2026",
+     "nct_id": "NCT06950294",
+     "phases": [
+      "EARLY_PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06950294"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Nitric%20Oxide",
+   "study_total": 1,
+   "trial_phase": "Early Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Melatonin"
+   ],
+   "id": "CHEMBL45",
+   "medicine": "Melatonin",
+   "source": "https://clinicaltrials.gov/study/NCT06949904",
+   "studies": [
+    {
+     "end": "Expected to end 2026",
+     "nct_id": "NCT06949904",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06949904"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Melatonin",
+   "study_total": 1,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ascorbic Acid"
+   ],
+   "id": "CHEMBL196",
+   "medicine": "Ascorbic Acid",
+   "source": "https://clinicaltrials.gov/study/NCT02186158",
+   "studies": [
+    {
+     "end": "Expected to end 2026",
+     "nct_id": "NCT05842382",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT05842382"
+    },
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT04264533",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04264533"
+    },
+    {
+     "end": "Ended 2016",
+     "nct_id": "NCT02186158",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT02186158"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ascorbic%20Acid",
+   "study_total": 3,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Propranolol"
+   ],
+   "id": "CHEMBL27",
+   "medicine": "Propranolol",
+   "source": "https://clinicaltrials.gov/study/NCT05419193",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT05419193",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT05419193"
+    },
+    {
+     "end": "Expected to end 2024",
+     "nct_id": "NCT05375240",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT05375240"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Propranolol",
+   "study_total": 2,
+   "trial_phase": "Phase 2/3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Duvelisib"
+   ],
+   "id": "CHEMBL3039502",
+   "medicine": "Duvelisib",
+   "source": "https://clinicaltrials.gov/study/NCT04487886",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04487886",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04487886"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Duvelisib",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ergocalciferol"
+   ],
+   "id": "CHEMBL1536",
+   "medicine": "Ergocalciferol",
+   "source": "https://clinicaltrials.gov/study/NCT00548379",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04621058",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04621058"
+    },
+    {
+     "end": "Expected to end 2009",
+     "nct_id": "NCT00548379",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT00548379"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ergocalciferol",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prasugrel"
+   ],
+   "id": "CHEMBL1201772",
+   "medicine": "Prasugrel",
+   "source": "https://clinicaltrials.gov/study/NCT04445623",
+   "studies": [
+    {
+     "end": "Expected to end 2021",
+     "nct_id": "NCT04445623",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04445623"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Prasugrel",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Iloprost"
+   ],
+   "id": "CHEMBL494",
+   "medicine": "Iloprost",
+   "source": "https://clinicaltrials.gov/study/NCT04420741",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04420741",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04420741"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Iloprost",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Imatinib"
+   ],
+   "id": "CHEMBL941",
+   "medicine": "Imatinib",
+   "source": "https://clinicaltrials.gov/study/NCT04422678",
+   "studies": [
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04422678",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04422678"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Imatinib",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Defibrotide"
+   ],
+   "id": "CHEMBL2108396",
+   "medicine": "Defibrotide",
+   "source": "https://clinicaltrials.gov/study/NCT04335201",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04335201",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04335201"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Defibrotide",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ravulizumab"
+   ],
+   "id": "CHEMBL3989986",
+   "medicine": "Ravulizumab",
+   "source": "https://clinicaltrials.gov/study/NCT04369469",
+   "studies": [
+    {
+     "end": "Ended 2021",
+     "nct_id": "NCT04369469",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04369469"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ravulizumab",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Human Immunoglobulin G"
+   ],
+   "id": "CHEMBL1201599",
+   "medicine": "Human Immunoglobulin G",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04500067",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2020",
+     "url": "https://clinicaltrials.gov/study/NCT04500067"
+    },
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Human%20Immunoglobulin%20G",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Captopril"
+   ],
+   "id": "CHEMBL1560",
+   "medicine": "Captopril",
+   "source": "https://clinicaltrials.gov/study/NCT04355429",
+   "studies": [
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04355429",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04355429"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Captopril",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Canakinumab"
+   ],
+   "id": "CHEMBL1201834",
+   "medicine": "Canakinumab",
+   "source": "https://clinicaltrials.gov/study/NCT04362813",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04362813",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2020",
+     "url": "https://clinicaltrials.gov/study/NCT04362813"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Canakinumab",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Melphalan"
+   ],
+   "id": "CHEMBL852",
+   "medicine": "Melphalan",
+   "source": "https://clinicaltrials.gov/study/NCT04380376",
+   "studies": [
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04380376",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04380376"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Melphalan",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Colchicine"
+   ],
+   "id": "CHEMBL107",
+   "medicine": "Colchicine",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04322565",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04322565"
+    },
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Colchicine",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Eculizumab"
+   ],
+   "id": "CHEMBL1201828",
+   "medicine": "Eculizumab",
+   "source": "https://clinicaltrials.gov/study/NCT04346797",
+   "studies": [
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04346797",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04346797"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Eculizumab",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Chloroquine"
+   ],
+   "id": "CHEMBL76",
+   "medicine": "Chloroquine",
+   "source": "https://clinicaltrials.gov/study/NCT04344951",
+   "studies": [
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT04344951",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04344951"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Chloroquine",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vilobelimab"
+   ],
+   "id": "CHEMBL2109636",
+   "medicine": "Vilobelimab",
+   "source": "https://clinicaltrials.gov/study/NCT04333420",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04333420",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04333420"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Vilobelimab",
+   "study_total": 1,
+   "trial_phase": "Phase 2/3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Aspirin"
+   ],
+   "id": "CHEMBL25",
+   "medicine": "Aspirin",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Aspirin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Baloxavir Marboxil"
+   ],
+   "id": "CHEMBL4297503",
+   "medicine": "Baloxavir Marboxil",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    },
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Baloxavir%20Marboxil",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Casirivimab"
+   ],
+   "id": "CHEMBL4650248",
+   "medicine": "Casirivimab",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Casirivimab",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dimethyl Fumarate"
+   ],
+   "id": "CHEMBL2107333",
+   "medicine": "Dimethyl Fumarate",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Dimethyl%20Fumarate",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Empagliflozin"
+   ],
+   "id": "CHEMBL2107830",
+   "medicine": "Empagliflozin",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Empagliflozin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydroxychloroquine"
+   ],
+   "id": "CHEMBL1535",
+   "medicine": "Hydroxychloroquine",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    },
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Hydroxychloroquine",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Imdevimab"
+   ],
+   "id": "CHEMBL4650249",
+   "medicine": "Imdevimab",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Imdevimab",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Lopinavir"
+   ],
+   "id": "CHEMBL729",
+   "medicine": "Lopinavir",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    },
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Lopinavir",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nirmatrelvir"
+   ],
+   "id": "CHEMBL4802135",
+   "medicine": "Nirmatrelvir",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    },
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Nirmatrelvir",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Oseltamivir"
+   ],
+   "id": "CHEMBL1229",
+   "medicine": "Oseltamivir",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    },
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Oseltamivir",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ritonavir"
+   ],
+   "id": "CHEMBL163",
+   "medicine": "Ritonavir",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ritonavir",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sotrovimab"
+   ],
+   "id": "CHEMBL4650524",
+   "medicine": "Sotrovimab",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Sotrovimab",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Albumin Human"
+   ],
+   "id": "CHEMBL1201451",
+   "medicine": "Albumin Human",
+   "source": "https://clinicaltrials.gov/study/NCT04071041",
+   "studies": [
+    {
+     "end": "Ended 2021",
+     "nct_id": "NCT04071041",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04071041"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Albumin%20Human",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Cholecalciferol"
+   ],
+   "id": "CHEMBL1042",
+   "medicine": "Cholecalciferol",
+   "source": "https://clinicaltrials.gov/study/NCT04244474",
+   "studies": [
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04244474",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04244474"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT02185196",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2017",
+     "url": "https://clinicaltrials.gov/study/NCT02185196"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Cholecalciferol",
+   "study_total": 2,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Durlobactam"
+   ],
+   "id": "CHEMBL4298137",
+   "medicine": "Durlobactam",
+   "source": "https://clinicaltrials.gov/study/NCT03894046",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03894046",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT03894046"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Durlobactam",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sulbactam",
+    "Sulbactam Sodium"
+   ],
+   "id": "CHEMBL403",
+   "medicine": "Sulbactam",
+   "source": "https://clinicaltrials.gov/study/NCT03894046",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03894046",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT03894046"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Sulbactam",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "AMOXICILLIN/CLAVULANIC Acid"
+   ],
+   "id": "CHEMBL2097107",
+   "medicine": "CHEMBL2097107",
+   "source": "https://clinicaltrials.gov/study/NCT04041791",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04041791",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2024",
+     "url": "https://clinicaltrials.gov/study/NCT04041791"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=CHEMBL2097107",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Apremilast"
+   ],
+   "id": "CHEMBL514800",
+   "medicine": "Apremilast",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Apremilast",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Interferon BETA-1A"
+   ],
+   "id": "CHEMBL1201562",
+   "medicine": "Interferon BETA-1A",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Interferon%20BETA-1A",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ivermectin"
+   ],
+   "id": "CHEMBL6067487",
+   "medicine": "Ivermectin",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ivermectin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Remdesivir"
+   ],
+   "id": "CHEMBL4065616",
+   "medicine": "Remdesivir",
+   "source": "https://clinicaltrials.gov/study/NCT02735707",
+   "studies": [
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Remdesivir",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Plazomicin"
+   ],
+   "id": "CHEMBL1650559",
+   "medicine": "Plazomicin",
+   "source": "https://clinicaltrials.gov/study/NCT01970371",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01970371",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2016",
+     "url": "https://clinicaltrials.gov/study/NCT01970371"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Plazomicin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nemonoxacin"
+   ],
+   "id": "CHEMBL1213456",
+   "medicine": "Nemonoxacin",
+   "source": "https://clinicaltrials.gov/study/NCT01529476",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT02205112",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2017",
+     "url": "https://clinicaltrials.gov/study/NCT02205112"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT01537250",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2010",
+     "url": "https://clinicaltrials.gov/study/NCT01537250"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00434291",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2007",
+     "url": "https://clinicaltrials.gov/study/NCT00434291"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Nemonoxacin",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sodium Bicarbonate"
+   ],
+   "id": "CHEMBL1353",
+   "medicine": "Sodium Bicarbonate",
+   "source": "https://clinicaltrials.gov/study/NCT02060149",
+   "studies": [
+    {
+     "end": "Expected to end 2015",
+     "nct_id": "NCT02060149",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT02060149"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Sodium%20Bicarbonate",
+   "study_total": 1,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zinc Sulfate"
+   ],
+   "id": "CHEMBL1200929",
+   "medicine": "Zinc Sulfate",
+   "source": "https://clinicaltrials.gov/study/NCT00142285",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03690583",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2016",
+     "url": "https://clinicaltrials.gov/study/NCT03690583"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00373100",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2007",
+     "url": "https://clinicaltrials.gov/study/NCT00373100"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00252304",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00252304"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zinc%20Sulfate",
+   "study_total": 4,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fosfomycin"
+   ],
+   "id": "CHEMBL1757",
+   "medicine": "Fosfomycin",
+   "source": "https://clinicaltrials.gov/study/NCT01969799",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01969799",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2016",
+     "url": "https://clinicaltrials.gov/study/NCT01969799"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Fosfomycin",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ciprofloxacin"
+   ],
+   "id": "CHEMBL8",
+   "medicine": "Ciprofloxacin",
+   "source": "https://clinicaltrials.gov/study/NCT01561794",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01561794",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2015",
+     "url": "https://clinicaltrials.gov/study/NCT01561794"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ciprofloxacin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Influenza Virus Vaccine"
+   ],
+   "id": "CHEMBL2109042",
+   "medicine": "Influenza Virus Vaccine",
+   "source": "https://clinicaltrials.gov/study/NCT01319955",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01319955",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2017",
+     "url": "https://clinicaltrials.gov/study/NCT01319955"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Influenza%20Virus%20Vaccine",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sirolimus"
+   ],
+   "id": "CHEMBL413",
+   "medicine": "Sirolimus",
+   "source": "https://clinicaltrials.gov/study/NCT01620307",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01620307",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2011",
+     "url": "https://clinicaltrials.gov/study/NCT01620307"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Sirolimus",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Etanercept"
+   ],
+   "id": "CHEMBL1201572",
+   "medicine": "Etanercept",
+   "source": "https://clinicaltrials.gov/study/NCT00421174",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00421174",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2013",
+     "url": "https://clinicaltrials.gov/study/NCT00421174"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Etanercept",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Copper"
+   ],
+   "id": "CHEMBL55643",
+   "medicine": "Copper",
+   "source": "https://clinicaltrials.gov/study/NCT00142285",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00373100",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2007",
+     "url": "https://clinicaltrials.gov/study/NCT00373100"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00252304",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00252304"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00142285",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00142285"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Copper",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vitamin E"
+   ],
+   "id": "CHEMBL3989727",
+   "medicine": "Vitamin E",
+   "source": "https://clinicaltrials.gov/study/NCT00142285",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00373100",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2007",
+     "url": "https://clinicaltrials.gov/study/NCT00373100"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00252304",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00252304"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00142285",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00142285"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Vitamin%20E",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zinc Acetate"
+   ],
+   "id": "CHEMBL1200928",
+   "medicine": "Zinc Acetate Anhydrous",
+   "source": "https://clinicaltrials.gov/study/NCT00142285",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00373100",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2007",
+     "url": "https://clinicaltrials.gov/study/NCT00373100"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00252304",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00252304"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00142285",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00142285"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zinc%20Acetate%20Anhydrous",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zinc Gluconate"
+   ],
+   "id": "CHEMBL3833377",
+   "medicine": "Zinc Gluconate",
+   "source": "https://clinicaltrials.gov/study/NCT00142285",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00373100",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2007",
+     "url": "https://clinicaltrials.gov/study/NCT00373100"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00252304",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00252304"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00142285",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00142285"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zinc%20Gluconate",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zinc Oxide"
+   ],
+   "id": "CHEMBL3988900",
+   "medicine": "Zinc Oxide",
+   "source": "https://clinicaltrials.gov/study/NCT00142285",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00373100",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2007",
+     "url": "https://clinicaltrials.gov/study/NCT00373100"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00252304",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00252304"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00142285",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00142285"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zinc%20Oxide",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "CO-TRIMOXAZOLE"
+   ],
+   "id": "CHEMBL58061",
+   "medicine": "CO-TRIMOXAZOLE",
+   "source": "https://clinicaltrials.gov/study/NCT00168532",
+   "studies": [
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00396526",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished",
+     "url": "https://clinicaltrials.gov/study/NCT00396526"
+    },
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00189384",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT00189384"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00168532",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2001",
+     "url": "https://clinicaltrials.gov/study/NCT00168532"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=CO-TRIMOXAZOLE",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Gentamicin"
+   ],
+   "id": "CHEMBL6067485",
+   "medicine": "Gentamicin",
+   "source": "https://clinicaltrials.gov/study/NCT00189384",
+   "studies": [
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00189384",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT00189384"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Gentamicin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Penicillin G Procaine"
+   ],
+   "id": "CHEMBL1628385",
+   "medicine": "Procaine Benzylpenicillin",
+   "source": "https://clinicaltrials.gov/study/NCT00189384",
+   "studies": [
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00189384",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT00189384"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Procaine%20Benzylpenicillin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Daptomycin"
+   ],
+   "id": "CHEMBL387675",
+   "medicine": "Daptomycin",
+   "source": "https://clinicaltrials.gov/study/NCT00538694",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00538694",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2001",
+     "url": "https://clinicaltrials.gov/study/NCT00538694"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Daptomycin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ampicillin Sodium"
+   ],
+   "id": "CHEMBL174",
+   "medicine": "Ampicillin",
+   "source": "https://clinicaltrials.gov/study/NCT01189487",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ampicillin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Colistin"
+   ],
+   "id": "CHEMBL6067481",
+   "medicine": "Colistin",
+   "source": "https://clinicaltrials.gov/study/NCT00920270",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Colistin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Cromolyn Sodium"
+   ],
+   "id": "CHEMBL428880",
+   "medicine": "Cromolyn",
+   "source": "https://clinicaltrials.gov/study/NCT05077917",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Cromolyn",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dalbavancin"
+   ],
+   "id": "CHEMBL3301669",
+   "medicine": "Dalbavancin",
+   "source": "https://clinicaltrials.gov/study/NCT02269644",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Dalbavancin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Delafloxacin"
+   ],
+   "id": "CHEMBL2105637",
+   "medicine": "Delafloxacin",
+   "source": "https://clinicaltrials.gov/study/NCT02679573",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Delafloxacin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Faropenem"
+   ],
+   "id": "CHEMBL556262",
+   "medicine": "Faropenem",
+   "source": "https://clinicaltrials.gov/study/NCT01937832",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Faropenem",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Heparin"
+   ],
+   "id": "CHEMBL4650299",
+   "medicine": "Heparin",
+   "source": "https://clinicaltrials.gov/study/NCT05848713",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Heparin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Penicillin V"
+   ],
+   "id": "CHEMBL615",
+   "medicine": "Penicillin V",
+   "source": "https://clinicaltrials.gov/study/NCT03208361",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Penicillin%20V",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ribavirin"
+   ],
+   "id": "CHEMBL1643",
+   "medicine": "Ribavirin",
+   "source": "https://clinicaltrials.gov/study/NCT00031473",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ribavirin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tedizolid Phosphate"
+   ],
+   "id": "CHEMBL2105669",
+   "medicine": "Tedizolid Phosphate",
+   "source": "https://clinicaltrials.gov/study/NCT02019420",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Tedizolid%20Phosphate",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tigecycline"
+   ],
+   "id": "CHEMBL376140",
+   "medicine": "Tigecycline",
+   "source": "https://clinicaltrials.gov/study/NCT00079885",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Tigecycline",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zidebactam"
+   ],
+   "id": "CHEMBL4533605",
+   "medicine": "Zidebactam",
+   "source": "https://clinicaltrials.gov/study/NCT07885891",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zidebactam",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Oxygen"
+   ],
+   "id": "CHEMBL1234886",
+   "medicine": "Oxygen",
+   "source": "https://clinicaltrials.gov/study/NCT04344431",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Oxygen",
+   "study_total": 0,
+   "trial_phase": "Phase 2/3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Platinum"
+   ],
+   "id": "CHEMBL1235478",
+   "medicine": "Platinum",
+   "source": "https://clinicaltrials.gov/study/NCT01796717",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Platinum",
+   "study_total": 0,
+   "trial_phase": "Phase 2/3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dornase Alfa"
+   ],
+   "id": "CHEMBL1201431",
+   "medicine": "Dornase Alfa",
+   "source": "https://clinicaltrials.gov/study/NCT04402944",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Dornase%20Alfa",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Interferon GAMMA-1B"
+   ],
+   "id": "CHEMBL1201564",
+   "medicine": "Interferon GAMMA-1B",
+   "source": "https://clinicaltrials.gov/study/NCT04793568",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Interferon%20GAMMA-1B",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Perflubron"
+   ],
+   "id": "CHEMBL1200866",
+   "medicine": "Perflubron",
+   "source": "https://clinicaltrials.gov/study/NCT04738136",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Perflubron",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Siltuximab"
+   ],
+   "id": "CHEMBL1743070",
+   "medicine": "Siltuximab",
+   "source": "https://clinicaltrials.gov/study/NCT04329650",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Siltuximab",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ticagrelor"
+   ],
+   "id": "CHEMBL398435",
+   "medicine": "Ticagrelor",
+   "source": "https://clinicaltrials.gov/study/NCT01998399",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ticagrelor",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Technetium TC-99M"
+   ],
+   "id": "CHEMBL1201315",
+   "medicine": "Technetium",
+   "source": "https://clinicaltrials.gov/study/NCT04724538",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Technetium",
+   "study_total": 0,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "narrower": [
+  {
+   "forms": [
+    "Atovaquone"
+   ],
+   "id": "CHEMBL1450",
+   "label": "Not listed as approved for this exact disease. Approved for pneumocystosis, which the database lists under this disease.",
+   "medicine": "Atovaquone",
+   "proteins": [],
+   "reports": 11,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=55eb29e3-6c28-4274-8330-9ace09f6659e"
+  },
+  {
+   "forms": [
+    "Cefiderocol",
+    "Cefiderocol Sulfate Tosylate"
+   ],
+   "id": "CHEMBL3989974",
+   "label": "Not listed as approved for this exact disease. Approved for bacterial pneumonia and ventilator-associated pneumonia, which the database lists under this disease.",
+   "medicine": "Cefiderocol",
+   "proteins": [],
+   "reports": 3,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=75c0c785-38e0-4049-a6fb-b77581f5b35c"
+  },
+  {
+   "forms": [
+    "Ceftolozane"
+   ],
+   "id": "CHEMBL2103872",
+   "label": "Not listed as approved for this exact disease. Approved for ventilator-associated pneumonia, which the database lists under this disease.",
+   "medicine": "Ceftolozane",
+   "proteins": [],
+   "reports": 3,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zerbaxa"
+  },
+  {
+   "forms": [
+    "Dapsone"
+   ],
+   "id": "CHEMBL1043",
+   "label": "Not listed as approved for this exact disease. Approved for pneumocystosis, which the database lists under this disease.",
+   "medicine": "Dapsone",
+   "proof_note": "The database lists this as approved, but gives no regulator record for it.",
+   "proteins": [],
+   "reports": 5,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0MA9N"
+  },
+  {
+   "forms": [
+    "Enmetazobactam"
+   ],
+   "id": "CHEMBL4458276",
+   "label": "Not listed as approved for this exact disease. Approved for ventilator-associated pneumonia, which the database lists under this disease.",
+   "medicine": "Enmetazobactam",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/exblifep"
+  },
+  {
+   "forms": [
+    "Ertapenem"
+   ],
+   "id": "CHEMBL1359",
+   "label": "Not listed as approved for this exact disease. Approved for bacterial pneumonia, which the database lists under this disease.",
+   "medicine": "Ertapenem",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/invanz"
+  },
+  {
+   "forms": [
+    "Lefamulin",
+    "Lefamulin Acetate"
+   ],
+   "id": "CHEMBL3291398",
+   "label": "Not listed as approved for this exact disease. Approved for bacterial pneumonia, which the database lists under this disease.",
+   "medicine": "Lefamulin",
+   "proteins": [],
+   "reports": 2,
+   "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/211672s000,211673s000lbl.pdf"
+  },
+  {
+   "forms": [
+    "Omadacycline",
+    "Omadacycline Tosylate"
+   ],
+   "id": "CHEMBL1689772",
+   "label": "Not listed as approved for this exact disease. Approved for bacterial pneumonia, which the database lists under this disease.",
+   "medicine": "Omadacycline",
+   "proteins": [],
+   "reports": 5,
+   "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2018/209816_209817lbl.pdf"
+  },
+  {
+   "forms": [
+    "Relebactam"
+   ],
+   "id": "CHEMBL3112741",
+   "label": "Not listed as approved for this exact disease. Approved for ventilator-associated pneumonia, which the database lists under this disease.",
+   "medicine": "Relebactam Anhydrous",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/recarbrio"
+  },
+  {
+   "forms": [
+    "Sulfamethoxazole"
+   ],
+   "id": "CHEMBL443",
+   "label": "Not listed as approved for this exact disease. Approved for pneumocystosis, which the database lists under this disease.",
+   "medicine": "Sulfamethoxazole",
+   "proteins": [],
+   "reports": 67,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00add4a1-377c-4971-8924-65bb1aa25f2a"
+  },
+  {
+   "forms": [
+    "Trimethoprim"
+   ],
+   "id": "CHEMBL22",
+   "label": "Not listed as approved for this exact disease. Approved for pneumocystosis, which the database lists under this disease.",
+   "medicine": "Trimethoprim",
+   "proteins": [],
+   "reports": 68,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00add4a1-377c-4971-8924-65bb1aa25f2a"
+  }
+ ],
+ "new_clues": [
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ruxolitinib",
+    "Ruxolitinib Phosphate",
+    "Deuruxolitinib Phosphate"
+   ],
+   "id": "CHEMBL1789941",
+   "medicine": "Ruxolitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "JAK2"
+    },
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 588,
+   "source": "https://clinicaltrials.gov/study/NCT01558739",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Upadacitinib",
+    "Upadacitinib Hemihydrate"
+   ],
+   "id": "CHEMBL3622821",
+   "medicine": "Upadacitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "JAK2"
+    },
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 204,
+   "source": "https://clinicaltrials.gov/study/NCT02714634",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Filgotinib",
+    "Filgotinib Maleate"
+   ],
+   "id": "CHEMBL3301607",
+   "medicine": "Filgotinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "JAK2"
+    },
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 94,
+   "source": "https://clinicaltrials.gov/study/NCT02714634",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Momelotinib",
+    "Momelotinib Dihydrochloride Monohydrate"
+   ],
+   "id": "CHEMBL1078178",
+   "medicine": "Momelotinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "JAK2"
+    },
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 2,
+     "piece_of_machine": false,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 54,
+   "source": "https://clinicaltrials.gov/study/NCT07498205",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Budesonide"
+   ],
+   "id": "CHEMBL1370",
+   "medicine": "Budesonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 386,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/budesonide-formoterol-teva",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluticasone Propionate"
+   ],
+   "id": "CHEMBL1473",
+   "medicine": "Fluticasone Propionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 247,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/aerivio-spiromax",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Triamcinolone Acetonide"
+   ],
+   "id": "CHEMBL1504",
+   "medicine": "Triamcinolone Acetonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 225,
+   "source": "https://clinicaltrials.gov/study/NCT00449072",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mometasone Furoate"
+   ],
+   "id": "CHEMBL1161",
+   "medicine": "Mometasone Furoate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 137,
+   "source": "https://clinicaltrials.gov/study/NCT00358527",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Beclomethasone Dipropionate"
+   ],
+   "id": "CHEMBL1200500",
+   "medicine": "Beclomethasone Dipropionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 127,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/riarify",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluticasone Furoate"
+   ],
+   "id": "CHEMBL1676",
+   "medicine": "Fluticasone Furoate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 125,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/alisade",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Triamcinolone"
+   ],
+   "id": "CHEMBL1451",
+   "medicine": "Triamcinolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 121,
+   "source": "https://clinicaltrials.gov/study/NCT02398539",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone"
+   ],
+   "id": "CHEMBL632",
+   "medicine": "Betamethasone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 116,
+   "source": "https://clinicaltrials.gov/study/NCT01524913",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mifepristone"
+   ],
+   "id": "CHEMBL1276308",
+   "medicine": "Mifepristone",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 112,
+   "source": "https://clinicaltrials.gov/study/NCT00269568",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Dipropionate"
+   ],
+   "id": "CHEMBL1200384",
+   "medicine": "Betamethasone Dipropionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 91,
+   "source": "https://clinicaltrials.gov/study/NCT00248456",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ciclesonide"
+   ],
+   "id": "CHEMBL2040682",
+   "medicine": "Ciclesonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 86,
+   "source": "https://clinicaltrials.gov/study/NCT00404547",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Clobetasol Propionate"
+   ],
+   "id": "CHEMBL1159650",
+   "medicine": "Clobetasol Propionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 78,
+   "source": "https://clinicaltrials.gov/study/NCT00436540",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednisolone Acetate"
+   ],
+   "id": "CHEMBL1152",
+   "medicine": "Prednisolone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 60,
+   "source": "https://clinicaltrials.gov/study/NCT00345046",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluocinolone Acetonide"
+   ],
+   "id": "CHEMBL989",
+   "medicine": "Fluocinolone Acetonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 54,
+   "source": "https://clinicaltrials.gov/study/NCT00469183",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Loteprednol Etabonate"
+   ],
+   "id": "CHEMBL1200865",
+   "medicine": "Loteprednol Etabonate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 48,
+   "source": "https://clinicaltrials.gov/study/NCT01443442",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Halobetasol Propionate"
+   ],
+   "id": "CHEMBL1200908",
+   "medicine": "Halobetasol Propionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 40,
+   "source": "https://clinicaltrials.gov/study/NCT00990561",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluorometholone"
+   ],
+   "id": "CHEMBL1200600",
+   "medicine": "Fluorometholone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 36,
+   "source": "https://clinicaltrials.gov/study/NCT06876116",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Methylprednisolone Acetate"
+   ],
+   "id": "CHEMBL1364144",
+   "medicine": "Methylprednisolone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 36,
+   "source": "https://clinicaltrials.gov/study/NCT04177433",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Sodium Phosphate"
+   ],
+   "id": "CHEMBL1201207",
+   "medicine": "Betamethasone Phosphoric Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 26,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2fb9fb11-d4ab-4c19-b5d1-c0177b3d8ef6",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Desoximetasone"
+   ],
+   "id": "CHEMBL1766",
+   "medicine": "Desoximetasone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 25,
+   "source": "https://clinicaltrials.gov/study/NCT02340169",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Difluprednate"
+   ],
+   "id": "CHEMBL1201749",
+   "medicine": "Difluprednate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 23,
+   "source": "https://clinicaltrials.gov/study/NCT04631315",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Triamcinolone Diacetate"
+   ],
+   "id": "CHEMBL1200449",
+   "medicine": "Triamcinolone Diacetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 23,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011685",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Valerate"
+   ],
+   "id": "CHEMBL1497",
+   "medicine": "Betamethasone Valerate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 22,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1faf8d75-af60-4438-b6d5-c1b06d5ac703",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluorometholone Acetate"
+   ],
+   "id": "CHEMBL1201064",
+   "medicine": "Fluorometholone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 20,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019079",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Butyrate"
+   ],
+   "id": "CHEMBL1683",
+   "medicine": "Hydrocortisone Butyrate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 20,
+   "source": "https://clinicaltrials.gov/study/NCT00693693",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednisolone Sodium Phosphate"
+   ],
+   "id": "CHEMBL1201231",
+   "medicine": "Prednisolone Phosphoric Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 19,
+   "source": "https://clinicaltrials.gov/study/NCT01534195",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Acetate"
+   ],
+   "id": "CHEMBL1091",
+   "medicine": "Hydrocortisone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 18,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1eb217be-34f1-4b3b-a3a5-4dfb83fb6143",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Desonide"
+   ],
+   "id": "CHEMBL1201109",
+   "medicine": "Desonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 17,
+   "source": "https://clinicaltrials.gov/study/NCT00690833",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Relacorilant"
+   ],
+   "id": "CHEMBL4068611",
+   "medicine": "Relacorilant",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 16,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=220641",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluocinonide"
+   ],
+   "id": "CHEMBL1501",
+   "medicine": "Fluocinonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 15,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=34b91547-31f6-4043-b91c-16c9ebd81349",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Methylprednisolone Sodium Succinate"
+   ],
+   "id": "CHEMBL1201265",
+   "medicine": "Methylprednisolone Hemisuccinate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 14,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=091d865c-6881-43fc-b7e9-4b1abdd6b055",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Triamcinolone Hexacetonide"
+   ],
+   "id": "CHEMBL1200878",
+   "medicine": "Triamcinolone Hexacetonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 14,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f280d8f5-4224-4f3b-be1b-ceb7587b15c3",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vamorolone"
+   ],
+   "id": "CHEMBL2348780",
+   "medicine": "Vamorolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 13,
+   "source": "https://clinicaltrials.gov/study/NCT06713135",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Deflazacort"
+   ],
+   "id": "CHEMBL1201891",
+   "medicine": "Deflazacort",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 12,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31b347d2-f156-4055-9d8f-7cf0df420296",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Flunisolide"
+   ],
+   "id": "CHEMBL1512",
+   "medicine": "Flunisolide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 10,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0FM2P",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Flurandrenolide"
+   ],
+   "id": "CHEMBL1201012",
+   "medicine": "Flurandrenolide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 9,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3086e1b7-7a9a-7196-e054-00144ff8d46c",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednicarbate"
+   ],
+   "id": "CHEMBL1200386",
+   "medicine": "Prednicarbate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 9,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D09IEE",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Halcinonide"
+   ],
+   "id": "CHEMBL1200845",
+   "medicine": "Halcinonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 8,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06IIB",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Diflorasone Diacetate"
+   ],
+   "id": "CHEMBL1200545",
+   "medicine": "Diflorasone Diacetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 7,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0G7KJ",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Alclometasone Dipropionate"
+   ],
+   "id": "CHEMBL1200989",
+   "medicine": "Alclometasone Dipropionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6aacce3f-aa2f-4f2c-a5bd-8cff157a3dab",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Amcinonide"
+   ],
+   "id": "CHEMBL1200732",
+   "medicine": "Amcinonide",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06XHC",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Acetate"
+   ],
+   "id": "CHEMBL1200538",
+   "medicine": "Betamethasone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1addcff1-1c03-44d9-b751-5c2ffbec7520",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dexamethasone Acetate"
+   ],
+   "id": "CHEMBL1530428",
+   "medicine": "Dexamethasone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016675",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rimexolone"
+   ],
+   "id": "CHEMBL1200617",
+   "medicine": "Rimexolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 4,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0D2TN",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Medrysone"
+   ],
+   "id": "CHEMBL1201173",
+   "medicine": "Medrysone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 3,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D04SFH",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Betamethasone Benzoate"
+   ],
+   "id": "CHEMBL1200376",
+   "medicine": "Betamethasone Benzoate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06CWH",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortamate",
+    "Hydrocortamate Hydrochloride"
+   ],
+   "id": "CHEMBL1201263",
+   "medicine": "Hydrocortamate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D05RXI",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Sodium Succinate"
+   ],
+   "id": "CHEMBL977",
+   "medicine": "Hydrocortisone Hemisuccinate Anhydrous",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2009/009866s77s79lbl.pdf",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Probutate"
+   ],
+   "id": "CHEMBL1200953",
+   "medicine": "Hydrocortisone Probutate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=361338e6-d719-4bea-aca0-7dd591fcfa08",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Valerate"
+   ],
+   "id": "CHEMBL1200562",
+   "medicine": "Hydrocortisone Valerate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 2,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017950",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Clocortolone Pivalate"
+   ],
+   "id": "CHEMBL1200975",
+   "medicine": "Clocortolone Pivalate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017765",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Flumethasone Pivalate"
+   ],
+   "id": "CHEMBL1200877",
+   "medicine": "Flumethasone Pivalate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0F7NQ",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluprednisolone"
+   ],
+   "id": "CHEMBL1200774",
+   "medicine": "Fluprednisolone",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0V9DZ",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Cypionate"
+   ],
+   "id": "CHEMBL1549",
+   "medicine": "Hydrocortisone Cypionate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009900",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydrocortisone Sodium Phosphate"
+   ],
+   "id": "CHEMBL1641",
+   "medicine": "Hydrocortisone Phosphoric Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012052",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Paramethasone Acetate"
+   ],
+   "id": "CHEMBL1200342",
+   "medicine": "Paramethasone Acetate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012772",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Prednisolone Tebutate"
+   ],
+   "id": "CHEMBL1200909",
+   "medicine": "Prednisolone Tebutate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Receptor for glucocorticoids (GC).",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "NR3C1"
+    }
+   ],
+   "reports": 1,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010562",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tofacitinib",
+    "Tofacitinib Citrate"
+   ],
+   "id": "CHEMBL221959",
+   "medicine": "Tofacitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "JAK2"
+    },
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 340,
+   "source": "https://clinicaltrials.gov/study/NCT02092467",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Delgocitinib"
+   ],
+   "id": "CHEMBL4297507",
+   "medicine": "Delgocitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "JAK2"
+    },
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 52,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pacritinib",
+    "Pacritinib Citrate"
+   ],
+   "id": "CHEMBL2035187",
+   "medicine": "Pacritinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "JAK2"
+    }
+   ],
+   "reports": 46,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0PN8H",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fedratinib",
+    "Fedratinib Hydrochloride"
+   ],
+   "id": "CHEMBL1287853",
+   "medicine": "Fedratinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 52,
+     "symbol": "JAK2"
+    }
+   ],
+   "reports": 24,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0A3RP",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Peficitinib"
+   ],
+   "id": "CHEMBL3137308",
+   "medicine": "Peficitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 52,
+     "symbol": "JAK2"
+    },
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 22,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06EIC",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ivacaftor",
+    "Deutivacaftor"
+   ],
+   "id": "CHEMBL2010601",
+   "medicine": "Ivacaftor",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Epithelial ion channel that plays an important role in the regulation of epithelial ion and water transport and fluid homeostasis.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 42,
+     "symbol": "CFTR"
+    }
+   ],
+   "reports": 113,
+   "source": "https://clinicaltrials.gov/study/NCT01937325",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tezacaftor"
+   ],
+   "id": "CHEMBL3544914",
+   "medicine": "Tezacaftor",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Epithelial ion channel that plays an important role in the regulation of epithelial ion and water transport and fluid homeostasis.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 42,
+     "symbol": "CFTR"
+    }
+   ],
+   "reports": 59,
+   "source": "https://clinicaltrials.gov/study/NCT03624101",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Elexacaftor"
+   ],
+   "id": "CHEMBL4298128",
+   "medicine": "Elexacaftor",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Epithelial ion channel that plays an important role in the regulation of epithelial ion and water transport and fluid homeostasis.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 42,
+     "symbol": "CFTR"
+    }
+   ],
+   "reports": 33,
+   "source": "https://clinicaltrials.gov/study/NCT03624101",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Lumacaftor"
+   ],
+   "id": "CHEMBL2103870",
+   "medicine": "Lumacaftor",
+   "proteins": [
+    {
+     "direction": "unknown",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Epithelial ion channel that plays an important role in the regulation of epithelial ion and water transport and fluid homeostasis.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 42,
+     "symbol": "CFTR"
+    }
+   ],
+   "reports": 25,
+   "source": "https://clinicaltrials.gov/study/NCT03956589",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Crofelemer"
+   ],
+   "id": "CHEMBL2108184",
+   "medicine": "Crofelemer",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Epithelial ion channel that plays an important role in the regulation of epithelial ion and water transport and fluid homeostasis.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 42,
+     "symbol": "CFTR"
+    }
+   ],
+   "reports": 17,
+   "source": "https://clinicaltrials.gov/study/NCT03898856",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vanzacaftor"
+   ],
+   "id": "CHEMBL5314934",
+   "medicine": "Vanzacaftor",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Epithelial ion channel that plays an important role in the regulation of epithelial ion and water transport and fluid homeostasis.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 42,
+     "symbol": "CFTR"
+    }
+   ],
+   "reports": 11,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/alyftrek",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tocilizumab"
+   ],
+   "id": "CHEMBL1237022",
+   "medicine": "Tocilizumab",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Part of the receptor for interleukin 6.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 38,
+     "symbol": "IL6R"
+    }
+   ],
+   "reports": 339,
+   "source": "https://clinicaltrials.gov/study/NCT00996203",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Satralizumab"
+   ],
+   "id": "CHEMBL3833307",
+   "medicine": "Satralizumab",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Part of the receptor for interleukin 6.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 38,
+     "symbol": "IL6R"
+    }
+   ],
+   "reports": 21,
+   "source": "https://clinicaltrials.gov/study/NCT05269667",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Etoposide"
+   ],
+   "id": "CHEMBL44657",
+   "medicine": "Etoposide",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2A"
+    },
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2B"
+    }
+   ],
+   "reports": 1236,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=003ce7e0-f787-469d-8b44-3c2acdcae6d7",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Doxorubicin",
+    "Doxorubicin Hydrochloride"
+   ],
+   "id": "CHEMBL53463",
+   "medicine": "Doxorubicin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 37,
+     "symbol": "TOP2A"
+    }
+   ],
+   "reports": 911,
+   "source": "https://clinicaltrials.gov/study/NCT00128778",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mitoxantrone",
+    "Mitoxantrone Hydrochloride"
+   ],
+   "id": "CHEMBL58",
+   "medicine": "Mitoxantrone",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 37,
+     "symbol": "TOP2A"
+    }
+   ],
+   "reports": 207,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0R3JB",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Daunorubicin",
+    "Daunorubicin Hydrochloride",
+    "Daunorubicin Citrate"
+   ],
+   "id": "CHEMBL178",
+   "medicine": "Daunorubicin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 37,
+     "symbol": "TOP2A"
+    }
+   ],
+   "reports": 170,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D01XWG",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Idarubicin",
+    "Idarubicin Hydrochloride"
+   ],
+   "id": "CHEMBL1117",
+   "medicine": "Idarubicin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 37,
+     "symbol": "TOP2A"
+    }
+   ],
+   "reports": 109,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D01XDL",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dexrazoxane",
+    "Dexrazoxane Hydrochloride"
+   ],
+   "id": "CHEMBL1738",
+   "medicine": "Dexrazoxane",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2A"
+    },
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2B"
+    }
+   ],
+   "reports": 32,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D07XVN",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Teniposide"
+   ],
+   "id": "CHEMBL452231",
+   "medicine": "Teniposide",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2A"
+    },
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2B"
+    }
+   ],
+   "reports": 32,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D01DBQ",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pazufloxacin"
+   ],
+   "id": "CHEMBL240163",
+   "medicine": "Pazufloxacin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2A"
+    },
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2B"
+    }
+   ],
+   "reports": 14,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Etoposide Phosphate"
+   ],
+   "id": "CHEMBL1200645",
+   "medicine": "Etoposide Phosphate",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 37,
+     "symbol": "TOP2A"
+    }
+   ],
+   "reports": 10,
+   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020457",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Valrubicin"
+   ],
+   "id": "CHEMBL1096885",
+   "medicine": "Valrubicin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 37,
+     "symbol": "TOP2A"
+    }
+   ],
+   "reports": 10,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D07IPB",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Amsacrine"
+   ],
+   "id": "CHEMBL43",
+   "medicine": "Amsacrine",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2A"
+    },
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 37,
+     "symbol": "TOP2B"
+    }
+   ],
+   "reports": 6,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0G9YH",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Abrocitinib"
+   ],
+   "id": "CHEMBL3655081",
+   "medicine": "Abrocitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 33,
+   "source": "https://clinicaltrials.gov/study/NCT05602207",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Brepocitinib"
+   ],
+   "id": "CHEMBL4297477",
+   "medicine": "Brepocitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 36,
+     "symbol": "JAK1"
+    }
+   ],
+   "reports": 19,
+   "source": "https://clinicaltrials.gov/study/NCT05437263",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Anakinra"
+   ],
+   "id": "CHEMBL1201570",
+   "medicine": "Anakinra",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "Receptor for IL1A, IL1B and IL1RN.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 34,
+     "symbol": "IL1R1"
+    }
+   ],
+   "reports": 135,
+   "source": "https://clinicaltrials.gov/study/NCT06666335",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Simvastatin"
+   ],
+   "id": "CHEMBL1064",
+   "medicine": "Simvastatin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 34,
+     "symbol": "HMGCR"
+    }
+   ],
+   "reports": 354,
+   "source": "https://clinicaltrials.gov/study/NCT00141141",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Atorvastatin",
+    "Atorvastatin Calcium"
+   ],
+   "id": "CHEMBL1487",
+   "medicine": "Atorvastatin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 34,
+     "symbol": "HMGCR"
+    }
+   ],
+   "reports": 352,
+   "source": "https://clinicaltrials.gov/study/NCT00141141",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rosuvastatin",
+    "Rosuvastatin Calcium"
+   ],
+   "id": "CHEMBL1496",
+   "medicine": "Rosuvastatin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 34,
+     "symbol": "HMGCR"
+    }
+   ],
+   "reports": 186,
+   "source": "https://clinicaltrials.gov/study/NCT00335699",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pravastatin",
+    "Pravastatin Sodium"
+   ],
+   "id": "CHEMBL1144",
+   "medicine": "Pravastatin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 34,
+     "symbol": "HMGCR"
+    }
+   ],
+   "reports": 120,
+   "source": "https://clinicaltrials.gov/study/NCT00529178",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pitavastatin",
+    "Pitavastatin Calcium",
+    "Pitavastatin Magnesium",
+    "Pitavastatin Sodium"
+   ],
+   "id": "CHEMBL1201753",
+   "medicine": "Pitavastatin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 34,
+     "symbol": "HMGCR"
+    }
+   ],
+   "reports": 37,
+   "source": "https://clinicaltrials.gov/study/NCT00786734",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Lovastatin"
+   ],
+   "id": "CHEMBL503",
+   "medicine": "Lovastatin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 34,
+     "symbol": "HMGCR"
+    }
+   ],
+   "reports": 36,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06WTZ",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluvastatin",
+    "Fluvastatin Sodium"
+   ],
+   "id": "CHEMBL2220442",
+   "medicine": "Fluvastatin",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 34,
+     "symbol": "HMGCR"
+    }
+   ],
+   "reports": 17,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=C10AA04",
+   "trial_phase": null
+  }
+ ],
+ "new_in_trials": [
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mosedipimod"
+   ],
+   "id": "CHEMBL157366",
+   "medicine": "Mosedipimod",
+   "source": "https://clinicaltrials.gov/study/NCT04569227",
+   "studies": [
+    {
+     "end": "Expected to end 2028",
+     "nct_id": "NCT04569227",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Not yet recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04569227"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Mosedipimod",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "2,4-DINITROPHENOL"
+   ],
+   "id": "CHEMBL273386",
+   "medicine": "2,4-DINITROPHENOL",
+   "source": "https://clinicaltrials.gov/study/NCT07492771",
+   "studies": [
+    {
+     "end": "Expected to end 2027",
+     "nct_id": "NCT07492771",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT07492771"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=2%2C4-DINITROPHENOL",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nacubactam"
+   ],
+   "id": "CHEMBL3989959",
+   "medicine": "Nacubactam",
+   "source": "https://clinicaltrials.gov/study/NCT05905055",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT05905055",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT05905055"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Nacubactam",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zosurabalpin"
+   ],
+   "id": "CHEMBL5314563",
+   "medicine": "Zosurabalpin",
+   "source": "https://clinicaltrials.gov/study/NCT05614895",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT05614895",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2024",
+     "url": "https://clinicaltrials.gov/study/NCT05614895"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zosurabalpin",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Suvratoxumab"
+   ],
+   "id": "CHEMBL3989997",
+   "medicine": "Suvratoxumab",
+   "source": "https://clinicaltrials.gov/study/NCT05331885",
+   "studies": [
+    {
+     "end": "Ended 2024",
+     "nct_id": "NCT05331885",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT05331885"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Suvratoxumab",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Reparixin"
+   ],
+   "id": "CHEMBL191413",
+   "medicine": "Reparixin",
+   "source": "https://clinicaltrials.gov/study/NCT05254990",
+   "studies": [
+    {
+     "end": "Ended 2024",
+     "nct_id": "NCT05254990",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT05254990"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Reparixin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Antroquinonol"
+   ],
+   "id": "CHEMBL3235620",
+   "medicine": "Antroquinonol",
+   "source": "https://clinicaltrials.gov/study/NCT04523181",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04523181",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04523181"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Antroquinonol",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Silymarin"
+   ],
+   "id": "CHEMBL4630684",
+   "medicine": "Silymarin",
+   "source": "https://clinicaltrials.gov/study/NCT04394208",
+   "studies": [
+    {
+     "end": "Expected to end 2021",
+     "nct_id": "NCT04394208",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04394208"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Silymarin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "ABC-294640"
+   ],
+   "id": "CHEMBL2158685",
+   "medicine": "ABC-294640",
+   "source": "https://clinicaltrials.gov/study/NCT04414618",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04414618",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2020",
+     "url": "https://clinicaltrials.gov/study/NCT04414618"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=ABC-294640",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "MAS-825"
+   ],
+   "id": "CHEMBL5315029",
+   "medicine": "MAS-825",
+   "source": "https://clinicaltrials.gov/study/NCT04382651",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04382651",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04382651"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=MAS-825",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mavrilimumab"
+   ],
+   "id": "CHEMBL1743039",
+   "medicine": "Mavrilimumab",
+   "source": "https://clinicaltrials.gov/study/NCT04397497",
+   "studies": [
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04397497",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04397497"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT04399980",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04399980"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Mavrilimumab",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zansecimab"
+   ],
+   "id": "CHEMBL4650486",
+   "medicine": "Zansecimab",
+   "source": "https://clinicaltrials.gov/study/NCT04342897",
+   "studies": [
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT04342897",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04342897"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zansecimab",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Molnupiravir"
+   ],
+   "id": "CHEMBL4650320",
+   "medicine": "Molnupiravir",
+   "source": "https://clinicaltrials.gov/study/NCT04381936",
+   "studies": [
+    {
+     "end": "Expected to end 2038",
+     "nct_id": "NCT04381936",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Used for comparison",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT04381936"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Molnupiravir",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Troculeucel"
+   ],
+   "id": "CHEMBL5314888",
+   "medicine": "Troculeucel",
+   "source": "https://clinicaltrials.gov/study/NCT04280224",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04280224",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2022",
+     "url": "https://clinicaltrials.gov/study/NCT04280224"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Troculeucel",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rildinadstrocel"
+   ],
+   "id": "CHEMBL5095486",
+   "medicine": "Rildinadstrocel",
+   "source": "https://clinicaltrials.gov/study/NCT04269525",
+   "studies": [
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04269525",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04269525"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Rildinadstrocel",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Solizmestrocel"
+   ],
+   "id": "CHEMBL5314881",
+   "medicine": "Solizmestrocel",
+   "source": "https://clinicaltrials.gov/study/NCT04269525",
+   "studies": [
+    {
+     "end": "Expected to end 2020",
+     "nct_id": "NCT04269525",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04269525"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Solizmestrocel",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "AR-105"
+   ],
+   "id": "CHEMBL4297696",
+   "medicine": "AR-105",
+   "source": "https://clinicaltrials.gov/study/NCT03027609",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03027609",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2019",
+     "url": "https://clinicaltrials.gov/study/NCT03027609"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=AR-105",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ceftaroline"
+   ],
+   "id": "CHEMBL4594371",
+   "medicine": "Ceftaroline",
+   "source": "https://clinicaltrials.gov/study/NCT00509106",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03025841",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT03025841"
+    },
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT02735707",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT02735707"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ceftaroline",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Solithromycin"
+   ],
+   "id": "CHEMBL1232510",
+   "medicine": "Solithromycin",
+   "source": "https://clinicaltrials.gov/study/NCT01756339",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01968733",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2015",
+     "url": "https://clinicaltrials.gov/study/NCT01968733"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT01756339",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2014",
+     "url": "https://clinicaltrials.gov/study/NCT01756339"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Solithromycin",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Iclaprim"
+   ],
+   "id": "CHEMBL134561",
+   "medicine": "Iclaprim",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D04LBC",
+   "studies": [
+    {
+     "end": "Expected to end 2009",
+     "nct_id": "NCT00543608",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT00543608"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Iclaprim",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Modithromycin"
+   ],
+   "id": "CHEMBL263886",
+   "medicine": "Modithromycin",
+   "source": "https://clinicaltrials.gov/study/NCT00270517",
+   "studies": [
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00270517",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT00270517"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Modithromycin",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zinc Ion"
+   ],
+   "id": "CHEMBL1236970",
+   "medicine": "Zinc Ion",
+   "source": "https://clinicaltrials.gov/study/NCT00133432",
+   "studies": [
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00133432",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT00133432"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00148733",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00148733"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zinc%20Ion",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "IC14"
+   ],
+   "id": "CHEMBL2109330",
+   "medicine": "IC14",
+   "source": "https://clinicaltrials.gov/study/NCT00042588",
+   "studies": [
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00042588",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished",
+     "url": "https://clinicaltrials.gov/study/NCT00042588"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=IC14",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ceftobiprole"
+   ],
+   "id": "CHEMBL520642",
+   "medicine": "Ceftobiprole",
+   "source": "https://clinicaltrials.gov/study/NCT00210964",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Ceftobiprole",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Cethromycin"
+   ],
+   "id": "CHEMBL3989904",
+   "medicine": "Cethromycin",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0D7TD",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Cethromycin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Murepavadin"
+   ],
+   "id": "CHEMBL3946483",
+   "medicine": "Murepavadin",
+   "source": "https://clinicaltrials.gov/study/NCT03409679",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Murepavadin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pralurbactam"
+   ],
+   "id": "CHEMBL5314477",
+   "medicine": "Pralurbactam",
+   "source": "https://clinicaltrials.gov/study/NCT07089186",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Pralurbactam",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tifacogin"
+   ],
+   "id": "CHEMBL2108792",
+   "medicine": "Tifacogin",
+   "source": "https://clinicaltrials.gov/study/NCT00084071",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Tifacogin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zabofloxacin"
+   ],
+   "id": "CHEMBL2107811",
+   "medicine": "Zabofloxacin",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D07MXF",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Zabofloxacin",
+   "study_total": 0,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Gremubamab"
+   ],
+   "id": "CHEMBL4298031",
+   "medicine": "Gremubamab",
+   "source": "https://clinicaltrials.gov/study/NCT02696902",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Gremubamab",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nafithromycin"
+   ],
+   "id": "CHEMBL4297519",
+   "medicine": "Nafithromycin",
+   "source": "https://clinicaltrials.gov/study/NCT02903836",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Nafithromycin",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Silmitasertib"
+   ],
+   "id": "CHEMBL1230165",
+   "medicine": "Silmitasertib",
+   "source": "https://clinicaltrials.gov/study/NCT06202521",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Silmitasertib",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Solnatide"
+   ],
+   "id": "CHEMBL4297885",
+   "medicine": "Solnatide",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0Q5CH",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Solnatide",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Thymosin"
+   ],
+   "id": "CHEMBL412531",
+   "medicine": "Thymosin",
+   "source": "https://clinicaltrials.gov/study/NCT04268537",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Thymosin",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "KBPA-101"
+   ],
+   "id": "CHEMBL2109535",
+   "medicine": "KBPA-101",
+   "source": "https://clinicaltrials.gov/study/NCT00851435",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=KBPA-101",
+   "study_total": 0,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tosatoxumab"
+   ],
+   "id": "CHEMBL4594526",
+   "medicine": "Tosatoxumab",
+   "source": "https://ttd.idrblab.cn/data/drug/details/DN8F1Z",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=Tosatoxumab",
+   "study_total": 0,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "TP-271"
+   ],
+   "id": "CHEMBL2057236",
+   "medicine": "TP-271",
+   "source": "https://ttd.idrblab.cn/data/drug/details/DU3GQ9",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pneumonia&intr=TP-271",
+   "study_total": 0,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "no_regulator_box": [
+  "CHEMBL426926",
+  "CHEMBL491571",
+  "CHEMBL6068006",
+  "CHEMBL108821",
+  "CHEMBL2107486",
+  "CHEMBL507870",
+  "CHEMBL273348",
+  "CHEMBL262777"
+ ],
+ "opposite_way_box": [
+  "CHEMBL1276308",
+  "CHEMBL4068611"
+ ],
+ "rule_text": "Ordered by how strongly the proteins are linked to the disease. Pieces of the same machine count once. If a medicine acts on different machines, the scores are added. Ties: more reports first, then alphabetical. Being first on the list does not mean best.",
+ "wider_group": [
+  {
+   "forms": [
+    "Amikacin"
+   ],
+   "id": "CHEMBL177",
+   "label": "Not listed as approved for this exact disease. Approved for Respiratory tract infection, a wider group the database puts this disease in.",
+   "medicine": "Amikacin",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/arikayce-liposomal"
+  },
+  {
+   "forms": [
+    "Cefotiam"
+   ],
+   "id": "CHEMBL1296",
+   "label": "Not listed as approved for this exact disease. Approved for Respiratory tract infection, a wider group the database puts this disease in.",
+   "medicine": "Cefotiam",
+   "proof_note": "The database lists this as approved, but gives no regulator record for it.",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0K3DQ"
+  },
+  {
+   "forms": [
+    "Ceftriaxone Sodium"
+   ],
+   "id": "CHEMBL161",
+   "label": "Not listed as approved for this exact disease. Approved for respiratory tract infectious disorder, a wider group the database puts this disease in.",
+   "medicine": "Ceftriaxone",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1781fc07-5a2a-4b31-aad9-d0457eb704f4"
+  },
+  {
+   "forms": [
+    "Cephalexin"
+   ],
+   "id": "CHEMBL1727",
+   "label": "Not listed as approved for this exact disease. Approved for respiratory tract infectious disorder, a wider group the database puts this disease in.",
+   "medicine": "Cephalexin Anhydrous",
+   "proteins": [],
+   "reports": 2,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7872ed63-fcf9-7631-e053-2991aa0a4848"
+  },
+  {
+   "forms": [
+    "Colistimethate"
+   ],
+   "id": "CHEMBL6067483",
+   "label": "Not listed as approved for this exact disease. Approved for Respiratory tract infection, a wider group the database puts this disease in.",
+   "medicine": "Colistimethate",
+   "proof_note": "The database lists this as approved, but gives no regulator record for it.",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0Q3BV"
+  },
+  {
+   "forms": [
+    "Minocycline Hydrochloride"
+   ],
+   "id": "CHEMBL1434",
+   "label": "Not listed as approved for this exact disease. Approved for respiratory tract infectious disorder, a wider group the database puts this disease in.",
+   "medicine": "Minocycline",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=55df55fb-18ec-4e00-9ed0-10bba0da513b"
+  },
+  {
+   "forms": [
+    "Tobramycin"
+   ],
+   "id": "CHEMBL1747",
+   "label": "Not listed as approved for this exact disease. Approved for Respiratory tract infection, a wider group the database puts this disease in.",
+   "medicine": "Tobramycin",
+   "proteins": [],
+   "reports": 6,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/tobi-podhaler",
+   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+  }
+ ]
+}

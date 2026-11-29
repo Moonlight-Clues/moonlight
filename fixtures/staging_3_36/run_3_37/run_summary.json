@@ -1,0 +1,5883 @@
+{
+ "main_commit": "2cd2d63",
+ "app_files": {
+  "trials_open": true,
+  "search_open": true
+ },
+ "url_set_to": "https://api.staging.platform.opentargets.xyz/api/v4/graphql",
+ "pause_seconds": 1.5,
+ "diseases": [
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "depressive disorder",
+   "api": "new",
+   "search": {
+    "matches": 9,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 1,
+    "children": 4
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 163,
+    "lists": [
+     {
+      "count": 175,
+      "rows": 175
+     }
+    ],
+    "warnings": {
+     "lists": 262,
+     "complete": 262,
+     "short": 0,
+     "max_count": 8,
+     "lists_over_10": 0,
+     "short_examples": []
+    }
+   },
+   "approved_families": 29,
+   "proteins": [
+    {
+     "id": "ENSG00000149295",
+     "symbol": "DRD2",
+     "paths": 107,
+     "lists": [
+      {
+       "count": 146,
+       "rows": 146
+      }
+     ],
+     "warnings": {
+      "lists": 240,
+      "complete": 240,
+      "short": 0,
+      "max_count": 7,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000102468",
+     "symbol": "HTR2A",
+     "paths": 68,
+     "lists": [
+      {
+       "count": 96,
+       "rows": 96
+      }
+     ],
+     "warnings": {
+      "lists": 163,
+      "complete": 163,
+      "short": 0,
+      "max_count": 8,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000022355",
+     "symbol": "GABRA1",
+     "paths": 78,
+     "lists": [
+      {
+       "count": 92,
+       "rows": 92
+      }
+     ],
+     "warnings": {
+      "lists": 124,
+      "complete": 124,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000183454",
+     "symbol": "GRIN2A",
+     "paths": 34,
+     "lists": [
+      {
+       "count": 44,
+       "rows": 44
+      }
+     ],
+     "warnings": {
+      "lists": 69,
+      "complete": 69,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000108576",
+     "symbol": "SLC6A4",
+     "paths": 54,
+     "lists": [
+      {
+       "count": 80,
+       "rows": 80
+      }
+     ],
+     "warnings": {
+      "lists": 142,
+      "complete": 142,
+      "short": 0,
+      "max_count": 9,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000178394",
+     "symbol": "HTR1A",
+     "paths": 35,
+     "lists": [
+      {
+       "count": 45,
+       "rows": 45
+      }
+     ],
+     "warnings": {
+      "lists": 70,
+      "complete": 70,
+      "short": 0,
+      "max_count": 6,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000142319",
+     "symbol": "SLC6A3",
+     "paths": 35,
+     "lists": [
+      {
+       "count": 51,
+       "rows": 51
+      }
+     ],
+     "warnings": {
+      "lists": 97,
+      "complete": 97,
+      "short": 0,
+      "max_count": 9,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000103546",
+     "symbol": "SLC6A2",
+     "paths": 68,
+     "lists": [
+      {
+       "count": 115,
+       "rows": 115
+      }
+     ],
+     "warnings": {
+      "lists": 226,
+      "complete": 226,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 3,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000176884",
+     "symbol": "GRIN1",
+     "paths": 38,
+     "lists": [
+      {
+       "count": 46,
+       "rows": 46
+      }
+     ],
+     "warnings": {
+      "lists": 68,
+      "complete": 68,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000189221",
+     "symbol": "MAOA",
+     "paths": 19,
+     "lists": [
+      {
+       "count": 22,
+       "rows": 22
+      }
+     ],
+     "warnings": {
+      "lists": 30,
+      "complete": 30,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000163288",
+     "symbol": "GABRB1",
+     "paths": 76,
+     "lists": [
+      {
+       "count": 90,
+       "rows": 90
+      }
+     ],
+     "warnings": {
+      "lists": 122,
+      "complete": 122,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000145863",
+     "symbol": "GABRA6",
+     "paths": 71,
+     "lists": [
+      {
+       "count": 84,
+       "rows": 84
+      }
+     ],
+     "warnings": {
+      "lists": 114,
+      "complete": 114,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000069696",
+     "symbol": "DRD4",
+     "paths": 26,
+     "lists": [
+      {
+       "count": 41,
+       "rows": 41
+      }
+     ],
+     "warnings": {
+      "lists": 77,
+      "complete": 77,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000151577",
+     "symbol": "DRD3",
+     "paths": 37,
+     "lists": [
+      {
+       "count": 53,
+       "rows": 53
+      }
+     ],
+     "warnings": {
+      "lists": 91,
+      "complete": 91,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000273079",
+     "symbol": "GRIN2B",
+     "paths": 40,
+     "lists": [
+      {
+       "count": 48,
+       "rows": 48
+      }
+     ],
+     "warnings": {
+      "lists": 69,
+      "complete": 69,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000187730",
+     "symbol": "GABRD",
+     "paths": 70,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 113,
+      "complete": 113,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000198785",
+     "symbol": "GRIN3A",
+     "paths": 32,
+     "lists": [
+      {
+       "count": 40,
+       "rows": 40
+      }
+     ],
+     "warnings": {
+      "lists": 59,
+      "complete": 59,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000147246",
+     "symbol": "HTR2C",
+     "paths": 38,
+     "lists": [
+      {
+       "count": 58,
+       "rows": 58
+      }
+     ],
+     "warnings": {
+      "lists": 104,
+      "complete": 104,
+      "short": 0,
+      "max_count": 8,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000182256",
+     "symbol": "GABRG3",
+     "paths": 70,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 113,
+      "complete": 113,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113327",
+     "symbol": "GABRG2",
+     "paths": 76,
+     "lists": [
+      {
+       "count": 90,
+       "rows": 90
+      }
+     ],
+     "warnings": {
+      "lists": 122,
+      "complete": 122,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000151834",
+     "symbol": "GABRA2",
+     "paths": 78,
+     "lists": [
+      {
+       "count": 91,
+       "rows": 91
+      }
+     ],
+     "warnings": {
+      "lists": 121,
+      "complete": 121,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000105464",
+     "symbol": "GRIN2D",
+     "paths": 33,
+     "lists": [
+      {
+       "count": 41,
+       "rows": 41
+      }
+     ],
+     "warnings": {
+      "lists": 60,
+      "complete": 60,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000150594",
+     "symbol": "ADRA2A",
+     "paths": 48,
+     "lists": [
+      {
+       "count": 69,
+       "rows": 69
+      }
+     ],
+     "warnings": {
+      "lists": 126,
+      "complete": 126,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000184160",
+     "symbol": "ADRA2C",
+     "paths": 49,
+     "lists": [
+      {
+       "count": 70,
+       "rows": 70
+      }
+     ],
+     "warnings": {
+      "lists": 127,
+      "complete": 127,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000145864",
+     "symbol": "GABRB2",
+     "paths": 74,
+     "lists": [
+      {
+       "count": 87,
+       "rows": 87
+      }
+     ],
+     "warnings": {
+      "lists": 117,
+      "complete": 117,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 16
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "asthma",
+   "api": "new",
+   "search": {
+    "matches": 6,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 3,
+    "children": 9
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 352,
+    "lists": [
+     {
+      "count": 376,
+      "rows": 376
+     }
+    ],
+    "warnings": {
+     "lists": 495,
+     "complete": 495,
+     "short": 0,
+     "max_count": 20,
+     "lists_over_10": 2,
+     "short_examples": []
+    }
+   },
+   "approved_families": 64,
+   "proteins": [
+    {
+     "id": "ENSG00000143631",
+     "symbol": "FLG",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000077238",
+     "symbol": "IL4R",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113525",
+     "symbol": "IL5",
+     "paths": 3,
+     "lists": [
+      {
+       "count": 3,
+       "rows": 3
+      }
+     ],
+     "warnings": {
+      "lists": 3,
+      "complete": 3,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000145777",
+     "symbol": "TSLP",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 6,
+       "rows": 6
+      }
+     ],
+     "warnings": {
+      "lists": 6,
+      "complete": 6,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000137033",
+     "symbol": "IL33",
+     "paths": 5,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 5,
+      "complete": 5,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000163485",
+     "symbol": "ADORA1",
+     "paths": 21,
+     "lists": [
+      {
+       "count": 24,
+       "rows": 24
+      }
+     ],
+     "warnings": {
+      "lists": 30,
+      "complete": 30,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000169194",
+     "symbol": "IL13",
+     "paths": 12,
+     "lists": [
+      {
+       "count": 12,
+       "rows": 12
+      }
+     ],
+     "warnings": {
+      "lists": 12,
+      "complete": 12,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113448",
+     "symbol": "PDE4D",
+     "paths": 47,
+     "lists": [
+      {
+       "count": 50,
+       "rows": 50
+      }
+     ],
+     "warnings": {
+      "lists": 57,
+      "complete": 57,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113580",
+     "symbol": "NR3C1",
+     "paths": 81,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 92,
+      "complete": 92,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000181072",
+     "symbol": "CHRM2",
+     "paths": 28,
+     "lists": [
+      {
+       "count": 40,
+       "rows": 40
+      }
+     ],
+     "warnings": {
+      "lists": 72,
+      "complete": 72,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000169252",
+     "symbol": "ADRB2",
+     "paths": 74,
+     "lists": [
+      {
+       "count": 111,
+       "rows": 111
+      }
+     ],
+     "warnings": {
+      "lists": 206,
+      "complete": 206,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000211891",
+     "symbol": "IGHE",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000173198",
+     "symbol": "CYSLTR1",
+     "paths": 11,
+     "lists": [
+      {
+       "count": 12,
+       "rows": 12
+      }
+     ],
+     "warnings": {
+      "lists": 17,
+      "complete": 17,
+      "short": 0,
+      "max_count": 6,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000065989",
+     "symbol": "PDE4A",
+     "paths": 47,
+     "lists": [
+      {
+       "count": 50,
+       "rows": 50
+      }
+     ],
+     "warnings": {
+      "lists": 57,
+      "complete": 57,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000150594",
+     "symbol": "ADRA2A",
+     "paths": 48,
+     "lists": [
+      {
+       "count": 69,
+       "rows": 69
+      }
+     ],
+     "warnings": {
+      "lists": 126,
+      "complete": 126,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000091181",
+     "symbol": "IL5RA",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000128271",
+     "symbol": "ADORA2A",
+     "paths": 27,
+     "lists": [
+      {
+       "count": 32,
+       "rows": 32
+      }
+     ],
+     "warnings": {
+      "lists": 43,
+      "complete": 43,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000170425",
+     "symbol": "ADORA2B",
+     "paths": 10,
+     "lists": [
+      {
+       "count": 13,
+       "rows": 13
+      }
+     ],
+     "warnings": {
+      "lists": 19,
+      "complete": 19,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000184588",
+     "symbol": "PDE4B",
+     "paths": 46,
+     "lists": [
+      {
+       "count": 49,
+       "rows": 49
+      }
+     ],
+     "warnings": {
+      "lists": 56,
+      "complete": 56,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000282608",
+     "symbol": "ADORA3",
+     "paths": 7,
+     "lists": [
+      {
+       "count": 10,
+       "rows": 10
+      }
+     ],
+     "warnings": {
+      "lists": 16,
+      "complete": 16,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000152270",
+     "symbol": "PDE3B",
+     "paths": 13,
+     "lists": [
+      {
+       "count": 16,
+       "rows": 16
+      }
+     ],
+     "warnings": {
+      "lists": 22,
+      "complete": 22,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000133019",
+     "symbol": "CHRM3",
+     "paths": 60,
+     "lists": [
+      {
+       "count": 89,
+       "rows": 89
+      }
+     ],
+     "warnings": {
+      "lists": 160,
+      "complete": 160,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000168685",
+     "symbol": "IL7R",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 4,
+       "rows": 4
+      }
+     ],
+     "warnings": {
+      "lists": 4,
+      "complete": 4,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000105650",
+     "symbol": "PDE4C",
+     "paths": 26,
+     "lists": [
+      {
+       "count": 29,
+       "rows": 29
+      }
+     ],
+     "warnings": {
+      "lists": 35,
+      "complete": 35,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000172572",
+     "symbol": "PDE3A",
+     "paths": 18,
+     "lists": [
+      {
+       "count": 23,
+       "rows": 23
+      }
+     ],
+     "warnings": {
+      "lists": 33,
+      "complete": 33,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 24
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "epilepsy",
+   "api": "new",
+   "search": {
+    "matches": 10,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 1,
+    "children": 13
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 115,
+    "lists": [
+     {
+      "count": 121,
+      "rows": 121
+     }
+    ],
+    "warnings": {
+     "lists": 151,
+     "complete": 151,
+     "short": 0,
+     "max_count": 9,
+     "lists_over_10": 0,
+     "short_examples": []
+    }
+   },
+   "approved_families": 46,
+   "proteins": [
+    {
+     "id": "ENSG00000144285",
+     "symbol": "SCN1A",
+     "paths": 52,
+     "lists": [
+      {
+       "count": 82,
+       "rows": 82
+      }
+     ],
+     "warnings": {
+      "lists": 143,
+      "complete": 143,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000196876",
+     "symbol": "SCN8A",
+     "paths": 53,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 144,
+      "complete": 144,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000136531",
+     "symbol": "SCN2A",
+     "paths": 55,
+     "lists": [
+      {
+       "count": 85,
+       "rows": 85
+      }
+     ],
+     "warnings": {
+      "lists": 148,
+      "complete": 148,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113327",
+     "symbol": "GABRG2",
+     "paths": 76,
+     "lists": [
+      {
+       "count": 90,
+       "rows": 90
+      }
+     ],
+     "warnings": {
+      "lists": 122,
+      "complete": 122,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000153253",
+     "symbol": "SCN3A",
+     "paths": 53,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 144,
+      "complete": 144,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000075043",
+     "symbol": "KCNQ2",
+     "paths": 9,
+     "lists": [
+      {
+       "count": 10,
+       "rows": 10
+      }
+     ],
+     "warnings": {
+      "lists": 14,
+      "complete": 14,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000117394",
+     "symbol": "SLC2A1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000166340",
+     "symbol": "TPP1",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000022355",
+     "symbol": "GABRA1",
+     "paths": 78,
+     "lists": [
+      {
+       "count": 92,
+       "rows": 92
+      }
+     ],
+     "warnings": {
+      "lists": 124,
+      "complete": 124,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000141837",
+     "symbol": "CACNA1A",
+     "paths": 10,
+     "lists": [
+      {
+       "count": 12,
+       "rows": 12
+      }
+     ],
+     "warnings": {
+      "lists": 16,
+      "complete": 16,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000183454",
+     "symbol": "GRIN2A",
+     "paths": 34,
+     "lists": [
+      {
+       "count": 44,
+       "rows": 44
+      }
+     ],
+     "warnings": {
+      "lists": 69,
+      "complete": 69,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000166206",
+     "symbol": "GABRB3",
+     "paths": 76,
+     "lists": [
+      {
+       "count": 89,
+       "rows": 89
+      }
+     ],
+     "warnings": {
+      "lists": 119,
+      "complete": 119,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000128973",
+     "symbol": "CLN6",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000136854",
+     "symbol": "STXBP1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000107147",
+     "symbol": "KCNT1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000165194",
+     "symbol": "PCDH19",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000008086",
+     "symbol": "CDKL5",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000145864",
+     "symbol": "GABRB2",
+     "paths": 74,
+     "lists": [
+      {
+       "count": 87,
+       "rows": 87
+      }
+     ],
+     "warnings": {
+      "lists": 117,
+      "complete": 117,
+      "short": 0,
+      "max_count": 11,
+      "lists_over_10": 1,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000100150",
+     "symbol": "DEPDC5",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000131238",
+     "symbol": "PPT1",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000182372",
+     "symbol": "CLN8",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000186153",
+     "symbol": "WWOX",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000102805",
+     "symbol": "CLN5",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000102100",
+     "symbol": "SLC35A2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000187566",
+     "symbol": "NHLRC1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 28
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "type 2 diabetes mellitus",
+   "api": "new",
+   "search": {
+    "matches": 1,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 1,
+    "children": 2
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 340,
+    "lists": [
+     {
+      "count": 365,
+      "rows": 365
+     }
+    ],
+    "warnings": {
+     "lists": 458,
+     "complete": 458,
+     "short": 0,
+     "max_count": 6,
+     "lists_over_10": 0,
+     "short_examples": []
+    }
+   },
+   "approved_families": 56,
+   "proteins": [
+    {
+     "id": "ENSG00000187486",
+     "symbol": "KCNJ11",
+     "paths": 20,
+     "lists": [
+      {
+       "count": 22,
+       "rows": 22
+      }
+     ],
+     "warnings": {
+      "lists": 26,
+      "complete": 26,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000006071",
+     "symbol": "ABCC8",
+     "paths": 17,
+     "lists": [
+      {
+       "count": 19,
+       "rows": 19
+      }
+     ],
+     "warnings": {
+      "lists": 21,
+      "complete": 21,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000106633",
+     "symbol": "GCK",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 10,
+      "complete": 10,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000132170",
+     "symbol": "PPARG",
+     "paths": 40,
+     "lists": [
+      {
+       "count": 45,
+       "rows": 45
+      }
+     ],
+     "warnings": {
+      "lists": 57,
+      "complete": 57,
+      "short": 0,
+      "max_count": 8,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000135100",
+     "symbol": "HNF1A",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000171105",
+     "symbol": "INSR",
+     "paths": 27,
+     "lists": [
+      {
+       "count": 27,
+       "rows": 27
+      }
+     ],
+     "warnings": {
+      "lists": 28,
+      "complete": 28,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000275410",
+     "symbol": "HNF1B",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000101076",
+     "symbol": "HNF4A",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000112164",
+     "symbol": "GLP1R",
+     "paths": 33,
+     "lists": [
+      {
+       "count": 34,
+       "rows": 34
+      }
+     ],
+     "warnings": {
+      "lists": 37,
+      "complete": 37,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000109501",
+     "symbol": "WFS1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000106331",
+     "symbol": "PAX4",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000105221",
+     "symbol": "AKT2",
+     "paths": 17,
+     "lists": [
+      {
+       "count": 17,
+       "rows": 17
+      }
+     ],
+     "warnings": {
+      "lists": 18,
+      "complete": 18,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000164258",
+     "symbol": "NDUFS4",
+     "paths": 2,
+     "lists": [
+      {
+       "count": 3,
+       "rows": 3
+      }
+     ],
+     "warnings": {
+      "lists": 6,
+      "complete": 6,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000164756",
+     "symbol": "SLC30A8",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000115159",
+     "symbol": "GPD2",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 5,
+      "complete": 5,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000163581",
+     "symbol": "SLC2A2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000162992",
+     "symbol": "NEUROD1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000197594",
+     "symbol": "ENPP1",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000198888",
+     "symbol": "MT-ND1",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000145996",
+     "symbol": "CDKAL1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000010310",
+     "symbol": "GIPR",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 6,
+       "rows": 6
+      }
+     ],
+     "warnings": {
+      "lists": 6,
+      "complete": 6,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000213619",
+     "symbol": "NDUFS3",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000140675",
+     "symbol": "SLC5A2",
+     "paths": 14,
+     "lists": [
+      {
+       "count": 19,
+       "rows": 19
+      }
+     ],
+     "warnings": {
+      "lists": 28,
+      "complete": 28,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000197635",
+     "symbol": "DPP4",
+     "paths": 20,
+     "lists": [
+      {
+       "count": 26,
+       "rows": 26
+      }
+     ],
+     "warnings": {
+      "lists": 42,
+      "complete": 42,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000185002",
+     "symbol": "RFX6",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 8
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "Parkinson disease",
+   "api": "new",
+   "search": {
+    "matches": 8,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 2,
+    "children": 7
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 228,
+    "lists": [
+     {
+      "count": 250,
+      "rows": 250
+     }
+    ],
+    "warnings": {
+     "lists": 363,
+     "complete": 363,
+     "short": 0,
+     "max_count": 6,
+     "lists_over_10": 0,
+     "short_examples": []
+    }
+   },
+   "approved_families": 33,
+   "proteins": [
+    {
+     "id": "ENSG00000188906",
+     "symbol": "LRRK2",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000159363",
+     "symbol": "ATP13A2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000145335",
+     "symbol": "SNCA",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 6,
+       "rows": 6
+      }
+     ],
+     "warnings": {
+      "lists": 6,
+      "complete": 6,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000185345",
+     "symbol": "PRKN",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000158828",
+     "symbol": "PINK1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000184381",
+     "symbol": "PLA2G6",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000116675",
+     "symbol": "DNAJC6",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000116288",
+     "symbol": "PARK7",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000100225",
+     "symbol": "FBXO7",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000069329",
+     "symbol": "VPS35",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000177628",
+     "symbol": "GBA1",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 7,
+      "complete": 7,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000129003",
+     "symbol": "VPS13C",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000176884",
+     "symbol": "GRIN1",
+     "paths": 38,
+     "lists": [
+      {
+       "count": 46,
+       "rows": 46
+      }
+     ],
+     "warnings": {
+      "lists": 68,
+      "complete": 68,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000186868",
+     "symbol": "MAPT",
+     "paths": 9,
+     "lists": [
+      {
+       "count": 9,
+       "rows": 9
+      }
+     ],
+     "warnings": {
+      "lists": 10,
+      "complete": 10,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000168539",
+     "symbol": "CHRM1",
+     "paths": 49,
+     "lists": [
+      {
+       "count": 74,
+       "rows": 74
+      }
+     ],
+     "warnings": {
+      "lists": 139,
+      "complete": 139,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000197746",
+     "symbol": "PSAP",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000149295",
+     "symbol": "DRD2",
+     "paths": 107,
+     "lists": [
+      {
+       "count": 146,
+       "rows": 146
+      }
+     ],
+     "warnings": {
+      "lists": 240,
+      "complete": 240,
+      "short": 0,
+      "max_count": 7,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000151577",
+     "symbol": "DRD3",
+     "paths": 37,
+     "lists": [
+      {
+       "count": 53,
+       "rows": 53
+      }
+     ],
+     "warnings": {
+      "lists": 91,
+      "complete": 91,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000184845",
+     "symbol": "DRD1",
+     "paths": 16,
+     "lists": [
+      {
+       "count": 20,
+       "rows": 20
+      }
+     ],
+     "warnings": {
+      "lists": 37,
+      "complete": 37,
+      "short": 0,
+      "max_count": 7,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000093010",
+     "symbol": "COMT",
+     "paths": 5,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 5,
+      "complete": 5,
+      "short": 0,
+      "max_count": 6,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000132437",
+     "symbol": "DDC",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 4,
+       "rows": 4
+      }
+     ],
+     "warnings": {
+      "lists": 5,
+      "complete": 5,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000069535",
+     "symbol": "MAOB",
+     "paths": 17,
+     "lists": [
+      {
+       "count": 22,
+       "rows": 22
+      }
+     ],
+     "warnings": {
+      "lists": 36,
+      "complete": 36,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000273079",
+     "symbol": "GRIN2B",
+     "paths": 40,
+     "lists": [
+      {
+       "count": 48,
+       "rows": 48
+      }
+     ],
+     "warnings": {
+      "lists": 69,
+      "complete": 69,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000183454",
+     "symbol": "GRIN2A",
+     "paths": 34,
+     "lists": [
+      {
+       "count": 44,
+       "rows": 44
+      }
+     ],
+     "warnings": {
+      "lists": 69,
+      "complete": 69,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000178127",
+     "symbol": "NDUFV2",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 18
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "rheumatoid arthritis",
+   "api": "new",
+   "search": {
+    "matches": 9,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 4,
+    "children": 6
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 371,
+    "lists": [
+     {
+      "count": 386,
+      "rows": 386
+     }
+    ],
+    "warnings": {
+     "lists": 485,
+     "complete": 485,
+     "short": 0,
+     "max_count": 20,
+     "lists_over_10": 6,
+     "short_examples": []
+    }
+   },
+   "approved_families": 66,
+   "proteins": [
+    {
+     "id": "ENSG00000105397",
+     "symbol": "TYK2",
+     "paths": 15,
+     "lists": [
+      {
+       "count": 19,
+       "rows": 19
+      }
+     ],
+     "warnings": {
+      "lists": 34,
+      "complete": 34,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000160712",
+     "symbol": "IL6R",
+     "paths": 5,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 5,
+      "complete": 5,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113302",
+     "symbol": "IL12B",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000162434",
+     "symbol": "JAK1",
+     "paths": 29,
+     "lists": [
+      {
+       "count": 36,
+       "rows": 36
+      }
+     ],
+     "warnings": {
+      "lists": 56,
+      "complete": 56,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000232810",
+     "symbol": "TNF",
+     "paths": 22,
+     "lists": [
+      {
+       "count": 22,
+       "rows": 22
+      }
+     ],
+     "warnings": {
+      "lists": 22,
+      "complete": 22,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000056972",
+     "symbol": "TRAF3IP2",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000096968",
+     "symbol": "JAK2",
+     "paths": 31,
+     "lists": [
+      {
+       "count": 39,
+       "rows": 39
+      }
+     ],
+     "warnings": {
+      "lists": 62,
+      "complete": 62,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000240972",
+     "symbol": "MIF",
+     "paths": 2,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 2,
+      "complete": 2,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000134242",
+     "symbol": "PTPN22",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000159339",
+     "symbol": "PADI4",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000073756",
+     "symbol": "PTGS2",
+     "paths": 74,
+     "lists": [
+      {
+       "count": 92,
+       "rows": 92
+      }
+     ],
+     "warnings": {
+      "lists": 133,
+      "complete": 133,
+      "short": 0,
+      "max_count": 14,
+      "lists_over_10": 6,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000112115",
+     "symbol": "IL17A",
+     "paths": 16,
+     "lists": [
+      {
+       "count": 16,
+       "rows": 16
+      }
+     ],
+     "warnings": {
+      "lists": 16,
+      "complete": 16,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113580",
+     "symbol": "NR3C1",
+     "paths": 81,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 92,
+      "complete": 92,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000162594",
+     "symbol": "IL23R",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000110944",
+     "symbol": "IL23A",
+     "paths": 9,
+     "lists": [
+      {
+       "count": 9,
+       "rows": 9
+      }
+     ],
+     "warnings": {
+      "lists": 9,
+      "complete": 9,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000121594",
+     "symbol": "CD80",
+     "paths": 3,
+     "lists": [
+      {
+       "count": 3,
+       "rows": 3
+      }
+     ],
+     "warnings": {
+      "lists": 3,
+      "complete": 3,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000196664",
+     "symbol": "TLR7",
+     "paths": 22,
+     "lists": [
+      {
+       "count": 24,
+       "rows": 24
+      }
+     ],
+     "warnings": {
+      "lists": 28,
+      "complete": 28,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000114013",
+     "symbol": "CD86",
+     "paths": 2,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 2,
+      "complete": 2,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000156738",
+     "symbol": "MS4A1",
+     "paths": 26,
+     "lists": [
+      {
+       "count": 26,
+       "rows": 26
+      }
+     ],
+     "warnings": {
+      "lists": 26,
+      "complete": 26,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000239732",
+     "symbol": "TLR9",
+     "paths": 16,
+     "lists": [
+      {
+       "count": 18,
+       "rows": 18
+      }
+     ],
+     "warnings": {
+      "lists": 22,
+      "complete": 22,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000105639",
+     "symbol": "JAK3",
+     "paths": 19,
+     "lists": [
+      {
+       "count": 24,
+       "rows": 24
+      }
+     ],
+     "warnings": {
+      "lists": 39,
+      "complete": 39,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000095303",
+     "symbol": "PTGS1",
+     "paths": 57,
+     "lists": [
+      {
+       "count": 75,
+       "rows": 75
+      }
+     ],
+     "warnings": {
+      "lists": 114,
+      "complete": 114,
+      "short": 0,
+      "max_count": 13,
+      "lists_over_10": 4,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000228716",
+     "symbol": "DHFR",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 11,
+       "rows": 11
+      }
+     ],
+     "warnings": {
+      "lists": 22,
+      "complete": 22,
+      "short": 0,
+      "max_count": 20,
+      "lists_over_10": 2,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000163599",
+     "symbol": "CTLA4",
+     "paths": 21,
+     "lists": [
+      {
+       "count": 21,
+       "rows": 21
+      }
+     ],
+     "warnings": {
+      "lists": 21,
+      "complete": 21,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000102967",
+     "symbol": "DHODH",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 20
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "chronic myeloid leukemia",
+   "api": "new",
+   "search": {
+    "matches": 10,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 2,
+    "children": 2
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 123,
+    "lists": [
+     {
+      "count": 129,
+      "rows": 129
+     }
+    ],
+    "warnings": {
+     "lists": 171,
+     "complete": 171,
+     "short": 0,
+     "max_count": 10,
+     "lists_over_10": 0,
+     "short_examples": []
+    }
+   },
+   "approved_families": 12,
+   "proteins": [
+    {
+     "id": "ENSG00000097007",
+     "symbol": "ABL1",
+     "paths": 23,
+     "lists": [
+      {
+       "count": 31,
+       "rows": 31
+      }
+     ],
+     "warnings": {
+      "lists": 49,
+      "complete": 49,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000186716",
+     "symbol": "BCR",
+     "paths": 11,
+     "lists": [
+      {
+       "count": 17,
+       "rows": 17
+      }
+     ],
+     "warnings": {
+      "lists": 31,
+      "complete": 31,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000157404",
+     "symbol": "KIT",
+     "paths": 38,
+     "lists": [
+      {
+       "count": 45,
+       "rows": 45
+      }
+     ],
+     "warnings": {
+      "lists": 66,
+      "complete": 66,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000152217",
+     "symbol": "SETBP1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113721",
+     "symbol": "PDGFRB",
+     "paths": 41,
+     "lists": [
+      {
+       "count": 48,
+       "rows": 48
+      }
+     ],
+     "warnings": {
+      "lists": 70,
+      "complete": 70,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000168769",
+     "symbol": "TET2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000010810",
+     "symbol": "FYN",
+     "paths": 7,
+     "lists": [
+      {
+       "count": 7,
+       "rows": 7
+      }
+     ],
+     "warnings": {
+      "lists": 9,
+      "complete": 9,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000136573",
+     "symbol": "BLK",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 6,
+       "rows": 6
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000197122",
+     "symbol": "SRC",
+     "paths": 16,
+     "lists": [
+      {
+       "count": 16,
+       "rows": 16
+      }
+     ],
+     "warnings": {
+      "lists": 20,
+      "complete": 20,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000254087",
+     "symbol": "LYN",
+     "paths": 10,
+     "lists": [
+      {
+       "count": 10,
+       "rows": 10
+      }
+     ],
+     "warnings": {
+      "lists": 13,
+      "complete": 13,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000101336",
+     "symbol": "HCK",
+     "paths": 7,
+     "lists": [
+      {
+       "count": 7,
+       "rows": 7
+      }
+     ],
+     "warnings": {
+      "lists": 10,
+      "complete": 10,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000000938",
+     "symbol": "FGR",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 6,
+       "rows": 6
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000176105",
+     "symbol": "YES1",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 10,
+      "complete": 10,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000142627",
+     "symbol": "EPHA2",
+     "paths": 5,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 7,
+      "complete": 7,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000182866",
+     "symbol": "LCK",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 9,
+       "rows": 9
+      }
+     ],
+     "warnings": {
+      "lists": 13,
+      "complete": 13,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000125508",
+     "symbol": "SRMS",
+     "paths": 5,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 7,
+      "complete": 7,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000111816",
+     "symbol": "FRK",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 6,
+       "rows": 6
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000177885",
+     "symbol": "GRB2",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000033327",
+     "symbol": "GAB2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000171848",
+     "symbol": "RRM2",
+     "paths": 12,
+     "lists": [
+      {
+       "count": 14,
+       "rows": 14
+      }
+     ],
+     "warnings": {
+      "lists": 18,
+      "complete": 18,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000159110",
+     "symbol": "IFNAR2",
+     "paths": 11,
+     "lists": [
+      {
+       "count": 11,
+       "rows": 11
+      }
+     ],
+     "warnings": {
+      "lists": 11,
+      "complete": 11,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000142166",
+     "symbol": "IFNAR1",
+     "paths": 12,
+     "lists": [
+      {
+       "count": 12,
+       "rows": 12
+      }
+     ],
+     "warnings": {
+      "lists": 12,
+      "complete": 12,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000167325",
+     "symbol": "RRM1",
+     "paths": 12,
+     "lists": [
+      {
+       "count": 14,
+       "rows": 14
+      }
+     ],
+     "warnings": {
+      "lists": 18,
+      "complete": 18,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000048392",
+     "symbol": "RRM2B",
+     "paths": 11,
+     "lists": [
+      {
+       "count": 13,
+       "rows": 13
+      }
+     ],
+     "warnings": {
+      "lists": 17,
+      "complete": 17,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000171456",
+     "symbol": "ASXL1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 8
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "acute myeloid leukemia",
+   "api": "new",
+   "search": {
+    "matches": 10,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 2,
+    "children": 65
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 492,
+    "lists": [
+     {
+      "count": 510,
+      "rows": 510
+     }
+    ],
+    "warnings": {
+     "lists": 656,
+     "complete": 656,
+     "short": 0,
+     "max_count": 20,
+     "lists_over_10": 1,
+     "short_examples": []
+    }
+   },
+   "approved_families": 18,
+   "proteins": [
+    {
+     "id": "ENSG00000119772",
+     "symbol": "DNMT3A",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000245848",
+     "symbol": "CEBPA",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000122025",
+     "symbol": "FLT3",
+     "paths": 50,
+     "lists": [
+      {
+       "count": 63,
+       "rows": 63
+      }
+     ],
+     "warnings": {
+      "lists": 92,
+      "complete": 92,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000138413",
+     "symbol": "IDH1",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 11,
+       "rows": 11
+      }
+     ],
+     "warnings": {
+      "lists": 17,
+      "complete": 17,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000168769",
+     "symbol": "TET2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000161547",
+     "symbol": "SRSF2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000159216",
+     "symbol": "RUNX1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000157404",
+     "symbol": "KIT",
+     "paths": 38,
+     "lists": [
+      {
+       "count": 45,
+       "rows": 45
+      }
+     ],
+     "warnings": {
+      "lists": 66,
+      "complete": 66,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000171456",
+     "symbol": "ASXL1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000179348",
+     "symbol": "GATA2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000133703",
+     "symbol": "KRAS",
+     "paths": 14,
+     "lists": [
+      {
+       "count": 15,
+       "rows": 15
+      }
+     ],
+     "warnings": {
+      "lists": 22,
+      "complete": 22,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000213281",
+     "symbol": "NRAS",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000182054",
+     "symbol": "IDH2",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 7,
+       "rows": 7
+      }
+     ],
+     "warnings": {
+      "lists": 13,
+      "complete": 13,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000141510",
+     "symbol": "TP53",
+     "paths": 10,
+     "lists": [
+      {
+       "count": 10,
+       "rows": 10
+      }
+     ],
+     "warnings": {
+      "lists": 11,
+      "complete": 11,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000096968",
+     "symbol": "JAK2",
+     "paths": 31,
+     "lists": [
+      {
+       "count": 39,
+       "rows": 39
+      }
+     ],
+     "warnings": {
+      "lists": 62,
+      "complete": 62,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000183258",
+     "symbol": "DDX41",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000164362",
+     "symbol": "TERT",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 4,
+       "rows": 4
+      }
+     ],
+     "warnings": {
+      "lists": 4,
+      "complete": 4,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000102145",
+     "symbol": "GATA1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113721",
+     "symbol": "PDGFRB",
+     "paths": 41,
+     "lists": [
+      {
+       "count": 48,
+       "rows": 48
+      }
+     ],
+     "warnings": {
+      "lists": 70,
+      "complete": 70,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000181163",
+     "symbol": "NPM1",
+     "paths": 2,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 2,
+      "complete": 2,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000179295",
+     "symbol": "PTPN11",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 6,
+       "rows": 6
+      }
+     ],
+     "warnings": {
+      "lists": 7,
+      "complete": 7,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000171791",
+     "symbol": "BCL2",
+     "paths": 13,
+     "lists": [
+      {
+       "count": 14,
+       "rows": 14
+      }
+     ],
+     "warnings": {
+      "lists": 17,
+      "complete": 17,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000131759",
+     "symbol": "RARA",
+     "paths": 12,
+     "lists": [
+      {
+       "count": 12,
+       "rows": 12
+      }
+     ],
+     "warnings": {
+      "lists": 12,
+      "complete": 12,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000152217",
+     "symbol": "SETBP1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000134853",
+     "symbol": "PDGFRA",
+     "paths": 32,
+     "lists": [
+      {
+       "count": 36,
+       "rows": 36
+      }
+     ],
+     "warnings": {
+      "lists": 47,
+      "complete": 47,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 134
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "Cushing syndrome",
+   "api": "new",
+   "search": {
+    "matches": 10,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 1,
+    "children": 1
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 11,
+    "lists": [
+     {
+      "count": 12,
+      "rows": 12
+     }
+    ],
+    "warnings": {
+     "lists": 15,
+     "complete": 15,
+     "short": 0,
+     "max_count": 5,
+     "lists_over_10": 0,
+     "short_examples": []
+    }
+   },
+   "approved_families": 3,
+   "proteins": [
+    {
+     "id": "ENSG00000140691",
+     "symbol": "ARMC5",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000087460",
+     "symbol": "GNAS",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000138592",
+     "symbol": "USP8",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000160882",
+     "symbol": "CYP11B1",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 7,
+      "complete": 7,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000004487",
+     "symbol": "KDM1A",
+     "paths": 7,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 14,
+      "complete": 14,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113580",
+     "symbol": "NR3C1",
+     "paths": 81,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 92,
+      "complete": 92,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000180616",
+     "symbol": "SSTR2",
+     "paths": 16,
+     "lists": [
+      {
+       "count": 20,
+       "rows": 20
+      }
+     ],
+     "warnings": {
+      "lists": 35,
+      "complete": 35,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000162009",
+     "symbol": "SSTR5",
+     "paths": 10,
+     "lists": [
+      {
+       "count": 14,
+       "rows": 14
+      }
+     ],
+     "warnings": {
+      "lists": 27,
+      "complete": 27,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000278195",
+     "symbol": "SSTR3",
+     "paths": 7,
+     "lists": [
+      {
+       "count": 10,
+       "rows": 10
+      }
+     ],
+     "warnings": {
+      "lists": 21,
+      "complete": 21,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000139874",
+     "symbol": "SSTR1",
+     "paths": 7,
+     "lists": [
+      {
+       "count": 10,
+       "rows": 10
+      }
+     ],
+     "warnings": {
+      "lists": 20,
+      "complete": 20,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000140459",
+     "symbol": "CYP11A1",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 4,
+       "rows": 4
+      }
+     ],
+     "warnings": {
+      "lists": 4,
+      "complete": 4,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000082175",
+     "symbol": "PGR",
+     "paths": 32,
+     "lists": [
+      {
+       "count": 33,
+       "rows": 33
+      }
+     ],
+     "warnings": {
+      "lists": 35,
+      "complete": 35,
+      "short": 0,
+      "max_count": 6,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000179142",
+     "symbol": "CYP11B2",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 7,
+      "complete": 7,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000148795",
+     "symbol": "CYP17A1",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 8,
+      "complete": 8,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000110711",
+     "symbol": "AIP",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000072062",
+     "symbol": "PRKACA",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000115138",
+     "symbol": "POMC",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000124181",
+     "symbol": "PLCG1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000155368",
+     "symbol": "DBI",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000164885",
+     "symbol": "CDK5",
+     "paths": 7,
+     "lists": [
+      {
+       "count": 7,
+       "rows": 7
+      }
+     ],
+     "warnings": {
+      "lists": 7,
+      "complete": 7,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000170312",
+     "symbol": "CDK1",
+     "paths": 14,
+     "lists": [
+      {
+       "count": 14,
+       "rows": 14
+      }
+     ],
+     "warnings": {
+      "lists": 15,
+      "complete": 15,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000134058",
+     "symbol": "CDK7",
+     "paths": 12,
+     "lists": [
+      {
+       "count": 12,
+       "rows": 12
+      }
+     ],
+     "warnings": {
+      "lists": 14,
+      "complete": 14,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000136807",
+     "symbol": "CDK9",
+     "paths": 18,
+     "lists": [
+      {
+       "count": 18,
+       "rows": 18
+      }
+     ],
+     "warnings": {
+      "lists": 19,
+      "complete": 19,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000123374",
+     "symbol": "CDK2",
+     "paths": 20,
+     "lists": [
+      {
+       "count": 20,
+       "rows": 20
+      }
+     ],
+     "warnings": {
+      "lists": 21,
+      "complete": 21,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000259384",
+     "symbol": "GH1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 4
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "pulmonary arterial hypertension",
+   "api": "new",
+   "search": {
+    "matches": 10,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 1,
+    "children": 6
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 89,
+    "lists": [
+     {
+      "count": 95,
+      "rows": 95
+     }
+    ],
+    "warnings": {
+     "lists": 135,
+     "complete": 135,
+     "short": 0,
+     "max_count": 9,
+     "lists_over_10": 0,
+     "short_examples": []
+    }
+   },
+   "approved_families": 13,
+   "proteins": [
+    {
+     "id": "ENSG00000204217",
+     "symbol": "BMPR2",
+     "paths": 2,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 2,
+      "complete": 2,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000128829",
+     "symbol": "EIF2AK4",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000171303",
+     "symbol": "KCNK3",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 7,
+       "rows": 7
+      }
+     ],
+     "warnings": {
+      "lists": 9,
+      "complete": 9,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000120693",
+     "symbol": "SMAD9",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000133657",
+     "symbol": "ATP13A3",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000105974",
+     "symbol": "CAV1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000139567",
+     "symbol": "ACVRL1",
+     "paths": 2,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 2,
+      "complete": 2,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000121075",
+     "symbol": "TBX4",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000164736",
+     "symbol": "SOX17",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000263761",
+     "symbol": "GDF2",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000106991",
+     "symbol": "ENG",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000151617",
+     "symbol": "EDNRA",
+     "paths": 18,
+     "lists": [
+      {
+       "count": 20,
+       "rows": 20
+      }
+     ],
+     "warnings": {
+      "lists": 26,
+      "complete": 26,
+      "short": 0,
+      "max_count": 8,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000160013",
+     "symbol": "PTGIR",
+     "paths": 8,
+     "lists": [
+      {
+       "count": 11,
+       "rows": 11
+      }
+     ],
+     "warnings": {
+      "lists": 20,
+      "complete": 20,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000138735",
+     "symbol": "PDE5A",
+     "paths": 14,
+     "lists": [
+      {
+       "count": 16,
+       "rows": 16
+      }
+     ],
+     "warnings": {
+      "lists": 20,
+      "complete": 20,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000136160",
+     "symbol": "EDNRB",
+     "paths": 11,
+     "lists": [
+      {
+       "count": 12,
+       "rows": 12
+      }
+     ],
+     "warnings": {
+      "lists": 14,
+      "complete": 14,
+      "short": 0,
+      "max_count": 8,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000122641",
+     "symbol": "INHBA",
+     "paths": 3,
+     "lists": [
+      {
+       "count": 3,
+       "rows": 3
+      }
+     ],
+     "warnings": {
+      "lists": 3,
+      "complete": 3,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000164116",
+     "symbol": "GUCY1A1",
+     "paths": 17,
+     "lists": [
+      {
+       "count": 18,
+       "rows": 18
+      }
+     ],
+     "warnings": {
+      "lists": 21,
+      "complete": 21,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000061918",
+     "symbol": "GUCY1B1",
+     "paths": 17,
+     "lists": [
+      {
+       "count": 18,
+       "rows": 18
+      }
+     ],
+     "warnings": {
+      "lists": 21,
+      "complete": 21,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000152402",
+     "symbol": "GUCY1A2",
+     "paths": 17,
+     "lists": [
+      {
+       "count": 18,
+       "rows": 18
+      }
+     ],
+     "warnings": {
+      "lists": 21,
+      "complete": 21,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000123201",
+     "symbol": "GUCY1B2",
+     "paths": 14,
+     "lists": [
+      {
+       "count": 15,
+       "rows": 15
+      }
+     ],
+     "warnings": {
+      "lists": 18,
+      "complete": 18,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000289490",
+     "symbol": "ENSG00000289490",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000126247",
+     "symbol": "CAPNS1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000171759",
+     "symbol": "PAH",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 4,
+      "complete": 4,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000128052",
+     "symbol": "KDR",
+     "paths": 73,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 108,
+      "complete": 108,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000021826",
+     "symbol": "CPS1",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 1,
+       "rows": 1
+      }
+     ],
+     "warnings": {
+      "lists": 1,
+      "complete": 1,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 14
+   }
+  },
+  {
+   "disease": {
+    "found": true
+   },
+   "name": "pneumonia",
+   "api": "new",
+   "search": {
+    "matches": 10,
+    "disease_in_matches": true
+   },
+   "family": {
+    "parents": 4,
+    "children": 13
+   },
+   "targets": {
+    "read": 25,
+    "evidence_line_built": 25,
+    "evidence_line_left_off": 0,
+    "left_off_symbols": []
+   },
+   "disease_medicines": {
+    "families": 201,
+    "lists": [
+     {
+      "count": 212,
+      "rows": 212
+     }
+    ],
+    "warnings": {
+     "lists": 310,
+     "complete": 310,
+     "short": 0,
+     "max_count": 7,
+     "lists_over_10": 0,
+     "short_examples": []
+    }
+   },
+   "approved_families": 47,
+   "proteins": [
+    {
+     "id": "ENSG00000113580",
+     "symbol": "NR3C1",
+     "paths": 81,
+     "lists": [
+      {
+       "count": 83,
+       "rows": 83
+      }
+     ],
+     "warnings": {
+      "lists": 92,
+      "complete": 92,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000015413",
+     "symbol": "DPEP1",
+     "paths": 1,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 4,
+      "complete": 4,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000168769",
+     "symbol": "TET2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000161547",
+     "symbol": "SRSF2",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000096968",
+     "symbol": "JAK2",
+     "paths": 31,
+     "lists": [
+      {
+       "count": 39,
+       "rows": 39
+      }
+     ],
+     "warnings": {
+      "lists": 62,
+      "complete": 62,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000132693",
+     "symbol": "CRP",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000137673",
+     "symbol": "MMP7",
+     "paths": 2,
+     "lists": [
+      {
+       "count": 4,
+       "rows": 4
+      }
+     ],
+     "warnings": {
+      "lists": 7,
+      "complete": 7,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000137745",
+     "symbol": "MMP13",
+     "paths": 6,
+     "lists": [
+      {
+       "count": 8,
+       "rows": 8
+      }
+     ],
+     "warnings": {
+      "lists": 11,
+      "complete": 11,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000118113",
+     "symbol": "MMP8",
+     "paths": 5,
+     "lists": [
+      {
+       "count": 7,
+       "rows": 7
+      }
+     ],
+     "warnings": {
+      "lists": 10,
+      "complete": 10,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000196611",
+     "symbol": "MMP1",
+     "paths": 4,
+     "lists": [
+      {
+       "count": 6,
+       "rows": 6
+      }
+     ],
+     "warnings": {
+      "lists": 9,
+      "complete": 9,
+      "short": 0,
+      "max_count": 1,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000135100",
+     "symbol": "HNF1A",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000001626",
+     "symbol": "CFTR",
+     "paths": 17,
+     "lists": [
+      {
+       "count": 18,
+       "rows": 18
+      }
+     ],
+     "warnings": {
+      "lists": 22,
+      "complete": 22,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000171456",
+     "symbol": "ASXL1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113361",
+     "symbol": "CDH6",
+     "paths": 2,
+     "lists": [
+      {
+       "count": 2,
+       "rows": 2
+      }
+     ],
+     "warnings": {
+      "lists": 2,
+      "complete": 2,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000160712",
+     "symbol": "IL6R",
+     "paths": 5,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 5,
+      "complete": 5,
+      "short": 0,
+      "max_count": 2,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000215182",
+     "symbol": "MUC5AC",
+     "paths": 3,
+     "lists": [
+      {
+       "count": 3,
+       "rows": 3
+      }
+     ],
+     "warnings": {
+      "lists": 3,
+      "complete": 3,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000131747",
+     "symbol": "TOP2A",
+     "paths": 31,
+     "lists": [
+      {
+       "count": 38,
+       "rows": 38
+      }
+     ],
+     "warnings": {
+      "lists": 61,
+      "complete": 61,
+      "short": 0,
+      "max_count": 5,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000077097",
+     "symbol": "TOP2B",
+     "paths": 20,
+     "lists": [
+      {
+       "count": 22,
+       "rows": 22
+      }
+     ],
+     "warnings": {
+      "lists": 33,
+      "complete": 33,
+      "short": 0,
+      "max_count": 3,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000162434",
+     "symbol": "JAK1",
+     "paths": 29,
+     "lists": [
+      {
+       "count": 36,
+       "rows": 36
+      }
+     ],
+     "warnings": {
+      "lists": 56,
+      "complete": 56,
+      "short": 0,
+      "max_count": 4,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000176204",
+     "symbol": "LRRTM4",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000197651",
+     "symbol": "CCER1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000006652",
+     "symbol": "IFRD1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000176273",
+     "symbol": "SLC35G1",
+     "paths": 0,
+     "lists": [
+      {
+       "count": 0,
+       "rows": 0
+      }
+     ],
+     "warnings": {
+      "lists": 0,
+      "complete": 0,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000115594",
+     "symbol": "IL1R1",
+     "paths": 5,
+     "lists": [
+      {
+       "count": 5,
+       "rows": 5
+      }
+     ],
+     "warnings": {
+      "lists": 5,
+      "complete": 5,
+      "short": 0,
+      "max_count": 0,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    },
+    {
+     "id": "ENSG00000113161",
+     "symbol": "HMGCR",
+     "paths": 12,
+     "lists": [
+      {
+       "count": 20,
+       "rows": 20
+      }
+     ],
+     "warnings": {
+      "lists": 36,
+      "complete": 36,
+      "short": 0,
+      "max_count": 7,
+      "lists_over_10": 0,
+      "short_examples": []
+     }
+    }
+   ],
+   "page_chain": {
+    "requests_not_already_answered": 34
+   }
+  }
+ ],
+ "data_version": "26.12",
+ "detected_api": "new",
+ "calls_total": 934,
+ "failures": [],
+ "final_size_step": 0,
+ "final_api": "new",
+ "finished": true,
+ "batched": [
+  {
+   "disease": "MONDO_0002050",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 76,
+    "complete": 76,
+    "short": 0,
+    "max_count": 8,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0004979",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 65,
+    "complete": 65,
+    "short": 0,
+    "max_count": 6,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0005027",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 53,
+    "complete": 53,
+    "short": 0,
+    "max_count": 9,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0005148",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 63,
+    "complete": 63,
+    "short": 0,
+    "max_count": 5,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0005180",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 73,
+    "complete": 73,
+    "short": 0,
+    "max_count": 6,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0008383",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 62,
+    "complete": 62,
+    "short": 0,
+    "max_count": 20,
+    "lists_over_10": 5,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0011996",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 60,
+    "complete": 60,
+    "short": 0,
+    "max_count": 4,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0018874",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 63,
+    "complete": 63,
+    "short": 0,
+    "max_count": 7,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0018912",
+   "asked": 12,
+   "found": 12,
+   "warnings": {
+    "lists": 15,
+    "complete": 15,
+    "short": 0,
+    "max_count": 5,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0015924",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 61,
+    "complete": 61,
+    "short": 0,
+    "max_count": 8,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  },
+  {
+   "disease": "MONDO_0005249",
+   "asked": 40,
+   "found": 40,
+   "warnings": {
+    "lists": 69,
+    "complete": 69,
+    "short": 0,
+    "max_count": 5,
+    "lists_over_10": 0,
+    "short_examples": []
+   },
+   "size_step_after": 0
+  }
+ ]
+}
