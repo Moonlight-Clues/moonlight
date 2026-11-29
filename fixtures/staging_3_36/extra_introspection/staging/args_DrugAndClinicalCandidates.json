@@ -1,0 +1,1 @@
+{"side":"staging","kind":"extra_introspection","url":"https://api.staging.platform.opentargets.xyz/api/v4/graphql","request":{"query":"query($n:String!){ __type(name:$n){ name fields{ name args{ name type{ name kind ofType{ name kind } } defaultValue } } } }","variables":{"n":"DrugAndClinicalCandidates"}},"http_status":200,"answer":{"data":{"__type":null}}}
