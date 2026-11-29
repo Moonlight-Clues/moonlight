@@ -1,0 +1,36 @@
+{
+ "folder": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/",
+ "listing_bytes": {
+  "LICENSE": 21142,
+  "README": 3616,
+  "REQUIRED.ATTRIBUTION": 733,
+  "checksums.txt": 790,
+  "chembl_37.fa.gz": 4794728,
+  "chembl_37.fps.gz": 176228008,
+  "chembl_37.h5": 329575511,
+  "chembl_37.sdf.gz": 931156420,
+  "chembl_37_bio.fa.gz": 220471,
+  "chembl_37_blast.fa.gz": 4854260,
+  "chembl_37_chemreps.txt.gz": 292540141,
+  "chembl_37_hmmr.fa.gz": 4887009,
+  "chembl_37_monomer_library.xml": 3910194,
+  "chembl_37_mysql.tar.gz": 2101694224,
+  "chembl_37_postgresql.tar.gz": 2088889426,
+  "chembl_37_release_notes.txt": 12208,
+  "chembl_37_schema.pdf": 819544,
+  "chembl_37_sqlite.tar.gz": 5764252857,
+  "chembl_uniprot_mapping.txt": 1254330,
+  "schema_documentation.html": 117000,
+  "schema_documentation.txt": 96496
+ },
+ "file_used": "chembl_37_mysql.tar.gz",
+ "bytes_on_disk": 2101694224,
+ "sha256_computed": "e6eb871ee46121404d0caa79ebc00d451f5bd9b4b14688e223659cca216ec467",
+ "sha256_published": "e6eb871ee46121404d0caa79ebc00d451f5bd9b4b14688e223659cca216ec467",
+ "sha256_matches": true,
+ "small_files_bytes": {
+  "checksums.txt": 790,
+  "schema_documentation.txt": 96496,
+  "chembl_37_release_notes.txt": 12208
+ }
+}

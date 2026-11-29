@@ -1,0 +1,457 @@
+{
+ "summary": {
+  "entries_in_file": 142,
+  "touching_the_11": 31,
+  "by_disease": {
+   "MONDO_0008383": 8,
+   "MONDO_0005148": 16,
+   "MONDO_0018874": 1,
+   "MONDO_0004979": 4,
+   "MONDO_0002050": 1,
+   "MONDO_0015924": 1
+  },
+  "categories": {
+   "ChEMBL lists it as approved: same error in ChEMBL": 18,
+   "ChEMBL lists it, not approved: ChEMBL differs from the card": 9,
+   "ChEMBL has no indication for this disease: error did not start in ChEMBL": 4
+  },
+  "open_targets_approved_too": 24
+ },
+ "entries": [
+  {
+   "id": "C-045",
+   "medicine": "CHEMBL609",
+   "name": "TRIENTINE",
+   "disease": "MONDO_0008383",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c34f77a7-996b-4470-b5df-d946a7fe5dbe",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-046",
+   "medicine": "CHEMBL672",
+   "name": "FENOFIBRATE",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0f958942-1504-40a1-8ad8-43df2c3f717e",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "ClinicalTrials",
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-047",
+   "medicine": "CHEMBL981",
+   "name": "FENOFIBRIC ACID",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31c80f84-0169-4659-b9cf-8f897ed319eb",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-048",
+   "medicine": "CHEMBL398435",
+   "name": "TICAGRELOR",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4f9bd52a-99a7-4606-92b4-456a917aabef",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "ClinicalTrials",
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-049",
+   "medicine": "CHEMBL90593",
+   "name": "PRASTERONE",
+   "disease": "MONDO_0008383",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d509cc4f-d92f-4216-a117-16b467a29126",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-069",
+   "medicine": "CHEMBL4297573",
+   "name": "TAGRAXOFUSP",
+   "disease": "MONDO_0018874",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=80eb1080-fe20-4af0-b2a5-a67999923fa8",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "ClinicalTrials",
+    "FDA"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-082",
+   "medicine": "CHEMBL1512",
+   "name": "FLUNISOLIDE",
+   "disease": "MONDO_0004979",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=34aea106-c7f3-4324-baa9-d6fd3028b108",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "FDA"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-092",
+   "medicine": "CHEMBL49",
+   "name": "BUSPIRONE",
+   "disease": "MONDO_0002050",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19a92a99-f73a-42f5-b048-28ba0b4df9e6",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "ClinicalTrials",
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-127",
+   "medicine": "CHEMBL1200689",
+   "name": "NITRIC OXIDE",
+   "disease": "MONDO_0015924",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27586e4f-66f1-4583-981c-e0bccb8b02e0",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "ClinicalTrials",
+    "DailyMed",
+    "EMA"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-128",
+   "medicine": "CHEMBL857",
+   "name": "BIOTIN",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06c485cd-ee30-44f2-be63-bb98f8d1a907",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-129",
+   "medicine": "CHEMBL2110563",
+   "name": "CYANOCOBALAMIN",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06c485cd-ee30-44f2-be63-bb98f8d1a907",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "ClinicalTrials",
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-130",
+   "medicine": "CHEMBL1622",
+   "name": "FOLIC ACID",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06c485cd-ee30-44f2-be63-bb98f8d1a907",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "ClinicalTrials",
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-131",
+   "medicine": "CHEMBL1200711",
+   "name": "OMEGA-3-ACID ETHYL ESTERS",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06c485cd-ee30-44f2-be63-bb98f8d1a907",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "ClinicalTrials",
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-132",
+   "medicine": "CHEMBL1364",
+   "name": "PYRIDOXINE",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=06c485cd-ee30-44f2-be63-bb98f8d1a907",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-133",
+   "medicine": "CHEMBL925",
+   "name": "TYROSINE",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0569d5d5-70df-46d7-954a-fe00542a7191",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-134",
+   "medicine": "CHEMBL1064",
+   "name": "SIMVASTATIN",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2062b3d3-580f-46f8-94b6-4bdecb7b53b1",
+   "chembl_phase": 3.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-189",
+   "medicine": "CHEMBL1014",
+   "name": "CANDESARTAN CILEXETIL",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94a59260-d2b6-464a-b5b9-bbc599e57e10",
+   "chembl_phase": 3.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": null,
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-190",
+   "medicine": "CHEMBL1200692",
+   "name": "OLMESARTAN MEDOXOMIL",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dc3f1fd4-5578-4c5d-be7b-12e3f8f3e7df",
+   "chembl_phase": null,
+   "chembl_ref_types": [],
+   "open_targets_stage": null,
+   "category": "ChEMBL has no indication for this disease: error did not start in ChEMBL"
+  },
+  {
+   "id": "C-191",
+   "medicine": "CHEMBL24",
+   "name": "ATENOLOL",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6e850b1e-28a4-4ff8-8ed7-bb0b29faa28a",
+   "chembl_phase": null,
+   "chembl_ref_types": [],
+   "open_targets_stage": null,
+   "category": "ChEMBL has no indication for this disease: error did not start in ChEMBL"
+  },
+  {
+   "id": "C-192",
+   "medicine": "CHEMBL1055",
+   "name": "CHLORTHALIDONE",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=36ef8d83-45f2-4873-b7cb-1be096d14d18",
+   "chembl_phase": 3.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": null,
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-193",
+   "medicine": "CHEMBL435",
+   "name": "HYDROCHLOROTHIAZIDE",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c9c44c37-bb49-4364-9293-3c8fd51b759e",
+   "chembl_phase": 3.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": "PHASE_2",
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-194",
+   "medicine": "CHEMBL1237",
+   "name": "LISINOPRIL ANHYDROUS",
+   "disease": "MONDO_0005148",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",
+   "chembl_phase": 3.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": "UNKNOWN",
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-196",
+   "medicine": "CHEMBL1095777",
+   "name": "INDACATEROL",
+   "disease": "MONDO_0004979",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f7d013b1-5ee9-4126-8297-9efd9a5a8344",
+   "chembl_phase": 3.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-197",
+   "medicine": "CHEMBL1187833",
+   "name": "UMECLIDINIUM",
+   "disease": "MONDO_0004979",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dbb64747-1505-49d7-9a33-99dd402e96d3",
+   "chembl_phase": 3.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-198",
+   "medicine": "CHEMBL1201335",
+   "name": "GLYCOPYRRONIUM",
+   "disease": "MONDO_0004979",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=78166def-5e2f-42a6-a1f1-0253e5765632",
+   "chembl_phase": 3.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-208",
+   "medicine": "CHEMBL582",
+   "name": "ISOPROPYL ALCOHOL",
+   "disease": "MONDO_0008383",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4817df03-05a2-4e85-bec2-a06f9d57d0b8",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-209",
+   "medicine": "CHEMBL1201320",
+   "name": "ESOMEPRAZOLE",
+   "disease": "MONDO_0008383",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f4853677-1622-4037-688b-fdf533a11d96",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-210",
+   "medicine": "CHEMBL1503",
+   "name": "OMEPRAZOLE",
+   "disease": "MONDO_0008383",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b6761f84-53ac-4745-a8c8-1e5427d7e179",
+   "chembl_phase": 1.0,
+   "chembl_ref_types": [
+    "ClinicalTrials"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it, not approved: ChEMBL differs from the card"
+  },
+  {
+   "id": "C-211",
+   "medicine": "CHEMBL902",
+   "name": "FAMOTIDINE",
+   "disease": "MONDO_0008383",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09ef39a4-c6b3-4395-8211-3f551dc44830",
+   "chembl_phase": 4.0,
+   "chembl_ref_types": [
+    "DailyMed"
+   ],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL lists it as approved: same error in ChEMBL"
+  },
+  {
+   "id": "C-212",
+   "medicine": "CHEMBL606",
+   "name": "MISOPROSTOL",
+   "disease": "MONDO_0008383",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4ab12da7-5731-4e06-bf1c-bc3f2e711f12",
+   "chembl_phase": null,
+   "chembl_ref_types": [],
+   "open_targets_stage": "APPROVAL",
+   "category": "ChEMBL has no indication for this disease: error did not start in ChEMBL"
+  },
+  {
+   "id": "C-213",
+   "medicine": "CHEMBL1201287",
+   "name": "DEXBROMPHENIRAMINE",
+   "disease": "MONDO_0008383",
+   "note": "This looks like a mistake in the database. The official label is for a different disease.",
+   "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a343656-ac6d-8b20-e063-6294a90ab319",
+   "chembl_phase": null,
+   "chembl_ref_types": [],
+   "open_targets_stage": null,
+   "category": "ChEMBL has no indication for this disease: error did not start in ChEMBL"
+  }
+ ]
+}

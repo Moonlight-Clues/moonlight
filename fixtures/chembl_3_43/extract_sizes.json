@@ -1,0 +1,28 @@
+{
+ "molecules_in_chembl": 2921148,
+ "molecules_in_open_targets_drug_list": 19170,
+ "molecules_kept": 19170,
+ "rows": {
+  "molecule": 19170,
+  "indication": 93547,
+  "warning": 5234,
+  "synonym": 115357
+ },
+ "extract_bytes": 24854528,
+ "extract_gzip_bytes": 5926786,
+ "bytes_per_table_and_index": {
+  "i_ind": 1896448,
+  "i_syn": 2428928,
+  "i_warn": 106496,
+  "indication": 13447168,
+  "meta": 4096,
+  "molecule": 737280,
+  "sqlite_autoindex_molecule_1": 397312,
+  "sqlite_schema": 4096,
+  "synonym": 4960256,
+  "warning": 872448
+ },
+ "seven_tables_all_columns_all_molecules_bytes": 293367808,
+ "tarball_bytes": 2101694224,
+ "trials_sqlite_bytes": 49065984
+}

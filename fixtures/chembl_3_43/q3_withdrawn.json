@@ -1,0 +1,1454 @@
+{
+ "summary": {
+  "medicines": 2502,
+  "patterns": {
+   "Open Targets not withdrawn | ChEMBL flag 0 | ChEMBL warning 0": 2494,
+   "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1": 8
+  },
+  "open_targets_withdrawn": 8,
+  "chembl_withdrawn_either": 8,
+  "both": 8,
+  "forms_compared": 3836,
+  "forms": {
+   "same warning types": 3683,
+   "different warning types": 153
+  },
+  "family_warning_types": {
+   "same warning types": 2497,
+   "different warning types": 5
+  },
+  "family_warning_type_pairs": {
+   "OT () | ChEMBL ('black box warning',)": 5
+  },
+  "chembl_warning_types": {
+   "Black Box Warning": 1290,
+   "Withdrawn": 1014
+  },
+  "hand_entries": 5
+ },
+ "medicines": [
+  {
+   "medicine": "CHEMBL1201506",
+   "name": "Gemtuzumab Ozogamicin",
+   "ot_withdrawn": true,
+   "chembl_flag": true,
+   "chembl_warning_withdrawn": true,
+   "in_chembl": true,
+   "pattern": "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1"
+  },
+  {
+   "medicine": "CHEMBL121",
+   "name": "Rosiglitazone",
+   "ot_withdrawn": true,
+   "chembl_flag": true,
+   "chembl_warning_withdrawn": true,
+   "in_chembl": true,
+   "pattern": "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1"
+  },
+  {
+   "medicine": "CHEMBL1324",
+   "name": "Tolcapone",
+   "ot_withdrawn": true,
+   "chembl_flag": true,
+   "chembl_warning_withdrawn": true,
+   "in_chembl": true,
+   "pattern": "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1"
+  },
+  {
+   "medicine": "CHEMBL157101",
+   "name": "Ketoconazole",
+   "ot_withdrawn": true,
+   "chembl_flag": true,
+   "chembl_warning_withdrawn": true,
+   "in_chembl": true,
+   "pattern": "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1"
+  },
+  {
+   "medicine": "CHEMBL211456",
+   "name": "Ephedrine",
+   "ot_withdrawn": true,
+   "chembl_flag": true,
+   "chembl_warning_withdrawn": true,
+   "in_chembl": true,
+   "pattern": "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1"
+  },
+  {
+   "medicine": "CHEMBL776",
+   "name": "Metaproterenol",
+   "ot_withdrawn": true,
+   "chembl_flag": true,
+   "chembl_warning_withdrawn": true,
+   "in_chembl": true,
+   "pattern": "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1"
+  },
+  {
+   "medicine": "CHEMBL87493",
+   "name": "Fenfluramine",
+   "ot_withdrawn": true,
+   "chembl_flag": true,
+   "chembl_warning_withdrawn": true,
+   "in_chembl": true,
+   "pattern": "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1"
+  },
+  {
+   "medicine": "CHEMBL90593",
+   "name": "Prasterone",
+   "ot_withdrawn": true,
+   "chembl_flag": true,
+   "chembl_warning_withdrawn": true,
+   "in_chembl": true,
+   "pattern": "Open Targets withdrawn | ChEMBL flag 1 | ChEMBL warning 1"
+  }
+ ],
+ "form_warning_type_differences": [
+  {
+   "form": "CHEMBL2111101",
+   "name": "PIMAVANSERIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL445",
+   "name": "NORTRIPTYLINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL623",
+   "name": "NEFAZODONE",
+   "open_targets": [
+    "black box warning",
+    "withdrawn"
+   ],
+   "chembl": [
+    "withdrawn"
+   ]
+  },
+  {
+   "form": "CHEMBL1508",
+   "name": "ESCITALOPRAM",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL191",
+   "name": "LOSARTAN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL439849",
+   "name": "VILAZODONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL894",
+   "name": "BUPROPION",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL121",
+   "name": "ROSIGLITAZONE",
+   "open_targets": [
+    "black box warning",
+    "withdrawn"
+   ],
+   "chembl": [
+    "withdrawn"
+   ]
+  },
+  {
+   "form": "CHEMBL415",
+   "name": "CLOMIPRAMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL72",
+   "name": "DESIPRAMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1089",
+   "name": "PHENELZINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL284092",
+   "name": "GEPIRONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1237021",
+   "name": "LURASIDONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1437",
+   "name": "NOREPINEPHRINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2023898",
+   "name": "DACLATASVIR",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL589",
+   "name": "ROPINIROLE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL621",
+   "name": "TRAZODONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL668",
+   "name": "PROTRIPTYLINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL259209",
+   "name": "MILNACIPRAN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1544",
+   "name": "LIOTHYRONINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL549",
+   "name": "CITALOPRAM",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL629",
+   "name": "AMITRIPTYLINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL814",
+   "name": "FLUVOXAMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL451",
+   "name": "CHLORDIAZEPOXIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL716",
+   "name": "QUETIAPINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL27",
+   "name": "PROPRANOLOL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL11",
+   "name": "IMIPRAMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL13",
+   "name": "METOPROLOL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL809",
+   "name": "SERTRALINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1628227",
+   "name": "DOXEPIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL656",
+   "name": "OXYCODONE",
+   "open_targets": [
+    "black box warning",
+    "withdrawn"
+   ],
+   "chembl": [
+    "black box warning"
+   ]
+  },
+  {
+   "form": "CHEMBL3989843",
+   "name": "TRANYLCYPROMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL70",
+   "name": "MORPHINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2104993",
+   "name": "VORTIOXETINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL398707",
+   "name": "HYDROMORPHONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL708",
+   "name": "ZIPRASIDONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL641",
+   "name": "ATOMOXETINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL37744",
+   "name": "ZIMELDINE",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL703",
+   "name": "SUXAMETHONIUM",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL41",
+   "name": "FLUOXETINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL490",
+   "name": "PAROXETINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2097081",
+   "name": "NITROPRUSSIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1431",
+   "name": "METFORMIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1624",
+   "name": "LEVOTHYROXINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1175",
+   "name": "DULOXETINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL595",
+   "name": "PIOGLITAZONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL3039502",
+   "name": "DUVELISIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL269732",
+   "name": "TACROLIMUS ANHYDROUS",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1263",
+   "name": "SALMETEROL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL4085457",
+   "name": "RITLECITINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1002",
+   "name": "LEVOSALBUTAMOL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1760",
+   "name": "TERBUTALINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL40",
+   "name": "PHENOBARBITAL",
+   "open_targets": [
+    "black box warning",
+    "withdrawn"
+   ],
+   "chembl": [
+    "withdrawn"
+   ]
+  },
+  {
+   "form": "CHEMBL16",
+   "name": "PHENYTOIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL87493",
+   "name": "FENFLURAMINE",
+   "open_targets": [
+    "black box warning",
+    "withdrawn"
+   ],
+   "chembl": [
+    "withdrawn"
+   ]
+  },
+  {
+   "form": "CHEMBL1005",
+   "name": "REMIFENTANIL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1201336",
+   "name": "FOSPHENYTOIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL134",
+   "name": "CLONIDINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1581",
+   "name": "PERINDOPRIL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL79",
+   "name": "LIDOCAINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL945",
+   "name": "AMILORIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL578",
+   "name": "ENALAPRIL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1464",
+   "name": "WARFARIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2048484",
+   "name": "CANAGLIFLOZIN ANHYDROUS",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2219536",
+   "name": "MIPOMERSEN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2028661",
+   "name": "AZILSARTAN MEDOXOMIL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1639",
+   "name": "ALISKIREN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL483254",
+   "name": "PANOBINOSTAT",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL4297526",
+   "name": "REMIMAZOLAM",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1201772",
+   "name": "PRASUGREL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL813",
+   "name": "EPROSARTAN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2103758",
+   "name": "PRAMLINTIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL255863",
+   "name": "NILOTINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL652",
+   "name": "FLECAINIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL911",
+   "name": "ZOLPIDEM",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1294",
+   "name": "QUINIDINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL71",
+   "name": "CHLORPROMAZINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL29",
+   "name": "PENICILLIN G",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL6067485",
+   "name": "GENTAMICIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL32",
+   "name": "MOXIFLOXACIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL221959",
+   "name": "TOFACITINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1297",
+   "name": "FENOPROFEN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1020",
+   "name": "TOLMETIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1098",
+   "name": "BUPIVACAINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1789941",
+   "name": "RUXOLITINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL3622821",
+   "name": "UPADACITINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL501849",
+   "name": "SIMEPREVIR",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL3813873",
+   "name": "PEXIDARTINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL178",
+   "name": "DAUNORUBICIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2105737",
+   "name": "SONIDEGIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL58",
+   "name": "MITOXANTRONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1117",
+   "name": "IDARUBICIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL3301622",
+   "name": "GILTERITINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL90555",
+   "name": "VINCRISTINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1171837",
+   "name": "PONATINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL53463",
+   "name": "DOXORUBICIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL461101",
+   "name": "ELTROMBOPAG",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL4650827",
+   "name": "REVUMENIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL477772",
+   "name": "PAZOPANIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2043437",
+   "name": "GLASDEGIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL576982",
+   "name": "QUIZARTINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL84",
+   "name": "TOPOTECAN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL3989908",
+   "name": "ENASIDENIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL2105717",
+   "name": "CABOZANTINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL535",
+   "name": "SUNITINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1200375",
+   "name": "EDETATE CALCIUM DISODIUM ANHYDROUS",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL644",
+   "name": "TRIMIPRAMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL422",
+   "name": "TRIFLUOPERAZINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1201776",
+   "name": "TAPENTADOL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL21731",
+   "name": "MAPROTILINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL827",
+   "name": "DEXMETHYLPHENIDATE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1201201",
+   "name": "METHAMPHETAMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL99946",
+   "name": "LEVOMILNACIPRAN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1201222",
+   "name": "LISDEXAMFETAMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1442422",
+   "name": "DIBENZEPIN",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL273575",
+   "name": "NOMIFENSINE",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL75880",
+   "name": "PERHEXILINE",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1115",
+   "name": "PYRIDOSTIGMINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1592",
+   "name": "QUINAPRIL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1237044",
+   "name": "TRAMADOL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1201314",
+   "name": "VALGANCICLOVIR",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL447",
+   "name": "SECOBARBITAL",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL968",
+   "name": "FLURAZEPAM",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1213252",
+   "name": "CLORAZEPIC ACID",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL7413",
+   "name": "METHOHEXITAL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1291",
+   "name": "METIPRANOLOL",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL471",
+   "name": "SOTALOL",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL631",
+   "name": "PROPAFENONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL768",
+   "name": "ESMOLOL",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL509",
+   "name": "MECLOFENAMIC ACID",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL506",
+   "name": "PRIMAQUINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL442",
+   "name": "ERGOTAMINE",
+   "open_targets": [
+    "black box warning",
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL461522",
+   "name": "METAMIZOLE",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL469",
+   "name": "KETOROLAC",
+   "open_targets": [
+    "black box warning",
+    "withdrawn"
+   ],
+   "chembl": [
+    "withdrawn"
+   ]
+  },
+  {
+   "form": "CHEMBL1077",
+   "name": "BROMFENAC",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1287853",
+   "name": "FEDRATINIB",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL481",
+   "name": "IRINOTECAN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL315838",
+   "name": "ENCAINIDE",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL558",
+   "name": "MEXILETINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL370805",
+   "name": "COCAINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL184412",
+   "name": "DRONEDARONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1075",
+   "name": "MORICIZINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1762",
+   "name": "TOCAINIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL517",
+   "name": "DISOPYRAMIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL640",
+   "name": "PROCAINAMIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL607",
+   "name": "MEPERIDINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL790",
+   "name": "CHLORHEXIDINE",
+   "open_targets": [
+    "withdrawn"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL507870",
+   "name": "TELAVANCIN",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL460",
+   "name": "MOLINDONE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL1088",
+   "name": "MESORIDAZINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL86",
+   "name": "METOCLOPRAMIDE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL726",
+   "name": "FLUPHENAZINE",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  },
+  {
+   "form": "CHEMBL5314354",
+   "name": "POLYMYXIN B",
+   "open_targets": [
+    "black box warning"
+   ],
+   "chembl": []
+  }
+ ],
+ "family_warning_type_differences": [
+  {
+   "medicine": "CHEMBL1068",
+   "name": "Oxcarbazepine",
+   "open_targets": [],
+   "chembl_drug_warning_rows": [],
+   "chembl_black_box_flag": true
+  },
+  {
+   "medicine": "CHEMBL1214124",
+   "name": "Perampanel",
+   "open_targets": [],
+   "chembl_drug_warning_rows": [],
+   "chembl_black_box_flag": true
+  },
+  {
+   "medicine": "CHEMBL306700",
+   "name": "Viloxazine",
+   "open_targets": [],
+   "chembl_drug_warning_rows": [],
+   "chembl_black_box_flag": true
+  },
+  {
+   "medicine": "CHEMBL33",
+   "name": "Levofloxacin Anhydrous",
+   "open_targets": [],
+   "chembl_drug_warning_rows": [],
+   "chembl_black_box_flag": true
+  },
+  {
+   "medicine": "CHEMBL395091",
+   "name": "Esketamine",
+   "open_targets": [],
+   "chembl_drug_warning_rows": [],
+   "chembl_black_box_flag": true
+  }
+ ],
+ "withdrawals_json": [
+  {
+   "id": "C-186",
+   "medicine": "CHEMBL4297579",
+   "name": "VALOCTOCOGENE ROXAPARVOVEC",
+   "disease": "MONDO_0010602",
+   "date": "2026-11-25",
+   "source": "https://www.biomarin.com/news/company-statements/biomarin-voluntarily-withdraws-roctavian-from-the-market/",
+   "on_a_page": false,
+   "open_targets_withdrawn": null,
+   "chembl_flag": false,
+   "chembl_withdrawn_warning": false,
+   "chembl_warning_types": []
+  },
+  {
+   "id": "C-187",
+   "medicine": "CHEMBL1469",
+   "name": "Phenylbutanoic Acid",
+   "disease": "MONDO_0004976",
+   "date": "2026-11-25",
+   "source": "https://www.amylyx.com/news/amylyx-pharmaceuticals-announces-formal-intention-to-remove-relyvrior/albriozatm-from-the-market-provides-updates-on-access-to-therapy-pipeline-corporate-restructuring-and-strategy",
+   "on_a_page": true,
+   "open_targets_withdrawn": null,
+   "chembl_flag": false,
+   "chembl_withdrawn_warning": false,
+   "chembl_warning_types": []
+  },
+  {
+   "id": "C-188",
+   "medicine": "CHEMBL3039540",
+   "name": "ADUCANUMAB",
+   "disease": "MONDO_0004975",
+   "date": "2026-11-25",
+   "source": "https://www.fda.gov/drugs/accelerated-approval-program/withdrawn-non-malignant-hematological-neurological-and-other-disorder-indications-accelerated",
+   "on_a_page": false,
+   "open_targets_withdrawn": null,
+   "chembl_flag": false,
+   "chembl_withdrawn_warning": false,
+   "chembl_warning_types": [
+    "Black Box Warning"
+   ]
+  },
+  {
+   "id": "C-222",
+   "medicine": "CHEMBL817",
+   "name": "Tolazamide",
+   "disease": "MONDO_0005148",
+   "date": "2026-11-26",
+   "source": "https://www.federalregister.gov/documents/2009/05/19/E9-11628/novartis-pharmaceuticals-corp-et-al-withdrawal-of-approval-of-92-new-drug-applications-and-49",
+   "on_a_page": true,
+   "open_targets_withdrawn": false,
+   "chembl_flag": false,
+   "chembl_withdrawn_warning": false,
+   "chembl_warning_types": []
+  },
+  {
+   "id": "C-223",
+   "medicine": "CHEMBL782",
+   "name": "Tolbutamide",
+   "disease": "MONDO_0005148",
+   "date": "2026-11-26",
+   "source": "https://www.federalregister.gov/documents/2007/11/07/E7-21886/lederle-laboratories-et-al-withdrawal-of-approval-of-73-new-drug-applications-and-62-abbreviated-new",
+   "on_a_page": true,
+   "open_targets_withdrawn": false,
+   "chembl_flag": false,
+   "chembl_withdrawn_warning": false,
+   "chembl_warning_types": []
+  }
+ ]
+}

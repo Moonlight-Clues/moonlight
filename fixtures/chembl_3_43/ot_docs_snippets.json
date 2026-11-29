@@ -1,0 +1,14 @@
+{
+ "release_notes": {
+  "url": "https://platform-docs.opentargets.org/release-notes",
+  "snippets": [
+   "tform-webapp . Public data source versions Source Version AACT (ClinicalTrials.gov) 2026-08-25 Cell Ontology 2026-06-08 ChEMBL 37 Clinical Mining 2026-05-27 COSMIC 2025-06-24 (hallmarks 27-01-2026 v103) DepMap 2026Q1 EFO 3.93.0 Ensembl 116 EVA / ClinVar 2026-07-23 Expression Atlas 2025-07-14 FinnGen R12 GENCODE 50 gnomAD 4.1.1 GTEx (baseline) 11 HPO 2026-06-23 IntOgen 2024.06 M",
+   " to them is deferred. 26.06 Release date 24 June 2026 Highlights Data updates Data updates in this release include: New ChEMBL 37 New PanelApp NHSE Genomic Medicine Service panel Latest IMPC data Latest GWAS Catalog studies The GWAS Catalog update adds over 14,000 studies from 111 publications, including 27,689 credible sets and more than 105,000 variants. Alignment to EFO 3.88",
+   "h expands the data sources for clinical information, integrating and annotating data from: ClinicalTrials.gov via AACT, ChEMBL curated indications, ChEMBL drug warnings, Therapeutic Target Database (TTD), European Medical Agency Human Medicines (EMA), Japan\u2019s Pharmaceuticals and Medical Devices Agency Approvals (PMDA) The outputs of the new pipeline are presented to users throu"
+  ]
+ },
+ "datasets": {
+  "url": "https://platform-docs.opentargets.org/data-access/datasets",
+  "snippets": []
+ }
+}

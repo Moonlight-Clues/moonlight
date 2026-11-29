@@ -1,0 +1,4368 @@
+{
+ "summary": {
+  "families": 2502,
+  "forms": {
+   "same: no parent in both": 2493,
+   "same parent": 698,
+   "Open Targets gives no parent, ChEMBL does": 9
+  },
+  "forms_compared": 3200,
+  "families_children": {
+   "only ChEMBL has extra forms": 433,
+   "same tablet forms": 2069
+  },
+  "chembl_only_children_by_open_targets_status": {
+   "molecule has no record in Open Targets drug_molecule": 639,
+   "Open Targets lists it with the same parent, but not under the parent's childMolecules": 12
+  },
+  "hand_entries": 10,
+  "hand_agree_with_chembl": 0
+ },
+ "form_differences": [
+  {
+   "form": "CHEMBL1201096",
+   "name": "KRYPTON KR 81M",
+   "family_on_page": "CHEMBL1201096",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL1233877"
+  },
+  {
+   "form": "CHEMBL3833379",
+   "name": "SODIUM AUROTIOSULFATE",
+   "family_on_page": "CHEMBL3833379",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL3990248"
+  },
+  {
+   "form": "CHEMBL3989846",
+   "name": "MEQUITAMIUM IODIDE",
+   "family_on_page": "CHEMBL3989846",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL3990386"
+  },
+  {
+   "form": "CHEMBL4297109",
+   "name": "OXITROPIUM BROMIDE",
+   "family_on_page": "CHEMBL4297109",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL4297364"
+  },
+  {
+   "form": "CHEMBL4297430",
+   "name": "BESIGLIPTIN TOSYLATE",
+   "family_on_page": "CHEMBL4297430",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL4300558"
+  },
+  {
+   "form": "CHEMBL4584965",
+   "name": "AMMONIUM TRICHLOROTELLURATE",
+   "family_on_page": "CHEMBL4584965",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL4597200"
+  },
+  {
+   "form": "CHEMBL5314918",
+   "name": "IKT-001PRO",
+   "family_on_page": "CHEMBL5314918",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL5316157"
+  },
+  {
+   "form": "CHEMBL6067962",
+   "name": "SODIUM STIBOGLUCONATE",
+   "family_on_page": "CHEMBL6067962",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL2365492"
+  },
+  {
+   "form": "CHEMBL6067984",
+   "name": "CLOFEZONE",
+   "family_on_page": "CHEMBL6067984",
+   "kind": "Open Targets gives no parent, ChEMBL does",
+   "open_targets_parent": null,
+   "chembl_parent": "CHEMBL6069182"
+  }
+ ],
+ "family_differences": [
+  {
+   "family": "CHEMBL1002",
+   "name": "LEVOSALBUTAMOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989589"
+   ]
+  },
+  {
+   "family": "CHEMBL1008",
+   "name": "BEPRIDIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1257078"
+   ]
+  },
+  {
+   "family": "CHEMBL101253",
+   "name": "VATALANIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2142861",
+    "CHEMBL75232"
+   ]
+  },
+  {
+   "family": "CHEMBL1020",
+   "name": "TOLMETIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1437585",
+    "CHEMBL1556918"
+   ]
+  },
+  {
+   "family": "CHEMBL1023",
+   "name": "BEXAROTENE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5290401"
+   ]
+  },
+  {
+   "family": "CHEMBL1024",
+   "name": "IFOSFAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL342466"
+   ]
+  },
+  {
+   "family": "CHEMBL1060",
+   "name": "SODIUM PHOSPHATE, DIBASIC, ANHYDROUS",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107560"
+   ]
+  },
+  {
+   "family": "CHEMBL1076903",
+   "name": "VARENICLINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5303393",
+    "CHEMBL5316216"
+   ]
+  },
+  {
+   "family": "CHEMBL1079175",
+   "name": "MK-2206",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4635254",
+    "CHEMBL5712047"
+   ]
+  },
+  {
+   "family": "CHEMBL1093423",
+   "name": "LUSEOGLIFLOZIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3781004"
+   ]
+  },
+  {
+   "family": "CHEMBL1094",
+   "name": "FELBAMATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2130858"
+   ]
+  },
+  {
+   "family": "CHEMBL1094966",
+   "name": "PIRBUTEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1997417",
+    "CHEMBL3989646"
+   ]
+  },
+  {
+   "family": "CHEMBL1095607",
+   "name": "REPROTEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2104771"
+   ]
+  },
+  {
+   "family": "CHEMBL1095777",
+   "name": "INDACATEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3527369"
+   ]
+  },
+  {
+   "family": "CHEMBL1096979",
+   "name": "BENSERAZIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1255778"
+   ]
+  },
+  {
+   "family": "CHEMBL110094",
+   "name": "MELITRACEN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107109"
+   ]
+  },
+  {
+   "family": "CHEMBL1104",
+   "name": "EDROPHONIUM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL60745"
+   ]
+  },
+  {
+   "family": "CHEMBL1114",
+   "name": "THEOBROMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2106653",
+    "CHEMBL2107522",
+    "CHEMBL2107523"
+   ]
+  },
+  {
+   "family": "CHEMBL1115",
+   "name": "PYRIDOSTIGMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4303667"
+   ]
+  },
+  {
+   "family": "CHEMBL1118",
+   "name": "DESVENLAFAXINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5723329"
+   ]
+  },
+  {
+   "family": "CHEMBL1161681",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3186418"
+   ]
+  },
+  {
+   "family": "CHEMBL1162496",
+   "name": "3-HYDROXYBUTYRIC ACID, (+/-)-",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3973787"
+   ]
+  },
+  {
+   "family": "CHEMBL1174",
+   "name": "EPTIFIBATIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4068311"
+   ]
+  },
+  {
+   "family": "CHEMBL118",
+   "name": "CELECOXIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1801594",
+    "CHEMBL395268"
+   ]
+  },
+  {
+   "family": "CHEMBL1189780",
+   "name": "NAFAGREL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL539495"
+   ]
+  },
+  {
+   "family": "CHEMBL1192517",
+   "name": "BIFEMELANE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL543763"
+   ]
+  },
+  {
+   "family": "CHEMBL1198857",
+   "name": "VILANTEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1084647"
+   ]
+  },
+  {
+   "family": "CHEMBL12",
+   "name": "DIAZEPAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL543191"
+   ]
+  },
+  {
+   "family": "CHEMBL1200574",
+   "name": "SODIUM CHLORIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2103896"
+   ]
+  },
+  {
+   "family": "CHEMBL1200694",
+   "name": "SEVOFLURANE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5394621"
+   ]
+  },
+  {
+   "family": "CHEMBL1200983",
+   "name": "GALLIUM NITRATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1697699"
+   ]
+  },
+  {
+   "family": "CHEMBL1201",
+   "name": "THIOTHIXENE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200902"
+   ]
+  },
+  {
+   "family": "CHEMBL1201198",
+   "name": "PEMIROLAST",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1201050"
+   ]
+  },
+  {
+   "family": "CHEMBL1201234",
+   "name": "MEPHENTERMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200996"
+   ]
+  },
+  {
+   "family": "CHEMBL1201266",
+   "name": "LODOXAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1201175",
+    "CHEMBL3989725"
+   ]
+  },
+  {
+   "family": "CHEMBL1201302",
+   "name": "DEXAMETHASONE PHOSPHORIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200637"
+   ]
+  },
+  {
+   "family": "CHEMBL1201320",
+   "name": "ESOMEPRAZOLE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105642",
+    "CHEMBL5279304"
+   ]
+  },
+  {
+   "family": "CHEMBL1201336",
+   "name": "FOSPHENYTOIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5205794"
+   ]
+  },
+  {
+   "family": "CHEMBL1201342",
+   "name": "METHIXENE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2359044"
+   ]
+  },
+  {
+   "family": "CHEMBL1201354",
+   "name": "TRIDIHEXETHYL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107686"
+   ]
+  },
+  {
+   "family": "CHEMBL1201774",
+   "name": "SAPROPTERIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1515624"
+   ]
+  },
+  {
+   "family": "CHEMBL1204644",
+   "name": "FOSFOCREATINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL7649"
+   ]
+  },
+  {
+   "family": "CHEMBL1205402",
+   "name": "OXI-4503",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1812039",
+    "CHEMBL94021"
+   ]
+  },
+  {
+   "family": "CHEMBL1206833",
+   "name": "IRALUKAST",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL315802"
+   ]
+  },
+  {
+   "family": "CHEMBL121",
+   "name": "ROSIGLITAZONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1704605"
+   ]
+  },
+  {
+   "family": "CHEMBL1213456",
+   "name": "NEMONOXACIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1213283"
+   ]
+  },
+  {
+   "family": "CHEMBL1215923",
+   "name": "BIMOSIAMOSE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2146099"
+   ]
+  },
+  {
+   "family": "CHEMBL1219",
+   "name": "RABEPRAZOLE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4303515"
+   ]
+  },
+  {
+   "family": "CHEMBL1229",
+   "name": "OSELTAMIVIR",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL251990",
+    "CHEMBL3183419"
+   ]
+  },
+  {
+   "family": "CHEMBL1231160",
+   "name": "PEVONEDISTAT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2364622"
+   ]
+  },
+  {
+   "family": "CHEMBL1231840",
+   "name": "CARBON MONOXIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2364719"
+   ]
+  },
+  {
+   "family": "CHEMBL1232131",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1514715",
+    "CHEMBL1707052"
+   ]
+  },
+  {
+   "family": "CHEMBL1232583",
+   "name": "INDEGLITAZAR",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5404470"
+   ]
+  },
+  {
+   "family": "CHEMBL1233528",
+   "name": "VOLASERTIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105742"
+   ]
+  },
+  {
+   "family": "CHEMBL1236395",
+   "name": "TREHALOSE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3188936"
+   ]
+  },
+  {
+   "family": "CHEMBL1237",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1729579"
+   ]
+  },
+  {
+   "family": "CHEMBL12420",
+   "name": "N,N-DIMETHYLTRYPTAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3183055",
+    "CHEMBL5188505",
+    "CHEMBL5200350",
+    "CHEMBL5398630"
+   ]
+  },
+  {
+   "family": "CHEMBL1256786",
+   "name": "FORMOTEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1893395"
+   ]
+  },
+  {
+   "family": "CHEMBL1263",
+   "name": "SALMETEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3126379"
+   ]
+  },
+  {
+   "family": "CHEMBL127",
+   "name": "MEROPENEM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4175954"
+   ]
+  },
+  {
+   "family": "CHEMBL1289110",
+   "name": "TIANEPTINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2361572"
+   ]
+  },
+  {
+   "family": "CHEMBL1289494",
+   "name": "TIVOZANIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3426917",
+    "CHEMBL4784300"
+   ]
+  },
+  {
+   "family": "CHEMBL1289601",
+   "name": "LENVATINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3527309"
+   ]
+  },
+  {
+   "family": "CHEMBL1294",
+   "name": "QUINIDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1435413",
+    "CHEMBL2068675",
+    "CHEMBL2165709"
+   ]
+  },
+  {
+   "family": "CHEMBL1297",
+   "name": "FENOPROFEN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL138241",
+    "CHEMBL2068720"
+   ]
+  },
+  {
+   "family": "CHEMBL13",
+   "name": "METOPROLOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200337",
+    "CHEMBL1200840",
+    "CHEMBL545787"
+   ]
+  },
+  {
+   "family": "CHEMBL1328898",
+   "name": "MELEVODOPA",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1255756"
+   ]
+  },
+  {
+   "family": "CHEMBL1334692",
+   "name": "LONAZOLAC",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2172780",
+    "CHEMBL4750052"
+   ]
+  },
+  {
+   "family": "CHEMBL1336",
+   "name": "SORAFENIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1760433"
+   ]
+  },
+  {
+   "family": "CHEMBL134561",
+   "name": "ICLAPRIM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105645"
+   ]
+  },
+  {
+   "family": "CHEMBL1359",
+   "name": "ERTAPENEM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5314359"
+   ]
+  },
+  {
+   "family": "CHEMBL1363",
+   "name": "ARFORMOTEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200811",
+    "CHEMBL3184383",
+    "CHEMBL605993"
+   ]
+  },
+  {
+   "family": "CHEMBL1371770",
+   "name": "PIRIBEDIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1468572",
+    "CHEMBL1865834",
+    "CHEMBL4594075"
+   ]
+  },
+  {
+   "family": "CHEMBL1378",
+   "name": "THIETHYLPERAZINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200856",
+    "CHEMBL1201074",
+    "CHEMBL1326247"
+   ]
+  },
+  {
+   "family": "CHEMBL1382",
+   "name": "TOLTERODINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200871"
+   ]
+  },
+  {
+   "family": "CHEMBL139",
+   "name": "DICLOFENAC",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3350449"
+   ]
+  },
+  {
+   "family": "CHEMBL1397",
+   "name": "POSACONAZOLE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1908108",
+    "CHEMBL4303216"
+   ]
+  },
+  {
+   "family": "CHEMBL1397886",
+   "name": "LORECLEZOLE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2359260"
+   ]
+  },
+  {
+   "family": "CHEMBL140",
+   "name": "CURCUMIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1916041"
+   ]
+  },
+  {
+   "family": "CHEMBL1404",
+   "name": "RANOLAZINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1526084",
+    "CHEMBL537649"
+   ]
+  },
+  {
+   "family": "CHEMBL141",
+   "name": "LAMIVUDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL537885"
+   ]
+  },
+  {
+   "family": "CHEMBL1420",
+   "name": "PRALIDOXIME",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL14577",
+    "CHEMBL2104739",
+    "CHEMBL3335073"
+   ]
+  },
+  {
+   "family": "CHEMBL1422",
+   "name": "SITAGLIPTIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL393336",
+    "CHEMBL539077"
+   ]
+  },
+  {
+   "family": "CHEMBL14249",
+   "name": "ADENOSINE TRIPHOSPHATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1447572",
+    "CHEMBL2106579",
+    "CHEMBL2364734",
+    "CHEMBL2364735"
+   ]
+  },
+  {
+   "family": "CHEMBL1430",
+   "name": "PENICILLAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1469737"
+   ]
+  },
+  {
+   "family": "CHEMBL1433",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200567",
+    "CHEMBL1256723",
+    "CHEMBL2106418",
+    "CHEMBL2364574"
+   ]
+  },
+  {
+   "family": "CHEMBL1437",
+   "name": "NOREPINEPHRINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1356607",
+    "CHEMBL2130595",
+    "CHEMBL2311152",
+    "CHEMBL3248963",
+    "CHEMBL3273169",
+    "CHEMBL5087452"
+   ]
+  },
+  {
+   "family": "CHEMBL14370",
+   "name": "REBOXETINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2146087"
+   ]
+  },
+  {
+   "family": "CHEMBL1440",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1201071"
+   ]
+  },
+  {
+   "family": "CHEMBL1448",
+   "name": "NICLOSAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3794255"
+   ]
+  },
+  {
+   "family": "CHEMBL1487",
+   "name": "ATORVASTATIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3349878"
+   ]
+  },
+  {
+   "family": "CHEMBL1489",
+   "name": "AZACITIDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3250420",
+    "CHEMBL3250421"
+   ]
+  },
+  {
+   "family": "CHEMBL1492500",
+   "name": "DOTHIEPIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1711280"
+   ]
+  },
+  {
+   "family": "CHEMBL1520",
+   "name": "VARDENAFIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1874590",
+    "CHEMBL2106480",
+    "CHEMBL5715931"
+   ]
+  },
+  {
+   "family": "CHEMBL1527608",
+   "name": "DOXOFYLLINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5174400",
+    "CHEMBL5183499"
+   ]
+  },
+  {
+   "family": "CHEMBL153479",
+   "name": "AMBROXOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1514634"
+   ]
+  },
+  {
+   "family": "CHEMBL1538",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3185360",
+    "CHEMBL4594453",
+    "CHEMBL6068332",
+    "CHEMBL6068341"
+   ]
+  },
+  {
+   "family": "CHEMBL1542",
+   "name": "AZATHIOPRINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3785780",
+    "CHEMBL3785814"
+   ]
+  },
+  {
+   "family": "CHEMBL1544",
+   "name": "LIOTHYRONINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1356342",
+    "CHEMBL2107398"
+   ]
+  },
+  {
+   "family": "CHEMBL1551",
+   "name": "URSODIOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2028234"
+   ]
+  },
+  {
+   "family": "CHEMBL1556",
+   "name": "INOSINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1213651"
+   ]
+  },
+  {
+   "family": "CHEMBL157138",
+   "name": "LISURIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1257128"
+   ]
+  },
+  {
+   "family": "CHEMBL16",
+   "name": "PHENYTOIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3274483",
+    "CHEMBL553532"
+   ]
+  },
+  {
+   "family": "CHEMBL161",
+   "name": "CEFTRIAXONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4101392"
+   ]
+  },
+  {
+   "family": "CHEMBL1614713",
+   "name": "CC-401",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL6083020"
+   ]
+  },
+  {
+   "family": "CHEMBL1621597",
+   "name": "IPRATROPIUM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3085123"
+   ]
+  },
+  {
+   "family": "CHEMBL1622",
+   "name": "FOLIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107429"
+   ]
+  },
+  {
+   "family": "CHEMBL1624",
+   "name": "LEVOTHYROXINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989492",
+    "CHEMBL3989736"
+   ]
+  },
+  {
+   "family": "CHEMBL1631540",
+   "name": "GSK163090",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3215829"
+   ]
+  },
+  {
+   "family": "CHEMBL1639",
+   "name": "ALISKIREN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1667",
+    "CHEMBL3508698",
+    "CHEMBL559358"
+   ]
+  },
+  {
+   "family": "CHEMBL1644695",
+   "name": "SODIUM IODIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105877",
+    "CHEMBL3707217"
+   ]
+  },
+  {
+   "family": "CHEMBL1650443",
+   "name": "TRELAGLIPTIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1650456",
+    "CHEMBL1650457"
+   ]
+  },
+  {
+   "family": "CHEMBL167731",
+   "name": "PIXANTRONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL537394"
+   ]
+  },
+  {
+   "family": "CHEMBL1679",
+   "name": "LEUCOVORIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3184463",
+    "CHEMBL3707260"
+   ]
+  },
+  {
+   "family": "CHEMBL1680",
+   "name": "OCTREOTIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3545066"
+   ]
+  },
+  {
+   "family": "CHEMBL1689772",
+   "name": "OMADACYCLINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3942449",
+    "CHEMBL3954447"
+   ]
+  },
+  {
+   "family": "CHEMBL1697838",
+   "name": "GLYMIDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2103771"
+   ]
+  },
+  {
+   "family": "CHEMBL169901",
+   "name": "DEBRISOQUIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1255735",
+    "CHEMBL1593558",
+    "CHEMBL3527581"
+   ]
+  },
+  {
+   "family": "CHEMBL1727",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200366"
+   ]
+  },
+  {
+   "family": "CHEMBL1738757",
+   "name": "REBASTINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107833"
+   ]
+  },
+  {
+   "family": "CHEMBL174",
+   "name": "AMPICILLIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1078033",
+    "CHEMBL453388"
+   ]
+  },
+  {
+   "family": "CHEMBL1743259",
+   "name": "ETOPERIDONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3085482",
+    "CHEMBL4748719"
+   ]
+  },
+  {
+   "family": "CHEMBL1747",
+   "name": "TOBRAMYCIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200780",
+    "CHEMBL3764429"
+   ]
+  },
+  {
+   "family": "CHEMBL175",
+   "name": "DEXIBUPROFEN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1778537"
+   ]
+  },
+  {
+   "family": "CHEMBL1754",
+   "name": "DOXAPRAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200876"
+   ]
+  },
+  {
+   "family": "CHEMBL1757",
+   "name": "FOSFOMYCIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256140",
+    "CHEMBL2322189",
+    "CHEMBL3188549",
+    "CHEMBL4576729"
+   ]
+  },
+  {
+   "family": "CHEMBL1760",
+   "name": "TERBUTALINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1160544"
+   ]
+  },
+  {
+   "family": "CHEMBL1764",
+   "name": "LEVOMEPROMAZINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1725730",
+    "CHEMBL2104973"
+   ]
+  },
+  {
+   "family": "CHEMBL1765294",
+   "name": "FLUPAROXAN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989732"
+   ]
+  },
+  {
+   "family": "CHEMBL177",
+   "name": "AMIKACIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1164318",
+    "CHEMBL1879513",
+    "CHEMBL4303360"
+   ]
+  },
+  {
+   "family": "CHEMBL1770248",
+   "name": "ERTUGLIFLOZIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3526992"
+   ]
+  },
+  {
+   "family": "CHEMBL1794791",
+   "name": "OXALOACETATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3950828"
+   ]
+  },
+  {
+   "family": "CHEMBL18132",
+   "name": "SR-2640",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5483041"
+   ]
+  },
+  {
+   "family": "CHEMBL182066",
+   "name": "RADIPRODIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1802037"
+   ]
+  },
+  {
+   "family": "CHEMBL1829174",
+   "name": "FASIGLIFAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2047159",
+    "CHEMBL2047171"
+   ]
+  },
+  {
+   "family": "CHEMBL18442",
+   "name": "PLERIXAFOR",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1788331",
+    "CHEMBL2088494",
+    "CHEMBL2311028",
+    "CHEMBL2311089",
+    "CHEMBL2373140",
+    "CHEMBL5402188"
+   ]
+  },
+  {
+   "family": "CHEMBL1851943",
+   "name": "PRACINOSTAT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3215861"
+   ]
+  },
+  {
+   "family": "CHEMBL1852164",
+   "name": "LX-2931",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1802099"
+   ]
+  },
+  {
+   "family": "CHEMBL186",
+   "name": "CEFEPIME",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1201736"
+   ]
+  },
+  {
+   "family": "CHEMBL186179",
+   "name": "MURAGLITAZAR",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3527055",
+    "CHEMBL557580"
+   ]
+  },
+  {
+   "family": "CHEMBL1879463",
+   "name": "DACTOLISIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1911126",
+    "CHEMBL3039506"
+   ]
+  },
+  {
+   "family": "CHEMBL189963",
+   "name": "PALBOCICLIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3962672"
+   ]
+  },
+  {
+   "family": "CHEMBL190",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2104089",
+    "CHEMBL2107084"
+   ]
+  },
+  {
+   "family": "CHEMBL1900528",
+   "name": "TIOTROPIUM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4440620"
+   ]
+  },
+  {
+   "family": "CHEMBL19019",
+   "name": "NALTREXONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4303313"
+   ]
+  },
+  {
+   "family": "CHEMBL1908355",
+   "name": "TENIDAP",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2104833"
+   ]
+  },
+  {
+   "family": "CHEMBL1908391",
+   "name": "MASITINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5315058"
+   ]
+  },
+  {
+   "family": "CHEMBL191",
+   "name": "LOSARTAN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL367465"
+   ]
+  },
+  {
+   "family": "CHEMBL192",
+   "name": "SILDENAFIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5276310"
+   ]
+  },
+  {
+   "family": "CHEMBL1929396",
+   "name": "ANAGLIPTIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1929387"
+   ]
+  },
+  {
+   "family": "CHEMBL1933349",
+   "name": "MK-0893",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2159354"
+   ]
+  },
+  {
+   "family": "CHEMBL1938870",
+   "name": "MK-8245",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2153602"
+   ]
+  },
+  {
+   "family": "CHEMBL1940832",
+   "name": "MILVETEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107356"
+   ]
+  },
+  {
+   "family": "CHEMBL196",
+   "name": "ASCORBIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3350399"
+   ]
+  },
+  {
+   "family": "CHEMBL19612",
+   "name": "SPERMIDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256356",
+    "CHEMBL1473196"
+   ]
+  },
+  {
+   "family": "CHEMBL197194",
+   "name": "VIDOFLUDIMUS",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5405308"
+   ]
+  },
+  {
+   "family": "CHEMBL2",
+   "name": "PRAZOSIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1347191"
+   ]
+  },
+  {
+   "family": "CHEMBL20",
+   "name": "ACETAZOLAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL542496"
+   ]
+  },
+  {
+   "family": "CHEMBL2027925",
+   "name": "CAPESEROD",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2022742"
+   ]
+  },
+  {
+   "family": "CHEMBL204021",
+   "name": "DARAPLADIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3793364"
+   ]
+  },
+  {
+   "family": "CHEMBL2043437",
+   "name": "GLASDEGIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2043440"
+   ]
+  },
+  {
+   "family": "CHEMBL2048484",
+   "name": "CANAGLIFLOZIN ANHYDROUS",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2103841"
+   ]
+  },
+  {
+   "family": "CHEMBL2068839",
+   "name": "RISLENEMDAZ",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2036513"
+   ]
+  },
+  {
+   "family": "CHEMBL2097081",
+   "name": "NITROPRUSSIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3183086"
+   ]
+  },
+  {
+   "family": "CHEMBL209821",
+   "name": "NALUZOTAN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105647"
+   ]
+  },
+  {
+   "family": "CHEMBL2103832",
+   "name": "PARDOPRUNOX",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105649"
+   ]
+  },
+  {
+   "family": "CHEMBL2103838",
+   "name": "DILMAPIMOD",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105674"
+   ]
+  },
+  {
+   "family": "CHEMBL2104184",
+   "name": "BRASOFENSINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2106525"
+   ]
+  },
+  {
+   "family": "CHEMBL2104753",
+   "name": "RIVOGLITAZONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3526905",
+    "CHEMBL3526906",
+    "CHEMBL3527103"
+   ]
+  },
+  {
+   "family": "CHEMBL2104993",
+   "name": "VORTIOXETINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2204360",
+    "CHEMBL3260563"
+   ]
+  },
+  {
+   "family": "CHEMBL2105762",
+   "name": "OMARIGLIPTIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3234203"
+   ]
+  },
+  {
+   "family": "CHEMBL2107360",
+   "name": "PALIPERIDONE PALMITATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4745890"
+   ]
+  },
+  {
+   "family": "CHEMBL2107457",
+   "name": "ITOPRIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2139257"
+   ]
+  },
+  {
+   "family": "CHEMBL2107723",
+   "name": "ACOTIAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5414074"
+   ]
+  },
+  {
+   "family": "CHEMBL2110563",
+   "name": "CYANOCOBALAMIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2104381"
+   ]
+  },
+  {
+   "family": "CHEMBL2110814",
+   "name": "DELUCEMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2106165"
+   ]
+  },
+  {
+   "family": "CHEMBL2110816",
+   "name": "BUTRIPTYLINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2106170"
+   ]
+  },
+  {
+   "family": "CHEMBL2110947",
+   "name": "PICUMETEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989782"
+   ]
+  },
+  {
+   "family": "CHEMBL2111055",
+   "name": "TIBENELAST",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107210"
+   ]
+  },
+  {
+   "family": "CHEMBL2111101",
+   "name": "PIMAVANSERIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5177911"
+   ]
+  },
+  {
+   "family": "CHEMBL2111113",
+   "name": "FOSFRUCTOSE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989816",
+    "CHEMBL5483021"
+   ]
+  },
+  {
+   "family": "CHEMBL211456",
+   "name": "EPHEDRINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL526872"
+   ]
+  },
+  {
+   "family": "CHEMBL21333",
+   "name": "PRANLUKAST",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3810125"
+   ]
+  },
+  {
+   "family": "CHEMBL2141296",
+   "name": "IXAZOMIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5171825"
+   ]
+  },
+  {
+   "family": "CHEMBL2146883",
+   "name": "COBIMETINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3526209"
+   ]
+  },
+  {
+   "family": "CHEMBL2147777",
+   "name": "TENELIGLIPTIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2147708",
+    "CHEMBL5596356"
+   ]
+  },
+  {
+   "family": "CHEMBL21536",
+   "name": "XANOMELINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL73149"
+   ]
+  },
+  {
+   "family": "CHEMBL2158051",
+   "name": "XEVINAPANT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2158055"
+   ]
+  },
+  {
+   "family": "CHEMBL2177736",
+   "name": "(REL)-P505-15",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5306334"
+   ]
+  },
+  {
+   "family": "CHEMBL218166",
+   "name": "BIFEPRUNOX",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107317"
+   ]
+  },
+  {
+   "family": "CHEMBL219916",
+   "name": "DOMPERIDONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3436365"
+   ]
+  },
+  {
+   "family": "CHEMBL22",
+   "name": "TRIMETHOPRIM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1430611",
+    "CHEMBL2237501",
+    "CHEMBL2237502"
+   ]
+  },
+  {
+   "family": "CHEMBL22016",
+   "name": "ABLUKAST",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105973"
+   ]
+  },
+  {
+   "family": "CHEMBL2216859",
+   "name": "NEMIRALISIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4297193"
+   ]
+  },
+  {
+   "family": "CHEMBL2218861",
+   "name": "QUINAGOLIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5316219"
+   ]
+  },
+  {
+   "family": "CHEMBL2219774",
+   "name": "GATAPARSEN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2219775"
+   ]
+  },
+  {
+   "family": "CHEMBL222813",
+   "name": "ZANAMIVIR",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1673195",
+    "CHEMBL3330707",
+    "CHEMBL57705"
+   ]
+  },
+  {
+   "family": "CHEMBL224867",
+   "name": "TAUROCHOLIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1361792"
+   ]
+  },
+  {
+   "family": "CHEMBL225072",
+   "name": "PEMETREXED",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL6068335"
+   ]
+  },
+  {
+   "family": "CHEMBL228814",
+   "name": "ISPINESIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2347651"
+   ]
+  },
+  {
+   "family": "CHEMBL2316582",
+   "name": "OLVEREMBATINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5575988"
+   ]
+  },
+  {
+   "family": "CHEMBL2347655",
+   "name": "FILANESIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3544920"
+   ]
+  },
+  {
+   "family": "CHEMBL240163",
+   "name": "PAZUFLOXACIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3764913"
+   ]
+  },
+  {
+   "family": "CHEMBL2403108",
+   "name": "CERITINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4468931",
+    "CHEMBL4476089",
+    "CHEMBL4542506"
+   ]
+  },
+  {
+   "family": "CHEMBL240624",
+   "name": "PRELADENANT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL540115"
+   ]
+  },
+  {
+   "family": "CHEMBL24828",
+   "name": "VANDETANIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL533849"
+   ]
+  },
+  {
+   "family": "CHEMBL25",
+   "name": "ASPIRIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2296002"
+   ]
+  },
+  {
+   "family": "CHEMBL25336",
+   "name": "BISANTRENE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989424"
+   ]
+  },
+  {
+   "family": "CHEMBL256147",
+   "name": "TILARGININE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1744478",
+    "CHEMBL3217190"
+   ]
+  },
+  {
+   "family": "CHEMBL257990",
+   "name": "(+)-TRANYLCYPROMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1161957",
+    "CHEMBL67391"
+   ]
+  },
+  {
+   "family": "CHEMBL259209",
+   "name": "MILNACIPRAN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3527085"
+   ]
+  },
+  {
+   "family": "CHEMBL263881",
+   "name": "LYSERGIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL269421",
+    "CHEMBL463207",
+    "CHEMBL5397327",
+    "CHEMBL5408754",
+    "CHEMBL5429061"
+   ]
+  },
+  {
+   "family": "CHEMBL267476",
+   "name": "LINOLEIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3122088",
+    "CHEMBL5095085",
+    "CHEMBL571449"
+   ]
+  },
+  {
+   "family": "CHEMBL272980",
+   "name": "MOCETINOSTAT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL481122"
+   ]
+  },
+  {
+   "family": "CHEMBL273348",
+   "name": "TOSUFLOXACIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL104270",
+    "CHEMBL542832"
+   ]
+  },
+  {
+   "family": "CHEMBL273481",
+   "name": "MUSCIMOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256363"
+   ]
+  },
+  {
+   "family": "CHEMBL27508",
+   "name": "KF-17837",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2311150"
+   ]
+  },
+  {
+   "family": "CHEMBL275835",
+   "name": "DARBUFELONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL109745"
+   ]
+  },
+  {
+   "family": "CHEMBL27759",
+   "name": "ENTINOSTAT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3093129"
+   ]
+  },
+  {
+   "family": "CHEMBL278020",
+   "name": "NEOSTIGMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL54126"
+   ]
+  },
+  {
+   "family": "CHEMBL282614",
+   "name": "ELTOPRAZINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3187065"
+   ]
+  },
+  {
+   "family": "CHEMBL283800",
+   "name": "CREATINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5275950"
+   ]
+  },
+  {
+   "family": "CHEMBL288441",
+   "name": "BOSUTINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2131134"
+   ]
+  },
+  {
+   "family": "CHEMBL29",
+   "name": "PENICILLIN G",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200651",
+    "CHEMBL2105364",
+    "CHEMBL2107679",
+    "CHEMBL3182097"
+   ]
+  },
+  {
+   "family": "CHEMBL290194",
+   "name": "ALIZAPRIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1896987"
+   ]
+  },
+  {
+   "family": "CHEMBL291962",
+   "name": "LEUCINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5394043"
+   ]
+  },
+  {
+   "family": "CHEMBL29292",
+   "name": "UBENIMEX",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL538595"
+   ]
+  },
+  {
+   "family": "CHEMBL3",
+   "name": "NICOTINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL151515",
+    "CHEMBL225057",
+    "CHEMBL3137669",
+    "CHEMBL3182465"
+   ]
+  },
+  {
+   "family": "CHEMBL301265",
+   "name": "PRAMIPEXOLE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3143955",
+    "CHEMBL542257"
+   ]
+  },
+  {
+   "family": "CHEMBL3039530",
+   "name": "ABEDITEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3039510"
+   ]
+  },
+  {
+   "family": "CHEMBL3040440",
+   "name": "VS-4718",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2430358"
+   ]
+  },
+  {
+   "family": "CHEMBL312443",
+   "name": "GABOXADOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1255746"
+   ]
+  },
+  {
+   "family": "CHEMBL314854",
+   "name": "FINGOLIMOD",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3526818"
+   ]
+  },
+  {
+   "family": "CHEMBL31574",
+   "name": "FISETIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1728023"
+   ]
+  },
+  {
+   "family": "CHEMBL317094",
+   "name": "IMIDAPRIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3183293"
+   ]
+  },
+  {
+   "family": "CHEMBL3183409",
+   "name": "APALUTAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4062002",
+    "CHEMBL4082191",
+    "CHEMBL4100200",
+    "CHEMBL4105484"
+   ]
+  },
+  {
+   "family": "CHEMBL32",
+   "name": "MOXIFLOXACIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2326947",
+    "CHEMBL3765320"
+   ]
+  },
+  {
+   "family": "CHEMBL325109",
+   "name": "CLEBOPRIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1599248"
+   ]
+  },
+  {
+   "family": "CHEMBL33",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2237108"
+   ]
+  },
+  {
+   "family": "CHEMBL3301595",
+   "name": "DASOTRALINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3301596"
+   ]
+  },
+  {
+   "family": "CHEMBL3301604",
+   "name": "RALINEPAG",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3961431"
+   ]
+  },
+  {
+   "family": "CHEMBL3301607",
+   "name": "FILGOTINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3301602"
+   ]
+  },
+  {
+   "family": "CHEMBL3301622",
+   "name": "GILTERITINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4524472"
+   ]
+  },
+  {
+   "family": "CHEMBL3304244",
+   "name": "LY-2940094",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3236487"
+   ]
+  },
+  {
+   "family": "CHEMBL3305985",
+   "name": "ALCURONIUM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3188339"
+   ]
+  },
+  {
+   "family": "CHEMBL3349607",
+   "name": "PASIREOTIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5316227"
+   ]
+  },
+  {
+   "family": "CHEMBL34259",
+   "name": "METHOTREXATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1376974"
+   ]
+  },
+  {
+   "family": "CHEMBL35",
+   "name": "FUROSEMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1788133"
+   ]
+  },
+  {
+   "family": "CHEMBL351706",
+   "name": "BMS-214662",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5281687"
+   ]
+  },
+  {
+   "family": "CHEMBL35228",
+   "name": "PYRONARIDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1398478"
+   ]
+  },
+  {
+   "family": "CHEMBL3544911",
+   "name": "PREXASERTIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5305850"
+   ]
+  },
+  {
+   "family": "CHEMBL3544916",
+   "name": "GUADECITABINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3544980"
+   ]
+  },
+  {
+   "family": "CHEMBL3545108",
+   "name": "AZD9056",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3415305"
+   ]
+  },
+  {
+   "family": "CHEMBL3545313",
+   "name": "BEMPEDOIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5397694",
+    "CHEMBL5410861",
+    "CHEMBL5412638",
+    "CHEMBL5418282"
+   ]
+  },
+  {
+   "family": "CHEMBL3545413",
+   "name": "FLUMATINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3901539"
+   ]
+  },
+  {
+   "family": "CHEMBL361497",
+   "name": "ARTESUNATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL207675"
+   ]
+  },
+  {
+   "family": "CHEMBL3622820",
+   "name": "ITACITINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3707409",
+    "CHEMBL3947131",
+    "CHEMBL3948879"
+   ]
+  },
+  {
+   "family": "CHEMBL3622821",
+   "name": "UPADACITINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3707269"
+   ]
+  },
+  {
+   "family": "CHEMBL36591",
+   "name": "ALAPROCLATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256359"
+   ]
+  },
+  {
+   "family": "CHEMBL3666807",
+   "name": "VELSECORAT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4093501"
+   ]
+  },
+  {
+   "family": "CHEMBL3674570",
+   "name": "EDICOTINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4297225"
+   ]
+  },
+  {
+   "family": "CHEMBL3688339",
+   "name": "MELK INHIBITOR",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5305597"
+   ]
+  },
+  {
+   "family": "CHEMBL3707235",
+   "name": "GEMIGLIPTIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5598215"
+   ]
+  },
+  {
+   "family": "CHEMBL3707347",
+   "name": "VERINURAD",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5170470"
+   ]
+  },
+  {
+   "family": "CHEMBL370753",
+   "name": "OPIPRAMOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1524185"
+   ]
+  },
+  {
+   "family": "CHEMBL376180",
+   "name": "AMINOPTERIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2104643"
+   ]
+  },
+  {
+   "family": "CHEMBL376359",
+   "name": "ALOGLIPTIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL458537",
+    "CHEMBL459806"
+   ]
+  },
+  {
+   "family": "CHEMBL376897",
+   "name": "METHSCOPOLAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1506225"
+   ]
+  },
+  {
+   "family": "CHEMBL3781751",
+   "name": "IADADEMSTAT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4593062"
+   ]
+  },
+  {
+   "family": "CHEMBL3786182",
+   "name": "GSK2879552",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5715245"
+   ]
+  },
+  {
+   "family": "CHEMBL38",
+   "name": "TRETINOIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2051965"
+   ]
+  },
+  {
+   "family": "CHEMBL38380",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4459126"
+   ]
+  },
+  {
+   "family": "CHEMBL385517",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3542376"
+   ]
+  },
+  {
+   "family": "CHEMBL39",
+   "name": "SEROTONIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL535832"
+   ]
+  },
+  {
+   "family": "CHEMBL3916717",
+   "name": "SELONSERTIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5559017",
+    "CHEMBL5559907",
+    "CHEMBL5562336",
+    "CHEMBL5565908"
+   ]
+  },
+  {
+   "family": "CHEMBL395429",
+   "name": "OXYTOCIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3185709"
+   ]
+  },
+  {
+   "family": "CHEMBL3989974",
+   "name": "CEFIDEROCOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5568852",
+    "CHEMBL5572971"
+   ]
+  },
+  {
+   "family": "CHEMBL3990804",
+   "name": "EDAGLITAZONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989761"
+   ]
+  },
+  {
+   "family": "CHEMBL402548",
+   "name": "DANUSERTIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL534499"
+   ]
+  },
+  {
+   "family": "CHEMBL403",
+   "name": "SULBACTAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989650"
+   ]
+  },
+  {
+   "family": "CHEMBL405",
+   "name": "AMPHETAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3250770",
+    "CHEMBL3250771",
+    "CHEMBL3250772",
+    "CHEMBL3250773",
+    "CHEMBL3250774",
+    "CHEMBL3250775",
+    "CHEMBL554211"
+   ]
+  },
+  {
+   "family": "CHEMBL407",
+   "name": "FLUMAZENIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5400970",
+    "CHEMBL5413203"
+   ]
+  },
+  {
+   "family": "CHEMBL408701",
+   "name": "TAUROLITHOCHOLIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2028239"
+   ]
+  },
+  {
+   "family": "CHEMBL413965",
+   "name": "FELBINAC",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL141152"
+   ]
+  },
+  {
+   "family": "CHEMBL414804",
+   "name": "OXALIPLATIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1983570"
+   ]
+  },
+  {
+   "family": "CHEMBL4173974",
+   "name": "ASTX-660",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4165643",
+    "CHEMBL4176251"
+   ]
+  },
+  {
+   "family": "CHEMBL419792",
+   "name": "SUMANIROLE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5071215"
+   ]
+  },
+  {
+   "family": "CHEMBL42",
+   "name": "CLOZAPINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL538973"
+   ]
+  },
+  {
+   "family": "CHEMBL421",
+   "name": "SULFASALAZINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2311115",
+    "CHEMBL3765414"
+   ]
+  },
+  {
+   "family": "CHEMBL422",
+   "name": "TRIFLUOPERAZINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1710",
+    "CHEMBL1726794"
+   ]
+  },
+  {
+   "family": "CHEMBL426926",
+   "name": "ARBEKACIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3184482"
+   ]
+  },
+  {
+   "family": "CHEMBL428690",
+   "name": "ALVOCIDIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105698"
+   ]
+  },
+  {
+   "family": "CHEMBL428880",
+   "name": "CROMOLYN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL351631",
+    "CHEMBL4797821"
+   ]
+  },
+  {
+   "family": "CHEMBL4297310",
+   "name": "DORDAVIPRONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5184009",
+    "CHEMBL5563117"
+   ]
+  },
+  {
+   "family": "CHEMBL4297594",
+   "name": "VERDIPERSTAT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5191541"
+   ]
+  },
+  {
+   "family": "CHEMBL4297625",
+   "name": "LICOGLIFLOZIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4762033"
+   ]
+  },
+  {
+   "family": "CHEMBL4297635",
+   "name": "SETOGEPRAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4799780"
+   ]
+  },
+  {
+   "family": "CHEMBL4297674",
+   "name": "BRANEBRUTINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4639484"
+   ]
+  },
+  {
+   "family": "CHEMBL429910",
+   "name": "DAPAGLIFLOZIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3125316",
+    "CHEMBL3125317",
+    "CHEMBL3125318",
+    "CHEMBL3125455",
+    "CHEMBL3125456",
+    "CHEMBL3125457",
+    "CHEMBL3125458"
+   ]
+  },
+  {
+   "family": "CHEMBL43",
+   "name": "AMSACRINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256655",
+    "CHEMBL3229103",
+    "CHEMBL540070"
+   ]
+  },
+  {
+   "family": "CHEMBL4303201",
+   "name": "CATEQUENTINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5572229"
+   ]
+  },
+  {
+   "family": "CHEMBL44354",
+   "name": "CEFTAZIDIME",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3186392"
+   ]
+  },
+  {
+   "family": "CHEMBL443684",
+   "name": "NAVITOCLAX",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105690"
+   ]
+  },
+  {
+   "family": "CHEMBL447664",
+   "name": "VIPADENANT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3216899",
+    "CHEMBL461006"
+   ]
+  },
+  {
+   "family": "CHEMBL459",
+   "name": "METHYLDOPA",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1591707",
+    "CHEMBL4063475"
+   ]
+  },
+  {
+   "family": "CHEMBL461101",
+   "name": "ELTROMBOPAG",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL461805",
+    "CHEMBL461806"
+   ]
+  },
+  {
+   "family": "CHEMBL467058",
+   "name": "LANINAMIVIR OCTANOATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2093880"
+   ]
+  },
+  {
+   "family": "CHEMBL471498",
+   "name": "MITIGLINIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1603301"
+   ]
+  },
+  {
+   "family": "CHEMBL473417",
+   "name": "VISMODEGIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4125998",
+    "CHEMBL4127241",
+    "CHEMBL4129312"
+   ]
+  },
+  {
+   "family": "CHEMBL4747845",
+   "name": "BGP-15",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5027913"
+   ]
+  },
+  {
+   "family": "CHEMBL481",
+   "name": "IRINOTECAN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL541887"
+   ]
+  },
+  {
+   "family": "CHEMBL483158",
+   "name": "ALISERTIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2103871",
+    "CHEMBL3586471"
+   ]
+  },
+  {
+   "family": "CHEMBL489095",
+   "name": "CAMICINAL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL489679"
+   ]
+  },
+  {
+   "family": "CHEMBL490",
+   "name": "PAROXETINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256912",
+    "CHEMBL1449490",
+    "CHEMBL1628650",
+    "CHEMBL1708",
+    "CHEMBL3133300"
+   ]
+  },
+  {
+   "family": "CHEMBL491571",
+   "name": "DORIPENEM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1276416"
+   ]
+  },
+  {
+   "family": "CHEMBL493",
+   "name": "BROMOCRIPTINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1255752"
+   ]
+  },
+  {
+   "family": "CHEMBL493287",
+   "name": "GLUCOSAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989618",
+    "CHEMBL3989707"
+   ]
+  },
+  {
+   "family": "CHEMBL495727",
+   "name": "AT-9283",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL496311"
+   ]
+  },
+  {
+   "family": "CHEMBL50",
+   "name": "QUERCETIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1173475",
+    "CHEMBL1520590"
+   ]
+  },
+  {
+   "family": "CHEMBL501122",
+   "name": "CEFTAROLINE FOSAMIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4790265"
+   ]
+  },
+  {
+   "family": "CHEMBL502",
+   "name": "DONEPEZIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2171854",
+    "CHEMBL2337271"
+   ]
+  },
+  {
+   "family": "CHEMBL502620",
+   "name": "ACLARUBICIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1697719"
+   ]
+  },
+  {
+   "family": "CHEMBL506871",
+   "name": "VELIPARIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5723363"
+   ]
+  },
+  {
+   "family": "CHEMBL507674",
+   "name": "CEFOPERAZONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1551899",
+    "CHEMBL1697715"
+   ]
+  },
+  {
+   "family": "CHEMBL508583",
+   "name": "TRODUSQUEMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2028167",
+    "CHEMBL2386602"
+   ]
+  },
+  {
+   "family": "CHEMBL509",
+   "name": "MECLOFENAMIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL876"
+   ]
+  },
+  {
+   "family": "CHEMBL51149",
+   "name": "GALLOPAMIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256940"
+   ]
+  },
+  {
+   "family": "CHEMBL514",
+   "name": "LOMUSTINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3250423",
+    "CHEMBL3250424",
+    "CHEMBL3250425"
+   ]
+  },
+  {
+   "family": "CHEMBL515387",
+   "name": "GOSOGLIPTIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3526419"
+   ]
+  },
+  {
+   "family": "CHEMBL517712",
+   "name": "ATROPINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200752",
+    "CHEMBL3182372",
+    "CHEMBL3185794"
+   ]
+  },
+  {
+   "family": "CHEMBL521",
+   "name": "IBUPROFEN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1241153",
+    "CHEMBL5201530"
+   ]
+  },
+  {
+   "family": "CHEMBL521589",
+   "name": "BAMBUTEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1603534"
+   ]
+  },
+  {
+   "family": "CHEMBL526",
+   "name": "PROPOFOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL154232",
+    "CHEMBL356637"
+   ]
+  },
+  {
+   "family": "CHEMBL527",
+   "name": "PIROXICAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1418195",
+    "CHEMBL2106953"
+   ]
+  },
+  {
+   "family": "CHEMBL529",
+   "name": "AZITHROMYCIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200502"
+   ]
+  },
+  {
+   "family": "CHEMBL52939",
+   "name": "SARPOGRELATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL541829"
+   ]
+  },
+  {
+   "family": "CHEMBL532",
+   "name": "ERYTHROMYCIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200476",
+    "CHEMBL3786307"
+   ]
+  },
+  {
+   "family": "CHEMBL53463",
+   "name": "DOXORUBICIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL216371",
+    "CHEMBL272706"
+   ]
+  },
+  {
+   "family": "CHEMBL535",
+   "name": "SUNITINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3109278",
+    "CHEMBL3542310"
+   ]
+  },
+  {
+   "family": "CHEMBL54",
+   "name": "HALOPERIDOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1160253",
+    "CHEMBL2096643",
+    "CHEMBL2234294",
+    "CHEMBL545608"
+   ]
+  },
+  {
+   "family": "CHEMBL546",
+   "name": "OXPRENOLOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3245937"
+   ]
+  },
+  {
+   "family": "CHEMBL549",
+   "name": "CITALOPRAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1628605"
+   ]
+  },
+  {
+   "family": "CHEMBL55",
+   "name": "PENTAMIDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL494163",
+    "CHEMBL543544",
+    "CHEMBL935"
+   ]
+  },
+  {
+   "family": "CHEMBL551978",
+   "name": "DROTAVERINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5483040"
+   ]
+  },
+  {
+   "family": "CHEMBL553",
+   "name": "ERLOTINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5220042"
+   ]
+  },
+  {
+   "family": "CHEMBL563",
+   "name": "FLURBIPROFEN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200990",
+    "CHEMBL5416694"
+   ]
+  },
+  {
+   "family": "CHEMBL568",
+   "name": "OXAZEPAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3251468"
+   ]
+  },
+  {
+   "family": "CHEMBL569713",
+   "name": "SCOPOLAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1530287",
+    "CHEMBL1877254",
+    "CHEMBL3185877"
+   ]
+  },
+  {
+   "family": "CHEMBL570015",
+   "name": "GSK-256066",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5307584"
+   ]
+  },
+  {
+   "family": "CHEMBL58",
+   "name": "MITOXANTRONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200827"
+   ]
+  },
+  {
+   "family": "CHEMBL58323",
+   "name": "LACOSAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1213900"
+   ]
+  },
+  {
+   "family": "CHEMBL588",
+   "name": "FENOLDOPAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256646"
+   ]
+  },
+  {
+   "family": "CHEMBL59",
+   "name": "DOPAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3247442"
+   ]
+  },
+  {
+   "family": "CHEMBL597",
+   "name": "PHENTOLAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1204146"
+   ]
+  },
+  {
+   "family": "CHEMBL599",
+   "name": "MELOXICAM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256873",
+    "CHEMBL1898907"
+   ]
+  },
+  {
+   "family": "CHEMBL6",
+   "name": "INDOMETHACIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2028292",
+    "CHEMBL4590319"
+   ]
+  },
+  {
+   "family": "CHEMBL602",
+   "name": "CYSTEAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2062263",
+    "CHEMBL3763421"
+   ]
+  },
+  {
+   "family": "CHEMBL609",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200783",
+    "CHEMBL5095420"
+   ]
+  },
+  {
+   "family": "CHEMBL611",
+   "name": "TERAZOSIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1201091",
+    "CHEMBL1256665"
+   ]
+  },
+  {
+   "family": "CHEMBL612",
+   "name": "DEXTROAMPHETAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2106669",
+    "CHEMBL287386"
+   ]
+  },
+  {
+   "family": "CHEMBL615",
+   "name": "PENICILLIN V",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2103963"
+   ]
+  },
+  {
+   "family": "CHEMBL636",
+   "name": "RIVASTIGMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3187096"
+   ]
+  },
+  {
+   "family": "CHEMBL637",
+   "name": "VENLAFAXINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3133301"
+   ]
+  },
+  {
+   "family": "CHEMBL64391",
+   "name": "ITRACONAZOLE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5483033"
+   ]
+  },
+  {
+   "family": "CHEMBL650",
+   "name": "METHYLPREDNISOLONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200844"
+   ]
+  },
+  {
+   "family": "CHEMBL652",
+   "name": "FLECAINIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4591096"
+   ]
+  },
+  {
+   "family": "CHEMBL654",
+   "name": "MIRTAZAPINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5315116"
+   ]
+  },
+  {
+   "family": "CHEMBL659",
+   "name": "GALANTAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3099484",
+    "CHEMBL4467191"
+   ]
+  },
+  {
+   "family": "CHEMBL660",
+   "name": "AMANTADINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1445834"
+   ]
+  },
+  {
+   "family": "CHEMBL66115",
+   "name": "DOXECITINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1356971",
+    "CHEMBL1873101"
+   ]
+  },
+  {
+   "family": "CHEMBL666",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4063154"
+   ]
+  },
+  {
+   "family": "CHEMBL667",
+   "name": "ACETYLCHOLINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1427664",
+    "CHEMBL1736587",
+    "CHEMBL60457"
+   ]
+  },
+  {
+   "family": "CHEMBL679",
+   "name": "EPINEPHRINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200818",
+    "CHEMBL227634"
+   ]
+  },
+  {
+   "family": "CHEMBL681",
+   "name": "ETOMIDATE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5434355"
+   ]
+  },
+  {
+   "family": "CHEMBL68117",
+   "name": "VOSAROXIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL543336"
+   ]
+  },
+  {
+   "family": "CHEMBL69271",
+   "name": "NAXAGOLIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1288585",
+    "CHEMBL2106804"
+   ]
+  },
+  {
+   "family": "CHEMBL6966",
+   "name": "VERAPAMIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1707604",
+    "CHEMBL483787"
+   ]
+  },
+  {
+   "family": "CHEMBL70",
+   "name": "MORPHINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2096625",
+    "CHEMBL4068407"
+   ]
+  },
+  {
+   "family": "CHEMBL70352",
+   "name": "BENACTYZINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1584883"
+   ]
+  },
+  {
+   "family": "CHEMBL714",
+   "name": "ALBUTEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1201026",
+    "CHEMBL1437301"
+   ]
+  },
+  {
+   "family": "CHEMBL716",
+   "name": "QUETIAPINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200911"
+   ]
+  },
+  {
+   "family": "CHEMBL72",
+   "name": "DESIPRAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL227644"
+   ]
+  },
+  {
+   "family": "CHEMBL723",
+   "name": "CARVEDILOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1437006"
+   ]
+  },
+  {
+   "family": "CHEMBL7257",
+   "name": "MEBUFOTENIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256920"
+   ]
+  },
+  {
+   "family": "CHEMBL726",
+   "name": "FLUPHENAZINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1200792"
+   ]
+  },
+  {
+   "family": "CHEMBL7303",
+   "name": "ARECOLINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL449209"
+   ]
+  },
+  {
+   "family": "CHEMBL74355",
+   "name": "VOLINANSERIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5173614",
+    "CHEMBL5189294"
+   ]
+  },
+  {
+   "family": "CHEMBL744",
+   "name": "RILUZOLE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1531817"
+   ]
+  },
+  {
+   "family": "CHEMBL746",
+   "name": "NEDOCROMIL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105133"
+   ]
+  },
+  {
+   "family": "CHEMBL750",
+   "name": "ZONISAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1596271"
+   ]
+  },
+  {
+   "family": "CHEMBL76",
+   "name": "CHLOROQUINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1669",
+    "CHEMBL2052012",
+    "CHEMBL4297165",
+    "CHEMBL5399629",
+    "CHEMBL5411819",
+    "CHEMBL5422185",
+    "CHEMBL5427439",
+    "CHEMBL5435980"
+   ]
+  },
+  {
+   "family": "CHEMBL765",
+   "name": "GUANETHIDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2051958",
+    "CHEMBL3560112"
+   ]
+  },
+  {
+   "family": "CHEMBL76688",
+   "name": "SIVELESTAT",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2107493"
+   ]
+  },
+  {
+   "family": "CHEMBL771",
+   "name": "CYCLOSERINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1222336"
+   ]
+  },
+  {
+   "family": "CHEMBL776",
+   "name": "METAPROTERENOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1628446",
+    "CHEMBL2164775"
+   ]
+  },
+  {
+   "family": "CHEMBL777",
+   "name": "CLAVULANIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL8290",
+    "CHEMBL9306"
+   ]
+  },
+  {
+   "family": "CHEMBL7890",
+   "name": "L-NAME",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256014"
+   ]
+  },
+  {
+   "family": "CHEMBL79",
+   "name": "LIDOCAINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3278065",
+    "CHEMBL541521"
+   ]
+  },
+  {
+   "family": "CHEMBL8",
+   "name": "CIPROFLOXACIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1077975",
+    "CHEMBL3764828",
+    "CHEMBL4303345"
+   ]
+  },
+  {
+   "family": "CHEMBL80",
+   "name": "NALOXONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1512507",
+    "CHEMBL3186613"
+   ]
+  },
+  {
+   "family": "CHEMBL807",
+   "name": "MEMANTINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1882685"
+   ]
+  },
+  {
+   "family": "CHEMBL818",
+   "name": "IOBENGUANE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1255738",
+    "CHEMBL1374843",
+    "CHEMBL4584538"
+   ]
+  },
+  {
+   "family": "CHEMBL821",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3187576"
+   ]
+  },
+  {
+   "family": "CHEMBL84158",
+   "name": "TIAPRIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256772"
+   ]
+  },
+  {
+   "family": "CHEMBL844",
+   "name": "BRIMONIDINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2062257"
+   ]
+  },
+  {
+   "family": "CHEMBL846",
+   "name": "CALCITRIOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL578780"
+   ]
+  },
+  {
+   "family": "CHEMBL86",
+   "name": "METOCLOPRAMIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256771"
+   ]
+  },
+  {
+   "family": "CHEMBL870",
+   "name": "ALENDRONIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2367465"
+   ]
+  },
+  {
+   "family": "CHEMBL87708",
+   "name": "LOFEPRAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2106638"
+   ]
+  },
+  {
+   "family": "CHEMBL88",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2364721"
+   ]
+  },
+  {
+   "family": "CHEMBL88055",
+   "name": "RIMITEROL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2000813"
+   ]
+  },
+  {
+   "family": "CHEMBL89598",
+   "name": "VIGABATRIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4303352"
+   ]
+  },
+  {
+   "family": "CHEMBL898",
+   "name": "DIFLUNISAL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4745456"
+   ]
+  },
+  {
+   "family": "CHEMBL90",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989520",
+    "CHEMBL535166",
+    "CHEMBL544208"
+   ]
+  },
+  {
+   "family": "CHEMBL908",
+   "name": "CHLORPROTHIXENE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256658"
+   ]
+  },
+  {
+   "family": "CHEMBL911",
+   "name": "ZOLPIDEM",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1723343"
+   ]
+  },
+  {
+   "family": "CHEMBL91829",
+   "name": "RUBOXISTAURIN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL432130",
+    "CHEMBL5307356"
+   ]
+  },
+  {
+   "family": "CHEMBL92401",
+   "name": "IPRONIAZID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1256361",
+    "CHEMBL1534878"
+   ]
+  },
+  {
+   "family": "CHEMBL926",
+   "name": "DOBUTAMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4297079"
+   ]
+  },
+  {
+   "family": "CHEMBL931",
+   "name": "HALOTHANE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3250431",
+    "CHEMBL5418247"
+   ]
+  },
+  {
+   "family": "CHEMBL934",
+   "name": "METYRAPONE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989720"
+   ]
+  },
+  {
+   "family": "CHEMBL936",
+   "name": "DIPHENIDOL",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105784"
+   ]
+  },
+  {
+   "family": "CHEMBL94",
+   "name": "PHYSOSTIGMINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2105891",
+    "CHEMBL537674"
+   ]
+  },
+  {
+   "family": "CHEMBL941",
+   "name": "IMATINIB",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL2386595"
+   ]
+  },
+  {
+   "family": "CHEMBL945",
+   "name": "AMILORIDE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1201085",
+    "CHEMBL540851"
+   ]
+  },
+  {
+   "family": "CHEMBL95",
+   "name": "TACRINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1337960",
+    "CHEMBL6170062"
+   ]
+  },
+  {
+   "family": "CHEMBL957",
+   "name": "BOSENTAN",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL175616"
+   ]
+  },
+  {
+   "family": "CHEMBL96",
+   "name": "GAMMA-AMINOBUTYRIC ACID",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5483025"
+   ]
+  },
+  {
+   "family": "CHEMBL972",
+   "name": "SELEGILINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL5194110"
+   ]
+  },
+  {
+   "family": "CHEMBL977",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL3989663"
+   ]
+  },
+  {
+   "family": "CHEMBL978",
+   "name": null,
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL12137",
+    "CHEMBL2106885"
+   ]
+  },
+  {
+   "family": "CHEMBL9967",
+   "name": "PIRENZEPINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL1531864"
+   ]
+  },
+  {
+   "family": "CHEMBL998",
+   "name": "LORATADINE",
+   "kind": "only ChEMBL has extra forms",
+   "only_open_targets": [],
+   "only_chembl": [
+    "CHEMBL4092143"
+   ]
+  }
+ ],
+ "salt_parents_json": [
+  {
+   "id": "C-278",
+   "salt": "CHEMBL4594265",
+   "salt_name": "GIVOSIRAN SODIUM",
+   "hand_parent": "CHEMBL4297760",
+   "hand_parent_name": "Givosiran",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": false
+  },
+  {
+   "id": "C-279",
+   "salt": "CHEMBL4297536",
+   "salt_name": "PATISIRAN SODIUM",
+   "hand_parent": "CHEMBL3989987",
+   "hand_parent_name": "Patisiran",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": false
+  },
+  {
+   "id": "C-280",
+   "salt": "CHEMBL4594335",
+   "salt_name": "EPLONTERSEN SODIUM",
+   "hand_parent": "CHEMBL4594334",
+   "hand_parent_name": "Eplontersen",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": false
+  },
+  {
+   "id": "C-281",
+   "salt": "CHEMBL5095303",
+   "salt_name": "VUTRISIRAN SODIUM",
+   "hand_parent": "CHEMBL4594511",
+   "hand_parent_name": "Vutrisiran",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": false
+  },
+  {
+   "id": "C-282",
+   "salt": "CHEMBL5315048",
+   "salt_name": "ZILUCOPLAN SODIUM",
+   "hand_parent": "CHEMBL4298207",
+   "hand_parent_name": "Zilucoplan",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": false
+  },
+  {
+   "id": "C-283",
+   "salt": "CHEMBL3707226",
+   "salt_name": "DEFIBROTIDE SODIUM",
+   "hand_parent": "CHEMBL2108396",
+   "hand_parent_name": "Defibrotide",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": false
+  },
+  {
+   "id": "C-284",
+   "salt": "CHEMBL4298005",
+   "salt_name": "MITIGLINIDE CALCIUM DIHYDRATE",
+   "hand_parent": "CHEMBL471498",
+   "hand_parent_name": "Mitiglinide",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [
+    "CHEMBL1603301"
+   ],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": true
+  },
+  {
+   "id": "C-285",
+   "salt": "CHEMBL4297658",
+   "salt_name": "IPRAGLIFLOZIN L-PROLINE",
+   "hand_parent": "CHEMBL2018096",
+   "hand_parent_name": "Ipragliflozin",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": true
+  },
+  {
+   "id": "C-286",
+   "salt": "CHEMBL3545432",
+   "salt_name": "IXAZOMIB CITRATE",
+   "hand_parent": "CHEMBL2141296",
+   "hand_parent_name": "Ixazomib",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [
+    "CHEMBL5171825"
+   ],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": false
+  },
+  {
+   "id": "C-287",
+   "salt": "CHEMBL87992",
+   "salt_name": "ESLICARBAZEPINE ACETATE",
+   "hand_parent": "CHEMBL315985",
+   "hand_parent_name": "Eslicarbazepine",
+   "salt_in_chembl": true,
+   "chembl_hierarchy_says_salt_is": "its own parent (no salt link)",
+   "hand_parent_in_chembl": true,
+   "hand_parent_chembl_children": [],
+   "chembl_parent": null,
+   "agrees_with_chembl": false,
+   "open_targets_parent": null,
+   "salt_in_saved_answers": true
+  }
+ ]
+}

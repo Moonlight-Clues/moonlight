@@ -1,0 +1,3372 @@
+{
+ "summary": {
+  "entries": 2022,
+  "same year": 1718,
+  "ChEMBL has no year": 106,
+  "ChEMBL later": 121,
+  "different year": 198,
+  "ChEMBL earlier": 77,
+  "page_cards": 422,
+  "page": {
+   "same year": 282,
+   "neither has a year": 64,
+   "ChEMBL has a year, Moonlight has no entry": 33,
+   "Moonlight has a year, ChEMBL has none": 7,
+   "different year": 36
+  },
+  "distinct_page_medicines": 402,
+  "entries_for_page_medicines": 306,
+  "regions": {
+   "US": 1844,
+   "EU": 178
+  }
+ },
+ "differences": [
+  {
+   "medicine": "CHEMBL1016",
+   "name": "CANDESARTAN",
+   "moonlight_year": 1998,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020838"
+  },
+  {
+   "medicine": "CHEMBL1024",
+   "name": "IFOSFAMIDE",
+   "moonlight_year": 1987,
+   "moonlight_region": "US",
+   "chembl_year": 1988,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019763"
+  },
+  {
+   "medicine": "CHEMBL103",
+   "name": "PROGESTERONE",
+   "moonlight_year": 1974,
+   "moonlight_region": "US",
+   "chembl_year": 1976,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009238"
+  },
+  {
+   "medicine": "CHEMBL1043",
+   "name": "DAPSONE",
+   "moonlight_year": 2005,
+   "moonlight_region": "US",
+   "chembl_year": 1979,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021794"
+  },
+  {
+   "medicine": "CHEMBL107",
+   "name": "COLCHICINE",
+   "moonlight_year": 2009,
+   "moonlight_region": "US",
+   "chembl_year": 1961,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022352"
+  },
+  {
+   "medicine": "CHEMBL1077",
+   "name": "BROMFENAC",
+   "moonlight_year": 2005,
+   "moonlight_region": "US",
+   "chembl_year": 1997,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021664"
+  },
+  {
+   "medicine": "CHEMBL1095930",
+   "name": "CEFUROXIME AXETIL",
+   "moonlight_year": 1983,
+   "moonlight_region": "US",
+   "chembl_year": 1987,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050558"
+  },
+  {
+   "medicine": "CHEMBL1102",
+   "name": "GLUTETHIMIDE",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": 1976,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009519"
+  },
+  {
+   "medicine": "CHEMBL113",
+   "name": "CAFFEINE",
+   "moonlight_year": 1999,
+   "moonlight_region": "US",
+   "chembl_year": 1948,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020793"
+  },
+  {
+   "medicine": "CHEMBL1161681",
+   "name": "NITROUS ACID",
+   "moonlight_year": 2012,
+   "moonlight_region": "US",
+   "chembl_year": 2011,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203922"
+  },
+  {
+   "medicine": "CHEMBL1165268",
+   "name": "IODIPAMIDE",
+   "moonlight_year": 1954,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009321"
+  },
+  {
+   "medicine": "CHEMBL1187833",
+   "name": "UMECLIDINIUM",
+   "moonlight_year": 2014,
+   "moonlight_region": "US",
+   "chembl_year": 2013,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=205382"
+  },
+  {
+   "medicine": "CHEMBL1200370",
+   "name": "BENZOYL PEROXIDE",
+   "moonlight_year": 2022,
+   "moonlight_region": "US",
+   "chembl_year": 1984,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=214510"
+  },
+  {
+   "medicine": "CHEMBL1200376",
+   "name": "BETAMETHASONE BENZOATE",
+   "moonlight_year": 1961,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657"
+  },
+  {
+   "medicine": "CHEMBL1200384",
+   "name": "BETAMETHASONE DIPROPIONATE",
+   "moonlight_year": 1961,
+   "moonlight_region": "US",
+   "chembl_year": 1975,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657"
+  },
+  {
+   "medicine": "CHEMBL1200430",
+   "name": "ESTRADIOL ACETATE",
+   "moonlight_year": 1954,
+   "moonlight_region": "US",
+   "chembl_year": 2003,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009402"
+  },
+  {
+   "medicine": "CHEMBL1200538",
+   "name": "BETAMETHASONE ACETATE",
+   "moonlight_year": 1961,
+   "moonlight_region": "US",
+   "chembl_year": 1965,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657"
+  },
+  {
+   "medicine": "CHEMBL1200574",
+   "name": "SODIUM CHLORIDE",
+   "moonlight_year": 1970,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016733"
+  },
+  {
+   "medicine": "CHEMBL1200627",
+   "name": "PROPIOLACTONE",
+   "moonlight_year": 1959,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011657"
+  },
+  {
+   "medicine": "CHEMBL1200668",
+   "name": "CALCIUM CHLORIDE",
+   "moonlight_year": 2000,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021117"
+  },
+  {
+   "medicine": "CHEMBL1200770",
+   "name": "IOCETAMIC ACID",
+   "moonlight_year": 1973,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017129"
+  },
+  {
+   "medicine": "CHEMBL1200790",
+   "name": "METHYPRYLON",
+   "moonlight_year": 1955,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009660"
+  },
+  {
+   "medicine": "CHEMBL1200800",
+   "name": "CALCIUM ACETATE",
+   "moonlight_year": 1990,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019976"
+  },
+  {
+   "medicine": "CHEMBL1200802",
+   "name": "TALBUTAL",
+   "moonlight_year": 1954,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009410"
+  },
+  {
+   "medicine": "CHEMBL1200854",
+   "name": "FLUPHENAZINE DECANOATE",
+   "moonlight_year": 1959,
+   "moonlight_region": "US",
+   "chembl_year": 1972,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012034"
+  },
+  {
+   "medicine": "CHEMBL1200928",
+   "name": "ZINC ACETATE ANHYDROUS",
+   "moonlight_year": 1997,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020458"
+  },
+  {
+   "medicine": "CHEMBL1200931",
+   "name": "TECHNETIUM TC 99M MEDRONATE",
+   "moonlight_year": 1977,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017972"
+  },
+  {
+   "medicine": "CHEMBL1200953",
+   "name": "HYDROCORTISONE PROBUTATE",
+   "moonlight_year": 1951,
+   "moonlight_region": "US",
+   "chembl_year": 1997,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228"
+  },
+  {
+   "medicine": "CHEMBL1200986",
+   "name": "HALOPERIDOL DECANOATE",
+   "moonlight_year": 1967,
+   "moonlight_region": "US",
+   "chembl_year": 1986,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=015921"
+  },
+  {
+   "medicine": "CHEMBL1201012",
+   "name": "FLURANDRENOLIDE",
+   "moonlight_year": 1963,
+   "moonlight_region": "US",
+   "chembl_year": 1965,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=013790"
+  },
+  {
+   "medicine": "CHEMBL1201058",
+   "name": "POTASSIUM ACETATE",
+   "moonlight_year": 1984,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018896"
+  },
+  {
+   "medicine": "CHEMBL1201096",
+   "name": "KRYPTON KR 81M",
+   "moonlight_year": 1980,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018088"
+  },
+  {
+   "medicine": "CHEMBL1201101",
+   "name": "TESTOSTERONE CYPIONATE",
+   "moonlight_year": 1953,
+   "moonlight_region": "US",
+   "chembl_year": 1978,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009165"
+  },
+  {
+   "medicine": "CHEMBL1201165",
+   "name": "QUINESTROL",
+   "moonlight_year": 1996,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016768"
+  },
+  {
+   "medicine": "CHEMBL1201207",
+   "name": "BETAMETHASONE PHOSPHORIC ACID",
+   "moonlight_year": 1961,
+   "moonlight_region": "US",
+   "chembl_year": 1965,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657"
+  },
+  {
+   "medicine": "CHEMBL1201227",
+   "name": "CYCRIMINE",
+   "moonlight_year": 1953,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008951"
+  },
+  {
+   "medicine": "CHEMBL1201231",
+   "name": "PREDNISOLONE PHOSPHORIC ACID",
+   "moonlight_year": 1955,
+   "moonlight_region": "US",
+   "chembl_year": 1973,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010255"
+  },
+  {
+   "medicine": "CHEMBL1201236",
+   "name": "CARBIDOPA ANHYDROUS",
+   "moonlight_year": 1977,
+   "moonlight_region": "US",
+   "chembl_year": 1975,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017830"
+  },
+  {
+   "medicine": "CHEMBL1201239",
+   "name": "IODAMIDE",
+   "moonlight_year": 1978,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017902"
+  },
+  {
+   "medicine": "CHEMBL1201260",
+   "name": "BETHANIDINE",
+   "moonlight_year": 1981,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017675"
+  },
+  {
+   "medicine": "CHEMBL1201265",
+   "name": "METHYLPREDNISOLONE HEMISUCCINATE",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": 1959,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011153"
+  },
+  {
+   "medicine": "CHEMBL1201271",
+   "name": "BUCLIZINE",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010911"
+  },
+  {
+   "medicine": "CHEMBL1201281",
+   "name": "CHLORAMPHENICOL SUCCINIC ACID",
+   "moonlight_year": 1951,
+   "moonlight_region": "US",
+   "chembl_year": 1959,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050143"
+  },
+  {
+   "medicine": "CHEMBL1201289",
+   "name": "CLINDAMYCIN PALMITATE",
+   "moonlight_year": 1970,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050162"
+  },
+  {
+   "medicine": "CHEMBL1201302",
+   "name": "DEXAMETHASONE PHOSPHORIC ACID",
+   "moonlight_year": 1958,
+   "moonlight_region": "US",
+   "chembl_year": 1959,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011664"
+  },
+  {
+   "medicine": "CHEMBL1201325",
+   "name": "HEXOCYCLIUM",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010599"
+  },
+  {
+   "medicine": "CHEMBL1201329",
+   "name": "TRIMETHAPHAN",
+   "moonlight_year": 1954,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008983"
+  },
+  {
+   "medicine": "CHEMBL1201348",
+   "name": "MENADIOL DIPHOSPHORIC ACID",
+   "moonlight_year": 1941,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=003718"
+  },
+  {
+   "medicine": "CHEMBL1201361",
+   "name": "ALCLOMETASONE",
+   "moonlight_year": 1982,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018702"
+  },
+  {
+   "medicine": "CHEMBL1201362",
+   "name": "CLOBETASOL",
+   "moonlight_year": 1985,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019322"
+  },
+  {
+   "medicine": "CHEMBL1201396",
+   "name": "FLUTICASONE",
+   "moonlight_year": 1990,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019957"
+  },
+  {
+   "medicine": "CHEMBL1201420",
+   "name": "UROKINASE",
+   "moonlight_year": 1978,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021846"
+  },
+  {
+   "medicine": "CHEMBL1201451",
+   "name": "ALBUMIN HUMAN",
+   "moonlight_year": 1942,
+   "moonlight_region": "US",
+   "chembl_year": 1997,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=101138"
+  },
+  {
+   "medicine": "CHEMBL1201471",
+   "name": "HYDROXYPROPYL CELLULOSE",
+   "moonlight_year": 1981,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018771"
+  },
+  {
+   "medicine": "CHEMBL1201479",
+   "name": "POLYETHYLENE GLYCOL 3350",
+   "moonlight_year": 1999,
+   "moonlight_region": "US",
+   "chembl_year": 1984,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020698"
+  },
+  {
+   "medicine": "CHEMBL1201485",
+   "name": "SOYBEAN OIL",
+   "moonlight_year": 1975,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017643"
+  },
+  {
+   "medicine": "CHEMBL1201498",
+   "name": "AMINO ACIDS",
+   "moonlight_year": 1971,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016822"
+  },
+  {
+   "medicine": "CHEMBL1201506",
+   "name": "GEMTUZUMAB OZOGAMICIN",
+   "moonlight_year": 2017,
+   "moonlight_region": "US",
+   "chembl_year": 2000,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761060"
+  },
+  {
+   "medicine": "CHEMBL1201513",
+   "name": "HEPARIN CALCIUM",
+   "moonlight_year": 1939,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=000552"
+  },
+  {
+   "medicine": "CHEMBL1201529",
+   "name": "TECHNETIUM TC 99M SULFUR COLLOID",
+   "moonlight_year": 1974,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016923"
+  },
+  {
+   "medicine": "CHEMBL1201544",
+   "name": "IRON DEXTRAN",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010787"
+  },
+  {
+   "medicine": "CHEMBL1201557",
+   "name": "INTERFERON ALFACON-1",
+   "moonlight_year": 1999,
+   "moonlight_region": "EU",
+   "chembl_year": 1997,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/infergen"
+  },
+  {
+   "medicine": "CHEMBL1201584",
+   "name": "ABCIXIMAB",
+   "moonlight_year": 1994,
+   "moonlight_region": "US",
+   "chembl_year": 1993,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=103575"
+  },
+  {
+   "medicine": "CHEMBL1201593",
+   "name": "ALTEPLASE",
+   "moonlight_year": 1987,
+   "moonlight_region": "US",
+   "chembl_year": 1996,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=103172"
+  },
+  {
+   "medicine": "CHEMBL1201605",
+   "name": "DACLIZUMAB",
+   "moonlight_year": 1999,
+   "moonlight_region": "EU",
+   "chembl_year": 1997,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zenapax"
+  },
+  {
+   "medicine": "CHEMBL1201606",
+   "name": "IBRITUMOMAB TIUXETAN",
+   "moonlight_year": 2002,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125019"
+  },
+  {
+   "medicine": "CHEMBL1201621",
+   "name": "SOMATROPIN",
+   "moonlight_year": 1986,
+   "moonlight_region": "US",
+   "chembl_year": 1976,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019640"
+  },
+  {
+   "medicine": "CHEMBL1201660",
+   "name": "SAFFLOWER OIL",
+   "moonlight_year": 1979,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018203"
+  },
+  {
+   "medicine": "CHEMBL1201688",
+   "name": "FOMIVIRSEN",
+   "moonlight_year": 1998,
+   "moonlight_region": "US",
+   "chembl_year": 1999,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020961"
+  },
+  {
+   "medicine": "CHEMBL1201779",
+   "name": "BENZYLPENICILLOYL POLYLYSINE",
+   "moonlight_year": 1974,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050114"
+  },
+  {
+   "medicine": "CHEMBL1201794",
+   "name": "RIBOFLAVIN 5'-PHOSPHATE",
+   "moonlight_year": 2016,
+   "moonlight_region": "US",
+   "chembl_year": 1985,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203324"
+  },
+  {
+   "medicine": "CHEMBL1201821",
+   "name": "PALIFERMIN",
+   "moonlight_year": 2004,
+   "moonlight_region": "US",
+   "chembl_year": 2005,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125103"
+  },
+  {
+   "medicine": "CHEMBL1201823",
+   "name": "ABATACEPT",
+   "moonlight_year": 2005,
+   "moonlight_region": "US",
+   "chembl_year": 2006,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125118"
+  },
+  {
+   "medicine": "CHEMBL1215",
+   "name": "PHENYLEPHRINE",
+   "moonlight_year": 2012,
+   "moonlight_region": "US",
+   "chembl_year": 1952,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203826"
+  },
+  {
+   "medicine": "CHEMBL1222250",
+   "name": "DEXTROSE",
+   "moonlight_year": 1971,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016694"
+  },
+  {
+   "medicine": "CHEMBL1230314",
+   "name": "ESTETROL ANHYDROUS",
+   "moonlight_year": 2026,
+   "moonlight_region": "EU",
+   "chembl_year": 2021,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/fylrevy"
+  },
+  {
+   "medicine": "CHEMBL1234579",
+   "name": "NITROUS OXIDE",
+   "moonlight_year": 2013,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=205704"
+  },
+  {
+   "medicine": "CHEMBL1235452",
+   "name": "SULFUR",
+   "moonlight_year": 1940,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=002918"
+  },
+  {
+   "medicine": "CHEMBL1237022",
+   "name": "TOCILIZUMAB",
+   "moonlight_year": 2009,
+   "moonlight_region": "EU",
+   "chembl_year": 2005,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/roactemra"
+  },
+  {
+   "medicine": "CHEMBL1237024",
+   "name": "SIPULEUCEL-T",
+   "moonlight_year": 2010,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125197"
+  },
+  {
+   "medicine": "CHEMBL1255653",
+   "name": "SEPIAPTERIN",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219666"
+  },
+  {
+   "medicine": "CHEMBL1257051",
+   "name": "TEDIZOLID",
+   "moonlight_year": 2014,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=205435"
+  },
+  {
+   "medicine": "CHEMBL1289",
+   "name": "HALOPROGIN",
+   "moonlight_year": 1971,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016942"
+  },
+  {
+   "medicine": "CHEMBL135",
+   "name": "ESTRADIOL",
+   "moonlight_year": 1954,
+   "moonlight_region": "US",
+   "chembl_year": 1975,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009402"
+  },
+  {
+   "medicine": "CHEMBL1353",
+   "name": "SODIUM BICARBONATE",
+   "moonlight_year": 1986,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019443"
+  },
+  {
+   "medicine": "CHEMBL1354",
+   "name": "SODIUM ACETATE",
+   "moonlight_year": 1983,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018893"
+  },
+  {
+   "medicine": "CHEMBL1357",
+   "name": "SODIUM LACTATE",
+   "moonlight_year": 1971,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016692"
+  },
+  {
+   "medicine": "CHEMBL1364144",
+   "name": "METHYLPREDNISOLONE ACETATE",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": 1959,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011153"
+  },
+  {
+   "medicine": "CHEMBL1389",
+   "name": "LEVONORGESTREL",
+   "moonlight_year": 1990,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019897"
+  },
+  {
+   "medicine": "CHEMBL1410",
+   "name": "NONOXYNOL 9",
+   "moonlight_year": 1963,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=014349"
+  },
+  {
+   "medicine": "CHEMBL1457",
+   "name": "HYDROCODONE",
+   "moonlight_year": 2013,
+   "moonlight_region": "US",
+   "chembl_year": 1943,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202880"
+  },
+  {
+   "medicine": "CHEMBL1497",
+   "name": "BETAMETHASONE VALERATE",
+   "moonlight_year": 1961,
+   "moonlight_region": "US",
+   "chembl_year": 1967,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657"
+  },
+  {
+   "medicine": "CHEMBL1499",
+   "name": "CORTISONE",
+   "moonlight_year": 1950,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=007110"
+  },
+  {
+   "medicine": "CHEMBL1504",
+   "name": "TRIAMCINOLONE ACETONIDE",
+   "moonlight_year": 1958,
+   "moonlight_region": "US",
+   "chembl_year": 1960,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011601"
+  },
+  {
+   "medicine": "CHEMBL1509",
+   "name": "DROSPIRENONE",
+   "moonlight_year": 2019,
+   "moonlight_region": "US",
+   "chembl_year": 2001,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211367"
+  },
+  {
+   "medicine": "CHEMBL1511",
+   "name": "ESTRADIOL VALERATE",
+   "moonlight_year": 1954,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009402"
+  },
+  {
+   "medicine": "CHEMBL1516",
+   "name": "OLMESARTAN",
+   "moonlight_year": 2002,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021286"
+  },
+  {
+   "medicine": "CHEMBL1531",
+   "name": "ETONOGESTREL",
+   "moonlight_year": 2006,
+   "moonlight_region": "US",
+   "chembl_year": 2001,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021529"
+  },
+  {
+   "medicine": "CHEMBL1550",
+   "name": "PHYTONADIONE",
+   "moonlight_year": 1955,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010104"
+  },
+  {
+   "medicine": "CHEMBL1568",
+   "name": "FLUDARABINE",
+   "moonlight_year": 1991,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020038"
+  },
+  {
+   "medicine": "CHEMBL1575",
+   "name": "ESTRAMUSTINE",
+   "moonlight_year": 1981,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018045"
+  },
+  {
+   "medicine": "CHEMBL1576",
+   "name": "ETHINAMATE",
+   "moonlight_year": 1955,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009750"
+  },
+  {
+   "medicine": "CHEMBL1579",
+   "name": "PARAMETHASONE",
+   "moonlight_year": 1961,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012772"
+  },
+  {
+   "medicine": "CHEMBL1586",
+   "name": "BECLOMETHASONE",
+   "moonlight_year": 1976,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017573"
+  },
+  {
+   "medicine": "CHEMBL1590",
+   "name": "PSEUDOEPHEDRINE",
+   "moonlight_year": 1975,
+   "moonlight_region": "US",
+   "chembl_year": 1963,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017603"
+  },
+  {
+   "medicine": "CHEMBL1615487",
+   "name": "IODOXAMIC ACID",
+   "moonlight_year": 1981,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018076"
+  },
+  {
+   "medicine": "CHEMBL1622",
+   "name": "FOLIC ACID",
+   "moonlight_year": 1947,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006135"
+  },
+  {
+   "medicine": "CHEMBL1624",
+   "name": "LEVOTHYROXINE",
+   "moonlight_year": 2000,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021210"
+  },
+  {
+   "medicine": "CHEMBL1644695",
+   "name": "SODIUM IODIDE",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": 1976,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010929"
+  },
+  {
+   "medicine": "CHEMBL1682",
+   "name": "SORBITOL",
+   "moonlight_year": 1978,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016741"
+  },
+  {
+   "medicine": "CHEMBL1683",
+   "name": "HYDROCORTISONE BUTYRATE",
+   "moonlight_year": 1951,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228"
+  },
+  {
+   "medicine": "CHEMBL1697785",
+   "name": "BETAMETHASONE BUTYRATE PROPIONATE",
+   "moonlight_year": 1961,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657"
+  },
+  {
+   "medicine": "CHEMBL1743073",
+   "name": "SOTATERCEPT",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761363"
+  },
+  {
+   "medicine": "CHEMBL1751",
+   "name": "DIGOXIN",
+   "moonlight_year": 1954,
+   "moonlight_region": "US",
+   "chembl_year": 1975,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009330"
+  },
+  {
+   "medicine": "CHEMBL1796998",
+   "name": "SULFUR HEXAFLUORIDE",
+   "moonlight_year": 2014,
+   "moonlight_region": "US",
+   "chembl_year": 2001,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203684"
+  },
+  {
+   "medicine": "CHEMBL1800159",
+   "name": "RELUGOLIX",
+   "moonlight_year": 2020,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=214621"
+  },
+  {
+   "medicine": "CHEMBL1863513",
+   "name": "INGENOL MEBUTATE",
+   "moonlight_year": 2012,
+   "moonlight_region": "US",
+   "chembl_year": 2010,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202833"
+  },
+  {
+   "medicine": "CHEMBL196",
+   "name": "ASCORBIC ACID",
+   "moonlight_year": 2017,
+   "moonlight_region": "US",
+   "chembl_year": 1985,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209112"
+  },
+  {
+   "medicine": "CHEMBL1963681",
+   "name": "AVANAFIL",
+   "moonlight_year": 2012,
+   "moonlight_region": "US",
+   "chembl_year": 2011,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202276"
+  },
+  {
+   "medicine": "CHEMBL2021423",
+   "name": "MAGNESIUM SULFATE ANHYDROUS",
+   "moonlight_year": 1986,
+   "moonlight_region": "US",
+   "chembl_year": 1981,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019316"
+  },
+  {
+   "medicine": "CHEMBL204656",
+   "name": "ELVITEGRAVIR",
+   "moonlight_year": 2013,
+   "moonlight_region": "EU",
+   "chembl_year": 2012,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vitekta"
+  },
+  {
+   "medicine": "CHEMBL2048484",
+   "name": "CANAGLIFLOZIN ANHYDROUS",
+   "moonlight_year": 2013,
+   "moonlight_region": "US",
+   "chembl_year": 2011,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204042"
+  },
+  {
+   "medicine": "CHEMBL2079130",
+   "name": "VONOPRAZAN",
+   "moonlight_year": 2023,
+   "moonlight_region": "US",
+   "chembl_year": 2022,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215151"
+  },
+  {
+   "medicine": "CHEMBL20835",
+   "name": "ACECLIDINE",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=218585"
+  },
+  {
+   "medicine": "CHEMBL2095208",
+   "name": "COBICISTAT",
+   "moonlight_year": 2013,
+   "moonlight_region": "EU",
+   "chembl_year": 2012,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/tybost"
+  },
+  {
+   "medicine": "CHEMBL2095222",
+   "name": "OCRIPLASMIN",
+   "moonlight_year": 2012,
+   "moonlight_region": "US",
+   "chembl_year": 2010,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125422"
+  },
+  {
+   "medicine": "CHEMBL2096634",
+   "name": "SODIUM CHROMATE CR 51",
+   "moonlight_year": 1971,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016708"
+  },
+  {
+   "medicine": "CHEMBL2096656",
+   "name": "TECHNETIUM TC 99M PENTETATE",
+   "moonlight_year": 1974,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017264"
+  },
+  {
+   "medicine": "CHEMBL2097081",
+   "name": "NITROPRUSSIDE",
+   "moonlight_year": 1974,
+   "moonlight_region": "US",
+   "chembl_year": 1981,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017546"
+  },
+  {
+   "medicine": "CHEMBL21",
+   "name": "SULFANILAMIDE",
+   "moonlight_year": 1965,
+   "moonlight_region": "US",
+   "chembl_year": 1985,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006530"
+  },
+  {
+   "medicine": "CHEMBL2103737",
+   "name": "HYDROXOCOBALAMIN",
+   "moonlight_year": 2006,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022041"
+  },
+  {
+   "medicine": "CHEMBL2103846",
+   "name": "ULIPRISTAL",
+   "moonlight_year": 2009,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/ellaone"
+  },
+  {
+   "medicine": "CHEMBL2103873",
+   "name": "MACITENTAN",
+   "moonlight_year": 2013,
+   "moonlight_region": "US",
+   "chembl_year": 2010,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204410"
+  },
+  {
+   "medicine": "CHEMBL2104906",
+   "name": "NANDROLONE CYCLOTATE",
+   "moonlight_year": 1959,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011891"
+  },
+  {
+   "medicine": "CHEMBL2107360",
+   "name": "PALIPERIDONE PALMITATE",
+   "moonlight_year": 2006,
+   "moonlight_region": "US",
+   "chembl_year": 2009,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021999"
+  },
+  {
+   "medicine": "CHEMBL2107486",
+   "name": "TEBIPENEM PIVOXIL",
+   "moonlight_year": 2026,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215960"
+  },
+  {
+   "medicine": "CHEMBL2107797",
+   "name": "NORGESTREL",
+   "moonlight_year": 1973,
+   "moonlight_region": "US",
+   "chembl_year": 1968,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017031"
+  },
+  {
+   "medicine": "CHEMBL2107825",
+   "name": "TENOFOVIR ALAFENAMIDE",
+   "moonlight_year": 2016,
+   "moonlight_region": "US",
+   "chembl_year": 2015,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=208464"
+  },
+  {
+   "medicine": "CHEMBL2107826",
+   "name": "VIBEGRON",
+   "moonlight_year": 2020,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=213006"
+  },
+  {
+   "medicine": "CHEMBL2107856",
+   "name": "IMETELSTAT",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=217779"
+  },
+  {
+   "medicine": "CHEMBL2107875",
+   "name": "PATIROMER",
+   "moonlight_year": 2015,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=205739"
+  },
+  {
+   "medicine": "CHEMBL2107909",
+   "name": "RABIES VACCINE",
+   "moonlight_year": 1997,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=103334"
+  },
+  {
+   "medicine": "CHEMBL2108175",
+   "name": "HUMAN COAGULATION FACTOR VIII",
+   "moonlight_year": 1974,
+   "moonlight_region": "US",
+   "chembl_year": 2013,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=101130"
+  },
+  {
+   "medicine": "CHEMBL2108396",
+   "name": "DEFIBROTIDE",
+   "moonlight_year": 2013,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/defitelio"
+  },
+  {
+   "medicine": "CHEMBL2108574",
+   "name": "ANTITHROMBIN III HUMAN",
+   "moonlight_year": 1991,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=103196"
+  },
+  {
+   "medicine": "CHEMBL2108709",
+   "name": "COLLAGENASE CLOSTRIDIUM HISTOLYTICUM",
+   "moonlight_year": 1965,
+   "moonlight_region": "US",
+   "chembl_year": 2010,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=101995"
+  },
+  {
+   "medicine": "CHEMBL2108738",
+   "name": "NIVOLUMAB",
+   "moonlight_year": 2014,
+   "moonlight_region": "US",
+   "chembl_year": 2015,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125554"
+  },
+  {
+   "medicine": "CHEMBL2108822",
+   "name": "TYPHOID VI POLYSACCHARIDE VACCINE",
+   "moonlight_year": 2000,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=103936"
+  },
+  {
+   "medicine": "CHEMBL2108905",
+   "name": "BCG VACCINE",
+   "moonlight_year": 1989,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=103050"
+  },
+  {
+   "medicine": "CHEMBL2108931",
+   "name": "CRISANTASPASE",
+   "moonlight_year": 2021,
+   "moonlight_region": "US",
+   "chembl_year": 2023,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761179"
+  },
+  {
+   "medicine": "CHEMBL2108989",
+   "name": "ASPARAGINASE",
+   "moonlight_year": 1978,
+   "moonlight_region": "US",
+   "chembl_year": 1994,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=101063"
+  },
+  {
+   "medicine": "CHEMBL2109042",
+   "name": "INFLUENZA VIRUS VACCINE",
+   "moonlight_year": 1998,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=103837"
+  },
+  {
+   "medicine": "CHEMBL2109072",
+   "name": "FIBRINOGEN, HUMAN",
+   "moonlight_year": 1947,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.govinfo.gov/content/pkg/FR-1978-01-06/pdf/FR-1978-01-06.pdf"
+  },
+  {
+   "medicine": "CHEMBL2109201",
+   "name": "MUMPS VIRUS VACCINE LIVE",
+   "moonlight_year": 1967,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=101072"
+  },
+  {
+   "medicine": "CHEMBL2109427",
+   "name": "ZOLBETUXIMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761365"
+  },
+  {
+   "medicine": "CHEMBL2109636",
+   "name": "VILOBELIMAB",
+   "moonlight_year": 2025,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/gohibic"
+  },
+  {
+   "medicine": "CHEMBL2141296",
+   "name": "IXAZOMIB",
+   "moonlight_year": 2015,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=208462"
+  },
+  {
+   "medicine": "CHEMBL22",
+   "name": "TRIMETHOPRIM",
+   "moonlight_year": 1980,
+   "moonlight_region": "US",
+   "chembl_year": 1973,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017943"
+  },
+  {
+   "medicine": "CHEMBL2403238",
+   "name": "CABOTEGRAVIR",
+   "moonlight_year": 2020,
+   "moonlight_region": "EU",
+   "chembl_year": 2021,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vocabria"
+  },
+  {
+   "medicine": "CHEMBL243712",
+   "name": "AMISULPRIDE",
+   "moonlight_year": 2020,
+   "moonlight_region": "US",
+   "chembl_year": 1986,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209510"
+  },
+  {
+   "medicine": "CHEMBL25",
+   "name": "ASPIRIN",
+   "moonlight_year": 1965,
+   "moonlight_region": "US",
+   "chembl_year": 1950,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016030"
+  },
+  {
+   "medicine": "CHEMBL254328",
+   "name": "ABIRATERONE",
+   "moonlight_year": 2011,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202379"
+  },
+  {
+   "medicine": "CHEMBL262777",
+   "name": "VANCOMYCIN",
+   "moonlight_year": 1986,
+   "moonlight_region": "US",
+   "chembl_year": 1964,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050606"
+  },
+  {
+   "medicine": "CHEMBL267345",
+   "name": "AMPHOTERICIN B",
+   "moonlight_year": 1965,
+   "moonlight_region": "US",
+   "chembl_year": 1964,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050313"
+  },
+  {
+   "medicine": "CHEMBL29",
+   "name": "PENICILLIN G",
+   "moonlight_year": 1951,
+   "moonlight_region": "US",
+   "chembl_year": 1947,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050126"
+  },
+  {
+   "medicine": "CHEMBL3039520",
+   "name": "LASMIDITAN",
+   "moonlight_year": 2019,
+   "moonlight_region": "US",
+   "chembl_year": 2020,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211280"
+  },
+  {
+   "medicine": "CHEMBL31",
+   "name": "GATIFLOXACIN",
+   "moonlight_year": 2003,
+   "moonlight_region": "US",
+   "chembl_year": 1999,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021493"
+  },
+  {
+   "medicine": "CHEMBL3137312",
+   "name": "DASABUVIR",
+   "moonlight_year": 2015,
+   "moonlight_region": "EU",
+   "chembl_year": 2014,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/exviera"
+  },
+  {
+   "medicine": "CHEMBL315985",
+   "name": "ESLICARBAZEPINE",
+   "moonlight_year": 2009,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/exalief"
+  },
+  {
+   "medicine": "CHEMBL3184512",
+   "name": "CLINDAMYCIN PHOSPHATE",
+   "moonlight_year": 1970,
+   "moonlight_region": "US",
+   "chembl_year": 1972,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050162"
+  },
+  {
+   "medicine": "CHEMBL325041",
+   "name": "BORTEZOMIB",
+   "moonlight_year": 2003,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021602"
+  },
+  {
+   "medicine": "CHEMBL3301572",
+   "name": "NUSINERSEN",
+   "moonlight_year": 2016,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209531"
+  },
+  {
+   "medicine": "CHEMBL3301574",
+   "name": "TISAGENLECLEUCEL",
+   "moonlight_year": 2017,
+   "moonlight_region": "US",
+   "chembl_year": 2018,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125646"
+  },
+  {
+   "medicine": "CHEMBL3301800",
+   "name": "CEFPROZIL",
+   "moonlight_year": 1991,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050664"
+  },
+  {
+   "medicine": "CHEMBL3317856",
+   "name": "GEPOTIDACIN",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=218230"
+  },
+  {
+   "medicine": "CHEMBL3544994",
+   "name": "VOLANESORSEN",
+   "moonlight_year": 2019,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/waylivra"
+  },
+  {
+   "medicine": "CHEMBL3545367",
+   "name": "LEMBOREXANT",
+   "moonlight_year": 2019,
+   "moonlight_region": "US",
+   "chembl_year": 2020,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=212028"
+  },
+  {
+   "medicine": "CHEMBL3702854",
+   "name": "RILZABRUTINIB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219685"
+  },
+  {
+   "medicine": "CHEMBL3707275",
+   "name": "VORETIGENE NEPARVOVEC",
+   "moonlight_year": 2017,
+   "moonlight_region": "US",
+   "chembl_year": 2018,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125610"
+  },
+  {
+   "medicine": "CHEMBL3707310",
+   "name": "LOTILANER",
+   "moonlight_year": 2023,
+   "moonlight_region": "US",
+   "chembl_year": 2017,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=217603"
+  },
+  {
+   "medicine": "CHEMBL3707312",
+   "name": "ETRIPAMIL",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=218571"
+  },
+  {
+   "medicine": "CHEMBL3707322",
+   "name": "LETIBOTULINUMTOXINA",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761225"
+  },
+  {
+   "medicine": "CHEMBL386630",
+   "name": "TESTOSTERONE",
+   "moonlight_year": 1953,
+   "moonlight_region": "US",
+   "chembl_year": 1972,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009165"
+  },
+  {
+   "medicine": "CHEMBL389621",
+   "name": "HYDROCORTISONE",
+   "moonlight_year": 1951,
+   "moonlight_region": "US",
+   "chembl_year": 1952,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228"
+  },
+  {
+   "medicine": "CHEMBL3900409",
+   "name": "BRENSOCATIB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=217673"
+  },
+  {
+   "medicine": "CHEMBL3989751",
+   "name": "NEOMYCIN",
+   "moonlight_year": 2009,
+   "moonlight_region": "US",
+   "chembl_year": 1957,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050285"
+  },
+  {
+   "medicine": "CHEMBL3989949",
+   "name": "CENOBAMATE",
+   "moonlight_year": 2019,
+   "moonlight_region": "US",
+   "chembl_year": 2020,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=212839"
+  },
+  {
+   "medicine": "CHEMBL3989987",
+   "name": "PATISIRAN",
+   "moonlight_year": 2018,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=210922"
+  },
+  {
+   "medicine": "CHEMBL3989989",
+   "name": "AXICABTAGENE CILOLEUCEL",
+   "moonlight_year": 2017,
+   "moonlight_region": "US",
+   "chembl_year": 2018,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125643"
+  },
+  {
+   "medicine": "CHEMBL3990033",
+   "name": "INCLISIRAN",
+   "moonlight_year": 2020,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/leqvio"
+  },
+  {
+   "medicine": "CHEMBL3990039",
+   "name": "MARSTACIMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761369"
+  },
+  {
+   "medicine": "CHEMBL405",
+   "name": "AMPHETAMINE",
+   "moonlight_year": 2016,
+   "moonlight_region": "US",
+   "chembl_year": 1955,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204326"
+  },
+  {
+   "medicine": "CHEMBL408350",
+   "name": "EDOTREOTIDE",
+   "moonlight_year": 2016,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/somakit-toc"
+  },
+  {
+   "medicine": "CHEMBL409153",
+   "name": "ISAVUCONAZOLE",
+   "moonlight_year": 2015,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/cresemba"
+  },
+  {
+   "medicine": "CHEMBL41632",
+   "name": "TIRATRICOL",
+   "moonlight_year": 2025,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/emcitate"
+  },
+  {
+   "medicine": "CHEMBL4297236",
+   "name": "LISOCABTAGENE MARALEUCEL",
+   "moonlight_year": 2021,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125714"
+  },
+  {
+   "medicine": "CHEMBL4297240",
+   "name": "ONASEMNOGENE ABEPARVOVEC",
+   "moonlight_year": 2019,
+   "moonlight_region": "US",
+   "chembl_year": 2020,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125694"
+  },
+  {
+   "medicine": "CHEMBL4297245",
+   "name": "DONANEMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761248"
+  },
+  {
+   "medicine": "CHEMBL4297310",
+   "name": "DORDAVIPRONE",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219876"
+  },
+  {
+   "medicine": "CHEMBL4297507",
+   "name": "DELGOCITINIB",
+   "moonlight_year": 2024,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/anzupgo"
+  },
+  {
+   "medicine": "CHEMBL4297711",
+   "name": "BULEVIRTIDE",
+   "moonlight_year": 2020,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/hepcludex"
+  },
+  {
+   "medicine": "CHEMBL4297729",
+   "name": "COSIBELIMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761297"
+  },
+  {
+   "medicine": "CHEMBL4297731",
+   "name": "COPPER HISTIDINE",
+   "moonlight_year": 2026,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211241"
+  },
+  {
+   "medicine": "CHEMBL4297741",
+   "name": "DASIGLUCAGON",
+   "moonlight_year": 2021,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=214231"
+  },
+  {
+   "medicine": "CHEMBL4297754",
+   "name": "FITUSIRAN",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219019"
+  },
+  {
+   "medicine": "CHEMBL4297760",
+   "name": "GIVOSIRAN",
+   "moonlight_year": 2019,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=212194"
+  },
+  {
+   "medicine": "CHEMBL4297770",
+   "name": "INOTERSEN",
+   "moonlight_year": 2018,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211172"
+  },
+  {
+   "medicine": "CHEMBL4297779",
+   "name": "LUMASIRAN",
+   "moonlight_year": 2020,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=214103"
+  },
+  {
+   "medicine": "CHEMBL4297794",
+   "name": "NEMOLIZUMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761390"
+  },
+  {
+   "medicine": "CHEMBL4297873",
+   "name": "OCTOCOG ALFA",
+   "moonlight_year": 1992,
+   "moonlight_region": "US",
+   "chembl_year": 2000,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=103375"
+  },
+  {
+   "medicine": "CHEMBL4297939",
+   "name": "DATOPOTAMAB DERUXTECAN",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761394"
+  },
+  {
+   "medicine": "CHEMBL4297945",
+   "name": "EFMOROCTOCOG ALFA",
+   "moonlight_year": 2014,
+   "moonlight_region": "US",
+   "chembl_year": 2015,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125487"
+  },
+  {
+   "medicine": "CHEMBL4297951",
+   "name": "COAGULATION FACTOR X HUMAN",
+   "moonlight_year": 2015,
+   "moonlight_region": "US",
+   "chembl_year": 2016,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125506"
+  },
+  {
+   "medicine": "CHEMBL4297953",
+   "name": "ANTI-INHIBITOR COAGULANT COMPLEX",
+   "moonlight_year": 1979,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=101447"
+  },
+  {
+   "medicine": "CHEMBL4297955",
+   "name": "FOLLITROPIN",
+   "moonlight_year": 1997,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020378"
+  },
+  {
+   "medicine": "CHEMBL4297986",
+   "name": "COAGULATION FACTOR IX HUMAN",
+   "moonlight_year": 1990,
+   "moonlight_region": "US",
+   "chembl_year": 2001,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=103249"
+  },
+  {
+   "medicine": "CHEMBL4298025",
+   "name": "ZENOCUTUZUMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761352"
+  },
+  {
+   "medicine": "CHEMBL4298054",
+   "name": "STEM BROMELAIN",
+   "moonlight_year": 2022,
+   "moonlight_region": "US",
+   "chembl_year": 2012,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761192"
+  },
+  {
+   "medicine": "CHEMBL4298084",
+   "name": "ODRONEXTAMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/ordspono"
+  },
+  {
+   "medicine": "CHEMBL4298207",
+   "name": "ZILUCOPLAN",
+   "moonlight_year": 2023,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=216834"
+  },
+  {
+   "medicine": "CHEMBL4303060",
+   "name": "MELPHALAN FLUFENAMIDE",
+   "moonlight_year": 2022,
+   "moonlight_region": "EU",
+   "chembl_year": 2021,
+   "category": "different year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/pepaxti"
+  },
+  {
+   "medicine": "CHEMBL431770",
+   "name": "ISTRADEFYLLINE",
+   "moonlight_year": 2019,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022075"
+  },
+  {
+   "medicine": "CHEMBL442",
+   "name": "ERGOTAMINE",
+   "moonlight_year": 1960,
+   "moonlight_region": "US",
+   "chembl_year": 1948,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012102"
+  },
+  {
+   "medicine": "CHEMBL443",
+   "name": "SULFAMETHOXAZOLE",
+   "moonlight_year": 1965,
+   "moonlight_region": "US",
+   "chembl_year": 1973,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=013664"
+  },
+  {
+   "medicine": "CHEMBL4483575",
+   "name": "REMIBRUTINIB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=218436"
+  },
+  {
+   "medicine": "CHEMBL451887",
+   "name": "CARFILZOMIB",
+   "moonlight_year": 2012,
+   "moonlight_region": "US",
+   "chembl_year": 2009,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202714"
+  },
+  {
+   "medicine": "CHEMBL453",
+   "name": "SULFISOXAZOLE",
+   "moonlight_year": 1948,
+   "moonlight_region": "US",
+   "chembl_year": 1971,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006525"
+  },
+  {
+   "medicine": "CHEMBL455",
+   "name": "SULFACETAMIDE",
+   "moonlight_year": 1946,
+   "moonlight_region": "US",
+   "chembl_year": 1945,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=005963"
+  },
+  {
+   "medicine": "CHEMBL4594284",
+   "name": "PADELIPORFIN",
+   "moonlight_year": 2017,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/tookad"
+  },
+  {
+   "medicine": "CHEMBL4594310",
+   "name": "NIPOCALIMAB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761430"
+  },
+  {
+   "medicine": "CHEMBL4594316",
+   "name": "CROVALIMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761388"
+  },
+  {
+   "medicine": "CHEMBL4594326",
+   "name": "APITEGROMAB",
+   "moonlight_year": 2026,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761463"
+  },
+  {
+   "medicine": "CHEMBL4594334",
+   "name": "EPLONTERSEN",
+   "moonlight_year": 2023,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=217388"
+  },
+  {
+   "medicine": "CHEMBL4594550",
+   "name": "SERPLULIMAB",
+   "moonlight_year": 2025,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/hetronifly"
+  },
+  {
+   "medicine": "CHEMBL4594584",
+   "name": "ANTIHEMOPHILIC FACTOR, PEGYLATED (MW 20000) HUMAN SEQUENCE RECOMBINANT",
+   "moonlight_year": 2015,
+   "moonlight_region": "US",
+   "chembl_year": 2018,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125566"
+  },
+  {
+   "medicine": "CHEMBL4594603",
+   "name": "LONOCTOCOG ALFA",
+   "moonlight_year": 2016,
+   "moonlight_region": "US",
+   "chembl_year": 2017,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125591"
+  },
+  {
+   "medicine": "CHEMBL4594608",
+   "name": "AXATILIMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761411"
+  },
+  {
+   "medicine": "CHEMBL4594614",
+   "name": "SIBEPRENLIMAB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761434"
+  },
+  {
+   "medicine": "CHEMBL46286",
+   "name": "OMACETAXINE MEPESUCCINATE",
+   "moonlight_year": 2012,
+   "moonlight_region": "US",
+   "chembl_year": 2009,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203585"
+  },
+  {
+   "medicine": "CHEMBL463",
+   "name": "AMINOHIPPURIC ACID",
+   "moonlight_year": 1944,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=005619"
+  },
+  {
+   "medicine": "CHEMBL4650235",
+   "name": "DONIDALORSEN",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219407"
+  },
+  {
+   "medicine": "CHEMBL4650244",
+   "name": "NEDOSIRAN",
+   "moonlight_year": 2023,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215842"
+  },
+  {
+   "medicine": "CHEMBL4650246",
+   "name": "BIRCH TRITERPENES",
+   "moonlight_year": 2023,
+   "moonlight_region": "US",
+   "chembl_year": 2016,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215064"
+  },
+  {
+   "medicine": "CHEMBL4650256",
+   "name": "ZANIDATAMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761416"
+  },
+  {
+   "medicine": "CHEMBL4650299",
+   "name": "HEPARIN",
+   "moonlight_year": 1939,
+   "moonlight_region": "US",
+   "chembl_year": 2023,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=000552"
+  },
+  {
+   "medicine": "CHEMBL4650438",
+   "name": "OLEZARSEN",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=218614"
+  },
+  {
+   "medicine": "CHEMBL4650469",
+   "name": "DEPEMOKIMAB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761458"
+  },
+  {
+   "medicine": "CHEMBL468",
+   "name": "THALIDOMIDE",
+   "moonlight_year": 1998,
+   "moonlight_region": "US",
+   "chembl_year": 1956,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020785"
+  },
+  {
+   "medicine": "CHEMBL4761468",
+   "name": "AUMOLERTINIB",
+   "moonlight_year": 2026,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/aumseqa-0"
+  },
+  {
+   "medicine": "CHEMBL4802157",
+   "name": "ELINZANETANT",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219469"
+  },
+  {
+   "medicine": "CHEMBL4802224",
+   "name": "FERRIC OXYHYDROXIDE",
+   "moonlight_year": 2013,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=205109"
+  },
+  {
+   "medicine": "CHEMBL4847050",
+   "name": "AFICAMTEN",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219083"
+  },
+  {
+   "medicine": "CHEMBL485",
+   "name": "CODEINE",
+   "moonlight_year": 2009,
+   "moonlight_region": "US",
+   "chembl_year": 1952,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022402"
+  },
+  {
+   "medicine": "CHEMBL494753",
+   "name": "ESTRONE SULFURIC ACID",
+   "moonlight_year": 1941,
+   "moonlight_region": "US",
+   "chembl_year": 1977,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=003977"
+  },
+  {
+   "medicine": "CHEMBL505",
+   "name": "CHLORPHENIRAMINE",
+   "moonlight_year": 1949,
+   "moonlight_region": "US",
+   "chembl_year": 1950,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006921"
+  },
+  {
+   "medicine": "CHEMBL507361",
+   "name": "MIRDAMETINIB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219379"
+  },
+  {
+   "medicine": "CHEMBL5095030",
+   "name": "MOTIXAFORTIDE",
+   "moonlight_year": 2023,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=217159"
+  },
+  {
+   "medicine": "CHEMBL5095183",
+   "name": "IMLUNESTRANT",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=218881"
+  },
+  {
+   "medicine": "CHEMBL5095202",
+   "name": "VIMSELTINIB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219304"
+  },
+  {
+   "medicine": "CHEMBL5095248",
+   "name": "SEBETRALSTAT",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219301"
+  },
+  {
+   "medicine": "CHEMBL5095292",
+   "name": "TARLATAMAB",
+   "moonlight_year": 2024,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761344"
+  },
+  {
+   "medicine": "CHEMBL5095373",
+   "name": "LINVOSELTAMAB",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761400"
+  },
+  {
+   "medicine": "CHEMBL5095451",
+   "name": "ETRANACOGENE DEZAPARVOVEC",
+   "moonlight_year": 2022,
+   "moonlight_region": "US",
+   "chembl_year": 2023,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125772"
+  },
+  {
+   "medicine": "CHEMBL517712",
+   "name": "ATROPINE",
+   "moonlight_year": 1973,
+   "moonlight_region": "US",
+   "chembl_year": 1960,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017106"
+  },
+  {
+   "medicine": "CHEMBL5183847",
+   "name": "ENSITRELVIR",
+   "moonlight_year": 2026,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=220442"
+  },
+  {
+   "medicine": "CHEMBL524",
+   "name": "METHOXAMINE",
+   "moonlight_year": 1949,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006772"
+  },
+  {
+   "medicine": "CHEMBL525610",
+   "name": "TERIPARATIDE",
+   "moonlight_year": 1987,
+   "moonlight_region": "US",
+   "chembl_year": 2002,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/opdlisting/oopd/detailedIndex.cfm?cfgridkey=14486"
+  },
+  {
+   "medicine": "CHEMBL5267842",
+   "name": "PALTUSOTINE",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219070"
+  },
+  {
+   "medicine": "CHEMBL5314341",
+   "name": "GLUCAGON",
+   "moonlight_year": 1960,
+   "moonlight_region": "US",
+   "chembl_year": 1998,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012122"
+  },
+  {
+   "medicine": "CHEMBL5314349",
+   "name": "SEVELAMER",
+   "moonlight_year": 1998,
+   "moonlight_region": "US",
+   "chembl_year": 2007,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020926"
+  },
+  {
+   "medicine": "CHEMBL5314544",
+   "name": "TEGOMIL FUMARATE",
+   "moonlight_year": 2025,
+   "moonlight_region": "EU",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/riulvy"
+  },
+  {
+   "medicine": "CHEMBL5315078",
+   "name": "EPTACOG BETA (ACTIVATED)",
+   "moonlight_year": 2020,
+   "moonlight_region": "US",
+   "chembl_year": 2022,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125641"
+  },
+  {
+   "medicine": "CHEMBL5315087",
+   "name": "PROTEIN C CONCENTRATE (HUMAN)",
+   "moonlight_year": 2007,
+   "moonlight_region": "US",
+   "chembl_year": 2001,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=125234"
+  },
+  {
+   "medicine": "CHEMBL5315092",
+   "name": "AUTOLOGOUS CULTURED CHONDROCYTES",
+   "moonlight_year": 1997,
+   "moonlight_region": "US",
+   "chembl_year": 2009,
+   "category": "different year",
+   "moonlight_source": "https://purplebooksearch.fda.gov/advanced-search?query=103661"
+  },
+  {
+   "medicine": "CHEMBL539",
+   "name": "ACETIC ACID",
+   "moonlight_year": 1960,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012179"
+  },
+  {
+   "medicine": "CHEMBL545",
+   "name": "ALCOHOL",
+   "moonlight_year": 2018,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=207987"
+  },
+  {
+   "medicine": "CHEMBL57242",
+   "name": "AZILSARTAN",
+   "moonlight_year": 2011,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=200796"
+  },
+  {
+   "medicine": "CHEMBL573",
+   "name": "NIACIN",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011073"
+  },
+  {
+   "medicine": "CHEMBL582",
+   "name": "ISOPROPYL ALCOHOL",
+   "moonlight_year": 2019,
+   "moonlight_region": "US",
+   "chembl_year": 2000,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=210872"
+  },
+  {
+   "medicine": "CHEMBL592",
+   "name": "LEVORPHANOL",
+   "moonlight_year": 1953,
+   "moonlight_region": "US",
+   "chembl_year": 1991,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008719"
+  },
+  {
+   "medicine": "CHEMBL6068573",
+   "name": "AVACINCAPTAD PEGOL",
+   "moonlight_year": 2023,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=217225"
+  },
+  {
+   "medicine": "CHEMBL612",
+   "name": "DEXTROAMPHETAMINE",
+   "moonlight_year": 1976,
+   "moonlight_region": "US",
+   "chembl_year": 1955,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017078"
+  },
+  {
+   "medicine": "CHEMBL61593",
+   "name": "CYCLOTHIAZIDE",
+   "moonlight_year": 1963,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=013157"
+  },
+  {
+   "medicine": "CHEMBL646",
+   "name": "TRIAZOLAM",
+   "moonlight_year": 1982,
+   "moonlight_region": "US",
+   "chembl_year": 1978,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017892"
+  },
+  {
+   "medicine": "CHEMBL648",
+   "name": "CYCLIZINE",
+   "moonlight_year": 1954,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009495"
+  },
+  {
+   "medicine": "CHEMBL656",
+   "name": "OXYCODONE",
+   "moonlight_year": 1998,
+   "moonlight_region": "US",
+   "chembl_year": 1950,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020932"
+  },
+  {
+   "medicine": "CHEMBL6622",
+   "name": "ISOSORBIDE DINITRATE",
+   "moonlight_year": 1959,
+   "moonlight_region": "US",
+   "chembl_year": 1986,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012093"
+  },
+  {
+   "medicine": "CHEMBL679",
+   "name": "EPINEPHRINE",
+   "moonlight_year": 1951,
+   "moonlight_region": "US",
+   "chembl_year": 1965,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=007942"
+  },
+  {
+   "medicine": "CHEMBL691",
+   "name": "ETHINYL ESTRADIOL",
+   "moonlight_year": 1943,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=005292"
+  },
+  {
+   "medicine": "CHEMBL698",
+   "name": "TETRACAINE",
+   "moonlight_year": 2016,
+   "moonlight_region": "US",
+   "chembl_year": 2005,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=208135"
+  },
+  {
+   "medicine": "CHEMBL70418",
+   "name": "CLOBAZAM",
+   "moonlight_year": 2011,
+   "moonlight_region": "US",
+   "chembl_year": 2005,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202067"
+  },
+  {
+   "medicine": "CHEMBL757",
+   "name": "NANDROLONE",
+   "moonlight_year": 1959,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011891"
+  },
+  {
+   "medicine": "CHEMBL770",
+   "name": "TOLAZOLINE",
+   "moonlight_year": 1948,
+   "moonlight_region": "US",
+   "chembl_year": 1985,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006403"
+  },
+  {
+   "medicine": "CHEMBL773",
+   "name": "GLYCINE",
+   "moonlight_year": 1976,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017633"
+  },
+  {
+   "medicine": "CHEMBL782",
+   "name": "TOLBUTAMIDE",
+   "moonlight_year": 1957,
+   "moonlight_region": "US",
+   "chembl_year": 1961,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010670"
+  },
+  {
+   "medicine": "CHEMBL797",
+   "name": "PHENSUXIMIDE",
+   "moonlight_year": 1953,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008855"
+  },
+  {
+   "medicine": "CHEMBL866",
+   "name": "MYCOPHENOLIC ACID",
+   "moonlight_year": 1995,
+   "moonlight_region": "US",
+   "chembl_year": 2004,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050722"
+  },
+  {
+   "medicine": "CHEMBL87493",
+   "name": "FENFLURAMINE",
+   "moonlight_year": 2020,
+   "moonlight_region": "US",
+   "chembl_year": 1963,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=212102"
+  },
+  {
+   "medicine": "CHEMBL90593",
+   "name": "PRASTERONE",
+   "moonlight_year": 2016,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=208470"
+  },
+  {
+   "medicine": "CHEMBL908",
+   "name": "CHLORPROTHIXENE",
+   "moonlight_year": 1962,
+   "moonlight_region": "US",
+   "chembl_year": 1967,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012487"
+  },
+  {
+   "medicine": "CHEMBL9194",
+   "name": "ATRASENTAN",
+   "moonlight_year": 2025,
+   "moonlight_region": "US",
+   "chembl_year": null,
+   "category": "ChEMBL has no year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=219208"
+  },
+  {
+   "medicine": "CHEMBL977",
+   "name": "HYDROCORTISONE HEMISUCCINATE ANHYDROUS",
+   "moonlight_year": 1951,
+   "moonlight_region": "US",
+   "chembl_year": 1955,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228"
+  },
+  {
+   "medicine": "CHEMBL985",
+   "name": "UREA",
+   "moonlight_year": 1966,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012154"
+  },
+  {
+   "medicine": "CHEMBL986",
+   "name": "RETINOL",
+   "moonlight_year": 1949,
+   "moonlight_region": "US",
+   "chembl_year": 1982,
+   "category": "different year",
+   "moonlight_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006823"
+  }
+ ],
+ "page_differences": [
+  {
+   "disease": "MONDO_0002050",
+   "medicine": "CHEMBL86304",
+   "name": "Moclobemide",
+   "moonlight_year": null,
+   "chembl_year": 1990,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0002050",
+   "medicine": "CHEMBL14370",
+   "name": "Reboxetine",
+   "moonlight_year": null,
+   "chembl_year": 1997,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1586",
+   "name": "Beclomethasone",
+   "moonlight_year": 1976,
+   "chembl_year": null,
+   "category": "Moonlight has a year, ChEMBL has none"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1200538",
+   "name": "Betamethasone Acetate",
+   "moonlight_year": 1961,
+   "chembl_year": 1965,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1201465",
+   "name": "Chymotrypsin",
+   "moonlight_year": null,
+   "chembl_year": 1959,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL428880",
+   "name": "Cromolyn",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL4650469",
+   "name": "Depemokimab",
+   "moonlight_year": 2025,
+   "chembl_year": null,
+   "category": "Moonlight has a year, ChEMBL has none"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1201302",
+   "name": "Dexamethasone Phosphoric Acid",
+   "moonlight_year": 1958,
+   "chembl_year": 1959,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL679",
+   "name": "Epinephrine",
+   "moonlight_year": 1951,
+   "chembl_year": 1965,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1200774",
+   "name": "Fluprednisolone",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL389621",
+   "name": "Hydrocortisone",
+   "moonlight_year": 1951,
+   "chembl_year": 1952,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL977",
+   "name": "Hydrocortisone Hemisuccinate Anhydrous",
+   "moonlight_year": 1951,
+   "chembl_year": 1955,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1201213",
+   "name": "Isoetharine",
+   "moonlight_year": null,
+   "chembl_year": 1979,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1201096",
+   "name": "Krypton Kr 81M",
+   "moonlight_year": 1980,
+   "chembl_year": 1982,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL689",
+   "name": "Mannitol",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL256087",
+   "name": "Menthol",
+   "moonlight_year": null,
+   "chembl_year": 2008,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1364144",
+   "name": "Methylprednisolone Acetate",
+   "moonlight_year": 1957,
+   "chembl_year": 1959,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1201265",
+   "name": "Methylprednisolone Hemisuccinate",
+   "moonlight_year": 1957,
+   "chembl_year": 1959,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL21333",
+   "name": "Pranlukast",
+   "moonlight_year": null,
+   "chembl_year": 1995,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1201231",
+   "name": "Prednisolone Phosphoric Acid",
+   "moonlight_year": 1955,
+   "chembl_year": 1973,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1201273",
+   "name": "Protokylol",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1504",
+   "name": "Triamcinolone Acetonide",
+   "moonlight_year": 1958,
+   "chembl_year": 1960,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1187833",
+   "name": "Umeclidinium",
+   "moonlight_year": 2014,
+   "chembl_year": 2013,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0004979",
+   "medicine": "CHEMBL1198857",
+   "name": "Vilanterol",
+   "moonlight_year": null,
+   "chembl_year": 2013,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005027",
+   "medicine": "CHEMBL3989949",
+   "name": "Cenobamate",
+   "moonlight_year": 2019,
+   "chembl_year": 2020,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005027",
+   "medicine": "CHEMBL70418",
+   "name": "Clobazam",
+   "moonlight_year": 2011,
+   "chembl_year": 2005,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005027",
+   "medicine": "CHEMBL315985",
+   "name": "Eslicarbazepine",
+   "moonlight_year": 2009,
+   "chembl_year": null,
+   "category": "Moonlight has a year, ChEMBL has none"
+  },
+  {
+   "disease": "MONDO_0005027",
+   "medicine": "CHEMBL87493",
+   "name": "Fenfluramine",
+   "moonlight_year": 2020,
+   "chembl_year": 1963,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005027",
+   "medicine": "CHEMBL450",
+   "name": "Metharbital",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005027",
+   "medicine": "CHEMBL797",
+   "name": "Phensuximide",
+   "moonlight_year": 1953,
+   "chembl_year": 1982,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL857",
+   "name": "Biotin",
+   "moonlight_year": null,
+   "chembl_year": 1985,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL2048484",
+   "name": "Canagliflozin Anhydrous",
+   "moonlight_year": 2013,
+   "chembl_year": 2011,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL2110563",
+   "name": "Cyanocobalamin",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL1622",
+   "name": "Folic Acid",
+   "moonlight_year": 1947,
+   "chembl_year": 1982,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL2018096",
+   "name": "Ipragliflozin",
+   "moonlight_year": null,
+   "chembl_year": 2013,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL2105762",
+   "name": "Omarigliptin",
+   "moonlight_year": null,
+   "chembl_year": 2015,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL1364",
+   "name": "Pyridoxine",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL782",
+   "name": "Tolbutamide",
+   "moonlight_year": 1957,
+   "chembl_year": 1961,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL925",
+   "name": "Tyrosine",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005148",
+   "medicine": "CHEMBL476960",
+   "name": "Voglibose",
+   "moonlight_year": null,
+   "chembl_year": 1994,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005180",
+   "medicine": "CHEMBL660",
+   "name": "Amantadine",
+   "moonlight_year": null,
+   "chembl_year": 1968,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005180",
+   "medicine": "CHEMBL517712",
+   "name": "Atropine",
+   "moonlight_year": 1973,
+   "chembl_year": 1960,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005180",
+   "medicine": "CHEMBL1201236",
+   "name": "Carbidopa Anhydrous",
+   "moonlight_year": 1977,
+   "chembl_year": 1975,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005180",
+   "medicine": "CHEMBL1201227",
+   "name": "Cycrimine",
+   "moonlight_year": 1953,
+   "chembl_year": 1982,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005180",
+   "medicine": "CHEMBL1206",
+   "name": "Ethopropazine",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005180",
+   "medicine": "CHEMBL4594379",
+   "name": "Foslevodopa",
+   "moonlight_year": null,
+   "chembl_year": 2024,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005180",
+   "medicine": "CHEMBL431770",
+   "name": "Istradefylline",
+   "moonlight_year": 2019,
+   "chembl_year": null,
+   "category": "Moonlight has a year, ChEMBL has none"
+  },
+  {
+   "disease": "MONDO_0005180",
+   "medicine": "CHEMBL1201342",
+   "name": "Methixene",
+   "moonlight_year": null,
+   "chembl_year": 1982,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL196",
+   "name": "Ascorbic Acid",
+   "moonlight_year": 2017,
+   "chembl_year": 1985,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL1689063",
+   "name": "Avibactam",
+   "moonlight_year": null,
+   "chembl_year": 2015,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL1200558",
+   "name": "Bacitracin",
+   "moonlight_year": null,
+   "chembl_year": 1948,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL766",
+   "name": "Cilastatin",
+   "moonlight_year": null,
+   "chembl_year": 1985,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL777",
+   "name": "Clavulanic Acid",
+   "moonlight_year": null,
+   "chembl_year": 1984,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL3184512",
+   "name": "Clindamycin Phosphate",
+   "moonlight_year": 1970,
+   "chembl_year": 1972,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL1201302",
+   "name": "Dexamethasone Phosphoric Acid",
+   "moonlight_year": 1958,
+   "chembl_year": 1959,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL215303",
+   "name": "Garenoxacin",
+   "moonlight_year": null,
+   "chembl_year": 2007,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL389621",
+   "name": "Hydrocortisone",
+   "moonlight_year": 1951,
+   "chembl_year": 1952,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL148",
+   "name": "Imipenem Anhydrous",
+   "moonlight_year": null,
+   "chembl_year": 1985,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL372795",
+   "name": "Streptomycin",
+   "moonlight_year": null,
+   "chembl_year": 1946,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL404",
+   "name": "Tazobactam",
+   "moonlight_year": null,
+   "chembl_year": 1993,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL2107486",
+   "name": "Tebipenem Pivoxil",
+   "moonlight_year": 2026,
+   "chembl_year": null,
+   "category": "Moonlight has a year, ChEMBL has none"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL3317857",
+   "name": "Vaborbactam",
+   "moonlight_year": null,
+   "chembl_year": 2017,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0005249",
+   "medicine": "CHEMBL262777",
+   "name": "Vancomycin",
+   "moonlight_year": 1986,
+   "chembl_year": 1964,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL1201823",
+   "name": "Abatacept",
+   "moonlight_year": 2005,
+   "chembl_year": 2006,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL1201302",
+   "name": "Dexamethasone Phosphoric Acid",
+   "moonlight_year": 1958,
+   "chembl_year": 1959,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL389621",
+   "name": "Hydrocortisone",
+   "moonlight_year": 1951,
+   "chembl_year": 1952,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL582",
+   "name": "Isopropyl Alcohol",
+   "moonlight_year": 2019,
+   "chembl_year": 2000,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL1364144",
+   "name": "Methylprednisolone Acetate",
+   "moonlight_year": 1957,
+   "chembl_year": 1959,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL1201265",
+   "name": "Methylprednisolone Hemisuccinate",
+   "moonlight_year": 1957,
+   "chembl_year": 1959,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL3137308",
+   "name": "Peficitinib",
+   "moonlight_year": null,
+   "chembl_year": 2019,
+   "category": "ChEMBL has a year, Moonlight has no entry"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL90593",
+   "name": "Prasterone",
+   "moonlight_year": 2016,
+   "chembl_year": null,
+   "category": "Moonlight has a year, ChEMBL has none"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL1237022",
+   "name": "Tocilizumab",
+   "moonlight_year": 2009,
+   "chembl_year": 2005,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0008383",
+   "medicine": "CHEMBL1504",
+   "name": "Triamcinolone Acetonide",
+   "moonlight_year": 1958,
+   "chembl_year": 1960,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0015924",
+   "medicine": "CHEMBL2103873",
+   "name": "Macitentan",
+   "moonlight_year": 2013,
+   "chembl_year": 2010,
+   "category": "different year"
+  },
+  {
+   "disease": "MONDO_0015924",
+   "medicine": "CHEMBL1743073",
+   "name": "Sotatercept",
+   "moonlight_year": 2024,
+   "chembl_year": null,
+   "category": "Moonlight has a year, ChEMBL has none"
+  },
+  {
+   "disease": "MONDO_0018874",
+   "medicine": "CHEMBL1201506",
+   "name": "Gemtuzumab Ozogamicin",
+   "moonlight_year": 2017,
+   "chembl_year": 2000,
+   "category": "different year"
+  }
+ ]
+}

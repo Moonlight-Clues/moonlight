@@ -1,0 +1,1640 @@
+{
+ "summary": {
+  "families": 2502,
+  "chembl_names_per_family": {
+   "mean": 12.225419664268586,
+   "median": 8.0,
+   "max": 151,
+   "zero": 0
+  },
+  "usable_names_per_family_today": {
+   "mean": 9.596322941646683,
+   "median": 6.0,
+   "max": 143
+  },
+  "chembl_synonym_rows_by_type_over_page_families": {
+   "INN": 1930,
+   "MERCK_INDEX": 1579,
+   "OTHER": 9784,
+   "RESEARCH_CODE": 7134,
+   "FDA": 1287,
+   "TRADE_NAME": 8274,
+   "USAN": 1727,
+   "USP": 716,
+   "ATC": 1300,
+   "BAN": 603,
+   "BNF": 948,
+   "INN_SPANISH": 1072,
+   "JAN": 794,
+   "EMA": 533,
+   "INN_FRENCH": 438,
+   "PND": 783,
+   "DCF": 14,
+   "NATIONAL_FORMULARY": 21,
+   "E_NUMBER": 20
+  },
+  "families_with_chembl_names_not_usable_today": 172,
+  "chembl_names_not_usable_today": 615,
+  "synonym_rows_not_usable_today_by_type": {
+   "OTHER": 245,
+   "USAN": 78,
+   "BNF": 14,
+   "JAN": 22,
+   "MERCK_INDEX": 31,
+   "RESEARCH_CODE": 150,
+   "TRADE_NAME": 50,
+   "NATIONAL_FORMULARY": 8,
+   "FDA": 9,
+   "BAN": 6,
+   "INN": 11,
+   "INN_FRENCH": 10,
+   "INN_SPANISH": 11,
+   "USP": 10,
+   "ATC": 6,
+   "EMA": 7
+  },
+  "usable_names_not_in_chembl_extract": 2,
+  "ctgov_only_names_tested": 465,
+  "diseases_in_disease_search_sqlite": 3,
+  "stored_diseases": [
+   "MONDO_0009061",
+   "MONDO_0018646",
+   "MONDO_0100339"
+  ],
+  "diseases_of_the_11_in_that_file": 0,
+  "trial_names_json_entries": 0,
+  "result": {
+   "no usable name (combination or empty)": 103,
+   "no ChEMBL name matches": 350,
+   "a name Moonlight can already use matches (not unmatched because of the name list)": 11,
+   "only a ChEMBL name would match: one medicine": 1
+  }
+ },
+ "chembl_names_not_usable_today_by_medicine": [
+  {
+   "medicine": "CHEMBL1002",
+   "chembl_names_not_usable_today": [
+    "levalbuterol sulfate",
+    "levalbuterol sulphate",
+    "levosalbutamol sulfate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1060",
+   "chembl_names_not_usable_today": [
+    "natrum phosphoricum"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1094966",
+   "chembl_names_not_usable_today": [
+    "broncocor",
+    "cp-24314-1",
+    "exirel",
+    "nsc-355078",
+    "pirbuterol dihydrochloride",
+    "pirbuterol hydrochloride",
+    "pyrbuterol hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1095607",
+   "chembl_names_not_usable_today": [
+    "asmaterolo",
+    "bronchodil",
+    "bronchospasmin",
+    "d-1959 hydrochloride",
+    "d-1959.hcl",
+    "reproterol hydrochloride",
+    "w-2946m"
+   ]
+  },
+  {
+   "medicine": "CHEMBL110094",
+   "chembl_names_not_usable_today": [
+    "melitracen hcl",
+    "melitracen hydrochloride",
+    "nsc-78229",
+    "u 24973a",
+    "u-24973a"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1104",
+   "chembl_names_not_usable_today": [
+    "edrophonium bromide"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1114",
+   "chembl_names_not_usable_today": [
+    "calcium diuretin",
+    "diuretin",
+    "theobromine calcium salicylate",
+    "theobromine sodium acetate",
+    "theobromine sodium salicylate",
+    "theocalcin",
+    "theophylline sodium acetate",
+    "theosalicin"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1198857",
+   "chembl_names_not_usable_today": [
+    "vilanterol acetate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL12",
+   "chembl_names_not_usable_today": [
+    "diazepam hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1200574",
+   "chembl_names_not_usable_today": [
+    "22na",
+    "natritope chloride",
+    "sodium chloride ((sup 22)nacl)",
+    "sodium chloride (sodium-22)",
+    "sodium chloride na 22",
+    "sodium chloride na-22"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1200983",
+   "chembl_names_not_usable_today": [
+    "gallium nitrate hydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1201096",
+   "chembl_names_not_usable_today": [
+    "krypton"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1201198",
+   "chembl_names_not_usable_today": [
+    "alamast",
+    "alegysal",
+    "bmy-26517",
+    "pemilaston",
+    "pemirolast potassium",
+    "pemirolast potassium salt",
+    "permirolast potassium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1201266",
+   "chembl_names_not_usable_today": [
+    "alomide",
+    "alomide allergy",
+    "lodoxamide trometamol",
+    "lodoxamide tromethamine",
+    "lodoxamide tromethamine salt",
+    "u-42585e"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1201320",
+   "chembl_names_not_usable_today": [
+    "esomeprazole potassium",
+    "nsc-759647"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1201354",
+   "chembl_names_not_usable_today": [
+    "claviton",
+    "iodure de tridihexethyl",
+    "ioduro de tridihexetilo",
+    "propethonium iodide",
+    "tridihexethide",
+    "tridihexethyl iodide",
+    "tridihexide",
+    "trihexethyl iodide"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1213456",
+   "chembl_names_not_usable_today": [
+    "nemonoxacin malic acid"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1215923",
+   "chembl_names_not_usable_today": [
+    "bimosiamose disodium",
+    "bimosiamose disodium salt",
+    "tbc-1269",
+    "tbc-1269z",
+    "tbc1269z"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1231160",
+   "chembl_names_not_usable_today": [
+    "mln 4924 hydrochloride",
+    "mln-4924 hydrochloride",
+    "mln-4924-003",
+    "mln4924 hydrochloride",
+    "mln4924-003",
+    "pevonedistat hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1231840",
+   "chembl_names_not_usable_today": [
+    "((sup 11)c)carbon monoxide",
+    "carbon (11c) monoxide",
+    "carbon monoxide c 11",
+    "carbon monoxide c-11",
+    "carbon-(sup 11)c monoxide"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1232131",
+   "chembl_names_not_usable_today": [
+    "dicynene",
+    "dicynene 1000",
+    "dicynone",
+    "diethylamine dobesilate",
+    "e 141",
+    "e-141",
+    "etamsilate",
+    "etamsilato",
+    "etamsylate",
+    "ethamsylate",
+    "md 141",
+    "md-141"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1233528",
+   "chembl_names_not_usable_today": [
+    "bi 6727 cl3",
+    "bi 6727 trihydrochloride",
+    "bi-6727 cl3",
+    "bi-6727-cl3",
+    "volasertib hydrochloride",
+    "volasertib trihydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1294",
+   "chembl_names_not_usable_today": [
+    "quinidine hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1297",
+   "chembl_names_not_usable_today": [
+    "fenoprofen sodium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1336",
+   "chembl_names_not_usable_today": [
+    "[11c]-sorafenib"
+   ]
+  },
+  {
+   "medicine": "CHEMBL134561",
+   "chembl_names_not_usable_today": [
+    "ar-100.001",
+    "ar-100001",
+    "iclaprim mesilate",
+    "iclaprim mesylate",
+    "iclaprim methanesulfonate",
+    "iclaprimmonomesilate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1363",
+   "chembl_names_not_usable_today": [
+    "arformoterol fumarate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1397",
+   "chembl_names_not_usable_today": [
+    "c-posaconazole"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1404",
+   "chembl_names_not_usable_today": [
+    "ranolazine dihydrochloride",
+    "ranolazine hcl",
+    "ranolazine hydrochloride",
+    "rs-43285"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1420",
+   "chembl_names_not_usable_today": [
+    "iodure de pralidoxime",
+    "ioduro de pralidoxima",
+    "nsc-40164",
+    "nsc-7760",
+    "pam",
+    "pralidoxime iodide",
+    "pralidoxime mesilate",
+    "pralidoxime mesylate",
+    "pralidoxime methane sulphonate",
+    "pralidoxime methanesulfonate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL14249",
+   "chembl_names_not_usable_today": [
+    "adenosine triphosphate disodium",
+    "adenosine triphosphate disodium salt",
+    "atp disodium salt",
+    "disodium adenosine triphosphate",
+    "nsc-20268"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1433",
+   "chembl_names_not_usable_today": [
+    "ab-08",
+    "ab08",
+    "dmsc",
+    "doxycycline calcium",
+    "doxycycline fosfatex",
+    "doxycycline hcl",
+    "doxycycline hydrochloride",
+    "nsc-756751"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1437",
+   "chembl_names_not_usable_today": [
+    "[3h]norepinephrine"
+   ]
+  },
+  {
+   "medicine": "CHEMBL14370",
+   "chembl_names_not_usable_today": [
+    "fce 20124",
+    "fce-20124",
+    "pnu-155950e",
+    "prolift",
+    "reboxetine mesilate",
+    "reboxetine mesylate",
+    "reboxetine methanesulfonate",
+    "reboxetine methanesulphonate",
+    "reboxetine methansulphonate",
+    "vestra"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1440",
+   "chembl_names_not_usable_today": [
+    "tetracycline hexametaphosphate",
+    "tetracycline metaphosphate",
+    "tetracycline phosphate complex",
+    "tetrex"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1492500",
+   "chembl_names_not_usable_today": [
+    "dopress",
+    "dosulepin hydrochloride",
+    "dothapax 25",
+    "dothapax 75",
+    "dothep",
+    "dothiepin hcl",
+    "dothiepin hydrochloride",
+    "ken-pro",
+    "nsc-172130",
+    "prepadine",
+    "prothiaden",
+    "thaden"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1520",
+   "chembl_names_not_usable_today": [
+    "nsc-759103",
+    "vardenafil dihydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1538",
+   "chembl_names_not_usable_today": [
+    "bis-poc-pmpa aspartate",
+    "ckd-390",
+    "gs 4331 aspartate",
+    "gs-4331 aspartate",
+    "tenofovir disoproxil aspartate",
+    "tenofovir disoproxil maleate",
+    "tenofovir disoproxil mylan",
+    "tenofovir disoproxil phosphate",
+    "tenofovir disoproxil zentiva"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1544",
+   "chembl_names_not_usable_today": [
+    "liothyronine (125i)",
+    "liothyronine i 125",
+    "liothyronine i-125"
+   ]
+  },
+  {
+   "medicine": "CHEMBL16",
+   "chembl_names_not_usable_today": [
+    "phenytoin chloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1622",
+   "chembl_names_not_usable_today": [
+    "folate sodium",
+    "folic acid sodium salt",
+    "sodium folate",
+    "sodium pteroylglutamate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1624",
+   "chembl_names_not_usable_today": [
+    "thyroxine (131i)",
+    "thyroxine i 125",
+    "thyroxine i 131",
+    "thyroxine i-125",
+    "thyroxine i-131",
+    "thyroxine-125i"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1644695",
+   "chembl_names_not_usable_today": [
+    "iodine (125i) sodium",
+    "iodotope i-125",
+    "iodure (125i) de sodium",
+    "ioduro (125i) de sodio",
+    "nez-033",
+    "sodium iodide (124i)",
+    "sodium iodide (125 i)",
+    "sodium iodide (125i)",
+    "sodium iodide i 125",
+    "sodium iodide i-125",
+    "sodium iodide i125",
+    "sodium iodide-125"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1679",
+   "chembl_names_not_usable_today": [
+    "disodium folinate",
+    "folinic acid disodium",
+    "leucovorin sodium",
+    "oncofolic",
+    "sodium folinate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1680",
+   "chembl_names_not_usable_today": [
+    "cam-2029",
+    "cam2029",
+    "octreotide dihydrochloride",
+    "octreotide hydrochloride",
+    "sms-995-aaa",
+    "sms995-aaa"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1697838",
+   "chembl_names_not_usable_today": [
+    "glimidina de sodio",
+    "glyconormal",
+    "glymidine sodique",
+    "glymidine sodium",
+    "glymidine sodium salt",
+    "lycanol",
+    "sh 717",
+    "sh-717"
+   ]
+  },
+  {
+   "medicine": "CHEMBL169901",
+   "chembl_names_not_usable_today": [
+    "debrisoquin sulfate",
+    "debrisoquin sulphate",
+    "debrisoquine sulfate",
+    "declinax",
+    "nsc-139330"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1727",
+   "chembl_names_not_usable_today": [
+    "cefalexin hydrochloride",
+    "cephalexin hcl",
+    "cephalexin hydrochloride",
+    "cephalexin monohydrochloride monohydrate",
+    "keftab",
+    "ly-061188",
+    "ly061188"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1738757",
+   "chembl_names_not_usable_today": [
+    "dp-1919.to",
+    "rebastinib tosilate",
+    "rebastinib tosylate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1743259",
+   "chembl_names_not_usable_today": [
+    "axiomin",
+    "depracer",
+    "etonin",
+    "etoperidone hcl",
+    "etoperidone hydrochloride",
+    "etoran",
+    "mcn-a-2673-11",
+    "nsc-304398"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1757",
+   "chembl_names_not_usable_today": [
+    "fosfomycin disodium",
+    "nsc-136017",
+    "phosphomycin disodium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1764",
+   "chembl_names_not_usable_today": [
+    "hirnamin",
+    "levinan",
+    "levomepromazine hcl",
+    "levomepromazine hydrochloride",
+    "levomepromazine hydrogen maleate",
+    "levomepromazine maleate",
+    "levomepromazinum",
+    "methotrimeprazine hydrochloride",
+    "milezin",
+    "minozinan",
+    "neuractil",
+    "neurocil",
+    "nozinan",
+    "sofmin",
+    "tisercin",
+    "veractil"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1765294",
+   "chembl_names_not_usable_today": [
+    "fluparoxan hydrochloride",
+    "gr50360a"
+   ]
+  },
+  {
+   "medicine": "CHEMBL186179",
+   "chembl_names_not_usable_today": [
+    "muraglitazar chloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1879463",
+   "chembl_names_not_usable_today": [
+    "dactolisib tosilate",
+    "dactolisib tosylate",
+    "nvp-bez235-ana"
+   ]
+  },
+  {
+   "medicine": "CHEMBL190",
+   "chembl_names_not_usable_today": [
+    "ambuphylline",
+    "bufylline",
+    "butaphyllamine",
+    "theophylline ethanolamine",
+    "theophylline monoethanolamine",
+    "theophylline olamine"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1908355",
+   "chembl_names_not_usable_today": [
+    "cp-66248-2",
+    "tenidap sodium",
+    "tenidap sodium salt"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1908391",
+   "chembl_names_not_usable_today": [
+    "ab-1010",
+    "ab1010",
+    "masican",
+    "masitinib mesilate",
+    "masitinib mesylate",
+    "masitinib methanesulfonate",
+    "masivet",
+    "masiviera"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1929396",
+   "chembl_names_not_usable_today": [
+    "anagliptin hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL1940832",
+   "chembl_names_not_usable_today": [
+    "gsk-159797c",
+    "gsk159797c",
+    "milveterol hcl",
+    "milveterol hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL19612",
+   "chembl_names_not_usable_today": [
+    "spermidine trihydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL209821",
+   "chembl_names_not_usable_today": [
+    "naluzotan hcl",
+    "naluzotan hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2103832",
+   "chembl_names_not_usable_today": [
+    "du 126891 hydrochloride",
+    "du-126891 hcl",
+    "du-126891 hydrochloride",
+    "pardoprunox hcl",
+    "pardoprunox hydrochloride",
+    "slv 308 hydrochloride",
+    "slv-308 hydrochloride",
+    "slv308 monohydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2103838",
+   "chembl_names_not_usable_today": [
+    "dilmapimod tosilate",
+    "dilmapimod tosylate",
+    "sb-681323-t"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2104184",
+   "chembl_names_not_usable_today": [
+    "bms-204756-07",
+    "brasofensine maleate",
+    "ns 2214",
+    "ns-2214"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2110563",
+   "chembl_names_not_usable_today": [
+    "cianocobalamina (58co)",
+    "cobalt (58co) cyanocobalamin",
+    "cobalt (58co) cyanocobalamine",
+    "cobalt-58",
+    "cyanocobalamin (58 co)",
+    "cyanocobalamin (58co)",
+    "cyanocobalamin co 58",
+    "cyanocobalamin co-58",
+    "cyanocobalamine (58co)",
+    "radioactive 58co vitamin b12"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2110814",
+   "chembl_names_not_usable_today": [
+    "delucemine hcl",
+    "delucemine hydrochloride",
+    "nps 1506",
+    "nps-1506",
+    "nps-1506 hcl",
+    "nps-1506 hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2110816",
+   "chembl_names_not_usable_today": [
+    "ay-62014",
+    "butriptyline hcl",
+    "butriptyline hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2110947",
+   "chembl_names_not_usable_today": [
+    "gr 114297a",
+    "gr 114297x [picumeterol]",
+    "gr-114297a",
+    "picumeterol fumarate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2111055",
+   "chembl_names_not_usable_today": [
+    "ly 186655",
+    "ly-186655",
+    "tibenelast sodium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2111113",
+   "chembl_names_not_usable_today": [
+    "cpc-111",
+    "fosfructose trisodium",
+    "fosfructose trisodium octahydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL211456",
+   "chembl_names_not_usable_today": [
+    "ephedrine hemisulfate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL218166",
+   "chembl_names_not_usable_today": [
+    "bifeprunox mesilate",
+    "bifeprunox mesylate",
+    "bifeprunox methanesulfonate",
+    "du-127090",
+    "du127090"
+   ]
+  },
+  {
+   "medicine": "CHEMBL22",
+   "chembl_names_not_usable_today": [
+    "trimethoprim maleic acid salt",
+    "trimethoprim oxalic acid salt dihydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL22016",
+   "chembl_names_not_usable_today": [
+    "ablukast sodium",
+    "ro-233544001",
+    "ulpax"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2216859",
+   "chembl_names_not_usable_today": [
+    "gsk-2269557h",
+    "gsk2269557h",
+    "nemiralisib hemisuccinate",
+    "nemiralisib succinate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2219774",
+   "chembl_names_not_usable_today": [
+    "gataparsen sodium",
+    "ly-2181308 heptadecasodium salt",
+    "ly-2181308 sodium",
+    "ly2181308 heptadecasodium salt",
+    "ly2181308 sodium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL222813",
+   "chembl_names_not_usable_today": [
+    "[14c]-zanamivir",
+    "zanamivir tfa"
+   ]
+  },
+  {
+   "medicine": "CHEMBL225072",
+   "chembl_names_not_usable_today": [
+    "ciambra",
+    "pemetrexed accord",
+    "pemetrexed disodium hemipentahydrate",
+    "pemetrexed krka",
+    "pemetrexed medac",
+    "pemetrexed pfizer (previously pemetrexed hospira)",
+    "pemetrexed sodium hemipentahydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL228814",
+   "chembl_names_not_usable_today": [
+    "ck-0238273",
+    "ispinesib mesilate",
+    "sb-715992-s"
+   ]
+  },
+  {
+   "medicine": "CHEMBL2347655",
+   "chembl_names_not_usable_today": [
+    "arry-520 hydrochloride",
+    "filanesib hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL25336",
+   "chembl_names_not_usable_today": [
+    "bisantrene dihydrochloride",
+    "bisantrene hcl",
+    "bisantrene hydrochloride",
+    "cl-216942",
+    "nsc-337766",
+    "orange crush",
+    "zantrene"
+   ]
+  },
+  {
+   "medicine": "CHEMBL263881",
+   "chembl_names_not_usable_today": [
+    "[3h]lsd"
+   ]
+  },
+  {
+   "medicine": "CHEMBL267476",
+   "chembl_names_not_usable_today": [
+    "acide deulinoleique",
+    "acido deulinoleico",
+    "deulinoleic acid",
+    "sodium linolate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL272980",
+   "chembl_names_not_usable_today": [
+    "mocetinostat dihbr",
+    "mocetinostat dihydrobromide"
+   ]
+  },
+  {
+   "medicine": "CHEMBL273348",
+   "chembl_names_not_usable_today": [
+    "tosufloxacin tosylate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL273481",
+   "chembl_names_not_usable_today": [
+    "muscimol hydrobromide"
+   ]
+  },
+  {
+   "medicine": "CHEMBL275835",
+   "chembl_names_not_usable_today": [
+    "ci-1004",
+    "darbufelone mesilate",
+    "darbufelone mesylate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL278020",
+   "chembl_names_not_usable_today": [
+    "bromure de neostigmine",
+    "bromuro de neostigmina",
+    "kirkstigmine bromide",
+    "neo proserine",
+    "neoproserine",
+    "neostigmine bromide",
+    "neostigmini bromidum",
+    "nsc-757233",
+    "syntostigmin bromide",
+    "vagostigmin"
+   ]
+  },
+  {
+   "medicine": "CHEMBL29",
+   "chembl_names_not_usable_today": [
+    "benethamine penicillin",
+    "benethamine penicilline",
+    "benzylpenicillin calcium",
+    "calcium penicillin g",
+    "penicilina-benetamina",
+    "penicillin calcium",
+    "penicillin g benethamine",
+    "penicillin g calcium",
+    "triplopen"
+   ]
+  },
+  {
+   "medicine": "CHEMBL29292",
+   "chembl_names_not_usable_today": [
+    "bestatin hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3",
+   "chembl_names_not_usable_today": [
+    "nicotine hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3039530",
+   "chembl_names_not_usable_today": [
+    "abediterol napadisylate",
+    "las-100977 napadisylate",
+    "las100977 napadisylate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL32",
+   "chembl_names_not_usable_today": [
+    "moxifloxacin hydrochloride hydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL325109",
+   "chembl_names_not_usable_today": [
+    "clebopride maleate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL33",
+   "chembl_names_not_usable_today": [
+    "levofloxacin hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3301595",
+   "chembl_names_not_usable_today": [
+    "dasotraline hydrochloride",
+    "sep-225289 hci",
+    "sep-225289 hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3301607",
+   "chembl_names_not_usable_today": [
+    "filgotinib hydrochloride trihydrate",
+    "g146034_101"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3305985",
+   "chembl_names_not_usable_today": [
+    "alcuronii chloridum",
+    "alcuronium chloride",
+    "alcuronium dichloride",
+    "alloferin",
+    "chlorure d'alcuronium",
+    "cloruro de alcuronio",
+    "diallylnortoxiferene dichloride",
+    "ro 4-3816",
+    "ro-4-3816",
+    "ro-43816"
+   ]
+  },
+  {
+   "medicine": "CHEMBL35",
+   "chembl_names_not_usable_today": [
+    "furosemide hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3544916",
+   "chembl_names_not_usable_today": [
+    "guadecitabine sodium",
+    "s110 sodium salt",
+    "sgi-110 sodium salt"
+   ]
+  },
+  {
+   "medicine": "CHEMBL361497",
+   "chembl_names_not_usable_today": [
+    "sodium aresunate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3622820",
+   "chembl_names_not_usable_today": [
+    "incb-039110 adipate",
+    "incb039110 adipate",
+    "itacitinib adipate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3622821",
+   "chembl_names_not_usable_today": [
+    "abt-494 tartrate tetrahydrate",
+    "upadacitinib tartrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL36591",
+   "chembl_names_not_usable_today": [
+    "alaproclate hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3674570",
+   "chembl_names_not_usable_today": [
+    "edicotinib hydrochloride",
+    "jnj-40346527 hci",
+    "jnj-40346527-aac"
+   ]
+  },
+  {
+   "medicine": "CHEMBL370753",
+   "chembl_names_not_usable_today": [
+    "g-33040",
+    "insidon",
+    "opipramol dihydrochloride",
+    "opipramol hcl",
+    "opipramol hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL376180",
+   "chembl_names_not_usable_today": [
+    "aminopterin sodium",
+    "aminopterina de sodio",
+    "aminopterine sodique",
+    "nsc-257456"
+   ]
+  },
+  {
+   "medicine": "CHEMBL376359",
+   "chembl_names_not_usable_today": [
+    "alogliptin tfa"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3833379",
+   "chembl_names_not_usable_today": [
+    "gold sodium thiosulfate anhydrous",
+    "sodium aurotiosulfate anhydrous",
+    "sodium aurotiosulphate anhydrous",
+    "sodium dithiosulfatoaurate (i)"
+   ]
+  },
+  {
+   "medicine": "CHEMBL39",
+   "chembl_names_not_usable_today": [
+    "serotonin hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3989846",
+   "chembl_names_not_usable_today": [
+    "mequitamium",
+    "mequitamium cation",
+    "mequitamium ion"
+   ]
+  },
+  {
+   "medicine": "CHEMBL3990804",
+   "chembl_names_not_usable_today": [
+    "edaglitazone sodium",
+    "r02052349-602",
+    "ro-2052349-602",
+    "ro2052349-602"
+   ]
+  },
+  {
+   "medicine": "CHEMBL403",
+   "chembl_names_not_usable_today": [
+    "cp-45899-99",
+    "sulbactam benzathine"
+   ]
+  },
+  {
+   "medicine": "CHEMBL42",
+   "chembl_names_not_usable_today": [
+    "clozapine chloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL421",
+   "chembl_names_not_usable_today": [
+    "polymer of sulfasalazine"
+   ]
+  },
+  {
+   "medicine": "CHEMBL428690",
+   "chembl_names_not_usable_today": [
+    "alvocidib hydrochloride",
+    "flavopiridol hydrochloride",
+    "l-86-8275"
+   ]
+  },
+  {
+   "medicine": "CHEMBL4297109",
+   "chembl_names_not_usable_today": [
+    "oxitropium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL4297430",
+   "chembl_names_not_usable_today": [
+    "besigliptin",
+    "shr-117887 free base",
+    "shr117887 free base"
+   ]
+  },
+  {
+   "medicine": "CHEMBL43",
+   "chembl_names_not_usable_today": [
+    "amsacrine hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL443684",
+   "chembl_names_not_usable_today": [
+    "a-855071.3",
+    "navitoclax dihydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL4584965",
+   "chembl_names_not_usable_today": [
+    "trichlorotellurate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL483158",
+   "chembl_names_not_usable_today": [
+    "mln8237-004"
+   ]
+  },
+  {
+   "medicine": "CHEMBL490",
+   "chembl_names_not_usable_today": [
+    "[3h]-paroxetine",
+    "[3h]paroxetine"
+   ]
+  },
+  {
+   "medicine": "CHEMBL491571",
+   "chembl_names_not_usable_today": [
+    "[14c]-doripenem"
+   ]
+  },
+  {
+   "medicine": "CHEMBL493287",
+   "chembl_names_not_usable_today": [
+    "glucosamine sulfate potassium chloride",
+    "glucosamine sulfate sodium chloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL50",
+   "chembl_names_not_usable_today": [
+    "quercetin dihydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL502",
+   "chembl_names_not_usable_today": [
+    "[14c]donepezil hydrochloride",
+    "donepezil hydrochloride monohydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL507674",
+   "chembl_names_not_usable_today": [
+    "cefoperazone dihydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL508583",
+   "chembl_names_not_usable_today": [
+    "trodusquemine hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL51149",
+   "chembl_names_not_usable_today": [
+    "gallopamil hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL526",
+   "chembl_names_not_usable_today": [
+    "monodeuterated propofol",
+    "trideuterated propofol"
+   ]
+  },
+  {
+   "medicine": "CHEMBL527",
+   "chembl_names_not_usable_today": [
+    "cp-16171-85",
+    "cp-1617185",
+    "piroxicam olamine"
+   ]
+  },
+  {
+   "medicine": "CHEMBL529",
+   "chembl_names_not_usable_today": [
+    "azithromycin monohydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL52939",
+   "chembl_names_not_usable_today": [
+    "ls-187118",
+    "mci-9042",
+    "sarpogrelate hyrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL5314918",
+   "chembl_names_not_usable_today": [
+    "ikt-001pro free base"
+   ]
+  },
+  {
+   "medicine": "CHEMBL53463",
+   "chembl_names_not_usable_today": [
+    "doxorubicin trifluoroacetate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL54",
+   "chembl_names_not_usable_today": [
+    "[19f]-haloperidol",
+    "haloperidol hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL549",
+   "chembl_names_not_usable_today": [
+    "[3h]-citalopram",
+    "[3h]citalopram"
+   ]
+  },
+  {
+   "medicine": "CHEMBL55",
+   "chembl_names_not_usable_today": [
+    "pentamidine hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL588",
+   "chembl_names_not_usable_today": [
+    "fenoldopam bromide"
+   ]
+  },
+  {
+   "medicine": "CHEMBL597",
+   "chembl_names_not_usable_today": [
+    "nsc-757431",
+    "phentolamine hcl",
+    "phentolamine hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL599",
+   "chembl_names_not_usable_today": [
+    "meloxicam sodium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL6067962",
+   "chembl_names_not_usable_today": [
+    "stibogluconic acid"
+   ]
+  },
+  {
+   "medicine": "CHEMBL6067984",
+   "chembl_names_not_usable_today": [
+    "clofezone anhydrous"
+   ]
+  },
+  {
+   "medicine": "CHEMBL609",
+   "chembl_names_not_usable_today": [
+    "cuprior",
+    "cuvrior",
+    "nsc-158271",
+    "teta 4hcl",
+    "trientine tetrahydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL612",
+   "chembl_names_not_usable_today": [
+    "amfe-dyn",
+    "bar-dex",
+    "depalone",
+    "dexamfetamine phosphate",
+    "dextroamphetamine phosphate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL615",
+   "chembl_names_not_usable_today": [
+    "bicillin v2"
+   ]
+  },
+  {
+   "medicine": "CHEMBL654",
+   "chembl_names_not_usable_today": [
+    "mirtazapine hemihydrate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL667",
+   "chembl_names_not_usable_today": [
+    "acetylcholine iodide"
+   ]
+  },
+  {
+   "medicine": "CHEMBL679",
+   "chembl_names_not_usable_today": [
+    "[11c]-epinephrine",
+    "[11c]epinephrine"
+   ]
+  },
+  {
+   "medicine": "CHEMBL69271",
+   "chembl_names_not_usable_today": [
+    "l-647339",
+    "mk-458",
+    "naxagolide hcl",
+    "naxagolide hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL7303",
+   "chembl_names_not_usable_today": [
+    "arecoline hbr",
+    "arecoline hydrobromide",
+    "nsc-31750"
+   ]
+  },
+  {
+   "medicine": "CHEMBL746",
+   "chembl_names_not_usable_today": [
+    "fpl 59002kc",
+    "fpl-59002kc",
+    "nedocromil calcium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL76",
+   "chembl_names_not_usable_today": [
+    "[3h]-chloroquine",
+    "aralen hydrochloride",
+    "chloroquine [3h]",
+    "chloroquine hcl",
+    "chloroquine hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL765",
+   "chembl_names_not_usable_today": [
+    "guanethidine sulfate",
+    "guanethidine sulphate",
+    "nsc-29863",
+    "su-5864"
+   ]
+  },
+  {
+   "medicine": "CHEMBL777",
+   "chembl_names_not_usable_today": [
+    "clavulanic acid (sodium)",
+    "lithium clavulanate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL8",
+   "chembl_names_not_usable_today": [
+    "ciprofloxacin lactate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL84158",
+   "chembl_names_not_usable_today": [
+    "gramalil",
+    "italprid",
+    "luxoben",
+    "sereprile",
+    "tiapridal",
+    "tiapride hcl",
+    "tiapride hydrochloride",
+    "tiapridex"
+   ]
+  },
+  {
+   "medicine": "CHEMBL87708",
+   "chembl_names_not_usable_today": [
+    "amplit",
+    "feprapax",
+    "gamanil",
+    "lofepramine hcl",
+    "lofepramine hydrochloride",
+    "lomont",
+    "whr-2908a"
+   ]
+  },
+  {
+   "medicine": "CHEMBL88055",
+   "chembl_names_not_usable_today": [
+    "nsc-289336",
+    "pulmadil",
+    "pulmadil-auto",
+    "r 798",
+    "r-798",
+    "rimiterol hbr",
+    "rimiterol hydrobromide",
+    "wg-253"
+   ]
+  },
+  {
+   "medicine": "CHEMBL90",
+   "chembl_names_not_usable_today": [
+    "histamine bromide",
+    "histamine phosphate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL908",
+   "chembl_names_not_usable_today": [
+    "chlorprothixene hydrochloride"
+   ]
+  },
+  {
+   "medicine": "CHEMBL92401",
+   "chembl_names_not_usable_today": [
+    "iproniazid phosphate",
+    "iproniazid sulfate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL926",
+   "chembl_names_not_usable_today": [
+    "dobutamine lactobionate",
+    "ly-207506",
+    "ly207506"
+   ]
+  },
+  {
+   "medicine": "CHEMBL934",
+   "chembl_names_not_usable_today": [
+    "metopirone ditartrate",
+    "metyrapone tartrate",
+    "su-4885"
+   ]
+  },
+  {
+   "medicine": "CHEMBL936",
+   "chembl_names_not_usable_today": [
+    "diphenidol embonate",
+    "diphenidol pamoate"
+   ]
+  },
+  {
+   "medicine": "CHEMBL94",
+   "chembl_names_not_usable_today": [
+    "eserine hemisulfate salt",
+    "physostigmine sulfate",
+    "physostigmine sulfate (2:1)",
+    "physostigmine sulphate",
+    "physostigmine sulphate (2:1)"
+   ]
+  },
+  {
+   "medicine": "CHEMBL957",
+   "chembl_names_not_usable_today": [
+    "bosentan sodium"
+   ]
+  },
+  {
+   "medicine": "CHEMBL977",
+   "chembl_names_not_usable_today": [
+    "cortisol 21-(hydrogen succinate)",
+    "cortisol succinate",
+    "hydrocortisone hemisuccinate",
+    "hydrocortisone hydrogen succinate",
+    "hydrocortisone succinate",
+    "hydroxycortisone succinate",
+    "nsc-757049"
+   ]
+  },
+  {
+   "medicine": "CHEMBL978",
+   "chembl_names_not_usable_today": [
+    "mecholyl bromide",
+    "methacholine bromide"
+   ]
+  },
+  {
+   "medicine": "CHEMBL9967",
+   "chembl_names_not_usable_today": [
+    "ls 519 c12",
+    "ls 519 cl2",
+    "ls-519 cl2",
+    "ls-519cl2",
+    "nsc-757846",
+    "pirenzepine dihydrochloride",
+    "pirenzepine hcl",
+    "pirenzepine hydrochloride"
+   ]
+  }
+ ],
+ "would_have_matched": [
+  {
+   "disease": "MONDO_0018646",
+   "trial_name": "11C-CSar",
+   "chembl_id": "CHEMBL5095508",
+   "chembl_name": "CHOLYLSARCOSINE",
+   "max_phase": 1.0,
+   "in_open_targets_drug_list": true
+  }
+ ],
+ "already_matchable": [
+  {
+   "disease": "MONDO_0009061",
+   "trial_name": "ALX-009",
+   "open_targets_medicines": [
+    "CHEMBL4297691"
+   ]
+  },
+  {
+   "disease": "MONDO_0009061",
+   "trial_name": "CREON",
+   "open_targets_medicines": [
+    "CHEMBL2108073"
+   ]
+  },
+  {
+   "disease": "MONDO_0009061",
+   "trial_name": "GLP-1",
+   "open_targets_medicines": [
+    "CHEMBL1240772",
+    "CHEMBL4594475"
+   ]
+  },
+  {
+   "disease": "MONDO_0009061",
+   "trial_name": "Insulin",
+   "open_targets_medicines": [
+    "CHEMBL1201631"
+   ]
+  },
+  {
+   "disease": "MONDO_0009061",
+   "trial_name": "Molgramostim",
+   "open_targets_medicines": [
+    "CHEMBL2109134"
+   ]
+  },
+  {
+   "disease": "MONDO_0009061",
+   "trial_name": "Pancrelipase",
+   "open_targets_medicines": [
+    "CHEMBL2108074"
+   ]
+  },
+  {
+   "disease": "MONDO_0009061",
+   "trial_name": "Xylitol",
+   "open_targets_medicines": [
+    "CHEMBL96783"
+   ]
+  },
+  {
+   "disease": "MONDO_0018646",
+   "trial_name": "Docosahexaenoic Acid (DHA)",
+   "open_targets_medicines": [
+    "CHEMBL367149"
+   ]
+  },
+  {
+   "disease": "MONDO_0018646",
+   "trial_name": "Prednisone",
+   "open_targets_medicines": [
+    "CHEMBL635"
+   ]
+  },
+  {
+   "disease": "MONDO_0018646",
+   "trial_name": "Seladelpar",
+   "open_targets_medicines": [
+    "CHEMBL230158"
+   ]
+  },
+  {
+   "disease": "MONDO_0100339",
+   "trial_name": "nicotinamide",
+   "open_targets_medicines": [
+    "CHEMBL1140"
+   ]
+  }
+ ]
+}

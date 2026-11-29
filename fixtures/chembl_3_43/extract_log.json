@@ -1,0 +1,94 @@
+{
+ "seconds": 155,
+ "rows": {
+  "drug_indication": 60055,
+  "drug_warning": 2304,
+  "indication_refs": 93733,
+  "molecule_dictionary": 2921148,
+  "molecule_hierarchy": 2828129,
+  "molecule_synonyms": 136061,
+  "warning_refs": 4946
+ },
+ "columns": {
+  "drug_indication": [
+   "drugind_id",
+   "record_id",
+   "molregno",
+   "max_phase_for_ind",
+   "mesh_id",
+   "mesh_heading",
+   "efo_id",
+   "efo_term"
+  ],
+  "drug_warning": [
+   "warning_id",
+   "record_id",
+   "molregno",
+   "warning_type",
+   "warning_class",
+   "warning_description",
+   "warning_country",
+   "warning_year",
+   "efo_term",
+   "efo_id",
+   "efo_id_for_warning_class"
+  ],
+  "indication_refs": [
+   "indref_id",
+   "drugind_id",
+   "ref_type",
+   "ref_id",
+   "ref_url"
+  ],
+  "molecule_dictionary": [
+   "molregno",
+   "pref_name",
+   "chembl_id",
+   "max_phase",
+   "therapeutic_flag",
+   "dosed_ingredient",
+   "structure_type",
+   "molecule_type",
+   "first_approval",
+   "oral",
+   "parenteral",
+   "topical",
+   "black_box_warning",
+   "natural_product",
+   "first_in_class",
+   "chirality",
+   "prodrug",
+   "inorganic_flag",
+   "usan_year",
+   "availability_type",
+   "usan_stem",
+   "polymer_flag",
+   "usan_substem",
+   "usan_stem_definition",
+   "withdrawn_flag",
+   "chemical_probe",
+   "orphan",
+   "veterinary"
+  ],
+  "molecule_hierarchy": [
+   "molregno",
+   "parent_molregno",
+   "active_molregno"
+  ],
+  "molecule_synonyms": [
+   "molregno",
+   "syn_type",
+   "molsyn_id",
+   "synonyms"
+  ],
+  "warning_refs": [
+   "warnref_id",
+   "warning_id",
+   "ref_type",
+   "ref_id",
+   "ref_url"
+  ]
+ },
+ "tarball_bytes": 2101694224,
+ "extract_bytes": 293367808
+}
