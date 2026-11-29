@@ -542,9 +542,10 @@ def test_the_page_writes_no_label_words_itself():
     assert "which the database lists under" not in PAGE
 
 
-def test_the_guide_line_for_doctors_says_each_kind_has_its_own_folded_box():
+def test_the_guide_line_for_doctors_about_folded_boxes_is_gone():
+    # Ticket 3.34 (Shreshth, 28 Nov 2026): the fold for doctors and this line are removed.
     assert ("<li><div><b>Wider and narrower diseases.</b> "
-            "<span>Shown with a label, each in its own folded box.</span></div></li>") in PAGE
+            "<span>Shown with a label, each in its own folded box.</span></div></li>") not in PAGE
     assert "The wider group sits in a folded box." not in PAGE
 
 

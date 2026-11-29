@@ -223,35 +223,24 @@ def test_the_invitation_is_a_navy_strip_at_the_end_of_the_guide(page):
 
 # ---- Example 3: the guide's list for doctors ----
 
-def doctors_of(page):
+# Ticket 3.34: the folded part "For doctors" is gone. The sources fold follows the two boxes.
+def test_for_doctors_is_gone_and_the_sources_fold_follows_for_everyone(page):
     guide = guide_of(page)
-    section = guide[guide.index('id="guide-doctors-title"'):]
-    return section[:section.index("</details>")]  # ticket 5.8: a folded part now
-
-
-# Ticket 5.8: "For doctors" is a folded part, straight after the two boxes.
-def test_for_doctors_comes_straight_after_for_everyone(page):
-    guide = guide_of(page)
-    assert '<summary id="guide-doctors-title">%s</summary>' % DOCTORS in guide
+    assert DOCTORS not in page
+    assert "guide-doctors-title" not in page
     marks = re.findall(r'<(?:h2|summary) id="([a-z-]+)"', guide)
-    assert marks.index("guide-doctors-title") == marks.index("guide-limits-title") + 1
+    assert marks.index("guide-facts-title") == marks.index("guide-limits-title") + 1
 
 
-def test_for_doctors_holds_kashishs_points_word_for_word_in_the_same_list_style(page):
-    section = doctors_of(page)
-    assert section.count('<ul class="limits">') == 1
-    items = re.findall(r"(?s)<li>(.*?)</li>", section)
-    assert [plain(item) for item in items] == DOCTOR_POINTS
-    assert len(items) == 9
-    for item, words in zip(items, DOCTOR_POINTS):  # the first sentence is the bold title
-        assert plain(re.search(r"<b>(.*?)</b>", item).group(1)) == words.split(". ")[0] + "."
+def test_kashishs_points_for_doctors_are_gone(page):
+    guide = plain(guide_of(page))
+    for words in DOCTOR_POINTS:
+        assert words not in guide
 
 
-def test_the_last_sentence_is_set_apart_under_the_list(page):
-    section = doctors_of(page)
-    assert '<p class="not-reference">%s</p>' % LAST_SENTENCE in section
-    assert section.index("</ul>") < section.index(LAST_SENTENCE)
-    assert page.count(LAST_SENTENCE) == 1
+def test_the_last_sentence_is_gone(page):
+    assert LAST_SENTENCE not in page
+    assert "not-reference" not in page
 
 
 # ---- Example 4: the safety line ----

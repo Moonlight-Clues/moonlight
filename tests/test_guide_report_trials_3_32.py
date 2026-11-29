@@ -34,13 +34,10 @@ FACTS_NEW = [
 ]
 
 
-def test_the_doctors_fold_has_the_new_source_line_and_the_new_trials_line_in_place():
-    lines = lines_of(fold(GUIDE, DOCTORS_TITLE)[1])
-    labels = [label for label, _ in lines]
-    assert lines[labels.index("Source.")] == DOCTORS_NEW[0]
-    assert lines[labels.index("Trials.")] == DOCTORS_NEW[1]
-    assert labels.index("Trials.") == labels.index("Wider and narrower diseases.") + 1
-    assert labels.count("Trials.") == 1 and len(lines) == 9
+def test_the_doctors_fold_is_gone():
+    # Ticket 3.34 (Shreshth, 28 Nov 2026): the fold for doctors is removed.
+    assert "guide-doctors-title" not in PAGE
+    assert "For doctors" not in PAGE
 
 
 def test_the_facts_fold_has_the_trials_line_after_facts_and_the_report_line_last():
@@ -52,7 +49,7 @@ def test_the_facts_fold_has_the_trials_line_after_facts_and_the_report_line_last
 
 
 def test_the_new_lines_are_written_once_each_in_the_lists_own_style():
-    for label, words in DOCTORS_NEW[1:] + FACTS_NEW:
+    for label, words in FACTS_NEW:
         assert "<li><div><b>%s</b> <span>%s</span></div></li>" % (label, words) in PAGE
     assert PAGE.count("We read every report. Nothing about you is kept.") == 1
 
@@ -103,7 +100,6 @@ const SITE = "http://moonlight.test";
       keyNext: key.nextElementSibling && key.nextElementSibling.tagName,
       keyNoteCount: document.querySelectorAll(".key-note").length,
       sectionEndsWithKey: key.parentElement.lastElementChild === key,
-      doctors: lines("guide-doctors-title"),
       facts: lines("guide-facts-title"),
       sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
       wide: [...document.querySelectorAll("#guide *")].filter(el => el.getBoundingClientRect().right > innerWidth + 0.5).length,
@@ -136,9 +132,7 @@ def test_browser_390_the_key_ends_at_j_with_nothing_under_it(seen):
     assert seen["keyNoteCount"] == 0
 
 
-def test_browser_390_both_folds_show_the_new_lines_word_for_word(seen):
-    for label, words in DOCTORS_NEW:
-        assert "%s %s" % (label, words) in seen["doctors"]
+def test_browser_390_the_facts_fold_shows_the_new_lines_word_for_word(seen):
     for label, words in FACTS_NEW:
         assert "%s %s" % (label, words) in seen["facts"]
     assert seen["facts"][-1] == "Reports. We read every report. Nothing about you is kept."

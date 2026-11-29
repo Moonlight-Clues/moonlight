@@ -844,7 +844,7 @@ def test_b_the_guide_says_nothing_untrue_about_explanations():
                    "Doxapram grabs a protein called KCNK3"):
         assert untrue not in words, untrue
     # the true parts stay
-    assert "Gemini suggests which disease you mean, and Open Targets confirms it." in words
+    assert "Gemini suggests which disease you mean, and Open Targets confirms it." not in words
     assert "What you type is sent to Gemini, so type no names or private details." in words
 
 
