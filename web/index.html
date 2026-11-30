@@ -324,6 +324,14 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 /* Ticket T11. A picture of one trial row, using the same classes as a row on a card. Not a link. */
 .guide-trial{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:6px 16px 4px;margin-top:16px;box-shadow:0 4px 13px #101F3107}
 .guide-trial-line{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+/* Ticket G5. "On the In trials tab": a still copy of the Recruiting now panel, built from the panel's own classes.
+   Nothing in it is a link, a button or a picker; the name is a span so the guide gains no heading from it. */
+.guide-part-title{margin:26px 0 0}
+.guide-recruiting .recruiting{margin-top:12px}
+.guide-recruiting .r-still{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:26px;line-height:1.15;letter-spacing:-.03em;color:var(--cream);white-space:nowrap}
+.guide-recruiting .r-select{display:flex;align-items:center;opacity:.7}
+.guide-recruiting .r-row{cursor:default}
+@media print{.guide-recruiting .recruiting{display:block}}
 .key li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.3;min-width:0}
 .key li:first-child{border-top:0}
 
@@ -704,6 +712,32 @@ body.registering>:not(.register){display:none!important}
         <li><span class="k" aria-hidden="true">J</span><span>Tell us if something is wrong</span></li>
       </ul>
       </div>
+
+      <!-- Ticket G5. One small heading for the two pictures of the In trials tab. -->
+      <h3 class="guide-part-title" id="guide-trials-title">On the In trials tab</h3>
+
+      <!-- Ticket G5. A still picture of the Recruiting now panel. No link, no address, nothing that works. -->
+      <div class="guide-recruiting" role="img" aria-label="Example of the Recruiting now panel">
+        <div class="recruiting">
+          <div class="r-head">
+            <div class="r-bar"><div class="r-name"><span class="r-dot" aria-hidden="true"></span><span class="r-still">Recruiting now</span></div><span class="r-number" aria-hidden="true">21</span></div>
+            <p class="r-fact">21 trials are recruiting in the United States. 2 more are by invitation only.</p>
+            <div class="r-controls">
+              <div class="r-pick"><span class="r-label">Country</span><div class="r-select">United States</div></div>
+            </div>
+          </div>
+          <div class="r-list">
+            <ul class="r-rows">
+              <li><div class="r-row"><span class="r-top"><span class="r-nct">NCT number</span><span class="r-phase">Phase 3 · Started 2024</span></span></div></li>
+              <li><div class="r-row"><span class="r-top"><span class="r-nct">NCT number</span></span><span class="r-invite">By invitation only. Your doctor can ask the trial team.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="guide-trial-line">Recruiting now lists trials looking for people today, newest first.</p>
+      <p class="guide-trial-line">The big number counts only trials that are recruiting. Pick a country to see trials there.</p>
+      <p class="guide-trial-line">'By invitation only' means the trial team chooses who joins. Your doctor can ask them.</p>
+      <p class="guide-trial-line">Being listed is not advice to join a trial. Talk to your doctor first.</p>
 
       <!-- Ticket T11. A picture of a trial row. No link and no address. -->
       <div class="guide-trial">
