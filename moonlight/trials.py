@@ -12,7 +12,9 @@ the network and never changes the drawer.
      card's trials in the file, or None. Ticket 3.31, internal.)
     trials.checked                   -> the date the file was built, "2026-11-26"
     trials.recruiting_for(disease_id)  -> [studies linked to the disease that
-                                        are RECRUITING, newest first] (ticket R1)
+                                        are RECRUITING, newest first] (ticket R1);
+                                        then (ticket R6, D7) those ENROLLING_BY_INVITATION,
+                                        newest first
 
 links are the card's own trial links for the page's disease (they hold the
 NCT numbers). The file holds the studies but not which disease a medicine
@@ -63,6 +65,12 @@ MAX_SHOWN = 3
 EARLIEST_START = datetime.date(1950, 1, 1)
 YEARS_AHEAD = 10
 ASK_AT_A_TIME = 500  # SQLite's own limit on "?" marks is far higher; this is plenty
+
+# Ticket R6 (D7). The overallStatus words recruiting_for takes, in the order
+# its list shows them. NOT_YET_RECRUITING is left out on purpose.
+RECRUITING = "RECRUITING"
+BY_INVITATION = "ENROLLING_BY_INVITATION"
+SHOWN_STATUSES = (RECRUITING, BY_INVITATION)
 
 _NCT = re.compile(r"NCT\d{8}", re.IGNORECASE)
 _DATE = re.compile(r"^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$")
@@ -215,13 +223,18 @@ class Trials:
     def recruiting_for(self, disease_id: str,
                        today: Optional[datetime.date] = None) -> List[dict]:
         """Ticket R1. Every study the file links to this disease (study_diseases,
-        exact disease id) whose overallStatus is exactly RECRUITING.
+        exact disease id) whose overallStatus is exactly RECRUITING; and
+        (ticket R6, Kashish's D7, 28 Nov 2026) exactly ENROLLING_BY_INVITATION,
+        because a patient's doctor can ask. NOT_YET_RECRUITING stays out.
 
         Each item: nct_id, title (briefTitle), phases (as for_card's rows
-        word them), countries (the file's sorted list; may be empty) and url
-        (the study's page, at its contacts and locations). Newest start date
-        first, by for_card's rules: unknown dates last, ties to the higher
-        NCT number. No linked study: an empty list. Raises sqlite3.Error or
+        word them), countries (the file's sorted list; may be empty), url
+        (the study's page, at its contacts and locations) and (ticket R6)
+        status, the registry's own word: RECRUITING or
+        ENROLLING_BY_INVITATION. Every recruiting study comes first, then
+        every by-invitation one; inside each group newest start date first,
+        by for_card's rules: unknown dates last, ties to the higher NCT
+        number. No linked study: an empty list. Raises sqlite3.Error or
         zlib.error if the file is damaged, as for_card does.
         """
         today = today or datetime.date.today()
@@ -234,7 +247,8 @@ class Trials:
             for nct, start, blob, countries in found:
                 study = self._open(blob)
                 section = study.get("protocolSection") or {}
-                if (section.get("statusModule") or {}).get("overallStatus") != "RECRUITING":
+                status = (section.get("statusModule") or {}).get("overallStatus")
+                if status not in SHOWN_STATUSES:
                     continue
                 trial = ctgov.read_trial(study, "")
                 shown = (trial.nct_id if trial is not None and trial.nct_id else nct)
@@ -244,10 +258,14 @@ class Trials:
                     "phases": list(trial.phases) if trial is not None else [],
                     "countries": list(json.loads(countries)),
                     "url": study_url(shown) + CONTACTS_ANCHOR,
-                    "start_year": _year(start_key(start, today))}))
-        # The same two stable sorts as for_card.
+                    "start_year": _year(start_key(start, today)),
+                    "status": status}))
+        # The same two stable sorts as for_card, then (ticket R6) one more
+        # stable sort that puts every recruiting study before every
+        # by-invitation one and keeps each group's order.
         items.sort(key=lambda item: item[0], reverse=True)
         items.sort(key=lambda item: (item[1] is None, -item[1].toordinal() if item[1] else 0))
+        items.sort(key=lambda item: SHOWN_STATUSES.index(item[2]["status"]))
         return [item for _, _, item in items]
 
     def _open(self, blob: bytes) -> dict:

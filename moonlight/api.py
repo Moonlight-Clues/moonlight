@@ -62,6 +62,8 @@
                                             Ticket R2: and "recruiting", last: the
                                             trials now recruiting for the disease,
                                             {checked, total, countries, trials},
+                                            and (ticket R6) by_invitation_total and
+                                            each country's by_invitation_count;
                                             or null if there is no trials file, it
                                             cannot be read, or it was checked more
                                             than 14 days ago.
@@ -868,12 +870,18 @@ def _recruiting(disease_id: str, file: Optional[trials.Trials],
                 today: Optional[datetime.date] = None) -> Optional[dict]:
     """Ticket R2. The recruiting trials for a disease, or None.
 
-    {"checked", "total", "countries": [{"name", "count"}, ...], "trials": [...]}.
-    trials is everything trials.recruiting_for gives, in its order (newest
-    first). countries holds only countries with at least one trial, A to Z;
-    a trial in three countries counts in each. All or none: no file, a file
-    that cannot be read, or a checked date more than 14 days before today
-    gives None, and the rest of the answer is served as before.
+    {"checked", "total", "by_invitation_total",
+     "countries": [{"name", "count", "by_invitation_count"}, ...], "trials": [...]}.
+    trials is everything trials.recruiting_for gives, in its order (recruiting
+    newest first, then by invitation newest first: ticket R6). "total" and
+    each country's "count" are the RECRUITING trials only, as before R6: the
+    page's big number, first sentence and country picker use them. Ticket R6
+    (D7): "by_invitation_total" and each country's "by_invitation_count" are
+    the ENROLLING_BY_INVITATION trials, counted apart. countries holds only
+    countries with at least one trial of either kind, A to Z; a trial in
+    three countries counts in each. All or none: no file, a file that cannot
+    be read, or a checked date more than 14 days before today gives None, and
+    the rest of the answer is served as before.
     """
     if file is None:
         return None
@@ -883,14 +891,18 @@ def _recruiting(disease_id: str, file: Optional[trials.Trials],
         if (today - checked).days > RECRUITING_USE_BY_DAYS:
             return None
         items = file.recruiting_for(disease_id, today=today)
-        counts: Dict[str, int] = {}
+        counts: Dict[str, List[int]] = {}  # name -> [recruiting, by invitation]
+        totals = [0, 0]
         for item in items:
+            kind = 1 if item.get("status") == trials.BY_INVITATION else 0
+            totals[kind] += 1
             for name in set(item["countries"]):
-                counts[name] = counts.get(name, 0) + 1
-    except (sqlite3.Error, zlib.error, ValueError, TypeError, KeyError):
+                counts.setdefault(name, [0, 0])[kind] += 1
+    except (sqlite3.Error, zlib.error, ValueError, TypeError, KeyError, AttributeError):
         return None  # api.py never logs (test_82); trials.py logs its own read errors
-    return {"checked": file.checked, "total": len(items),
-            "countries": [{"name": name, "count": counts[name]} for name in sorted(counts)],
+    return {"checked": file.checked, "total": totals[0], "by_invitation_total": totals[1],
+            "countries": [{"name": name, "count": counts[name][0],
+                           "by_invitation_count": counts[name][1]} for name in sorted(counts)],
             "trials": items}
 
 
