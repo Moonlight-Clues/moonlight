@@ -1180,8 +1180,9 @@ body.registering>:not(.register){display:none!important}
      trials: [{nct_id, title, phases, countries, url, start_year}]}. The panel shows only when it is not
      null and total is at least 1.
      Ticket R6 (D7): the answer also has by_invitation_total, each country's by_invitation_count and each
-     trial's status. The big number, the first sentence and the picker stay the RECRUITING count only; the
-     picker lists the countries with at least one recruiting trial, as before. The list shows the
+     trial's status. The big number and the first sentence stay the RECRUITING count only.
+     Ticket R8: the picker lists every country with a recruiting or by-invitation trial; one with only
+     by-invitation trials reads "X (by invitation only)" (W33) and its count line is W32. The list shows the
      recruiting rows, then the by-invitation rows (the API's order), each with the W20 line. The country and the open list live in these variables
      and nowhere else: not in the address, not in storage, not sent to analytics. */
   let currentTab = FIRST_TAB;
@@ -1213,9 +1214,14 @@ body.registering>:not(.register){display:none!important}
   /* Ticket R6 (D7). A by-invitation trial says so; anything else the API lists is recruiting. */
   const byInvitation = item => item.status === "ENROLLING_BY_INVITATION";
 
-  /* Ticket R6. The countries with at least one recruiting trial: the picker and "[M] countries". */
+  /* Ticket R6. The countries with at least one recruiting trial: "[M] countries" and the default pick. */
   function recruitingCountries() {
     return recruiting.countries.filter(item => item.count >= 1);
+  }
+
+  /* Ticket R8. The picker: every country with at least one recruiting or by-invitation trial, in the API's order. */
+  function pickerCountries() {
+    return recruiting.countries.filter(item => item.count + (item.by_invitation_count || 0) >= 1);
   }
 
   /* Ticket R6, W21. The middle sentence, or "" when no trial is by invitation only. */
@@ -1230,6 +1236,9 @@ body.registering>:not(.register){display:none!important}
       const items = recruitingTrials(country);
       const invited = items.filter(byInvitation).length, n = items.length - invited;
       const place = THE_COUNTRIES.includes(country) ? "the " + country : country;
+      if (n === 0 && invited >= 1)  // ticket R8, W32
+        return "No trials are recruiting in " + place + ". "
+          + (invited === 1 ? "1 is" : num(invited) + " are") + " by invitation only. " + day;
       return (n === 1 ? "1 trial is" : num(n) + " trials are") + " recruiting in " + place + ". "
         + invitationWords(invited) + day;
     }
@@ -1357,10 +1366,10 @@ body.registering>:not(.register){display:none!important}
     recruitingAll = RECRUITING_FIRST;
     if (recruiting) {
       const pick = byId("recruiting-country");
-      const options = recruitingCountries().map(item => {
+      const options = pickerCountries().map(item => {
         const option = document.createElement("option");
         option.value = item.name;
-        option.textContent = item.name + " (" + num(item.count) + ")";
+        option.textContent = item.name + (item.count >= 1 ? " (" + num(item.count) + ")" : " (by invitation only)");  // W33
         return option;
       });
       const all = document.createElement("option");
