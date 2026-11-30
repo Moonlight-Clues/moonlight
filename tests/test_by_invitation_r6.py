@@ -366,7 +366,10 @@ def test_pah_all_countries_line_and_picker_counts_stay_recruiting_only(seen):
     assert got["number"] == "34"
     assert got["fact"] == ("34 trials are recruiting in %d countries. 3 more are by invitation only. "
                            "Checked on 30 November 2026." % len(recruiting_countries))
-    assert got["options"] == ["%s (%d)" % (c["name"], c["count"]) for c in recruiting_countries] + \
+    # Ticket R8: the picker also lists the by-invitation-only countries (W33); the counts stay recruiting only.
+    assert got["options"] == ["%s (%d)" % (c["name"], c["count"]) if c["count"] >= 1
+                              else "%s (by invitation only)" % c["name"]
+                              for c in rec["countries"] if c["count"] + c["by_invitation_count"] >= 1] + \
         ["All countries (34)"]
     assert len(got["rows"]) == 37  # every row is listed, recruiting first
     assert got["button"] == "Hide the trials"
