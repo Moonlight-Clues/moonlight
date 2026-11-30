@@ -103,7 +103,7 @@ function read() {
     };
     const choose = async (name, open) => {
       await page.selectOption("#recruiting-country", { value: name });
-      if (open && (await page.textContent("#recruiting-toggle")) !== "Hide the trials") await page.click("#recruiting-toggle");
+      if (open && await page.$eval("#recruiting-list", el => el.hidden)) await page.click("#recruiting-toggle");
       const more = await page.$("#recruiting-show-all");
       if (more) await more.click();
       return page.evaluate(read);
@@ -194,7 +194,7 @@ def test_example_picking_a_by_invitation_only_country_says_w32_and_lists_only_it
         assert [r["nct"] for r in got["rows"]] == mine
         assert len(mine) == c["by_invitation_count"]
         assert all(r["invite"] == W20 for r in got["rows"])
-        assert got["number"] == "34"  # the gold number stays the recruiting total
+        assert got["number"] == "0"  # the gold number counts recruiting trials only
 
 
 def test_w32_never_says_zero_trials_or_one_more(seen):
@@ -213,12 +213,13 @@ def test_w32_peru_one_and_the_united_kingdom_two_keep_the_word_the(seen):
 
 def test_the_gold_number_and_the_all_countries_line_count_recruiting_only(seen):
     got = seen["pahPicked"][""]
-    assert got["number"] == "34"
+    assert got["number"] == "34"  # All countries: the recruiting total
     assert got["fact"] == ("34 trials are recruiting in %d countries. 3 more are by invitation only. "
                            "Checked on 30 November 2026." % len(RECRUITING))
-    small = seen["smallPicked"][""]
-    assert small["number"] == "1"
-    assert small["fact"] == "1 trial is recruiting in 1 country. 3 more are by invitation only. Checked on 30 November 2026."
+    small_all = seen["smallPicked"][""]
+    assert small_all["number"] == "1"
+    assert len([c for c in small()["countries"] if c["count"] >= 1]) == 2  # N: United States and Canada only
+    assert small_all["fact"] == "1 trial is recruiting in 2 countries. 3 more are by invitation only. Checked on 30 November 2026."
 
 
 def test_united_states_is_still_21_recruiting_with_2_more_by_invitation(seen):
@@ -226,7 +227,7 @@ def test_united_states_is_still_21_recruiting_with_2_more_by_invitation(seen):
     assert seen["pahDefault"]["fact"] == ("21 trials are recruiting in the United States. "
                                           "2 more are by invitation only. Checked on 30 November 2026.")
     assert seen["pahPicked"]["United States"]["fact"] == seen["pahDefault"]["fact"]
-    assert seen["pahDefault"]["number"] == "34"
+    assert seen["pahDefault"]["number"] == "21"  # the gold number follows the pick, recruiting only
 
 
 def test_the_default_pick_is_united_states_when_it_has_a_recruiting_trial_else_all_countries(seen):
