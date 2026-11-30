@@ -1,0 +1,57 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0005021",
+   "name": "dilated cardiomyopathy",
+   "description": "Cardiomyopathy which is characterized by dilation and contractile dysfunction of the left and right ventricles. It may be idiopathic, or it may result from a myocardial infarction, myocardial infection, or alcohol abuse. It is a cause of congestive heart failure.",
+   "synonyms": [
+    {
+     "relation": "hasExactSynonym",
+     "terms": [
+      "dilated cardiomyopathy",
+      "Cardiomyopathy, dilated",
+      "Congestive cardiomyopathy",
+      "DCM",
+      "Stretched and thinned heart muscle",
+      "CCM - Congestive cardiomyopathy",
+      "COCM - Congestive cardiomyopathy",
+      "Cardiomyopathies, Congestive",
+      "Cardiomyopathies, Dilated",
+      "Cardiomyopathies, Familial Idiopathic",
+      "Cardiomyopathy, Congestive",
+      "Cardiomyopathy, Dilated, CMD1A",
+      "Cardiomyopathy, Dilated, LMNA",
+      "Cardiomyopathy, Dilated, with Conduction Deffect1",
+      "Cardiomyopathy, Familial Idiopathic",
+      "Congestive Cardiomyopathies",
+      "Congestive cardiomyopathy (disorder)",
+      "Congestive dilated cardiomyopathy",
+      "DCM - Dilated cardiomyopathy",
+      "Dilated Cardiomyopathies",
+      "Familial Idiopathic Cardiomyopathies",
+      "Familial Idiopathic Cardiomyopathy",
+      "Idiopathic Cardiomyopathies, Familial",
+      "Idiopathic Cardiomyopathy, Familial",
+      "Primary dilated cardiomyopathy",
+      "primary dilated cardiomyopathy (disorder)"
+     ]
+    },
+    {
+     "relation": "hasRelatedSynonym",
+     "terms": [
+      "familial dilated cardiomyopathy",
+      "idiopathic dilation cardiomyopathy"
+     ]
+    },
+    {
+     "relation": "hasNarrowSynonym",
+     "terms": []
+    },
+    {
+     "relation": "hasBroadSynonym",
+     "terms": []
+    }
+   ]
+  }
+ }
+}

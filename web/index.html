@@ -1102,6 +1102,13 @@ body.registering>:not(.register){display:none!important}
     for (const match of found) {
       const item = document.createElement("li");
       item.append(choice(match, alsoCalled[match.id], ""));
+      const shortName = (answer.short_names || {})[match.id];  // ticket 3.47, W34
+      if (shortName) {
+        const line = document.createElement("p");
+        line.className = "secondary";
+        line.textContent = shortName;
+        item.append(line);
+      }
       matches.append(item);
     }
     matches.hidden = false;

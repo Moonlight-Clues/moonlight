@@ -1,0 +1,438 @@
+{
+ "data": {
+  "search": {
+   "total": 209,
+   "hits": [
+    {
+     "id": "MONDO_0005021",
+     "entity": "disease",
+     "name": "dilated cardiomyopathy",
+     "category": [
+      "genetic, familial or congenital disease",
+      "cardiovascular disorder",
+      "musculoskeletal or connective tissue disease",
+      "phenotype"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "dilated cardiomyopathy",
+         "Cardiomyopathy, dilated",
+         "Congestive cardiomyopathy",
+         "DCM",
+         "Stretched and thinned heart muscle",
+         "CCM - Congestive cardiomyopathy",
+         "COCM - Congestive cardiomyopathy",
+         "Cardiomyopathies, Congestive",
+         "Cardiomyopathies, Dilated",
+         "Cardiomyopathies, Familial Idiopathic",
+         "Cardiomyopathy, Congestive",
+         "Cardiomyopathy, Dilated, CMD1A",
+         "Cardiomyopathy, Dilated, LMNA",
+         "Cardiomyopathy, Dilated, with Conduction Deffect1",
+         "Cardiomyopathy, Familial Idiopathic",
+         "Congestive Cardiomyopathies",
+         "Congestive cardiomyopathy (disorder)",
+         "Congestive dilated cardiomyopathy",
+         "DCM - Dilated cardiomyopathy",
+         "Dilated Cardiomyopathies",
+         "Familial Idiopathic Cardiomyopathies",
+         "Familial Idiopathic Cardiomyopathy",
+         "Idiopathic Cardiomyopathies, Familial",
+         "Idiopathic Cardiomyopathy, Familial",
+         "Primary dilated cardiomyopathy",
+         "primary dilated cardiomyopathy (disorder)"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "familial dilated cardiomyopathy",
+         "idiopathic dilation cardiomyopathy"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0016333",
+     "entity": "disease",
+     "name": "familial dilated cardiomyopathy",
+     "category": [
+      "cardiovascular disorder",
+      "phenotype",
+      "genetic, familial or congenital disease",
+      "musculoskeletal or connective tissue disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "hereditary dilated cardiomyopathy"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "DCM",
+         "dilated cardiomyopathy, familial",
+         "hypokinetic dilated cardiomyopathy, familial",
+         "idiopathic dilated cardiomyopathy"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0013607",
+     "entity": "disease",
+     "name": "monocytopenia with susceptibility to infections",
+     "category": [
+      "genetic, familial or congenital disease",
+      "immune system disorder",
+      "phenotype"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "MonoMAC",
+         "immunodeficiency type 21",
+         "monocytopenia and mycobacterial infection syndrome"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "DCML",
+         "IMD21",
+         "immunodeficiency 21",
+         "monocyte - B - natural killer - dendritic cell deficiency"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "OBA_2040721",
+     "entity": "disease",
+     "name": "level of autophagy protein 5 in blood serum",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "blood serum autophagy protein 5 amount"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0012435",
+     "entity": "disease",
+     "name": "3-methylglutaconic aciduria type 5",
+     "category": [
+      "genetic, familial or congenital disease",
+      "cardiovascular disorder",
+      "musculoskeletal or connective tissue disease",
+      "nutritional or metabolic disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "3-methylglutaconic aciduria caused by mutation in DNAJC19",
+         "3-methylglutaconic aciduria type 5",
+         "3-methylglutaconic aciduria type V",
+         "DCMA",
+         "DCMA syndrome",
+         "DNAJC19 3-methylglutaconic aciduria",
+         "MGA5",
+         "MGCA5",
+         "dilated cardiomyopathy with ataxia"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "3 alpha methylglutaconic aciduria type V",
+         "3 methylglutaconic aciduria type V",
+         "3-METHYLGLUTACONIC aciduria, type V",
+         "MGA 5",
+         "MGA V"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0018881",
+     "entity": "disease",
+     "name": "myelodysplastic syndrome",
+     "category": [
+      "hematologic disorder",
+      "cancer or benign tumor",
+      "phenotype"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "MDS",
+         "MDS, unclassifiable",
+         "MDS-U",
+         "Myelodysplastic Syndromes",
+         "dysmyelopoietic syndrome",
+         "hematopoeitic - myelodysplastic syndrome (MDS)",
+         "myelodysplasia",
+         "myelodysplastic neoplasm",
+         "myelodysplastic syndrome",
+         "myelodysplastic syndrome, somatic",
+         "myelodysplastic syndrome, unclassifiable",
+         "myelodysplastic syndrome/neoplasm",
+         "myelodysplastic syndromes",
+         "oligoblastic leukaemia",
+         "oligoblastic leukemia",
+         "preleukemia",
+         "smoldering leukemia",
+         "smouldering leukaemia",
+         "myelodysplastic syndrome (MDS)-like"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "Hypoplastic myelodysplasia",
+         "myelodysplastic syndrome, susceptibility to"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0005037",
+     "entity": "disease",
+     "name": "gastric intestinal type adenocarcinoma",
+     "category": [
+      "cancer or benign tumor",
+      "gastrointestinal disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "gastric intestinal type adenocarcinoma",
+         "gastric intestinal-type adenocarcinoma",
+         "intestinal adenocarcinoma of stomach",
+         "intestinal adenocarcinoma of the stomach",
+         "intestinal gastric adenocarcinoma",
+         "intestinal stomach adenocarcinoma"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "intestinal type stomach adenocarcinoma"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0100173",
+     "entity": "disease",
+     "name": "leukemia, acute myeloid, susceptibility to",
+     "category": [
+      "genetic, familial or congenital disease",
+      "cancer or benign tumor"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0100409",
+     "entity": "disease",
+     "name": "acute myeloid leukemia, t(3;5)(q25;q34)",
+     "category": [
+      "hematologic disorder",
+      "immune system disorder",
+      "cancer or benign tumor",
+      "musculoskeletal or connective tissue disease",
+      "genetic, familial or congenital disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "AML, t(3;5)(q25;q34)"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0006115",
+     "entity": "disease",
+     "name": "blast phase chronic myelogenous leukemia, BCR-ABL1 positive",
+     "category": [
+      "cancer or benign tumor",
+      "hematologic disorder",
+      "genetic, familial or congenital disease",
+      "musculoskeletal or connective tissue disease",
+      "immune system disorder"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "blast crisis",
+         "blast phase CML",
+         "blast phase chronic granulocytic leukaemia",
+         "blast phase chronic granulocytic leukemia",
+         "blast phase chronic myelocytic leukaemia",
+         "blast phase chronic myelocytic leukemia",
+         "blast phase chronic myelogenous leukaemia",
+         "blast phase chronic myelogenous leukemia",
+         "blast phase chronic myeloid leukaemia",
+         "blast phase chronic myeloid leukemia",
+         "blastic phase CML",
+         "blastic phase chronic granulocytic leukaemia",
+         "blastic phase chronic granulocytic leukemia",
+         "blastic phase chronic myelocytic leukaemia",
+         "blastic phase chronic myelocytic leukemia",
+         "blastic phase chronic myelogenous leukaemia",
+         "blastic phase chronic myelogenous leukemia",
+         "blastic phase chronic myeloid leukaemia",
+         "blastic phase chronic myeloid leukemia"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "blast crises",
+         "blast phase",
+         "blast phases",
+         "crises, blast",
+         "crisis, blast",
+         "phase, blast",
+         "phases, blast"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

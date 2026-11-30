@@ -72,7 +72,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import requests
 from requests.adapters import HTTPAdapter
 
-from moonlight import cache, correction_ids
+from moonlight import abbreviations, cache, correction_ids
 from moonlight.records import (
     STAGE_ORDER,
     Disease,
@@ -696,6 +696,9 @@ class Match:
 
     disease: Disease
     also_called: Tuple[str, ...]
+    # Ticket 3.47. The hand-list abbreviation that was typed to find this
+    # entry, e.g. "DCMP". None for every other match.
+    abbreviation: Optional[str] = None
 
 
 def _exact_terms(groups: Optional[List[dict]]) -> Tuple[str, ...]:
@@ -744,6 +747,10 @@ def search_matches(text: str) -> List[Match]:
     Then nothing is hidden and there are no "also called" names.
     """
     data = _ask(SEARCH_QUERY, {"text": text, "size": SEARCH_SIZE})
+    # Ticket 3.47 (W34). Typed exactly an abbreviation on the hand list: that
+    # disease is first. Nothing else about the search changes.
+    short = abbreviations.entry_for(text)
+    listed = fetch_disease(short.disease_id) if short else None
     typed: List[Match] = []
     others: List[Match] = []
     for hit in data["search"]["hits"]:
@@ -752,10 +759,16 @@ def search_matches(text: str) -> List[Match]:
         match = Match(
             disease=Disease(id=hit["id"], name=hit["name"]), also_called=_exact_names(hit)
         )
+        if listed is not None and hit["id"] == listed.id:
+            continue  # it goes first, once
         if _is_what_was_typed(text, match):
             typed.append(match)
         elif not _only_a_measurement(hit):
             others.append(match)
+    if listed is not None:
+        first = Match(disease=Disease(id=listed.id, name=listed.name),
+                      also_called=listed.also_called, abbreviation=short.abbreviation)
+        return [first] + typed + others
     return typed + others
 
 
