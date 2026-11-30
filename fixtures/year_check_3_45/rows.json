@@ -1,0 +1,3780 @@
+{
+ "summary": {
+  "different_year_rows": 198,
+  "different_year_card_cards": 36,
+  "different_year_card_medicines": 29,
+  "no_entry_cards": 33,
+  "no_entry_medicines": 33,
+  "file_year_changed_since_3_43": 0
+ },
+ "rows": [
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1024",
+   "name": "IFOSFAMIDE",
+   "region": "US",
+   "file_year": 1987,
+   "file_year_in_3_43": 1987,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019763",
+   "chembl_year": 1988,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "IFOSFAMIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL103",
+   "name": "PROGESTERONE",
+   "region": "US",
+   "file_year": 1974,
+   "file_year_in_3_43": 1974,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009238",
+   "chembl_year": 1976,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PROGESTERONE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1043",
+   "name": "DAPSONE",
+   "region": "US",
+   "file_year": 2005,
+   "file_year_in_3_43": 2005,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021794",
+   "chembl_year": 1979,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "DAPSONE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL107",
+   "name": "COLCHICINE",
+   "region": "US",
+   "file_year": 2009,
+   "file_year_in_3_43": 2009,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022352",
+   "chembl_year": 1961,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "COLCHICINE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1077",
+   "name": "BROMFENAC",
+   "region": "US",
+   "file_year": 2005,
+   "file_year_in_3_43": 2005,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021664",
+   "chembl_year": 1997,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BROMFENAC": "own name",
+    "BROMFENAC SODIUM": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1095930",
+   "name": "CEFUROXIME AXETIL",
+   "region": "US",
+   "file_year": 1983,
+   "file_year_in_3_43": 1983,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050558",
+   "chembl_year": 1987,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CEFUROXIME AXETIL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1102",
+   "name": "GLUTETHIMIDE",
+   "region": "US",
+   "file_year": 1957,
+   "file_year_in_3_43": 1957,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009519",
+   "chembl_year": 1976,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "GLUTETHIMIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL113",
+   "name": "CAFFEINE",
+   "region": "US",
+   "file_year": 1999,
+   "file_year_in_3_43": 1999,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020793",
+   "chembl_year": 1948,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CAFFEINE": "own name",
+    "CAFFEINE CITRATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1161681",
+   "name": "NITROUS ACID",
+   "region": "US",
+   "file_year": 2012,
+   "file_year_in_3_43": 2012,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203922",
+   "chembl_year": 2011,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "NITROUS ACID": "own name",
+    "SODIUM NITRITE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1165268",
+   "name": "IODIPAMIDE",
+   "region": "US",
+   "file_year": 1954,
+   "file_year_in_3_43": 1954,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009321",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "IODIPAMIDE": "own name",
+    "IODIPAMIDE SODIUM": "salt form filed under it in ChEMBL (name only)",
+    "IODIPAMIDE SODIUM I 131": "salt form filed under it in ChEMBL (name only)",
+    "IODIPAMIDE MEGLUMINE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1187833",
+   "name": "UMECLIDINIUM",
+   "region": "US",
+   "file_year": 2014,
+   "file_year_in_3_43": 2014,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=205382",
+   "chembl_year": 2013,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "UMECLIDINIUM": "own name",
+    "UMECLIDINIUM BROMIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200370",
+   "name": "BENZOYL PEROXIDE",
+   "region": "US",
+   "file_year": 2022,
+   "file_year_in_3_43": 2022,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=214510",
+   "chembl_year": 1984,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BENZOYL PEROXIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200376",
+   "name": "BETAMETHASONE BENZOATE",
+   "region": "US",
+   "file_year": 1961,
+   "file_year_in_3_43": 1961,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BETAMETHASONE BENZOATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200384",
+   "name": "BETAMETHASONE DIPROPIONATE",
+   "region": "US",
+   "file_year": 1961,
+   "file_year_in_3_43": 1961,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657",
+   "chembl_year": 1975,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BETAMETHASONE DIPROPIONATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200430",
+   "name": "ESTRADIOL ACETATE",
+   "region": "US",
+   "file_year": 1954,
+   "file_year_in_3_43": 1954,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009402",
+   "chembl_year": 2003,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ESTRADIOL ACETATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200538",
+   "name": "BETAMETHASONE ACETATE",
+   "region": "US",
+   "file_year": 1961,
+   "file_year_in_3_43": 1961,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657",
+   "chembl_year": 1965,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "BETAMETHASONE ACETATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200574",
+   "name": "SODIUM CHLORIDE",
+   "region": "US",
+   "file_year": 1970,
+   "file_year_in_3_43": 1970,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016733",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SODIUM CHLORIDE": "own name",
+    "SODIUM CHLORIDE NA 22": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200627",
+   "name": "PROPIOLACTONE",
+   "region": "US",
+   "file_year": 1959,
+   "file_year_in_3_43": 1959,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011657",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PROPIOLACTONE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200668",
+   "name": "CALCIUM CHLORIDE",
+   "region": "US",
+   "file_year": 2000,
+   "file_year_in_3_43": 2000,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021117",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CALCIUM CHLORIDE": "own name",
+    "CALCIUM CHLORIDE CA 45": "salt form filed under it in ChEMBL (name only)",
+    "CALCIUM CHLORIDE CA 47": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200770",
+   "name": "IOCETAMIC ACID",
+   "region": "US",
+   "file_year": 1973,
+   "file_year_in_3_43": 1973,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017129",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "IOCETAMIC ACID": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200790",
+   "name": "METHYPRYLON",
+   "region": "US",
+   "file_year": 1955,
+   "file_year_in_3_43": 1955,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009660",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "METHYPRYLON": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200800",
+   "name": "CALCIUM ACETATE",
+   "region": "US",
+   "file_year": 1990,
+   "file_year_in_3_43": 1990,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019976",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CALCIUM ACETATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200802",
+   "name": "TALBUTAL",
+   "region": "US",
+   "file_year": 1954,
+   "file_year_in_3_43": 1954,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009410",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TALBUTAL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200854",
+   "name": "FLUPHENAZINE DECANOATE",
+   "region": "US",
+   "file_year": 1959,
+   "file_year_in_3_43": 1959,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012034",
+   "chembl_year": 1972,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "FLUPHENAZINE DECANOATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200928",
+   "name": "ZINC ACETATE ANHYDROUS",
+   "region": "US",
+   "file_year": 1997,
+   "file_year_in_3_43": 1997,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020458",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ZINC ACETATE ANHYDROUS": "own name",
+    "ZINC ACETATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200931",
+   "name": "TECHNETIUM TC 99M MEDRONATE",
+   "region": "US",
+   "file_year": 1977,
+   "file_year_in_3_43": 1977,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017972",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TECHNETIUM TC 99M MEDRONATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200953",
+   "name": "HYDROCORTISONE PROBUTATE",
+   "region": "US",
+   "file_year": 1951,
+   "file_year_in_3_43": 1951,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228",
+   "chembl_year": 1997,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HYDROCORTISONE PROBUTATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1200986",
+   "name": "HALOPERIDOL DECANOATE",
+   "region": "US",
+   "file_year": 1967,
+   "file_year_in_3_43": 1967,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=015921",
+   "chembl_year": 1986,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HALOPERIDOL DECANOATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201012",
+   "name": "FLURANDRENOLIDE",
+   "region": "US",
+   "file_year": 1963,
+   "file_year_in_3_43": 1963,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=013790",
+   "chembl_year": 1965,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "FLURANDRENOLIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201058",
+   "name": "POTASSIUM ACETATE",
+   "region": "US",
+   "file_year": 1984,
+   "file_year_in_3_43": 1984,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018896",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "POTASSIUM ACETATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201096",
+   "name": "KRYPTON KR 81M",
+   "region": "US",
+   "file_year": 1980,
+   "file_year_in_3_43": 1980,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018088",
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "KRYPTON KR 81M": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201101",
+   "name": "TESTOSTERONE CYPIONATE",
+   "region": "US",
+   "file_year": 1953,
+   "file_year_in_3_43": 1953,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009165",
+   "chembl_year": 1978,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TESTOSTERONE CYPIONATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201165",
+   "name": "QUINESTROL",
+   "region": "US",
+   "file_year": 1996,
+   "file_year_in_3_43": 1996,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016768",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "QUINESTROL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201207",
+   "name": "BETAMETHASONE PHOSPHORIC ACID",
+   "region": "US",
+   "file_year": 1961,
+   "file_year_in_3_43": 1961,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657",
+   "chembl_year": 1965,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BETAMETHASONE PHOSPHORIC ACID": "own name",
+    "BETAMETHASONE SODIUM PHOSPHATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201227",
+   "name": "CYCRIMINE",
+   "region": "US",
+   "file_year": 1953,
+   "file_year_in_3_43": 1953,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008951",
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005180"
+   ],
+   "names": {
+    "CYCRIMINE": "own name",
+    "CYCRIMINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201231",
+   "name": "PREDNISOLONE PHOSPHORIC ACID",
+   "region": "US",
+   "file_year": 1955,
+   "file_year_in_3_43": 1955,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010255",
+   "chembl_year": 1973,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "PREDNISOLONE PHOSPHORIC ACID": "own name",
+    "PREDNISOLONE SODIUM PHOSPHATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201236",
+   "name": "CARBIDOPA ANHYDROUS",
+   "region": "US",
+   "file_year": 1977,
+   "file_year_in_3_43": 1977,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017830",
+   "chembl_year": 1975,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005180"
+   ],
+   "names": {
+    "CARBIDOPA ANHYDROUS": "own name",
+    "CARBIDOPA": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201239",
+   "name": "IODAMIDE",
+   "region": "US",
+   "file_year": 1978,
+   "file_year_in_3_43": 1978,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017902",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "IODAMIDE": "own name",
+    "IODAMIDE MEGLUMINE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201260",
+   "name": "BETHANIDINE",
+   "region": "US",
+   "file_year": 1981,
+   "file_year_in_3_43": 1981,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017675",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BETHANIDINE": "own name",
+    "BETHANIDINE SULFATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201265",
+   "name": "METHYLPREDNISOLONE HEMISUCCINATE",
+   "region": "US",
+   "file_year": 1957,
+   "file_year_in_3_43": 1957,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011153",
+   "chembl_year": 1959,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979",
+    "MONDO_0008383"
+   ],
+   "names": {
+    "METHYLPREDNISOLONE HEMISUCCINATE": "own name",
+    "METHYLPREDNISOLONE SODIUM SUCCINATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201271",
+   "name": "BUCLIZINE",
+   "region": "US",
+   "file_year": 1957,
+   "file_year_in_3_43": 1957,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010911",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BUCLIZINE": "own name",
+    "BUCLIZINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201281",
+   "name": "CHLORAMPHENICOL SUCCINIC ACID",
+   "region": "US",
+   "file_year": 1951,
+   "file_year_in_3_43": 1951,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050143",
+   "chembl_year": 1959,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CHLORAMPHENICOL SUCCINIC ACID": "own name",
+    "CHLORAMPHENICOL SODIUM SUCCINATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201289",
+   "name": "CLINDAMYCIN PALMITATE",
+   "region": "US",
+   "file_year": 1970,
+   "file_year_in_3_43": 1970,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050162",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CLINDAMYCIN PALMITATE": "own name",
+    "CLINDAMYCIN PALMITATE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201302",
+   "name": "DEXAMETHASONE PHOSPHORIC ACID",
+   "region": "US",
+   "file_year": 1958,
+   "file_year_in_3_43": 1958,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011664",
+   "chembl_year": 1959,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979",
+    "MONDO_0005249",
+    "MONDO_0008383"
+   ],
+   "names": {
+    "DEXAMETHASONE PHOSPHORIC ACID": "own name",
+    "DEXAMETHASONE SODIUM PHOSPHATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201325",
+   "name": "HEXOCYCLIUM",
+   "region": "US",
+   "file_year": 1957,
+   "file_year_in_3_43": 1957,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010599",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HEXOCYCLIUM": "own name",
+    "HEXOCYCLIUM METHYLSULFATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201329",
+   "name": "TRIMETHAPHAN",
+   "region": "US",
+   "file_year": 1954,
+   "file_year_in_3_43": 1954,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008983",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TRIMETHAPHAN": "own name",
+    "TRIMETHAPHAN CAMSYLATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201348",
+   "name": "MENADIOL DIPHOSPHORIC ACID",
+   "region": "US",
+   "file_year": 1941,
+   "file_year_in_3_43": 1941,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=003718",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "MENADIOL DIPHOSPHORIC ACID": "own name",
+    "MENADIOL SODIUM DIPHOSPHATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201420",
+   "name": "UROKINASE",
+   "region": "US",
+   "file_year": 1978,
+   "file_year_in_3_43": 1978,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021846",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "UROKINASE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201451",
+   "name": "ALBUMIN HUMAN",
+   "region": "US",
+   "file_year": 1942,
+   "file_year_in_3_43": 1942,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=101138",
+   "chembl_year": 1997,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ALBUMIN HUMAN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201471",
+   "name": "HYDROXYPROPYL CELLULOSE",
+   "region": "US",
+   "file_year": 1981,
+   "file_year_in_3_43": 1981,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018771",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HYDROXYPROPYL CELLULOSE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201479",
+   "name": "POLYETHYLENE GLYCOL 3350",
+   "region": "US",
+   "file_year": 1999,
+   "file_year_in_3_43": 1999,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020698",
+   "chembl_year": 1984,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "POLYETHYLENE GLYCOL 3350": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201485",
+   "name": "SOYBEAN OIL",
+   "region": "US",
+   "file_year": 1975,
+   "file_year_in_3_43": 1975,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017643",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SOYBEAN OIL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201498",
+   "name": "AMINO ACIDS",
+   "region": "US",
+   "file_year": 1971,
+   "file_year_in_3_43": 1971,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016822",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "AMINO ACIDS": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201506",
+   "name": "GEMTUZUMAB OZOGAMICIN",
+   "region": "US",
+   "file_year": 2017,
+   "file_year_in_3_43": 2017,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761060",
+   "chembl_year": 2000,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0018874"
+   ],
+   "names": {
+    "GEMTUZUMAB OZOGAMICIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201513",
+   "name": "HEPARIN CALCIUM",
+   "region": "US",
+   "file_year": 1939,
+   "file_year_in_3_43": 1939,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=000552",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HEPARIN CALCIUM": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201529",
+   "name": "TECHNETIUM TC 99M SULFUR COLLOID",
+   "region": "US",
+   "file_year": 1974,
+   "file_year_in_3_43": 1974,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016923",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TECHNETIUM TC 99M SULFUR COLLOID": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201557",
+   "name": "INTERFERON ALFACON-1",
+   "region": "EU",
+   "file_year": 1999,
+   "file_year_in_3_43": 1999,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/infergen",
+   "chembl_year": 1997,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "INTERFERON ALFACON-1": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201584",
+   "name": "ABCIXIMAB",
+   "region": "US",
+   "file_year": 1994,
+   "file_year_in_3_43": 1994,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=103575",
+   "chembl_year": 1993,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ABCIXIMAB": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201593",
+   "name": "ALTEPLASE",
+   "region": "US",
+   "file_year": 1987,
+   "file_year_in_3_43": 1987,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=103172",
+   "chembl_year": 1996,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ALTEPLASE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201605",
+   "name": "DACLIZUMAB",
+   "region": "EU",
+   "file_year": 1999,
+   "file_year_in_3_43": 1999,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zenapax",
+   "chembl_year": 1997,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "DACLIZUMAB": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201621",
+   "name": "SOMATROPIN",
+   "region": "US",
+   "file_year": 1986,
+   "file_year_in_3_43": 1986,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019640",
+   "chembl_year": 1976,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SOMATROPIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201660",
+   "name": "SAFFLOWER OIL",
+   "region": "US",
+   "file_year": 1979,
+   "file_year_in_3_43": 1979,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018203",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SAFFLOWER OIL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201688",
+   "name": "FOMIVIRSEN",
+   "region": "US",
+   "file_year": 1998,
+   "file_year_in_3_43": 1998,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020961",
+   "chembl_year": 1999,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "FOMIVIRSEN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201794",
+   "name": "RIBOFLAVIN 5'-PHOSPHATE",
+   "region": "US",
+   "file_year": 2016,
+   "file_year_in_3_43": 2016,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203324",
+   "chembl_year": 1985,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "RIBOFLAVIN 5'-PHOSPHATE": "own name",
+    "RIBOFLAVIN 5'-PHOSPHATE SODIUM": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201821",
+   "name": "PALIFERMIN",
+   "region": "US",
+   "file_year": 2004,
+   "file_year_in_3_43": 2004,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125103",
+   "chembl_year": 2005,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PALIFERMIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1201823",
+   "name": "ABATACEPT",
+   "region": "US",
+   "file_year": 2005,
+   "file_year_in_3_43": 2005,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125118",
+   "chembl_year": 2006,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0008383"
+   ],
+   "names": {
+    "ABATACEPT": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1215",
+   "name": "PHENYLEPHRINE",
+   "region": "US",
+   "file_year": 2012,
+   "file_year_in_3_43": 2012,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203826",
+   "chembl_year": 1952,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PHENYLEPHRINE": "own name",
+    "PHENYLEPHRINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)",
+    "PHENYLEPHRINE BITARTRATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1222250",
+   "name": "DEXTROSE",
+   "region": "US",
+   "file_year": 1971,
+   "file_year_in_3_43": 1971,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016694",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "DEXTROSE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1230314",
+   "name": "ESTETROL ANHYDROUS",
+   "region": "EU",
+   "file_year": 2026,
+   "file_year_in_3_43": 2026,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/fylrevy",
+   "chembl_year": 2021,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ESTETROL ANHYDROUS": "own name",
+    "ESTETROL": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1235452",
+   "name": "SULFUR",
+   "region": "US",
+   "file_year": 1940,
+   "file_year_in_3_43": 1940,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=002918",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SULFUR": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1237022",
+   "name": "TOCILIZUMAB",
+   "region": "EU",
+   "file_year": 2009,
+   "file_year_in_3_43": 2009,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/roactemra",
+   "chembl_year": 2005,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0008383"
+   ],
+   "names": {
+    "TOCILIZUMAB": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1289",
+   "name": "HALOPROGIN",
+   "region": "US",
+   "file_year": 1971,
+   "file_year_in_3_43": 1971,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016942",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HALOPROGIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL135",
+   "name": "ESTRADIOL",
+   "region": "US",
+   "file_year": 1954,
+   "file_year_in_3_43": 1954,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009402",
+   "chembl_year": 1975,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ESTRADIOL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1353",
+   "name": "SODIUM BICARBONATE",
+   "region": "US",
+   "file_year": 1986,
+   "file_year_in_3_43": 1986,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019443",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SODIUM BICARBONATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1354",
+   "name": "SODIUM ACETATE",
+   "region": "US",
+   "file_year": 1983,
+   "file_year_in_3_43": 1983,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018893",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SODIUM ACETATE": "own name",
+    "SODIUM ACETATE C 11": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1357",
+   "name": "SODIUM LACTATE",
+   "region": "US",
+   "file_year": 1971,
+   "file_year_in_3_43": 1971,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016692",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SODIUM LACTATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1364144",
+   "name": "METHYLPREDNISOLONE ACETATE",
+   "region": "US",
+   "file_year": 1957,
+   "file_year_in_3_43": 1957,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011153",
+   "chembl_year": 1959,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979",
+    "MONDO_0008383"
+   ],
+   "names": {
+    "METHYLPREDNISOLONE ACETATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1389",
+   "name": "LEVONORGESTREL",
+   "region": "US",
+   "file_year": 1990,
+   "file_year_in_3_43": 1990,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019897",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "LEVONORGESTREL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1410",
+   "name": "NONOXYNOL 9",
+   "region": "US",
+   "file_year": 1963,
+   "file_year_in_3_43": 1963,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=014349",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "NONOXYNOL 9": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1457",
+   "name": "HYDROCODONE",
+   "region": "US",
+   "file_year": 2013,
+   "file_year_in_3_43": 2013,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202880",
+   "chembl_year": 1943,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HYDROCODONE": "own name",
+    "HYDROCODONE POLISTIREX": "salt form filed under it in ChEMBL (name only)",
+    "HYDROCODONE BITARTRATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1497",
+   "name": "BETAMETHASONE VALERATE",
+   "region": "US",
+   "file_year": 1961,
+   "file_year_in_3_43": 1961,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012657",
+   "chembl_year": 1967,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BETAMETHASONE VALERATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1504",
+   "name": "TRIAMCINOLONE ACETONIDE",
+   "region": "US",
+   "file_year": 1958,
+   "file_year_in_3_43": 1958,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011601",
+   "chembl_year": 1960,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979",
+    "MONDO_0008383"
+   ],
+   "names": {
+    "TRIAMCINOLONE ACETONIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1509",
+   "name": "DROSPIRENONE",
+   "region": "US",
+   "file_year": 2019,
+   "file_year_in_3_43": 2019,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211367",
+   "chembl_year": 2001,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "DROSPIRENONE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1511",
+   "name": "ESTRADIOL VALERATE",
+   "region": "US",
+   "file_year": 1954,
+   "file_year_in_3_43": 1954,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009402",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ESTRADIOL VALERATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1531",
+   "name": "ETONOGESTREL",
+   "region": "US",
+   "file_year": 2006,
+   "file_year_in_3_43": 2006,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021529",
+   "chembl_year": 2001,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ETONOGESTREL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1550",
+   "name": "PHYTONADIONE",
+   "region": "US",
+   "file_year": 1955,
+   "file_year_in_3_43": 1955,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010104",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PHYTONADIONE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1576",
+   "name": "ETHINAMATE",
+   "region": "US",
+   "file_year": 1955,
+   "file_year_in_3_43": 1955,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009750",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ETHINAMATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1590",
+   "name": "PSEUDOEPHEDRINE",
+   "region": "US",
+   "file_year": 1975,
+   "file_year_in_3_43": 1975,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017603",
+   "chembl_year": 1963,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PSEUDOEPHEDRINE": "own name",
+    "PSEUDOEPHEDRINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)",
+    "PSEUDOEPHEDRINE POLISTIREX": "salt form filed under it in ChEMBL (name only)",
+    "PSEUDOEPHEDRINE SULFATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1615487",
+   "name": "IODOXAMIC ACID",
+   "region": "US",
+   "file_year": 1981,
+   "file_year_in_3_43": 1981,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018076",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "IODOXAMIC ACID": "own name",
+    "IODOXAMATE MEGLUMINE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1622",
+   "name": "FOLIC ACID",
+   "region": "US",
+   "file_year": 1947,
+   "file_year_in_3_43": 1947,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006135",
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "FOLIC ACID": "own name",
+    "FOLATE SODIUM": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1624",
+   "name": "LEVOTHYROXINE",
+   "region": "US",
+   "file_year": 2000,
+   "file_year_in_3_43": 2000,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021210",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "LEVOTHYROXINE": "own name",
+    "LEVOTHYROXINE SODIUM": "salt form filed under it in ChEMBL (name only)",
+    "THYROXINE I 125": "salt form filed under it in ChEMBL (name only)",
+    "THYROXINE I 131": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1644695",
+   "name": "SODIUM IODIDE",
+   "region": "US",
+   "file_year": 1957,
+   "file_year_in_3_43": 1957,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010929",
+   "chembl_year": 1976,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SODIUM IODIDE": "own name",
+    "SODIUM IODIDE I 123": "salt form filed under it in ChEMBL (name only)",
+    "SODIUM IODIDE I 131": "salt form filed under it in ChEMBL (name only)",
+    "SODIUM IODIDE I 125": "salt form filed under it in ChEMBL (name only)",
+    "SODIUM IODIDE (124I)": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1682",
+   "name": "SORBITOL",
+   "region": "US",
+   "file_year": 1978,
+   "file_year_in_3_43": 1978,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016741",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SORBITOL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1683",
+   "name": "HYDROCORTISONE BUTYRATE",
+   "region": "US",
+   "file_year": 1951,
+   "file_year_in_3_43": 1951,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HYDROCORTISONE BUTYRATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1751",
+   "name": "DIGOXIN",
+   "region": "US",
+   "file_year": 1954,
+   "file_year_in_3_43": 1954,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009330",
+   "chembl_year": 1975,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "DIGOXIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1796998",
+   "name": "SULFUR HEXAFLUORIDE",
+   "region": "US",
+   "file_year": 2014,
+   "file_year_in_3_43": 2014,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203684",
+   "chembl_year": 2001,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SULFUR HEXAFLUORIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1863513",
+   "name": "INGENOL MEBUTATE",
+   "region": "US",
+   "file_year": 2012,
+   "file_year_in_3_43": 2012,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202833",
+   "chembl_year": 2010,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "INGENOL MEBUTATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL196",
+   "name": "ASCORBIC ACID",
+   "region": "US",
+   "file_year": 2017,
+   "file_year_in_3_43": 2017,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209112",
+   "chembl_year": 1985,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "ASCORBIC ACID": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL1963681",
+   "name": "AVANAFIL",
+   "region": "US",
+   "file_year": 2012,
+   "file_year_in_3_43": 2012,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202276",
+   "chembl_year": 2011,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "AVANAFIL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2021423",
+   "name": "MAGNESIUM SULFATE ANHYDROUS",
+   "region": "US",
+   "file_year": 1986,
+   "file_year_in_3_43": 1986,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019316",
+   "chembl_year": 1981,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "MAGNESIUM SULFATE ANHYDROUS": "own name",
+    "MAGNESIUM SULFATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL204656",
+   "name": "ELVITEGRAVIR",
+   "region": "EU",
+   "file_year": 2013,
+   "file_year_in_3_43": 2013,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vitekta",
+   "chembl_year": 2012,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ELVITEGRAVIR": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2048484",
+   "name": "CANAGLIFLOZIN ANHYDROUS",
+   "region": "US",
+   "file_year": 2013,
+   "file_year_in_3_43": 2013,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204042",
+   "chembl_year": 2011,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "CANAGLIFLOZIN ANHYDROUS": "own name",
+    "CANAGLIFLOZIN": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2079130",
+   "name": "VONOPRAZAN",
+   "region": "US",
+   "file_year": 2023,
+   "file_year_in_3_43": 2023,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215151",
+   "chembl_year": 2022,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "VONOPRAZAN": "own name",
+    "VONOPRAZAN FUMARATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2095208",
+   "name": "COBICISTAT",
+   "region": "EU",
+   "file_year": 2013,
+   "file_year_in_3_43": 2013,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/tybost",
+   "chembl_year": 2012,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "COBICISTAT": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2095222",
+   "name": "OCRIPLASMIN",
+   "region": "US",
+   "file_year": 2012,
+   "file_year_in_3_43": 2012,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125422",
+   "chembl_year": 2010,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "OCRIPLASMIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2096634",
+   "name": "SODIUM CHROMATE CR 51",
+   "region": "US",
+   "file_year": 1971,
+   "file_year_in_3_43": 1971,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016708",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SODIUM CHROMATE CR 51": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2096656",
+   "name": "TECHNETIUM TC 99M PENTETATE",
+   "region": "US",
+   "file_year": 1974,
+   "file_year_in_3_43": 1974,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017264",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TECHNETIUM TC 99M PENTETATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2097081",
+   "name": "NITROPRUSSIDE",
+   "region": "US",
+   "file_year": 1974,
+   "file_year_in_3_43": 1974,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017546",
+   "chembl_year": 1981,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "NITROPRUSSIDE": "own name",
+    "SODIUM NITROPRUSSIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL21",
+   "name": "SULFANILAMIDE",
+   "region": "US",
+   "file_year": 1965,
+   "file_year_in_3_43": 1965,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006530",
+   "chembl_year": 1985,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SULFANILAMIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2103737",
+   "name": "HYDROXOCOBALAMIN",
+   "region": "US",
+   "file_year": 2006,
+   "file_year_in_3_43": 2006,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022041",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HYDROXOCOBALAMIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2103873",
+   "name": "MACITENTAN",
+   "region": "US",
+   "file_year": 2013,
+   "file_year_in_3_43": 2013,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204410",
+   "chembl_year": 2010,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0015924"
+   ],
+   "names": {
+    "MACITENTAN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2107360",
+   "name": "PALIPERIDONE PALMITATE",
+   "region": "US",
+   "file_year": 2006,
+   "file_year_in_3_43": 2006,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021999",
+   "chembl_year": 2009,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PALIPERIDONE PALMITATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2107797",
+   "name": "NORGESTREL",
+   "region": "US",
+   "file_year": 1973,
+   "file_year_in_3_43": 1973,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017031",
+   "chembl_year": 1968,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "NORGESTREL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2107825",
+   "name": "TENOFOVIR ALAFENAMIDE",
+   "region": "US",
+   "file_year": 2016,
+   "file_year_in_3_43": 2016,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=208464",
+   "chembl_year": 2015,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TENOFOVIR ALAFENAMIDE": "own name",
+    "TENOFOVIR ALAFENAMIDE FUMARATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2108175",
+   "name": "HUMAN COAGULATION FACTOR VIII",
+   "region": "US",
+   "file_year": 1974,
+   "file_year_in_3_43": 1974,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=101130",
+   "chembl_year": 2013,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HUMAN COAGULATION FACTOR VIII": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2108709",
+   "name": "COLLAGENASE CLOSTRIDIUM HISTOLYTICUM",
+   "region": "US",
+   "file_year": 1965,
+   "file_year_in_3_43": 1965,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=101995",
+   "chembl_year": 2010,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "COLLAGENASE CLOSTRIDIUM HISTOLYTICUM": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2108738",
+   "name": "NIVOLUMAB",
+   "region": "US",
+   "file_year": 2014,
+   "file_year_in_3_43": 2014,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=125554",
+   "chembl_year": 2015,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "NIVOLUMAB": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2108931",
+   "name": "CRISANTASPASE",
+   "region": "US",
+   "file_year": 2021,
+   "file_year_in_3_43": 2021,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761179",
+   "chembl_year": 2023,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CRISANTASPASE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2108989",
+   "name": "ASPARAGINASE",
+   "region": "US",
+   "file_year": 1978,
+   "file_year_in_3_43": 1978,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=101063",
+   "chembl_year": 1994,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ASPARAGINASE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL22",
+   "name": "TRIMETHOPRIM",
+   "region": "US",
+   "file_year": 1980,
+   "file_year_in_3_43": 1980,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017943",
+   "chembl_year": 1973,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TRIMETHOPRIM": "own name",
+    "TRIMETHOPRIM HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)",
+    "TRIMETHOPRIM SULFATE": "salt form filed under it in ChEMBL (name only)",
+    "TRIMETHOPRIM OXALIC ACID SALT DIHYDRATE": "salt form filed under it in ChEMBL (name only)",
+    "TRIMETHOPRIM MALEIC ACID SALT": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL2403238",
+   "name": "CABOTEGRAVIR",
+   "region": "EU",
+   "file_year": 2020,
+   "file_year_in_3_43": 2020,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vocabria",
+   "chembl_year": 2021,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CABOTEGRAVIR": "own name",
+    "CABOTEGRAVIR SODIUM": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL243712",
+   "name": "AMISULPRIDE",
+   "region": "US",
+   "file_year": 2020,
+   "file_year_in_3_43": 2020,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=209510",
+   "chembl_year": 1986,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "AMISULPRIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL25",
+   "name": "ASPIRIN",
+   "region": "US",
+   "file_year": 1965,
+   "file_year_in_3_43": 1965,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016030",
+   "chembl_year": 1950,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ASPIRIN": "own name",
+    "ASPIRIN DL-LYSINE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL262777",
+   "name": "VANCOMYCIN",
+   "region": "US",
+   "file_year": 1986,
+   "file_year_in_3_43": 1986,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050606",
+   "chembl_year": 1964,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "VANCOMYCIN": "own name",
+    "VANCOMYCIN HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL267345",
+   "name": "AMPHOTERICIN B",
+   "region": "US",
+   "file_year": 1965,
+   "file_year_in_3_43": 1965,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050313",
+   "chembl_year": 1964,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "AMPHOTERICIN B": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL29",
+   "name": "PENICILLIN G",
+   "region": "US",
+   "file_year": 1951,
+   "file_year_in_3_43": 1951,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050126",
+   "chembl_year": 1947,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PENICILLIN G": "own name",
+    "PENICILLIN G SODIUM": "salt form filed under it in ChEMBL (name only)",
+    "PENICILLIN G POTASSIUM": "salt form filed under it in ChEMBL (name only)",
+    "PENICILLIN CALCIUM": "salt form filed under it in ChEMBL (name only)",
+    "BENETHAMINE PENICILLIN": "salt form filed under it in ChEMBL (name only)",
+    "PENICILLIN G BENZATHINE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3039520",
+   "name": "LASMIDITAN",
+   "region": "US",
+   "file_year": 2019,
+   "file_year_in_3_43": 2019,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=211280",
+   "chembl_year": 2020,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "LASMIDITAN": "own name",
+    "LASMIDITAN SUCCINATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL31",
+   "name": "GATIFLOXACIN",
+   "region": "US",
+   "file_year": 2003,
+   "file_year_in_3_43": 2003,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021493",
+   "chembl_year": 1999,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "GATIFLOXACIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3137312",
+   "name": "DASABUVIR",
+   "region": "EU",
+   "file_year": 2015,
+   "file_year_in_3_43": 2015,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/exviera",
+   "chembl_year": 2014,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "DASABUVIR": "own name",
+    "DASABUVIR SODIUM MONOHYDRATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3184512",
+   "name": "CLINDAMYCIN PHOSPHATE",
+   "region": "US",
+   "file_year": 1970,
+   "file_year_in_3_43": 1970,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050162",
+   "chembl_year": 1972,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "CLINDAMYCIN PHOSPHATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3301574",
+   "name": "TISAGENLECLEUCEL",
+   "region": "US",
+   "file_year": 2017,
+   "file_year_in_3_43": 2017,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125646",
+   "chembl_year": 2018,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TISAGENLECLEUCEL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3545367",
+   "name": "LEMBOREXANT",
+   "region": "US",
+   "file_year": 2019,
+   "file_year_in_3_43": 2019,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=212028",
+   "chembl_year": 2020,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "LEMBOREXANT": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3707275",
+   "name": "VORETIGENE NEPARVOVEC",
+   "region": "US",
+   "file_year": 2017,
+   "file_year_in_3_43": 2017,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125610",
+   "chembl_year": 2018,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "VORETIGENE NEPARVOVEC": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3707310",
+   "name": "LOTILANER",
+   "region": "US",
+   "file_year": 2023,
+   "file_year_in_3_43": 2023,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=217603",
+   "chembl_year": 2017,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "LOTILANER": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL386630",
+   "name": "TESTOSTERONE",
+   "region": "US",
+   "file_year": 1953,
+   "file_year_in_3_43": 1953,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009165",
+   "chembl_year": 1972,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TESTOSTERONE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL389621",
+   "name": "HYDROCORTISONE",
+   "region": "US",
+   "file_year": 1951,
+   "file_year_in_3_43": 1951,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228",
+   "chembl_year": 1952,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979",
+    "MONDO_0005249",
+    "MONDO_0008383"
+   ],
+   "names": {
+    "HYDROCORTISONE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3989751",
+   "name": "NEOMYCIN",
+   "region": "US",
+   "file_year": 2009,
+   "file_year_in_3_43": 2009,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050285",
+   "chembl_year": 1957,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "NEOMYCIN": "own name",
+    "NEOMYCIN PALMITATE": "salt form filed under it in ChEMBL (name only)",
+    "NEOMYCIN UNDECYLENATE": "salt form filed under it in ChEMBL (name only)",
+    "NEOMYCIN SULFATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3989949",
+   "name": "CENOBAMATE",
+   "region": "US",
+   "file_year": 2019,
+   "file_year_in_3_43": 2019,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=212839",
+   "chembl_year": 2020,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005027"
+   ],
+   "names": {
+    "CENOBAMATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL3989989",
+   "name": "AXICABTAGENE CILOLEUCEL",
+   "region": "US",
+   "file_year": 2017,
+   "file_year_in_3_43": 2017,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125643",
+   "chembl_year": 2018,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "AXICABTAGENE CILOLEUCEL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL405",
+   "name": "AMPHETAMINE",
+   "region": "US",
+   "file_year": 2016,
+   "file_year_in_3_43": 2016,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204326",
+   "chembl_year": 1955,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "AMPHETAMINE": "own name",
+    "AMPHETAMINE SULFATE": "salt form filed under it in ChEMBL (name only)",
+    "AMPHETAMINE ASPARTATE": "salt form filed under it in ChEMBL (name only)",
+    "AMPHETAMINE ADIPATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4297240",
+   "name": "ONASEMNOGENE ABEPARVOVEC",
+   "region": "US",
+   "file_year": 2019,
+   "file_year_in_3_43": 2019,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125694",
+   "chembl_year": 2020,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ONASEMNOGENE ABEPARVOVEC": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4297873",
+   "name": "OCTOCOG ALFA",
+   "region": "US",
+   "file_year": 1992,
+   "file_year_in_3_43": 1992,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=103375",
+   "chembl_year": 2000,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "OCTOCOG ALFA": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4297945",
+   "name": "EFMOROCTOCOG ALFA",
+   "region": "US",
+   "file_year": 2014,
+   "file_year_in_3_43": 2014,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125487",
+   "chembl_year": 2015,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "EFMOROCTOCOG ALFA": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4297951",
+   "name": "COAGULATION FACTOR X HUMAN",
+   "region": "US",
+   "file_year": 2015,
+   "file_year_in_3_43": 2015,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125506",
+   "chembl_year": 2016,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "COAGULATION FACTOR X HUMAN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4297955",
+   "name": "FOLLITROPIN",
+   "region": "US",
+   "file_year": 1997,
+   "file_year_in_3_43": 1997,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020378",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "FOLLITROPIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4297986",
+   "name": "COAGULATION FACTOR IX HUMAN",
+   "region": "US",
+   "file_year": 1990,
+   "file_year_in_3_43": 1990,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=103249",
+   "chembl_year": 2001,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "COAGULATION FACTOR IX HUMAN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4298054",
+   "name": "STEM BROMELAIN",
+   "region": "US",
+   "file_year": 2022,
+   "file_year_in_3_43": 2022,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761192",
+   "chembl_year": 2012,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "STEM BROMELAIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4303060",
+   "name": "MELPHALAN FLUFENAMIDE",
+   "region": "EU",
+   "file_year": 2022,
+   "file_year_in_3_43": 2022,
+   "file_source": "https://www.ema.europa.eu/en/medicines/human/EPAR/pepaxti",
+   "chembl_year": 2021,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "MELPHALAN FLUFENAMIDE": "own name",
+    "MELPHALAN FLUFENAMIDE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL442",
+   "name": "ERGOTAMINE",
+   "region": "US",
+   "file_year": 1960,
+   "file_year_in_3_43": 1960,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012102",
+   "chembl_year": 1948,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ERGOTAMINE": "own name",
+    "ERGOTAMINE TARTRATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL443",
+   "name": "SULFAMETHOXAZOLE",
+   "region": "US",
+   "file_year": 1965,
+   "file_year_in_3_43": 1965,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=013664",
+   "chembl_year": 1973,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SULFAMETHOXAZOLE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL451887",
+   "name": "CARFILZOMIB",
+   "region": "US",
+   "file_year": 2012,
+   "file_year_in_3_43": 2012,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202714",
+   "chembl_year": 2009,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CARFILZOMIB": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL453",
+   "name": "SULFISOXAZOLE",
+   "region": "US",
+   "file_year": 1948,
+   "file_year_in_3_43": 1948,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006525",
+   "chembl_year": 1971,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SULFISOXAZOLE": "own name",
+    "SULFISOXAZOLE DIOLAMINE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL455",
+   "name": "SULFACETAMIDE",
+   "region": "US",
+   "file_year": 1946,
+   "file_year_in_3_43": 1946,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=005963",
+   "chembl_year": 1945,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SULFACETAMIDE": "own name",
+    "SULFACETAMIDE SODIUM": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4594584",
+   "name": "ANTIHEMOPHILIC FACTOR, PEGYLATED (MW 20000) HUMAN SEQUENCE RECOMBINANT",
+   "region": "US",
+   "file_year": 2015,
+   "file_year_in_3_43": 2015,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125566",
+   "chembl_year": 2018,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ANTIHEMOPHILIC FACTOR, PEGYLATED (MW 20000) HUMAN SEQUENCE RECOMBINANT": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4594603",
+   "name": "LONOCTOCOG ALFA",
+   "region": "US",
+   "file_year": 2016,
+   "file_year_in_3_43": 2016,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125591",
+   "chembl_year": 2017,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "LONOCTOCOG ALFA": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL46286",
+   "name": "OMACETAXINE MEPESUCCINATE",
+   "region": "US",
+   "file_year": 2012,
+   "file_year_in_3_43": 2012,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=203585",
+   "chembl_year": 2009,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "OMACETAXINE MEPESUCCINATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL463",
+   "name": "AMINOHIPPURIC ACID",
+   "region": "US",
+   "file_year": 1944,
+   "file_year_in_3_43": 1944,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=005619",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "AMINOHIPPURIC ACID": "own name",
+    "AMINOHIPPURATE SODIUM": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4650246",
+   "name": "BIRCH TRITERPENES",
+   "region": "US",
+   "file_year": 2023,
+   "file_year_in_3_43": 2023,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215064",
+   "chembl_year": 2016,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "BIRCH TRITERPENES": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4650299",
+   "name": "HEPARIN",
+   "region": "US",
+   "file_year": 1939,
+   "file_year_in_3_43": 1939,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=000552",
+   "chembl_year": 2023,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "HEPARIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL468",
+   "name": "THALIDOMIDE",
+   "region": "US",
+   "file_year": 1998,
+   "file_year_in_3_43": 1998,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020785",
+   "chembl_year": 1956,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "THALIDOMIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL4802224",
+   "name": "FERRIC OXYHYDROXIDE",
+   "region": "US",
+   "file_year": 2013,
+   "file_year_in_3_43": 2013,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=205109",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "FERRIC OXYHYDROXIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL485",
+   "name": "CODEINE",
+   "region": "US",
+   "file_year": 2009,
+   "file_year_in_3_43": 2009,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022402",
+   "chembl_year": 1952,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CODEINE": "own name",
+    "CODEINE MONOHYDRATE": "salt form filed under it in ChEMBL (name only)",
+    "CODEINE POLISTIREX": "salt form filed under it in ChEMBL (name only)",
+    "CODEINE SULFATE": "salt form filed under it in ChEMBL (name only)",
+    "CODEINE PHOSPHATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL494753",
+   "name": "ESTRONE SULFURIC ACID",
+   "region": "US",
+   "file_year": 1941,
+   "file_year_in_3_43": 1941,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=003977",
+   "chembl_year": 1977,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ESTRONE SULFURIC ACID": "own name",
+    "ESTROPIPATE": "salt form filed under it in ChEMBL (name only)",
+    "ESTRONE SODIUM SULFATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL505",
+   "name": "CHLORPHENIRAMINE",
+   "region": "US",
+   "file_year": 1949,
+   "file_year_in_3_43": 1949,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006921",
+   "chembl_year": 1950,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CHLORPHENIRAMINE": "own name",
+    "CHLORPHENAMINE MALEATE": "salt form filed under it in ChEMBL (name only)",
+    "CHLORPHENIRAMINE MALEATE": "salt form filed under it in ChEMBL (name only)",
+    "CHLORPHENIRAMINE POLISTIREX": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL5095451",
+   "name": "ETRANACOGENE DEZAPARVOVEC",
+   "region": "US",
+   "file_year": 2022,
+   "file_year_in_3_43": 2022,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125772",
+   "chembl_year": 2023,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ETRANACOGENE DEZAPARVOVEC": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL517712",
+   "name": "ATROPINE",
+   "region": "US",
+   "file_year": 1973,
+   "file_year_in_3_43": 1973,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017106",
+   "chembl_year": 1960,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005180"
+   ],
+   "names": {
+    "ATROPINE": "own name",
+    "ATROPINE SULFATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL524",
+   "name": "METHOXAMINE",
+   "region": "US",
+   "file_year": 1949,
+   "file_year_in_3_43": 1949,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006772",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "METHOXAMINE": "own name",
+    "METHOXAMINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL525610",
+   "name": "TERIPARATIDE",
+   "region": "US",
+   "file_year": 1987,
+   "file_year_in_3_43": 1987,
+   "file_source": "https://www.accessdata.fda.gov/scripts/opdlisting/oopd/detailedIndex.cfm?cfgridkey=14486",
+   "chembl_year": 2002,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TERIPARATIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL5314341",
+   "name": "GLUCAGON",
+   "region": "US",
+   "file_year": 1960,
+   "file_year_in_3_43": 1960,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012122",
+   "chembl_year": 1998,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "GLUCAGON": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL5314349",
+   "name": "SEVELAMER",
+   "region": "US",
+   "file_year": 1998,
+   "file_year_in_3_43": 1998,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020926",
+   "chembl_year": 2007,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "SEVELAMER": "own name",
+    "SEVELAMER CARBONATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL5315078",
+   "name": "EPTACOG BETA (ACTIVATED)",
+   "region": "US",
+   "file_year": 2020,
+   "file_year_in_3_43": 2020,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125641",
+   "chembl_year": 2022,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "EPTACOG BETA (ACTIVATED)": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL5315087",
+   "name": "PROTEIN C CONCENTRATE (HUMAN)",
+   "region": "US",
+   "file_year": 2007,
+   "file_year_in_3_43": 2007,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=125234",
+   "chembl_year": 2001,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "PROTEIN C CONCENTRATE (HUMAN)": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL5315092",
+   "name": "AUTOLOGOUS CULTURED CHONDROCYTES",
+   "region": "US",
+   "file_year": 1997,
+   "file_year_in_3_43": 1997,
+   "file_source": "https://purplebooksearch.fda.gov/advanced-search?query=103661",
+   "chembl_year": 2009,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "AUTOLOGOUS CULTURED CHONDROCYTES": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL539",
+   "name": "ACETIC ACID",
+   "region": "US",
+   "file_year": 1960,
+   "file_year_in_3_43": 1960,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012179",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ACETIC ACID": "own name",
+    "ACETIC ACID C-11": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL545",
+   "name": "ALCOHOL",
+   "region": "US",
+   "file_year": 2018,
+   "file_year_in_3_43": 2018,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=207987",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ALCOHOL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL573",
+   "name": "NIACIN",
+   "region": "US",
+   "file_year": 1957,
+   "file_year_in_3_43": 1957,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=011073",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "NIACIN": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL582",
+   "name": "ISOPROPYL ALCOHOL",
+   "region": "US",
+   "file_year": 2019,
+   "file_year_in_3_43": 2019,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=210872",
+   "chembl_year": 2000,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0008383"
+   ],
+   "names": {
+    "ISOPROPYL ALCOHOL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL592",
+   "name": "LEVORPHANOL",
+   "region": "US",
+   "file_year": 1953,
+   "file_year_in_3_43": 1953,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008719",
+   "chembl_year": 1991,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "LEVORPHANOL": "own name",
+    "LEVORPHANOL HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)",
+    "LEVORPHANOL TARTRATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL612",
+   "name": "DEXTROAMPHETAMINE",
+   "region": "US",
+   "file_year": 1976,
+   "file_year_in_3_43": 1976,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017078",
+   "chembl_year": 1955,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "DEXTROAMPHETAMINE": "own name",
+    "DEXTROAMPHETAMINE ADIPATE": "salt form filed under it in ChEMBL (name only)",
+    "DEXTROAMPHETAMINE PHOSPHATE": "salt form filed under it in ChEMBL (name only)",
+    "DEXTROAMPHETAMINE SULFATE": "salt form filed under it in ChEMBL (name only)",
+    "DEXTROAMPHETAMINE SACCHARATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL61593",
+   "name": "CYCLOTHIAZIDE",
+   "region": "US",
+   "file_year": 1963,
+   "file_year_in_3_43": 1963,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=013157",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CYCLOTHIAZIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL646",
+   "name": "TRIAZOLAM",
+   "region": "US",
+   "file_year": 1982,
+   "file_year_in_3_43": 1982,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017892",
+   "chembl_year": 1978,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TRIAZOLAM": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL648",
+   "name": "CYCLIZINE",
+   "region": "US",
+   "file_year": 1954,
+   "file_year_in_3_43": 1954,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=009495",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CYCLIZINE": "own name",
+    "CYCLIZINE LACTATE": "salt form filed under it in ChEMBL (name only)",
+    "CYCLIZINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL656",
+   "name": "OXYCODONE",
+   "region": "US",
+   "file_year": 1998,
+   "file_year_in_3_43": 1998,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020932",
+   "chembl_year": 1950,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "OXYCODONE": "own name",
+    "OXYCODONE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)",
+    "OXYCODONE TEREPHTHALATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL6622",
+   "name": "ISOSORBIDE DINITRATE",
+   "region": "US",
+   "file_year": 1959,
+   "file_year_in_3_43": 1959,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012093",
+   "chembl_year": 1986,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ISOSORBIDE DINITRATE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL679",
+   "name": "EPINEPHRINE",
+   "region": "US",
+   "file_year": 1951,
+   "file_year_in_3_43": 1951,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=007942",
+   "chembl_year": 1965,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "EPINEPHRINE": "own name",
+    "[11C]EPINEPHRINE": "salt form filed under it in ChEMBL (name only)",
+    "EPINEPHRINE BITARTRATE": "salt form filed under it in ChEMBL (name only)",
+    "EPINEPHRINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL691",
+   "name": "ETHINYL ESTRADIOL",
+   "region": "US",
+   "file_year": 1943,
+   "file_year_in_3_43": 1943,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=005292",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "ETHINYL ESTRADIOL": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL698",
+   "name": "TETRACAINE",
+   "region": "US",
+   "file_year": 2016,
+   "file_year_in_3_43": 2016,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=208135",
+   "chembl_year": 2005,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TETRACAINE": "own name",
+    "TETRACAINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL70418",
+   "name": "CLOBAZAM",
+   "region": "US",
+   "file_year": 2011,
+   "file_year_in_3_43": 2011,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=202067",
+   "chembl_year": 2005,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005027"
+   ],
+   "names": {
+    "CLOBAZAM": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL770",
+   "name": "TOLAZOLINE",
+   "region": "US",
+   "file_year": 1948,
+   "file_year_in_3_43": 1948,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006403",
+   "chembl_year": 1985,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "TOLAZOLINE": "own name",
+    "TOLAZOLINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL773",
+   "name": "GLYCINE",
+   "region": "US",
+   "file_year": 1976,
+   "file_year_in_3_43": 1976,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017633",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "GLYCINE": "own name",
+    "ALUMINIUM GLYCINATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL782",
+   "name": "TOLBUTAMIDE",
+   "region": "US",
+   "file_year": 1957,
+   "file_year_in_3_43": 1957,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=010670",
+   "chembl_year": 1961,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "TOLBUTAMIDE": "own name",
+    "TOLBUTAMIDE SODIUM": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL797",
+   "name": "PHENSUXIMIDE",
+   "region": "US",
+   "file_year": 1953,
+   "file_year_in_3_43": 1953,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008855",
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005027"
+   ],
+   "names": {
+    "PHENSUXIMIDE": "own name"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL866",
+   "name": "MYCOPHENOLIC ACID",
+   "region": "US",
+   "file_year": 1995,
+   "file_year_in_3_43": 1995,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050722",
+   "chembl_year": 2004,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "MYCOPHENOLIC ACID": "own name",
+    "MYCOPHENOLATE SODIUM": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL87493",
+   "name": "FENFLURAMINE",
+   "region": "US",
+   "file_year": 2020,
+   "file_year_in_3_43": 2020,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=212102",
+   "chembl_year": 1963,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005027"
+   ],
+   "names": {
+    "FENFLURAMINE": "own name",
+    "FENFLURAMINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL908",
+   "name": "CHLORPROTHIXENE",
+   "region": "US",
+   "file_year": 1962,
+   "file_year_in_3_43": 1962,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012487",
+   "chembl_year": 1967,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "CHLORPROTHIXENE": "own name",
+    "CHLORPROTHIXENE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL977",
+   "name": "HYDROCORTISONE HEMISUCCINATE ANHYDROUS",
+   "region": "US",
+   "file_year": 1951,
+   "file_year_in_3_43": 1951,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=008228",
+   "chembl_year": 1955,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "HYDROCORTISONE HEMISUCCINATE ANHYDROUS": "own name",
+    "HYDROCORTISONE SODIUM SUCCINATE": "salt form filed under it in ChEMBL (name only)",
+    "HYDROCORTISONE HEMISUCCINATE": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL985",
+   "name": "UREA",
+   "region": "US",
+   "file_year": 1966,
+   "file_year_in_3_43": 1966,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=012154",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "UREA": "own name",
+    "UREA C 14": "salt form filed under it in ChEMBL (name only)",
+    "UREA C 13": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "different year",
+   "chembl_id": "CHEMBL986",
+   "name": "RETINOL",
+   "region": "US",
+   "file_year": 1949,
+   "file_year_in_3_43": 1949,
+   "file_source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=006823",
+   "chembl_year": 1982,
+   "on_card": false,
+   "card_diseases": [],
+   "names": {
+    "RETINOL": "own name",
+    "GILDEURETINOL": "salt form filed under it in ChEMBL (name only)"
+   }
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL86304",
+   "name": "MOCLOBEMIDE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1990,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0002050"
+   ],
+   "names": {
+    "MOCLOBEMIDE": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL14370",
+   "name": "REBOXETINE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1997,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0002050"
+   ],
+   "names": {
+    "REBOXETINE": "own name",
+    "REBOXETINE MESYLATE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1201465",
+   "name": "CHYMOTRYPSIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1959,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "CHYMOTRYPSIN": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL428880",
+   "name": "CROMOLYN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "CROMOLYN": "own name",
+    "CROMOLYN SODIUM": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1200774",
+   "name": "FLUPREDNISOLONE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "FLUPREDNISOLONE": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1201213",
+   "name": "ISOETHARINE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1979,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "ISOETHARINE": "own name",
+    "ISOETHARINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)",
+    "ISOETHARINE MESYLATE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL689",
+   "name": "MANNITOL",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "MANNITOL": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL256087",
+   "name": "MENTHOL",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2008,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "MENTHOL": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL21333",
+   "name": "PRANLUKAST",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1995,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "PRANLUKAST": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1201273",
+   "name": "PROTOKYLOL",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "PROTOKYLOL": "own name",
+    "PROTOKYLOL HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1198857",
+   "name": "VILANTEROL",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2013,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0004979"
+   ],
+   "names": {
+    "VILANTEROL": "own name",
+    "VILANTEROL ACETATE": "salt form filed under it in ChEMBL (name only)",
+    "VILANTEROL TRIFENATATE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL450",
+   "name": "METHARBITAL",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005027"
+   ],
+   "names": {
+    "METHARBITAL": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL857",
+   "name": "BIOTIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1985,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "BIOTIN": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL2110563",
+   "name": "CYANOCOBALAMIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "CYANOCOBALAMIN": "own name",
+    "CYANOCOBALAMIN CO 57": "salt form filed under it in ChEMBL (name only)",
+    "CYANOCOBALAMIN CO 60": "salt form filed under it in ChEMBL (name only)",
+    "CYANOCOBALAMIN CO 58": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL2018096",
+   "name": "IPRAGLIFLOZIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2013,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "IPRAGLIFLOZIN": "own name",
+    "IPRAGLIFLOZIN L-PROLINE": "salt form from salt_parents.json (C-285)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL2105762",
+   "name": "OMARIGLIPTIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2015,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "OMARIGLIPTIN": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1364",
+   "name": "PYRIDOXINE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "PYRIDOXINE": "own name",
+    "PYRIDOXINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL925",
+   "name": "TYROSINE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "TYROSINE": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL476960",
+   "name": "VOGLIBOSE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1994,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005148"
+   ],
+   "names": {
+    "VOGLIBOSE": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL660",
+   "name": "AMANTADINE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1968,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005180"
+   ],
+   "names": {
+    "AMANTADINE": "own name",
+    "AMANTADINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)",
+    "AMANTADINE SULFATE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1206",
+   "name": "ETHOPROPAZINE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005180"
+   ],
+   "names": {
+    "ETHOPROPAZINE": "own name",
+    "ETHOPROPAZINE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL4594379",
+   "name": "FOSLEVODOPA",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2024,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005180"
+   ],
+   "names": {
+    "FOSLEVODOPA": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1201342",
+   "name": "METHIXENE",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1982,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005180"
+   ],
+   "names": {
+    "METHIXENE": "own name",
+    "METHIXENE HYDROCHLORIDE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1689063",
+   "name": "AVIBACTAM",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2015,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "AVIBACTAM": "own name",
+    "AVIBACTAM SODIUM": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL1200558",
+   "name": "BACITRACIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1948,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "BACITRACIN": "own name",
+    "BACITRACIN ZINC": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL766",
+   "name": "CILASTATIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1985,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "CILASTATIN": "own name",
+    "CILASTATIN SODIUM": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL777",
+   "name": "CLAVULANIC ACID",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1984,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "CLAVULANIC ACID": "own name",
+    "CLAVULANIC ACID (SODIUM)": "salt form filed under it in ChEMBL (name only)",
+    "LITHIUM CLAVULANATE": "salt form filed under it in ChEMBL (name only)",
+    "CLAVULANATE POTASSIUM": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL215303",
+   "name": "GARENOXACIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2007,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "GARENOXACIN": "own name",
+    "GARENOXACIN MESYLATE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL148",
+   "name": "IMIPENEM ANHYDROUS",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1985,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "IMIPENEM ANHYDROUS": "own name",
+    "IMIPENEM": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL372795",
+   "name": "STREPTOMYCIN",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1946,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "STREPTOMYCIN": "own name",
+    "STREPTOMYCIN SULFATE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL404",
+   "name": "TAZOBACTAM",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 1993,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "TAZOBACTAM": "own name",
+    "TAZOBACTAM SODIUM": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL3317857",
+   "name": "VABORBACTAM",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2017,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0005249"
+   ],
+   "names": {
+    "VABORBACTAM": "own name"
+   },
+   "in_file_now": false
+  },
+  {
+   "kind": "no entry",
+   "chembl_id": "CHEMBL3137308",
+   "name": "PEFICITINIB",
+   "region": null,
+   "file_year": null,
+   "file_year_in_3_43": null,
+   "file_source": null,
+   "chembl_year": 2019,
+   "on_card": true,
+   "card_diseases": [
+    "MONDO_0008383"
+   ],
+   "names": {
+    "PEFICITINIB": "own name",
+    "PEFICITINIB HYDROBROMIDE": "salt form filed under it in ChEMBL (name only)"
+   },
+   "in_file_now": false
+  }
+ ]
+}
