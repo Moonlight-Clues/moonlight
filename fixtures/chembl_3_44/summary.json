@@ -1,4 +1,6 @@
 {
+ "removed_by_decision": 5,
+ "same_label_yes": 73,
  "held_for_review": 6,
  "chembl_release": "ChEMBL 37",
  "entries_checked": {
@@ -7,11 +9,11 @@
   "corrections.json": 142
  },
  "kept": {
-  "salt without parent link": 10,
-  "withdrawn but no withdrawn flag or warning": 5,
+  "salt without parent link": 8,
   "approved (phase 4) for a disease the label does not cover": 94
  },
  "not_kept": {
+  "('salt without parent link', 'ChEMBL 37 links it to the medicine through active_molregno')": 2,
   "('approved (phase 4) for a disease the label does not cover', 'ChEMBL 37 lists it for this disease below approval (phase 2)')": 1,
   "('approved (phase 4) for a disease the label does not cover', 'ChEMBL 37 lists it for this disease below approval (phase 3)')": 11,
   "('approved (phase 4) for a disease the label does not cover', \"ChEMBL 37 has no indication for this disease (fixed, or never ChEMBL's)\")": 27,

@@ -70,9 +70,21 @@ for did, name, x, o, syn in duckdb.sql(f"select id, name, dbXRefs, obsoleteXRefs
             k.add(head + ":" + ref.split(":", 1)[1])
     keys[did] = k
 
-kept, dropped, held = [], [], []
+kept, dropped, held, removed = [], [], [], []
+SEND_WITHDRAWALS = False  # Kashish, 30 Nov 2026: the withdrawal rows are taken out of the report
+SETID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def same_label(item):
+    """yes if the DailyMed setid in moonlight_source is also among the setids of ChEMBL's own references for its row."""
+    mine = re.search(r"setid=(" + SETID.pattern + ")", item.get("moonlight_source", ""))
+    if not mine:
+        return "no"
+    return "yes" if mine.group(1) in set(SETID.findall(item.get("chembl_own_reference", "").lower())) else "no"
+
+
 COLS = ["item", "kind", "hand_list_id", "hand_list_date", "chembl_release", "chembl_molecule_id", "medicine_name", "moonlight_medicine_id",
-        "disease_id", "disease_name", "what_chembl_says", "what_the_hand_list_says", "moonlight_source", "chembl_table_and_row", "chembl_own_reference"]
+        "disease_id", "disease_name", "what_chembl_says", "what_the_hand_list_says", "moonlight_source", "chembl_table_and_row", "chembl_own_reference", "same_label_as_chembl"]
 
 # ---- a. salts -------------------------------------------------------------------------------------
 for sid, e in salts.items():
@@ -82,12 +94,13 @@ for sid, e in salts.items():
     h = hier.get(reg)
     own = bool(h) and h[0] == reg
     linked = par is not None and reg in children.get(par[0], [])
+    via_active = bool(h) and par is not None and h[1] == par[0]  # ChEMBL links it to the medicine through active_molregno
     other = bool(h) and h[0] not in (None, reg) and not linked
     item = {"kind": "salt without parent link", "hand_list_id": e["id"], "hand_list_date": e["date"], "chembl_release": RELEASE,
             "chembl_molecule_id": sid, "medicine_name": row[2] if row else "", "moonlight_medicine_id": e["parent"], "disease_id": "", "disease_name": "",
             "what_the_hand_list_says": f"Moonlight's hand list (report {e['report']}) names {e['parent_name']} ({e['parent']}) as the medicine this salt form belongs to.",
             "moonlight_source": e["source"], "chembl_own_reference": ""}
-    if row and own and not linked:
+    if row and own and not linked and not via_active:
         parent_children = [by_reg[r][1] for r in children.get(par[0], [])] if par else []
         item["what_chembl_says"] = (f"molecule_hierarchy gives {sid} as its own parent (parent_molregno equals its own molregno); "
                                     f"{e['parent']} ({par[2] if par else 'not found'}) has {len(parent_children)} molecule(s) filed under it, and {sid} is not one of them.")
@@ -95,6 +108,7 @@ for sid, e in salts.items():
         kept.append(item)
     else:
         item["reason"] = ("salt not in ChEMBL 37" if not row else "ChEMBL 37 links it to the parent" if linked else
+                  "ChEMBL 37 links it to the medicine through active_molregno" if via_active else
                           "ChEMBL 37 gives it another parent" if other else "no hierarchy row")
         dropped.append(item)
 
@@ -121,7 +135,7 @@ for e in withdrawals:
                                     + (f" or its family; other warning types present: {', '.join(others)}" if others else "; no warning of any type")
                                     + f". ChEMBL defines the flag as: {defn}")
         item["chembl_table_and_row"] = f"molecule_dictionary molregno={row[0]} withdrawn_flag={row[3]}"
-        kept.append(item)
+        (kept if SEND_WITHDRAWALS else removed).append(item)
     else:
         item["reason"] = "medicine not in ChEMBL 37" if not row else "ChEMBL 37 has a withdrawn flag or warning"
         dropped.append(item)
@@ -177,6 +191,7 @@ for e in corrections:
 kept.sort(key=lambda x: (["salt without parent link", "withdrawn but no withdrawn flag or warning", "approved (phase 4) for a disease the label does not cover"].index(x["kind"]), x["hand_list_id"]))
 for i, k in enumerate(kept, 1):
     k["item"] = i
+    k["same_label_as_chembl"] = same_label(k)
 (REPO / "report_items.csv").write_text("")
 with open(REPO / "report_items.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=COLS)
@@ -194,7 +209,12 @@ with open(OUT / "held_for_review.csv", "w", newline="", encoding="utf-8") as f:
     w.writeheader()
     for k in sorted(held, key=lambda x: x["hand_list_id"]):
         w.writerow({c_: k.get(c_, "") for c_ in w.fieldnames})
-summ = {"held_for_review": len(held), "chembl_release": RELEASE, "entries_checked": {"salt_parents.json": len(salts), "withdrawals.json": len(withdrawals), "corrections.json": len(corrections)},
+with open(OUT / "removed_by_decision.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["kind", "hand_list_id", "chembl_molecule_id", "medicine_name", "disease_id", "disease_name", "what_chembl_says", "moonlight_source"])
+    w.writeheader()
+    for k in removed:
+        w.writerow({c_: k.get(c_, "") for c_ in w.fieldnames})
+summ = {"removed_by_decision": len(removed), "same_label_yes": sum(1 for k in kept if k["same_label_as_chembl"] == "yes"), "held_for_review": len(held), "chembl_release": RELEASE, "entries_checked": {"salt_parents.json": len(salts), "withdrawals.json": len(withdrawals), "corrections.json": len(corrections)},
         "kept": dict(collections.Counter(k["kind"] for k in kept)), "not_kept": dict(collections.Counter((k["kind"], k["reason"]) .__str__() for k in dropped)),
         "corrections_kept_diseases": len({k["disease_id"] for k in kept if k["kind"].startswith("approved")}),
         "corrections_diseases_without_crossrefs": sorted(d for d in {e["disease_id"] for e in corrections} if len(keys.get(d, ())) <= 1),
