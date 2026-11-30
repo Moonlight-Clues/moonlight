@@ -220,6 +220,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .r-select{display:block;width:100%;min-height:48px;padding:8px 10px;border:1px solid #C7D7D9;border-radius:10px;background:#fff;color:var(--navy);font-size:16px}
 .r-toggle{min-height:48px;padding:10px 16px;border:0;border-radius:10px;background:var(--cream);color:var(--navy);font-size:16px;font-weight:700}
 .r-caution{margin:0;font-size:12px;line-height:1.5;color:#C4D2D9}
+.r-caution a{color:inherit;text-decoration:underline}  /* ticket 3.41: the EU line, same as the caution */
 .r-list{background:#fff;color:var(--navy);padding:0 14px 14px}
 .r-rows{list-style:none;margin:0;padding:0}
 .r-rows li+li{border-top:1px solid var(--line)}
@@ -505,6 +506,7 @@ body.registering>:not(.register){display:none!important}
             <div class="r-pick"><label class="r-label" for="recruiting-country">Country</label><select class="r-select" id="recruiting-country"></select></div>
             <button class="r-toggle" type="button" id="recruiting-toggle" aria-expanded="false" aria-controls="recruiting-list"></button>
           </div>
+          <p class="r-caution" id="recruiting-eu" hidden></p>  <!-- ticket 3.41: built by the script, only for the 30 countries -->
           <p class="r-caution" id="recruiting-caution">Not every trial is listed. This is not advice to join one.</p>
         </div>
         <div class="r-list" id="recruiting-list" hidden>
@@ -1151,6 +1153,11 @@ body.registering>:not(.register){display:none!important}
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
                   "September", "October", "November", "December"];
   const THE_COUNTRIES = ["United States", "United Kingdom", "Netherlands", "Philippines"];
+  /* Ticket 3.41. The 30 EU and EEA countries the EU register covers, spelled as trials.sqlite spells them. */
+  const EU_REGISTER_COUNTRIES = ["Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia",
+    "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia", "Liechtenstein",
+    "Lithuania", "Luxembourg", "Malta", "Netherlands", "Norway", "Poland", "Portugal", "Romania", "Slovakia",
+    "Slovenia", "Spain", "Sweden"];
   const US = "United States";
   const num = n => n.toLocaleString("en-US");
 
@@ -1232,9 +1239,25 @@ body.registering>:not(.register){display:none!important}
     return li;
   }
 
+  /* Ticket 3.41. One line, only for the 30 countries and only when the answer sent the address. The link is
+     built here from that address; nothing about the visit is sent anywhere when it is clicked. */
+  function paintEuLine(country) {
+    const line = byId("recruiting-eu");
+    const address = recruiting && typeof recruiting.eu_register_url === "string" ? recruiting.eu_register_url : "";
+    if (!address || !EU_REGISTER_COUNTRIES.includes(country)) { line.hidden = true; line.replaceChildren(); return; }
+    const link = document.createElement("a");
+    link.href = address;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "the EU register";
+    line.replaceChildren("Trials in Europe are also listed on ", link, ".");
+    line.hidden = false;
+  }
+
   /* Number, fact line, button and rows for the country in the picker. */
   function paintRecruiting() {
     const country = byId("recruiting-country").value;
+    paintEuLine(country);
     const items = recruitingTrials(country);
     const n = items.length;
     const number = byId("recruiting-number");
