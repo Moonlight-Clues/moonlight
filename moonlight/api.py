@@ -144,7 +144,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from moonlight import approval_years, disease_search, explain, protein, reports, translate, trials, version
+from moonlight import abbreviations, approval_years, disease_search, explain, protein, reports, translate, trials, version
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -1021,9 +1021,12 @@ def search(request: Request, q: str = "") -> dict:
         matches = search_diseases(text)
         # The same question once more, answered from the saved results:
         # is what the person typed one of an entry's "also called" names?
-        also_called = {
-            match.disease.id: translate.small_print(text, match)
-            for match in search_matches(text)
+        found = search_matches(text)
+        also_called = {match.disease.id: translate.small_print(text, match) for match in found}
+        # Ticket 3.47 (W34). The line under a result found by a hand-list abbreviation.
+        short_names = {
+            match.disease.id: abbreviations.short_name_line(match.abbreviation, match.disease.name)
+            for match in found if match.abbreviation
         }
     except (FetchError, requests.RequestException):
         raise HTTPException(
@@ -1040,12 +1043,15 @@ def search(request: Request, q: str = "") -> dict:
             continue  # already the first match: not repeated
         did_you_mean.append({"id": guess.disease.id, "name": guess.disease.name})
         also_called.setdefault(guess.disease.id, guess.also_called)
-    return {
+    answer = {
         "matches": [{"id": disease.id, "name": disease.name} for disease in matches],
         "did_you_mean": did_you_mean,
         # id -> Open Targets' own "also called" word, only where there is one.
         "also_called": {key: word for key, word in also_called.items() if word},
     }
+    if short_names:  # only for a hand-list abbreviation: other searches are as before
+        answer["short_names"] = short_names
+    return answer
 
 
 @app.get("/api/clues")

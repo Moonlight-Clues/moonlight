@@ -1,0 +1,295 @@
+{
+ "data": {
+  "search": {
+   "total": 23,
+   "hits": [
+    {
+     "id": "OBA_2040721",
+     "entity": "disease",
+     "name": "level of autophagy protein 5 in blood serum",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "blood serum autophagy protein 5 amount"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0006827",
+     "entity": "disease",
+     "name": "renin–angiotensin–aldosterone system measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "RAAS measurement"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0006828",
+     "entity": "disease",
+     "name": "plasma renin activity measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0800792",
+     "entity": "disease",
+     "name": "X-18888 measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0020486",
+     "entity": "disease",
+     "name": "interferon lambda-2 measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0007944",
+     "entity": "disease",
+     "name": "allergen exposure measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0800747",
+     "entity": "disease",
+     "name": "X-14939 measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0801067",
+     "entity": "disease",
+     "name": "xylitol measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "OBA_2041306",
+     "entity": "disease",
+     "name": "level of dickkopf-related protein 2 in blood serum",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "blood serum dickkopf-related protein 2 amount"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0800819",
+     "entity": "disease",
+     "name": "X-21607 measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
