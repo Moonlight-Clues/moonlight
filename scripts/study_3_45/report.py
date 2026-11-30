@@ -17,6 +17,11 @@ dis = {d["id"]: d["name"] for d in json.loads(subprocess.run(
 ORDER = ["KEEP", "CORRECT", "ADD", "PRE-1938", "COMBINATION-ONLY", "UNSURE"]
 
 
+def anda08(r):
+    """Earliest record is an ANDA numbered 08xxxx: an old generic, so the first approval is older and not in the files."""
+    return r["verdict"] in ("CORRECT", "ADD") and (r.get("source_id") or "").startswith("ANDA 08")
+
+
 def note(r):
     v = r["verdict"]
     bits = []
@@ -30,7 +35,10 @@ def note(r):
     if v in ("KEEP", "CORRECT", "ADD", "PRE-1938") and r.get("regulator_date"):
         what = r.get("regulator_product") or ", ".join(r.get("regulator_ingredients") or [])
         bits.append(f"earliest: {r['regulator_date']} {r['source_id']} ({what})")
-        if r["source_id"].startswith("ANDA"):
+        if anda08(r):
+            bits.append(f"earlier than we show; first year not in FDA files: the earliest record is ANDA {r['source_id'].split()[1]}, "
+                        f"an old generic, so the medicine was approved by {r['regulator_year']} or earlier")
+        elif r["source_id"].startswith("ANDA"):
             bits.append("the earliest record is an ANDA; the first NDA for this ingredient is not in the Drugs@FDA files")
         if r.get("matched_by") and r["matched_by"] != "own name":
             bits.append(f"matched by: {r['matched_by']}")
@@ -153,15 +161,27 @@ s("# Approval years to sign (ticket 3.45)")
 s("")
 s("Each year below comes from the US or EU regulator's own record. Tick the ones you agree with. Details and record numbers are in YEAR_CHECK.md.")
 s("")
-for v, head, fmt in [
-        ("CORRECT", "Change the year", lambda r: f"{nice(r['name'])}: {r['file_year']} → {r['regulator_year']} ({r['region']})"),
-        ("ADD", "Add a year (the card has none today)", lambda r: f"{nice(r['name'])}: {r['regulator_year']} ({r['region']})"),
-        ("PRE-1938", "Much earlier year elsewhere (sold before approval, or approved abroad first): the formal year stays, please check", lambda r: f"{nice(r['name'])}: {r['regulator_year']} ({r['region']})"),
-        ("COMBINATION-ONLY", "Approved only inside a combination: your choice",
-         lambda r: f"{nice(r['name'])}: {r['regulator_year']} (US), first approved together with {', '.join(x.strip().lower() for x in r['combination'].split(';') if not x.strip().startswith(r['name'][:6]))}")]:
-    sel = [r for r in ordered if r["verdict"] == v]
+GAPS = "Earliest FDA record found; FDA's older records have gaps."
+groups = [
+    ("Change the year", lambda r: r["verdict"] == "CORRECT" and not anda08(r),
+     lambda r: f"{nice(r['name'])}: {r['file_year']} → {r['regulator_year']} ({r['region']})", GAPS),
+    ("Add a year (the card has none today)", lambda r: r["verdict"] == "ADD" and not anda08(r),
+     lambda r: f"{nice(r['name'])}: {r['regulator_year']} ({r['region']})", GAPS),
+    ("Earlier than we show; first year not in FDA files", anda08,
+     lambda r: f"{nice(r['name'])}: approved by {r['regulator_year']} or earlier ({r['region']})"
+               + (f"; the file shows {r['file_year']}" if r["file_year"] else "; the card has no year today"), None),
+    ("Much earlier year elsewhere (sold before approval, or approved abroad first): the formal year stays, please check",
+     lambda r: r["verdict"] == "PRE-1938", lambda r: f"{nice(r['name'])}: {r['regulator_year']} ({r['region']})", None),
+    ("Approved only inside a combination: your choice", lambda r: r["verdict"] == "COMBINATION-ONLY",
+     lambda r: f"{nice(r['name'])}: {r['regulator_year']} (US), first approved together with "
+               f"{', '.join(x.strip().lower() for x in r['combination'].split(';') if not x.strip().startswith(r['name'][:6]))}", None)]
+for head, pick, fmt, line in groups:
+    sel = [r for r in ordered if pick(r)]
     s(f"## {head} ({len(sel)})")
     s("")
+    if line:
+        s(line)
+        s("")
     if not sel:
         s("None.")
     for r in sel:

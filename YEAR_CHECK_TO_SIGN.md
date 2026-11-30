@@ -2,27 +2,34 @@
 
 Each year below comes from the US or EU regulator's own record. Tick the ones you agree with. Details and record numbers are in YEAR_CHECK.md.
 
-## Change the year (8)
+## Change the year (4)
+
+Earliest FDA record found; FDA's older records have gaps.
 
 - [ ] Vancomycin: 1986 → 1964 (US)
-- [ ] Amphetamine: 2016 → 1976 (US)
 - [ ] Amphotericin B: 1965 → 1964 (US)
-- [ ] Dapsone: 2005 → 1979 (US)
-- [ ] Dextroamphetamine: 1976 → 1975 (US)
-- [ ] Hydroxocobalamin: 2006 → 1975 (US)
 - [ ] Neomycin: 2009 → 1964 (US)
 - [ ] Penicillin G: 1951 → 1947 (US)
 
-## Add a year (the card has none today) (8)
+## Add a year (the card has none today) (6)
+
+Earliest FDA record found; FDA's older records have gaps.
 
 - [ ] Amantadine: 1968 (US)
 - [ ] Bacitracin: 1948 (US)
 - [ ] Cromolyn: 1982 (US)
 - [ ] Cyanocobalamin: 1949 (US)
-- [ ] Isoetharine: 1978 (US)
 - [ ] Mannitol: 1964 (US)
-- [ ] Pyridoxine: 1972 (US)
 - [ ] Streptomycin: 1946 (US)
+
+## Earlier than we show; first year not in FDA files (6)
+
+- [ ] Isoetharine: approved by 1978 or earlier (US); the card has no year today
+- [ ] Pyridoxine: approved by 1972 or earlier (US); the card has no year today
+- [ ] Amphetamine: approved by 1976 or earlier (US); the file shows 2016
+- [ ] Dapsone: approved by 1979 or earlier (US); the file shows 2005
+- [ ] Dextroamphetamine: approved by 1975 or earlier (US); the file shows 1976
+- [ ] Hydroxocobalamin: approved by 1975 or earlier (US); the file shows 2006
 
 ## Much earlier year elsewhere (sold before approval, or approved abroad first): the formal year stays, please check (23)
 
