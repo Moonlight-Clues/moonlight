@@ -1564,6 +1564,7 @@ body.registering>:not(.register){display:none!important}
       showAll.addEventListener("click", () => {
         for (const card of onlyCards) card.hidden = false;
         showAll.remove();
+        focusFirstNew(onlyCards[onlyShown]);  // ticket R4
       });
       byId("ctgov-only-cards").after(showAll);
     }
