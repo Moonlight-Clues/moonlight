@@ -1,9 +1,11 @@
 {
  "summary": {
-  "KEEP": 173,
+  "KEEP": 150,
   "CORRECT": 8,
-  "UNSURE": 42,
-  "ADD": 8
+  "PRE-1938": 23,
+  "UNSURE": 32,
+  "ADD": 8,
+  "COMBINATION-ONLY": 10
  },
  "fda_files_dated": "see fda_file_dates.json",
  "rows": [
@@ -138,7 +140,8 @@
     "COLCHICINE"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 48,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -262,7 +265,8 @@
     "CAFFEINE CITRATE"
    ],
    "matched_by": "salt form filed under it in ChEMBL (name only)",
-   "verdict": "KEEP"
+   "gap": 51,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -407,7 +411,8 @@
     "BENZOYL PEROXIDE"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 38,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -650,7 +655,8 @@
     "CALCIUM CHLORIDE"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 18,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -831,7 +837,8 @@
     "ZINC ACETATE"
    ],
    "matched_by": "salt form filed under it in ChEMBL (name only)",
-   "verdict": "KEEP"
+   "gap": 15,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -1671,7 +1678,8 @@
     "POLYETHYLENE GLYCOL 3350"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 15,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -1774,7 +1782,8 @@
     "GEMTUZUMAB OZOGAMICIN"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 17,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -2070,7 +2079,8 @@
     "RIBOFLAVIN 5'-PHOSPHATE SODIUM"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 31,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -2166,7 +2176,8 @@
     "PHENYLEPHRINE HYDROCHLORIDE"
    ],
    "matched_by": "salt form filed under it in ChEMBL (name only)",
-   "verdict": "KEEP"
+   "gap": 60,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -2583,7 +2594,8 @@
     "HYDROCODONE BITARTRATE"
    ],
    "matched_by": "salt form filed under it in ChEMBL (name only)",
-   "verdict": "KEEP"
+   "gap": 70,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -2689,7 +2701,8 @@
     "DROSPIRENONE"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 18,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -2958,7 +2971,8 @@
     "LEVOTHYROXINE SODIUM"
    ],
    "matched_by": "salt form filed under it in ChEMBL (name only)",
-   "verdict": "KEEP"
+   "gap": 18,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -3184,7 +3198,8 @@
     "ASCORBIC ACID"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 32,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -3701,7 +3716,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -3920,7 +3935,8 @@
     "AMISULPRIDE"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 34,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -3956,7 +3972,8 @@
     "ASPIRIN"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 15,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -4200,7 +4217,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4249,7 +4266,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4440,7 +4457,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4497,7 +4514,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4517,7 +4534,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4537,7 +4554,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4557,7 +4574,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4588,7 +4605,8 @@
     "FOLLITROPIN ALFA/BETA"
    ],
    "matched_by": "ingredient of the application the file cites (020378)",
-   "verdict": "KEEP"
+   "gap": 15,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -4607,7 +4625,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4847,7 +4865,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -4867,7 +4885,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -5021,7 +5039,8 @@
     "THALIDOMIDE"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 42,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -5050,7 +5069,8 @@
     "FERRIC OXYHYDROXIDE"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 31,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -5088,7 +5108,8 @@
     "CODEINE SULFATE"
    ],
    "matched_by": "salt form filed under it in ChEMBL (name only)",
-   "verdict": "KEEP"
+   "gap": 57,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -5177,7 +5198,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -5350,7 +5371,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -5370,7 +5391,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -5390,7 +5411,7 @@
    "fda_combination_products_skipped": 0,
    "regulator_year": null,
    "source_id": "",
-   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access",
+   "why": "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file could not be downloaded (status 404, the FDA site answered with abuse-detection-apology.html)",
    "verdict": "UNSURE"
   },
   {
@@ -5462,7 +5483,8 @@
     "DEHYDRATED ALCOHOL"
    ],
    "matched_by": "ingredient of the application the file cites (207987)",
-   "verdict": "KEEP"
+   "gap": 36,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -5527,7 +5549,8 @@
     "ISOPROPYL ALCOHOL"
    ],
    "matched_by": "own name",
-   "verdict": "KEEP"
+   "gap": 19,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -5721,7 +5744,8 @@
     "OXYCODONE HYDROCHLORIDE"
    ],
    "matched_by": "salt form filed under it in ChEMBL (name only)",
-   "verdict": "KEEP"
+   "gap": 48,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -6081,7 +6105,8 @@
     "FENFLURAMINE HYDROCHLORIDE"
    ],
    "matched_by": "salt form filed under it in ChEMBL (name only)",
-   "verdict": "KEEP"
+   "gap": 57,
+   "verdict": "PRE-1938"
   },
   {
    "kind": "different year",
@@ -6404,7 +6429,7 @@
    "kind": "no entry",
    "chembl_id": "CHEMBL256087",
    "name": "MENTHOL",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 2008,
    "on_card": true,
@@ -6422,10 +6447,12 @@
     "application": "022029",
     "ingredients": "MENTHOL; METHYL SALICYLATE"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: MENTHOL; METHYL SALICYLATE, application 022029, 2008-02-20)",
-   "verdict": "UNSURE"
+   "regulator_year": 2008,
+   "source_id": "NDA 022029",
+   "why": "",
+   "regulator_date": "2008-02-20",
+   "combination": "MENTHOL; METHYL SALICYLATE",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
@@ -6476,7 +6503,7 @@
    "kind": "no entry",
    "chembl_id": "CHEMBL1198857",
    "name": "VILANTEROL",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 2013,
    "on_card": true,
@@ -6496,10 +6523,12 @@
     "application": "204275",
     "ingredients": "FLUTICASONE FUROATE; VILANTEROL TRIFENATATE"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: FLUTICASONE FUROATE; VILANTEROL TRIFENATATE, application 204275, 2013-05-10)",
-   "verdict": "UNSURE"
+   "regulator_year": 2013,
+   "source_id": "NDA 204275",
+   "why": "",
+   "regulator_date": "2013-05-10",
+   "combination": "FLUTICASONE FUROATE; VILANTEROL TRIFENATATE",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
@@ -6527,7 +6556,7 @@
    "kind": "no entry",
    "chembl_id": "CHEMBL857",
    "name": "BIOTIN",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 1985,
    "on_card": true,
@@ -6545,10 +6574,12 @@
     "application": "006071",
     "ingredients": "ASCORBIC ACID; BIOTIN; CYANOCOBALAMIN; DEXPANTHENOL; ERGOCALCIFEROL; FOLIC ACID; NIACINAMIDE; PYRIDOXINE HYDROCHLORIDE; RIBOFLAVIN 5'-PHOSPHATE SODIUM; THIAMINE HYDROCHLORIDE; VITAMIN A PALMITATE; VITAMIN E"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: ASCORBIC ACID; BIOTIN; CYANOCOBALAMIN; DEXPANTHENOL; ERGOCALCIFEROL; FOLIC ACID; NIACINAMIDE; PYRIDOXINE HYDROCHLORIDE; RIBOFLAVIN 5'-PHOSPHATE SODIUM; THIAMINE HYDROCHLORIDE; VITAMIN A PALMITATE; VITAMIN E, application 006071, 1947-07-28)",
-   "verdict": "UNSURE"
+   "regulator_year": 1947,
+   "source_id": "NDA 006071",
+   "why": "",
+   "regulator_date": "1947-07-28",
+   "combination": "ASCORBIC ACID; BIOTIN; CYANOCOBALAMIN; DEXPANTHENOL; ERGOCALCIFEROL; FOLIC ACID; NIACINAMIDE; PYRIDOXINE HYDROCHLORIDE; RIBOFLAVIN 5'-PHOSPHATE SODIUM; THIAMINE HYDROCHLORIDE; VITAMIN A PALMITATE; VITAMIN E",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
@@ -6760,7 +6791,7 @@
    "kind": "no entry",
    "chembl_id": "CHEMBL4594379",
    "name": "FOSLEVODOPA",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 2024,
    "on_card": true,
@@ -6778,10 +6809,12 @@
     "application": "216962",
     "ingredients": "FOSCARBIDOPA; FOSLEVODOPA"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: FOSCARBIDOPA; FOSLEVODOPA, application 216962, 2024-10-16)",
-   "verdict": "UNSURE"
+   "regulator_year": 2024,
+   "source_id": "NDA 216962",
+   "why": "",
+   "regulator_date": "2024-10-16",
+   "combination": "FOSCARBIDOPA; FOSLEVODOPA",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
@@ -6810,7 +6843,7 @@
    "kind": "no entry",
    "chembl_id": "CHEMBL1689063",
    "name": "AVIBACTAM",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 2015,
    "on_card": true,
@@ -6829,10 +6862,12 @@
     "application": "206494",
     "ingredients": "AVIBACTAM SODIUM; CEFTAZIDIME"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: AVIBACTAM SODIUM; CEFTAZIDIME, application 206494, 2015-02-25)",
-   "verdict": "UNSURE"
+   "regulator_year": 2015,
+   "source_id": "NDA 206494",
+   "why": "",
+   "regulator_date": "2015-02-25",
+   "combination": "AVIBACTAM SODIUM; CEFTAZIDIME",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
@@ -6870,7 +6905,7 @@
    "kind": "no entry",
    "chembl_id": "CHEMBL766",
    "name": "CILASTATIN",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 1985,
    "on_card": true,
@@ -6889,16 +6924,18 @@
     "application": "050587",
     "ingredients": "CILASTATIN SODIUM; IMIPENEM"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: CILASTATIN SODIUM; IMIPENEM, application 050587, 1985-11-26)",
-   "verdict": "UNSURE"
+   "regulator_year": 1985,
+   "source_id": "NDA 050587",
+   "why": "",
+   "regulator_date": "1985-11-26",
+   "combination": "CILASTATIN SODIUM; IMIPENEM",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
    "chembl_id": "CHEMBL777",
    "name": "CLAVULANIC ACID",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 1984,
    "on_card": true,
@@ -6920,10 +6957,12 @@
     "application": "050564",
     "ingredients": "AMOXICILLIN; CLAVULANATE POTASSIUM"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: AMOXICILLIN; CLAVULANATE POTASSIUM, application 050564, 1984-08-06)",
-   "verdict": "UNSURE"
+   "regulator_year": 1984,
+   "source_id": "NDA 050564",
+   "why": "",
+   "regulator_date": "1984-08-06",
+   "combination": "AMOXICILLIN; CLAVULANATE POTASSIUM",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
@@ -6952,7 +6991,7 @@
    "kind": "no entry",
    "chembl_id": "CHEMBL148",
    "name": "IMIPENEM ANHYDROUS",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 1985,
    "on_card": true,
@@ -6971,10 +7010,12 @@
     "application": "050587",
     "ingredients": "CILASTATIN SODIUM; IMIPENEM"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: CILASTATIN SODIUM; IMIPENEM, application 050587, 1985-11-26)",
-   "verdict": "UNSURE"
+   "regulator_year": 1985,
+   "source_id": "NDA 050587",
+   "why": "",
+   "regulator_date": "1985-11-26",
+   "combination": "CILASTATIN SODIUM; IMIPENEM",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
@@ -7007,7 +7048,7 @@
    "kind": "no entry",
    "chembl_id": "CHEMBL404",
    "name": "TAZOBACTAM",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 1993,
    "on_card": true,
@@ -7026,16 +7067,18 @@
     "application": "050684",
     "ingredients": "PIPERACILLIN SODIUM; TAZOBACTAM SODIUM"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: PIPERACILLIN SODIUM; TAZOBACTAM SODIUM, application 050684, 1993-10-22)",
-   "verdict": "UNSURE"
+   "regulator_year": 1993,
+   "source_id": "NDA 050684",
+   "why": "",
+   "regulator_date": "1993-10-22",
+   "combination": "PIPERACILLIN SODIUM; TAZOBACTAM SODIUM",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",
    "chembl_id": "CHEMBL3317857",
    "name": "VABORBACTAM",
-   "region": null,
+   "region": "US",
    "file_year": null,
    "chembl_year": 2017,
    "on_card": true,
@@ -7053,10 +7096,12 @@
     "application": "209776",
     "ingredients": "MEROPENEM; VABORBACTAM"
    },
-   "regulator_year": null,
-   "source_id": "",
-   "why": "approved in the US only inside combination products (earliest: MEROPENEM; VABORBACTAM, application 209776, 2017-08-29)",
-   "verdict": "UNSURE"
+   "regulator_year": 2017,
+   "source_id": "NDA 209776",
+   "why": "",
+   "regulator_date": "2017-08-29",
+   "combination": "MEROPENEM; VABORBACTAM",
+   "verdict": "COMBINATION-ONLY"
   },
   {
    "kind": "no entry",

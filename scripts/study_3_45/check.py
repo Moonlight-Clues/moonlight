@@ -16,6 +16,10 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 OUT = REPO / "fixtures" / "year_check_3_45"
 fda, ema_file = pathlib.Path(sys.argv[1]), sys.argv[2]
 rows = json.loads((OUT / "rows.json").read_text())["rows"]
+pb = json.loads((OUT / "purple_book_attempt.json").read_text())
+assert not pb["is_csv"], "the Purple Book file came back: read it before running this"
+PB_WHY = (f"a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book data file "
+          f"could not be downloaded (status {pb['status']}, the FDA site answered with {pb['final_url'].rsplit('/', 1)[-1]})")
 
 SALT_WORDS = set("""HYDROCHLORIDE HCL DIHYDROCHLORIDE SODIUM DISODIUM POTASSIUM CALCIUM MAGNESIUM ZINC SULFATE BISULFATE MESYLATE
 DIMESYLATE MALEATE FUMARATE HEMIFUMARATE TARTRATE BITARTRATE CITRATE ACETATE SUCCINATE PHOSPHATE DIPHOSPHATE BROMIDE HYDROBROMIDE
@@ -119,6 +123,7 @@ def file_appl(src):
     return m.group(1).zfill(6) if m else None
 
 
+GAP = 15  # years
 out = []
 for r in rows:
     names = {norm(k): v for k, v in r["names"].items()}
@@ -152,7 +157,7 @@ for r in rows:
             res.update(regulator_year=int(d[:4]), regulator_date=d, source_id=f"{typ} {appl}", regulator_ingredients=ings, matched_by=how)
         else:
             if "purplebook" in (r["file_source"] or ""):
-                why = "a biologic the file sourced from the Purple Book (CBER); not in the Drugs@FDA files, and the Purple Book download refused automated access"
+                why = PB_WHY
             elif combos:
                 why = f"approved in the US only inside combination products (earliest: {combos[0][2]}, application {combos[0][1]}, {combos[0][0]})"
             else:
@@ -172,12 +177,24 @@ for r in rows:
         res.update(regulator_year=None, source_id="", why=why)
     ry = res["regulator_year"]
     pre = r["chembl_year"] is not None and r["chembl_year"] < 1938 and (ry is None or ry >= 1938)
-    if ry is None:
+    combo_only = ry is None and combos and "combination" in res.get("why", "")
+    if combo_only:
+        verdict = "COMBINATION-ONLY"
+        d, appl, ing = combos[0]
+        res.update(regulator_year=int(d[:4]), regulator_date=d, source_id=f"{apps.get(appl, {}).get('ApplType', '?')} {appl}",
+                   combination=ing, region=res["region"] or "US")
+        res["why"] = ""
+    elif ry is None:
         verdict = "UNSURE"
     elif r["kind"] == "no entry":
         verdict = "ADD"
     elif pre:
         verdict = "PRE-1938"
+    elif ry == r["file_year"] and region == "US" and r["chembl_year"] is not None and r["chembl_year"] <= ry - GAP:
+        # ChEMBL (the pointer) knows an approval or sale far earlier than the first formal US approval: flag for
+        # Kashish. The formal year stays. Colchicine and caffeine are the ticket's own examples.
+        verdict = "PRE-1938"
+        res["gap"] = ry - r["chembl_year"]
     elif ry == r["file_year"]:
         verdict = "KEEP"
     elif region == "US" and ry > r["file_year"] and not res.get("file_application_orig_date"):
