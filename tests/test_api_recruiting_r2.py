@@ -65,9 +65,12 @@ def test_shape_countries_a_to_z_and_a_trial_counts_in_each_country():
     items = [trial("NCT3", "United States", "Canada", "Peru"), trial("NCT2", "United States"),
              trial("NCT1")]  # a trial with no country is a trial, but in no country
     got = api._recruiting("D", Fake(TODAY.isoformat(), items), today=TODAY)
-    assert got == {"checked": "2026-11-27", "total": 3,
-                   "countries": [{"name": "Canada", "count": 1}, {"name": "Peru", "count": 1},
-                                 {"name": "United States", "count": 2}],
+    # Ticket R6 (D7): the by-invitation counts sit beside the recruiting ones.
+    # These items carry no status, so none is counted as by invitation.
+    assert got == {"checked": "2026-11-27", "total": 3, "by_invitation_total": 0,
+                   "countries": [{"name": "Canada", "count": 1, "by_invitation_count": 0},
+                                 {"name": "Peru", "count": 1, "by_invitation_count": 0},
+                                 {"name": "United States", "count": 2, "by_invitation_count": 0}],
                    "trials": items}
 
 
@@ -102,13 +105,21 @@ def test_real_file_counts_add_up(disease_id):
     try:
         got = api._recruiting(disease_id, file, today=TODAY)
         assert got is not None and got["checked"] == file.checked
-        assert got["total"] == len(got["trials"]) > 0
+        # Ticket R6 (D7): recruiting and by-invitation trials are counted apart.
+        kinds = {"count": "RECRUITING", "by_invitation_count": "ENROLLING_BY_INVITATION"}
+        assert got["total"] == sum(t["status"] == "RECRUITING" for t in got["trials"]) > 0
+        assert got["by_invitation_total"] == sum(
+            t["status"] == "ENROLLING_BY_INVITATION" for t in got["trials"])
+        assert got["total"] + got["by_invitation_total"] == len(got["trials"])
         names = [c["name"] for c in got["countries"]]
         assert names == sorted(names) and len(names) == len(set(names))
-        assert all(c["count"] > 0 for c in got["countries"])
+        assert all(c["count"] + c["by_invitation_count"] > 0 for c in got["countries"])
         for c in got["countries"]:
-            assert c["count"] == sum(c["name"] in t["countries"] for t in got["trials"])
-        assert sum(c["count"] for c in got["countries"]) == sum(len(t["countries"]) for t in got["trials"])
+            for key, status in kinds.items():
+                assert c[key] == sum(c["name"] in t["countries"] for t in got["trials"]
+                                     if t["status"] == status)
+        assert sum(c["count"] + c["by_invitation_count"] for c in got["countries"]) == \
+            sum(len(t["countries"]) for t in got["trials"])
         assert got["trials"] == file.recruiting_for(disease_id, today=TODAY)
     finally:
         file.close()

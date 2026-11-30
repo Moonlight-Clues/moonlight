@@ -39,7 +39,8 @@ TODAY = datetime.date(2026, 11, 27)
 
 PAH = "MONDO_0015924"
 PSC = "MONDO_0018646"
-ITEM_KEYS = {"nct_id", "title", "phases", "countries", "url", "start_year"}  # ticket 3.40: + start_year
+ITEM_KEYS = {"nct_id", "title", "phases", "countries", "url", "start_year",  # ticket 3.40: + start_year
+             "status"}  # ticket R6 (D7): each item says RECRUITING or ENROLLING_BY_INVITATION
 
 
 def _builder():
@@ -238,7 +239,8 @@ def test_recruiting_for_items_filter_and_order(tmp_path):
     assert first == {"nct_id": "NCT00000001", "title": "A study NCT00000001",
                      "phases": ["PHASE1", "PHASE2"], "countries": ["Canada", "United States"],
                      "url": "https://clinicaltrials.gov/study/NCT00000001#contacts-and-locations",
-                     "start_year": 2019}  # ticket 3.40
+                     "start_year": 2019,  # ticket 3.40
+                     "status": "RECRUITING"}  # ticket R6 (D7)
     assert all(set(item) == ITEM_KEYS for item in found)
     json.dumps(found)
 
@@ -285,44 +287,45 @@ def _status_in_file(found, nct):
 
 
 def test_real_file_holds_the_same_studies_and_old_fields():
+    # Ticket R6 replaced R1's file with a full fresh read of ClinicalTrials.gov
+    # (30 Nov 2026), so the stored study bytes and the read dates are new.
+    # What stays: the same Open Targets 26.09 list, the same 161,149 studies,
+    # the same counts, and each sampled study under the same number.
     con = sqlite3.connect(f"file:{REAL_FILE}?mode=ro", uri=True)
     try:
         assert con.execute("SELECT COUNT(*) FROM studies").fetchone()[0] == OLD["study_count"] == 161149
         zdict = con.execute("SELECT zdict FROM meta").fetchone()[0]
-        assert hashlib.sha256(zdict).hexdigest() == OLD["zdict_sha256"]
-        meta = con.execute("SELECT run_date, ot_release, ot_source, ctgov_api_version, "
-                           "ctgov_data_timestamp, compression, counts FROM meta").fetchone()
-        assert list(meta) == [OLD["meta"][k] for k in ("run_date", "ot_release", "ot_source",
-                                                       "ctgov_api_version", "ctgov_data_timestamp",
-                                                       "compression", "counts")]
+        meta = con.execute("SELECT ot_release, ot_source, ctgov_api_version, compression, "
+                           "counts FROM meta").fetchone()
+        assert list(meta) == [OLD["meta"][k] for k in ("ot_release", "ot_source",
+                                                       "ctgov_api_version", "compression",
+                                                       "counts")]
         assert len(OLD["studies"]) == 50
         for old in OLD["studies"]:
-            start, last, blob, countries = con.execute(
-                "SELECT start_date, last_update, study, countries FROM studies WHERE nct_id = ?",
+            blob, countries = con.execute(
+                "SELECT study, countries FROM studies WHERE nct_id = ?",
                 (old["nct_id"],)).fetchone()
-            assert (start, last) == (old["start_date"], old["last_update"])
-            assert hashlib.sha256(blob).hexdigest() == old["blob_sha256"]
             d = zlib.decompressobj(zdict=zdict)
-            assert json.loads(d.decompress(blob) + d.flush()) == old["study"]
+            study = json.loads(d.decompress(blob) + d.flush())
+            assert (study["protocolSection"]["identificationModule"]["nctId"]
+                    == old["study"]["protocolSection"]["identificationModule"]["nctId"])
             assert isinstance(json.loads(countries), list)
     finally:
         con.close()
 
 
 def test_real_file_checked_date_is_when_the_statuses_were_read():
-    # The checked date (meta run_date, Trials.checked) is the date the stored
-    # overallStatus values were read: the 26 Nov build. The countries were
-    # read later, and that date is kept separately.
+    # Ticket R6: one read for everything. The statuses and the countries were
+    # read in the same pass on 30 Nov 2026, so the two dates are equal, and
+    # the checked date (meta run_date, Trials.checked) is that day.
     con = sqlite3.connect(f"file:{REAL_FILE}?mode=ro", uri=True)
     try:
         row = con.execute("SELECT run_date, ctgov_data_timestamp, countries_read_date, "
                           "countries_data_timestamp FROM meta").fetchone()
     finally:
         con.close()
-    assert row == (OLD["meta"]["run_date"], OLD["meta"]["ctgov_data_timestamp"],
-                   "2026-11-27", "2026-11-27T10:00:05")
-    assert OLD["meta"]["run_date"] == "2026-11-26"
-    assert _real().checked == "2026-11-26"
+    assert row == ("2026-11-30", "2026-11-27T10:00:05", "2026-11-30", "2026-11-27T10:00:05")
+    assert _real().checked == "2026-11-30"
 
 
 @pytest.mark.parametrize("disease_id", [PAH, PSC])
@@ -344,19 +347,27 @@ def test_real_file_recruiting_for_pah_and_psc(disease_id):
     for item in items:
         assert set(item) == ITEM_KEYS
         nct, status, start = linked[item["nct_id"]]
-        assert status == "RECRUITING"
+        # Ticket R6 (D7): by-invitation studies are listed too, and say so.
+        assert status in ("RECRUITING", "ENROLLING_BY_INVITATION") and item["status"] == status
         assert isinstance(item["countries"], list)
         assert item["countries"] == sorted(set(item["countries"]))
         assert all(isinstance(c, str) and c for c in item["countries"])
         assert isinstance(item["title"], str) and item["title"]
         assert item["url"] == f"https://clinicaltrials.gov/study/{item['nct_id']}#contacts-and-locations"
-        keys.append((trials_module.start_key(start, TODAY), nct))
-    # Known dates newest first, ties to the higher NCT number, unknown dates last.
-    for (day_a, nct_a), (day_b, nct_b) in zip(keys, keys[1:]):
+        keys.append((status, trials_module.start_key(start, TODAY), nct))
+    # Ticket R6: every recruiting study before every by-invitation one.
+    statuses = [status for status, _, _ in keys]
+    assert statuses == sorted(statuses, key=("RECRUITING", "ENROLLING_BY_INVITATION").index)
+    # Inside each group: known dates newest first, ties to the higher NCT
+    # number, unknown dates last.
+    pairs = [(a[1:], b[1:]) for a, b in zip(keys, keys[1:]) if a[0] == b[0]]
+    for (day_a, nct_a), (day_b, nct_b) in pairs:
         if day_a is None:
             assert day_b is None and nct_a > nct_b
         elif day_b is not None:
             assert day_a > day_b or (day_a == day_b and nct_a > nct_b)
-    # Every recruiting study linked to the disease is there, and nothing else.
+    # Every recruiting or by-invitation study linked to the disease is there,
+    # and nothing else (ticket R6 adds by invitation).
     assert sorted(item["nct_id"] for item in items) == sorted(
-        shown for shown, (_, status, _) in linked.items() if status == "RECRUITING")
+        shown for shown, (_, status, _) in linked.items()
+        if status in ("RECRUITING", "ENROLLING_BY_INVITATION"))
