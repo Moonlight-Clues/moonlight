@@ -51,9 +51,10 @@ def card_section(guide):
 
 
 def between_card_and_key(guide):
-    """What sits under the gold-letter key (ticket 3.33: the key now comes first, the row after it)."""
+    """What sits under the gold-letter key, from the trial-row picture on (ticket 3.33: the key comes first, the row
+    after it; ticket G5: the Recruiting now picture and its heading now sit between the key and the row)."""
     part = card_section(guide)
-    return part[part.index("</ul>", part.index('<ul class="key">')):]
+    return part[part.index('<div class="guide-trial">'):]
 
 
 def doxapram_card(guide):
