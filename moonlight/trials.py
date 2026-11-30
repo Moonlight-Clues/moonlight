@@ -275,6 +275,9 @@ class Trials:
 STUDY_URL = "https://clinicaltrials.gov/study/"
 CONTACTS_ANCHOR = "#contacts-and-locations"  # ticket R1: the study page's own section
 SEARCH_URL = "https://clinicaltrials.gov/search"
+# Ticket 3.41. The EU register's public trial website. Moonlight never reads it;
+# the page only links to it, so the address is sent by the API, never written in the page.
+EU_REGISTER_URL = "https://euclinicaltrials.eu/"
 
 
 def study_url(nct_id: str) -> str:

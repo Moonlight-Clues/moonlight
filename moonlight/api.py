@@ -1060,8 +1060,16 @@ def clues(disease_id: str) -> dict:
 def _with_recruiting(answer: dict, disease_id: str) -> dict:
     """Ticket R2. A copy of the answer with "recruiting" added last. It is
     worked out for every ask, not kept, because the 14-day rule depends on
-    today's date."""
-    return {**answer, "recruiting": _recruiting(disease_id, _trials)}
+    today's date.
+
+    Ticket 3.41: when there is a "recruiting" block, it also carries
+    "eu_register_url" (the same for every disease), so the page can build its
+    link without writing an address. It is added here, not in _recruiting, so
+    that function keeps its shape."""
+    recruiting = _recruiting(disease_id, _trials)
+    if recruiting is not None:
+        recruiting = {**recruiting, "eu_register_url": trials.EU_REGISTER_URL}
+    return {**answer, "recruiting": recruiting}
 
 
 def _build_clues(disease_id: str) -> dict:
