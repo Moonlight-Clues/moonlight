@@ -168,7 +168,7 @@ def test_phone_checks_from_the_ticket(seen):
     assert all(h >= 44 for h in p["backHeights"]), p["backHeights"]
     assert p["mailHeight"] >= 44
     assert p["ideaHeight"] < 300, p["ideaHeight"]
-    assert p["guideHeight"] <= 3700, p["guideHeight"]
+    assert p["guideHeight"] <= 4000, p["guideHeight"]  # ticket G5: + On the In trials tab part (about 611 px), Kashish to approve
 
 
 def test_phone_idea_strip_is_one_row_of_three_small_shapes(seen):
