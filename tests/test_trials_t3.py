@@ -47,7 +47,7 @@ REAL_FILE = ROOT / "moonlight" / "trials.sqlite"
 TODAY = datetime.date(2026, 11, 26)
 # ticket T4: each trial also has its "url", and each card "studies_url" (the API sends the links)
 NEW_KEYS = {"studies", "study_total", "trials_checked", "studies_url"}
-TRIAL_KEYS = {"nct_id", "status", "end", "phases", "role", "url"}
+TRIAL_KEYS = {"nct_id", "status", "end", "phases", "role", "url", "start_year"}  # ticket 3.40: + start_year
 LINK = "https://clinicaltrials.gov/study/"
 
 
@@ -117,7 +117,8 @@ def test_a_trial_has_exactly_the_ctgov_reader_fields(tmp_path):
     shown, _ = open_file(path).for_card({LINK + "NCT00000001"}, ["Sirolimus"], today=TODAY)
     assert shown == [{"nct_id": "NCT00000001", "status": "Recruiting", "end": "Expected to end 2027",
                       "phases": ["PHASE1", "PHASE2"], "role": "Being tested",
-                      "url": "https://clinicaltrials.gov/study/NCT00000001"}]
+                      "url": "https://clinicaltrials.gov/study/NCT00000001",
+                      "start_year": 2019}]  # ticket 3.40
     assert set(shown[0]) == TRIAL_KEYS
     json.dumps(shown)  # plain JSON: no tuples or dataclasses left in it
 

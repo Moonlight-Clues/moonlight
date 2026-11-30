@@ -75,7 +75,7 @@ def test_one_sample_row_is_a_picture_with_the_approved_words(guide):
     assert gap.index("NCT number") < gap.index('class="phase-t"') < gap.index("Phase 3")
     assert gap.index("Phase 3") < gap.index('class="sr2"') < gap.index(BOTTOM)
     assert '<span class="nct">NCT number</span>' in gap
-    assert '<span class="phase-t">Phase 3</span>' in gap
+    assert '<span class="phase-t">Phase 3 \u00b7 Started 2012</span>' in gap  # ticket 3.40: the picture has the year
     assert '<span class="sr2">%s</span>' % BOTTOM in gap
     words = plain(gap)
     assert words.index(TOP) < words.index(PHASE) < words.index(BOTTOM) < words.index(LINES[0])
@@ -186,7 +186,7 @@ def test_browser_the_sample_row_looks_like_a_trial_row_at_390(seen_at_390):
     assert seen["missing"] is False
     assert seen["tag"] == "SPAN" and seen["href"] is None
     assert seen["insideCard"] is False
-    assert (seen["nct"], seen["phase"], seen["line"]) == (TOP, PHASE, BOTTOM)
+    assert (seen["nct"], seen["phase"], seen["line"]) == (TOP, PHASE + " \u00b7 Started 2012", BOTTOM)  # ticket 3.40
     assert seen["nctColor"] == "rgb(66, 157, 154)"  # the row's teal
     assert "underline" in seen["nctLine"]
     assert seen["phaseColor"] == "rgb(83, 96, 108)"  # the row's phase grey

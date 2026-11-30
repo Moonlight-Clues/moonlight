@@ -44,7 +44,12 @@
                                             of the card's trials for this
                                             disease, newest first, each
                                             nct_id, status, end, phases and
-                                            role, and (ticket T4) url;
+                                            role, and (ticket T4) url, and
+                                            (ticket 3.40) start_year: the
+                                            year the trial started, or null
+                                            when the file's start date is
+                                            unusable. Each recruiting trial
+                                            has start_year the same way;
                                             "studies_url", the register's
                                             search for the card (ticket T4);
                                             "study_total", how many the
