@@ -1,0 +1,28 @@
+{
+ "held_for_review": 6,
+ "chembl_release": "ChEMBL 37",
+ "entries_checked": {
+  "salt_parents.json": 10,
+  "withdrawals.json": 5,
+  "corrections.json": 142
+ },
+ "kept": {
+  "salt without parent link": 10,
+  "withdrawn but no withdrawn flag or warning": 5,
+  "approved (phase 4) for a disease the label does not cover": 94
+ },
+ "not_kept": {
+  "('approved (phase 4) for a disease the label does not cover', 'ChEMBL 37 lists it for this disease below approval (phase 2)')": 1,
+  "('approved (phase 4) for a disease the label does not cover', 'ChEMBL 37 lists it for this disease below approval (phase 3)')": 11,
+  "('approved (phase 4) for a disease the label does not cover', \"ChEMBL 37 has no indication for this disease (fixed, or never ChEMBL's)\")": 27,
+  "('approved (phase 4) for a disease the label does not cover', 'ChEMBL 37 lists it for this disease below approval (phase 1)')": 3
+ },
+ "corrections_kept_diseases": 42,
+ "corrections_diseases_without_crossrefs": [
+  "MONDO_0001115",
+  "MONDO_0020703",
+  "MONDO_0021248",
+  "MONDO_0023603"
+ ],
+ "withdrawn_flag_definition": "Indicates an approved drug has been withdrawn for toxicity reasons for all indications, for all populations at all doses in at least one country (not necessarily in the US). (1 = yes, 0 = default value)"
+}

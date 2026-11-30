@@ -1,0 +1,59 @@
+{
+ "releases_in_folder": [
+  "chembl_01",
+  "chembl_02",
+  "chembl_03",
+  "chembl_04",
+  "chembl_05",
+  "chembl_06",
+  "chembl_07",
+  "chembl_08",
+  "chembl_09",
+  "chembl_10",
+  "chembl_11",
+  "chembl_12",
+  "chembl_13",
+  "chembl_14",
+  "chembl_15",
+  "chembl_16",
+  "chembl_17",
+  "chembl_18",
+  "chembl_19",
+  "chembl_20",
+  "chembl_21",
+  "chembl_22",
+  "chembl_23",
+  "chembl_24",
+  "chembl_25",
+  "chembl_26",
+  "chembl_27",
+  "chembl_28",
+  "chembl_29",
+  "chembl_30",
+  "chembl_31",
+  "chembl_32",
+  "chembl_33",
+  "chembl_34",
+  "chembl_35",
+  "chembl_36",
+  "chembl_37"
+ ],
+ "highest_release_number": 37,
+ "latest_folder_is_the_same_release": true,
+ "latest_file_count": 21,
+ "release_notes_file": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/releases/chembl_37/chembl_37_release_notes.txt",
+ "address_lines": [
+  {
+   "line": 192,
+   "text": "If you require further information about ChEMBL, please contact us: chembl-help@ebi.ac.uk"
+  },
+  {
+   "line": 196,
+   "text": "# For general queries/feedback please email: chembl-help@ebi.ac.uk"
+  }
+ ],
+ "newest_tarball_sha256_published": "e6eb871ee46121404d0caa79ebc00d451f5bd9b4b14688e223659cca216ec467",
+ "tarball_checked_in_3_43_sha256": "e6eb871ee46121404d0caa79ebc00d451f5bd9b4b14688e223659cca216ec467",
+ "newest_is_the_release_3_43_downloaded": true,
+ "newer_than_37": false
+}
