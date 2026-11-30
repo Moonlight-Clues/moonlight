@@ -1,0 +1,4036 @@
+{
+ "about_disease": {
+  "also_called": [
+   "PAH",
+   "Ayerza Arrilaga Syndrome",
+   "Ayerza Syndrome",
+   "Ayerza's Syndrome",
+   "Ayerza-Arrilaga Syndrome",
+   "Ayerzas Syndrome",
+   "HYPERTENSION PULM",
+   "Hypertension, Pulmonary",
+   "PHT - Pulmonary hypertension",
+   "PPH1",
+   "PULM HYPERTENSION",
+   "Pulmonary hypertension, NOS",
+   "Syndrome, Ayerza",
+   "Syndrome, Ayerza-Arrilaga",
+   "pulmonary hypertension",
+   "pulmonary hypertension (disorder)",
+   "pulmonary hypertension, primary, 1"
+  ],
+  "description": "Pulmonary arterial hypertension (PAH) is a group of diseases characterized by mean pulmonary artery pressure >20 mmHg and elevated pulmonary arterial resistance leading to right heart failure. PAH is progressive and potentially fatal. PAH may be idiopathic and/ or familial, have overt features of venous/capillary involvement (pulmonary veno-occlusive disease, PVOD/pulmonary capillary hemangiomatosis, PCH), induced by drug or toxin (drug-or toxin-induced PAH), or associated with other diseases like congenital heart disease, connective tissue disease, HIV, schistosomiasis, portal hypertension (PAH associated with other disease).",
+  "source": "Open Targets"
+ },
+ "approved": [
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022081",
+    "year": 2007
+   },
+   "forms": [
+    "Ambrisentan"
+   ],
+   "id": "CHEMBL1111",
+   "medicine": "Ambrisentan",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 62,
+     "symbol": "EDNRA"
+    },
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 62,
+     "symbol": "EDNRB"
+    }
+   ],
+   "reports": 130,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a4978a54-1799-43d6-85dd-05fa9de0a5d7"
+  },
+  {
+   "forms": [
+    "Beraprost",
+    "Beraprost Sodium"
+   ],
+   "id": "CHEMBL1207745",
+   "medicine": "Beraprost",
+   "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease.",
+   "proteins": [],
+   "reports": 9,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021290",
+    "year": 2001
+   },
+   "forms": [
+    "Bosentan"
+   ],
+   "id": "CHEMBL957",
+   "medicine": "Bosentan",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 62,
+     "symbol": "EDNRA"
+    },
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 62,
+     "symbol": "EDNRB"
+    }
+   ],
+   "reports": 194,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e43152a-d7e0-4501-83ea-cc723e0f8c61"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020444",
+    "year": 1995
+   },
+   "forms": [
+    "Epoprostenol",
+    "Epoprostenol Sodium"
+   ],
+   "id": "CHEMBL1139",
+   "medicine": "Epoprostenol",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PTGIR"
+    }
+   ],
+   "reports": 29,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8e4b636e-ee9c-4111-779d-28c8369d283b"
+  },
+  {
+   "first_approved": {
+    "region": "EU",
+    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/ventavis",
+    "year": 2003
+   },
+   "forms": [
+    "Iloprost"
+   ],
+   "id": "CHEMBL494",
+   "medicine": "Iloprost",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PTGIR"
+    }
+   ],
+   "reports": 84,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d3bebc1c-f032-402a-bbc9-aff024276ed1"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204410",
+    "year": 2013
+   },
+   "forms": [
+    "Macitentan"
+   ],
+   "id": "CHEMBL2103873",
+   "medicine": "Macitentan",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 62,
+     "symbol": "EDNRA"
+    },
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 62,
+     "symbol": "EDNRB"
+    }
+   ],
+   "reports": 108,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e484a50-55db-4b85-8c57-6cd1b0353abd"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020845",
+    "year": 1999
+   },
+   "forms": [
+    "Nitric Oxide"
+   ],
+   "id": "CHEMBL1200689",
+   "medicine": "Nitric Oxide",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 60,
+     "symbol": "GUCY1A1"
+    },
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1B1"
+    },
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1A2"
+    }
+   ],
+   "reports": 486,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27586e4f-66f1-4583-981c-e0bccb8b02e0",
+   "warning": "This looks like a mistake in the database. The official label is for a different disease."
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204819",
+    "year": 2013
+   },
+   "forms": [
+    "Riociguat"
+   ],
+   "id": "CHEMBL2107834",
+   "medicine": "Riociguat",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 60,
+     "symbol": "GUCY1A1"
+    },
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1B1"
+    },
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1A2"
+    }
+   ],
+   "reports": 153,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=207947",
+    "year": 2015
+   },
+   "forms": [
+    "Selexipag"
+   ],
+   "id": "CHEMBL238804",
+   "medicine": "Selexipag",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PTGIR"
+    }
+   ],
+   "reports": 26,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a7a23b87-f892-4e2c-8e2e-ebf841220f90"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020895",
+    "year": 1998
+   },
+   "forms": [
+    "Sildenafil",
+    "Sildenafil Citrate"
+   ],
+   "id": "CHEMBL192",
+   "medicine": "Sildenafil",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PDE5A"
+    }
+   ],
+   "reports": 12,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31c0f8ab-ed2e-4ead-a8c0-4055f6c43783"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761363",
+    "year": 2024
+   },
+   "forms": [
+    "Sotatercept"
+   ],
+   "id": "CHEMBL1743073",
+   "medicine": "Sotatercept",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 59,
+     "symbol": "INHBA"
+    }
+   ],
+   "reports": 37,
+   "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/761363Orig1s000lbl.pdf"
+  },
+  {
+   "first_approved": {
+    "region": "EU",
+    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/cialis",
+    "year": 2002
+   },
+   "forms": [
+    "Tadalafil"
+   ],
+   "id": "CHEMBL779",
+   "medicine": "Tadalafil",
+   "proteins": [
+    {
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PDE5A"
+    }
+   ],
+   "reports": 13,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3a404db2-7a7d-476f-81cf-979a67d37f66"
+  },
+  {
+   "first_approved": {
+    "region": "US",
+    "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021272",
+    "year": 2002
+   },
+   "forms": [
+    "Treprostinil",
+    "Treprostinil Sodium",
+    "Treprostinil Diolamine"
+   ],
+   "id": "CHEMBL1237119",
+   "medicine": "Treprostinil",
+   "proteins": [
+    {
+     "direction": "up",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PTGIR"
+    }
+   ],
+   "reports": 107,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6c80bb38-e8db-4138-9f0d-dbbf9c673185"
+  }
+ ],
+ "being_studied": [
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Udenafil"
+   ],
+   "id": "CHEMBL2103849",
+   "medicine": "Udenafil",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Plays a role in signal transduction by regulating the intracellular concentration of cyclic nucleotides.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PDE5A"
+    }
+   ],
+   "reports": 0,
+   "source": "https://clinicaltrials.gov/study/NCT01553721",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT02304198",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2016",
+     "url": "https://clinicaltrials.gov/study/NCT02304198"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT01553721",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2015",
+     "url": "https://clinicaltrials.gov/study/NCT01553721"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Udenafil",
+   "study_total": 2,
+   "trial_phase": "Phase 2/3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vardenafil",
+    "Vardenafil Hydrochloride"
+   ],
+   "id": "CHEMBL1520",
+   "medicine": "Vardenafil",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Plays a role in signal transduction by regulating the intracellular concentration of cyclic nucleotides.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PDE5A"
+    }
+   ],
+   "reports": 0,
+   "source": "https://clinicaltrials.gov/study/NCT00718952",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04266197",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT04266197"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT05343637",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2020",
+     "url": "https://clinicaltrials.gov/study/NCT05343637"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00718952",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2010",
+     "url": "https://clinicaltrials.gov/study/NCT00718952"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Vardenafil",
+   "study_total": 3,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sapropterin",
+    "Sapropterin Dihydrochloride"
+   ],
+   "id": "CHEMBL1201774",
+   "medicine": "Sapropterin",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Catalyzes the hydroxylation of L-phenylalanine to L-tyrosine.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 49,
+     "symbol": "PAH"
+    }
+   ],
+   "reports": 71,
+   "source": "https://clinicaltrials.gov/study/NCT00435331",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT02530996",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2019",
+     "url": "https://clinicaltrials.gov/study/NCT02530996"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00435331",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2008",
+     "url": "https://clinicaltrials.gov/study/NCT00435331"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Sapropterin",
+   "study_total": 2,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sorafenib",
+    "Sorafenib Tosylate"
+   ],
+   "id": "CHEMBL1336",
+   "medicine": "Sorafenib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 667,
+   "source": "https://clinicaltrials.gov/study/NCT00452218",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00452218",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2012",
+     "url": "https://clinicaltrials.gov/study/NCT00452218"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Sorafenib",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "disease": {
+  "id": "MONDO_0015924",
+  "name": "pulmonary arterial hypertension"
+ },
+ "left_out": {
+  "not_approved": 74,
+  "unclear_link": 1
+ },
+ "more_in_trials": [
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Artesunate"
+   ],
+   "id": "CHEMBL361497",
+   "medicine": "Artesunate",
+   "source": "https://clinicaltrials.gov/study/NCT06872112",
+   "studies": [
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT06872112",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Being tested",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06872112"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Artesunate",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Empagliflozin"
+   ],
+   "id": "CHEMBL2107830",
+   "medicine": "Empagliflozin",
+   "source": "https://clinicaltrials.gov/study/NCT06992440",
+   "studies": [
+    {
+     "end": "Expected to end 2030",
+     "nct_id": "NCT06992440",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06992440"
+    },
+    {
+     "end": "Expected to end 2026",
+     "nct_id": "NCT06554301",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06554301"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Empagliflozin",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pioglitazone"
+   ],
+   "id": "CHEMBL595",
+   "medicine": "Pioglitazone",
+   "source": "https://clinicaltrials.gov/study/NCT06336798",
+   "studies": [
+    {
+     "end": "Expected to end 2028",
+     "nct_id": "NCT06336798",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06336798"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Pioglitazone",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Melatonin"
+   ],
+   "id": "CHEMBL45",
+   "medicine": "Melatonin",
+   "source": "https://clinicaltrials.gov/study/NCT06685679",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT06685679",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT06685679"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Melatonin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Milrinone"
+   ],
+   "id": "CHEMBL189",
+   "medicine": "Milrinone",
+   "source": "https://clinicaltrials.gov/study/NCT06685679",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT06685679",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT06685679"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Milrinone",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Valsartan"
+   ],
+   "id": "CHEMBL1069",
+   "medicine": "Valsartan",
+   "source": "https://clinicaltrials.gov/study/NCT06053580",
+   "studies": [
+    {
+     "end": "Expected to end 2027",
+     "nct_id": "NCT06053580",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06053580"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Valsartan",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Glutamine"
+   ],
+   "id": "CHEMBL930",
+   "medicine": "Glutamine",
+   "source": "https://clinicaltrials.gov/study/NCT07210450",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT07210450",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT07210450"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Glutamine",
+   "study_total": 1,
+   "trial_phase": "Phase 2/3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dapagliflozin"
+   ],
+   "id": "CHEMBL429910",
+   "medicine": "Dapagliflozin",
+   "source": "https://clinicaltrials.gov/study/NCT05179356",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT05179356",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2026",
+     "url": "https://clinicaltrials.gov/study/NCT05179356"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Dapagliflozin",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Satralizumab"
+   ],
+   "id": "CHEMBL3833307",
+   "medicine": "Satralizumab",
+   "source": "https://clinicaltrials.gov/study/NCT05679570",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT05679570",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2026",
+     "url": "https://clinicaltrials.gov/study/NCT05679570"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Satralizumab",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Imatinib",
+    "Imatinib Mesylate"
+   ],
+   "id": "CHEMBL941",
+   "medicine": "Imatinib",
+   "source": "https://clinicaltrials.gov/study/NCT00902174",
+   "studies": [
+    {
+     "end": "Ended 2024",
+     "nct_id": "NCT05036135",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT05036135"
+    },
+    {
+     "end": "Expected to end 2024",
+     "nct_id": "NCT04416750",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04416750"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT02042014",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2016",
+     "url": "https://clinicaltrials.gov/study/NCT02042014"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Imatinib",
+   "study_total": 9,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sulfasalazine"
+   ],
+   "id": "CHEMBL421",
+   "medicine": "Sulfasalazine",
+   "source": "https://clinicaltrials.gov/study/NCT04528056",
+   "studies": [
+    {
+     "end": "Expected to end 2022",
+     "nct_id": "NCT04528056",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04528056"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Sulfasalazine",
+   "study_total": 1,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Olaparib"
+   ],
+   "id": "CHEMBL521686",
+   "medicine": "Olaparib",
+   "source": "https://clinicaltrials.gov/study/NCT03782818",
+   "studies": [
+    {
+     "end": "Ended 2024",
+     "nct_id": "NCT03782818",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT03782818"
+    },
+    {
+     "end": "Ended 2019",
+     "nct_id": "NCT03251872",
+     "phases": [
+      "EARLY_PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT03251872"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Olaparib",
+   "study_total": 2,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Famotidine"
+   ],
+   "id": "CHEMBL902",
+   "medicine": "Famotidine",
+   "source": "https://clinicaltrials.gov/study/NCT03554291",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03554291",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2023",
+     "url": "https://clinicaltrials.gov/study/NCT03554291"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Famotidine",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Oxygen"
+   ],
+   "id": "CHEMBL1234886",
+   "medicine": "Oxygen",
+   "source": "https://clinicaltrials.gov/study/NCT04207593",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04207593",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "status": "Finished 2023",
+     "url": "https://clinicaltrials.gov/study/NCT04207593"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Oxygen",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Metformin"
+   ],
+   "id": "CHEMBL1431",
+   "medicine": "Metformin",
+   "source": "https://clinicaltrials.gov/study/NCT01352026",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03617458",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT03617458"
+    },
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT01352026",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT01352026"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Metformin",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Anastrozole"
+   ],
+   "id": "CHEMBL1399",
+   "medicine": "Anastrozole",
+   "source": "https://clinicaltrials.gov/study/NCT01545336",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03229499",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2022",
+     "url": "https://clinicaltrials.gov/study/NCT03229499"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT01545336",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2015",
+     "url": "https://clinicaltrials.gov/study/NCT01545336"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Anastrozole",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Albuterol"
+   ],
+   "id": "CHEMBL714",
+   "medicine": "Albuterol",
+   "source": "https://clinicaltrials.gov/study/NCT02782052",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03270332",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2020",
+     "url": "https://clinicaltrials.gov/study/NCT03270332"
+    },
+    {
+     "end": "Expected to end 2019",
+     "nct_id": "NCT02782052",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT02782052"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Albuterol",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Trimetazidine"
+   ],
+   "id": "CHEMBL203266",
+   "medicine": "Trimetazidine",
+   "source": "https://clinicaltrials.gov/study/NCT03273387",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03273387",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT03273387"
+    },
+    {
+     "end": "Expected to end 2017",
+     "nct_id": "NCT02102672",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT02102672"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Trimetazidine",
+   "study_total": 2,
+   "trial_phase": "Phase 2/3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fulvestrant"
+   ],
+   "id": "CHEMBL1358",
+   "medicine": "Fulvestrant",
+   "source": "https://clinicaltrials.gov/study/NCT02911844",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT02911844",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT02911844"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Fulvestrant",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sirolimus"
+   ],
+   "id": "CHEMBL413",
+   "medicine": "Sirolimus",
+   "source": "https://clinicaltrials.gov/study/NCT02587325",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT02587325",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2022",
+     "url": "https://clinicaltrials.gov/study/NCT02587325"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Sirolimus",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ubenimex"
+   ],
+   "id": "CHEMBL29292",
+   "medicine": "Ubenimex",
+   "source": "https://clinicaltrials.gov/study/NCT02664558",
+   "studies": [
+    {
+     "end": "Ended 2018",
+     "nct_id": "NCT02736149",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT02736149"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT02664558",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT02664558"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Ubenimex",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dimethyl Fumarate"
+   ],
+   "id": "CHEMBL2107333",
+   "medicine": "Dimethyl Fumarate",
+   "source": "https://clinicaltrials.gov/study/NCT02981082",
+   "studies": [
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT02981082",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT02981082"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Dimethyl%20Fumarate",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ipratropium Bromide"
+   ],
+   "id": "CHEMBL1621597",
+   "medicine": "Ipratropium",
+   "source": "https://clinicaltrials.gov/study/NCT02782052",
+   "studies": [
+    {
+     "end": "Expected to end 2019",
+     "nct_id": "NCT02782052",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT02782052"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Ipratropium",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Anakinra"
+   ],
+   "id": "CHEMBL1201570",
+   "medicine": "Anakinra",
+   "source": "https://clinicaltrials.gov/study/NCT03057028",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03057028",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT03057028"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Anakinra",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Carvedilol"
+   ],
+   "id": "CHEMBL723",
+   "medicine": "Carvedilol",
+   "source": "https://clinicaltrials.gov/study/NCT02507011",
+   "studies": [
+    {
+     "end": "Ended 2019",
+     "nct_id": "NCT02507011",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT02507011"
+    },
+    {
+     "end": "Ended 2016",
+     "nct_id": "NCT02120339",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT02120339"
+    },
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT01723371",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT01723371"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Carvedilol",
+   "study_total": 6,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tocilizumab"
+   ],
+   "id": "CHEMBL1237022",
+   "medicine": "Tocilizumab",
+   "source": "https://clinicaltrials.gov/study/NCT02676947",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT02676947",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT02676947"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Tocilizumab",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Spironolactone"
+   ],
+   "id": "CHEMBL1393",
+   "medicine": "Spironolactone",
+   "source": "https://clinicaltrials.gov/study/NCT01712620",
+   "studies": [
+    {
+     "end": "Expected to end 2031",
+     "nct_id": "NCT01712620",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT01712620"
+    },
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00240656",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished",
+     "url": "https://clinicaltrials.gov/study/NCT00240656"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Spironolactone",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ritonavir"
+   ],
+   "id": "CHEMBL163",
+   "medicine": "Ritonavir",
+   "source": "https://clinicaltrials.gov/study/NCT02023450",
+   "studies": [
+    {
+     "end": "Expected to end 2015",
+     "nct_id": "NCT02023450",
+     "phases": [
+      "EARLY_PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT02023450"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Ritonavir",
+   "study_total": 1,
+   "trial_phase": "Early Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Saquinavir"
+   ],
+   "id": "CHEMBL114",
+   "medicine": "Saquinavir",
+   "source": "https://clinicaltrials.gov/study/NCT02023450",
+   "studies": [
+    {
+     "end": "Expected to end 2015",
+     "nct_id": "NCT02023450",
+     "phases": [
+      "EARLY_PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT02023450"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Saquinavir",
+   "study_total": 1,
+   "trial_phase": "Early Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fluoxetine"
+   ],
+   "id": "CHEMBL41",
+   "medicine": "Fluoxetine",
+   "source": "https://clinicaltrials.gov/study/NCT00942708",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03638908",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT03638908"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00942708",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2011",
+     "url": "https://clinicaltrials.gov/study/NCT00942708"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Fluoxetine",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Hydroxyurea"
+   ],
+   "id": "CHEMBL467",
+   "medicine": "Hydroxyurea",
+   "source": "https://clinicaltrials.gov/study/NCT01950585",
+   "studies": [
+    {
+     "end": "Ended 2014",
+     "nct_id": "NCT01950585",
+     "phases": [
+      "EARLY_PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT01950585"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Hydroxyurea",
+   "study_total": 1,
+   "trial_phase": "Early Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sodium Nitrite"
+   ],
+   "id": "CHEMBL1161681",
+   "medicine": "Nitrous Acid",
+   "source": "https://clinicaltrials.gov/study/NCT01725256",
+   "studies": [
+    {
+     "end": "Ended 2014",
+     "nct_id": "NCT01725256",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT01725256"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT01409122",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2012",
+     "url": "https://clinicaltrials.gov/study/NCT01409122"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Nitrous%20Acid",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tacrolimus"
+   ],
+   "id": "CHEMBL269732",
+   "medicine": "Tacrolimus Anhydrous",
+   "source": "https://clinicaltrials.gov/study/NCT01647945",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01647945",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2014",
+     "url": "https://clinicaltrials.gov/study/NCT01647945"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Tacrolimus%20Anhydrous",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Carbon Monoxide"
+   ],
+   "id": "CHEMBL1231840",
+   "medicine": "Carbon Monoxide",
+   "source": "https://clinicaltrials.gov/study/NCT01523548",
+   "studies": [
+    {
+     "end": "Expected to end 2018",
+     "nct_id": "NCT01523548",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT01523548"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Carbon%20Monoxide",
+   "study_total": 1,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ranolazine"
+   ],
+   "id": "CHEMBL1404",
+   "medicine": "Ranolazine",
+   "source": "https://clinicaltrials.gov/study/NCT01174173",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01757808",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2015",
+     "url": "https://clinicaltrials.gov/study/NCT01757808"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT01174173",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2014",
+     "url": "https://clinicaltrials.gov/study/NCT01174173"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Ranolazine",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rituximab"
+   ],
+   "id": "CHEMBL1201576",
+   "medicine": "Rituximab",
+   "source": "https://clinicaltrials.gov/study/NCT01086540",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01086540",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2019",
+     "url": "https://clinicaltrials.gov/study/NCT01086540"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Rituximab",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Bisoprolol"
+   ],
+   "id": "CHEMBL645",
+   "medicine": "Bisoprolol",
+   "source": "https://clinicaltrials.gov/study/NCT01246037",
+   "studies": [
+    {
+     "end": "Expected to end 2014",
+     "nct_id": "NCT01246037",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Being tested",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT01246037"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Bisoprolol",
+   "study_total": 1,
+   "trial_phase": "Phase 1/2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nilotinib"
+   ],
+   "id": "CHEMBL255863",
+   "medicine": "Nilotinib",
+   "source": "https://clinicaltrials.gov/study/NCT01179737",
+   "studies": [
+    {
+     "end": "Ended 2013",
+     "nct_id": "NCT01179737",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT01179737"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Nilotinib",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dichloroacetic Acid"
+   ],
+   "id": "CHEMBL13960",
+   "medicine": "Dichloroacetic Acid",
+   "source": "https://clinicaltrials.gov/study/NCT01083524",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT01083524",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2013",
+     "url": "https://clinicaltrials.gov/study/NCT01083524"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Dichloroacetic%20Acid",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rosuvastatin"
+   ],
+   "id": "CHEMBL1496",
+   "medicine": "Rosuvastatin",
+   "source": "https://clinicaltrials.gov/study/NCT00984932",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00984932",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2009",
+     "url": "https://clinicaltrials.gov/study/NCT00984932"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Rosuvastatin",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Atorvastatin"
+   ],
+   "id": "CHEMBL1487",
+   "medicine": "Atorvastatin",
+   "source": "https://clinicaltrials.gov/study/NCT00615823",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT00615823",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "status": "Finished 2010",
+     "url": "https://clinicaltrials.gov/study/NCT00615823"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Atorvastatin",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Aspirin"
+   ],
+   "id": "CHEMBL25",
+   "medicine": "Aspirin",
+   "source": "https://clinicaltrials.gov/study/NCT00384865",
+   "studies": [
+    {
+     "end": "Ended 2009",
+     "nct_id": "NCT00384865",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT00384865"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Aspirin",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Simvastatin"
+   ],
+   "id": "CHEMBL1064",
+   "medicine": "Simvastatin",
+   "source": "https://clinicaltrials.gov/study/NCT00384865",
+   "studies": [
+    {
+     "end": "Ended 2009",
+     "nct_id": "NCT00384865",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was used for comparison",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT00384865"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT00180713",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2009",
+     "url": "https://clinicaltrials.gov/study/NCT00180713"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Simvastatin",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Acetylcholine"
+   ],
+   "id": "CHEMBL667",
+   "medicine": "Acetylcholine",
+   "source": "https://clinicaltrials.gov/study/NCT00327080",
+   "studies": [
+    {
+     "end": "Ended 2009",
+     "nct_id": "NCT00327080",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT00327080"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Acetylcholine",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tilarginine"
+   ],
+   "id": "CHEMBL256147",
+   "medicine": "Tilarginine",
+   "source": "https://clinicaltrials.gov/study/NCT00327080",
+   "studies": [
+    {
+     "end": "Ended 2009",
+     "nct_id": "NCT00327080",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT00327080"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Tilarginine",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Captopril"
+   ],
+   "id": "CHEMBL1560",
+   "medicine": "Captopril",
+   "source": "https://clinicaltrials.gov/study/NCT00240656",
+   "studies": [
+    {
+     "end": "End date not recorded",
+     "nct_id": "NCT00240656",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Finished",
+     "url": "https://clinicaltrials.gov/study/NCT00240656"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Captopril",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Cicletanine"
+   ],
+   "id": "CHEMBL191886",
+   "medicine": "Cicletanine",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0K2WK",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Cicletanine",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Albumin Human"
+   ],
+   "id": "CHEMBL1201451",
+   "medicine": "Albumin Human",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0W3UV",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Albumin%20Human",
+   "study_total": 0,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "new_clues": [
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dibotermin Alfa"
+   ],
+   "id": "CHEMBL2109171",
+   "medicine": "Dibotermin Alfa",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "function": "On ligand binding, forms a receptor complex consisting of two type II and two type I transmembrane serine/threonine kinases.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 85,
+     "symbol": "BMPR2"
+    }
+   ],
+   "reports": 14,
+   "source": "https://clinicaltrials.gov/study/NCT00161616",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Eptotermin Alfa"
+   ],
+   "id": "CHEMBL2108594",
+   "medicine": "Eptotermin Alfa",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "function": "On ligand binding, forms a receptor complex consisting of two type II and two type I transmembrane serine/threonine kinases.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 85,
+     "symbol": "BMPR2"
+    }
+   ],
+   "reports": 7,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/osigraft",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sevoflurane"
+   ],
+   "id": "CHEMBL1200694",
+   "medicine": "Sevoflurane",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 79,
+     "symbol": "KCNK3"
+    }
+   ],
+   "reports": 274,
+   "source": "https://clinicaltrials.gov/study/NCT00144118",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Desflurane"
+   ],
+   "id": "CHEMBL1200733",
+   "medicine": "Desflurane",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 79,
+     "symbol": "KCNK3"
+    }
+   ],
+   "reports": 80,
+   "source": "https://clinicaltrials.gov/study/NCT01199237",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Isoflurane"
+   ],
+   "id": "CHEMBL1256",
+   "medicine": "Isoflurane",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 79,
+     "symbol": "KCNK3"
+    }
+   ],
+   "reports": 59,
+   "source": "https://clinicaltrials.gov/study/NCT00144118",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Doxapram",
+    "Doxapram Hydrochloride"
+   ],
+   "id": "CHEMBL1754",
+   "medicine": "Doxapram",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 79,
+     "symbol": "KCNK3"
+    }
+   ],
+   "reports": 8,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0M7BT",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Enflurane"
+   ],
+   "id": "CHEMBL1257",
+   "medicine": "Enflurane",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 79,
+     "symbol": "KCNK3"
+    }
+   ],
+   "reports": 2,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0AO9S",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Halothane"
+   ],
+   "id": "CHEMBL931",
+   "medicine": "Halothane",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 79,
+     "symbol": "KCNK3"
+    }
+   ],
+   "reports": 2,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0D8VE",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Atrasentan"
+   ],
+   "id": "CHEMBL9194",
+   "medicine": "Atrasentan",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "Receptor for endothelin-1.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "EDNRA"
+    }
+   ],
+   "reports": 23,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0Y6UU",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Aprocitentan"
+   ],
+   "id": "CHEMBL2165326",
+   "medicine": "Aprocitentan",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "Receptor for endothelin-1.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 62,
+     "symbol": "EDNRA"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Non-specific receptor for endothelin 1, 2, and 3.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 62,
+     "symbol": "EDNRB"
+    }
+   ],
+   "reports": 14,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/jeraygo",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sparsentan"
+   ],
+   "id": "CHEMBL539423",
+   "medicine": "Sparsentan",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "Receptor for endothelin-1.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "EDNRA"
+    }
+   ],
+   "reports": 14,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0YS1U",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Clazosentan"
+   ],
+   "id": "CHEMBL109648",
+   "medicine": "Clazosentan",
+   "proteins": [
+    {
+     "direction": "down",
+     "function": "Receptor for endothelin-1.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 62,
+     "symbol": "EDNRA"
+    }
+   ],
+   "reports": 6,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=C04AX33",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Dipyridamole"
+   ],
+   "id": "CHEMBL932",
+   "medicine": "Dipyridamole",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Plays a role in signal transduction by regulating the intracellular concentration of cyclic nucleotides.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PDE5A"
+    }
+   ],
+   "reports": 6,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=938ab0b5-8377-404a-8f61-5c630bda5932",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pentoxifylline"
+   ],
+   "id": "CHEMBL628",
+   "medicine": "Pentoxifylline",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Plays a role in signal transduction by regulating the intracellular concentration of cyclic nucleotides.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PDE5A"
+    }
+   ],
+   "reports": 3,
+   "source": "https://clinicaltrials.gov/study/NCT01214226",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Avanafil"
+   ],
+   "id": "CHEMBL1963681",
+   "medicine": "Avanafil",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Plays a role in signal transduction by regulating the intracellular concentration of cyclic nucleotides.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PDE5A"
+    }
+   ],
+   "reports": 0,
+   "source": null,
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ibudilast"
+   ],
+   "id": "CHEMBL19449",
+   "medicine": "Ibudilast",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "literature"
+     ],
+     "function": "Plays a role in signal transduction by regulating the intracellular concentration of cyclic nucleotides.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 61,
+     "symbol": "PDE5A"
+    }
+   ],
+   "reports": 0,
+   "source": null,
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Isosorbide Mononitrate"
+   ],
+   "id": "CHEMBL1311",
+   "medicine": "Isosorbide Mononitrate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 60,
+     "symbol": "GUCY1A1"
+    },
+    {
+     "direction": "up",
+     "function": "Beta subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1B1"
+    },
+    {
+     "direction": "up",
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a central enzyme in nitric oxide (NO) signaling.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1A2"
+    }
+   ],
+   "reports": 264,
+   "source": "https://clinicaltrials.gov/study/NCT03407521",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nitroprusside",
+    "Sodium Nitroprusside"
+   ],
+   "id": "CHEMBL2097081",
+   "medicine": "Nitroprusside",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 60,
+     "symbol": "GUCY1A1"
+    },
+    {
+     "direction": "up",
+     "function": "Beta subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1B1"
+    },
+    {
+     "direction": "up",
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a central enzyme in nitric oxide (NO) signaling.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1A2"
+    }
+   ],
+   "reports": 114,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=C02DD01",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vericiguat"
+   ],
+   "id": "CHEMBL4066936",
+   "medicine": "Vericiguat",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 60,
+     "symbol": "GUCY1A1"
+    },
+    {
+     "direction": "up",
+     "function": "Beta subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1B1"
+    },
+    {
+     "direction": "up",
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a central enzyme in nitric oxide (NO) signaling.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1A2"
+    }
+   ],
+   "reports": 108,
+   "source": "https://clinicaltrials.gov/study/NCT05420012",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Isosorbide Dinitrate"
+   ],
+   "id": "CHEMBL6622",
+   "medicine": "Isosorbide Dinitrate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 60,
+     "symbol": "GUCY1A1"
+    },
+    {
+     "direction": "up",
+     "function": "Beta subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1B1"
+    },
+    {
+     "direction": "up",
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a central enzyme in nitric oxide (NO) signaling.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1A2"
+    }
+   ],
+   "reports": 63,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e5842f2-74f6-1f02-01bc-07578bd3b393",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pentaerythritol Tetranitrate"
+   ],
+   "id": "CHEMBL466659",
+   "medicine": "Pentaerythritol Tetranitrate",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 60,
+     "symbol": "GUCY1A1"
+    },
+    {
+     "direction": "up",
+     "function": "Beta subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1B1"
+    },
+    {
+     "direction": "up",
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a central enzyme in nitric oxide (NO) signaling.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1A2"
+    }
+   ],
+   "reports": 15,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=C01DA05",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Methylene Blue Anhydrous"
+   ],
+   "id": "CHEMBL191083",
+   "medicine": "Methylene Blue Cation",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "animal_model"
+     ],
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": true,
+     "points": 60,
+     "symbol": "GUCY1A1"
+    },
+    {
+     "direction": "down",
+     "function": "Beta subunit of soluble guanylate cyclase (sGC), a key enzyme in nitric oxide (NO) signaling. sGC functions as a heterodimer consisting of one alpha and one beta subunit.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1B1"
+    },
+    {
+     "direction": "down",
+     "function": "Alpha subunit of soluble guanylate cyclase (sGC), a central enzyme in nitric oxide (NO) signaling.",
+     "machine": 1,
+     "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "piece_of_machine": true,
+     "points": 58,
+     "symbol": "GUCY1A2"
+    }
+   ],
+   "reports": 9,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/methylthioninium-chloride-proveblue",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Lenvatinib",
+    "Lenvatinib Mesylate"
+   ],
+   "id": "CHEMBL1289601",
+   "medicine": "Lenvatinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 550,
+   "source": "https://clinicaltrials.gov/study/NCT03573960",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rivoceranib",
+    "Rivoceranib Mesylate"
+   ],
+   "id": "CHEMBL3186534",
+   "medicine": "Rivoceranib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 535,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0SZ6E",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sunitinib",
+    "Sunitinib Malate"
+   ],
+   "id": "CHEMBL535",
+   "medicine": "Sunitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 441,
+   "source": "https://clinicaltrials.gov/study/NCT00930345",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Catequentinib"
+   ],
+   "id": "CHEMBL4303201",
+   "medicine": "Catequentinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 363,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0G2CG",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Regorafenib"
+   ],
+   "id": "CHEMBL1946170",
+   "medicine": "Regorafenib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 284,
+   "source": "https://clinicaltrials.gov/study/NCT02287025",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Pazopanib",
+    "Pazopanib Hydrochloride"
+   ],
+   "id": "CHEMBL477772",
+   "medicine": "Pazopanib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 260,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Cabozantinib",
+    "Cabozantinib S-MALATE"
+   ],
+   "id": "CHEMBL2105717",
+   "medicine": "Cabozantinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 254,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a0c3bea-c87b-4d25-bb44-5f0174da6b34",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Axitinib"
+   ],
+   "id": "CHEMBL1289926",
+   "medicine": "Axitinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 208,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Fruquintinib"
+   ],
+   "id": "CHEMBL4303214",
+   "medicine": "Fruquintinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 176,
+   "source": "https://clinicaltrials.gov/study/NCT06562543",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nintedanib",
+    "Nintedanib Esylate"
+   ],
+   "id": "CHEMBL502835",
+   "medicine": "Nintedanib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 163,
+   "source": "https://clinicaltrials.gov/study/NCT02579603",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ramucirumab"
+   ],
+   "id": "CHEMBL1743062",
+   "medicine": "Ramucirumab",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 159,
+   "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vandetanib"
+   ],
+   "id": "CHEMBL24828",
+   "medicine": "Vandetanib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 110,
+   "source": "https://clinicaltrials.gov/study/NCT01496313",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Surufatinib"
+   ],
+   "id": "CHEMBL4297190",
+   "medicine": "Surufatinib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 103,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX24",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Cediranib"
+   ],
+   "id": "CHEMBL491473",
+   "medicine": "Cediranib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 68,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=L01EK02",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Midostaurin"
+   ],
+   "id": "CHEMBL608533",
+   "medicine": "Midostaurin",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 52,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=11fa3fc9-6776-49a6-b1c1-653f627c3e58",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tivozanib",
+    "Tivozanib Hydrochloride"
+   ],
+   "id": "CHEMBL1289494",
+   "medicine": "Tivozanib",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Tyrosine-protein kinase that acts as a cell-surface receptor for VEGFA, VEGFC and VEGFD.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 48,
+     "symbol": "KDR"
+    }
+   ],
+   "reports": 40,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de77155c-ecf2-4f15-9758-21d271449d83",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Carglumic Acid"
+   ],
+   "id": "CHEMBL1201780",
+   "medicine": "Carglumic Acid",
+   "proteins": [
+    {
+     "direction": "up",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Involved in the urea cycle of ureotelic animals where the enzyme plays an important role in removing excess ammonia from the cell.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 47,
+     "symbol": "CPS1"
+    }
+   ],
+   "reports": 13,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10175e73-5172-4dde-a508-8a88b7afc0a1",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Glimepiride"
+   ],
+   "id": "CHEMBL1481",
+   "medicine": "Glimepiride",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 188,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/avaglim",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Glyburide"
+   ],
+   "id": "CHEMBL472",
+   "medicine": "Glyburide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 150,
+   "source": "https://clinicaltrials.gov/study/NCT00035568",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Glipizide"
+   ],
+   "id": "CHEMBL1073",
+   "medicine": "Glipizide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 113,
+   "source": "https://clinicaltrials.gov/study/NCT00732524",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Repaglinide"
+   ],
+   "id": "CHEMBL1272",
+   "medicine": "Repaglinide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 56,
+   "source": "https://clinicaltrials.gov/study/NCT00118950",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Nateglinide"
+   ],
+   "id": "CHEMBL783",
+   "medicine": "Nateglinide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 19,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/starlix",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Gliclazide"
+   ],
+   "id": "CHEMBL427216",
+   "medicine": "Gliclazide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 18,
+   "source": "https://clinicaltrials.gov/study/NCT00780715",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mitiglinide",
+    "Mitiglinide Calcium Dihydrate"
+   ],
+   "id": "CHEMBL471498",
+   "medicine": "Mitiglinide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 10,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=A10BX08",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Chlorpropamide"
+   ],
+   "id": "CHEMBL498",
+   "medicine": "Chlorpropamide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 5,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=A10BB02",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tolbutamide"
+   ],
+   "id": "CHEMBL782",
+   "medicine": "Tolbutamide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 5,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3995eed8-39ec-ce5e-8cc2-062f93445c8d",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tolazamide"
+   ],
+   "id": "CHEMBL817",
+   "medicine": "Tolazamide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 4,
+   "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5cde1f9b-74f6-6c03-6329-20969b6f1cbb",
+   "trial_phase": null
+  },
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Acetohexamide"
+   ],
+   "id": "CHEMBL1589",
+   "medicine": "Acetohexamide",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "function": "Regulator subunit of pancreatic ATP-sensitive potassium channel (KATP), playing a major role in the regulation of insulin release.",
+     "machine": 1,
+     "piece_of_machine": false,
+     "points": 44,
+     "symbol": "ABCC8"
+    }
+   ],
+   "reports": 2,
+   "source": "https://www.whocc.no/atc_ddd_index/?code=A10BB31",
+   "trial_phase": null
+  }
+ ],
+ "new_in_trials": [
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tiprelestat"
+   ],
+   "id": "CHEMBL2108349",
+   "medicine": "Tiprelestat",
+   "source": "https://clinicaltrials.gov/study/NCT07601295",
+   "studies": [
+    {
+     "end": "Expected to end 2030",
+     "nct_id": "NCT07601295",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Invitation only",
+     "url": "https://clinicaltrials.gov/study/NCT07601295"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Tiprelestat",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Treprostinil Palmitil"
+   ],
+   "id": "CHEMBL4650232",
+   "medicine": "Treprostinil Palmitil",
+   "source": "https://clinicaltrials.gov/study/NCT07481981",
+   "studies": [
+    {
+     "end": "Expected to end 2029",
+     "nct_id": "NCT07481981",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT07481981"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT05649722",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2026",
+     "url": "https://clinicaltrials.gov/study/NCT05649722"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Treprostinil%20Palmitil",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "IKT-001PRO"
+   ],
+   "id": "CHEMBL5314918",
+   "medicine": "IKT-001PRO",
+   "source": "https://clinicaltrials.gov/study/NCT06643143",
+   "studies": [
+    {
+     "end": "Expected to end 2027",
+     "nct_id": "NCT06643143",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT06643143"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=IKT-001PRO",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Seralutinib"
+   ],
+   "id": "CHEMBL4650333",
+   "medicine": "Seralutinib",
+   "source": "https://clinicaltrials.gov/study/NCT05934526",
+   "studies": [
+    {
+     "end": "Expected to end 2026",
+     "nct_id": "NCT06274801",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Being tested",
+     "status": "Recruiting",
+     "url": "https://clinicaltrials.gov/study/NCT06274801"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT05934526",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT05934526"
+    },
+    {
+     "end": "Ended 2026",
+     "nct_id": "NCT04816604",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04816604"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Seralutinib",
+   "study_total": 5,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Apabetalone"
+   ],
+   "id": "CHEMBL2393130",
+   "medicine": "Apabetalone",
+   "source": "https://clinicaltrials.gov/study/NCT04915300",
+   "studies": [
+    {
+     "end": "Expected to end 2025",
+     "nct_id": "NCT04915300",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Used for comparison",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04915300"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT03655704",
+     "phases": [
+      "EARLY_PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT03655704"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Apabetalone",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "AV-101"
+   ],
+   "id": "CHEMBL3545351",
+   "medicine": "AV-101",
+   "source": "https://clinicaltrials.gov/study/NCT05557942",
+   "studies": [
+    {
+     "end": "Ended 2024",
+     "nct_id": "NCT05557942",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT05557942"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=AV-101",
+   "study_total": 1,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Frespaciguat"
+   ],
+   "id": "CHEMBL5944803",
+   "medicine": "Frespaciguat",
+   "source": "https://clinicaltrials.gov/study/NCT04732221",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04732221",
+     "phases": [
+      "PHASE2",
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2024",
+     "url": "https://clinicaltrials.gov/study/NCT04732221"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT03744637",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2020",
+     "url": "https://clinicaltrials.gov/study/NCT03744637"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Frespaciguat",
+   "study_total": 2,
+   "trial_phase": "Phase 2/3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Rodatristat Ethyl"
+   ],
+   "id": "CHEMBL4069704",
+   "medicine": "Rodatristat Ethyl",
+   "source": "https://clinicaltrials.gov/study/NCT04712669",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT04712669",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2023",
+     "url": "https://clinicaltrials.gov/study/NCT04712669"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Rodatristat%20Ethyl",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Patecibart"
+   ],
+   "id": "CHEMBL5314760",
+   "medicine": "Patecibart",
+   "source": "https://clinicaltrials.gov/study/NCT04503733",
+   "studies": [
+    {
+     "end": "Expected to end 2023",
+     "nct_id": "NCT04503733",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Status unknown",
+     "url": "https://clinicaltrials.gov/study/NCT04503733"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Patecibart",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "CXA-10"
+   ],
+   "id": "CHEMBL561371",
+   "medicine": "CXA-10",
+   "source": "https://ttd.idrblab.cn/data/drug/details/DF1JO7",
+   "studies": [
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT04125745",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04125745"
+    },
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT04053543",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT04053543"
+    },
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT03449524",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT03449524"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=CXA-10",
+   "study_total": 3,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ralinepag"
+   ],
+   "id": "CHEMBL3301604",
+   "medicine": "Ralinepag",
+   "source": "https://clinicaltrials.gov/study/NCT03626688",
+   "studies": [
+    {
+     "end": "Expected to end 2026",
+     "nct_id": "NCT03683186",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Being tested",
+     "status": "Invitation only",
+     "url": "https://clinicaltrials.gov/study/NCT03683186"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT03626688",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2025",
+     "url": "https://clinicaltrials.gov/study/NCT03626688"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT02279745",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT02279745"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Ralinepag",
+   "study_total": 4,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Zamicastat"
+   ],
+   "id": "CHEMBL4594440",
+   "medicine": "Zamicastat",
+   "source": "https://clinicaltrials.gov/study/NCT04316143",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT06009185",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2022",
+     "url": "https://clinicaltrials.gov/study/NCT06009185"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT04316143",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2021",
+     "url": "https://clinicaltrials.gov/study/NCT04316143"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Zamicastat",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "JTT-251"
+   ],
+   "id": "CHEMBL3673096",
+   "medicine": "JTT-251",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0E3EO",
+   "studies": [
+    {
+     "end": "Expected to end 2021",
+     "nct_id": "NCT03789643",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT03789643"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=JTT-251",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "GSK-2586881"
+   ],
+   "id": "CHEMBL4297887",
+   "medicine": "GSK-2586881",
+   "source": "https://clinicaltrials.gov/study/NCT03177603",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT03177603",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2019",
+     "url": "https://clinicaltrials.gov/study/NCT03177603"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=GSK-2586881",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Bardoxolone Methyl"
+   ],
+   "id": "CHEMBL1762621",
+   "medicine": "Bardoxolone Methyl",
+   "source": "https://clinicaltrials.gov/study/NCT02657356",
+   "studies": [
+    {
+     "end": "Ended 2020",
+     "nct_id": "NCT02657356",
+     "phases": [
+      "PHASE3"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT02657356"
+    },
+    {
+     "end": "",
+     "nct_id": "NCT02036970",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Finished 2018",
+     "url": "https://clinicaltrials.gov/study/NCT02036970"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Bardoxolone%20Methyl",
+   "study_total": 2,
+   "trial_phase": "Phase 3",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Selonsertib"
+   ],
+   "id": "CHEMBL3916717",
+   "medicine": "Selonsertib",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0RN3S",
+   "studies": [
+    {
+     "end": "",
+     "nct_id": "NCT02234141",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Finished 2016",
+     "url": "https://clinicaltrials.gov/study/NCT02234141"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Selonsertib",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "(+)-EPICATECHIN"
+   ],
+   "id": "CHEMBL129482",
+   "medicine": "(+)-EPICATECHIN",
+   "source": "https://clinicaltrials.gov/study/NCT01880866",
+   "studies": [
+    {
+     "end": "Expected to end 2014",
+     "nct_id": "NCT01880866",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT01880866"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=%28%2B%29-EPICATECHIN",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "(-)-EPICATECHIN"
+   ],
+   "id": "CHEMBL583912",
+   "medicine": "(-)-EPICATECHIN",
+   "source": "https://clinicaltrials.gov/study/NCT01880866",
+   "studies": [
+    {
+     "end": "Expected to end 2014",
+     "nct_id": "NCT01880866",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Was tested",
+     "status": "Withdrawn before starting",
+     "url": "https://clinicaltrials.gov/study/NCT01880866"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=%28-%29-EPICATECHIN",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Emiplacel"
+   ],
+   "id": "CHEMBL4297243",
+   "medicine": "Emiplacel",
+   "source": "https://clinicaltrials.gov/study/NCT01795950",
+   "studies": [
+    {
+     "end": "Ended 2016",
+     "nct_id": "NCT01795950",
+     "phases": [
+      "PHASE1"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT01795950"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Emiplacel",
+   "study_total": 1,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Tezosentan"
+   ],
+   "id": "CHEMBL61780",
+   "medicine": "Tezosentan",
+   "source": "https://clinicaltrials.gov/study/NCT01077297",
+   "studies": [
+    {
+     "end": "Ended 2011",
+     "nct_id": "NCT01094067",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Role not stated",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT01094067"
+    },
+    {
+     "end": "Ended 2011",
+     "nct_id": "NCT01077297",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT01077297"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Tezosentan",
+   "study_total": 2,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "PF-00489791"
+   ],
+   "id": "CHEMBL4210847",
+   "medicine": "PF-00489791",
+   "source": "https://clinicaltrials.gov/study/NCT00853112",
+   "studies": [
+    {
+     "end": "Ended 2010",
+     "nct_id": "NCT00853112",
+     "phases": [
+      "PHASE2"
+     ],
+     "role": "Was tested",
+     "status": "Stopped early",
+     "url": "https://clinicaltrials.gov/study/NCT00853112"
+    }
+   ],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=PF-00489791",
+   "study_total": 1,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "2-METHOXYESTRADIOL"
+   ],
+   "id": "CHEMBL299613",
+   "medicine": "2-METHOXYESTRADIOL",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D06NYA",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=2-METHOXYESTRADIOL",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "BQ-123"
+   ],
+   "id": "CHEMBL314691",
+   "medicine": "BQ-123",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D09LQK",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=BQ-123",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Enrasentan"
+   ],
+   "id": "CHEMBL431651",
+   "medicine": "Enrasentan",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D07YHT",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Enrasentan",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Terguride"
+   ],
+   "id": "CHEMBL73151",
+   "medicine": "Terguride",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D01ZOB",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Terguride",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vasoactive Intestinal Peptide"
+   ],
+   "id": "CHEMBL525028",
+   "medicine": "Vasoactive Intestinal Peptide",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0T4TN",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=Vasoactive%20Intestinal%20Peptide",
+   "study_total": 0,
+   "trial_phase": "Phase 2",
+   "trials_checked": "2026-11-26"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "GSK-2256098"
+   ],
+   "id": "CHEMBL4742157",
+   "medicine": "GSK-2256098",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0B9MR",
+   "studies": [],
+   "studies_url": "https://clinicaltrials.gov/search?cond=pulmonary%20arterial%20hypertension&intr=GSK-2256098",
+   "study_total": 0,
+   "trial_phase": "Phase 1",
+   "trials_checked": "2026-11-26"
+  }
+ ],
+ "no_regulator_box": [
+  "CHEMBL1207745"
+ ],
+ "opposite_way_box": [
+  "CHEMBL191083"
+ ],
+ "rule_text": "Ordered by how strongly the proteins are linked to the disease. Pieces of the same machine count once. If a medicine acts on different machines, the scores are added. Ties: more reports first, then alphabetical. Being first on the list does not mean best.",
+ "wider_group": [
+  {
+   "forms": [
+    "Tolazoline"
+   ],
+   "id": "CHEMBL770",
+   "label": "Not listed as approved for this exact disease. Approved for pulmonary hypertension, a wider group the database puts this disease in.",
+   "medicine": "Tolazoline",
+   "proof_note": "The database lists this as approved, but gives no regulator record for it.",
+   "proteins": [],
+   "reports": 1,
+   "source": "https://ttd.idrblab.cn/data/drug/details/D03RZV"
+  }
+ ],
+ "wrong_approvals_box": [
+  "CHEMBL1200689"
+ ]
+}

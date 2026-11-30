@@ -1,0 +1,7 @@
+{
+ "requests": 861,
+ "overlapping_pairs": 0,
+ "max_in_flight": 1,
+ "smallest_gap_seconds": 1.495,
+ "note": "from the time each answer file was written minus its recorded seconds"
+}

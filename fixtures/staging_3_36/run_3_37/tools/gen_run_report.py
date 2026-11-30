@@ -216,5 +216,146 @@ p("")
 p("`fixtures/staging_3_36/run_3_37/`: `calls/` (every request and answer, gzip; an answer identical to an earlier one points to it), `calls_index.json`, "
   "`run_summary.json`, `audit.json`, `overlap.json`, `pages/` (the 11 built pages), `pages_summary.json`, and `tools/` (`run337.py`, `replay337.py`, "
   "`audit337.py`, `gen_run_report.py`; they keep this session's scratch paths).")
+
+# =====================================================================================
+# Section 11 (follow-up, 2026-11-30): live run and the evidence line
+# =====================================================================================
+LV = FX / "run_3_37_live"
+LS = json.loads((LV / "run_summary.json").read_text())
+LC = json.loads((LV / "calls_index.json").read_text())
+EC = json.loads((LV / "evidence_comparison.json").read_text())
+LA = json.loads((LV / "audit.json").read_text()) if (LV / "audit.json").exists() else None
+lev = sorted([(os.stat(LV / x["file"]).st_mtime - x["seconds"], os.stat(LV / x["file"]).st_mtime, x["seq"]) for x in LC])
+l_over = sum(1 for a, b in zip(lev, lev[1:]) if b[0] < a[1] - 0.005)
+l_pts = sorted([(a, 1) for a, _, _ in lev] + [(b, -1) for _, b, _ in lev])
+cur = l_max = 0
+for _, d_ in l_pts:
+    cur += d_
+    l_max = max(l_max, cur)
+l_gap = min(b[0] - a[1] for a, b in zip(lev, lev[1:]))
+(LV / "overlap.json").write_text(json.dumps({"requests": len(LC), "overlapping_pairs": l_over, "max_in_flight": l_max,
+                                              "smallest_gap_seconds": round(l_gap, 3),
+                                              "note": "from the time each answer file was written minus its recorded seconds"}, indent=1))
+l_kind = collections.Counter(x["kind"] for x in LC)
+l_status = collections.Counter(x["http_status"] for x in LC)
+w.append("")
+p("## 11. Follow-up (2026-11-30): the same 11 pages on live, and the \"Linked to this disease by\" line")
+p("")
+p("### 11.1 Harness fixed, live run")
+p("")
+p("The script now holds a lock around every request and its pause, so the engine's lanes queue and nothing is sent in parallel "
+  "(`run337_serial.py`; the earlier staging run in sections 1-10 was not repeated, so its parallel stage stays as reported). "
+  f"Live run with the same merged code (main 2cd2d63), `fetch.URL` set to the live address and asserted: **{len(LC)} requests, one at a time**: "
+  f"{l_over} overlapping pairs, at most {l_max} request in flight, smallest gap between two requests {round(l_gap, 2)} s. "
+  f"HTTP status: {', '.join(f'{k}: {v}' for k, v in l_status.items())}. Failures recorded: {len(LS['failures'])}. "
+  f"Moonlight detected `fetch._api = {LS['detected_api']}`, data version `{LS['data_version']}`. "
+  f"Requests by question: {', '.join(f'{k} {v}' for k, v in sorted(l_kind.items()))}. Saved under `fixtures/staging_3_36/run_3_37_live/`; the 11 pages "
+  "were built offline from those answers with `api._build_clues` (`pages/`).")
+p("")
+p("### 11.2 What was compared")
+p("")
+p("The line is written under **each protein of a clue card** (new clues and being studied), from the ids in `protein.evidence`, with the page's own words "
+  "(`web/index.html`, the same as `engine.EVIDENCE_NAMES`). Approved cards are never given it, by design. Cards are matched by tab and card id; proteins by symbol. "
+  "\"Card has the line\" means at least one of its proteins has it. Live is data 26.09 and staging 26.12, so the two sides do not hold exactly the same cards.")
+p("")
+stray = sum(len(v) for r in EC["diseases"] for v in r["stray_evidence_keys"].values())
+p(f"Check that no other card type carries an `evidence` key on either side: {stray} found.")
+p("")
+p("### 11.3 Counts per disease")
+p("")
+p("| Disease | Approved cards live / staging | Clue cards live / staging | In both | Only live | Only staging | Cards: line on both | Cards: line on live only | Cards: line on staging only | Cards: no line on either |")
+p("|---|---|---|---|---|---|---|---|---|---|")
+tot = collections.Counter()
+for r in EC["diseases"]:
+    cl = r["card_level"]
+    both = cl.get("live line / staging line", 0)
+    lo = cl.get("live line / no staging line", 0)
+    so = cl.get("no live line / staging line", 0)
+    no = cl.get("no live line / no staging line", 0)
+    for k_, v_ in (("both", both), ("lo", lo), ("so", so), ("no", no), ("inboth", r["clue_cards_in_both"])):
+        tot[k_] += v_
+    p(f"| {r['name']} | {r['approved_cards']['live']} / {r['approved_cards']['staging']} | {r['clue_cards']['live']} / {r['clue_cards']['staging']} | "
+      f"{r['clue_cards_in_both']} | {r['clue_cards_only_live']} | {r['clue_cards_only_staging']} | {both} | {lo} | {so} | {no} |")
+p(f"| **all 11** | | | {tot['inboth']} | | | {tot['both']} | **{tot['lo']}** | {tot['so']} | {tot['no']} |")
+p("")
+p("Per protein under those cards in both (the line is per protein):")
+p("")
+p("| Disease | Same words | Both have it, different words | Live has it, staging not | Staging has it, live not | Neither |")
+p("|---|---|---|---|---|---|")
+ptot = collections.Counter()
+for r in EC["diseases"]:
+    pl = r["protein_level"]
+    row_ = [pl.get("same line", 0), pl.get("both have it, different words", 0), pl.get("live only", 0), pl.get("staging only", 0), pl.get("neither has the line", 0)]
+    for k_, v_ in zip(("same", "diff", "lo", "so", "no"), row_):
+        ptot[k_] += v_
+    p(f"| {r['name']} | " + " | ".join(map(str, row_)) + " |")
+p(f"| **all 11** | {ptot['same']} | {ptot['diff']} | **{ptot['lo']}** | {ptot['so']} | {ptot['no']} |")
+p("")
+p("What the lines say (every protein line under every clue card, each side; the page writes one sentence per protein):")
+p("")
+texts = sorted(set(EC["line_texts"]["live"]) | set(EC["line_texts"]["staging"]), key=lambda t: -(EC["line_texts"]["live"].get(t, 0) + EC["line_texts"]["staging"].get(t, 0)))
+p("| Line | Live | Staging |")
+p("|---|---|---|")
+for t in texts:
+    p(f"| {t} | {EC['line_texts']['live'].get(t, 0)} | {EC['line_texts']['staging'].get(t, 0)} |")
+p("")
+
+p("### 11.4 Why a line is on live and not on staging")
+p("")
+p("**First check (as asked): source ids missing from `associationDatasources`.** "
+  f"The staging targets answers use {EC['source_ids_used_in_staging_answers']} different source ids; `associationDatasources` lists "
+  f"{EC['source_ids_in_associationDatasources']}. Missing ids: "
+  + (", ".join(f"`{i}`" for i in EC["source_ids_missing_from_associationDatasources"]) if EC["source_ids_missing_from_associationDatasources"] else "**none**")
+  + f". Cards hidden by a missing id: {sum(v['cards_hidden'] for v in EC['missing_source_ids'].values())}. "
+  "So this is not the cause. (Had any id been missing, Moonlight would have left that protein's whole line off, as `kind_scores_from_sources` returns nothing then.)")
+p("")
+n_pairs = len(EC["cause_rows"])
+n_cards = sum(1 for _ in {(r['disease'], tuple(r['card'])) for r in EC['cause_rows']})
+n_prot = len({(r['disease'], r['protein']) for r in EC['cause_rows']})
+p(f"**What it is.** {n_pairs} protein lines (on {n_cards} cards, {n_prot} distinct proteins) are on live and not on staging. "
+  f"{tot['lo']} of those cards have no line at all on staging (section 11.3); the rest keep a line from another of their proteins. "
+  + "; ".join(f"{v} of them: {k}" for k, v in EC["causes"].items())
+  + ". Every one of these proteins has its kind scores built on staging (no missing source, no empty answer); the kind that would have named the line is simply below 0.5 there.")
+p("")
+p("| Disease | Protein | Kind | Live score | Staging score, built from sources | Staging sources of that kind (id, score) | Cards affected |")
+p("|---|---|---|---|---|---|---|")
+by_prot = collections.defaultdict(set)
+for r in EC["cause_rows"]:
+    by_prot[(r["disease"], r["protein"])].add(tuple(r["card"]))
+srcs = {(x["disease"], x["protein"]): x for x in EC["live_only_proteins_sources"]}
+for (did, sym), cardset in sorted(by_prot.items()):
+    x = srcs[(did, sym)]
+    row0 = next(r for r in EC["cause_rows"] if r["disease"] == did and r["protein"] == sym)
+    for kind, sc in row0["scores_for_those_kinds"].items():
+        p(f"| {dnames[did]} | {sym} | {kind} | {sc['live']:.3f} | {sc['staging']:.3f} | "
+          + ", ".join(f"{i} {v:.2f}" for i, v in x["staging_sources_by_kind"].get(kind, [])) + f" | {len(cardset)} |")
+p("")
+p("**Is it one source?** Across all proteins read on both sides (the 275 per side), how each kind's score moved from live to staging "
+  "(lower or higher means by more than 0.02):")
+p("")
+p("| Kind | Proteins with the kind on both | Staging lower | Staging higher | Same | Mean change | Staging sources of the kind |")
+p("|---|---|---|---|---|---|---|")
+for k_, b in sorted(EC["kind_score_movement_all_proteins"].items()):
+    p(f"| {k_} | {b['proteins']} | {b['staging_lower']} | {b['staging_higher']} | {b['same']} | {b['mean_diff']:+.3f} | {', '.join(b['sources_on_staging'])} |")
+p("")
+am = EC["kind_score_movement_all_proteins"].get("animal_model")
+if am:
+    p(f"`animal_model`, whose only source is `impc`, is lower on staging for {am['staging_lower']} of {am['proteins']} proteins (mean {am['mean_diff']:+.3f}); "
+      "the other kinds are mostly unchanged, and `literature` moves both ways. That fits a change specific to the `impc` source rather than random movement. "
+      "**I cannot say from these two answers whether it is new 26.12 data or a new way Open Targets scores `impc`**: they are different releases, and "
+      "the new API has no 26.09 answer to compare with. `fetch.py`'s comment says the sources' weights are not applied because the source scores agreed with live's kind scores "
+      "on 26.09 (its own check, not repeated here). Whether that still holds on 26.12 is the open question; the rows above are what to ask Open Targets or check.")
+p("")
+dw = EC["different_words_causes"]
+p(f"**Lines that exist on both sides with different words:** {EC['different_words_pairs']} protein lines ({EC['different_words_distinct_proteins']} distinct proteins): "
+  + "; ".join(f"{v}: {k}" for k, v in dw.items()) + ".")
+p("")
+p("### 11.5 Not verified in this section")
+p("")
+p("- Not decided: new data against a new `impc` scoring (above).")
+p("- Staging pages are from the earlier run; its parallel stage is not repeated. Its answers are data, so the pages do not depend on the order requests were sent.")
+p("- Card matching is by id and tab; cards present on one side only are counted, not compared.")
+p("- The live run took the same path as staging (including the batched question, 11 requests); the Approved comparison with section 7 was not repeated for live.")
+
 pathlib.Path("/home/user/moonlight/STAGING_RUN_3_37.md").write_text("\n".join(w) + "\n")
 print("report", len(w), "lines; overlap", overlap)

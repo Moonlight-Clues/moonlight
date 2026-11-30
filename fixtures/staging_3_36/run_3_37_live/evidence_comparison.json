@@ -1,0 +1,1286 @@
+{
+ "diseases": [
+  {
+   "disease": "MONDO_0002050",
+   "name": "depressive disorder",
+   "approved_cards": {
+    "live": 33,
+    "staging": 29
+   },
+   "clue_cards": {
+    "live": 200,
+    "staging": 169
+   },
+   "clue_cards_in_both": 138,
+   "clue_cards_only_live": 62,
+   "clue_cards_only_staging": 31,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / staging line": 79,
+    "no live line / no staging line": 56,
+    "live line / no staging line": 3
+   },
+   "protein_level": {
+    "same line": 146,
+    "neither has the line": 272,
+    "staging only": 5
+   },
+   "cards_with_line_on_live_but_not_staging": 3
+  },
+  {
+   "disease": "MONDO_0004979",
+   "name": "asthma",
+   "approved_cards": {
+    "live": 72,
+    "staging": 66
+   },
+   "clue_cards": {
+    "live": 139,
+    "staging": 148
+   },
+   "clue_cards_in_both": 128,
+   "clue_cards_only_live": 11,
+   "clue_cards_only_staging": 20,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / staging line": 91,
+    "no live line / no staging line": 37
+   },
+   "protein_level": {
+    "same line": 98,
+    "neither has the line": 85,
+    "live only": 9
+   },
+   "cards_with_line_on_live_but_not_staging": 0
+  },
+  {
+   "disease": "MONDO_0005027",
+   "name": "epilepsy",
+   "approved_cards": {
+    "live": 54,
+    "staging": 47
+   },
+   "clue_cards": {
+    "live": 77,
+    "staging": 75
+   },
+   "clue_cards_in_both": 71,
+   "clue_cards_only_live": 6,
+   "clue_cards_only_staging": 4,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / staging line": 71
+   },
+   "protein_level": {
+    "same line": 154,
+    "both have it, different words": 101
+   },
+   "cards_with_line_on_live_but_not_staging": 0
+  },
+  {
+   "disease": "MONDO_0005148",
+   "name": "type 2 diabetes mellitus",
+   "approved_cards": {
+    "live": 60,
+    "staging": 57
+   },
+   "clue_cards": {
+    "live": 21,
+    "staging": 17
+   },
+   "clue_cards_in_both": 10,
+   "clue_cards_only_live": 11,
+   "clue_cards_only_staging": 7,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / staging line": 10
+   },
+   "protein_level": {
+    "both have it, different words": 8,
+    "same line": 2
+   },
+   "cards_with_line_on_live_but_not_staging": 0
+  },
+  {
+   "disease": "MONDO_0005180",
+   "name": "Parkinson disease",
+   "approved_cards": {
+    "live": 44,
+    "staging": 34
+   },
+   "clue_cards": {
+    "live": 103,
+    "staging": 93
+   },
+   "clue_cards_in_both": 81,
+   "clue_cards_only_live": 22,
+   "clue_cards_only_staging": 12,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "no live line / no staging line": 19,
+    "live line / staging line": 62
+   },
+   "protein_level": {
+    "neither has the line": 19,
+    "same line": 85
+   },
+   "cards_with_line_on_live_but_not_staging": 0
+  },
+  {
+   "disease": "MONDO_0008383",
+   "name": "rheumatoid arthritis",
+   "approved_cards": {
+    "live": 70,
+    "staging": 66
+   },
+   "clue_cards": {
+    "live": 97,
+    "staging": 90
+   },
+   "clue_cards_in_both": 66,
+   "clue_cards_only_live": 31,
+   "clue_cards_only_staging": 24,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / staging line": 63,
+    "no live line / no staging line": 3
+   },
+   "protein_level": {
+    "same line": 66,
+    "neither has the line": 11,
+    "both have it, different words": 4
+   },
+   "cards_with_line_on_live_but_not_staging": 0
+  },
+  {
+   "disease": "MONDO_0011996",
+   "name": "chronic myeloid leukemia",
+   "approved_cards": {
+    "live": 9,
+    "staging": 12
+   },
+   "clue_cards": {
+    "live": 42,
+    "staging": 28
+   },
+   "clue_cards_in_both": 22,
+   "clue_cards_only_live": 20,
+   "clue_cards_only_staging": 6,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "no live line / no staging line": 14,
+    "live line / staging line": 8
+   },
+   "protein_level": {
+    "neither has the line": 34,
+    "same line": 8,
+    "both have it, different words": 1
+   },
+   "cards_with_line_on_live_but_not_staging": 0
+  },
+  {
+   "disease": "MONDO_0018874",
+   "name": "acute myeloid leukemia",
+   "approved_cards": {
+    "live": 16,
+    "staging": 19
+   },
+   "clue_cards": {
+    "live": 40,
+    "staging": 37
+   },
+   "clue_cards_in_both": 25,
+   "clue_cards_only_live": 15,
+   "clue_cards_only_staging": 12,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / staging line": 25
+   },
+   "protein_level": {
+    "same line": 25,
+    "both have it, different words": 12
+   },
+   "cards_with_line_on_live_but_not_staging": 0
+  },
+  {
+   "disease": "MONDO_0018912",
+   "name": "Cushing syndrome",
+   "approved_cards": {
+    "live": 4,
+    "staging": 4
+   },
+   "clue_cards": {
+    "live": 104,
+    "staging": 92
+   },
+   "clue_cards_in_both": 79,
+   "clue_cards_only_live": 25,
+   "clue_cards_only_staging": 13,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / no staging line": 3,
+    "no live line / no staging line": 25,
+    "live line / staging line": 51
+   },
+   "protein_level": {
+    "live only": 4,
+    "neither has the line": 38,
+    "same line": 51
+   },
+   "cards_with_line_on_live_but_not_staging": 3
+  },
+  {
+   "disease": "MONDO_0015924",
+   "name": "pulmonary arterial hypertension",
+   "approved_cards": {
+    "live": 13,
+    "staging": 13
+   },
+   "clue_cards": {
+    "live": 54,
+    "staging": 40
+   },
+   "clue_cards_in_both": 36,
+   "clue_cards_only_live": 18,
+   "clue_cards_only_staging": 4,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / no staging line": 13,
+    "live line / staging line": 21,
+    "no live line / no staging line": 2
+   },
+   "protein_level": {
+    "live only": 13,
+    "same line": 21,
+    "neither has the line": 15
+   },
+   "cards_with_line_on_live_but_not_staging": 13
+  },
+  {
+   "disease": "MONDO_0005249",
+   "name": "pneumonia",
+   "approved_cards": {
+    "live": 47,
+    "staging": 47
+   },
+   "clue_cards": {
+    "live": 80,
+    "staging": 97
+   },
+   "clue_cards_in_both": 69,
+   "clue_cards_only_live": 11,
+   "clue_cards_only_staging": 28,
+   "stray_evidence_keys": {
+    "live": [],
+    "staging": []
+   },
+   "card_level": {
+    "live line / staging line": 58,
+    "no live line / no staging line": 11
+   },
+   "protein_level": {
+    "same line": 52,
+    "neither has the line": 16,
+    "both have it, different words": 6
+   },
+   "cards_with_line_on_live_but_not_staging": 0
+  }
+ ],
+ "causes": {
+  "staging's score for the kind is below the cut-off (0.5), live's is at or above": 26
+ },
+ "missing_source_ids": {},
+ "line_texts": {
+  "live": {
+   "Linked to this disease by: inherited gene changes, found together in research papers.": 146,
+   "Linked to this disease by: found together in research papers.": 443,
+   "(no line)": 670,
+   "Linked to this disease by: inherited gene changes.": 85,
+   "Linked to this disease by: inherited gene changes, studies in animals, found together in research papers.": 221,
+   "Linked to this disease by: studies in animals, found together in research papers.": 16,
+   "Linked to this disease by: a body process the gene is part of.": 4,
+   "Linked to this disease by: a body process the gene is part of, found together in research papers.": 5,
+   "Linked to this disease by: studies in animals.": 114,
+   "Linked to this disease by: inherited gene changes, gene changes found in tumours, studies in animals.": 33,
+   "Linked to this disease by: gene changes found in tumours, a body process the gene is part of, found together in research papers.": 13,
+   "Linked to this disease by: gene changes found in tumours.": 21,
+   "Linked to this disease by: gene changes found in tumours, found together in research papers.": 16,
+   "Linked to this disease by: inherited gene changes, gene changes found in tumours, a body process the gene is part of.": 2,
+   "Linked to this disease by: gene changes found in tumours, studies in animals, a body process the gene is part of.": 2,
+   "Linked to this disease by: inherited gene changes, studies in animals.": 6
+  },
+  "staging": {
+   "Linked to this disease by: inherited gene changes, found together in research papers.": 216,
+   "Linked to this disease by: found together in research papers.": 381,
+   "(no line)": 738,
+   "Linked to this disease by: inherited gene changes.": 84,
+   "Linked to this disease by: inherited gene changes, studies in animals, found together in research papers.": 97,
+   "Linked to this disease by: inherited gene changes, studies in animals.": 35,
+   "Linked to this disease by: a body process the gene is part of.": 6,
+   "Linked to this disease by: a body process the gene is part of, found together in research papers.": 6,
+   "Linked to this disease by: inherited gene changes, gene changes found in tumours, a body process the gene is part of.": 19,
+   "Linked to this disease by: gene changes found in tumours, a body process the gene is part of, found together in research papers.": 13,
+   "Linked to this disease by: inherited gene changes, gene changes found in tumours, studies in animals.": 11,
+   "Linked to this disease by: gene changes found in tumours.": 10,
+   "Linked to this disease by: gene changes found in tumours, found together in research papers.": 15,
+   "Linked to this disease by: studies in animals.": 117
+  }
+ },
+ "_live_only_cards": {
+  "MONDO_0002050": [
+   [
+    "new_clues",
+    "CHEMBL220492"
+   ],
+   [
+    "new_clues",
+    "CHEMBL3989949"
+   ],
+   [
+    "new_clues",
+    "CHEMBL856"
+   ]
+  ],
+  "MONDO_0004979": [],
+  "MONDO_0005027": [],
+  "MONDO_0005148": [],
+  "MONDO_0005180": [],
+  "MONDO_0008383": [],
+  "MONDO_0011996": [],
+  "MONDO_0018874": [],
+  "MONDO_0018912": [
+   [
+    "being_studied",
+    "CHEMBL934"
+   ],
+   [
+    "new_clues",
+    "CHEMBL1670"
+   ],
+   [
+    "new_clues",
+    "CHEMBL488"
+   ]
+  ],
+  "MONDO_0015924": [
+   [
+    "being_studied",
+    "CHEMBL1520"
+   ],
+   [
+    "being_studied",
+    "CHEMBL2103849"
+   ],
+   [
+    "new_clues",
+    "CHEMBL1311"
+   ],
+   [
+    "new_clues",
+    "CHEMBL191083"
+   ],
+   [
+    "new_clues",
+    "CHEMBL19449"
+   ],
+   [
+    "new_clues",
+    "CHEMBL1963681"
+   ],
+   [
+    "new_clues",
+    "CHEMBL2097081"
+   ],
+   [
+    "new_clues",
+    "CHEMBL2165326"
+   ],
+   [
+    "new_clues",
+    "CHEMBL4066936"
+   ],
+   [
+    "new_clues",
+    "CHEMBL466659"
+   ],
+   [
+    "new_clues",
+    "CHEMBL628"
+   ],
+   [
+    "new_clues",
+    "CHEMBL6622"
+   ],
+   [
+    "new_clues",
+    "CHEMBL932"
+   ]
+  ],
+  "MONDO_0005249": []
+ },
+ "different_words_causes": {
+  "a kind crosses the 0.5 cut-off between the two answers": 119,
+  "the three-kind limit changes which kinds are named": 13
+ },
+ "different_words_pairs": 132,
+ "different_words_distinct_proteins": 14,
+ "live_only_proteins_sources": [
+  {
+   "disease": "MONDO_0004979",
+   "protein": "PDE4D",
+   "staging_sources_by_kind": {
+    "clinical": [
+     [
+      "clinical_precedence",
+      0.9898181459227254
+     ]
+    ],
+    "genetic_association": [
+     [
+      "gwas_credible_sets",
+      0.43691781905828037
+     ]
+    ],
+    "literature": [
+     [
+      "europepmc",
+      0.2849566928939175
+     ]
+    ]
+   },
+   "live_kind_scores": {
+    "literature": 0.2792496300991152,
+    "genetic_association": 0.5114251910771247,
+    "clinical": 0.9902749673035801
+   },
+   "staging_built_kind_scores": {
+    "clinical": 0.9898181459227254,
+    "genetic_association": 0.43691781905828037,
+    "literature": 0.2849566928939175
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "protein": "EDNRB",
+   "staging_sources_by_kind": {
+    "clinical": [
+     [
+      "clinical_precedence",
+      0.9904101984004843
+     ]
+    ],
+    "literature": [
+     [
+      "europepmc",
+      0.2913939975815864
+     ]
+    ]
+   },
+   "live_kind_scores": {
+    "literature": 0.7009776742216873,
+    "clinical": 0.9879774671679462
+   },
+   "staging_built_kind_scores": {
+    "clinical": 0.9904101984004843,
+    "literature": 0.2913939975815864
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "protein": "GUCY1A1",
+   "staging_sources_by_kind": {
+    "clinical": [
+     [
+      "clinical_precedence",
+      0.9646695798197535
+     ]
+    ],
+    "animal_model": [
+     [
+      "impc",
+      0.32524099949190427
+     ]
+    ],
+    "literature": [
+     [
+      "europepmc",
+      0.04059264353990859
+     ]
+    ]
+   },
+   "live_kind_scores": {
+    "literature": 0.03343619386863916,
+    "animal_model": 0.606694835217995,
+    "clinical": 0.9550483899602435
+   },
+   "staging_built_kind_scores": {
+    "clinical": 0.9646695798197535,
+    "animal_model": 0.32524099949190427,
+    "literature": 0.04059264353990859
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "protein": "PDE5A",
+   "staging_sources_by_kind": {
+    "clinical": [
+     [
+      "clinical_precedence",
+      0.9848805349032762
+     ]
+    ],
+    "literature": [
+     [
+      "europepmc",
+      0.4629245002549445
+     ]
+    ]
+   },
+   "live_kind_scores": {
+    "literature": 0.5264179887245308,
+    "clinical": 0.9762193901738834
+   },
+   "staging_built_kind_scores": {
+    "clinical": 0.9848805349032762,
+    "literature": 0.4629245002549445
+   }
+  },
+  {
+   "disease": "MONDO_0018912",
+   "protein": "CYP11A1",
+   "staging_sources_by_kind": {
+    "clinical": [
+     [
+      "clinical_precedence",
+      0.7930577912325181
+     ]
+    ],
+    "animal_model": [
+     [
+      "impc",
+      0.47208996200013775
+     ]
+    ],
+    "literature": [
+     [
+      "europepmc",
+      0.07654364150501664
+     ]
+    ]
+   },
+   "live_kind_scores": {
+    "literature": 0.07654410683505956,
+    "animal_model": 0.5276476074278339,
+    "clinical": 0.788199166070067
+   },
+   "staging_built_kind_scores": {
+    "clinical": 0.7930577912325181,
+    "animal_model": 0.47208996200013775,
+    "literature": 0.07654364150501664
+   }
+  },
+  {
+   "disease": "MONDO_0018912",
+   "protein": "CYP11B1",
+   "staging_sources_by_kind": {
+    "clinical": [
+     [
+      "clinical_precedence",
+      0.9498290509081726
+     ]
+    ],
+    "animal_model": [
+     [
+      "impc",
+      0.3228852819722199
+     ]
+    ],
+    "literature": [
+     [
+      "europepmc",
+      0.16157455329548456
+     ]
+    ]
+   },
+   "live_kind_scores": {
+    "literature": 0.16156763906518934,
+    "animal_model": 0.5267366359117501,
+    "clinical": 0.9290887747711435
+   },
+   "staging_built_kind_scores": {
+    "clinical": 0.9498290509081726,
+    "animal_model": 0.3228852819722199,
+    "literature": 0.16157455329548456
+   }
+  }
+ ],
+ "kind_score_movement_all_proteins": {
+  "genetic_association": {
+   "proteins": 138,
+   "staging_lower": 25,
+   "staging_higher": 4,
+   "same": 109,
+   "mean_diff": -0.0109,
+   "sources_on_staging": [
+    "eva",
+    "gene_burden",
+    "gwas_credible_sets",
+    "orphanet",
+    "uniprot_variants"
+   ]
+  },
+  "clinical": {
+   "proteins": 156,
+   "staging_lower": 3,
+   "staging_higher": 9,
+   "same": 144,
+   "mean_diff": 0.0007,
+   "sources_on_staging": [
+    "clinical_precedence"
+   ]
+  },
+  "literature": {
+   "proteins": 234,
+   "staging_lower": 21,
+   "staging_higher": 50,
+   "same": 163,
+   "mean_diff": 0.0089,
+   "sources_on_staging": [
+    "europepmc"
+   ]
+  },
+  "animal_model": {
+   "proteins": 51,
+   "staging_lower": 50,
+   "staging_higher": 0,
+   "same": 1,
+   "mean_diff": -0.1826,
+   "sources_on_staging": [
+    "impc"
+   ]
+  },
+  "rna_expression": {
+   "proteins": 22,
+   "staging_lower": 0,
+   "staging_higher": 0,
+   "same": 22,
+   "mean_diff": -0.0,
+   "sources_on_staging": [
+    "expression_atlas"
+   ]
+  },
+  "genetic_literature": {
+   "proteins": 90,
+   "staging_lower": 1,
+   "staging_higher": 1,
+   "same": 88,
+   "mean_diff": 0.0,
+   "sources_on_staging": [
+    "clingen",
+    "gene2phenotype",
+    "genomics_england",
+    "uniprot_literature"
+   ]
+  },
+  "somatic_mutation": {
+   "proteins": 48,
+   "staging_lower": 5,
+   "staging_higher": 0,
+   "same": 43,
+   "mean_diff": -0.0076,
+   "sources_on_staging": [
+    "cancer_gene_census",
+    "eva_somatic",
+    "intogen"
+   ]
+  },
+  "affected_pathway": {
+   "proteins": 25,
+   "staging_lower": 0,
+   "staging_higher": 0,
+   "same": 25,
+   "mean_diff": -0.0,
+   "sources_on_staging": [
+    "cancer_biomarkers",
+    "crispr",
+    "crispr_screen",
+    "reactome"
+   ]
+  }
+ },
+ "cause_rows": [
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "being_studied",
+    "CHEMBL4594287"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "new_clues",
+    "CHEMBL1096"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "new_clues",
+    "CHEMBL1493"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "new_clues",
+    "CHEMBL19449"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "new_clues",
+    "CHEMBL484785"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "new_clues",
+    "CHEMBL514800"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "new_clues",
+    "CHEMBL551978"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "new_clues",
+    "CHEMBL628"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0004979",
+   "card": [
+    "new_clues",
+    "CHEMBL932"
+   ],
+   "protein": "PDE4D",
+   "live_line": "Linked to this disease by: inherited gene changes.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "genetic_association"
+   ],
+   "scores_for_those_kinds": {
+    "genetic_association": {
+     "live": 0.5114251910771247,
+     "staging": 0.43691781905828037
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0018912",
+   "card": [
+    "being_studied",
+    "CHEMBL934"
+   ],
+   "protein": "CYP11B1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.5267366359117501,
+     "staging": 0.3228852819722199
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0018912",
+   "card": [
+    "new_clues",
+    "CHEMBL1670"
+   ],
+   "protein": "CYP11B1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.5267366359117501,
+     "staging": 0.3228852819722199
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0018912",
+   "card": [
+    "new_clues",
+    "CHEMBL1670"
+   ],
+   "protein": "CYP11A1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.5276476074278339,
+     "staging": 0.47208996200013775
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0018912",
+   "card": [
+    "new_clues",
+    "CHEMBL488"
+   ],
+   "protein": "CYP11A1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.5276476074278339,
+     "staging": 0.47208996200013775
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "being_studied",
+    "CHEMBL1520"
+   ],
+   "protein": "PDE5A",
+   "live_line": "Linked to this disease by: found together in research papers.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "literature"
+   ],
+   "scores_for_those_kinds": {
+    "literature": {
+     "live": 0.5264179887245308,
+     "staging": 0.4629245002549445
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "being_studied",
+    "CHEMBL2103849"
+   ],
+   "protein": "PDE5A",
+   "live_line": "Linked to this disease by: found together in research papers.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "literature"
+   ],
+   "scores_for_those_kinds": {
+    "literature": {
+     "live": 0.5264179887245308,
+     "staging": 0.4629245002549445
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL1311"
+   ],
+   "protein": "GUCY1A1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.606694835217995,
+     "staging": 0.32524099949190427
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL191083"
+   ],
+   "protein": "GUCY1A1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.606694835217995,
+     "staging": 0.32524099949190427
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL19449"
+   ],
+   "protein": "PDE5A",
+   "live_line": "Linked to this disease by: found together in research papers.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "literature"
+   ],
+   "scores_for_those_kinds": {
+    "literature": {
+     "live": 0.5264179887245308,
+     "staging": 0.4629245002549445
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL1963681"
+   ],
+   "protein": "PDE5A",
+   "live_line": "Linked to this disease by: found together in research papers.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "literature"
+   ],
+   "scores_for_those_kinds": {
+    "literature": {
+     "live": 0.5264179887245308,
+     "staging": 0.4629245002549445
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL2097081"
+   ],
+   "protein": "GUCY1A1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.606694835217995,
+     "staging": 0.32524099949190427
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL2165326"
+   ],
+   "protein": "EDNRB",
+   "live_line": "Linked to this disease by: found together in research papers.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "literature"
+   ],
+   "scores_for_those_kinds": {
+    "literature": {
+     "live": 0.7009776742216873,
+     "staging": 0.2913939975815864
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL4066936"
+   ],
+   "protein": "GUCY1A1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.606694835217995,
+     "staging": 0.32524099949190427
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL466659"
+   ],
+   "protein": "GUCY1A1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.606694835217995,
+     "staging": 0.32524099949190427
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL628"
+   ],
+   "protein": "PDE5A",
+   "live_line": "Linked to this disease by: found together in research papers.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "literature"
+   ],
+   "scores_for_those_kinds": {
+    "literature": {
+     "live": 0.5264179887245308,
+     "staging": 0.4629245002549445
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL6622"
+   ],
+   "protein": "GUCY1A1",
+   "live_line": "Linked to this disease by: studies in animals.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "animal_model"
+   ],
+   "scores_for_those_kinds": {
+    "animal_model": {
+     "live": 0.606694835217995,
+     "staging": 0.32524099949190427
+    }
+   }
+  },
+  {
+   "disease": "MONDO_0015924",
+   "card": [
+    "new_clues",
+    "CHEMBL932"
+   ],
+   "protein": "PDE5A",
+   "live_line": "Linked to this disease by: found together in research papers.",
+   "cause": "staging's score for the kind is below the cut-off (0.5), live's is at or above",
+   "kinds_on_live_line": [
+    "literature"
+   ],
+   "scores_for_those_kinds": {
+    "literature": {
+     "live": 0.5264179887245308,
+     "staging": 0.4629245002549445
+    }
+   }
+  }
+ ],
+ "source_ids_used_in_staging_answers": 20,
+ "source_ids_in_associationDatasources": 20,
+ "source_ids_missing_from_associationDatasources": [],
+ "apis": {
+  "MONDO_0002050": [
+   "old",
+   "new"
+  ],
+  "MONDO_0004979": [
+   "old",
+   "new"
+  ],
+  "MONDO_0005027": [
+   "old",
+   "new"
+  ],
+  "MONDO_0005148": [
+   "old",
+   "new"
+  ],
+  "MONDO_0005180": [
+   "old",
+   "new"
+  ],
+  "MONDO_0008383": [
+   "old",
+   "new"
+  ],
+  "MONDO_0011996": [
+   "old",
+   "new"
+  ],
+  "MONDO_0018874": [
+   "old",
+   "new"
+  ],
+  "MONDO_0018912": [
+   "old",
+   "new"
+  ],
+  "MONDO_0015924": [
+   "old",
+   "new"
+  ],
+  "MONDO_0005249": [
+   "old",
+   "new"
+  ]
+ }
+}
