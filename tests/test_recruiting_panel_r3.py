@@ -22,7 +22,7 @@ PAH_FILE = ROOT / "fixtures" / "recruiting_r3" / "pah.json"
 
 PAH_ID = "MONDO_0015924"
 CAUTION = "Not every trial is listed. This is not advice to join one."
-GUIDE_LINE = ("Recruiting now. Trials the registry lists as recruiting. "
+GUIDE_LINE = ("Recruiting now. Trials the registry lists as recruiting or by invitation only. "  # ticket R6, W22
               "Not every trial is listed, and this is not advice to join one.")
 THE = {"United States", "United Kingdom", "Netherlands", "Philippines"}
 

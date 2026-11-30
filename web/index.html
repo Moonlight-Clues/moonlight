@@ -230,6 +230,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .r-phase{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}
 .r-title{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--navy)}
 .r-countries{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.r-invite{display:block;margin-top:2px;font-size:12px;font-weight:700;color:var(--navy)}  /* ticket R6, W20 */
 .r-link{display:block;margin-top:6px;font-size:13px;font-weight:650;color:#287D7C;text-decoration:underline;text-underline-offset:3px}
 .r-list .show-all{margin-top:12px}
 @media print{.recruiting{display:none}}
@@ -742,7 +743,7 @@ body.registering>:not(.register){display:none!important}
         <ul class="limits">
           <li><div><b>Facts.</b> <span>Open Targets Platform, an open research database.</span></div></li>
           <li><div><b>Trials.</b> <span>ClinicalTrials.gov, the US public register of clinical studies.</span></div></li>
-          <li><div><b>Recruiting now.</b> <span>Trials the registry lists as recruiting. Not every trial is listed, and this is not advice to join one.</span></div></li>
+          <li><div><b>Recruiting now.</b> <span>Trials the registry lists as recruiting or by invitation only. Not every trial is listed, and this is not advice to join one.</span></div></li>
           <li><div><b>Words.</b> <span>What you type is sent to Gemini, so type no names or private details.</span></div></li>
           <li><div><b>Visits.</b> <span>Counted with Umami. No cookies. Never the disease or anything you type.</span></div></li>
           <li><div><b>Protein descriptions.</b> <span>Written by UniProt, read through Open Targets. CC BY 4.0.</span></div></li>
@@ -1143,7 +1144,11 @@ body.registering>:not(.register){display:none!important}
   /* ---- Ticket R3. "Recruiting now" ----
      The API's "recruiting" key is null, or {checked, total, countries: [{name, count}],
      trials: [{nct_id, title, phases, countries, url, start_year}]}. The panel shows only when it is not
-     null and total is at least 1. The country and the open list live in these variables
+     null and total is at least 1.
+     Ticket R6 (D7): the answer also has by_invitation_total, each country's by_invitation_count and each
+     trial's status. The big number, the first sentence and the picker stay the RECRUITING count only; the
+     picker lists the countries with at least one recruiting trial, as before. The list shows the
+     recruiting rows, then the by-invitation rows (the API's order), each with the W20 line. The country and the open list live in these variables
      and nowhere else: not in the address, not in storage, not sent to analytics. */
   let currentTab = FIRST_TAB;
   let recruiting = null;       // the API's recruiting key for the disease on the page, or null
@@ -1166,22 +1171,39 @@ body.registering>:not(.register){display:none!important}
     return hit ? Number(hit[3]) + " " + MONTHS[Number(hit[2]) - 1] + " " + hit[1] : "";
   }
 
-  /* "" is All countries; otherwise a country name. */
+  /* "" is All countries; otherwise a country name. Every listed row: recruiting, then by invitation. */
   function recruitingTrials(country) {
     return country ? recruiting.trials.filter(item => (item.countries || []).includes(country)) : recruiting.trials;
+  }
+
+  /* Ticket R6 (D7). A by-invitation trial says so; anything else the API lists is recruiting. */
+  const byInvitation = item => item.status === "ENROLLING_BY_INVITATION";
+
+  /* Ticket R6. The countries with at least one recruiting trial: the picker and "[M] countries". */
+  function recruitingCountries() {
+    return recruiting.countries.filter(item => item.count >= 1);
+  }
+
+  /* Ticket R6, W21. The middle sentence, or "" when no trial is by invitation only. */
+  function invitationWords(m) {
+    if (!m) return "";
+    return (m === 1 ? "1 more is" : num(m) + " more are") + " by invitation only. ";
   }
 
   function recruitingFact(country) {
     const day = "Checked on " + dateWords(recruiting.checked) + ".";
     if (country) {
-      const n = recruitingTrials(country).length;
+      const items = recruitingTrials(country);
+      const invited = items.filter(byInvitation).length, n = items.length - invited;
       const place = THE_COUNTRIES.includes(country) ? "the " + country : country;
-      return (n === 1 ? "1 trial is" : num(n) + " trials are") + " recruiting in " + place + ". " + day;
+      return (n === 1 ? "1 trial is" : num(n) + " trials are") + " recruiting in " + place + ". "
+        + invitationWords(invited) + day;
     }
-    const n = recruiting.total, m = recruiting.countries.length;
+    const n = recruiting.total, m = recruitingCountries().length;
     let line = (n === 1 ? "1 trial is" : num(n) + " trials are") + " recruiting in "
-      + (m === 1 ? "1 country" : num(m) + " countries") + ". " + day;
-    if (!recruiting.countries.some(item => item.name === US)) line = "No trial is recruiting in the United States. " + line;
+      + (m === 1 ? "1 country" : num(m) + " countries") + ". "
+      + invitationWords(recruiting.trials.filter(byInvitation).length) + day;
+    if (!recruitingCountries().some(item => item.name === US)) line = "No trial is recruiting in the United States. " + line;
     return line;
   }
 
@@ -1222,6 +1244,12 @@ body.registering>:not(.register){display:none!important}
       title.textContent = item.title;
       row.append(title);
     }
+    if (byInvitation(item)) {  // ticket R6, W20: a line under the title
+      const invite = document.createElement("span");
+      invite.className = "r-invite";
+      invite.textContent = "By invitation only. Your doctor can ask the trial team.";
+      row.append(invite);
+    }
     const where = countriesWords(item.countries, chosen);
     if (where) {
       const line = document.createElement("span");
@@ -1260,9 +1288,10 @@ body.registering>:not(.register){display:none!important}
     paintEuLine(country);
     const items = recruitingTrials(country);
     const n = items.length;
+    const count = n - items.filter(byInvitation).length;  // ticket R6: the big number is recruiting only
     const number = byId("recruiting-number");
-    number.textContent = num(n);
-    number.className = "r-number" + (n > 999 ? " d4" : n > 99 ? " d3" : "");
+    number.textContent = num(count);
+    number.className = "r-number" + (count > 999 ? " d4" : count > 99 ? " d3" : "");
     byId("recruiting-fact").textContent = recruitingFact(country);
     byId("recruiting-toggle").textContent = (recruitingOpen ? "Hide the trial" : "See the trial") + (n === 1 ? "" : "s");
     byId("recruiting-toggle").setAttribute("aria-expanded", String(recruitingOpen));
@@ -1294,7 +1323,7 @@ body.registering>:not(.register){display:none!important}
     recruitingAll = RECRUITING_FIRST;
     if (recruiting) {
       const pick = byId("recruiting-country");
-      const options = recruiting.countries.map(item => {
+      const options = recruitingCountries().map(item => {
         const option = document.createElement("option");
         option.value = item.name;
         option.textContent = item.name + " (" + num(item.count) + ")";
@@ -1304,7 +1333,7 @@ body.registering>:not(.register){display:none!important}
       all.value = "";
       all.textContent = "All countries (" + num(recruiting.total) + ")";
       pick.replaceChildren(...options, all);
-      pick.value = recruiting.countries.some(item => item.name === US) ? US : "";
+      pick.value = recruitingCountries().some(item => item.name === US) ? US : "";
       paintRecruiting();
     }
     showRecruiting();
