@@ -1,0 +1,58 @@
+{
+ "checked": "2026-11-30",
+ "total": 3,
+ "by_invitation_total": 0,
+ "countries": [
+  {
+   "name": "Netherlands",
+   "count": 1,
+   "by_invitation_count": 0
+  },
+  {
+   "name": "United States",
+   "count": 2,
+   "by_invitation_count": 0
+  }
+ ],
+ "trials": [
+  {
+   "nct_id": "NCT05851508",
+   "title": "The Effecttiveness of Intratympanic Methylprednisolon Injections Compared to Placebo in the Treatment of Vertigo Attacks in Meniere's Disease",
+   "phases": [
+    "PHASE3"
+   ],
+   "countries": [
+    "Netherlands"
+   ],
+   "url": "https://clinicaltrials.gov/study/NCT05851508#contacts-and-locations",
+   "start_year": 2023,
+   "status": "RECRUITING"
+  },
+  {
+   "nct_id": "NCT05582837",
+   "title": "Treatment of Meniere's Disease With Migraine Medications",
+   "phases": [
+    "PHASE4"
+   ],
+   "countries": [
+    "United States"
+   ],
+   "url": "https://clinicaltrials.gov/study/NCT05582837#contacts-and-locations",
+   "start_year": 2022,
+   "status": "RECRUITING"
+  },
+  {
+   "nct_id": "NCT03587701",
+   "title": "Effects of Anakinra in Subjects With Corticosteroid-resistant/Intolerant Meniere's Disease and Autoimmune Inner Ear Disease",
+   "phases": [
+    "PHASE2"
+   ],
+   "countries": [
+    "United States"
+   ],
+   "url": "https://clinicaltrials.gov/study/NCT03587701#contacts-and-locations",
+   "start_year": 2019,
+   "status": "RECRUITING"
+  }
+ ]
+}

@@ -282,8 +282,9 @@ async function gotoTab(page, id, tab) {
     out.historySame = historyBefore === await page.evaluate(() => history.length);
 
     // One trial: open it, the button says "Hide the trial".
+    // Ticket 3.48: a list of 3 rows or fewer starts open, so tap only if it is still shut.
     await gotoTab(page, ANSWERS.one.disease.id, "trials");
-    await page.click("#recruiting-toggle");
+    if (await page.$eval("#recruiting-list", el => el.hidden)) await page.click("#recruiting-toggle");
     out.oneOpen = await page.evaluate(read);
     // The big fixtures on All countries.
     for (const key of ["c412", "c1240"]) {
@@ -489,7 +490,7 @@ def test_one_trial_words(seen):
     p = seen["one"]
     assert p["number"] == "1" and p["numberSize"] == "54px"
     assert p["fact"] == "1 trial is recruiting in the United States. Checked on 26 November 2026."
-    assert p["button"] == "See the trial"
+    assert p["button"] == "Hide the trial"  # ticket 3.48: a one-row list starts open (was "See the trial")
 
 
 def test_one_trial_open_button_says_hide_the_trial(seen):

@@ -1191,12 +1191,17 @@ body.registering>:not(.register){display:none!important}
      Ticket R8: the picker lists every country with a recruiting or by-invitation trial; one with only
      by-invitation trials reads "X (by invitation only)" (W33) and its count line is W32. The list shows the
      recruiting rows, then the by-invitation rows (the API's order), each with the W20 line. The country and the open list live in these variables
-     and nowhere else: not in the address, not in storage, not sent to analytics. */
+     and nowhere else: not in the address, not in storage, not sent to analytics.
+     Ticket 3.48 (D18): a list of 3 rows or fewer starts open (recruiting and by-invitation rows both count);
+     a longer one starts shut. A country change applies the rule again unless the person has opened or shut
+     the list by hand for this disease. */
   let currentTab = FIRST_TAB;
   let recruiting = null;       // the API's recruiting key for the disease on the page, or null
   let recruitingOpen = false;
+  let recruitingByHand = false;  // ticket 3.48: true once the person opens or shuts the list; then a country change leaves it alone
   let recruitingAll = 20;      // how many rows show; "Show all" lifts it
   const RECRUITING_FIRST = 20;
+  const RECRUITING_SHORT = 3;  // ticket 3.48 (D18): a list of this many rows or fewer, recruiting and by invitation, starts open
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
                   "September", "October", "November", "December"];
   const THE_COUNTRIES = ["United States", "United Kingdom", "Netherlands", "Philippines"];
@@ -1370,6 +1375,7 @@ body.registering>:not(.register){display:none!important}
   function drawRecruiting(data) {
     recruiting = data && data.total >= 1 && Array.isArray(data.trials) && Array.isArray(data.countries) ? data : null;
     recruitingOpen = false;
+    recruitingByHand = false;
     recruitingAll = RECRUITING_FIRST;
     if (recruiting) {
       const pick = byId("recruiting-country");
@@ -1384,6 +1390,7 @@ body.registering>:not(.register){display:none!important}
       all.textContent = "All countries (" + num(recruiting.total) + ")";
       pick.replaceChildren(...options, all);
       pick.value = recruitingCountries().some(item => item.name === US) ? US : "";
+      recruitingOpen = isShortList(pick.value);
       paintRecruiting();
     }
     showRecruiting();
@@ -1395,6 +1402,11 @@ body.registering>:not(.register){display:none!important}
     document.querySelector(".card-help").hidden = shown;  // ticket R4: no "How to read a card" under the panel
   }
 
+  /* Ticket 3.48. A short list for this pick opens by itself. */
+  function isShortList(country) {
+    return recruitingTrials(country).length <= RECRUITING_SHORT;
+  }
+
   /* Ticket R4. After "Show all", keyboard focus goes to the first newly shown item. */
   function focusFirstNew(item) {
     if (!item) return;
@@ -1402,8 +1414,12 @@ body.registering>:not(.register){display:none!important}
     item.focus();
   }
 
-  byId("recruiting-country").addEventListener("change", () => { recruitingAll = RECRUITING_FIRST; paintRecruiting(); });
-  byId("recruiting-toggle").addEventListener("click", () => { recruitingOpen = !recruitingOpen; paintRecruiting(); });
+  byId("recruiting-country").addEventListener("change", () => {
+    recruitingAll = RECRUITING_FIRST;
+    if (!recruitingByHand) recruitingOpen = isShortList(byId("recruiting-country").value);  // ticket 3.48
+    paintRecruiting();
+  });
+  byId("recruiting-toggle").addEventListener("click", () => { recruitingOpen = !recruitingOpen; recruitingByHand = true; paintRecruiting(); });
 
   /* ---- the three tabs ---- */
 
