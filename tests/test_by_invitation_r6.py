@@ -281,7 +281,8 @@ function read() {
     for (const key of ["pah", "one", "none"]) {
       await go(key);
       out[key + "Closed"] = await page.evaluate(read);
-      await page.click("#recruiting-toggle");
+      // Ticket 3.48: a list of 3 rows or fewer starts open, so tap only if it is still shut.
+      if (await page.$eval("#recruiting-list", el => el.hidden)) await page.click("#recruiting-toggle");
       out[key + "Open"] = await page.evaluate(read);
       await page.selectOption("#recruiting-country", { value: "" });
       out[key + "All"] = await page.evaluate(read);
