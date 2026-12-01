@@ -552,6 +552,8 @@ function readCards() {
   const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
   const readCard = card => {
     const note = card.querySelector(".direction-note");
+    // Ticket 3.68: where the grey line is gone, the sentence must sit above the catch box instead.
+    const below = note || card.querySelector('[data-slot="ending"]');
     const lines = [...card.querySelectorAll('[data-slot="protein-function"]')];
     return {
       name: card.querySelector('[data-slot="medicine-name"]').textContent,
@@ -560,6 +562,7 @@ function readCards() {
       html: card.innerHTML,
       directionNotes: [...card.querySelectorAll(".direction-note")].map(el => el.textContent),
       directionNoteShown: !!note && note.getClientRects().length > 0,
+      inOppositeBox: !!card.closest("#opposite-box"),  // ticket 3.68: those cards are unchanged
       ending: (card.querySelector('[data-slot="ending"]') || {}).textContent || null,
       explanations: card.querySelectorAll('[data-slot="explanation"]').length,
       rows: [...card.querySelectorAll('[data-slot="protein"]')].map(row => {
@@ -581,8 +584,8 @@ function readCards() {
               bodySize: parseFloat(getComputedStyle(card.querySelector("h3")).fontSize),
               underTheRow: top >= id.getBoundingClientRect().bottom - 1
                 && top >= facts.getBoundingClientRect().bottom - 1,
-              aboveTheDirectionLine: !!note && after(line, note)
-                && line.getBoundingClientRect().bottom <= note.getBoundingClientRect().top + 1,
+              aboveTheDirectionLine: !!below && after(line, below)
+                && line.getBoundingClientRect().bottom <= below.getBoundingClientRect().top + 1,
               insideTheCard: line.getBoundingClientRect().right
                 <= card.getBoundingClientRect().right + 1,
             };
@@ -738,13 +741,15 @@ def test_browser_the_line_is_small_and_muted_with_no_label_and_no_bold(seen):
                 assert line["insideTheCard"]
 
 
-def test_browser_the_direction_line_is_on_every_clue_card_as_before(seen):
+def test_browser_the_direction_line_is_gone_where_the_catch_box_says_it(seen):
+    # Ticket 3.68 (Kashish, 1 Dec): the catch box says the same, so the grey line goes.
     for name in ("graves", "edited", "made"):
         cards_read = seen[name]["read"]["clues"]
         assert cards_read
         for card in cards_read:
-            assert card["directionNotes"] == [DIRECTION_LINE], (name, card["name"])
-            assert card["directionNoteShown"] or not card["onScreen"]
+            # The opposite-way box's cards do not change (Kashish, 1 Dec): they keep the line.
+            assert card["directionNotes"] == ([DIRECTION_LINE] if card["inOppositeBox"] else []), (
+                name, card["name"])
             assert card["ending"] == ENDING
 
 
@@ -752,7 +757,7 @@ def test_browser_guard_a_protein_with_no_sentence_has_no_line(seen):
     read = seen["edited"]["read"]
     card = card_named(read, "Tremelimumab")
     assert [row["lines"] for row in card["rows"]] == [[]]
-    assert card["directionNotes"] == [DIRECTION_LINE]
+    assert card["directionNotes"] == []  # ticket 3.68: the catch box says it
     assert CTLA4_SENTENCE not in card["text"]
     two = card_named(read, "Masoprocol")
     assert [row["symbol"] for row in two["rows"]] == ["IGF1R", "TEST2"]
@@ -873,8 +878,7 @@ def test_browser_b_example_the_first_card_reads_like_this_top_to_bottom(seen):
         CTLA4_SENTENCE,
         "Points: how strongly research data links this protein to the disease, out of 100. "  # ticket 2.63 (W2)
         "Not how well the medicine works.",  # ticket 2.63 (W2): once, under the protein rows
-        DIRECTION_LINE,
-        ENDING,
+        ENDING,  # ticket 3.68: no grey direction line above it
         "Source record",
         "Report",  # ticket 3.3: the Report link, last on every card
     ]

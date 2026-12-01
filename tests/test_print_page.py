@@ -88,7 +88,7 @@ function readScreen() {
 function readRegister() {
   const bodies = table => [...table.querySelectorAll(":scope > tbody")].map(body => {
     const rows = [...body.rows];
-    return { name: rows[0].cells[0].innerText.trim(), source: rows[0].cells[4].innerText.trim(),
+    return { name: rows[0].cells[0].innerText.trim(), source: rows[0].cells[rows[0].cells.length - 1].innerText.trim(),  // ticket 3.68: no Points column on Approved
              notes: rows.slice(1).map(row => row.cells[0].textContent.trim()) };
   });
   const holder = document.querySelector('#register [data-reg="approved-boxes"]');

@@ -398,7 +398,11 @@ def test_browser_the_points_line_once_on_every_card_with_points(seen):
                 checked += 1
             else:
                 assert card["points"] == [], card["name"]
-    assert checked > 50
+    # Ticket 3.68 (Kashish, 1 Dec): Approved cards show no points, so only clue cards are
+    # checked now (39 here); none of the Approved tab's cards may show points.
+    assert checked > 30
+    assert not [c for name in ("t2d", "haemophilia") for c in drawn(seen, name)
+                if c["where"] in ("approved-cards", "narrower-cards", "wider-cards") and (c["scores"] or c["points"])]
 
 
 def test_browser_a_card_without_points_has_no_points_line(seen):

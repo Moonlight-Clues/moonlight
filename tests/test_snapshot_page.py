@@ -59,6 +59,8 @@ NEVER_TREATMENTS = "These are connections worth reading about, never treatments.
 SEE_THE_SITE = "See the site for these."
 SITE = "moonlightclues.com"
 COLUMNS = ["Medicine", "Protein", "Turns it", "Points / 100", "Source"]
+# Ticket 3.68 (Kashish, 1 Dec): the Approved table has no Points column. New clues keep it.
+APPROVED_COLUMNS = ["Medicine", "Protein", "Turns it", "Source"]
 DASH = "—"
 NO_SOURCE = "The database gives no source link for this medicine."  # the card's own words
 
@@ -288,15 +290,17 @@ def notes_under(table):
     return under
 
 
-def expected_cells(medicine):
+def expected_cells(medicine, points=False):
     """What one medicine's row must say, from the answer the page was given."""
     proteins = medicine["proteins"]
     if not proteins:
-        facts = [DASH, DASH, DASH]
+        facts = [DASH, DASH] + ([DASH] if points else [])
     else:
         facts = ["\n".join(protein["symbol"] for protein in proteins),
-                 "\n".join(protein["direction"] for protein in proteins),
-                 "\n".join(str(protein["points"]) for protein in proteins)]
+                 "\n".join(protein["direction"] for protein in proteins)]
+        if points:
+            facts.append("\n".join(str(protein["points"]) for protein in proteins))
+    # Ticket 3.68: an Approved row has no points cell; a New clues row keeps it (points=True).
     return [medicine["medicine"]] + facts + [medicine["source"] or NO_SOURCE]
 
 
@@ -389,7 +393,7 @@ def test_approved_starts_with_the_tabs_top_line_word_for_word(seen):
 
 
 def test_the_tables_have_kashishs_columns(seen):
-    assert seen["big"]["register"]["approved"]["columns"] == COLUMNS
+    assert seen["big"]["register"]["approved"]["columns"] == APPROVED_COLUMNS  # ticket 3.68
     assert seen["big"]["register"]["clues"]["columns"] == COLUMNS
 
 
@@ -422,18 +426,18 @@ def test_turns_it_is_up_down_mixed_or_unknown(seen):
                 assert word in {"up", "down", "mixed", "unknown", DASH}, row
 
 
-def test_a_medicine_with_no_path_shows_a_dash_three_times(seen, answers):
+def test_a_medicine_with_no_path_shows_a_dash_in_each_fact_column(seen, answers):
     no_path = [medicine for medicine in answers["big"]["approved"] if not medicine["proteins"]]
     assert no_path
     rows = {row["cells"][0]: row["cells"] for row in medicine_rows(seen["big"]["register"]["approved"])}
     for medicine in no_path:
-        assert rows[medicine["medicine"]][1:4] == [DASH, DASH, DASH]
+        assert rows[medicine["medicine"]][1:3] == [DASH, DASH]  # ticket 3.68: two fact columns on Approved
 
 
 def test_a_medicine_with_no_source_says_so_in_the_cards_words(seen, answers):
     rows = medicine_rows(seen["big"]["register"]["approved"])
     assert answers["big"]["approved"][NO_LINK]["source"] is None
-    assert rows[NO_LINK]["cells"][4] == NO_SOURCE
+    assert rows[NO_LINK]["cells"][3] == NO_SOURCE  # ticket 3.68: Source is the 4th column on Approved
     assert PAGE.count(NO_SOURCE) >= 1
 
 
@@ -507,7 +511,7 @@ def test_example_b_55_new_clues_give_10_rows_and_the_words(seen, answers):
         "Showing the first 10 of 55 new clues. Being first on the list does not mean best.")
     # the first ten, in the page's own order
     for row, clue in zip(rows, answers["big"]["new_clues"][:10]):
-        assert row["cells"] == expected_cells(clue)
+        assert row["cells"] == expected_cells(clue, points=True)
 
 
 def test_example_c_4_new_clues_give_4_rows_and_the_first_4_of_4(seen, answers):
