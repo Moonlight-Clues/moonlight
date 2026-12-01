@@ -141,7 +141,10 @@ def test_the_saved_tracker_never_touches_cookies_or_writes_storage():
 
 def test_nothing_else_comes_from_outside(page):
     # Ticket 3.50: the server's own canonical <link> is not something loaded from outside.
-    page = re.sub(r'<link rel="canonical" href="[^"]*">', "", page)
+    # Only the exact tag for "/" on the test client's host is taken out; any other canonical still fails.
+    exact = '<link rel="canonical" href="http://testserver/">'
+    assert exact in page
+    page = page.replace(exact, "", 1)
     without = page.replace(SCRIPT_ADDRESS, "")
     assert page.count(SCRIPT_ADDRESS) == 1
     assert "http" not in without.lower()

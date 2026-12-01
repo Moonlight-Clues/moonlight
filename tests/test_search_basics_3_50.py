@@ -95,6 +95,38 @@ def test_canonical_uses_the_requests_own_scheme_and_host():
     assert CANONICAL % "http://www.example.org:8080/" in page
 
 
+def test_canonical_host_setting_wins_over_the_requests_host_and_scheme(monkeypatch):
+    monkeypatch.setenv("CANONICAL_HOST", "moonlightclues.com")
+    with patch.object(api, "fetch_disease", return_value=None):
+        other = client().get("/?disease=MONDO_1&tab=intrials", headers={
+            "host": "moonlight-1038733794937.asia-south1.run.app", "x-forwarded-proto": "http"}).text
+        plain = client().get("/").text  # testserver, http
+        bad_id = client().get("/", params={"disease": "x<y"}, headers={"host": "evil.example"}).text
+    assert CANONICAL % "https://moonlightclues.com/?disease=MONDO_1" in other
+    assert CANONICAL % "https://moonlightclues.com/" in plain
+    assert CANONICAL % "https://moonlightclues.com/" in bad_id
+    for page in (other, plain, bad_id):
+        assert page.count('rel="canonical"') == 1
+        assert "evil.example" not in page and "run.app" not in page.split("</head>")[0]
+
+
+@pytest.mark.parametrize("value", ["", "   ", 'a"><b', "x y", "https://x.com", "a/b"])
+def test_canonical_host_unset_or_not_a_host_keeps_todays_behaviour(monkeypatch, value):
+    monkeypatch.setenv("CANONICAL_HOST", value)
+    with patch.object(api, "fetch_disease", return_value=None):
+        page = client().get("/?disease=MONDO_1", headers={"host": "moonlightclues.com",
+                                                          "x-forwarded-proto": "https"}).text
+    assert CANONICAL % "https://moonlightclues.com/?disease=MONDO_1" in page
+    assert 'a"><b' not in page.split("</head>")[0]
+
+
+def test_without_the_setting_the_request_decides(monkeypatch):
+    monkeypatch.delenv("CANONICAL_HOST", raising=False)
+    with patch.object(api, "fetch_disease", return_value=None):
+        page = client().get("/", headers={"host": "www.example.org"}).text
+    assert CANONICAL % "http://www.example.org/" in page
+
+
 def test_a_strange_host_cannot_break_the_tag():
     with patch.object(api, "fetch_disease", return_value=None):
         page = client().get("/", headers={"host": 'a"><b'}).text

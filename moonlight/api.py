@@ -984,7 +984,15 @@ _HOST = re.compile(r"[A-Za-z0-9.-]+(:[0-9]{1,5})?")
 def _origin(request: Request) -> str:
     """scheme://host of this request, so it stays right after a domain switch.
     Behind Cloud Run the scheme is in X-Forwarded-Proto. A host that is not
-    plainly a host name gives "" (a path-only address)."""
+    plainly a host name gives "" (a path-only address).
+
+    Optional setting CANONICAL_HOST (like moonlightclues.com): when it is set
+    to a plain host name, the address is always https://<CANONICAL_HOST>,
+    whatever this request's host or scheme. A value that is not plainly a
+    host name is ignored, as if it were not set."""
+    chosen = os.environ.get("CANONICAL_HOST", "").strip()
+    if chosen and _HOST.fullmatch(chosen):
+        return f"https://{chosen}"
     scheme = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
     if scheme not in ("http", "https"):
         scheme = request.url.scheme

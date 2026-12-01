@@ -441,9 +441,13 @@ def words_people_can_see(page):
     return re.sub(r"<[^>]+>", " ", page)
 
 
-def without_the_canonical(page):
-    """Ticket 3.50: the server writes one <link rel="canonical"> with this request's own address."""
-    return re.sub(r'<link rel="canonical" href="[^"]*">', "", page)
+def without_the_canonical(page, path="/"):
+    """Ticket 3.50: the server writes one <link rel="canonical"> with this request's own address.
+    Only that exact tag (the test client's host and the expected path) is taken out; any other
+    canonical tag stays and fails the checks below."""
+    exact = '<link rel="canonical" href="http://testserver%s">' % path
+    assert exact in page
+    return page.replace(exact, "", 1)
 
 
 def test_the_page_has_no_outside_link(client):
