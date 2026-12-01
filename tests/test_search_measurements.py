@@ -64,10 +64,28 @@ def saved_hits(words):
     return load(SEARCHES / f"{slug(words)}.response.json")["data"]["search"]["hits"]
 
 
+
+EMPTY_ANSWER = {"data": {"search": {"total": 0, "hits": []}}}
+
+
+def is_retry_of_empty(text, saved_for):
+    """Ticket 3.60. True for the two retry searches (" syndrome", " disease"
+    added) of a text whose own saved search holds zero hits. Nothing else."""
+    for ending in (" syndrome", " disease"):
+        if text.endswith(ending):
+            own = saved_for(text[: -len(ending)])
+            if own.exists() and not load(own)["data"]["search"]["hits"]:
+                return True
+    return False
+
+
 def fake_post_json(body):
     """Stands in for fetch._post_json: the probe's saved search for these words."""
     assert set(body) == {"query", "variables"}
     saved = SEARCHES / f"{slug(body['variables']['text'])}.response.json"
+    if is_retry_of_empty(body["variables"]["text"],
+                         lambda own: SEARCHES / f"{slug(own)}.response.json"):
+        return EMPTY_ANSWER
     assert saved.exists(), f"no saved search for {body['variables']['text']!r}"
     return load(saved)
 
@@ -398,7 +416,9 @@ def test_api_did_you_mean_carries_the_big_name_for_multiple_sclerosis(client):
     empty = hits_answer()
 
     def open_targets(body):
-        if body["variables"]["text"] == "multipel sclerosys":
+        # Ticket 3.60: the two retry searches of that empty search are empty too.
+        if body["variables"]["text"] in ("multipel sclerosys", "multipel sclerosys syndrome",
+                                         "multipel sclerosys disease"):
             return empty
         return fake_post_json(body)
 

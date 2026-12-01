@@ -752,12 +752,29 @@ def _slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
+
+EMPTY_ANSWER = {"data": {"search": {"total": 0, "hits": []}}}
+
+
+def is_retry_of_empty(text, saved_for):
+    """Ticket 3.60. True for the two retry searches (" syndrome", " disease"
+    added) of a text whose own saved search holds zero hits. Nothing else."""
+    for ending in (" syndrome", " disease"):
+        if text.endswith(ending):
+            own = saved_for(text[: -len(ending)])
+            if own.exists() and not load(own)["data"]["search"]["hits"]:
+                return True
+    return False
+
+
 def saved_search(body):
     """Stands in for fetch._post_json: the saved search for these words."""
     words = body["variables"]["text"]
     if words == "pulmonary arterial hypertension":
         return load(GOLDEN / "disease_search.response.json")
     saved = SEARCHES / f"{_slug(words)}.response.json"
+    if is_retry_of_empty(words, lambda own: SEARCHES / f"{_slug(own)}.response.json"):
+        return EMPTY_ANSWER
     assert saved.exists(), f"no saved search for {words!r}"
     return load(saved)
 

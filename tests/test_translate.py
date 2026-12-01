@@ -43,10 +43,28 @@ def slug(text):
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
 
 
+
+EMPTY_ANSWER = {"data": {"search": {"total": 0, "hits": []}}}
+
+
+def is_retry_of_empty(text, saved_for):
+    """Ticket 3.60. True for the two retry searches (" syndrome", " disease"
+    added) of a text whose own saved search holds zero hits. Nothing else."""
+    for ending in (" syndrome", " disease"):
+        if text.endswith(ending):
+            own = saved_for(text[: -len(ending)])
+            if own.exists() and not load(own)["data"]["search"]["hits"]:
+                return True
+    return False
+
+
 def fake_post_json(body):
     """Stands in for fetch._post_json: the saved search for these words."""
     assert set(body) == {"query", "variables"}
     saved = SEARCHES / f"{slug(body['variables']['text'])}.response.json"
+    if is_retry_of_empty(body["variables"]["text"],
+                         lambda own: SEARCHES / f"{slug(own)}.response.json"):
+        return EMPTY_ANSWER
     assert saved.exists(), f"no saved search for {body['variables']['text']!r}"
     request = load(saved.with_name(saved.name.replace("response", "request")))
     # Found by its words in small letters, so "INFLUENZA" finds "Influenza".
