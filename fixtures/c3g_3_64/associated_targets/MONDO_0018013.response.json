@@ -1,0 +1,564 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0018013",
+      "therapeuticAreas": [
+        {
+          "id": "MONDO_0002118"
+        },
+        {
+          "id": "EFO_0000651"
+        }
+      ],
+      "associatedTargets": {
+        "count": 694,
+        "rows": [
+          {
+            "score": 0.8170745893153553,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.3496608660855321
+              },
+              {
+                "id": "animal_model",
+                "score": 0.7273352134332433
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8736354082074715
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.8365213862795708
+              }
+            ],
+            "target": {
+              "id": "ENSG00000000971",
+              "approvedSymbol": "CFH",
+              "approvedName": "complement factor H",
+              "functionDescriptions": [
+                "Glycoprotein that plays an essential role in maintaining a well-balanced immune response by modulating complement activation. Acts as a soluble inhibitor of complement, where its binding to self markers such as glycan structures prevents complement activation and amplification on cell surfaces (PubMed:21285368, PubMed:21317894, PubMed:25402769). Accelerates the decay of the complement alternative pathway (AP) C3 convertase C3bBb, thus preventing local formation of more C3b, the central player of the complement amplification loop (PubMed:19503104, PubMed:21317894, PubMed:26700768). As a cofactor of the serine protease factor I, CFH also regulates proteolytic degradation of already-deposited C3b (PubMed:18252712, PubMed:23332154, PubMed:28671664). In addition, mediates several cellular responses through interaction with specific receptors. For example, interacts with CR3/ITGAM receptor and thereby mediates the adhesion of human neutrophils to different pathogens. In turn, these pathogens are phagocytosed and destroyed (PubMed:20008295, PubMed:9558116). {ECO:0000269|PubMed:18252712, ECO:0000269|PubMed:19503104, ECO:0000269|PubMed:20008295, ECO:0000269|PubMed:21285368, ECO:0000269|PubMed:21317894, ECO:0000269|PubMed:23332154, ECO:0000269|PubMed:25402769, ECO:0000269|PubMed:26700768, ECO:0000269|PubMed:28671664, ECO:0000269|PubMed:9558116}.",
+                "(Microbial infection) In the mosquito midgut, binds to the surface of parasite P.falciparum gametocytes and protects the parasite from alternative complement pathway-mediated elimination. ."
+              ]
+            }
+          },
+          {
+            "score": 0.7307141328990779,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.21798259760362312
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7549835979011384
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.9275701063438543
+              }
+            ],
+            "target": {
+              "id": "ENSG00000134389",
+              "approvedSymbol": "CFHR5",
+              "approvedName": "complement factor H related 5",
+              "functionDescriptions": [
+                "Involved in complement regulation. The dimerized forms have avidity for tissue-bound complement fragments and efficiently compete with the physiological complement inhibitor CFH. ."
+              ]
+            }
+          },
+          {
+            "score": 0.6471905064039041,
+            "datatypeScores": [
+              {
+                "id": "genetic_literature",
+                "score": 0.6687238773727832
+              },
+              {
+                "id": "clinical",
+                "score": 0.7740647750255968
+              },
+              {
+                "id": "literature",
+                "score": 0.26896289245239496
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.6744943759744707
+              },
+              {
+                "id": "animal_model",
+                "score": 0.6375244128912565
+              }
+            ],
+            "target": {
+              "id": "ENSG00000125730",
+              "approvedSymbol": "C3",
+              "approvedName": "complement C3",
+              "functionDescriptions": [
+                "Precursor of non-enzymatic components of the classical, alternative, lectin and GZMK complement pathways, which consist in a cascade of proteins that leads to phagocytosis and breakdown of pathogens and signaling that strengthens the adaptive immune system. {ECO:0000269|PubMed:12878586, ECO:0000269|PubMed:18204047, ECO:0000269|PubMed:28264884, ECO:0000269|PubMed:31507604, ECO:0000269|PubMed:39814882, ECO:0000269|PubMed:39914456, ECO:0000269|PubMed:624565, ECO:0000269|PubMed:6554279}.",
+                "[Complement C3b]: Non-enzymatic component of C5 convertase (PubMed:28264884, PubMed:31507604, PubMed:3653927, PubMed:3897448). Generated following cleavage by C3 convertase, it covalently attaches to the surface of pathogens, where it acts as an opsonin that marks the surface of antigens for removal (PubMed:28264884, PubMed:31507604, PubMed:3653927, PubMed:3897448, PubMed:833545, PubMed:8349625). Complement C3b binds covalently via its reactive thioester, to cell surface carbohydrates or immune aggregates (PubMed:6903192). Together with complement C4b, it then recruits the serine protease complement C2b to form the C5 convertase, which cleaves and activate C5, the next component of the complement pathways (PubMed:12878586, PubMed:18204047, PubMed:2387864). In the alternative complement pathway, recruits the serine protease CFB to form the C5 convertase that cleaves and activates C5 (PubMed:624565, PubMed:6554279). {ECO:0000269|PubMed:12878586, ECO:0000269|PubMed:18204047, ECO:0000269|PubMed:2387864, ECO:0000269|PubMed:28264884, ECO:0000269|PubMed:31507604, ECO:0000269|PubMed:3653927, ECO:0000269|PubMed:3897448, ECO:0000269|PubMed:624565, ECO:0000269|PubMed:6554279, ECO:0000269|PubMed:6903192, ECO:0000269|PubMed:833545, ECO:0000269|PubMed:8349625}.",
+                "[C3a anaphylatoxin]: Mediator of local inflammatory process released following cleavage by C3 convertase (PubMed:6968751, PubMed:37169960, PubMed:37852260). Acts by binding to its receptor, C3AR1, activating G protein-coupled receptor signaling, promoting the phosphorylation, ARRB2-mediated internalization and endocytosis of C3AR1 (PubMed:8702752, PubMed:37169960, PubMed:37852260). C3a anaphylatoxin stimulates the activation of immune cells such as mast cells and basophilic leukocytes to release inflammation agents, such as cytokines, chemokines and histamine, which promote inflammation development (PubMed:23383423). Also acts as potent chemoattractant for the migration of macrophages and neutrophils to the inflamed tissues, resulting in neutralization of the inflammatory triggers by multiple ways, such as phagocytosis and generation of reactive oxidants (PubMed:23383423, PubMed:342601, PubMed:5778786). {ECO:0000269|PubMed:342601, ECO:0000269|PubMed:37169960, ECO:0000269|PubMed:37852260, ECO:0000269|PubMed:5778786, ECO:0000269|PubMed:6968751, ECO:0000269|PubMed:8702752, ECO:0000303|PubMed:23383423}.",
+                "[Acylation stimulating protein]: Adipogenic hormone that stimulates triglyceride synthesis and glucose transport in adipocytes, regulating fat storage and playing a role in postprandial triglyceride clearance (PubMed:10432298, PubMed:15833747, PubMed:16333141, PubMed:19615750, PubMed:2909530, PubMed:8376604, PubMed:9059512). Appears to stimulate triglyceride synthesis via activation of the PLC, MAPK and AKT signaling pathways (PubMed:16333141). Acts by binding to its receptor, C5AR2, activating G protein-coupled receptor signaling, promoting the phosphorylation, ARRB2-mediated internalization and endocytosis of C5AR2 (PubMed:11773063, PubMed:12540846, PubMed:19615750). In contrast to C3a anaphylatoxin peptide, does not show pro-inflammatory activity (PubMed:37852260). {ECO:0000269|PubMed:10432298, ECO:0000269|PubMed:11773063, ECO:0000269|PubMed:12540846, ECO:0000269|PubMed:15833747, ECO:0000269|PubMed:16333141, ECO:0000269|PubMed:19615750, ECO:0000269|PubMed:2909530, ECO:0000269|PubMed:37852260, ECO:0000269|PubMed:8376604, ECO:0000269|PubMed:9059512}.",
+                "[C3-beta-c]: Acts as a chemoattractant for neutrophils in chronic inflammation. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5845047184415441,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.21372290076484077
+              },
+              {
+                "id": "animal_model",
+                "score": 0.400611197356118
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7599134970145264
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.7599134970145264
+              }
+            ],
+            "target": {
+              "id": "ENSG00000244414",
+              "approvedSymbol": "CFHR1",
+              "approvedName": "complement factor H related 1",
+              "functionDescriptions": [
+                "Involved in complement regulation. The dimerized forms have avidity for tissue-bound complement fragments and efficiently compete with the physiological complement inhibitor CFH. Can associate with lipoproteins and may play a role in lipid metabolism. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5468306201126936,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.12348671816216886
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.6091466592068444
+              },
+              {
+                "id": "clinical",
+                "score": 0.5458289779389339
+              }
+            ],
+            "target": {
+              "id": "ENSG00000243649",
+              "approvedSymbol": "CFB",
+              "approvedName": "complement factor B",
+              "functionDescriptions": [
+                "Precursor of the catalytic component of the C3 and C5 convertase complexes of the alternative pathway of the complement system, a cascade of proteins that leads to phagocytosis and breakdown of pathogens and signaling that strengthens the adaptive immune system (PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543, PubMed:9748277). The alternative complement pathway acts as an amplification loop that enhances other complement pathways (classical, lectin and GZMK) by promoting formation of additional C3 and C5 convertases (PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543, PubMed:9748277). CFB is cleaved and activated by CFD to generate Ba and Bb chains; Bb chain constituting the catalytic component of the C3 and C5 convertases (PubMed:6769474, PubMed:9748277). {ECO:0000269|PubMed:3638964, ECO:0000269|PubMed:624565, ECO:0000269|PubMed:6554279, ECO:0000269|PubMed:6769474, ECO:0000269|PubMed:6919543, ECO:0000269|PubMed:9748277}.",
+                "[Complement factor B Bb]: Serine protease component of the complement C3 and C5 convertase complexes of the alternative complement pathway (PubMed:30643019, PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543). Following cleavage and activation by factor D (CFD), forms the C3 convertase together with complement C3b (PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543, PubMed:9748277). As part of the C3 convertase, cleaves and activates C3 into C3a anaphylatoxin and C3b opsonin, the next components of the complement pathways (PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543, PubMed:9748277). When an additional complement C3b molecule binds to the C3 convertase, forms the C5 convertase, which cleaves and activates C5 into C5a anaphylatoxin and C5b component of the membrane attack complex (PubMed:30643019, PubMed:624565, PubMed:6554279). {ECO:0000269|PubMed:30643019, ECO:0000269|PubMed:3638964, ECO:0000269|PubMed:624565, ECO:0000269|PubMed:6554279, ECO:0000269|PubMed:6919543, ECO:0000269|PubMed:9748277}.",
+                "[Complement factor B Ba]: Involved in proliferation and differentiation of preactivated B-lymphocytes, rapid spreading of peripheral blood monocytes, stimulation of lymphocyte blastogenesis and lysis of erythrocytes. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5340459553808184,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.2172576881388741
+              },
+              {
+                "id": "animal_model",
+                "score": 0.6245139507958375
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.2971414100658173
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.6687238773727832
+              }
+            ],
+            "target": {
+              "id": "ENSG00000205403",
+              "approvedSymbol": "CFI",
+              "approvedName": "complement factor I",
+              "functionDescriptions": [
+                "Trypsin-like serine protease that plays an essential role in regulating the immune response by controlling all complement pathways. Inhibits these pathways by cleaving three peptide bonds in the alpha- chain of C3b and two bonds in the alpha-chain of C4b thereby inactivating these proteins (PubMed:17320177, PubMed:7360115). Essential cofactors for these reactions include factor H and C4BP in the fluid phase and membrane cofactor protein/CD46 and CR1 on cell surfaces (PubMed:12055245, PubMed:2141838, PubMed:9605165). The presence of these cofactors on healthy cells allows degradation of deposited C3b by CFI in order to prevent undesired complement activation, while in apoptotic cells or microbes, the absence of such cofactors leads to C3b-mediated complement activation and subsequent opsonization (PubMed:28671664). {ECO:0000269|PubMed:12055245, ECO:0000269|PubMed:17320177, ECO:0000269|PubMed:2141838, ECO:0000269|PubMed:28671664, ECO:0000269|PubMed:7360115, ECO:0000269|PubMed:9605165}."
+              ]
+            }
+          },
+          {
+            "score": 0.47581064908228143,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.08857879121574182
+              },
+              {
+                "id": "animal_model",
+                "score": 0.400611197356118
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.012158615952232422
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.7599134970145264
+              }
+            ],
+            "target": {
+              "id": "ENSG00000080910",
+              "approvedSymbol": "CFHR2",
+              "approvedName": "complement factor H related 2",
+              "functionDescriptions": [
+                "Involved in complement regulation. The dimerized forms have avidity for tissue-bound complement fragments and efficiently compete with the physiological complement inhibitor CFH. Can associate with lipoproteins and may play a role in lipid metabolism. ."
+              ]
+            }
+          },
+          {
+            "score": 0.4625291881379043,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.01823792392834863
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.7599134970145264
+              }
+            ],
+            "target": {
+              "id": "ENSG00000153933",
+              "approvedSymbol": "DGKE",
+              "approvedName": "diacylglycerol kinase epsilon",
+              "functionDescriptions": [
+                "Membrane-bound diacylglycerol kinase that converts diacylglycerol/DAG into phosphatidic acid/phosphatidate/PA and regulates the respective levels of these two bioactive lipids (PubMed:15544348, PubMed:19744926, PubMed:21477596, PubMed:22108654, PubMed:23949095). Thereby, acts as a central switch between the signaling pathways activated by these second messengers with different cellular targets and opposite effects in numerous biological processes (PubMed:15544348, PubMed:8626589). Also plays an important role in the biosynthesis of complex lipids (PubMed:8626589). Displays specificity for diacylglycerol substrates with an arachidonoyl acyl chain at the sn-2 position, with the highest activity toward 1-octadecanoyl-2- (5Z,8Z,11Z,14Z-eicosatetraenoyl)-sn-glycerol the main diacylglycerol intermediate within the phosphatidylinositol turnover cycle (PubMed:19744926, PubMed:22108654, PubMed:23274426). Can also phosphorylate diacylglycerol substrates with a linoleoyl acyl chain at the sn-2 position but much less efficiently (PubMed:22108654). {ECO:0000269|PubMed:15544348, ECO:0000269|PubMed:19744926, ECO:0000269|PubMed:21477596, ECO:0000269|PubMed:22108654, ECO:0000269|PubMed:23274426, ECO:0000269|PubMed:23949095, ECO:0000303|PubMed:15544348, ECO:0000303|PubMed:8626589}."
+              ]
+            }
+          },
+          {
+            "score": 0.09733296117404604,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.02735688589252295
+              },
+              {
+                "id": "clinical",
+                "score": 0.1587374860430344
+              }
+            ],
+            "target": {
+              "id": "ENSG00000197766",
+              "approvedSymbol": "CFD",
+              "approvedName": "complement factor D",
+              "functionDescriptions": [
+                "Serine protease that initiates the alternative pathway of the complement system, a cascade of proteins that leads to phagocytosis and breakdown of pathogens and signaling that strengthens the adaptive immune system (PubMed:21205667, PubMed:22362762, PubMed:6769474, PubMed:874324, PubMed:9748277). In contrast to other complement pathways (classical, lectin and GZMK) that are directly activated by pathogens or antigen-antibody complexes, the alternative complement pathway is initiated by the spontaneous hydrolysis of complement C3 (PubMed:21205667, PubMed:22362762, PubMed:6769474, PubMed:874324). The alternative complement pathway acts as an amplification loop that enhances complement activation by mediating the formation of C3 and C5 convertases (PubMed:21205667, PubMed:22362762, PubMed:6769474, PubMed:874324). Activated CFD cleaves factor B (CFB) when the latter is complexed with complement C3b, activating the C3 convertase of the alternative pathway (PubMed:21205667, PubMed:6769474, PubMed:874324, PubMed:9748277). {ECO:0000269|PubMed:21205667, ECO:0000269|PubMed:22362762, ECO:0000269|PubMed:6769474, ECO:0000269|PubMed:874324, ECO:0000269|PubMed:9748277}."
+              ]
+            }
+          },
+          {
+            "score": 0.0969454251341842,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.7973393148945067
+              }
+            ],
+            "target": {
+              "id": "ENSG00000184937",
+              "approvedSymbol": "WT1",
+              "approvedName": "WT1 transcription factor",
+              "functionDescriptions": [
+                "Transcription factor that plays an important role in cellular development and cell survival (PubMed:7862533). Recognizes and binds to the DNA sequence 5'-GCG(T/G)GGGCG-3' (PubMed:17716689, PubMed:25258363, PubMed:7862533). Regulates the expression of numerous target genes, including EPO. Plays an essential role for development of the urogenital system. It has a tumor suppressor as well as an oncogenic role in tumor formation. Function may be isoform-specific: isoforms lacking the KTS motif may act as transcription factors (PubMed:15520190). Isoforms containing the KTS motif may bind mRNA and play a role in mRNA metabolism or splicing (PubMed:16934801). Isoform 1 has lower affinity for DNA, and can bind RNA (PubMed:19123921). {ECO:0000269|PubMed:15520190, ECO:0000269|PubMed:16934801, ECO:0000269|PubMed:17716689, ECO:0000269|PubMed:19123921, ECO:0000269|PubMed:19416806, ECO:0000269|PubMed:25258363, ECO:0000269|PubMed:7862533}."
+              ]
+            }
+          },
+          {
+            "score": 0.09418896588245743,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.05901994826812821
+              },
+              {
+                "id": "clinical",
+                "score": 0.15198269940290526
+              }
+            ],
+            "target": {
+              "id": "ENSG00000197405",
+              "approvedSymbol": "C5AR1",
+              "approvedName": "complement C5a receptor 1",
+              "functionDescriptions": [
+                "Receptor for the chemotactic and inflammatory peptide anaphylatoxin C5a, stimulating chemotaxis, granule enzyme release, intracellular calcium release and superoxide anion production (PubMed:10636859, PubMed:15153520, PubMed:1847994, PubMed:29300009, PubMed:36806352, PubMed:7622471, PubMed:8182049, PubMed:9553099). Ligand binding causes a conformation change that triggers signaling via guanine nucleotide-binding proteins (G proteins) and modulates the activity of downstream effectors, such as adenylate cyclase (PubMed:36806352, PubMed:37852260). C5AR1 is coupled to G(i)/G(o) (GNAI1 or GNAO1) G alpha proteins and mediates inhibition of adenylate cyclase (PubMed:36806352, PubMed:37852260). The ligand interacts with at least two sites on the receptor: a high-affinity site on the extracellular N-terminus, and a second site in the transmembrane region which activates downstream signaling events (PubMed:7622471, PubMed:8182049, PubMed:9553099). {ECO:0000269|PubMed:10636859, ECO:0000269|PubMed:15153520, ECO:0000269|PubMed:1847994, ECO:0000269|PubMed:29300009, ECO:0000269|PubMed:36806352, ECO:0000269|PubMed:37852260, ECO:0000269|PubMed:7622471, ECO:0000269|PubMed:8182049, ECO:0000269|PubMed:9553099}."
+              ]
+            }
+          },
+          {
+            "score": 0.09210079036619877,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.0733261919597766
+              },
+              {
+                "id": "animal_model",
+                "score": 0.5656635239789285
+              },
+              {
+                "id": "clinical",
+                "score": 0.12158615952232422
+              }
+            ],
+            "target": {
+              "id": "ENSG00000143839",
+              "approvedSymbol": "REN",
+              "approvedName": "renin",
+              "functionDescriptions": [
+                "Renin is a highly specific endopeptidase, whose only known function is to generate angiotensin I from angiotensinogen in the plasma, initiating a cascade of reactions that produce an elevation of blood pressure and increased sodium retention by the kidney. ."
+              ]
+            }
+          },
+          {
+            "score": 0.08973231174299255,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.738014195822321
+              }
+            ],
+            "target": {
+              "id": "ENSG00000081052",
+              "approvedSymbol": "COL4A4",
+              "approvedName": "collagen type IV alpha 4 chain",
+              "functionDescriptions": [
+                "Type IV collagen is the major structural component of glomerular basement membranes (GBM), forming a 'chicken-wire' meshwork together with laminins, proteoglycans and entactin/nidogen."
+              ]
+            }
+          },
+          {
+            "score": 0.08968638888538363,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.7376364977538128
+              }
+            ],
+            "target": {
+              "id": "ENSG00000187498",
+              "approvedSymbol": "COL4A1",
+              "approvedName": "collagen type IV alpha 1 chain",
+              "functionDescriptions": [
+                "Type IV collagen is the major structural component of glomerular basement membranes (GBM), forming a 'chicken-wire' meshwork together with laminins, proteoglycans and entactin/nidogen. .",
+                "Arresten, comprising the C-terminal NC1 domain, inhibits angiogenesis and tumor formation. The C-terminal half is found to possess the anti-angiogenic activity. Specifically inhibits endothelial cell proliferation, migration and tube formation. ."
+              ]
+            }
+          },
+          {
+            "score": 0.08916574838534656,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.7333544273102482
+              }
+            ],
+            "target": {
+              "id": "ENSG00000150938",
+              "approvedSymbol": "CRIM1",
+              "approvedName": "cysteine rich transmembrane BMP regulator 1",
+              "functionDescriptions": [
+                "May play a role in CNS development by interacting with growth factors implicated in motor neuron differentiation and survival. May play a role in capillary formation and maintenance during angiogenesis. Modulates BMP activity by affecting its processing and delivery to the cell surface. {ECO:0000269|PubMed:12464430, ECO:0000269|PubMed:12805376}."
+              ]
+            }
+          },
+          {
+            "score": 0.08845168624074591,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.7274815372756753
+              }
+            ],
+            "target": {
+              "id": "ENSG00000177697",
+              "approvedSymbol": "CD151",
+              "approvedName": "CD151 molecule (Raph blood group)",
+              "functionDescriptions": [
+                "Structural component of specialized membrane microdomains known as tetraspanin-enriched microdomains (TERMs), which act as platforms for receptor clustering and signaling. Plays a role in various cellular and molecular mechanism through its association with both integrin and non-integrin proteins. These interactions facilitate critical cellular functions, including cell-to-cell communication, wound healing, platelet aggregation, trafficking, cell motility, and angiogenesis (PubMed:17045834, PubMed:24723389, PubMed:31488507). Via interaction with JAM-A/F11R and integrin ITGA3:ITGB1, promotes the recruitment of signaling molecules such as RAC1, CDC42 and RhoGTPases to facilitate the polarization of epithelial cells and the reorganization of the actin cytoskeleton, which are critical steps in cell migration process (PubMed:22843693, PubMed:35067832). Regulates the glycosylation pattern of ITGA3:ITGB1 thereby modulating its activity (PubMed:18852263). Plays an essential role in the maintenance of central laminin-binding integrin ITGA6:ITGB4-containing adhesion complexes (PubMed:31488507). Essential for the proper assembly of the glomerular and tubular basement membranes in kidney (PubMed:15265795). Contributes to T-cell activation by modulating integrin signaling leading to activation of downstream targets PTK2 and MAPK1/MAPK3 (PubMed:24723389). {ECO:0000269|PubMed:15265795, ECO:0000269|PubMed:17045834, ECO:0000269|PubMed:18852263, ECO:0000269|PubMed:22843693, ECO:0000269|PubMed:24723389, ECO:0000269|PubMed:31488507, ECO:0000269|PubMed:35067832}.",
+                "(Microbial infection) Plays a role in human papillomavirus 16/HPV-16 endocytosis upon binding to cell surface receptor. .",
+                "(Microbial infection) Plays a role in human cytomegalovirus entry into host cell by contributing to entry receptor binding, membrane fusion, or release of the capsid. ."
+              ]
+            }
+          },
+          {
+            "score": 0.08735882423789333,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.7184931622242212
+              }
+            ],
+            "target": {
+              "id": "ENSG00000086062",
+              "approvedSymbol": "B4GALT1",
+              "approvedName": "beta-1,4-galactosyltransferase 1",
+              "functionDescriptions": [
+                "Galactosyltransferase acting in the Golgi stacks. Catalyzes the transfer of galactose (Gal) from UDP-alpha-D-galactose in beta(1->4) linkage to the non-reducing terminal N-acetylglucosamine (GlcNAc) moieties of glycolipids and complex-type N-linked glycans (PubMed:16157350, PubMed:27872474, PubMed:29133956, PubMed:36280670, PubMed:37632720, PubMed:38321209). Adds one Gal residue to both GlcNAc beta(1->2)-linked to the alpha(1->3) and alpha(1->6) mannose antennae of complex-type N-glycans, enabling the formation of mono- and di- galactosylated glycoforms. Galactosylates complex-type N-glycans attached on the fragment crystallizable (Fc) of immunoglobulin-gamma isotypes (IgGs), a prerequisite for antibody glycan sialylation and related anti-inflammatory effector functions (PubMed:27872474, PubMed:29133956, PubMed:36280670, PubMed:37632720). Can also transfer a Gal residue to free GlcNAc to form N-acetyllactosamine (PubMed:16157350). With LALBA/alpha-lactalbumin forms the lactose synthase complex responsible for production of large amounts of lactose in the lactating mammary gland. Interaction with LALBA alters the sugar substrate specificity of the catalytic domain, enabling high affinity binding of glucose and its transformation to lactose (PubMed:16157350). {ECO:0000269|PubMed:16157350, ECO:0000269|PubMed:27872474, ECO:0000269|PubMed:29133956, ECO:0000269|PubMed:36280670, ECO:0000269|PubMed:37632720, ECO:0000269|PubMed:38321209}.",
+                "[Isoform Long]: The cell surface form functions as a recognition molecule during a variety of cell to cell and cell to matrix interactions, like those occurring during development and egg fertilization, by binding to specific oligosaccharide ligands on opposing cells or in the extracellular matrix. Acts as a sperm receptor for ZP3 O-linked glycans on the zona pellucida leading to activation of G protein signaling and acrosome reaction. .",
+                "[Processed beta-1,4-galactosyltransferase 1]: The secreted form is proficient in galactosyltransferase activity and could be involved in glycan remodeling in biological fluids. ."
+              ]
+            }
+          },
+          {
+            "score": 0.08686650991997064,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.714444063874073
+              }
+            ],
+            "target": {
+              "id": "ENSG00000198087",
+              "approvedSymbol": "CD2AP",
+              "approvedName": "CD2 associated protein",
+              "functionDescriptions": [
+                "Seems to act as an adapter protein between membrane proteins and the actin cytoskeleton (PubMed:10339567). In collaboration with CBLC, modulates the rate of RET turnover and may act as regulatory checkpoint that limits the potency of GDNF on neuronal survival. Controls CBLC function, converting it from an inhibitor to a promoter of RET degradation (By similarity). May play a role in receptor clustering and cytoskeletal polarity in the junction between T-cell and antigen-presenting cell (By similarity). May anchor the podocyte slit diaphragm to the actin cytoskeleton in renal glomerolus. Also required for cytokinesis (PubMed:15800069). Plays a role in epithelial cell junctions formation (PubMed:22891260). {ECO:0000250|UniProtKB:F1LRS8, ECO:0000250|UniProtKB:Q9JLQ0, ECO:0000269|PubMed:10339567, ECO:0000269|PubMed:15800069, ECO:0000269|PubMed:22891260}."
+              ]
+            }
+          },
+          {
+            "score": 0.086245565533505,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.7093370320465596
+              }
+            ],
+            "target": {
+              "id": "ENSG00000120885",
+              "approvedSymbol": "CLU",
+              "approvedName": "clusterin",
+              "functionDescriptions": [
+                "[Isoform 1]: Functions as extracellular chaperone that prevents aggregation of non native proteins (PubMed:11123922, PubMed:19535339). Prevents stress-induced aggregation of blood plasma proteins (PubMed:11123922, PubMed:12176985, PubMed:17260971, PubMed:19996109). Inhibits formation of amyloid fibrils by APP, APOC2, B2M, CALCA, CSN3, SNCA and aggregation-prone LYZ variants (in vitro) (PubMed:12047389, PubMed:17407782, PubMed:17412999). Does not require ATP (PubMed:11123922). Maintains partially unfolded proteins in a state appropriate for subsequent refolding by other chaperones, such as HSPA8/HSC70 (PubMed:11123922). Does not refold proteins by itself (PubMed:11123922). Binding to cell surface receptors triggers internalization of the chaperone-client complex and subsequent lysosomal or proteasomal degradation (PubMed:21505792). Protects cells against apoptosis and against cytolysis by complement: inhibits assembly of the complement membrane attack complex (MAC) by preventing polymerization of C9 pore component of the MAC complex (PubMed:2780565, PubMed:1903064, PubMed:2601725, PubMed:2721499, PubMed:1551440, PubMed:9200695, PubMed:34667172). Intracellular forms interact with ubiquitin and SCF (SKP1-CUL1-F-box protein) E3 ubiquitin-protein ligase complexes and promote the ubiquitination and subsequent proteasomal degradation of target proteins (PubMed:20068069). Promotes proteasomal degradation of COMMD1 and IKBKB (PubMed:20068069). Modulates NF-kappa-B transcriptional activity (PubMed:12882985). A mitochondrial form suppresses BAX-dependent release of cytochrome c into the cytoplasm and inhibit apoptosis (PubMed:16113678, PubMed:17689225). Plays a role in the regulation of cell proliferation (PubMed:19137541). An intracellular form suppresses stress-induced apoptosis by stabilizing mitochondrial membrane integrity through interaction with HSPA5 (PubMed:22689054). Secreted form does not affect caspase or BAX- mediated intrinsic apoptosis and TNF-induced NF-kappa-B-activity (PubMed:24073260). Secreted form act as an important modulator during neuronal differentiation through interaction with STMN3 (By similarity). Plays a role in the clearance of immune complexes that arise during cell injury (By similarity). {ECO:0000250|UniProtKB:P05371, ECO:0000250|UniProtKB:Q06890, ECO:0000269|PubMed:11123922, ECO:0000269|PubMed:12047389, ECO:0000269|PubMed:12176985, ECO:0000269|PubMed:12882985, ECO:0000269|PubMed:1551440, ECO:0000269|PubMed:16113678, ECO:0000269|PubMed:17260971, ECO:0000269|PubMed:17407782, ECO:0000269|PubMed:17412999, ECO:0000269|PubMed:17689225, ECO:0000269|PubMed:1903064, ECO:0000269|PubMed:19137541, ECO:0000269|PubMed:19535339, ECO:0000269|PubMed:19996109, ECO:0000269|PubMed:20068069, ECO:0000269|PubMed:21505792, ECO:0000269|PubMed:22689054, ECO:0000269|PubMed:24073260, ECO:0000269|PubMed:2601725, ECO:0000269|PubMed:2721499, ECO:0000269|PubMed:2780565, ECO:0000269|PubMed:34667172, ECO:0000269|PubMed:9200695}.",
+                "[Isoform 6]: Does not affect caspase or BAX-mediated intrinsic apoptosis and TNF-induced NF-kappa-B-activity. .",
+                "[Isoform 4]: Does not affect caspase or BAX-mediated intrinsic apoptosis and TNF-induced NF-kappa-B-activity (PubMed:24073260). Promotes cell death through interaction with BCL2L1 that releases and activates BAX (PubMed:21567405). ."
+              ]
+            }
+          },
+          {
+            "score": 0.08584666106774276,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.706056194265932
+              }
+            ],
+            "target": {
+              "id": "ENSG00000168621",
+              "approvedSymbol": "GDNF",
+              "approvedName": "glial cell derived neurotrophic factor",
+              "functionDescriptions": [
+                "Neurotrophic factor that enhances survival and morphological differentiation of dopaminergic neurons and increases their high- affinity dopamine uptake (PubMed:8493557). Acts by binding to its coreceptor, GFRA1, leading to autophosphorylation and activation of the RET receptor (PubMed:10829012, PubMed:25242331, PubMed:31535977). Involved in the development of the neural crest (PubMed:15242795). {ECO:0000269|PubMed:10829012, ECO:0000269|PubMed:15242795, ECO:0000269|PubMed:25242331, ECO:0000269|PubMed:31535977, ECO:0000269|PubMed:8493557}."
+              ]
+            }
+          },
+          {
+            "score": 0.08530096928887954,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.7015680865651289
+              }
+            ],
+            "target": {
+              "id": "ENSG00000136944",
+              "approvedSymbol": "LMX1B",
+              "approvedName": "LIM homeobox transcription factor 1 beta",
+              "functionDescriptions": [
+                "Transcription factor involved in the regulation of podocyte- expressed genes (PubMed:24042019, PubMed:28059119). Essential for the specification of dorsal limb fate at both the zeugopodal and autopodal levels. ."
+              ]
+            }
+          },
+          {
+            "score": 0.08526868364502412,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.7013025494021635
+              }
+            ],
+            "target": {
+              "id": "ENSG00000116218",
+              "approvedSymbol": "NPHS2",
+              "approvedName": "NPHS2 stomatin family member, podocin",
+              "functionDescriptions": [
+                "Plays a role in the regulation of glomerular permeability, acting probably as a linker between the plasma membrane and the cytoskeleton."
+              ]
+            }
+          },
+          {
+            "score": 0.08517545938359394,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.700535815245937
+              }
+            ],
+            "target": {
+              "id": "ENSG00000254647",
+              "approvedSymbol": "INS",
+              "approvedName": "insulin",
+              "functionDescriptions": [
+                "Insulin decreases blood glucose concentration. It increases cell permeability to monosaccharides, amino acids and fatty acids. It accelerates glycolysis, the pentose phosphate cycle, and glycogen synthesis in liver."
+              ]
+            }
+          },
+          {
+            "score": 0.08495971919664314,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.6987614341173746
+              }
+            ],
+            "target": {
+              "id": "ENSG00000159921",
+              "approvedSymbol": "GNE",
+              "approvedName": "glucosamine (UDP-N-acetyl)-2-epimerase/N-acetylmannosamine kinase",
+              "functionDescriptions": [
+                "Bifunctional enzyme that possesses both UDP-N- acetylglucosamine 2-epimerase and N-acetylmannosamine kinase activities, and serves as the initiator of the biosynthetic pathway leading to the production of N-acetylneuraminic acid (NeuAc), a critical precursor in the synthesis of sialic acids. By catalyzing this pivotal and rate-limiting step in sialic acid biosynthesis, this enzyme assumes a pivotal role in governing the regulation of cell surface sialylation, playing a role in embryonic angiogenesis (PubMed:10334995, PubMed:11326336, PubMed:14707127, PubMed:16503651, PubMed:2808337, PubMed:38237079). Sialic acids represent a category of negatively charged sugars that reside on the surface of cells as terminal components of glycoconjugates and mediate important functions in various cellular processes, including cell adhesion, signal transduction, and cellular recognition (PubMed:10334995, PubMed:14707127). {ECO:0000269|PubMed:10334995, ECO:0000269|PubMed:11326336, ECO:0000269|PubMed:14707127, ECO:0000269|PubMed:16503651, ECO:0000269|PubMed:2808337, ECO:0000269|PubMed:38237079}."
+              ]
+            }
+          },
+          {
+            "score": 0.08436183181093138,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.012158615952232422
+              },
+              {
+                "id": "animal_model",
+                "score": 0.6908043833790555
+              }
+            ],
+            "target": {
+              "id": "ENSG00000169031",
+              "approvedSymbol": "COL4A3",
+              "approvedName": "collagen type IV alpha 3 chain",
+              "functionDescriptions": [
+                "Type IV collagen is the major structural component of glomerular basement membranes (GBM), forming a 'chicken-wire' meshwork together with laminins, proteoglycans and entactin/nidogen.",
+                "Tumstatin, a cleavage fragment corresponding to the collagen alpha 3(IV) NC1 domain, possesses both anti-angiogenic and anti-tumor cell activity; these two anti-tumor properties may be regulated via RGD-independent ITGB3-mediated mechanisms."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

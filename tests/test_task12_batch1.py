@@ -83,7 +83,7 @@ def test_each_file_ends_with_the_new_entries(name):
         entries = entries[:len(entries) - len(LIMIT_ROWS)]  # ticket 2.62 added LIMIT_ROWS after these
     if name == "confirmed.json":
         from test_list_fixes_2_64 import CONFIRMED_ROWS  # ticket 2.64
-        entries = entries[:-len(CONFIRMED_ROWS) - 1]  # ticket 3.55 added tafamidis last; ticket 2.64 added two after givosiran: Suiny, Deberza
+        entries = entries[:-len(CONFIRMED_ROWS) - 2]  # ticket 3.64 added pegcetacoplan after tafamidis; ticket 3.55 added tafamidis last; ticket 2.64 added two after givosiran: Suiny, Deberza
         # Ticket 2.61 (26 Nov) added one entry after these: givosiran, Orphanet_95157.
         entries = entries[:-1]
     bare = lambda entry: {k: v for k, v in entry.items() if k != "label"}

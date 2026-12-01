@@ -125,10 +125,10 @@ def test_each_file_ends_with_the_new_entries_all_dated_25_nov(name):
         entries = entries[:len(entries) - len(LIMIT_ROWS)]  # ticket 2.62 added LIMIT_ROWS after these
     from test_list_fixes_2_64 import APPROVALS_ROWS, CONFIRMED_ROWS  # ticket 2.64
     if name == "approvals.json":  # ticket 2.63 (D2)
-        entries = entries[:-2 - 3]  # ticket 3.49 (desk batch A) added two at the end; ticket 3.55 three after them
+        entries = entries[:-2 - 4]  # ticket 3.49 (desk batch A) added two at the end; ticket 3.55 three after them; ticket 3.64 one more (iptacopan)
         entries = entries[:len(entries) - len(APPROVALS_ROWS)]  # ticket 2.64 added imatinib (pre-B ALL) after 2.63's rows
         entries = entries[:len(entries) - len(APPROVAL_ROWS)]  # ticket 2.63 (D2) added APPROVAL_ROWS after these
-    later = {"corrections.json": 5, "confirmed.json": 4 + len(CONFIRMED_ROWS) + 1, "limits.json": 1}.get(name, 0)  # confirmed: 3 of 2.56 + givosiran of 2.61 + the two of ticket 2.64, tafamidis of ticket 3.55
+    later = {"corrections.json": 5, "confirmed.json": 4 + len(CONFIRMED_ROWS) + 2, "limits.json": 1}.get(name, 0)  # confirmed: 3 of 2.56 + givosiran of 2.61 + the two of ticket 2.64, tafamidis of ticket 3.55, pegcetacoplan of ticket 3.64
     if later:
         entries = entries[:-later]
     if name == "corrections.json":

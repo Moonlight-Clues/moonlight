@@ -36,5 +36,6 @@
   {"id": "C-289", "medicine_id": "CHEMBL1743068", "name": "Secukinumab", "disease_id": "MONDO_0019735", "date": "2026-11-30", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77c4b13e-7df3-42d4-81db-3d0cddb7f67a"},
   {"id": "C-293", "medicine_id": "CHEMBL539423", "name": "Sparsentan", "disease_id": "MONDO_0100313", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d7354af1-f304-f4d9-e053-2995a90ab219"},
   {"id": "C-294", "medicine_id": "CHEMBL1743048", "name": "Obinutuzumab", "disease_id": "MONDO_0005556", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=df12ceb2-5b4b-4ab5-a317-2a36bf2a3cda"},
-  {"id": "C-295", "medicine_id": "CHEMBL1742986", "name": "Atacicept", "disease_id": "MONDO_0005342", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=24aa29f6-ccff-45d3-89af-4d26e525cef8"}
+  {"id": "C-295", "medicine_id": "CHEMBL1742986", "name": "Atacicept", "disease_id": "MONDO_0005342", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=24aa29f6-ccff-45d3-89af-4d26e525cef8"},
+  {"id": "C-306", "medicine_id": "CHEMBL4594448", "name": "Iptacopan", "disease_id": "MONDO_0018013", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a76b5845-6e21-4d3b-ad07-cd8df1b60bee"}
 ]

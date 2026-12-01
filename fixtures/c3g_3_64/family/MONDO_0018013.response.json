@@ -1,0 +1,28 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0018013",
+      "name": "complement 3 glomerulopathy",
+      "parents": [
+        {
+          "id": "MONDO_0018904",
+          "name": "primary membranoproliferative glomerulonephritis"
+        }
+      ],
+      "children": [
+        {
+          "id": "MONDO_0012350",
+          "name": "complement factor H deficiency"
+        },
+        {
+          "id": "MONDO_0013892",
+          "name": "C3 glomerulonephritis"
+        },
+        {
+          "id": "MONDO_0019736",
+          "name": "dense deposit disease"
+        }
+      ]
+    }
+  }
+}
