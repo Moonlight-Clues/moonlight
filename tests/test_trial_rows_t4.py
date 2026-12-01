@@ -471,7 +471,9 @@ def test_nothing_widens_no_sideways_scroll_nothing_shifts(seen):
 
 
 def test_a_main_card_with_three_rows_grows_at_most_45_percent(seen):
+    # Ticket 3.68: the card without rows lost its catch box and grey line (188 px shorter),
+    # so the limit is kept in pixels: 45% of that card as it was before, 710 px, is 320 px.
     old = seen["today"]["cards"]["main"][0]["height"]
     for name in ("three", "six"):
         new = seen[name]["cards"]["main"][0]["height"]
-        assert new <= old * 1.45, (name, old, new)
+        assert new - old <= 320, (name, old, new)

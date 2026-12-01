@@ -39,6 +39,9 @@ from fastapi.testclient import TestClient
 
 from moonlight import api, engine
 from moonlight.filter import sort_paths
+
+# Ticket 3.68: the grey line a card above the box no longer shows.
+DIRECTION_LINE = "The data does not say which direction this disease needs."
 from moonlight.records import Disease, Medicine, MedicineForm, Path, Target
 
 import test_new_in_trials
@@ -582,10 +585,17 @@ def test_browser_example_every_card_is_unchanged_word_for_word(seen):
     ticket: its number, its line, its ending, everything."""
     before_cards = {card["name"]: card for card in seen["before"]["closed"]["list"]}
     closed = seen["example"]["closed"]
+    in_box = {card["name"] for card in closed["box"]["cards"]}
     for card in closed["list"] + closed["box"]["cards"]:
         old = before_cards[card["name"]]
         same = ("rank", "line", "buttons", "words", "explanations")
-        assert {key: card[key] for key in same} == {key: old[key] for key in same}, card["name"]
+        mine = {key: card[key] for key in same}
+        if card["name"] in in_box:
+            # Ticket 3.68 (Kashish, 1 Dec): the box's cards keep the grey direction line;
+            # in the old answer the same card sat above the box, where that line is gone now.
+            assert mine["words"].count(DIRECTION_LINE) == 1, card["name"]
+            mine["words"] = " ".join(mine["words"].replace(DIRECTION_LINE, "").split())
+        assert mine == {key: old[key] for key in same}, card["name"]
         # Ticket 3.8, commit B: the explanation slot is off every card.
         assert card["explanations"] == 0
 

@@ -408,6 +408,7 @@ body.registering>:not(.register){display:none!important}
 .register-table th{font-weight:700;overflow-wrap:normal}
 .register-table th:nth-child(1){width:22%}.register-table th:nth-child(2){width:13%}.register-table th:nth-child(3){width:11%}.register-table th:nth-child(4){width:11%}
 .register-table td:first-child{font-weight:700}
+.register-table.no-points th:nth-child(4){width:auto}
 /* a medicine and the lines under it stay together on one printed page */
 .register-table tbody,.register-table tr{break-inside:avoid;page-break-inside:avoid}
 .register-table tr[data-row="note"] td{font-weight:400}
@@ -823,8 +824,9 @@ body.registering>:not(.register){display:none!important}
 
       <h2 data-reg="approved-head">APPROVED</h2>
       <p data-reg="approved-top"></p>
-      <table class="register-table" id="register-approved">
-        <thead><tr><th scope="col">Medicine</th><th scope="col">Protein</th><th scope="col">Turns it</th><th scope="col">Points / 100</th><th scope="col">Source</th></tr></thead>
+      <!-- Ticket 3.68. No points on Approved, on paper as on screen. -->
+      <table class="register-table no-points" id="register-approved">
+        <thead><tr><th scope="col">Medicine</th><th scope="col">Protein</th><th scope="col">Turns it</th><th scope="col">Source</th></tr></thead>
       </table>
       <p data-reg="approved-empty" hidden></p>
       <div data-reg="approved-boxes"></div>
@@ -1565,6 +1567,7 @@ body.registering>:not(.register){display:none!important}
     drawMainApproved(approvedCards, mainMedicines);
     // Ticket 2.28. The API names the clues of the folded box. Each card keeps its number.
     const [aboveCards, oppositeCards] = aboveAndBox(data.new_clues, data.opposite_way_box, newCards);
+    aboveCards.forEach(dropRepeatedDirection);  // ticket 3.68
     byId("new-cards").replaceChildren(...aboveCards);
     byId("opposite-cards").replaceChildren(...oppositeCards);
     byId("opposite-count").textContent = oppositeCards.length;
@@ -2014,11 +2017,13 @@ body.registering>:not(.register){display:none!important}
 
   /* A medicine already approved for this disease. It is not a clue. */
   function approvedCard(medicine, diseaseName) {
-    const el = baseCard(medicine, diseaseName, false);
+    // Ticket 3.68: an Approved card shows no score, no points line and no direction line.
+    const el = baseCard(medicine, diseaseName, false, false);
     if (medicine.diagnostic_tag) addDiagnosticTag(slot(el, "medicine-name"), medicine.diagnostic_tag);
     slot(el, "rank").remove();
     slot(el, "ending").remove();
     slot(el, "phase").remove();
+    el.querySelector(".direction-note").remove();
     if (medicine.label) {  // found on a parent or child entry: say which
       slot(el, "label").textContent = medicine.label;
       slot(el, "label").hidden = false;
@@ -2046,7 +2051,6 @@ body.registering>:not(.register){display:none!important}
     if (!medicine.proteins.length) {
       part(el, "path-head").remove();
       slot(el, "path").remove();
-      el.querySelector(".direction-note").remove();
       part(el, "no-path").hidden = false;
     }
     return el;
@@ -2129,12 +2133,13 @@ body.registering>:not(.register){display:none!important}
   }
 
   /* Ticket 3.26, items 2 and 3. The card foot of a trial card: the phase pill is left out when the card
-     shows exactly one trial row (the row has the phase), and "Source record" is left out when its address
-     is one of the card's trial-row links. Returns true when the card shows the no-study line instead. */
+     shows a trial row (the rows have the phase; ticket 3.68, was "exactly one row"), and "Source record"
+     is left out when its address is one of the card's trial-row links. Returns true when the card shows
+     the no-study line instead. */
   function drawFoot(el, card) {
     const rows = shownStudies(card);
     const phase = slot(el, "phase");
-    if (card.trial_phase && rows.length !== 1) {
+    if (card.trial_phase && !rows.length) {
       phase.textContent = card.trial_phase;
       phase.hidden = false;
     } else {
@@ -2213,6 +2218,15 @@ body.registering>:not(.register){display:none!important}
     return el;
   }
 
+  /* Ticket 3.68. The catch box's words that say the same as the grey direction line
+     (explain.py ENDING and ENDING_MANY). A New clues card above the opposite-way box loses
+     the grey line only when its catch box says this. The opposite-way box is not changed. */
+  const CATCH_SAYS_DIRECTION = /Nobody knows from our information if the disease needs (this protein|these proteins) turned up or down\./;
+  function dropRepeatedDirection(el) {
+    const ending = slot(el, "ending"), line = el.querySelector(".direction-note");
+    if (ending && line && CATCH_SAYS_DIRECTION.test(ending.textContent)) line.remove();
+  }
+
   /* A new clue, with its number on the list, or a medicine being studied. */
   function card(clue, diseaseName, number) {
     const el = baseCard(clue, diseaseName, true, number !== null);
@@ -2222,12 +2236,17 @@ body.registering>:not(.register){display:none!important}
       rank.setAttribute("aria-label", "Number " + number + " on the list");
       rank.hidden = false;
     }
-    slot(el, "ending").textContent = clue.ending;
     let noStudy = false;
+    if (number === null) {  // ticket 3.68: an In trials card shows no direction line and no catch box
+      slot(el, "ending").remove();
+      el.querySelector(".direction-note").remove();
+    } else {
+      slot(el, "ending").textContent = clue.ending;
+    }
     if (clue.trial_phase) {
       const phase = slot(el, "phase");
-      if (shownStudies(clue).length === 1) {
-        phase.remove();  // ticket 3.26: the one trial row already shows the phase
+      if (shownStudies(clue).length) {
+        phase.remove();  // ticket 3.68 (was 3.26, one row only): the trial rows already show the phase
       } else {
         phase.textContent = clue.trial_phase;
         phase.hidden = false;
@@ -2422,16 +2441,18 @@ body.registering>:not(.register){display:none!important}
      (proteinNotes), each protein whose card shows the protein sentence
      (ticket 3.8) or the evidence line gets one row under the medicine:
      its name, then those lines, in the card's order and the card's words. */
-  function registerRows(table, items, linesUnder, oppositeToo, proteinNotes) {
+  // Ticket 3.68: points is false for the Approved tables, which have no Points column.
+  function registerRows(table, items, linesUnder, oppositeToo, proteinNotes, points = true) {
     const noSource = pageWords('[data-part="no-source"]', byId("card-template").content);
     table.querySelectorAll("tbody").forEach(body => body.remove());
     for (const item of items) {
       const body = document.createElement("tbody"), row = body.insertRow();
       row.dataset.row = "medicine";
       const proteins = item.proteins;
-      const facts = proteins.length ? [[], [], []] : [[DASH], [DASH], [DASH]];
+      const columns = points ? 3 : 2;
+      const facts = proteins.length ? [[], [], []].slice(0, columns) : [[DASH], [DASH], [DASH]].slice(0, columns);
       for (const protein of proteins) {
-        [protein.symbol, protein.direction, protein.points].forEach((words, place) => facts[place].push(words));
+        [protein.symbol, protein.direction, protein.points].slice(0, columns).forEach((words, place) => facts[place].push(words));
         if (oppositeToo && protein.opposite_way) {
           const empty = {level: protein.opposite_way};  // an empty line as tall as the words
           [empty, {opposite: protein.opposite_way}, empty].forEach((words, place) => facts[place].push(words));
@@ -2457,7 +2478,7 @@ body.registering>:not(.register){display:none!important}
       for (const [words, kind] of linesUnder ? linesUnder(item) : []) {
         const noteRow = body.insertRow(), cell = noteRow.insertCell();
         noteRow.dataset.row = "note";
-        cell.colSpan = 5;
+        cell.colSpan = points ? 5 : 4;
         cell.className = kind;
         cell.textContent = words;
       }
@@ -2467,7 +2488,7 @@ body.registering>:not(.register){display:none!important}
         if (!lines.length) continue;
         const noteRow = body.insertRow(), cell = noteRow.insertCell();
         noteRow.dataset.row = "protein-note";
-        cell.colSpan = 5;
+        cell.colSpan = points ? 5 : 4;
         const name = document.createElement("div");
         name.className = "register-protein-id";
         name.textContent = protein.symbol;
@@ -2514,7 +2535,7 @@ body.registering>:not(.register){display:none!important}
     reg("footer-safety").textContent = safety;
 
     reg("approved-top").textContent = pageWords("#approved-list .tab-words");
-    registerRows(byId("register-approved"), shownBoxes.main, cardLines);
+    registerRows(byId("register-approved"), shownBoxes.main, cardLines, false, false, false);
     // Each Approved box the screen shows, in its order, under its own title.
     const holder = reg("approved-boxes"), head = byId("register-approved").tHead;
     holder.replaceChildren();
@@ -2524,9 +2545,9 @@ body.registering>:not(.register){display:none!important}
       boxed += items.length;
       const title = document.createElement("h3"), table = document.createElement("table");
       title.textContent = boxTitle(box);
-      table.className = "register-table";
+      table.className = "register-table no-points";
       table.append(head.cloneNode(true));
-      registerRows(table, items, cardLines);
+      registerRows(table, items, cardLines, false, false, false);
       holder.append(title, table);
     }
     reg("approved-empty").textContent = pageWords("#approved-empty h3");

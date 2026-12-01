@@ -299,6 +299,13 @@ def test_browser_the_guide_card_reads_word_for_word_like_the_live_doxapram_card(
             assert [(found["text"], found["cls"]) for found in guide[part]] == [
                 (found["text"], found["cls"]) for found in live[part]]
             continue
+        if part == ".direction-note":
+            # Ticket 3.68: gone from the live clue card (the catch box says it). The guide's
+            # picture keeps it until Kashish decides the guide's wording.
+            assert live[part] == []
+            assert [found["text"] for found in guide[part]] == [
+                "The data does not say which direction this disease needs."]
+            continue
         if part == ".ending":  # a <p> on the live card, a <div> with its letter in the guide
             assert [(found["text"], found["cls"]) for found in guide[part]] == [
                 (found["text"], found["cls"]) for found in live[part]]

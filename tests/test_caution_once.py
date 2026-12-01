@@ -270,9 +270,9 @@ def test_browser_cards_in_the_main_list_keep_their_own_ending(seen):
     cards = seen["example"]["tapped"]["list"]
     assert len(cards) == 7
     for card in cards:
-        assert len(card["ending"]) == 1 and card["endingShown"]
-        assert card["ending"][0].endswith(CAUTION) and card["ending"][0] != CAUTION
-        assert card["words"].count(CAUTION) == 1
+        # Ticket 3.68 (Kashish, 1 Dec): an In trials card has no catch box, so no ending at all.
+        assert card["ending"] == [] and not card["endingShown"]
+        assert card["words"].count(CAUTION) == 0
     # The same cards, word for word, as before the boxes existed.
     assert cards == seen["before"]["tapped"]["list"]
 

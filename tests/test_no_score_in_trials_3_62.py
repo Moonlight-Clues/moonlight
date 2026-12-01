@@ -145,7 +145,7 @@ def test_an_in_trials_card_still_shows_its_protein_direction_and_the_safety_endi
     for c in seen["trials"]:
         assert "PDE5A" in c["text"] or "PAH" in c["text"]
         assert "Down" in c["text"]
-        assert c["ending"] == ENDING
+        assert c["ending"] is None  # ticket 3.68: no catch box on an In trials card (Kashish, 1 Dec)
 
 
 def test_new_clues_cards_are_unchanged(seen):
@@ -158,7 +158,7 @@ def test_new_clues_cards_are_unchanged(seen):
 
 def test_the_approved_tab_is_unchanged(seen):
     assert [c["name"] for c in seen["approved"]] == ["Ambrisentan"]
-    assert seen["approved"][0]["scores"] == ["90 / 100 points"]
+    assert seen["approved"][0]["scores"] == []  # ticket 3.68: no score on Approved (Kashish, 1 Dec)
 
 
 # The same saved Open Targets files and the same network guard as tests/test_api.py:

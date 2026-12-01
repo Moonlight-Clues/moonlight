@@ -279,10 +279,11 @@ def test_one_row_hides_the_phase_pill_on_every_kind_of_trial_card(seen):
             assert len(card["rows"]) == 1 and card["pill"] is None, (name, where)
 
 
-def test_two_or_three_rows_keep_the_phase_pill(seen):
+def test_two_or_three_rows_hide_the_phase_pill(seen):
+    # Ticket 3.68 (Kashish, 1 Dec): any trial row hides the pill, on every kind of trial card.
     for name in ("two_rows", "three_rows_other_source", "three_rows_source_is_second"):
         for where, card in cards(seen, name):
-            assert card["pill"] == ("Phase 2"), (name, where)
+            assert card["pill"] is None, (name, where)
 
 
 def test_no_rows_keeps_the_phase_pill(seen):
