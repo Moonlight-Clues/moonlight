@@ -76,6 +76,9 @@ def saved_answer(body):
     if body["query"] == fetch.SEARCH_QUERY:
         if variables["text"] == MISSPELT:
             return {"data": {"search": {"total": 0, "hits": []}}}
+        # Ticket 3.60: the two retry searches of that empty search are empty too.
+        if variables["text"] in (MISSPELT + " syndrome", MISSPELT + " disease"):
+            return {"data": {"search": {"total": 0, "hits": []}}}
         for folder in (SAVED / "search", OLDER_SEARCHES):
             saved = folder / f"{slug(variables['text'])}.response.json"
             if saved.exists():

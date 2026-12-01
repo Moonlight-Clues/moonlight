@@ -32,6 +32,21 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+
+EMPTY_ANSWER = {"data": {"search": {"total": 0, "hits": []}}}
+
+
+def is_retry_of_empty(text, saved_for):
+    """Ticket 3.60. True for the two retry searches (" syndrome", " disease"
+    added) of a text whose own saved search holds zero hits. Nothing else."""
+    for ending in (" syndrome", " disease"):
+        if text.endswith(ending):
+            own = saved_for(text[: -len(ending)])
+            if own.exists() and not load(own)["data"]["search"]["hits"]:
+                return True
+    return False
+
+
 def fake_post_json(body):
     """Stands in for fetch._post_json: the saved answer for this question."""
     assert set(body) == {"query", "variables"}
@@ -40,6 +55,9 @@ def fake_post_json(body):
         assert variables["diseaseId"] == DCM_ID
         return load(SAVED / "disease_mondo_0005021.response.json")
     saved = SAVED / f"search_{variables['text'].strip().lower()}.response.json"
+    if is_retry_of_empty(variables["text"],
+                         lambda own: SAVED / f"search_{own.strip().lower()}.response.json"):
+        return EMPTY_ANSWER
     assert saved.exists(), f"no saved search for {variables['text']!r}"
     return load(saved)
 
