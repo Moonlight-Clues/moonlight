@@ -734,6 +734,25 @@ def _is_what_was_typed(text: str, match: Match) -> bool:
     return bool(wanted) and wanted in [plain_words(name) for name in names]
 
 
+# Ticket 3.60. Open Targets' search gives zero hits for "fragile X", though
+# "fragile X syndrome" finds the disease. Only when it sends zero hits for the
+# typed words, they are asked again, once with each ending below, in this
+# order. The first answer with a hit is used and goes through the same filters.
+# A search with at least one hit is asked once and is never changed.
+EMPTY_SEARCH_RETRY_ENDINGS = (" syndrome", " disease")
+
+
+def _search_answer(text: str) -> dict:
+    data = _ask(SEARCH_QUERY, {"text": text, "size": SEARCH_SIZE})
+    if data["search"]["hits"]:
+        return data
+    for ending in EMPTY_SEARCH_RETRY_ENDINGS:
+        retry = _ask(SEARCH_QUERY, {"text": text.strip() + ending, "size": SEARCH_SIZE})
+        if retry["search"]["hits"]:
+            return retry
+    return data
+
+
 def search_matches(text: str) -> List[Match]:
     """Diseases matching the words, each with its exact "also called" names.
 
@@ -746,7 +765,7 @@ def search_matches(text: str) -> List[Match]:
     An answer saved before 2026-11-13 has no "category" and no "object".
     Then nothing is hidden and there are no "also called" names.
     """
-    data = _ask(SEARCH_QUERY, {"text": text, "size": SEARCH_SIZE})
+    data = _search_answer(text)
     # Ticket 3.47 (W34). Typed exactly an abbreviation on the hand list: that
     # disease is first. Nothing else about the search changes.
     short = abbreviations.entry_for(text)

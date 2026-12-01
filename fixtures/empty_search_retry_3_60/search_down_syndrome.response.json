@@ -1,0 +1,397 @@
+{
+ "data": {
+  "search": {
+   "total": 3622,
+   "hits": [
+    {
+     "id": "MONDO_0008608",
+     "entity": "disease",
+     "name": "Down syndrome",
+     "category": [
+      "genetic, familial or congenital disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "Down syndrome",
+         "Down syndrome, Isolated cases",
+         "Down's syndrome",
+         "leukemia, megakaryoblastic, with or without Down syndrome, somatic",
+         "trisomy 21 (Down syndrome)",
+         "Complete trisomy 21 syndrome",
+         "Complete trisomy 21 syndrome (disorder)",
+         "Down Syndrome, Partial Trisomy 21",
+         "Down's syndrome - trisomy 21",
+         "Down's syndrome NOS",
+         "Down's syndrome NOS (disorder)",
+         "Downs Syndrome",
+         "G Trisomy",
+         "Mongolism",
+         "Partial Trisomy 21 Down Syndrome",
+         "Syndrome, Down",
+         "Syndrome, Down's",
+         "T21 - Trisomy 21",
+         "Trisomy 21",
+         "Trisomy 21 (Down Syndrome)Downs SyndromeTrisomy 21 Syndrome",
+         "Trisomy 21 NOS",
+         "Trisomy 21, Meiotic Nondisjunction",
+         "Trisomy 21, Mitotic Nondisjunction",
+         "trisomy 21 syndrome"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": [
+         "complete trisomy 21 syndrome",
+         "trisomy 21",
+         "trisomy 21 syndrome"
+        ]
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "EFO_0022028",
+     "entity": "disease",
+     "name": "down syndrome cell adhesion molecule measurement",
+     "category": [
+      "measurement"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0018004",
+     "entity": "disease",
+     "name": "acute megakaryoblastic leukemia without down syndrome",
+     "category": [
+      "hematologic disorder",
+      "immune system disorder",
+      "genetic, familial or congenital disease",
+      "cancer or benign tumor",
+      "musculoskeletal or connective tissue disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "non-DS-AMKL"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "HP_0000494",
+     "entity": "disease",
+     "name": "Downslanted palpebral fissures",
+     "category": [
+      "phenotype"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "Antimongoloid eye slant",
+         "Antimongoloid slant of palpebral fissures",
+         "Antimongoloid slanted palpebral fissures",
+         "Down slanting palpebral fissures",
+         "Down-slanted palpebral fissures",
+         "Down-slanting palpebral fissure",
+         "Down-slanting palpebral fissures",
+         "Downslanting palpebral fissure",
+         "Downslanting palpebral fissures",
+         "Downward slanted palpebral fissures",
+         "Downward slanting of the opening between the eyelids",
+         "Downward slanting palpebral fissures",
+         "Downward-slanting palpebral fissures",
+         "Palpebral fissures down-slanted"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0020526",
+     "entity": "disease",
+     "name": "acute megakaryoblastic leukemia in down syndrome",
+     "category": [
+      "musculoskeletal or connective tissue disease",
+      "hematologic disorder",
+      "cancer or benign tumor",
+      "genetic, familial or congenital disease",
+      "immune system disorder"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "DS-AMKL"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0008040",
+     "entity": "disease",
+     "name": "transient myeloproliferative syndrome",
+     "category": [
+      "hematologic disorder",
+      "genetic, familial or congenital disease",
+      "immune system disorder",
+      "cancer or benign tumor",
+      "musculoskeletal or connective tissue disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "MST",
+         "TAM",
+         "TMD",
+         "Transient abnormal myelopoiesis associated with Down syndrome",
+         "leukemia, transient, of Down syndrome",
+         "transient abnormal myelopoiesis",
+         "transient leukaemia",
+         "transient leurkemia of Down syndrome",
+         "transient myeloproliferative disease",
+         "transient myeloproliferative disorder",
+         "transient myeloproliferative syndrome",
+         "transient myeloproliferative syndrome (disease)"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0015781",
+     "entity": "disease",
+     "name": "facial dysmorphism-shawl scrotum-joint laxity syndrome",
+     "category": [
+      "genetic, familial or congenital disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "Seaver-Cassidy syndrome",
+         "Facial dysmorphism - shawl scrotum - joint laxity"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "Seaver Cassidy syndrome",
+         "facial dysmorphism shawl scrotum joint laxity",
+         "hypertelorism, downslanting palpebral fissures, malar hypoplasia, and apparently low-set ears associated with joint and scrotal anomalies"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0017794",
+     "entity": "disease",
+     "name": "Xq12-q13.3 duplication syndrome",
+     "category": [
+      "genetic, familial or congenital disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "dup(X)(q12-q13.3)"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0018940",
+     "entity": "disease",
+     "name": "congenital myasthenic syndrome",
+     "category": [
+      "musculoskeletal or connective tissue disease",
+      "genetic, familial or congenital disease",
+      "disorder of visual system",
+      "nervous system disorder"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "CMS",
+         "Congenital Myasthenic Syndromes",
+         "myasthenic syndrome, congenital"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "congenital MG",
+         "congenital myasthenia",
+         "erb-Goldflam syndrome",
+         "myasthenia gravis congenital",
+         "myasthenia gravis pseudoparalytica"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    },
+    {
+     "id": "MONDO_0018866",
+     "entity": "disease",
+     "name": "Aicardi-Goutieres syndrome",
+     "category": [
+      "nervous system disorder",
+      "genetic, familial or congenital disease",
+      "musculoskeletal or connective tissue disease",
+      "immune system disorder"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "Aicardi Goutieres syndrome",
+         "Aicardi-Gouti\u00e8res Syndrome",
+         "Cree encephalitis",
+         "encephalopathy with basal ganglia calcification",
+         "encephalopathy with intracranial calcification and chronic lymphocytosis of cerebrospinal fluid"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "AGS",
+         "encephalopathy, familial infantile, with calcification of basal ganglia and chronic cerebrospinal fluid lymphocytosis",
+         "pseudotoxoplasmosis syndrome"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

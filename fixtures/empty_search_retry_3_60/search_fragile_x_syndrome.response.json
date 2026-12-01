@@ -1,0 +1,51 @@
+{
+ "data": {
+  "search": {
+   "total": 1,
+   "hits": [
+    {
+     "id": "MONDO_0010383",
+     "entity": "disease",
+     "name": "fragile X syndrome",
+     "category": [
+      "genetic, familial or congenital disease"
+     ],
+     "object": {
+      "synonyms": [
+       {
+        "relation": "hasExactSynonym",
+        "terms": [
+         "FRAXA syndrome",
+         "FXS",
+         "FraX syndrome",
+         "Fragile X syndrome, X-linked dominant",
+         "Martin-Bell syndrome",
+         "fragile X intellectual disability syndrome",
+         "fragile X syndrome",
+         "marker X syndrome"
+        ]
+       },
+       {
+        "relation": "hasRelatedSynonym",
+        "terms": [
+         "X-linked mental retardation and macroorchidism",
+         "fra(X) syndrome",
+         "fragile 10 mental retardation syndrome",
+         "mental retardation, X-linked, associated with Marxq28"
+        ]
+       },
+       {
+        "relation": "hasNarrowSynonym",
+        "terms": []
+       },
+       {
+        "relation": "hasBroadSynonym",
+        "terms": []
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
