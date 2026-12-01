@@ -143,6 +143,8 @@ def test_each_file_ends_with_the_new_entries_all_dated_25_nov(name):
         entries = entries[:-2]
         # Ticket 3.49 (desk batch A) added one more at the very end: ezogabine, EU.
         entries = entries[:-1]
+    if name == "left_out.json":
+        entries = entries[:-2]  # ticket 3.54 added metformin L1 and L2 at the end, dated 2026-12-01
     bare = lambda entry: {k: v for k, v in entry.items() if k != "label"}
     assert [bare(entry) for entry in entries[-len(new):]] == [bare(entry) for entry in new]
     assert all(entry["date"] == THE_DAY for entry in new)
