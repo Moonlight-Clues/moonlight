@@ -17,6 +17,8 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LENGTH = 12
+# Ticket 3.50. The published audit (the Zenodo DOI address in the README).
+PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"
 
 
 def served_files(root: pathlib.Path) -> list:

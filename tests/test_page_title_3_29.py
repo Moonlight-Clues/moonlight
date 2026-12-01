@@ -154,7 +154,8 @@ def test_a_link_with_a_tab_still_uses_the_disease_name(client):
 def test_an_unknown_id_uses_the_home_page_text(client):
     page = client.get("/", params={"disease": UNKNOWN_ID}).text
     assert_home(page)
-    assert UNKNOWN_ID not in page
+    # Ticket 3.50: the canonical <link> carries the id of the address asked for; nothing else may.
+    assert UNKNOWN_ID not in re.sub(r'<link rel="canonical" href="[^"]*">', "", page)
 
 
 def test_an_unknown_id_is_not_written_into_the_page(client):

@@ -8,6 +8,7 @@
 <title>Moonlight</title>
 <meta name="description" content="What open research records about the medicine for any disease, with the official label beside each one.">
 <meta property="og:title" content="Moonlight">
+<link rel="canonical" href="/">  <!-- ticket 3.50: the server writes this request's own address -->
 <meta property="og:description" content="What open research records about the medicine for any disease, with the official label beside each one.">
 <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -804,6 +805,7 @@ body.registering>:not(.register){display:none!important}
   <div class="footer-note">Moonlight · Research exploration only · Not clinical findings · Data from Open Targets and ClinicalTrials.gov · <a href="/corrections">Corrections</a></div>
   <div class="build-line" id="build-line"></div>
   <div class="trials-checked-line" id="trials-checked-line" hidden></div>
+  <div class="build-line" id="release-line" hidden></div>  <!-- ticket 3.50 (W35): shown on a disease page, when /api/version sends the release -->
 </div></footer>
 
 <!-- The register: a plain view of the same results, for paper (ticket 5.1).
@@ -1009,10 +1011,21 @@ body.registering>:not(.register){display:none!important}
 
   const didYouMean = byId("did-you-mean"), suggestions = byId("suggestions");
 
+  /* Ticket 3.50 (W35). The Open Targets release from /api/version; "" until it is known. The footer line
+     shows only while a disease page is showing. */
+  let openTargetsRelease = "";
+  function paintRelease() {
+    const line = byId("release-line");
+    const onDisease = !byId("results").hidden;
+    line.textContent = openTargetsRelease && onDisease ? "Data: Open Targets release " + openTargetsRelease : "";
+    line.hidden = !line.textContent;
+  }
+
   /* Take away the last disease's results, so they can never sit under
      words they do not belong to. */
   function clearResults() {
     byId("results").hidden = true;
+    paintRelease();
     byId("found").hidden = true;
     byId("problem").hidden = true;
     byId("loading").hidden = true;
@@ -1169,6 +1182,9 @@ body.registering>:not(.register){display:none!important}
     drawHeading(data.disease, alsoCalled);
     selectTab(namedTab || FIRST_TAB);
     byId("found").hidden = false;
+    paintRelease();
+    // A fresh server may not have known its release when the page opened; it does now.
+    if (!openTargetsRelease) readVersion();
     if (namedTab) placeTabBarAtTop();
   }
 
@@ -2564,10 +2580,28 @@ body.registering>:not(.register){display:none!important}
 
   /* Ticket 3.21. The footer's build line, filled from /api/version after load.
      If the call fails the line stays empty: no error text. */
-  fetch("/api/version").then(r => r.ok ? r.json() : null).then(v => {
+  /* Ticket 3.50. The same answer carries the address of the published audit and the Open Targets release.
+     The "Paper" link is built here after "Corrections", the way the EU register link is (ticket 3.41): no
+     address is written in this file. The release line (W35) shows on a disease page only, and only when a
+     release came; the home page shows nothing new. */
+  function readVersion() {
+  return fetch("/api/version").then(r => r.ok ? r.json() : null).then(v => {
     if (v && typeof v.fingerprint === "string" && /^[0-9a-f]{12}$/.test(v.fingerprint))
       byId("build-line").textContent = "Build " + v.fingerprint;
+    if (v && typeof v.paper_url === "string" && v.paper_url && !byId("paper-link")) {
+      const paper = document.createElement("a");
+      paper.id = "paper-link";
+      paper.href = v.paper_url;
+      paper.target = "_blank";
+      paper.rel = "noopener noreferrer";
+      paper.textContent = "Paper";
+      document.querySelector(".footer-note").append(" · ", paper);
+    }
+    if (v && typeof v.release === "string" && /^[0-9]{2}\.[0-9]{2}$/.test(v.release)) openTargetsRelease = v.release;
+    paintRelease();
   }).catch(() => {});
+  }
+  readVersion();
 
   /* ---- the guide, "How to use Moonlight" ---- */
 
