@@ -89,8 +89,9 @@ def card(page, tab, medicine_id):
 def test_approvals_json_ends_with_the_imatinib_entry_and_keeps_the_older_imatinib_entry():
     entries = load(LISTS / "approvals.json")
     # Ticket 2.64 appends one entry at the very end.
-    assert entries[-1] == IMATINIB_ENTRY
-    older = [e for e in entries[:-1] if e["medicine_id"] == IMATINIB]
+    # Ticket 3.49 (desk batch A) adds two after it: sarilumab and secukinumab on PMR.
+    assert entries[-3] == IMATINIB_ENTRY
+    older = [e for e in entries[:-3] if e["medicine_id"] == IMATINIB]
     assert [(e["disease_id"], e.get("limited")) for e in older] == [("MONDO_0016586", True)]
     pairs = [(e["medicine_id"], e["disease_id"]) for e in entries]
     assert len(pairs) == len(set(pairs))

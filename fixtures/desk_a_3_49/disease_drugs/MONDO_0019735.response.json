@@ -1,0 +1,593 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0019735",
+   "drugAndClinicalCandidates": {
+    "count": 22,
+    "rows": [
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL1743068",
+       "name": "SECUKINUMAB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05767034",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06331312",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01364389",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06130540",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL1201581",
+       "name": "INFLIXIMAB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01423591",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL1237022",
+       "name": "TOCILIZUMAB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02908217",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03263715",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01396317",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01713842",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02888496",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL1201576",
+       "name": "RITUXIMAB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05533125",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05533164",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL1201823",
+       "name": "ABATACEPT",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03632187",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL1201834",
+       "name": "CANAKINUMAB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01364389",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "UNKNOWN",
+      "drug": {
+       "id": "CHEMBL650",
+       "name": "METHYLPREDNISOLONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03760562",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL635",
+       "name": "PREDNISONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01821040",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06172361",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT00836810",
+        "clinicalStage": "PHASE_2_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01364389",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02702778",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03760562",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "UNKNOWN",
+      "drug": {
+       "id": "CHEMBL5095398",
+       "name": "IVARMACITINIB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": [
+        {
+         "id": "CHEMBL5095399",
+         "name": "IVARMACITINIB SULFATE",
+         "drugWarnings": []
+        }
+       ]
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT07266168",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL2108738",
+       "name": "NIVOLUMAB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03656627",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL221959",
+       "name": "TOFACITINIB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": [
+        {
+         "id": "CHEMBL2103743",
+         "name": "TOFACITINIB CITRATE",
+         "drugWarnings": [
+          {
+           "warningType": "Black Box Warning"
+          },
+          {
+           "warningType": "Black Box Warning"
+          },
+          {
+           "warningType": "Black Box Warning"
+          }
+         ]
+        }
+       ]
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06172361",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT04799262",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL1200574",
+       "name": "SODIUM CHLORIDE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT00524381",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL5314652",
+       "name": "ADALIMUMAB FOSIMDESONIDE",
+       "maximumClinicalStage": "PHASE_2",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT04972968",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "UNKNOWN",
+      "drug": {
+       "id": "CHEMBL1200384",
+       "name": "BETAMETHASONE DIPROPIONATE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT00982332",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL1743071",
+       "name": "SIRUKUMAB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02899026",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL1201438",
+       "name": "ALDESLEUKIN",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT04062006",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL960",
+       "name": "LEFLUNOMIDE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03576794",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL131",
+       "name": "PREDNISOLONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03576794",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT00836810",
+        "clinicalStage": "PHASE_2_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05436652",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06281236",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03760562",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL2108730",
+       "name": "SARILUMAB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03600818",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL5314513",
+       "name": "CLOFUTRIBEN",
+       "maximumClinicalStage": "PHASE_2",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05436652",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06281236",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL1201572",
+       "name": "ETANERCEPT",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT00524381",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL2105759",
+       "name": "BARICITINIB",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT07279688",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT04027101",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

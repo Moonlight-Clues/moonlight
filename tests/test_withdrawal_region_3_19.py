@@ -107,8 +107,9 @@ def test_the_real_file_has_no_region_and_does_not_change():
     # tolazamide and tolbutamide, each "US": tests/test_region_withdrawals_2_59.py.
     assert all("region" not in e for e in entries[:3])
     assert all(w.region is None for w in engine.withdrawals_by_hand()[:3])
-    assert [e.get("region") for e in entries[3:]] == ["US", "US"]
-    assert [w.region for w in engine.withdrawals_by_hand()[3:]] == ["US", "US"]
+    # Ticket 3.49 (desk batch A) appends ezogabine on Behcet disease, "EU".
+    assert [e.get("region") for e in entries[3:]] == ["US", "US", "EU"]
+    assert [w.region for w in engine.withdrawals_by_hand()[3:]] == ["US", "US", "EU"]
 
 
 @pytest.mark.parametrize("region", ["us", "Eu", "UK", "", None, 1, ["US"], "US "])

@@ -1,0 +1,644 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0007972",
+   "drugAndClinicalCandidates": {
+    "count": 23,
+    "rows": [
+     {
+      "maxClinicalStage": "APPROVAL",
+      "drug": {
+       "id": "CHEMBL657",
+       "name": "DIPHENHYDRAMINE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": [
+        {
+         "id": "CHEMBL1201089",
+         "name": "DIPHENHYDRAMINE CITRATE",
+         "drugWarnings": []
+        },
+        {
+         "id": "CHEMBL1620",
+         "name": "DIPHENHYDRAMINE HYDROCHLORIDE",
+         "drugWarnings": []
+        }
+       ]
+      },
+      "clinicalReports": [
+       {
+        "url": "https://ttd.idrblab.cn/data/drug/details/D01FGR",
+        "clinicalStage": "APPROVAL",
+        "source": "TTD"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL1200762",
+       "name": "BETAMETHASONE SODIUM PHOSPHATE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": {
+        "id": "CHEMBL1201207",
+        "name": "BETAMETHASONE PHOSPHORIC ACID",
+        "drugWarnings": []
+       },
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL1201570",
+       "name": "ANAKINRA",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03587701",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL1364144",
+       "name": "METHYLPREDNISOLONE ACETATE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2_3",
+      "drug": {
+       "id": "CHEMBL1200660",
+       "name": "ISOSORBIDE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06765993",
+        "clinicalStage": "PHASE_2_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL894",
+       "name": "BUPROPION",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": [
+        {
+         "id": "CHEMBL1201735",
+         "name": "BUPROPION HYDROBROMIDE",
+         "drugWarnings": [
+          {
+           "warningType": "Black Box Warning"
+          }
+         ]
+        },
+        {
+         "id": "CHEMBL1698",
+         "name": "BUPROPION HYDROCHLORIDE",
+         "drugWarnings": [
+          {
+           "warningType": "Black Box Warning"
+          },
+          {
+           "warningType": "Black Box Warning"
+          }
+         ]
+        }
+       ]
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05420350",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL880",
+       "name": "FAMCICLOVIR",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01526408",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL131",
+       "name": "PREDNISOLONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL1504",
+       "name": "TRIAMCINOLONE ACETONIDE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL24441",
+       "name": "BETAHISTINE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": [
+        {
+         "id": "CHEMBL1446813",
+         "name": "BETAHISTINE HYDROCHLORIDE",
+         "drugWarnings": []
+        }
+       ]
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06544434",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06001593",
+        "clinicalStage": "PHASE_1_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2_3",
+      "drug": {
+       "id": "CHEMBL1201066",
+       "name": "VENLAFAXINE HYDROCHLORIDE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": {
+        "id": "CHEMBL637",
+        "name": "VENLAFAXINE",
+        "drugWarnings": [
+         {
+          "warningType": "Black Box Warning"
+         },
+         {
+          "warningType": "Black Box Warning"
+         },
+         {
+          "warningType": "Black Box Warning"
+         },
+         {
+          "warningType": "Black Box Warning"
+         },
+         {
+          "warningType": "Black Box Warning"
+         }
+        ]
+       },
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT04218123",
+        "clinicalStage": "PHASE_2_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL650",
+       "name": "METHYLPREDNISOLONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05851508",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT00802529",
+        "clinicalStage": "PHASE_2_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL632",
+       "name": "BETAMETHASONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL1200384",
+       "name": "BETAMETHASONE DIPROPIONATE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL1051",
+       "name": "LATANOPROST",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01973114",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL1451",
+       "name": "TRIAMCINOLONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL1200878",
+       "name": "TRIAMCINOLONE HEXACETONIDE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2_3",
+      "drug": {
+       "id": "CHEMBL1200380",
+       "name": "ACYCLOVIR SODIUM",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": {
+        "id": "CHEMBL184",
+        "name": "ACYCLOVIR",
+        "drugWarnings": []
+       },
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01729767",
+        "clinicalStage": "PHASE_2_3",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2",
+      "drug": {
+       "id": "CHEMBL741",
+       "name": "LAMOTRIGINE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02158585",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05420350",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_2_3",
+      "drug": {
+       "id": "CHEMBL6067485",
+       "name": "GENTAMICIN",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        },
+        {
+         "warningType": "Black Box Warning"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": [
+        {
+         "id": "CHEMBL6067484",
+         "name": "GENTAMICIN SULFATE",
+         "drugWarnings": [
+          {
+           "warningType": "Black Box Warning"
+          },
+          {
+           "warningType": "Black Box Warning"
+          },
+          {
+           "warningType": "Black Box Warning"
+          },
+          {
+           "warningType": "Black Box Warning"
+          }
+         ]
+        }
+       ]
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT00802529",
+        "clinicalStage": "PHASE_2_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05355610",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06143462",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL384467",
+       "name": "DEXAMETHASONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02612337",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02706730",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02717442",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02768662",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03664674",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01412177",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02265393",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02740387",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT05355610",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_1",
+      "drug": {
+       "id": "CHEMBL635",
+       "name": "PREDNISONE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01084525",
+        "clinicalStage": "PHASE_1",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     },
+     {
+      "maxClinicalStage": "PHASE_3",
+      "drug": {
+       "id": "CHEMBL51085",
+       "name": "EBSELEN",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT04677972",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT06859788",
+        "clinicalStage": "PHASE_3",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://ttd.idrblab.cn/data/drug/details/D0J6GJ",
+        "clinicalStage": "PHASE_2",
+        "source": "TTD"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT03325790",
+        "clinicalStage": "PHASE_2",
+        "source": "ClinicalTrials.gov"
+       },
+       {
+        "url": "https://clinicaltrials.gov/study/NCT02603081",
+        "clinicalStage": "PHASE_1_2",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

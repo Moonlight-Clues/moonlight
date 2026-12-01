@@ -75,7 +75,7 @@ def test_the_file_holds_the_one_entry():
     # third and last entry; tests/test_aducanumab_2_57.py holds it.
     found = without_correction_id(json.loads(FILE.read_text(encoding="utf-8")))
     assert found[0] == ENTRY
-    assert len(found) == 5  # ticket 2.59 adds two
+    assert len(found) == 5 + 1  # ticket 2.59 adds two; ticket 3.49 (desk batch A) adds one
     assert engine.withdrawals_by_hand()[0] == engine.HandWithdrawal(
         ROCTAVIAN, HAEMOPHILIA_A, BIOMARIN)
 

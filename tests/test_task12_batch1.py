@@ -78,7 +78,7 @@ def test_each_file_ends_with_the_new_entries(name):
     entries = load(LISTS / name)
     if name == "corrections.json":
         # Ticket 2.58 (25N-16) added six entries after these, dated 2026-11-26.
-        entries = entries[:-6 - len(RED_ROWS)]  # ticket 2.62 added RED_ROWS after those
+        entries = entries[:-6 - len(RED_ROWS) - 2]  # ticket 2.62 added RED_ROWS after those; ticket 3.49 two more
     if name == "limits.json":
         entries = entries[:len(entries) - len(LIMIT_ROWS)]  # ticket 2.62 added LIMIT_ROWS after these
     if name == "confirmed.json":

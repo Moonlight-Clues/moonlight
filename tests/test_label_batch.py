@@ -314,7 +314,7 @@ def test_part_b_label_is_saved_and_the_readme_line_quotes_it(entry):
 
 def test_the_corrections_file_holds_the_old_24_then_the_fourteen_new_ones():
     entries = load(CORRECTIONS_FILE)
-    assert len(entries) == 122 + len(RED_ROWS)  # Ticket 2.62 adds RED_ROWS at the end. Ticket 2.58: ipratropium on asthma deleted (25N-13), six type 2 diabetes entries added, dated 2026-11-26 (25N-16); Ticket 3.10 (MAIN 4, 25 Nov, Q14): mannitol's red entry on asthma deleted; ticket 2.56, signed rule Q22 (and Q3, Q13 for the other lists): five more, dated 2026-11-25; Ticket 2.55, signed answers Q10 and Q22: dicumarol, sodium phenylbutyrate; ticket 2.54, signed answers Q22 and 10b: simvastatin, misoprostol; ticket 2.52 added seven; ticket 2.47 added Obizur; ticket 2.40 added one after these: prasterone; ticket 2.45, 62 more
+    assert len(entries) == 122 + len(RED_ROWS) + 2  # Ticket 3.49 (desk batch A) adds two at the end. Ticket 2.62 adds RED_ROWS at the end. Ticket 2.58: ipratropium on asthma deleted (25N-13), six type 2 diabetes entries added, dated 2026-11-26 (25N-16); Ticket 3.10 (MAIN 4, 25 Nov, Q14): mannitol's red entry on asthma deleted; ticket 2.56, signed rule Q22 (and Q3, Q13 for the other lists): five more, dated 2026-11-25; Ticket 2.55, signed answers Q10 and Q22: dicumarol, sodium phenylbutyrate; ticket 2.54, signed answers Q22 and 10b: simvastatin, misoprostol; ticket 2.52 added seven; ticket 2.47 added Obizur; ticket 2.40 added one after these: prasterone; ticket 2.45, 62 more
     assert [{k: v for k, v in entry.items() if k != "label"} for entry in entries[24:38]] == NEW_CORRECTIONS
     assert [entry["date"] for entry in entries[:24]] == sorted(
         entry["date"] for entry in entries[:24])
@@ -400,7 +400,7 @@ def test_the_approvals_file_holds_the_first_fifteen_then_the_six_new_ones():
     # Ticket 2.39 marked valbenazine (entry 8) "limited".
     assert load(APPROVALS_FILE)[:21] == third_batch.as_written_now(FIRST_FIFTEEN) + PART_B
     from test_list_fixes_2_64 import APPROVALS_ROWS  # ticket 2.64
-    assert len(load(APPROVALS_FILE)) == 31 + len(APPROVAL_ROWS) + len(APPROVALS_ROWS)  # ticket 2.63 (D2) added APPROVAL_ROWS. Ticket 2.54, signed answers Q2 and Q13: hydrocortisone, primidone; 2.34b added avatrombopag after these, 2.46 seven more; ticket 2.64 one more (imatinib)
+    assert len(load(APPROVALS_FILE)) == 31 + len(APPROVAL_ROWS) + len(APPROVALS_ROWS) + 2  # ticket 3.49 (desk batch A) adds two at the end; ticket 2.63 (D2) added APPROVAL_ROWS. Ticket 2.54, signed answers Q2 and Q13: hydrocortisone, primidone; 2.34b added avatrombopag after these, 2.46 seven more; ticket 2.64 one more (imatinib)
 
 
 def test_two_new_entries_are_limited_and_four_are_not():

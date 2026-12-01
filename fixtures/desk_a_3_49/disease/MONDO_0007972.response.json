@@ -1,0 +1,30 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0007972",
+   "name": "Meniere disease",
+   "description": "A disease of the inner ear (labyrinth) that is characterized by fluctuating sensorineural hearing loss; tinnitus; episodic vertigo; and aural fullness. It is the most common form of endolymphatic hydrops.",
+   "synonyms": [
+    {
+     "relation": "hasExactSynonym",
+     "terms": [
+      "Meniere disease",
+      "Meniere's disease"
+     ]
+    },
+    {
+     "relation": "hasRelatedSynonym",
+     "terms": []
+    },
+    {
+     "relation": "hasNarrowSynonym",
+     "terms": []
+    },
+    {
+     "relation": "hasBroadSynonym",
+     "terms": []
+    }
+   ]
+  }
+ }
+}

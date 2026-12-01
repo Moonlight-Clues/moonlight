@@ -31,5 +31,7 @@
   {"id": "C-150", "medicine_id": "CHEMBL389621", "name": "Hydrocortisone", "disease_id": "MONDO_0015129", "date": "2026-11-25", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9ce19944-dd88-4a7b-84ca-b07f4ec23bad"},
   {"id": "C-151", "medicine_id": "CHEMBL856", "name": "Primidone", "disease_id": "MONDO_0003233", "date": "2026-11-25", "label": "https://www.medicines.org.uk/emc/product/2940/smpc"},
   {"id": "C-215", "medicine_id": "CHEMBL4297760", "name": "Givosiran", "disease_id": "MONDO_0008294", "date": "2026-11-26", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=167e663c-11e1-497b-a3fc-951d65d58eaa"},
-  {"id": "C-216", "medicine_id": "CHEMBL941", "name": "Imatinib", "disease_id": "MONDO_0020511", "date": "2026-11-26", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=211ef2da-2868-4a77-8055-1cb2cd78e24b", "limited": true}
+  {"id": "C-216", "medicine_id": "CHEMBL941", "name": "Imatinib", "disease_id": "MONDO_0020511", "date": "2026-11-26", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=211ef2da-2868-4a77-8055-1cb2cd78e24b", "limited": true},
+  {"id": "C-288", "medicine_id": "CHEMBL2108730", "name": "Sarilumab", "disease_id": "MONDO_0019735", "date": "2026-11-30", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=827bc01c-d379-4266-a18c-c7f904b76af3"},
+  {"id": "C-289", "medicine_id": "CHEMBL1743068", "name": "Secukinumab", "disease_id": "MONDO_0019735", "date": "2026-11-30", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77c4b13e-7df3-42d4-81db-3d0cddb7f67a"}
 ]

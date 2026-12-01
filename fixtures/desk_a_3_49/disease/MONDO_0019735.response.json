@@ -1,0 +1,30 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0019735",
+   "name": "polymyalgia rheumatica",
+   "description": "A syndrome characterized by pain, stiffness, and tenderness of the proximal muscle groups including the shoulder, pelvic girdle and the neck. There is no muscle atrophy and muscle biopsies do not reveal pathologic changes. Additional signs and symptoms include low grade fever, fatigue and depression.",
+   "synonyms": [
+    {
+     "relation": "hasExactSynonym",
+     "terms": [
+      "polymyalgia rheumatica",
+      "rhizomelic pseudopolyarthritis"
+     ]
+    },
+    {
+     "relation": "hasRelatedSynonym",
+     "terms": []
+    },
+    {
+     "relation": "hasNarrowSynonym",
+     "terms": []
+    },
+    {
+     "relation": "hasBroadSynonym",
+     "terms": []
+    }
+   ]
+  }
+ }
+}
