@@ -1,0 +1,35 @@
+# Ticket 3.67. After every push to main: wait for the live site to show this
+# commit's build, then run five live checks. The job's pass or fail is the
+# check on the commit; its last line is the one-line summary.
+#
+# The site address is the repository variable SITE_URL (Settings > Secrets and
+# variables > Actions > Variables), e.g. https://www.example.org. Changing the
+# domain means changing that variable, not this file or the script.
+name: check-deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push makes an older build never appear, so only the latest is checked.
+concurrency:
+  group: check-deploy
+  cancel-in-progress: true
+
+jobs:
+  check-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31"
+      - name: Check the deploy
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 scripts/check_deploy.py
