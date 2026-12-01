@@ -194,6 +194,10 @@ h3{font-size:20px;line-height:1.2;margin:0}
 .lid-safety{display:flex;gap:8px;align-items:flex-start;background:#203448;color:#F4F0E9;border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.45;margin:10px 0 0}
 .lid-safety svg{flex:none;margin-top:1px}
 .cluebox-body{padding:0 14px 14px}
+.cluelink{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);color:var(--navy);text-decoration:none;font-size:14px}
+.cluelink:first-child{border-top:0}
+.cluelink .meta{display:block;font-size:12px;color:var(--muted)}
+.cluelink .go{font-size:12px;font-weight:700;color:#287D7C;white-space:nowrap}
 .browser-only{font-size:11px;color:var(--muted);margin:8px 0 0}
 
 /* live clue card, unchanged apart from the links */
@@ -390,6 +394,7 @@ body.notes .note{display:block}
         <p style="margin:0;font-weight:700" data-w="boxed">The United States label has a boxed warning, the strongest kind of warning, according to the database.</p>
         <p class="fine" style="margin:6px 0 0"><span data-w="harm-kinds">Kinds of harm recorded:</span> metabolic toxicity, cardiotoxicity, respiratory toxicity, vascular toxicity.</p>
         <p class="fine" style="margin:6px 0 0"><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=009797a6-5b91-42aa-ac9f-f0d2d0675624" data-w="read-warning">Read the warning on the official label</a></p>
+        <aside class="note"><b>Note for Kashish.</b> Not decided yet: how boxed warnings are shown. These three lines (W71 to W73) wait for your answer. See open item O1.</aside>
       </div>
       <div class="row">
         <p style="margin:0;font-weight:700" data-w="no-withdrawal-alone">No withdrawal of <var data-k="name">metformin</var> on its own is recorded.</p>
@@ -410,24 +415,15 @@ body.notes .note{display:block}
         <span class="lid-safety"><svg width="16" height="16"><use href="#i-shield"/></svg><span data-live>For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.</span></span>
       </summary>
       <div class="cluebox-body">
-        <p class="section-desc" data-w="clues-medicine-desc">Diseases linked to a protein this medicine acts on, with no approval or trial of it recorded for them. Connections worth reading about, never treatments.</p>
-        <article class="card">
-          <h3><svg class="g"><use href="#g-disease"/></svg><a href="#">Leber hereditary optic neuropathy</a></h3>
-          <p class="card-subhead" data-live>Research pathway</p>
-          <div class="path"><a class="path-node" href="#">Metformin</a><span class="path-arrow">→</span><a class="path-node protein-node" href="#">MT-ND1</a><span class="path-arrow">→</span><a class="path-node" href="#">Leber hereditary optic neuropathy</a></div>
-          <div class="protein-row"><a href="#"><b>MT-ND1</b></a><span class="protein-facts"><span class="direction"><svg><use href="#i-down"/></svg>Down</span><span class="score">75 / 100 points</span></span></div>
-          <div class="protein-row"><a href="#"><b>MT-ND5</b></a><span class="protein-facts"><span class="direction"><svg><use href="#i-down"/></svg>Down</span><span class="score">75 / 100 points</span></span></div>
-          <div class="protein-row"><a href="#"><b>MT-ND6</b></a><span class="protein-facts"><span class="direction"><svg><use href="#i-down"/></svg>Down</span><span class="score">74 / 100 points</span></span></div>
-          <p class="ev"><b data-live>Linked to this disease by:</b> inherited gene changes, found together in research papers.</p>
-          <p class="points-line" data-live>Points: how strongly research data links this protein to the disease, out of 100. Not how well the medicine works.</p>
-          <p class="direction-note" data-live>The data does not say which direction this disease needs.</p>
-          <p class="ending" data-live>But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.</p>
-          <div class="card-foot"><a href="#" data-live>Source record</a></div>
-        </article>
-        <p class="fine muted" style="margin:12px 0 0">+ Leigh syndrome (NDUFS4, MT-ND5, MT-ND3)</p>
+        <p class="section-desc" data-w="clues-medicine-desc">Diseases whose own page lists <var data-k="name">metformin</var> as a new clue. Connections worth reading about, never treatments.</p>
+        <div class="panel">
+          <a class="cluelink" href="#"><span><svg class="g"><use href="#g-disease"/></svg><b>Leber hereditary optic neuropathy</b><span class="meta" data-w="clue-through">through <var data-k="proteins">MT-ND1, MT-ND5, MT-ND6</var></span></span><span class="go" data-w="clue-read">Read this clue on its page →</span></a>
+          <a class="cluelink" href="#"><span><svg class="g"><use href="#g-disease"/></svg><b>Leigh syndrome</b><span class="meta">through NDUFS4, MT-ND5, MT-ND3</span></span><span class="go">Read this clue on its page →</span></a>
+        </div>
+        <p class="ending">But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.</p>
       </div>
     </details>
-    <aside class="note"><b>Note for Kashish.</b> This box is real: today Metformin is a new clue on the live Leber hereditary optic neuropathy and Leigh syndrome pages. Moonlight's own disease pages decide what is a clue, so the medicine page only gathers them. A looser rule (any linked disease at 50 points or more) would give 48 diseases, and most are named "complex I deficiency". Metformin turns complex I down. See question Q4 in PAGE_DESIGN.md.</aside>
+    <aside class="note"><b>Note for Kashish.</b> Decided (Q4): the medicine page only gathers clues, and each one is a link to its disease page, where the full card is. Today Metformin is a new clue on the live Leber hereditary optic neuropathy and Leigh syndrome pages. The catch is said once, under the list.</aside>
       </section>
 </main>
 </div>
@@ -463,14 +459,13 @@ body.notes .note{display:block}
   <p class="sub"><span data-w="full-name">Full name:</span> epidermal growth factor receptor</p>
   <p class="lead" data-w="class-kinase"><var data-k="symbol">EGFR</var> is a kinase: a protein that puts a small chemical tag on other proteins, like flipping a switch.</p>
   <figure class="figure" id="p-shape" style="margin-inline:0">
-    <img src="img/pdb_7syd_egfr.png" alt="A ribbon drawing of the outer part of EGFR, from structure 7SYD">
+    <img src="img/alphafold_egfr.png" alt="A line drawing of the whole of EGFR's predicted shape">
     <figcaption>
       <h2 style="font-size:19px;margin:0 0 6px" data-w="h-shape">Its shape</h2>
-      <span data-w="shape-pdb">The shape of <var data-k="symbol">EGFR</var>, from structure <var data-k="id">7SYD</var> in the Protein Data Bank.</span>
-      <span data-w="shape-part">A structure often shows only part of a protein.</span>
-      <p class="credit" data-w="credit-pdbe">Picture: PDBe, EMBL-EBI.</p>
+      <span data-w="shape-alphafold">A computer prediction of the shape of <var data-k="symbol">EGFR</var>, from the AlphaFold database. It was not measured in a lab.</span>
+      <p class="credit" data-w="credit-alphafold">Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.</p>
       <button class="btn3d"><svg width="16" height="16"><use href="#i-cube"/></svg><span data-w="see-3d">See it in 3D</span></button>
-      <p class="loads" data-w="loads-ebi">The 3D viewer loads from EBI, the European Bioinformatics Institute, only when you tap. Nothing loads before that.</p>
+      <p class="loads" data-w="loads-ebi">The 3D viewer loads only when you tap. Nothing loads before that.</p>
     </figcaption>
   </figure>
   <p class="fn" style="margin:14px 0 0"><span class="muted" data-w="in-uniprot-words">In UniProt's words:</span> Receptor tyrosine kinase binding ligands of the EGF family and activating several signaling cascades to convert extracellular cues into appropriate cellular responses.</p>
@@ -486,7 +481,7 @@ body.notes .note{display:block}
     <a class="tile" href="#p-diseases"><span class="num">5,860</span><span class="lab" data-w="tile-diseases-linked">diseases linked to it</span></a>
     <a class="tile" href="#p-medicines"><span class="num">23</span><span class="lab" data-w="tile-approved-acting">approved medicines act on it</span></a>
     <a class="tile" href="#p-medicines"><span class="num">49</span><span class="lab" data-w="tile-trial-acting">more act on it, approved for nothing</span></a>
-    <a class="tile" href="#p-diseases"><span class="num">85</span><span class="lab" data-w="tile-strongest">points, its strongest link</span></a>
+    <a class="tile" href="#p-diseases"><span class="num">93</span><span class="lab" data-w="tile-strongest">points, its strongest link</span></a>
   </div>
   <nav class="toc inline"><p class="toc-label">On this page</p><ul>
     <li><a href="#p-diseases">Diseases linked to it</a></li>
@@ -499,16 +494,16 @@ body.notes .note{display:block}
     <h2 data-w="h-diseases-linked">Diseases linked to it</h2>
     <p class="section-desc" data-w="strongest-first">Strongest link first. Showing <var data-k="k">6</var> of <var data-k="n">5,860</var>. Source: Open Targets.</p>
     <div class="panel">
-      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">non-small cell lung carcinoma</a></span><span class="score">85 / 100 points</span></div><div class="bar"><i style="width:85%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, a body process the gene is part of.</p></div>
-      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">lung adenocarcinoma</a></span><span class="score">77 / 100 points</span></div><div class="bar"><i style="width:77%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, a body process the gene is part of.</p></div>
-      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">cancer</a></span><span class="score">74 / 100 points</span></div><div class="bar"><i style="width:74%"></i></div><p class="ev"><b>Linked to this disease by:</b> a body process the gene is part of, found together in research papers.</p></div>
-      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">head and neck squamous cell carcinoma</a></span><span class="score">73 / 100 points</span></div><div class="bar"><i style="width:73%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, a body process the gene is part of, found together in research papers.</p></div>
-      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">lung cancer</a></span><span class="score">72 / 100 points</span></div><div class="bar"><i style="width:72%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, found together in research papers.</p></div>
-      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">breast cancer</a></span><span class="score">68 / 100 points</span></div><div class="bar"><i style="width:68%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, found together in research papers.</p></div>
+      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">cancer</a></span><span class="score">93 / 100 points</span></div><div class="bar"><i style="width:93%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, studies in animals.</p></div>
+      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">neoplasm</a></span><span class="score">93 / 100 points</span></div><div class="bar"><i style="width:93%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, studies in animals.</p></div>
+      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">lung cancer</a></span><span class="score">90 / 100 points</span></div><div class="bar"><i style="width:90%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, a body process the gene is part of.</p></div>
+      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">non-small cell lung carcinoma</a></span><span class="score">89 / 100 points</span></div><div class="bar"><i style="width:89%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, a body process the gene is part of.</p></div>
+      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">lung carcinoma</a></span><span class="score">89 / 100 points</span></div><div class="bar"><i style="width:89%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, a body process the gene is part of.</p></div>
+      <div class="srow"><div class="stop"><span><svg class="g"><use href="#g-disease"/></svg><a href="#">lung adenocarcinoma</a></span><span class="score">82 / 100 points</span></div><div class="bar"><i style="width:82%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, gene changes found in tumours, a body process the gene is part of.</p></div>
     </div>
     <p class="points-line" data-w="points-protein">Points: how strongly research data links this protein to the disease, out of 100. Not how well any medicine works.</p>
     <button class="show-all" data-w="show-more-diseases">Show more diseases</button>
-    <aside class="note"><b>Note for Kashish.</b> The same link can get two different scores. Asked from the protein's side, EGFR and glioblastoma get 66 points. Asked from the disease's side, as the glioblastoma page does, they get 69. The family must show one number. See question Q5.</aside>
+    <aside class="note"><b>Note for Kashish.</b> Decided (Q5): every number here is the one the disease's own page shows (glioblastoma: 69, not 66). Read that way, wide groups like "cancer" and "neoplasm" come first. See open item O2 in PAGE_DESIGN.md.</aside>
   </section>
 
   <section class="section" id="p-medicines">
@@ -725,10 +720,10 @@ body.notes .note{display:block}
   <p class="sub">Full name: SRY-box transcription factor 17</p>
   <p class="lead" data-w="class-tf"><var data-k="symbol">SOX17</var> is a transcription factor: a protein that switches genes on or off.</p>
   <figure class="figure" style="margin-inline:0">
-    <img src="img/pdb_4a3n_sox17.png" alt="A ribbon drawing of part of SOX17, from structure 4A3N">
-    <figcaption><h2 style="font-size:19px;margin:0 0 6px">Its shape</h2>The shape of SOX17, from structure 4A3N in the Protein Data Bank. A structure often shows only part of a protein.<p class="credit">Picture: PDBe, EMBL-EBI.</p>
+    <img src="img/alphafold_sox17.png" alt="A line drawing of the whole of SOX17's predicted shape">
+    <figcaption><h2 style="font-size:19px;margin:0 0 6px">Its shape</h2>A computer prediction of the shape of SOX17, from the AlphaFold database. It was not measured in a lab.<p class="credit">Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.</p>
       <button class="btn3d"><svg width="16" height="16"><use href="#i-cube"/></svg>See it in 3D</button>
-      <p class="loads">The 3D viewer loads from EBI, the European Bioinformatics Institute, only when you tap. Nothing loads before that.</p></figcaption>
+      <p class="loads">The 3D viewer loads only when you tap. Nothing loads before that.</p></figcaption>
   </figure>
   <p class="fn" style="margin:14px 0 0"><span class="muted">In UniProt's words:</span> Acts as a transcription regulator that binds target promoter DNA.</p>
   <p class="credit">Written by UniProt, read through Open Targets. CC BY 4.0.</p>
@@ -737,16 +732,16 @@ body.notes .note{display:block}
     <a class="tile"><span class="num">664</span><span class="lab">diseases linked to it</span></a>
     <a class="tile"><span class="num">0</span><span class="lab">approved medicines act on it</span></a>
     <a class="tile"><span class="num">0</span><span class="lab">more act on it, approved for nothing</span></a>
-    <a class="tile"><span class="num">64</span><span class="lab">points, its strongest link</span></a>
+    <a class="tile"><span class="num">75</span><span class="lab">points, its strongest link</span></a>
   </div>
   <section class="section"><h2>Diseases linked to it</h2>
     <p class="section-desc">Strongest link first. Showing 5 of 664. Source: Open Targets.</p>
     <div class="panel">
-      <div class="srow"><div class="stop"><a href="#">familial vesicoureteral reflux</a><span class="score">64 / 100 points</span></div><div class="bar"><i style="width:64%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes.</p></div>
+      <div class="srow"><div class="stop"><a href="#">hereditary disease</a><span class="score">75 / 100 points</span></div><div class="bar"><i style="width:75%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, studies in animals.</p></div>
+      <div class="srow"><div class="stop"><a href="#">vesicoureteral reflux</a><span class="score">72 / 100 points</span></div><div class="bar"><i style="width:72%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes.</p></div>
+      <div class="srow"><div class="stop"><a href="#">familial vesicoureteral reflux</a><span class="score">71 / 100 points</span></div><div class="bar"><i style="width:71%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes.</p></div>
+      <div class="srow"><div class="stop"><a href="#">pulmonary arterial hypertension</a><span class="score">63 / 100 points</span></div><div class="bar"><i style="width:63%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, found together in research papers.</p></div>
       <div class="srow"><div class="stop"><a href="#">vesicoureteral reflux 3</a><span class="score">59 / 100 points</span></div><div class="bar"><i style="width:59%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes.</p></div>
-      <div class="srow"><div class="stop"><a href="#">pulmonary arterial hypertension</a><span class="score">48 / 100 points</span></div><div class="bar"><i style="width:48%"></i></div><p class="ev"><b>Linked to this disease by:</b> inherited gene changes, found together in research papers.</p></div>
-      <div class="srow"><div class="stop"><a href="#">heritable pulmonary arterial hypertension</a><span class="score">47 / 100 points</span></div><div class="bar"><i style="width:47%"></i></div></div>
-      <div class="srow"><div class="stop"><a href="#">endometrial cancer</a><span class="score">39 / 100 points</span></div><div class="bar"><i style="width:39%"></i></div><p class="ev"><b>Linked to this disease by:</b> gene changes found in tumours, found together in research papers.</p></div>
     </div>
     <p class="points-line">Points: how strongly research data links this protein to the disease, out of 100. Not how well any medicine works.</p>
   </section>
@@ -755,7 +750,7 @@ body.notes .note{display:block}
   <section class="section"><h2>Why this matters</h2>
     <p class="lead">Medicines work by acting on proteins. When a protein is linked to a disease, a medicine that acts on it may be worth reading about for that disease. Being linked does not mean a medicine helps.</p>
     <div class="empty" data-w="no-clues-protein">With no medicine that acts on <var data-k="symbol">SOX17</var>, it gives no new clues.</div></section>
-  <aside class="note"><b>Note for Kashish.</b> Real data. SOX17 is linked to pulmonary arterial hypertension (48 points) but no medicine acts on it. The heritable PAH row has no "Linked by" line because no kind of evidence reaches your cut-off of 50 out of 100, the same rule as on clue cards.</aside>
+  <aside class="note"><b>Note for Kashish.</b> Real data. SOX17 is linked to pulmonary arterial hypertension (63 points, the number the PAH page uses) but no medicine acts on it, so the page has no clues.</aside>
 </main></div>
 <footer class="site-footer"><div class="wrap"><div class="footer-row">Found something wrong or have any feedback? Contact hello@moonlightclues.com</div></div></footer>
 </div>
@@ -815,7 +810,7 @@ body.notes .note{display:block}
     </ul>
   </div></div>
   <a class="search-again" href="#" data-w="search-again">Search for a disease</a>
-  <aside class="note"><b>Note for Kashish.</b> Real data. SPEM3's two links are to abnormal sperm morphology (1 point) and infertility (0 points), both from papers only. AlphaFold has a predicted shape for it, but a picture alone is not a fact, so it does not keep the page listed. The page sends a "noindex" note to search engines and is left out of the sitemap.</aside>
+  <aside class="note"><b>Note for Kashish.</b> Real data. SPEM3's two links are to abnormal sperm morphology (1 point) and infertility (0 points), both from papers only. AlphaFold has a predicted shape for it, but a picture alone is not a fact, so it does not make the page listed. Decided (Q6): this is the "kept but unlisted" level. The page sends "noindex" and is left out of the sitemap.</aside>
 </main></div>
 <footer class="site-footer"><div class="wrap"><div class="footer-row">Found something wrong or have any feedback? Contact hello@moonlightclues.com</div></div></footer>
 </div>
@@ -838,7 +833,21 @@ body.notes .note{display:block}
   </div></div>
   <p class="fine muted" style="margin:12px 0 0">Talk to your doctor before changing any medicine.</p>
   <a class="search-again" href="#">Search for a disease</a>
-  <aside class="note"><b>Note for Kashish.</b> Real data. This one is a choice for you (question Q6): it has one true link, DAND5 at 38 points, from inherited gene changes. Under rule B (recommended) a page needs an approval, a trial, a medicine that acts on a protein, or a written description to be listed. Under rule A any fact at all is enough, and this page would be listed.</aside>
+  <aside class="note"><b>Note for Kashish.</b> Real data. Decided (Q6): "kept but unlisted". It has one true link, DAND5 at 38 points, so the page stays for people, but it is not listed, because it has no approval, trial, medicine acting on a protein, or written description.</aside>
+</main></div>
+<footer class="site-footer"><div class="wrap"><div class="footer-row">Found something wrong or have any feedback? Contact hello@moonlightclues.com</div></div></footer>
+</div>
+
+<div class="page" id="medicine-withdrawn">
+<header class="site-header"><div class="wrap"><div class="brandline"><a class="wordmark" href="#">Moonlight</a><span class="brand-dot"></span></div><p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p></div></header>
+<div class="safety"><div class="wrap safety-inner"><svg width="18" height="18"><use href="#i-shield"/></svg><span>For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.</span></div></div>
+<div class="wrap"><nav class="crumbs"><a href="#">Moonlight</a><span class="sep">›</span><a href="#">Medicines</a><span class="sep">›</span><span>Sitaxentan</span></nav>
+<main class="main" style="max-width:760px;margin-inline:auto">
+  <div class="kind"><svg class="g"><use href="#g-medicine"/></svg><span>Medicine</span></div>
+  <h1>Sitaxentan</h1>
+  <p class="wrong-warning" style="color:var(--navy);background:var(--paper);border-color:var(--navy)"><span data-w="withdrawn-line">Withdrawn: <var data-k="where">worldwide</var>, <var data-k="year">2010</var>, according to the database.</span></p>
+  <p class="source" style="margin-top:10px"><span data-w="sources">Sources:</span> <a href="https://www.ema.europa.eu/en/documents/press-release/update-withdrawal-thelin_en.pdf">EMA</a> · <a href="https://healthycanadians.gc.ca/recall-alert-rappel-avis/hc-sc/2010/16113a-eng.php">Health Canada</a> · <a href="https://www.tga.gov.au/alert/thelin-sitaxentan-worldwide-withdrawal">TGA</a> · <a href="https://www.who.int/publications/i/item/9789240014770">WHO</a></p>
+  <aside class="note"><b>Note for Kashish.</b> Decided (Q7): name, where and when, sources, nothing else. Real data: four withdrawal records, all "Worldwide, 2010". No reason, no approvals, no trials, no proteins, no clues, no tiles. The safety line and footer stay, because every page shows them. Proposed level: kept but not listed on search engines (open item O3).</aside>
 </main></div>
 <footer class="site-footer"><div class="wrap"><div class="footer-row">Found something wrong or have any feedback? Contact hello@moonlightclues.com</div></div></footer>
 </div>
@@ -852,7 +861,7 @@ body.notes .note{display:block}
   <h1 style="font-size:28px" data-w="no-medicine-page">Moonlight has no page for this medicine.</h1>
   <p class="lead" data-w="only-approved">Moonlight shows medicines that are approved for at least one disease.</p>
   <a class="search-again" href="#">Search for a disease</a>
-  <aside class="note"><b>Note for Kashish.</b> Real data: sitaxentan. The database records it as withdrawn worldwide in 2010. Your rule says a withdrawn medicine is not shown anywhere, so /medicine/sitaxentan gets this page and a "not found" answer, and nothing about it is listed. The same page answers for a medicine approved for nothing. If you would rather the page said it was withdrawn, that is question Q7.</aside>
+  <aside class="note"><b>Note for Kashish.</b> Decided (Q6, Q8): this is the "no page" level. It answers "not found" with these two lines for a medicine approved for no disease. Real example: Depatuxizumab Mafodotin, one of the 49 medicines that act on EGFR and are approved for nothing.</aside>
 </main></div>
 <footer class="site-footer"><div class="wrap"><div class="footer-row">Found something wrong or have any feedback? Contact hello@moonlightclues.com</div></div></footer>
 </div>
@@ -868,6 +877,7 @@ body.notes .note{display:block}
     <ul>
       <li>Facts only: approvals, trials, links and counts, read from the same data as the page.</li>
       <li>Never a clue, never a medicine named as a clue, never "may help" or "could treat".</li>
+      <li>The same title is the browser tab's title, so the tab names the page's subject.</li>
       <li>The description names its source. Medicine and disease descriptions end with "Not medical advice."</li>
       <li>Each about 155 letters or fewer, so it is not cut.</li>
       <li>A page that is not listed sends no description at all.</li>
@@ -886,9 +896,9 @@ body.notes .note{display:block}
   <div class="snip">
     <p class="url">moonlightclues.com › protein › EGFR</p>
     <p class="t"><span data-w="title-protein"><var data-k="symbol">EGFR</var> protein: linked diseases and medicines</span> | Moonlight</p>
-    <p class="d" data-w="desc-protein"><var data-k="full name">Epidermal growth factor receptor</var>. Linked to <var data-k="n">5,860</var> diseases in Open Targets, most strongly <var data-k="disease">non-small cell lung carcinoma</var>. <var data-k="n">23</var> approved medicines act on it.</p>
+    <p class="d" data-w="desc-protein"><var data-k="full name">Epidermal growth factor receptor</var>. Linked to <var data-k="n">5,860</var> diseases in Open Targets; strongest link: <var data-k="disease">cancer</var>. <var data-k="n">23</var> approved medicines act on it.</p>
   </div>
-  <p class="snip-count">Title 55 letters · description 153 letters</p>
+  <p class="snip-count">Title 55 letters · description 132 letters</p>
 
   <p class="snip-k">Disease page</p>
   <div class="snip">
@@ -907,7 +917,7 @@ body.notes .note{display:block}
   <div class="snip">
     <p class="url">moonlightclues.com › protein › SOX17</p>
     <p class="t">SOX17 protein: linked diseases and medicines | Moonlight</p>
-    <p class="d">SRY-box transcription factor 17. Linked to 664 diseases in Open Targets, most strongly familial vesicoureteral reflux. <span data-w="desc-protein-none">No medicine in the database acts on it.</span></p>
+    <p class="d">SRY-box transcription factor 17. Linked to 664 diseases in Open Targets; strongest link: hereditary disease. <span data-w="desc-protein-none">No medicine in the database acts on it.</span></p>
   </div>
   <div class="snip">
     <p class="url">moonlightclues.com › disease › heritable-pulmonary-arterial-hypertension</p>
@@ -915,8 +925,10 @@ body.notes .note{display:block}
     <p class="d"><span data-w="desc-disease-none">No medicine approved for this exact name. <var data-k="n">14</var> approved for a wider group, <var data-k="n">1</var> in trials</span>, according to Open Targets and ClinicalTrials.gov. Not medical advice.</p>
   </div>
 
-  <p class="snip-k">No data: SPEM3, heterotaxy 13, sitaxentan</p>
-  <div class="rules" style="margin-top:8px">Not listed. These pages send "noindex", are left out of the sitemap, and have no description. A search engine shows nothing for them.</div>
+  <p class="snip-k">Kept but unlisted: SPEM3, heterotaxy 13, sitaxentan (withdrawn). No page: Depatuxizumab Mafodotin</p>
+  <div class="rules" style="margin-top:8px">Nothing is shown. Unlisted pages send "noindex", are left out of the sitemap, and have no description. "No page" answers "not found".</div>
+  <p class="snip-k">Browser tab and visit counter</p>
+  <div class="rules" style="margin-top:8px">The browser tab shows the same title, so it names the page's subject: "Metformin: approvals, trials and proteins | Moonlight". The visit counter is told only the page kind (/medicine, /protein or /disease), never the name.</div>
 </div>
 </div>
 
@@ -930,16 +942,12 @@ body.notes .note{display:block}
   <p data-w="type-enzyme">Enzyme: a protein medicine that speeds up one chemical change in the body.</p>
   <p data-w="type-cell">Cell: a medicine made of living cells.</p>
   <p data-w="type-gene">Gene: a medicine that carries a gene into the body's cells.</p>
-  <p data-w="type-unknown">The database does not say what kind of medicine this is.</p>
   <p data-w="class-enzyme"><var data-k="symbol">X</var> is an enzyme: a protein that speeds up one chemical change in the body.</p>
   <p data-w="class-gpcr"><var data-k="symbol">X</var> is a receptor on the outside of cells: it catches a message and passes it inside.</p>
   <p data-w="class-ion-channel"><var data-k="symbol">X</var> is an ion channel: a gate in the cell's skin that lets charged particles in or out.</p>
   <p data-w="class-transporter"><var data-k="symbol">X</var> is a transporter: a protein that carries things in or out of cells.</p>
   <p data-w="class-nuclear-receptor"><var data-k="symbol">X</var> is a nuclear receptor: a protein that catches a message inside the cell and switches genes on or off.</p>
-  <p data-w="class-none"><var data-k="symbol">X</var> is a protein. The database does not say what kind.</p>
-  <p data-w="shape-alphafold">A computer prediction of the shape of <var data-k="symbol">X</var>, from the AlphaFold database. It was not measured in a lab.</p>
-  <p data-w="credit-alphafold">Picture: AlphaFold DB, EMBL-EBI.</p>
-  <p data-w="loading-3d">Loading the 3D viewer from EBI…</p>
+  <p data-w="loading-3d">Loading the 3D viewer…</p>
   <p data-w="failed-3d">The 3D viewer could not load. The picture above still shows the shape.</p>
   <p data-w="corrections-shared">This medicine has a hand correction on the <var data-k="disease">X</var> page. It is shown here too.</p>
 </div>
@@ -949,18 +957,24 @@ body.notes .note{display:block}
   const q = new URLSearchParams(location.search);
   const id = q.get("p") || "medicine";
   (document.getElementById(id) || document.getElementById("medicine")).classList.add("on");
+  const TITLES = {medicine: "Metformin: approvals, trials and proteins | Moonlight", protein: "EGFR protein: linked diseases and medicines | Moonlight",
+    disease: "Pulmonary arterial hypertension: approved medicines and trials | Moonlight"};
+  if (TITLES[id]) document.title = TITLES[id];
   if (q.get("n") === "1") document.body.classList.add("numbers");
   if (q.get("notes") === "1") document.body.classList.add("notes");
   if (q.get("open") === "1") document.querySelectorAll(".cluebox,.machine-pieces").forEach(d => d.open = true);
-  // Words: one number per key, in the order the keys first appear in this file.
+  // Words. W40 to W159 keep the numbers of the first proposal (1 Dec), even where a line was
+  // revised or retired, so a number never moves. New words get W160 onwards, in file order.
+  const FIXED = {"crumb-medicines":40,"toc":41,"h-approved":42,"h-trials":43,"h-acts-on":44,"h-warnings":45,"toc-clues":46,"kind-medicine":47,"med-what":48,"type-small-molecule":49,"how-we-know":50,"corrections-n":51,"tile-approved-for":52,"tile-trials-for":53,"tile-acts-on":54,"tile-warnings":55,"approved-desc":56,"n-labels":57,"no-year":58,"record-dated":59,"combo-only":60,"combo-rule":61,"wider-of":62,"n-label-one":63,"year-note":64,"trials-count":65,"n-trials":66,"show-all-diseases":67,"acts-on-desc":68,"machine":69,"show-pieces":70,"boxed":71,"harm-kinds":72,"read-warning":73,"no-withdrawal-alone":74,"combo-withdrawn":75,"clues-medicine":76,"clues-medicine-desc":77,"crumb-proteins":78,"h-shape":79,"h-diseases-linked":80,"h-medicines-acting":81,"h-why":82,"kind-protein":83,"full-name":84,"class-kinase":85,"shape-pdb":86,"shape-part":87,"credit-pdbe":88,"see-3d":89,"loads-ebi":90,"in-uniprot-words":91,"tile-diseases-linked":92,"tile-approved-acting":93,"tile-trial-acting":94,"tile-strongest":95,"strongest-first":96,"points-protein":97,"show-more-diseases":98,"acting-desc":99,"trial-acting-box":100,"why-text":101,"clues-protein":102,"clues-protein-desc":103,"crumb-diseases":104,"h-proteins-linked":105,"kind-disease":106,"tile-approved-medicines":107,"tile-in-trials-medicines":108,"tile-proteins-linked":109,"open-medicine-page":110,"show-more-proteins":111,"no-year-line":112,"n-trial-one":113,"no-protein-medicine":114,"no-warning":115,"no-warning-label":116,"no-clues-medicine":117,"class-tf":118,"no-medicine-protein":119,"no-clues-protein":120,"tile-wider":121,"unlisted":122,"what-db-has":123,"weak-links":124,"no-medicine-short":125,"no-uniprot":126,"search-again":127,"one-link":128,"no-medicine-disease":129,"no-description":130,"no-medicine-page":131,"only-approved":132,"title-medicine":133,"desc-medicine":134,"title-protein":135,"desc-protein":136,"title-disease":137,"desc-disease":138,"desc-protein-none":139,"desc-disease-none":140,"type-antibody":141,"type-protein":142,"type-adc":143,"type-oligonucleotide":144,"type-enzyme":145,"type-cell":146,"type-gene":147,"type-unknown":148,"class-enzyme":149,"class-gpcr":150,"class-ion-channel":151,"class-transporter":152,"class-nuclear-receptor":153,"class-none":154,"shape-alphafold":155,"credit-alphafold":156,"loading-3d":157,"failed-3d":158,"corrections-shared":159};
   const order = new Map();
+  let next = 160;
   document.querySelectorAll("[data-w]").forEach(el => {
     const key = el.dataset.w;
-    if (!order.has(key)) order.set(key, 40 + order.size);
+    if (!order.has(key)) order.set(key, FIXED[key] || next++);
     el.dataset.wn = "W" + order.get(key);
   });
   // The word list, for PAGE_DESIGN.md (read by docs/page_design/shoot.js).
-  window.wordList = [...order.entries()].map(([key, n]) => {
+  window.wordList = [...order.entries()].sort((a, b) => a[1] - b[1]).map(([key, n]) => {
     const el = document.querySelector(`[data-w="${key}"]`).cloneNode(true);
     el.querySelectorAll("var").forEach(v => v.replaceWith("{" + v.dataset.k + "}"));
     el.querySelectorAll("[data-wn]").forEach(inner => { if (inner !== el) inner.replaceWith(inner.textContent); });

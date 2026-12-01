@@ -1,12 +1,13 @@
 # Ticket D-P: medicine, protein and disease pages as one family
 
-**Status: design proposal. Nothing here is live. Every new line of words is numbered W40 to W159 for Kashish to sign.**
+**Status: design. Kashish decided Q1 to Q9 on 1 Dec 2026, and the mockups now follow those decisions. Nothing here is live. The words W40 to W163 are still proposals, unsigned.**
 
-- Mockups: `docs/page_design/mockup.html`. Open it with `?p=medicine`, `?p=protein`, `?p=disease`, `?p=medicine-little`, `?p=protein-little`, `?p=disease-little`, `?p=medicine-none`, `?p=protein-none`, `?p=disease-none` or `?p=snippets`. Add `&n=1` to see the word numbers, `&notes=1` to see the notes for Kashish, and `&open=1` to open the New clues box.
-- Shots: `docs/page_design/*.png` (list at the end). Remake them with `node docs/page_design/shoot.js`. The same script writes `docs/page_design/words.json`, which is where the word table below comes from.
-- Style: the live site's colours, type, cards, tabs, folded boxes, safety line and footer, copied from `web/index.html`. The new parts are listed in section 2.
+- Mockups: `docs/page_design/mockup.html`. Open it with `?p=` and one of: `medicine`, `protein`, `disease`, `medicine-little`, `protein-little`, `disease-little`, `medicine-withdrawn`, `medicine-none`, `protein-none`, `disease-none`, `snippets`. Add `&n=1` to see the word numbers, `&notes=1` to see the notes for Kashish, and `&open=1` to open the folded boxes.
+- Shots: `docs/page_design/*.png` (list at the end). Remake them with `node docs/page_design/shoot.js`. The same script writes `docs/page_design/words.json`, which the word table in section 10 comes from.
+- Structure pictures: `docs/page_design/draw_alphafold.py` draws them from AlphaFold model files.
+- Style: the live site's colours, type, cards, tabs, folded boxes, safety line and footer, copied from `web/index.html`. The new parts are in section 2.
 
-All data is real. It was read on 1 Dec 2026 from the live site's API (`/api/clues` for pulmonary arterial hypertension, heritable PAH, glioblastoma, Leber hereditary optic neuropathy and Leigh syndrome) and from the Open Targets Platform 26.09 GraphQL API (metformin, Beraprost, sitaxentan, EGFR, SOX17, SPEM3, heterotaxy 13). Field names were checked against the live schema. The structure pictures are PDBe's own images of PDB entries 7SYD and 4A3N.
+All data is real. It was read on 1 Dec 2026 from the live site's API (`/api/clues` for pulmonary arterial hypertension, heritable PAH, glioblastoma, Leber hereditary optic neuropathy and Leigh syndrome) and from the Open Targets Platform 26.09 GraphQL API (metformin, Beraprost, sitaxentan, Depatuxizumab Mafodotin, EGFR, SOX17, SPEM3, heterotaxy 13). Field names were checked against the live schema. The structure pictures were drawn from AlphaFold DB's model files AF-P00533-F1 (EGFR) and AF-Q9H6I2-F1 (SOX17), version 6.
 
 ---
 
@@ -14,10 +15,10 @@ All data is real. It was read on 1 Dec 2026 from the live site's API (`/api/clue
 
 | Rule | How the mockups keep it |
 |---|---|
-| 1. One page per thing, each linking to the other two kinds | `/disease/…`, `/medicine/…`, `/protein/…`. Each kind has a glyph: disease = ringed dot, medicine = capsule, protein = hexagon. The glyph sits in the header and before every link to a page of that kind, so a reader can see where a link goes before tapping it. Every disease, medicine and protein name on every page is a link. |
-| 2. Facts before clues; clues only in the browser | Each page runs: header → facts → New clues last. New clues live in one **dashed** box, always folded, with the safety line printed on its lid (seen before it opens) and the usual catch ending on every card. The server never writes that box. It is not in the page's HTML, title, description, tiles or sitemap. On the disease page the New clues tab is dashed for the same reason. |
-| 3. Every fact shows its source; hand corrections apply everywhere | Every section names its source. Every page has the same "How we know" box (W50) with the data release and check dates, and a count of hand corrections on that page (W51), linking to the live Corrections page. A correction written for a medicine on one disease shows on that disease's page *and* on the medicine's page (W159). Kashish's rules carry over too: the combination-pill rule Q22 is applied on the metformin page (W60, W61). |
-| 4. A page with nothing true to say is not published | Such a page still opens for a person who follows a link, says plainly that it is not listed (W122) and what little the database has, and sends `noindex`. It is also left out of the sitemap. See Q6 for where the line is drawn. |
+| 1. One page per thing, each linking to the other two kinds | `/disease/…`, `/medicine/…`, `/protein/…`. Each kind has a glyph: disease = ringed dot, medicine = capsule, protein = hexagon. The glyph sits in the header and before every link to a page of that kind. Every disease, medicine and protein name on every page is a link. |
+| 2. Facts before clues; clues only in the browser | Each page runs: header → facts → New clues last. New clues live in one **dashed** box, always folded, with the safety line printed on its lid and the catch ending inside. The server never writes that box: it is not in the HTML, the title, the description, the tiles or the sitemap. On the disease page the New clues tab is dashed for the same reason. |
+| 3. Every fact shows its source; hand corrections apply everywhere | Every section names its source. Every page has the same "How we know" box (W50), with the data release, the dates it was checked, and the number of hand corrections on that page (W51). A correction stays tied to its disease row, and every hand list also applies on medicine pages (decision Q9, section 8). |
+| 4. A page with nothing true to say is not published | Three levels (decision Q6): **listed**, **kept but unlisted**, **no page**. See section 6. |
 
 ## 2. The shared parts (the "family")
 
@@ -25,18 +26,22 @@ Top to bottom, the same on all three kinds:
 
 1. Live header and pinned safety line, unchanged.
 2. **Breadcrumb** (new): Moonlight › Diseases / Medicines / Proteins (W104, W40, W78) › name.
-3. **Kind label** with glyph (W106 Disease, W47 Medicine, W83 Protein). This replaces today's "Disease results".
+3. **Kind label** with glyph (W106 Disease, W47 Medicine, W83 Protein). It replaces today's "Disease results".
 4. Name (H1), then "what it is":
    - disease: Open Targets' description, folded as today;
-   - medicine: forms (live words), type (W48 plus one hand-written sentence per type, W49 and W141 to W148), and the live "First approved" line;
-   - protein: full name (W84), one plain sentence (W85, W118, W149 to W154), the structure picture, then UniProt's sentence as sent, with the live credit line.
+   - medicine: forms (live words), type (W48 and one hand-written sentence per type: W49, W141 to W147), and the live "First approved" line;
+   - protein: full name (W84), one plain sentence (W85, W118, W149 to W153), the AlphaFold picture, then UniProt's sentence as sent, with the live credit line.
 5. **How we know** box (W50, W51).
-6. **Fact tiles**: four numbers that jump to their section. They are facts only, never a clue count.
+6. **Fact tiles**: four numbers, each jumping to its section. Facts only, never a clue count.
 7. **On this page** (W41): chips on a phone, a sticky list on the left at 1280 px.
-8. Sections, facts first, New clues last.
+8. Sections: facts first, New clues last.
 9. Live footer.
 
-The "plain sentences" in step 4 are not written by Gemini. They are a short hand-written list, one sentence per kind of medicine (Open Targets' `drugType`) and one per kind of protein (Open Targets' `targetClass`), signed once by Kashish. The page picks the sentence by the database's own label. With no label, it says so (W148, W154).
+The plain sentences in step 4 are written by hand, never by Gemini (decision Q3). There is one per kind of medicine (Open Targets' `drugType`) and one per kind of protein (Open Targets' `targetClass`), chosen by the database's own label. **When the label is missing or has no sentence, the page shows nothing in that place.** (W148 and W154, which used to say "the database does not say", are retired.)
+
+**Browser tab** (decided 1 Dec): the page's `<title>` names its subject, and it is the same as the search-engine title in section 7. For example: "Metformin: approvals, trials and proteins | Moonlight".
+
+**Visit counter** (decided 1 Dec): Umami is told only the page kind: `/medicine`, `/protein` or `/disease`. It never gets the name of the disease, medicine or protein. This matches the 16 Nov rule that it never gets what someone types.
 
 ## 3. The medicine page (metformin)
 
@@ -45,15 +50,16 @@ Shots: `medicine_metformin_390_first.png`, `medicine_metformin_390_full.png`, `m
 | Section | What it shows (real metformin data) | Source |
 |---|---|---|
 | What it is | Forms: Metformin, Metformin Hydrochloride. Small molecule. First approved: 1995 (US), Drugs@FDA. | Open Targets; `approval_years.json` (live) |
-| Where it is approved | One block per disease, one row per country. **type 2 diabetes mellitus**: United States (90 labels, no year in the record, DailyMed), Japan (record dated 2010, PMDA), European Union (only in combination pills, 12 records, shown greyed). **diabetes mellitus**, labelled as a wider group: United States, 1 label. | Open Targets approval reports for the medicine and its salt form |
+| Where it is approved | One block per disease, one row per country. **type 2 diabetes mellitus**: United States (90 labels, no year in the record, DailyMed); Japan (record dated 2010, PMDA); European Union (only in combination pills, 12 records, greyed under rule Q22). **diabetes mellitus**, labelled as a wider group: United States, 1 label. | Open Targets approval reports for the medicine and its salt form |
 | Trials | In trials for 255 diseases. Highest phase first, then most trials: polycystic ovary syndrome (Phase 3, 138 trials), obesity disorder (38), breast cancer (34), gestational diabetes (31), Insulin resistance (30), then "Show all 255 diseases". | Open Targets, ClinicalTrials.gov reports |
 | Proteins it acts on | Mitochondrial complex I: one machine of 50 proteins, counted once, turned Down, with its 50 pieces folded. GPD2, turned Down, with UniProt's sentence. | Open Targets mechanisms |
-| Warnings and withdrawals | US boxed warning, with the four kinds of harm the database records and a link to the label. "No withdrawal of metformin on its own is recorded." Folded: 4 combination pills recorded as withdrawn in the EU (Avandamet, Glubrava, Qtrilmet, Sitagliptin/Metformin hydrochloride Accord). | Open Targets warnings and WITHDRAWAL reports |
-| New clues (folded, browser only) | Leber hereditary optic neuropathy (MT-ND1, MT-ND5, MT-ND6, Down, 75/75/74 points) and Leigh syndrome. These are the two live disease pages where Metformin is a new clue today. | Live `/api/clues` |
+| Warnings and withdrawals | The US boxed warning, with its four kinds of harm and a link to the label (**not decided yet**, open item O1). "No withdrawal of metformin on its own is recorded." Folded: 4 combination pills recorded as withdrawn in the EU. | Open Targets warnings and WITHDRAWAL reports |
+| New clues (folded, browser only) | **Links only** (decision Q4). Each row is a disease whose own page lists Metformin as a new clue, the proteins it goes through, and "Read this clue on its page →" (W160, W161). Today: Leber hereditary optic neuropathy (MT-ND1, MT-ND5, MT-ND6) and Leigh syndrome (NDUFS4, MT-ND5, MT-ND3). The catch ending is said once, under the list. | Live `/api/clues` |
 
-Two design choices to point out:
-- **Years.** A regulator record's year can belong to a later strength or form. Metformin's only Japanese record is dated 2010, and it links to Japan's general list. So the page says "record dated 2010" (W59) and explains it once (W64). It never says "approved in 2010". The live "First approved" line, from the hand-checked list, stays as the one first-approval year.
+How the page reads the data:
+- **Years.** A regulator record's year can belong to a later strength or form. Metformin's only Japanese record is dated 2010 and links to Japan's general list. So the page says "record dated 2010" (W59), explains it once (W64), and never says "approved in 2010". The live "First approved" line, from the hand-checked list, stays as the one first-approval year.
 - **Countries** come from who wrote the record: DailyMed or FDA → United States, EMA → European Union, PMDA → Japan. A second-hand list (TTD, ATC) is not a country. It gets the live "no regulator record" line instead, as on Beraprost.
+- **Clues are gathered, never made here** (Q4). The medicine page makes no clue of its own. A rule from the medicine's side would have given metformin 48, mostly "mitochondrial complex I deficiency" diseases, while metformin turns complex I down.
 
 ## 4. The protein page (EGFR)
 
@@ -61,69 +67,81 @@ Shots: `protein_egfr_390_first.png`, `protein_egfr_390_full.png`, `protein_egfr_
 
 | Section | What it shows (real EGFR data) | Source |
 |---|---|---|
-| What it is | Full name: epidermal growth factor receptor. Plain sentence: "EGFR is a kinase: a protein that puts a small chemical tag on other proteins, like flipping a switch." (Open Targets class "Kinase"). UniProt's own sentence, as cleaned today by `protein.py`. | Open Targets, UniProt through Open Targets |
-| Its shape | A still picture of PDB 7SYD, credited "Picture: PDBe, EMBL-EBI." A **See it in 3D** button, with the line that the viewer loads from EBI only when tapped. | PDB id from Open Targets' own list (385 entries for EGFR); picture from PDBe |
-| Diseases linked to it | 5,860 diseases. Strongest first, with a bar, points and the live "Linked to this disease by" words: non-small cell lung carcinoma 85, lung adenocarcinoma 77, cancer 74, head and neck squamous cell carcinoma 73, lung cancer 72, breast cancer 68. | Open Targets associations |
-| Medicines that act on it | 23 approved medicines, A to Z, each with Down or Unknown (Cetuximab Sarotalocan is a "binding agent", so it shows Unknown, as decided on 12 Nov). The 49 that are approved for no disease are in a folded box. | Open Targets |
-| Why this matters | W101, then the New clues box: Icotinib → EGFR → glioblastoma (69 points, Down), plus 10 more from the live glioblastoma page. | Live `/api/clues` |
+| What it is | Full name: epidermal growth factor receptor. Plain sentence (class "Kinase"). UniProt's own sentence, as cleaned today by `protein.py`. | Open Targets; UniProt through Open Targets |
+| Its shape | **Always AlphaFold** (Q2). A stored still picture of the whole predicted shape, labelled "A computer prediction … It was not measured in a lab." (W155) and credited (W156). **See it in 3D** (W89) and its line (W90): the viewer comes later, loads only on a tap, and its code is hosted by Moonlight (Q1). | AlphaFold DB model AF-P00533-F1 v6 (EMBL-EBI, CC BY 4.0). UniProt id from Open Targets. |
+| Diseases linked to it | 5,860 diseases, strongest first, with the **disease-side number** (Q5): cancer 93, neoplasm 93, lung cancer 90, non-small cell lung carcinoma 89, lung carcinoma 89, lung adenocarcinoma 82. Each has a bar and the live "Linked to this disease by" words. | Open Targets, each disease's own association with EGFR |
+| Medicines that act on it | 23 approved medicines, A to Z, each with Down or Unknown (Cetuximab Sarotalocan is a "binding agent", so Unknown, as decided 12 Nov). The 49 approved for no disease are named in a folded box with no links, because they have no page (Q8). | Open Targets |
+| Why this matters | W101, then the New clues box. The full card for Icotinib → EGFR → glioblastoma (69 points, Down) and 10 more names, all gathered from the live glioblastoma page. | Live `/api/clues` |
 
-The 3D viewer is drawn as a button only. When tapped, it would load the PDBe Molstar viewer from EBI (W157 while it loads, W158 if it fails). Before the tap, nothing is loaded from EBI. The still picture is a copy kept on Moonlight's own server, so the page still loads nothing from outside except Umami (decision of 16 Nov).
+The still picture is drawn once from AlphaFold's model file (`draw_alphafold.py` in the mockup) and stored on Moonlight's server, so the page loads nothing from outside except Umami. "See it in 3D" will use a viewer whose code Moonlight hosts. It loads only after the tap (W157 while it loads, W158 if it fails), and it is built later.
 
 ## 5. The disease page, revisited (pulmonary arterial hypertension)
 
 Shots: `disease_pah_390_first.png`, `disease_pah_390_full.png`, `disease_pah_1280.png`.
 
 The tabs, cards, folded boxes and words stay exactly as they are today. What changes:
-- the shared header: breadcrumb, the kind label "Disease", the How we know box with "Hand corrections on this page: 1" (C-127, Nitric Oxide);
+- the shared header: breadcrumb, the kind label "Disease", and the How we know box with "Hand corrections on this page: 1" (C-127, Nitric Oxide);
 - fact tiles: 13 approved, 79 in trials, 4,549 proteins linked, 85 points as the strongest link;
-- every medicine name links to its medicine page, and every protein chip to its protein page. Each card gets "All about ‹medicine› →" (W110);
-- a new section under the tabs, "Proteins most linked to it" (W105): BMPR2 85, EIF2AK4 81, KCNK3 79, SMAD9 78, ATP13A3 75, CAV1 68, using the same rows as the protein page;
+- every medicine name links to its medicine page, and every protein chip to its protein page; each card gets "All about ‹medicine› →" (W110);
+- a new section under the tabs, "Proteins most linked to it" (W105): BMPR2 85, EIF2AK4 81, KCNK3 79, SMAD9 78, ATP13A3 75, CAV1 68. These are the same numbers the protein pages now show (Q5);
 - the New clues tab is dashed and drawn only in the browser.
 
-## 6. Little or no data
+## 6. The three levels, and little or no data (Q6, Q7, Q8)
 
-| Page | Little data (real) | No data, not listed (real) |
+| Level | When (proposed test) | What happens |
 |---|---|---|
-| Medicine | **Beraprost** (`medicine_beraprost_little_390.png`): approved for PAH with the live Japan line, and for recurrent thrombophlebitis with the live "no regulator record" line. No first-approval year (W112). 4 diseases in Phase 2 trials. No protein (W114), no warning (W115, W116), no New clues box at all (W117). | **Sitaxentan** (`medicine_sitaxentan_none_390.png`): withdrawn worldwide in 2010. By Kashish's rule it is shown nowhere, so `/medicine/sitaxentan` answers "not found" with W131 and W132, and `noindex`. See Q7. |
-| Protein | **SOX17** (`protein_sox17_little_390.png`): picture (PDB 4A3N), 664 linked diseases (PAH 48 points), no medicine (W119), so no clues (W120). | **SPEM3** (`protein_spem3_none_390.png`): no UniProt sentence, no medicine, 2 links from papers only at 1 point and 0 points. Not listed (W122 to W126). |
-| Disease | **Heritable PAH** (`disease_hpah_little_390.png`): 0 approved for this exact name (the live empty words), 14 in the live wider-group box, 1 in trials. A wider-group tile (W121) shows only when the main approved number is 0, so a 0 never stands alone. | **Heterotaxy, visceral, 13, autosomal** (`disease_heterotaxy13_none_390.png`): no description, no medicine, 1 protein (DAND5, 38 points). Not listed under rule B. See Q6. |
+| **Listed** | The page has at least one approval, trial, medicine acting on a protein, or written description (Open Targets' or UniProt's). | Normal page, in the sitemap, with a title and description. |
+| **Kept but unlisted** | The page has some true fact, but none of the above. A withdrawn medicine's short page goes here too (proposed, open item O3). | The page opens for a person who follows a link. It sends `noindex`, is left out of the sitemap, and has no description. |
+| **No page** | Nothing true to show, or a thing Moonlight does not show: a medicine approved for no disease (Q8). | "Not found", with W131 and W132. |
+
+| Page | Little data, listed (real) | Kept but unlisted (real) | No page (real) |
+|---|---|---|---|
+| Medicine | **Beraprost** (`medicine_beraprost_little_390.png`): approved for PAH with the live Japan line, and for recurrent thrombophlebitis with the live "no regulator record" line. No first-approval year (W112). 4 diseases in Phase 2 trials. No protein (W114), no warning (W115, W116), no New clues box (W117). | **Sitaxentan**, withdrawn (`medicine_sitaxentan_withdrawn_390.png`). Decision Q7: name, where and when withdrawn, sources, nothing else. "Withdrawn: worldwide, 2010, according to the database." (W162). Sources: EMA, Health Canada, TGA, WHO (W163). | **Depatuxizumab Mafodotin** (`medicine_depatuxizumab_none_390.png`): acts on EGFR but is approved for no disease. |
+| Protein | **SOX17** (`protein_sox17_little_390.png`): AlphaFold picture, 664 linked diseases (PAH 63 points), no medicine (W119), so no clues (W120). | **SPEM3** (`protein_spem3_none_390.png`): no UniProt sentence, no medicine, 2 links from papers only, at 1 point and 0 points (W122 to W126). | none in the mockups |
+| Disease | **Heritable PAH** (`disease_hpah_little_390.png`): 0 approved for this exact name (the live empty words), 14 in the live wider-group box, 1 in trials. A wider-group tile (W121) shows only when the main approved number is 0. | **Heterotaxy, visceral, 13, autosomal** (`disease_heterotaxy13_none_390.png`): no description, no medicine, 1 protein (DAND5, 38 points). | none in the mockups |
 
 ## 7. What a search engine would show
 
-Shot: `snippets_1280.png`. The title and description are built only from facts that are on the page. They never name a clue.
+Shot: `snippets_1280.png`. The title and description are built only from facts that are on the page, and never name a clue. The same title is the browser tab's title.
 
 | Page | Title | Description |
 |---|---|---|
 | Metformin | Metformin: approvals, trials and proteins \| Moonlight (53) | Metformin is approved for type 2 diabetes mellitus and 1 more disease, and in trials for 255, according to Open Targets. Not medical advice. (140) |
-| EGFR | EGFR protein: linked diseases and medicines \| Moonlight (55) | Epidermal growth factor receptor. Linked to 5,860 diseases in Open Targets, most strongly non-small cell lung carcinoma. 23 approved medicines act on it. (153) |
+| EGFR | EGFR protein: linked diseases and medicines \| Moonlight (55) | Epidermal growth factor receptor. Linked to 5,860 diseases in Open Targets; strongest link: cancer. 23 approved medicines act on it. (132) |
 | PAH | Pulmonary arterial hypertension: approved medicines and trials \| Moonlight (74) | 13 medicines approved for pulmonary arterial hypertension and 79 in trials, according to Open Targets and ClinicalTrials.gov. Not medical advice. (145) |
 
-Numbers in brackets are letters. A long disease name can push the title past about 60 letters, and a search engine may cut it there. The disease name comes first, so the cut never loses it. Pages that are not listed send no description.
+Numbers in brackets are letters. Kept-but-unlisted pages and "no page" answers send no description.
 
-## 8. Questions for Kashish
+## 8. Questions, and Kashish's decisions (1 Dec 2026)
 
-Each question gives the choice the mockup makes first.
+- **Q1. Pictures from outside. DECIDED: yes to a stored still picture. The 3D viewer comes later, loads only on a tap, and its viewer code is hosted by Moonlight.** The mockup now keeps a copy of the picture on Moonlight's server and says "The 3D viewer loads only when you tap." (W90, revised). It no longer says the viewer loads from EBI.
+- **Q2. Which picture. DECIDED: always AlphaFold, labelled as predicted by a computer.** W155 and W156 are now on the screens. The PDB words (W86, W87, W88) are retired, and so are the PDBe pictures.
+- **Q3. Plain sentences. DECIDED: yes to hand-written sentences; show nothing when the label is unknown.** W148 and W154 are retired.
+- **Q4. New clues on medicine and protein pages. DECIDED: gather only; on a medicine page each clue is a link to its disease page.** The metformin box now holds link rows (W160, W161), and W77 is revised. The protein page still gathers whole cards from the disease pages (open item O4).
+- **Q5. One number for one link. DECIDED: the disease-side number everywhere.** The EGFR and SOX17 lists and tiles now use it. Reading it this way puts wide groups first (open item O2).
+- **Q6. Where "nothing true to say" starts. DECIDED: three levels, listed / kept but unlisted / no page.** See section 6. The test for each level there is the design's proposal.
+- **Q7. Withdrawn medicines. DECIDED: a short page with the name, where and when withdrawn, the source, and nothing else.** See the sitaxentan mockup. Its level is open item O3.
+- **Q8. Which medicines get a page. DECIDED: approved medicines only, to start.** Others get "no page", and they are named without links where they appear.
+- **Q9. Hand corrections across pages. DECIDED: corrections stay tied to the disease row, and all hand lists apply on medicine pages.** A red warning shows only on the row of the disease it was written for (W159). Every hand list in `moonlight/` that changes a medicine's card on a disease page changes that disease's row on the medicine page in the same way. For example: `corrections.json`, `approvals.json` (missing approvals), `limits.json`, `withdrawals.json`, `combination_only.json`, `diagnostic.json`, `discontinued.json`, `left_out.json`, `pmda_summaries.json`, `wider_labels.json`, `salt_parents.json` and `approval_years.json`. The build ticket lists the exact files.
+- **Also decided 1 Dec:** the browser title names the page's subject; the visit counter is told only the page kind (section 2).
 
-- **Q1. A third place for pictures.** CLAUDE.md says Moonlight reads facts from two machine sources only: Open Targets and the trials register. A structure picture is not a fact, but it comes from EBI (PDBe or AlphaFold), and the 3D viewer is code from EBI. Proposal: (a) a copy of the still picture is kept on Moonlight's server and credited; (b) the 3D viewer loads from EBI only after a tap, and says so first (W90). This needs your yes, because the 16 Nov decision says Umami is the only thing the page loads from outside. The licences have not been checked yet (see section 10).
-- **Q2. Which picture.** Mockup: a lab-measured PDB structure when Open Targets lists one, picked by PDBe's "best structure" order (7SYD for EGFR, 4A3N for SOX17). Otherwise AlphaFold's predicted shape (W155, W156). Other choice: always AlphaFold. It shows the whole protein and exists for almost every human protein, but it is a prediction.
-- **Q3. Plain sentences.** The kind-of-medicine and kind-of-protein sentences (W49, W85, W118, W141 to W154) are hand-written, picked by the database's own label, and never written by Gemini. Do you want them, or only the database's label word?
-- **Q4. New clues on medicine and protein pages.** Mockup: they only **gather** what the live disease pages already call a new clue (metformin: 2, from the LHON and Leigh syndrome pages). Other choice: a rule from the medicine's side ("any linked disease at 50 points or more"). For metformin that rule gives 48 diseases, and most are named "mitochondrial complex I deficiency", while metformin turns complex I down. Gathering keeps one rule for clues everywhere.
-- **Q5. One number for one link.** Open Targets gives EGFR and glioblastoma **66** points when asked from the protein's side, and **69** when asked from the disease's side, as the live glioblastoma page does. Proposal: every page shows the disease-side number, so a link has the same points everywhere. The EGFR mockup still shows the protein-side numbers, with a note.
-- **Q6. Where "nothing true to say" starts.** Rule A: any fact at all keeps a page listed. Rule B (mockup, recommended): a page is listed only if it has at least one approval, trial, medicine acting on a protein, or written description (Open Targets' or UniProt's). Links alone do not count. Under B, heterotaxy 13 (one link at 38 points) and SPEM3 are not listed. Under A, heterotaxy 13 is listed.
-- **Q7. Withdrawn medicines.** Mockup: no page ("Moonlight has no page for this medicine", W131), following your rule that a withdrawn medicine is not shown anywhere. Other choice: a short unlisted page that says the database records it as withdrawn.
-- **Q8. Which medicines get a page.** Mockup: only medicines approved for at least one disease. The 49 EGFR medicines approved for nothing are named in a folded box with no links. On disease pages they keep their In trials cards as today.
-- **Q9. Hand corrections across pages.** Proposal: a correction stays tied to its disease (decision of 17 Nov). The medicine's page shows the same red warning on that disease's row only, with W159.
+### Still open
+
+- **O1. Boxed warnings: not decided.** The metformin mockup still shows W71 to W73 with a note. They wait for Kashish's decision.
+- **O2. Wide groups at the top.** With disease-side numbers, wide groups come first: EGFR's strongest links are "cancer" and "neoplasm" (93), and SOX17's is "hereditary disease" (75). Should groups on `broad_groups.json` sit lower on protein pages, or stay where they are? Also, the "5,860 diseases" count is the protein-side count. A matching disease-side count has not been worked out.
+- **O3. Level of the withdrawn page.** Proposed: kept but unlisted.
+- **O4. Protein-page clues.** Q4 says how medicine pages show clues. Should protein pages use the same link rows, or keep the gathered cards as now?
 
 ## 9. Words already live (reused, not renumbered)
 
 The safety line; the tagline; "Forms:"; "First approved: {year} ({region})"; "Talk to your doctor before changing any medicine."; the In trials description "A separate research category, not a prediction of effectiveness. Not every trial is listed."; "Being listed is not advice to join a trial. Talk to your doctor first."; Phase labels; "Down" and "Unknown" with their tooltips; "Written by UniProt, read through Open Targets. CC BY 4.0."; "Research pathway"; "Linked to this disease by:" and the six evidence names; the W2 points line on clue cards; "The data does not say which direction this disease needs."; the catch ending; "Source record"; "Tap to open"; the Approved tab words; the empty Approved words; "Approved for a wider group"; the Japan line; the "no regulator record" line; "Also called:"; "Show more"; "Source: Open Targets"; the line under the disease name; "Corrections"; the footer.
 
-## 10. The proposed words
+## 10. The proposed words (all unsigned)
 
-Numbers follow the order in which the words first appear in the mockup file: medicine page, protein page, disease page, little data, no data, snippets, and last the words no screen shows yet. `{…}` marks a part filled from data. "Shown on" says where the number tag appears in the shots.
+**A number never moves.** W40 to W159 keep their numbers from the first proposal. A line whose words changed after the decisions is marked *revised*. A line no longer used is marked *retired*, and its number is not used again. New lines start at W160. `{…}` marks a part filled from data. "Shown on" says where the number tag appears in the shots.
 
-<!-- Generated from docs/page_design/words.json (written by docs/page_design/shoot.js). -->
-| No. | Words (proposed) | Shown on |
+<!-- Generated from docs/page_design/words.json (written by docs/page_design/shoot.js), with the retired lines added. -->
+| No. | Words (proposed, unsigned) | Shown on |
 |---|---|---|
 | W40 | Medicines | Metformin |
 | W41 | On this page | Metformin, EGFR |
@@ -162,7 +180,7 @@ Numbers follow the order in which the words first appear in the mockup file: med
 | W74 | No withdrawal of {name} on its own is recorded. | Metformin |
 | W75 | Combination pills with {name} recorded as withdrawn in the European Union ({n}) | Metformin |
 | W76 | New clues: diseases found through {name}'s proteins ({n}) | Metformin |
-| W77 | Diseases linked to a protein this medicine acts on, with no approval or trial of it recorded for them. Connections worth reading about, never treatments. | Metformin |
+| W77 | Diseases whose own page lists {name} as a new clue. Connections worth reading about, never treatments. *(revised)* | Metformin |
 | W78 | Proteins | EGFR |
 | W79 | Its shape | EGFR |
 | W80 | Diseases linked to it | EGFR |
@@ -171,11 +189,11 @@ Numbers follow the order in which the words first appear in the mockup file: med
 | W83 | Protein | EGFR |
 | W84 | Full name: | EGFR |
 | W85 | {symbol} is a kinase: a protein that puts a small chemical tag on other proteins, like flipping a switch. | EGFR |
-| W86 | The shape of {symbol}, from structure {id} in the Protein Data Bank. | EGFR |
-| W87 | A structure often shows only part of a protein. | EGFR |
-| W88 | Picture: PDBe, EMBL-EBI. | EGFR |
+| W86 | ~~The shape of {symbol}, from structure {id} in the Protein Data Bank.~~ *(retired)* | none |
+| W87 | ~~A structure often shows only part of a protein.~~ *(retired)* | none |
+| W88 | ~~Picture: PDBe, EMBL-EBI.~~ *(retired)* | none |
 | W89 | See it in 3D | EGFR |
-| W90 | The 3D viewer loads from EBI, the European Bioinformatics Institute, only when you tap. Nothing loads before that. | EGFR |
+| W90 | The 3D viewer loads only when you tap. Nothing loads before that. *(revised)* | EGFR |
 | W91 | In UniProt's words: | EGFR |
 | W92 | diseases linked to it | EGFR |
 | W93 | approved medicines act on it | EGFR |
@@ -216,12 +234,12 @@ Numbers follow the order in which the words first appear in the mockup file: med
 | W128 | Linked to {n} protein, DAND5, at {points} points. | Heterotaxy 13 |
 | W129 | No medicine is approved or in trials for it. | Heterotaxy 13 |
 | W130 | No description. | Heterotaxy 13 |
-| W131 | Moonlight has no page for this medicine. | Sitaxentan |
-| W132 | Moonlight shows medicines that are approved for at least one disease. | Sitaxentan |
+| W131 | Moonlight has no page for this medicine. | Depatuxizumab |
+| W132 | Moonlight shows medicines that are approved for at least one disease. | Depatuxizumab |
 | W133 | {name}: approvals, trials and proteins | Snippets |
 | W134 | {name} is approved for {disease} and {n} more disease, and in trials for {n}, according to Open Targets. Not medical advice. | Snippets |
 | W135 | {symbol} protein: linked diseases and medicines | Snippets |
-| W136 | {full name}. Linked to {n} diseases in Open Targets, most strongly {disease}. {n} approved medicines act on it. | Snippets |
+| W136 | {full name}. Linked to {n} diseases in Open Targets; strongest link: {disease}. {n} approved medicines act on it. *(revised)* | Snippets |
 | W137 | {name}: approved medicines and trials | Snippets |
 | W138 | {n} medicines approved for {name} and {n} in trials, according to Open Targets and ClinicalTrials.gov. Not medical advice. | Snippets |
 | W139 | No medicine in the database acts on it. | Snippets |
@@ -233,24 +251,31 @@ Numbers follow the order in which the words first appear in the mockup file: med
 | W145 | Enzyme: a protein medicine that speeds up one chemical change in the body. | Not on a screen yet |
 | W146 | Cell: a medicine made of living cells. | Not on a screen yet |
 | W147 | Gene: a medicine that carries a gene into the body's cells. | Not on a screen yet |
-| W148 | The database does not say what kind of medicine this is. | Not on a screen yet |
+| W148 | ~~The database does not say what kind of medicine this is.~~ *(retired)* | none |
 | W149 | {symbol} is an enzyme: a protein that speeds up one chemical change in the body. | Not on a screen yet |
 | W150 | {symbol} is a receptor on the outside of cells: it catches a message and passes it inside. | Not on a screen yet |
 | W151 | {symbol} is an ion channel: a gate in the cell's skin that lets charged particles in or out. | Not on a screen yet |
 | W152 | {symbol} is a transporter: a protein that carries things in or out of cells. | Not on a screen yet |
 | W153 | {symbol} is a nuclear receptor: a protein that catches a message inside the cell and switches genes on or off. | Not on a screen yet |
-| W154 | {symbol} is a protein. The database does not say what kind. | Not on a screen yet |
-| W155 | A computer prediction of the shape of {symbol}, from the AlphaFold database. It was not measured in a lab. | Not on a screen yet |
-| W156 | Picture: AlphaFold DB, EMBL-EBI. | Not on a screen yet |
-| W157 | Loading the 3D viewer from EBI… | Not on a screen yet |
+| W154 | ~~{symbol} is a protein. The database does not say what kind.~~ *(retired)* | none |
+| W155 | A computer prediction of the shape of {symbol}, from the AlphaFold database. It was not measured in a lab. | EGFR |
+| W156 | Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. *(revised)* | EGFR |
+| W157 | Loading the 3D viewer… *(revised)* | Not on a screen yet |
 | W158 | The 3D viewer could not load. The picture above still shows the shape. | Not on a screen yet |
 | W159 | This medicine has a hand correction on the {disease} page. It is shown here too. | Not on a screen yet |
+| W160 | through {proteins} *(new)* | Metformin |
+| W161 | Read this clue on its page → *(new)* | Metformin |
+| W162 | Withdrawn: {where}, {year}, according to the database. *(new)* | Sitaxentan |
+| W163 | Sources: *(new)* | Sitaxentan |
 
 ## 11. What was not checked
 
-- The licence terms for showing PDBe pictures on another site, and for loading the PDBe Molstar viewer, have not been read. AlphaFold DB is CC BY 4.0, but that was not checked for this ticket.
-- The metformin trial counts are Open Targets' trial reports grouped by disease, not the trials register. The register is approved but not built yet. Some trials are counted under more than one disease.
-- The rule "machine of 50 proteins, counted once" uses Open Targets' single mechanism row for complex I. It was not compared with how `rank.py` groups machine pieces.
+- The licence terms for showing a picture drawn from an AlphaFold model were not read for this ticket. AlphaFold DB says CC BY 4.0, and the credit line says so, but nobody has checked it. No 3D viewer was chosen, so its licence was not checked either.
+- AlphaFold's model files refused this computer's plain download request (403). They downloaded with a browser-like user agent. The real build may need the same.
+- The EGFR and SOX17 lists were re-read from the disease side for the 40 (EGFR) and 15 (SOX17) diseases with the strongest protein-side links. A disease outside those could have a higher disease-side number and be missing from the top of the list.
+- The metformin trial counts are Open Targets' trial reports grouped by disease, not the trials register, which is approved but not built yet.
+- The "machine of 50 proteins, counted once" uses Open Targets' single mechanism row for complex I. It was not compared with how `rank.py` groups machine pieces.
+- The Q9 hand-list list is a list of examples. Which files change a card was not traced through the code.
 - Mobile shots were taken in Chromium at 390 px. No real phone and no screen reader were used.
 - No code, test or live page changed. Nothing here is built.
 
@@ -258,13 +283,12 @@ Numbers follow the order in which the words first appear in the mockup file: med
 
 | File | What |
 |---|---|
-| `medicine_metformin_390_first.png` | Medicine, first phone screen |
-| `medicine_metformin_390_full.png` | Medicine, whole page, numbers and notes on, clues opened |
-| `medicine_metformin_1280.png` | Medicine at 1280 px |
+| `medicine_metformin_390_first.png`, `medicine_metformin_390_full.png`, `medicine_metformin_1280.png` | Medicine |
 | `medicine_beraprost_little_390.png` | Medicine, little data |
-| `medicine_sitaxentan_none_390.png` | Medicine, no page |
+| `medicine_sitaxentan_withdrawn_390.png` | Medicine, withdrawn (kept but unlisted) |
+| `medicine_depatuxizumab_none_390.png` | Medicine, no page |
 | `protein_egfr_390_first.png`, `protein_egfr_390_full.png`, `protein_egfr_1280.png` | Protein |
-| `protein_sox17_little_390.png`, `protein_spem3_none_390.png` | Protein, little and no data |
+| `protein_sox17_little_390.png`, `protein_spem3_none_390.png` | Protein, little data and kept but unlisted |
 | `disease_pah_390_first.png`, `disease_pah_390_full.png`, `disease_pah_1280.png` | Disease |
-| `disease_hpah_little_390.png`, `disease_heterotaxy13_none_390.png` | Disease, little and no data |
-| `snippets_1280.png` | Search result previews |
+| `disease_hpah_little_390.png`, `disease_heterotaxy13_none_390.png` | Disease, little data and kept but unlisted |
+| `snippets_1280.png` | Search result previews, browser tab, visit counter |

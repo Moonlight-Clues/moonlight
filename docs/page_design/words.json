@@ -187,7 +187,7 @@
  {
   "n": "W77",
   "key": "clues-medicine-desc",
-  "text": "Diseases linked to a protein this medicine acts on, with no approval or trial of it recorded for them. Connections worth reading about, never treatments."
+  "text": "Diseases whose own page lists {name} as a new clue. Connections worth reading about, never treatments."
  },
  {
   "n": "W78",
@@ -230,21 +230,6 @@
   "text": "{symbol} is a kinase: a protein that puts a small chemical tag on other proteins, like flipping a switch."
  },
  {
-  "n": "W86",
-  "key": "shape-pdb",
-  "text": "The shape of {symbol}, from structure {id} in the Protein Data Bank."
- },
- {
-  "n": "W87",
-  "key": "shape-part",
-  "text": "A structure often shows only part of a protein."
- },
- {
-  "n": "W88",
-  "key": "credit-pdbe",
-  "text": "Picture: PDBe, EMBL-EBI."
- },
- {
   "n": "W89",
   "key": "see-3d",
   "text": "See it in 3D"
@@ -252,7 +237,7 @@
  {
   "n": "W90",
   "key": "loads-ebi",
-  "text": "The 3D viewer loads from EBI, the European Bioinformatics Institute, only when you tap. Nothing loads before that."
+  "text": "The 3D viewer loads only when you tap. Nothing loads before that."
  },
  {
   "n": "W91",
@@ -482,7 +467,7 @@
  {
   "n": "W136",
   "key": "desc-protein",
-  "text": "{full name}. Linked to {n} diseases in Open Targets, most strongly {disease}. {n} approved medicines act on it."
+  "text": "{full name}. Linked to {n} diseases in Open Targets; strongest link: {disease}. {n} approved medicines act on it."
  },
  {
   "n": "W137",
@@ -540,11 +525,6 @@
   "text": "Gene: a medicine that carries a gene into the body's cells."
  },
  {
-  "n": "W148",
-  "key": "type-unknown",
-  "text": "The database does not say what kind of medicine this is."
- },
- {
   "n": "W149",
   "key": "class-enzyme",
   "text": "{symbol} is an enzyme: a protein that speeds up one chemical change in the body."
@@ -570,11 +550,6 @@
   "text": "{symbol} is a nuclear receptor: a protein that catches a message inside the cell and switches genes on or off."
  },
  {
-  "n": "W154",
-  "key": "class-none",
-  "text": "{symbol} is a protein. The database does not say what kind."
- },
- {
   "n": "W155",
   "key": "shape-alphafold",
   "text": "A computer prediction of the shape of {symbol}, from the AlphaFold database. It was not measured in a lab."
@@ -582,12 +557,12 @@
  {
   "n": "W156",
   "key": "credit-alphafold",
-  "text": "Picture: AlphaFold DB, EMBL-EBI."
+  "text": "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."
  },
  {
   "n": "W157",
   "key": "loading-3d",
-  "text": "Loading the 3D viewer from EBI…"
+  "text": "Loading the 3D viewer…"
  },
  {
   "n": "W158",
@@ -598,5 +573,25 @@
   "n": "W159",
   "key": "corrections-shared",
   "text": "This medicine has a hand correction on the {disease} page. It is shown here too."
+ },
+ {
+  "n": "W160",
+  "key": "clue-through",
+  "text": "through {proteins}"
+ },
+ {
+  "n": "W161",
+  "key": "clue-read",
+  "text": "Read this clue on its page →"
+ },
+ {
+  "n": "W162",
+  "key": "withdrawn-line",
+  "text": "Withdrawn: {where}, {year}, according to the database."
+ },
+ {
+  "n": "W163",
+  "key": "sources",
+  "text": "Sources:"
  }
 ]
