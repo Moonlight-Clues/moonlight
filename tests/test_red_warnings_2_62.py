@@ -196,7 +196,7 @@ def test_each_limit_row_is_in_limits_json_once_with_its_label(row):
 
 
 def test_corrections_json_grew_by_exactly_the_signed_rows():
-    assert len(read(CORRECTIONS_FILE)) == CORRECTIONS_ON_MAIN + len(RED_ROWS)
+    assert len(read(CORRECTIONS_FILE)) == CORRECTIONS_ON_MAIN + len(RED_ROWS) + 2  # ticket 3.49 (desk batch A) adds two
 
 
 def test_limits_json_grew_by_exactly_the_signed_rows():

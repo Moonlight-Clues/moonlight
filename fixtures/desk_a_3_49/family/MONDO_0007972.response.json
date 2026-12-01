@@ -1,0 +1,23 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0007972",
+   "name": "Meniere disease",
+   "parents": [
+    {
+     "id": "MONDO_0037940",
+     "name": "inherited auditory system disease"
+    },
+    {
+     "id": "MONDO_0006744",
+     "name": "endolymphatic hydrops"
+    },
+    {
+     "id": "MONDO_0018751",
+     "name": "hereditary otorhinolaryngologic disease"
+    }
+   ],
+   "children": []
+  }
+ }
+}

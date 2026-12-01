@@ -1,0 +1,49 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0007191",
+   "name": "Behcet disease",
+   "description": "A chronic, relapsing, multisystemic vasculitis characterized by mucocutaneous lesions, as well as articular, vascular, ocular and central nervous system manifestations.",
+   "synonyms": [
+    {
+     "relation": "hasExactSynonym",
+     "terms": [
+      "Bechet syndrome",
+      "Behcet disease",
+      "Behcet syndrome",
+      "Behcet's syndrome",
+      "Beh\u00e7et disease",
+      "Beh\u00e7et syndrome",
+      "Beh\u00e7et's syndrome",
+      "Beh\u00e7et-Adamantiades syndrome",
+      "Morbus Beh\u00e7et's syndrome",
+      "silk road disease",
+      "Adamantiades-Behcet disease",
+      "BEHCET DIS",
+      "Behcet's disease",
+      "Behcets Syndrome",
+      "Behet's syndrome (disorder)",
+      "Triple-Symptom Complex",
+      "triple symptom complex"
+     ]
+    },
+    {
+     "relation": "hasRelatedSynonym",
+     "terms": [
+      "BD",
+      "Beh\u00e7et's disease",
+      "Beh\u00e7et\u2019s disease"
+     ]
+    },
+    {
+     "relation": "hasNarrowSynonym",
+     "terms": []
+    },
+    {
+     "relation": "hasBroadSynonym",
+     "terms": []
+    }
+   ]
+  }
+ }
+}

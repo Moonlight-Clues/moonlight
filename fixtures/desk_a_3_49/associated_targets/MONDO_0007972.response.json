@@ -1,0 +1,510 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0007972",
+   "therapeuticAreas": [
+    {
+     "id": "MONDO_0021205"
+    },
+    {
+     "id": "OTAR_0000018"
+    }
+   ],
+   "associatedTargets": {
+    "count": 778,
+    "rows": [
+     {
+      "score": 0.46320181254701137,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.7619318092894672
+       }
+      ],
+      "target": {
+       "id": "ENSG00000112319",
+       "approvedSymbol": "EYA4",
+       "approvedName": "EYA transcriptional coactivator and phosphatase 4",
+       "functionDescriptions": [
+        "Tyrosine phosphatase that specifically dephosphorylates 'Tyr- 142' of histone H2AX (H2AXY142ph). 'Tyr-142' phosphorylation of histone H2AX plays a central role in DNA repair and acts as a mark that distinguishes between apoptotic and repair responses to genotoxic stress. Promotes efficient DNA repair by dephosphorylating H2AX, promoting the recruitment of DNA repair complexes containing MDC1. Its function as histone phosphatase probably explains its role in transcription regulation during organogenesis. May be involved in development of the eye (By similarity). ."
+       ]
+      }
+     },
+     {
+      "score": 0.4102489744096933,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.0787776991905059
+       },
+       {
+        "id": "animal_model",
+        "score": 0.8070709782974779
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.632724246974385
+       }
+      ],
+      "target": {
+       "id": "ENSG00000137474",
+       "approvedSymbol": "MYO7A",
+       "approvedName": "myosin VIIA",
+       "functionDescriptions": [
+        "Myosins are actin-based motor molecules with ATPase activity. Unconventional myosins serve in intracellular movements. Their highly divergent tails bind to membranous compartments, which are then moved relative to actin filaments. In the retina, plays an important role in the renewal of the outer photoreceptor disks. Plays an important role in the distribution and migration of retinal pigment epithelial (RPE) melanosomes and phagosomes, and in the regulation of opsin transport in retinal photoreceptors. In the inner ear, plays an important role in differentiation, morphogenesis and organization of cochlear hair cell bundles. Involved in hair-cell vesicle trafficking of aminoglycosides, which are known to induce ototoxicity (By similarity). Motor protein that is a part of the functional network formed by USH1C, USH1G, CDH23 and MYO7A that mediates mechanotransduction in cochlear hair cells. Required for normal hearing. {ECO:0000250, ECO:0000269|PubMed:19643958, ECO:0000269|PubMed:21493626, ECO:0000269|PubMed:21687988, ECO:0000269|PubMed:21709241}."
+       ]
+      }
+     },
+     {
+      "score": 0.394952538319514,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.024148362238461615
+       },
+       {
+        "id": "clinical",
+        "score": 0.6484595174523958
+       }
+      ],
+      "target": {
+       "id": "ENSG00000196639",
+       "approvedSymbol": "HRH1",
+       "approvedName": "histamine receptor H1",
+       "functionDescriptions": [
+        "G protein-coupled receptor for histamine, a biogenic amine that functions as an immune modulator and a neurotransmitter (PubMed:33828102, PubMed:8280179). Through the H1 receptor, histamine mediates the contraction of smooth muscles and increases capillary permeability due to contraction of terminal venules. Also mediates neurotransmission in the central nervous system and thereby regulates circadian rhythms, emotional and locomotor activities as well as cognitive functions (By similarity). {ECO:0000250|UniProtKB:P70174, ECO:0000269|PubMed:33828102, ECO:0000269|PubMed:8280179}."
+       ]
+      }
+     },
+     {
+      "score": 0.3942150903860816,
+      "datatypeScores": [
+       {
+        "id": "clinical",
+        "score": 0.6484538897105315
+       }
+      ],
+      "target": {
+       "id": "ENSG00000113580",
+       "approvedSymbol": "NR3C1",
+       "approvedName": "nuclear receptor subfamily 3 group C member 1",
+       "functionDescriptions": [
+        "Receptor for glucocorticoids (GC) (PubMed:27120390, PubMed:37478846). Has a dual mode of action: as a transcription factor that binds to glucocorticoid response elements (GRE), both for nuclear and mitochondrial DNA, and as a modulator of other transcription factors (PubMed:28139699). Affects inflammatory responses, cellular proliferation and differentiation in target tissues. Involved in chromatin remodeling (PubMed:9590696). Plays a role in rapid mRNA degradation by binding to the 5' UTR of target mRNAs and interacting with PNRC2 in a ligand-dependent manner which recruits the RNA helicase UPF1 and the mRNA-decapping enzyme DCP1A, leading to RNA decay (PubMed:25775514). Could act as a coactivator for STAT5-dependent transcription upon growth hormone (GH) stimulation and could reveal an essential role of hepatic GR in the control of body growth (By similarity). {ECO:0000250|UniProtKB:P06537, ECO:0000269|PubMed:25775514, ECO:0000269|PubMed:27120390, ECO:0000269|PubMed:28139699, ECO:0000269|PubMed:37478846, ECO:0000269|PubMed:9590696}.",
+        "[Isoform Alpha]: Has transcriptional activation and repression activity (PubMed:11435610, PubMed:15769988, PubMed:15866175, PubMed:17635946, PubMed:19141540, PubMed:19248771, PubMed:20484466, PubMed:21664385, PubMed:23820903). Mediates glucocorticoid-induced apoptosis (PubMed:23303127). Promotes accurate chromosome segregation during mitosis (PubMed:25847991). May act as a tumor suppressor (PubMed:25847991). May play a negative role in adipogenesis through the regulation of lipolytic and antilipogenic gene expression (By similarity). {ECO:0000250|UniProtKB:P06537, ECO:0000269|PubMed:11435610, ECO:0000269|PubMed:15769988, ECO:0000269|PubMed:15866175, ECO:0000269|PubMed:17635946, ECO:0000269|PubMed:19141540, ECO:0000269|PubMed:19248771, ECO:0000269|PubMed:20484466, ECO:0000269|PubMed:21664385, ECO:0000269|PubMed:23303127, ECO:0000269|PubMed:23820903, ECO:0000269|PubMed:25847991}.",
+        "[Isoform Beta]: Acts as a dominant negative inhibitor of isoform Alpha (PubMed:20484466, PubMed:7769088, PubMed:8621628). Has intrinsic transcriptional activity independent of isoform Alpha when both isoforms are coexpressed (PubMed:19248771, PubMed:26711253). Loses this transcription modulator function on its own (PubMed:20484466). Has no hormone-binding activity (PubMed:8621628). May play a role in controlling glucose metabolism by maintaining insulin sensitivity (By similarity). Reduces hepatic gluconeogenesis through down-regulation of PEPCK in an isoform Alpha-dependent manner (PubMed:26711253). Directly regulates STAT1 expression in isoform Alpha-independent manner (PubMed:26711253). {ECO:0000250|UniProtKB:P06537, ECO:0000269|PubMed:19248771, ECO:0000269|PubMed:20484466, ECO:0000269|PubMed:26711253, ECO:0000269|PubMed:7769088, ECO:0000269|PubMed:8621628}.",
+        "[Isoform Alpha-2]: Has lower transcriptional activation activity than isoform Alpha. Exerts a dominant negative effect on isoform Alpha trans-repression mechanism (PubMed:20484466).",
+        "[Isoform GR-P]: Increases activity of isoform Alpha. .",
+        "[Isoform Alpha-B]: More effective than isoform Alpha in transcriptional activation, but not repression activity. .",
+        "[Isoform 10]: Has transcriptional activation activity. .",
+        "[Isoform Alpha-C1]: Has transcriptional activation activity. .",
+        "[Isoform Alpha-C2]: Has transcriptional activation activity. .",
+        "[Isoform Alpha-C3]: Has highest transcriptional activation activity of all isoforms created by alternative initiation (PubMed:15866175, PubMed:23820903). Has transcriptional repression activity (PubMed:23303127). Mediates glucocorticoid-induced apoptosis (PubMed:23303127, PubMed:23820903). {ECO:0000269|PubMed:15866175, ECO:0000269|PubMed:23303127, ECO:0000269|PubMed:23820903}.",
+        "[Isoform Alpha-D1]: Has transcriptional activation activity. .",
+        "[Isoform Alpha-D2]: Has transcriptional activation activity. .",
+        "[Isoform Alpha-D3]: Has lowest transcriptional activation activity of all isoforms created by alternative initiation (PubMed:15866175, PubMed:23820903). Has transcriptional repression activity (PubMed:23303127). {ECO:0000269|PubMed:15866175, ECO:0000269|PubMed:23303127, ECO:0000269|PubMed:23820903}."
+       ]
+      }
+     },
+     {
+      "score": 0.38467483650250284,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.08797489452681805
+       },
+       {
+        "id": "animal_model",
+        "score": 0.5885479487206257
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.6013785014009306
+       }
+      ],
+      "target": {
+       "id": "ENSG00000188162",
+       "approvedSymbol": "OTOG",
+       "approvedName": "otogelin",
+       "functionDescriptions": [
+        "Glycoprotein specific to acellular membranes of the inner ear. May be required for the anchoring of the otoconial membranes and cupulae to the underlying neuroepithelia in the vestibule. May be involved in the organization and/or stabilization of the fibrillar network that compose the tectorial membrane in the cochlea. May play a role in mechanotransduction processes (By similarity). ."
+       ]
+      }
+     },
+     {
+      "score": 0.3799492072045976,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.021277577916406734
+       },
+       {
+        "id": "animal_model",
+        "score": 0.7164318960881474
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.5886931652605333
+       }
+      ],
+      "target": {
+       "id": "ENSG00000109927",
+       "approvedSymbol": "TECTA",
+       "approvedName": "tectorin alpha",
+       "functionDescriptions": [
+        "One of the major non-collagenous components of the tectorial membrane (By similarity). The tectorial membrane is an extracellular matrix of the inner ear that covers the neuroepithelium of the cochlea and contacts the stereocilia bundles of specialized sensory hair cells. Sound induces movement of these hair cells relative to the tectorial membrane, deflects the stereocilia and leads to fluctuations in hair- cell membrane potential, transducing sound into electrical signals. ."
+       ]
+      }
+     },
+     {
+      "score": 0.35550842110757963,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.04830854535354345
+       },
+       {
+        "id": "animal_model",
+        "score": 0.488290016641654
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.5592963338026914
+       }
+      ],
+      "target": {
+       "id": "ENSG00000035141",
+       "approvedSymbol": "TIMCC",
+       "approvedName": "TIM double twin CX3C motif chaperone",
+       "functionDescriptions": [
+        "Plays a role in proteostasis of the mitochondrion intermembrane space and counteracts aggregation of certain proteins (PubMed:40714634, PubMed:41109133). Required for mitochondrial oxidative phosphorylation (PubMed:40714634). ."
+       ]
+      }
+     },
+     {
+      "score": 0.33377038763463635,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.01823792392834863
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.5481150472417514
+       }
+      ],
+      "target": {
+       "id": "ENSG00000091831",
+       "approvedSymbol": "ESR1",
+       "approvedName": "estrogen receptor 1",
+       "functionDescriptions": [
+        "Nuclear hormone receptor. The steroid hormones and their receptors are involved in the regulation of eukaryotic gene expression and affect cellular proliferation and differentiation in target tissues. Ligand-dependent nuclear transactivation involves either direct homodimer binding to a palindromic estrogen response element (ERE) sequence or association with other DNA-binding transcription factors, such as AP-1/c-Jun, c-Fos, ATF-2, Sp1 and Sp3, to mediate ERE- independent signaling. Ligand binding induces a conformational change allowing subsequent or combinatorial association with multiprotein coactivator complexes through LXXLL motifs of their respective components. Mutual transrepression occurs between the estrogen receptor (ER) and NF-kappa-B in a cell-type specific manner. Decreases NF-kappa- B DNA-binding activity and inhibits NF-kappa-B-mediated transcription from the IL6 promoter and displace RELA/p65 and associated coregulators from the promoter. Recruited to the NF-kappa-B response element of the CCL2 and IL8 promoters and can displace CREBBP. Present with NF-kappa-B components RELA/p65 and NFKB1/p50 on ERE sequences. Can also act synergistically with NF-kappa-B to activate transcription involving respective recruitment adjacent response elements; the function involves CREBBP. Can activate the transcriptional activity of TFF1. Also mediates membrane-initiated estrogen signaling involving various kinase cascades. Essential for MTA1-mediated transcriptional regulation of BRCA1 and BCAS3 (PubMed:17922032). Maintains neuronal survival in response to ischemic reperfusion injury when in the presence of circulating estradiol (17-beta-estradiol/E2) (By similarity). {ECO:0000250|UniProtKB:P06211, ECO:0000269|PubMed:10681512, ECO:0000269|PubMed:10816575, ECO:0000269|PubMed:11477071, ECO:0000269|PubMed:11682626, ECO:0000269|PubMed:14764652, ECO:0000269|PubMed:15078875, ECO:0000269|PubMed:15891768, ECO:0000269|PubMed:16043358, ECO:0000269|PubMed:16617102, ECO:0000269|PubMed:16684779, ECO:0000269|PubMed:17922032, ECO:0000269|PubMed:17932106, ECO:0000269|PubMed:18247370, ECO:0000269|PubMed:19350539, ECO:0000269|PubMed:20074560, ECO:0000269|PubMed:20705611, ECO:0000269|PubMed:21330404, ECO:0000269|PubMed:22083956, ECO:0000269|PubMed:37478846, ECO:0000269|PubMed:7651415, ECO:0000269|PubMed:9328340}.",
+        "[Isoform 3]: Involved in activation of NOS3 and endothelial nitric oxide production (PubMed:21937726). Isoforms lacking one or several functional domains are thought to modulate transcriptional activity by competitive ligand or DNA binding and/or heterodimerization with the full-length receptor (PubMed:10970861). Binds to ERE and inhibits isoform 1 (PubMed:10970861). {ECO:0000269|PubMed:10970861, ECO:0000269|PubMed:21937726}."
+       ]
+      }
+     },
+     {
+      "score": 0.3306363717836192,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.5438717253387901
+       }
+      ],
+      "target": {
+       "id": "ENSG00000068024",
+       "approvedSymbol": "HDAC4",
+       "approvedName": "histone deacetylase 4",
+       "functionDescriptions": [
+        "Responsible for the deacetylation of lysine residues on the N-terminal part of the core histones (H2A, H2B, H3 and H4). Histone deacetylation gives a tag for epigenetic repression and plays an important role in transcriptional regulation, cell cycle progression and developmental events. Histone deacetylases act via the formation of large multiprotein complexes. Involved in muscle maturation via its interaction with the myocyte enhancer factors such as MEF2A, MEF2C and MEF2D. Involved in the MTA1-mediated epigenetic regulation of ESR1 expression in breast cancer. Deacetylates HSPA1A and HSPA1B at 'Lys-77' leading to their preferential binding to co-chaperone STUB1 (PubMed:27708256). {ECO:0000269|PubMed:10523670, ECO:0000269|PubMed:24413532, ECO:0000269|PubMed:27708256}."
+       ]
+      }
+     },
+     {
+      "score": 0.3198671812963971,
+      "datatypeScores": [
+       {
+        "id": "animal_model",
+        "score": 0.796251732721
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.48634463808929684
+       }
+      ],
+      "target": {
+       "id": "ENSG00000107736",
+       "approvedSymbol": "CDH23",
+       "approvedName": "cadherin related 23",
+       "functionDescriptions": [
+        "Cadherins are calcium-dependent cell adhesion proteins. They preferentially interact with themselves in a homophilic manner in connecting cells. CDH23 is required for establishing and/or maintaining the proper organization of the stereocilia bundle of hair cells in the cochlea and the vestibule during late embryonic/early postnatal development. It is part of the functional network formed by USH1C, USH1G, CDH23 and MYO7A that mediates mechanotransduction in cochlear hair cells. Required for normal hearing. {ECO:0000269|PubMed:11138009, ECO:0000269|PubMed:16679490}."
+       ]
+      }
+     },
+     {
+      "score": 0.31420447747143604,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.5168425069199517
+       }
+      ],
+      "target": {
+       "id": "ENSG00000147592",
+       "approvedSymbol": "LACTB2",
+       "approvedName": "lactamase beta 2",
+       "functionDescriptions": [
+        "Endoribonuclease; cleaves preferentially 3' to purine- pyrimidine dinucleotide motifs in single-stranded RNA. The cleavage product contains a free 3' -OH group. Has no activity with double- stranded RNA or DNA. Required for normal mitochondrial function and cell viability. ."
+       ]
+      }
+     },
+     {
+      "score": 0.3128889969774792,
+      "datatypeScores": [
+       {
+        "id": "literature",
+        "score": 0.043970283633920526
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.4377101742803672
+       },
+       {
+        "id": "genetic_literature",
+        "score": 0.3039653988058105
+       }
+      ],
+      "target": {
+       "id": "ENSG00000134769",
+       "approvedSymbol": "DTNA",
+       "approvedName": "dystrobrevin alpha",
+       "functionDescriptions": [
+        "May be involved in the formation and stability of synapses as well as being involved in the clustering of nicotinic acetylcholine receptors."
+       ]
+      }
+     },
+     {
+      "score": 0.30946919328823047,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.5090533240033943
+       }
+      ],
+      "target": {
+       "id": "ENSG00000163092",
+       "approvedSymbol": "XIRP2",
+       "approvedName": "xin actin binding repeat containing 2",
+       "functionDescriptions": [
+        "Protects actin filaments from depolymerization (PubMed:15454575). Required for correct morphology of cell membranes and maturation of intercalated disks of cardiomyocytes via facilitating localization of XIRP1 and CDH2 to the termini of aligned mature cardiomyocytes (By similarity). Thereby required for correct postnatal heart development and growth regulation that is crucial for overall heart morphology and diastolic function (By similarity). Required for normal electrical conduction in the heart including formation of the infranodal ventricular conduction system and normal action potential configuration, as a result of its interaction with the cardiac ion channel components Scn5a/Nav1.5 and Kcna5/Kv1.5 (By similarity). Required for regular actin filament spacing of the paracrystalline array in both inner and outer hair cells of the cochlea, thereby required for maintenance of stereocilia morphology (By similarity). ."
+       ]
+      }
+     },
+     {
+      "score": 0.30669534241202445,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.5044905499391362
+       }
+      ],
+      "target": {
+       "id": "ENSG00000054282",
+       "approvedSymbol": "SDCCAG8",
+       "approvedName": "SHH signaling and ciliogenesis regulator SDCCAG8",
+       "functionDescriptions": [
+        "Plays a role in the establishment of cell polarity and epithelial lumen formation (By similarity). Also plays an essential role in ciliogenesis and subsequent Hedgehog signaling pathway that requires the presence of intact primary cilia for pathway activation. Mechanistically, interacts with and mediates RABEP2 centrosomal localization which is critical for ciliogenesis (PubMed:27224062). ."
+       ]
+      }
+     },
+     {
+      "score": 0.2996606184300199,
+      "datatypeScores": [
+       {
+        "id": "animal_model",
+        "score": 0.36524482320506196
+       },
+       {
+        "id": "genetic_association",
+        "score": 0.4746567219968976
+       }
+      ],
+      "target": {
+       "id": "ENSG00000104313",
+       "approvedSymbol": "EYA1",
+       "approvedName": "EYA transcriptional coactivator and phosphatase 1",
+       "functionDescriptions": [
+        "Functions both as protein phosphatase and as transcriptional coactivator for SIX1, and probably also for SIX2, SIX4 and SIX5 (By similarity). Tyrosine phosphatase that dephosphorylates 'Tyr-142' of histone H2AX (H2AXY142ph) and promotes efficient DNA repair via the recruitment of DNA repair complexes containing MDC1. 'Tyr-142' phosphorylation of histone H2AX plays a central role in DNA repair and acts as a mark that distinguishes between apoptotic and repair responses to genotoxic stress (PubMed:19234442). Its function as histone phosphatase may contribute to its function in transcription regulation during organogenesis (By similarity). Also has phosphatase activity with proteins phosphorylated on Ser and Thr residues (in vitro) (By similarity). Required for normal embryonic development of the craniofacial and trunk skeleton, kidneys and ears (By similarity). Together with SIX1, it plays an important role in hypaxial muscle development; in this it is functionally redundant with EYA2 (By similarity). {ECO:0000250|UniProtKB:P97767, ECO:0000269|PubMed:19234442}."
+       ]
+      }
+     },
+     {
+      "score": 0.2989756792965145,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.49179229029208726
+       }
+      ],
+      "target": {
+       "id": "ENSG00000118733",
+       "approvedSymbol": "OLFM3",
+       "approvedName": "olfactomedin 3",
+       "functionDescriptions": []
+      }
+     },
+     {
+      "score": 0.2945889768816149,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.4845764979154982
+       }
+      ],
+      "target": {
+       "id": "ENSG00000158321",
+       "approvedSymbol": "AUTS2",
+       "approvedName": "activator of transcription and developmental regulator AUTS2",
+       "functionDescriptions": [
+        "Component of a Polycomb group (PcG) multiprotein PRC1-like complex, a complex class required to maintain the transcriptionally repressive state of many genes, including Hox genes, throughout development. PcG PRC1 complex acts via chromatin remodeling and modification of histones; it mediates monoubiquitination of histone H2A 'Lys-119', rendering chromatin heritably changed in its expressibility (PubMed:25519132). The PRC1-like complex that contains PCGF5, RNF2, CSNK2B, RYBP and AUTS2 has decreased histone H2A ubiquitination activity, due to the phosphorylation of RNF2 by CSNK2B (PubMed:25519132). As a consequence, the complex mediates transcriptional activation (PubMed:25519132). In the cytoplasm, plays a role in axon and dendrite elongation and in neuronal migration during embryonic brain development. Promotes reorganization of the actin cytoskeleton, lamellipodia formation and neurite elongation via its interaction with RAC guanine nucleotide exchange factors, which then leads to the activation of RAC1 (By similarity). ."
+       ]
+      }
+     },
+     {
+      "score": 0.29413307140405803,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.4838265680232342
+       }
+      ],
+      "target": {
+       "id": "ENSG00000189320",
+       "approvedSymbol": "FAM180A",
+       "approvedName": "family with sequence similarity 180 member A",
+       "functionDescriptions": []
+      }
+     },
+     {
+      "score": 0.28005749644403694,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.46067331601606526
+       }
+      ],
+      "target": {
+       "id": "ENSG00000083067",
+       "approvedSymbol": "TRPM3",
+       "approvedName": "transient receptor potential cation channel subfamily M member 3",
+       "functionDescriptions": [
+        "Constitutively active, non-selective divalent cation- conducting channel that is permeable to Ca(2+), Mn(2+), and Mg(2+), with a high permeability for Ca(2+). However, can be enhanced by increasing temperature and by ligands, including the endogenous neurosteroid pregnenolone sulfate and sphingosine-1 and suppressed by intracellular Mg(2+) (PubMed:12672799, PubMed:12672827, PubMed:32343227). Implicated in a variety of cellular processes, including insulin/peptide secretion, vascular constriction and dilation, noxious heat sensing, inflammatory and spontaneous pain sensitivity. In neurons of the dorsal root ganglia, functions as thermosensitive channel for the detection of noxious heat and spontaneous pain. Suggested to function as an ionotropic steroid receptor in beta-cell, indeed pregnenolone sulfate leads to Ca(2+) influx and enhanced insulin secretion. Mediates Zn(2+) uptake into the lumen of pancreatic beta cell secretory granules, thereby regulating insulin secretion (By similarity). Forms heteromultimeric ion channels with TRPM1 which are permeable for Ca(2+) and Zn(2+) ions (PubMed:21278253). Exists as multiple splice variants which differ significantly in their biophysical properties (By similarity). {ECO:0000250|UniProtKB:J9SQF3, ECO:0000269|PubMed:12672799, ECO:0000269|PubMed:12672827, ECO:0000269|PubMed:21278253, ECO:0000269|PubMed:32343227}."
+       ]
+      }
+     },
+     {
+      "score": 0.2790314668040985,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.4589855751679796
+       }
+      ],
+      "target": {
+       "id": "ENSG00000178177",
+       "approvedSymbol": "LCORL",
+       "approvedName": "ligand dependent nuclear receptor corepressor like",
+       "functionDescriptions": [
+        "May act as transcription activator that binds DNA elements with the sequence 5'-CCCTATCGATCGATCTCTACCT-3'. May play a role in spermatogenesis (By similarity). ."
+       ]
+      }
+     },
+     {
+      "score": 0.27739077101899823,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.45628675518460965
+       }
+      ],
+      "target": {
+       "id": "ENSG00000111728",
+       "approvedSymbol": "ST8SIA1",
+       "approvedName": "ST8 alpha-N-acetyl-neuraminide alpha-2,8-sialyltransferase 1",
+       "functionDescriptions": [
+        "Catalyzes the addition of sialic acid in alpha 2,8-linkage to the sialic acid moiety of the ganglioside GM3 to form ganglioside GD3; gangliosides are a subfamily of complex glycosphingolipds that contain one or more residues of sialic acid (PubMed:18348864, PubMed:22885356, PubMed:7937974, PubMed:8058740, PubMed:8195250, PubMed:8631981, PubMed:8706663). Can catalyze the addition of a second alpha-2,8-sialic acid to GD3 to form GT3 (PubMed:8631981). Can use GM1b, GD1a and GT1b as acceptor substrates to synthesize GD1c, GT1a and GQ1b respectively (PubMed:8706663). Can synthesize unusual tetra- and pentasialylated lactosylceramide derivatives identified as GQ3 (II3Neu5Ac4-Gg2Cer) and GP3 (II3Neu5Ac5-Gg2Cer) in breast cancer cells (PubMed:22885356). {ECO:0000269|PubMed:18348864, ECO:0000269|PubMed:22885356, ECO:0000269|PubMed:7937974, ECO:0000269|PubMed:8058740, ECO:0000269|PubMed:8195250, ECO:0000269|PubMed:8631981, ECO:0000269|PubMed:8706663}."
+       ]
+      }
+     },
+     {
+      "score": 0.27579741485852444,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.4536658052891058
+       }
+      ],
+      "target": {
+       "id": "ENSG00000138772",
+       "approvedSymbol": "ANXA3",
+       "approvedName": "annexin A3",
+       "functionDescriptions": [
+        "Inhibitor of phospholipase A2, also possesses anti-coagulant properties. Also cleaves the cyclic bond of inositol 1,2-cyclic phosphate to form inositol 1-phosphate."
+       ]
+      }
+     },
+     {
+      "score": 0.2711137658917565,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.44596155838276613
+       }
+      ],
+      "target": {
+       "id": "ENSG00000147364",
+       "approvedSymbol": "FBXO25",
+       "approvedName": "F-box protein 25",
+       "functionDescriptions": [
+        "Substrate-recognition component of the SCF (SKP1-CUL1-F-box protein)-type E3 ubiquitin ligase complex. May play a role in accumulation of expanded polyglutamine (polyQ) protein huntingtin (HTT) (By similarity). ."
+       ]
+      }
+     },
+     {
+      "score": 0.27088909542569534,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.44559199252602083
+       }
+      ],
+      "target": {
+       "id": "ENSG00000101162",
+       "approvedSymbol": "TUBB1",
+       "approvedName": "tubulin beta 1 class VI",
+       "functionDescriptions": [
+        "Tubulin is the major constituent of microtubules, a cylinder consisting of laterally associated linear protofilaments composed of alpha- and beta-tubulin heterodimers. Microtubules grow by the addition of GTP-tubulin dimers to the microtubule end, where a stabilizing cap forms. Below the cap, tubulin dimers are in GDP-bound state, owing to GTPase activity of alpha-tubulin."
+       ]
+      }
+     },
+     {
+      "score": 0.26824488330748225,
+      "datatypeScores": [
+       {
+        "id": "genetic_association",
+        "score": 0.44124246437478815
+       }
+      ],
+      "target": {
+       "id": "ENSG00000008513",
+       "approvedSymbol": "ST3GAL1",
+       "approvedName": "ST3 beta-galactoside alpha-2,3-sialyltransferase 1",
+       "functionDescriptions": [
+        "A beta-galactoside alpha2->3 sialyltransferase involved in terminal sialylation of glycoproteins and glycolipids (PubMed:31784620, PubMed:8027041). Catalyzes the transfer of sialic acid (N-acetyl- neuraminic acid; Neu5Ac) from the nucleotide sugar donor CMP-Neu5Ac onto acceptor Galbeta-(1->3)-GalNAc-terminated glycoconjugates through an alpha2-3 linkage (PubMed:31784620, PubMed:8027041, PubMed:31719620). Adds sialic acid to the core 1 O-glycan, Galbeta-(1->3)-GalNAc-O- Ser/Thr, which is a major structure of mucin-type O-glycans. As part of a homeostatic mechanism that regulates CD8-positive T cell numbers, sialylates core 1 O-glycans of T cell glycoproteins, SPN/CD43 and PTPRC/CD45. Prevents premature apoptosis of thymic CD8-positive T cells prior to peripheral emigration, whereas in the secondary lymphoid organs controls the survival of CD8-positive memory T cells generated following a successful immune response (By similarity). Transfers sialic acid to asialofetuin, presumably onto Galbeta-(1->3)-GalNAc-O- Ser (By similarity). Sialylates GM1a, GA1 and GD1b gangliosides to form GD1a, GM1b and GT1b, respectively (By similarity) (PubMed:8027041). {ECO:0000250|UniProtKB:P54751, ECO:0000269|PubMed:31719620, ECO:0000269|PubMed:31784620, ECO:0000269|PubMed:8027041}."
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

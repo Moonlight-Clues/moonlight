@@ -51,7 +51,8 @@ def without_entries():
 
 
 def test_the_file_has_the_two_us_entries_at_the_end():
-    for entry, medicine_id in zip(entries()[-2:], (TOLAZAMIDE, TOLBUTAMIDE)):
+    # Ticket 3.49 (desk batch A) added one more after them: ezogabine, EU.
+    for entry, medicine_id in zip(entries()[-3:-1], (TOLAZAMIDE, TOLBUTAMIDE)):
         assert entry == {"medicine_id": medicine_id, "disease_id": T2D, "region": "US",
                          "date": "2026-11-26", "source": SOURCES[medicine_id]}
 

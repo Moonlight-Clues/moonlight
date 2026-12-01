@@ -156,8 +156,8 @@ def test_the_file_holds_24_entries():
     # Ticket 2.56, signed rule Q22: five more, dated 2026-11-25.
     # Ticket 3.10 (MAIN 4, Q14): mannitol's red entry on asthma deleted.
     # Ticket 2.58: ipratropium on asthma deleted, six added.
-    assert len(real_corrections()) == 122 + len(RED_ROWS)  # ticket 2.62 added RED_ROWS at the end
-    assert len(engine.corrections()) == 122 + len(RED_ROWS)
+    assert len(real_corrections()) == 122 + len(RED_ROWS) + 2  # ticket 2.62 added RED_ROWS at the end; ticket 3.49 two more
+    assert len(engine.corrections()) == 122 + len(RED_ROWS) + 2
     assert len(real_corrections()[:24]) == 24
 
 

@@ -85,8 +85,8 @@ def diabetes():
 def test_ipratropium_on_asthma_is_gone_from_the_file_and_nothing_else_is_lost():
     entries = real()
     assert not [e for e in entries if e["medicine_id"] == IPRATROPIUM]
-    assert len(entries) == 122 + len(RED_ROWS)  # (2.62 adds RED_ROWS at the end.) 118 - mannitol (3.10) - ipratropium + six
-    assert len({(e["medicine_id"], e["disease_id"]) for e in entries}) == 122 + len(RED_ROWS)
+    assert len(entries) == 122 + len(RED_ROWS) + 2  # (2.62 adds RED_ROWS at the end; 3.49 adds two more.) 118 - mannitol (3.10) - ipratropium + six
+    assert len({(e["medicine_id"], e["disease_id"]) for e in entries}) == 122 + len(RED_ROWS) + 2
 
 
 def test_the_six_entries_are_in_the_existing_shape_with_the_existing_note():

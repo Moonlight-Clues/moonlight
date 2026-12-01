@@ -119,7 +119,7 @@ def test_givosiran_on_aip_is_on_approvals_json_with_the_givlaari_label():
     rows = [e for e in entries if (e["medicine_id"], e["disease_id"]) == (GIVOSIRAN, AIP)]
     assert rows == APPROVAL_ROWS
     from test_list_fixes_2_64 import APPROVALS_ROWS as ROWS_2_64  # ticket 2.64
-    assert entries[:len(entries) - len(ROWS_2_64)][-len(APPROVAL_ROWS):] == APPROVAL_ROWS  # at the end of the file; ticket 2.64 added imatinib after it
+    assert entries[:len(entries) - len(ROWS_2_64) - 2][-len(APPROVAL_ROWS):] == APPROVAL_ROWS  # at the end of the file; ticket 2.64 added imatinib after it, ticket 3.49 two more
 
 
 GOOD = {"medicine_id": "CHEMBL1", "disease_id": "MONDO_1", "group": "a group",

@@ -1,0 +1,15 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0019735",
+   "name": "polymyalgia rheumatica",
+   "parents": [
+    {
+     "id": "MONDO_0005554",
+     "name": "rheumatic disorder"
+    }
+   ],
+   "children": []
+  }
+ }
+}

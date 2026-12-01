@@ -1,0 +1,58 @@
+{
+ "data": {
+  "disease": {
+   "id": "MONDO_0006744",
+   "drugAndClinicalCandidates": {
+    "count": 1,
+    "rows": [
+     {
+      "maxClinicalStage": "UNKNOWN",
+      "drug": {
+       "id": "CHEMBL17157",
+       "name": "TERFENADINE",
+       "maximumClinicalStage": "APPROVAL",
+       "drugWarnings": [
+        {
+         "warningType": "Withdrawn"
+        },
+        {
+         "warningType": "Withdrawn"
+        },
+        {
+         "warningType": "Withdrawn"
+        },
+        {
+         "warningType": "Withdrawn"
+        },
+        {
+         "warningType": "Withdrawn"
+        },
+        {
+         "warningType": "Withdrawn"
+        },
+        {
+         "warningType": "Withdrawn"
+        },
+        {
+         "warningType": "Withdrawn"
+        },
+        {
+         "warningType": "Withdrawn"
+        }
+       ],
+       "parentMolecule": null,
+       "childMolecules": []
+      },
+      "clinicalReports": [
+       {
+        "url": "https://clinicaltrials.gov/study/NCT01661777",
+        "clinicalStage": "UNKNOWN",
+        "source": "ClinicalTrials.gov"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
