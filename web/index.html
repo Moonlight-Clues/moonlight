@@ -1565,6 +1565,7 @@ body.registering>:not(.register){display:none!important}
     drawMainApproved(approvedCards, mainMedicines);
     // Ticket 2.28. The API names the clues of the folded box. Each card keeps its number.
     const [aboveCards, oppositeCards] = aboveAndBox(data.new_clues, data.opposite_way_box, newCards);
+    aboveCards.forEach(dropRepeatedDirection);  // ticket 3.68
     byId("new-cards").replaceChildren(...aboveCards);
     byId("opposite-cards").replaceChildren(...oppositeCards);
     byId("opposite-count").textContent = oppositeCards.length;
@@ -2014,11 +2015,13 @@ body.registering>:not(.register){display:none!important}
 
   /* A medicine already approved for this disease. It is not a clue. */
   function approvedCard(medicine, diseaseName) {
-    const el = baseCard(medicine, diseaseName, false);
+    // Ticket 3.68: an Approved card shows no score, no points line and no direction line.
+    const el = baseCard(medicine, diseaseName, false, false);
     if (medicine.diagnostic_tag) addDiagnosticTag(slot(el, "medicine-name"), medicine.diagnostic_tag);
     slot(el, "rank").remove();
     slot(el, "ending").remove();
     slot(el, "phase").remove();
+    el.querySelector(".direction-note").remove();
     if (medicine.label) {  // found on a parent or child entry: say which
       slot(el, "label").textContent = medicine.label;
       slot(el, "label").hidden = false;
@@ -2046,7 +2049,6 @@ body.registering>:not(.register){display:none!important}
     if (!medicine.proteins.length) {
       part(el, "path-head").remove();
       slot(el, "path").remove();
-      el.querySelector(".direction-note").remove();
       part(el, "no-path").hidden = false;
     }
     return el;
@@ -2129,12 +2131,13 @@ body.registering>:not(.register){display:none!important}
   }
 
   /* Ticket 3.26, items 2 and 3. The card foot of a trial card: the phase pill is left out when the card
-     shows exactly one trial row (the row has the phase), and "Source record" is left out when its address
-     is one of the card's trial-row links. Returns true when the card shows the no-study line instead. */
+     shows a trial row (the rows have the phase; ticket 3.68, was "exactly one row"), and "Source record"
+     is left out when its address is one of the card's trial-row links. Returns true when the card shows
+     the no-study line instead. */
   function drawFoot(el, card) {
     const rows = shownStudies(card);
     const phase = slot(el, "phase");
-    if (card.trial_phase && rows.length !== 1) {
+    if (card.trial_phase && !rows.length) {
       phase.textContent = card.trial_phase;
       phase.hidden = false;
     } else {
@@ -2213,6 +2216,15 @@ body.registering>:not(.register){display:none!important}
     return el;
   }
 
+  /* Ticket 3.68. The catch box's words that say the same as the grey direction line
+     (explain.py ENDING and ENDING_MANY). A New clues card above the opposite-way box loses
+     the grey line only when its catch box says this. The opposite-way box is not changed. */
+  const CATCH_SAYS_DIRECTION = /Nobody knows from our information if the disease needs (this protein|these proteins) turned up or down\./;
+  function dropRepeatedDirection(el) {
+    const ending = slot(el, "ending"), line = el.querySelector(".direction-note");
+    if (ending && line && CATCH_SAYS_DIRECTION.test(ending.textContent)) line.remove();
+  }
+
   /* A new clue, with its number on the list, or a medicine being studied. */
   function card(clue, diseaseName, number) {
     const el = baseCard(clue, diseaseName, true, number !== null);
@@ -2222,12 +2234,17 @@ body.registering>:not(.register){display:none!important}
       rank.setAttribute("aria-label", "Number " + number + " on the list");
       rank.hidden = false;
     }
-    slot(el, "ending").textContent = clue.ending;
     let noStudy = false;
+    if (number === null) {  // ticket 3.68: an In trials card shows no direction line and no catch box
+      slot(el, "ending").remove();
+      el.querySelector(".direction-note").remove();
+    } else {
+      slot(el, "ending").textContent = clue.ending;
+    }
     if (clue.trial_phase) {
       const phase = slot(el, "phase");
-      if (shownStudies(clue).length === 1) {
-        phase.remove();  // ticket 3.26: the one trial row already shows the phase
+      if (shownStudies(clue).length) {
+        phase.remove();  // ticket 3.68 (was 3.26, one row only): the trial rows already show the phase
       } else {
         phase.textContent = clue.trial_phase;
         phase.hidden = false;
