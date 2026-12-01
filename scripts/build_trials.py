@@ -105,6 +105,7 @@ import pathlib
 import sqlite3
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -232,26 +233,31 @@ LINK_REGISTER_CONDITION = "register_condition"
 LINK_KINDS = (LINK_OPEN_TARGETS, LINK_REGISTER_CONDITION)
 
 
+NAME_RULE = "name-only, NFKD without combining marks, lower-cased, trimmed (ticket 3.61, 1 Dec 2026)"
+SHOWN_STATUSES = ("RECRUITING", "ENROLLING_BY_INVITATION")
+
+
 def normalize_name(text) -> str:
-    """Lower-cased and trimmed. This is the only change made to a name before
-    two names are compared: no accents folded, no brackets or words cut off."""
-    return text.strip().lower() if isinstance(text, str) else ""
+    """Kashish's rule (ticket 3.61, 1 Dec 2026): Unicode NFKD, combining marks
+    dropped (so accents go: "Ménière" -> "meniere"), lower-cased and trimmed.
+    No other change: no brackets, words or punctuation cut off."""
+    if not isinstance(text, str):
+        return ""
+    plain = "".join(ch for ch in unicodedata.normalize("NFKD", text)
+                    if not unicodedata.combining(ch))
+    return plain.lower().strip()
 
 
 def disease_name_index(rows: Iterable[dict]) -> Dict[str, List[str]]:
-    """Ticket 3.61. Open Targets disease rows (id, name, exactSynonyms) ->
-    {normalized name: sorted disease ids}. A disease's own name and each of its
-    exact synonyms count (not related, narrow or broad synonyms, and not
-    obsolete terms). A name two diseases share lists both. Pure."""
+    """Ticket 3.61. Open Targets disease rows (id, name) -> {normalized name:
+    sorted disease ids}. Only the disease's own name counts: no synonyms of
+    any kind, no obsolete terms. A name two diseases share lists both. Pure."""
     found: Dict[str, set] = {}
     for row in rows:
         disease_id = row.get("id")
-        if not disease_id:
-            continue
-        for name in [row.get("name")] + list(row.get("exactSynonyms") or []):
-            key = normalize_name(name)
-            if key:
-                found.setdefault(key, set()).add(disease_id)
+        key = normalize_name(row.get("name"))
+        if disease_id and key:
+            found.setdefault(key, set()).add(disease_id)
     return {key: sorted(ids) for key, ids in found.items()}
 
 
@@ -259,8 +265,8 @@ def register_condition_links(conditions_by_nct: Dict[str, Optional[List[str]]],
                              index: Dict[str, List[str]]) -> List[Tuple[str, str]]:
     """Ticket 3.61. The register's listed conditions for each trial -> sorted,
     distinct (disease_id, NCT number) pairs: a trial is linked to a disease
-    when one of its conditions, lower-cased and trimmed, is exactly the
-    disease's name or one of its exact synonyms (index, from
+    when one of its conditions, normalized (normalize_name), is exactly the
+    disease's own name, normalized the same way (index, from
     disease_name_index). No partial or fuzzy matching. Pure."""
     links = set()
     for nct, conditions in conditions_by_nct.items():
@@ -268,6 +274,23 @@ def register_condition_links(conditions_by_nct: Dict[str, Optional[List[str]]],
             for disease_id in index.get(normalize_name(condition), ()):
                 links.add((disease_id, nct))
     return sorted(links)
+
+
+def keep_register_links(by_condition: Iterable[Tuple[str, str]], register: Dict[str, dict],
+                        in_file: set) -> Tuple[List[Tuple[str, str]], List[str]]:
+    """Ticket 3.61, Kashish's rule 3. Of the condition-name links, keep those
+    to a trial already in the file (Open Targets' list), whatever its status;
+    and those to a trial the register says is recruiting or enrolling by
+    invitation, which is then added to the file. Returns (kept links, sorted
+    NCT numbers to add). Pure."""
+    kept, added = [], set()
+    for disease, nct in by_condition:
+        if nct in in_file:
+            kept.append((disease, nct))
+        elif (register.get(nct) or {}).get("status") in SHOWN_STATUSES:
+            kept.append((disease, nct))
+            added.add(nct)
+    return sorted(kept), sorted(added)
 
 
 def all_links(open_targets: Iterable[Tuple[str, str]],
@@ -294,12 +317,21 @@ def ot_disease_index(cache: pathlib.Path, parquet: Optional[pathlib.Path]) -> Di
     saved = cache / "ot_disease_names.json"
     if parquet is not None:
         index = disease_name_index(read_ot_disease_parquet(parquet))
-        write_json_file(saved, {"index": index, "release": OT_RELEASE, "source": OT_DISEASE_SOURCE})
-        return index
-    found = json.loads(saved.read_text(encoding="utf-8"))
-    if found.get("release") != OT_RELEASE:
-        raise ValueError(f"{saved} is for Open Targets {found.get('release')}, not {OT_RELEASE}")
-    return dict(found["index"])
+        write_json_file(saved, {"index": index, "release": OT_RELEASE, "rule": NAME_RULE,
+                                "source": OT_DISEASE_SOURCE})
+    else:
+        if not saved.exists():
+            raise FileNotFoundError(f"no Open Targets disease names: give --ot-diseases, or keep "
+                                    f"{saved} from an earlier run")
+        found = json.loads(saved.read_text(encoding="utf-8"))
+        if found.get("release") != OT_RELEASE:
+            raise ValueError(f"{saved} is for Open Targets {found.get('release')}, not {OT_RELEASE}")
+        if found.get("rule") != NAME_RULE:
+            raise ValueError(f"{saved} was made with another matching rule: {found.get('rule')!r}")
+        index = dict(found["index"])
+    if not index:
+        raise ValueError("the Open Targets disease name list is empty")
+    return index
 
 
 def read_ot_parquet(path: pathlib.Path) -> List[dict]:
@@ -831,40 +863,34 @@ def main(argv: Optional[List[str]] = None) -> int:
     ids, ot_counts = ot_ids(args.cache, args.ot_parquet)
     log(f"Open Targets {OT_RELEASE}: {len(ids)} NCT numbers linked to a disease {ot_counts}")
     fetcher = Fetcher(log=log)
-    # Ticket 3.61: the register's own condition names give more links. They
-    # need the disease names (--ot-diseases, or ot_disease_names.json saved in
-    # the cache by an earlier run). Without either, this step is skipped and
-    # the log and the file's counts say so.
+    # Ticket 3.61: the register's own condition names give more links. Both
+    # name lists are needed (Kashish, 1 Dec 2026): the Open Targets disease
+    # names (--ot-diseases, or ot_disease_names.json saved by an earlier run)
+    # and the register's condition names. If either is missing, the run fails.
     open_targets = ot_links(args.cache)
-    by_condition: List[Tuple[str, str]] = []
-    register: Dict[str, dict] = {}
-    read_register = args.ot_diseases is not None or (args.cache / "ot_disease_names.json").exists()
-    if read_register:
-        index = ot_disease_index(args.cache, args.ot_diseases)
-        try:
-            register = fetch_register_conditions(args.cache, args.offline, fetcher, log)
-        except StopAndAsk as error:
-            log(f"STOP AND ASK: {error} (calls made: {fetcher.calls})")
-            return 3
-        by_condition = register_condition_links(
-            {nct: found["conditions"] for nct, found in register.items()}, index)
-    else:
-        log("register condition names: SKIPPED (no --ot-diseases and no ot_disease_names.json "
-            "in the cache); only Open Targets links are written")
-    links = all_links(open_targets, by_condition)
+    index = ot_disease_index(args.cache, args.ot_diseases)
+    try:
+        register = fetch_register_conditions(args.cache, args.offline, fetcher, log)
+    except StopAndAsk as error:
+        log(f"STOP AND ASK: {error} (calls made: {fetcher.calls})")
+        return 3
+    if not register:
+        raise ValueError("the register's condition name list is empty")
+    by_condition = register_condition_links(
+        {nct: found["conditions"] for nct, found in register.items()}, index)
     in_ot = set(ids)
-    extra = sorted({nct for _, nct in by_condition} - in_ot)
+    kept, extra = keep_register_links(by_condition, register, in_ot)
+    links = all_links(open_targets, kept)
     ot_counts = {**ot_counts,
-                 "register_conditions_read": read_register,
                  "register_interventional_studies": len(register),
-                 "register_condition_links": len(by_condition),
+                 "register_condition_links_all": len(by_condition),
+                 "register_condition_links_kept": len(kept),
                  "register_condition_links_new": sum(1 for _, _, how in links
                                                      if how == LINK_REGISTER_CONDITION),
-                 "register_condition_trials": len({nct for _, nct in by_condition}),
-                 "register_condition_trials_not_linked_by_ot": len(extra)}
+                 "register_condition_trials_added": len(extra)}
     log(f"register: {len(register)} interventional studies; {len(by_condition)} links by condition "
-        f"name, {ot_counts['register_condition_links_new']} of them new; "
-        f"{len(extra)} trials not in Open Targets' list")
+        f"name, {len(kept)} kept, {ot_counts['register_condition_links_new']} of them new; "
+        f"{len(extra)} recruiting or by-invitation trials added")
     if args.register_only:
         return 0
     ids = sorted(in_ot | set(extra))
