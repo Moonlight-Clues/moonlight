@@ -1,0 +1,30 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0013892",
+      "name": "C3 glomerulonephritis",
+      "description": "Glomerulonephritis characterized by C3 accumulation with little or absent deposition of immunoglobulin, in the absence of ultrastructural electron-dense transformation seen in dense deposit disease.",
+      "synonyms": [
+        {
+          "relation": "hasExactSynonym",
+          "terms": [
+            "complement-mediated membranoproliferative glomerulonephritis",
+            "nephropathy due to CFHR5 deficiency"
+          ]
+        },
+        {
+          "relation": "hasRelatedSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasNarrowSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasBroadSynonym",
+          "terms": []
+        }
+      ]
+    }
+  }
+}

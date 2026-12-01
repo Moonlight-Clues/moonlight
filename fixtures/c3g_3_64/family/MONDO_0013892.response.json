@@ -1,0 +1,19 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0013892",
+      "name": "C3 glomerulonephritis",
+      "parents": [
+        {
+          "id": "MONDO_0005334",
+          "name": "hereditary nephritis"
+        },
+        {
+          "id": "MONDO_0018013",
+          "name": "complement 3 glomerulopathy"
+        }
+      ],
+      "children": []
+    }
+  }
+}

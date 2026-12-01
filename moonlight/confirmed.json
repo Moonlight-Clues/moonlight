@@ -35,5 +35,6 @@
   {"id": "C-219", "report": "E17", "medicine_id": "CHEMBL4297760", "disease_id": "Orphanet_95157", "date": "2026-11-26", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=167e663c-11e1-497b-a3fc-951d65d58eaa"},
   {"id": "C-220", "medicine_id": "CHEMBL1929396", "disease_id": "MONDO_0005148", "date": "2026-11-26", "label": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/300297_3969016F1023_1_12"},
   {"id": "C-221", "medicine_id": "CHEMBL2110731", "disease_id": "MONDO_0005148", "date": "2026-11-26", "label": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/270072_3969021F1032_1_12"},
-  {"id": "C-296", "medicine_id": "CHEMBL2103837", "disease_id": "EFO_0700065", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b4121ee-a733-4456-a917-be2603477839"}
+  {"id": "C-296", "medicine_id": "CHEMBL2103837", "disease_id": "EFO_0700065", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b4121ee-a733-4456-a917-be2603477839"},
+  {"id": "C-307", "medicine_id": "CHEMBL4298211", "disease_id": "MONDO_0018013", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c23d89e9-b00b-4520-e053-2995a90a95af"}
 ]

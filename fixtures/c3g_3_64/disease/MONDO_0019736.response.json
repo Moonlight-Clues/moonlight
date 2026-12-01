@@ -1,0 +1,34 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0019736",
+      "name": "dense deposit disease",
+      "description": "A histological subtype of C3 glomerulopathy characterized by C3 deposition in renal tissue in the absence or near-absence of immunoglobulin deposits, in a patient with the classic clinical features of glomerulonephritis and electron microscopic findings of highly electron-dense intra-membranous, osmiophilic deposits.",
+      "synonyms": [
+        {
+          "relation": "hasExactSynonym",
+          "terms": [
+            "Mesangiocapillary glomerulonephritis type 2",
+            "membranoproliferative glomerulonephritis type 2"
+          ]
+        },
+        {
+          "relation": "hasRelatedSynonym",
+          "terms": [
+            "MPGN 2",
+            "glomerulonephritis membranoproliferative type 2",
+            "membranoproliferative glomerulonephritis type II"
+          ]
+        },
+        {
+          "relation": "hasNarrowSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasBroadSynonym",
+          "terms": []
+        }
+      ]
+    }
+  }
+}

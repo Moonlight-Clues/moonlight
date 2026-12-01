@@ -1,0 +1,34 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0018013",
+      "name": "complement 3 glomerulopathy",
+      "description": "A rare primary membranoproliferative glomerulonephritis characterized by complement dysregulation occurring in the fluid phase and in the glomerular microenvironment, which results in prominent complement C3 deposition in kidney biopsy samples.",
+      "synonyms": [
+        {
+          "relation": "hasExactSynonym",
+          "terms": [
+            "C3 glomerulopathy",
+            "C3G",
+            "non-Ig-mediated MPGN",
+            "non-Ig-mediated membranoproliferative glomerulonephritis",
+            "non-immunoglobulin-mediated MPGN",
+            "non-immunoglobulin-mediated membranoproliferative glomerulonephritis"
+          ]
+        },
+        {
+          "relation": "hasRelatedSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasNarrowSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasBroadSynonym",
+          "terms": []
+        }
+      ]
+    }
+  }
+}
