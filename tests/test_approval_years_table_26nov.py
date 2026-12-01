@@ -24,7 +24,7 @@ APPL = "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview
 
 
 def test_the_whole_table_is_there_and_every_entry_loads():
-    assert len(TABLE) == 2022
+    assert len(TABLE) == 2028  # was 2022; ticket 3.56 added six years
     assert approval_years.load() == TABLE
 
 
@@ -61,17 +61,19 @@ UNSURE_REMOVED = (
     "CHEMBL1201039", "CHEMBL1201170", "CHEMBL1201328",
     "CHEMBL1201347", "CHEMBL1236821", "CHEMBL1295",
     "CHEMBL1466", "CHEMBL1615439", "CHEMBL174",
-    "CHEMBL177", "CHEMBL18", "CHEMBL2110563",
+    "CHEMBL177", "CHEMBL18",
     "CHEMBL3559672", "CHEMBL395429", "CHEMBL3989767",
-    "CHEMBL428880", "CHEMBL434", "CHEMBL5465559",
+    "CHEMBL434", "CHEMBL5465559",
     "CHEMBL55643", "CHEMBL564085", "CHEMBL64",
-    "CHEMBL660", "CHEMBL689", "CHEMBL819",
+    "CHEMBL819",
     "CHEMBL969",
 )
 
 
 def test_unsure_undated_nda_years_were_removed():
     # MAIN 5: a year that is probably too late is worse than no year.
-    assert len(set(UNSURE_REMOVED)) == 31
+    # was 31; ticket 3.56 (Kashish, 1 Dec) gave years back to cyanocobalamin,
+    # cromolyn, amantadine and mannitol, so they left this list: 27 remain.
+    assert len(set(UNSURE_REMOVED)) == 27
     for medicine_id in UNSURE_REMOVED:
         assert medicine_id not in TABLE
