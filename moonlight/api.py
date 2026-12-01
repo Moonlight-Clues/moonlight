@@ -129,6 +129,7 @@ import datetime
 import html
 import os
 import pathlib
+import re
 import sqlite3
 import threading
 import time
@@ -142,7 +143,7 @@ import requests
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 
 from moonlight import abbreviations, approval_years, disease_search, explain, protein, reports, translate, trials, version
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
@@ -970,15 +971,65 @@ def _with_og_title(page: str, og_title: str) -> str:
         _OG_TITLE_TAG, f'<meta property="og:title" content="{safe}">', 1)
 
 
+# Ticket 3.50. One address per disease for search engines: every tab and
+# order of a disease points to /?disease=<id>. The page file carries the
+# home tag; the server swaps in this request's own.
+_CANONICAL_TAG = '<link rel="canonical" href="/">'
+# A disease id is a prefix, an underscore and a code: MONDO_0015924, EFO_0000270,
+# Orphanet_558. Anything else gets the home address.
+_DISEASE_ID = re.compile(r"[A-Za-z][A-Za-z0-9]{0,19}_[A-Za-z0-9]{1,30}")
+_HOST = re.compile(r"[A-Za-z0-9.-]+(:[0-9]{1,5})?")
+
+
+def _origin(request: Request) -> str:
+    """scheme://host of this request, so it stays right after a domain switch.
+    Behind Cloud Run the scheme is in X-Forwarded-Proto. A host that is not
+    plainly a host name gives "" (a path-only address).
+
+    Optional setting CANONICAL_HOST (like moonlightclues.com): when it is set
+    to a plain host name, the address is always https://<CANONICAL_HOST>,
+    whatever this request's host or scheme. A value that is not plainly a
+    host name is ignored, as if it were not set."""
+    chosen = os.environ.get("CANONICAL_HOST", "").strip()
+    if chosen and _HOST.fullmatch(chosen):
+        return f"https://{chosen}"
+    scheme = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    if scheme not in ("http", "https"):
+        scheme = request.url.scheme
+    host = request.headers.get("host", "")
+    if not _HOST.fullmatch(host):
+        return ""
+    return f"{scheme}://{host}"
+
+
+def _with_canonical(page: str, origin: str, disease_id: str) -> str:
+    """Write <link rel="canonical">. The id is checked against the id format
+    and escaped as og:title is; a malformed one gives the home address."""
+    path = "/"
+    if _DISEASE_ID.fullmatch(disease_id):
+        path = "/?disease=" + html.escape(disease_id, quote=True)
+    tag = f'<link rel="canonical" href="{html.escape(origin, quote=True)}{path}">'
+    return page.replace(_CANONICAL_TAG, tag, 1)
+
+
 @app.get("/", response_class=HTMLResponse)
-def page(disease: str = "") -> str:
+def page(request: Request, disease: str = "") -> str:
     """The page. With ?disease=<id>, og:title is already filled in.
 
     WhatsApp and other link previews do not run the page's script, so
     the name has to be in the HTML itself (ticket 3.29). It goes in
     og:title, not in the browser title. The name is Open Targets' own.
+    Ticket 3.50: the canonical link is written here too.
     """
-    return _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease.strip()))
+    disease = disease.strip()
+    text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
+    return _with_canonical(text, _origin(request), disease)
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def robots() -> str:
+    """Ticket 3.50. Search engines may read everything except the API. No sitemap yet."""
+    return "User-agent: *\nDisallow: /api/\n"
 
 
 @app.get("/corrections", response_class=HTMLResponse)
@@ -993,8 +1044,14 @@ def corrections() -> str:
 @app.get("/api/version")
 def build() -> dict:
     """Ticket 3.21. Which build is live: the fingerprint of the served files
-    and the Cloud Run revision ("local" when there is none). Nothing else."""
-    return {"fingerprint": version.FINGERPRINT, "revision": version.REVISION}
+    and the Cloud Run revision ("local" when there is none).
+
+    Ticket 3.50: also the address of the published audit (the page sets the
+    footer's Paper link from it) and the Open Targets release, for the footer
+    line on a disease page. The release is only what fetch.py already
+    remembers: this never asks Open Targets, and it is null when not known."""
+    return {"fingerprint": version.FINGERPRINT, "revision": version.REVISION,
+            "paper_url": version.PAPER_URL, "release": remembered_version()}
 
 
 @app.get("/api/search")

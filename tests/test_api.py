@@ -441,8 +441,17 @@ def words_people_can_see(page):
     return re.sub(r"<[^>]+>", " ", page)
 
 
+def without_the_canonical(page, path="/"):
+    """Ticket 3.50: the server writes one <link rel="canonical"> with this request's own address.
+    Only that exact tag (the test client's host and the expected path) is taken out; any other
+    canonical tag stays and fails the checks below."""
+    exact = '<link rel="canonical" href="http://testserver%s">' % path
+    assert exact in page
+    return page.replace(exact, "", 1)
+
+
 def test_the_page_has_no_outside_link(client):
-    page = without_the_umami_script(client.get("/").text)
+    page = without_the_umami_script(without_the_canonical(client.get("/").text))  # ticket 3.50
     assert "http" not in page.lower()  # no font, script, stylesheet or any other outside address
     assert "//" not in re.sub(r"(?s)<script>.*?</script>", "", page)  # no "//host" address either
     assert "@import" not in page
@@ -1453,7 +1462,7 @@ def test_54_the_sentence_about_the_data_release_is_not_copied(client):
 # ---- Example 2 ----
 
 def test_54_example_2_no_http_link_to_any_outside_font_script_or_stylesheet(client):
-    page = without_the_umami_script(client.get("/").text)
+    page = without_the_umami_script(without_the_canonical(client.get("/").text))  # ticket 3.50
     assert "http" not in page.lower()
     # Ticket R5 (asked for by Shreshth): only the preload of the site's own font.
     own_font = '<link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'

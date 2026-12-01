@@ -95,7 +95,8 @@ def test_api_version_has_two_keys_and_local_without_k_revision(monkeypatch):
     assert version.read_revision() == "local"
     response = TestClient(api.app).get("/api/version")
     assert response.status_code == 200
-    assert set(response.json()) == {"fingerprint", "revision"}
+    # Ticket 3.50 added paper_url and release.
+    assert set(response.json()) == {"fingerprint", "revision", "paper_url", "release"}
     assert response.json()["fingerprint"] == version.FINGERPRINT
 
 
@@ -107,8 +108,11 @@ def test_revision_is_read_from_k_revision(monkeypatch):
 def test_the_route_answers_with_the_values_set_at_import(monkeypatch):
     monkeypatch.setattr(api.version, "FINGERPRINT", "0123456789ab")
     monkeypatch.setattr(api.version, "REVISION", "rev-1")
+    # Ticket 3.50 added paper_url and release (null: nothing remembered).
+    monkeypatch.setattr(api, "remembered_version", lambda: None)
     assert TestClient(api.app).get("/api/version").json() == {
-        "fingerprint": "0123456789ab", "revision": "rev-1"}
+        "fingerprint": "0123456789ab", "revision": "rev-1", "paper_url": api.version.PAPER_URL,
+        "release": None}
 
 
 def test_the_dockerfile_copies_what_the_fingerprint_reads():
