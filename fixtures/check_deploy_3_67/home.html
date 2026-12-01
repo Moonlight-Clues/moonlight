@@ -1,0 +1,2687 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Moonlight</title>
+<meta name="description" content="What open research records about the medicine for any disease, with the official label beside each one.">
+<meta property="og:title" content="Moonlight">
+<link rel="canonical" href="http://testserver/">  <!-- ticket 3.50: the server writes this request's own address -->
+<meta property="og:description" content="What open research records about the medicine for any disease, with the official label beside each one.">
+<link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/space-grotesk-latin-wght-normal.woff2) format("woff2")}
+/* MOONLIGHT / LUNAR OBSERVATORY. Sidha's design. One file, mobile first. The only outside asset is the visit counter at the end of the page. */
+:root{
+  --cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--gold:#E9B45B;
+  --paper:#FFFFFF;--mist:#E7F1EF;--slate:#EAEFF2;--line:#D5E0E2;
+  --muted:#566877;--neutral:#53606C;--neutral-bg:#EFF1F3;
+  --radius:14px;--space:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}button{cursor:pointer}a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.wordmark,h1,h2,h3,.display{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.035em}
+.wrap{width:min(100% - 32px,1060px);margin-inline:auto}
+[hidden]{display:none!important}.hide{display:none!important}
+
+/* header and the pinned safety line */
+.site-header{background:var(--navy);color:#F5F0E8;padding:20px 0}
+.brandline{display:flex;align-items:center;gap:10px}
+.wordmark{font-size:clamp(27px,5.5vw,35px);line-height:1.12;font-weight:700;color:#F5F0E8}
+.brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}
+.tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
+.safety{position:sticky;top:0;z-index:10;background:#203448;color:white;border-bottom:1px solid #5F9E9B}
+.safety-inner{display:flex;align-items:flex-start;gap:10px;padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
+.safety svg{flex:none;margin-top:1px}
+
+/* type */
+.main{padding:28px 0 58px;min-height:60vh}
+.eyebrow{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:#327F80}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(29px,6vw,43px);line-height:1.15;margin:9px 0 10px;font-weight:650}
+h2{font-size:clamp(23px,4vw,29px);line-height:1.2;margin:0 0 11px}
+h3{font-size:22px;line-height:1.2;margin:0}
+small,.fine{font-size:12px}.muted{color:var(--muted)}
+.intro{max-width:760px;margin-bottom:24px}.intro h1{max-width:650px}.intro p{color:var(--muted);margin:0}
+#home h1{font-size:20px;line-height:1.3;letter-spacing:-.02em}
+@media(min-width:760px){#home h1{font-size:24px}}
+
+/* the disease in Open Targets' own words, under its name (ticket 5.5).
+   A long description shows its first --about-lines lines, and the names their
+   first --names-lines lines, until "Show more" is tapped. The words themselves
+   are never changed or shortened: the rest is only folded away. */
+.about{--about-lines:4;--names-lines:2;max-width:68ch;margin:0 0 16px}
+.also-called{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 10px;overflow-wrap:anywhere}
+.about-text{font-size:14px;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.about:not(.open) .about-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--about-lines);line-clamp:var(--about-lines);overflow:hidden}
+.about.described:not(.open) .also-called{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--names-lines);line-clamp:var(--names-lines);overflow:hidden}
+.about-more{display:block;border:0;background:transparent;padding:0;margin:4px 0 0;min-height:36px;color:#327F80;font-size:13px;font-weight:750}
+.about-more:hover{text-decoration:underline;text-underline-offset:3px}
+.about-source{margin:6px 0 0}
+
+/* search */
+.search-area{max-width:760px;margin-inline:auto;scroll-margin-top:96px}
+.search-box{border:1px solid #C4D4D1;background:var(--paper);border-radius:var(--radius);padding:8px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 22px #101F3108}
+.search-box svg{flex:none;color:var(--teal);margin-left:6px}
+.search-box input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--navy);padding:9px 0;font-size:15px}
+.search-box input:focus-visible{outline:none}.search-box:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+.btn{border:0;border-radius:9px;background:#287D7C;color:#fff;padding:11px 14px;font-weight:650;font-size:13px;min-height:42px}
+.btn:hover{background:#2C7977}
+.match-list{margin:8px 0 0;padding:5px;list-style:none;border:1px solid var(--line);background:var(--paper);border-radius:12px;max-width:720px}
+.match-list li+li{border-top:1px solid var(--line)}
+.match-list button{width:100%;text-align:left;border:0;background:transparent;padding:11px;border-radius:8px;color:var(--navy)}
+.match-list button:hover,.match-list button:focus-visible{background:var(--mist)}
+.match-list .secondary{display:block;font-size:11px;color:var(--muted)}
+.did-you-mean{margin-top:10px}.did-you-mean .chip-label{margin:0 0 9px;font-size:13px;font-weight:700;color:var(--navy)}
+.chip .secondary{display:block;font-size:11px;color:var(--muted)}.did-you-mean .chip{text-align:left;border-radius:14px}
+.chip-label{font-size:12px;color:var(--muted);margin:16px 0 9px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #C7D7D9;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:36px}
+.chip:hover,.chip:focus-visible{background:var(--mist);border-color:var(--teal)}
+.selection-note{min-height:19px;font-size:12px;color:var(--muted);margin-top:10px}
+
+/* results: one column */
+.results{max-width:760px;margin-inline:auto;margin-top:40px;scroll-margin-top:70px}
+
+/* the three tabs: one row, one list showing at a time */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:22px 0 0;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 13px #101F3107}
+.tab{border:0;background:transparent;border-radius:10px;padding:9px 4px;min-height:46px;color:var(--navy);font-weight:700;font-size:13px;line-height:1.25;text-align:center}
+.tab:hover{background:var(--mist)}
+.tab[aria-selected="true"],.tab.on{background:#287D7C;color:#fff}
+.tab-count{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel{margin-top:22px}
+.panel>.section-desc,.tab-words{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
+.trials-count{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
+.doctor-line{background:var(--paper);border:1px solid #EADFC8;border-left:4px solid var(--gold);border-radius:0 11px 11px 0;padding:12px 15px;font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
+.no-path{margin:16px 0 4px}
+.where-label{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0 0}
+.proof-note{font-size:13px;line-height:1.5;color:var(--navy);background:var(--slate);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0 0}
+/* Bright red on purpose: it is outside the page's palette so it cannot be missed. The sign and the words carry the warning too. */
+.wrong-warning{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45;font-weight:750;color:#D40000;background:#FFF1F1;border:2px solid #D40000;border-radius:9px;padding:10px 12px;margin:12px 0 0}
+.wrong-warning[hidden]{display:none}
+.wrong-warning svg{flex:none;margin-top:1px}
+.wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
+.wider-box summary{cursor:pointer;font-weight:700;color:var(--navy);padding:14px 0}
+.wider-box[open]{padding-bottom:14px}
+/* "Tap to open" always sits on a line of its own under the label, on every
+   folded box, with nothing drawn in front of it (ticket 2.37). */
+.wider-box summary [data-part="tap"]{display:block;font-weight:500;color:var(--muted);white-space:nowrap}
+/* Ticket 2.T14. Under the first 20 cards of "More medicines in trials". */
+.show-all{display:block;width:100%;box-sizing:border-box;margin-top:15px;min-height:44px;padding:9px 12px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
+.show-all:hover{background:var(--mist)}
+.more-line{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
+.section{margin-top:46px}.section-head{display:flex;align-items:center;gap:12px}
+.section-head h2,.section>h2{color:#327F80}
+.rule{background:var(--mist);border-left:3px solid var(--teal);padding:14px 15px;border-radius:0 11px 11px 0;font-size:13px;line-height:1.55;margin:6px 0 17px}
+.filter-label{font-size:12px;color:var(--muted);margin:0 0 9px}
+.filters{margin-bottom:8px}
+.filter{font-weight:700}
+.filter[aria-pressed="true"]{background:#287D7C;border-color:#287D7C;color:#fff}
+.filter-note{font-size:12px;color:var(--muted);min-height:19px;margin:0 0 12px}
+.cards{display:grid;gap:15px}
+
+/* cards */
+.card{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:18px 16px 17px;box-shadow:0 4px 13px #101F3107;min-width:0}
+.card-top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.card-title{display:flex;align-items:flex-start;gap:11px;min-width:0}
+/* Ticket 3.25. The title's text box may shrink below its longest word, so a long name wraps (2.67) instead of widening the card. */
+.card-title>div{min-width:0}
+.rank{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--mist);color:#286F70;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+/* Ticket 2.67 (W6). A long name breaks only with a hyphen (the page is lang="en"), never mid-word without one. */
+.card h3{hyphens:auto;overflow-wrap:break-word;word-break:normal}
+/* Ticket 3.10. The tag on a scan medicine's card, right after its name: a solid navy pill,
+   white words. Not red (warnings), teal (links, Report) or gold (the How-to letters). It is
+   one piece, so on a narrow card it goes under the name instead of running out of the card.
+   It is drawn by the style sheet from the API's word, so the name itself is unchanged. */
+[data-diagnostic]::after{content:attr(data-diagnostic);display:inline-block;margin-left:8px;padding:3px 9px;border:1px solid var(--navy);border-radius:999px;background:var(--navy);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;line-height:1.35;vertical-align:middle;white-space:nowrap}
+.register [data-diagnostic]::after{display:block;width:max-content;max-width:100%;box-sizing:border-box;margin:3px 0 0;padding:1px 5px;background:#fff;color:#000;border-color:#000;font-size:8.5px;letter-spacing:.03em}
+@media print{[data-diagnostic]::after{background:#fff!important;color:#000!important;border:1px solid #000!important}}
+.forms{font-size:12px;color:var(--muted);margin:8px 0 0}
+.first-year{font-size:12px;color:var(--muted);margin:4px 0 0}
+.order-note{font-size:12px;color:var(--muted);margin:0 0 8px}
+.order-switch{display:flex;gap:8px;margin:0 0 14px}
+.order-switch button{border:1px solid #C7D7D9;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:36px;cursor:pointer}
+.order-switch button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media print{.order-switch{display:none!important}}
+.reports{font-size:11px;color:var(--muted);white-space:nowrap;text-align:right;flex:none}
+.card-subhead{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:750;margin:18px 0 8px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}
+.path-node{background:var(--mist);border-radius:7px;padding:6px 9px;font-size:11px;overflow-wrap:anywhere}
+.path-node.protein-node{font-weight:700;color:#327F80}
+.path-arrow{color:var(--teal);font-size:16px;line-height:1}
+.protein-list{display:grid;gap:8px;margin:13px 0}
+.protein-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:0 0 8px}
+.protein-row:last-child{border-bottom:0;padding-bottom:0}
+.protein-id{font-weight:700;font-size:13px}
+.protein-facts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.score{font-weight:750;color:var(--navy);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+/* Ticket 2.63 (W2). Once under a card's protein rows: what the points mean. Small and grey. */
+.points-line{font-size:12px;line-height:1.45;color:var(--muted);margin:-5px 0 12px}
+.machine-note{font-size:12px;background:var(--slate);border-radius:6px;padding:8px 10px;margin:4px 0 12px;color:var(--neutral)}
+.direction{display:inline-flex;align-items:center;gap:5px;border:1px solid #C8CFD6;background:var(--neutral-bg);color:var(--neutral);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:650;white-space:nowrap}
+.direction svg{width:13px;height:13px}
+.direction-note{font-size:12px;color:var(--muted);margin:12px 0 16px}
+/* Ticket 3.7. Plain words under the protein they are true for. No red, no icon. */
+.opposite-way{flex-basis:100%;font-size:12px;line-height:1.45;color:var(--muted);margin:0}
+.protein-function{flex-basis:100%;font-size:12px;line-height:1.45;font-weight:400;color:var(--muted);margin:0;overflow-wrap:anywhere}
+/* Ticket 3.1. Why the gene is linked to the disease: the same small, muted style, under the protein's sentence. */
+.protein-evidence{flex-basis:100%;font-size:13px;line-height:1.45;font-weight:400;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}
+/* Ticket 3.5. "Linked to this disease by:" in the card's dark text; the names after it stay grey. */
+.evidence-start{color:var(--navy);font-weight:600}
+/* Ticket 2.18. One plain line under the New clues cards. */
+.wrong-way-line{font-size:13px;line-height:1.5;color:var(--muted);margin:14px 0 0}
+
+.ghost-btn{display:inline-block;text-decoration:none;color:#287D7C;border:1px solid #A9CACB;background:white;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700}
+.ghost-btn:hover{background:var(--mist)}
+.ending{background:var(--cream);padding:12px;border-radius:9px;font-size:12px;line-height:1.6;margin:13px 0;border:1px solid #EAE4D8}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.source-link{font-size:12px;font-weight:700}
+.phase{display:inline-flex;border-radius:6px;border:1px solid #CBD3DB;background:var(--neutral-bg);font-size:12px;padding:4px 8px;color:var(--neutral);font-weight:700}
+/* the Report link and its small panel, at the bottom of every card (ticket 3.3). Tap targets 44 px. */
+.report-row{margin-top:6px;font-size:12px;color:var(--muted)}
+/* Ticket 3.5. The link is "Source record"'s teal, but regular weight, so "Source record" stays the stronger link. */
+.report-link{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--teal);font-size:13px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.report-panel{position:relative;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--slate);scroll-margin:12px}
+.report-panel fieldset{border:0;margin:0;padding:0}
+/* Ticket 3.5. The heading, now shown, sits clear of the close mark at the top right. */
+.report-heading{padding:0;margin:0 44px 2px 0;font-size:12px;font-weight:600;color:var(--muted);line-height:44px}
+.report-close{position:absolute;top:2px;right:2px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:none;color:var(--muted);font-size:22px;line-height:1}
+.report-close:hover{color:var(--navy);background:#fff}
+.report-choice{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--navy);cursor:pointer}
+.report-choice input{width:20px;height:20px;margin:0;flex:none}
+.report-panel textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;line-height:1.5;height:calc(3em + 18px);resize:vertical}
+.report-privacy{margin:6px 0 0;color:var(--muted)}
+.report-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.report-buttons{display:flex;gap:8px;margin-top:8px}
+.report-buttons button{min-height:44px;padding:0 16px;border-radius:9px;font-size:13px;font-weight:700}
+.report-send{border:1px solid var(--teal);background:var(--teal);color:#fff}
+.report-send:disabled{opacity:.5;cursor:default}
+.report-cancel{border:1px solid #A9CACB;background:#fff;color:#287D7C}
+.report-problem,.report-thanks{margin:8px 0 0}
+@media print{.report-row{display:none!important}}
+
+/* Ticket R3. The "Recruiting now" panel, layout A. Navy head, gold count, white list. */
+.recruiting{margin-top:22px;background:var(--navy);border:1px solid var(--navy);border-radius:16px;overflow:hidden;color:var(--cream)}
+.r-head{display:flex;flex-direction:column;gap:12px;padding:20px 18px 18px}
+.r-bar{display:flex;align-items:center;gap:12px;min-width:0}
+.r-name{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.r-dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--gold)}
+.r-name h2{margin:0;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:26px;line-height:1.15;letter-spacing:-.03em;color:var(--cream);white-space:nowrap}
+.r-number{flex:none;margin-left:auto;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:54px;line-height:.9;letter-spacing:-.04em;color:var(--gold);white-space:nowrap}
+.r-number.d3{font-size:44px}.r-number.d4{font-size:34px}
+.r-fact{margin:0;font-size:16px;line-height:1.45;color:var(--cream)}
+.r-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.r-pick,.r-toggle{flex:1 1 220px}
+.r-label{display:block;margin-bottom:5px;font-size:12px;color:#C4D2D9}
+.r-select{display:block;width:100%;min-height:48px;padding:8px 10px;border:1px solid #C7D7D9;border-radius:10px;background:#fff;color:var(--navy);font-size:16px}
+.r-toggle{min-height:48px;padding:10px 16px;border:0;border-radius:10px;background:var(--cream);color:var(--navy);font-size:16px;font-weight:700}
+.r-caution{margin:0;font-size:12px;line-height:1.5;color:#C4D2D9}
+.r-caution a{color:inherit;text-decoration:underline}  /* ticket 3.41: the EU line, same as the caution */
+.r-list{background:#fff;color:var(--navy);padding:0 14px 14px}
+.r-rows{list-style:none;margin:0;padding:0}
+.r-rows li+li{border-top:1px solid var(--line)}
+.r-row{display:block;min-height:44px;padding:10px 0;text-decoration:none;color:inherit}
+.r-top{display:flex;justify-content:space-between;gap:8px}
+.r-nct{font-size:13px;font-weight:700;color:#287D7C}
+.r-phase{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}
+.r-title{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--navy)}
+.r-countries{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.r-invite{display:block;margin-top:2px;font-size:12px;font-weight:700;color:var(--navy)}  /* ticket R6, W20 */
+.r-link{display:block;margin-top:6px;font-size:13px;font-weight:650;color:#287D7C;text-decoration:underline;text-underline-offset:3px}
+.r-list .show-all{margin-top:12px}
+@media print{.recruiting{display:none}}
+
+/* being studied box and left-out counts */
+.studied{background:#E9EEF2;border:1px solid #D0DBE2;border-radius:16px;padding:18px 14px}
+.studied h2{color:var(--navy)}.studied .card{border-left-color:#788A9F;box-shadow:none}
+.section-desc{font-size:12px;color:var(--muted);margin:0 0 16px}
+.left-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.count{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center}
+.count strong{display:block;font-size:26px;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.2}
+.count span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.page-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+
+/* states */
+.state-box{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:17px}
+.loading-line{display:flex;align-items:center;gap:10px;font-weight:700}
+.spinner{width:17px;height:17px;border:2px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+.skeleton{border-radius:5px;background:linear-gradient(90deg,#E8EEEC 20%,#F5F8F7 50%,#E8EEEC 80%);background-size:200% 100%;animation:shimmer 2s linear infinite;height:12px;margin:10px 0}
+.skeleton.short{width:58%}.skeleton.medium{width:80%}
+.empty-box h3{font-size:19px}.empty-box p{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* the guide, "How to use Moonlight". Hidden until one of its links is tapped.
+   It uses the page's own card, tab, rank and button styles. Only what is new is here. */
+.guide-line{font-size:12px;color:var(--muted);margin:10px 0 0}
+.intro h1{text-wrap:balance}
+.card-help{font-size:12px;text-align:right;margin:8px 2px 0}
+.guide{max-width:760px;margin-inline:auto;display:grid;gap:28px}
+/* Ticket 3.33. The page padding of the guide is 24 16 40 on a phone and 36 32 56 on a wide screen.
+   The page's own column already gives 16 at the sides and .main gives 28 and 58 (44 and 74 on a wide
+   screen), so the guide adds only the difference. Nothing outside the guide changes. */
+.guide{margin-block:-4px -18px}
+/* Ticket 3.9. The guide is the first thing under the header when it opens, so a margin this
+   tall makes the jump to it stop at the very top of the page: the brand header stays in view.
+   Its parts keep 70px, to stop below the pinned safety line. */
+.guide{scroll-margin-top:100vh}
+.guide>section{scroll-margin-top:70px;min-width:0}
+:where(.guide) :where(p,ul,ol,dl,dd){margin:0}
+:where(.guide) :where(ul,ol){padding:0;list-style:none}
+.guide :where(h1,h2,h3){text-wrap:balance}
+.guide h1{font-size:29px;line-height:1.15;font-weight:650;letter-spacing:-.035em}
+.guide h2{font-size:23px;line-height:1.2;font-weight:700;color:#327F80;margin-bottom:10px}
+.guide h3{font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-.02em}
+.guide .intro{margin-bottom:0}.guide .intro p{max-width:62ch}.guide .intro .ghost-btn{margin-top:18px}
+/* Ticket 3.33. Both "Back to search" buttons: 44 tall, easy to hit with a thumb. */
+.guide .ghost-btn{display:inline-flex;align-items:center;height:44px;padding:0 14px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:13px;font-weight:700}
+.guide>.ghost-btn{justify-self:start}
+.guide-sub{color:var(--muted);font-size:14px;max-width:62ch;margin-bottom:18px}
+
+/* the idea: medicine, protein, disease */
+.idea{background:var(--navy);color:var(--cream);border-radius:18px;padding:22px 16px;display:grid;gap:18px}
+.guide .idea h2{color:var(--cream);margin:0;max-width:22ch}
+.idea p{color:#C4D2D9;font-size:14px;max-width:60ch}
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:start;gap:4px;text-align:center}
+.chain .shape{width:40px;height:40px;margin:0 auto 12px}
+.chain .circle{border-radius:50%;background:var(--gold)}
+.chain .diamond{background:var(--teal);transform:rotate(45deg) scale(.78);border-radius:5px}
+.chain .square{background:var(--cream);border-radius:9px}
+.chain strong{display:block;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.chain span{display:block;font-size:12px;color:#C4D2D9;line-height:1.4;margin-top:3px}
+.chain .arrow{color:var(--teal);font-size:18px;padding-top:8px}
+
+/* three steps, and what each tab holds: one white card, three rows (ticket 3.33) */
+.steps,.tab-notes{display:grid;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:2px 16px}
+.steps li,.tab-note{padding:13px 0;border-top:1px solid var(--line)}
+.steps li:first-child,.tab-note:first-child{border-top:0}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:14px;align-items:start}
+.steps .rank{justify-self:start}
+.tab-note{display:grid;gap:4px;align-content:start}
+.steps p,.tab-note p{font-size:14px;line-height:1.45;color:var(--muted)}
+.steps p{margin-top:3px}
+
+/* the example card, with its lettered key */
+.guide .card h3{font-size:22px;letter-spacing:-.035em}
+.guide .reports,.guide .card-subhead{display:flex;align-items:center;gap:7px}
+.guide .ending{display:grid;grid-template-columns:auto 1fr;gap:9px}
+/* Ticket 3.33. The legend is right under the card on a phone and beside it on a wide screen. */
+.card-key{display:grid;gap:8px;align-items:start;min-width:0}
+.card-key>*{min-width:0}
+.guide .card-foot{justify-content:flex-start;gap:7px}
+/* Ticket 3.9. Each letter hugs the part it names: 5px to it, the row's 10px to the next part. */
+.kp{display:inline-flex;align-items:center;gap:5px}
+.guide .protein-row{flex-wrap:wrap}
+.guide .protein-function .k,.guide .protein-evidence .k{margin-left:5px}
+.guide .report-row{display:flex;align-items:center;gap:7px}
+.guide .report-link{cursor:default}
+.guide .source-link{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.k{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--navy);font:750 12px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;letter-spacing:0;text-transform:none;text-decoration:none;display:inline-block}
+/* the key: one white card, ten rows in one column (ticket 3.33) */
+.key{display:grid;margin:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:2px 16px}
+/* Ticket T11. A picture of one trial row, using the same classes as a row on a card. Not a link. */
+.guide-trial{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:6px 16px 4px;margin-top:16px;box-shadow:0 4px 13px #101F3107}
+.guide-trial-line{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+/* Ticket G5. "On the In trials tab": a still copy of the Recruiting now panel, built from the panel's own classes.
+   Nothing in it is a link, a button or a picker; the name is a span so the guide gains no heading from it. */
+.guide-part-title{margin:26px 0 0}
+.guide-recruiting .recruiting{margin-top:12px}
+.guide-recruiting .r-still{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:26px;line-height:1.15;letter-spacing:-.03em;color:var(--cream);white-space:nowrap}
+.guide-recruiting .r-select{display:flex;align-items:center;opacity:.7}
+.guide-recruiting .r-row{cursor:default}
+@media print{.guide-recruiting .recruiting{display:block}}
+.key li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.3;min-width:0}
+.key li:first-child{border-top:0}
+
+/* the two folded parts: the wider-group box, holding a list */
+.folds{display:grid;gap:12px;min-width:0}
+.guide .wider-box{margin:0}
+/* the last strip: the navy block, shorter */
+.idea.strip{padding:20px;gap:8px}
+.guide .idea.strip h2{max-width:none}
+.guide-missing{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.idea .contact a{color:var(--cream)}
+.guide .idea .contact a{display:inline-flex;align-items:center;height:44px}
+.limits{display:grid;border-top:1px solid var(--line)}
+.limits li{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.limits li::before{content:"";width:9px;height:2px;background:var(--neutral);margin-top:11px;border-radius:2px}
+.limits span{color:var(--muted)}
+
+/* use it to, do not use it to */
+.pair{display:grid;gap:12px}
+.box{border-radius:var(--radius);padding:18px 16px;display:grid;gap:10px;align-content:start}
+.box.do{background:var(--mist)}
+.box.dont{background:var(--paper);border:1px solid var(--line)}
+.box ul{display:grid;gap:8px;font-size:14px}
+.box li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.box.do li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:8px}
+.box.dont li::before{content:"";width:9px;height:2px;background:var(--navy);margin-top:11px}
+
+.site-footer{border-top:1px solid var(--line);padding:24px 0 36px}
+.site-footer .wrap{max-width:760px}
+.footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+.contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
+.footer-note{margin-top:12px;color:var(--muted);font-size:11px}
+.build-line{margin-top:4px;color:var(--muted);font-size:11px;min-height:0}
+.trials-checked-line{margin-top:2px;color:var(--muted);font-size:11px}
+/* Tickets T4 and T4b. Trial rows on trial cards. The words and the rules are MAIN 5's spec.
+   Ticket 3.26: the "Trials for this disease" subhead has no rule of its own any more. It is a plain
+   .card-subhead, so it looks exactly like "Research pathway". */
+.studies{list-style:none;margin:0 0 4px;padding:0}
+.studies li{border-top:1px solid var(--line)}
+.studies li:first-child{border-top:0}
+.study-row{display:block;min-height:44px;padding:8px 0;text-decoration:none;color:inherit}
+.study-row .sr1{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.study-row .nct{color:var(--teal);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}
+.study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+.all-studies{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:650}
+.finished-note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.no-details{margin:18px 0 8px}  /* ticket 3.26: the grey line where the rows would be; same top spacing as the subhead */
+@media print{.study-row .nct{color:#000}}
+/* the register: the plain view behind the print button (ticket 5.1).
+   Black on white. Nothing in it needs a colour to be understood. While it
+   shows, the rest of the page is put away, on screen and on paper. */
+.print-line{margin:14px 0 0}
+body.registering{background:#fff}
+body.registering>:not(.register){display:none!important}
+.register{background:#fff;padding:16px;font:400 13px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.register,.register *{color:#000}
+.register-bar{max-width:800px;margin:0 auto 16px}
+.register-bar button{border:1px solid #000;border-radius:6px;background:#fff;padding:9px 12px;font-size:13px;font-weight:700;min-height:42px}
+.register-sheet{width:100%;max-width:800px;margin:0 auto;border-collapse:collapse}
+.register-sheet>tbody>tr>td,.register-sheet>tfoot>tr>td{padding:0}
+/* A table's foot is printed again at the bottom of every page the table runs over. */
+.register-sheet>tfoot{display:table-footer-group}
+.register-foot{border-top:1px solid #000;margin:14px 0 0;padding:6px 0 0;font-size:11px;line-height:1.4}
+.register h1{font:700 24px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;margin:0 0 4px}
+.register h2{font:700 15px/1.3 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;margin:22px 0 6px;border-bottom:2px solid #000;padding-bottom:3px;break-after:avoid}
+.register h3{font:700 13px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:16px 0 6px;break-after:avoid}
+.register p{margin:0 0 8px}
+.register-safety{font-weight:700;border:2px solid #000;padding:8px 10px;margin-top:8px}
+.register-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.4;margin:0 0 8px}
+.register-table thead{display:table-header-group}
+.register-table th,.register-table td{border:1px solid #000;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.register-table th{font-weight:700;overflow-wrap:normal}
+.register-table th:nth-child(1){width:22%}.register-table th:nth-child(2){width:13%}.register-table th:nth-child(3){width:11%}.register-table th:nth-child(4){width:11%}
+.register-table td:first-child{font-weight:700}
+/* a medicine and the lines under it stay together on one printed page */
+.register-table tbody,.register-table tr{break-inside:avoid;page-break-inside:avoid}
+.register-table tr[data-row="note"] td{font-weight:400}
+/* ticket 3.1: a new clue's protein sentence and evidence line, under its row */
+.register-table tr[data-row="protein-note"] td{font-weight:400}
+.register-protein-id{font-weight:700}
+/* Ticket 5.2. An empty line in the Protein and Points columns, beside the
+   opposite-way words in "Turns it", so the next protein stays level across
+   the row. The empty line holds the same words, unseen, at the same width,
+   so it wraps the same way and is exactly as tall as the words beside it.
+   On paper and wide screens all three are 5em wide. Where "Turns it" is
+   narrower than that, the empty lines work out its width from their own
+   column: --reg-edge is a cell's padding and border, --reg-protein and
+   --reg-points are the "Turns it" width over theirs. */
+.register-table{--reg-edge:13px;--reg-protein:calc(11 / 13);--reg-points:1}
+.register-opposite{width:min(100%,5em)}
+.register-level{visibility:hidden}
+.register-level::before{content:attr(data-level)}
+.register-table td:nth-child(2) .register-level{width:min(calc((100% + var(--reg-edge)) * var(--reg-protein) - var(--reg-edge)),5em)}
+.register-table td:nth-child(4) .register-level{width:min(calc((100% + var(--reg-edge)) * var(--reg-points) - var(--reg-edge)),5em)}
+@media(max-width:540px){.register-table{font-size:11px}.register-table th,.register-table td{padding:3px 4px}.register-table th:nth-child(2){width:16%}.register-table th:nth-child(3){width:15%}.register-table th:nth-child(4){width:14%}.register-table{--reg-edge:9px;--reg-protein:calc(15 / 16);--reg-points:calc(15 / 14)}}
+@media print{.register{padding:0;font-size:10.5pt}.register-bar{display:none}.register-table{font-size:9.5pt}.register-foot{font-size:8.5pt}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes shimmer{to{background-position-x:-200%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spinner,.skeleton{animation:none}}
+@media(min-width:760px){.main{padding-top:44px;padding-bottom:74px}.intro{margin-bottom:28px}.card{padding:21px 22px}.studied{padding:23px}.tabs{gap:6px;padding:5px}.tab{font-size:14px;padding:10px 8px}.left-out{gap:13px}.count{padding:16px}.safety-inner{font-size:13px;padding:12px 0}.rule{padding:15px 18px}.guide{padding-inline:16px;margin-block:-8px -18px}.guide h1{font-size:43px}.steps,.tab-notes{grid-template-columns:repeat(3,1fr)}.steps li,.tab-note{border-top:0;padding:13px 16px}.steps li:first-child,.tab-note:first-child{padding-left:0}.steps li:last-child,.tab-note:last-child{padding-right:0}.steps li+li,.tab-note+.tab-note{border-left:1px solid var(--line)}.card-key{grid-template-columns:minmax(0,1fr) 280px;gap:20px}.pair{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.card-top{gap:8px}.reports{white-space:normal}.safety-inner{padding:9px 0;font-size:11px}.site-header{padding:16px 0}.page-actions{flex-direction:column}.page-actions button{text-align:center}}
+
+</style>
+</head>
+<body>
+
+<header class="site-header"><div class="wrap">
+  <div class="brandline"><span class="wordmark">Moonlight</span><span class="brand-dot" aria-hidden="true"></span></div>
+  <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
+</div></header>
+
+<div class="safety" data-slot="safety-line" role="note"><div class="wrap safety-inner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 21 6v6c0 5-3.4 8.2-9 10-5.6-1.8-9-5-9-10V6l9-4Z"/><path d="M12 7v6m0 3h.01"/></svg><span>For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.</span></div></div>
+
+<main class="wrap main">
+
+  <section id="home" class="search-area">
+    <div class="intro">
+      <div class="eyebrow">Explore open research</div>
+      <h1>Research a disease: approved medicines, trials and new clues.</h1>
+      <p>Type a disease name to begin. Research clues, not treatment recommendations.</p>
+    </div>
+    <form id="search-form" data-slot="search" autocomplete="off">
+      <label for="disease-search" class="fine muted">Search by disease name</label>
+      <div class="search-box">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/></svg>
+        <input id="disease-search" type="search" maxlength="100" placeholder="Type a disease name" aria-controls="disease-matches">
+        <button class="btn" type="submit">Explore</button>
+      </div>
+    </form>
+    <p class="guide-line">New here? <a href="#guide" data-guide>How to use Moonlight.</a></p>
+    <p id="search-note" class="selection-note" role="status"></p>
+    <div id="did-you-mean" class="did-you-mean" data-slot="did-you-mean" hidden>
+      <p class="chip-label">Did you mean:</p>
+      <div class="chips" id="suggestions"></div>
+    </div>
+    <ul id="disease-matches" class="match-list" data-slot="matches" aria-label="Disease matches" hidden></ul>
+    <p class="chip-label">Quick start</p>
+    <div class="chips" data-slot="chips"><button class="chip" type="button" data-disease-id="MONDO_0015924">Pulmonary arterial hypertension</button></div>
+  </section>
+
+  <section id="results" class="results" hidden>
+
+    <div id="loading" class="state-box" data-slot="loading" role="status" hidden>
+      <div class="loading-line"><span aria-hidden="true" class="spinner"></span><span>Please wait, fetching data</span></div>
+      <div class="skeleton"></div><div class="skeleton medium"></div><div class="skeleton short"></div>
+    </div>
+
+    <div id="problem" class="state-box empty-box" role="alert" hidden>
+      <h3>Moonlight could not get the data.</h3>
+      <p id="problem-text"></p>
+    </div>
+
+    <div id="found" hidden>
+      <div class="eyebrow">Disease results</div>
+      <h1 id="disease-title"></h1>
+      <!-- Ticket 3.14. Only when the disease was picked by its exact "also called" name. -->
+      <p id="disease-database-name" class="fine muted" hidden></p>
+      <div class="about" id="about" data-slot="about-disease">
+        <p id="disease-also-called" class="also-called" hidden></p>
+        <div id="disease-about" hidden>
+          <p id="disease-description" class="about-text"></p>
+          <button id="about-more" class="about-more" type="button" aria-expanded="false" aria-controls="disease-description disease-also-called" hidden>Show more</button>
+          <p class="fine muted about-source">Source: Open Targets</p>
+        </div>
+      </div>
+      <p class="muted">What open research data says about medicines and this disease. Nothing here is medical advice.</p>
+      <!-- Shows the register and opens the print box (ticket 5.1). Hidden until results are shown. -->
+      <p class="print-line"><button class="ghost-btn" type="button" id="print-page" hidden>Print this page</button></p>
+
+      <div class="tabs" data-slot="tabs" role="tablist" aria-label="Kinds of medicine for this disease">
+        <button class="tab" type="button" role="tab" id="tab-approved" data-tab="approved" aria-controls="panel-approved" aria-selected="true">Approved <span class="tab-count" data-part="count"></span></button>
+        <button class="tab" type="button" role="tab" id="tab-trials" data-tab="trials" aria-controls="panel-trials" aria-selected="false" tabindex="-1">In trials <span class="tab-count" data-part="count"></span></button>
+        <button class="tab" type="button" role="tab" id="tab-clues" data-tab="clues" aria-controls="panel-clues" aria-selected="false" tabindex="-1">New clues <span class="tab-count" data-part="count"></span></button>
+      </div>
+      <!-- Ticket R3. "Recruiting now": In trials tab only, shown when the API's recruiting is not null and total >= 1. -->
+      <section class="recruiting" id="recruiting-panel" aria-labelledby="recruiting-heading" hidden>
+        <div class="r-head">
+          <div class="r-bar"><div class="r-name"><span class="r-dot" aria-hidden="true"></span><h2 id="recruiting-heading">Recruiting now</h2></div><span class="r-number" id="recruiting-number" aria-hidden="true"></span></div>
+          <p class="r-fact" id="recruiting-fact" aria-live="polite"></p>
+          <div class="r-controls">
+            <div class="r-pick"><label class="r-label" for="recruiting-country">Country</label><select class="r-select" id="recruiting-country"></select></div>
+            <button class="r-toggle" type="button" id="recruiting-toggle" aria-expanded="false" aria-controls="recruiting-list"></button>
+          </div>
+          <p class="r-caution" id="recruiting-eu" hidden></p>  <!-- ticket 3.41: built by the script, only for the 30 countries -->
+          <p class="r-caution" id="recruiting-caution">Not every trial is listed. This is not advice to join one.</p>
+        </div>
+        <div class="r-list" id="recruiting-list" hidden>
+          <ul class="r-rows" id="recruiting-rows"></ul>
+        </div>
+      </section>
+      <p class="card-help"><a href="#guide-card" data-guide>How to read a card</a></p>
+
+      <section class="panel" data-slot="approved" id="panel-approved" role="tabpanel" aria-labelledby="tab-approved">
+        <div id="approved-list">
+          <p class="tab-words">Already approved for this disease in at least one country, according to the database. Nothing here says how well any of them works. Listed A to Z.</p>
+          <p class="doctor-line">Talk to your doctor before changing any medicine.</p>
+          <!-- Ticket 3.22. Once per page, main list only, and only when some card has a year. The words are in APPROVAL_WORDS. -->
+          <p class="order-note" id="order-note" hidden></p>
+          <div class="order-switch" id="order-switch" role="group" hidden>
+            <button type="button" data-order="newest" aria-pressed="true"></button>
+            <button type="button" data-order="az" aria-pressed="false"></button>
+          </div>
+          <!-- How many more cards are in the folded boxes. Only when the main list and a box both hold cards. -->
+          <p class="more-line" id="more-line" hidden></p>
+          <div class="cards" id="approved-cards"></div>
+        </div>
+        <div class="state-box empty-box" id="approved-empty" hidden>
+          <h3>The database lists no approved medicine under this exact name. That does not mean there is none. Ask a doctor.</h3>
+        </div>
+        <!-- Approved only for a narrower disease. Folded, above the wider-group box. -->
+        <details class="wider-box" id="narrower-box" hidden>
+          <summary>Approved for a narrower disease (<span id="narrower-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <p class="doctor-line">Talk to your doctor before changing any medicine.</p>
+          <div class="cards" id="narrower-cards"></div>
+        </details>
+        <!-- Approved only for a wider group. Folded, at the bottom of the tab. -->
+        <details class="wider-box" id="wider-box" hidden>
+          <summary>Approved for a wider group (<span id="wider-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <p class="doctor-line">Talk to your doctor before changing any medicine.</p>
+          <div class="cards" id="wider-cards"></div>
+        </details>
+        <!-- Approved cards with no regulator record, or only Japan's general list (ticket 2.42).
+             Folded, directly above the red-warning box. The API names its cards. Each card is as it
+             was, grey line included. The box never opens by itself. -->
+        <details class="wider-box" id="no-regulator-box" hidden>
+          <summary>The database lists these as approved, but gives no regulator record for them. (<span id="no-regulator-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <div class="cards" id="no-regulator-cards"></div>
+        </details>
+        <!-- Approved cards with a red warning (ticket 2.27). Folded, at the very bottom of the tab.
+             The API names its cards. Each card is as it was. The box never opens by itself. -->
+        <details class="wider-box" id="wrong-box" hidden>
+          <summary>The database lists these as approved for this disease. They look like mistakes. (<span id="wrong-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <div class="cards" id="wrong-cards"></div>
+        </details>
+      </section>
+
+      <section class="panel studied" data-slot="studied" id="panel-trials" role="tabpanel" aria-labelledby="tab-trials" hidden>
+        <h2>Already being studied for this disease</h2>
+        <p class="section-desc">Medicines being tested for this disease. A separate research category, not a prediction of effectiveness. Not every trial is listed.</p>
+        <p class="finished-note" id="finished-note" hidden>'Finished' means the trial ended. It does not mean the medicine worked.</p>
+        <p class="trials-count" id="trials-count-line" hidden></p>
+        <p class="trials-count" id="trials-sources-line" hidden></p>
+        <p class="trials-count" id="all-trials-line" hidden><a class="all-studies" id="all-trials-link"></a></p>
+        <p class="filter-note" id="studied-note"></p>
+        <div class="cards" id="studied-cards"></div>
+        <!-- More medicines in trials, on none of the 25 proteins (ticket 2.21). Folded, under the list. -->
+        <details class="wider-box" id="more-trials-box" hidden>
+          <summary>More medicines in trials for this disease. They do not act on one of the 25 proteins. (<span id="more-trials-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <p class="doctor-line" data-part="caution">Never start, stop or change any medicine without a doctor.</p>
+          <div class="cards" id="more-trials-cards"></div>
+        </details>
+        <!-- New medicines in trials, approved for nothing (ticket 2.24). Folded, under that box. -->
+        <details class="wider-box" id="new-trials-box" hidden>
+          <summary>New medicines being tested for this disease. The database records no approval for them for any disease. (<span id="new-trials-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <p class="doctor-line" data-part="caution">Never start, stop or change any medicine without a doctor.</p>
+          <div class="cards" id="new-trials-cards"></div>
+        </details>
+        <!-- Ticket T8. Names listed on ClinicalTrials.gov that matched no medicine. Open, under the two boxes. -->
+        <details class="wider-box" id="ctgov-only-box" hidden>
+          <summary>Medicines found only on ClinicalTrials.gov (<span id="ctgov-only-trials"></span>)</summary>
+          <p class="trials-count" id="ctgov-only-note"></p>
+          <div class="cards" id="ctgov-only-cards"></div>
+        </details>
+      </section>
+
+      <section class="panel" data-slot="new-clues" id="panel-clues" role="tabpanel" aria-labelledby="tab-clues" hidden>
+        <p class="tab-words">Approved for another disease, with no recorded link to this one. Connections worth reading about, never treatments.</p>
+        <div id="new-list">
+          <p class="rule" data-slot="rule-text" id="rule-text"></p>
+          <p class="filter-label">Show only the medicines for one protein. Tap again to show all.</p>
+          <div class="chips filters" data-slot="filters" id="filters"></div>
+          <p class="filter-note" id="filter-note" role="status"></p>
+          <div class="cards" id="new-cards"></div>
+        </div>
+        <div class="state-box empty-box" data-slot="empty" id="empty" hidden>
+          <h3>No new clues found for this disease.</h3>
+          <p>There may not be enough information in the available research records yet. You can try another disease or check back when new data is available. This does not mean a treatment exists or does not exist.</p>
+        </div>
+        <!-- New clues that carry the opposite-way line (ticket 2.28). Folded, at the bottom of the tab.
+             The API names its cards. Each card is as it was, with its place on the whole list. -->
+        <details class="wider-box" id="opposite-box" hidden>
+          <summary>These push the opposite way to the approved medicines for this disease. (<span id="opposite-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <div class="cards" id="opposite-cards"></div>
+        </details>
+        <!-- Ticket 2.18. How many clues were left out by hand. The words come from the API. -->
+        <p class="wrong-way-line" id="wrong-way-line" role="note" hidden></p>
+      </section>
+
+      <section aria-labelledby="left-out-title" class="section" data-slot="left-out">
+        <h2 id="left-out-title">Left-out counts</h2>
+        <p class="section-desc">Counts only. No medicine names are displayed here.</p>
+        <div class="left-out">
+          <div class="count"><strong id="count-not-approved">0</strong><span>Not approved anywhere</span></div>
+          <div class="count"><strong id="count-unclear-link">0</strong><span>Unclear link</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="page-actions"><button class="ghost-btn" type="button" id="new-search">New search</button></div>
+  </section>
+
+  <!-- The guide, "How to use Moonlight". It takes the place of the search until "Back to search". -->
+  <section id="guide" class="guide" data-slot="guide" aria-label="How to use Moonlight" hidden>
+
+    <section class="intro">
+      <div class="eyebrow">How to use Moonlight</div>
+      <h1>How to read what Moonlight finds.</h1>
+      <p>Type a disease. See the medicines that act on its proteins.</p>
+      <a class="ghost-btn" href="#home" data-guide-close>Back to search</a>
+    </section>
+
+    <section class="idea" aria-labelledby="guide-idea-title">
+      <h2 id="guide-idea-title">A medicine for one disease may act on a protein linked to another.</h2>
+      <div class="chain">
+        <div><div class="shape circle" aria-hidden="true"></div><strong class="display">Medicine</strong><span>already approved</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div><div class="shape diamond" aria-hidden="true"></div><strong class="display">Protein</strong><span>a tiny machine in the body</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div><div class="shape square" aria-hidden="true"></div><strong class="display">Disease</strong><span>linked to that protein</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="guide-steps-title">
+      <h2 id="guide-steps-title">Three steps</h2>
+      <ol class="steps">
+        <li><span class="rank" aria-hidden="true">1</span><div><h3>Type a disease</h3><p>Not sure? Moonlight asks “Did you mean?”</p></div></li>
+        <li><span class="rank" aria-hidden="true">2</span><div><h3>Pick the one you mean</h3><p>Moonlight never picks for you.</p></div></li>
+        <li><span class="rank" aria-hidden="true">3</span><div><h3>Open a tab</h3><p>Three lists of medicines.</p></div></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="guide-tabs-title">
+      <h2 id="guide-tabs-title">The three tabs</h2>
+      <div class="tab-notes">
+        <div class="tab-note"><h3>Approved</h3><p>Approved for this disease. Newest approval first. Newer does not mean better.</p></div>
+        <div class="tab-note"><h3>In trials</h3><p>Being tested for it. Not a prediction.</p></div>
+        <div class="tab-note"><h3>New clues</h3><p>No recorded link yet. Worth reading about.</p></div>
+      </div>
+    </section>
+
+    <section id="guide-card" aria-labelledby="guide-card-title">
+      <h2 id="guide-card-title">How to read a card</h2>
+      <p class="guide-sub">A real clue. Match the gold letters.</p>
+
+      <!-- Ticket 3.9. A picture of the live card for pulmonary arterial hypertension, New clues,
+           Doxapram, from the saved answer. The protein sentence is UniProt's, as Open Targets sent it.
+           The gene line is written by the script from these ids, with the live card's own words.
+           Nothing on it can be tapped. -->
+      <div class="card-key">
+      <article class="card">
+        <div class="card-top">
+          <div class="card-title"><span class="rank">6</span><div><h3>Doxapram <span class="k" aria-label="A">A</span></h3><p class="forms">Forms: Doxapram, Doxapram Hydrochloride</p></div></div>
+          <span class="reports">8 records <span class="k" aria-label="B">B</span></span>
+        </div>
+        <p class="card-subhead">Research pathway <span class="k" aria-label="C">C</span></p>
+        <div class="path"><span class="path-node">Doxapram</span><span class="path-arrow" aria-hidden="true">→</span><span class="path-node protein-node">KCNK3</span><span class="path-arrow" aria-hidden="true">→</span><span class="path-node">Pulmonary arterial hypertension</span></div>
+        <div class="protein-list"><div class="protein-row">
+          <span class="protein-id">KCNK3</span>
+          <span class="protein-facts"><span class="kp"><span class="direction" title="The medicine turns this protein down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>Down</span><span class="k" aria-label="D">D</span></span><span class="kp"><span class="score">79 / 100 points</span><span class="k" aria-label="E">E</span></span></span>
+          <p class="protein-function">K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.<span class="k" aria-label="F">F</span></p>
+          <p class="protein-evidence" data-guide-evidence="genetic_association literature"><span class="k" aria-label="G">G</span></p>
+        </div></div>
+        <p class="direction-note">The data does not say which direction this disease needs.</p>
+        <div class="ending"><span class="k" aria-label="H">H</span><span>But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.</span></div>
+        <div class="card-foot"><span class="source-link">Source record</span> <span class="k" aria-label="I">I</span></div>
+        <div class="report-row"><span class="report-link">Report</span> <span class="k" aria-label="J">J</span></div>
+      </article>
+      <ul class="key">
+        <li><span class="k" aria-hidden="true">A</span><span>Medicine and its forms</span></li>
+        <li><span class="k" aria-hidden="true">B</span><span>Trial and approval records in the database</span></li>
+        <li><span class="k" aria-hidden="true">C</span><span>The path, in three steps</span></li>
+        <li><span class="k" aria-hidden="true">D</span><span>Up, down or unknown</span></li>
+        <li><span class="k" aria-hidden="true">E</span><span>How strong the link is</span></li>
+        <li><span class="k" aria-hidden="true">F</span><span>What the protein does</span></li>
+        <li><span class="k" aria-hidden="true">G</span><span>Why the gene is linked</span></li>
+        <li><span class="k" aria-hidden="true">H</span><span>The catch, on every clue</span></li>
+        <li><span class="k" aria-hidden="true">I</span><span>Where the fact comes from</span></li>
+        <li><span class="k" aria-hidden="true">J</span><span>Tell us if something is wrong</span></li>
+      </ul>
+      </div>
+
+      <!-- Ticket G5. One small heading for the two pictures of the In trials tab. -->
+      <h3 class="guide-part-title" id="guide-trials-title">On the In trials tab</h3>
+
+      <!-- Ticket G5. A still picture of the Recruiting now panel. No link, no address, nothing that works. -->
+      <div class="guide-recruiting" role="img" aria-label="Example of the Recruiting now panel">
+        <div class="recruiting">
+          <div class="r-head">
+            <div class="r-bar"><div class="r-name"><span class="r-dot" aria-hidden="true"></span><span class="r-still">Recruiting now</span></div><span class="r-number" aria-hidden="true">21</span></div>
+            <p class="r-fact">21 trials are recruiting in the United States. 2 more are by invitation only.</p>
+            <div class="r-controls">
+              <div class="r-pick"><span class="r-label">Country</span><div class="r-select">United States</div></div>
+            </div>
+          </div>
+          <div class="r-list">
+            <ul class="r-rows">
+              <li><div class="r-row"><span class="r-top"><span class="r-nct">NCT number</span><span class="r-phase">Phase 3 · Started 2024</span></span></div></li>
+              <li><div class="r-row"><span class="r-top"><span class="r-nct">NCT number</span></span><span class="r-invite">By invitation only. Your doctor can ask the trial team.</span></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <p class="guide-trial-line">Recruiting now lists trials looking for people today, newest first.</p>
+      <p class="guide-trial-line">The big number counts only trials that are recruiting. Pick a country to see trials there.</p>
+      <p class="guide-trial-line">'By invitation only' means the trial team chooses who joins. Your doctor can ask them.</p>
+      <p class="guide-trial-line">Being listed is not advice to join a trial. Talk to your doctor first.</p>
+
+      <!-- Ticket T11. A picture of a trial row. No link and no address. -->
+      <div class="guide-trial">
+        <ul class="studies">
+          <li><span class="study-row"><span class="sr1"><span class="nct">NCT number</span><span class="phase-t">Phase 3 · Started 2012</span></span><span class="sr2">Finished 2016 · Was tested</span></span></li>
+        </ul>
+      </div>
+      <p class="guide-trial-line">Each row is one trial on ClinicalTrials.gov. Tap it to open the trial.</p>
+      <p class="guide-trial-line">Status says where the trial is now. 'Finished' means it ended, not that the medicine worked.</p>
+      <p class="guide-trial-line">Role says whether this medicine was the one tested or was used for comparison.</p>
+
+    </section>
+
+    <section aria-labelledby="guide-limits-title">
+      <h2 id="guide-limits-title">What Moonlight can and cannot tell you</h2>
+      <div class="pair">
+        <div class="box do"><h3>It can show</h3><ul>
+          <li><span>medicines approved for a disease</span></li>
+          <li><span>medicines being tested for it</span></li>
+          <li><span>new connections worth reading about</span></li>
+          <li><span>questions to take to your doctor</span></li>
+        </ul></div>
+        <div class="box dont"><h3>It cannot tell you</h3><ul>
+          <li><span>if a medicine will help or harm</span></li>
+          <li><span>which medicine is best</span></li>
+          <li><span>what is approved in your country</span></li>
+          <li><span>anything in place of your doctor</span></li>
+        </ul></div>
+      </div>
+      <p class="guide-missing">Missing a medicine? It may be withdrawn somewhere, or not recorded yet.</p>
+    </section>
+
+    <!-- One folded part, closed at first. The same pattern as the wider-group box. -->
+    <div class="folds">
+      <details class="wider-box">
+        <summary id="guide-facts-title">Where the facts come from</summary>
+        <ul class="limits">
+          <li><div><b>Facts.</b> <span>Open Targets Platform, an open research database.</span></div></li>
+          <li><div><b>Trials.</b> <span>ClinicalTrials.gov, the US public register of clinical studies.</span></div></li>
+          <li><div><b>Recruiting now.</b> <span>Trials the registry lists as recruiting or by invitation only. Not every trial is listed, and this is not advice to join one.</span></div></li>
+          <li><div><b>Words.</b> <span>What you type is sent to Gemini, so type no names or private details.</span></div></li>
+          <li><div><b>Visits.</b> <span>Counted with Umami. No cookies. Never the disease or anything you type.</span></div></li>
+          <li><div><b>Protein descriptions.</b> <span>Written by UniProt, read through Open Targets. CC BY 4.0.</span></div></li>
+          <li><div><b>Reports.</b> <span>We read every report. Nothing about you is kept.</span></div></li>
+        </ul>
+      </details>
+    </div>
+
+    <section class="idea strip" aria-labelledby="guide-invite-title">
+      <h2 id="guide-invite-title">Doctor, pharmacist or researcher?</h2>
+      <p>Test a condition you know well. Tell us what is missing or wrong.</p>
+      <p class="contact"><a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a></p>
+    </section>
+
+    <a class="ghost-btn" href="#home" data-guide-close>Back to search</a>
+
+  </section>
+  <!-- end of the guide -->
+
+</main>
+
+<footer class="site-footer" id="about"><div class="wrap">
+  <div class="footer-row"><span class="contact">Found something wrong or have any feedback? Contact <a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a></span></div>
+  <div class="footer-note">Moonlight · Research exploration only · Not clinical findings · Data from Open Targets and ClinicalTrials.gov · <a href="/corrections">Corrections</a></div>
+  <div class="build-line" id="build-line"></div>
+  <div class="trials-checked-line" id="trials-checked-line" hidden></div>
+  <div class="build-line" id="release-line" hidden></div>  <!-- ticket 3.50 (W35): shown on a disease page, when /api/version sends the release -->
+</div></footer>
+
+<!-- The register: a plain view of the same results, for paper (ticket 5.1).
+     The script fills it from the answer the page already has, when
+     the print button is pressed. The safety line, the tab lines and the
+     other old words are copied from their places above, never typed again. -->
+<section id="register" class="register" data-slot="register" hidden>
+  <p class="register-bar"><button type="button" id="register-back">Back to results</button></p>
+  <table class="register-sheet">
+    <tfoot><tr><td><p class="register-foot" data-reg="footer">moonlightclues.com<br><span data-reg="footer-safety"></span></p></td></tr></tfoot>
+    <tbody><tr><td>
+      <h1 data-reg="disease"></h1>
+      <p data-reg="date"></p>
+      <p class="register-safety" data-reg="safety"></p>
+
+      <h2 data-reg="approved-head">APPROVED</h2>
+      <p data-reg="approved-top"></p>
+      <table class="register-table" id="register-approved">
+        <thead><tr><th scope="col">Medicine</th><th scope="col">Protein</th><th scope="col">Turns it</th><th scope="col">Points / 100</th><th scope="col">Source</th></tr></thead>
+      </table>
+      <p data-reg="approved-empty" hidden></p>
+      <div data-reg="approved-boxes"></div>
+
+      <h2 data-reg="trials-head">IN TRIALS</h2>
+      <p data-reg="trials"></p>
+
+      <h2 data-reg="clues-head">NEW CLUES</h2>
+      <p data-reg="clues-count"></p>
+      <table class="register-table" id="register-clues">
+        <thead><tr><th scope="col">Medicine</th><th scope="col">Protein</th><th scope="col">Turns it</th><th scope="col">Points / 100</th><th scope="col">Source</th></tr></thead>
+      </table>
+      <p data-reg="wrong-way" hidden></p>
+      <p data-reg="clues-empty" hidden></p>
+      <p data-reg="direction"></p>
+      <p data-reg="never-treatments">These are connections worth reading about, never treatments.</p>
+    </td></tr></tbody>
+  </table>
+</section>
+
+<!-- One medicine card. The script copies this and fills the slots. -->
+<template id="card-template">
+  <article class="card" data-slot="card">
+    <div class="card-top">
+      <div class="card-title">
+        <span class="rank" data-slot="rank" hidden></span>
+        <div><h3 data-slot="medicine-name"></h3><p class="forms" data-slot="forms"></p><p class="first-year" data-slot="first-year" hidden></p></div>
+      </div>
+      <span class="reports" data-slot="reports"></span>
+    </div>
+    <!-- Tickets T4 and T4b. Trials for this disease, filled from the API's "studies". Removed when a card has none. -->
+    <div data-slot="studies" hidden></div>
+    <p class="where-label" data-slot="label" hidden></p>
+    <p class="proof-note" data-slot="proof-note" hidden></p>
+    <p class="proof-note" data-slot="limit-note" hidden></p>
+    <p class="proof-note" data-slot="withdrawal-note" hidden></p>
+    <!-- Ticket 2.63 (W1). The API's words, under the card's other lines. -->
+    <p class="proof-note" data-slot="wider-label-note" hidden></p>
+    <p class="wrong-warning" data-slot="warning" hidden><svg role="img" aria-label="Warning" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v5"/><path d="M12 17.6v.4"/></svg><span data-part="warning-words"></span></p>
+    <p class="card-subhead" data-part="path-head">Research pathway</p>
+    <div class="path" data-slot="path"></div>
+    <div class="protein-list" data-part="proteins"></div>
+    <!-- Ticket 2.63 (W2). Kashish's words, signed 26 Nov. Shown once, only on a card that shows points. -->
+    <p class="points-line" data-slot="points-line" hidden>Points: how strongly research data links this protein to the disease, out of 100. Not how well the medicine works.</p>
+    <div data-part="machines"></div>
+    <p class="machine-note no-path" data-part="no-path" hidden>This medicine does not act on one of the 25 proteins most linked to this disease, so no path is shown.</p>
+    <p class="direction-note">The data does not say which direction this disease needs.</p>
+    <p class="ending" data-slot="ending"></p>
+    <div class="card-foot">
+      <a class="source-link" data-slot="source" hidden>Source record</a>
+      <span class="fine muted" data-part="no-source" hidden>The database gives no source link for this medicine.</span>
+      <!-- Ticket 2.67 (W6). Kashish's words, signed 26 Nov. Only on an In trials card with no link, in place of the line above. -->
+      <span class="fine muted" data-part="no-study" hidden>No study of this disease was found for this medicine.</span>
+      <span class="phase" data-slot="phase" hidden></span>
+    </div>
+  </article>
+</template>
+
+<!-- Ticket 3.3. The Report link, put at the bottom of every card on the screen when the
+     results are drawn (never on the register). Tapping it puts report-template inside it. -->
+<template id="report-row-template">
+  <div class="report-row" data-slot="report">
+    <button type="button" class="report-link" data-part="report-open" aria-expanded="false">Report</button>
+    <p class="report-thanks" data-part="report-thanks" role="status" hidden></p>
+  </div>
+</template>
+
+<!-- Ticket 3.3. The small panel inside a card. Its grey line is written by the script, from REPORT_PRIVACY. -->
+<template id="report-template">
+  <form class="report-panel" data-part="report-panel" novalidate>
+    <button type="button" class="report-close" data-part="report-close" aria-label="Close"><span aria-hidden="true">×</span></button>
+    <fieldset>
+      <legend class="report-heading">What looks wrong?</legend>
+      <label class="report-choice"><input type="radio" value="wrong_disease">Wrong disease</label>
+      <label class="report-choice"><input type="radio" value="not_approved">Not approved</label>
+      <label class="report-choice"><input type="radio" value="wrong_link">Wrong link</label>
+      <label class="report-choice"><input type="radio" value="other">Something else</label>
+    </fieldset>
+    <textarea maxlength="200" rows="2" placeholder="Anything else? (optional)" aria-label="Anything else? (optional)"></textarea>
+    <p class="report-privacy fine" data-part="report-privacy"></p>
+    <div class="report-trap" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="report-buttons">
+      <button type="submit" class="report-send" data-part="report-send" disabled>Send</button>
+      <button type="button" class="report-cancel" data-part="report-cancel">Cancel</button>
+    </div>
+    <p class="report-problem fine" data-part="report-problem" role="alert" hidden></p>
+  </form>
+</template>
+
+<template id="protein-template">
+  <div class="protein-row" data-slot="protein">
+    <span class="protein-id"></span>
+    <span class="protein-facts"><span data-part="direction"></span><span class="score" data-slot="score"></span></span>
+  </div>
+</template>
+
+<template id="opposite-way-template"><p class="opposite-way" data-slot="opposite-way"></p></template>
+
+<!-- What the protein does: one sentence, UniProt's words, as the API sent them (ticket 3.8). -->
+<template id="protein-function-template"><p class="protein-function" data-slot="protein-function"></p></template>
+
+<!-- Why the gene is linked to the disease (ticket 3.1). The words are built in the script from EVIDENCE_START and EVIDENCE_NAMES. -->
+<template id="protein-evidence-template"><p class="protein-evidence" data-slot="protein-evidence"></p></template>
+
+<!-- What the medicine does to the protein. All four badges share one neutral style. -->
+<template id="direction-up"><span class="direction" data-slot="direction" title="The medicine turns this protein up"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 13V3m-4 4 4-4 4 4"/></svg>Up</span></template>
+<template id="direction-down"><span class="direction" data-slot="direction" title="The medicine turns this protein down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>Down</span></template>
+<template id="direction-mixed"><span class="direction" data-slot="direction" title="The data says the medicine turns this protein both up and down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M5 13V3M2 6l3-3 3 3m3-3v10m-3-3 3 3 3-3"/></svg>Mixed</span></template>
+<template id="direction-unknown"><span class="direction" data-slot="direction" title="The data does not say if the medicine turns this protein up or down">Unknown</span></template>
+
+<script>
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const copyOf = id => byId(id).content.firstElementChild.cloneNode(true);
+  const part = (el, name) => el.querySelector('[data-part="' + name + '"]');
+  const slot = (el, name) => el.querySelector('[data-slot="' + name + '"]');
+  const capital = text => text ? text[0].toUpperCase() + text.slice(1) : text;
+  const listed = words => words.length < 2 ? words.join("") : words.slice(0, -1).join(", ") + " and " + words[words.length - 1];
+
+  const TABS = ["approved", "trials", "clues"];
+  const FIRST_TAB = "approved";  // always opens first, even when it is empty
+
+  let latest = 0;       // the number of the newest request; older answers are dropped
+  let chosen = null;    // the protein whose filter button is pressed, or null
+  let shownBoxes = null;  // the Approved piles of that answer (ticket 2.36)
+  let shown = null;     // the answer the results on the page were drawn from, kept for the register
+
+  // What the page says when the API answers 429. Kashish's exact words.
+  const TOO_MANY = "Too many requests. Please wait a minute.";
+
+  /* Ticket 3.1. Kashish's words (25 Nov), typed only here. The API sends a
+     clue card's protein the ids of the kinds of evidence, never the words.
+     moonlight/engine.py keeps a copy; tests/test_gene_evidence.py checks the
+     two match. Changing them needs her approval. */
+  const EVIDENCE_START = "Linked to this disease by: ";
+  const EVIDENCE_NAMES = {
+    genetic_association: "inherited gene changes",
+    somatic_mutation: "gene changes found in tumours",
+    animal_model: "studies in animals",
+    affected_pathway: "a body process the gene is part of",
+    rna_expression: "how active the gene is in the disease",
+    literature: "found together in research papers",
+  };
+  /* The line for one protein of a clue card, or "" when it names nothing.
+     The card and the printed register both use it, so the words are the same. */
+  const evidenceLine = protein => {
+    const kinds = (protein.evidence || []).filter(kind => Object.hasOwn(EVIDENCE_NAMES, kind));
+    return kinds.length ? EVIDENCE_START + kinds.map(kind => EVIDENCE_NAMES[kind]).join(", ") + "." : "";
+  };
+
+  /* Ticket 3.5. The line's words in two parts, put at the start of the line:
+     the start dark, the names after it grey. */
+  const writeEvidence = (line, evidence) => {
+    const start = document.createElement("span"), names = document.createElement("span");
+    start.className = "evidence-start";
+    start.textContent = EVIDENCE_START.trimEnd();
+    names.textContent = evidence.slice(start.textContent.length);
+    line.prepend(start, names);
+  };
+  /* Ticket 3.9. The guide's picture of a card writes its gene line the same way, from its ids. */
+  for (const line of document.querySelectorAll("[data-guide-evidence]"))
+    writeEvidence(line, evidenceLine({evidence: line.dataset.guideEvidence.split(" ")}));
+
+  // Ticket 3.3. The Report panel's words. Shreshth checks REPORT_PRIVACY: change it here, and only here.
+  const REPORT_PRIVACY = "No names or health details, please. We store nothing about you.";
+  const REPORT_THANKS = "Thank you. We read every report.";
+  const REPORT_FAILED = "Couldn't send. Please try again later.";
+  let reportPanels = 0;  // each panel's four choices get a name of their own
+
+  async function ask(path, params) {
+    const answer = await fetch(path + "?" + new URLSearchParams(params));
+    if (!answer.ok) {
+      const problem = new Error("status " + answer.status);
+      problem.status = answer.status;
+      throw problem;
+    }
+    return answer.json();
+  }
+
+  /* ---- search ---- */
+
+  const input = byId("disease-search"), matches = byId("disease-matches"), note = byId("search-note");
+
+  const didYouMean = byId("did-you-mean"), suggestions = byId("suggestions");
+
+  /* Ticket 3.50 (W35). The Open Targets release from /api/version; "" until it is known. The footer line
+     shows only while a disease page is showing. */
+  let openTargetsRelease = "";
+  function paintRelease() {
+    const line = byId("release-line");
+    const onDisease = !byId("results").hidden;
+    line.textContent = openTargetsRelease && onDisease ? "Data: Open Targets release " + openTargetsRelease : "";
+    line.hidden = !line.textContent;
+  }
+
+  /* Take away the last disease's results, so they can never sit under
+     words they do not belong to. */
+  function clearResults() {
+    byId("results").hidden = true;
+    paintRelease();
+    byId("found").hidden = true;
+    byId("problem").hidden = true;
+    byId("loading").hidden = true;
+    byId("disease-title").textContent = "";
+    byId("disease-database-name").textContent = "";
+    byId("disease-database-name").hidden = true;
+    byId("disease-description").textContent = "";
+    byId("disease-also-called").textContent = "";
+    byId("disease-about").hidden = true;
+    byId("disease-also-called").hidden = true;
+    byId("approved-cards").replaceChildren();
+    byId("narrower-cards").replaceChildren();
+    byId("wider-cards").replaceChildren();
+    byId("wrong-cards").replaceChildren();
+    byId("no-regulator-cards").replaceChildren();
+    byId("new-cards").replaceChildren();
+    byId("studied-cards").replaceChildren();
+    byId("more-trials-cards").replaceChildren();
+    const moreShowAll = byId("more-trials-show-all");  // ticket 2.T14
+    if (moreShowAll) moreShowAll.remove();  // ticket 2.T14
+    byId("new-trials-cards").replaceChildren();
+    const newShowAll = byId("new-trials-show-all");  // ticket T14b
+    if (newShowAll) newShowAll.remove();  // ticket T14b
+    byId("filters").replaceChildren();
+    shown = null;
+    byId("print-page").hidden = true;
+    recruiting = null;  // ticket R3
+    showRecruiting();
+  }
+
+  function clearChoices() {
+    matches.hidden = true;
+    matches.replaceChildren();
+    didYouMean.hidden = true;
+    suggestions.replaceChildren();
+  }
+
+  /* One disease the person can tap. Moonlight never taps for them.
+     alsoCalled is Open Targets' own "also called" word, when it is exactly
+     what was typed. Then that word is the big name, and the database's own
+     name for the entry is written under it. Both are Open Targets' words. */
+  function choice(entry, alsoCalled, ending) {
+    const button = document.createElement("button");
+    const name = document.createElement("strong"), small = document.createElement("span");
+    const shown = capital(alsoCalled || entry.name);
+    button.type = "button";
+    name.textContent = shown + ending;
+    small.className = "secondary";
+    small.textContent = (alsoCalled ? "Database name: " + entry.name + " · " : "") + entry.id;
+    button.append(name, small);
+    button.addEventListener("click", () => {
+      clearChoices();
+      note.textContent = "";
+      input.value = shown;
+      showClues(entry.id, undefined, alsoCalled);
+    });
+    return button;
+  }
+
+  async function search(text) {
+    const mine = ++latest;
+    clearResults();
+    clearChoices();
+    note.textContent = "Searching…";
+    let answer;
+    try {
+      answer = await ask("/api/search", {q: text});
+    } catch (problem) {
+      if (mine === latest) note.textContent = problem.status === 429
+        ? TOO_MANY
+        : "Moonlight could not search just now. Please try again.";
+      return;
+    }
+    if (mine !== latest) return;
+    const found = answer.matches, guesses = answer.did_you_mean || [], alsoCalled = answer.also_called || {};
+    for (const guess of guesses) {
+      const button = choice(guess, alsoCalled[guess.id], "?");
+      button.className = "chip";
+      suggestions.append(button);
+    }
+    didYouMean.hidden = !guesses.length;
+    if (!found.length) {
+      note.textContent = "No disease matched “" + text + "”." + (guesses.length ? "" : " Try another name.");
+      return;
+    }
+    note.textContent = "Pick the disease you mean.";
+    for (const match of found) {
+      const item = document.createElement("li");
+      item.append(choice(match, alsoCalled[match.id], ""));
+      const shortName = (answer.short_names || {})[match.id];  // ticket 3.47, W34
+      if (shortName) {
+        const line = document.createElement("p");
+        line.className = "secondary";
+        line.textContent = shortName;
+        item.append(line);
+      }
+      matches.append(item);
+    }
+    matches.hidden = false;
+  }
+
+  byId("search-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (text) search(text);
+  });
+
+  document.querySelectorAll("[data-disease-id]").forEach(chip => chip.addEventListener("click", () => {
+    clearChoices();
+    note.textContent = "";
+    input.value = chip.textContent;
+    showClues(chip.dataset.diseaseId);
+  }));
+
+  byId("new-search").addEventListener("click", () => {
+    byId("home").scrollIntoView();
+    input.focus();
+    input.select();
+  });
+
+  /* ---- clues ---- */
+
+  /* alsoCalled is the exact "also called" word the disease was picked by,
+     or nothing (ticket 3.14).
+     fromLink is true when the disease came from the address (a link, or
+     Back / Forward). A search passes nothing: it writes a new step and
+     does not jump the page (ticket 3.27). */
+  async function showClues(diseaseId, tab, alsoCalled, fromLink) {
+    const mine = ++latest;
+    if (!fromLink) pushSearch(diseaseId);
+    currentDiseaseId = diseaseId;
+    const results = byId("results");
+    results.hidden = false;
+    byId("found").hidden = true;
+    byId("problem").hidden = true;
+    byId("loading").hidden = false;
+    const namedTab = fromLink && TABS.includes(tab) ? tab : null;
+    // A link with no tab still moves to the results, as it does today.
+    // A search does not jump. A link with &tab= scrolls once the tab bar is drawn.
+    if (fromLink && !namedTab) results.scrollIntoView();
+    let data;
+    try {
+      data = await ask("/api/clues", {disease_id: diseaseId});
+    } catch (problem) {
+      if (mine !== latest) return;
+      byId("loading").hidden = true;
+      byId("problem-text").textContent = "Please try again in a moment. Nothing is wrong with what you typed.";
+      byId("problem").hidden = false;
+      return;
+    }
+    if (mine !== latest) return;
+    byId("loading").hidden = true;
+    draw(data);
+    drawHeading(data.disease, alsoCalled);
+    selectTab(namedTab || FIRST_TAB);
+    byId("found").hidden = false;
+    paintRelease();
+    // A fresh server may not have known its release when the page opened; it does now.
+    if (!openTargetsRelease) readVersion();
+    if (namedTab) placeTabBarAtTop();
+  }
+
+  /* Ticket 3.14. Picked by its exact "also called" word, the disease is
+     headed with that word, and the database's own name is written under it
+     in the search list's words. With no such word the heading is as draw()
+     wrote it. The cards keep the database's own name. */
+  function drawHeading(disease, alsoCalled) {
+    if (alsoCalled) byId("disease-title").textContent = capital(alsoCalled);
+    byId("disease-database-name").textContent = alsoCalled ? "Database name: " + disease.name : "";
+    byId("disease-database-name").hidden = !alsoCalled;
+  }
+
+  /* ---- Ticket R3. "Recruiting now" ----
+     The API's "recruiting" key is null, or {checked, total, countries: [{name, count}],
+     trials: [{nct_id, title, phases, countries, url, start_year}]}. The panel shows only when it is not
+     null and total is at least 1.
+     Ticket R6 (D7): the answer also has by_invitation_total, each country's by_invitation_count and each
+     trial's status. The big number and the first sentence stay the RECRUITING count only.
+     Ticket R8: the picker lists every country with a recruiting or by-invitation trial; one with only
+     by-invitation trials reads "X (by invitation only)" (W33) and its count line is W32. The list shows the
+     recruiting rows, then the by-invitation rows (the API's order), each with the W20 line. The country and the open list live in these variables
+     and nowhere else: not in the address, not in storage, not sent to analytics.
+     Ticket 3.48 (D18): a list of 3 rows or fewer starts open (recruiting and by-invitation rows both count);
+     a longer one starts shut. A country change applies the rule again unless the person has opened or shut
+     the list by hand for this disease. */
+  let currentTab = FIRST_TAB;
+  let recruiting = null;       // the API's recruiting key for the disease on the page, or null
+  let recruitingOpen = false;
+  let recruitingByHand = false;  // ticket 3.48: true once the person opens or shuts the list; then a country change leaves it alone
+  let recruitingAll = 20;      // how many rows show; "Show all" lifts it
+  const RECRUITING_FIRST = 20;
+  const RECRUITING_SHORT = 3;  // ticket 3.48 (D18): a list of this many rows or fewer, recruiting and by invitation, starts open
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+                  "September", "October", "November", "December"];
+  const THE_COUNTRIES = ["United States", "United Kingdom", "Netherlands", "Philippines"];
+  /* Ticket 3.41. The 30 EU and EEA countries the EU register covers, spelled as trials.sqlite spells them. */
+  const EU_REGISTER_COUNTRIES = ["Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia",
+    "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia", "Liechtenstein",
+    "Lithuania", "Luxembourg", "Malta", "Netherlands", "Norway", "Poland", "Portugal", "Romania", "Slovakia",
+    "Slovenia", "Spain", "Sweden"];
+  const US = "United States";
+  const num = n => n.toLocaleString("en-US");
+
+  function dateWords(iso) {
+    const hit = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
+    return hit ? Number(hit[3]) + " " + MONTHS[Number(hit[2]) - 1] + " " + hit[1] : "";
+  }
+
+  /* "" is All countries; otherwise a country name. Every listed row: recruiting, then by invitation. */
+  function recruitingTrials(country) {
+    return country ? recruiting.trials.filter(item => (item.countries || []).includes(country)) : recruiting.trials;
+  }
+
+  /* Ticket R6 (D7). A by-invitation trial says so; anything else the API lists is recruiting. */
+  const byInvitation = item => item.status === "ENROLLING_BY_INVITATION";
+
+  /* Ticket R6. The countries with at least one recruiting trial: "[M] countries" and the default pick. */
+  function recruitingCountries() {
+    return recruiting.countries.filter(item => item.count >= 1);
+  }
+
+  /* Ticket R8. The picker: every country with at least one recruiting or by-invitation trial, in the API's order. */
+  function pickerCountries() {
+    return recruiting.countries.filter(item => item.count + (item.by_invitation_count || 0) >= 1);
+  }
+
+  /* Ticket R6, W21. The middle sentence, or "" when no trial is by invitation only. */
+  function invitationWords(m) {
+    if (!m) return "";
+    return (m === 1 ? "1 more is" : num(m) + " more are") + " by invitation only. ";
+  }
+
+  function recruitingFact(country) {
+    const day = "Checked on " + dateWords(recruiting.checked) + ".";
+    if (country) {
+      const items = recruitingTrials(country);
+      const invited = items.filter(byInvitation).length, n = items.length - invited;
+      const place = THE_COUNTRIES.includes(country) ? "the " + country : country;
+      if (n === 0 && invited >= 1)  // ticket R8, W32
+        return "No trials are recruiting in " + place + ". "
+          + (invited === 1 ? "1 is" : num(invited) + " are") + " by invitation only. " + day;
+      return (n === 1 ? "1 trial is" : num(n) + " trials are") + " recruiting in " + place + ". "
+        + invitationWords(invited) + day;
+    }
+    const n = recruiting.total, m = recruitingCountries().length;
+    let line = (n === 1 ? "1 trial is" : num(n) + " trials are") + " recruiting in "
+      + (m === 1 ? "1 country" : num(m) + " countries") + ". "
+      + invitationWords(recruiting.trials.filter(byInvitation).length) + day;
+    if (!recruitingCountries().some(item => item.name === US)) line = "No trial is recruiting in the United States. " + line;
+    return line;
+  }
+
+  /* Ticket R4: a chosen country comes first, then the others A to Z. */
+  function countriesWords(countries, chosen) {
+    let names = [...(countries || [])].sort();
+    if (chosen && names.includes(chosen)) names = [chosen, ...names.filter(name => name !== chosen)];
+    if (names.length > 3) return names.slice(0, 3).join(", ") + " and " + (names.length - 3) + " more";
+    return listed(names);
+  }
+
+  function recruitingRow(item, chosen) {
+    const li = document.createElement("li");
+    const row = document.createElement(item.url ? "a" : "div");  // no address sent: a plain row, never a made-up link
+    row.className = "r-row";
+    if (item.url) {
+      row.href = item.url;
+      row.target = "_blank";
+      row.rel = "noopener noreferrer";
+    }
+    const top = document.createElement("span");
+    top.className = "r-top";
+    const nct = document.createElement("span");
+    nct.className = "r-nct";
+    nct.textContent = item.nct_id;
+    top.append(nct);
+    const phase = phaseAndStarted(item.phases, item.start_year);
+    if (phase) {
+      const stage = document.createElement("span");
+      stage.className = "r-phase";
+      stage.textContent = phase;
+      top.append(stage);
+    }
+    row.append(top);
+    if (item.title) {
+      const title = document.createElement("span");
+      title.className = "r-title";
+      title.textContent = item.title;
+      row.append(title);
+    }
+    if (byInvitation(item)) {  // ticket R6, W20: a line under the title
+      const invite = document.createElement("span");
+      invite.className = "r-invite";
+      invite.textContent = "By invitation only. Your doctor can ask the trial team.";
+      row.append(invite);
+    }
+    const where = countriesWords(item.countries, chosen);
+    if (where) {
+      const line = document.createElement("span");
+      line.className = "r-countries";
+      line.textContent = where;
+      row.append(line);
+    }
+    if (item.url) {
+      const words = document.createElement("span");
+      words.className = "r-link";
+      words.textContent = "Sites and contacts on ClinicalTrials.gov";
+      row.append(words);
+    }
+    li.append(row);
+    return li;
+  }
+
+  /* Ticket 3.41. One line, only for the 30 countries and only when the answer sent the address. The link is
+     built here from that address; nothing about the visit is sent anywhere when it is clicked. */
+  function paintEuLine(country) {
+    const line = byId("recruiting-eu");
+    const address = recruiting && typeof recruiting.eu_register_url === "string" ? recruiting.eu_register_url : "";
+    if (!address || !EU_REGISTER_COUNTRIES.includes(country)) { line.hidden = true; line.replaceChildren(); return; }
+    const link = document.createElement("a");
+    link.href = address;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "the EU register";
+    line.replaceChildren("Trials in Europe are also listed on ", link, ".");
+    line.hidden = false;
+  }
+
+  /* Number, fact line, button and rows for the country in the picker. */
+  function paintRecruiting() {
+    const country = byId("recruiting-country").value;
+    paintEuLine(country);
+    const items = recruitingTrials(country);
+    const n = items.length;
+    const count = n - items.filter(byInvitation).length;  // ticket R6: the big number is recruiting only
+    const number = byId("recruiting-number");
+    number.textContent = num(count);
+    number.className = "r-number" + (count > 999 ? " d4" : count > 99 ? " d3" : "");
+    byId("recruiting-fact").textContent = recruitingFact(country);
+    byId("recruiting-toggle").textContent = (recruitingOpen ? "Hide the trial" : "See the trial") + (n === 1 ? "" : "s");
+    byId("recruiting-toggle").setAttribute("aria-expanded", String(recruitingOpen));
+    byId("recruiting-list").hidden = !recruitingOpen;
+    const rows = byId("recruiting-rows");
+    const old = byId("recruiting-show-all");
+    if (old) old.remove();
+    if (!recruitingOpen) { rows.replaceChildren(); return; }
+    rows.replaceChildren(...items.slice(0, recruitingAll).map(item => recruitingRow(item, country)));
+    if (n > recruitingAll) {
+      const all = document.createElement("button");
+      all.type = "button";
+      all.id = "recruiting-show-all";
+      all.className = "show-all";
+      all.textContent = "Show all " + num(n);
+      all.addEventListener("click", () => {
+        const before = rows.children.length;
+        recruitingAll = Infinity;
+        paintRecruiting();
+        focusFirstNew(rows.children[before] && rows.children[before].firstElementChild);  // ticket R4
+      });
+      byId("recruiting-list").append(all);
+    }
+  }
+
+  function drawRecruiting(data) {
+    recruiting = data && data.total >= 1 && Array.isArray(data.trials) && Array.isArray(data.countries) ? data : null;
+    recruitingOpen = false;
+    recruitingByHand = false;
+    recruitingAll = RECRUITING_FIRST;
+    if (recruiting) {
+      const pick = byId("recruiting-country");
+      const options = pickerCountries().map(item => {
+        const option = document.createElement("option");
+        option.value = item.name;
+        option.textContent = item.name + (item.count >= 1 ? " (" + num(item.count) + ")" : " (by invitation only)");  // W33
+        return option;
+      });
+      const all = document.createElement("option");
+      all.value = "";
+      all.textContent = "All countries (" + num(recruiting.total) + ")";
+      pick.replaceChildren(...options, all);
+      pick.value = recruitingCountries().some(item => item.name === US) ? US : "";
+      recruitingOpen = isShortList(pick.value);
+      paintRecruiting();
+    }
+    showRecruiting();
+  }
+
+  function showRecruiting() {
+    const shown = Boolean(recruiting && currentTab === "trials");
+    byId("recruiting-panel").hidden = !shown;
+    document.querySelector(".card-help").hidden = shown;  // ticket R4: no "How to read a card" under the panel
+  }
+
+  /* Ticket 3.48. A short list for this pick opens by itself. */
+  function isShortList(country) {
+    return recruitingTrials(country).length <= RECRUITING_SHORT;
+  }
+
+  /* Ticket R4. After "Show all", keyboard focus goes to the first newly shown item. */
+  function focusFirstNew(item) {
+    if (!item) return;
+    if (item.tabIndex < 0 && !item.hasAttribute("tabindex")) item.tabIndex = -1;
+    item.focus();
+  }
+
+  byId("recruiting-country").addEventListener("change", () => {
+    recruitingAll = RECRUITING_FIRST;
+    if (!recruitingByHand) recruitingOpen = isShortList(byId("recruiting-country").value);  // ticket 3.48
+    paintRecruiting();
+  });
+  byId("recruiting-toggle").addEventListener("click", () => { recruitingOpen = !recruitingOpen; recruitingByHand = true; paintRecruiting(); });
+
+  /* ---- the three tabs ---- */
+
+  const tabButtons = [...document.querySelectorAll('[role="tab"]')];
+
+  /* Show one tab's list and hide the other two. */
+  function selectTab(name) {
+    currentTab = name;
+    showRecruiting();
+    for (const button of tabButtons) {
+      const on = button.dataset.tab === name;
+      button.setAttribute("aria-selected", String(on));
+      button.tabIndex = on ? 0 : -1;
+      byId(button.getAttribute("aria-controls")).hidden = !on;
+    }
+  }
+
+  /* Ticket 3.27. A tap or the arrow keys change &tab= on the step that is
+     already open. They do not add a step, so Back returns to the disease
+     that was open before, on the tab that was showing. */
+  function chooseTab(name) {
+    selectTab(name);
+    writeTab(name);
+  }
+
+  tabButtons.forEach((button, place) => {
+    button.addEventListener("click", () => chooseTab(button.dataset.tab));
+    button.addEventListener("keydown", event => {
+      const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      const next = tabButtons[(place + step + tabButtons.length) % tabButtons.length];
+      chooseTab(next.dataset.tab);
+      next.focus();
+    });
+  });
+
+  /* ---- the disease in Open Targets' own words (ticket 5.5) ----
+     The description and the "also called" names are written exactly as
+     Open Targets sent them. With no description, the box that holds it and
+     its source line stays hidden. Nothing is written in
+     its place. */
+
+  const aboutBox = byId("about"), aboutMore = byId("about-more");
+
+  function drawAbout(about) {
+    const names = about.also_called;
+    // Some names hold a comma themselves ("Hypertension, Pulmonary"), so
+    // the names are divided by a semicolon.
+    byId("disease-also-called").textContent = names.length ? "Also called: " + names.join("; ") : "";
+    byId("disease-also-called").hidden = !names.length;
+    byId("disease-description").textContent = about.description;
+    byId("disease-about").hidden = !about.description;
+    // Names are only ever folded when there is a description, because the
+    // "Show more" button lives in the description's box.
+    aboutBox.classList.toggle("described", !!about.description);
+    foldAbout(true);
+    // The page is still hidden while it is drawn. Measured once it shows.
+    requestAnimationFrame(fitAbout);
+  }
+
+  function foldAbout(folded) {
+    aboutBox.classList.toggle("open", !folded);
+    aboutMore.setAttribute("aria-expanded", String(!folded));
+    aboutMore.textContent = folded ? "Show more" : "Show less";
+  }
+
+  /* "Show more" is only offered when some words are really folded away. */
+  function fitAbout() {
+    if (aboutBox.classList.contains("open") || byId("results").hidden) return;
+    const folded = [byId("disease-description"), byId("disease-also-called")]
+      .some(el => el.scrollHeight > el.clientHeight + 1);
+    aboutMore.hidden = !folded;
+  }
+
+  aboutMore.addEventListener("click", () => foldAbout(aboutBox.classList.contains("open")));
+  window.addEventListener("resize", fitAbout);
+
+  function draw(data) {
+    const disease = data.disease, diseaseName = capital(disease.name);
+    drawRecruiting(data.recruiting);  // ticket R3
+    drawTrialNotes(data);
+    byId("disease-title").textContent = diseaseName;
+    drawAbout(data.about_disease);
+    byId("rule-text").textContent = data.rule_text;
+
+    const allApprovedCards = data.approved.map(medicine => approvedCard(medicine, diseaseName));
+    // Ticket 2.27. The API names the cards with a red warning: they sit in the folded box at the
+    // bottom of the tab. approvedCards is the main list without them, in the same A to Z order.
+    const [notWrongCards] = aboveAndBox(data.approved, data.wrong_approvals_box, allApprovedCards);
+    // Ticket 2.42. Of the rest, the API names the cards with no regulator record (or only Japan's
+    // general list): they sit in the folded box above the red one. The red box wins, so the API
+    // never names a card for both. approvedCards is the main list without either box's cards.
+    const wrongIds = new Set(data.wrong_approvals_box || []);
+    const notWrong = data.approved.filter(medicine => !wrongIds.has(medicine.id));
+    const [approvedCards, noRegulatorCards] = aboveAndBox(notWrong, data.no_regulator_box, notWrongCards);
+    // Approved only for a narrower disease: its own folded box, above the wider one.
+    const allNarrowerCards = (data.narrower || []).map(medicine => approvedCard(medicine, diseaseName));
+    // Approved only for a wider group: the folded box at the bottom of the tab.
+    const allWiderCards = (data.wider_group || []).map(medicine => approvedCard(medicine, diseaseName));
+    // Ticket 3.16. A red card from either of these boxes is in the red box, not in its own box.
+    const [narrowerCards] = aboveAndBox(data.narrower || [], data.wrong_approvals_box, allNarrowerCards);
+    const [widerCards] = aboveAndBox(data.wider_group || [], data.wrong_approvals_box, allWiderCards);
+    // The red box, in the API's order (A to Z, all three lists together). Each card is drawn once.
+    const cardOf = new Map(), medicineOf = new Map();
+    [[data.approved, allApprovedCards], [data.narrower || [], allNarrowerCards],
+     [data.wider_group || [], allWiderCards]].forEach(([items, cards]) => items.forEach((medicine, place) => {
+      cardOf.set(medicine.id, cards[place]);
+      medicineOf.set(medicine.id, medicine);
+    }));
+    const wrongIdsShown = (data.wrong_approvals_box || []).filter(id => cardOf.has(id));  // an id with no card is skipped, as before
+    const wrongCards = wrongIdsShown.map(id => cardOf.get(id));
+    const newCards = data.new_clues.map((clue, place) => card(clue, diseaseName, place + 1));
+    // Ticket T13. The record count stays on Approved and New clues.
+    // An In trials card does not show it in the corner.
+    const studiedCards = data.being_studied.map(clue => {
+      const el = card(clue, diseaseName, null);
+      slot(el, "reports").hidden = true;
+      return el;
+    });
+    // In a trial for this disease, on none of the 25 proteins: the folded box under the list.
+    const moreTrialsCards = (data.more_in_trials || []).map(medicine => trialBoxCard(medicine));
+    // In a trial for this disease, approved for nothing: the second folded box, under that one.
+    const newTrialsCards = (data.new_in_trials || []).map(medicine => trialBoxCard(medicine));
+    // Ticket 3.22. The main list's medicines, in the same order as approvedCards.
+    const boxedIds = new Set(data.no_regulator_box || []);
+    const mainMedicines = notWrong.filter(medicine => !boxedIds.has(medicine.id));
+    drawMainApproved(approvedCards, mainMedicines);
+    // Ticket 2.28. The API names the clues of the folded box. Each card keeps its number.
+    const [aboveCards, oppositeCards] = aboveAndBox(data.new_clues, data.opposite_way_box, newCards);
+    byId("new-cards").replaceChildren(...aboveCards);
+    byId("opposite-cards").replaceChildren(...oppositeCards);
+    byId("opposite-count").textContent = oppositeCards.length;
+    byId("opposite-box").hidden = !oppositeCards.length;
+    byId("opposite-box").open = !aboveCards.length;  // open only when it is all there is
+    tapWords(byId("opposite-box"));
+    byId("studied-cards").replaceChildren(...studiedCards);
+    byId("approved-list").hidden = !approvedCards.length;
+    byId("approved-empty").hidden = !!approvedCards.length || !!widerCards.length || !!narrowerCards.length;
+    // Ticket 2.27. The "nothing approved" words would be untrue while the red-warning box holds a card.
+    if (wrongCards.length) byId("approved-empty").hidden = true;
+    if (noRegulatorCards.length) byId("approved-empty").hidden = true;  // the same for its box (ticket 2.42)
+    byId("narrower-cards").replaceChildren(...narrowerCards);
+    byId("narrower-count").textContent = narrowerCards.length;
+    byId("narrower-box").hidden = !narrowerCards.length;
+    byId("narrower-box").open = !approvedCards.length;  // each box opens when the main list is empty
+    byId("wider-cards").replaceChildren(...widerCards);
+    byId("wider-count").textContent = widerCards.length;
+    byId("wider-box").hidden = !widerCards.length;
+    byId("wider-box").open = !approvedCards.length;  // open only when it is all there is
+    tapWords(byId("narrower-box"));
+    tapWords(byId("wider-box"));
+    byId("wrong-cards").replaceChildren(...wrongCards);
+    byId("wrong-count").textContent = wrongCards.length;
+    byId("wrong-box").hidden = !wrongCards.length;
+    byId("wrong-box").open = false;  // always folded: it never opens by itself, even when it is all there is
+    tapWords(byId("wrong-box"));
+    byId("no-regulator-cards").replaceChildren(...noRegulatorCards);
+    byId("no-regulator-count").textContent = noRegulatorCards.length;
+    byId("no-regulator-box").hidden = !noRegulatorCards.length;
+    byId("no-regulator-box").open = false;  // always folded, like the red-warning box (ticket 2.42)
+    tapWords(byId("no-regulator-box"));
+    // So nobody misses the boxes: how many more cards they hold, both together.
+    const boxedCards = narrowerCards.length + widerCards.length;
+    byId("more-line").textContent = boxedCards === 1
+      ? "1 more approved medicine is in the folded box below."
+      : boxedCards + " more approved medicines are in the folded boxes below.";
+    byId("more-line").hidden = !approvedCards.length || !boxedCards;
+    byId("new-list").hidden = !newCards.length;
+    byId("empty").hidden = !!newCards.length;
+    byId("wrong-way-line").textContent = data.wrong_way_line || "";
+    byId("wrong-way-line").hidden = !data.wrong_way_line;
+    // The sentence is only for an In trials tab with nothing in it at all.
+    byId("studied-note").textContent = studiedCards.length || moreTrialsCards.length || newTrialsCards.length ? ""
+      : "No medicine in this data is being studied for this disease.";
+    // Ticket T7. The count line, the sources line, and (a skipped search) the register link.
+    // The words come from the API. A page without them is unchanged.
+    const countLine = byId("trials-count-line");
+    countLine.textContent = data.trials_count_line || "";
+    countLine.hidden = !data.trials_count_line;
+    const sourcesLine = byId("trials-sources-line");
+    sourcesLine.textContent = data.trials_sources_line || "";
+    sourcesLine.hidden = !data.trials_sources_line;
+    const allTrials = data.all_trials;
+    const allLine = byId("all-trials-line");
+    const allLink = byId("all-trials-link");
+    if (allTrials && allTrials.url && allTrials.total) {
+      allLink.href = allTrials.url;
+      allLink.textContent = "All " + allTrials.total + " trials on ClinicalTrials.gov";
+      allLine.hidden = false;
+    } else {
+      allLink.removeAttribute("href");
+      allLink.textContent = "";
+      allLine.hidden = true;
+    }
+    byId("more-trials-cards").replaceChildren(...moreTrialsCards);
+    byId("more-trials-count").textContent = moreTrialsCards.length;
+    // ticket 2.T14: the first 20 stay on screen. The rest stay in the page, hidden, until "Show all [N]".
+    const moreShown = 20;
+    moreTrialsCards.forEach((card, place) => { card.hidden = place >= moreShown; });
+    const oldShowAll = byId("more-trials-show-all");
+    if (oldShowAll) oldShowAll.remove();
+    if (moreTrialsCards.length > moreShown) {
+      const showAll = document.createElement("button");
+      showAll.type = "button";
+      showAll.id = "more-trials-show-all";
+      showAll.className = "show-all";
+      showAll.textContent = "Show all " + moreTrialsCards.length;
+      showAll.addEventListener("click", () => {
+        for (const card of moreTrialsCards) card.hidden = false;
+        showAll.remove();
+        focusFirstNew(moreTrialsCards[moreShown]);  // ticket R4
+      });
+      byId("more-trials-cards").after(showAll);
+    }
+    byId("more-trials-box").hidden = !moreTrialsCards.length;
+    byId("more-trials-box").open = moreTrialsCards.length > 0;  // ticket 2.T14: open whenever it holds cards
+    tapWords(byId("more-trials-box"));
+    byId("new-trials-cards").replaceChildren(...newTrialsCards);
+    byId("new-trials-count").textContent = newTrialsCards.length;
+    // ticket T14b: the first 20 stay on screen. The rest stay in the page, hidden, until "Show all [N]".
+    const newFirst = 20;
+    newTrialsCards.forEach((card, place) => { card.hidden = place >= newFirst; });
+    const oldNewShowAll = byId("new-trials-show-all");
+    if (oldNewShowAll) oldNewShowAll.remove();
+    if (newTrialsCards.length > newFirst) {
+      const showAll = document.createElement("button");
+      showAll.type = "button";
+      showAll.id = "new-trials-show-all";
+      showAll.className = "show-all";
+      showAll.textContent = "Show all " + newTrialsCards.length;
+      showAll.addEventListener("click", () => {
+        for (const card of newTrialsCards) card.hidden = false;
+        showAll.remove();
+        focusFirstNew(newTrialsCards[newFirst]);  // ticket R4
+      });
+      byId("new-trials-cards").after(showAll);
+    }
+    byId("new-trials-box").hidden = !newTrialsCards.length;
+    byId("new-trials-box").open = newTrialsCards.length > 0;  // ticket T14b: open whenever it holds cards
+    tapWords(byId("new-trials-box"));
+    // Ticket T8. Medicines found only on ClinicalTrials.gov. Open, first 20, then "Show all [N]".
+    const only = data.ctgov_only || null;
+    const onlyCards = only && Array.isArray(only.cards) ? only.cards.map(item => ctgovOnlyCard(item, only.line)) : [];
+    byId("ctgov-only-cards").replaceChildren(...onlyCards);
+    byId("ctgov-only-trials").textContent = only
+      ? (only.trials === 1 ? "1 trial" : only.trials + " trials") : "";
+    byId("ctgov-only-note").textContent = only ? (only.note || "") : "";
+    const onlyShown = 20;
+    onlyCards.forEach((card, place) => { card.hidden = place >= onlyShown; });
+    const oldOnlyAll = byId("ctgov-only-show-all");
+    if (oldOnlyAll) oldOnlyAll.remove();
+    const oldOnlyLink = byId("ctgov-only-more");
+    if (oldOnlyLink) oldOnlyLink.remove();
+    if (onlyCards.length > onlyShown) {
+      const showAll = document.createElement("button");
+      showAll.type = "button";
+      showAll.id = "ctgov-only-show-all";
+      showAll.className = "show-all";
+      showAll.textContent = "Show all " + onlyCards.length;
+      showAll.addEventListener("click", () => {
+        for (const card of onlyCards) card.hidden = false;
+        showAll.remove();
+        focusFirstNew(onlyCards[onlyShown]);  // ticket R4
+      });
+      byId("ctgov-only-cards").after(showAll);
+    }
+    if (only && only.more_url) {
+      const more = document.createElement("a");
+      more.id = "ctgov-only-more";
+      more.className = "all-studies";
+      more.href = only.more_url;
+      more.textContent = "All " + only.trials + " trials on ClinicalTrials.gov";
+      byId("ctgov-only-box").append(more);
+    }
+    byId("ctgov-only-box").hidden = !onlyCards.length;
+    byId("ctgov-only-box").open = onlyCards.length > 0;
+
+    const counts = {
+      // The main list and the two older boxes. The red-warning box is not counted (ticket 2.27),
+      // nor is the no-regulator box (ticket 2.42).
+      approved: approvedCards.length + narrowerCards.length + widerCards.length,
+      trials: studiedCards.length + moreTrialsCards.length + newTrialsCards.length + onlyCards.length,  // the list, both boxes, and the ClinicalTrials.gov-only box
+      clues: newCards.length};
+    for (const button of tabButtons) part(button, "count").textContent = "(" + counts[button.dataset.tab] + ")";
+
+    // Ticket 3.3. A Report link at the bottom of every card, saying which tab and box the card is in.
+    // Each card is matched to the medicine it was drawn from by its place in its own list.
+    const drawnFrom = new Map();
+    const pair = (cards, items) => cards.forEach((el, place) => drawnFrom.set(el, items[place]));
+    pair(allApprovedCards, data.approved);
+    pair(allNarrowerCards, data.narrower || []);
+    pair(allWiderCards, data.wider_group || []);
+    pair(newCards, data.new_clues);
+    pair(studiedCards, data.being_studied);
+    pair(moreTrialsCards, data.more_in_trials || []);
+    pair(newTrialsCards, data.new_in_trials || []);
+    const piles = [[approvedCards, "approved", null], [narrowerCards, "approved", "narrower"],
+      [widerCards, "approved", "wider"], [noRegulatorCards, "approved", "no_regulator"],
+      [wrongCards, "approved", "wrong"], [studiedCards, "trials", null],
+      [moreTrialsCards, "trials", "more_in_trials"], [newTrialsCards, "trials", "new_in_trials"],
+      [aboveCards, "clues", null], [oppositeCards, "clues", "opposite_way"]];
+    for (const [cards, tab, box] of piles)
+      for (const el of cards) addReport(el, {disease_id: disease.id, medicine_id: drawnFrom.get(el).id,
+                                            medicine_name: drawnFrom.get(el).medicine, tab, box});
+
+    byId("count-not-approved").textContent = data.left_out.not_approved;
+    byId("count-unclear-link").textContent = data.left_out.unclear_link;
+
+    drawFilters(data.new_clues);
+    applyFilter(null);
+
+    shown = data;  // The print button reads this. It never asks the API again.
+    // Ticket 2.36. The same piles the screen just drew, by the same ids, so the register prints the same cards.
+    const noRegulatorIds = new Set(data.no_regulator_box || []);
+    const inBox = medicine => wrongIds.has(medicine.id) || noRegulatorIds.has(medicine.id);
+    shownBoxes = {diseaseName, main: data.approved.filter(medicine => !inBox(medicine)), boxes: [
+      [byId("narrower-box"), (data.narrower || []).filter(medicine => !wrongIds.has(medicine.id))],
+      [byId("wider-box"), (data.wider_group || []).filter(medicine => !wrongIds.has(medicine.id))],
+      [byId("no-regulator-box"), notWrong.filter(medicine => noRegulatorIds.has(medicine.id))],
+      [byId("wrong-box"), wrongIdsShown.map(id => medicineOf.get(id))]]};
+    byId("print-page").hidden = false;
+  }
+
+  /* Ticket 3.3. The Report link at the bottom of one card. Tapping it opens a small
+     panel inside the card: four reasons (one must be picked), a short note, Send and
+     Cancel. Nothing pops up. The card's facts come from "about"; nothing about the
+     visitor is sent. The panel is made the first time it is opened.
+     Ticket 3.5. The link stays and works as a switch: tap again to close. The panel
+     also closes with its x mark, the Escape key or Cancel. Every way out clears the
+     choice and the note, and puts focus back on the link. */
+  function addReport(el, about) {
+    const row = copyOf("report-row-template");
+    const open = part(row, "report-open"), thanks = part(row, "report-thanks");
+    let panel = null;
+    const shut = () => {
+      panel.clear();
+      panel.hidden = true;
+      open.setAttribute("aria-expanded", "false");
+      open.focus({preventScroll: true});
+    };
+    open.addEventListener("click", () => {
+      if (panel && !panel.hidden) return shut();
+      if (!panel) {
+        panel = reportPanel(row, about, () => {
+          panel.hidden = true;
+          open.hidden = true;
+          open.setAttribute("aria-expanded", "false");
+          thanks.textContent = REPORT_THANKS;
+          thanks.hidden = false;
+        }, shut);
+        panel.id = "report-panel-" + reportPanels;
+        open.setAttribute("aria-controls", panel.id);
+      }
+      panel.hidden = false;
+      open.setAttribute("aria-expanded", "true");
+      panel.querySelector('input[type="radio"]').focus({preventScroll: true});
+      showWhole(panel);
+    });
+    row.addEventListener("keydown", event => {
+      if (event.key === "Escape" && panel && !panel.hidden) {
+        event.preventDefault();
+        shut();
+      }
+    });
+    el.append(row);
+  }
+
+  /* Ticket 3.5. Scroll so the whole panel is in view, only if part of it is off the screen. */
+  function showWhole(panel) {
+    const box = panel.getBoundingClientRect();
+    if (box.top >= 0 && box.bottom <= window.innerHeight) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollIntoView({behavior: still ? "auto" : "smooth", block: "nearest"});
+  }
+
+  function reportPanel(row, about, sent, closed) {
+    const panel = copyOf("report-template"), name = "report-reason-" + (++reportPanels);
+    const send = part(panel, "report-send"), problem = part(panel, "report-problem");
+    const note = panel.querySelector("textarea"), trap = panel.querySelector('input[name="website"]');
+    const choices = [...panel.querySelectorAll('input[type="radio"]')];
+    part(panel, "report-privacy").textContent = REPORT_PRIVACY;
+    for (const choice of choices) {
+      choice.name = name;
+      choice.addEventListener("change", () => { send.disabled = false; });
+    }
+    panel.clear = () => {  // every way out: no choice, no note, no failure words
+      panel.reset();
+      send.disabled = true;
+      problem.hidden = true;
+    };
+    part(panel, "report-cancel").addEventListener("click", closed);
+    part(panel, "report-close").addEventListener("click", closed);
+    panel.addEventListener("submit", async event => {
+      event.preventDefault();
+      const picked = choices.find(choice => choice.checked);
+      if (!picked) return;
+      send.disabled = true;
+      problem.hidden = true;
+      try {
+        const answer = await fetch("/api/report", {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(Object.assign({}, about, {reason: picked.value, note: note.value.trim(), website: trap.value}))});
+        if (!answer.ok) throw new Error("status " + answer.status);
+        sent();
+      } catch (failed) {
+        problem.textContent = REPORT_FAILED;
+        problem.hidden = false;
+        send.disabled = false;
+      }
+    });
+    row.insertBefore(panel, part(row, "report-thanks"));
+    return panel;
+  }
+
+  /* A folded box says how to work it: "Tap to open" while closed, "Tap to close" while open. */
+  function tapWords(box) {
+    part(box, "tap").textContent = box.open ? "Tap to close" : "Tap to open";
+  }
+  for (const id of ["narrower-box", "wider-box"]) byId(id).addEventListener("toggle", event => tapWords(event.currentTarget));
+  byId("wrong-box").addEventListener("toggle", event => tapWords(event.currentTarget));  // the red-warning box under them
+  byId("no-regulator-box").addEventListener("toggle", event => tapWords(event.currentTarget));  // the box above it (ticket 2.42)
+  byId("more-trials-box").addEventListener("toggle", event => tapWords(event.currentTarget));  // the box under the In trials list
+  byId("new-trials-box").addEventListener("toggle", event => tapWords(event.currentTarget));  // the second box under it
+  byId("opposite-box").addEventListener("toggle", event => tapWords(event.currentTarget));  // the box under the New clues list
+
+  /* Ticket 2.28. The new clues (or their cards) in two piles, each in the
+     list's own order: above the opposite-way box, and inside it. The API
+     says which are inside ("opposite_way_box", ids). Nothing is worked out
+     here, and no clue is dropped. Ticket 2.27 uses it the same way for the
+     Approved cards and "wrong_approvals_box". */
+  function aboveAndBox(clues, boxedIds, things) {
+    const inBox = new Set(boxedIds || []), above = [], boxed = [];
+    clues.forEach((clue, place) => (inBox.has(clue.id) ? boxed : above).push(things[place]));
+    return [above, boxed];
+  }
+
+  /* Ticket 3.10. The tag after a scan medicine's name, the API's word. A screen reader
+     reads it as part of the name: "Florbetapir, diagnostic". */
+  function addDiagnosticTag(name, word) {
+    name.dataset.diagnostic = word;
+    name.setAttribute("aria-label", name.textContent + ", " + word.toLowerCase());
+  }
+
+
+  /* Ticket 3.22. Every word of the year line and the order switch is here, in one place.
+     Decided 26 Nov (revised ticket). {year} and {region} come from moonlight/approval_years.json. */
+  const APPROVAL_WORDS = {
+    card: "First approved: {year} ({region})",
+    newest: "Newest approval first",
+    az: "A to Z",
+    note: "Newest approvals are listed first. Newer does not mean better.",
+  };
+  const OLD_ORDER_WORDS = " Listed A to Z.";  // the end of the tab's heading line, as it stands
+
+  /* The year the API sent for a card, or null. Anything but a plausible whole year is no year. */
+  function yearOf(medicine) {
+    const first = medicine.first_approved, year = first && first.year;
+    return Number.isInteger(year) && year >= 1800 && year <= 2100 && typeof first.region === "string"
+      && first.region.trim() ? year : null;
+  }
+
+  /* Newest first: year descending, ties and cards with no year keep the API's A to Z order
+     (the sort is stable), and cards with no year go last. */
+  function newestFirst(items) {
+    return items.map((item, place) => ({...item, place})).sort((a, b) => {
+      const x = yearOf(a.medicine), y = yearOf(b.medicine);
+      if (x === null && y === null) return a.place - b.place;
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return y - x || a.place - b.place;
+    });
+  }
+
+  /* The order lives in the page address: &order=az. Newest first is the default and has no word.
+     Ticket 3.27. The disease and the tab live there too. A search pushes a new step,
+     ?disease=<id>&tab=approved. Switching tabs only changes &tab=. order=az stays. */
+  function readOrder() { return new URLSearchParams(location.search).get("order") === "az" ? "az" : "newest"; }
+
+  function addressWith(diseaseId, tab) {
+    const address = new URLSearchParams();
+    address.set("disease", diseaseId);
+    address.set("tab", tab);
+    if (readOrder() === "az") address.set("order", "az");
+    return location.pathname + "?" + address.toString() + location.hash;
+  }
+
+  function pushSearch(diseaseId) {
+    try {
+      history.pushState(null, "", addressWith(diseaseId, FIRST_TAB));
+    } catch (problem) { /* a page that cannot change its address still works */ }
+  }
+
+  function writeTab(tab) {
+    try {
+      const address = new URLSearchParams(location.search);
+      if (!address.get("disease") && currentDiseaseId) address.set("disease", currentDiseaseId);
+      address.set("tab", tab);
+      history.replaceState(null, "", location.pathname + "?" + address.toString() + location.hash);
+    } catch (problem) { /* a page that cannot change its address still works */ }
+  }
+
+  /* A link with &tab= scrolls so the tab bar sits just under the pinned safety line. */
+  function placeTabBarAtTop() {
+    const tabs = document.querySelector('[data-slot="tabs"]');
+    if (!tabs) return;
+    const safety = document.querySelector(".safety");
+    const cover = safety ? safety.getBoundingClientRect().height : 0;
+    const top = window.scrollY + tabs.getBoundingClientRect().top - cover;
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, Math.max(0, top));
+    root.style.scrollBehavior = previous;
+  }
+  function writeOrder(order) {
+    try {
+      const address = new URLSearchParams(location.search);
+      if (order === "az") address.set("order", "az"); else address.delete("order");
+      if (!address.get("disease") && currentDiseaseId) address.set("disease", currentDiseaseId);
+      history.replaceState(null, "", location.pathname + "?" + address.toString() + location.hash);
+    } catch (problem) { /* a page that cannot change its address still works */ }
+  }
+
+  let currentDiseaseId = null;
+  let mainApproved = null;  // what the switch re-draws: [{medicine, card}]
+
+  /* The main Approved list only. No card has a year (or the year question failed): the list, the
+     heading and the switch are exactly as before this ticket. */
+  function drawMainApproved(cards, medicines) {
+    const items = cards.map((card, place) => ({medicine: medicines[place], card}));
+    items.forEach(({medicine, card}) => {
+      const year = yearOf(medicine), line = slot(card, "first-year");
+      if (year === null) return;
+      // The year is a link to the entry's source, when the list has one. Words around it are the block's.
+      const [before, after] = APPROVAL_WORDS.card.replace("{region}", () => medicine.first_approved.region.trim()).split("{year}");
+      const source = medicine.first_approved.source;
+      let yearPart = document.createTextNode(String(year));
+      if (typeof source === "string" && source) {  // the API only sends a checked secure link (approval_years.load)
+        yearPart = document.createElement("a");
+        yearPart.href = source;
+        yearPart.className = "source-link";
+        yearPart.textContent = String(year);
+      }
+      line.replaceChildren(before, yearPart, after);
+      line.hidden = false;
+    });
+    const words = byId("approved-list").querySelector(".tab-words");
+    if (words.dataset.original === undefined) words.dataset.original = words.textContent;
+    words.textContent = words.dataset.original;
+    mainApproved = items.some(({medicine}) => yearOf(medicine) !== null) ? items : null;
+    byId("order-note").hidden = byId("order-switch").hidden = !mainApproved;
+    if (mainApproved) paintOrder(readOrder());
+    else byId("approved-cards").replaceChildren(...cards);
+  }
+
+  function paintOrder(order) {
+    const shown = order === "az" ? mainApproved : newestFirst(mainApproved);
+    byId("approved-cards").replaceChildren(...shown.map(item => item.card));
+    byId("order-note").textContent = APPROVAL_WORDS.note;
+    byId("order-note").hidden = order === "az";  // the note is about the newest order only
+    const words = byId("approved-list").querySelector(".tab-words");
+    words.textContent = order === "az" || !words.dataset.original.endsWith(OLD_ORDER_WORDS)
+      ? words.dataset.original
+      : words.dataset.original.slice(0, -OLD_ORDER_WORDS.length);  // the note replaces "Listed A to Z."
+    document.querySelectorAll("#order-switch button").forEach(button => {
+      button.textContent = APPROVAL_WORDS[button.dataset.order];
+      button.setAttribute("aria-pressed", String(button.dataset.order === order));
+    });
+  }
+
+  document.querySelectorAll("#order-switch button").forEach(button => button.addEventListener("click", () => {
+    if (!mainApproved) return;
+    writeOrder(button.dataset.order);
+    paintOrder(button.dataset.order);
+  }));
+
+  /* A medicine already approved for this disease. It is not a clue. */
+  function approvedCard(medicine, diseaseName) {
+    const el = baseCard(medicine, diseaseName, false);
+    if (medicine.diagnostic_tag) addDiagnosticTag(slot(el, "medicine-name"), medicine.diagnostic_tag);
+    slot(el, "rank").remove();
+    slot(el, "ending").remove();
+    slot(el, "phase").remove();
+    if (medicine.label) {  // found on a parent or child entry: say which
+      slot(el, "label").textContent = medicine.label;
+      slot(el, "label").hidden = false;
+    }
+    if (medicine.proof_note) {  // the one grey line: only Japan's general list, or no regulator record
+      slot(el, "proof-note").textContent = medicine.proof_note;
+      slot(el, "proof-note").hidden = false;
+    }
+    if (medicine.limit_note) {  // hand-added, and its label is narrower: the API's words
+      slot(el, "limit-note").textContent = medicine.limit_note;
+      slot(el, "limit-note").hidden = false;
+    }
+    if (medicine.withdrawal_note) {  // a second grey line, under that one: the API's words
+      slot(el, "withdrawal-note").textContent = medicine.withdrawal_note;
+      slot(el, "withdrawal-note").hidden = false;
+    }
+    if (medicine.wider_label_note) {  // ticket 2.63: the label names a wider group. The API's words
+      slot(el, "wider-label-note").textContent = medicine.wider_label_note;
+      slot(el, "wider-label-note").hidden = false;
+    }
+    if (medicine.warning) {  // on the corrections list for this disease
+      part(slot(el, "warning"), "warning-words").textContent = medicine.warning;
+      slot(el, "warning").hidden = false;
+    }
+    if (!medicine.proteins.length) {
+      part(el, "path-head").remove();
+      slot(el, "path").remove();
+      el.querySelector(".direction-note").remove();
+      part(el, "no-path").hidden = false;
+    }
+    return el;
+  }
+
+  /* Ticket T4. Trial rows. The API's "studies" (up to 3, newest first, ticket T3), shown as sent:
+     status, end and role are never reworded. A card with no studies loses the slot and is as it was.
+     Everything is written with textContent. */
+  // The addresses come from the API ("url" on each trial, "studies_url" on the card); the page holds none.
+
+  /* "PHASE1" -> "Phase 1", "EARLY_PHASE1" -> "Early Phase 1", "PHASE2","PHASE3" -> "Phase 2/3": the
+     phase pill's own format (ticket 3.26). "NA" is left out. */
+  function studyPhaseWords(tokens) {
+    const found = [];
+    for (const token of Array.isArray(tokens) ? tokens : []) {
+      const hit = /^(EARLY_)?PHASE_?(\d)$/.exec(token);
+      if (hit) found.push({early: Boolean(hit[1]), number: hit[2]});
+    }
+    if (found.length && !found.some(item => item.early)) return "Phase " + found.map(item => item.number).join("/");
+    return found.map(item => (item.early ? "Early " : "") + "Phase " + item.number).join(" / ");
+  }
+
+  /* Ticket 3.40. The phase text of a trial row: "Phase 3 \u00b7 Started 2024". The year is what the API
+     sent as start_year and nothing else: no year sent, nothing shown, never a guess. */
+  function phaseAndStarted(tokens, year) {
+    const parts = [studyPhaseWords(tokens)];
+    if (Number.isInteger(year)) parts.push("Started " + year);
+    return parts.filter(Boolean).join(" \u00b7 ");
+  }
+
+  function studyRow(trial) {
+    const item = document.createElement("li");
+    const link = document.createElement(trial.url ? "a" : "span");  // no address sent: a plain row, never a made-up link
+    link.className = "study-row";
+    if (trial.url) link.href = trial.url;
+    const top = document.createElement("span");
+    top.className = "sr1";
+    const number = document.createElement("span");
+    number.className = "nct";
+    number.textContent = trial.nct_id;
+    top.append(number);
+    const phase = phaseAndStarted(trial.phases, trial.start_year);
+    if (phase) {
+      const stage = document.createElement("span");
+      stage.className = "phase-t";
+      stage.textContent = phase;
+      top.append(stage);
+    }
+    const line = document.createElement("span");
+    line.className = "sr2";
+    line.textContent = [trial.status, trial.end, trial.role].filter(Boolean).join(" \u00b7 ");
+    link.append(top, line);
+    item.append(link);
+    return item;
+  }
+
+  /* The trial rows a card shows: up to 3 of what the API sent. */
+  function shownStudies(card) {
+    return Array.isArray(card.studies) ? card.studies.slice(0, 3) : [];
+  }
+
+  /* Ticket 3.26. Words are Kashish's and decided. */
+  const NO_DETAILS_WORDS = "No trial details were found on ClinicalTrials.gov.";
+
+  /* Ticket 3.26, item 5. A trial card with no rows shows the grey line where the rows would be, unless the
+     card already shows its no-study line (never both). A card the
+     API sent no "studies" for (no trials file) is not told it has none. */
+  function finishStudies(el, card, noStudyShown) {
+    const holder = slot(el, "studies");
+    if (!holder || shownStudies(card).length) return;
+    if (noStudyShown || !Array.isArray(card.studies)) {
+      holder.remove();
+      return;
+    }
+    const line = document.createElement("p");
+    line.className = "fine muted no-details";
+    line.textContent = NO_DETAILS_WORDS;
+    holder.append(line);
+    holder.hidden = false;
+  }
+
+  /* Ticket 3.26, items 2 and 3. The card foot of a trial card: the phase pill is left out when the card
+     shows exactly one trial row (the row has the phase), and "Source record" is left out when its address
+     is one of the card's trial-row links. Returns true when the card shows the no-study line instead. */
+  function drawFoot(el, card) {
+    const rows = shownStudies(card);
+    const phase = slot(el, "phase");
+    if (card.trial_phase && rows.length !== 1) {
+      phase.textContent = card.trial_phase;
+      phase.hidden = false;
+    } else {
+      phase.remove();
+    }
+    if (card.source) {
+      if (!rows.some(trial => trial.url === card.source)) {
+        const source = slot(el, "source");
+        source.href = card.source;
+        source.hidden = false;
+      }
+      return false;
+    }
+    return true;
+  }
+
+  function fillStudies(el, card) {
+    const holder = slot(el, "studies");
+    const trials = shownStudies(card);
+    if (!trials.length) {
+      if (!Array.isArray(card.studies)) holder.remove();  // not a trial card: as it was
+      return;  // a trial card with no rows keeps its empty slot for finishStudies (ticket 3.26)
+    }
+    const head = document.createElement("p");
+    head.className = "card-subhead";
+    head.textContent = "Trials for this disease, newest first";
+    const list = document.createElement("ul");
+    list.className = "studies";
+    list.append(...trials.map(studyRow));
+    holder.append(head, list);
+    if (card.study_total > 3 && card.studies_url) {
+      const all = document.createElement("a");
+      all.className = "all-studies";
+      all.href = card.studies_url;
+      all.textContent = "All " + card.study_total + " trials on ClinicalTrials.gov";
+      holder.append(all);
+    }
+    holder.hidden = false;
+  }
+
+  /* The note and the footer line, from the three trial lists of one answer. */
+  function drawTrialNotes(data) {
+    const cards = [...(data.being_studied || []), ...(data.more_in_trials || []), ...(data.new_in_trials || [])];
+    byId("finished-note").hidden = !cards.some(card =>
+      (Array.isArray(card.studies) ? card.studies.slice(0, 3) : []).some(trial => trial.status.startsWith("Finished")));
+    const checked = cards.map(card => card.trials_checked).find(day => typeof day === "string");
+    const parts = checked ? /^(\d{4})-(\d{2})-(\d{2})/.exec(checked) : null;
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const line = byId("trials-checked-line");
+    if (parts && months[Number(parts[2]) - 1]) {
+      line.textContent = "Trial details checked " + Number(parts[3]) + " " + months[Number(parts[2]) - 1] + " " + parts[1] + ".";
+      line.hidden = false;
+    } else {
+      line.textContent = "";
+      line.hidden = true;
+    }
+  }
+
+  /* A card of a folded box on the In trials tab (tickets 2.21 and 2.24):
+     the medicine, its trial stage and its source link. The caution
+     sentence is written once at the top of the box, not on each card
+     (ticket 2.29). No path, no points and no explanation. */
+  function trialBoxCard(medicine) {
+    const el = copyOf("card-template");
+    slot(el, "medicine-name").textContent = medicine.medicine;
+    slot(el, "forms").textContent = "Forms: " + medicine.forms.join(", ");
+    for (const name of ["rank", "reports", "label", "proof-note", "limit-note", "withdrawal-note", "wider-label-note", "warning", "path", "points-line", "ending"])
+      slot(el, name).remove();
+    for (const name of ["path-head", "proteins", "machines", "no-path"]) part(el, name).remove();
+    el.querySelector(".direction-note").remove();
+    fillStudies(el, medicine);  // ticket T4b
+    addCtgovNote(el, medicine);  // ticket T7
+    const noStudy = drawFoot(el, medicine);
+    if (noStudy) part(el, "no-study").hidden = false;  // ticket 2.67: an In trials card says so, in place of the link
+    finishStudies(el, medicine, noStudy);  // ticket 3.26
+    return el;
+  }
+
+  /* A new clue, with its number on the list, or a medicine being studied. */
+  function card(clue, diseaseName, number) {
+    const el = baseCard(clue, diseaseName, true, number !== null);
+    if (number !== null) {
+      const rank = slot(el, "rank");
+      rank.textContent = number;
+      rank.setAttribute("aria-label", "Number " + number + " on the list");
+      rank.hidden = false;
+    }
+    slot(el, "ending").textContent = clue.ending;
+    let noStudy = false;
+    if (clue.trial_phase) {
+      const phase = slot(el, "phase");
+      if (shownStudies(clue).length === 1) {
+        phase.remove();  // ticket 3.26: the one trial row already shows the phase
+      } else {
+        phase.textContent = clue.trial_phase;
+        phase.hidden = false;
+      }
+      if (!clue.source) {  // ticket 2.67: a medicine being studied with no link says so, in place of the 2.23 line
+        part(el, "no-source").hidden = true;
+        part(el, "no-study").hidden = false;
+        noStudy = true;
+      }
+    }
+    finishStudies(el, clue, noStudy);  // ticket 3.26
+    return el;
+  }
+
+  /* What every card shows: name, forms, reports, path, proteins, source.
+     isClue is true for a new clue or a medicine being studied: only those
+     cards show why a gene is linked to the disease (ticket 3.1). */
+  function baseCard(clue, diseaseName, isClue, showPoints = true) {
+    const el = copyOf("card-template");
+    const symbols = clue.proteins.map(protein => protein.symbol);
+    el.dataset.proteins = symbols.join(",");
+
+    slot(el, "medicine-name").textContent = clue.medicine;
+    slot(el, "forms").textContent = "Forms: " + clue.forms.join(", ");
+    fillStudies(el, clue);  // ticket T4: only a trial card has any
+    // Ticket 3.10 (Q15): the count says records. The Report link keeps its name.
+    slot(el, "reports").textContent = clue.reports + (clue.reports === 1 ? " record" : " records");
+
+    if (symbols.length > 1) part(el, "path-head").textContent = "Research pathways";
+    const path = slot(el, "path");
+    [[clue.medicine, ""], [symbols.join(" / "), " protein-node"], [diseaseName, ""]].forEach(([words, kind], place) => {
+      if (place) {
+        const arrow = document.createElement("span");
+        arrow.className = "path-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
+        path.append(arrow);
+      }
+      const node = document.createElement("span");
+      node.className = "path-node" + kind;
+      node.textContent = words;
+      path.append(node);
+    });
+
+    const machines = new Map();
+    for (const protein of clue.proteins) {
+      const row = copyOf("protein-template");
+      row.querySelector(".protein-id").textContent = protein.symbol;
+      part(row, "direction").replaceWith(copyOf("direction-" + protein.direction));
+      // Ticket 3.62: a medicine on the In trials tab is there because a trial exists, so no score.
+      if (showPoints) slot(row, "score").textContent = protein.points + " / 100 points";
+      else slot(row, "score").remove();
+      if (protein.opposite_way) {  // only on a clue or In trials card, only by this protein
+        const line = copyOf("opposite-way-template");
+        line.textContent = protein.opposite_way;
+        row.style.flexWrap = "wrap";
+        row.append(line);
+      }
+      if (protein.function) {  // only on a clue or In trials card; shown as sent
+        const line = copyOf("protein-function-template");
+        line.textContent = protein.function;
+        row.style.flexWrap = "wrap";
+        row.append(line);
+      }
+      const evidence = isClue ? evidenceLine(protein) : "";
+      if (evidence) {  // never on an Approved card; the words are this page's own
+        const line = copyOf("protein-evidence-template");
+        writeEvidence(line, evidence);
+        row.style.flexWrap = "wrap";
+        row.append(line);
+      }
+      part(el, "proteins").append(row);
+      if (protein.piece_of_machine) {
+        if (!machines.has(protein.machine)) machines.set(protein.machine, []);
+        machines.get(protein.machine).push(protein.symbol);
+      }
+    }
+    // Ticket 2.63 (W2). The points line, once, under the protein rows; gone from a card with none.
+    if (clue.proteins.length && showPoints) slot(el, "points-line").hidden = false;
+    else slot(el, "points-line").remove();
+    for (const pieces of machines.values()) {
+      const line = document.createElement("p");
+      line.className = "machine-note";
+      line.textContent = listed(pieces) + " are pieces of one machine, counted once.";
+      part(el, "machines").append(line);
+    }
+
+    if (clue.source) {
+      // ticket 3.26: not shown when it is the address of one of the card's own trial rows
+      if (!shownStudies(clue).some(trial => trial.url === clue.source)) {
+        const source = slot(el, "source");
+        source.href = clue.source;
+        source.hidden = false;
+      }
+    } else {
+      part(el, "no-source").hidden = false;
+    }
+    addCtgovNote(el, clue);  // ticket T7
+    return el;
+  }
+
+  /* Ticket T8. A name ClinicalTrials.gov listed, with the one line the API sends.
+     The card keeps the normal edge. No path, no records count, no phase. */
+  function ctgovOnlyCard(item, line) {
+    const el = copyOf("card-template");
+    slot(el, "medicine-name").textContent = item.name;
+    for (const name of ["rank", "reports", "forms", "first-year", "label", "proof-note", "limit-note", "withdrawal-note", "wider-label-note", "warning", "path", "points-line", "ending", "studies", "phase", "source"]) {
+      const node = slot(el, name);
+      if (node) node.remove();
+    }
+    for (const name of ["path-head", "proteins", "machines", "no-path", "no-source", "no-study"]) {
+      const node = part(el, name);
+      if (node) node.remove();
+    }
+    const direction = el.querySelector(".direction-note");
+    if (direction) direction.remove();
+    const note = document.createElement("p");
+    note.className = "proof-note";
+    note.dataset.slot = "ctgov-only-line";
+    note.textContent = line || "";
+    el.querySelector(".card-top").after(note);
+    return el;
+  }
+
+  /* Ticket T7. The grey line, in the API's words, only when the API sends it. */
+  function addCtgovNote(el, card) {
+    if (!card || !card.ctgov_note) return;
+    const note = document.createElement("p");
+    note.className = "proof-note";
+    note.dataset.slot = "ctgov-note";
+    note.textContent = card.ctgov_note;
+    const studies = el.querySelector('[data-slot="studies"]');
+    const top = el.querySelector(".card-top");
+    if (studies) studies.after(note);
+    else if (top) top.after(note);
+  }
+
+  /* ---- protein filter buttons, for the new clues ---- */
+
+  function drawFilters(clues) {
+    const points = new Map();
+    for (const clue of clues) for (const protein of clue.proteins) points.set(protein.symbol, protein.points);
+    const symbols = [...points.keys()].sort((a, b) => points.get(b) - points.get(a) || a.localeCompare(b));
+    byId("filters").replaceChildren(...symbols.map(symbol => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip filter";
+      button.dataset.protein = symbol;
+      button.textContent = symbol;
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => applyFilter(chosen === symbol ? null : symbol));
+      return button;
+    }));
+  }
+
+  function applyFilter(symbol) {
+    chosen = symbol;
+    byId("filters").querySelectorAll("button").forEach(button =>
+      button.setAttribute("aria-pressed", String(button.dataset.protein === symbol)));
+    const boxCards = [...byId("opposite-cards").querySelectorAll(".card")];
+    [...byId("new-cards").querySelectorAll(".card"), ...boxCards].forEach(el => {
+      el.hidden = symbol !== null && !el.dataset.proteins.split(",").includes(symbol);
+    });
+    // The box is put away while none of its cards acts on the chosen protein.
+    byId("opposite-box").hidden = !boxCards.some(el => !el.hidden);
+    byId("filter-note").textContent = symbol === null ? ""
+      : "Showing only the medicines that act on " + symbol + ". The numbers are their places on the whole list.";
+  }
+
+  /* ---- the register, behind the print button (ticket 5.1) ----
+     A plain view of the results already on the page, for paper. It is
+     written from the answer kept in "shown", so nothing new is asked of
+     the API, Open Targets or Gemini. Every medicine of the main Approved
+     list is in it, A to Z as the page has them, however many pages that
+     takes. Only the first REGISTER_CLUES new clues are in it. */
+
+  const REGISTER_CLUES = 10;
+  const DASH = "—";  // for a medicine with no path
+  const register = byId("register");
+  const reg = name => register.querySelector('[data-reg="' + name + '"]');
+  // Words the page already has, read from their own place so they cannot drift apart.
+  const pageWords = (selector, root) => (root || document).querySelector(selector).textContent.trim();
+
+  /* One row for each item: an Approved medicine or a new clue.
+     In the new clues table only (oppositeToo), a protein that carries the
+     opposite-way line gets it straight under its "Turns it" value (ticket
+     5.2). The words are the ones the API sent with that protein, the same
+     ones its card shows. Nothing is worked out here. Beside the words, the
+     Protein and Points columns get an empty line of the same height, so
+     the next protein's name, direction and points stay level. */
+  /* Ticket 3.1 (decision 3 of 25 Nov). In the new clues table only
+     (proteinNotes), each protein whose card shows the protein sentence
+     (ticket 3.8) or the evidence line gets one row under the medicine:
+     its name, then those lines, in the card's order and the card's words. */
+  function registerRows(table, items, linesUnder, oppositeToo, proteinNotes) {
+    const noSource = pageWords('[data-part="no-source"]', byId("card-template").content);
+    table.querySelectorAll("tbody").forEach(body => body.remove());
+    for (const item of items) {
+      const body = document.createElement("tbody"), row = body.insertRow();
+      row.dataset.row = "medicine";
+      const proteins = item.proteins;
+      const facts = proteins.length ? [[], [], []] : [[DASH], [DASH], [DASH]];
+      for (const protein of proteins) {
+        [protein.symbol, protein.direction, protein.points].forEach((words, place) => facts[place].push(words));
+        if (oppositeToo && protein.opposite_way) {
+          const empty = {level: protein.opposite_way};  // an empty line as tall as the words
+          [empty, {opposite: protein.opposite_way}, empty].forEach((words, place) => facts[place].push(words));
+        }
+      }
+      for (const lines of [[item.medicine], ...facts, [item.source || noSource]]) {
+        const cell = row.insertCell();
+        for (const words of lines) {
+          const line = document.createElement("div");
+          if (words !== null && words.level) {
+            line.className = "register-level";
+            line.dataset.level = words.level;
+            line.setAttribute("aria-hidden", "true");
+          } else if (words !== null && words.opposite) {
+            line.className = "register-opposite";
+            line.textContent = words.opposite;
+          } else line.textContent = words;
+          cell.append(line);
+        }
+      }
+      // Ticket 3.10. On paper too, the tag sits after the name: a black-outlined pill.
+      if (item.diagnostic_tag) addDiagnosticTag(row.cells[0].firstChild, item.diagnostic_tag);
+      for (const [words, kind] of linesUnder ? linesUnder(item) : []) {
+        const noteRow = body.insertRow(), cell = noteRow.insertCell();
+        noteRow.dataset.row = "note";
+        cell.colSpan = 5;
+        cell.className = kind;
+        cell.textContent = words;
+      }
+      for (const protein of proteinNotes ? item.proteins : []) {
+        const lines = [["function", protein.function || ""], ["evidence", evidenceLine(protein)]]
+          .filter(([, words]) => words);
+        if (!lines.length) continue;
+        const noteRow = body.insertRow(), cell = noteRow.insertCell();
+        noteRow.dataset.row = "protein-note";
+        cell.colSpan = 5;
+        const name = document.createElement("div");
+        name.className = "register-protein-id";
+        name.textContent = protein.symbol;
+        cell.append(name);
+        for (const [kind, words] of lines) {
+          const line = document.createElement("div");
+          line.dataset.regLine = kind;
+          line.textContent = words;
+          cell.append(line);
+        }
+      }
+      table.append(body);
+    }
+    table.hidden = !items.length;
+  }
+
+  /* Ticket 2.36. Every line an Approved card shows on screen, in the card's
+     order and the card's words, for the rows straight under that medicine.
+     The card is built by the screen's own function and its shown lines are
+     read off it, so nothing is typed a second time: the disease label, the
+     grey lines and the red warning. (The no-source sentence is in the Source
+     cell of the row.) On the card the red line starts with a warning sign,
+     which reads "Warning". On paper that is the word itself. */
+  function cardLines(approved) {
+    const el = approvedCard(approved, shownBoxes.diseaseName), under = [];
+    for (const name of ["label", "proof-note", "limit-note", "withdrawal-note"])
+      if (!slot(el, name).hidden) under.push([slot(el, name).textContent, ""]);
+    if (!slot(el, "warning").hidden) under.push(["Warning: " + part(slot(el, "warning"), "warning-words").textContent, "loud"]);
+    return under;
+  }
+
+  /* A box's title as the screen writes it, without "Tap to open". */
+  function boxTitle(box) {
+    const summary = box.querySelector("summary").cloneNode(true);
+    summary.querySelector('[data-part="tap"]').remove();
+    return summary.textContent.replace(/\s+/g, " ").trim();
+  }
+
+  function drawRegister(data) {
+    const safety = pageWords('[data-slot="safety-line"] span');
+    reg("disease").textContent = byId("disease-title").textContent;
+    reg("date").textContent = new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
+    reg("safety").textContent = safety;
+    reg("footer-safety").textContent = safety;
+
+    reg("approved-top").textContent = pageWords("#approved-list .tab-words");
+    registerRows(byId("register-approved"), shownBoxes.main, cardLines);
+    // Each Approved box the screen shows, in its order, under its own title.
+    const holder = reg("approved-boxes"), head = byId("register-approved").tHead;
+    holder.replaceChildren();
+    let boxed = 0;
+    for (const [box, items] of shownBoxes.boxes) {
+      if (!items.length) continue;
+      boxed += items.length;
+      const title = document.createElement("h3"), table = document.createElement("table");
+      title.textContent = boxTitle(box);
+      table.className = "register-table";
+      table.append(head.cloneNode(true));
+      registerRows(table, items, cardLines);
+      holder.append(title, table);
+    }
+    reg("approved-empty").textContent = pageWords("#approved-empty h3");
+    reg("approved-empty").hidden = !!(shownBoxes.main.length || boxed);  // as on the page
+
+    const studied = data.being_studied.length;
+    const countLine = byId("trials-count-line");
+    const sourcesLine = byId("trials-sources-line");
+    let trialsWords = studied + (studied === 1 ? " medicine. " : " medicines. ")
+      + pageWords("#panel-trials .section-desc");
+    if (!countLine.hidden && countLine.textContent) trialsWords += " " + countLine.textContent;
+    if (!sourcesLine.hidden && sourcesLine.textContent) trialsWords += " " + sourcesLine.textContent;
+    const onlyBox = byId("ctgov-only-box");
+    if (onlyBox && !onlyBox.hidden) {
+      const title = onlyBox.querySelector("summary").innerText.replace(/\s+/g, " ").trim();
+      trialsWords += " " + title;
+      const onlyNote = byId("ctgov-only-note").textContent;
+      if (onlyNote) trialsWords += " " + onlyNote;
+    }
+    reg("trials").textContent = trialsWords;
+
+    // The page's own order, from the list above the opposite-way box (ticket 2.28).
+    const first = aboveAndBox(data.new_clues, data.opposite_way_box, data.new_clues)[0].slice(0, REGISTER_CLUES);
+    reg("clues-count").textContent = "Showing the first " + first.length + " of " + data.new_clues.length
+      + " new clues. Being first on the list does not mean best.";
+    registerRows(byId("register-clues"), first, null, true, true);
+    reg("wrong-way").textContent = data.wrong_way_line || "";  // the API's words (ticket 2.18), as the page shows them
+    reg("wrong-way").hidden = !data.wrong_way_line;
+    reg("clues-empty").textContent = pageWords("#empty h3");
+    reg("clues-empty").hidden = !!data.new_clues.length;  // only when the tab holds no clue at all
+    reg("direction").textContent = pageWords(".direction-note", byId("card-template").content);
+  }
+
+  byId("print-page").addEventListener("click", () => {
+    if (!shown) return;
+    drawRegister(shown);
+    register.hidden = false;
+    document.body.classList.add("registering");
+    window.scrollTo(0, 0);
+    window.print();
+  });
+
+  /* Back to results: the page comes back just as it was. Nothing was changed in it. */
+  byId("register-back").addEventListener("click", () => {
+    document.body.classList.remove("registering");
+    register.hidden = true;
+    byId("results").scrollIntoView();
+  });
+
+  /* ---- a link can open a disease, and one of its tabs ----
+     Like ?disease=MONDO_0015924&tab=clues. With no tab, Approved opens.
+     Ticket 3.27. Back and Forward read this same address. */
+
+  /* Ticket 3.21. The footer's build line, filled from /api/version after load.
+     If the call fails the line stays empty: no error text. */
+  /* Ticket 3.50. The same answer carries the address of the published audit and the Open Targets release.
+     The "Paper" link is built here after "Corrections", the way the EU register link is (ticket 3.41): no
+     address is written in this file. The release line (W35) shows on a disease page only, and only when a
+     release came; the home page shows nothing new. */
+  function readVersion() {
+  return fetch("/api/version").then(r => r.ok ? r.json() : null).then(v => {
+    if (v && typeof v.fingerprint === "string" && /^[0-9a-f]{12}$/.test(v.fingerprint))
+      byId("build-line").textContent = "Build " + v.fingerprint;
+    if (v && typeof v.paper_url === "string" && v.paper_url && !byId("paper-link")) {
+      const paper = document.createElement("a");
+      paper.id = "paper-link";
+      paper.href = v.paper_url;
+      paper.target = "_blank";
+      paper.rel = "noopener noreferrer";
+      paper.textContent = "Paper";
+      document.querySelector(".footer-note").append(" · ", paper);
+    }
+    if (v && typeof v.release === "string" && /^[0-9]{2}\.[0-9]{2}$/.test(v.release)) openTargetsRelease = v.release;
+    paintRelease();
+  }).catch(() => {});
+  }
+  readVersion();
+
+  /* ---- the guide, "How to use Moonlight" ---- */
+
+  const guide = byId("guide"), home = byId("home"), results = byId("results");
+  let resultsWereShowing = false;  // what to put back when the guide closes
+
+  /* Show the guide in place of the search and the results, at one of its parts. */
+  function openGuide(place) {
+    if (guide.hidden) resultsWereShowing = !results.hidden;
+    home.hidden = true;
+    results.hidden = true;
+    guide.hidden = false;
+    (byId(place) || guide).scrollIntoView();
+  }
+
+  /* Back to search: the search comes back, with the results if there were any. */
+  function closeGuide() {
+    guide.hidden = true;
+    home.hidden = false;
+    results.hidden = !resultsWereShowing;
+    home.scrollIntoView();
+  }
+
+  document.querySelectorAll("[data-guide]").forEach(link => link.addEventListener("click", event => {
+    event.preventDefault();
+    openGuide(link.getAttribute("href").slice(1));
+  }));
+  document.querySelectorAll("[data-guide-close]").forEach(link => link.addEventListener("click", event => {
+    event.preventDefault();
+    closeGuide();
+  }));
+
+  /* A link can open the guide. Like ?guide=1.
+     Ticket 3.27. Back or Forward to a step with no disease shows the search again. */
+  function showSearchPage() {
+    clearResults();
+    guide.hidden = true;
+    home.hidden = false;
+    currentDiseaseId = null;
+  }
+
+  function openFromAddress(fromHistory) {
+    const linked = new URLSearchParams(location.search);
+    if (linked.get("disease")) showClues(linked.get("disease"), linked.get("tab"), undefined, true);
+    else if (fromHistory) showSearchPage();
+    if (linked.get("guide") === "1") openGuide("guide");
+  }
+  openFromAddress(false);
+  window.addEventListener("popstate", () => openFromAddress(true));
+})();
+</script>
+
+<!-- Counting visits with Umami. Kashish's decision, 16 Nov (ticket 8.3).
+     This is the one thing the page loads from outside. If it is blocked
+     or fails to load, the page works exactly the same. -->
+<script>
+/* Umami calls this just before it sends anything. Whatever Umami wanted
+   to send is thrown away, and a fresh note is written with only these
+   seven things. The disease, the tab, the guide and anything typed are
+   never in it. Anything that is not a plain page visit is not sent. */
+window.moonlightVisit = function (type, payload) {
+  if (type !== "event" || !payload || payload.name || payload.data) return false;
+  var cameFrom = "";  /* only the site the visitor came from, never its full address */
+  try {
+    if (document.referrer) cameFrom = new URL(document.referrer).origin;
+    if (cameFrom === "null") cameFrom = "";
+  } catch (problem) { cameFrom = ""; }
+  return {
+    website: payload.website,
+    hostname: location.hostname,
+    screen: payload.screen,
+    language: payload.language,
+    title: "Moonlight",
+    url: location.pathname,
+    referrer: cameFrom
+  };
+};
+</script>
+<script defer crossorigin="anonymous" src="https://cloud.umami.is/script.js" data-website-id="dad3a425-ea8e-4028-9768-88a183fc9140" data-domains="moonlightclues.com,www.moonlightclues.com,moonlight-1038733794937.asia-south1.run.app" data-exclude-search="true" data-exclude-hash="true" data-do-not-track="true" data-before-send="moonlightVisit"></script>
+</body>
+</html>
