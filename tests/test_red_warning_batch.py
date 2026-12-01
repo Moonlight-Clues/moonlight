@@ -347,7 +347,7 @@ def test_the_other_files_the_ticket_names_are_not_part_of_this_change():
     # Ticket 2.64 added one entry dated 2026-11-26, left out of this count.
     before_2_46 = [e for e in load(APPROVALS_FILE) if e["date"] != THE_DAY][:-len(APPROVALS_ROWS) - 2]  # ticket 2.64; ticket 3.49 (desk batch A) added two after it
     # Ticket 2.54 (signed answers Q5, Q20) added six left-out entries: 53 + 6.
-    assert len(before_2_46) == 22 + len(APPROVAL_ROWS) and len(load(LEFT_OUT_FILE)) == 59  # ticket 2.63 (D2): its rows are dated 26 Nov, so they count here
+    assert len(before_2_46) == 22 + len(APPROVAL_ROWS) and len(load(LEFT_OUT_FILE)) == 59 + 2  # ticket 3.54 added L1 and L2 (metformin); ticket 2.63 (D2): its rows are dated 26 Nov, so they count here
 
 
 # ---- the pages: the new red cards are in the red box ----

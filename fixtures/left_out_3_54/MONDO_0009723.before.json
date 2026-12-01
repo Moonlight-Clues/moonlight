@@ -1,0 +1,244 @@
+{
+ "about_disease": {
+  "also_called": [
+   "LS",
+   "LSS",
+   "Leigh disease",
+   "Leigh syndrome spectrum",
+   "Leigh's disease",
+   "infantile subacute necrotizing encephalopathy"
+  ],
+  "description": "A progressive neurological disease defined by specific neuropathological features associating brainstem and basal ganglia lesions.",
+  "source": "Open Targets"
+ },
+ "approved": [],
+ "being_studied": [],
+ "disease": {
+  "id": "MONDO_0009723",
+  "name": "Leigh syndrome"
+ },
+ "left_out": {
+  "not_approved": 1,
+  "unclear_link": 0
+ },
+ "more_in_trials": [
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Cysteamine",
+    "Cysteamine Bitartrate"
+   ],
+   "id": "CHEMBL602",
+   "medicine": "Cysteamine",
+   "source": "https://clinicaltrials.gov/study/NCT06990984",
+   "trial_phase": "Phase 2"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Mannitol"
+   ],
+   "id": "CHEMBL689",
+   "medicine": "Mannitol",
+   "source": "https://clinicaltrials.gov/study/NCT06990984",
+   "trial_phase": "Phase 2"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sirolimus"
+   ],
+   "id": "CHEMBL413",
+   "medicine": "Sirolimus",
+   "source": "https://clinicaltrials.gov/study/NCT03747328",
+   "trial_phase": "Phase 2"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Ubidecarenone"
+   ],
+   "id": "CHEMBL454801",
+   "medicine": "Ubidecarenone",
+   "source": "https://ttd.idrblab.cn/data/drug/details/D0MM6A",
+   "trial_phase": "Phase 2"
+  }
+ ],
+ "new_clues": [
+  {
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Metformin",
+    "Metformin Hydrochloride"
+   ],
+   "id": "CHEMBL1431",
+   "medicine": "Metformin",
+   "proteins": [
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "animal_model",
+      "literature"
+     ],
+     "function": "Accessory subunit of the mitochondrial membrane respiratory chain NADH dehydrogenase (Complex I), that is believed not to be involved in catalysis.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 77,
+     "symbol": "NDUFS4"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 76,
+     "symbol": "MT-ND5"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 76,
+     "symbol": "MT-ND3"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 73,
+     "symbol": "MT-ND6"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Acts as a molecular chaperone for mitochondrial complex I assembly.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 73,
+     "symbol": "NDUFAF2"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 71,
+     "symbol": "NDUFS8"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 69,
+     "symbol": "MT-ND2"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 69,
+     "symbol": "NDUFS7"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Accessory subunit of the mitochondrial membrane respiratory chain NADH dehydrogenase (Complex I), that is believed not to be involved in catalysis.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 67,
+     "symbol": "NDUFA10"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "function": "Regulates mitochondrial respiration by decreasing oxygen consumption.",
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 66,
+     "symbol": "MT-ND4"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 64,
+     "symbol": "NDUFS3"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 64,
+     "symbol": "MT-ND1"
+    },
+    {
+     "direction": "down",
+     "evidence": [
+      "genetic_association"
+     ],
+     "machine": 1,
+     "piece_of_machine": true,
+     "points": 64,
+     "symbol": "NDUFV1"
+    }
+   ],
+   "reports": 18967,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/qtrilmet",
+   "trial_phase": null
+  }
+ ],
+ "new_in_trials": [
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Sonlicromanol"
+   ],
+   "id": "CHEMBL4802153",
+   "medicine": "Sonlicromanol",
+   "source": "https://clinicaltrials.gov/study/NCT02909400",
+   "trial_phase": "Phase 2"
+  },
+  {
+   "ending": "Never start, stop or change any medicine without a doctor.",
+   "forms": [
+    "Vatiquinone"
+   ],
+   "id": "CHEMBL1812161",
+   "medicine": "Vatiquinone",
+   "source": "https://clinicaltrials.gov/study/NCT01721733",
+   "trial_phase": "Phase 2"
+  }
+ ],
+ "recruiting": null,
+ "rule_text": "Ordered by how strongly the proteins are linked to the disease. Pieces of the same machine count once. If a medicine acts on different machines, the scores are added. Ties: more reports first, then alphabetical. Being first on the list does not mean best."
+}

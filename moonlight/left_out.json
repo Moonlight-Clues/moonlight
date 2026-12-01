@@ -57,5 +57,7 @@
   {"medicine_id": "CHEMBL1789844", "disease_id": "MONDO_0005364", "date": "2026-11-25"},
   {"medicine_id": "CHEMBL1170", "disease_id": "MONDO_0008315", "date": "2026-11-25"},
   {"medicine_id": "CHEMBL1395", "disease_id": "MONDO_0008315", "date": "2026-11-25"},
-  {"medicine_id": "CHEMBL2135460", "disease_id": "MONDO_0004691", "date": "2026-11-25"}
+  {"medicine_id": "CHEMBL2135460", "disease_id": "MONDO_0004691", "date": "2026-11-25"},
+  {"medicine_id": "CHEMBL1431", "disease_id": "MONDO_0010788", "date": "2026-12-01"},
+  {"medicine_id": "CHEMBL1431", "disease_id": "MONDO_0009723", "date": "2026-12-01"}
 ]
