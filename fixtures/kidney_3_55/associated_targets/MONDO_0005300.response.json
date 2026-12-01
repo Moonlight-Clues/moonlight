@@ -1,0 +1,580 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0005300",
+      "therapeuticAreas": [
+        {
+          "id": "MONDO_0002118"
+        }
+      ],
+      "associatedTargets": {
+        "count": 6523,
+        "rows": [
+          {
+            "score": 0.7072103163625243,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.44887258133066055
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.922665858793315
+              }
+            ],
+            "target": {
+              "id": "ENSG00000008710",
+              "approvedSymbol": "PKD1",
+              "approvedName": "polycystin 1, transient receptor potential channel interacting",
+              "functionDescriptions": [
+                "Component of a heteromeric calcium-permeable ion channel formed by PKD1 and PKD2 that is activated by interaction between PKD1 and a Wnt family member, such as WNT3A and WNT9B (PubMed:27214281). Both PKD1 and PKD2 are required for channel activity (PubMed:27214281). Involved in renal tubulogenesis (PubMed:12482949). Involved in fluid- flow mechanosensation by the primary cilium in renal epithelium (By similarity). Acts as a regulator of cilium length, together with PKD2 (By similarity). The dynamic control of cilium length is essential in the regulation of mechanotransductive signaling (By similarity). The cilium length response creates a negative feedback loop whereby fluid shear-mediated deflection of the primary cilium, which decreases intracellular cAMP, leads to cilium shortening and thus decreases flow- induced signaling (By similarity). May be an ion-channel regulator. Involved in adhesive protein-protein and protein-carbohydrate interactions. Likely to be involved with polycystin-1-interacting protein 1 in the detection, sequestration and exocytosis of senescent mitochondria (PubMed:37681898). {ECO:0000250|UniProtKB:O08852, ECO:0000269|PubMed:12482949, ECO:0000269|PubMed:27214281, ECO:0000269|PubMed:37681898}.",
+                "[Isoform 4]: Plays a role in mitochondrial dynamics. In immortalized renal cyst cells, converts fragmented mitochondria to a filamentous shape. ."
+              ]
+            }
+          },
+          {
+            "score": 0.6949587551379033,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.8647041251493992
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.607930797611621
+              },
+              {
+                "id": "clinical",
+                "score": 0.9719560351995321
+              }
+            ],
+            "target": {
+              "id": "ENSG00000159640",
+              "approvedSymbol": "ACE",
+              "approvedName": "angiotensin I converting enzyme",
+              "functionDescriptions": [
+                "Dipeptidyl carboxypeptidase that removes dipeptides from the C-terminus of a variety of circulating hormones, such as angiotensin I, bradykinin or enkephalins, thereby playing a key role in the regulation of blood pressure, electrolyte homeostasis or synaptic plasticity (PubMed:15615692, PubMed:20826823, PubMed:2558109, PubMed:4322742, PubMed:7523412, PubMed:7683654). Composed of two similar catalytic domains, each possessing a functional active site, with different selectivity for substrates (PubMed:10913258, PubMed:1320019, PubMed:1851160, PubMed:19773553, PubMed:7683654, PubMed:7876104). Plays a major role in the angiotensin-renin system that regulates blood pressure and sodium retention by the kidney by converting angiotensin I to angiotensin II, resulting in an increase of the vasoconstrictor activity of angiotensin (PubMed:11432860, PubMed:1851160, PubMed:19773553, PubMed:23056909, PubMed:4322742). Also able to inactivate bradykinin, a potent vasodilator, and therefore enhance the blood pressure response (PubMed:15615692, PubMed:2558109, PubMed:4322742, PubMed:6055465, PubMed:6270633, PubMed:7683654). Acts as a regulator of synaptic transmission by mediating cleavage of neuropeptide hormones, such as substance P, neurotensin or enkephalins (PubMed:15615692, PubMed:6208535, PubMed:6270633, PubMed:656131). Catalyzes degradation of different enkephalin neuropeptides (Met- enkephalin, Leu-enkephalin, Met-enkephalin-Arg-Phe and possibly Met- enkephalin-Arg-Gly-Leu) (PubMed:2982830, PubMed:6270633, PubMed:656131). Acts as a regulator of synaptic plasticity in the nucleus accumbens of the brain by mediating cleavage of Met-enkephalin- Arg-Phe, a strong ligand of Mu-type opioid receptor OPRM1, into Met- enkephalin (By similarity). Met-enkephalin-Arg-Phe cleavage by ACE decreases activation of OPRM1, leading to long-term synaptic potentiation of glutamate release (By similarity). Also acts as a regulator of hematopoietic stem cell differentiation by mediating degradation of hemoregulatory peptide N-acetyl-SDKP (AcSDKP) (PubMed:26403559, PubMed:7876104, PubMed:8257427, PubMed:8609242). Acts as a regulator of cannabinoid signaling pathway by mediating degradation of hemopressin, an antagonist peptide of the cannabinoid receptor CNR1 (PubMed:18077343). Involved in amyloid-beta metabolism by catalyzing degradation of Amyloid-beta protein 40 and Amyloid-beta protein 42 peptides, thereby preventing plaque formation (PubMed:11604391, PubMed:16154999, PubMed:19773553). Catalyzes cleavage of cholecystokinin (maturation of Cholecystokinin-8 and Cholecystokinin-5) and Gonadoliberin-1 (both maturation and degradation) hormones (PubMed:10336644, PubMed:2983326, PubMed:7683654, PubMed:9371719). Degradation of hemoregulatory peptide N-acetyl-SDKP (AcSDKP) and amyloid-beta proteins is mediated by the N-terminal catalytic domain, while angiotensin I and cholecystokinin cleavage is mediated by the C-terminal catalytic region (PubMed:10336644, PubMed:19773553, PubMed:7876104). {ECO:0000250|UniProtKB:P09470, ECO:0000269|PubMed:10336644, ECO:0000269|PubMed:10913258, ECO:0000269|PubMed:11432860, ECO:0000269|PubMed:11604391, ECO:0000269|PubMed:1320019, ECO:0000269|PubMed:15615692, ECO:0000269|PubMed:16154999, ECO:0000269|PubMed:18077343, ECO:0000269|PubMed:1851160, ECO:0000269|PubMed:19773553, ECO:0000269|PubMed:20826823, ECO:0000269|PubMed:23056909, ECO:0000269|PubMed:2558109, ECO:0000269|PubMed:26403559, ECO:0000269|PubMed:2982830, ECO:0000269|PubMed:2983326, ECO:0000269|PubMed:4322742, ECO:0000269|PubMed:6055465, ECO:0000269|PubMed:6208535, ECO:0000269|PubMed:6270633, ECO:0000269|PubMed:656131, ECO:0000269|PubMed:7523412, ECO:0000269|PubMed:7683654, ECO:0000269|PubMed:7876104, ECO:0000269|PubMed:8257427, ECO:0000269|PubMed:8609242, ECO:0000269|PubMed:9371719}.",
+                "[Angiotensin-converting enzyme, soluble form]: Soluble form that is released in blood plasma and other body fluids following proteolytic cleavage in the juxtamembrane stalk region. {ECO:0000269|PubMed:10769174, ECO:0000269|PubMed:11274151, ECO:0000269|PubMed:7499427, ECO:0000269|PubMed:8253769}.",
+                "[Isoform Testis-specific]: Isoform produced by alternative promoter usage that is specifically expressed in spermatocytes and adult testis, and which is required for male fertility (PubMed:1651327, PubMed:1668266). In contrast to somatic isoforms, only contains one catalytic domain (PubMed:1651327, PubMed:1668266). Acts as a dipeptidyl carboxypeptidase that removes dipeptides from the C-terminus of substrates (PubMed:1668266, PubMed:24297181). The identity of substrates that are needed for male fertility is unknown (By similarity). May also have a glycosidase activity which releases GPI- anchored proteins from the membrane by cleaving the mannose linkage in the GPI moiety. The GPIase activity was reported to be essential for the egg-binding ability of the sperm (By similarity). This activity is however unclear and has been challenged by other groups, suggesting that it may be indirect (By similarity). {ECO:0000250|UniProtKB:P09470, ECO:0000269|PubMed:1651327, ECO:0000269|PubMed:1668266, ECO:0000269|PubMed:24297181}."
+              ]
+            }
+          },
+          {
+            "score": 0.6883152169082571,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.2821948763682165
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.9007642149216393
+              }
+            ],
+            "target": {
+              "id": "ENSG00000118762",
+              "approvedSymbol": "PKD2",
+              "approvedName": "polycystin 2, transient receptor potential cation channel",
+              "functionDescriptions": [
+                "Forms a nonselective cation channel (PubMed:11854751, PubMed:11991947, PubMed:15692563, PubMed:26269590, PubMed:27071085, PubMed:31441214, PubMed:39009345). Can function as a homotetrameric ion channel or can form heteromer with PKD1 (PubMed:31441214, PubMed:33164752). Displays distinct function depending on its subcellular localization and regulation by its binding partners (PubMed:11854751, PubMed:11991947, PubMed:27214281, PubMed:29899465). In primary cilium functions as a cation channel, with a preference for monovalent cations over divalent cations that allows K(+), Na(+) and Ca(2+) influx, with low selectivity for Ca(2+) (PubMed:27071085). Involved in fluid-flow mechanosensation by the primary cilium in renal epithelium (By similarity). In the endoplasmic reticulum, likely functions as a K(+) channel to facilitate Ca(2+) release (By similarity). The heterotetrameric PKD1/PKD2 channel has higher Ca(2+) permeability than homomeric PKD2 channel and acts as a primarily Ca(2+)-permeable channel (PubMed:31441214). Interacts with and acts as a regulator of a number of other channels, such as TRPV4, TRPC1, IP3R, RYR2, ultimately further affecting intracellular signaling, to modulate intracellular Ca(2+) signaling (PubMed:11854751, PubMed:11991947, PubMed:27214281, PubMed:29899465). Together with TRPV4, forms mechano- and thermosensitive channels in cilium (PubMed:18695040). In cardiomyocytes, PKD2 modulates Ca(2+) release from stimulated RYR2 receptors through direct association (By similarity). Also involved in left-right axis specification via its role in sensing nodal flow; forms a complex with PKD1L1 in cilia to facilitate flow detection in left- right patterning (By similarity). Acts as a regulator of cilium length together with PKD1 (By similarity). Mediates systemic blood pressure and contributes to the myogenic response in cerebral arteries though vasoconstriction (By similarity). {ECO:0000250|UniProtKB:O35245, ECO:0000269|PubMed:11854751, ECO:0000269|PubMed:11991947, ECO:0000269|PubMed:15692563, ECO:0000269|PubMed:18695040, ECO:0000269|PubMed:26269590, ECO:0000269|PubMed:27071085, ECO:0000269|PubMed:27214281, ECO:0000269|PubMed:29899465, ECO:0000269|PubMed:31441214, ECO:0000269|PubMed:33164752, ECO:0000269|PubMed:39009345}."
+              ]
+            }
+          },
+          {
+            "score": 0.648403722271128,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.030396539880581056
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.4334911475549362
+              },
+              {
+                "id": "clinical",
+                "score": 0.9575266222774352
+              }
+            ],
+            "target": {
+              "id": "ENSG00000269858",
+              "approvedSymbol": "EGLN2",
+              "approvedName": "egl-9 family hypoxia inducible factor 2",
+              "functionDescriptions": [
+                "Prolyl hydroxylase that mediates hydroxylation of proline residues in target proteins, such as ATF4, IKBKB, CEP192 and HIF1A (PubMed:11595184, PubMed:12039559, PubMed:15925519, PubMed:16509823, PubMed:17114296, PubMed:23932902). Target proteins are preferentially recognized via a LXXLAP motif (PubMed:11595184, PubMed:12039559, PubMed:15925519). Cellular oxygen sensor that catalyzes, under normoxic conditions, the post-translational formation of 4-hydroxyproline in hypoxia-inducible factor (HIF) alpha proteins (PubMed:11595184, PubMed:12039559, PubMed:12181324, PubMed:15925519, PubMed:19339211). Hydroxylates a specific proline found in each of the oxygen-dependent degradation (ODD) domains (N-terminal, NODD, and C-terminal, CODD) of HIF1A (PubMed:11595184, PubMed:12039559, PubMed:12181324, PubMed:15925519). Also hydroxylates HIF2A (PubMed:11595184, PubMed:12039559, PubMed:15925519). Has a preference for the CODD site for both HIF1A and HIF2A (PubMed:11595184, PubMed:12039559, PubMed:15925519). Hydroxylated HIFs are then targeted for proteasomal degradation via the von Hippel-Lindau ubiquitination complex (PubMed:11595184, PubMed:12039559, PubMed:15925519). Under hypoxic conditions, the hydroxylation reaction is attenuated allowing HIFs to escape degradation resulting in their translocation to the nucleus, heterodimerization with HIF1B, and increased expression of hypoxy- inducible genes (PubMed:11595184, PubMed:12039559, PubMed:15925519). EGLN2 is involved in regulating hypoxia tolerance and apoptosis in cardiac and skeletal muscle (PubMed:11595184, PubMed:12039559, PubMed:15925519). Also regulates susceptibility to normoxic oxidative neuronal death (PubMed:11595184, PubMed:12039559, PubMed:15925519). Links oxygen sensing to cell cycle and primary cilia formation by hydroxylating the critical centrosome component CEP192 which promotes its ubiquitination and subsequent proteasomal degradation (PubMed:23932902). Hydroxylates IKBKB, mediating NF-kappa-B activation in hypoxic conditions (PubMed:17114296). Also mediates hydroxylation of ATF4, leading to decreased protein stability of ATF4 (By similarity). {ECO:0000250|UniProtKB:Q91YE2, ECO:0000269|PubMed:11595184, ECO:0000269|PubMed:12039559, ECO:0000269|PubMed:12181324, ECO:0000269|PubMed:15925519, ECO:0000269|PubMed:16509823, ECO:0000269|PubMed:17114296, ECO:0000269|PubMed:19339211, ECO:0000269|PubMed:23932902}."
+              ]
+            }
+          },
+          {
+            "score": 0.6405676800012992,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.7386500070278412
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7673525399192773
+              }
+            ],
+            "target": {
+              "id": "ENSG00000169344",
+              "approvedSymbol": "UMOD",
+              "approvedName": "uromodulin",
+              "functionDescriptions": [
+                "[Uromodulin]: Functions in biogenesis and organization of the apical membrane of epithelial cells of the thick ascending limb of Henle's loop (TALH), where it promotes formation of complex filamentous gel-like structure that may play a role in the water barrier permeability (Probable). May serve as a receptor for binding and endocytosis of cytokines (IL-1, IL-2) and TNF (PubMed:3498215). Facilitates neutrophil migration across renal epithelia (PubMed:20798515). {ECO:0000269|PubMed:20798515, ECO:0000269|PubMed:3498215, ECO:0000305}.",
+                "[Uromodulin, secreted form]: In the urine, may contribute to colloid osmotic pressure, retards passage of positively charged electrolytes, and inhibits formation of liquid containing supersaturated salts and subsequent formation of salt crystals (By similarity). Protects against urinary tract infections by binding to type 1 fimbriated E.coli (PubMed:11134021, PubMed:32616672). Binds to bacterial adhesin fimH which mediates the stable formation of bacterial aggregates, prevents the binding of E.coli to uroplakins UPK1A and UPK1B which act as urothelial receptors for type I fimbriae, and allows for pathogen clearance through micturation (PubMed:11134021, PubMed:32616672). Also promotes aggregation of other bacteria including K.pneumoniae, P.aeruginosa and S.mitis and so may also protect against other uropathogens (PubMed:32616672). {ECO:0000250|UniProtKB:Q91X17, ECO:0000269|PubMed:11134021, ECO:0000269|PubMed:32616672}."
+              ]
+            }
+          },
+          {
+            "score": 0.6287720857666205,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.7320424097403668
+              },
+              {
+                "id": "rna_expression",
+                "score": 0.13427345369402982
+              },
+              {
+                "id": "clinical",
+                "score": 0.9946963614577676
+              }
+            ],
+            "target": {
+              "id": "ENSG00000070915",
+              "approvedSymbol": "SLC12A3",
+              "approvedName": "solute carrier family 12 member 3",
+              "functionDescriptions": [
+                "Electroneutral sodium and chloride ion cotransporter, which acts as a key mediator of sodium and chloride reabsorption in kidney distal convoluted tubules (PubMed:18270262, PubMed:21613606, PubMed:22009145, PubMed:36351028, PubMed:36792826). Also acts as a receptor for the pro-inflammatory cytokine IL18, thereby contributing to IL18-induced cytokine production, including IFNG, IL6, IL18 and CCL2 (By similarity). May act either independently of IL18R1, or in a complex with IL18R1 (By similarity). {ECO:0000250|UniProtKB:P59158, ECO:0000269|PubMed:18270262, ECO:0000269|PubMed:21613606, ECO:0000269|PubMed:22009145, ECO:0000269|PubMed:36351028, ECO:0000269|PubMed:36792826}."
+              ]
+            }
+          },
+          {
+            "score": 0.6285839562739218,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.8702667578500144
+              },
+              {
+                "id": "clinical",
+                "score": 0.9904595398485857
+              }
+            ],
+            "target": {
+              "id": "ENSG00000111424",
+              "approvedSymbol": "VDR",
+              "approvedName": "vitamin D receptor",
+              "functionDescriptions": [
+                "Nuclear receptor for calcitriol, the active form of vitamin D3 which mediates the action of this vitamin on cells (PubMed:10678179, PubMed:15728261, PubMed:16913708, PubMed:28698609, PubMed:37478846). Enters the nucleus upon vitamin D3 binding where it forms heterodimers with the retinoid X receptor/RXR (PubMed:28698609). The VDR-RXR heterodimers bind to specific response elements on DNA and activate the transcription of vitamin D3-responsive target genes (PubMed:28698609). Plays a central role in calcium homeostasis (By similarity). Also functions as a receptor for the secondary bile acid lithocholic acid (LCA) and its metabolites (PubMed:12016314, PubMed:32354638). {ECO:0000250|UniProtKB:P13053, ECO:0000269|PubMed:10678179, ECO:0000269|PubMed:12016314, ECO:0000269|PubMed:15728261, ECO:0000269|PubMed:16913708, ECO:0000269|PubMed:28698609, ECO:0000269|PubMed:32354638, ECO:0000269|PubMed:37478846}."
+              ]
+            }
+          },
+          {
+            "score": 0.6257912989481652,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.9267615524529854
+              },
+              {
+                "id": "rna_expression",
+                "score": 0.03051071658262758
+              },
+              {
+                "id": "clinical",
+                "score": 0.982363074948642
+              }
+            ],
+            "target": {
+              "id": "ENSG00000140675",
+              "approvedSymbol": "SLC5A2",
+              "approvedName": "solute carrier family 5 member 2",
+              "functionDescriptions": [
+                "Electrogenic Na(+)-coupled sugar symporter that actively transports D-glucose at the plasma membrane, with a Na(+) to sugar coupling ratio of 1:1 (PubMed:20980548, PubMed:28592437, PubMed:34880493, PubMed:37217492, PubMed:38057552). Transporter activity is driven by a transmembrane Na(+) electrochemical gradient set by the Na(+)/K(+) pump (PubMed:20980548, PubMed:28592437, PubMed:34880493). Unlike SLC5A1/SGLT1, requires the auxiliary protein PDZK1IP1/MAP17 for full transporter activity (PubMed:37217492). Has a primary role in D-glucose reabsorption from glomerular filtrate across the brush border of the early proximal tubules of the kidney (By similarity). {ECO:0000250|UniProtKB:Q923I7, ECO:0000269|PubMed:20980548, ECO:0000269|PubMed:28592437, ECO:0000269|PubMed:34880493, ECO:0000269|PubMed:37217492, ECO:0000269|PubMed:38057552}."
+              ]
+            }
+          },
+          {
+            "score": 0.612558407341226,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.6838179441968568
+              },
+              {
+                "id": "clinical",
+                "score": 0.9734211694065967
+              }
+            ],
+            "target": {
+              "id": "ENSG00000144891",
+              "approvedSymbol": "AGTR1",
+              "approvedName": "angiotensin II receptor type 1",
+              "functionDescriptions": [
+                "Receptor for angiotensin II, a vasoconstricting peptide, which acts as a key regulator of blood pressure and sodium retention by the kidney (PubMed:15611106, PubMed:1567413, PubMed:25913193, PubMed:26420482, PubMed:30639100, PubMed:32079768, PubMed:8987975). The activated receptor in turn couples to G-alpha proteins G(q) (GNAQ, GNA11, GNA14 or GNA15) and thus activates phospholipase C and increases the cytosolic Ca(2+) concentrations, which in turn triggers cellular responses such as stimulation of protein kinase C (PubMed:15611106). {ECO:0000269|PubMed:15611106, ECO:0000269|PubMed:1567413, ECO:0000269|PubMed:25913193, ECO:0000269|PubMed:26420482, ECO:0000269|PubMed:30639100, ECO:0000269|PubMed:32079768, ECO:0000269|PubMed:8987975}.",
+                "(Microbial infection) During SARS coronavirus-2/SARS-CoV-2 infection, it is able to recognize and internalize the complex formed by secreted ACE2 and SARS-CoV-2 spike protein through DNM2/dynamin 2- dependent endocytosis. ."
+              ]
+            }
+          },
+          {
+            "score": 0.6103463601473111,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.21749550395449296
+              },
+              {
+                "id": "rna_expression",
+                "score": 0.04808243913010762
+              },
+              {
+                "id": "clinical",
+                "score": 0.9920301431049939
+              }
+            ],
+            "target": {
+              "id": "ENSG00000187266",
+              "approvedSymbol": "EPOR",
+              "approvedName": "erythropoietin receptor",
+              "functionDescriptions": [
+                "Receptor for erythropoietin, which mediates erythropoietin- induced erythroblast proliferation and differentiation (PubMed:10388848, PubMed:2163695, PubMed:2163696, PubMed:8662939, PubMed:9774108). Upon EPO stimulation, EPOR dimerizes triggering the JAK2/STAT5 signaling cascade (By similarity). In some cell types, can also activate STAT1 and STAT3 (PubMed:11756159). May also activate the LYN tyrosine kinase (By similarity). {ECO:0000250|UniProtKB:P14753, ECO:0000269|PubMed:10388848, ECO:0000269|PubMed:11756159, ECO:0000269|PubMed:2163695, ECO:0000269|PubMed:2163696, ECO:0000269|PubMed:8662939, ECO:0000269|PubMed:9774108}.",
+                "[Isoform EPOR-T]: Acts as a dominant-negative receptor of EPOR-mediated signaling. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5959185469946832,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.5030964276540718
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.955085938479882
+              }
+            ],
+            "target": {
+              "id": "ENSG00000140718",
+              "approvedSymbol": "FTO",
+              "approvedName": "FTO alpha-ketoglutarate dependent dioxygenase",
+              "functionDescriptions": [
+                "RNA demethylase that mediates oxidative demethylation of different RNA species, such as mRNAs, tRNAs and snRNAs, and acts as a regulator of fat mass, adipogenesis and energy homeostasis (PubMed:22002720, PubMed:25452335, PubMed:26457839, PubMed:26458103, PubMed:28002401, PubMed:30197295). Specifically demethylates N(6)- methyladenosine (m6A) RNA, the most prevalent internal modification of messenger RNA (mRNA) in higher eukaryotes (PubMed:22002720, PubMed:25452335, PubMed:26457839, PubMed:26458103, PubMed:30197295). M6A demethylation by FTO affects mRNA expression and stability (PubMed:30197295). Also able to demethylate m6A in U6 small nuclear RNA (snRNA) (PubMed:30197295). Mediates demethylation of N(6),2'-O- dimethyladenosine cap (m6A(m)), by demethylating the N(6)- methyladenosine at the second transcribed position of mRNAs and U6 snRNA (PubMed:28002401, PubMed:30197295). Demethylation of m6A(m) in the 5'-cap by FTO affects mRNA stability by promoting susceptibility to decapping (PubMed:28002401). Also acts as a tRNA demethylase by removing N(1)-methyladenine from various tRNAs (PubMed:30197295). Has no activity towards 1-methylguanine (PubMed:20376003). Has no detectable activity towards double-stranded DNA (PubMed:20376003). Also able to repair alkylated DNA and RNA by oxidative demethylation: demethylates single-stranded RNA containing 3-methyluracil, single- stranded DNA containing 3-methylthymine and has low demethylase activity towards single-stranded DNA containing 1-methyladenine or 3- methylcytosine (PubMed:18775698, PubMed:20376003). Ability to repair alkylated DNA and RNA is however unsure in vivo (PubMed:18775698, PubMed:20376003). Involved in the regulation of fat mass, adipogenesis and body weight, thereby contributing to the regulation of body size and body fat accumulation (PubMed:18775698, PubMed:20376003). Involved in the regulation of thermogenesis and the control of adipocyte differentiation into brown or white fat cells (PubMed:26287746). Regulates activity of the dopaminergic midbrain circuitry via its ability to demethylate m6A in mRNAs (By similarity). Plays an oncogenic role in a number of acute myeloid leukemias by enhancing leukemic oncogene-mediated cell transformation: acts by mediating m6A demethylation of target transcripts such as MYC, CEBPA, ASB2 and RARA, leading to promote their expression (PubMed:28017614, PubMed:29249359). {ECO:0000250|UniProtKB:Q8BGW1, ECO:0000269|PubMed:18775698, ECO:0000269|PubMed:20376003, ECO:0000269|PubMed:22002720, ECO:0000269|PubMed:25452335, ECO:0000269|PubMed:26287746, ECO:0000269|PubMed:26457839, ECO:0000269|PubMed:26458103, ECO:0000269|PubMed:28002401, ECO:0000269|PubMed:28017614, ECO:0000269|PubMed:29249359, ECO:0000269|PubMed:30197295}."
+              ]
+            }
+          },
+          {
+            "score": 0.5913219917603557,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.5084318719490738
+              },
+              {
+                "id": "clinical",
+                "score": 0.9472581819353596
+              }
+            ],
+            "target": {
+              "id": "ENSG00000036828",
+              "approvedSymbol": "CASR",
+              "approvedName": "calcium sensing receptor",
+              "functionDescriptions": [
+                "G protein-coupled receptor that senses changes in the extracellular concentration of calcium ions and plays a key role in maintaining calcium homeostasis (PubMed:17555508, PubMed:19789209, PubMed:21566075, PubMed:22114145, PubMed:22789683, PubMed:23966241, PubMed:25104082, PubMed:25292184, PubMed:25766501, PubMed:26386835, PubMed:32817431, PubMed:33603117, PubMed:34194040, PubMed:34467854, PubMed:7759551, PubMed:8636323, PubMed:8702647, PubMed:8878438). Senses fluctuations in the circulating calcium concentration: activated by elevated circulating calcium, leading to decreased parathyroid hormone (PTH) secretion in parathyroid glands (By similarity). In kidneys, acts as a key regulator of renal tubular calcium resorption (By similarity). Ligand binding causes a conformation change that triggers signaling via guanine nucleotide-binding proteins (G proteins) and modulates the activity of downstream effectors (PubMed:38632411). CASR is coupled with different G(q)/G(11), G(i)/G(o)- or G(s)-classes of G proteins depending on the context (PubMed:38632411). In the parathyroid and kidney, CASR signals through G(q)/G(11) and G(i)/G(o) G proteins: G(q)/G(11) coupling activates phospholipase C-beta, releasing diacylglycerol (DAG) and inositol 1,4,5-trisphosphate (IP3) second messengers, while G(i)/G(o) coupling mediates inhibition of adenylate cyclase activity (PubMed:38632411, PubMed:7759551). The G protein- coupled receptor activity is activated by a co-agonist mechanism: aromatic amino acids, such as Trp or Phe, act concertedly with divalent cations, such as calcium or magnesium, to achieve full receptor activation (PubMed:27386547, PubMed:27434672, PubMed:32817431, PubMed:33603117, PubMed:34194040). Acts as an activator of the NLRP3 inflammasome via G(i)/G(o)-mediated signaling: down-regulation of cyclic AMP (cAMP) relieving NLRP3 inhibition by cAMP (PubMed:32843625). Acts as a regulator of proton-sensing receptor GPR68 in a seesaw manner: CASR-mediated signaling inhibits GPR68 signaling in response to extracellular calcium, while GPR68 inhibits CASR in presence of extracellular protons (By similarity). {ECO:0000250|UniProtKB:P48442, ECO:0000250|UniProtKB:Q9QY96, ECO:0000269|PubMed:17555508, ECO:0000269|PubMed:19789209, ECO:0000269|PubMed:21566075, ECO:0000269|PubMed:22114145, ECO:0000269|PubMed:22789683, ECO:0000269|PubMed:23966241, ECO:0000269|PubMed:25104082, ECO:0000269|PubMed:25292184, ECO:0000269|PubMed:25766501, ECO:0000269|PubMed:26386835, ECO:0000269|PubMed:27386547, ECO:0000269|PubMed:27434672, ECO:0000269|PubMed:32817431, ECO:0000269|PubMed:32843625, ECO:0000269|PubMed:33603117, ECO:0000269|PubMed:34194040, ECO:0000269|PubMed:34467854, ECO:0000269|PubMed:38632411, ECO:0000269|PubMed:7759551, ECO:0000269|PubMed:8636323, ECO:0000269|PubMed:8702647, ECO:0000269|PubMed:8878438}."
+              ]
+            }
+          },
+          {
+            "score": 0.5911078201858825,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.21929233603603696
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.24317231904464845
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.9066612367713315
+              }
+            ],
+            "target": {
+              "id": "ENSG00000134389",
+              "approvedSymbol": "CFHR5",
+              "approvedName": "complement factor H related 5",
+              "functionDescriptions": [
+                "Involved in complement regulation. The dimerized forms have avidity for tissue-bound complement fragments and efficiently compete with the physiological complement inhibitor CFH. ."
+              ]
+            }
+          },
+          {
+            "score": 0.588451130022086,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.36530736280857556
+              },
+              {
+                "id": "clinical",
+                "score": 0.9496920578263673
+              }
+            ],
+            "target": {
+              "id": "ENSG00000151623",
+              "approvedSymbol": "NR3C2",
+              "approvedName": "nuclear receptor subfamily 3 group C member 2",
+              "functionDescriptions": [
+                "Receptor for both mineralocorticoids (MC) such as aldosterone and glucocorticoids (GC) such as corticosterone or cortisol. Binds to mineralocorticoid response elements (MRE) and transactivates target genes. The effect of MC is to increase ion and water transport and thus raise extracellular fluid volume and blood pressure and lower potassium levels. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5846923998810951,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.08323828802838973
+              },
+              {
+                "id": "clinical",
+                "score": 0.957612685895485
+              }
+            ],
+            "target": {
+              "id": "ENSG00000135766",
+              "approvedSymbol": "EGLN1",
+              "approvedName": "egl-9 family hypoxia inducible factor 1",
+              "functionDescriptions": [
+                "Cellular oxygen sensor that catalyzes, under normoxic conditions, the post-translational formation of 4-hydroxyproline in hypoxia-inducible factor (HIF) alpha proteins. Hydroxylates a specific proline found in each of the oxygen-dependent degradation (ODD) domains (N-terminal, NODD, and C-terminal, CODD) of HIF1A. Also hydroxylates HIF2A. Has a preference for the CODD site for both HIF1A and HIF1B. Hydroxylated HIFs are then targeted for proteasomal degradation via the von Hippel-Lindau ubiquitination complex. Under hypoxic conditions, the hydroxylation reaction is attenuated allowing HIFs to escape degradation resulting in their translocation to the nucleus, heterodimerization with HIF1B, and increased expression of hypoxy- inducible genes. EGLN1 is the most important isozyme under normoxia and, through regulating the stability of HIF1, involved in various hypoxia-influenced processes such as angiogenesis in retinal and cardiac functionality. Target proteins are preferentially recognized via a LXXLAP motif. {ECO:0000269|PubMed:11595184, ECO:0000269|PubMed:12181324, ECO:0000269|PubMed:12351678, ECO:0000269|PubMed:15897452, ECO:0000269|PubMed:19339211, ECO:0000269|PubMed:21792862, ECO:0000269|PubMed:25129147}."
+              ]
+            }
+          },
+          {
+            "score": 0.5826642929975097,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.01823792392834863
+              },
+              {
+                "id": "clinical",
+                "score": 0.9575266222774352
+              }
+            ],
+            "target": {
+              "id": "ENSG00000129521",
+              "approvedSymbol": "EGLN3",
+              "approvedName": "egl-9 family hypoxia inducible factor 3",
+              "functionDescriptions": [
+                "Prolyl hydroxylase that mediates hydroxylation of proline residues in target proteins, such as PKM, TELO2, ATF4, GPX4 and HIF1A (PubMed:19584355, PubMed:20978507, PubMed:21483450, PubMed:21575608, PubMed:21620138, PubMed:22797300, PubMed:40281343). Target proteins are preferentially recognized via a LXXLAP motif. Cellular oxygen sensor that catalyzes, under normoxic conditions, the post-translational formation of 4-hydroxyproline in hypoxia-inducible factor (HIF) alpha proteins (PubMed:11595184, PubMed:12181324). Hydroxylates a specific proline found in each of the oxygen-dependent degradation (ODD) domains (N-terminal, NODD, and C-terminal, CODD) of HIF1A (PubMed:11595184, PubMed:12181324). Also hydroxylates HIF2A (PubMed:11595184, PubMed:12181324). Has a preference for the CODD site for both HIF1A and HIF2A (PubMed:11595184, PubMed:12181324). Hydroxylation on the NODD site by EGLN3 appears to require prior hydroxylation on the CODD site (PubMed:11595184, PubMed:12181324). Hydroxylated HIFs are then targeted for proteasomal degradation via the von Hippel-Lindau ubiquitination complex (PubMed:11595184, PubMed:12181324). Under hypoxic conditions, the hydroxylation reaction is attenuated allowing HIFs to escape degradation resulting in their translocation to the nucleus, heterodimerization with HIF1B, and increased expression of hypoxy- inducible genes (PubMed:11595184, PubMed:12181324). Acts as an inhibitor of ferroptosis by mediating hydroxylation of GPX4, thereby preventing GPX4 degradation via chaperone-mediated autophagy (PubMed:40281343). GPX4 hydroxylation is promoted by PSAT1, which provides 2-oxoglutarate substrate to EGLN3 (PubMed:40281343). ELGN3 is the most important isozyme in limiting physiological activation of HIFs (particularly HIF2A) in hypoxia. Also hydroxylates PKM in hypoxia, limiting glycolysis (PubMed:21483450, PubMed:21620138). Under normoxia, hydroxylates and regulates the stability of ADRB2 (PubMed:19584355). Regulator of cardiomyocyte and neuronal apoptosis. In cardiomyocytes, inhibits the anti-apoptotic effect of BCL2 by disrupting the BAX-BCL2 complex (PubMed:20849813). In neurons, has a NGF-induced proapoptotic effect, probably through regulating CASP3 activity (PubMed:16098468). Also essential for hypoxic regulation of neutrophilic inflammation (PubMed:21317538). Plays a crucial role in DNA damage response (DDR) by hydroxylating TELO2, promoting its interaction with ATR which is required for activation of the ATR/CHK1/p53 pathway (PubMed:22797300). Also mediates hydroxylation of ATF4, leading to decreased protein stability of ATF4 (Probable). {ECO:0000269|PubMed:11595184, ECO:0000269|PubMed:12181324, ECO:0000269|PubMed:16098468, ECO:0000269|PubMed:19584355, ECO:0000269|PubMed:20849813, ECO:0000269|PubMed:20978507, ECO:0000269|PubMed:21317538, ECO:0000269|PubMed:21483450, ECO:0000269|PubMed:21575608, ECO:0000269|PubMed:21620138, ECO:0000269|PubMed:22797300, ECO:0000269|PubMed:40281343, ECO:0000305|PubMed:17684156}."
+              ]
+            }
+          },
+          {
+            "score": 0.5711774439656342,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.012158615952232422
+              },
+              {
+                "id": "rna_expression",
+                "score": 0.0406507197601978
+              },
+              {
+                "id": "clinical",
+                "score": 0.9372407965948789
+              }
+            ],
+            "target": {
+              "id": "ENSG00000178467",
+              "approvedSymbol": "P4HTM",
+              "approvedName": "prolyl 4-hydroxylase, transmembrane",
+              "functionDescriptions": [
+                "Catalyzes the post-translational formation of 4- hydroxyproline in hypoxia-inducible factor (HIF) alpha proteins. Hydroxylates HIF1A at 'Pro-402' and 'Pro-564'. May function as a cellular oxygen sensor and, under normoxic conditions, may target HIF through the hydroxylation for proteasomal degradation via the von Hippel-Lindau ubiquitination complex. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5681617283192267,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.1895572693814718
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.6848915032179391
+              }
+            ],
+            "target": {
+              "id": "ENSG00000081052",
+              "approvedSymbol": "COL4A4",
+              "approvedName": "collagen type IV alpha 4 chain",
+              "functionDescriptions": [
+                "Type IV collagen is the major structural component of glomerular basement membranes (GBM), forming a 'chicken-wire' meshwork together with laminins, proteoglycans and entactin/nidogen."
+              ]
+            }
+          },
+          {
+            "score": 0.5676985898659277,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.7067864416051854
+              },
+              {
+                "id": "clinical",
+                "score": 0.8984817511343999
+              }
+            ],
+            "target": {
+              "id": "ENSG00000112964",
+              "approvedSymbol": "GHR",
+              "approvedName": "growth hormone receptor",
+              "functionDescriptions": [
+                "Receptor for pituitary gland growth hormone (GH1) involved in regulating postnatal body growth (PubMed:1549776, PubMed:2825030, PubMed:8943276). On ligand binding, couples to the JAK2/STAT5 pathway (PubMed:1549776, PubMed:15690087, PubMed:2825030, PubMed:8943276). {ECO:0000269|PubMed:1549776, ECO:0000269|PubMed:15690087, ECO:0000269|PubMed:2825030, ECO:0000269|PubMed:8943276}.",
+                "[Growth hormone-binding protein]: The soluble form (GHBP) acts as a reservoir of growth hormone in plasma and may be a modulator/inhibitor of GH signaling. .",
+                "[Isoform 2]: Up-regulates the production of the soluble Growth hormone-binding protein form (GHBP) and acts as a negative inhibitor of growth hormone signaling. {ECO:0000269|PubMed:8855247, ECO:0000269|PubMed:9360546}."
+              ]
+            }
+          },
+          {
+            "score": 0.5607353606669069,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.5396899395812063
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8953825929428009
+              }
+            ],
+            "target": {
+              "id": "ENSG00000197249",
+              "approvedSymbol": "SERPINA1",
+              "approvedName": "serpin family A member 1",
+              "functionDescriptions": [
+                "Inhibitor of serine proteases. Its primary target is elastase, but it also has a moderate affinity for plasmin and thrombin. Irreversibly inhibits trypsin, chymotrypsin and plasminogen activator. The aberrant form inhibits insulin-induced NO synthesis in platelets, decreases coagulation time and has proteolytic activity against insulin and plasmin.",
+                "[Short peptide from AAT]: Reversible chymotrypsin inhibitor. It also inhibits elastase, but not trypsin. Its major physiological function is the protection of the lower respiratory tract against proteolytic destruction by human leukocyte elastase (HLE)."
+              ]
+            }
+          },
+          {
+            "score": 0.5467713751053193,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.40454505403097535
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8791701413002373
+              }
+            ],
+            "target": {
+              "id": "ENSG00000148737",
+              "approvedSymbol": "TCF7L2",
+              "approvedName": "transcription factor 7 like 2",
+              "functionDescriptions": [
+                "Participates in the Wnt signaling pathway and modulates MYC expression by binding to its promoter in a sequence-specific manner. Acts as a repressor in the absence of CTNNB1, and as activator in its presence. Activates transcription from promoters with several copies of the Tcf motif 5'-CCTTTGATC-3' in the presence of CTNNB1. TLE1, TLE2, TLE3 and TLE4 repress transactivation mediated by TCF7L2/TCF4 and CTNNB1. Expression of dominant-negative mutants results in cell-cycle arrest in G1. Necessary for the maintenance of the epithelial stem-cell compartment of the small intestine. {ECO:0000269|PubMed:12408868, ECO:0000269|PubMed:12727872, ECO:0000269|PubMed:19443654, ECO:0000269|PubMed:22699938, ECO:0000269|PubMed:9727977}."
+              ]
+            }
+          },
+          {
+            "score": 0.5440729881668952,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.6699037405236864
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8614635653587842
+              }
+            ],
+            "target": {
+              "id": "ENSG00000100342",
+              "approvedSymbol": "APOL1",
+              "approvedName": "apolipoprotein L1",
+              "functionDescriptions": [
+                "May play a role in lipid exchange and transport throughout the body. May participate in reverse cholesterol transport from peripheral cells to the liver. A component of trypanosome lytic factor of human serum; plays a crucial role in killing Trypanosoma brucei by forming pores in parasite lysosomal membranes and sensitizing T.brucei to oxidation-stimulated osmotic lysis (PubMed:12621437, PubMed:16020735, PubMed:19997494, PubMed:26645690, PubMed:7723792). {ECO:0000269|PubMed:12621437, ECO:0000269|PubMed:16020735, ECO:0000269|PubMed:19997494, ECO:0000269|PubMed:26645690, ECO:0000269|PubMed:7723792}."
+              ]
+            }
+          },
+          {
+            "score": 0.5423431698407718,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.2231302198693912
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7097239066068285
+              }
+            ],
+            "target": {
+              "id": "ENSG00000169031",
+              "approvedSymbol": "COL4A3",
+              "approvedName": "collagen type IV alpha 3 chain",
+              "functionDescriptions": [
+                "Type IV collagen is the major structural component of glomerular basement membranes (GBM), forming a 'chicken-wire' meshwork together with laminins, proteoglycans and entactin/nidogen.",
+                "Tumstatin, a cleavage fragment corresponding to the collagen alpha 3(IV) NC1 domain, possesses both anti-angiogenic and anti-tumor cell activity; these two anti-tumor properties may be regulated via RGD-independent ITGB3-mediated mechanisms."
+              ]
+            }
+          },
+          {
+            "score": 0.5406013154168764,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.1242713861724187
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8830345450174469
+              }
+            ],
+            "target": {
+              "id": "ENSG00000166035",
+              "approvedSymbol": "LIPC",
+              "approvedName": "lipase C, hepatic type",
+              "functionDescriptions": [
+                "Catalyzes the hydrolysis of triglycerides and phospholipids present in circulating plasma lipoproteins, including chylomicrons, intermediate density lipoproteins (IDL), low density lipoproteins (LDL) of large size and high density lipoproteins (HDL), releasing free fatty acids (FFA) and smaller lipoprotein particles (PubMed:12032167, PubMed:26193433, PubMed:7592706, PubMed:8798474). Also exhibits lysophospholipase activity (By similarity). Can hydrolyze both neutral lipid and phospholipid substrates but shows a greater binding affinity for neutral lipid substrates than phospholipid substrates (By similarity). In native LDL, preferentially hydrolyzes the phosphatidylcholine species containing polyunsaturated fatty acids at sn-2 position (PubMed:26193433). {ECO:0000250|UniProtKB:P07867, ECO:0000269|PubMed:12032167, ECO:0000269|PubMed:26193433, ECO:0000269|PubMed:7592706, ECO:0000269|PubMed:8798474}."
+              ]
+            }
+          },
+          {
+            "score": 0.5374923725802502,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.012158615952232422
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8835262086338789
+              }
+            ],
+            "target": {
+              "id": "ENSG00000166415",
+              "approvedSymbol": "WDR72",
+              "approvedName": "WD repeat domain 72",
+              "functionDescriptions": [
+                "Plays a major role in formation of tooth enamel (PubMed:19853237, PubMed:25008349). Specifically required during the maturation phase of amelogenesis for normal formation of the enamel matrix and clearance of enamel proteins. May be involved in localization of the calcium transporter SLC24A4 to the ameloblast cell membrane. {ECO:0000250|UniProtKB:D3YYM4, ECO:0000269|PubMed:19853237, ECO:0000269|PubMed:25008349}."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

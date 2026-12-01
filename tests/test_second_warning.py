@@ -319,14 +319,14 @@ def test_the_real_file_holds_mondays_twelve_and_todays_ten_and_nothing_else():
     # Ticket 2.56, signed rule Q22: five more, dated 2026-11-25 (red cards of UC, heart failure, high blood pressure).
     # Ticket 3.10 (MAIN 4, Q14): mannitol's red entry on asthma deleted.
     # Ticket 2.58: ipratropium on asthma deleted, six type 2 diabetes entries added, dated 2026-11-26.
-    assert len(entries) == 122 + len(RED_ROWS) + 2  # ticket 2.62 added RED_ROWS, dated 2026-11-26; ticket 3.49 two, dated 2026-11-30
-    assert len(engine.corrections()) == 122 + len(RED_ROWS) + 2
+    assert len(entries) == 122 + len(RED_ROWS) + 2 + 9  # ticket 2.62 added RED_ROWS, dated 2026-11-26; ticket 3.49 two, dated 2026-11-30
+    assert len(engine.corrections()) == 122 + len(RED_ROWS) + 2 + 9
     monday = [entry for entry in entries if entry["date"] == MONDAY]
     assert len(monday) == 12
     assert all(entry["note"] == FIRST_NOTE for entry in monday)
     assert {entry["date"] for entry in entries} == {
         MONDAY, TODAY, TICKET_2_19_DAY, "2026-11-23", "2026-11-24", "2026-11-25",
-        "2026-11-26", "2026-11-30"}  # ticket 2.58; ticket 3.49 (desk batch A)
+        "2026-11-26", "2026-11-30", "2026-12-01"}  # ticket 2.58; ticket 3.49 (desk batch A); ticket 3.55
     # Read as plain text: nothing is left once the keys, the ids, the two
     # days and the two notes are taken away. No room for anybody's name.
     text = CORRECTIONS_FILE.read_text(encoding="utf-8")
@@ -342,6 +342,7 @@ def test_the_real_file_holds_mondays_twelve_and_todays_ten_and_nothing_else():
                   MONDAY, TODAY, TICKET_2_19_DAY, "2026-11-23", "2026-11-24", "2026-11-25",
                   "2026-11-26",  # ticket 2.58
                   "2026-11-30",  # ticket 3.49 (desk batch A)
+                  "2026-12-01",  # ticket 3.55
                   *labels,  # the label link added to each entry that has one
                   *sorted(ids, key=len, reverse=True)]:
         text = text.replace(f'"{known}"', "")

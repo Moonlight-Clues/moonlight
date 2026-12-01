@@ -1,0 +1,24 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0100313",
+      "name": "focal segmental glomerulosclerosis",
+      "parents": [
+        {
+          "id": "MONDO_0000490",
+          "name": "glomerulosclerosis"
+        },
+        {
+          "id": "MONDO_0700328",
+          "name": "podocytopathy"
+        }
+      ],
+      "children": [
+        {
+          "id": "MONDO_0005363",
+          "name": "inherited focal segmental glomerulosclerosis"
+        }
+      ]
+    }
+  }
+}

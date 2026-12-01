@@ -115,7 +115,7 @@ def now():
 
 def test_confirmed_json_is_the_base_plus_exactly_one_row_at_the_end():
     from test_list_fixes_2_64 import CONFIRMED_ROWS  # ticket 2.64
-    now = load(CONFIRMED_FILE)[:-len(CONFIRMED_ROWS)]  # ticket 2.64: its two rows come after this one
+    now = load(CONFIRMED_FILE)[:-len(CONFIRMED_ROWS) - 1]  # ticket 3.55: tafamidis comes last; ticket 2.64: its two rows come after this one
     assert len(BASE_CONFIRMED) == 33
     assert len(now) == 34
     assert now[:33] == BASE_CONFIRMED  # none lost, none changed, same order

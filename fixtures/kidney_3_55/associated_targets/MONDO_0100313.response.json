@@ -1,0 +1,635 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0100313",
+      "therapeuticAreas": [
+        {
+          "id": "MONDO_0002118"
+        },
+        {
+          "id": "EFO_0000651"
+        }
+      ],
+      "associatedTargets": {
+        "count": 1621,
+        "rows": [
+          {
+            "score": 0.8219707874231813,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.405828947965538
+              },
+              {
+                "id": "animal_model",
+                "score": 0.6901689058290956
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.9348483470616555
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.8714153733873807
+              }
+            ],
+            "target": {
+              "id": "ENSG00000075891",
+              "approvedSymbol": "PAX2",
+              "approvedName": "paired box 2",
+              "functionDescriptions": [
+                "Transcription factor that may have a role in kidney cell differentiation (PubMed:24676634). Has a critical role in the development of the urogenital tract, the eyes, and the CNS. ."
+              ]
+            }
+          },
+          {
+            "score": 0.8181581887735314,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.4238815912815334
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.9644460478925598
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.8334055756591312
+              }
+            ],
+            "target": {
+              "id": "ENSG00000203485",
+              "approvedSymbol": "INF2",
+              "approvedName": "inverted formin 2",
+              "functionDescriptions": [
+                "Severs actin filaments and accelerates their polymerization and depolymerization. ."
+              ]
+            }
+          },
+          {
+            "score": 0.7966968410929902,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.4048934960398328
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.9427165011742794
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.6079307976116209
+              }
+            ],
+            "target": {
+              "id": "ENSG00000148204",
+              "approvedSymbol": "CRB2",
+              "approvedName": "crumbs cell polarity complex component 2",
+              "functionDescriptions": [
+                "Apical polarity protein that plays a central role during the epithelial-to-mesenchymal transition (EMT) at gastrulation, when newly specified mesodermal cells move inside the embryo (By similarity). Acts by promoting cell ingression, the process by which cells leave the epithelial epiblast and move inside the embryo to form a new tissue layer (By similarity). The anisotropic distribution of CRB2 and MYH10/myosin-IIB at cell edges define which cells will ingress: cells with high apical CRB2 are probably extruded from the epiblast by neighboring cells with high levels of apical MYH10/myosin-IIB (By similarity). Plays a role in the maintenance of retinal neuroepithelium organization, structural integrity, adhesion, photoreceptor polarity and retinal photoreceptor layer thickness (By similarity). May play a role in determining the length of cone photoreceptor outer segments and proliferation of late-born progenitor cells (By similarity). Also required for maintenance of the apical polarity complex during development of the cortex (By similarity). Inhibits gamma-secretase- dependent cleavage of APP and secretion of amyloid-beta peptide 40 and amyloid-beta peptide 42, and thereby inhibits gamma-secretase-dependent Notch transcription (PubMed:20299451). {ECO:0000250|UniProtKB:Q80YA8, ECO:0000269|PubMed:20299451}."
+              ]
+            }
+          },
+          {
+            "score": 0.7800876671149726,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.8117064360409939
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8906260968839319
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.7835552502549783
+              }
+            ],
+            "target": {
+              "id": "ENSG00000137672",
+              "approvedSymbol": "TRPC6",
+              "approvedName": "transient receptor potential cation channel subfamily C member 6",
+              "functionDescriptions": [
+                "Non-selective, calcium-permeable cation channel (PubMed:19936226, PubMed:23291369, PubMed:26892346, PubMed:9930701). Mediates calcium entry following G(q)-coupled receptor or receptor tyrosine kinase activation, which triggers phospholipase C (PLC)- mediated hydrolysis of phosphatidylinositides and production of diacylglycerol (DAG) that directly activates TRPC6 (PubMed:26892346). Does not appear to be activated by depletion of intracellular calcium stores (PubMed:9930701). Mediates depolarization of intrinsically photosensitive retinal ganglion cells (ipRGCs) in response to light- induced melanopsin (OPN4)-mediated phototransduction via G(q)-PLC signaling, likely by forming heteromeric TRPC6-TRPC7 channels (By similarity). {ECO:0000250|UniProtKB:Q61143, ECO:0000269|PubMed:19936226, ECO:0000269|PubMed:23291369, ECO:0000269|PubMed:26892346, ECO:0000269|PubMed:9930701}."
+              ]
+            }
+          },
+          {
+            "score": 0.7769035062673434,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.4075710608169056
+              },
+              {
+                "id": "animal_model",
+                "score": 0.7113307629160351
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.918049469991927
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.7295169571339454
+              }
+            ],
+            "target": {
+              "id": "ENSG00000130402",
+              "approvedSymbol": "ACTN4",
+              "approvedName": "actinin alpha 4",
+              "functionDescriptions": [
+                "F-actin cross-linking protein which is thought to anchor actin to a variety of intracellular structures. This is a bundling protein (Probable). Probably involved in vesicular trafficking via its association with the CART complex. The CART complex is necessary for efficient transferrin receptor recycling but not for EGFR degradation (PubMed:15772161). Involved in tight junction assembly in epithelial cells probably through interaction with MICALL2. Links MICALL2 to the actin cytoskeleton and recruits it to the tight junctions (By similarity). May also function as a transcriptional coactivator, stimulating transcription mediated by the nuclear hormone receptors PPARG and RARA (PubMed:22351778). Association with IGSF8 regulates the immune synapse formation and is required for efficient T-cell activation (PubMed:22689882). {ECO:0000250|UniProtKB:P57780, ECO:0000269|PubMed:15772161, ECO:0000269|PubMed:22351778, ECO:0000269|PubMed:22689882, ECO:0000305|PubMed:9508771}."
+              ]
+            }
+          },
+          {
+            "score": 0.6891988732600469,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.08945600221868441
+              },
+              {
+                "id": "animal_model",
+                "score": 0.798470925230916
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.865457038266544
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.7295169571339454
+              }
+            ],
+            "target": {
+              "id": "ENSG00000157483",
+              "approvedSymbol": "MYO1E",
+              "approvedName": "myosin IE",
+              "functionDescriptions": [
+                "Actin-based motor molecule with ATPase activity (PubMed:11940582, PubMed:36316095). Unconventional myosins serve in intracellular movements. Their highly divergent tails bind to membranous compartments, which are then moved relative to actin filaments. Binds to membranes containing anionic phospholipids via its tail domain. Involved in clathrin-mediated endocytosis and intracellular movement of clathrin-coated vesicles (PubMed:36316095). Required for normal morphology of the glomerular basement membrane, normal development of foot processes by kidney podocytes and normal kidney function. In dendritic cells, may control the movement of class II-containing cytoplasmic vesicles along the actin cytoskeleton by connecting them with the actin network via ARL14EP and ARL14. {ECO:0000269|PubMed:11940582, ECO:0000269|PubMed:17257598, ECO:0000269|PubMed:20860408, ECO:0000269|PubMed:36316095}."
+              ]
+            }
+          },
+          {
+            "score": 0.6634468549026402,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.6995268950538902
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7921451877232216
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.5623359877907494
+              }
+            ],
+            "target": {
+              "id": "ENSG00000100342",
+              "approvedSymbol": "APOL1",
+              "approvedName": "apolipoprotein L1",
+              "functionDescriptions": [
+                "May play a role in lipid exchange and transport throughout the body. May participate in reverse cholesterol transport from peripheral cells to the liver. A component of trypanosome lytic factor of human serum; plays a crucial role in killing Trypanosoma brucei by forming pores in parasite lysosomal membranes and sensitizing T.brucei to oxidation-stimulated osmotic lysis (PubMed:12621437, PubMed:16020735, PubMed:19997494, PubMed:26645690, PubMed:7723792). {ECO:0000269|PubMed:12621437, ECO:0000269|PubMed:16020735, ECO:0000269|PubMed:19997494, ECO:0000269|PubMed:26645690, ECO:0000269|PubMed:7723792}."
+              ]
+            }
+          },
+          {
+            "score": 0.6011839172344376,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.2759710840843109
+              },
+              {
+                "id": "animal_model",
+                "score": 0.7786329482065164
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7426112545865184
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.5831172956682895
+              }
+            ],
+            "target": {
+              "id": "ENSG00000198087",
+              "approvedSymbol": "CD2AP",
+              "approvedName": "CD2 associated protein",
+              "functionDescriptions": [
+                "Seems to act as an adapter protein between membrane proteins and the actin cytoskeleton (PubMed:10339567). In collaboration with CBLC, modulates the rate of RET turnover and may act as regulatory checkpoint that limits the potency of GDNF on neuronal survival. Controls CBLC function, converting it from an inhibitor to a promoter of RET degradation (By similarity). May play a role in receptor clustering and cytoskeletal polarity in the junction between T-cell and antigen-presenting cell (By similarity). May anchor the podocyte slit diaphragm to the actin cytoskeleton in renal glomerolus. Also required for cytokinesis (PubMed:15800069). Plays a role in epithelial cell junctions formation (PubMed:22891260). {ECO:0000250|UniProtKB:F1LRS8, ECO:0000250|UniProtKB:Q9JLQ0, ECO:0000269|PubMed:10339567, ECO:0000269|PubMed:15800069, ECO:0000269|PubMed:22891260}."
+              ]
+            }
+          },
+          {
+            "score": 0.5764163821768995,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.19928399832958
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7599134970145264
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.547137717850459
+              }
+            ],
+            "target": {
+              "id": "ENSG00000011426",
+              "approvedSymbol": "ANLN",
+              "approvedName": "anillin, actin binding protein",
+              "functionDescriptions": [
+                "Required for cytokinesis (PubMed:16040610). Essential for the structural integrity of the cleavage furrow and for completion of cleavage furrow ingression. Plays a role in bleb assembly during metaphase and anaphase of mitosis (PubMed:23870127). May play a significant role in podocyte cell migration (PubMed:24676636). {ECO:0000269|PubMed:10931866, ECO:0000269|PubMed:12479805, ECO:0000269|PubMed:15496454, ECO:0000269|PubMed:16040610, ECO:0000269|PubMed:16357138, ECO:0000269|PubMed:23870127, ECO:0000269|PubMed:24676636}."
+              ]
+            }
+          },
+          {
+            "score": 0.5408152423267263,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.2849254312809961
+              },
+              {
+                "id": "animal_model",
+                "score": 0.8071805183591065
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8429093056799929
+              }
+            ],
+            "target": {
+              "id": "ENSG00000081052",
+              "approvedSymbol": "COL4A4",
+              "approvedName": "collagen type IV alpha 4 chain",
+              "functionDescriptions": [
+                "Type IV collagen is the major structural component of glomerular basement membranes (GBM), forming a 'chicken-wire' meshwork together with laminins, proteoglycans and entactin/nidogen."
+              ]
+            }
+          },
+          {
+            "score": 0.520227599348849,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.6358638351749436
+              },
+              {
+                "id": "animal_model",
+                "score": 0.7766247514047967
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.8027733534150461
+              }
+            ],
+            "target": {
+              "id": "ENSG00000116218",
+              "approvedSymbol": "NPHS2",
+              "approvedName": "NPHS2 stomatin family member, podocin",
+              "functionDescriptions": [
+                "Plays a role in the regulation of glomerular permeability, acting probably as a linker between the plasma membrane and the cytoskeleton."
+              ]
+            }
+          },
+          {
+            "score": 0.49747968313437557,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.24320996674213657
+              },
+              {
+                "id": "animal_model",
+                "score": 0.7615252724938997
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.774835374028348
+              }
+            ],
+            "target": {
+              "id": "ENSG00000169031",
+              "approvedSymbol": "COL4A3",
+              "approvedName": "collagen type IV alpha 3 chain",
+              "functionDescriptions": [
+                "Type IV collagen is the major structural component of glomerular basement membranes (GBM), forming a 'chicken-wire' meshwork together with laminins, proteoglycans and entactin/nidogen.",
+                "Tumstatin, a cleavage fragment corresponding to the collagen alpha 3(IV) NC1 domain, possesses both anti-angiogenic and anti-tumor cell activity; these two anti-tumor properties may be regulated via RGD-independent ITGB3-mediated mechanisms."
+              ]
+            }
+          },
+          {
+            "score": 0.49233387481136953,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.41426135640428075
+              },
+              {
+                "id": "animal_model",
+                "score": 0.7365564899627004
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7638182072082579
+              }
+            ],
+            "target": {
+              "id": "ENSG00000161270",
+              "approvedSymbol": "NPHS1",
+              "approvedName": "NPHS1 adhesion molecule, nephrin",
+              "functionDescriptions": [
+                "Seems to play a role in the development or function of the kidney glomerular filtration barrier. Regulates glomerular vascular permeability. May anchor the podocyte slit diaphragm to the actin cytoskeleton. Plays a role in skeletal muscle formation through regulation of myoblast fusion (By similarity). ."
+              ]
+            }
+          },
+          {
+            "score": 0.48185821453791416,
+            "datatypeScores": [
+              {
+                "id": "genetic_association",
+                "score": 0.7926201739260316
+              }
+            ],
+            "target": {
+              "id": "ENSG00000197603",
+              "approvedSymbol": "CPLANE1",
+              "approvedName": "ciliogenesis and planar polarity effector complex subunit 1",
+              "functionDescriptions": [
+                "Involved in ciliogenesis (PubMed:25877302, PubMed:35582950). Involved in the establishment of cell polarity required for directional cell migration. Proposed to act in association with the CPLANE (ciliogenesis and planar polarity effectors) complex. Involved in recruitment of peripheral IFT-A proteins to basal bodies (By similarity). {ECO:0000250|UniProtKB:Q8CE72, ECO:0000269|PubMed:35582950, ECO:0000305|PubMed:25877302}."
+              ]
+            }
+          },
+          {
+            "score": 0.48150608706525627,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.06839221473130737
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7886213402350751
+              }
+            ],
+            "target": {
+              "id": "ENSG00000101384",
+              "approvedSymbol": "JAG1",
+              "approvedName": "jagged canonical Notch ligand 1",
+              "functionDescriptions": [
+                "Ligand for multiple Notch receptors and involved in the mediation of Notch signaling (PubMed:18660822, PubMed:20437614). May be involved in cell-fate decisions during hematopoiesis (PubMed:9462510). Seems to be involved in early and late stages of mammalian cardiovascular development. Inhibits myoblast differentiation (By similarity). Enhances fibroblast growth factor-induced angiogenesis (in vitro). {ECO:0000250, ECO:0000269|PubMed:18660822, ECO:0000269|PubMed:20437614, ECO:0000269|PubMed:9462510}."
+              ]
+            }
+          },
+          {
+            "score": 0.475119348310841,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.07639319345207914
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7777155910129071
+              }
+            ],
+            "target": {
+              "id": "ENSG00000138375",
+              "approvedSymbol": "SMARCAL1",
+              "approvedName": "SNF2 related chromatin remodeling annealing helicase 1",
+              "functionDescriptions": [
+                "ATP-dependent annealing helicase that binds selectively to fork DNA relative to ssDNA or dsDNA and catalyzes the rewinding of the stably unwound DNA. Rewinds single-stranded DNA bubbles that are stably bound by replication protein A (RPA). Acts throughout the genome to reanneal stably unwound DNA, performing the opposite reaction of many enzymes, such as helicases and polymerases, that unwind DNA. May play an important role in DNA damage response by acting at stalled replication forks. {ECO:0000269|PubMed:18805831, ECO:0000269|PubMed:18974355, ECO:0000269|PubMed:19793861, ECO:0000269|PubMed:19793862}."
+              ]
+            }
+          },
+          {
+            "score": 0.4731207308067434,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.11854650553426611
+              },
+              {
+                "id": "animal_model",
+                "score": 0.31399625696640227
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.7599134970145264
+              }
+            ],
+            "target": {
+              "id": "ENSG00000166224",
+              "approvedSymbol": "SGPL1",
+              "approvedName": "sphingosine-1-phosphate lyase 1",
+              "functionDescriptions": [
+                "Cleaves phosphorylated sphingoid bases (PSBs), such as sphingosine-1-phosphate, into fatty aldehydes and phosphoethanolamine. Elevates stress-induced ceramide production and apoptosis (PubMed:11018465, PubMed:14570870, PubMed:24809814, PubMed:28165339). Required for global lipid homeostasis in liver and cholesterol homeostasis in fibroblasts. Involved in the regulation of pro- inflammatory response and neutrophil trafficking. Modulates neuronal autophagy via phosphoethanolamine production which regulates accumulation of aggregate-prone proteins such as APP (By similarity). Seems to play a role in establishing neuronal contact sites and axonal maintenance (By similarity). {ECO:0000250|UniProtKB:Q8R0X7, ECO:0000250|UniProtKB:Q9V7Y2, ECO:0000269|PubMed:11018465, ECO:0000269|PubMed:14570870, ECO:0000269|PubMed:24809814, ECO:0000269|PubMed:28165339}."
+              ]
+            }
+          },
+          {
+            "score": 0.46607572857344837,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.1270185001425412
+              },
+              {
+                "id": "animal_model",
+                "score": 0.7158308962826382
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.5649332032538792
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.607930797611621
+              }
+            ],
+            "target": {
+              "id": "ENSG00000136944",
+              "approvedSymbol": "LMX1B",
+              "approvedName": "LIM homeobox transcription factor 1 beta",
+              "functionDescriptions": [
+                "Transcription factor involved in the regulation of podocyte- expressed genes (PubMed:24042019, PubMed:28059119). Essential for the specification of dorsal limb fate at both the zeugopodal and autopodal levels. ."
+              ]
+            }
+          },
+          {
+            "score": 0.464144584152287,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.164215510128119
+              },
+              {
+                "id": "animal_model",
+                "score": 0.7179643145124727
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.5501773718385171
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.607930797611621
+              }
+            ],
+            "target": {
+              "id": "ENSG00000188153",
+              "approvedSymbol": "COL4A5",
+              "approvedName": "collagen type IV alpha 5 chain",
+              "functionDescriptions": [
+                "Type IV collagen is the major structural component of glomerular basement membranes (GBM), forming a 'chicken-wire' meshwork together with laminins, proteoglycans and entactin/nidogen."
+              ]
+            }
+          },
+          {
+            "score": 0.42372330339601055,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.01823792392834863
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.6960807632653061
+              }
+            ],
+            "target": {
+              "id": "ENSG00000198804",
+              "approvedSymbol": "MT-CO1",
+              "approvedName": "mitochondrially encoded cytochrome c oxidase I",
+              "functionDescriptions": [
+                "Component of the cytochrome c oxidase, the last enzyme in the mitochondrial electron transport chain which drives oxidative phosphorylation. The respiratory chain contains 3 multisubunit complexes succinate dehydrogenase (complex II, CII), ubiquinol- cytochrome c oxidoreductase (cytochrome b-c1 complex, complex III, CIII) and cytochrome c oxidase (complex IV, CIV), that cooperate to transfer electrons derived from NADH and succinate to molecular oxygen, creating an electrochemical gradient over the inner membrane that drives transmembrane transport and the ATP synthase. Cytochrome c oxidase is the component of the respiratory chain that catalyzes the reduction of oxygen to water. Electrons originating from reduced cytochrome c in the intermembrane space (IMS) are transferred via the dinuclear copper A center (CU(A)) of subunit 2 and heme A of subunit 1 to the active site in subunit 1, a binuclear center (BNC) formed by heme A3 and copper B (CU(B)). The BNC reduces molecular oxygen to 2 water molecules using 4 electrons from cytochrome c in the IMS and 4 protons from the mitochondrial matrix. ."
+              ]
+            }
+          },
+          {
+            "score": 0.4231689336139835,
+            "datatypeScores": [
+              {
+                "id": "genetic_association",
+                "score": 0.6960807632653061
+              }
+            ],
+            "target": {
+              "id": "ENSG00000198712",
+              "approvedSymbol": "MT-CO2",
+              "approvedName": "mitochondrially encoded cytochrome c oxidase II",
+              "functionDescriptions": [
+                "Component of the cytochrome c oxidase, the last enzyme in the mitochondrial electron transport chain which drives oxidative phosphorylation. The respiratory chain contains 3 multisubunit complexes succinate dehydrogenase (complex II, CII), ubiquinol- cytochrome c oxidoreductase (cytochrome b-c1 complex, complex III, CIII) and cytochrome c oxidase (complex IV, CIV), that cooperate to transfer electrons derived from NADH and succinate to molecular oxygen, creating an electrochemical gradient over the inner membrane that drives transmembrane transport and the ATP synthase. Cytochrome c oxidase is the component of the respiratory chain that catalyzes the reduction of oxygen to water. Electrons originating from reduced cytochrome c in the intermembrane space (IMS) are transferred via the dinuclear copper A center (CU(A)) of subunit 2 and heme A of subunit 1 to the active site in subunit 1, a binuclear center (BNC) formed by heme A3 and copper B (CU(B)). The BNC reduces molecular oxygen to 2 water molecules using 4 electrons from cytochrome c in the IMS and 4 protons from the mitochondrial matrix. ."
+              ]
+            }
+          },
+          {
+            "score": 0.4133884939920886,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.3969550546800296
+              },
+              {
+                "id": "animal_model",
+                "score": 0.8173086190404658
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.6303060283570487
+              }
+            ],
+            "target": {
+              "id": "ENSG00000184937",
+              "approvedSymbol": "WT1",
+              "approvedName": "WT1 transcription factor",
+              "functionDescriptions": [
+                "Transcription factor that plays an important role in cellular development and cell survival (PubMed:7862533). Recognizes and binds to the DNA sequence 5'-GCG(T/G)GGGCG-3' (PubMed:17716689, PubMed:25258363, PubMed:7862533). Regulates the expression of numerous target genes, including EPO. Plays an essential role for development of the urogenital system. It has a tumor suppressor as well as an oncogenic role in tumor formation. Function may be isoform-specific: isoforms lacking the KTS motif may act as transcription factors (PubMed:15520190). Isoforms containing the KTS motif may bind mRNA and play a role in mRNA metabolism or splicing (PubMed:16934801). Isoform 1 has lower affinity for DNA, and can bind RNA (PubMed:19123921). {ECO:0000269|PubMed:15520190, ECO:0000269|PubMed:16934801, ECO:0000269|PubMed:17716689, ECO:0000269|PubMed:19123921, ECO:0000269|PubMed:19416806, ECO:0000269|PubMed:25258363, ECO:0000269|PubMed:7862533}."
+              ]
+            }
+          },
+          {
+            "score": 0.4114212398331567,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.5351972903139642
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.649996834518975
+              }
+            ],
+            "target": {
+              "id": "ENSG00000171206",
+              "approvedSymbol": "TRIM8",
+              "approvedName": "tripartite motif containing 8",
+              "functionDescriptions": [
+                "E3 ubiquitin-protein ligase that participates in multiple biological processes including cell survival, differentiation, apoptosis, and in particular, the innate immune response (PubMed:27981609, PubMed:28747347). Participates in the activation of interferon-gamma signaling by promoting proteasomal degradation of the repressor SOCS1 (PubMed:12163497). Plays a positive role in the TNFalpha and IL-1beta signaling pathways. Mechanistically, induces the 'Lys-63'-linked polyubiquitination of MAP3K7/TAK1 component leading to the activation of NF-kappa-B (PubMed:22084099, PubMed:23152791, PubMed:27981609, PubMed:34871740). Also modulates STAT3 activity through negative regulation of PIAS3, either by degradation of PIAS3 through the ubiquitin-proteasome pathway or exclusion of PIAS3 from the nucleus (PubMed:20516148). Negatively regulates TLR3/4-mediated innate immune response by catalyzing 'Lys-6'- and 'Lys-33'-linked polyubiquitination of TICAM1 and thereby disrupting the TICAM1-TBK1 interaction (PubMed:28747347). {ECO:0000269|PubMed:12163497, ECO:0000269|PubMed:20516148, ECO:0000269|PubMed:22084099, ECO:0000269|PubMed:23152791, ECO:0000269|PubMed:28747347, ECO:0000269|PubMed:34871740}."
+              ]
+            }
+          },
+          {
+            "score": 0.4074617897898838,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.030396539880581056
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.6687238773727833
+              }
+            ],
+            "target": {
+              "id": "ENSG00000125124",
+              "approvedSymbol": "BBS2",
+              "approvedName": "Bardet-Biedl syndrome 2",
+              "functionDescriptions": [
+                "The BBSome complex is thought to function as a coat complex required for sorting of specific membrane proteins to the primary cilia. The BBSome complex is required for ciliogenesis but is dispensable for centriolar satellite function. This ciliogenic function is mediated in part by the Rab8 GDP/GTP exchange factor, which localizes to the basal body and contacts the BBSome. Rab8(GTP) enters the primary cilium and promotes extension of the ciliary membrane. Firstly the BBSome associates with the ciliary membrane and binds to RAB3IP/Rabin8, the guanosyl exchange factor (GEF) for Rab8 and then the Rab8-GTP localizes to the cilium and promotes docking and fusion of carrier vesicles to the base of the ciliary membrane. The BBSome complex, together with the LTZL1, controls SMO ciliary trafficking and contributes to the sonic hedgehog (SHH) pathway regulation. Required for proper BBSome complex assembly and its ciliary localization. ."
+              ]
+            }
+          },
+          {
+            "score": 0.40164431614479446,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.42406613452027797
+              },
+              {
+                "id": "animal_model",
+                "score": 0.6941718679871784
+              },
+              {
+                "id": "clinical",
+                "score": 0.6165421166818713
+              }
+            ],
+            "target": {
+              "id": "ENSG00000144891",
+              "approvedSymbol": "AGTR1",
+              "approvedName": "angiotensin II receptor type 1",
+              "functionDescriptions": [
+                "Receptor for angiotensin II, a vasoconstricting peptide, which acts as a key regulator of blood pressure and sodium retention by the kidney (PubMed:15611106, PubMed:1567413, PubMed:25913193, PubMed:26420482, PubMed:30639100, PubMed:32079768, PubMed:8987975). The activated receptor in turn couples to G-alpha proteins G(q) (GNAQ, GNA11, GNA14 or GNA15) and thus activates phospholipase C and increases the cytosolic Ca(2+) concentrations, which in turn triggers cellular responses such as stimulation of protein kinase C (PubMed:15611106). {ECO:0000269|PubMed:15611106, ECO:0000269|PubMed:1567413, ECO:0000269|PubMed:25913193, ECO:0000269|PubMed:26420482, ECO:0000269|PubMed:30639100, ECO:0000269|PubMed:32079768, ECO:0000269|PubMed:8987975}.",
+                "(Microbial infection) During SARS coronavirus-2/SARS-CoV-2 infection, it is able to recognize and internalize the complex formed by secreted ACE2 and SARS-CoV-2 spike protein through DNM2/dynamin 2- dependent endocytosis. ."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

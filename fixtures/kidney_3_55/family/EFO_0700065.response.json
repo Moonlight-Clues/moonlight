@@ -1,0 +1,40 @@
+{
+  "data": {
+    "disease": {
+      "id": "EFO_0700065",
+      "name": "hereditary ATTR amyloidosis",
+      "parents": [
+        {
+          "id": "Orphanet_271870",
+          "name": "Rare genetic systemic or rheumatologic disease"
+        },
+        {
+          "id": "MONDO_0018634",
+          "name": "hereditary amyloidosis"
+        },
+        {
+          "id": "MONDO_0019065",
+          "name": "amyloidosis"
+        },
+        {
+          "id": "MONDO_0020127",
+          "name": "hereditary peripheral neuropathy"
+        }
+      ],
+      "children": [
+        {
+          "id": "MONDO_0971004",
+          "name": "amyloidosis, hereditary systemic 1"
+        },
+        {
+          "id": "MONDO_0971009",
+          "name": "amyloidosis, hereditary systemic 5"
+        },
+        {
+          "id": "MONDO_0971010",
+          "name": "amyloidosis, hereditary systemic 6"
+        }
+      ]
+    }
+  }
+}

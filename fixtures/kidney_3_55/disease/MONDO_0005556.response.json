@@ -1,0 +1,38 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0005556",
+      "name": "lupus nephritis",
+      "description": "Glomerulonephritis in the context of systemic lupus erythematosus.",
+      "synonyms": [
+        {
+          "relation": "hasExactSynonym",
+          "terms": [
+            "SLE nephritis",
+            "lupus glomerulonephritis",
+            "lupus nephritis"
+          ]
+        },
+        {
+          "relation": "hasRelatedSynonym",
+          "terms": [
+            "Glomerulonephritides, lupus",
+            "Nephritides, lupus",
+            "glomerulonephritis, lupus",
+            "lupus Glomerulonephritides",
+            "lupus Nephritides",
+            "nephritis, lupus"
+          ]
+        },
+        {
+          "relation": "hasNarrowSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasBroadSynonym",
+          "terms": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0005342",
+      "name": "IgA glomerulonephritis",
+      "parents": [
+        {
+          "id": "MONDO_0002462",
+          "name": "glomerulonephritis"
+        },
+        {
+          "id": "MONDO_0005334",
+          "name": "hereditary nephritis"
+        }
+      ],
+      "children": []
+    }
+  }
+}
