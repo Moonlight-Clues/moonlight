@@ -60,6 +60,7 @@ IGA = "MONDO_0005342"
 DARATUMUMAB = "CHEMBL1743007"
 ATRASENTAN = "CHEMBL9194"
 SIBEPRENLIMAB = "CHEMBL4594614"
+ATACICEPT = "CHEMBL1742986"  # ticket 3.55 added it to the IgA list, after sibeprenlimab
 DARATUMUMAB_LABEL = ("https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm"
                      "?setid=4bb241af-4299-4373-8762-2d6709515db0")
 ATRASENTAN_LABEL = ("https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/"
@@ -133,7 +134,7 @@ def test_the_engine_reads_the_three_new_entries():
 def test_each_new_entry_is_handed_only_to_its_own_disease():
     assert [entry.medicine_id for entry in engine.added_by_hand(AL_AMYLOIDOSIS)] == [DARATUMUMAB]
     assert [entry.medicine_id for entry in engine.added_by_hand(IGA)] == [
-        ATRASENTAN, SIBEPRENLIMAB]
+        ATRASENTAN, SIBEPRENLIMAB, ATACICEPT]
 
 
 # ---- "Find each id from Open Targets; do not guess." ----
@@ -209,11 +210,13 @@ def test_each_medicine_is_now_only_under_approved_with_the_line_and_its_label(
         assert card.proof_note == LINE
         assert card.source_record == entry["label"]
         assert card.label is None  # the main list, not a folded box
-    assert len(tabs.approved) == len(before.approved) + len(entries)
+    assert len(tabs.approved) == len(before.approved) + len(entries) + (1 if disease_id == IGA else 0)  # ticket 3.55: atacicept is also on the IgA list
     names = [medicine.name.lower() for medicine in tabs.approved]
     assert names == sorted(names)  # A to Z, as the list already was
     # Every other card stays where it was.
     moved = {entry["medicine_id"] for entry in entries}
+    if disease_id == IGA:
+        moved.add(ATACICEPT)  # ticket 3.55: atacicept leaves its trial box too
     for place, ids in first_batch.everywhere(before).items():
         if place != "approved":
             assert first_batch.everywhere(tabs)[place] == [i for i in ids if i not in moved]
@@ -267,7 +270,7 @@ def test_no_entry_in_the_real_files_clashes():
 def test_an_entry_on_the_left_out_list_for_its_disease_is_not_added():
     with patch.object(engine, "_read_left_out",
                       return_value=[left_out(ATRASENTAN, IGA)]):
-        assert [entry.medicine_id for entry in engine.added_by_hand(IGA)] == [SIBEPRENLIMAB]
+        assert [entry.medicine_id for entry in engine.added_by_hand(IGA)] == [SIBEPRENLIMAB, ATACICEPT]
         assert [entry.medicine_id for entry in engine.added_by_hand(AL_AMYLOIDOSIS)] == [
             DARATUMUMAB]
         tabs = tabs_for(IGA, engine.added_by_hand(IGA))
@@ -286,7 +289,7 @@ def test_left_out_for_another_disease_does_not_stop_the_entry():
     with patch.object(engine, "_read_left_out",
                       return_value=[left_out(ATRASENTAN, AL_AMYLOIDOSIS)]):
         assert [entry.medicine_id for entry in engine.added_by_hand(IGA)] == [
-            ATRASENTAN, SIBEPRENLIMAB]
+            ATRASENTAN, SIBEPRENLIMAB, ATACICEPT]
         assert engine.approvals_left_out() == []
 
 
