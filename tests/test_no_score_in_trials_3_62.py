@@ -16,6 +16,8 @@ import subprocess
 
 import pytest
 
+from test_api import offline, pretend_data_version_and_throwaway_folder  # noqa: F401  (fixtures)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 PAH = "MONDO_0015924"
@@ -159,6 +161,9 @@ def test_the_approved_tab_is_unchanged(seen):
     assert seen["approved"][0]["scores"] == ["90 / 100 points"]
 
 
+# The same saved Open Targets files and the same network guard as tests/test_api.py:
+# fetch._post_json is swapped for saved answers, and any real HTTP call is an error.
+@pytest.mark.usefixtures("offline", "pretend_data_version_and_throwaway_folder")
 def test_the_score_stays_in_the_api_answer_for_in_trials_cards():
     from fastapi.testclient import TestClient
     from moonlight import api
