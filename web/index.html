@@ -2215,7 +2215,7 @@ body.registering>:not(.register){display:none!important}
 
   /* A new clue, with its number on the list, or a medicine being studied. */
   function card(clue, diseaseName, number) {
-    const el = baseCard(clue, diseaseName, true);
+    const el = baseCard(clue, diseaseName, true, number !== null);
     if (number !== null) {
       const rank = slot(el, "rank");
       rank.textContent = number;
@@ -2245,7 +2245,7 @@ body.registering>:not(.register){display:none!important}
   /* What every card shows: name, forms, reports, path, proteins, source.
      isClue is true for a new clue or a medicine being studied: only those
      cards show why a gene is linked to the disease (ticket 3.1). */
-  function baseCard(clue, diseaseName, isClue) {
+  function baseCard(clue, diseaseName, isClue, showPoints = true) {
     const el = copyOf("card-template");
     const symbols = clue.proteins.map(protein => protein.symbol);
     el.dataset.proteins = symbols.join(",");
@@ -2277,7 +2277,9 @@ body.registering>:not(.register){display:none!important}
       const row = copyOf("protein-template");
       row.querySelector(".protein-id").textContent = protein.symbol;
       part(row, "direction").replaceWith(copyOf("direction-" + protein.direction));
-      slot(row, "score").textContent = protein.points + " / 100 points";
+      // Ticket 3.62: a medicine on the In trials tab is there because a trial exists, so no score.
+      if (showPoints) slot(row, "score").textContent = protein.points + " / 100 points";
+      else slot(row, "score").remove();
       if (protein.opposite_way) {  // only on a clue or In trials card, only by this protein
         const line = copyOf("opposite-way-template");
         line.textContent = protein.opposite_way;
@@ -2304,7 +2306,7 @@ body.registering>:not(.register){display:none!important}
       }
     }
     // Ticket 2.63 (W2). The points line, once, under the protein rows; gone from a card with none.
-    if (clue.proteins.length) slot(el, "points-line").hidden = false;
+    if (clue.proteins.length && showPoints) slot(el, "points-line").hidden = false;
     else slot(el, "points-line").remove();
     for (const pieces of machines.values()) {
       const line = document.createElement("p");
