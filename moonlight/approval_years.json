@@ -859,6 +859,11 @@
   "region": "US",
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017741"
  },
+ "CHEMBL1200558": {
+  "year": 1948,
+  "region": "US",
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=060734"
+ },
  "CHEMBL1200571": {
   "year": 2004,
   "region": "US",
@@ -5144,6 +5149,11 @@
   "region": "US",
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=017478"
  },
+ "CHEMBL2110563": {
+  "year": 1949,
+  "region": "US",
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=007012"
+ },
  "CHEMBL2110588": {
   "year": 2014,
   "region": "US",
@@ -5550,9 +5560,9 @@
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=215272"
  },
  "CHEMBL262777": {
-  "year": 1986,
+  "year": 1964,
   "region": "US",
-  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050606"
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=060180"
  },
  "CHEMBL264241": {
   "year": 2006,
@@ -5560,9 +5570,9 @@
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021632"
  },
  "CHEMBL267345": {
-  "year": 1965,
+  "year": 1964,
   "region": "US",
-  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050313"
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=060570"
  },
  "CHEMBL267936": {
   "year": 1956,
@@ -5630,9 +5640,9 @@
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020239"
  },
  "CHEMBL29": {
-  "year": 1951,
+  "year": 1947,
   "region": "US",
-  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050126"
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=060074"
  },
  "CHEMBL290916": {
   "year": 2017,
@@ -6319,6 +6329,11 @@
   "region": "EU",
   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/lyfnua"
  },
+ "CHEMBL372795": {
+  "year": 1946,
+  "region": "US",
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=060076"
+ },
  "CHEMBL373742": {
   "year": 2014,
   "region": "US",
@@ -6495,9 +6510,9 @@
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=019357"
  },
  "CHEMBL3989751": {
-  "year": 2009,
+  "year": 1964,
   "region": "US",
-  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=050285"
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=060304"
  },
  "CHEMBL3989756": {
   "year": 1997,
@@ -6828,6 +6843,11 @@
   "year": 1992,
   "region": "US",
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020262"
+ },
+ "CHEMBL428880": {
+  "year": 1982,
+  "region": "US",
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=018596"
  },
  "CHEMBL429": {
   "year": 1984,
@@ -9084,6 +9104,11 @@
   "region": "US",
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021169"
  },
+ "CHEMBL660": {
+  "year": 1968,
+  "region": "US",
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=016023"
+ },
  "CHEMBL661": {
   "year": 1981,
   "region": "US",
@@ -9148,6 +9173,11 @@
   "year": 1967,
   "region": "US",
   "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=015034"
+ },
+ "CHEMBL689": {
+  "year": 1964,
+  "region": "US",
+  "source": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=013684"
  },
  "CHEMBL691": {
   "year": 1943,
