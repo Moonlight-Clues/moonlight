@@ -18,7 +18,7 @@ this ticket. None was skipped.
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 import re
 from unittest.mock import patch
@@ -281,7 +281,8 @@ def test_confirmed_json_holds_the_23_new_entries_in_its_own_form():
     assert new == [{"medicine_id": card[1], "disease_id": card[2], "date": THE_DAY,
                     "label": card[6]} for card in CARDS]
     from test_list_fixes_2_64 import CONFIRMED_ROWS  # ticket 2.64
-    assert len(entries) == 3 + 23 + 2 + 2 + 3 + 1 + len(CONFIRMED_ROWS) + 2  # ticket 3.64 one more (pegcetacoplan); ticket 3.55 one (tafamidis); ticket 2.56 added three; 2.61 one (givosiran); ticket 2.64 two (anagliptin, tofogliflozin)
+    # Ticket 3.65: no count; the 23 are found by id below (the `new` list); nothing else is counted.
+    assert len(own_entries("confirmed", [(card[1], card[2]) for card in CARDS])) == len(CARDS)
     labels = engine.confirmed_by_label()  # the file still reads
     assert all(labels[(card[1], card[2])] == card[6] for card in CARDS)
 

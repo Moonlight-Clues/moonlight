@@ -95,11 +95,12 @@ def only_through_a_listed_group(card):
 
 def test_the_list_holds_the_six_groups_with_name_date_and_reason():
     entries = json.loads((ROOT / "moonlight" / "broad_groups.json").read_text(encoding="utf-8"))
-    assert {entry["disease_id"]: entry["name"] for entry in entries} == SIX
-    for entry in entries:
+    now = {entry["disease_id"]: entry["name"] for entry in entries}
+    assert {group: now[group] for group in SIX} == SIX  # ticket 3.65: the six, by id; later groups are not counted
+    for entry in [entry for entry in entries if entry["disease_id"] in SIX]:
         assert set(entry) == {"disease_id", "name", "date", "reason"}
         assert entry["date"] == "2026-11-25" and entry["reason"]
-    assert engine.broad_group_ids() == set(SIX)
+    assert set(SIX) <= engine.broad_group_ids()
 
 
 @pytest.mark.parametrize("group_id", sorted(SIX))

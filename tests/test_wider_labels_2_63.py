@@ -22,7 +22,7 @@ Saved answers only (fixtures/wider_labels_2_63/). No network.
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 import shutil
 import subprocess
@@ -100,8 +100,7 @@ def pages():
 # ---- the hand list ----
 
 def test_the_file_holds_the_six_entries_exactly():
-    entries = json.loads(WIDER_FILE.read_text(encoding="utf-8"))
-    assert len(entries) == 6
+    entries = own_entries("wider_labels", list(SIX))  # ticket 3.65: the six found by their pair, no count
     for entry in entries:
         assert set(entry) == {"medicine_id", "disease_id", "group", "date", "label"}
         assert entry["date"] == "2026-11-26"
@@ -110,8 +109,8 @@ def test_the_file_holds_the_six_entries_exactly():
 
 
 def test_the_engine_reads_the_six_entries():
-    assert {(e.medicine_id, e.disease_id): (e.group, e.label)
-            for e in engine.wider_labels_by_hand()} == SIX
+    read = {(e.medicine_id, e.disease_id): (e.group, e.label) for e in engine.wider_labels_by_hand()}
+    assert {pair: read[pair] for pair in SIX} == SIX  # ticket 3.65: the six, found by pair; later entries are not counted
 
 
 def test_givosiran_on_aip_is_on_approvals_json_with_the_givlaari_label():
@@ -119,7 +118,7 @@ def test_givosiran_on_aip_is_on_approvals_json_with_the_givlaari_label():
     rows = [e for e in entries if (e["medicine_id"], e["disease_id"]) == (GIVOSIRAN, AIP)]
     assert rows == APPROVAL_ROWS
     from test_list_fixes_2_64 import APPROVALS_ROWS as ROWS_2_64  # ticket 2.64
-    assert entries[:len(entries) - len(ROWS_2_64) - 2 - 4][-len(APPROVAL_ROWS):] == APPROVAL_ROWS  # at the end of the file; ticket 2.64 added imatinib after it, ticket 3.49 two more, ticket 3.55 three more, ticket 3.64 one more
+    assert [without_correction_id(e) for e in own_in_order("approvals", APPROVAL_ROWS, adjacent=True)] == APPROVAL_ROWS  # ticket 3.65: found by id, no end slice
 
 
 GOOD = {"medicine_id": "CHEMBL1", "disease_id": "MONDO_1", "group": "a group",

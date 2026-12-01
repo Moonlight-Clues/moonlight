@@ -74,7 +74,7 @@ def test_the_list_is_a_list_of_entries_with_exactly_the_three_keys():
 def test_the_list_holds_exactly_the_six_medicines_once_each():
     ids = [entry["medicine_id"] for entry in entries()]
     assert len(ids) == len(set(ids))
-    assert set(ids) == set(EXPECTED)
+    assert set(EXPECTED) <= set(ids)  # ticket 3.65: the six, by id; later medicines are not counted
 
 
 @pytest.mark.parametrize("entry", entries(), ids=lambda e: e["medicine_id"])

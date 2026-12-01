@@ -13,7 +13,7 @@ the code. fixtures/task12_batch1/stopped/ holds the answers with the entries in.
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 
 import pytest
@@ -76,19 +76,13 @@ def card(page, tab, medicine_id):
 @pytest.mark.parametrize("name", list(NEW))
 def test_each_file_ends_with_the_new_entries(name):
     entries = load(LISTS / name)
-    if name == "corrections.json":
-        # Ticket 2.58 (25N-16) added six entries after these, dated 2026-11-26.
-        entries = entries[:-6 - len(RED_ROWS) - 2 - 9]  # ticket 3.55 added nine vitamin rows after those; ticket 2.62 added RED_ROWS after those; ticket 3.49 two more
-    if name == "limits.json":
-        entries = entries[:len(entries) - len(LIMIT_ROWS)]  # ticket 2.62 added LIMIT_ROWS after these
-    if name == "confirmed.json":
-        from test_list_fixes_2_64 import CONFIRMED_ROWS  # ticket 2.64
-        entries = entries[:-len(CONFIRMED_ROWS) - 2]  # ticket 3.64 added pegcetacoplan after tafamidis; ticket 3.55 added tafamidis last; ticket 2.64 added two after givosiran: Suiny, Deberza
-        # Ticket 2.61 (26 Nov) added one entry after these: givosiran, Orphanet_95157.
-        entries = entries[:-1]
-    bare = lambda entry: {k: v for k, v in entry.items() if k != "label"}
-    assert [bare(entry) for entry in entries[-len(NEW[name]):]] == [bare(entry) for entry in NEW[name]]
-    assert len(entries) > len(NEW[name])
+    new = NEW[name]
+    # Ticket 3.65: no end slices and no counts. The ticket's own entries are found by id and
+    # must be one block, in the ticket's order; later tickets add after them and change nothing here.
+    own = own_in_order(name[:-len(".json")], new, adjacent=True)
+    bare = lambda entry: {k: v for k, v in entry.items() if k not in ("label", "id", "report")}
+    assert [bare(entry) for entry in own] == [bare(entry) for entry in new]
+    assert len(entries) > len(new)  # the older entries stay in front, untouched
 
 
 def test_the_two_withdrawals_are_not_in_the_list_yet():

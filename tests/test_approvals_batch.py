@@ -132,9 +132,16 @@ def test_the_engine_reads_the_three_new_entries():
 
 
 def test_each_new_entry_is_handed_only_to_its_own_disease():
-    assert [entry.medicine_id for entry in engine.added_by_hand(AL_AMYLOIDOSIS)] == [DARATUMUMAB]
-    assert [entry.medicine_id for entry in engine.added_by_hand(IGA)] == [
-        ATRASENTAN, SIBEPRENLIMAB, ATACICEPT]
+    assert mine(AL_AMYLOIDOSIS) == [DARATUMUMAB]
+    assert mine(IGA) == [ATRASENTAN, SIBEPRENLIMAB, ATACICEPT]
+
+
+def mine(disease_id):
+    """Ticket 3.65: this ticket's medicines in the order the hand list gives them for one disease.
+
+    Medicines added to the list later are not part of this ticket, so they are left out here."""
+    own = {ATRASENTAN, SIBEPRENLIMAB, ATACICEPT, DARATUMUMAB}
+    return [entry.medicine_id for entry in engine.added_by_hand(disease_id) if entry.medicine_id in own]
 
 
 # ---- "Find each id from Open Targets; do not guess." ----
@@ -270,9 +277,8 @@ def test_no_entry_in_the_real_files_clashes():
 def test_an_entry_on_the_left_out_list_for_its_disease_is_not_added():
     with patch.object(engine, "_read_left_out",
                       return_value=[left_out(ATRASENTAN, IGA)]):
-        assert [entry.medicine_id for entry in engine.added_by_hand(IGA)] == [SIBEPRENLIMAB, ATACICEPT]
-        assert [entry.medicine_id for entry in engine.added_by_hand(AL_AMYLOIDOSIS)] == [
-            DARATUMUMAB]
+        assert mine(IGA) == [SIBEPRENLIMAB, ATACICEPT]
+        assert mine(AL_AMYLOIDOSIS) == [DARATUMUMAB]
         tabs = tabs_for(IGA, engine.added_by_hand(IGA))
     assert ATRASENTAN not in first_batch.everywhere(tabs)["approved"]
     assert first_batch.only_under_approved(tabs, SIBEPRENLIMAB)
@@ -288,8 +294,7 @@ def test_the_clash_is_reported():
 def test_left_out_for_another_disease_does_not_stop_the_entry():
     with patch.object(engine, "_read_left_out",
                       return_value=[left_out(ATRASENTAN, AL_AMYLOIDOSIS)]):
-        assert [entry.medicine_id for entry in engine.added_by_hand(IGA)] == [
-            ATRASENTAN, SIBEPRENLIMAB, ATACICEPT]
+        assert mine(IGA) == [ATRASENTAN, SIBEPRENLIMAB, ATACICEPT]
         assert engine.approvals_left_out() == []
 
 

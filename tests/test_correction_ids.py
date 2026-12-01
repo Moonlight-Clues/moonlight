@@ -99,9 +99,14 @@ def test_every_entry_has_a_unique_permanent_id():
 
 
 def test_ids_never_change_for_an_existing_entry():
-    """The fixture is the pin. Renumbering, or dropping an entry, fails."""
+    """The fixture is the pin. Renumbering, or dropping an entry, fails.
+
+    Ticket 3.65: append-only. A new entry is added to fixtures/hand_lists_snapshot.json
+    (tests/test_hand_lists_append_only.py), not to this fixture, so the files may hold more
+    than the fixture. Every pinned identity must still be there with the same id."""
     pinned = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    assert identities() == pinned
+    now = identities()
+    assert {key: now.get(key) for key in pinned} == pinned
 
 
 def test_a_report_when_present_matches_a_report_number_and_only_the_eighteen_have_one():
@@ -134,10 +139,13 @@ def test_a_bad_report_is_refused_and_a_good_one_is_kept():
 
 
 def test_the_helper_offers_the_next_id_and_never_a_used_one():
-    pinned = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    numbers = [int(value.split("-", 1)[1]) for value in pinned.values()]
+    # Ticket 3.65: the used numbers are read from the snapshot of every hand list, which holds
+    # every entry (and so every id), including those added after the id fixture was made.
+    snapshot = json.loads((ROOT / "fixtures" / "hand_lists_snapshot.json").read_text(encoding="utf-8"))
+    used = [row["id"] for name in HAND_LISTS for row in snapshot[name]]
+    numbers = [int(value.split("-", 1)[1]) for value in used]
     assert correction_ids.next_id() == f"C-{max(numbers) + 1:03d}"
-    assert correction_ids.next_id() not in set(pinned.values())
+    assert correction_ids.next_id() not in set(used)
 
 
 def test_a_correction_may_carry_a_good_id_and_a_bad_id_is_refused():

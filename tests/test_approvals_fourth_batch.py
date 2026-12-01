@@ -40,7 +40,7 @@ saved again. No network.
 import copy
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 from unittest.mock import patch
 
@@ -270,7 +270,8 @@ def test_the_real_file_holds_the_first_ten_entries_then_the_five_then_avatrombop
     assert load(APPROVALS_FILE)[:15] == third_batch.as_written_now(FIRST_TEN) + FOURTH_BATCH
     assert load(APPROVALS_FILE)[21:22] == [AVATROMBOPAG_ENTRY]  # ticket 2.46 added seven after it
     from test_list_fixes_2_64 import APPROVALS_ROWS  # ticket 2.64
-    assert len(load(APPROVALS_FILE)) == 31 + len(APPROVAL_ROWS) + len(APPROVALS_ROWS) + 2 + 4  # ticket 3.64 adds iptacopan after those; ticket 3.55 adds three after those (sparsentan, obinutuzumab, atacicept); ticket 3.49 (desk batch A) adds two at the end; 22 until ticket 2.46; Ticket 2.54, signed answers Q2 and Q13: hydrocortisone and primidone; ticket 2.63 (D2) added APPROVAL_ROWS; ticket 2.64 added one (imatinib)
+    # Ticket 3.65: no count; imatinib (ticket 2.64) and the rows of ticket 2.63 are found by id, in order.
+    assert len(own_in_order("approvals", APPROVAL_ROWS + APPROVALS_ROWS)) == len(APPROVAL_ROWS) + len(APPROVALS_ROWS)
 
 
 def test_the_first_ten_entries_are_written_as_they_were():

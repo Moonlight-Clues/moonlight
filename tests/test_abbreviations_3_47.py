@@ -105,7 +105,7 @@ def without_the_list():
 
 def test_the_list_loads_with_one_entry_dcmp():
     entries = abbreviations.by_hand()
-    assert list(entries) == ["DCMP"]
+    assert "DCMP" in entries  # ticket 3.65: found by its own key; the list is not counted
     assert entries["DCMP"].disease_id == DCM_ID
     assert entries["DCMP"].source == "Feedback desk row 116"
 

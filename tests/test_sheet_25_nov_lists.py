@@ -15,7 +15,7 @@ Not added, on purpose (the ticket's STOP AND ASK / DO NOT ADD):
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 
 import pytest
@@ -116,37 +116,11 @@ def gone_and_new(disease_id):
 def test_each_file_ends_with_the_new_entries_all_dated_25_nov(name):
     entries = load(LISTS / name)
     new = NEW[name]
-    # Ticket 2.56 (signed rules Q22, Q3, Q13) added entries at the very end:
-    # tests/test_task12_batch1.py holds them.
-    if name == "corrections.json":
-        # Ticket 2.58 (25N-16) added six entries after these, dated 2026-11-26.
-        entries = entries[:-6 - len(RED_ROWS) - 2 - 9]  # ticket 3.55 added nine vitamin rows after those; ticket 2.62 added RED_ROWS after those; ticket 3.49 two more
-    if name == "limits.json":
-        entries = entries[:len(entries) - len(LIMIT_ROWS)]  # ticket 2.62 added LIMIT_ROWS after these
-    from test_list_fixes_2_64 import APPROVALS_ROWS, CONFIRMED_ROWS  # ticket 2.64
-    if name == "approvals.json":  # ticket 2.63 (D2)
-        entries = entries[:-2 - 4]  # ticket 3.49 (desk batch A) added two at the end; ticket 3.55 three after them; ticket 3.64 one more (iptacopan)
-        entries = entries[:len(entries) - len(APPROVALS_ROWS)]  # ticket 2.64 added imatinib (pre-B ALL) after 2.63's rows
-        entries = entries[:len(entries) - len(APPROVAL_ROWS)]  # ticket 2.63 (D2) added APPROVAL_ROWS after these
-    later = {"corrections.json": 5, "confirmed.json": 4 + len(CONFIRMED_ROWS) + 2, "limits.json": 1}.get(name, 0)  # confirmed: 3 of 2.56 + givosiran of 2.61 + the two of ticket 2.64, tafamidis of ticket 3.55, pegcetacoplan of ticket 3.64
-    if later:
-        entries = entries[:-later]
-    if name == "corrections.json":
-        # Ticket 2.55 (signed Q10 and Q22) added two after these:
-        # tests/test_red_note_2_55.py holds them.
-        entries = entries[:-2]
-    if name == "withdrawals.json":
-        # Ticket 2.57 (approved 25 Nov, Shreshth) added one after this:
-        # tests/test_aducanumab_2_57.py holds it.
-        entries = entries[:-1]
-        # Ticket 2.59 (26 Nov) added two more after that: tolazamide, tolbutamide.
-        entries = entries[:-2]
-        # Ticket 3.49 (desk batch A) added one more at the very end: ezogabine, EU.
-        entries = entries[:-1]
-    if name == "left_out.json":
-        entries = entries[:-2]  # ticket 3.54 added metformin L1 and L2 at the end, dated 2026-12-01
-    bare = lambda entry: {k: v for k, v in entry.items() if k != "label"}
-    assert [bare(entry) for entry in entries[-len(new):]] == [bare(entry) for entry in new]
+    # Ticket 3.65: no end slices and no counts. The ticket's own entries are found by id and
+    # must be one block, in the ticket's order; later tickets add after them and change nothing here.
+    own = own_in_order(name[:-len(".json")], new, adjacent=True)
+    bare = lambda entry: {k: v for k, v in entry.items() if k not in ("label", "id", "report")}
+    assert [bare(entry) for entry in own] == [bare(entry) for entry in new]
     assert all(entry["date"] == THE_DAY for entry in new)
     assert len(entries) > len(new)  # the older entries stay in front, untouched
 

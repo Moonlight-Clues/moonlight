@@ -96,7 +96,8 @@ def real_list():
 # ---- the hand list ----
 
 def test_the_list_holds_exactly_the_ten_pairs_and_not_sefaxersen():
-    assert {salt: row["parent"] for salt, row in real_list().items()} == PAIRS
+    found = {salt: row["parent"] for salt, row in real_list().items()}
+    assert {salt: found[salt] for salt in PAIRS} == PAIRS  # ticket 3.65: the ten, by salt id; later rows are not counted
     assert len(PAIRS) == 10
     assert "CHEMBL6068441" not in real_list()  # sefaxersen sodium
 

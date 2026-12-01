@@ -131,3 +131,25 @@ def in_file_order(name, entries):
 
 def _key(name, entry):
     return tuple(entry[field] for field in IDENTITY[name])
+
+
+def _pair(row):
+    """(medicine_id, disease_id) of a hand-written row: a dict, a (medicine, disease) pair or a numbered tuple (n, medicine, disease, ...)."""
+    if isinstance(row, dict):
+        return (row["medicine_id"], row["disease_id"])
+    return tuple(row) if len(row) == 2 else (row[1], row[2])
+
+
+def own_in_order(name, rows, adjacent=False):
+    """A ticket's own rows, found by id, which must stand in the file in this order.
+
+    With adjacent=True they must also stand next to each other (a ticket that
+    appended its rows as one block). Returns the entries as written, id included.
+    """
+    own = own_entries(name, [_pair(row) for row in rows])
+    assert in_file_order(name, own), f"{name}.json: these entries are not in the expected order"
+    if adjacent:
+        places = [hand_list_entries(name).index(entry) for entry in own]
+        assert places == list(range(places[0], places[0] + len(places))), (
+            f"{name}.json: these entries are not next to each other")
+    return own

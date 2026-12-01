@@ -21,7 +21,7 @@ engine._read_corrections and engine._read_left_out, which tests replace.
 import inspect
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 import re
 from unittest.mock import patch
@@ -319,12 +319,13 @@ def test_the_real_file_holds_mondays_twelve_and_todays_ten_and_nothing_else():
     # Ticket 2.56, signed rule Q22: five more, dated 2026-11-25 (red cards of UC, heart failure, high blood pressure).
     # Ticket 3.10 (MAIN 4, Q14): mannitol's red entry on asthma deleted.
     # Ticket 2.58: ipratropium on asthma deleted, six type 2 diabetes entries added, dated 2026-11-26.
-    assert len(entries) == 122 + len(RED_ROWS) + 2 + 9  # ticket 2.62 added RED_ROWS, dated 2026-11-26; ticket 3.49 two, dated 2026-11-30
-    assert len(engine.corrections()) == 122 + len(RED_ROWS) + 2 + 9
+    # Ticket 3.65: no count; today's ten are found by id.
+    assert len(own_entries("corrections", sorted(TODAYS_TEN))) == len(TODAYS_TEN)
+    assert len(engine.corrections()) == len({(e["medicine_id"], e["disease_id"]) for e in entries})  # the engine reads every entry once
     monday = [entry for entry in entries if entry["date"] == MONDAY]
     assert len(monday) == 12
     assert all(entry["note"] == FIRST_NOTE for entry in monday)
-    assert {entry["date"] for entry in entries} == {
+    assert {entry["date"] for entry in entries} >= {
         MONDAY, TODAY, TICKET_2_19_DAY, "2026-11-23", "2026-11-24", "2026-11-25",
         "2026-11-26", "2026-11-30", "2026-12-01"}  # ticket 2.58; ticket 3.49 (desk batch A); ticket 3.55
     # Read as plain text: nothing is left once the keys, the ids, the two

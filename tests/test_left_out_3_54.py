@@ -17,6 +17,7 @@ with those files and block every other network call. No network.
 """
 
 import hashlib
+from hand_ids import own_in_order
 import json
 import pathlib
 from unittest.mock import patch
@@ -97,8 +98,9 @@ def card_ids(answer):
 
 def test_the_file_holds_the_59_old_entries_then_l1_and_l2():
     entries = load(LEFT_OUT_FILE)
-    assert len(entries) == OLD_COUNT + 2
-    assert entries[OLD_COUNT:] == [L1, L2]
+    # Ticket 3.65: no count and no end slice; L1 and L2 are found by their pairs, as one block after the 59.
+    assert own_in_order("left_out", [L1, L2], adjacent=True) == [L1, L2]
+    assert entries[OLD_COUNT:OLD_COUNT + 2] == [L1, L2]
     assert all(set(entry) == {"medicine_id", "disease_id", "date"} for entry in entries)
 
 
