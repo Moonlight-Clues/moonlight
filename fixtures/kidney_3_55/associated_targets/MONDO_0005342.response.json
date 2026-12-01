@@ -1,0 +1,598 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0005342",
+      "therapeuticAreas": [
+        {
+          "id": "MONDO_0002118"
+        },
+        {
+          "id": "OTAR_0000018"
+        },
+        {
+          "id": "EFO_0000651"
+        }
+      ],
+      "associatedTargets": {
+        "count": 3034,
+        "rows": [
+          {
+            "score": 0.57109781880296,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.8781440957468957
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.773024146839172
+              },
+              {
+                "id": "clinical",
+                "score": 0.587496346496354
+              }
+            ],
+            "target": {
+              "id": "ENSG00000161955",
+              "approvedSymbol": "TNFSF13",
+              "approvedName": "TNF superfamily member 13",
+              "functionDescriptions": [
+                "Cytokine that binds to TNFRSF13B/TACI and to TNFRSF17/BCMA. Plays a role in the regulation of tumor cell growth. May be involved in monocyte/macrophage-mediated immunological processes. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5688831873426947,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.39023320864229827
+              },
+              {
+                "id": "clinical",
+                "score": 0.9162579856816652
+              }
+            ],
+            "target": {
+              "id": "ENSG00000113580",
+              "approvedSymbol": "NR3C1",
+              "approvedName": "nuclear receptor subfamily 3 group C member 1",
+              "functionDescriptions": [
+                "Receptor for glucocorticoids (GC) (PubMed:27120390, PubMed:37478846). Has a dual mode of action: as a transcription factor that binds to glucocorticoid response elements (GRE), both for nuclear and mitochondrial DNA, and as a modulator of other transcription factors (PubMed:28139699). Affects inflammatory responses, cellular proliferation and differentiation in target tissues. Involved in chromatin remodeling (PubMed:9590696). Plays a role in rapid mRNA degradation by binding to the 5' UTR of target mRNAs and interacting with PNRC2 in a ligand-dependent manner which recruits the RNA helicase UPF1 and the mRNA-decapping enzyme DCP1A, leading to RNA decay (PubMed:25775514). Could act as a coactivator for STAT5-dependent transcription upon growth hormone (GH) stimulation and could reveal an essential role of hepatic GR in the control of body growth (By similarity). {ECO:0000250|UniProtKB:P06537, ECO:0000269|PubMed:25775514, ECO:0000269|PubMed:27120390, ECO:0000269|PubMed:28139699, ECO:0000269|PubMed:37478846, ECO:0000269|PubMed:9590696}.",
+                "[Isoform Alpha]: Has transcriptional activation and repression activity (PubMed:11435610, PubMed:15769988, PubMed:15866175, PubMed:17635946, PubMed:19141540, PubMed:19248771, PubMed:20484466, PubMed:21664385, PubMed:23820903). Mediates glucocorticoid-induced apoptosis (PubMed:23303127). Promotes accurate chromosome segregation during mitosis (PubMed:25847991). May act as a tumor suppressor (PubMed:25847991). May play a negative role in adipogenesis through the regulation of lipolytic and antilipogenic gene expression (By similarity). {ECO:0000250|UniProtKB:P06537, ECO:0000269|PubMed:11435610, ECO:0000269|PubMed:15769988, ECO:0000269|PubMed:15866175, ECO:0000269|PubMed:17635946, ECO:0000269|PubMed:19141540, ECO:0000269|PubMed:19248771, ECO:0000269|PubMed:20484466, ECO:0000269|PubMed:21664385, ECO:0000269|PubMed:23303127, ECO:0000269|PubMed:23820903, ECO:0000269|PubMed:25847991}.",
+                "[Isoform Beta]: Acts as a dominant negative inhibitor of isoform Alpha (PubMed:20484466, PubMed:7769088, PubMed:8621628). Has intrinsic transcriptional activity independent of isoform Alpha when both isoforms are coexpressed (PubMed:19248771, PubMed:26711253). Loses this transcription modulator function on its own (PubMed:20484466). Has no hormone-binding activity (PubMed:8621628). May play a role in controlling glucose metabolism by maintaining insulin sensitivity (By similarity). Reduces hepatic gluconeogenesis through down-regulation of PEPCK in an isoform Alpha-dependent manner (PubMed:26711253). Directly regulates STAT1 expression in isoform Alpha-independent manner (PubMed:26711253). {ECO:0000250|UniProtKB:P06537, ECO:0000269|PubMed:19248771, ECO:0000269|PubMed:20484466, ECO:0000269|PubMed:26711253, ECO:0000269|PubMed:7769088, ECO:0000269|PubMed:8621628}.",
+                "[Isoform Alpha-2]: Has lower transcriptional activation activity than isoform Alpha. Exerts a dominant negative effect on isoform Alpha trans-repression mechanism (PubMed:20484466).",
+                "[Isoform GR-P]: Increases activity of isoform Alpha. .",
+                "[Isoform Alpha-B]: More effective than isoform Alpha in transcriptional activation, but not repression activity. .",
+                "[Isoform 10]: Has transcriptional activation activity. .",
+                "[Isoform Alpha-C1]: Has transcriptional activation activity. .",
+                "[Isoform Alpha-C2]: Has transcriptional activation activity. .",
+                "[Isoform Alpha-C3]: Has highest transcriptional activation activity of all isoforms created by alternative initiation (PubMed:15866175, PubMed:23820903). Has transcriptional repression activity (PubMed:23303127). Mediates glucocorticoid-induced apoptosis (PubMed:23303127, PubMed:23820903). {ECO:0000269|PubMed:15866175, ECO:0000269|PubMed:23303127, ECO:0000269|PubMed:23820903}.",
+                "[Isoform Alpha-D1]: Has transcriptional activation activity. .",
+                "[Isoform Alpha-D2]: Has transcriptional activation activity. .",
+                "[Isoform Alpha-D3]: Has lowest transcriptional activation activity of all isoforms created by alternative initiation (PubMed:15866175, PubMed:23820903). Has transcriptional repression activity (PubMed:23303127). {ECO:0000269|PubMed:15866175, ECO:0000269|PubMed:23303127, ECO:0000269|PubMed:23820903}."
+              ]
+            }
+          },
+          {
+            "score": 0.555665616713925,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.4014513238953667
+              },
+              {
+                "id": "animal_model",
+                "score": 0.5189073198366011
+              },
+              {
+                "id": "clinical",
+                "score": 0.8791612395577513
+              }
+            ],
+            "target": {
+              "id": "ENSG00000144891",
+              "approvedSymbol": "AGTR1",
+              "approvedName": "angiotensin II receptor type 1",
+              "functionDescriptions": [
+                "Receptor for angiotensin II, a vasoconstricting peptide, which acts as a key regulator of blood pressure and sodium retention by the kidney (PubMed:15611106, PubMed:1567413, PubMed:25913193, PubMed:26420482, PubMed:30639100, PubMed:32079768, PubMed:8987975). The activated receptor in turn couples to G-alpha proteins G(q) (GNAQ, GNA11, GNA14 or GNA15) and thus activates phospholipase C and increases the cytosolic Ca(2+) concentrations, which in turn triggers cellular responses such as stimulation of protein kinase C (PubMed:15611106). {ECO:0000269|PubMed:15611106, ECO:0000269|PubMed:1567413, ECO:0000269|PubMed:25913193, ECO:0000269|PubMed:26420482, ECO:0000269|PubMed:30639100, ECO:0000269|PubMed:32079768, ECO:0000269|PubMed:8987975}.",
+                "(Microbial infection) During SARS coronavirus-2/SARS-CoV-2 infection, it is able to recognize and internalize the complex formed by secreted ACE2 and SARS-CoV-2 spike protein through DNM2/dynamin 2- dependent endocytosis. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5516997852707235,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.3284377310642038
+              },
+              {
+                "id": "clinical",
+                "score": 0.8910823679411953
+              }
+            ],
+            "target": {
+              "id": "ENSG00000151617",
+              "approvedSymbol": "EDNRA",
+              "approvedName": "endothelin receptor type A",
+              "functionDescriptions": [
+                "Receptor for endothelin-1. Mediates its action by association with G proteins that activate a phosphatidylinositol-calcium second messenger system. The rank order of binding affinities for ET-A is: ET1 > ET2 >> ET3."
+              ]
+            }
+          },
+          {
+            "score": 0.5154781249875448,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.7368480366800486
+              },
+              {
+                "id": "clinical",
+                "score": 0.8110799719175902
+              }
+            ],
+            "target": {
+              "id": "ENSG00000243649",
+              "approvedSymbol": "CFB",
+              "approvedName": "complement factor B",
+              "functionDescriptions": [
+                "Precursor of the catalytic component of the C3 and C5 convertase complexes of the alternative pathway of the complement system, a cascade of proteins that leads to phagocytosis and breakdown of pathogens and signaling that strengthens the adaptive immune system (PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543, PubMed:9748277). The alternative complement pathway acts as an amplification loop that enhances other complement pathways (classical, lectin and GZMK) by promoting formation of additional C3 and C5 convertases (PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543, PubMed:9748277). CFB is cleaved and activated by CFD to generate Ba and Bb chains; Bb chain constituting the catalytic component of the C3 and C5 convertases (PubMed:6769474, PubMed:9748277). {ECO:0000269|PubMed:3638964, ECO:0000269|PubMed:624565, ECO:0000269|PubMed:6554279, ECO:0000269|PubMed:6769474, ECO:0000269|PubMed:6919543, ECO:0000269|PubMed:9748277}.",
+                "[Complement factor B Bb]: Serine protease component of the complement C3 and C5 convertase complexes of the alternative complement pathway (PubMed:30643019, PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543). Following cleavage and activation by factor D (CFD), forms the C3 convertase together with complement C3b (PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543, PubMed:9748277). As part of the C3 convertase, cleaves and activates C3 into C3a anaphylatoxin and C3b opsonin, the next components of the complement pathways (PubMed:3638964, PubMed:624565, PubMed:6554279, PubMed:6919543, PubMed:9748277). When an additional complement C3b molecule binds to the C3 convertase, forms the C5 convertase, which cleaves and activates C5 into C5a anaphylatoxin and C5b component of the membrane attack complex (PubMed:30643019, PubMed:624565, PubMed:6554279). {ECO:0000269|PubMed:30643019, ECO:0000269|PubMed:3638964, ECO:0000269|PubMed:624565, ECO:0000269|PubMed:6554279, ECO:0000269|PubMed:6919543, ECO:0000269|PubMed:9748277}.",
+                "[Complement factor B Ba]: Involved in proliferation and differentiation of preactivated B-lymphocytes, rapid spreading of peripheral blood monocytes, stimulation of lymphocyte blastogenesis and lysis of erythrocytes. ."
+              ]
+            }
+          },
+          {
+            "score": 0.46436578202375345,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.1191442007623261
+              },
+              {
+                "id": "rna_expression",
+                "score": 0.10282438196315499
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.607930797611621
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.607930797611621
+              }
+            ],
+            "target": {
+              "id": "ENSG00000136158",
+              "approvedSymbol": "SPRY2",
+              "approvedName": "sprouty RTK signaling antagonist 2",
+              "functionDescriptions": [
+                "Antagonist of fibroblast growth factor (FGF) pathways via inhibition of FGF-mediated phosphorylation of ERK1/2 (By similarity). Thereby acts as an antagonist of FGF-induced retinal lens fiber differentiation, may inhibit limb bud outgrowth and may negatively modulate respiratory organogenesis (By similarity). Inhibits TGFB- induced epithelial-to-mesenchymal transition in retinal lens epithelial cells (By similarity). Inhibits CBL/C-CBL-mediated EGFR ubiquitination (PubMed:17974561). {ECO:0000250|UniProtKB:Q9QXV8, ECO:0000269|PubMed:17974561}."
+              ]
+            }
+          },
+          {
+            "score": 0.4545231470496788,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.24148362238461618
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7355818824251146
+              }
+            ],
+            "target": {
+              "id": "ENSG00000164821",
+              "approvedSymbol": "DEFA4",
+              "approvedName": "defensin alpha 4",
+              "functionDescriptions": [
+                "Host-defense peptide that has antimicrobial activity against Gram-negative bacteria, and to a lesser extent also against Gram- positive bacteria and fungi (PubMed:15317502, PubMed:15616305, PubMed:2500436, PubMed:2501794, PubMed:30658057). Exhibits antimicrobial activity against Gram-negative E.coli and E.aerogenes and Gram-positive S.faecalis, S.aureus and B.cereus and the yeast C.albicans (in vitro) (PubMed:15317502, PubMed:15616305, PubMed:17088326, PubMed:2500436, PubMed:2501794, PubMed:30658057). Interacts with pathogenic surface proteins and toxins, such as HIV-1 surface protein gp120 and B.anthracis anthrax lethal factor lef (PubMed:15620707, PubMed:30658057). Protects blood cells against infection with HIV-1 (in vitro) (PubMed:15620707). Inhibits enzymatic activity of B.anthracis lef/anthrax lethal factor (in vitro) (PubMed:30658057). Inhibits corticotropin (ACTH)-stimulated corticosterone production (in vitro) (PubMed:2843187). {ECO:0000269|PubMed:15317502, ECO:0000269|PubMed:15616305, ECO:0000269|PubMed:15620707, ECO:0000269|PubMed:17088326, ECO:0000269|PubMed:2500436, ECO:0000269|PubMed:2501794, ECO:0000269|PubMed:2843187, ECO:0000269|PubMed:30658057}."
+              ]
+            }
+          },
+          {
+            "score": 0.44781314564037467,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.5195036050343962
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7106434404855402
+              }
+            ],
+            "target": {
+              "id": "ENSG00000187796",
+              "approvedSymbol": "CARD9",
+              "approvedName": "caspase recruitment domain family member 9",
+              "functionDescriptions": [
+                "Adapter protein that plays a key role in innate immune response against fungi by forming signaling complexes downstream of C- type lectin receptors (PubMed:26961233, PubMed:33558980). CARD9- mediated signals are essential for antifungal immunity against a subset of fungi from the phylum Ascomycota (PubMed:24231284, PubMed:25057046, PubMed:25702837, PubMed:26521038, PubMed:26679537, PubMed:26961233, PubMed:27777981, PubMed:29080677, PubMed:33558980). Transduces signals in myeloid cells downstream of C-type lectin receptors CLEC7A (dectin- 1), CLEC6A (dectin-2) and CLEC4E (Mincle), which detect pathogen- associated molecular pattern metabolites (PAMPs), such as fungal carbohydrates, and trigger CARD9 activation (By similarity). Upon activation, CARD9 homooligomerizes to form a nucleating helical template that recruits BCL10 via CARD-CARD interaction, thereby promoting polymerization of BCL10 and subsequent recruitment of MALT1: this leads to activation of NF-kappa-B and MAP kinase p38 (MAPK11, MAPK12, MAPK13 and/or MAPK14) pathways which stimulate expression of genes encoding pro-inflammatory cytokines and chemokines (PubMed:11053425, PubMed:26488816, PubMed:26961233, PubMed:31296852, PubMed:33558980). CARD9 signaling in antigen-presenting cells links innate sensing of fungi to the activation of adaptive immunity and provides a cytokine milieu that induces the development and subsequent of interleukin 17-producing T helper (Th17) cells (PubMed:24231284). Also involved in activation of myeloid cells via classical ITAM- associated receptors and TLR: required for TLR-mediated activation of MAPK, while it is not required for TLR-induced activation of NF-kappa-B (By similarity). CARD9 can also be engaged independently of BCL10: forms a complex with RASGRF1 downstream of C-type lectin receptors, which recruits and activates HRAS, leading to ERK activation and the production of cytokines (By similarity). Acts as an important regulator of the intestinal commensal fungi (mycobiota) component of the gut microbiota (PubMed:33548172). Plays an essential role in antifungal immunity against dissemination of gut fungi: acts by promoting induction of antifungal IgG antibodies response in CX3CR1(+) macrophages to confer protection against disseminated C.albicans or C.auris infection (PubMed:33548172). Also mediates immunity against other pathogens, such as certain bacteria, viruses and parasites; CARD9 signaling is however redundant with other innate immune responses (By similarity). In response to L.monocytogenes infection, required for the production of inflammatory cytokines activated by intracellular peptidoglycan: acts by connecting NOD2 recognition of peptidoglycan to downstream activation of MAP kinases (MAPK) without activating NF- kappa-B (By similarity). {ECO:0000250|UniProtKB:A2AIV8, ECO:0000269|PubMed:11053425, ECO:0000269|PubMed:24231284, ECO:0000269|PubMed:25057046, ECO:0000269|PubMed:25702837, ECO:0000269|PubMed:26488816, ECO:0000269|PubMed:26521038, ECO:0000269|PubMed:26679537, ECO:0000269|PubMed:26961233, ECO:0000269|PubMed:27777981, ECO:0000269|PubMed:29080677, ECO:0000269|PubMed:31296852, ECO:0000269|PubMed:33548172, ECO:0000269|PubMed:33558980}."
+              ]
+            }
+          },
+          {
+            "score": 0.4400329372237548,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.2521521699830106
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7112131601681272
+              }
+            ],
+            "target": {
+              "id": "ENSG00000140678",
+              "approvedSymbol": "ITGAX",
+              "approvedName": "integrin subunit alpha X",
+              "functionDescriptions": [
+                "Integrin alpha-X/beta-2 is a receptor for fibrinogen. It recognizes the sequence G-P-R in fibrinogen. It mediates cell-cell interaction during inflammatory responses. It is especially important in monocyte adhesion and chemotaxis. Functions as a receptor of the erythrocyte-specific adhesion molecule ICAM4 and mediates erythrophagocytosis (PubMed:16985175). ."
+              ]
+            }
+          },
+          {
+            "score": 0.41242091842254386,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.3005687438405752
+              },
+              {
+                "id": "animal_model",
+                "score": 0.6573554870226128
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.638854014635709
+              }
+            ],
+            "target": {
+              "id": "ENSG00000000971",
+              "approvedSymbol": "CFH",
+              "approvedName": "complement factor H",
+              "functionDescriptions": [
+                "Glycoprotein that plays an essential role in maintaining a well-balanced immune response by modulating complement activation. Acts as a soluble inhibitor of complement, where its binding to self markers such as glycan structures prevents complement activation and amplification on cell surfaces (PubMed:21285368, PubMed:21317894, PubMed:25402769). Accelerates the decay of the complement alternative pathway (AP) C3 convertase C3bBb, thus preventing local formation of more C3b, the central player of the complement amplification loop (PubMed:19503104, PubMed:21317894, PubMed:26700768). As a cofactor of the serine protease factor I, CFH also regulates proteolytic degradation of already-deposited C3b (PubMed:18252712, PubMed:23332154, PubMed:28671664). In addition, mediates several cellular responses through interaction with specific receptors. For example, interacts with CR3/ITGAM receptor and thereby mediates the adhesion of human neutrophils to different pathogens. In turn, these pathogens are phagocytosed and destroyed (PubMed:20008295, PubMed:9558116). {ECO:0000269|PubMed:18252712, ECO:0000269|PubMed:19503104, ECO:0000269|PubMed:20008295, ECO:0000269|PubMed:21285368, ECO:0000269|PubMed:21317894, ECO:0000269|PubMed:23332154, ECO:0000269|PubMed:25402769, ECO:0000269|PubMed:26700768, ECO:0000269|PubMed:28671664, ECO:0000269|PubMed:9558116}.",
+                "(Microbial infection) In the mosquito midgut, binds to the surface of parasite P.falciparum gametocytes and protects the parasite from alternative complement pathway-mediated elimination. ."
+              ]
+            }
+          },
+          {
+            "score": 0.40274773263307195,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.021277577916406734
+              },
+              {
+                "id": "animal_model",
+                "score": 0.41608303615533376
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.641212451424263
+              }
+            ],
+            "target": {
+              "id": "ENSG00000112679",
+              "approvedSymbol": "DUSP22",
+              "approvedName": "dual specificity phosphatase 22",
+              "functionDescriptions": [
+                "Dual specificity phosphatase; can dephosphorylate both phosphotyrosine and phosphoserine or phosphothreonine residues (PubMed:24714587, PubMed:38225265). Activates the JNK signaling pathway (PubMed:11717427). Inhibits T-cell receptor signaling and T-cell mediated immune responses, acting, at least in part, by inducing degradation of E3 ubiquitin ligase UBR2 (PubMed:24714587, PubMed:38225265). Dephosphorylates and thereby induces 'Lys-48'-linked ubiquitination of UBR2, leading to proteasomal degradation of UBR2 (PubMed:38225265). Dephosphorylates and thereby inactivates tyrosine kinase LCK (PubMed:24714587). Inhibits UBR2-mediated 'Lys-63'-linked ubiquitination of LCK (PubMed:38225265). May play a role in B-cell receptor (BCR) signaling and B-cell function (By similarity). {ECO:0000250|UniProtKB:Q99N11, ECO:0000269|PubMed:11717427, ECO:0000269|PubMed:24714587, ECO:0000269|PubMed:38225265}."
+              ]
+            }
+          },
+          {
+            "score": 0.38940866561935833,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.8069068108844664
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.6002023453917893
+              }
+            ],
+            "target": {
+              "id": "ENSG00000073849",
+              "approvedSymbol": "ST6GAL1",
+              "approvedName": "ST6 beta-galactoside alpha-2,6-sialyltransferase 1",
+              "functionDescriptions": [
+                "Transfers sialic acid from CMP-sialic acid to galactose- containing acceptor substrates. In B lymphocytes, generates neuraminidase-sensitive lymphocyte cell-surface differentiation antigens, such as CDw75, HB-6 and CD76 (PubMed:1730763). Sialylates complex-type N-glycans attached on the fragment crystallizable (Fc) of IgGs conferring anti-inflammatory effector functions. Preferentially monosialylates the alpha(1->3) mannose antenna of Fc glycoforms with subsequent disialylation occurring at a much slower rate. {ECO:0000269|PubMed:1730763, ECO:0000269|PubMed:21081508, ECO:0000269|PubMed:23999306, ECO:0000269|PubMed:25733881, ECO:0000269|PubMed:27872474, ECO:0000269|PubMed:36280670, ECO:0000269|PubMed:37632720}."
+              ]
+            }
+          },
+          {
+            "score": 0.3817078503884069,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.8769144730326819
+              },
+              {
+                "id": "clinical",
+                "score": 0.58403470597625
+              }
+            ],
+            "target": {
+              "id": "ENSG00000102524",
+              "approvedSymbol": "TNFSF13B",
+              "approvedName": "TNF superfamily member 13b",
+              "functionDescriptions": [
+                "Cytokine that binds to TNFRSF13B/TACI and TNFRSF17/BCMA. TNFSF13/APRIL binds to the same 2 receptors. Together, they form a 2 ligands -2 receptors pathway involved in the stimulation of B- and T- cell function and the regulation of humoral immunity. A third B-cell specific BAFF-receptor (BAFFR/BR3) promotes the survival of mature B- cells and the B-cell response. .",
+                "Isoform 2 seems to inhibit isoform 1 secretion and bioactivity. .",
+                "[Isoform 3]: Acts as a transcription factor for its own parent gene, in association with NF-kappa-B p50 subunit, at least in autoimmune and proliferative B-cell diseases. The presence of Delta4BAFF is essential for soluble BAFF release by IFNG/IFN-gamma- stimulated monocytes and for B-cell survival. It can directly or indirectly regulate the differential expression of a large number of genes involved in the innate immune response and the regulation of apoptosis. ."
+              ]
+            }
+          },
+          {
+            "score": 0.38030937822334543,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.8105433248029362
+              },
+              {
+                "id": "animal_model",
+                "score": 0.3435416937303271
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.5774186230058664
+              }
+            ],
+            "target": {
+              "id": "ENSG00000112715",
+              "approvedSymbol": "VEGFA",
+              "approvedName": "vascular endothelial growth factor A",
+              "functionDescriptions": [
+                "[N-VEGF]: Participates in the induction of key genes involved in the response to hypoxia and in the induction of angiogenesis such as HIF1A (PubMed:35455969). Involved in protecting cells from hypoxia- mediated cell death (By similarity). {ECO:0000250|UniProtKB:Q00731, ECO:0000269|PubMed:35455969}.",
+                "[VEGFA]: Growth factor active in angiogenesis, vasculogenesis and endothelial cell growth (PubMed:34530889). Induces endothelial cell proliferation, promotes cell migration, inhibits apoptosis and induces permeabilization of blood vessels. Binds to the FLT1/VEGFR1 and KDR/VEGFR2 receptors, heparan sulfate and heparin. Binds to the NRP1/neuropilin-1 receptor. Binding to NRP1 initiates a signaling pathway needed for motor neuron axon guidance and cell body migration, including for the caudal migration of facial motor neurons from rhombomere 4 to rhombomere 6 during embryonic development (By similarity). Also binds the DEAR/FBXW7-AS1 receptor (PubMed:17446437). {ECO:0000250|UniProtKB:Q00731, ECO:0000269|PubMed:11427521, ECO:0000269|PubMed:16489009, ECO:0000269|PubMed:17446437, ECO:0000269|PubMed:25825981, ECO:0000269|PubMed:34530889}.",
+                "[Isoform VEGF165B]: Binds to the KDR receptor but does not activate downstream signaling pathways, does not activate angiogenesis and inhibits tumor growth. ."
+              ]
+            }
+          },
+          {
+            "score": 0.37716829848471906,
+            "datatypeScores": [
+              {
+                "id": "genetic_association",
+                "score": 0.6204132114485742
+              }
+            ],
+            "target": {
+              "id": "ENSG00000144460",
+              "approvedSymbol": "NYAP2",
+              "approvedName": "neuronal tyrosine-phosphorylated phosphoinositide-3-kinase adaptor 2",
+              "functionDescriptions": [
+                "Activates PI3K and concomitantly recruits the WAVE1 complex to the close vicinity of PI3K and regulates neuronal morphogenesis. ."
+              ]
+            }
+          },
+          {
+            "score": 0.37334618245588275,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.8743889315601935
+              },
+              {
+                "id": "animal_model",
+                "score": 0.4507941960022973
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.5603890254282031
+              }
+            ],
+            "target": {
+              "id": "ENSG00000105329",
+              "approvedSymbol": "TGFB1",
+              "approvedName": "transforming growth factor beta 1",
+              "functionDescriptions": [
+                "Transforming growth factor beta-1 proprotein: Precursor of the Latency-associated peptide (LAP) and Transforming growth factor beta-1 (TGF-beta-1) chains, which constitute the regulatory and active subunit of TGF-beta-1, respectively. {ECO:0000269|PubMed:29109152, ECO:0000303|PubMed:27252363}.",
+                "[Latency-associated peptide]: Required to maintain the Transforming growth factor beta-1 (TGF-beta-1) chain in a latent state during storage in extracellular matrix (PubMed:28117447). Associates non-covalently with TGF-beta-1 and regulates its activation via interaction with 'milieu molecules', such as LTBP1, LRRC32/GARP and LRRC33/NRROS, that control activation of TGF-beta-1 (PubMed:19651619, PubMed:19750484, PubMed:2022183, PubMed:22278742, PubMed:8617200, PubMed:8939931). Interaction with LRRC33/NRROS regulates activation of TGF-beta-1 in macrophages and microglia (Probable). Interaction with LRRC32/GARP controls activation of TGF-beta-1 on the surface of activated regulatory T-cells (Tregs) (PubMed:19651619, PubMed:19750484, PubMed:22278742). Interaction with integrins (ITGAV:ITGB6 or ITGAV:ITGB8) results in distortion of the Latency-associated peptide chain and subsequent release of the active TGF-beta-1 (PubMed:22278742, PubMed:28117447). {ECO:0000269|PubMed:19651619, ECO:0000269|PubMed:19750484, ECO:0000269|PubMed:2022183, ECO:0000269|PubMed:22278742, ECO:0000269|PubMed:28117447, ECO:0000269|PubMed:8617200, ECO:0000269|PubMed:8939931, ECO:0000305|PubMed:29909984}.",
+                "[Transforming growth factor beta-1]: Multifunctional protein that regulates the growth and differentiation of various cell types and is involved in various processes, such as normal development, immune function, microglia function and responses to neurodegeneration (By similarity). Activation into mature form follows different steps: following cleavage of the proprotein in the Golgi apparatus, Latency- associated peptide (LAP) and Transforming growth factor beta-1 (TGF- beta-1) chains remain non-covalently linked rendering TGF-beta-1 inactive during storage in extracellular matrix (PubMed:29109152). At the same time, LAP chain interacts with 'milieu molecules', such as LTBP1, LRRC32/GARP and LRRC33/NRROS that control activation of TGF- beta-1 and maintain it in a latent state during storage in extracellular milieus (PubMed:19651619, PubMed:19750484, PubMed:2022183, PubMed:22278742, PubMed:8617200, PubMed:8939931). TGF- beta-1 is released from LAP by integrins (ITGAV:ITGB6 or ITGAV:ITGB8): integrin-binding to LAP stabilizes an alternative conformation of the LAP bowtie tail and results in distortion of the LAP chain and subsequent release of the active TGF-beta-1 (PubMed:22278742, PubMed:28117447). Once activated following release of LAP, TGF-beta-1 acts by binding to TGF-beta receptors (TGFBR1 and TGFBR2), which transduce signal (PubMed:20207738). While expressed by many cells types, TGF-beta-1 only has a very localized range of action within cell environment thanks to fine regulation of its activation by Latency- associated peptide chain (LAP) and 'milieu molecules' (By similarity). Plays an important role in bone remodeling: acts as a potent stimulator of osteoblastic bone formation, causing chemotaxis, proliferation and differentiation in committed osteoblasts (By similarity). Can promote either T-helper 17 cells (Th17) or regulatory T-cells (Treg) lineage differentiation in a concentration-dependent manner (By similarity). At high concentrations, leads to FOXP3-mediated suppression of RORC and down-regulation of IL-17 expression, favoring Treg cell development (By similarity). At low concentrations in concert with IL-6 and IL-21, leads to expression of the IL-17 and IL-23 receptors, favoring differentiation to Th17 cells (By similarity). Stimulates sustained production of collagen through the activation of CREB3L1 by regulated intramembrane proteolysis (RIP) (PubMed:25310401). Mediates SMAD2/3 activation by inducing its phosphorylation and subsequent translocation to the nucleus (PubMed:25893292, PubMed:29483653, PubMed:30696809). Positively regulates odontoblastic differentiation in dental papilla cells, via promotion of IPO7-mediated translocation of phosphorylated SMAD2 to the nucleus and subsequent transcription of target genes (By similarity). Can induce epithelial-to-mesenchymal transition (EMT) and cell migration in various cell types (PubMed:25893292, PubMed:30696809). {ECO:0000250|UniProtKB:P04202, ECO:0000269|PubMed:19651619, ECO:0000269|PubMed:19750484, ECO:0000269|PubMed:20207738, ECO:0000269|PubMed:2022183, ECO:0000269|PubMed:22278742, ECO:0000269|PubMed:25310401, ECO:0000269|PubMed:25893292, ECO:0000269|PubMed:28117447, ECO:0000269|PubMed:29109152, ECO:0000269|PubMed:29483653, ECO:0000269|PubMed:30696809, ECO:0000269|PubMed:8617200, ECO:0000269|PubMed:8939931}."
+              ]
+            }
+          },
+          {
+            "score": 0.3706310220548145,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.15373655363918484
+              },
+              {
+                "id": "animal_model",
+                "score": 0.4597594865704087
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.5832555459298887
+              }
+            ],
+            "target": {
+              "id": "ENSG00000240505",
+              "approvedSymbol": "TNFRSF13B",
+              "approvedName": "TNF receptor superfamily member 13B",
+              "functionDescriptions": [
+                "Receptor for TNFSF13/APRIL and TNFSF13B/TALL1/BAFF/BLYS that binds both ligands with similar high affinity. Mediates calcineurin- dependent activation of NF-AT, as well as activation of NF-kappa-B and AP-1. Involved in the stimulation of B- and T-cell function and the regulation of humoral immunity. {ECO:0000269|PubMed:10956646, ECO:0000269|PubMed:10973284}."
+              ]
+            }
+          },
+          {
+            "score": 0.3561655666473151,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.7838574178051001
+              },
+              {
+                "id": "animal_model",
+                "score": 0.6325881711381989
+              },
+              {
+                "id": "clinical",
+                "score": 0.5326149265741813
+              }
+            ],
+            "target": {
+              "id": "ENSG00000159640",
+              "approvedSymbol": "ACE",
+              "approvedName": "angiotensin I converting enzyme",
+              "functionDescriptions": [
+                "Dipeptidyl carboxypeptidase that removes dipeptides from the C-terminus of a variety of circulating hormones, such as angiotensin I, bradykinin or enkephalins, thereby playing a key role in the regulation of blood pressure, electrolyte homeostasis or synaptic plasticity (PubMed:15615692, PubMed:20826823, PubMed:2558109, PubMed:4322742, PubMed:7523412, PubMed:7683654). Composed of two similar catalytic domains, each possessing a functional active site, with different selectivity for substrates (PubMed:10913258, PubMed:1320019, PubMed:1851160, PubMed:19773553, PubMed:7683654, PubMed:7876104). Plays a major role in the angiotensin-renin system that regulates blood pressure and sodium retention by the kidney by converting angiotensin I to angiotensin II, resulting in an increase of the vasoconstrictor activity of angiotensin (PubMed:11432860, PubMed:1851160, PubMed:19773553, PubMed:23056909, PubMed:4322742). Also able to inactivate bradykinin, a potent vasodilator, and therefore enhance the blood pressure response (PubMed:15615692, PubMed:2558109, PubMed:4322742, PubMed:6055465, PubMed:6270633, PubMed:7683654). Acts as a regulator of synaptic transmission by mediating cleavage of neuropeptide hormones, such as substance P, neurotensin or enkephalins (PubMed:15615692, PubMed:6208535, PubMed:6270633, PubMed:656131). Catalyzes degradation of different enkephalin neuropeptides (Met- enkephalin, Leu-enkephalin, Met-enkephalin-Arg-Phe and possibly Met- enkephalin-Arg-Gly-Leu) (PubMed:2982830, PubMed:6270633, PubMed:656131). Acts as a regulator of synaptic plasticity in the nucleus accumbens of the brain by mediating cleavage of Met-enkephalin- Arg-Phe, a strong ligand of Mu-type opioid receptor OPRM1, into Met- enkephalin (By similarity). Met-enkephalin-Arg-Phe cleavage by ACE decreases activation of OPRM1, leading to long-term synaptic potentiation of glutamate release (By similarity). Also acts as a regulator of hematopoietic stem cell differentiation by mediating degradation of hemoregulatory peptide N-acetyl-SDKP (AcSDKP) (PubMed:26403559, PubMed:7876104, PubMed:8257427, PubMed:8609242). Acts as a regulator of cannabinoid signaling pathway by mediating degradation of hemopressin, an antagonist peptide of the cannabinoid receptor CNR1 (PubMed:18077343). Involved in amyloid-beta metabolism by catalyzing degradation of Amyloid-beta protein 40 and Amyloid-beta protein 42 peptides, thereby preventing plaque formation (PubMed:11604391, PubMed:16154999, PubMed:19773553). Catalyzes cleavage of cholecystokinin (maturation of Cholecystokinin-8 and Cholecystokinin-5) and Gonadoliberin-1 (both maturation and degradation) hormones (PubMed:10336644, PubMed:2983326, PubMed:7683654, PubMed:9371719). Degradation of hemoregulatory peptide N-acetyl-SDKP (AcSDKP) and amyloid-beta proteins is mediated by the N-terminal catalytic domain, while angiotensin I and cholecystokinin cleavage is mediated by the C-terminal catalytic region (PubMed:10336644, PubMed:19773553, PubMed:7876104). {ECO:0000250|UniProtKB:P09470, ECO:0000269|PubMed:10336644, ECO:0000269|PubMed:10913258, ECO:0000269|PubMed:11432860, ECO:0000269|PubMed:11604391, ECO:0000269|PubMed:1320019, ECO:0000269|PubMed:15615692, ECO:0000269|PubMed:16154999, ECO:0000269|PubMed:18077343, ECO:0000269|PubMed:1851160, ECO:0000269|PubMed:19773553, ECO:0000269|PubMed:20826823, ECO:0000269|PubMed:23056909, ECO:0000269|PubMed:2558109, ECO:0000269|PubMed:26403559, ECO:0000269|PubMed:2982830, ECO:0000269|PubMed:2983326, ECO:0000269|PubMed:4322742, ECO:0000269|PubMed:6055465, ECO:0000269|PubMed:6208535, ECO:0000269|PubMed:6270633, ECO:0000269|PubMed:656131, ECO:0000269|PubMed:7523412, ECO:0000269|PubMed:7683654, ECO:0000269|PubMed:7876104, ECO:0000269|PubMed:8257427, ECO:0000269|PubMed:8609242, ECO:0000269|PubMed:9371719}.",
+                "[Angiotensin-converting enzyme, soluble form]: Soluble form that is released in blood plasma and other body fluids following proteolytic cleavage in the juxtamembrane stalk region. {ECO:0000269|PubMed:10769174, ECO:0000269|PubMed:11274151, ECO:0000269|PubMed:7499427, ECO:0000269|PubMed:8253769}.",
+                "[Isoform Testis-specific]: Isoform produced by alternative promoter usage that is specifically expressed in spermatocytes and adult testis, and which is required for male fertility (PubMed:1651327, PubMed:1668266). In contrast to somatic isoforms, only contains one catalytic domain (PubMed:1651327, PubMed:1668266). Acts as a dipeptidyl carboxypeptidase that removes dipeptides from the C-terminus of substrates (PubMed:1668266, PubMed:24297181). The identity of substrates that are needed for male fertility is unknown (By similarity). May also have a glycosidase activity which releases GPI- anchored proteins from the membrane by cleaving the mannose linkage in the GPI moiety. The GPIase activity was reported to be essential for the egg-binding ability of the sperm (By similarity). This activity is however unclear and has been challenged by other groups, suggesting that it may be indirect (By similarity). {ECO:0000250|UniProtKB:P09470, ECO:0000269|PubMed:1651327, ECO:0000269|PubMed:1668266, ECO:0000269|PubMed:24297181}."
+              ]
+            }
+          },
+          {
+            "score": 0.3496589925887977,
+            "datatypeScores": [
+              {
+                "id": "genetic_association",
+                "score": 0.5751624921167074
+              }
+            ],
+            "target": {
+              "id": "ENSG00000105877",
+              "approvedSymbol": "DNAH11",
+              "approvedName": "dynein axonemal heavy chain 11",
+              "functionDescriptions": [
+                "Force generating protein required for cilia beating in respiratory epithelia (By similarity). Produces force towards the minus ends of microtubules (By similarity). Key component of dynein, a family of motor proteins essential for movement along microtubules (By similarity). Dynein has ATPase activity; the force-producing power stroke is thought to occur on release of ADP (By similarity). Required for structural and functional integrity of cilia (By similarity). ."
+              ]
+            }
+          },
+          {
+            "score": 0.34907340905408996,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.012158615952232422
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.5735913208696758
+              }
+            ],
+            "target": {
+              "id": "ENSG00000142409",
+              "approvedSymbol": "ZNF787",
+              "approvedName": "zinc finger protein 787",
+              "functionDescriptions": [
+                "May be involved in transcriptional regulation."
+              ]
+            }
+          },
+          {
+            "score": 0.3452381016688164,
+            "datatypeScores": [
+              {
+                "id": "genetic_association",
+                "score": 0.5678904622452984
+              }
+            ],
+            "target": {
+              "id": "ENSG00000275342",
+              "approvedSymbol": "PRAG1",
+              "approvedName": "PEAK1 related, kinase-activating pseudokinase 1",
+              "functionDescriptions": [
+                "Catalytically inactive protein kinase that acts as a scaffold protein. Functions as an effector of the small GTPase RND2, which stimulates RhoA activity and inhibits NGF-induced neurite outgrowth (By similarity). Promotes Src family kinase (SFK) signaling by regulating the subcellular localization of CSK, a negative regulator of these kinases, leading to the regulation of cell morphology and motility by a CSK-dependent mechanism (By similarity). Acts as a critical coactivator of Notch signaling (By similarity). {ECO:0000250|UniProtKB:D3ZMK9, ECO:0000250|UniProtKB:Q571I4}."
+              ]
+            }
+          },
+          {
+            "score": 0.34432400426673626,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.3379016086916702
+              },
+              {
+                "id": "clinical",
+                "score": 0.549491760994544
+              }
+            ],
+            "target": {
+              "id": "ENSG00000106804",
+              "approvedSymbol": "C5",
+              "approvedName": "complement C5",
+              "functionDescriptions": [
+                "Precursor of the C5a anaphylatoxin and complement C5b components of the complement pathways, which consist in a cascade of proteins that leads to phagocytosis and breakdown of pathogens and signaling that strengthens the adaptive immune system (PubMed:12878586, PubMed:18204047, PubMed:30643019, PubMed:6554279). Activated downstream of classical, alternative, lectin and GZMK complement pathways (PubMed:12878586, PubMed:18204047, PubMed:30643019, PubMed:39914456, PubMed:39814882, PubMed:6554279). {ECO:0000269|PubMed:12878586, ECO:0000269|PubMed:18204047, ECO:0000269|PubMed:30643019, ECO:0000269|PubMed:39814882, ECO:0000269|PubMed:39914456, ECO:0000269|PubMed:6554279}.",
+                "[Complement C5b]: Component of the membrane attack complex (MAC), a multiprotein complex activated by the complement cascade, which inserts into a target cell membrane and forms a pore, leading to target cell membrane rupture and cell lysis (PubMed:26841837, PubMed:27052168, PubMed:30552328, PubMed:30643019). Complement C5b is generated following cleavage by C5 convertase and initiates formation of the MAC complex: C5b binds sequentially C6, C7, C8 and multiple copies of the pore-forming subunit C9 (PubMed:30552328, PubMed:30643019). During MAC complex assembly, the C5b6 subcomplex, composed of complement C5b and C6, associates with the outer leaflet of target cell membrane, reducing the energy for membrane bending (PubMed:30552328, PubMed:32569291). {ECO:0000269|PubMed:26841837, ECO:0000269|PubMed:27052168, ECO:0000269|PubMed:30552328, ECO:0000269|PubMed:30643019, ECO:0000269|PubMed:32569291}.",
+                "[C5a anaphylatoxin]: Mediator of local inflammatory process released following cleavage by C5 convertase (PubMed:8182049, PubMed:9553099). Acts by binding to its receptor (C5AR1 or C5AR2), activating G protein-coupled receptor signaling and inducing a variety of responses including intracellular calcium release, contraction of smooth muscle, increased vascular permeability, and histamine release from mast cells and basophilic leukocytes (PubMed:36806352, PubMed:37852260, PubMed:37169960, PubMed:8182049, PubMed:9553099). C5a is also a potent chemokine which stimulates the locomotion of polymorphonuclear leukocytes and directs their migration toward sites of inflammation (PubMed:342601, PubMed:37852260, PubMed:37169960, PubMed:5765461, PubMed:8182049, PubMed:9553099). {ECO:0000269|PubMed:342601, ECO:0000269|PubMed:36806352, ECO:0000269|PubMed:37169960, ECO:0000269|PubMed:37852260, ECO:0000269|PubMed:5765461, ECO:0000269|PubMed:8182049, ECO:0000269|PubMed:9553099}."
+              ]
+            }
+          },
+          {
+            "score": 0.34331755989850393,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.26102009999764453
+              },
+              {
+                "id": "clinical",
+                "score": 0.5516803118659458
+              }
+            ],
+            "target": {
+              "id": "ENSG00000004468",
+              "approvedSymbol": "CD38",
+              "approvedName": "CD38 molecule",
+              "functionDescriptions": [
+                "Multifunctional transmembrane glycoprotein able to exert enzymatic activities and also to mobilize calcium, to transduce signals, to adhere to hyaluronan and to other ligands. Synthesizes cyclic ADP-ribose (cADPR), a second messenger for glucose-induced insulin secretion (PubMed:7961800, PubMed:8253715). Synthesizes the Ca(2+) mobilizer nicotinate-adenine dinucleotide phosphate, NAADP(+), from 2'-phospho-cADPR and nicotinic acid, as well as from NADP(+) and nicotinic acid. At both pH 5.0 and pH 7.4 preferentially transforms 2'- phospho-cADPR into NAADP(+), while preferentially cleaving NADP(+) to cADPR and ADPRP rather than into NADDP(+) (PubMed:16690024). Has cADPR hydrolase activity (PubMed:7961800, PubMed:8253715). Functions also as a receptor that binds the ligand CD31 on endothelial cells, promoting lymphocyte activation, proliferation, and migration across the endothelial barrier (PubMed:9551996). Involved in the regulation of crucial dendritic cell functions acquired at the mature stage, such as CCL21-driven migration, survival, and Th1-polarizing activity (PubMed:16293598). In lamina propria T lymphocytes, CD38/CD31 cognate interactions initiate a multistep signaling pathway resulting in activation of LCK anf LAT, followed by cytokine release (PubMed:11259373). {ECO:0000269|PubMed:11259373, ECO:0000269|PubMed:16293598, ECO:0000269|PubMed:16690024, ECO:0000269|PubMed:7961800, ECO:0000269|PubMed:8253715, ECO:0000269|PubMed:9551996}."
+              ]
+            }
+          },
+          {
+            "score": 0.339086363519898,
+            "datatypeScores": [
+              {
+                "id": "genetic_association",
+                "score": 0.5577713201108865
+              }
+            ],
+            "target": {
+              "id": "ENSG00000240247",
+              "approvedSymbol": "DEFA1B",
+              "approvedName": "defensin alpha 1B",
+              "functionDescriptions": [
+                "Effector molecule of the innate immune system that acts via antibiotic-like properties against a broad array of infectious agents including bacteria, fungi, and viruses or by promoting the activation and maturation of some APCs (PubMed:15616305, PubMed:17142766, PubMed:20220136, PubMed:24236072). Interacts with the essential precursor of cell wall synthesis lipid II to inhibit bacterial cell wall synthesis (PubMed:20214904). Inhibits adenovirus infection via inhibition of viral disassembly at the vertex region, thereby restricting the release of internal capsid protein pVI, which is required for endosomal membrane penetration during cell entry (PubMed:18191790). In addition, interaction with adenovirus capsid leads to the redirection of viral particles to TLR4 thereby promoting a NLRP3-mediated inflammasome response and interleukin 1-beta (IL-1beta) release (PubMed:35080426). Induces the production of proinflammatory cytokines including type I interferon (IFN) in plasmacytoid dendritic cells (pDCs) by triggering the degradation of NFKBIA and nuclear translocation of IRF1, both of which are required for activation of pDCs (PubMed:27031443). {ECO:0000269|PubMed:15616305, ECO:0000269|PubMed:17142766, ECO:0000269|PubMed:17452329, ECO:0000269|PubMed:18191790, ECO:0000269|PubMed:20214904, ECO:0000269|PubMed:20220136, ECO:0000269|PubMed:24236072, ECO:0000269|PubMed:27031443, ECO:0000269|PubMed:35080426}."
+              ]
+            }
+          },
+          {
+            "score": 0.33769804255645325,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.2057690273091043
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.5451991861800816
+              }
+            ],
+            "target": {
+              "id": "ENSG00000169896",
+              "approvedSymbol": "ITGAM",
+              "approvedName": "integrin subunit alpha M",
+              "functionDescriptions": [
+                "Integrin ITGAM/ITGB2 is implicated in various adhesive interactions of monocytes, macrophages and granulocytes as well as in mediating the uptake of complement-coated particles and pathogens (PubMed:20008295, PubMed:9558116). It is identical with CR-3, the receptor for the iC3b fragment of the third complement component. It probably recognizes the R-G-D peptide in C3b. Integrin ITGAM/ITGB2 is also a receptor for fibrinogen and factor X. It recognizes P1 and P2 peptides of fibrinogen gamma chain. Regulates neutrophil migration (PubMed:28807980). In association with beta subunit ITGB2/CD18, required for CD177-PRTN3-mediated activation of TNF primed neutrophils (PubMed:21193407). Integrin ITGAM/ITGB2 is also a receptor for ICAM1 ligand ensuring adhesion between stimulated neutrophils and stimulated endothelial cells (PubMed:1980124). May regulate phagocytosis-induced apoptosis in extravasated neutrophils (By similarity). May play a role in mast cell development (By similarity). Required with TYROBP/DAP12 in microglia to control production of microglial superoxide ions which promote the neuronal apoptosis that occurs during brain development (By similarity). {ECO:0000250|UniProtKB:P05555, ECO:0000269|PubMed:1980124, ECO:0000269|PubMed:20008295, ECO:0000269|PubMed:21193407, ECO:0000269|PubMed:28807980, ECO:0000269|PubMed:9558116, ECO:0000305}."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

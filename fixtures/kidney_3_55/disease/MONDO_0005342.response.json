@@ -1,0 +1,37 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0005342",
+      "name": "IgA glomerulonephritis",
+      "description": "Inflammation of a specific segment of glomeruli within the kidney.",
+      "synonyms": [
+        {
+          "relation": "hasExactSynonym",
+          "terms": [
+            "Berger's disease",
+            "IgA Nephropathy",
+            "IgA glomerulonephritis",
+            "IgA nephropathy",
+            "Berger Disease",
+            "Glomerulonephritis, IGA",
+            "IgAN",
+            "Immunoglobulin A Nephropathy",
+            "Nephropathy, IGA"
+          ]
+        },
+        {
+          "relation": "hasRelatedSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasNarrowSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasBroadSynonym",
+          "terms": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "data": {
+    "disease": {
+      "id": "EFO_0700065",
+      "name": "hereditary ATTR amyloidosis",
+      "description": "A rare genetic systemic disease characterized by adult onset, progressive sensorimotor and autonomic neuropathy and infiltrative cardiomyopathy. Neurological involvement usually starts with sensory loss in the extremities and progresses with motor neuropathy. Cardiomyopathy presents with rhythm abnormalities and heart failure. The disease also frequently manifests with a range of additional clinical signs and symptoms due to associated ocular, renal, central nervous system and gastrointestinal involvement.",
+      "synonyms": [
+        {
+          "relation": "hasExactSynonym",
+          "terms": [
+            "familial TTR-related amyloidosis",
+            "familial transthyretin-related amyloidosis",
+            "hereditary ATTR amyloidosis",
+            "ATTRv amyloidosis",
+            "amyloid neuropathies, familial",
+            "familial amyloid neuropathy",
+            "familial amyloid polyneuropathy",
+            "hATTR",
+            "hereditary TTR amyloid polyneuropathy",
+            "hereditary TTR amyloidosis",
+            "hereditary transthyretin amyloid polyneuropathy",
+            "paramyloidosis",
+            "Amyloidosis, hereditary, transthyretin-related",
+            "transthyretin amyloidosis",
+            "TTR amyloid neuropathy",
+            "Transthyretin amyloid neuropathy",
+            "Transthyretin amyloid polyneuropathy"
+          ]
+        },
+        {
+          "relation": "hasRelatedSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasNarrowSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasBroadSynonym",
+          "terms": []
+        }
+      ]
+    }
+  }
+}

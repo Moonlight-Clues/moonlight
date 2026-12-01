@@ -1,0 +1,38 @@
+{
+  "data": {
+    "disease": {
+      "id": "MONDO_0100313",
+      "name": "focal segmental glomerulosclerosis",
+      "description": "A renal disorder characterized by sclerotic lesions in the glomeruli. Causes include drugs, viruses, and malignancies (lymphomas), or it may be idiopathic. It presents with asymptomatic proteinuria or nephritic syndrome and it may lead to renal failure.",
+      "synonyms": [
+        {
+          "relation": "hasExactSynonym",
+          "terms": [
+            "FGS (focal glomerular sclerosis)",
+            "FSGS",
+            "FSGS - focal segmental glomerulosclerosis",
+            "Focal and segmental glomerular sclerosis",
+            "Focal and segmental glomerulosclerosis",
+            "focal glomerulosclerosis",
+            "glomerulonephritis, focal sclerosing",
+            "glomerulosclerosis",
+            "glomerulosclerosis, focal",
+            "glomerulosclerosis, focal segmental"
+          ]
+        },
+        {
+          "relation": "hasRelatedSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasNarrowSynonym",
+          "terms": []
+        },
+        {
+          "relation": "hasBroadSynonym",
+          "terms": []
+        }
+      ]
+    }
+  }
+}

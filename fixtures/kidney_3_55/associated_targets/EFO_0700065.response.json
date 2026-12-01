@@ -1,0 +1,516 @@
+{
+  "data": {
+    "disease": {
+      "id": "EFO_0700065",
+      "therapeuticAreas": [
+        {
+          "id": "OTAR_0000018"
+        },
+        {
+          "id": "MONDO_0005071"
+        },
+        {
+          "id": "OTAR_0000020"
+        },
+        {
+          "id": "EFO_0000651"
+        }
+      ],
+      "associatedTargets": {
+        "count": 1134,
+        "rows": [
+          {
+            "score": 0.8981041255757628,
+            "datatypeScores": [
+              {
+                "id": "genetic_literature",
+                "score": 0.8613877077541443
+              },
+              {
+                "id": "clinical",
+                "score": 0.962956459485188
+              },
+              {
+                "id": "literature",
+                "score": 0.7736581562105783
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.9639855858659819
+              },
+              {
+                "id": "somatic_mutation",
+                "score": 0.57753425773104
+              }
+            ],
+            "target": {
+              "id": "ENSG00000118271",
+              "approvedSymbol": "TTR",
+              "approvedName": "transthyretin",
+              "functionDescriptions": [
+                "Thyroid hormone-binding protein. Probably transports thyroxine from the bloodstream to the brain. ."
+              ]
+            }
+          },
+          {
+            "score": 0.5501295584568601,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.01823792392834863
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7525333640164796
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.607930797611621
+              }
+            ],
+            "target": {
+              "id": "ENSG00000090382",
+              "approvedSymbol": "LYZ",
+              "approvedName": "lysozyme",
+              "functionDescriptions": [
+                "Lysozymes have primarily a bacteriolytic function; those in tissues and body fluids are associated with the monocyte-macrophage system and enhance the activity of immunoagents."
+              ]
+            }
+          },
+          {
+            "score": 0.5285200413753126,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.01823792392834863
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.7164891837802839
+              },
+              {
+                "id": "genetic_literature",
+                "score": 0.4875604996845201
+              }
+            ],
+            "target": {
+              "id": "ENSG00000166710",
+              "approvedSymbol": "B2M",
+              "approvedName": "beta-2-microglobulin",
+              "functionDescriptions": [
+                "Component of the class I major histocompatibility complex (MHC). Involved in the presentation of peptide antigens to the immune system. Exogenously applied M.tuberculosis EsxA or EsxA-EsxB (or EsxA expressed in host) binds B2M and decreases its export to the cell surface (total protein levels do not change), probably leading to defects in class I antigen presentation (PubMed:25356553). ."
+              ]
+            }
+          },
+          {
+            "score": 0.38315183970018696,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.446497695751077
+              },
+              {
+                "id": "clinical",
+                "score": 0.607930797611621
+              }
+            ],
+            "target": {
+              "id": "ENSG00000073756",
+              "approvedSymbol": "PTGS2",
+              "approvedName": "prostaglandin-endoperoxide synthase 2",
+              "functionDescriptions": [
+                "Dual cyclooxygenase and peroxidase in the biosynthesis pathway of prostanoids, a class of C20 oxylipins mainly derived from arachidonate ((5Z,8Z,11Z,14Z)-eicosatetraenoate, AA, C20:4(n-6)), with a particular role in the inflammatory response (PubMed:11939906, PubMed:16373578, PubMed:17519235, PubMed:19540099, PubMed:22942274, PubMed:26859324, PubMed:27226593, PubMed:7592599, PubMed:7947975, PubMed:9261177). The cyclooxygenase activity oxygenates AA to the hydroperoxy endoperoxide prostaglandin G2 (PGG2), and the peroxidase activity reduces PGG2 to the hydroxy endoperoxide prostaglandin H2 (PGH2), the precursor of all 2-series prostaglandins and thromboxanes (PubMed:16373578, PubMed:22942274, PubMed:26859324, PubMed:27226593, PubMed:7592599, PubMed:7947975, PubMed:9261177). This complex transformation is initiated by abstraction of hydrogen at carbon 13 (with S-stereochemistry), followed by insertion of molecular O2 to form the endoperoxide bridge between carbon 9 and 11 that defines prostaglandins. The insertion of a second molecule of O2 (bis-oxygenase activity) yields a hydroperoxy group in PGG2 that is then reduced to PGH2 by two electrons (PubMed:16373578, PubMed:22942274, PubMed:26859324, PubMed:27226593, PubMed:7592599, PubMed:7947975, PubMed:9261177). Similarly catalyzes successive cyclooxygenation and peroxidation of dihomo-gamma-linoleate (DGLA, C20:3(n-6)) and eicosapentaenoate (EPA, C20:5(n-3)) to PGH1 and PGH3, the precursors of 1- and 3-series prostaglandins respectively, though arachidonate (AA, C20:4(n-6)) remains the preferred substrate (PubMed:11939906, PubMed:17519235, PubMed:19540099). In an alternative pathway of prostanoid biosynthesis, converts 2-arachidonoyl lysophospholipids to prostanoid lysophospholipids, which are then hydrolyzed by intracellular phospholipases to release free prostanoids (PubMed:27642067). Metabolizes 2-arachidonoyl glycerol yielding the glyceryl ester of PGH2, a process that can contribute to pain response (PubMed:22942274). Generates lipid mediators from n-3 and n-6 polyunsaturated fatty acids (PUFAs) via a lipoxygenase-type mechanism. Oxygenates PUFAs to hydroperoxy compounds and then reduces them to corresponding alcohols (PubMed:11034610, PubMed:11192938, PubMed:9048568, PubMed:9261177). Plays a role in the generation of resolution phase interaction products (resolvins) during both sterile and infectious inflammation (PubMed:12391014). Metabolizes docosahexaenoate (DHA, C22:6(n-3)) to 17R-HDHA, a precursor of the D- series resolvins (RvDs) (PubMed:12391014). As a component of the biosynthetic pathway of E-series resolvins (RvEs), converts eicosapentaenoate (EPA, C20:5(n-3)) primarily to 18S-HEPE that is further metabolized by ALOX5 and LTA4H to generate 18S-RvE1 and 18S- RvE2 (PubMed:21206090). In vascular endothelial cells, converts docosapentaenoate (DPA, C22:5(n-3)) to 13R-HDPA, a precursor for 13- series resolvins (RvTs) shown to activate macrophage phagocytosis during bacterial infection (PubMed:26236990). In activated leukocytes, contributes to oxygenation of hydroxyeicosatetraenoates (HETE) to diHETES (5,15-diHETE and 5,11-diHETE) (PubMed:22068350, PubMed:26282205). Can also use linoleate (LA, (9Z,12Z)- octadecadienoate, C18:2(n-6)) as substrate and produce hydroxyoctadecadienoates (HODEs) in a regio- and stereospecific manner, being (9R)-HODE ((9R)-hydroxy-(10E,12Z)-octadecadienoate) and (13S)- HODE ((13S)-hydroxy-(9Z,11E)-octadecadienoate) its major products (By similarity) (PubMed:7642610). During neuroinflammation, plays a role in neuronal secretion of specialized preresolving mediators (SPMs) 15R- lipoxin A4 that regulates phagocytic microglia (By similarity). {ECO:0000250|UniProtKB:P79208, ECO:0000250|UniProtKB:Q05769, ECO:0000269|PubMed:11034610, ECO:0000269|PubMed:11192938, ECO:0000269|PubMed:11939906, ECO:0000269|PubMed:12391014, ECO:0000269|PubMed:16373578, ECO:0000269|PubMed:17519235, ECO:0000269|PubMed:21206090, ECO:0000269|PubMed:22068350, ECO:0000269|PubMed:22942274, ECO:0000269|PubMed:26236990, ECO:0000269|PubMed:26282205, ECO:0000269|PubMed:26859324, ECO:0000269|PubMed:27226593, ECO:0000269|PubMed:27642067, ECO:0000269|PubMed:7592599, ECO:0000269|PubMed:7642610, ECO:0000269|PubMed:7947975, ECO:0000269|PubMed:9048568, ECO:0000269|PubMed:9261177, ECO:0000303|PubMed:19540099}."
+              ]
+            }
+          },
+          {
+            "score": 0.37764963081174224,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.26548337931699495
+              },
+              {
+                "id": "clinical",
+                "score": 0.607930797611621
+              }
+            ],
+            "target": {
+              "id": "ENSG00000095303",
+              "approvedSymbol": "PTGS1",
+              "approvedName": "prostaglandin-endoperoxide synthase 1",
+              "functionDescriptions": [
+                "Dual cyclooxygenase and peroxidase that plays an important role in the biosynthesis pathway of prostanoids, a class of C20 oxylipins mainly derived from arachidonate ((5Z,8Z,11Z,14Z)- eicosatetraenoate, AA, C20:4(n-6)), with a particular role in the inflammatory response. The cyclooxygenase activity oxygenates AA to the hydroperoxy endoperoxide prostaglandin G2 (PGG2), and the peroxidase activity reduces PGG2 to the hydroxy endoperoxide prostaglandin H2 (PGH2), the precursor of all 2-series prostaglandins and thromboxanes. This complex transformation is initiated by abstraction of hydrogen at carbon 13 (with S-stereochemistry), followed by insertion of molecular O2 to form the endoperoxide bridge between carbon 9 and 11 that defines prostaglandins. The insertion of a second molecule of O2 (bis-oxygenase activity) yields a hydroperoxy group in PGG2 that is then reduced to PGH2 by two electrons (PubMed:7947975). Involved in the constitutive production of prostanoids in particular in the stomach and platelets. In gastric epithelial cells, it is a key step in the generation of prostaglandins, such as prostaglandin E2 (PGE2), which plays an important role in cytoprotection. In platelets, it is involved in the generation of thromboxane A2 (TXA2), which promotes platelet activation and aggregation, vasoconstriction and proliferation of vascular smooth muscle cells (Probable). Can also use linoleate (LA, (9Z,12Z)- octadecadienoate, C18:2(n-6)) as substrate and produce hydroxyoctadecadienoates (HODEs) in a regio- and stereospecific manner, being (9R)-HODE ((9R)-hydroxy-(10E,12Z)-octadecadienoate) and (13S)- HODE ((13S)-hydroxy-(9Z,11E)-octadecadienoate) its major products (By similarity). {ECO:0000250|UniProtKB:P05979, ECO:0000269|PubMed:7947975, ECO:0000305|PubMed:10966456, ECO:0000305|PubMed:24605250}."
+              ]
+            }
+          },
+          {
+            "score": 0.09239496367117545,
+            "datatypeScores": [
+              {
+                "id": "clinical",
+                "score": 0.15198269940290526
+              }
+            ],
+            "target": {
+              "id": "ENSG00000118113",
+              "approvedSymbol": "MMP8",
+              "approvedName": "matrix metallopeptidase 8",
+              "functionDescriptions": [
+                "Can degrade fibrillar type I, II, and III collagens."
+              ]
+            }
+          },
+          {
+            "score": 0.09239496367117545,
+            "datatypeScores": [
+              {
+                "id": "clinical",
+                "score": 0.15198269940290526
+              }
+            ],
+            "target": {
+              "id": "ENSG00000137745",
+              "approvedSymbol": "MMP13",
+              "approvedName": "matrix metallopeptidase 13",
+              "functionDescriptions": [
+                "Plays a role in the degradation of extracellular matrix proteins including fibrillar collagen, fibronectin, TNC and ACAN. Cleaves triple helical collagens, including type I, type II and type III collagen, but has the highest activity with soluble type II collagen. Can also degrade collagen type IV, type XIV and type X. May also function by activating or degrading key regulatory proteins, such as TGFB1 and CCN2. Plays a role in wound healing, tissue remodeling, cartilage degradation, bone development, bone mineralization and ossification. Required for normal embryonic bone development and ossification. Plays a role in the healing of bone fractures via endochondral ossification. Plays a role in wound healing, probably by a mechanism that involves proteolytic activation of TGFB1 and degradation of CCN2. Plays a role in keratinocyte migration during wound healing. May play a role in cell migration and in tumor cell invasion. {ECO:0000269|PubMed:16167086, ECO:0000269|PubMed:17623656, ECO:0000269|PubMed:19422229, ECO:0000269|PubMed:19615667, ECO:0000269|PubMed:20726512, ECO:0000269|PubMed:22689580, ECO:0000269|PubMed:23810497, ECO:0000269|PubMed:8207000, ECO:0000269|PubMed:8576151, ECO:0000269|PubMed:8603731, ECO:0000269|PubMed:8663255, ECO:0000269|PubMed:9065415}."
+              ]
+            }
+          },
+          {
+            "score": 0.09239496367117545,
+            "datatypeScores": [
+              {
+                "id": "clinical",
+                "score": 0.15198269940290526
+              }
+            ],
+            "target": {
+              "id": "ENSG00000196611",
+              "approvedSymbol": "MMP1",
+              "approvedName": "matrix metallopeptidase 1",
+              "functionDescriptions": [
+                "Cleaves collagens of types I, II, and III at one site in the helical domain. Also cleaves collagens of types VII and X (PubMed:1645757, PubMed:2153297, PubMed:2557822). In case of HIV infection, interacts and cleaves the secreted viral Tat protein, leading to a decrease in neuronal Tat's mediated neurotoxicity (PubMed:16807369). {ECO:0000269|PubMed:1645757, ECO:0000269|PubMed:16807369, ECO:0000269|PubMed:2153297, ECO:0000269|PubMed:2557822}."
+              ]
+            }
+          },
+          {
+            "score": 0.09239496367117545,
+            "datatypeScores": [
+              {
+                "id": "clinical",
+                "score": 0.15198269940290526
+              }
+            ],
+            "target": {
+              "id": "ENSG00000137673",
+              "approvedSymbol": "MMP7",
+              "approvedName": "matrix metallopeptidase 7",
+              "functionDescriptions": [
+                "Degrades casein, gelatins of types I, III, IV, and V, and fibronectin. Activates procollagenase. ."
+              ]
+            }
+          },
+          {
+            "score": 0.07539786148951903,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.5161689510047379
+              },
+              {
+                "id": "animal_model",
+                "score": 0.4157993351164483
+              }
+            ],
+            "target": {
+              "id": "ENSG00000277586",
+              "approvedSymbol": "NEFL",
+              "approvedName": "neurofilament light chain",
+              "functionDescriptions": [
+                "Neurofilaments usually contain three intermediate filament proteins: NEFL, NEFM, and NEFH which are involved in the maintenance of neuronal caliber. May additionally cooperate with the neuronal intermediate filament proteins PRPH and INA to form neuronal filamentous networks (By similarity). ."
+              ]
+            }
+          },
+          {
+            "score": 0.07459041343205584,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.6134778310713928
+              }
+            ],
+            "target": {
+              "id": "ENSG00000114854",
+              "approvedSymbol": "TNNC1",
+              "approvedName": "troponin C1, slow skeletal and cardiac type",
+              "functionDescriptions": [
+                "Troponin is the central regulatory protein of striated muscle contraction. Tn consists of three components: Tn-I which is the inhibitor of actomyosin ATPase, Tn-T which contains the binding site for tropomyosin and Tn-C. The binding of calcium to Tn-C abolishes the inhibitory action of Tn on actin filaments."
+              ]
+            }
+          },
+          {
+            "score": 0.07457937805632146,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.6133870692957292
+              }
+            ],
+            "target": {
+              "id": "ENSG00000135547",
+              "approvedSymbol": "HEY2",
+              "approvedName": "hes related family bHLH transcription factor with YRPW motif 2",
+              "functionDescriptions": [
+                "Downstream effector of Notch signaling which may be required for cardiovascular development. Transcriptional repressor which binds preferentially to the canonical E box sequence 5'-CACGTG-3'. Represses transcription by the cardiac transcriptional activators GATA4 and GATA6. {ECO:0000269|PubMed:10692439, ECO:0000269|PubMed:11095750, ECO:0000269|PubMed:15485867, ECO:0000269|PubMed:16293227}."
+              ]
+            }
+          },
+          {
+            "score": 0.07391597093694036,
+            "datatypeScores": [
+              {
+                "id": "clinical",
+                "score": 0.12158615952232422
+              }
+            ],
+            "target": {
+              "id": "ENSG00000012504",
+              "approvedSymbol": "NR1H4",
+              "approvedName": "nuclear receptor subfamily 1 group H member 4",
+              "functionDescriptions": [
+                "Ligand-activated transcription factor. Receptor for bile acids (BAs) such as chenodeoxycholic acid (CDCA), lithocholic acid, deoxycholic acid (DCA) and allocholic acid (ACA). Plays a essential role in BA homeostasis through the regulation of genes involved in BA synthesis, conjugation and enterohepatic circulation. Also regulates lipid and glucose homeostasis and is involved innate immune response (PubMed:10334992, PubMed:10334993, PubMed:21383957, PubMed:22820415). The FXR-RXR heterodimer binds predominantly to farnesoid X receptor response elements (FXREs) containing two inverted repeats of the consensus sequence 5'-AGGTCA-3' in which the monomers are spaced by 1 nucleotide (IR-1) but also to tandem repeat DR1 sites with lower affinity, and can be activated by either FXR or RXR-specific ligands. It is proposed that monomeric nuclear receptors such as NR5A2/LRH-1 bound to coregulatory nuclear responsive element (NRE) halfsites located in close proximity to FXREs modulate transcriptional activity (By similarity). In the liver activates transcription of the corepressor NR0B2 thereby indirectly inhibiting CYP7A1 and CYP8B1 (involved in BA synthesis) implicating at least in part histone demethylase KDM1A resulting in epigenomic repression, and SLC10A1/NTCP (involved in hepatic uptake of conjugated BAs). Activates transcription of the repressor MAFG (involved in regulation of BA synthesis) (By similarity). Activates transcription of SLC27A5/BACS and BAAT (involved in BA conjugation), ABCB11/BSEP (involved in bile salt export) by directly recruiting histone methyltransferase CARM1, and ABCC2/MRP2 (involved in secretion of conjugated BAs) and ABCB4 (involved in secretion of phosphatidylcholine in the small intestine) (PubMed:12754200, PubMed:15471871, PubMed:17895379). Activates transcription of SLC27A5/BACS and BAAT (involved in BA conjugation), ABCB11/BSEP (involved in bile salt export) by directly recruiting histone methyltransferase CARM1, and ABCC2/MRP2 (involved in secretion of conjugated BAs) and ABCB4 (involved in secretion of phosphatidylcholine in the small intestine) (PubMed:10514450, PubMed:15239098, PubMed:16269519). In the intestine activates FGF19 expression and secretion leading to hepatic CYP7A1 repression (PubMed:12815072, PubMed:19085950). The function also involves the coordinated induction of hepatic KLB/beta-klotho expression (By similarity). Regulates transcription of liver UGT2B4 and SULT2A1 involved in BA detoxification; binding to the UGT2B4 promoter seems to imply a monomeric transactivation independent of RXRA (PubMed:12806625, PubMed:16946559). Modulates lipid homeostasis by activating liver NR0B2/SHP-mediated repression of SREBF1 (involved in de novo lipogenesis), expression of PLTP (involved in HDL formation), SCARB1 (involved in HDL hepatic uptake), APOE, APOC1, APOC4, PPARA (involved in beta-oxidation of fatty acids), VLDLR and SDC1 (involved in the hepatic uptake of LDL and IDL remnants), and inhibiting expression of MTTP (involved in VLDL assembly (PubMed:12554753, PubMed:12660231, PubMed:15337761). Increases expression of APOC2 (promoting lipoprotein lipase activity implicated in triglyceride clearance) (PubMed:11579204). Transrepresses APOA1 involving a monomeric competition with NR2A1 for binding to a DR1 element (PubMed:11927623, PubMed:21804189). Also reduces triglyceride clearance by inhibiting expression of ANGPTL3 and APOC3 (both involved in inhibition of lipoprotein lipase) (PubMed:12891557). Involved in glucose homeostasis by modulating hepatic gluconeogenesis through activation of NR0B2/SHP- mediated repression of respective genes. Modulates glycogen synthesis (inducing phosphorylation of glycogen synthase kinase-3) (By similarity). Modulates glucose-stimulated insulin secretion and is involved in insulin resistance (PubMed:20447400). Involved in intestinal innate immunity. Plays a role in protecting the distal small intestine against bacterial overgrowth and preservation of the epithelial barrier (By similarity). Down-regulates inflammatory cytokine expression in several types of immune cells including macrophages and mononuclear cells (PubMed:21242261). Mediates trans- repression of TLR4-induced cytokine expression; the function seems to require its sumoylation and prevents N-CoR nuclear receptor corepressor clearance from target genes such as IL1B and NOS2 (PubMed:19864602). Involved in the TLR9-mediated protective mechanism in intestinal inflammation. Plays an anti-inflammatory role in liver inflammation; proposed to inhibit pro-inflammatory (but not antiapoptotic) NF-kappa-B signaling) (By similarity). {ECO:0000250|UniProtKB:Q60641, ECO:0000250|UniProtKB:Q62735, ECO:0000269|PubMed:10334992, ECO:0000269|PubMed:10334993, ECO:0000269|PubMed:10514450, ECO:0000269|PubMed:11579204, ECO:0000269|PubMed:11927623, ECO:0000269|PubMed:12554753, ECO:0000269|PubMed:12660231, ECO:0000269|PubMed:12718892, ECO:0000269|PubMed:12754200, ECO:0000269|PubMed:12806625, ECO:0000269|PubMed:12815072, ECO:0000269|PubMed:12891557, ECO:0000269|PubMed:14684751, ECO:0000269|PubMed:15239098, ECO:0000269|PubMed:15337761, ECO:0000269|PubMed:15471871, ECO:0000269|PubMed:16269519, ECO:0000269|PubMed:16946559, ECO:0000269|PubMed:17895379, ECO:0000269|PubMed:18621523, ECO:0000269|PubMed:19085950, ECO:0000269|PubMed:19410460, ECO:0000269|PubMed:19586769, ECO:0000269|PubMed:19864602, ECO:0000269|PubMed:20447400, ECO:0000269|PubMed:21242261, ECO:0000269|PubMed:21804189, ECO:0000269|PubMed:23928191, ECO:0000305|PubMed:21383957, ECO:0000305|PubMed:22820415}.",
+                "[Isoform 1]: Promotes transcriptional activation of target genes NR0B2/SHP (inducible by unconjugated CDCA), SLC51B/OSTB (inducible by unconjugated CDCA and DCA) and FABP6/IBAP; low activity for ABCB11/BSEP (inducible by unconjugated CDCA, DCA and ACA); not inducible by taurine- and glycine-amidated CDCA. .",
+                "[Isoform 2]: Promotes transcriptional activation of target genes ABCB11/BSEP (inducible by unconjugated CDCA, DCA and ACA), NR0B2/SHP (inducible by unconjugated CDCA DCA and ACA), SLC51B/OSTB (inducible by unconjugated CDCA and DCA) and FABP6/IBAP; not inducible by taurine- and glycine-amidated CDCA. .",
+                "[Isoform 3]: Promotes transcriptional activation of target genes NR0B2/SHP (inducible by unconjugated CDCA), SLC51B/OSTB (inducible by unconjugated CDCA and DCA) and IBAP; low activity for ABCB11/BSEP (inducible by unconjugated CDCA, DCA and ACA); not inducible by taurine- and glycine-amidated CDCA. .",
+                "[Isoform 4]: Promotes transcriptional activation of target genes ABCB11/BSEP (inducible by unconjugated CDCA, ACA and DCA), NR0B2/SHP (inducible by unconjugated CDCA, ACA and DCA), SLC51B/OSTB (inducible by unconjugated CDCA and DCA) and FABP6/IBAP; most efficient isoform compared to isoforms 1 to 3; not inducible by taurine- and glycine-amidated CDCA. {ECO:0000269|PubMed:23928191, ECO:0000269|PubMed:26888176}."
+              ]
+            }
+          },
+          {
+            "score": 0.07368082265244989,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.06079307976116211
+              },
+              {
+                "id": "animal_model",
+                "score": 0.5907985223090896
+              }
+            ],
+            "target": {
+              "id": "ENSG00000109099",
+              "approvedSymbol": "PMP22",
+              "approvedName": "peripheral myelin protein 22",
+              "functionDescriptions": [
+                "Might be involved in growth regulation, and in myelinization in the peripheral nervous system."
+              ]
+            }
+          },
+          {
+            "score": 0.07331240246240994,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.04002211084276505
+              },
+              {
+                "id": "animal_model",
+                "score": 0.5929611483520492
+              }
+            ],
+            "target": {
+              "id": "ENSG00000175084",
+              "approvedSymbol": "DES",
+              "approvedName": "desmin",
+              "functionDescriptions": [
+                "Muscle-specific type III intermediate filament essential for proper muscular structure and function. Plays a crucial role in maintaining the structure of sarcomeres, inter-connecting the Z-disks and forming the myofibrils, linking them not only to the sarcolemmal cytoskeleton, but also to the nucleus and mitochondria, thus providing strength for the muscle fiber during activity (PubMed:25358400). In adult striated muscle they form a fibrous network connecting myofibrils to each other and to the plasma membrane from the periphery of the Z- line structures (PubMed:24200904, PubMed:25394388, PubMed:26724190). May act as a sarcomeric microtubule-anchoring protein: specifically associates with detyrosinated tubulin-alpha chains, leading to buckled microtubules and mechanical resistance to contraction. Required for nuclear membrane integrity, via anchoring at the cell tip and nuclear envelope, resulting in maintenance of microtubule-derived intracellular mechanical forces (By similarity). Contributes to the transcriptional regulation of the NKX2-5 gene in cardiac progenitor cells during a short period of cardiomyogenesis and in cardiac side population stem cells in the adult. Plays a role in maintaining an optimal conformation of nebulette (NEB) on heart muscle sarcomeres to bind and recruit cardiac alpha-actin (By similarity). {ECO:0000250|UniProtKB:P31001, ECO:0000269|PubMed:24200904, ECO:0000269|PubMed:25394388, ECO:0000269|PubMed:26724190, ECO:0000303|PubMed:25358400}."
+              ]
+            }
+          },
+          {
+            "score": 0.07329600556021433,
+            "datatypeScores": [
+              {
+                "id": "literature",
+                "score": 0.030396539880581056
+              },
+              {
+                "id": "animal_model",
+                "score": 0.5842561545071645
+              },
+              {
+                "id": "genetic_association",
+                "score": 0.012158615952232422
+              }
+            ],
+            "target": {
+              "id": "ENSG00000134571",
+              "approvedSymbol": "MYBPC3",
+              "approvedName": "myosin binding protein C3",
+              "functionDescriptions": [
+                "Thick filament-associated protein located in the crossbridge region of vertebrate striated muscle a bands. In vitro it binds MHC, F- actin and native thin filaments, and modifies the activity of actin- activated myosin ATPase. It may modulate muscle contraction or may play a more structural role."
+              ]
+            }
+          },
+          {
+            "score": 0.07040719441191916,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.5790724428547461
+              }
+            ],
+            "target": {
+              "id": "ENSG00000183072",
+              "approvedSymbol": "NKX2-5",
+              "approvedName": "NK2 homeobox 5",
+              "functionDescriptions": [
+                "Transcription factor required for the development of the heart and the spleen (PubMed:22560297). During heart development, acts as a transcriptional activator of NPPA/ANF in cooperation with GATA4 (By similarity). May cooperate with TBX2 to negatively modulate expression of NPPA/ANF in the atrioventricular canal (By similarity). Binds to the core DNA motif of NPPA promoter (PubMed:22849347, PubMed:26926761). Together with PBX1, required for spleen development through a mechanism that involves CDKN2B repression (PubMed:22560297). Positively regulates transcription of genes such as COL3A1 and MMP2, resulting in increased pulmonary endothelial fibrosis in response to hypoxia (PubMed:29899023). {ECO:0000250|UniProtKB:P42582, ECO:0000269|PubMed:22560297, ECO:0000269|PubMed:22849347, ECO:0000269|PubMed:26926761, ECO:0000269|PubMed:29899023}."
+              ]
+            }
+          },
+          {
+            "score": 0.07022461151588921,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.5775707678553281
+              }
+            ],
+            "target": {
+              "id": "ENSG00000160789",
+              "approvedSymbol": "LMNA",
+              "approvedName": "lamin A/C",
+              "functionDescriptions": [
+                "[Lamin-A/C]: Lamins are intermediate filament proteins that assemble into a filamentous meshwork, and which constitute the major components of the nuclear lamina, a fibrous layer on the nucleoplasmic side of the inner nuclear membrane (PubMed:10080180, PubMed:10580070, PubMed:10587585, PubMed:10814726, PubMed:11799477, PubMed:12075506, PubMed:12927431, PubMed:15317753, PubMed:18551513, PubMed:18611980, PubMed:2188730, PubMed:22431096, PubMed:2344612, PubMed:23666920, PubMed:24741066, PubMed:31434876, PubMed:31548606, PubMed:37788673, PubMed:37832547). Lamins provide a framework for the nuclear envelope, bridging the nuclear envelope and chromatin, thereby playing an important role in nuclear assembly, chromatin organization, nuclear membrane and telomere dynamics (PubMed:10080180, PubMed:10580070, PubMed:10587585, PubMed:10814726, PubMed:11799477, PubMed:12075506, PubMed:12927431, PubMed:15317753, PubMed:18551513, PubMed:18611980, PubMed:22431096, PubMed:23666920, PubMed:24741066, PubMed:31548606, PubMed:37788673, PubMed:37832547). Lamin A and C also regulate matrix stiffness by conferring nuclear mechanical properties (PubMed:23990565, PubMed:25127216). The structural integrity of the lamina is strictly controlled by the cell cycle, as seen by the disintegration and formation of the nuclear envelope in prophase and telophase, respectively (PubMed:2188730, PubMed:2344612). Lamin A and C are present in equal amounts in the lamina of mammals (PubMed:10080180, PubMed:10580070, PubMed:10587585, PubMed:10814726, PubMed:11799477, PubMed:12075506, PubMed:12927431, PubMed:15317753, PubMed:18551513, PubMed:18611980, PubMed:22431096, PubMed:23666920, PubMed:31548606). Also involved in DNA repair: recruited by DNA repair proteins XRCC4 and IFFO1 to the DNA double-strand breaks (DSBs) to prevent chromosome translocation by immobilizing broken DNA ends (PubMed:31548606). Required for normal development of peripheral nervous system and skeletal muscle and for muscle satellite cell proliferation (PubMed:10080180, PubMed:10814726, PubMed:11799477, PubMed:18551513, PubMed:22431096). Required for osteoblastogenesis and bone formation (PubMed:12075506, PubMed:15317753, PubMed:18611980). Also prevents fat infiltration of muscle and bone marrow, helping to maintain the volume and strength of skeletal muscle and bone (PubMed:10587585). Required for cardiac homeostasis (PubMed:10580070, PubMed:12927431, PubMed:18611980, PubMed:23666920). {ECO:0000269|PubMed:10080180, ECO:0000269|PubMed:10580070, ECO:0000269|PubMed:10587585, ECO:0000269|PubMed:10814726, ECO:0000269|PubMed:11799477, ECO:0000269|PubMed:12075506, ECO:0000269|PubMed:12927431, ECO:0000269|PubMed:15317753, ECO:0000269|PubMed:18551513, ECO:0000269|PubMed:18611980, ECO:0000269|PubMed:2188730, ECO:0000269|PubMed:22431096, ECO:0000269|PubMed:2344612, ECO:0000269|PubMed:23666920, ECO:0000269|PubMed:23990565, ECO:0000269|PubMed:24741066, ECO:0000269|PubMed:25127216, ECO:0000269|PubMed:31434876, ECO:0000269|PubMed:31548606, ECO:0000269|PubMed:37788673, ECO:0000269|PubMed:37832547}.",
+                "[Prelamin-A/C]: Prelamin-A/C can accelerate smooth muscle cell senescence (PubMed:20458013). It acts to disrupt mitosis and induce DNA damage in vascular smooth muscle cells (VSMCs), leading to mitotic failure, genomic instability, and premature senescence (PubMed:20458013). ."
+              ]
+            }
+          },
+          {
+            "score": 0.07003629614628064,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.5760219454371482
+              }
+            ],
+            "target": {
+              "id": "ENSG00000186350",
+              "approvedSymbol": "RXRA",
+              "approvedName": "retinoid X receptor alpha",
+              "functionDescriptions": [
+                "Receptor for retinoic acid that acts as a transcription factor (PubMed:10874028, PubMed:11162439, PubMed:11915042, PubMed:37478846). Forms homo- or heterodimers with retinoic acid receptors (RARs) and binds to target response elements in response to their ligands, all-trans or 9-cis retinoic acid, to regulate gene expression in various biological processes (PubMed:10195690, PubMed:11162439, PubMed:11915042, PubMed:16107141, PubMed:17761950, PubMed:18800767, PubMed:19167885, PubMed:28167758, PubMed:37478846). The RAR/RXR heterodimers bind to the retinoic acid response elements (RARE) composed of tandem 5'-AGGTCA-3' sites known as DR1-DR5 to regulate transcription (PubMed:10195690, PubMed:11162439, PubMed:11915042, PubMed:17761950, PubMed:28167758). The high affinity ligand for retinoid X receptors (RXRs) is 9-cis retinoic acid (PubMed:1310260). In the absence of ligand, the RXR-RAR heterodimers associate with a multiprotein complex containing transcription corepressors that induce histone deacetylation, chromatin condensation and transcriptional suppression (PubMed:20215566). On ligand binding, the corepressors dissociate from the receptors and coactivators are recruited leading to transcriptional activation (PubMed:20215566, PubMed:37478846, PubMed:9267036). Serves as a common heterodimeric partner for a number of nuclear receptors, such as RARA, RARB and PPARA (PubMed:10195690, PubMed:11915042, PubMed:28167758, PubMed:29021580). The RXRA/RARB heterodimer can act as a transcriptional repressor or transcriptional activator, depending on the RARE DNA element context (PubMed:29021580). The RXRA/PPARA heterodimer is required for PPARA transcriptional activity on fatty acid oxidation genes such as ACOX1 and the P450 system genes (PubMed:10195690). Together with RARA, positively regulates microRNA-10a expression, thereby inhibiting the GATA6/VCAM1 signaling response to pulsatile shear stress in vascular endothelial cells (PubMed:28167758). Acts as an enhancer of RARA binding to RARE DNA element (PubMed:28167758). May facilitate the nuclear import of heterodimerization partners such as VDR and NR4A1 (PubMed:12145331, PubMed:15509776). Promotes myelin debris phagocytosis and remyelination by macrophages (PubMed:26463675). Plays a role in the attenuation of the innate immune system in response to viral infections, possibly by negatively regulating the transcription of antiviral genes such as type I IFN genes (PubMed:25417649). Involved in the regulation of calcium signaling by repressing ITPR2 gene expression, thereby controlling cellular senescence (PubMed:30216632). {ECO:0000269|PubMed:10195690, ECO:0000269|PubMed:10874028, ECO:0000269|PubMed:11162439, ECO:0000269|PubMed:11915042, ECO:0000269|PubMed:12145331, ECO:0000269|PubMed:1310260, ECO:0000269|PubMed:15509776, ECO:0000269|PubMed:16107141, ECO:0000269|PubMed:17761950, ECO:0000269|PubMed:18800767, ECO:0000269|PubMed:19167885, ECO:0000269|PubMed:20215566, ECO:0000269|PubMed:25417649, ECO:0000269|PubMed:26463675, ECO:0000269|PubMed:28167758, ECO:0000269|PubMed:29021580, ECO:0000269|PubMed:30216632, ECO:0000269|PubMed:37478846, ECO:0000269|PubMed:9267036}."
+              ]
+            }
+          },
+          {
+            "score": 0.06886382207452883,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.5663787913449545
+              }
+            ],
+            "target": {
+              "id": "ENSG00000185652",
+              "approvedSymbol": "NTF3",
+              "approvedName": "neurotrophin 3",
+              "functionDescriptions": [
+                "Seems to promote the survival of visceral and proprioceptive sensory neurons."
+              ]
+            }
+          },
+          {
+            "score": 0.06883069375468538,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.5661063234919226
+              }
+            ],
+            "target": {
+              "id": "ENSG00000183873",
+              "approvedSymbol": "SCN5A",
+              "approvedName": "sodium voltage-gated channel alpha subunit 5",
+              "functionDescriptions": [
+                "Pore-forming subunit of Nav1.5, a voltage-gated sodium (Nav) channel that directly mediates the depolarizing phase of action potentials in excitable membranes (PubMed:33712541, PubMed:40768348). Navs, also called VGSCs (voltage-gated sodium channels) or VDSCs (voltage-dependent sodium channels), operate by switching between closed and open conformations depending on the voltage difference across the membrane. In the open conformation they allow Na(+) ions to selectively pass through the pore, along their electrochemical gradient (PubMed:33712541, PubMed:40768348). The influx of Na(+) ions provokes membrane depolarization, initiating the propagation of electrical signals throughout cells and tissues (PubMed:1309946, PubMed:21447824, PubMed:23085483, PubMed:23420830, PubMed:25370050, PubMed:26279430, PubMed:26392562, PubMed:26776555). Nav1.5 is the predominant sodium channel expressed in myocardial cells and it is responsible for the initial upstroke of the action potential in cardiac myocytes, thereby initiating the heartbeat (PubMed:11234013, PubMed:11804990, PubMed:12569159, PubMed:1309946). Required for normal electrical conduction including formation of the infranodal ventricular conduction system and normal action potential configuration, as a result of its interaction with XIRP2 (By similarity). {ECO:0000250|UniProtKB:Q9JJV9, ECO:0000269|PubMed:11234013, ECO:0000269|PubMed:11804990, ECO:0000269|PubMed:12569159, ECO:0000269|PubMed:1309946, ECO:0000269|PubMed:19074138, ECO:0000269|PubMed:21447824, ECO:0000269|PubMed:23085483, ECO:0000269|PubMed:23420830, ECO:0000269|PubMed:24167619, ECO:0000269|PubMed:25370050, ECO:0000269|PubMed:26279430, ECO:0000269|PubMed:26392562, ECO:0000269|PubMed:26776555, ECO:0000269|PubMed:33712541, ECO:0000269|PubMed:40768348}."
+              ]
+            }
+          },
+          {
+            "score": 0.06880749754071609,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.5659155434388277
+              }
+            ],
+            "target": {
+              "id": "ENSG00000203867",
+              "approvedSymbol": "RBM20",
+              "approvedName": "RNA binding motif protein 20",
+              "functionDescriptions": [
+                "RNA-binding protein that acts as a regulator of mRNA splicing of a subset of genes encoding key structural proteins involved in cardiac development, such as TTN (Titin), CACNA1C, CAMK2D or PDLIM5/ENH (PubMed:22466703, PubMed:24960161, PubMed:26604136, PubMed:27496873, PubMed:27531932, PubMed:29895960, PubMed:30948719, PubMed:32840935, PubMed:34732726, PubMed:35427468). Acts as a repressor of mRNA splicing: specifically binds the 5'UCUU-3' motif that is predominantly found within intronic sequences of pre-mRNAs, leading to the exclusion of specific exons in target transcripts (PubMed:24960161, PubMed:30948719, PubMed:34732726). RBM20-mediated exon skipping is hormone-dependent and is essential for TTN isoform transition in both cardiac and skeletal muscles (PubMed:27531932, PubMed:30948719). RBM20- mediated exon skipping of TTN provides substrates for the formation of circular RNA (circRNAs) from the TTN transcripts (PubMed:27531932, PubMed:34732726). Together with RBM24, promotes the expression of short isoforms of PDLIM5/ENH in cardiomyocytes (By similarity). {ECO:0000250|UniProtKB:E9PT37, ECO:0000269|PubMed:22466703, ECO:0000269|PubMed:24960161, ECO:0000269|PubMed:26604136, ECO:0000269|PubMed:27496873, ECO:0000269|PubMed:27531932, ECO:0000269|PubMed:29895960, ECO:0000269|PubMed:30948719, ECO:0000269|PubMed:32840935, ECO:0000269|PubMed:34732726, ECO:0000269|PubMed:35427468}."
+              ]
+            }
+          },
+          {
+            "score": 0.06827643692131644,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.5615477714696656
+              }
+            ],
+            "target": {
+              "id": "ENSG00000169676",
+              "approvedSymbol": "DRD5",
+              "approvedName": "dopamine receptor D5",
+              "functionDescriptions": [
+                "G protein-coupled receptor for dopamine, a catecholamine neurotransmitter hormone that functions as the brain's 'reward chemical', driving motivation, reinforcement learning and pleasure (PubMed:11500503, PubMed:1826762, PubMed:1834671, PubMed:37221270). Dopamine binding causes a conformation change that triggers signaling via guanine nucleotide-binding proteins (G proteins) and modulates the activity of downstream effectors, such as adenylate cyclase (PubMed:11500503, PubMed:1826762, PubMed:1834671, PubMed:37221270). Dopamine receptors can be classified in two categories: (1) DRD5 (together with DRD1) is a D1-type receptor and is coupled to G(s) G proteins, mediating activation of adenylate cyclase activity, while D2- type receptors (DRD2, DRD3 and DRD4) are coupled to G(i)/G(o) G proteins and promote inhibition of adenylate cyclase activity (PubMed:11500503, PubMed:1826762, PubMed:1834671, PubMed:37221270). D1- and D2-type dopamine receptors have antagonistic effects, particularly in the brain's striatum, where they govern voluntary movement and reward: D1-type receptors generally stimulate neural activity and promotes action, while D2-type receptors tend to inhibit neural activity and suppress movement (PubMed:11500503, PubMed:1826762, PubMed:1834671, PubMed:37221270). DRD5 acts as a key regulator of blood pressure: negatively regulates the renin-angiotensin system (RAS), thereby reducing renal sodium absorption by the kidney (By similarity). {ECO:0000250|UniProtKB:Q8BLD9, ECO:0000269|PubMed:11500503, ECO:0000269|PubMed:1826762, ECO:0000269|PubMed:1834671, ECO:0000269|PubMed:37221270}."
+              ]
+            }
+          },
+          {
+            "score": 0.06801722844990107,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.5594158802047905
+              }
+            ],
+            "target": {
+              "id": "ENSG00000104881",
+              "approvedSymbol": "PPP1R13L",
+              "approvedName": "protein phosphatase 1 regulatory subunit 13 like",
+              "functionDescriptions": [
+                "Regulator that plays a central role in regulation of apoptosis and transcription via its interaction with NF-kappa-B and p53/TP53 proteins. Blocks transcription of HIV-1 virus by inhibiting the action of both NF-kappa-B and SP1. Also inhibits p53/TP53 function, possibly by preventing the association between p53/TP53 and ASPP1 or ASPP2, and therefore suppressing the subsequent activation of apoptosis (PubMed:12524540). Is involved in NF-kappa-B dependent negative regulation of inflammatory response (PubMed:28069640). {ECO:0000269|PubMed:10336463, ECO:0000269|PubMed:12134007, ECO:0000269|PubMed:12524540, ECO:0000269|PubMed:15489900, ECO:0000269|PubMed:28069640}."
+              ]
+            }
+          },
+          {
+            "score": 0.06776273177699016,
+            "datatypeScores": [
+              {
+                "id": "animal_model",
+                "score": 0.557322741693707
+              }
+            ],
+            "target": {
+              "id": "ENSG00000147160",
+              "approvedSymbol": "AWAT2",
+              "approvedName": "acyl-CoA wax alcohol acyltransferase 2",
+              "functionDescriptions": [
+                "Acyltransferase that catalyzes the formation of ester bonds between fatty alcohols and fatty acyl-CoAs to form wax monoesters (PubMed:15220349, PubMed:15671038, PubMed:16106050, PubMed:28420705). Shows a preference for medium chain acyl-CoAs from C12 to C16 in length and fatty alcohols shorter than C20, as the acyl donors and acceptors, respectively (PubMed:15220349, PubMed:15671038). Also possesses acyl- CoA retinol acyltransferase (ARAT) activity that preferentially esterifies 11-cis-retinol, a chromophore precursor of bleached opsin pigments in cone cells (PubMed:16106050, PubMed:24799687). Shows higher catalytic efficiency toward 11-cis-retinol versus 9-cis-retinol, 13- cis-retinol, and all-trans-retinol substrates (PubMed:24799687). {ECO:0000269|PubMed:15220349, ECO:0000269|PubMed:15671038, ECO:0000269|PubMed:16106050, ECO:0000269|PubMed:24799687, ECO:0000269|PubMed:28420705}."
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
