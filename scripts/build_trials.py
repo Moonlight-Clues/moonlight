@@ -231,6 +231,10 @@ def disease_links_from_reports(rows: Iterable[dict]) -> List[Tuple[str, str]]:
 LINK_OPEN_TARGETS = "open_targets"
 LINK_REGISTER_CONDITION = "register_condition"
 LINK_KINDS = (LINK_OPEN_TARGETS, LINK_REGISTER_CONDITION)
+# Kashish, 1 Dec 2026: study_diseases.linked_by is stored as this number (its
+# place in LINK_KINDS), because 0 and 1 take no bytes in SQLite. The file's
+# own link_kinds table says what each number means.
+LINK_CODES = {name: code for code, name in enumerate(LINK_KINDS)}
 
 
 NAME_RULE = "name-only, NFKD without combining marks, lower-cased, trimmed (ticket 3.61, 1 Dec 2026)"
@@ -720,7 +724,7 @@ def write_rows(out: pathlib.Path, ready: List[Tuple[str, Optional[str], Optional
             raise ValueError(f"unknown way of linking: {how!r}")
         if nct in stored and made.get((disease, nct)) != LINK_OPEN_TARGETS:
             made[(disease, nct)] = how
-    links = sorted((disease, nct, how) for (disease, nct), how in made.items())
+    links = sorted((disease, nct, LINK_CODES[how]) for (disease, nct), how in made.items())
     meta = {**meta, "zdict": zdict}
     meta.setdefault("countries_counts", None)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -743,7 +747,10 @@ def write_rows(out: pathlib.Path, ready: List[Tuple[str, Optional[str], Optional
         # The primary key is the index by disease_id: one look-up finds a
         # disease's trials, and no second copy of the pairs is stored.
         con.execute("CREATE TABLE study_diseases (disease_id TEXT NOT NULL, nct_id TEXT NOT NULL, "
-                    "linked_by TEXT NOT NULL, PRIMARY KEY (disease_id, nct_id)) WITHOUT ROWID")
+                    "linked_by INTEGER NOT NULL, PRIMARY KEY (disease_id, nct_id)) WITHOUT ROWID")
+        con.execute("CREATE TABLE link_kinds (code INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+        con.executemany("INSERT INTO link_kinds VALUES (?, ?)",
+                        [(code, name) for name, code in sorted(LINK_CODES.items(), key=lambda x: x[1])])
         con.execute(f"INSERT INTO meta ({', '.join(META_COLUMNS)}) VALUES "
                     f"({', '.join('?' * len(META_COLUMNS))})",
                     [meta[column] for column in META_COLUMNS])

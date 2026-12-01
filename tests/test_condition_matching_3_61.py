@@ -278,6 +278,10 @@ def _build(tmp_path, nct_ids, links, name="t.sqlite"):
     return out
 
 
+# Kashish, 1 Dec 2026: linked_by is stored as 0/1, because it is smaller.
+OT, REG = 0, 1
+
+
 def _rows(path):
     con = sqlite3.connect(str(path))
     try:
@@ -286,19 +290,32 @@ def _rows(path):
         con.close()
 
 
+def test_linked_by_is_stored_as_0_or_1_and_the_file_says_what_each_means(tmp_path):
+    out = _build(tmp_path, ["NCT00000001", "NCT00000002"],
+                 [("D1", "NCT00000001"), ("D1", "NCT00000002", "register_condition")])
+    con = sqlite3.connect(str(out))
+    try:
+        kinds = con.execute("SELECT code, name FROM link_kinds ORDER BY code").fetchall()
+        types = {r[0] for r in con.execute("SELECT typeof(linked_by) FROM study_diseases")}
+    finally:
+        con.close()
+    assert kinds == [(0, "open_targets"), (1, "register_condition")]
+    assert types == {"integer"}
+
+
 def test_the_file_records_how_each_link_was_made(tmp_path):
     ot = [("D1", "NCT00000001"), ("D1", "NCT00000002")]
     register = [("D1", "NCT00000003", "register_condition")]
     out = _build(tmp_path, ["NCT00000001", "NCT00000002", "NCT00000003"], ot + register)
-    assert _rows(out) == [("D1", "NCT00000001", "open_targets"),
-                          ("D1", "NCT00000002", "open_targets"),
-                          ("D1", "NCT00000003", "register_condition")]
+    assert _rows(out) == [("D1", "NCT00000001", OT),
+                          ("D1", "NCT00000002", OT),
+                          ("D1", "NCT00000003", REG)]
 
 
 def test_a_pair_found_both_ways_is_one_row_made_by_open_targets(tmp_path):
     links = [("D1", "NCT00000001", "register_condition"), ("D1", "NCT00000001")]
     out = _build(tmp_path, ["NCT00000001"], links)
-    assert _rows(out) == [("D1", "NCT00000001", "open_targets")]
+    assert _rows(out) == [("D1", "NCT00000001", OT)]
 
 
 def test_existing_open_targets_links_are_unchanged(tmp_path):
@@ -309,15 +326,15 @@ def test_existing_open_targets_links_are_unchanged(tmp_path):
     assert ot == [("D1", "NCT00000001"), ("D1", "NCT00000002"), ("D2", "NCT00000001")]
     widened = bt.all_links(ot, [("D1", "NCT00000003"), ("D2", "NCT00000002"), ("D1", "NCT00000001")])
     out = _build(tmp_path, ["NCT00000001", "NCT00000002", "NCT00000003"], widened)
-    kept_ot = [(d, n) for d, n, how in _rows(out) if how == "open_targets"]
+    kept_ot = [(d, n) for d, n, how in _rows(out) if how == OT]
     assert kept_ot == ot
-    assert [(d, n) for d, n, how in _rows(out) if how == "register_condition"] == [
+    assert [(d, n) for d, n, how in _rows(out) if how == REG] == [
         ("D1", "NCT00000003"), ("D2", "NCT00000002")]
 
 
 def test_links_given_as_plain_pairs_are_open_targets_links(tmp_path):
     out = _build(tmp_path, ["NCT00000001"], [("D1", "NCT00000001")])
-    assert _rows(out) == [("D1", "NCT00000001", "open_targets")]
+    assert _rows(out) == [("D1", "NCT00000001", OT)]
 
 
 def test_the_look_up_by_disease_still_uses_the_index(tmp_path):
@@ -362,7 +379,7 @@ def test_real_file_links_the_fragile_x_audit_trials_to_fragile_x():
     # The seven the audit found missing were linked by the register's condition name.
     for nct in ("NCT06081348", "NCT05301361", "NCT07654114", "NCT06740162",
                 "NCT05957549", "NCT06560242", "NCT06227780", "NCT03836300"):
-        assert rows[nct] == "register_condition", nct
+        assert rows[nct] == REG, nct
     assert PARTLY_ONLY not in rows
 
 
@@ -374,7 +391,7 @@ def test_real_file_keeps_every_open_targets_link_the_old_file_had_for_the_five_p
     try:
         for disease, old in saved["links"].items():
             now = {r[0] for r in con.execute(
-                "SELECT nct_id FROM study_diseases WHERE disease_id = ? AND linked_by = 'open_targets'",
+                "SELECT nct_id FROM study_diseases WHERE disease_id = ? AND linked_by = 0",
                 (disease,))}
             missing = set(old) - now
             # A study the registry no longer calls interventional is dropped by the
@@ -391,7 +408,7 @@ def test_real_file_has_the_column_and_only_the_two_kinds():
         kinds = {r[0] for r in con.execute("SELECT DISTINCT linked_by FROM study_diseases")}
     finally:
         con.close()
-    assert kinds == {"open_targets", "register_condition"}
+    assert kinds == {OT, REG}
 
 
 # --------------------------------------------------------- the whole build run
@@ -428,7 +445,7 @@ def test_main_adds_a_trial_open_targets_did_not_link_and_marks_how(tmp_path, mon
     assert bt.main(["--ot-parquet", "x.parquet", "--ot-diseases", "d.parquet", "--cache", str(cache),
                     "--offline", "--run-date", "2026-12-01", "--out", str(out)]) == 0
     rows_out = _rows(out)
-    assert (FXS, "NCT04280705", "register_condition") in rows_out
+    assert (FXS, "NCT04280705", REG) in rows_out
     # The four Open Targets trials keep exactly their Open Targets links.
     con = sqlite3.connect(str(out))
     stored = {r[0] for r in con.execute("SELECT nct_id FROM studies")}
@@ -436,7 +453,7 @@ def test_main_adds_a_trial_open_targets_did_not_link_and_marks_how(tmp_path, mon
     con.close()
     ot_pairs = [pair for pair in bt.disease_links_from_reports(only_ot) if pair[1] in stored]
     assert ot_pairs
-    assert [(d, n) for d, n, how in rows_out if how == "open_targets"] == ot_pairs
+    assert [(d, n) for d, n, how in rows_out if how == OT] == ot_pairs
     assert "NCT04280705" in stored
     assert counts["register_condition_trials_added"] == 1
     assert counts["register_condition_links_new"] == 1
