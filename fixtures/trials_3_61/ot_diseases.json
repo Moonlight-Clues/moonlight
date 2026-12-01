@@ -1,0 +1,46 @@
+{
+ "diseases": [
+  {
+   "exactSynonyms": [
+    "ataxia syndrome",
+    "cerebellar ataxias",
+    "spinocerebellar ataxia",
+    "spinocerebellar degeneration",
+    "Ataxia"
+   ],
+   "id": "MONDO_0000437",
+   "name": "cerebellar ataxia"
+  },
+  {
+   "exactSynonyms": [
+    "Meniere disease",
+    "Meniere's disease"
+   ],
+   "id": "MONDO_0007972",
+   "name": "Meniere disease"
+  },
+  {
+   "exactSynonyms": [
+    "FXTAS syndrome",
+    "Fragile X tremor/ataxia syndrome, X-linked dominant"
+   ],
+   "id": "MONDO_0010382",
+   "name": "fragile X-associated tremor/ataxia syndrome"
+  },
+  {
+   "exactSynonyms": [
+    "FRAXA syndrome",
+    "FXS",
+    "FraX syndrome",
+    "Fragile X syndrome, X-linked dominant",
+    "Martin-Bell syndrome",
+    "fragile X intellectual disability syndrome",
+    "fragile X syndrome",
+    "marker X syndrome"
+   ],
+   "id": "MONDO_0010383",
+   "name": "fragile X syndrome"
+  }
+ ],
+ "saved": "Open Targets 26.09 disease dataset: id, name, exactSynonyms"
+}
