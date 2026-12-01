@@ -1,0 +1,602 @@
+[
+ {
+  "n": "W40",
+  "key": "crumb-medicines",
+  "text": "Medicines"
+ },
+ {
+  "n": "W41",
+  "key": "toc",
+  "text": "On this page"
+ },
+ {
+  "n": "W42",
+  "key": "h-approved",
+  "text": "Where it is approved"
+ },
+ {
+  "n": "W43",
+  "key": "h-trials",
+  "text": "Trials"
+ },
+ {
+  "n": "W44",
+  "key": "h-acts-on",
+  "text": "Proteins it acts on"
+ },
+ {
+  "n": "W45",
+  "key": "h-warnings",
+  "text": "Warnings and withdrawals"
+ },
+ {
+  "n": "W46",
+  "key": "toc-clues",
+  "text": "New clues, folded"
+ },
+ {
+  "n": "W47",
+  "key": "kind-medicine",
+  "text": "Medicine"
+ },
+ {
+  "n": "W48",
+  "key": "med-what",
+  "text": "What it is: a {type} medicine, according to the database."
+ },
+ {
+  "n": "W49",
+  "key": "type-small-molecule",
+  "text": "Small molecule: made by chemistry, not grown in living cells."
+ },
+ {
+  "n": "W50",
+  "key": "how-we-know",
+  "text": "How we know: from the Open Targets Platform {release}, read {date}, and ClinicalTrials.gov, checked {date}. Each fact below names its source."
+ },
+ {
+  "n": "W51",
+  "key": "corrections-n",
+  "text": "Hand corrections on this page: {n}."
+ },
+ {
+  "n": "W52",
+  "key": "tile-approved-for",
+  "text": "diseases it is approved for"
+ },
+ {
+  "n": "W53",
+  "key": "tile-trials-for",
+  "text": "diseases it is in trials for"
+ },
+ {
+  "n": "W54",
+  "key": "tile-acts-on",
+  "text": "proteins it acts on"
+ },
+ {
+  "n": "W55",
+  "key": "tile-warnings",
+  "text": "warnings and withdrawals recorded"
+ },
+ {
+  "n": "W56",
+  "key": "approved-desc",
+  "text": "Approved in at least one country, according to the database. Nothing here says how well it works."
+ },
+ {
+  "n": "W57",
+  "key": "n-labels",
+  "text": "{n} labels"
+ },
+ {
+  "n": "W58",
+  "key": "no-year",
+  "text": "no year in the record"
+ },
+ {
+  "n": "W59",
+  "key": "record-dated",
+  "text": "record dated {year}"
+ },
+ {
+  "n": "W60",
+  "key": "combo-only",
+  "text": "only in combination pills ({n} records)"
+ },
+ {
+  "n": "W61",
+  "key": "combo-rule",
+  "text": "A combination pill's record does not count for one of its parts."
+ },
+ {
+  "n": "W62",
+  "key": "wider-of",
+  "text": "a wider group that holds {disease}"
+ },
+ {
+  "n": "W63",
+  "key": "n-label-one",
+  "text": "{n} label"
+ },
+ {
+  "n": "W64",
+  "key": "year-note",
+  "text": "A year is the date on that record. It can belong to a later form or strength, not the first approval."
+ },
+ {
+  "n": "W65",
+  "key": "trials-count",
+  "text": "In trials for {n} diseases, according to the database. Highest phase first, then most trials."
+ },
+ {
+  "n": "W66",
+  "key": "n-trials",
+  "text": "{n} trials"
+ },
+ {
+  "n": "W67",
+  "key": "show-all-diseases",
+  "text": "Show all {n} diseases"
+ },
+ {
+  "n": "W68",
+  "key": "acts-on-desc",
+  "text": "Medicines work by acting on proteins. Source: Open Targets."
+ },
+ {
+  "n": "W69",
+  "key": "machine",
+  "text": "A machine of {n} proteins. It counts once."
+ },
+ {
+  "n": "W70",
+  "key": "show-pieces",
+  "text": "Show the {n} proteins"
+ },
+ {
+  "n": "W71",
+  "key": "boxed",
+  "text": "The United States label has a boxed warning, the strongest kind of warning, according to the database."
+ },
+ {
+  "n": "W72",
+  "key": "harm-kinds",
+  "text": "Kinds of harm recorded:"
+ },
+ {
+  "n": "W73",
+  "key": "read-warning",
+  "text": "Read the warning on the official label"
+ },
+ {
+  "n": "W74",
+  "key": "no-withdrawal-alone",
+  "text": "No withdrawal of {name} on its own is recorded."
+ },
+ {
+  "n": "W75",
+  "key": "combo-withdrawn",
+  "text": "Combination pills with {name} recorded as withdrawn in the European Union ({n})"
+ },
+ {
+  "n": "W76",
+  "key": "clues-medicine",
+  "text": "New clues: diseases found through {name}'s proteins ({n})"
+ },
+ {
+  "n": "W77",
+  "key": "clues-medicine-desc",
+  "text": "Diseases linked to a protein this medicine acts on, with no approval or trial of it recorded for them. Connections worth reading about, never treatments."
+ },
+ {
+  "n": "W78",
+  "key": "crumb-proteins",
+  "text": "Proteins"
+ },
+ {
+  "n": "W79",
+  "key": "h-shape",
+  "text": "Its shape"
+ },
+ {
+  "n": "W80",
+  "key": "h-diseases-linked",
+  "text": "Diseases linked to it"
+ },
+ {
+  "n": "W81",
+  "key": "h-medicines-acting",
+  "text": "Medicines that act on it"
+ },
+ {
+  "n": "W82",
+  "key": "h-why",
+  "text": "Why this matters"
+ },
+ {
+  "n": "W83",
+  "key": "kind-protein",
+  "text": "Protein"
+ },
+ {
+  "n": "W84",
+  "key": "full-name",
+  "text": "Full name:"
+ },
+ {
+  "n": "W85",
+  "key": "class-kinase",
+  "text": "{symbol} is a kinase: a protein that puts a small chemical tag on other proteins, like flipping a switch."
+ },
+ {
+  "n": "W86",
+  "key": "shape-pdb",
+  "text": "The shape of {symbol}, from structure {id} in the Protein Data Bank."
+ },
+ {
+  "n": "W87",
+  "key": "shape-part",
+  "text": "A structure often shows only part of a protein."
+ },
+ {
+  "n": "W88",
+  "key": "credit-pdbe",
+  "text": "Picture: PDBe, EMBL-EBI."
+ },
+ {
+  "n": "W89",
+  "key": "see-3d",
+  "text": "See it in 3D"
+ },
+ {
+  "n": "W90",
+  "key": "loads-ebi",
+  "text": "The 3D viewer loads from EBI, the European Bioinformatics Institute, only when you tap. Nothing loads before that."
+ },
+ {
+  "n": "W91",
+  "key": "in-uniprot-words",
+  "text": "In UniProt's words:"
+ },
+ {
+  "n": "W92",
+  "key": "tile-diseases-linked",
+  "text": "diseases linked to it"
+ },
+ {
+  "n": "W93",
+  "key": "tile-approved-acting",
+  "text": "approved medicines act on it"
+ },
+ {
+  "n": "W94",
+  "key": "tile-trial-acting",
+  "text": "more act on it, approved for nothing"
+ },
+ {
+  "n": "W95",
+  "key": "tile-strongest",
+  "text": "points, its strongest link"
+ },
+ {
+  "n": "W96",
+  "key": "strongest-first",
+  "text": "Strongest link first. Showing {k} of {n}. Source: Open Targets."
+ },
+ {
+  "n": "W97",
+  "key": "points-protein",
+  "text": "Points: how strongly research data links this protein to the disease, out of 100. Not how well any medicine works."
+ },
+ {
+  "n": "W98",
+  "key": "show-more-diseases",
+  "text": "Show more diseases"
+ },
+ {
+  "n": "W99",
+  "key": "acting-desc",
+  "text": "Approved for at least one disease, according to the database. A to Z. Source: Open Targets."
+ },
+ {
+  "n": "W100",
+  "key": "trial-acting-box",
+  "text": "Medicines that act on {symbol} and are approved for no disease ({n})"
+ },
+ {
+  "n": "W101",
+  "key": "why-text",
+  "text": "Medicines work by acting on proteins. When a protein is linked to a disease, a medicine that acts on it may be worth reading about for that disease. Being linked does not mean a medicine helps."
+ },
+ {
+  "n": "W102",
+  "key": "clues-protein",
+  "text": "New clues that go through {symbol}"
+ },
+ {
+  "n": "W103",
+  "key": "clues-protein-desc",
+  "text": "Approved medicines that act on this protein, and diseases linked to it with no approval or trial of that medicine recorded. Connections worth reading about, never treatments."
+ },
+ {
+  "n": "W104",
+  "key": "crumb-diseases",
+  "text": "Diseases"
+ },
+ {
+  "n": "W105",
+  "key": "h-proteins-linked",
+  "text": "Proteins most linked to it"
+ },
+ {
+  "n": "W106",
+  "key": "kind-disease",
+  "text": "Disease"
+ },
+ {
+  "n": "W107",
+  "key": "tile-approved-medicines",
+  "text": "medicines approved for it"
+ },
+ {
+  "n": "W108",
+  "key": "tile-in-trials-medicines",
+  "text": "medicines in trials for it"
+ },
+ {
+  "n": "W109",
+  "key": "tile-proteins-linked",
+  "text": "proteins linked to it"
+ },
+ {
+  "n": "W110",
+  "key": "open-medicine-page",
+  "text": "All about {name} →"
+ },
+ {
+  "n": "W111",
+  "key": "show-more-proteins",
+  "text": "Show more proteins"
+ },
+ {
+  "n": "W112",
+  "key": "no-year-line",
+  "text": "No year of first approval is known for this medicine."
+ },
+ {
+  "n": "W113",
+  "key": "n-trial-one",
+  "text": "{n} trial"
+ },
+ {
+  "n": "W114",
+  "key": "no-protein-medicine",
+  "text": "The database names no protein for this medicine."
+ },
+ {
+  "n": "W115",
+  "key": "no-warning",
+  "text": "The database records no warning or withdrawal for this medicine."
+ },
+ {
+  "n": "W116",
+  "key": "no-warning-label",
+  "text": "That does not mean there is none. The official label has the full list."
+ },
+ {
+  "n": "W117",
+  "key": "no-clues-medicine",
+  "text": "No new clues. Moonlight finds clues through proteins, and the database names none for this medicine."
+ },
+ {
+  "n": "W118",
+  "key": "class-tf",
+  "text": "{symbol} is a transcription factor: a protein that switches genes on or off."
+ },
+ {
+  "n": "W119",
+  "key": "no-medicine-protein",
+  "text": "No medicine in the database acts on {symbol}."
+ },
+ {
+  "n": "W120",
+  "key": "no-clues-protein",
+  "text": "With no medicine that acts on {symbol}, it gives no new clues."
+ },
+ {
+  "n": "W121",
+  "key": "tile-wider",
+  "text": "approved for a wider group"
+ },
+ {
+  "n": "W122",
+  "key": "unlisted",
+  "text": "Moonlight has little to say about {name} yet, so this page is not listed on search engines."
+ },
+ {
+  "n": "W123",
+  "key": "what-db-has",
+  "text": "What the database has:"
+ },
+ {
+  "n": "W124",
+  "key": "weak-links",
+  "text": "Linked to {n} diseases, by research papers only, at {points} point or less."
+ },
+ {
+  "n": "W125",
+  "key": "no-medicine-short",
+  "text": "No medicine acts on it."
+ },
+ {
+  "n": "W126",
+  "key": "no-uniprot",
+  "text": "No sentence from UniProt on what it does."
+ },
+ {
+  "n": "W127",
+  "key": "search-again",
+  "text": "Search for a disease"
+ },
+ {
+  "n": "W128",
+  "key": "one-link",
+  "text": "Linked to {n} protein, DAND5, at {points} points."
+ },
+ {
+  "n": "W129",
+  "key": "no-medicine-disease",
+  "text": "No medicine is approved or in trials for it."
+ },
+ {
+  "n": "W130",
+  "key": "no-description",
+  "text": "No description."
+ },
+ {
+  "n": "W131",
+  "key": "no-medicine-page",
+  "text": "Moonlight has no page for this medicine."
+ },
+ {
+  "n": "W132",
+  "key": "only-approved",
+  "text": "Moonlight shows medicines that are approved for at least one disease."
+ },
+ {
+  "n": "W133",
+  "key": "title-medicine",
+  "text": "{name}: approvals, trials and proteins"
+ },
+ {
+  "n": "W134",
+  "key": "desc-medicine",
+  "text": "{name} is approved for {disease} and {n} more disease, and in trials for {n}, according to Open Targets. Not medical advice."
+ },
+ {
+  "n": "W135",
+  "key": "title-protein",
+  "text": "{symbol} protein: linked diseases and medicines"
+ },
+ {
+  "n": "W136",
+  "key": "desc-protein",
+  "text": "{full name}. Linked to {n} diseases in Open Targets, most strongly {disease}. {n} approved medicines act on it."
+ },
+ {
+  "n": "W137",
+  "key": "title-disease",
+  "text": "{name}: approved medicines and trials"
+ },
+ {
+  "n": "W138",
+  "key": "desc-disease",
+  "text": "{n} medicines approved for {name} and {n} in trials, according to Open Targets and ClinicalTrials.gov. Not medical advice."
+ },
+ {
+  "n": "W139",
+  "key": "desc-protein-none",
+  "text": "No medicine in the database acts on it."
+ },
+ {
+  "n": "W140",
+  "key": "desc-disease-none",
+  "text": "No medicine approved for this exact name. {n} approved for a wider group, {n} in trials"
+ },
+ {
+  "n": "W141",
+  "key": "type-antibody",
+  "text": "Antibody: grown in living cells, and made to stick to one protein."
+ },
+ {
+  "n": "W142",
+  "key": "type-protein",
+  "text": "Protein: a medicine that is itself a protein, grown in living cells."
+ },
+ {
+  "n": "W143",
+  "key": "type-adc",
+  "text": "Antibody drug conjugate: an antibody that carries another medicine fixed to it."
+ },
+ {
+  "n": "W144",
+  "key": "type-oligonucleotide",
+  "text": "Oligonucleotide: a short chain of DNA or RNA building blocks."
+ },
+ {
+  "n": "W145",
+  "key": "type-enzyme",
+  "text": "Enzyme: a protein medicine that speeds up one chemical change in the body."
+ },
+ {
+  "n": "W146",
+  "key": "type-cell",
+  "text": "Cell: a medicine made of living cells."
+ },
+ {
+  "n": "W147",
+  "key": "type-gene",
+  "text": "Gene: a medicine that carries a gene into the body's cells."
+ },
+ {
+  "n": "W148",
+  "key": "type-unknown",
+  "text": "The database does not say what kind of medicine this is."
+ },
+ {
+  "n": "W149",
+  "key": "class-enzyme",
+  "text": "{symbol} is an enzyme: a protein that speeds up one chemical change in the body."
+ },
+ {
+  "n": "W150",
+  "key": "class-gpcr",
+  "text": "{symbol} is a receptor on the outside of cells: it catches a message and passes it inside."
+ },
+ {
+  "n": "W151",
+  "key": "class-ion-channel",
+  "text": "{symbol} is an ion channel: a gate in the cell's skin that lets charged particles in or out."
+ },
+ {
+  "n": "W152",
+  "key": "class-transporter",
+  "text": "{symbol} is a transporter: a protein that carries things in or out of cells."
+ },
+ {
+  "n": "W153",
+  "key": "class-nuclear-receptor",
+  "text": "{symbol} is a nuclear receptor: a protein that catches a message inside the cell and switches genes on or off."
+ },
+ {
+  "n": "W154",
+  "key": "class-none",
+  "text": "{symbol} is a protein. The database does not say what kind."
+ },
+ {
+  "n": "W155",
+  "key": "shape-alphafold",
+  "text": "A computer prediction of the shape of {symbol}, from the AlphaFold database. It was not measured in a lab."
+ },
+ {
+  "n": "W156",
+  "key": "credit-alphafold",
+  "text": "Picture: AlphaFold DB, EMBL-EBI."
+ },
+ {
+  "n": "W157",
+  "key": "loading-3d",
+  "text": "Loading the 3D viewer from EBI…"
+ },
+ {
+  "n": "W158",
+  "key": "failed-3d",
+  "text": "The 3D viewer could not load. The picture above still shows the shape."
+ },
+ {
+  "n": "W159",
+  "key": "corrections-shared",
+  "text": "This medicine has a hand correction on the {disease} page. It is shown here too."
+ }
+]
