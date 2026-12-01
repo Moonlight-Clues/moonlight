@@ -352,7 +352,7 @@ def test_the_other_files_the_ticket_names_are_not_part_of_this_change():
     # imatinib (C-216, 2.64), desk batch A (C-288, C-289), ticket 3.55 (C-293, C-294, C-295), ticket 3.64 (C-306).
     LATER = {"C-216", "C-288", "C-289", "C-293", "C-294", "C-295", "C-306"}
     before_2_46 = [without_correction_id(e) for e in hand_list_entries("approvals")
-                   if e["date"] != THE_DAY and e["id"] not in LATER]
+                   if e["date"] != THE_DAY and e["id"] not in LATER and e["date"] <= "2026-11-26"]  # entries of later days are not counted
     # Ticket 2.54 (signed answers Q5, Q20) added six left-out entries: 53 + 6.
     assert len(before_2_46) == 22 + len(APPROVAL_ROWS) and len([e for e in load(LEFT_OUT_FILE) if e["date"] < "2026-12-01"]) == 59  # ticket 3.65: the 59 are the ones dated before ticket 3.54's two (1 Dec); no count of the whole list
 

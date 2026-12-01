@@ -73,6 +73,15 @@ def test_the_pinned_entries_keep_their_order_and_new_entries_come_last(name):
 
 
 @pytest.mark.parametrize("name", LISTS)
+def test_every_entry_of_the_list_is_pinned_so_a_new_one_is_appended_to_the_snapshot(name):
+    old = [identity(name, entry) for entry in pinned()[name]]
+    now = [identity(name, entry) for entry in hand_list_entries(name)]
+    assert now == old, (
+        f"{name}: not in the snapshot yet: {now[len(old):]}. Copy each new entry, as one line, "
+        f"to the end of \"{name}\" in fixtures/hand_lists_snapshot.json")
+
+
+@pytest.mark.parametrize("name", LISTS)
 def test_no_entry_is_written_twice(name):
     for entries in (hand_list_entries(name), pinned()[name]):
         keys = [identity(name, entry) for entry in entries]

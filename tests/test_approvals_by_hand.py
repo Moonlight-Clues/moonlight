@@ -323,11 +323,13 @@ def test_an_empty_file_adds_nothing():
 
 def test_an_entry_is_handed_only_to_its_own_disease():
     # Ticket 2.54, signed answer Q13: primidone is the second entry for essential tremor.
-    assert [entry.medicine_id for entry in engine.added_by_hand(ESSENTIAL_TREMOR)] == [
-        PROPRANOLOL, PRIMIDONE]
-    assert [entry.medicine_id for entry in engine.added_by_hand(GRAVES)] == [
-        METHIMAZOLE, PROPYLTHIOURACIL]  # ticket 2.33 added the second
-    assert engine.added_by_hand("MONDO_0005395") == []  # movement disorder, the wider group
+    # Ticket 3.65: only this ticket's four medicines are looked at; entries added later are not counted.
+    def mine(disease_id):
+        own = {PROPRANOLOL, PRIMIDONE, METHIMAZOLE, PROPYLTHIOURACIL}
+        return [entry.medicine_id for entry in engine.added_by_hand(disease_id) if entry.medicine_id in own]
+    assert [m for m in mine(ESSENTIAL_TREMOR)] == [PROPRANOLOL, PRIMIDONE]
+    assert mine(GRAVES) == [METHIMAZOLE, PROPYLTHIOURACIL]  # ticket 2.33 added the second
+    assert mine("MONDO_0005395") == []  # movement disorder, the wider group
     assert engine.added_by_hand(DISEASE.id) == []
 
 

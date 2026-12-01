@@ -137,8 +137,10 @@ def test_the_file_ends_with_the_33_for_anaphylaxis_in_the_tickets_order():
 def test_the_33_are_the_only_entries_for_anaphylaxis():
     listed = [entry["medicine_id"] for entry in real_entries()
               if entry["disease_id"] == ANAPHYLAXIS]
-    assert sorted(listed) == sorted(THE_33)
-    assert engine.pushes_wrong_way(ANAPHYLAXIS) == set(THE_33)
+    # Ticket 3.65: the 33 are all there, once each; an entry added later for this disease is not
+    # this ticket's business (the pinned snapshot guards the 33 against change).
+    assert set(THE_33) <= set(listed) and len(listed) == len(set(listed))
+    assert set(THE_33) <= engine.pushes_wrong_way(ANAPHYLAXIS)
 
 
 def test_isoxsuprine_is_not_in_the_file_at_all():

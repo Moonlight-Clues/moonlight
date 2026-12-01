@@ -100,8 +100,7 @@ def test_the_real_file_has_no_region_and_does_not_change():
     # Roctavian and Relyvrio, looked up by id: still there, still four keys.
     entries = load(FILE)
     for medicine_id, disease_id in ((ROCTAVIAN, HAEMOPHILIA_A), (RELYVRIO, ALS)):
-        (entry,) = [e for e in entries if e["medicine_id"] == medicine_id]
-        assert entry["disease_id"] == disease_id
+        (entry,) = [e for e in entries if (e["medicine_id"], e["disease_id"]) == (medicine_id, disease_id)]  # ticket 3.65: by pair
         assert list(entry) == ["medicine_id", "disease_id", "date", "source"]
     # The original three entries have no region. Ticket 2.59 (MAIN 4 approved) appends
     # tolazamide and tolbutamide, each "US": tests/test_region_withdrawals_2_59.py.

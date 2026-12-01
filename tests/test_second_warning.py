@@ -338,6 +338,8 @@ def test_the_real_file_holds_mondays_twelve_and_todays_ten_and_nothing_else():
     text = re.sub(r'"report": "E\d+", ', "", text)
     ids = {entry[key] for entry in entries for key in ("medicine_id", "disease_id")}
     labels = sorted({entry["label"] for entry in entries if entry.get("label")}, key=len, reverse=True)
+    # Ticket 3.65: any ISO date is a known word (a new entry carries its own day); a name is not one.
+    text = re.sub(r'"\d{4}-\d{2}-\d{2}"', "", text)
     for known in ["medicine_id", "disease_id", "date", "note", "label", FIRST_NOTE, SECOND_NOTE,
                   engine.THIRD_NOTE,  # ticket 2.55, Kashish's signed Q10
                   MONDAY, TODAY, TICKET_2_19_DAY, "2026-11-23", "2026-11-24", "2026-11-25",
