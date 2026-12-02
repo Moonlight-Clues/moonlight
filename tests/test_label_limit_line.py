@@ -225,10 +225,11 @@ def test_the_eight_earlier_entries_are_not_limited():
 
 
 def test_each_new_entry_is_handed_only_to_its_own_disease():
-    assert [entry.medicine_id for entry in engine.added_by_hand(GRAVES)] == [
-        METHIMAZOLE, PROPYLTHIOURACIL]
-    assert [entry.medicine_id for entry in engine.added_by_hand(MASTOCYTOSIS)] == [
-        AVAPRITINIB, IMATINIB]
+    # Ticket 3.65: only this ticket's medicines are looked at; entries added later are not counted.
+    own = {METHIMAZOLE, PROPYLTHIOURACIL, AVAPRITINIB, IMATINIB}
+    mine = lambda disease_id: [e.medicine_id for e in engine.added_by_hand(disease_id) if e.medicine_id in own]
+    assert mine(GRAVES) == [METHIMAZOLE, PROPYLTHIOURACIL]
+    assert mine(MASTOCYTOSIS) == [AVAPRITINIB, IMATINIB]
     for other in ("MONDO_0003233", "MONDO_0007739", "MONDO_0019100", "MONDO_0005342",
                   "MONDO_0019438", "MONDO_0020334", "MONDO_0007950"):
         assert not {IMATINIB, PROPYLTHIOURACIL} & {

@@ -13,7 +13,7 @@ Saved answers only (fixtures/old_withdrawn_flag/). No network.
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 
 import pytest
@@ -85,8 +85,9 @@ def diabetes():
 def test_ipratropium_on_asthma_is_gone_from_the_file_and_nothing_else_is_lost():
     entries = real()
     assert not [e for e in entries if e["medicine_id"] == IPRATROPIUM]
-    assert len(entries) == 122 + len(RED_ROWS) + 2 + 9  # (2.62 adds RED_ROWS at the end; 3.49 adds two more.) 118 - mannitol (3.10) - ipratropium + six
-    assert len({(e["medicine_id"], e["disease_id"]) for e in entries}) == 122 + len(RED_ROWS) + 2 + 9
+    # Ticket 3.65: no count; the six diabetes entries are found by id.
+    assert len(own_entries("corrections", [(medicine_id, T2D) for medicine_id in SIX])) == len(SIX)
+    assert len({(e["medicine_id"], e["disease_id"]) for e in entries}) == len(entries)  # no pair twice
 
 
 def test_the_six_entries_are_in_the_existing_shape_with_the_existing_note():

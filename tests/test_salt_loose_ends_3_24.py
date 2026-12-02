@@ -170,7 +170,7 @@ def cards(page):
 
 def test_every_row_has_parent_name_as_the_label_writes_it():
     found = real_list()
-    assert {salt: row["parent_name"] for salt, row in found.items()} == PARENT_NAMES
+    assert {salt: found[salt]["parent_name"] for salt in PARENT_NAMES} == PARENT_NAMES  # ticket 3.65: by salt id; later rows are not counted
     for salt, row in found.items():
         assert set(row) - {"id", "report"} == {"parent", "parent_name", "source", "date"}, salt  # id and report are set aside
 

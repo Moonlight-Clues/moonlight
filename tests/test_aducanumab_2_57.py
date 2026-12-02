@@ -14,7 +14,7 @@ import pytest
 
 from moonlight import engine
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries
 
 import test_approval_proof as proof
 import test_withdrawal_line as pages
@@ -60,8 +60,10 @@ def test_the_file_ends_with_the_aducanumab_entry():
     entries = without_correction_id(json.loads(FILE.read_text(encoding="utf-8")))
     # Ticket 2.59 adds two entries (tolazamide, tolbutamide) after this one.
     # Ticket 3.49 (desk batch A) adds one more after those: ezogabine, EU.
-    assert entries[-4] == ENTRY
-    assert engine.withdrawals_by_hand()[-4] == engine.HandWithdrawal(ADUCANUMAB, ALZHEIMER, FDA)
+    # Ticket 3.65: found by id, no end position.
+    (mine,) = own_entries("withdrawals", [(ADUCANUMAB, ALZHEIMER)])
+    assert without_correction_id(mine) == ENTRY
+    assert engine.withdrawals_by_hand().count(engine.HandWithdrawal(ADUCANUMAB, ALZHEIMER, FDA)) == 1
 
 
 def test_the_words_are_the_existing_sentence():

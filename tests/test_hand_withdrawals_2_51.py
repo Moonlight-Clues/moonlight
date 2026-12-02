@@ -14,7 +14,7 @@ Saved files only (fixtures/labels_read/2.50/). No network.
 import copy
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries
 import pathlib
 import shutil
 import subprocess
@@ -75,7 +75,8 @@ def test_the_file_holds_the_one_entry():
     # third and last entry; tests/test_aducanumab_2_57.py holds it.
     found = without_correction_id(json.loads(FILE.read_text(encoding="utf-8")))
     assert found[0] == ENTRY
-    assert len(found) == 5 + 1  # ticket 2.59 adds two; ticket 3.49 (desk batch A) adds one
+    # Ticket 3.65: no count; roctavian is found by id.
+    assert len(own_entries("withdrawals", [(ROCTAVIAN, HAEMOPHILIA_A)])) == 1
     assert engine.withdrawals_by_hand()[0] == engine.HandWithdrawal(
         ROCTAVIAN, HAEMOPHILIA_A, BIOMARIN)
 

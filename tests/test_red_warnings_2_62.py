@@ -17,7 +17,7 @@ a card can only differ because of an entry.
 import copy
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 from unittest.mock import patch
 
@@ -196,11 +196,11 @@ def test_each_limit_row_is_in_limits_json_once_with_its_label(row):
 
 
 def test_corrections_json_grew_by_exactly_the_signed_rows():
-    assert len(read(CORRECTIONS_FILE)) == CORRECTIONS_ON_MAIN + len(RED_ROWS) + 2 + 9  # ticket 3.49 (desk batch A) adds two; ticket 3.55 nine more
+    assert len(own_in_order("corrections", RED_ROWS)) == len(RED_ROWS)  # ticket 3.65: the signed rows are found by id, in order; no count
 
 
 def test_limits_json_grew_by_exactly_the_signed_rows():
-    assert len(read(LIMITS_FILE)) == LIMITS_ON_MAIN + len(LIMIT_ROWS)
+    assert len(own_in_order("limits", LIMIT_ROWS)) == len(LIMIT_ROWS)  # ticket 3.65: the signed rows are found by id, in order; no count
 
 
 @pytest.mark.parametrize("path", [CORRECTIONS_FILE, LIMITS_FILE], ids=lambda p: p.name)

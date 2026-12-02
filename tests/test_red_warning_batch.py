@@ -20,7 +20,7 @@ fetch.py's DISEASE_DRUGS_QUERY). No network.
 import hashlib
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_in_order, hand_list_entries
 import pathlib
 import re
 from unittest.mock import patch
@@ -313,7 +313,10 @@ def test_the_ticket_cards_are_all_accounted_for():
 
 def test_the_file_holds_the_old_39_unchanged_then_the_62_new_ones():
     entries = load(CORRECTIONS_FILE)
-    assert len(entries) == 122 + len(RED_ROWS) + 2 + 9  # Ticket 3.49 (desk batch A) adds two at the end. Ticket 2.62 adds RED_ROWS at the end. Ticket 2.58: ipratropium on asthma deleted, six added; Ticket 3.10 (MAIN 4, 25 Nov, Q14): mannitol's red entry on asthma deleted; ticket 2.56, signed rule Q22 (and Q3, Q13 for the other lists): five more, dated 2026-11-25; Ticket 2.55, signed answers Q10 and Q22: dicumarol, sodium phenylbutyrate; ticket 2.54, signed answers Q22 and 10b: simvastatin, misoprostol; ticket 2.52 added seven after Obizur
+    # Ticket 3.65: no count; the entries kept from the 62 are found by id, in the file's order.
+    kept = [entry for entry in NEW_CORRECTIONS if (entry["medicine_id"], entry["disease_id"]) not in
+            (("CHEMBL689", "MONDO_0004979"), ("CHEMBL1621597", "MONDO_0004979"))]
+    assert len(own_in_order("corrections", kept)) == len(kept)
     # The label field is ignored here, so this still pins the original four fields.
     old = [{k: v for k, v in entry.items() if k != "label"} for entry in entries[:39]]
     assert hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest() == \
@@ -345,9 +348,13 @@ def test_the_other_files_the_ticket_names_are_not_part_of_this_change():
     # Ticket 2.46 added entries dated 2026-11-25 to the approvals file after this one.
     from test_list_fixes_2_64 import APPROVALS_ROWS  # ticket 2.64
     # Ticket 2.64 added one entry dated 2026-11-26, left out of this count.
-    before_2_46 = [e for e in load(APPROVALS_FILE) if e["date"] != THE_DAY][:-len(APPROVALS_ROWS) - 2 - 4]  # ticket 3.64 added iptacopan after those; ticket 3.55 added three after those; ticket 2.64; ticket 3.49 (desk batch A) added two after it
+    # Ticket 3.65: the entries added after this one are set aside by id, not cut off the end:
+    # imatinib (C-216, 2.64), desk batch A (C-288, C-289), ticket 3.55 (C-293, C-294, C-295), ticket 3.64 (C-306).
+    LATER = {"C-216", "C-288", "C-289", "C-293", "C-294", "C-295", "C-306"}
+    before_2_46 = [without_correction_id(e) for e in hand_list_entries("approvals")
+                   if e["date"] != THE_DAY and e["id"] not in LATER and e["date"] <= "2026-11-26"]  # entries of later days are not counted
     # Ticket 2.54 (signed answers Q5, Q20) added six left-out entries: 53 + 6.
-    assert len(before_2_46) == 22 + len(APPROVAL_ROWS) and len(load(LEFT_OUT_FILE)) == 59 + 2  # ticket 3.54 added L1 and L2 (metformin); ticket 2.63 (D2): its rows are dated 26 Nov, so they count here
+    assert len(before_2_46) == 22 + len(APPROVAL_ROWS) and len([e for e in load(LEFT_OUT_FILE) if e["date"] < "2026-12-01"]) == 59  # ticket 3.65: the 59 are the ones dated before ticket 3.54's two (1 Dec); no count of the whole list
 
 
 # ---- the pages: the new red cards are in the red box ----

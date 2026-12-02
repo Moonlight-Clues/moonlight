@@ -20,7 +20,7 @@ answer with the three entries, both saved as sent (Open Targets data 26.09).
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id
 import pathlib
 
 import pytest
@@ -92,8 +92,10 @@ def test_approvals_json_ends_with_the_imatinib_entry_and_keeps_the_older_imatini
     # Ticket 3.49 (desk batch A) adds two after it: sarilumab and secukinumab on PMR.
     # Ticket 3.55 adds three after those: sparsentan, obinutuzumab, atacicept.
     # Ticket 3.64 adds one more after those: iptacopan on C3 glomerulopathy.
-    assert entries[-7] == IMATINIB_ENTRY
-    older = [e for e in entries[:-7] if e["medicine_id"] == IMATINIB]
+    # Ticket 3.65: found by id, no end slice.
+    (mine,) = own_entries("approvals", [(IMATINIB, PRE_B_ALL)])
+    assert without_correction_id(mine) == IMATINIB_ENTRY
+    older = [e for e in entries[:entries.index(IMATINIB_ENTRY)] if e["medicine_id"] == IMATINIB]
     assert [(e["disease_id"], e.get("limited")) for e in older] == [("MONDO_0016586", True)]
     pairs = [(e["medicine_id"], e["disease_id"]) for e in entries]
     assert len(pairs) == len(set(pairs))
@@ -101,7 +103,8 @@ def test_approvals_json_ends_with_the_imatinib_entry_and_keeps_the_older_imatini
 
 def test_confirmed_json_ends_with_the_two_japanese_labels():
     entries = load(LISTS / "confirmed.json")
-    assert entries[-4:-2] == CONFIRMED_ENTRIES  # ticket 3.55 added tafamidis after them; ticket 3.64 added pegcetacoplan after that
+    # Ticket 3.65: found by id, as one block, no end slice.
+    assert [without_correction_id(e) for e in own_in_order("confirmed", CONFIRMED_ENTRIES, adjacent=True)] == CONFIRMED_ENTRIES
     pairs = [(e["medicine_id"], e["disease_id"]) for e in entries]
     assert len(pairs) == len(set(pairs))
 

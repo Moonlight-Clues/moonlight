@@ -21,7 +21,7 @@ is not in this ticket: it waits for Kashish, as ticket 3.20. No network.
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, by_id
 import pathlib
 from unittest.mock import patch
 
@@ -100,16 +100,16 @@ def test_the_real_file_has_no_region_and_does_not_change():
     # Roctavian and Relyvrio, looked up by id: still there, still four keys.
     entries = load(FILE)
     for medicine_id, disease_id in ((ROCTAVIAN, HAEMOPHILIA_A), (RELYVRIO, ALS)):
-        (entry,) = [e for e in entries if e["medicine_id"] == medicine_id]
-        assert entry["disease_id"] == disease_id
+        (entry,) = [e for e in entries if (e["medicine_id"], e["disease_id"]) == (medicine_id, disease_id)]  # ticket 3.65: by pair
         assert list(entry) == ["medicine_id", "disease_id", "date", "source"]
     # The original three entries have no region. Ticket 2.59 (MAIN 4 approved) appends
     # tolazamide and tolbutamide, each "US": tests/test_region_withdrawals_2_59.py.
     assert all("region" not in e for e in entries[:3])
     assert all(w.region is None for w in engine.withdrawals_by_hand()[:3])
     # Ticket 3.49 (desk batch A) appends ezogabine on Behcet disease, "EU".
-    assert [e.get("region") for e in entries[3:]] == ["US", "US", "EU"]
-    assert [w.region for w in engine.withdrawals_by_hand()[3:]] == ["US", "US", "EU"]
+    # Ticket 3.65: tolazamide C-222, tolbutamide C-223, ezogabine C-292, found by id.
+    assert [e.get("region") for e in by_id("withdrawals", "C-222", "C-223", "C-292")] == ["US", "US", "EU"]
+    assert [w.region for w in engine.withdrawals_by_hand()[3:6]] == ["US", "US", "EU"]
 
 
 @pytest.mark.parametrize("region", ["us", "Eu", "UK", "", None, 1, ["US"], "US "])

@@ -16,6 +16,7 @@ cards and ask the real /api/clues, with the real left-out file. No network.
 """
 
 import json
+from hand_ids import own_in_order
 import pathlib
 from unittest.mock import patch
 
@@ -159,7 +160,8 @@ def shown(answer, tabs):
 
 def test_the_file_holds_the_37_old_entries_then_the_new_ones():
     entries = load(LEFT_OUT_FILE)
-    assert len(entries) == 37 + 16 + 6 + 2  # Ticket 2.54: six more, see LATER_2_54; ticket 3.54: metformin L1, L2
+    # Ticket 3.65: no count; the sixteen are found by their pairs, as one block.
+    assert own_in_order("left_out", NEW_ENTRIES, adjacent=True) == NEW_ENTRIES
     assert entries[37:53] == NEW_ENTRIES
     assert all(entry["date"] < THE_DAY for entry in entries[:37])
 

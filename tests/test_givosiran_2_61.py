@@ -16,7 +16,7 @@ fixtures/givosiran_2_61/ so "one row more, none lost" can be checked.
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 from unittest.mock import patch
 
@@ -114,20 +114,20 @@ def now():
 # ---- the two lists: exactly one row more each ----
 
 def test_confirmed_json_is_the_base_plus_exactly_one_row_at_the_end():
-    from test_list_fixes_2_64 import CONFIRMED_ROWS  # ticket 2.64
-    now = load(CONFIRMED_FILE)[:-len(CONFIRMED_ROWS) - 2]  # ticket 3.64: pegcetacoplan comes after tafamidis; ticket 3.55: tafamidis comes last; ticket 2.64: its two rows come after this one
+    now = load(CONFIRMED_FILE)  # ticket 3.65: no end slice and no count; later rows are not this test's business
     assert len(BASE_CONFIRMED) == 33
-    assert len(now) == 34
     assert now[:33] == BASE_CONFIRMED  # none lost, none changed, same order
-    assert now[33:] == [CONFIRMED_ROW]
+    assert now[33:34] == [CONFIRMED_ROW]  # givosiran is the row right after them
+    (mine,) = own_in_order("confirmed", [CONFIRMED_ROW])  # and it is found by its id
+    assert without_correction_id(mine) == CONFIRMED_ROW
 
 
 def test_source_overrides_json_is_the_base_plus_exactly_one_row_at_the_end():
     now = load(OVERRIDES_FILE)
     assert len(BASE_OVERRIDES) == 56
-    assert len(now) == 57
     assert now[:56] == BASE_OVERRIDES
-    assert now[56:] == [OVERRIDE_ROW]
+    assert now[56:57] == [OVERRIDE_ROW]  # ticket 3.65: no count; later rows are not this test's business
+    assert len(own_in_order("source_overrides", [OVERRIDE_ROW])) == 1
 
 
 def test_the_engine_reads_both_new_rows_once():

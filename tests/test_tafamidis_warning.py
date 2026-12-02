@@ -17,7 +17,7 @@ there is one tafamidis card, not two.
 import copy
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 import pathlib
 from unittest.mock import patch
 
@@ -156,8 +156,9 @@ def test_the_file_holds_24_entries():
     # Ticket 2.56, signed rule Q22: five more, dated 2026-11-25.
     # Ticket 3.10 (MAIN 4, Q14): mannitol's red entry on asthma deleted.
     # Ticket 2.58: ipratropium on asthma deleted, six added.
-    assert len(real_corrections()) == 122 + len(RED_ROWS) + 2 + 9  # ticket 2.62 added RED_ROWS at the end; ticket 3.49 two more
-    assert len(engine.corrections()) == 122 + len(RED_ROWS) + 2 + 9
+    # Ticket 3.65: no count; tafamidis is found by id.
+    assert len(own_entries("corrections", [(TAFAMIDIS, AL_AMYLOIDOSIS)])) == 1
+    assert len(engine.corrections()) == len({(e["medicine_id"], e["disease_id"]) for e in real_corrections()})  # the engine reads every entry once
     assert len(real_corrections()[:24]) == 24
 
 

@@ -9,7 +9,7 @@ No other card changes. Saved answers only (old_flag_saved.py). No network.
 
 import json
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_entries
 import pathlib
 from unittest.mock import patch
 
@@ -52,7 +52,9 @@ def without_entries():
 
 def test_the_file_has_the_two_us_entries_at_the_end():
     # Ticket 3.49 (desk batch A) added one more after them: ezogabine, EU.
-    for entry, medicine_id in zip(entries()[-3:-1], (TOLAZAMIDE, TOLBUTAMIDE)):
+    # Ticket 3.65: found by id, no end slice.
+    for entry, medicine_id in zip(own_entries("withdrawals", [(TOLAZAMIDE, T2D), (TOLBUTAMIDE, T2D)]), (TOLAZAMIDE, TOLBUTAMIDE)):
+        entry = without_correction_id(entry)
         assert entry == {"medicine_id": medicine_id, "disease_id": T2D, "region": "US",
                          "date": "2026-11-26", "source": SOURCES[medicine_id]}
 

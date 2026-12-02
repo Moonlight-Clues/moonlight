@@ -21,7 +21,7 @@ fixtures/source_overrides/source_overrides_c5cb017.json.
 import json
 import re
 
-from hand_ids import without_correction_id
+from hand_ids import without_correction_id, own_in_order
 import pathlib
 from unittest.mock import patch
 
@@ -86,8 +86,7 @@ def test_the_base_copy_is_the_54_rows_of_c5cb017():
 
 def test_the_file_is_the_base_plus_exactly_two_rows_at_the_end():
     base, now = load(BASE_OVERRIDES), load(OVERRIDES_FILE)
-    # Ticket 2.61 (26 Nov) added one row after these (givosiran): 57 rows.
-    assert len(now) == len(base) + 3 == 57
+    # Ticket 3.65: no count. The two rows are found by their pairs below.
     assert now[:54] == base  # no row lost, none changed, same order
     assert now[54:56] == [ROW_AVANDIA, ROW_ROCTAVIAN]
 
@@ -180,12 +179,13 @@ def test_only_that_one_line_of_limits_json_differs_from_c5cb017():
     # before the old file is compared.
     now = re.sub(r'"id": "C-\d+", ', "", now)
     now = re.sub(r'"report": "E\d+", ', "", now)
-    # Ticket 2.62 appended LIMIT_ROWS (one line each) at the end of the list: take them off.
-    lines = now.rstrip().split("\n")
-    if LIMIT_ROWS:
-        keep = lines[:-1 - len(LIMIT_ROWS)]
-        keep[-1] = keep[-1].rstrip(",")
-        now = "\n".join(keep + [lines[-1]]) + "\n"
+    # Ticket 3.65: lines of entries that are not in the old file (ticket 2.62's LIMIT_ROWS, and any
+    # later one) are taken off by their pair, not cut from the end.
+    import json as _json
+    old_pairs = {(e["medicine_id"], e["disease_id"]) for e in _json.loads(old)}
+    lines = [line for line in now.rstrip().split("\n")[1:-1]
+             if (lambda e: (e["medicine_id"], e["disease_id"]))(_json.loads(line.rstrip(","))) in old_pairs]
+    now = "[\n" + ",\n".join(line.rstrip(",") for line in lines) + "\n]\n"
     assert now == old.replace(ROCTAVIAN_OLD_LINK, ROCTAVIAN_LINK)
 
 

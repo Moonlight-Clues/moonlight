@@ -17,6 +17,7 @@ lists, so "nothing else changes" is a comparison, not a memory.
 """
 
 import json
+from hand_ids import by_id
 import pathlib
 from unittest.mock import patch
 
@@ -247,14 +248,15 @@ def test_the_new_entries_take_the_next_two_free_ids_and_their_labels():
 
 
 def test_the_new_entries_are_the_last_of_their_files_and_have_the_usual_shape():
-    approvals, confirmed = _read("approvals"), _read("confirmed")
-    assert approvals[-1] == {
+    # Ticket 3.65: found by id, not as the last of the file.
+    (approvals_new,), (confirmed_new,) = by_id("approvals", "C-306"), by_id("confirmed", "C-307")
+    assert approvals_new == {
         "id": "C-306", "medicine_id": IPTACOPAN, "name": "Iptacopan", "disease_id": C3G,
         "date": "2026-12-01", "label": FABHALTA}
-    assert confirmed[-1] == {
+    assert confirmed_new == {
         "id": "C-307", "medicine_id": PEGCETACOPLAN, "disease_id": C3G,
         "date": "2026-12-01", "label": EMPAVELI}
-    assert "limited" not in approvals[-1]  # no "only some people" line
+    assert "limited" not in approvals_new  # no "only some people" line
 
 
 def test_names_json_has_every_new_name():
