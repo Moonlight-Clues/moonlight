@@ -58,13 +58,14 @@ MedicineForm, Medicine, Path.
 ## Safety rules. No ticket may weaken these.
 - Every page shows: "For learning and research exploration, not medical advice.
   Never start, stop or change any medicine without a doctor."
-- Every result shows its source and evidence strength.
+- Every result shows its source. Points are shown on New clues only, with the line that they are not how well the medicine works.
 - Every result shows whether the medicine turns the protein up or down. If the
-  data does not say which direction the disease needs, the result says so.
+  data does not say which direction the disease needs, each New clue says so once.
 - Gemini only explains records it is handed. It never creates a disease,
   protein, medicine, link, ID or score.
 - Results are "connections worth reading about", never treatments.
 Changing safety text or the grounding rule needs Kashish's explicit approval.
+- Two kinds of signature. New words on the site and rule changes: Kashish signs before they go live. Medicine entries backed by an official label that names the disease: they go live on the evidence, and Kashish reviews them on a weekly sheet.
 
 ## Data and network
 - Open Targets Platform GraphQL: https://api.platform.opentargets.org/api/v4/graphql

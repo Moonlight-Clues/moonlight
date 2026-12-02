@@ -53,7 +53,7 @@ KEY = [
     ("B", "Trial and approval records in the database"),  # ticket 3.9
     ("C", "The path, in three steps"),
     ("D", "Up, down or unknown"),
-    ("E", "How strong the link is"),
+    ("E", "How strong the link is (New clues only)"),  # ticket 3.69, row 5.9
     # Ticket 3.9: Kashish's signed words of 25 Nov. B is new words; F, G and J are new
     # parts of the card; the catch and the source move to H and I.
     ("F", "What the protein does"),
@@ -221,7 +221,8 @@ def test_the_example_card_is_doxapram_with_its_gold_letters_a_to_j(guide):
     assert "8 records" in words  # ticket 3.10, Q15: the count says records
     assert "Doxapram → KCNK3 → Pulmonary arterial hypertension" in words
     assert "79 / 100 points" in words and "Down" in words
-    assert "The data does not say which direction this disease needs." in words
+    # Ticket 3.69 (row 5.9): the guide card no longer has the grey direction line.
+    assert "The data does not say which direction this disease needs." not in words
 
 
 # Ticket 3.8, commit B. This test used to be

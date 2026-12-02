@@ -35,7 +35,7 @@ LEGEND = [
     ("B", "Trial and approval records in the database"),
     ("C", "The path, in three steps"),
     ("D", "Up, down or unknown"),
-    ("E", "How strong the link is"),
+    ("E", "How strong the link is (New clues only)"),  # ticket 3.69, row 5.9
     ("F", "What the protein does"),
     ("G", "Why the gene is linked"),
     ("H", "The catch, on every clue"),
@@ -303,8 +303,8 @@ def test_browser_the_guide_card_reads_word_for_word_like_the_live_doxapram_card(
             # Ticket 3.68: gone from the live clue card (the catch box says it). The guide's
             # picture keeps it until Kashish decides the guide's wording.
             assert live[part] == []
-            assert [found["text"] for found in guide[part]] == [
-                "The data does not say which direction this disease needs."]
+            # Ticket 3.69 (row 5.9): the guide card's grey line is removed too.
+            assert guide[part] == []
             continue
         if part == ".ending":  # a <p> on the live card, a <div> with its letter in the guide
             assert [(found["text"], found["cls"]) for found in guide[part]] == [
