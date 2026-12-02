@@ -15,7 +15,7 @@ from unittest import mock
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REPO_FILE = ROOT / "moonlight" / "trials.sqlite"
+REPO_FILE = ROOT / "tests" / "fixtures" / "trials_2026-11-30.sqlite"
 WORKFLOW = ROOT / ".github" / "workflows" / "refresh-trials.yml"
 
 

@@ -47,6 +47,7 @@ import dataclasses
 import datetime
 import json
 import logging
+import os
 import pathlib
 import re
 import sqlite3
@@ -59,7 +60,12 @@ from moonlight import ctgov
 
 _log = logging.getLogger(__name__)
 
-TRIALS_PATH = pathlib.Path(__file__).with_name("trials.sqlite")
+# Ticket R7b. The file is not in git: each image build downloads the one
+# named in moonlight/trials_pin.json (python -m moonlight.trials_fetch).
+# MOONLIGHT_TRIALS_FILE, when set, names another file to read instead; the
+# tests set it to their frozen copy (tests/conftest.py).
+TRIALS_PATH = pathlib.Path(os.environ.get("MOONLIGHT_TRIALS_FILE")
+                           or pathlib.Path(__file__).with_name("trials.sqlite"))
 
 MAX_SHOWN = 3
 EARLIEST_START = datetime.date(1950, 1, 1)

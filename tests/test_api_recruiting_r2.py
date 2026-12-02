@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from moonlight import api, trials
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REAL_FILE = ROOT / "moonlight" / "trials.sqlite"
+REAL_FILE = ROOT / "tests" / "fixtures" / "trials_2026-11-30.sqlite"
 TODAY = datetime.date(2026, 11, 27)
 PAH = "MONDO_0015924"
 PSC = "MONDO_0018646"

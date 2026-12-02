@@ -19,13 +19,22 @@ reads the list through approval_years.load as the app does.
 Ticket 2.63. A fourth thing: the hand list of wider labels
 (moonlight/wider_labels.json) is empty for every test unless it is marked
 @pytest.mark.wider_labels. See the setup hook below.
+
+Ticket R7b. A fifth thing: moonlight/trials.sqlite is no longer in git. Every
+test reads the frozen 30 Nov file, tests/fixtures/trials_2026-11-30.sqlite,
+through MOONLIGHT_TRIALS_FILE, set here before the app is imported (the path
+is read once, when moonlight.trials is imported).
 """
 
 import os
+import pathlib
 
-import pytest
+FROZEN_TRIALS_FILE = pathlib.Path(__file__).resolve().parent / "fixtures" / "trials_2026-11-30.sqlite"
+os.environ["MOONLIGHT_TRIALS_FILE"] = str(FROZEN_TRIALS_FILE)
 
-from moonlight import api, approval_years, cache
+import pytest  # noqa: E402
+
+from moonlight import api, approval_years, cache  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

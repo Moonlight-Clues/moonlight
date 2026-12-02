@@ -36,6 +36,7 @@ Every correction we have made by hand is in [moonlight/corrections.json](moonlig
 
 ```bash
 pip install -r requirements.txt
+python -m moonlight.trials_fetch      # the trials file (not in git), as pinned in moonlight/trials_pin.json
 uvicorn moonlight.api:app --port 8080   # http://localhost:8080
 pytest                                  # uses saved answers in fixtures/
 ```

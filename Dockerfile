@@ -19,6 +19,13 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY moonlight/ moonlight/
+
+# Ticket R7b. moonlight/trials.sqlite is not in git. Download the exact file
+# named in moonlight/trials_pin.json from the public bucket and check it
+# (size, sha256, opens). If anything is wrong this fails, so the build fails
+# and the live site stays as it is.
+RUN python -m moonlight.trials_fetch
+
 COPY web/ web/
 
 # Run as an ordinary user, not root.
