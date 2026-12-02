@@ -215,3 +215,17 @@ def test_trials_path_is_the_env_var_when_set_else_moonlight_trials_sqlite(set_to
 
 def test_the_readme_says_how_to_get_the_file():
     assert "python -m moonlight.trials_fetch" in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def test_the_real_pin_names_one_file_in_the_public_bucket():
+    """moonlight/trials_pin.json, filled from the bucket's trials/latest.json
+    (2 Dec 2026). It passes the same shape check the build uses."""
+    path = ROOT / "moonlight" / "trials_pin.json"
+    found = json.loads(path.read_text(encoding="utf-8"))
+    assert set(found) == {"bucket", "path", "sha256", "bytes", "run_date"}
+    assert found["bucket"] == "moonlight-clues-data"
+    assert found["path"] == f"trials/{found['run_date']}/trials.sqlite"
+    assert trials_fetch.read_pin(path) == found
+    assert trials_fetch.url_for(found) == (
+        "https://storage.googleapis.com/moonlight-clues-data/trials/"
+        f"{found['run_date']}/trials.sqlite")
