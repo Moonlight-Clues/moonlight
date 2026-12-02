@@ -40,7 +40,6 @@ jobs:
       # A scheduled run publishes; a run by hand publishes only with dry_run false.
       PUBLISH: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
       TRIALS_BUCKET: ${{ vars.TRIALS_BUCKET }}
-      WORK: ${{ runner.temp }}/trials
     steps:
       - uses: actions/checkout@v4
 
@@ -53,7 +52,8 @@ jobs:
 
       - name: Pick today's date (UTC)
         run: |
-          mkdir -p "$WORK"
+          echo "WORK=$RUNNER_TEMP/trials" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/trials"
           echo "RUN_DATE=$(date -u +%F)" >> "$GITHUB_ENV"
 
       - name: Download the Open Targets clinical_report parquet (OT_SOURCE)

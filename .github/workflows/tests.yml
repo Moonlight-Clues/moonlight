@@ -45,6 +45,23 @@ jobs:
             echo "Suite SKIPPED: this PR changes only *.md files or docs/." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
+  workflow-lint:
+    name: workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download actionlint 1.7.7 (official release)
+        run: |
+          curl -sSfL -o actionlint.tar.gz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  actionlint.tar.gz" | sha256sum -c -
+          tar xzf actionlint.tar.gz actionlint
+
+      - name: Lint every workflow file (any error fails)
+        run: ./actionlint -color .github/workflows/*.yml
+
   suite:
     name: suite (half ${{ matrix.half }} of 2)
     needs: changes
