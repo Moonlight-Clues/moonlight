@@ -115,10 +115,7 @@ jobs:
         env:
           HTTPS_PROXY: http://127.0.0.1:9
           HTTP_PROXY: http://127.0.0.1:9
-          https_proxy: http://127.0.0.1:9
-          http_proxy: http://127.0.0.1:9
           NO_PROXY: localhost,127.0.0.1
-          no_proxy: localhost,127.0.0.1
         run: python3 -m pytest $(cat half.txt) -q -rs --durations=10
 
       - name: Build fingerprint
