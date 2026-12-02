@@ -74,6 +74,14 @@ jobs:
           echo "Build exit $code after $(( $(date +%s) - started )) s"
           echo "exit=$code" >> "$GITHUB_OUTPUT"
 
+      # Ticket R7a.2. Memory and disk left after the build, printed on every
+      # run (even a failed one), so the next failure can be read.
+      - name: Show memory and disk after the build
+        if: always()
+        run: |
+          free -h
+          df -h "$RUNNER_TEMP"
+
       - name: Check every gate
         id: check
         env:
