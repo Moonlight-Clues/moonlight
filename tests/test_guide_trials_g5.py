@@ -316,7 +316,41 @@ def test_browser_the_live_recruiting_panel_on_a_disease_page_is_unchanged(tmp_pa
         assert now[state]["hidden"] is False
         assert now[state]["html"] == before[state]["html"]
         assert now[state]["rules"] == before[state]["rules"]
-        assert now[state]["styles"] == before[state]["styles"]
+        # Kashish's decision A (recruiting panel), 2 Dec 2026: colours, font sizes, font
+        # weights, line heights, margins, padding and borders stay exact; height and width
+        # may differ from the snapshot by up to 10% (fonts differ between computers).
+        assert now[state]["styles"].keys() == before[state]["styles"].keys()
+        for part, was in before[state]["styles"].items():
+            is_now = now[state]["styles"][part]
+            if was is None or is_now is None:  # a part not on the page: still not there
+                assert is_now == was, (state, part)
+                continue
+            assert is_now.keys() == was.keys(), (state, part)
+            for prop, old in was.items():
+                if prop in SIZE_PROPS:
+                    assert within_ten_percent(is_now[prop], old), (state, part, prop, is_now[prop], old)
+                else:
+                    assert is_now[prop] == old, (state, part, prop, is_now[prop], old)
+
+
+SIZE_PROPS = {"_w", "_h", "width", "height"}  # measured box (_w, _h) and computed width, height
+
+
+def within_ten_percent(now, before):
+    """Numbers or "123.4px" strings: within 10% of the snapshot. Anything else ("auto"): exact."""
+    def number(value):
+        if isinstance(value, (int, float)):
+            return float(value)
+        if isinstance(value, str) and value.endswith("px"):
+            try:
+                return float(value[:-2])
+            except ValueError:
+                return None
+        return None
+    a, b = number(now), number(before)
+    if a is None or b is None:
+        return now == before
+    return abs(a - b) <= 0.10 * abs(b)
 
 
 if __name__ == "__main__":  # python tests/test_guide_trials_g5.py: save the live panel as it is now
