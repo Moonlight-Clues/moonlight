@@ -283,7 +283,49 @@ const PROPS = ["display", "color", "backgroundColor", "fontSize", "fontWeight", 
     }
     const rules = [...document.styleSheets].flatMap(s => [...s.cssRules])
       .filter(r => r.type === 1 && /^\.(recruiting|r-)/.test(r.selectorText)).map(r => r.cssText);
-    return { html: panel.outerHTML, hidden: panel.hidden, styles, rules };
+    // Kashish's decision B, 2 Dec 2026: every shown part sits fully inside the panel,
+    // with no overflow or clipping. Each copy of a part is checked against the panel and
+    // against every box between it and the panel, and must not overflow its own box.
+    const inside = {};
+    const edge = 0.5;  // half a pixel for rounding
+    for (const sel of parts) {
+      const all = [...(panel.matches(sel) ? [panel] : []), ...panel.querySelectorAll(sel)];
+      const problems = [];
+      let shown = 0;
+      for (const el of all) {
+        if (!el.getClientRects().length) continue;  // not shown in this state
+        shown++;
+        const r = el.getBoundingClientRect();
+        const text = el.textContent.replace(/\s+/g, " ").trim().slice(0, 40);
+        if (el.clientWidth && el.scrollWidth > el.clientWidth + 1)
+          problems.push(`overflows its own box sideways (${el.scrollWidth} > ${el.clientWidth}): ${text}`);
+        // Downwards, the text area of a big number with a tight line height reaches past
+        // its line (the "21"): shown in full, so it counts only where a box clips it.
+        const clips = box => getComputedStyle(box).overflowX !== "visible" || getComputedStyle(box).overflowY !== "visible";
+        if (clips(el) && el.clientHeight && el.scrollHeight > el.clientHeight + 1)
+          problems.push(`clipped downwards in its own box (${el.scrollHeight} > ${el.clientHeight}): ${text}`);
+        const outside = (a, b) => a.left < b.left - edge || a.right > b.right + edge || a.top < b.top - edge || a.bottom > b.bottom + edge;
+        const textRects = [];
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+          const range = document.createRange(); range.selectNodeContents(t);
+          textRects.push(...[...range.getClientRects()].filter(q => q.width && q.height));
+        }
+        for (let box = el; box; box = box.parentElement) {
+          const b = box.getBoundingClientRect();
+          const name = box === panel ? "the panel" : box.className || box.tagName;
+          if (box !== el && outside(r, b)) problems.push(`box sticks out of ${name}: ${text}`);
+          if ((box === panel || clips(box)) && textRects.some(q => outside(q, b)))
+            problems.push(`text sticks out of ${name}${box === panel ? "" : " (which clips)"}: ${text}`);
+          if (box === panel) break;
+        }
+      }
+      inside[sel] = { shown, problems };
+    }
+    const pr = panel.getBoundingClientRect();
+    const panelInPage = pr.left >= -edge && pr.right <= document.documentElement.clientWidth + edge
+      && document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+    return { html: panel.outerHTML, hidden: panel.hidden, styles, rules, inside, panelInPage };
   }, [PARTS, PROPS]);
   const out = { errors, closed: await read() };
   await page.click("#recruiting-toggle");
@@ -316,7 +358,65 @@ def test_browser_the_live_recruiting_panel_on_a_disease_page_is_unchanged(tmp_pa
         assert now[state]["hidden"] is False
         assert now[state]["html"] == before[state]["html"]
         assert now[state]["rules"] == before[state]["rules"]
-        assert now[state]["styles"] == before[state]["styles"]
+        # Kashish's decision A (recruiting panel), 2 Dec 2026: colours, font sizes, font
+        # weights, line heights, margins, padding and borders stay exact; height and width
+        # may differ from the snapshot by up to 10% (fonts differ between computers).
+        # Kashish's decision B, 2 Dec 2026: widths are not compared at all; heights keep
+        # the 10% allowance; every other style stays exact. In place of widths, every part
+        # must sit fully inside the panel (test below).
+        assert now[state]["styles"].keys() == before[state]["styles"].keys()
+        for part, was in before[state]["styles"].items():
+            is_now = now[state]["styles"][part]
+            if was is None or is_now is None:  # a part not on the page: still not there
+                assert is_now == was, (state, part)
+                continue
+            assert is_now.keys() == was.keys(), (state, part)
+            for prop, old in was.items():
+                if prop in WIDTH_PROPS:
+                    continue  # decision B: widths not compared
+                if prop in HEIGHT_PROPS:
+                    assert within_ten_percent(is_now[prop], old), (state, part, prop, is_now[prop], old)
+                else:
+                    assert is_now[prop] == old, (state, part, prop, is_now[prop], old)
+
+
+WIDTH_PROPS = {"_w", "width"}  # measured box width and computed width: not compared (decision B)
+HEIGHT_PROPS = {"_h", "height"}  # measured box height and computed height: up to 10% (decision A)
+MUST_BE_CHECKED = {"closed": [".recruiting", ".r-name h2", ".r-number"],
+                   "opened": [".recruiting", ".r-name h2", ".r-number", ".r-phase", ".r-nct", ".r-row"]}
+
+
+def test_browser_every_part_of_the_live_recruiting_panel_sits_inside_it_with_no_overflow(tmp_path):
+    """Kashish's decision B, 2 Dec 2026: every part (.r-number, .r-name h2, .r-phase,
+    .r-nct and the rest) sits fully inside the panel, with no overflow or clipping,
+    in every state (closed and opened)."""
+    if not have_browser():
+        pytest.skip("needs node with playwright to open a real browser")
+    now = take_live_snapshot(tmp_path)
+    assert now["errors"] == []
+    for state in ("closed", "opened"):
+        assert now[state]["panelInPage"], state  # the panel itself is not cut off or sideways
+        for part in MUST_BE_CHECKED[state]:
+            assert now[state]["inside"][part]["shown"] > 0, (state, part)  # really measured
+        for part, seen in now[state]["inside"].items():
+            assert seen["problems"] == [], (state, part, seen["problems"])
+
+
+def within_ten_percent(now, before):
+    """Numbers or "123.4px" strings: within 10% of the snapshot. Anything else ("auto"): exact."""
+    def number(value):
+        if isinstance(value, (int, float)):
+            return float(value)
+        if isinstance(value, str) and value.endswith("px"):
+            try:
+                return float(value[:-2])
+            except ValueError:
+                return None
+        return None
+    a, b = number(now), number(before)
+    if a is None or b is None:
+        return now == before
+    return abs(a - b) <= 0.10 * abs(b)
 
 
 if __name__ == "__main__":  # python tests/test_guide_trials_g5.py: save the live panel as it is now

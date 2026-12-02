@@ -236,12 +236,13 @@ def test_browser_a_card_on_another_tab_with_no_link_keeps_the_2_23_sentence(seen
     assert first["noSource"] == 1 and first["noStudy"] == 0
 
 
-def test_browser_dexbrompheniramine_in_the_mistakes_box_of_rheumatoid_arthritis_is_one_line(seen):
+def test_browser_dexbrompheniramine_in_the_mistakes_box_of_rheumatoid_arthritis_is_at_most_two_lines(seen):
     cards = {card["name"]: card for card in seen["ra"]["places"]["wrong_box"]}
     first = cards["Dexbrompheniramine"]  # the real card, nothing handed over
     assert first["lang"] == "en" and first["hyphens"] == "auto"
     assert first["overflowWrap"] != "anywhere" and first["wordBreak"] != "break-all"
-    assert first["titleLines"] == 1  # one line (a break would need a hyphen, and none is needed)
+    # Kashish's decision A, 2 Dec 2026: two lines allowed on wider fonts, never cut off or sideways
+    assert first["titleLines"] <= 2
     assert not first["titleOverflows"] and not first["sideways"]
 
 
