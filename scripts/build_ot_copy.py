@@ -152,6 +152,19 @@ def _head_retrying(url: str, head: Callable[[str], Optional[int]],
     return None
 
 
+def _fetch_retrying(url: str, part: pathlib.Path, fetch: Callable[[str, pathlib.Path], None],
+                    sleep: Callable[[float], None], tries: int = 6) -> None:
+    """curl_resume, started again when curl itself gives up (its own retries
+    used up while the connection was down). Each start resumes the part file."""
+    for attempt in range(tries):
+        try:
+            return fetch(url, part)
+        except subprocess.CalledProcessError:
+            if attempt == tries - 1:
+                raise
+            sleep(120)
+
+
 # ------------------------------------------------------------- version
 
 def release_version(release: str, work: pathlib.Path, get=None, sleep=time.sleep) -> str:
@@ -241,7 +254,7 @@ def download(release: str, work: pathlib.Path, get=None, head=None, fetch=None,
                 raise RuntimeError(f"{name}: the server gave no size")
             if not (target.exists() and target.stat().st_size == want and sha1_of(target) == sums[name]):
                 part = target.with_name(target.name + ".part")  # never the real name until checked
-                fetch(f"{base}/{name}", part)
+                _fetch_retrying(f"{base}/{name}", part, fetch, sleep)
                 size = part.stat().st_size if part.exists() else -1
                 if size != want:
                     raise RuntimeError(f"{name}: {size} bytes on disk, the server says {want}: stop")

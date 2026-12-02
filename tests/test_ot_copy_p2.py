@@ -558,3 +558,21 @@ def test_a_dropped_connection_on_the_size_question_is_asked_again(tmp_path):
     ot.download("26.09", tmp_path, get=server.get, head=head, fetch=server.fetch,
                 sleep=_no_sleep, log=lambda line: None)
     assert dropped["left"] == 0 and len(server.fetched) == 10
+
+
+def test_curl_giving_up_is_started_again_and_resumes(tmp_path):
+    import subprocess
+    server = FakeServer(_release_files())
+    failures = {"left": 2}
+
+    def fetch(url, part):
+        if failures["left"]:
+            failures["left"] -= 1
+            part.parent.mkdir(parents=True, exist_ok=True)
+            part.write_bytes(server.files[url[len(server.base):]][:4])  # half a file
+            raise subprocess.CalledProcessError(35, ["curl"])
+        server.fetch(url, part)
+    ot.download("26.09", tmp_path, get=server.get, head=server.head, fetch=fetch,
+                sleep=_no_sleep, log=lambda line: None)
+    name = "output/disease/part-0.parquet"
+    assert failures["left"] == 0 and (tmp_path / name).read_bytes() == server.files[name]
