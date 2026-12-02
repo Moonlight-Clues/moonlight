@@ -111,9 +111,18 @@ always Google's front door, never the visitor, and the visitor's address
 arrives in the X-Forwarded-For header. That header is a list. The visitor
 can write anything they like at the start of it, and the front door adds
 the address it really saw at the END. So Moonlight reads only the entry
-PROXIES_IN_FRONT from the end (1: the last one) and ignores the rest. If
-another service is put in front later, read _visitor before deploying:
-that number must change.
+PROXIES_IN_FRONT from the end (1: the last one) and ignores the rest.
+Ticket 3.71: that number comes from the environment variable
+PROXIES_IN_FRONT (a whole number from 1 to 5, else 1), read once at start.
+With the load balancer in front of Cloud Run it may need to be 2: check
+"forwarded_entries" at /api/version, which counts the entries (never
+shows them), before changing it.
+
+Ticket 3.71, one front door. When CANONICAL_HOST is set (moonlightclues.com),
+a request for any other host, like the run.app address, is answered with a
+301 to https://<CANONICAL_HOST>, same path and query. /api/version is the
+exception, so a deploy check can still ask the run.app address. With no
+CANONICAL_HOST (tests, laptops) nothing is redirected.
 
 The notepads live in this program's memory and nowhere else. An address
 is never printed, never written to a file and never sent to anyone, and
@@ -143,7 +152,7 @@ import requests
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 
 from moonlight import abbreviations, approval_years, disease_search, explain, protein, reports, translate, trials, version
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
@@ -214,10 +223,25 @@ TOO_MANY = "Too many requests. Please wait a minute."
 # long (its box stops at 100), so this is only seen by someone who goes
 # around the page.
 TOO_LONG = "That search is too long. Please use 100 letters or fewer."
-# How many services Google runs between the visitor and this program.
-# On Cloud Run with nothing else in front it is 1: Google's front door.
-# It writes the address it saw as the last entry of X-Forwarded-For.
-PROXIES_IN_FRONT = 1
+# How many services run between the visitor and this program, each adding
+# one entry to the END of X-Forwarded-For. On Cloud Run with nothing else in
+# front it is 1: Google's front door writes the address it saw last.
+# Ticket 3.71: read once at start from the environment variable
+# PROXIES_IN_FRONT when it is a whole number from 1 to 5, else 1, as before.
+# With the load balancer in front, see how many entries arrive (the
+# "forwarded_entries" count at /api/version) before setting it.
+_PROXIES_ALLOWED = range(1, 6)
+
+
+def _proxies_in_front(value: Optional[str]) -> int:
+    """The setting as a number: a whole number from 1 to 5, else 1."""
+    value = (value or "").strip()
+    if re.fullmatch(r"[0-9]{1,2}", value) and int(value) in _PROXIES_ALLOWED:
+        return int(value)
+    return 1
+
+
+PROXIES_IN_FRONT = _proxies_in_front(os.environ.get("PROXIES_IN_FRONT"))
 FORWARDING_HEADER = "x-forwarded-for"
 
 # One notepad per lane ("search", "explain") and visitor: the times of the
@@ -263,20 +287,28 @@ def visitors_remembered() -> int:
         return len(_visits)
 
 
-def _visitor(request: Request) -> str:
-    """The address that tells one visitor from another.
-
-    With a forwarding header: the entry PROXIES_IN_FRONT from the end,
-    the one Google's front door wrote. Earlier entries are whatever the
-    visitor sent and are never trusted. With no header (a laptop, a
-    test): the direct caller. This value is only ever a key in _visits.
-    """
-    entries = [
+def _forwarded_entries(request: Request) -> List[str]:
+    """The entries of this request's X-Forwarded-For, in order, empty ones left out."""
+    return [
         entry.strip()
         for value in request.headers.getlist(FORWARDING_HEADER)
         for entry in value.split(",")
         if entry.strip()
     ]
+
+
+def _visitor(request: Request) -> str:
+    """The address that tells one visitor from another.
+
+    With a forwarding header: the entry PROXIES_IN_FRONT from the end
+    (set from the environment at start, ticket 3.71), the one the
+    outermost service we trust wrote: Google's front door on its own (1),
+    or the load balancer in front of it. Earlier entries are whatever the
+    visitor sent and are never trusted. With fewer entries than that, or
+    no header (a laptop, a test): the direct caller. This value is only
+    ever a key in _visits.
+    """
+    entries = _forwarded_entries(request)
     if len(entries) >= PROXIES_IN_FRONT:
         return entries[-PROXIES_IN_FRONT]
     return request.client.host if request.client else "unknown"
@@ -390,6 +422,30 @@ class _FontFiles(StaticFiles):
 app.mount("/fonts", _FontFiles(directory=FONTS_DIR, check_dir=False), name="fonts")
 # Ticket 3.6. Answers over 1000 bytes are gzipped for a browser that asks.
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+
+# Ticket 3.71. One front door. Always answered, whatever the host: the
+# deploy check asks it at the run.app address.
+_ANY_HOST_PATHS = ("/api/version",)
+
+
+@app.middleware("http")
+async def _one_front_door(request: Request, call_next):
+    """With CANONICAL_HOST set, a request for any other host (the run.app
+    address) gets a 301 to https://<CANONICAL_HOST>, same path and query.
+    Not /api/version. With no CANONICAL_HOST (tests, laptops), nothing
+    changes. The page asks only same-site addresses, so on the canonical
+    host none of its own requests is redirected."""
+    chosen = _canonical_host()
+    if (chosen and request.url.path not in _ANY_HOST_PATHS
+            and request.headers.get("host", "").strip().lower() != chosen.lower()):
+        path = request.scope.get("raw_path") or request.scope["path"].encode("utf-8")
+        target = "https://" + chosen + path.decode("latin-1")
+        query = request.scope.get("query_string", b"").decode("latin-1")
+        if query:
+            target += "?" + query
+        return RedirectResponse(target, status_code=301)
+    return await call_next(request)
 
 # Ticket T3. moonlight/trials.sqlite, opened once when the app starts
 # (_check_hand_lists). None until then, and for good if the file is missing.
@@ -981,6 +1037,14 @@ _DISEASE_ID = re.compile(r"[A-Za-z][A-Za-z0-9]{0,19}_[A-Za-z0-9]{1,30}")
 _HOST = re.compile(r"[A-Za-z0-9.-]+(:[0-9]{1,5})?")
 
 
+def _canonical_host() -> str:
+    """The setting CANONICAL_HOST when it is plainly a host name, else ""
+    (as if it were not set). Used by the canonical link and, since ticket
+    3.71, by the redirect to the one front door."""
+    chosen = os.environ.get("CANONICAL_HOST", "").strip()
+    return chosen if chosen and _HOST.fullmatch(chosen) else ""
+
+
 def _origin(request: Request) -> str:
     """scheme://host of this request, so it stays right after a domain switch.
     Behind Cloud Run the scheme is in X-Forwarded-Proto. A host that is not
@@ -990,8 +1054,8 @@ def _origin(request: Request) -> str:
     to a plain host name, the address is always https://<CANONICAL_HOST>,
     whatever this request's host or scheme. A value that is not plainly a
     host name is ignored, as if it were not set."""
-    chosen = os.environ.get("CANONICAL_HOST", "").strip()
-    if chosen and _HOST.fullmatch(chosen):
+    chosen = _canonical_host()
+    if chosen:
         return f"https://{chosen}"
     scheme = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
     if scheme not in ("http", "https"):
@@ -1042,16 +1106,21 @@ def corrections() -> str:
 
 
 @app.get("/api/version")
-def build() -> dict:
+def build(request: Request) -> dict:
     """Ticket 3.21. Which build is live: the fingerprint of the served files
     and the Cloud Run revision ("local" when there is none).
 
     Ticket 3.50: also the address of the published audit (the page sets the
     footer's Paper link from it) and the Open Targets release, for the footer
     line on a disease page. The release is only what fetch.py already
-    remembers: this never asks Open Targets, and it is null when not known."""
+    remembers: this never asks Open Targets, and it is null when not known.
+
+    Ticket 3.71: also "forwarded_entries", how many entries this request's
+    X-Forwarded-For holds (0 when none), to set PROXIES_IN_FRONT by. Only
+    the count: never an address, and it is never logged."""
     return {"fingerprint": version.FINGERPRINT, "revision": version.REVISION,
-            "paper_url": version.PAPER_URL, "release": remembered_version()}
+            "paper_url": version.PAPER_URL, "release": remembered_version(),
+            "forwarded_entries": len(_forwarded_entries(request))}
 
 
 @app.get("/api/search")
