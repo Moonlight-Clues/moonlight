@@ -114,6 +114,20 @@ Format: date, the decision, why.
 - 2026-11-25: 25N-16: Candesartan, olmesartan, atenolol, chlorthalidone, hydrochlorothiazide and lisinopril on type 2 diabetes get the red note. Their current US labels name diabetes only as heart-risk context. Read by MAIN 4. Decided 25 Nov by Shreshth with Kashish’s counsel; signed sheet 26 Nov.
 - 2026-11-25: 25N-17: Ioflupane keeps its cards on essential tremor and Alzheimer disease, with the DIAGNOSTIC tag. Decided 25 Nov by Shreshth with Kashish’s counsel; signed sheet 26 Nov.
 - 2026-11-25: 25N-a to d: Masoprocol waits (discontinued, approval never withdrawn). No line yet for masitinib’s ended trials. The three Graves medicines stay as they are. The four testosterone cards on prostate cancer stay. Decided 25 Nov by Shreshth with Kashish’s counsel; signed sheet 26 Nov.
+- 2026-11-28: W8 to W19: the words of the Recruiting now panel, the guide's trial and source lines, the correction numbers ("Correction C-014", "From report E36"), the words on a finished trial's card, and the Japan line, as on the site. (Kashish, signed 28 Nov.)
+- 2026-11-28: D6: The country picker opens on the United States for every visitor. Moonlight never looks up where a visitor is. (Kashish, signed 28 Nov.)
+- 2026-11-28: D7, changed: "Not yet recruiting" trials stay out. "By invitation" trials are shown, because a patient can ask their doctor for the invitation. (Kashish, signed 28 Nov.)
+- 2026-11-28: D8: A trial is shown for a disease only when the database names that exact disease. (Kashish, signed 28 Nov.)
+- 2026-11-28: D9: The Recruiting now panel hides itself when its trial list is more than 14 days old. (Kashish, signed 28 Nov.)
+- 2026-11-28: D10: "How to read a card" is hidden while the panel shows. (Kashish, signed 28 Nov.)
+- 2026-11-28: D11: The points line shows once on each card. (Kashish, signed 28 Nov.)
+- 2026-11-28: D12: "First approved" means the medicine in any of its forms. Fibrinogen shows 1947 (US). (Kashish, signed 28 Nov.)
+- 2026-11-28: D13: Zilucoplan carries "The label covers only some people with this disease." (Kashish, signed 28 Nov.)
+- 2026-11-28: D14: Mitiglinide stays under Approved only. (Kashish, signed 28 Nov.)
+- 2026-11-28: Q1: Each trial row shows the year the trial started. (Kashish, signed 28 Nov.)
+- 2026-11-28: Q2: Correction C-186 keeps no report number. (Kashish, signed 28 Nov.)
+- 2026-11-28: Q3: Moonlight does not read the EU trials register (CTIS). (Kashish, signed 28 Nov.)
+- 2026-11-28: Q4: When a European country is picked, one line points to the EU register. (Kashish, signed 28 Nov.)
 - 2026-12-02: 1.1–1.6: By-invitation trials are shown; not-yet-recruiting trials are not. Words W20, W21 and W22. "Checked on" is the day we read the data. Trial rows show the start year. (Kashish, signed 2 Dec.)
 - 2026-12-02: 1.7–1.9: Words W32 and W33. A country with only by-invitation trials can be picked, and its gold number shows 0. (Kashish, signed 2 Dec.)
 - 2026-12-02: 1.10: D18. Recruiting now lists of 3 or fewer start open. A reader's choice is kept per disease. (Kashish, signed 2 Dec.)
