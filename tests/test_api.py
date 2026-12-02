@@ -1580,7 +1580,8 @@ def test_54_the_example_card_is_doxapram_with_the_facts_checked_live(client):
     assert "8 records" in words  # ticket 3.10, Q15: the count says records
     assert "Doxapram → KCNK3 → Pulmonary arterial hypertension" in words
     assert "Down" in words and "79 / 100 points" in words
-    assert "The data does not say which direction this disease needs." in words
+    # Ticket 3.69 (row 5.9): the guide card no longer has the grey direction line.
+    assert "The data does not say which direction this disease needs." not in words
     assert ENDING in words
 
 
