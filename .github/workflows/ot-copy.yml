@@ -46,7 +46,6 @@ jobs:
       RELEASE: ${{ inputs.release }}
       PUBLISH: ${{ inputs.dry_run == false }}
       BUCKET: ${{ vars.TRIALS_BUCKET }}
-      WORK: ${{ runner.temp }}/ot
     steps:
       - uses: actions/checkout@v4
 
@@ -59,6 +58,9 @@ jobs:
 
       - name: Check the release name, then croissant.json's version
         run: |
+          # The work folder is the runner's temp folder (the runner context cannot be read in job env).
+          echo "WORK=$RUNNER_TEMP/ot" >> "$GITHUB_ENV"
+          WORK="$RUNNER_TEMP/ot"
           case "$RELEASE" in
             [0-9][0-9].[0-9][0-9]) ;;
             *) echo "release must look like 26.09, got '$RELEASE'"; exit 1 ;;

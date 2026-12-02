@@ -345,6 +345,7 @@ def test_workflow_signs_in_like_refresh_trials_only_after_every_gate_and_never_d
     assert "storage rm" not in run_text and "rm -" not in run_text and "delete" not in run_text.lower()
     assert "moonlight/" not in run_text
     assert "pip install duckdb" in text
+    assert "runner.temp" not in text and 'echo "WORK=$RUNNER_TEMP/ot" >> "$GITHUB_ENV"' in text
 
 
 # --------------------------------------------------------------------- gates
