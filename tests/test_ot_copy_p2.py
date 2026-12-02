@@ -34,6 +34,7 @@ def _load():
 
 
 ot = _load()
+REAL_CURL_RESUME = ot.curl_resume  # kept before the fixture below replaces it
 
 
 def _no_network(*args, **kwargs):
@@ -559,6 +560,23 @@ def test_a_dropped_connection_on_the_size_question_is_asked_again(tmp_path):
     ot.download("26.09", tmp_path, get=server.get, head=head, fetch=server.fetch,
                 sleep=_no_sleep, log=lambda line: None)
     assert dropped["left"] == 0 and len(server.fetched) == 10
+
+
+def test_curl_cuts_off_a_stalled_connection(tmp_path):
+    # The real run hung for two hours on one file: a connection that stalls
+    # without resetting never ends curl. A stall must end curl with an error,
+    # so the restart below resumes it.
+    seen = {}
+
+    def run(args, check):
+        seen["args"] = args
+    with mock.patch.object(ot.subprocess, "run", run):
+        REAL_CURL_RESUME("https://example.invalid/x", tmp_path / "x.part")
+    args = seen["args"]
+    assert args[args.index("--connect-timeout") + 1] == "60"
+    assert args[args.index("--speed-limit") + 1] == "1000"
+    assert args[args.index("--speed-time") + 1] == "120"
+    assert "-C" in args and "--retry-all-errors" in args
 
 
 def test_curl_giving_up_is_started_again_and_resumes(tmp_path):

@@ -113,10 +113,13 @@ def http_head_size(url: str) -> Optional[int]:
 
 def curl_resume(url: str, part: pathlib.Path) -> None:
     """Fetch url into part, resuming what is already there (-C -), with retries.
-    One stream at a time: STUDY_3_38 found the proxy resets parallel ones."""
+    One stream at a time: STUDY_3_38 found the proxy resets parallel ones.
+    A connection that stalls (no connect in 60 s, under 1 kB/s for 120 s)
+    is cut off, so it is retried and resumed instead of waiting forever."""
     subprocess.run(["curl", "-sS", "-f", "-L", "-A", USER_AGENT, "--retry", "30",
-                    "--retry-delay", "15", "--retry-all-errors", "-C", "-",
-                    "-o", str(part), url], check=True)
+                    "--retry-delay", "15", "--retry-all-errors",
+                    "--connect-timeout", "60", "--speed-limit", "1000", "--speed-time", "120",
+                    "-C", "-", "-o", str(part), url], check=True)
 
 
 def run_gcloud(args: Sequence[str]) -> None:
