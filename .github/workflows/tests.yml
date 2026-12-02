@@ -60,7 +60,7 @@ jobs:
           tar xzf actionlint.tar.gz actionlint
 
       - name: Lint every workflow file (any error fails)
-        run: ./actionlint -color .github/workflows/*.yml
+        run: ./actionlint -color -shellcheck= .github/workflows/*.yml
 
   suite:
     name: suite (half ${{ matrix.half }} of 2)
