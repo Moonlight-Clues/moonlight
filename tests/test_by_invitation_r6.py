@@ -111,7 +111,7 @@ def test_no_trials_gives_zero_and_zero():
 
 # ------------------------------------------- PART 1. the refreshed real file
 
-REAL_FILE = pathlib.Path(__file__).resolve().parent.parent / "moonlight" / "trials.sqlite"
+REAL_FILE = pathlib.Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "trials_2026-11-30.sqlite"
 PAH = "MONDO_0015924"
 
 

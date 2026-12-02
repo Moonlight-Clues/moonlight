@@ -7,7 +7,7 @@ serves changes: the file goes to a Cloud Storage bucket, not into moonlight/.
         The Open Targets parquet named by OT_SOURCE in scripts/build_trials.py.
 
     python scripts/publish_trials.py check --file NEW.sqlite --build-exit 0 \
-        [--bucket NAME] [--previous-file moonlight/trials.sqlite] \
+        [--bucket NAME] [--previous-file tests/fixtures/trials_2026-11-30.sqlite] \
         [--today 2026-12-07] [--commit SHA] [--latest-out latest.json] \
         [--summary-out "$GITHUB_STEP_SUMMARY"]
         Every gate below. Exit 0 only when every gate passed; then (with
@@ -21,8 +21,10 @@ Where "the previous file" comes from (Kashish, 2 Dec 2026)
     The bucket is public-read, so the last manifest is read with a plain
     HTTPS GET, no sign-in:
         https://storage.googleapis.com/<bucket>/trials/latest.json
-    404 means first run: the previous file is moonlight/trials.sqlite in the
-    repo. Any other failure to read it is a failed gate, not a first run.
+    404 means first run: the previous file is the 30 Nov file kept in the
+    repo as tests/fixtures/trials_2026-11-30.sqlite (ticket R7b: the served
+    moonlight/trials.sqlite is no longer in git). Any other failure to read
+    it is a failed gate, not a first run.
     The bucket name comes from the TRIALS_BUCKET repository variable, never
     from this code.
 
@@ -61,7 +63,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_trials  # noqa: E402
 from moonlight import trials as trials_module  # noqa: E402
 
-REPO_FILE = ROOT / "moonlight" / "trials.sqlite"
+REPO_FILE = ROOT / "tests" / "fixtures" / "trials_2026-11-30.sqlite"
 PUBLIC_URL = "https://storage.googleapis.com/{bucket}/trials/latest.json"
 LATEST_OBJECT = "trials/latest.json"
 DATED_OBJECT = "trials/{run_date}/trials.sqlite"

@@ -34,7 +34,7 @@ from moonlight import trials as trials_module
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "fixtures" / "trials_r1"
-REAL_FILE = ROOT / "moonlight" / "trials.sqlite"
+REAL_FILE = ROOT / "tests" / "fixtures" / "trials_2026-11-30.sqlite"
 TODAY = datetime.date(2026, 11, 27)
 
 PAH = "MONDO_0015924"

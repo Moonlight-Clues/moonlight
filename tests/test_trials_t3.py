@@ -43,7 +43,7 @@ from moonlight import trials as trials_module
 import test_opposite_way_box as adpkd_page
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REAL_FILE = ROOT / "moonlight" / "trials.sqlite"
+REAL_FILE = ROOT / "tests" / "fixtures" / "trials_2026-11-30.sqlite"
 TODAY = datetime.date(2026, 11, 26)
 # ticket T4: each trial also has its "url", and each card "studies_url" (the API sends the links)
 NEW_KEYS = {"studies", "study_total", "trials_checked", "studies_url"}

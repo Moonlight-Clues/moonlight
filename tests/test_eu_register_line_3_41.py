@@ -27,7 +27,7 @@ from moonlight import api, trials
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
-TRIALS_FILE = ROOT / "moonlight" / "trials.sqlite"
+TRIALS_FILE = ROOT / "tests" / "fixtures" / "trials_2026-11-30.sqlite"
 
 EU_URL = "https://euclinicaltrials.eu/"
 LINE = "Trials in Europe are also listed on the EU register."

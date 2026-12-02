@@ -653,7 +653,9 @@ def _countries_counts(found: Dict[str, List[str]], stored: set) -> Dict[str, int
             "studies_with_no_country": sum(1 for nct in stored if not found.get(nct))}
 
 
-MAX_BYTES = 50 * 1024 * 1024
+# Ticket R7b: 150 MiB (was 50). The file is no longer in git, so the git
+# size limit no longer applies; ticket 3.61 needs about 58 MB.
+MAX_BYTES = 150 * 1024 * 1024
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -691,7 +693,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     log("counts " + canonical(meta["counts"]))
     log("countries " + str(meta.get("countries_counts")))
     if size > MAX_BYTES:
-        log(f"STOP AND ASK: the file is {size} bytes, over 50 MB")
+        log(f"STOP AND ASK: the file is {size} bytes, over {MAX_BYTES // (1024 * 1024)} MiB")
         return 4
     return 0
 
