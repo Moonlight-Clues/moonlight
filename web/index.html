@@ -328,6 +328,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 /* Ticket G5. "On the In trials tab": a still copy of the Recruiting now panel, built from the panel's own classes.
    Nothing in it is a link, a button or a picker; the name is a span so the guide gains no heading from it. */
 .guide-part-title{margin:26px 0 0}
+.guide-part-title+.guide-trial{margin-top:12px}
 .guide-recruiting .recruiting{margin-top:12px}
 .guide-recruiting .r-still{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:26px;line-height:1.15;letter-spacing:-.03em;color:var(--cream);white-space:nowrap}
 .guide-recruiting .r-select{display:flex;align-items:center;opacity:.7}
@@ -696,7 +697,6 @@ body.registering>:not(.register){display:none!important}
           <p class="protein-function">K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.<span class="k" aria-label="F">F</span></p>
           <p class="protein-evidence" data-guide-evidence="genetic_association literature"><span class="k" aria-label="G">G</span></p>
         </div></div>
-        <p class="direction-note">The data does not say which direction this disease needs.</p>
         <div class="ending"><span class="k" aria-label="H">H</span><span>But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.</span></div>
         <div class="card-foot"><span class="source-link">Source record</span> <span class="k" aria-label="I">I</span></div>
         <div class="report-row"><span class="report-link">Report</span> <span class="k" aria-label="J">J</span></div>
@@ -706,7 +706,7 @@ body.registering>:not(.register){display:none!important}
         <li><span class="k" aria-hidden="true">B</span><span>Trial and approval records in the database</span></li>
         <li><span class="k" aria-hidden="true">C</span><span>The path, in three steps</span></li>
         <li><span class="k" aria-hidden="true">D</span><span>Up, down or unknown</span></li>
-        <li><span class="k" aria-hidden="true">E</span><span>How strong the link is</span></li>
+        <li><span class="k" aria-hidden="true">E</span><span>How strong the link is (New clues only)</span></li>
         <li><span class="k" aria-hidden="true">F</span><span>What the protein does</span></li>
         <li><span class="k" aria-hidden="true">G</span><span>Why the gene is linked</span></li>
         <li><span class="k" aria-hidden="true">H</span><span>The catch, on every clue</span></li>
@@ -740,6 +740,9 @@ body.registering>:not(.register){display:none!important}
       <p class="guide-trial-line">The big number counts only trials that are recruiting. Pick a country to see trials there.</p>
       <p class="guide-trial-line">'By invitation only' means the trial team chooses who joins. Your doctor can ask them.</p>
       <p class="guide-trial-line">Being listed is not advice to join a trial. Talk to your doctor first.</p>
+
+      <!-- Ticket 3.69 (row 2.9). A small heading above the picture of one trial row. -->
+      <h3 class="guide-part-title" id="guide-trial-row-title">A trial row</h3>
 
       <!-- Ticket T11. A picture of a trial row. No link and no address. -->
       <div class="guide-trial">
