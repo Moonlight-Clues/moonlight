@@ -1,0 +1,141 @@
+# Ticket P2. Moonlight's own copy of one Open Targets release.
+#
+# - Started by hand only (workflow_dispatch). Inputs: release (e.g. "26.09")
+#   and dry_run (default true: build and check, upload nothing).
+# - croissant.json's version must equal the release asked for, else stop.
+# - Downloads the 9 datasets of STUDY_3_38 section 2, one stream at a time,
+#   resuming, with retries; every file's size and SHA-1 checked against the
+#   release's release_data_integrity list.
+# - Builds one SQLite file in a temp folder, never into moonlight/. Nothing
+#   the site serves changes.
+# - Gates (scripts/build_ot_copy.py check) against the live answers saved in
+#   fixtures/ot_copy_p2/. Any failure: no sign-in, no upload.
+# - Real run only: sign in as refresh-trials.yml does (Workload Identity
+#   Federation, no stored key), upload ot/<release>/moonlight_ot.sqlite, then
+#   ot/<release>/manifest.json last, no-cache. Nothing is ever deleted.
+# - Names come from repository variables only: GCP_PROJECT_ID,
+#   GCP_WIF_PROVIDER, TRIALS_BUCKET (the same bucket as the trials file).
+
+name: ot copy
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Open Targets release, e.g. 26.09"
+        type: string
+        required: true
+      dry_run:
+        description: "Build and check only; upload nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ot-copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      RELEASE: ${{ inputs.release }}
+      PUBLISH: ${{ inputs.dry_run == false }}
+      BUCKET: ${{ vars.TRIALS_BUCKET }}
+      WORK: ${{ runner.temp }}/ot
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install duckdb and requests (build time only)
+        run: pip install duckdb requests
+
+      - name: Check the release name, then croissant.json's version
+        run: |
+          case "$RELEASE" in
+            [0-9][0-9].[0-9][0-9]) ;;
+            *) echo "release must look like 26.09, got '$RELEASE'"; exit 1 ;;
+          esac
+          if [ "$PUBLISH" = true ] && [ -z "$BUCKET" ]; then
+            echo "TRIALS_BUCKET repository variable is not set"; exit 1
+          fi
+          mkdir -p "$WORK"
+          started=$(date +%s)
+          python3 scripts/build_ot_copy.py version --release "$RELEASE" --work "$WORK"
+          echo "version: $(( $(date +%s) - started )) s" >> "$WORK/times.txt"
+
+      - name: Download the 9 datasets (sizes and checksums checked)
+        run: |
+          started=$(date +%s)
+          python3 scripts/build_ot_copy.py download --release "$RELEASE" --work "$WORK"
+          echo "download: $(( $(date +%s) - started )) s" >> "$WORK/times.txt"
+          df -h "$WORK"
+
+      - name: Build the database (into a temp folder)
+        run: |
+          started=$(date +%s)
+          python3 scripts/build_ot_copy.py build --release "$RELEASE" --work "$WORK" \
+            --out "$WORK/moonlight_ot.sqlite"
+          echo "build: $(( $(date +%s) - started )) s" >> "$WORK/times.txt"
+          df -h "$WORK"
+
+      - name: Check every gate
+        run: |
+          started=$(date +%s)
+          set +e
+          python3 scripts/build_ot_copy.py check --release "$RELEASE" \
+            --file "$WORK/moonlight_ot.sqlite" \
+            --commit "$GITHUB_SHA" \
+            --manifest-out "$WORK/manifest.json" \
+            --numbers-out "$WORK/gate_numbers.json" \
+            --summary-out "$WORK/summary.txt"
+          code=$?
+          set -e
+          echo "check: $(( $(date +%s) - started )) s" >> "$WORK/times.txt"
+          exit $code
+
+      # Only on a real run, and only once every gate passed (the step above
+      # failing stops the job before this).
+      - name: Sign in to Google Cloud (Workload Identity Federation)
+        if: env.PUBLISH == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+
+      - name: Set up gcloud
+        if: env.PUBLISH == 'true'
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+
+      - name: Upload the database, then manifest.json last
+        if: env.PUBLISH == 'true'
+        run: |
+          python3 scripts/build_ot_copy.py upload --release "$RELEASE" \
+            --file "$WORK/moonlight_ot.sqlite" \
+            --manifest "$WORK/manifest.json" \
+            --bucket "$BUCKET"
+          echo "uploaded" > "$WORK/uploaded.txt"
+
+      - name: Summary
+        if: always()
+        run: |
+          line=$(cat "$WORK/summary.txt" 2>/dev/null || echo "ot copy stopped before the check")
+          if [ -f "$WORK/uploaded.txt" ]; then
+            line="$line; published to gs://$BUCKET/ot/$RELEASE/"
+          elif [ "$PUBLISH" != true ]; then
+            line="$line; dry run: nothing uploaded"
+          else
+            line="$line; not uploaded"
+          fi
+          echo "$line"
+          echo "$line" >> "$GITHUB_STEP_SUMMARY"
+          cat "$WORK/times.txt" 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true
