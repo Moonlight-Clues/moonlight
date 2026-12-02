@@ -2,11 +2,13 @@
 
 1. PROXIES_IN_FRONT comes from the environment variable of the same name
    when it is a whole number from 1 to 5, else 1. Read once at start.
-2. /api/version also says "forwarded_entries": how many entries this
+2. GET /api/forwarded answers {"entries": N}: how many entries this
    request's X-Forwarded-For holds (0 when none). Only the count.
-3. With CANONICAL_HOST set, a request for any other Host is answered with
-   a 301 to https://<CANONICAL_HOST>, same path and query. Not for
-   /api/version, and nothing changes when CANONICAL_HOST is not set.
+   /api/version is unchanged (Kashish chose (b), 2 Dec 2026).
+3. With CANONICAL_HOST set, a GET or HEAD for any other Host (compared
+   without its port) is answered with a 301 to https://<CANONICAL_HOST>,
+   same path and query. Not for /api/version or /api/forwarded, never for
+   another method, and nothing changes when CANONICAL_HOST is not set.
 
 No network. The addresses are from the ranges kept for examples
 (RFC 5737), so they belong to nobody.
@@ -97,31 +99,35 @@ def _request(headers):
         "client": ("192.0.2.1", 1)})
 
 
-# ---- 2. /api/version counts the forwarding entries ----
+# ---- 2. /api/forwarded counts the forwarding entries ----
 
-def test_version_says_how_many_forwarding_entries_there_are():
-    assert client().get("/api/version").json()["forwarded_entries"] == 0
-    one = client().get("/api/version", headers={"X-Forwarded-For": "203.0.113.7"})
-    assert one.json()["forwarded_entries"] == 1
-    three = client().get("/api/version", headers={
+def test_forwarded_says_how_many_forwarding_entries_there_are():
+    assert client().get("/api/forwarded").json() == {"entries": 0}
+    one = client().get("/api/forwarded", headers={"X-Forwarded-For": "203.0.113.7"})
+    assert one.json() == {"entries": 1}
+    three = client().get("/api/forwarded", headers={
         "X-Forwarded-For": "1.2.3.4, 203.0.113.7,198.51.100.9"})
-    assert three.json()["forwarded_entries"] == 3
+    assert three.json() == {"entries": 3}
 
 
-def test_version_sends_the_count_and_never_an_address():
-    answer = client().get("/api/version", headers={"X-Forwarded-For": "203.0.113.7, 198.51.100.9"})
+def test_forwarded_sends_the_count_and_never_an_address_and_stores_nothing():
+    answer = client().get("/api/forwarded", headers={"X-Forwarded-For": "203.0.113.7, 198.51.100.9"})
     assert answer.status_code == 200
+    assert answer.json() == {"entries": 2}
     assert "203.0.113.7" not in answer.text and "198.51.100.9" not in answer.text
-    assert answer.json()["forwarded_entries"] == 2
-    # the old fields are still there
-    assert {"fingerprint", "revision", "paper_url", "release"} <= set(answer.json())
+    assert api.visitors_remembered() == 0
 
 
 def test_the_count_is_never_logged(caplog, capsys):
     with caplog.at_level("DEBUG"):
-        client().get("/api/version", headers={"X-Forwarded-For": "203.0.113.7"})
+        client().get("/api/forwarded", headers={"X-Forwarded-For": "203.0.113.7"})
     out = capsys.readouterr()
     assert "203.0.113.7" not in caplog.text + out.out + out.err
+
+
+def test_version_is_unchanged():
+    body = client().get("/api/version", headers={"X-Forwarded-For": "203.0.113.7"}).json()
+    assert set(body) == {"fingerprint", "revision", "paper_url", "release"}
 
 
 # ---- 3. The redirect to the one front door ----
@@ -145,26 +151,64 @@ def test_every_other_path_keeps_its_path_and_query(monkeypatch, path):
     assert answer.headers["location"] == "https://moonlightclues.com" + path
 
 
-def test_a_post_is_redirected_too(monkeypatch):
+def test_head_is_redirected_too(monkeypatch):
     monkeypatch.setenv("CANONICAL_HOST", "moonlightclues.com")
-    answer = client().post("/api/report", json={}, headers={"host": RUN_APP})
+    answer = client().head("/?disease=MONDO_0015924", headers={"host": RUN_APP})
     assert answer.status_code == 301
-    assert answer.headers["location"] == "https://moonlightclues.com/api/report"
+    assert answer.headers["location"] == "https://moonlightclues.com/?disease=MONDO_0015924"
 
 
-def test_version_is_answered_normally_on_any_host(monkeypatch):
+def test_a_report_post_on_run_app_is_answered_normally(monkeypatch):
+    """A tab left open on run.app loses nothing: the POST is answered
+    exactly as on the canonical host."""
+    monkeypatch.setenv("CANONICAL_HOST", "moonlightclues.com")
+    there = client().post("/api/report", json={}, headers={"host": RUN_APP})
+    here = client().post("/api/report", json={}, headers={"host": "moonlightclues.com"})
+    assert there.status_code != 301 and "location" not in there.headers
+    assert (there.status_code, there.json()) == (here.status_code, here.json())
+
+
+@pytest.mark.parametrize("method", ["POST", "PUT", "DELETE", "PATCH", "OPTIONS"])
+def test_no_other_method_is_redirected(monkeypatch, method):
+    monkeypatch.setenv("CANONICAL_HOST", "moonlightclues.com")
+    answer = client().request(method, "/robots.txt", headers={"host": RUN_APP})
+    assert answer.status_code != 301 and "location" not in answer.headers
+
+
+def test_version_and_forwarded_are_answered_normally_on_any_host(monkeypatch):
     monkeypatch.setenv("CANONICAL_HOST", "moonlightclues.com")
     answer = client().get("/api/version?fresh=1", headers={"host": RUN_APP})
     assert answer.status_code == 200
     assert "fingerprint" in answer.json()
+    counted = client().get("/api/forwarded", headers={
+        "host": RUN_APP, "X-Forwarded-For": "203.0.113.7"})
+    assert (counted.status_code, counted.json()) == (200, {"entries": 1})
 
 
 def test_the_canonical_host_itself_is_answered_normally(monkeypatch):
     monkeypatch.setenv("CANONICAL_HOST", "moonlightclues.com")
     with patch.object(api, "fetch_disease", return_value=None):
-        for host in ("moonlightclues.com", "MoonlightClues.com"):
+        for host in ("moonlightclues.com", "MoonlightClues.com", "moonlightclues.com:443",
+                     "moonlightclues.com:8080"):
             assert client().get("/", headers={"host": host}).status_code == 200
     assert client().get("/robots.txt", headers={"host": "moonlightclues.com"}).status_code == 200
+
+
+def test_another_host_with_a_port_is_still_redirected(monkeypatch):
+    monkeypatch.setenv("CANONICAL_HOST", "moonlightclues.com")
+    answer = client().get("/robots.txt", headers={"host": RUN_APP + ":443"})
+    assert answer.status_code == 301
+    assert answer.headers["location"] == "https://moonlightclues.com/robots.txt"
+
+
+def test_canonical_host_over_http_still_gets_the_https_canonical_link(monkeypatch):
+    monkeypatch.setenv("CANONICAL_HOST", "moonlightclues.com")
+    with patch.object(api, "fetch_disease", return_value=None):
+        answer = client().get("/?disease=MONDO_1", headers={
+            "host": "moonlightclues.com", "x-forwarded-proto": "http"})
+    assert answer.status_code == 200
+    assert '<link rel="canonical" href="https://moonlightclues.com/?disease=MONDO_1">' in answer.text
+    assert answer.text.count('rel="canonical"') == 1
 
 
 @pytest.mark.parametrize("value", [None, "", "   "])

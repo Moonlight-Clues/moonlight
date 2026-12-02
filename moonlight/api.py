@@ -68,6 +68,9 @@
                                             cannot be read, or it was checked more
                                             than 14 days ago.
     GET /api/explain?disease_id=&clue_id=   one clue's explanation
+    GET /api/forwarded                      how many X-Forwarded-For entries
+                                            this request holds: {"entries": N}.
+                                            A count only (ticket 3.71)
     POST /api/report                        a visitor's report about one card,
                                             kept in Firestore by reports.py
                                             (ticket 3.3)
@@ -115,14 +118,16 @@ PROXIES_IN_FRONT from the end (1: the last one) and ignores the rest.
 Ticket 3.71: that number comes from the environment variable
 PROXIES_IN_FRONT (a whole number from 1 to 5, else 1), read once at start.
 With the load balancer in front of Cloud Run it may need to be 2: check
-"forwarded_entries" at /api/version, which counts the entries (never
-shows them), before changing it.
+/api/forwarded, which counts the entries (never shows them), before
+changing it.
 
 Ticket 3.71, one front door. When CANONICAL_HOST is set (moonlightclues.com),
-a request for any other host, like the run.app address, is answered with a
-301 to https://<CANONICAL_HOST>, same path and query. /api/version is the
-exception, so a deploy check can still ask the run.app address. With no
-CANONICAL_HOST (tests, laptops) nothing is redirected.
+a GET or HEAD for any other host (compared without its port), like the
+run.app address, is answered with a 301 to https://<CANONICAL_HOST>, same
+path and query. /api/version and /api/forwarded are the exceptions, so a
+deploy check can still ask the run.app address, and any other method (the
+report POST) is answered normally. With no CANONICAL_HOST (tests, laptops)
+nothing is redirected.
 
 The notepads live in this program's memory and nowhere else. An address
 is never printed, never written to a file and never sent to anyone, and
@@ -228,8 +233,8 @@ TOO_LONG = "That search is too long. Please use 100 letters or fewer."
 # front it is 1: Google's front door writes the address it saw last.
 # Ticket 3.71: read once at start from the environment variable
 # PROXIES_IN_FRONT when it is a whole number from 1 to 5, else 1, as before.
-# With the load balancer in front, see how many entries arrive (the
-# "forwarded_entries" count at /api/version) before setting it.
+# With the load balancer in front, see how many entries arrive (the count
+# at /api/forwarded) before setting it.
 _PROXIES_ALLOWED = range(1, 6)
 
 
@@ -425,20 +430,30 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 # Ticket 3.71. One front door. Always answered, whatever the host: the
-# deploy check asks it at the run.app address.
-_ANY_HOST_PATHS = ("/api/version",)
+# deploy check asks /api/version at the run.app address, and
+# /api/forwarded is how PROXIES_IN_FRONT is checked.
+_ANY_HOST_PATHS = ("/api/version", "/api/forwarded")
+# Only these are redirected. Anything else (the report POST) is answered
+# normally, so a tab left open on the run.app address loses nothing.
+_REDIRECTED_METHODS = ("GET", "HEAD")
+_PORT = re.compile(r":[0-9]{1,5}$")
 
 
 @app.middleware("http")
 async def _one_front_door(request: Request, call_next):
-    """With CANONICAL_HOST set, a request for any other host (the run.app
-    address) gets a 301 to https://<CANONICAL_HOST>, same path and query.
-    Not /api/version. With no CANONICAL_HOST (tests, laptops), nothing
-    changes. The page asks only same-site addresses, so on the canonical
-    host none of its own requests is redirected."""
+    """With CANONICAL_HOST set, a GET or HEAD for any other host (the
+    run.app address) gets a 301 to https://<CANONICAL_HOST>, same path and
+    query. The host is compared without its port, so
+    moonlightclues.com:443 is the canonical host. Not /api/version or
+    /api/forwarded, and never another method. With no CANONICAL_HOST
+    (tests, laptops), nothing changes. The page asks only same-site
+    addresses, so on the canonical host none of its own requests is
+    redirected."""
     chosen = _canonical_host()
-    if (chosen and request.url.path not in _ANY_HOST_PATHS
-            and request.headers.get("host", "").strip().lower() != chosen.lower()):
+    host = _PORT.sub("", request.headers.get("host", "").strip()).lower()
+    if (chosen and request.method in _REDIRECTED_METHODS
+            and request.url.path not in _ANY_HOST_PATHS
+            and host != _PORT.sub("", chosen).lower()):
         path = request.scope.get("raw_path") or request.scope["path"].encode("utf-8")
         target = "https://" + chosen + path.decode("latin-1")
         query = request.scope.get("query_string", b"").decode("latin-1")
@@ -1106,21 +1121,24 @@ def corrections() -> str:
 
 
 @app.get("/api/version")
-def build(request: Request) -> dict:
+def build() -> dict:
     """Ticket 3.21. Which build is live: the fingerprint of the served files
     and the Cloud Run revision ("local" when there is none).
 
     Ticket 3.50: also the address of the published audit (the page sets the
     footer's Paper link from it) and the Open Targets release, for the footer
     line on a disease page. The release is only what fetch.py already
-    remembers: this never asks Open Targets, and it is null when not known.
-
-    Ticket 3.71: also "forwarded_entries", how many entries this request's
-    X-Forwarded-For holds (0 when none), to set PROXIES_IN_FRONT by. Only
-    the count: never an address, and it is never logged."""
+    remembers: this never asks Open Targets, and it is null when not known."""
     return {"fingerprint": version.FINGERPRINT, "revision": version.REVISION,
-            "paper_url": version.PAPER_URL, "release": remembered_version(),
-            "forwarded_entries": len(_forwarded_entries(request))}
+            "paper_url": version.PAPER_URL, "release": remembered_version()}
+
+
+@app.get("/api/forwarded")
+def forwarded(request: Request) -> dict:
+    """Ticket 3.71. How many entries this request's X-Forwarded-For holds
+    (0 when none), to set PROXIES_IN_FRONT by. Only the count: never an
+    address. Nothing is logged and nothing is stored."""
+    return {"entries": len(_forwarded_entries(request))}
 
 
 @app.get("/api/search")
