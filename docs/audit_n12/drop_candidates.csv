@@ -1,0 +1,557 @@
+disease_id,nct_id,sonnet_reason,opus_reason
+EFO_0000483,NCT06138106,"Supplement trial on collagen synthesis; exercise is just a tag, not a disease.","Collagen supplement trial; exercise is a generic tag, not a disease."
+MONDO_0002794,NCT02967380,"Imaging trial for MS, glioma, metastases; medulloblastoma is just a listed tag.","MRI contrast trial for glioma, metastases, MS; medulloblastoma is a stray listing."
+GO_0007610,NCT07613307,Type 2 diabetes drug trial; 'Behavior' is only a generic tag.,Diabetes drug trial; behavior is a generic tag in long list.
+MONDO_0004110,NCT00387426,Myelofibrosis trial; hairy cell leukemia is one stray entry in a long conditions list.,Myelofibrosis trial; hairy cell leukemia is a stray entry in long list.
+MONDO_0000491,NCT00453531,"Experimental model of transient forearm ischemia, not about patients with limb ischemia.","Experimental induced forearm ischemia model, not patients with limb ischemia."
+MONDO_0001056,NCT07175155,Trial is about hypoxemia during sedated endoscopy in obese patients; gastric cancer is only a listed condition.,Airway oxygenation trial in obese endoscopy patients; gastric cancer is a stray tag.
+HP_0001824,NCT05439772,Bowel prep trial; weight loss is only one symptom tag among conditions.,Bowel prep trial; weight loss is just a listed indication for colonoscopy.
+MONDO_0004956,NCT00942331,Urothelial urinary tract cancer trial; prostate carcinoma is only a listed tag.,Urothelial cancer trial; prostate carcinoma patients are not its focus.
+MONDO_0005252,NCT06271577,STEMI ECG diagnosis trial; heart failure is only a listed condition tag.,STEMI diagnostic ECG trial; heart failure is a stray listed condition.
+EFO_0009444,NCT05119335,Kidney cancer drug trial; hypoxia appears only as a pathway keyword tag.,Kidney cancer drug trial; hypoxia is only a pathway keyword.
+MONDO_0001340,NCT06971848,Skin test allergy trial; heart cancer is one stray entry in a long list.,Allergy skin-test trial; heart cancer is a stray entry in a long list.
+MONDO_0002280,NCT06124586,Diabetic foot angioplasty trial; anemia is one stray entry in a long list.,Angioplasty trial for diabetic foot; anemia is a stray listed condition.
+MONDO_0004970,NCT01784861,Trial treats pancreatic neuroendocrine tumors; adenocarcinoma appears only as a generic condition tag.,Pancreatic neuroendocrine tumor trial; adenocarcinoma is a mismatched condition tag.
+HP_0012532,NCT01215643,Hepatitis C treatment trial; chronic pain appears to be a stray condition tag.,Hepatitis C antiviral trial; chronic pain appears to be a stray tag.
+EFO_0009642,NCT05774652,"Follow-up is a generic tag; trial concerns lifestyle, pregnancy weight gain and offspring obesity.","Lifestyle-in-pregnancy offspring study; follow-up is a generic tag, not a disease."
+MONDO_0005027,NCT06975800,Basic social-neuroscience study; epilepsy patients are likely just the recording population.,Social-feedback brain research; epilepsy patients only provide intracranial EEG recordings.
+HP_0012378,NCT02871219,Follicular lymphoma treatment trial; fatigue is just a listed symptom tag.,Follicular lymphoma treatment trial; fatigue is only a listed symptom tag.
+MONDO_0001126,NCT05517408,Sedation dose trial in obese endoscopy patients; gastric ulcer is just a listed indication.,Sedation dosing for endoscopy in obese patients; gastric ulcer is a generic tag.
+MONDO_0005043,NCT03182959,Head and neck cancer prevention trial; hyperplasia is one listed premalignant lesion term.,Head and neck cancer prevention trial; hyperplasia is only a listed lesion tag.
+HP_0012531,NCT06644573,Sleep therapy trial; pain is one stray entry in a long list.,Insomnia trial; pain is one stray entry in a long list.
+EFO_0000483,NCT05896579,"COPD right ventricular study; exercise is only a physiological tag, not the studied disease.","COPD heart-function study; exercise is a test condition, not a disease."
+MONDO_0003004,NCT06305416,Trial treats diabetic macular edema; macular degeneration is just a listed condition tag.,Diabetic macular edema trial; macular degeneration is only a stray listed tag.
+MONDO_0005249,NCT03829618,"Lidocaine dosing during bronchoscopy; pneumonia is just one listed indication, not studied.",Bronchoscopy anesthesia trial; pneumonia is one of many listed indications.
+GO_0030431,NCT04120363,"Military performance trial; sleep is only a listed stressor, not a studied disease.",Testosterone trial for military performance; sleep is only a stressor tag.
+MONDO_0005249,NCT06692400,ICU suctioning pain trial; pneumonia is one stray entry in a long condition list.,Suctioning pain study in ICU; pneumonia is a stray listed condition.
+MONDO_0001056,NCT05517408,Sedation dosing trial in obese endoscopy patients; gastric cancer is just a listed condition.,Sedation dosing in obese endoscopy patients; gastric cancer is a generic tag.
+MONDO_0008233,NCT00002641,Soft tissue sarcoma trial; pheochromocytoma is just a stray listed condition.,Soft tissue sarcoma trial; pheochromocytoma appears to be a stray condition tag.
+MONDO_0005246,NCT03594344,Amputation wound-healing trial; osteomyelitis is just one entry in a long conditions list.,Post-amputation healing trial; osteomyelitis is one entry in a long list.
+MONDO_0008383,NCT03329885,Title focuses on psoriasis; rheumatoid arthritis is one entry in a conditions list.,Enrolls healthy and psoriasis participants; rheumatoid arthritis is only a listed tag.
+MONDO_0005178,NCT04839315,COVID vaccine trial in rheumatic patients; osteoarthritis is one entry in a list.,COVID vaccine trial in rheumatic patients; osteoarthritis likely just a comparison group.
+MONDO_0005136,NCT01810731,Influenza vaccine trial in pregnant women; malaria is just a listed condition.,Influenza vaccine trial; malaria is a stray listed condition.
+MONDO_0100096,NCT06485752,Influenza vaccine lot consistency study; COVID-19 appears only as a stray condition tag.,Influenza vaccine lot study; the COVID-19 condition tag appears mismatched.
+MONDO_0010108,NCT00410657,GVHD treatment trial; testicular germ cell tumor is one stray listed condition.,GVHD trial after donor transplant; testicular tumor is one entry in a long list.
+MONDO_0005062,NCT01239797,Trial treats multiple myeloma only; lymphoma is just a listed condition tag.,Multiple myeloma trial; lymphoma is only a stray condition tag.
+EFO_0000483,NCT06977321,"Carpal tunnel trial; 'Exercise' is only a stray condition tag, not a disease.","Carpal tunnel trial; exercise is a treatment tag, not a disease."
+MONDO_0019471,NCT07159620,"Trial treats ETP-ALL-like patients, a different disease; ATLL condition tag appears mismatched.","Trial studies ETP-ALL, a different T-cell leukemia, not HTLV-1 ATLL."
+MONDO_0006811,NCT03276494,Hypertonic saline targets cerebral edema; intracranial hypotension appears to be a mistaken condition tag.,Hypertonic saline for cerebral edema; intracranial hypotension is likely a mislabeled tag.
+MONDO_0005550,NCT06024421,Healthy volunteer pharmacokinetics study; infectious disease is only a generic condition tag.,Favipiravir dosing study in healthy volunteers; no infected patients studied.
+MONDO_0004985,NCT01168674,Trial targets major depressive disorder; bipolar disorder appears only as a listed condition.,Major depressive disorder trial; bipolar disorder appears only as a listed tag.
+GO_0007610,NCT06862193,Perinatal mental health app trial; 'Behavior' is just a generic condition tag.,Perinatal mental health app trial; 'behavior' is only a generic tag.
+MONDO_0001402,NCT04425291,HPV vaccine trial in healthy females; vaginal cancer is just a listed disease target.,HPV vaccine immunogenicity in healthy females; vaginal cancer only a prevention tag.
+MONDO_0002280,NCT03878524,Precision oncology trial for many cancers; anemia is a stray entry in a long list.,Precision cancer therapy trial; anemia is a stray entry in long list.
+MONDO_0005300,NCT07577817,Phase 1 study in healthy adults; CKD is only a listed condition.,Healthy-volunteer drug study; chronic kidney disease is only a listed target indication.
+HP_0100806,NCT06692400,Suctioning pain trial in ICU patients; sepsis is one stray listed condition.,ICU suctioning pain study; sepsis is one entry in long list.
+HP_0002045,NCT07150559,"Aortic dissection surgery trial; mild hypothermia is a surgical technique, not the disease studied.","Aortic dissection surgery trial; hypothermia is a surgical technique, not disease."
+GO_0007610,NCT05201534,Math learning disability trial; 'Behavior' is just one generic tag in a long list.,Math learning intervention trial; behavior is a stray tag in a long list.
+MONDO_0011962,NCT00002641,Soft tissue sarcoma trial; endometrial cancer appears only as a site tag.,Soft tissue sarcoma trial; endometrial cancer likely just a site tag.
+MONDO_0002898,NCT07510061,Heat resilience profiling study; skin cancer appears only as a listed condition.,Heat-resilience profiling study; skin cancer is only a related risk tag.
+HP_0002045,NCT02722473,"Therapeutic hypothermia is a cardiac arrest treatment, not the hypothermia condition.","Hypothermia is the cardiac arrest treatment here, not the disease studied."
+MONDO_0020334,NCT00387426,Myelofibrosis trial; mast cell leukemia is one stray entry in a long list.,Myelofibrosis trial; mast cell leukemia is one stray entry in a long list.
+EFO_0002950,NCT07531277,Trial is about fertility information in PCD; pregnancy is only a listed tag.,Fertility education in PCD; pregnancy is only a topic tag.
+HP_0100806,NCT00016523,Trial treats preterm infants' respiratory failure; sepsis is one entry in a conditions list.,Neonatal respiratory failure trial; sepsis is one entry in a long list.
+MP_0001845,NCT02198924,Postoperative analgesia trial in osteoarthritis; inflammation is only a generic condition tag.,Postoperative pain trial in osteoarthritis; inflammation is only a generic tag.
+MONDO_0005066,NCT03089723,Trial treats thumb osteoarthritis; metabolic disease appears to be a stray condition tag.,Thumb osteoarthritis lavage trial; metabolic disease is only a stray tag.
+MONDO_0000956,NCT00569309,Lymphoma transplant immune study; small intestine cancer appears only as a stray listed condition.,Lymphoma transplant trial; small intestine cancer appears to be a stray tag.
+MONDO_0005065,NCT06538376,ICU chest X-ray study; mesothelioma is one stray entry in a long list.,ICU chest imaging trial; mesothelioma is a stray entry in a long list.
+MONDO_0006270,NCT01849250,Trial targets triple negative breast cancer survivors; lobular carcinoma in situ is only a listed tag.,Trial in triple negative breast cancer survivors; LCIS is a stray listed entry.
+MONDO_0024292,NCT05518929,Sedation hypoxia trial in obese endoscopy patients; polyp is just a listed indication.,Sedation hypoxia trial in obese patients; polyp is just an endoscopy indication.
+MONDO_0005059,NCT02385110,Trial treats hemophagocytic lymphohistiocytosis; leukemia is only a stray listed condition.,Trial treats hemophagocytic lymphohistiocytosis; leukemia appears to be a mislabelled condition tag.
+MONDO_0021108,NCT04325685,Ventilator pneumonia prevention trial; meningitis is one stray entry in a long list.,Ventilator pneumonia prevention; meningitis is one of many ICU admission diagnoses.
+EFO_0007585,NCT04001010,Trial gives THC/CBD as therapy for cancer cachexia; cannabis use is not the studied condition.,"Cannabinoids treat cancer cachexia; cannabis use is the intervention, not the condition."
+MONDO_0021074,NCT00006348,Nausea trial in advanced cancer; precancerous condition is just a registry tag.,Nausea trial in advanced cancer; precancerous condition is a stray list entry.
+MONDO_0000918,NCT07664956,Postoperative pain trial after hysterectomy; endometritis is just one listed indication.,Post-hysterectomy pain trial; endometritis is one entry in a long list.
+MONDO_0005046,NCT05507242,COPD trial; immune system disorder is only a generic condition tag.,COPD airway trial; immune system disorder is only a generic tag.
+HP_0030834,NCT07123805,Knee surgery acupuncture trial; shoulder pain is a stray listed condition.,Knee surgery acupuncture trial; shoulder pain is a stray listed condition.
+GO_0042697,NCT01457937,Hepatitis C drug trial; menopause only defines the study population.,Hepatitis C treatment trial; menopause only defines the enrolled population.
+MONDO_0005266,NCT06124586,Diabetic foot angioplasty trial; retinopathy is just one listed comorbidity.,Diabetic foot angioplasty trial; retinopathy is a stray entry in the condition list.
+MONDO_0004907,NCT01929330,Bioequivalence study in healthy volunteers; no alopecia patients or disease outcomes studied.,Bioequivalence study in healthy men; alopecia is only the drug's target use.
+MONDO_0005091,NCT04444700,COVID-19 anticoagulation trial; SARS is only a loosely matched condition tag.,"Anticoagulation trial for COVID-19, not the original SARS disease."
+MONDO_0008087,NCT01401257,Trial enrolls only CMT1A patients; HNPP is just a listed related condition.,"Trial enrolls only CMT1A patients; HNPP is a different, related neuropathy."
+EFO_0000483,NCT06652828,"Exercise is the intervention for fall prevention, not a disease studied.","Exercise is the intervention for fall prevention, not a studied disease."
+MONDO_0024644,NCT07732283,ECG device usability trial; myocardial ischemia is one entry among many cardiac conditions.,ECG device usability trial; ischemia is one entry among many.
+EFO_0010064,NCT07277907,"Pharmacotherapy is a generic tag; trial treats slow transit constipation, not a disease.","Constipation drug trial; pharmacotherapy is a generic tag, not a disease."
+MONDO_0005059,NCT01222195,Trial treats myelodysplastic syndrome; leukemia appears only as a listed tag.,"Treats myelodysplastic syndrome, not leukemia; leukemia is only a broad tag."
+MONDO_0005015,NCT06871293,Long COVID trial; diabetes mellitus is just one listed comorbidity condition.,Long COVID rehabilitation trial; diabetes is a stray listed condition.
+MONDO_0005091,NCT04402060,"Trial treats COVID-19 ARDS; SARS is only a tag, not the disease studied.","COVID-19 ARDS trial; it does not study SARS, the 2003 disease."
+HP_0000093,NCT01760096,PNH and bone marrow failure trial; proteinuria is only a stray listed condition.,PNH treatment trial; proteinuria is a stray entry in a long list.
+EFO_0003953,NCT04273035,Pediatric anxiety trial; circumcision is one of several listed surgeries.,Pediatric preoperative anxiety trial; circumcision is one listed surgery type.
+MONDO_0005059,NCT00132015,Trial treats systemic mastocytosis; leukemia appears only as a registry condition tag.,Systemic mastocytosis trial; leukemia appears only as a generic category tag.
+MONDO_0008315,NCT04446429,COVID-19 treatment trial; prostate cancer is just one listed condition among several.,COVID-19 trial; prostate cancer is only a stray listed condition.
+HP_0011106,NCT03894800,Analgesic dosing trial for trauma pain; hypovolemia is only a listed condition.,Analgesic dose trial for trauma pain; hypovolemia is only a context tag.
+MONDO_0001325,NCT00955929,Prostatectomy erectile rehabilitation trial; 'penile cancer' appears to be a mislabeled condition tag.,Erectile rehabilitation after prostatectomy; penile cancer is a mistaken tag.
+MONDO_0021074,NCT00879879,Idiopathic pulmonary fibrosis trial; precancerous condition appears to be only a stray tag.,Pulmonary fibrosis trial; precancerous condition appears to be a mislabeled tag.
+MONDO_0002683,NCT02967380,Contrast-agent MRI trial; choroid plexus neoplasm is one entry in a long tag list.,"MRI contrast trial for glioma, metastases, MS; choroid plexus is stray tag."
+MONDO_0005362,NCT01230762,Trial treats rapid ejaculation; erectile dysfunction is only a listed condition.,Premature ejaculation trial; erectile dysfunction is only a related tag.
+MONDO_0004979,NCT00452400,Title shows a COPD-only trial; asthma appears to be a stray condition tag.,COPD treatment trial; asthma appears only as a listed condition tag.
+MONDO_0003233,NCT05317390,Dystonia diagnosis trial; essential tremor is one stray entry in a long list.,Dystonia diagnosis trial; essential tremor is one entry in a long list.
+MONDO_0005089,NCT00253552,Transplant trial for hematologic disorders; sarcoma is just a listed condition.,Blood-disorder transplant trial; sarcoma is a stray entry in the conditions list.
+EFO_0008585,NCT03858777,"Cardiac sarcoidosis trial; STEMI likely only a comparison group, not the studied disease.",Cardiac sarcoidosis biomarker study; STEMI likely only a comparison group.
+EFO_0000195,NCT07383220,Trial targets resistant hypertension; metabolic syndrome is just one listed condition.,Resistant hypertension trial; metabolic syndrome is one tag in a long list.
+MONDO_0005133,NCT06426316,Migraine immunology study; endometriosis is one stray entry in a long list.,Migraine study; endometriosis is one stray entry in a long list.
+MONDO_0001056,NCT05518929,Sedation hypoxia trial in obese endoscopy patients; gastric cancer is just a listed condition.,Sedation hypoxia trial in obese endoscopy patients; gastric cancer is incidental.
+MONDO_0005083,NCT04843631,Bioequivalence study in healthy adults; psoriasis is only the listed condition.,Biosimilar bioequivalence study in healthy adults; no psoriasis patients enrolled.
+GO_0007613,NCT05929898,"Healthy-participant neurofeedback study on motivation; memory is only a listed tag, not a disease.","Healthy-volunteer neurofeedback study; memory is a cognitive function, not disease."
+MONDO_0005027,NCT07713706,"Speech neuroscience study; epilepsy likely only the participant population, not the disease studied.",Basic speech neuroscience; epilepsy likely just the participant population.
+MONDO_0004979,NCT05443321,Health information exchange trial; asthma is one stray entry in a long list.,Hospital transfer information-exchange study; asthma is one entry in long list.
+MONDO_0005627,NCT00790569,Smoking cessation trial in methadone patients; head and neck cancer is just a listed condition.,Smoking cessation trial; head and neck cancer is one stray listed condition.
+HP_0012532,NCT06893822,"Healthy volunteers studied; not people with chronic pain, only mechanistic pain modulation.","Experimental pain study in healthy volunteers, not people with chronic pain."
+EFO_0000483,NCT06280924,"Myeloma prehabilitation trial; exercise is an intervention, not a disease studied.","Exercise is the myeloma prehab intervention, not a disease studied."
+GSSO_000414,NCT05617859,"Sarcoma treatment trial; 'Sexuality' is a stray, mismatched condition tag.",Sarcoma drug trial; sexuality is only a stray condition tag.
+MONDO_0002814,NCT07901582,Pain management in abdominal surgeries; adrenal carcinoma is one entry in a long list.,Surgical pain trial; adrenal carcinoma is one stray entry in a long list.
+EFO_0009444,NCT06226168,"Hypoxia is an exercise exposure here, not a disease in the participants.","Hypoxia is a training exposure in healthy women, not the disease studied."
+MONDO_0002367,NCT00790569,Smoking cessation trial in methadone patients; kidney cancer is one stray listed condition.,Smoking cessation trial; kidney cancer is one stray entry in a long list.
+HP_0100749,NCT01823185,CYP2C19 testing in PCI patients; chest pain is one entry in a long list.,Genotype-guided antiplatelet trial after PCI; chest pain is a stray listed entry.
+EFO_0000513,NCT05623059,Genotype is only a generic tag; trial studies DHEA pharmacokinetics in asthma.,DHEA pharmacokinetics trial in asthma; genotype is only a stratification tag.
+MONDO_0018896,NCT04588194,"Trial treats immune thrombocytopenia only; TTP is a different disease, listed incidentally.","Treats immune thrombocytopenia, a different disease; TTP is a stray tag."
+MONDO_0005068,NCT00418288,Healthy men physiology study; myocardial infarction is only a listed condition tag.,Physiology study in healthy men; myocardial infarction is only a listed tag.
+EFO_0000483,NCT07496203,Knee osteoarthritis injection trial; 'exercise' is just a generic condition tag.,"Knee osteoarthritis trial; exercise is the intervention, not a studied disease."
+MONDO_0007576,NCT03174275,Head and neck squamous cell carcinoma trial; esophageal cancer is just a listed condition.,Head and neck cancer trial; esophageal cancer appears to be a stray tag.
+HP_0000238,NCT03513757,Pediatric MRI sedation trial; hydrocephalus is one entry in a list of conditions.,Sedation trial; hydrocephalus is one entry in a long list.
+EFO_0022597,NCT02042196,Hormone therapy for atherosclerosis prevention in menopause; aging is only a generic tag.,Menopause hormone trial for atherosclerosis; aging is only a generic tag.
+MONDO_0005011,NCT07724990,Trial enrolls ulcerative colitis patients only; Crohn disease is just a listed condition.,Probiotic trial in ulcerative colitis patients only; Crohn disease is a stray tag.
+GO_0002524,NCT06348849,"Dental dentin hypersensitivity in MIH teeth, not immune hypersensitivity; only the word matches.","Treats tooth sensitivity in MIH, not immune hypersensitivity."
+HP_0100543,NCT06242535,Obesity supplementation trial; cognitive impairment is one entry in a long conditions list.,Obesity supplement trial; cognitive impairment is one stray entry in long list.
+EFO_0009473,NCT05480436,"Vaccine trial in hemodialysis patients; hemolysis is only a listed tag, not studied.",Vaccine trial in hemodialysis patients; hemolysis likely mistagged for hemodialysis.
+EFO_0000513,NCT00629967,"Hepatitis C treatment trial; 'Genotype' is only a generic tag, not a disease.","Hepatitis C treatment trial; 'genotype' is a viral descriptor, not a disease."
+EFO_0009444,NCT07936006,"Healthy-athlete exercise study using hypoxia as an experimental condition, not studying hypoxia as a disease.","Hypoxia is an experimental exposure in cycling performance, not a treated disease."
+MONDO_0005129,NCT04635020,Trial targets exfoliation glaucoma treatment; cataract is only a co-listed condition.,Compares glaucoma treatments; cataract is only a co-listed condition.
+MONDO_0005129,NCT04057053,Trial treats Fuchs' dystrophy with netarsudil; cataract is only a listed co-condition.,Fuchs dystrophy corneal trial; cataract is only a co-listed condition.
+MONDO_0004580,NCT06305416,Trial treats diabetic macular edema; retinal degeneration is only a listed tag.,Diabetic macular edema trial; retinal degeneration is only a generic listed tag.
+MONDO_0005383,NCT02615119,Anorexia nervosa study; panic disorder appears only as a listed condition.,Anorexia nervosa study; panic disorder is just one entry in the list.
+MONDO_0007576,NCT00790569,Smoking cessation trial in methadone patients; esophageal cancer is one stray listed condition.,Smoking cessation trial; esophageal cancer is one tag in a long list.
+GO_0007588,NCT00881062,"Pharmacokinetic study in healthy women; excretion is a drug property, not a disease.",Drug pharmacokinetics study in healthy volunteers; excretion is not a disease.
+MONDO_0005076,NCT02946801,In situ plaque biofilm mouthrinse study; periodontitis is only a listed tag.,Mouthwash plaque biofilm model study; periodontitis is only a listed tag.
+MONDO_0005091,NCT04839146,"COVID-19 vaccine trial; SARS is a different disease, listed only as a tag.",COVID-19 vaccine trial; SARS appears only as a related tag.
+MONDO_0001627,NCT00914095,Parkinson's gait and attention trial; dementia is only a listed condition.,Parkinson's gait and attention trial; dementia appears only as a stray tag.
+MONDO_0011849,NCT01988103,Trial treats plaque psoriasis; psoriatic arthritis appears only as a listed condition.,Plaque psoriasis skin trial; psoriatic arthritis is only a listed tag.
+EFO_0000483,NCT06943898,"Trial is about low back pain; exercise is only the intervention, not a disease.","Low back pain trial; exercise is the intervention, not a disease."
+HP_0000752,NCT05618470,"Blepharospasm trial; hyperactivity is a stray tag, not the disease studied.",Blepharospasm trial; hyperactivity here likely means eyelid muscle overactivity.
+MP_0001845,NCT04774159,Peripheral artery disease trial; inflammation is only a generic listed condition.,"Peripheral artery disease trial; inflammation is the drug's target, not the disease."
+MONDO_0005526,NCT00307567,Pneumococcal vaccine trial; tetanus appears only as a co-administered vaccine antigen tag.,Pneumococcal vaccine booster trial; tetanus likely only tags a co-administered vaccine.
+EFO_0000544,NCT01226069,Trial treats superficial phlebitis with topical agents; 'Infection' is only a generic tag.,Treats superficial phlebitis; infection is only a generic condition tag.
+HP_0002180,NCT04480333,COVID-19 antiviral trial; neurodegeneration is only a stray listed condition.,COVID-19 drug safety trial; neurodegeneration is only a stray listed condition.
+MONDO_0021074,NCT00661999,Chemotherapy anemia trial in cancer patients; precancerous condition is just a listed tag.,Chemotherapy anemia trial in cancer patients; precancerous condition is a stray tag.
+MONDO_0005084,NCT07497711,Menstrual pain trial; mental disorder is only a stray listed condition.,Menstrual pain trial; mental disorder is a stray condition tag.
+MONDO_0020311,NCT00387426,Myelofibrosis trial; CMML is one stray entry in a long conditions list.,Myelofibrosis trial; CMML is one stray entry in a long list.
+EFO_0000483,NCT05234125,Pregnancy lifestyle counseling trial; 'Exercise' is just one tag among many.,"Pregnancy lifestyle counseling trial; exercise is an intervention tag, not a disease."
+MP_0001845,NCT03889743,Asthma prevention trial; inflammation is only a generic condition tag on a broad page.,Asthma prevention trial; inflammation is only a generic tag.
+MONDO_0004658,NCT02954874,Trial treats invasive triple-negative breast cancer; carcinoma in situ is just a listed tag.,Treats invasive triple-negative breast cancer; carcinoma in situ is only a listed tag.
+MONDO_0005148,NCT00888238,Healthy males studied; type 2 diabetes is only the listed condition.,Healthy-volunteer method study of insulin secretion; does not study diabetes patients.
+MONDO_0021074,NCT00811408,Cervical cancer treatment trial; precancerous condition is just a generic registry tag.,Treats invasive cervical cancer; precancerous condition is only a generic tag.
+HP_0012531,NCT00796458,Prostate cancer treatment trial; pain is just a listed condition tag.,Prostate cancer treatment trial; pain is only a generic tag.
+MONDO_0006058,NCT04040231,Mesothelioma trial; Wilms tumor listed only because of the WT1 vaccine target.,Mesothelioma trial; Wilms tumor tag reflects the WT1 vaccine target.
+MONDO_0010811,NCT04446429,COVID-19 treatment trial; BPH is just one of several listed conditions.,"COVID-19 anti-androgen trial; BPH is only a listed condition, not treated."
+MONDO_0004992,NCT00075179,"Pulmonary hypertension trial; cancer is just a listed condition, not studied.",Pulmonary hypertension drug trial; cancer is only a generic listed tag.
+MONDO_0000956,NCT00025441,Pediatric rhabdomyosarcoma/mesenchymal tumor trial; small intestine cancer is just a site tag.,Childhood sarcoma trial; small intestine cancer is only an incidental tag.
+MONDO_0005091,NCT04515147,COVID-19 vaccine trial in healthy adults; SARS is only a loosely applied tag.,"COVID-19 vaccine trial; SARS is a loosely matched tag, not the studied disease."
+MONDO_0006592,NCT02330237,"Trial treats plaque psoriasis, a different disease; parapsoriasis tag appears mismatched.",Trial treats plaque psoriasis; the parapsoriasis tag appears to be a mislabel.
+MONDO_0005325,NCT07263295,Nerve block diaphragm study; radius fracture is one entry in a list of upper-extremity conditions.,Nerve block anesthesia study; radius fracture is one entry in a surgical list.
+MONDO_0016982,NCT01042379,Breast cancer neoadjuvant trial; angiosarcoma is just a stray listed condition.,Breast cancer platform trial; angiosarcoma is a stray condition entry.
+MONDO_0005526,NCT00463437,Pneumococcal booster trial; tetanus is only a co-administered vaccine component listed.,Pneumococcal booster in healthy children; tetanus likely refers to a co-administered vaccine.
+MONDO_0007915,NCT02151409,Phase 1 trial in healthy subjects; SLE is only a listed condition.,Healthy volunteer dose study; lupus is only a future target indication.
+HP_0100749,NCT07579182,Exercise and pain study; chest pain is one entry among many conditions.,General exercise and hormone pain study; chest pain is one entry in a long list.
+HP_0012532,NCT04172272,Postoperative acute pain after gynecologic surgery; chronic pain is just a listed condition tag.,Acute postoperative pain trial; chronic pain is only a listed surgical indication.
+GO_0007610,NCT06414668,"Energy expenditure and activity study; 'behavior' is a generic tag, not a disease.",Energy expenditure study; behavior is only a generic condition tag.
+MONDO_0005667,NCT07421011,Bioequivalence study in healthy volunteers; biliary dyskinesia is only a listed indication.,Bioequivalence study in healthy volunteers; biliary dyskinesia is a listed drug indication.
+MONDO_0005249,NCT04298606,"Lung cancer prevention vaccine trial; pneumonia is only a listed condition, not studied.",Lung cancer prevention vaccine; pneumonia is a stray condition entry.
+EFO_0000483,NCT07952074,Exercise is only the intervention here; the trial studies diabetes-associated peripheral arterial disease.,"Exercise is the treatment tested for diabetic PAD, not a disease studied."
+HP_0025502,NCT03407079,Sucralose drug-absorption study in volunteers; overweight is only a listed condition.,"Sucralose drug-absorption study; overweight only describes participants, not studied."
+EFO_0022597,NCT06792877,Alzheimer's/MCI cognition trial; aging is only a generic tag among conditions.,Alzheimer's cognition trial; aging is only a generic tag.
+MONDO_0005059,NCT00093366,Trial treats myelodysplastic syndromes; leukemia appears only as a listed condition.,Myelodysplastic syndrome trial; leukemia appears to be only a generic tag.
+HP_0001336,NCT05317390,Dystonia diagnosis trial; myoclonus is one stray entry in a long list.,Dystonia diagnosis trial; myoclonus is one stray entry in long list.
+MONDO_0018906,NCT01118845,Title targets diffuse large B-cell lymphoma; follicular lymphoma appears only as a listed condition.,Trial targets diffuse large B-cell lymphoma; follicular lymphoma is a stray tag.
+MONDO_0002794,NCT01977677,High-grade glioma trial; medulloblastoma is just one entry in a tag list.,High grade glioma trial; medulloblastoma is a stray entry in the conditions list.
+EFO_1002005,NCT07721220,Athlete hamstring performance trial; lumbar disc herniation is just one listed condition.,Neurodynamics study in athletes; disc herniation is a stray tag.
+MONDO_0005059,NCT00488605,"Langerhans cell histiocytosis trial; leukemia is only a listed condition, not studied.",Langerhans cell histiocytosis trial; leukemia is only a broad register tag.
+MONDO_0019469,NCT00387426,Myelofibrosis trial; T-LGL leukemia is one stray entry in a long list.,Myelofibrosis trial; T-LGL leukemia is a stray entry in a long list.
+MONDO_0005091,NCT04357730,"Trial treats COVID-19 ARDS, not SARS; the SARS tag is a name match.","Treats COVID-19 ARDS; SARS tag is a word match, not this disease."
+MONDO_0008170,NCT00002641,Soft tissue sarcoma trial; ovarian cancer appears only as a listed condition tag.,Soft tissue sarcoma trial; ovarian cancer is only a site tag.
+MONDO_0006624,NCT01737684,Pharmacokinetics in hepatic insufficiency; overactive bladder is only the drug's indication.,"Pharmacokinetics of an overactive bladder drug in liver-impaired adults, not bladder patients."
+MONDO_0018975,NCT01125046,"Meningioma trial; NF1 is only listed among conditions, not studied.",Meningioma treatment trial; NF1 is only one entry in a long list.
+EFO_0022597,NCT04970888,Heart failure exercise trial; aging is only a generic tag.,Heart failure exercise trial; aging is only a generic population tag.
+EFO_0000483,NCT07439224,"Panic disorder trial; exercise is only the intervention, not a disease studied.","Panic disorder trial; exercise is the intervention, not a disease studied."
+MONDO_0005105,NCT01272609,Port wine stain laser trial; melanoma listed but not the disease studied.,Port wine stain laser trial; the melanoma tag appears mistaken.
+EFO_0003940,NCT05641116,"Lyme borreliosis trial; physical activity is an intervention, not a disease studied.","Lyme borreliosis trial; physical activity is the intervention, not the condition."
+MONDO_0007576,NCT06081647,Airway device trial in endoscopy; esophageal cancer is just a listed condition.,Airway device for hypoxia during general endoscopy; esophageal cancer is a stray tag.
+HP_0002027,NCT00240123,Sedation trial for ERCP/EUS procedures; abdominal pain is just one listed indication.,Sedation trial during endoscopy; abdominal pain is only a listed procedure indication.
+EFO_0022597,NCT06399900,Trial targets peripheral artery disease walking; aging is just a listed tag.,Trial on walking function in PAD; aging is a generic tag.
+MONDO_0001056,NCT00790569,Smoking cessation trial in methadone patients; gastric cancer is one stray listed condition.,Smoking cessation trial; gastric cancer is one stray entry in list.
+MONDO_0018177,NCT00354913,Trial treats meningioma; glioblastoma is only a mismatched listed condition.,Treats meningioma; glioblastoma tags appear to be registry mislabeling.
+MONDO_0005249,NCT06593756,VA ECMO hemodynamic monitoring study; pneumonia is just one listed condition.,VA ECMO hemodynamic monitoring study; pneumonia is a stray condition tag.
+MONDO_0005133,NCT07508358,"Trial targets primary dysmenorrhea, which excludes endometriosis; it appears only as a listed condition.",Primary dysmenorrhea trial; endometriosis is likely a stray or excluded condition.
+MONDO_0008903,NCT00957424,Smoking-alternatives trial; lung cancer is one entry among many smoking-related cancers.,Tobacco alternatives study; lung cancer is one of many listed cancers.
+MONDO_0005362,NCT00210704,Trial treats premature ejaculation; erectile dysfunction is just a listed condition.,Trial treats premature ejaculation; erectile dysfunction appears to be a mislabeled condition.
+MONDO_0005011,NCT06426316,Migraine immunology study; Crohn disease is one stray entry in a long list.,Migraine study; Crohn disease is a stray entry in a long list.
+MONDO_0968951,NCT04398251,Trial studies hyperuricemia in urolithiasis; renal hypouricemia appears to be a mismatched condition tag.,Studies hyperuricemia with kidney stones; renal hypouricemia appears to be a mis-tag.
+MONDO_0004496,NCT07482865,Trial is about limb perfusion catheters during circulatory support; myocarditis is only a listed condition.,Limb perfusion during circulatory support; myocarditis is just one listed shock cause.
+HP_0001920,NCT02476526,Contrast CT safety trial in CKD; renal artery stenosis is one of several listed conditions.,Contrast safety in CKD; renal artery stenosis is only a listed scan indication.
+MONDO_0005180,NCT07105384,"Tau PET imaging study in progressive supranuclear palsy, a different disease from Parkinson disease.","Tau PET imaging study in progressive supranuclear palsy, not Parkinson disease."
+MONDO_0004981,NCT04157881,Pharmacokinetic interaction study in healthy volunteers; atrial fibrillation is only an indication tag.,Drug interaction study in healthy volunteers; not about atrial fibrillation patients.
+MONDO_0005091,NCT04324463,"Trial is about COVID-19, a different disease; SARS is only a register tag.",COVID-19 trial; SARS (2003 coronavirus disease) is only a loosely matching tag.
+MONDO_0008383,NCT02151409,"Healthy-volunteer dose-escalation trial; rheumatoid arthritis is only a listed target condition, not studied.",Dose trial in healthy volunteers; rheumatoid arthritis is only a future target.
+EFO_0022597,NCT06953375,Knee arthroplasty rehabilitation trial; aging is only a generic listed condition.,Knee replacement rehabilitation trial; aging is only a generic tag.
+MONDO_0011962,NCT00003939,Soft tissue sarcoma trial; endometrial cancer is only a site-based condition tag.,Soft tissue sarcoma trial; endometrial cancer is only a site tag.
+MONDO_0006451,NCT00003662,Cord blood transplant trial for blood diseases; thymic carcinoma appears as a stray listed condition.,Cord blood transplant for blood cancers; thymic carcinoma is a stray listing.
+MONDO_0018177,NCT00615927,"Title studies grade II low-grade glioma, a different tumor from glioblastoma.","Trial treats grade II low-grade glioma, not grade IV glioblastoma."
+EFO_0003925,NCT07709364,Studies ICU nurses' decision-making with HRV; not a cognitive disorder or its patients.,"Studies nurses' clinical decision-making; cognition is a generic tag, not a disorder."
+MONDO_0006085,NCT00792766,"Studies angiomyolipoma in TSC/LAM, a different tumor from angiolipoma; names are similar.","Treats kidney angiomyolipoma in TSC/LAM, a different tumor from angiolipoma."
+MONDO_0003004,NCT02032173,Trial treats diabetic macular edema; macular degeneration is just a listed condition.,Diabetic macular edema trial; macular degeneration is only a stray condition tag.
+HP_0002315,NCT03513757,Pediatric MRI sedation trial; headache is one stray entry in a conditions list.,Pediatric MRI sedation trial; headache is one entry in a long list.
+HP_0001824,NCT02871219,Follicular lymphoma treatment trial; weight loss is just a listed symptom tag.,Follicular lymphoma treatment trial; weight loss is only a listed symptom tag.
+MONDO_0005937,NCT06644573,Insomnia and sleep deprivation trial; RBD is one stray entry in a long list.,Insomnia trial; REM sleep behavior disorder is a stray entry in a long list.
+MONDO_0019200,NCT05147701,Title targets NAION only; retinitis pigmentosa is one of several listed eye conditions.,Title targets NAION; retinitis pigmentosa appears only in a broad condition list.
+MONDO_0011918,NCT06374277,Medication adherence trial; anxiety is one stray entry in a long condition list.,Medication adherence trial; anxiety is one entry in a long list.
+MONDO_0004695,NCT04115631,Trial treats mantle cell lymphoma; liver lymphoma is only a stray listed condition.,Mantle cell lymphoma trial; liver lymphoma looks like a stray tag.
+HP_0002716,NCT02506933,CMV vaccine trial in transplant patients; lymphadenopathy is a stray listed condition.,CMV vaccine in transplant patients; lymphadenopathy is a stray listed condition.
+MONDO_0005300,NCT05294458,Bioavailability study in healthy subjects; CKD is only a listed target indication.,Bioavailability study in healthy volunteers; kidney disease is only a drug indication tag.
+MONDO_0001056,NCT07139366,H. pylori eradication trial; gastric cancer is only one listed condition.,H. pylori eradication trial; gastric cancer is only a listed related condition.
+EFO_1001280,NCT03309358,Safety study in healthy and stable CF subjects; Burkholderia is just a listed tag.,Safety study in healthy and stable CF subjects; Burkholderia is a list entry.
+HP_0031217,NCT00335478,Trial treats neutropenic fever infections in cancer; hot flashes is just a listed symptom tag.,Antibiotic trial for neutropenic fever; hot flashes is a stray tag.
+EFO_1001904,NCT05413096,"Trial treats recurrent oral aphthosis, not chemo/radiation-induced oral mucositis; the mucositis tag is incidental.","Treats recurrent aphthous ulcers, a different condition from oral mucositis."
+GO_0030431,NCT07676110,Emotional health trial; sleep is one stray entry in a long conditions list.,Emotional health trial; sleep is one entry in a long tag list.
+MONDO_0005062,NCT00132015,Trial treats systemic mastocytosis; lymphoma is only a registry condition tag.,Systemic mastocytosis trial; lymphoma is only a generic condition tag.
+MONDO_0005311,NCT00368576,Title says asthma study of SB-480848; atherosclerosis listed but not studied.,"Trial studies the drug's effect on asthma, not atherosclerosis."
+GO_0007610,NCT05400837,Atrial fibrillation management trial; 'Behavior' is just a generic condition tag.,Atrial fibrillation management trial; behavior is only a generic tag.
+GO_0044850,NCT03908320,"Smoking cessation trial; menstrual cycle is only a timing factor, not a disease.",Smoking cessation trial; menstrual phase is only a timing factor.
+MONDO_0005252,NCT01318811,Trial concerns heparin anticoagulation in renal replacement; heart failure is only a listed condition.,Heparin anticoagulation for kidney dialysis (CRRT); heart failure is only a side tag.
+MONDO_0021667,NCT02616523,Perioperative opioid-sparing trial in intestine resection; neuralgia is not the studied disease.,Surgical opioid-sparing trial; neuralgia appears to be only a generic pain tag.
+GO_0007610,NCT06500988,Atrial fibrillation management trial; 'Behavior' is only a generic condition tag.,Atrial fibrillation management trial; behavior is only a generic tag.
+MONDO_0008420,NCT07890415,Melanoma AI diagnosis trial; seborrheic keratosis is one entry in a long list.,Melanoma diagnosis tool; seborrheic keratosis is one entry in a long lesion list.
+MONDO_0005091,NCT04449276,"COVID-19 vaccine trial; SARS is only a tag, a different disease.",COVID-19 vaccine trial; SARS is a different coronavirus disease.
+MONDO_0021074,NCT00424242,Leptomeningeal metastases trial; precancerous condition is just one tag in a long list.,Leptomeningeal metastases trial; precancerous condition is a stray list entry.
+GO_0042697,NCT00697463,Trial treats osteoporosis in premenopausal women; menopause is only a listed tag.,Osteoporosis trial in premenopausal women; menopause only a tag.
+EFO_0010702,NCT07886944,"Targets burnout in peer service providers, not people who have opioid use disorder.",Targets burnout in peer workers; opioid use disorder is only context.
+MONDO_1040026,NCT04460937,Esophageal cancer trial; brain metastasis is one stray entry in a long list.,Esophageal cancer radiation trial; brain metastasis is one entry among many.
+MONDO_0005180,NCT05317390,Dystonia diagnosis trial; Parkinson disease is one stray entry in a long list.,Dystonia diagnosis trial; Parkinson disease likely only a comparison condition.
+MONDO_0005700,NCT00002315,"Trial treats herpes zoster (shingles), a different disease; chickenpox is only a loose tag.","Treats shingles in immunocompromised patients, not chickenpox; same virus causes both."
+EFO_0000483,NCT02150434,"COPD oxygen titration trial; exercise is only the test setting, not the studied condition.","COPD oxygen trial; exercise is only the testing activity, not a disease."
+MONDO_0005091,NCT04318015,COVID-19 prophylaxis trial in healthcare workers; SARS tag is likely a loose label.,COVID-19 prevention trial; SARS is a related but distinct disease.
+MONDO_0005015,NCT07115953,"Renal denervation trial for hypertension; diabetes is just a listed comorbidity, not studied.",Renal denervation trial for hypertension; diabetes is a listed comorbidity tag.
+MONDO_0010621,NCT07248748,"Postural upper cross syndrome in children; not CHILD syndrome, a congenital skin and limb disorder.",Postural upper cross syndrome trial in children; CHILD syndrome tag is a mismatch.
+MONDO_0004323,NCT01373697,Topical NSAID gel trial for sprains and tendonitis; muscular atrophy appears to be a stray tag.,Topical anti-inflammatory gel for sprains and tendonitis; atrophy tag seems stray.
+MONDO_0005306,NCT03329885,Trial studies psoriasis patients; ankylosing spondylitis is just a listed condition.,Trial enrolls healthy volunteers and psoriasis patients; ankylosing spondylitis not studied.
+MONDO_0005575,NCT02386826,Glioblastoma trial; colorectal cancer is only a stray listed condition.,Glioblastoma trial; colorectal cancer appears only as a stray listed condition.
+MONDO_0005091,NCT04335786,Trial targets COVID-19 (SARS-CoV-2); SARS is only a mislabeled condition tag.,COVID-19 trial; SARS appears only as a name-matched condition tag.
+MONDO_0005386,NCT06775028,Atrial fibrillation trial in frail elderly; PAD is one comorbidity in a long list.,Atrial fibrillation care trial; peripheral arterial disease is a stray comorbidity entry.
+EFO_0000483,NCT03808584,Exercise is only the intervention; the trial is about incisional hernia prevention.,"Hernia trial; exercise is the intervention, not a disease studied."
+HP_0012735,NCT07411417,Post-thoracotomy pain trial; cough is just one tag in the conditions list.,Post-thoracotomy pain trial; cough is likely an exercise or measure tag.
+EFO_0000513,NCT06892171,"Hereditary xerocytosis study; genotype is only a generic tag, not a disease.","Hereditary xerocytosis study; 'genotype' is a generic tag, not a disease."
+MONDO_0002280,NCT02101944,"Myeloma treatment trial; anemia is only a listed condition, not studied.",Myeloma treatment trial; anemia is only a listed condition tag.
+MONDO_0044753,NCT02625194,Intubation technique trial; lumbar stenosis is only the patient population's surgical context.,Intubation oxygenation technique trial; spinal stenosis only identifies surgical patients.
+EFO_0005762,NCT03540095,Acute rib fracture pain nerve block trial; neuropathic pain is only a listed tag.,Acute rib fracture pain block trial; neuropathic pain is only a generic tag.
+MONDO_0013600,NCT00886314,Pediatric surgery anxiety trial; insomnia appears to be a mislabeled condition tag.,Preoperative anxiety trial in children; insomnia tag likely reflects sedative use.
+MONDO_0005146,NCT06073886,Concussion symptom trial; PTSD is just one of many listed conditions.,Concussion symptom trial; PTSD is one entry in a long list.
+MONDO_0005627,NCT00056004,Lung cancer prevention trial in bronchial dysplasia; head and neck cancer is just a listed condition.,Lung cancer prevention trial; head and neck cancer is only a listed tag.
+MONDO_0004992,NCT04110756,Adolescent health behavior trial; cancer is only a generic listed condition.,Adolescent alcohol behavior trial; cancer is only a generic tag.
+MONDO_0005015,NCT06623396,CAR T-cell cancer trial; diabetes mellitus is a stray listed condition.,CAR T cancer trial; diabetes is a stray condition entry.
+MONDO_0013098,NCT04601909,Trial targets age-related hearing loss; noise-induced is only a listed condition tag.,Trial targets age-related hearing loss; noise-induced loss is only a listed tag.
+MONDO_0004994,NCT07116525,Arrhythmia mapping catheter study; cardiomyopathy is just one listed condition.,Arrhythmia mapping study; cardiomyopathy is one entry in a list of arrhythmias.
+EFO_0000483,NCT05216042,"Cardiometabolic genotype-guided study; 'exercise' is just a listed term, not a disease.",Natriuretic peptide genotype study; exercise is only a listed tag.
+MONDO_0005150,NCT01638858,Title is diabetic macular edema; AMD appears only as a listed condition.,Trial treats diabetic macular edema; the AMD condition tag appears mislabeled.
+EFO_0022597,NCT06032065,Exercise trial for peripheral artery disease; aging is only a listed tag.,Exercise trial for peripheral arterial disease; aging is only a generic tag.
+MONDO_0004979,NCT01007721,"Seasonal allergic rhinitis trial; asthma is only a listed condition, not studied.",Allergic rhinitis challenge study; asthma is only a listed tag.
+MONDO_0003004,NCT00308477,Trial treats macular edema from vein occlusion; macular degeneration appears only as a listed condition.,Treats macular edema from retinal vein occlusion; macular degeneration is a stray tag.
+MONDO_0040677,NCT03676101,HPV vaccine trial in healthy females; invasive carcinoma is a listed prevention endpoint tag.,HPV vaccine immunogenicity trial in healthy females; invasive carcinoma just listed.
+EFO_0020988,NCT04750070,"Shock management trial; blood transfusion is only a listed intervention tag, not the disease.","Shock trial; blood transfusion is listed as a treatment, not a condition."
+MONDO_0005059,NCT00790569,Smoking cessation trial in methadone patients; leukemia is one stray listed cancer.,Smoking cessation trial; leukemia is only one entry in a long cancer list.
+MONDO_0000448,NCT06377033,EHR genomic medicine study; paraganglioma is one entry in a long condition list.,Health-system genomic medicine study; paraganglioma is one of many listed genetic risks.
+EFO_0000651,NCT06892171,"Xerocytosis study; 'Phenotype' is just a generic condition tag, not a disease.","Xerocytosis study; 'phenotype' is a generic term, not a disease."
+MONDO_0001402,NCT04895020,HPV vaccine immunogenicity trial in girls; vaginal cancer is just a listed prevention target.,HPV vaccine immune-response trial in healthy girls; vaginal cancer only listed.
+MONDO_0004110,NCT01769911,HIV-associated lymphoma transplant trial; hairy cell leukemia is one stray entry in long list.,HIV-associated lymphoma trial; hairy cell leukemia is a stray list entry.
+MONDO_0001437,NCT04326036,Trial targets post-COVID lung damage; PAP is just one listed lung condition.,Post-COVID lung damage trial; proteinosis is a stray listed condition.
+HP_0025502,NCT02553915,"Depression trial; overweight is only a listed co-condition, not studied.",Depression treatment trial; overweight is likely only an enrollment characteristic.
+HP_0001873,NCT03355742,Stent trial in high-bleeding-risk patients; thrombocytopenia is one entry in a long list.,Coronary stent trial; thrombocytopenia is one entry in a long list.
+MONDO_0000956,NCT00410462,Soft tissue sarcoma trial; small intestine cancer is just a listed site tag.,Soft tissue sarcoma trial; small intestine cancer appears to be a site tag.
+HP_0100543,NCT06180902,Trial is about fluid responsiveness in impaired consciousness; cognitive impairment is not the studied disease.,Hemodynamic assessment in unconscious patients; not about cognitive impairment itself.
+MONDO_0006687,NCT00001524,Trial treats HIV-related oral lesions; burning mouth syndrome appears only as a listed condition.,Treats HIV-related oral ulcers; burning mouth syndrome is only a stray tag.
+MONDO_0008903,NCT02293005,Trial treats mesothelioma only; lung cancer is just a tagged condition.,"Mesothelioma trial; mesothelioma is pleural cancer, not lung cancer."
+MP_0001845,NCT05979207,Malaria drug trial in volunteers; inflammation is only a generic listed tag.,Malaria challenge trial; inflammation is a generic tag in a long list.
+MONDO_0002280,NCT01392989,"Trial targets MDS/MPD after transplant; anemia is just a listed condition, not studied.",Cell therapy trial for MDS/myeloproliferative disorders; anemia is a stray listed condition.
+MONDO_0002268,NCT05742568,H. pylori eradication trial; dyspepsia is just one listed condition among several.,H. pylori eradication microbiota trial; dyspepsia is only a listed tag.
+MP_0001845,NCT02151409,Phase 1 safety trial in healthy volunteers; inflammation is only a generic tag.,Safety trial in healthy volunteers; inflammation is only a target-indication tag.
+MONDO_0008233,NCT00002764,Soft tissue sarcoma lung metastases trial; pheochromocytoma is a stray listed condition.,Soft tissue sarcoma metastasis trial; pheochromocytoma is a stray condition tag.
+EFO_0003940,NCT07009223,"Depression and cognition trial; physical activity is a lifestyle intervention, not a disease studied.","Depression trial; physical activity is the intervention, not a disease studied."
+EFO_0003940,NCT07024966,Tests a supplement on oxidative stress; physical activity is only the exercise stimulus.,Supplement trial on oxidative stress; exercise is only the stress trigger.
+MONDO_0019087,NCT03924466,Title focuses on breast carcinoma imaging; cholangiocarcinoma is one entry in a long list.,Imaging trial titled for breast cancer; cholangiocarcinoma is one entry in a long list.
+MONDO_0005252,NCT07632027,Study of prone positioning after cardiac surgery; heart failure is one stray listed condition.,Physiology study of positioning after cardiac surgery; heart failure is a stray tag.
+MONDO_0005311,NCT01352702,Atrial fibrillation anticoagulant and platelet study; atherosclerosis is only a listed condition.,Drug interaction study in atrial fibrillation; atherosclerosis is only background.
+EFO_0004327,NCT03830762,Xanamem healthy-elderly safety trial; electrocardiography is just one listed tag among many.,Healthy-volunteer drug trial; electrocardiography is just a listed safety measure.
+EFO_0010064,NCT03485417,"Pharmacotherapy is a treatment label, not a disease; it is only a generic tag here.","Stimulant psychosis trial; pharmacotherapy is a generic tag, not a disease."
+MONDO_0005627,NCT00957424,Smoking alternatives study; head and neck cancer is one stray entry in a long list.,Smoking alternatives trial; head and neck cancer is one listed risk.
+GO_0042697,NCT07356479,Women veterans health program; menopause is one stray entry in a long conditions list.,Women veterans' health program; menopause is one entry in a long list.
+EFO_0000513,NCT05916287,"Cohort study on cardiovascular risk; 'Genotype' is a generic tag, not a disease.","Cardiovascular cohort study; genotype is a study term, not a disease."
+EFO_0002950,NCT07467694,Postnatal exercise for infant obesity prevention; pregnancy is only a listed tag.,Postnatal exercise trial preventing childhood obesity; pregnancy is a stray tag.
+EFO_0000195,NCT07361887,Wine and healthy aging study; metabolic syndrome is one entry in a long list.,Wine and healthy-aging study; metabolic syndrome is one entry in a long list.
+MONDO_0018905,NCT01144403,"Title studies mantle cell lymphoma, a different disease; DLBCL listing looks like a register error.",Title says mantle cell lymphoma; the DLBCL condition tag looks mistaken.
+MONDO_0005083,NCT07258745,Biosimilar pharmacokinetic study in healthy volunteers; psoriasis patients are not studied.,Biosimilar drug-level study in healthy adults; no psoriasis patients enrolled.
+MONDO_0005015,NCT07083388,Pharmacokinetic study in healthy volunteers; diabetes is only the intended drug indication.,Drug-level study in healthy volunteers; people with diabetes do not take part.
+HP_0002315,NCT00957996,Influenza antiviral trial; headache is just one listed symptom among many.,Influenza antiviral trial; headache is just a listed flu symptom.
+MONDO_0005072,NCT00947167,Trial treats adult neuroendocrine tumors; neuroblastoma appears only as a listed condition tag.,Trial of adult neuroendocrine tumors; neuroblastoma appears only as a listed tag.
+MONDO_0008383,NCT06426316,Migraine immunology study; rheumatoid arthritis is one stray entry in a list.,Migraine mechanism study; rheumatoid arthritis is a stray entry in a long list.
+MONDO_0005091,NCT04838847,COVID-19 vaccine trial; SARS is a loosely applied tag for a different disease.,"COVID-19 vaccine trial; SARS is a different disease, a loose tag."
+MONDO_0005173,NCT03122457,Trial concerns perimenstrual acne; actinic keratosis appears to be a mislabeled condition.,Perimenstrual acne trial; actinic keratosis listing appears to be an error.
+MONDO_0017373,NCT00307567,Pneumococcal vaccine trial in healthy children; polio is only a co-vaccine tag.,Pneumococcal vaccine booster study; polio is only a co-administered vaccine tag.
+MONDO_0002367,NCT00002764,Trial targets sarcoma lung metastases; kidney cancer is just a listed condition.,Soft tissue sarcoma lung metastases trial; kidney cancer is a stray tag.
+MONDO_0004619,NCT00828022,Lung cancer trial using measles vaccine; measles disease itself is not studied.,Lung cancer treatment trial using measles vaccine; measles itself is not studied.
+MONDO_0005066,NCT03543540,Celiac disease trial; metabolic disease is only a generic classification tag.,Celiac disease trial; metabolic disease is only a generic tag.
+MONDO_0968951,NCT06310967,"Trial treats hyperuricemia, the opposite condition; renal hypouricemia appears to be a stray tag.","Hyperuricemia drug trial; renal hypouricemia is the opposite condition, likely a stray tag."
+MONDO_0005386,NCT07619885,"Healthy-volunteer PK/PD study; PAD is only a listed indication, not studied.",Drug-level study in healthy volunteers; PAD is only a listed drug indication.
+MONDO_0100096,NCT05868239,Cardiac arrest resuscitation device trial; COVID-19 only the infection-risk context.,Cardiac arrest resuscitation trial; COVID-19 is only infection-control context.
+EFO_0000195,NCT03921086,Hypertension guideline implementation trial; metabolic syndrome is just a listed condition tag.,Hypertension guideline implementation trial; metabolic syndrome is only an extra tag.
+MONDO_0005339,NCT04446429,COVID-19 treatment trial; androgenetic alopecia is just a listed condition tag.,COVID-19 anti-androgen trial; androgenetic alopecia is only a listed related condition.
+MONDO_0002691,NCT00790569,Smoking cessation trial in methadone patients; liver cancer is one stray listed condition.,Smoking cessation trial; liver cancer is a stray entry in a long list.
+EFO_0000483,NCT06657976,"Exercise is an intervention here, not a disease; trial studies peripheral artery disease.","PAD trial; exercise is an intervention tag, not the disease studied."
+MONDO_0002280,NCT03010358,"Lymphoma/leukemia treatment trial; anemia is just one listed condition, not studied.",Lymphoma/leukemia treatment trial; anemia is only a stray listed condition.
+GO_0007610,NCT04756245,"'Behavior' is a generic tag; trial concerns exercise, loneliness and isolation, not a disease.",Exercise and loneliness study; behavior is only a generic tag.
+MONDO_0005298,NCT07546552,Infertility and follicle development study; osteoporosis only listed as RANKL-related tag.,Infertility trial on RANKL signaling; osteoporosis is only a stray tag.
+MONDO_0005627,NCT00666978,Smoking cessation trial; head and neck cancer is one entry in a long list.,Smoking cessation trial; head and neck cancer is one listed prevention target.
+MONDO_0005002,NCT04414267,BCG vaccine trial for COVID-19 prevention; COPD is only a stray listed condition.,COVID-19 vaccine prevention trial; COPD likely only a risk-group tag.
+MONDO_0000956,NCT00621036,Trial targets CNS lymphoma; small intestine cancer is just a stray listed condition.,CNS lymphoma vaccine trial; small intestine cancer is a stray tag.
+MONDO_0011962,NCT00002764,Trial targets soft tissue sarcoma lung metastases; endometrial cancer is a stray listed condition.,Soft tissue sarcoma lung metastasis trial; endometrial cancer is a stray tag.
+MONDO_0016681,NCT00615927,Trial treats grade II low-grade glioma; gliosarcoma is a mismatched condition tag.,Trial is for grade II low-grade glioma; gliosarcoma is high-grade.
+MONDO_0013600,NCT05393830,Experimental sleep loss in healthy people; insomnia is only a listed condition.,"Studies effects of sleep loss on emotion, not insomnia itself."
+EFO_0009473,NCT07755007,"Concerns in-vitro hemolysis of blood samples during transport, not hemolytic disease in patients.","Measures lab-sample hemolysis from tube transport, not hemolysis in patients."
+MONDO_0000956,NCT00589563,GVHD prevention in hematological cancer transplant; small intestine cancer is a stray listed condition.,GVHD prevention in blood cancer transplants; small intestine cancer is a stray tag.
+MONDO_0005265,NCT01918813,MRSA screening trial; IBD is just one listed patient-group condition.,MRSA screening trial; IBD only tags the gastroenterology patient population.
+MONDO_0017373,NCT00463437,Pneumococcal booster trial; polio is only a co-administered vaccine component listed.,Pneumococcal booster trial; polio is listed only as a co-administered vaccine.
+MONDO_0005101,NCT07223424,Oncology immunotherapy preference study; ulcerative colitis looks like a stray entry in a long list.,Cancer immunotherapy preference trial; ulcerative colitis is a stray listed condition.
+EFO_0004319,NCT00435370,Schizophrenia cognition trial; smoking cessation is only a listed condition tag.,Schizophrenia cognition trial; smoking cessation appears only as a condition tag.
+EFO_0022597,NCT04911491,Kidney disease training trial; aging is just a listed condition tag.,Kidney disease breathing-training trial; aging is only a generic tag.
+MONDO_0001056,NCT05742568,H. pylori eradication trial; gastric cancer is just one listed condition.,H. pylori eradication microbiome trial; gastric cancer is only a listed tag.
+MONDO_0008433,NCT02876081,"Trial treats EGFR wild-type lung adenocarcinoma, not small cell; condition tag looks mistaken.",Trial treats bronchial adenocarcinoma; small cell tag appears mislabeled.
+MONDO_0004992,NCT03830320,PET imaging of thrombosis; cancer is just one listed condition.,Thrombosis imaging trial; cancer is only one listed at-risk group.
+MONDO_0013098,NCT07304024,Age-related central auditory disorder trial; noise-induced hearing loss appears only as one of many tags.,Treats age-related central auditory processing disorder; noise-induced hearing loss is a stray tag.
+MONDO_0001056,NCT04678492,H. pylori eradication trial; gastric cancer is just one listed condition.,H. pylori eradication trial; gastric cancer is only a listed tag.
+EFO_0004251,NCT00588666,Urothelial carcinoma treatment trial; myeloproliferative disorder appears to be a stray condition tag.,Urothelial carcinoma chemotherapy trial; myeloproliferative disorder is a stray tag.
+MONDO_0018906,NCT00907348,Trial treats elderly diffuse large B cell lymphoma; follicular lymphoma is only a listed condition.,Trial targets diffuse large B-cell lymphoma; follicular lymphoma is only tagged.
+MONDO_0005148,NCT07807059,PK study in healthy and renal-impaired participants; diabetes is only an intended indication.,Kidney impairment drug-level study; diabetes is only the drug's intended use.
+MONDO_0007254,NCT04481230,"Cartilage tracer imaging trial in knee osteoarthritis; breast cancer appears incidental, likely a comparison group.",Cartilage imaging tracer study; breast cancer is likely just a comparison group.
+MONDO_0021085,NCT03597581,Trial treats RAS-mutant colorectal cancer; gastric neoplasm appears only as a listed condition tag.,Title targets colorectal cancer; gastric neoplasm is only a listed tag.
+EFO_0000513,NCT01082796,"Pharmacokinetics study of CYP2C19 variants; 'genotype' is a generic tag, not a disease.","Drug pharmacokinetics study; 'genotype' is a generic term, not a disease."
+GO_0002524,NCT06461143,"Dental anesthesia trial in MIH; hypersensitivity is tooth sensitivity, not the disease.","Dental anesthesia trial; 'hypersensitivity' means tooth sensitivity, not allergic reactions."
+EFO_0022597,NCT04800588,Trial targets presymptomatic Alzheimer's cognitive testing; aging is just a generic listed condition.,Alzheimer's cognitive testing trial; aging is only a general tag.
+MONDO_0016129,NCT05439772,"Bowel prep trial; eosinophilic gastroenteritis is just one listed symptom-type condition, not the focus.",Bowel-prep antiemetic trial; eosinophilic gastroenteritis is a stray listed condition.
+MONDO_0018044,NCT06644573,Insomnia and sleep deprivation trial; idiopathic hypersomnia is a stray entry in a long list.,Insomnia and sleep deprivation trial; idiopathic hypersomnia is a stray list entry.
+MONDO_0005062,NCT07628634,Solid tumor diet trial; lymphoma is one stray entry in a long list.,Diet study in solid tumors; lymphoma is a stray entry in a long list.
+EFO_0022597,NCT07330635,Trial targets chronic wounds and limb ischemia; aging is only a generic tag.,Wound circulation detection trial; aging is only a generic tag.
+MONDO_0004982,NCT04325685,VAP prevention trial in ICU patients; pancreatitis is one stray listed condition.,Ventilator pneumonia prevention trial; pancreatitis is one listed ICU diagnosis.
+HP_0001824,NCT07540754,Pharmacokinetics study by liver function; weight loss is just a listed indication tag.,Drug pharmacokinetics in liver impairment; weight loss only tags the drug's indication.
+HP_0012531,NCT00390468,Prostate cancer treatment trial; pain is only a listed condition tag.,Prostate cancer drug trial; pain is only a generic condition tag.
+MONDO_0005542,NCT00768274,Phase 1 safety study in healthy and low-HDL subjects; ACS only a listed tag.,Safety study in healthy and low-HDL subjects; acute coronary syndrome is a listed tag.
+EFO_0003913,NCT02758912,"Healthy athlete volunteers study; angina is only a listed condition, not studied.",Healthy athlete volunteers; angina is only the drug's indication tag.
+MONDO_0007079,NCT05620940,Healthy-volunteer pharmacokinetic study; alcohol dependence appears only as a listed condition.,Drug-level study in healthy men; alcohol dependence is only a target-use tag.
+GO_0042697,NCT02997995,Breast cancer immunotherapy trial; menopause is likely just a population descriptor tag.,Breast cancer immunotherapy trial; menopause is only an eligibility tag.
+MP_0001845,NCT07261969,Antibiotic stewardship trial for respiratory infections; inflammation only appears as CRP marker tag.,Antibiotic-use trial for respiratory infections; inflammation is only a CRP-related tag.
+MONDO_0005385,NCT07075185,Myeloma gene therapy trial; vascular disorder is just a stray MeSH-style tag.,Myeloma gene therapy trial; vascular disorder is a stray list entry.
+EFO_0009444,NCT06417177,"Hypoxia is an experimental stimulus in aging and menopause research, not a studied condition.","Hypoxia is an experimental stimulus in aging research, not a studied disease."
+MONDO_0005133,NCT06671639,Pediatric robotic surgery trial; endometriosis is one entry in a long procedure list.,Pediatric robotic surgery program; endometriosis is one entry in a long list.
+MONDO_0005526,NCT01810731,Influenza vaccine trial in pregnant women; tetanus is just a listed condition.,Influenza vaccine trial; tetanus is one stray entry among several conditions.
+HP_0025502,NCT06735599,Blueberry trial in hypertensive adults; overweight is only one stray listed condition.,Blueberry trial in hypertension; overweight is one tag in a long list.
+EFO_0004316,NCT03604614,"Gastric cancer HIPEC trial; 'Exploratory Behavior' is a stray, mismatched condition tag.",Gastric cancer HIPEC trial; exploratory behavior is a stray tag.
+MONDO_0006500,NCT07890415,Melanoma diagnosis AI trial; hemangioma is one entry in a long skin-lesion list.,Melanoma diagnosis trial; hemangioma is one entry in a long list.
+EFO_0022597,NCT05083546,Obesity appetite trial; aging is only a listed condition tag.,Obesity appetite trial; aging is only a secondary listed tag.
+HP_0012115,NCT04846010,COVID-19 sequelae trial; hepatitis is one entry in a long conditions list.,Post-COVID sequelae trial; hepatitis is one entry in a long list.
+EFO_0000246,NCT06514547,"HIV aging immunity study; 'Age' is a generic tag, not a disease.",HIV vaccine-immunity trial; age only describes the study population.
+MONDO_0005412,NCT00284908,Dose-effect study in healthy volunteers; duodenal ulcer is only a listed indication.,Dose study in healthy volunteers; duodenal ulcer is only a target indication.
+EFO_0009581,NCT07676110,Emotional-health music/visuals study; rehabilitation is one stray tag in a long list.,Emotional health study; rehabilitation is one stray tag in a long list.
+GO_0007610,NCT05092100,"Cognitive neuroscience study; 'Behavior' is only a generic tag, not a disease.",Basic memory neuroscience study; 'behavior' is only a generic tag.
+MONDO_0005559,NCT07361887,Wine and healthy aging study; neurodegenerative disease is one entry in a long list.,Healthy-aging wine study; neurodegenerative disease is one stray entry in a long list.
+EFO_0000483,NCT03551197,"Exercise is an intervention here, not a disease; trial concerns COPD patients.","COPD lung-function trial; exercise is the intervention, not a disease studied."
+MONDO_0007254,NCT00759837,Bosutinib PK study in liver impairment and healthy volunteers; breast cancer is only a listed tag.,Bosutinib PK study in liver disease and healthy subjects; breast cancer only tagged.
+MONDO_0002974,NCT00790569,Smoking cessation trial in methadone patients; cervical cancer is one stray entry in a long list.,Smoking cessation trial; cervical cancer is one stray entry in a list.
+MONDO_0005541,NCT02070484,Lumbar fusion trial for degenerative disc disease; spondylolysis is just one listed condition.,Fusion trial for degenerative disc disease; spondylolysis is a stray list entry.
+HP_0012531,NCT07258290,Coronary scaffold device trial; pain is only a generic tag among conditions.,Coronary scaffold device trial; pain is a generic MeSH tag.
+MONDO_0005027,NCT05435859,"Basic speech-perception neuroscience; epilepsy only describes the participant population, not the disease studied.",Speech perception research; epilepsy patients serve only as a recording population.
+MONDO_0005609,NCT04523246,Shingrix is used to train immunity against COVID-19; zoster is not the disease studied.,COVID-19 trial using shingles vaccine; herpes zoster isn't the target.
+EFO_0000483,NCT06916208,Capsinoid supplement trial in obese adolescents; 'exercise' is just a generic condition tag.,Capsinoid supplement trial in obese adolescents; exercise is only an intervention tag.
+EFO_1001478,NCT05979207,Malaria drug trial in healthy volunteers; SIRS is just a listed condition tag.,Malaria drug trial; SIRS is a stray entry in a long list.
+GO_0030431,NCT05806112,Staff burnout trial; sleep is one stray entry in a conditions list.,Staff burnout trial; sleep is one entry among many wellbeing tags.
+MONDO_0005068,NCT00691613,Forearm ischemia-reperfusion model in volunteers; myocardial infarction is only a tangential listed condition.,Forearm ischemia model study; no heart attack patients are treated.
+MONDO_0005504,NCT00307567,Pneumococcal vaccine booster trial; diphtheria is only a listed co-administered vaccine target.,Pneumococcal vaccine booster study; diphtheria likely tags a co-administered vaccine.
+MONDO_0005362,NCT00229073,Trial treats premature ejaculation; erectile dysfunction is only the listed condition tag.,Premature ejaculation trial; erectile dysfunction appears to be a mislabeled condition.
+EFO_0009373,NCT02876107,Breast cancer treatment trial; edema is just a listed clinical sign.,Breast cancer treatment trial; edema is only a descriptive tag.
+EFO_0009581,NCT06755697,Dextrose injection trial for knee osteoarthritis; rehabilitation is just a generic condition tag.,Knee osteoarthritis injection trial; rehabilitation is only a generic tag.
+EFO_0000544,NCT00132080,Kawasaki disease steroid trial; infection is only a generic condition tag.,Kawasaki disease steroid trial; infection is only a generic condition tag.
+EFO_0000433,NCT07510542,"Laryngoscopy stress trial; 'Duration' is a generic measurement tag, not a disease.",Laryngoscopy stress response trial; 'duration' is not a disease here.
+HP_0031273,NCT05443321,Health information exchange trial; shock is one stray entry in a long list.,Health information exchange trial; shock is one entry in long list.
+MONDO_0001023,NCT00387426,Myelofibrosis trial; prolymphocytic leukemia is one stray entry in a long conditions list.,Myelofibrosis trial; prolymphocytic leukemia is a stray entry in long list.
+MP_0001845,NCT04227769,Trial studies insulin secretion in type 2 diabetes; inflammation is a generic tag.,Insulin secretion study in type 2 diabetes; inflammation is only a mechanism tag.
+MONDO_0002244,NCT05651061,Trial enrolls hemophilia A/B patients with inhibitors; factor VII deficiency isn't studied.,Trial enrolls hemophilia A/B with inhibitors; factor VII deficiency likely tags the drug.
+MONDO_0005059,NCT00112983,"Trial treats paroxysmal nocturnal hemoglobinuria, not leukemia; condition tag is misleading.","Trial treats paroxysmal nocturnal hemoglobinuria, not leukemia; tag seems miscoded."
+MONDO_0004975,NCT03969732,Trial targets cerebral amyloid angiopathy; Alzheimer disease is just a listed comparison condition.,Biomarker study of cerebral amyloid angiopathy; Alzheimer disease only a related tag.
+GO_0002524,NCT07352813,Dental anesthesia trial in MIH children; hypersensitivity is only a tooth symptom tag.,"Dental anesthesia trial; hypersensitivity means tooth sensitivity, not allergic hypersensitivity."
+MONDO_0000956,NCT00006379,Hematologic transplant trial; small intestine cancer is a stray listed condition.,Transplant trial for blood cancers; small intestine cancer is a stray tag.
+MONDO_0000190,NCT03715556,Trial concerns rapid atrial fibrillation in sepsis; ventricular fibrillation is only a listed tag.,Rate control of atrial fibrillation in sepsis; ventricular fibrillation is a mislabel.
+HP_0001260,NCT04604444,Trial targets aphasia and apraxia of speech; dysarthria is only a listed condition.,Trial targets aphasia and apraxia of speech; dysarthria is only a tag.
+HP_0003419,NCT06977919,Trial targets pectoral strength and breast firmness; low back pain is only a listed condition.,Exercise trial for pectoral/breast firmness; low back pain is a stray tag.
+MONDO_0008170,NCT00321932,Osteoporosis prevention in stem cell transplant patients; ovarian cancer is a stray listed condition.,Bone protection in blood-cancer transplant patients; ovarian cancer looks like a stray tag.
+EFO_0000483,NCT04120363,"Exercise is a physiological stressor here, not a disease; trial tests testosterone for performance.",Testosterone trial in simulated military stress; exercise is only a background stressor.
+EFO_0009520,NCT05910580,Substance use care trial; contraception is one entry in a long list.,Substance use care trial; contraception is one entry in a long list.
+MONDO_0004992,NCT05142605,Grief therapy for bereaved parents; participants are not cancer patients.,"Grief therapy for bereaved parents, not for people who have cancer."
+GO_0007610,NCT05912270,Music education study in healthy children; 'Behavior' is just a generic tag.,Music education trial in healthy children; behavior is a generic tag.
+EFO_0000483,NCT07897253,"Postpartum rehabilitation trial; 'exercise' is an intervention tag, not a disease.","Post-cesarean rehabilitation trial; exercise is an intervention tag, not a disease."
+MONDO_0021074,NCT00589563,GVHD prevention in transplant for blood cancers; precancerous condition is just a listed tag.,GVHD prevention trial; precancerous condition is a stray list entry.
+MONDO_0006916,NCT07421011,Bioequivalence study in healthy volunteers; syndrome is just one listed indication.,Bioequivalence study in healthy volunteers; condition is only a drug indication.
+EFO_0009444,NCT07671638,"Methodological study in healthy volunteers under experimental hypoxia, not patients with hypoxia.",Healthy volunteers exposed to experimental hypoxia; not patients with hypoxia.
+MONDO_0004619,NCT01346293,"DTaP-IPV booster vaccine trial; measles is only a listed condition, not studied.",DTaP-IPV booster trial; measles is likely only a co-administered vaccine.
+MONDO_0005015,NCT01863914,Trial targets arteriovenous fistula in kidney disease; diabetes only a listed condition.,Statin for fistula vascular protection in kidney failure; diabetes only co-listed.
+MONDO_0008903,NCT05071014,Trial treats mesothelioma only; lung cancer is just a listed condition.,"Mesothelioma trial; mesothelioma is a pleural cancer, not lung cancer."
+HP_0100806,NCT04445220,Trial targets COVID-19 acute kidney injury; sepsis is only a listed tag.,Cell therapy for COVID-19 kidney injury; sepsis is only a listed tag.
+MONDO_0011849,NCT03410992,Plaque psoriasis treatment trial; psoriatic arthritis is only a listed condition.,Plaque psoriasis skin trial; psoriatic arthritis is only an extra listed tag.
+HP_0003124,NCT00437892,Trial targets venous thrombosis D-dimer; hypercholesterolemia is just a listed tag.,Statin trial in venous thrombosis; hypercholesterolemia tag reflects the drug class.
+GO_0007586,NCT06398340,Healthy volunteers wearable dietary monitoring; digestion is just one generic tag.,Wearable dietary-monitoring study in healthy volunteers; digestion is only a generic tag.
+MONDO_0020673,NCT06095050,"Shoulder tendinopathy embolization trial; arterial occlusion is the intended procedure effect, not the disease.","Shoulder tendinopathy trial; arterial occlusion is the embolization technique, not the disease."
+MONDO_0005059,NCT02530463,Trial treats myelodysplastic syndrome; leukemia appears only as a listed condition tag.,Treats myelodysplastic syndrome; leukemia appears only as a generic tag.
+EFO_0022597,NCT05522075,Binge drinking and blood pressure trial; aging is just a listed tag.,Binge drinking blood pressure trial; aging is only a generic tag.
+MONDO_0019087,NCT02027311,"Sedation trial for ERCP; cholangiocarcinoma is just one listed indication, not studied.",ERCP sedation trial; cholangiocarcinoma is just one listed ERCP indication.
+MONDO_0005180,NCT02263235,Alzheimer proteomics study; Parkinson disease appears only as a comparison group.,Alzheimer proteomics study; Parkinson patients likely serve only as comparison group.
+HP_0012743,NCT07383220,"Resistant hypertension trial; abdominal obesity is just one listed condition, not studied.",Resistant hypertension trial; abdominal obesity is only an extra listed condition.
+MONDO_0005076,NCT02124655,In situ biofilm model of mouthwash effects; periodontitis only a listed keyword.,Antiplaque mouthwash biofilm model; periodontitis is only a generic tag.
+HP_0003419,NCT03175913,"Trial reduces needle-insertion pain in spinal procedures, not treating low back pain disease.","Studies needle-insertion pain during spinal procedures, not low back pain disease."
+EFO_0000483,NCT06986668,Carpal tunnel trial of paraffin and peloid therapy; exercise is only a listed tag.,Carpal tunnel treatment trial; exercise is only an intervention tag.
+EFO_0009444,NCT05048680,"Hypoxia is the conditioning stimulus used in healthy elderly, not a disease being treated.","Hypoxia is used as a conditioning intervention in healthy elderly, not treated."
+MONDO_0013662,NCT00411151,Metastatic gastric cancer treatment trial; Barrett esophagus is only a listed condition tag.,Metastatic gastric cancer trial; Barrett esophagus is only a stray listed condition.
+HP_0000020,NCT02916693,Trial targets erectile dysfunction; urinary incontinence is only a listed condition.,Erectile dysfunction trial; incontinence likely tagged from mirabegron's usual use.
+EFO_0000483,NCT06871852,"Migraine trial; exercise is only the intervention, not a disease studied.","Migraine trial; exercise is the intervention, not a disease studied."
+MONDO_0008315,NCT06144099,Bleeding management trial in surgery; prostate cancer is just one listed surgical population.,Surgical bleeding management trial; prostate cancer is just one surgery population.
+EFO_0000544,NCT02924246,Milk and vaccine response study; 'Infection' is only a generic tag.,Studies milk's effect on vaccine immune response; not people with infection.
+MONDO_0011918,NCT04610697,Cognitive remediation in forensic patients; anxiety is one stray entry in a long list.,Cognitive remediation for forensic patients; anxiety is one entry in a long list.
+HP_0002104,NCT07884500,"Healthy volunteers; apnea is likely induced to test pulse oximetry, not a disease studied.","Healthy-volunteer oximetry study; apnea likely only a test maneuver, not the disease."
+MONDO_0002367,NCT00957424,Smoking alternatives trial; kidney cancer is one entry in a long cancer list.,Tobacco alternatives study; kidney cancer is one entry in a long list.
+HP_0000132,NCT07664956,Postoperative pain trial after hysterectomy; menorrhagia is one entry in a list of indications.,Post-hysterectomy pain trial; menorrhagia is one of many listed surgical indications.
+MONDO_0008170,NCT00410462,Soft tissue sarcoma trial; ovarian cancer appears only as a site tag.,Soft tissue sarcoma trial; ovarian cancer appears only as a stray condition tag.
+MONDO_0003004,NCT00050479,"Trial treats diabetic macular edema, a different disease; macular degeneration appears to be a mis-tag.","Treats diabetic macular edema, a different disease from macular degeneration."
+MONDO_0005292,NCT00325013,Trial treats primary sclerosing cholangitis; colitis is only a listed associated condition.,Trial treats primary sclerosing cholangitis; colitis is only an associated condition tag.
+MONDO_0005059,NCT02730884,Trial treats myelofibrosis with anemia; leukemia appears only as a listed tag.,Myelofibrosis anemia trial; leukemia is only a loosely related listed tag.
+MONDO_0019956,NCT04325685,Ventilator pneumonia prevention trial; encephalitis is one stray entry in a long list.,Pneumonia-prevention trial in ventilated patients; encephalitis is one listed admission condition.
+MONDO_0011996,NCT03455517,Trial treats chronic lymphocytic leukemia; the CML condition tag appears to be a mislabel.,Trial treats chronic lymphocytic leukemia; the myeloid leukemia tag looks mistaken.
+MONDO_0005052,NCT07421011,Bioequivalence study in healthy volunteers; IBS is just one listed indication.,Bioequivalence study in healthy volunteers; IBS is only a drug indication.
+MONDO_0002974,NCT00666978,Smoking cessation trial; cervical cancer is one entry in a long cancer list.,Smoking-cessation trial; cervical cancer is one entry in a long cancer list.
+HP_0012531,NCT01250418,Sedation monitoring trial with ketamine; pain is only a generic listed condition.,Compares sedation-depth monitors; pain is only a generic tag.
+MONDO_0021108,NCT02881957,Vitamin D trial in neurocritical patients; meningitis is one entry in a list.,Vitamin D deficiency study in neurocritical patients; meningitis is one list entry.
+MONDO_0004653,NCT00387426,Myelofibrosis trial; atypical CML is one stray entry in a long list.,Myelofibrosis trial; atypical CML is one stray entry in a long list.
+MONDO_0004110,NCT02037256,Title targets lymphoma and myeloma; hairy cell leukemia is a stray entry in long list.,Stem cell mobilization in lymphoma/myeloma; hairy cell leukemia is a stray list entry.
+EFO_0801084,NCT06644573,Insomnia therapy trial; cancer pain is one stray entry in a long list.,Sleep therapy trial; cancer pain is one stray entry in a long list.
+MONDO_0005066,NCT05855577,Parkinson's motor function trial; metabolic disease is only a listed condition tag.,Parkinson's trial; metabolic disease tag reflects drug mechanism only.
+EFO_0000483,NCT07566507,Thumb osteoarthritis laser trial; 'Exercise' is only a generic listed tag.,Laser trial for thumb osteoarthritis; exercise is only an intervention tag.
+MONDO_0004992,NCT04741880,Spinal anesthesia lidocaine trial; cancer appears only as a generic condition tag.,Spinal anesthesia study; cancer appears only as a generic condition tag.
+MONDO_0007576,NCT00957424,Smoking alternatives study; esophageal cancer is one of many tobacco-related cancers listed.,Smoking alternatives study; esophageal cancer is one stray entry in long list.
+MONDO_0020325,NCT00720135,Trial targets B-cell lymphomas; anaplastic large cell lymphoma is a stray listed condition.,"B-cell lymphoma trial; anaplastic large cell lymphoma is T-cell, likely a stray entry."
+EFO_0000483,NCT05002439,"Frailty intervention trial; 'Exercise' is a tag, not a disease studied.","Frailty trial; exercise is the intervention, not a disease studied."
+MONDO_0007027,NCT07334080,Pharmacokinetic study in healthy volunteers; MASH is only the drug's target indication.,"Drug absorption study in healthy volunteers, not people with MASH."
+MONDO_0008977,NCT01560260,"GIST trial; chondrosarcoma is only a stray listed condition, linked to Carney syndromes.",GIST trial; chondrosarcoma is likely a stray Carney-triad-related tag.
+EFO_0009473,NCT06806891,Trial treats restless legs in hemodialysis patients; hemolysis is not studied.,Restless legs trial in hemodialysis patients; hemolysis tag looks like a mix-up.
+HP_0012199,NCT05780450,Long COVID pain trial; cluster headache is one stray listed condition.,Long COVID headache trial; cluster headache is a stray list entry.
+MONDO_0005306,NCT07920861,Healthy-volunteer pharmacokinetics study; ankylosing spondylitis is only the drug's target indication.,Healthy-volunteer drug safety study; ankylosing spondylitis is only the intended indication.
+MONDO_0018660,NCT06345833,Tranexamic acid facelift bleeding trial; hemophilia appears to be a stray condition tag.,Tranexamic acid in facelift surgery; hemophilia is only a stray tag.
+MONDO_0004992,NCT07046559,Phase 1 trial in healthy participants; cancer is only a listed tag.,Dose-safety study in healthy volunteers; no cancer patients studied or treated.
+EFO_0000721,NCT07510347,"Analgesia block trial in sleeve gastrectomy; 'Time' is a generic tag, not a disease.",Analgesia trial in sleeve gastrectomy; 'Time' is not a disease.
+EFO_0000483,NCT06462937,"Exercise is the intervention for spondyloarthritis patients, not a disease the trial studies.","Spondyloarthritis trial; exercise is the intervention, not a disease studied."
+MONDO_0005252,NCT06775028,Frail older adults with atrial fibrillation; heart failure is one comorbidity in a long list.,Atrial fibrillation care trial; heart failure is one entry in a long comorbidity list.
+MONDO_0008433,NCT01187615,"Trial treats non-small cell lung cancer, a different disease; small cell listing looks like an error.",Trial studies non-small cell lung cancer; small cell tag appears mistaken.
+MONDO_0008903,NCT00666978,Smoking cessation trial; lung cancer is one entry in a long cancer list.,Smoking-cessation trial; lung cancer is one entry in a long prevention list.
+HP_0001260,NCT05741853,Trial targets primary progressive aphasia; dysarthria is just one tag in a long list.,Aphasia therapy trial; dysarthria is one entry in a long list.
+MONDO_0024881,NCT02530515,CLL treatment trial; secondary malignant neoplasm is just a stray listed condition.,CLL cell therapy trial; secondary malignancy is a stray tag in a long list.
+HP_0012532,NCT07109843,"Healthy volunteers studied; no chronic pain patients involved, only pain mechanisms.",Healthy-volunteer pain mechanism study; no participants have chronic pain.
+MONDO_0010920,NCT04230746,Urinary microbiome and antibiotics trial; microtia appears to be a stray condition entry.,Urinary microbiome antibiotic trial; 'Microtia' is likely a mistyped 'microbiota'.
+MONDO_0005091,NCT04745442,"Trial is about COVID-19 ARDS prevention, not the SARS disease itself.","COVID-19 ARDS prevention trial; SARS term reflects COVID wording, not SARS."
+MONDO_0018076,NCT01245036,Trial treats sarcoidosis with antituberculous drugs; tuberculosis itself is not the studied disease.,Tests anti-TB drugs in sarcoidosis; tuberculosis patients are not studied.
+EFO_1001474,NCT06699433,Medical education trial using virtual patients; pneumococcal pneumonia is one of several case scenarios.,"Medical education trial using simulated cases, not real pneumococcal pneumonia patients."
+MONDO_0005059,NCT01034592,Trial treats Diamond-Blackfan anemia; leukemia is only a listed condition tag.,Diamond-Blackfan anemia trial; leukemia is only a stray condition tag.
+EFO_0022597,NCT00303277,Statin effect on amyloid in Alzheimer's; aging is only a generic condition tag.,Statin trial on Alzheimer's amyloid levels; aging only describes participants.
+MONDO_0021074,NCT01302834,Oropharyngeal cancer treatment trial; precancerous condition is just a generic registry tag.,Oropharyngeal cancer treatment trial; precancerous condition is only a generic tag.
+MONDO_0006592,NCT02425826,"Trial treats plaque psoriasis, a different disease; parapsoriasis tag looks like a mislabel.","Trial studies plaque psoriasis, a different disease; parapsoriasis tag is likely mislabeled."
+MONDO_0006592,NCT00106847,"Trial treats plaque psoriasis; parapsoriasis is a different disease, likely a mis-tag.","Plaque psoriasis trial; parapsoriasis is a separate disease, likely just a tag."
+MONDO_0000956,NCT00005804,Hematologic cancer transplant trial; small intestine cancer appears as a stray listed condition.,Bone marrow transplant for blood cancers; small intestine cancer is a stray tag.
+EFO_0000544,NCT02602977,Experimental endotoxemia model of inflammation; infection is just a listed tag.,Endotoxin model in healthy volunteers; no people with infection treated.
+MONDO_0003957,NCT01119599,Trial treats malignant glioma; pineoblastoma is just one entry in a long condition list.,Malignant glioma trial; pineoblastoma is one stray entry in a long list.
+EFO_0022597,NCT04046029,Anticoagulation trial in elderly PCI patients; aging is only a population tag.,Coronary anticoagulation trial; aging only describes the elderly study population.
+MONDO_0018076,NCT00741169,Hepatitis C drug interaction study with rifampin; tuberculosis only appears via rifampin.,Drug interaction study of an HCV drug with rifampin; tuberculosis not studied.
+MONDO_0005027,NCT00952081,Clevidipine blood pressure trial in neurosurgery; epilepsy is just a listed condition.,Blood pressure control during neurosurgery; epilepsy only marks the surgical population.
+EFO_0010680,NCT05210868,"Lymphoma drug trial; 'Hematoma' is a mislabeled condition, not bleeding hematoma.",Lymphoma drug trial; 'Hematoma' appears to be a mislabelled condition.
+MONDO_0005810,NCT04138875,PTLD lymphoma treatment trial; mononucleosis is only a listed PTLD histology label.,PTLD lymphoma trial; mononucleosis listed only as a PTLD lesion type.
+MONDO_0005252,NCT00924833,"Healthy subjects at altitude; heart failure is only a listed condition, not studied.",Healthy volunteers at altitude; heart failure is only a condition tag.
+MONDO_0005411,NCT06123117,Analgesia trial in laparoscopic cholecystectomy; gallbladder cancer is just a listed condition.,"Analgesia trial for cholecystectomy, mostly for gallstones; cancer is a stray entry."
+HP_0003124,NCT00324350,Glycemic control and bone health trial; hypercholesterolemia is just one listed condition.,Diabetes bone-health study; hypercholesterolemia is a stray entry in the list.
+MONDO_0005180,NCT07863180,Title targets PSP only; Parkinson disease appears just as a listed condition.,Trial targets PSP; Parkinson disease is a related listed tag.
+MONDO_0005504,NCT00463437,Pneumococcal booster trial; diphtheria is only a listed co-administered vaccine component.,Pneumococcal booster trial in healthy children; diphtheria likely tags a co-administered vaccine.
+MONDO_0004670,NCT06426316,Migraine immunology study; lupus is one stray entry in a long list.,Migraine mechanism study; lupus is one entry in a long list.
+MONDO_0004982,NCT06967701,Exercise-habit trial in type 1 diabetes; pancreatitis appears only as a stray condition tag.,Exercise trial for insulin-dependent diabetes; pancreatitis is only a secondary tag.
+HP_0012531,NCT05666726,Basic psychology study on interoception; pain is one of several state tags.,"Basic interoception research; pain is an experimental state, not studied disease."
+MONDO_0005091,NCT04674189,COVID-19 vaccine trial in healthy adults; SARS is a different disease.,COVID-19 vaccine trial; SARS is only a name-similar condition tag.
+MONDO_0011996,NCT05768711,"Trial treats chronic myelomonocytic leukemia, a distinct disease; the CML tag looks mistaken.","Trial studies chronic myelomonocytic leukemia, a different disease; condition tag is mislabeled."
+HP_0002045,NCT02367755,"Therapeutic hypothermia is an intervention for cardiac arrest, not the disease hypothermia.","Induced hypothermia is the treatment for cardiac arrest, not the disease."
+MONDO_0005393,NCT01472692,Trial tests febuxostat on blood pressure in prehypertension; gout is only a listed tag.,Blood pressure trial; gout is listed only because febuxostat treats it.
+HP_0002381,NCT06140940,"Trial studies aphantasia (impaired mental imagery), not aphasia; likely a similar-word mismatch.",Studies aphantasia (no mental imagery); aphasia tag appears mistaken.
+MONDO_0003619,NCT04071574,ICSI stimulation trial; salpingitis is one entry in a long infertility-cause list.,IVF stimulation trial; salpingitis is one stray entry in long list.
+HP_0002835,NCT03305757,"Mastectomy seroma trial; aspiration is likely a procedure tag, not the disease.","Seroma trial; 'aspiration' means fluid drainage, not pulmonary aspiration."
+MONDO_0011786,NCT04815187,Trial treats Meniere's disease; allergic rhinitis only names the drug's original use.,Meniere's disease trial; allergic rhinitis only names the drug's original use.
+MONDO_0005015,NCT06775028,Atrial fibrillation care in frail elderly; diabetes is one stray comorbidity in a long list.,Atrial fibrillation care trial; diabetes is one entry in a long comorbidity list.
+MONDO_0002268,NCT04678492,H. pylori eradication trial; dyspepsia is just one listed condition among several.,H. pylori eradication trial; dyspepsia is only a listed associated condition.
+EFO_0000483,NCT07375420,"Oesophageal cancer trial; exercise is only the intervention, not a disease studied.","Exercise is the intervention for oesophageal cancer patients, not a disease studied."
+MONDO_0006192,NCT05256225,Trial targets HER2+ serous carcinoma or carcinosarcoma; endometrioid is only a listed condition.,Trial targets serous carcinoma and carcinosarcoma; endometrioid is a stray listing.
+MONDO_0002367,NCT00666978,Smoking cessation trial; kidney cancer is one entry in a long list.,Smoking cessation trial; kidney cancer is one entry in a long list.
+EFO_0000483,NCT01867502,"Trial compares diabetes drugs; exercise is only the context, not the studied topic.","Diabetes drug trial; exercise is a test condition, not a disease."
+MONDO_0003916,NCT05657860,Prader-Willi behavior trial; overnutrition appears only as a generic tag in a long list.,Prader-Willi aggression trial; overnutrition is a stray entry in long list.
+EFO_0000483,NCT07634224,Lateral epicondylitis therapy trial; exercise is only a generic listed tag.,"Lateral epicondylitis trial; exercise is only an intervention tag, not a disease."
+MONDO_0018546,NCT04876573,"COVID-19 pneumonia treatment trial; serotonin syndrome is only a listed condition, not studied.",COVID-19 trial of cyproheptadine; serotonin syndrome only reflects the drug's mechanism.
+MONDO_0007576,NCT07175155,Trial targets hypoxemia during sedated endoscopy in obese patients; esophageal cancer is just a listed condition.,Oxygenation during endoscopy in obese patients; esophageal cancer only a listed tag.
+EFO_0000721,NCT07165483,"'Time' here means drug timing; not a disease, just a matching word.","Anesthesia drug-timing trial; 'time' is a generic tag, not a disease."
+HP_0002045,NCT00667043,Sedation trial during induced therapeutic cooling; not the hypothermia disease.,"Sedation during induced therapeutic hypothermia, a treatment, not the disease."
+HP_0001945,NCT03429738,Bioavailability study of ibuprofen formulations; fever is just a listed indication tag.,Bioavailability study of drug formulations; fever is only a listed indication.
+MONDO_0001056,NCT00957424,Smoking-alternatives trial; gastric cancer is one stray entry in long cancer list.,Smoking alternatives study; gastric cancer is one entry in a long list.
+EFO_0022597,NCT06358118,"Diabetes treatment trial in elderly; aging is only a generic tag, not studied.",Diabetes treatment trial; aging only describes the elderly participants.
+MONDO_0005252,NCT05443321,Health information exchange trial for transfers; heart failure is one of many listed conditions.,Health information exchange study; heart failure is one entry in long list.
+MONDO_0005062,NCT00613665,H. pylori vaccine trial in healthy adults; lymphoma is only a listed condition.,H. pylori vaccine in healthy adults; lymphoma only a listed tag.
+HP_0002486,NCT06492057,Astronaut EMS exercise study; myotonia is just a listed condition tag.,"Astronaut muscle stimulation study; myotonia is only a tag, not studied."
+GO_0007610,NCT05544084,"Cervical cancer screening navigation trial; 'behavior' is only a generic tag, not a disease.","Cervical cancer screening trial; 'behavior' is a generic tag, not a disease."
+HP_0011499,NCT04396301,"Cataract surgery trial; mydriasis is just the intended drug effect, not studied disease.","Cataract surgery trial; mydriasis is drug-induced dilation, not the condition studied."
+MONDO_0002974,NCT00957424,Smoking alternatives trial; cervical cancer is one entry in a long cancer list.,Tobacco harm-reduction study; cervical cancer is one stray entry in a long list.
+MONDO_0011849,NCT01690299,Trial treats plaque psoriasis; psoriatic arthritis is only a listed condition.,Trial treats plaque psoriasis; psoriatic arthritis appears only as a condition tag.
+MONDO_0005311,NCT00324350,Skeletal health study in diabetes; atherosclerosis is just an inherited listed condition.,Bone health study in diabetes; atherosclerosis is a stray listed condition.
+MONDO_0018076,NCT02380508,"Studies nonspecific BCG immune effects in healthy adults, not tuberculosis disease itself.","Studies BCG's non-TB immune effects in healthy adults, not tuberculosis."
+MONDO_0005397,NCT07885605,Thyroid eye disease trial; goiter is just one tag in a long list.,Thyroid eye disease trial; goiter is a stray entry in a long list.
+MONDO_0002280,NCT03355742,Coronary stent trial; anemia is just one listed bleeding-risk condition.,Coronary stent trial; anemia is one entry in a long list.
+HP_0012531,NCT06184945,ICU implementation trial; pain is one generic tag among several conditions.,ICU staffing implementation trial; pain is only a generic listed tag.
+MONDO_0022394,NCT00190983,"Trial treats advanced cervical cancer; CIN is a precancerous lesion, not the disease studied.",Advanced cervical cancer trial; precancerous CIN is only a mislabeled tag.
+MONDO_0005133,NCT04567771,Radiation trial for endometrial or cervical cancer; endometriosis is just a listed condition.,Radiation trial for endometrial/cervical cancer; endometriosis is a stray listed condition.
+MONDO_0005133,NCT05726786,Cystectomy immunonutrition trial; endometriosis is just one stray listed condition.,Cystectomy nutrition trial; endometriosis is one stray entry among bladder conditions.
+MONDO_0008170,NCT00002764,Trial is about sarcoma lung metastases; ovarian cancer is just a listed condition tag.,Soft tissue sarcoma lung metastasis trial; ovarian cancer is a stray tag.
+MONDO_0002683,NCT01119599,Trial treats malignant glioma; choroid plexus neoplasm is one stray entry in a long list.,Malignant glioma trial; choroid plexus neoplasm is one stray listed entry.
+MONDO_0004651,NCT07379580,Mpox vaccine trial; smallpox is only a related listed condition.,Mpox vaccine trial; smallpox is only a related orthopoxvirus tag.
+MONDO_0005091,NCT03465085,"Trial treats severe ARDS; SARS tag is a mislabel, not SARS infection.",Trial treats severe ARDS; SARS listed only through similar wording.
+EFO_0004319,NCT05618769,Preterm infant lung follow-up; smoking cessation is one stray listed condition.,Preterm infant lung follow-up; smoking cessation is one entry in a long list.
+MONDO_0005027,NCT05014841,"Speech neuroscience study; epilepsy patients are only the participant pool, not the focus.",Speech neuroscience study; epilepsy patients likely only provide brain recordings.
+MONDO_0021074,NCT01084083,Oropharynx cancer treatment trial; precancerous condition appears as a generic listed tag.,Oropharynx cancer treatment trial; precancerous condition is only a generic tag.
+MONDO_0000956,NCT00004904,Hematologic cancer transplant trial; small intestine cancer is a stray listed condition.,Blood cancer transplant trial; small intestine cancer is a stray tag.
+MONDO_0008487,NCT03481582,Unexplained infertility trial; PCOS appears only as a listed condition tag.,"Studies unexplained infertility, which excludes PCOS; the PCOS tag looks stray."
+EFO_0000483,NCT06741956,"Osteoporosis prevention trial; exercise is only a generic tag, not a disease.","Osteoporosis prevention trial; exercise is an intervention tag, not the condition."
+EFO_0022597,NCT07504068,Trial targets overweight/obesity metabolic health; 'Aging' appears only as a generic condition tag.,Metabolic health trial in overweight adults; aging is only a generic tag.
+MONDO_0002268,NCT07139366,H. pylori eradication trial; dyspepsia is just one listed condition.,H. pylori eradication trial; dyspepsia is only a listed associated condition.
+MONDO_0021074,NCT00132015,Systemic mastocytosis trial; precancerous condition is only a generic registry tag.,Systemic mastocytosis drug trial; precancerous condition is only a generic tag.
+HP_0012531,NCT02669186,Study of anesthetic technique and NK cells; pain is only a generic tag.,Studies anesthesia effects on immune cells; pain is only a generic tag.
+MONDO_0004652,NCT05417997,COVID-19 treatment trial; bacterial pneumonia is only a stray listed condition.,COVID-19 trial; bacterial pneumonia is a stray entry in the conditions list.
+HP_0002829,NCT04494412,Zanamivir pharmacokinetics trial in infants with influenza; arthralgia is just a listed condition tag.,Influenza drug study in infants; arthralgia is only a stray condition tag.
+HP_0001945,NCT02871219,Follicular lymphoma treatment trial; fever is just a listed symptom tag.,Follicular lymphoma treatment trial; fever is only a listed lymphoma symptom.
+MONDO_0004972,NCT04665206,Solid tumor trial; adenoma appears only as a stray tag among conditions.,Metastatic cancer trial; adenoma is only a generic classification tag.
+MONDO_0005140,NCT07282158,"Trial targets clinician burnout, not ovarian cancer patients; ovarian carcinoma is only a tag.","Targets clinician burnout, not ovarian carcinoma or people who have it."
+MP_0001845,NCT04675762,Stroke treatment trial; inflammation is only a generic tag.,Acute stroke treatment trial; inflammation is only a generic mechanism tag.
+EFO_0003940,NCT03721185,Cream trial for obesity; physical activity is only a listed tag.,Obesity cream trial; physical activity is only a co-intervention tag.
+MONDO_0011918,NCT06644573,Insomnia therapy trial; anxiety is one stray entry in a long list.,Insomnia therapy trial; anxiety is one stray entry in a long list.
+MONDO_0005059,NCT00666978,Smoking cessation trial; leukemia is one stray entry in a long cancer list.,Smoking cessation trial; leukemia is a stray entry in long list.
+HP_0001714,NCT07732283,ECG device usability trial; ventricular hypertrophy is one item in a list of conditions.,General ECG device comparison; ventricular hypertrophy is one of many listed findings.
+MONDO_0005477,NCT01898221,Atrial fibrillation ablation trial; ventricular tachycardia appears only as a listed condition.,Atrial fibrillation ablation trial; ventricular tachycardia appears to be a stray tag.
+EFO_0000483,NCT06354985,"Exercise is an intervention in a post-stroke fatigue trial, not a disease studied.","Exercise is a treatment for post-stroke fatigue, not a disease."
+MONDO_0005066,NCT04937452,Frontotemporal dementia trial; metabolic disease appears only as a generic MeSH-style tag.,Frontotemporal dementia trial; metabolic disease is a stray MeSH tag.
+EFO_0000483,NCT05364879,"Ovarian cancer prehabilitation trial; exercise is just a listed tag, not a disease.","Exercise is the intervention for ovarian cancer patients, not a studied disease."
+MONDO_0041806,NCT06224036,Title studies drug-sensitive TB; drug-resistant label in conditions appears mismatched.,Enrolls drug-sensitive TB patients; drug-resistant tag mismatches the studied population.
+MONDO_0003541,NCT02159495,Trial targets AML and BPDCN; adult ALL is just a stray listed condition.,CAR-T trial for AML and BPDCN; ALL is a stray listed condition.
+HP_0000678,NCT00385216,"Trial tests nicotine for pain after third molar surgery, not crowding itself.",Pain relief after wisdom tooth surgery; dental crowding is a mismatched tag.
+MONDO_0001409,NCT00284908,"Healthy volunteer dose study; esophagitis is only a listed target indication, not studied.",Drug dosing study in healthy volunteers; esophagitis patients are not enrolled.
+HP_0003124,NCT00536211,Study on inactivity and insulin resistance; hypercholesterolemia is one listed metabolic condition.,Insulin resistance study; hypercholesterolemia is one listed metabolic syndrome tag.
+EFO_0022597,NCT05911321,Myeloma treatment trial; aging is only a descriptor of elderly participants.,Myeloma treatment trial; aging only describes the elderly population enrolled.
+MONDO_0020799,NCT06483555,Pancreatic cancer trial; 'basal-like' subtype is unrelated to basal cell neoplasm skin tumors.,Basal-like pancreatic cancer trial; basal cell neoplasm is a word mismatch.
+MONDO_0044740,NCT01469429,Oral cancer prevention trial; salivary gland SCC is one entry in a long list.,Oral cancer biomarker trial; salivary gland carcinoma is a boilerplate list entry.
+MONDO_0002794,NCT01119599,Trial treats malignant glioma; medulloblastoma is one tag in a long boilerplate list.,Malignant glioma trial; medulloblastoma is a stray entry in a long list.
