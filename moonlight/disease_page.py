@@ -709,7 +709,9 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
     boxed = len(narrower) + len(wider)
     more = ("1 more approved medicine is in the folded box below." if boxed == 1
             else f"{boxed} more approved medicines are in the folded boxes below.")
-    empty = not main and not wider and not narrower and not wrong and not no_regulator
+    # Ticket G16 (decisions 12 A and 13 A): an empty main list shows its words, then the boxes. Not
+    # above a red or no-regulator card: the database lists those as approved here (tickets 2.27, 2.42).
+    empty = not main and not wrong and not no_regulator
     cards = "".join(approved_card(item, disease_name, with_years) for item in shown_main)
     doctor = f'<p class="doctor-line">{DOCTOR_LINE}</p>'
     parts = [
@@ -744,7 +746,8 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
                          f'</span>) <span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
                          f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
     parts.append("</section>")
-    return "".join(parts), {"approved": len(main) + len(narrower) + len(wider), "main": len(main)}
+    # Ticket G16: the tab counts its main list only. Each box shows its own count in its heading.
+    return "".join(parts), {"approved": len(main), "main": len(main)}
 
 
 def _trial_box(box_id: str, title: str, cards: List[str], count_id: str) -> str:

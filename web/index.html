@@ -1663,7 +1663,8 @@ body.registering>:not(.register){display:none!important}
     tapWords(byId("opposite-box"));
     byId("studied-cards").replaceChildren(...studiedCards);
     byId("approved-list").hidden = !approvedCards.length;
-    byId("approved-empty").hidden = !!approvedCards.length || !!widerCards.length || !!narrowerCards.length;
+    // Ticket G16 (decisions 12 A and 13 A): an empty main list shows its words, then the boxes.
+    byId("approved-empty").hidden = !!approvedCards.length;
     // Ticket 2.27. The "nothing approved" words would be untrue while the red-warning box holds a card.
     if (wrongCards.length) byId("approved-empty").hidden = true;
     if (noRegulatorCards.length) byId("approved-empty").hidden = true;  // the same for its box (ticket 2.42)
@@ -1694,7 +1695,7 @@ body.registering>:not(.register){display:none!important}
       : boxedCards + " more approved medicines are in the folded boxes below.";
     byId("more-line").hidden = !approvedCards.length || !boxedCards;
     byId("new-list").hidden = !newCards.length;
-    byId("empty").hidden = !!newCards.length;
+    byId("empty").hidden = !!aboveCards.length;  // ticket G16: the main list is empty, whatever the box holds
     byId("wrong-way-line").textContent = data.wrong_way_line || "";
     byId("wrong-way-line").hidden = !data.wrong_way_line;
     // The sentence is only for an In trials tab with nothing in it at all.
@@ -1804,11 +1805,11 @@ body.registering>:not(.register){display:none!important}
     byId("ctgov-only-box").open = onlyCards.length > 0;
 
     const counts = {
-      // The main list and the two older boxes. The red-warning box is not counted (ticket 2.27),
-      // nor is the no-regulator box (ticket 2.42).
-      approved: approvedCards.length + narrowerCards.length + widerCards.length,
-      trials: studiedCards.length + moreTrialsCards.length + newTrialsCards.length + onlyCards.length,  // the list, both boxes, and the ClinicalTrials.gov-only box
-      clues: newCards.length};
+      // Ticket G16 (decisions 12 A and 13 A): Approved and New clues count their main list only.
+      // Every folded box shows its own count in its heading and is never added in.
+      approved: approvedCards.length,
+      trials: studiedCards.length + moreTrialsCards.length + newTrialsCards.length + onlyCards.length,  // unchanged: the list, both boxes, and the ClinicalTrials.gov-only box
+      clues: aboveCards.length};
     for (const button of tabButtons) part(button, "count").textContent = "(" + counts[button.dataset.tab] + ")";
 
     // Ticket 3.3. A Report link at the bottom of every card, saying which tab and box the card is in.
