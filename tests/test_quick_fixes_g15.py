@@ -332,3 +332,22 @@ def test_the_small_pages_use_the_same_fonts_as_the_rest_of_the_site(measured, na
     assert "Space Grotesk" in small["h1"] and "system-ui" in small["body"]
     # a button takes the body font, not the browser's own button font
     assert small["button"] == small["body"]
+
+
+# ------------------------------------------------------------ D2-A: an empty forms list draws no Forms line
+
+def test_an_empty_or_missing_forms_list_draws_no_forms_line_on_the_server():
+    for card in ({"medicine": "Sildenafil", "forms": []}, {"medicine": "Sildenafil", "forms": None},
+                 {"medicine": "Sildenafil"}):
+        assert 'class="forms"' not in disease_page._top(card), card
+        assert "Forms:" not in disease_page._top(card), card
+
+
+def test_an_empty_forms_list_draws_no_forms_line_in_the_page_script():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("needs node")
+    code = _forms_function().replace("function formsLine", "function")
+    run = "const f=%s;console.log(JSON.stringify([f('Sildenafil',[]),f('Sildenafil',['Sildenafil Citrate'])]))" % code
+    out = subprocess.run([node, "-e", run], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["", "Forms: Sildenafil Citrate"]

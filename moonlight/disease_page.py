@@ -523,7 +523,7 @@ def _only_the_name(card: dict) -> bool:
 
 def _top(card: dict, first_year: str = "", reports: bool = True, forms: bool = True) -> str:
     forms_line = f'<p class="forms" data-slot="forms">Forms: {esc(", ".join(card.get("forms") or []))}</p>' \
-        if forms and not _only_the_name(card) else ""
+        if forms and card.get("forms") and not _only_the_name(card) else ""
     count = card.get("reports")
     corner = (f'<span class="reports" data-slot="reports">{esc(count)} {"record" if count == 1 else "records"}</span>'
               if reports else "")

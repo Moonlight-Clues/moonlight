@@ -2298,7 +2298,7 @@ body.registering>:not(.register){display:none!important}
      (any capitals), so it is left off. With another form in the list it is written as before. */
   function formsLine(name, forms) {
     const same = forms.length === 1 && String(forms[0]).trim().toLowerCase() === String(name).trim().toLowerCase();
-    return same ? "" : "Forms: " + forms.join(", ");
+    return same || !forms.length ? "" : "Forms: " + forms.join(", ");
   }
   function drawForms(el, name, forms) {
     const words = formsLine(name, forms);
