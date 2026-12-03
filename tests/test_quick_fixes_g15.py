@@ -351,3 +351,23 @@ def test_an_empty_forms_list_draws_no_forms_line_in_the_page_script():
     run = "const f=%s;console.log(JSON.stringify([f('Sildenafil',[]),f('Sildenafil',['Sildenafil Citrate'])]))" % code
     out = subprocess.run([node, "-e", run], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == ["", "Forms: Sildenafil Citrate"]
+
+
+# ------------------------------------------------------------ Ticket D2-H: the 0 tile
+
+import itertools  # noqa: E402
+
+
+def test_inflammatory_bowel_disease_gets_the_zero_tile_when_only_a_warning_box_holds_cards():
+    """IBD: Approved (0), an empty main list, but a red-warning card sits in its folded box.
+    The page used to leave the "0 medicines approved for it" tile out; fragile X and
+    heritable PAH (no such box) showed it."""
+    text = _tiles_text(_row(0, 5, red=1))
+    assert text.startswith("0 medicines approved for it "), text
+
+
+@pytest.mark.parametrize("wider,red,none", list(itertools.product([0, 14], [0, 2], [0, 1])))
+def test_every_empty_main_list_gets_the_zero_tile_whatever_the_folded_boxes_hold(wider, red, none):
+    tiles = _tiles_text(_row(0, 1, wider=wider, red=red, none=none))
+    assert tiles.startswith("0 medicines approved for it "), tiles
+    assert ("14 approved for a wider group" in tiles) is bool(wider)

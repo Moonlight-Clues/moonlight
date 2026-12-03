@@ -129,9 +129,8 @@ def test_the_server_approved_tab_counts_its_main_list(site, rows, disease_id):
     assert text_of(element(page, "tab-approved")) == f"Approved ({APPROVED[disease_id]})"
     assert row["approved_main"] == APPROVED[disease_id]  # pages.sqlite's approved_main
     assert len(re.findall(r'<article class="card"', element(page, "approved-cards"))) == APPROVED[disease_id]
-    if row["approved_main"] or not (row["approved_red"] or row["approved_no_regulator"]):
-        tiles = text_of(element(page, "tiles"))  # the first tile says the same number
-        assert tiles.startswith(f"{APPROVED[disease_id]} medicine"), tiles
+    tiles = text_of(element(page, "tiles"))  # the first tile says the same number (D2-H: on every page)
+    assert tiles.startswith(f"{APPROVED[disease_id]} medicine"), tiles
 
 
 @pytest.mark.parametrize("disease_id", list(APPROVED))
