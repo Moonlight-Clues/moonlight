@@ -715,7 +715,7 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
                     f'href="{esc(all_trials["url"])}">All {esc(all_trials["total"])} trials on ClinicalTrials.gov'
                     f'</a></p>')
     else:
-        all_line = '<p class="trials-count" id="all-trials-line" hidden><a class="all-studies" id="all-trials-link"></a></p>'
+        all_line = '<p class="trials-count" id="all-trials-line" hidden><a class="all-studies" id="all-trials-link" href="#"></a></p>'
     note = "" if (studied or more or new) else NOT_STUDIED
     only = facts.get("ctgov_only") or None
     only_items = only.get("cards") if only and isinstance(only.get("cards"), list) else []

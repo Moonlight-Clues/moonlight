@@ -580,7 +580,7 @@ body.registering>:not(.register){display:none!important}
         <p class="finished-note" id="finished-note" hidden>'Finished' means the trial ended. It does not mean the medicine worked.</p>
         <p class="trials-count" id="trials-count-line" hidden></p>
         <p class="trials-count" id="trials-sources-line" hidden></p>
-        <p class="trials-count" id="all-trials-line" hidden><a class="all-studies" id="all-trials-link"></a></p>
+        <p class="trials-count" id="all-trials-line" hidden><a class="all-studies" id="all-trials-link" href="#"></a></p>
         <p class="filter-note" id="studied-note"></p>
         <div class="cards" id="studied-cards"></div>
         <!-- More medicines in trials, on none of the 25 proteins (ticket 2.21). Folded, under the list. -->
@@ -1706,7 +1706,7 @@ body.registering>:not(.register){display:none!important}
       allLink.textContent = "All " + allTrials.total + " trials on ClinicalTrials.gov";
       allLine.hidden = false;
     } else {
-      allLink.removeAttribute("href");
+      allLink.setAttribute("href", "#");  // ticket G12: hidden, but never an anchor with no address
       allLink.textContent = "";
       allLine.hidden = true;
     }
@@ -2228,9 +2228,20 @@ body.registering>:not(.register){display:none!important}
         source.href = card.source;
         source.hidden = false;
       }
+      dropUnlinkedSource(el);
       return false;
     }
+    dropUnlinkedSource(el);
     return true;
+  }
+
+  /* Ticket G12. The card template holds a hidden "Source record" anchor with no
+     address yet. A card that never gets an address does not keep it: an anchor
+     with no href is what Lighthouse calls "links are not crawlable". It was
+     hidden, so nothing seen changes. */
+  function dropUnlinkedSource(el) {
+    const source = slot(el, "source");
+    if (source && !source.hasAttribute("href")) source.remove();
   }
 
   function fillStudies(el, card) {
@@ -2421,6 +2432,7 @@ body.registering>:not(.register){display:none!important}
     } else {
       part(el, "no-source").hidden = false;
     }
+    dropUnlinkedSource(el);
     addCtgovNote(el, clue);  // ticket T7
     return el;
   }
