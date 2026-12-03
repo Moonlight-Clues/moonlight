@@ -182,6 +182,7 @@ from moonlight.engine import evidence_ids
 from moonlight.engine import studies_for_this_disease
 from moonlight import corrections_page  # ticket 2.66
 from moonlight import ot_copy  # ticket P3
+from moonlight import disease_page  # ticket P6
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -409,6 +410,9 @@ async def _check_hand_lists(_app: FastAPI):
     _trials = trials.Trials.open()
     # Ticket T7. The disease-search file, read once. Missing: the page is as before.
     _search = disease_search.SearchFile.open()
+    # Ticket P6. pages.sqlite, opened once. Missing: no /disease/ page, the rest as before.
+    global _pages
+    _pages = disease_page.Pages.open()
     try:
         yield
     finally:
@@ -470,6 +474,8 @@ async def _one_front_door(request: Request, call_next):
 # Ticket T3. moonlight/trials.sqlite, opened once when the app starts
 # (_check_hand_lists). None until then, and for good if the file is missing.
 _trials: Optional[trials.Trials] = None
+# Ticket P6. moonlight/pages.sqlite (ticket P4), opened once when the app starts.
+_pages: Optional[disease_page.Pages] = None
 # Ticket 2.66. The corrections page, built when the app starts.
 _corrections_page: Optional[str] = None
 # Ticket T7. moonlight/disease_search.sqlite, opened once at the same time.
@@ -1161,6 +1167,10 @@ def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectRespo
     slug = slugs.get(disease)
     if slug is None:
         return None
+    # Ticket P6: an id with no row in pages.sqlite keeps today's page. With no
+    # pages file at all (tests of ticket P5), the address file alone decides.
+    if _pages is not None and not _pages.has_id(disease):
+        return None
     kept = [(key, request.query_params[key]) for key in _KEPT_QUERY if request.query_params.get(key)]
     target = "/disease/" + urllib.parse.quote(slug, safe="-")
     if kept:
@@ -1210,6 +1220,53 @@ def _sitemap_file(name: str) -> Response:
     except OSError:
         raise HTTPException(status_code=404, detail="Not Found")
     return Response(body, media_type="application/xml")
+
+
+def _disease_answer(body: str, status: int = 200, noindex: bool = False) -> HTMLResponse:
+    answer = HTMLResponse(body, status_code=status)
+    answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL
+    if noindex:
+        answer.headers["X-Robots-Tag"] = "noindex"
+    return answer
+
+
+def _kept_query(tab: str, order: str) -> str:
+    kept = [(key, value) for key, value in (("tab", tab), ("order", order)) if value]
+    return "?" + urllib.parse.urlencode(kept, quote_via=urllib.parse.quote) if kept else ""
+
+
+@app.get("/disease/{slug}", response_class=HTMLResponse)
+def disease(slug: str, tab: str = "", order: str = ""):
+    """Ticket P6. One disease's page, drawn on the server from its
+    pages.sqlite row (DISEASE_PAGE_REVIEW.md, D-1). The Approved and In
+    trials tabs are in the HTML; tabs are real links (?tab=, ?order=az), so
+    they work with no script. New clues are never in it: the browser fetches
+    them, as today. Recruiting now is worked out here, from the trials file,
+    when the page is asked for. Edges (D-1 section 6): an id goes to its
+    page, a measurement goes home, the bare slug of a clash pair lists each,
+    anything else is a 404 with the not-found words."""
+    tab = tab if tab in disease_page.TABS else ""
+    order = "az" if order == "az" else ""
+    extras = {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL}
+    if _DISEASE_ID.fullmatch(slug):
+        found = _addresses()
+        if found is not None and slug in found[1]:
+            return RedirectResponse("/", status_code=301)
+        moved = _pages.slug_of(slug) if _pages is not None else None
+        if moved:
+            return RedirectResponse("/disease/" + urllib.parse.quote(moved, safe="-") + _kept_query(tab, order),
+                                    status_code=301)
+    row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        choices = _pages.clash(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else []
+        if choices:
+            return _disease_answer(disease_page.did_you_mean_page(choices, **extras), noindex=True)
+        return _disease_answer(disease_page.not_found_page(**extras), status=404, noindex=True)
+    recruiting = _recruiting(row["id"], _trials)
+    if recruiting is not None:
+        recruiting = {**recruiting, "eu_register_url": trials.EU_REGISTER_URL}
+    body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting, **extras)
+    return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)

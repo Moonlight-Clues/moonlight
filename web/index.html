@@ -993,6 +993,32 @@ body.registering>:not(.register){display:none!important}
   const capital = text => text ? text[0].toUpperCase() + text.slice(1) : text;
   const listed = words => words.length < 2 ? words.join("") : words.slice(0, -1).join(", ") + " and " + words[words.length - 1];
 
+  /* Ticket P6. A disease page drawn on the server (/disease/<slug>) arrives with its Approved and In trials
+     tabs already in it, and tabs that are plain links. Before anything else runs, the parts this script
+     expects are put in place from the page's own templates: the New clues panel (with a loading line), the
+     print register, and the hidden search parts it looks up. The tab links become tabs. Today's page has
+     no data-drawn-id, so for it nothing here runs. */
+  const drawnId = document.body.dataset.drawnId || "";
+  if (drawnId) {
+    const fromTemplate = id => byId(id).content.cloneNode(true);
+    byId("panel-clues").replaceChildren(fromTemplate("drawn-clues-panel"));
+    const registerPart = fromTemplate("drawn-register"), regHeading = registerPart.querySelector("[data-h1]");
+    const regTitle = document.createElement("h1");
+    regTitle.dataset.reg = "disease";
+    regHeading.replaceWith(regTitle);
+    document.body.append(registerPart, fromTemplate("drawn-quiet"));
+    const bar = document.querySelector('[data-slot="tabs"]');
+    bar.setAttribute("role", "tablist");
+    bar.querySelectorAll("a.tab").forEach(link => {
+      link.setAttribute("role", "tab");
+      link.setAttribute("aria-controls", "panel-" + link.dataset.tab);
+      link.removeAttribute("aria-current");
+      link.classList.remove("on");
+      link.addEventListener("click", event => event.preventDefault());
+    });
+    for (const name of ["approved", "trials", "clues"]) byId("panel-" + name).setAttribute("role", "tabpanel");
+  }
+
   const TABS = ["approved", "trials", "clues"];
   const FIRST_TAB = "approved";  // always opens first, even when it is empty
 
@@ -2723,8 +2749,48 @@ body.registering>:not(.register){display:none!important}
     else if (fromHistory) showSearchPage();
     if (linked.get("guide") === "1") openGuide("guide");
   }
-  openFromAddress(false);
-  window.addEventListener("popstate", () => openFromAddress(true));
+  /* Ticket P6. The server-drawn page: the open tab is the one the server drew. The answer is fetched as on
+     today's page and drawn again by the same draw(), so the cards, the Report rows, the order switch and the
+     New clues are exactly today's. */
+  async function openDrawnPage() {
+    const linked = new URLSearchParams(location.search);
+    const named = TABS.includes(linked.get("tab")) ? linked.get("tab") : null;
+    currentTab = named || FIRST_TAB;
+    for (const button of tabButtons) {
+      const on = button.dataset.tab === currentTab;
+      button.setAttribute("aria-selected", String(on));
+      button.tabIndex = on ? 0 : -1;
+    }
+    const release = document.body.dataset.release || "";
+    pageRelease = /^[0-9]{2}\.[0-9]{2}$/.test(release) ? release : "";
+    document.querySelectorAll("[data-tab-link]").forEach(link => link.addEventListener("click", event => {
+      event.preventDefault();
+      chooseTab(link.dataset.tabLink);
+      placeTabBarAtTop();
+    }));
+    if (named && !location.hash) placeTabBarAtTop();
+    requestAnimationFrame(fitAbout);
+    let data;
+    try {
+      data = await ask("/api/clues", {disease_id: drawnId});
+    } catch (problem) {
+      byId("clues-loading").hidden = true;
+      byId("clues-problem").hidden = false;
+      return;
+    }
+    draw(data);
+    if (typeof data.release === "string" && /^[0-9]{2}\.[0-9]{2}$/.test(data.release)) pageRelease = data.release;
+    selectTab(currentTab);
+    byId("clues-loading").hidden = true;
+    byId("clues-drawn").hidden = false;
+    paintRelease();
+  }
+
+  if (drawnId) openDrawnPage();
+  else {
+    openFromAddress(false);
+    window.addEventListener("popstate", () => openFromAddress(true));
+  }
 })();
 </script>
 
@@ -2749,7 +2815,9 @@ window.moonlightVisit = function (type, payload) {
     screen: payload.screen,
     language: payload.language,
     title: "Moonlight",
-    url: location.pathname,
+    /* Ticket P6: only the first part of the address is sent, never what follows it.
+       "/" and "/corrections" are as before. */
+    url: "/" + location.pathname.split("/")[1],
     referrer: cameFrom
   };
 };
