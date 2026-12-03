@@ -400,6 +400,10 @@ CORRECTION_LABEL = "label"
 # Ticket 2.18. The clues left out by hand. Nothing in Moonlight writes here.
 LEFT_OUT_FILE = pathlib.Path(__file__).resolve().parent / "left_out.json"
 LEFT_OUT_KEYS = {"medicine_id", "disease_id", "date"}
+# Ticket G9, Kashish's decision 9 (3 Dec 2026). The one extra key a left-out
+# entry may carry: where the entry came from, a link or a DECISIONS.md
+# reference. tests/test_left_out_source_g9.py makes it required on new entries.
+LEFT_OUT_EXTRA_KEY = "source"
 # Ticket 2.26. The approvals added by hand. Nothing in Moonlight writes here.
 APPROVALS_FILE = pathlib.Path(__file__).resolve().parent / "approvals.json"
 APPROVAL_KEYS = {"medicine_id", "name", "disease_id", "date", "label"}
@@ -2486,7 +2490,8 @@ def left_out_by_hand() -> Set[Tuple[str, str]]:
     """The left-out list as (medicine id, disease id) pairs (ticket 2.18).
 
     Each entry holds exactly three things: the medicine's id, the disease's
-    id and the date. An entry that is not written this way raises
+    id and the date; it may also carry a "source" (ticket G9). An entry that
+    is not written this way raises
     ValueError, as for corrections: the list is never half read.
 
     Kashish's rule of 19 Nov: only a hand check may remove a card. This
@@ -2495,7 +2500,18 @@ def left_out_by_hand() -> Set[Tuple[str, str]]:
     entries = _read_left_out()
     if not isinstance(entries, list):
         raise ValueError("left_out.json must hold a list.")
-    return {_checked_pair(entry, LEFT_OUT_KEYS, "A left-out entry") for entry in entries}
+    pairs = set()
+    for entry in entries:
+        keys = LEFT_OUT_KEYS
+        if isinstance(entry, dict) and LEFT_OUT_EXTRA_KEY in entry:
+            source = entry[LEFT_OUT_EXTRA_KEY]
+            if not (isinstance(source, str) and (source.startswith(("https://", "http://"))
+                                                 or source.startswith("DECISIONS.md"))):
+                raise ValueError(f"A left-out entry's source must be a link or a DECISIONS.md "
+                                 f"reference: {entry!r}")
+            keys = LEFT_OUT_KEYS | {LEFT_OUT_EXTRA_KEY}
+        pairs.add(_checked_pair(entry, keys, "A left-out entry"))
+    return pairs
 
 
 def pushes_wrong_way(disease_id: str) -> Set[str]:
