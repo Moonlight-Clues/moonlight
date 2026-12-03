@@ -438,6 +438,33 @@ app.mount("/fonts", _FontFiles(directory=FONTS_DIR, check_dir=False), name="font
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
+# Ticket G8. HEAD is answered like GET: the same status and headers, no body.
+# One general rule for every route (the home page, the API, and any route added
+# later), so no GET answer changes. A HEAD is run as the GET, and the body
+# pieces are dropped on the way out. A route with no GET (the report POST)
+# answers a HEAD as it always did, with its own 405.
+class _HeadLikeGet:
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "HEAD":
+            await self.inner(scope, receive, send)
+            return
+
+        async def without_body(message):
+            if message["type"] == "http.response.body":
+                if message.get("more_body"):
+                    return  # a streamed piece: dropped; the last one ends the answer
+                message = {"type": "http.response.body", "body": b""}
+            await send(message)
+
+        await self.inner({**scope, "method": "GET"}, receive, without_body)
+
+
+app.add_middleware(_HeadLikeGet)
+
+
 # Ticket 3.71. One front door. Always answered, whatever the host: the
 # deploy check asks /api/version at the run.app address, and
 # /api/forwarded is how PROXIES_IN_FRONT is checked.

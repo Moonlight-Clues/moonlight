@@ -313,7 +313,10 @@ REGULATOR_SOURCES = ("DailyMed", "FDA", "EMA Human Drugs", "PMDA")
 # diseases. None of the others is a regulator. A value that is not here is
 # new to Moonlight: it does not count as a regulator either, and it is
 # written in the log so Kashish can be told.
-KNOWN_SOURCES = REGULATOR_SOURCES + ("TTD", "ATC", "ClinicalTrials.gov", "USAN", "INN")
+# Ticket G9 (Kashish, decision 8, 3 Dec 2026): "EMA", letter for letter, is a
+# source Moonlight has met. It is not in REGULATOR_SOURCES: the regulator
+# value is "EMA Human Drugs". No page words change.
+KNOWN_SOURCES = REGULATOR_SOURCES + ("TTD", "ATC", "ClinicalTrials.gov", "USAN", "INN", "EMA")
 # Ticket 3.11. The source value of a report that is a study in the trials
 # register, letter for letter (read from fixtures/labels_read/2.49/). A TTD
 # report with a trial stage is a drug page, not a study, so it is not this.
