@@ -69,12 +69,12 @@ def test_the_card_template_has_the_count_inside_the_foot():
     assert foot.count('data-slot="reports"') == 1
 
 
-def test_the_how_to_card_shows_the_count_in_its_foot_with_the_gold_letter_b():
+def test_the_how_to_card_shows_the_count_in_its_foot_with_the_gold_letter_i():
     guide = PAGE[PAGE.index('id="guide-card"'):]
     guide = guide[:guide.index("</article>")]
     top, foot = parts(guide)
     assert "reports" not in top
-    assert '<span class="reports">8 records in the database <span class="k" aria-label="B">B</span></span>' in foot
+    assert '<span class="reports">8 records in the database <span class="k" aria-label="I">I</span></span>' in foot
 
 
 # ------------------------------------------------------------- left-out box, both paths

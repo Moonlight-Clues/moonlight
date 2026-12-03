@@ -49,10 +49,11 @@ def test_key_e_says_new_clues_only_and_the_other_letters_are_unchanged(guide):
     key = guide[guide.index('<ul class="key">'):]
     key = key[:key.index("</ul>")]
     items = re.findall(r'<li><span class="k" aria-hidden="true">([A-J])</span><span>([^<]+)</span></li>', key)
-    assert dict(items)["E"] == "How strong the link is (New clues only)"
+    # Ticket D2-D: the count moved to the card's foot, so the letters after A moved up one.
+    assert dict(items)["D"] == "How strong the link is (New clues only)"
     assert [letter for letter, _ in items] == list("ABCDEFGHIJ")
-    assert dict(items)["D"] == "Up, down or unknown"
-    assert dict(items)["H"] == "The catch, on every clue"
+    assert dict(items)["C"] == "Up, down or unknown"
+    assert dict(items)["G"] == "The catch, on every clue"
 
 
 def test_the_card_still_shows_its_points_and_the_catch(guide):

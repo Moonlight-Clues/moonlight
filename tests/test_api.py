@@ -1622,8 +1622,8 @@ def test_54_the_guides_key_is_chips_and_the_four_wrong_sentences_stay_out(client
     guide = guide_of(client.get("/").text)
     key = guide[guide.index('<ul class="key"'):]
     key = key[:key.index("</ul>")]
-    for letter, words in (("C", "The path, in three steps"), ("D", "Up, down or unknown"),
-                          ("H", "The catch, on every clue")):  # ticket 3.9: was G
+    for letter, words in (("B", "The path, in three steps"), ("C", "Up, down or unknown"),
+                          ("G", "The catch, on every clue")):  # ticket D2-D: re-lettered, the count is I
         assert '>%s</span><span>%s</span>' % (letter, words) in key, letter
     # Ticket 3.8, commit B: the sample card has no explanation, so no chip F.
     # Ticket 3.9: F is back, for the protein sentence, never for an explanation.
