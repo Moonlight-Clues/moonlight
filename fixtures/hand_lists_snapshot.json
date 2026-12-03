@@ -489,5 +489,8 @@
     {"abbreviation": "DCMP"}
   ],
   "discontinued": [
+  ],
+  "hidden_descriptions": [
+    {"id": "HD-001"}
   ]
 }
