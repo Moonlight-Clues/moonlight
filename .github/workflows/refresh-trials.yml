@@ -11,6 +11,18 @@
 #   the build and every gate, and only on a real run: the token is short-lived.
 # - Names come from repository variables only: GCP_PROJECT_ID,
 #   GCP_WIF_PROVIDER, TRIALS_BUCKET.
+#
+# Ticket R7c (Kashish's decision, 2 Dec 2026). Two jobs.
+# - refresh builds, checks and publishes, with only contents: read and
+#   id-token: write. After the upload succeeds it exposes the published values
+#   (bucket, path, sha256, bytes, run_date) as job outputs.
+# - pin-pr runs only after a real, successful publish. It has no Google
+#   sign-in and installs nothing: it checks out the default branch, runs
+#   scripts/trials_pin_pr.py (standard library only) with those outputs, opens
+#   a pull request that changes moonlight/trials_pin.json (branch
+#   trials-pin-<run_date>) and starts tests.yml on it, because a pull request
+#   opened with GITHUB_TOKEN does not start other workflows. A human merges it;
+#   nothing here merges.
 
 name: refresh trials
 
@@ -36,6 +48,14 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    # Set only by the step after the upload, so they are empty unless the
+    # upload succeeded.
+    outputs:
+      bucket: ${{ steps.published.outputs.bucket }}
+      path: ${{ steps.published.outputs.path }}
+      sha256: ${{ steps.published.outputs.sha256 }}
+      bytes: ${{ steps.published.outputs.bytes }}
+      run_date: ${{ steps.published.outputs.run_date }}
     env:
       # A scheduled run publishes; a run by hand publishes only with dry_run false.
       PUBLISH: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
@@ -125,6 +145,19 @@ jobs:
             --bucket "$TRIALS_BUCKET"
           echo "uploaded" > "$WORK/uploaded.txt"
 
+      # Ticket R7c. After the upload, so a failed upload sets no output.
+      - name: Expose the published values
+        id: published
+        if: env.PUBLISH == 'true'
+        run: |
+          python3 - "$WORK/latest.json" "$TRIALS_BUCKET" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          latest = json.load(open(sys.argv[1], encoding="utf-8"))
+          print(f"bucket={sys.argv[2]}")
+          for key in ("path", "sha256", "bytes", "run_date"):
+              print(f"{key}={latest[key]}")
+          PY
+
       - name: Summary
         if: always()
         run: |
@@ -138,3 +171,71 @@ jobs:
           fi
           echo "$line"
           echo "$line" >> "$GITHUB_STEP_SUMMARY"
+
+  # Ticket R7c. Only after a real publish that succeeded. No Google sign-in,
+  # no pip install: scripts/trials_pin_pr.py uses the standard library only.
+  pin-pr:
+    needs: refresh
+    if: needs.refresh.result == 'success' && (github.event_name == 'schedule' || inputs.dry_run == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      RUN_DATE: ${{ needs.refresh.outputs.run_date }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Write the trials pin from the file just published
+        id: pin
+        env:
+          PIN_BUCKET: ${{ needs.refresh.outputs.bucket }}
+          PIN_PATH: ${{ needs.refresh.outputs.path }}
+          PIN_SHA256: ${{ needs.refresh.outputs.sha256 }}
+          PIN_BYTES: ${{ needs.refresh.outputs.bytes }}
+        run: |
+          python3 scripts/trials_pin_pr.py \
+            --bucket "$PIN_BUCKET" \
+            --path "$PIN_PATH" \
+            --sha256 "$PIN_SHA256" \
+            --bytes "$PIN_BYTES" \
+            --run-date "$RUN_DATE" \
+            --pin moonlight/trials_pin.json \
+            --body-out "$RUNNER_TEMP/pr_body.md" \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Open the pin pull request and start its tests
+        if: steps.pin.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="trials-pin-$RUN_DATE"
+          set +e
+          git ls-remote --exit-code --heads origin "$branch" > /dev/null
+          code=$?
+          set -e
+          if [ "$code" = 0 ]; then
+            echo "::error::Branch $branch already exists. The file is published, but nothing was overwritten and no pull request was opened. Look at that branch, then delete it or open the pull request by hand."
+            exit 1
+          elif [ "$code" != 2 ]; then
+            echo "::error::Could not check for branch $branch (git ls-remote exit $code)."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add moonlight/trials_pin.json
+          git commit -m "Trials pin: $RUN_DATE"
+          git push origin "$branch"
+          gh pr create \
+            --base "$DEFAULT_BRANCH" \
+            --head "$branch" \
+            --title "Trials pin: $RUN_DATE" \
+            --body-file "$RUNNER_TEMP/pr_body.md"
+          gh workflow run tests.yml --ref "$branch"
+          echo "Opened the pin pull request from $branch; tests started on it" | tee -a "$GITHUB_STEP_SUMMARY"

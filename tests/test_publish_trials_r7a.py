@@ -295,7 +295,18 @@ def test_workflow_contract():
     assert "default: true" in text
     assert "cron:" in text and "* * 1" in text  # Mondays
     assert "contents: read" in text and "id-token: write" in text
-    assert "write" not in text.replace("id-token: write", "")  # no other write permission
+    # Kashish's decision, 2 Dec 2026 (R7c): job refresh has only contents: read and
+    # id-token: write; job pin-pr has exactly contents, pull-requests and actions write
+    # and no id-token.
+    top = text[text.index("\npermissions:\n"):text.index("\nconcurrency:")]
+    assert top == "\npermissions:\n  contents: read\n  id-token: write\n"
+    refresh = text[text.index("\n  refresh:\n"):text.index("\n  pin-pr:\n")]
+    assert "permissions:" not in refresh  # so it keeps the two lines above and nothing more
+    pin_pr = text[text.index("\n  pin-pr:\n"):]
+    perms = pin_pr[pin_pr.index("    permissions:\n"):pin_pr.index("    env:")]
+    assert perms == ("    permissions:\n      contents: write\n"
+                     "      pull-requests: write\n      actions: write\n")
+    assert "id-token" not in pin_pr
     assert "pip install pyarrow" in text
     assert "--keep-from" not in text
     assert "--out moonlight/" not in text
