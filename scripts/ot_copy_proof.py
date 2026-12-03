@@ -195,7 +195,7 @@ def cut(source: pathlib.Path, out: pathlib.Path, disease_ids: List[str]) -> dict
     out = pathlib.Path(out)
     if out.exists():
         out.unlink()
-    lite = sqlite3.connect(out)
+    lite = sqlite3.connect(out.resolve().as_uri(), uri=True)  # uri: so the source attaches read-only
     lite.executescript(P2.SCHEMA)
     lite.execute("attach database ? as src", (f"{pathlib.Path(source).resolve().as_uri()}?mode=ro",))
     lite.execute("create temp table want(id text primary key)")

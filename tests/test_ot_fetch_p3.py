@@ -154,3 +154,10 @@ def test_the_dockerfile_fetches_the_copy_after_the_trials_file():
 
 def test_the_copy_is_not_in_git():
     assert "moonlight/moonlight_ot.sqlite" in (ROOT / ".gitignore").read_text().splitlines()
+
+
+def test_the_committed_pin_names_the_published_26_09_copy():
+    pin = ot_fetch.read_pin(ot_fetch.PIN_FILE)
+    assert pin == {"bucket": "moonlight-clues-data", "path": "ot/26.09/moonlight_ot.sqlite",
+                   "sha256": "866512b0e330480fe60c4fbc3b18e06a6b4400a3228023225a07c7c58950319d",
+                   "bytes": 191086592, "release": "26.09"}

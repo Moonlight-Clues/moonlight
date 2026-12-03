@@ -8,6 +8,7 @@ from the 26.09 files by P2) with P2's own fill_database, plus Cushing's top 25
 from the live answers saved by 3.36 (fixtures/ot_copy_p2/live_top25.json).
 """
 
+import gzip
 import importlib.util
 import json
 import logging
@@ -22,7 +23,8 @@ from moonlight.records import Disease, Target
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "fixtures" / "ot_copy_p2"
-PROOF_CUT = ROOT / "tests" / "fixtures" / "ot_copy_p3" / "proof_26_09.sqlite"
+# Cut from the published 26.09 copy (sha256 866512b0...) by scripts/ot_copy_proof.py cut, gzipped.
+PROOF_CUT = ROOT / "tests" / "fixtures" / "ot_copy_p3" / "proof_26_09.sqlite.gz"
 CUSHING = Disease(id="MONDO_0018912", name="Cushing syndrome")
 NOT_IN_COPY = Disease(id="MONDO_0015924", name="pulmonary arterial hypertension")
 NR3C1 = "ENSG00000113580"  # in Cushing's top 25; mifepristone acts on it (small_26_09 mechanisms)
@@ -252,11 +254,15 @@ def test_the_page_shows_the_pages_own_release_in_the_existing_line():
 
 # ------------------------------------------------- the proof, 11 diseases
 
-@pytest.mark.skipif(not PROOF_CUT.is_file(), reason="filled in step 7, from the published 26.09 copy")
-def test_the_11_diseases_from_the_copy_equal_the_saved_live_answers():
-    result = PROOF.proof(PROOF_CUT)
+def test_the_11_diseases_from_the_copy_equal_the_saved_live_answers(tmp_path):
+    # Ticket P3, item 5: for the 11 diseases of fixtures/ot_copy_p2, the page
+    # data drawn from the copy equals the saved live answers within P2's gates.
+    cut = tmp_path / "proof_26_09.sqlite"
+    cut.write_bytes(gzip.decompress(PROOF_CUT.read_bytes()))
+    result = PROOF.proof(cut)
     assert result["gates"] == {"top25_set": True, "top25_order": True, "scores": True, "medicines": True}
     assert result["totals"]["top25_same_set"] == 11
     assert result["totals"]["top25_same_order"] >= 10
     assert result["totals"]["scores_within_1e-4"] >= 270
     assert result["totals"]["medicines_identical"] == 11
+    assert result["totals"]["scores_within_1e-4"] == 274  # as P2's manifest for 26.09 says
