@@ -2,10 +2,12 @@
 
 **Status: design only. Not for merge until Kashish signs. Nothing in `moonlight/`, `web/`, `tests/` or any workflow was changed. Words W210 to W214 are proposals, unsigned.**
 
+**Already issued by MAIN on 3 Dec, so not in this review's tickets:** G15 ("1 medicine", the repeated Forms line, 44 px tap targets, fonts and header on the not-found and "Did you mean" pages), G16 (Kashish's decision 12 A: the Approved tab counts the main list only; every set-aside box shows its own number), G17 (cystic fibrosis 478 → 479). The fixes stay in the list below so the pictures make sense, each marked with its ticket.
+
 - Written 3 Dec 2026 from the live site (`https://moonlightclues.com/disease/<slug>`, build `cd7363efc92b`, Open Targets 26.09), read the same day.
 - Pages looked at, at 390 px and 1280 px: fragile X syndrome, pulmonary arterial hypertension (PAH), heritable PAH, rheumatoid arthritis, complement 3 glomerulopathy, one empty page (PAH associated with schistosomiasis) and one "Did you mean" page (`/disease/birt-hogg-dube-syndrome`). The tab bar and safety line were also measured at 320, 360, 375 and 412 px.
 - Mockups and pictures: `docs/disease_polish/` (list in section 10).
-- `DESIGN_SCOUT_DS1.md` was not in the repo, and its text did not arrive with MAIN 7's second message either, so nothing here rests on it. MAIN 7's three notes of 3 Dec are answered in section 11, each checked on the live site.
+- The design scout's findings (DS1) arrived as a summary from MAIN 7 on 3 Dec; the file itself is not in the repo. Section 12 goes through them and says which I checked myself. MAIN 7's three earlier notes are answered in section 11.
 
 ---
 
@@ -54,7 +56,8 @@ One thing every ticket must know: with scripts on, the page's script draws the t
 | 1.3 | f | Two stacked grey notes on one card: a grey `.proof-note`, a gap, then the grey `.no-path` box ("…so no path is shown."). | `.no-path` loses its box and becomes plain small muted text. Two `.proof-note` lines in a row join into one box. | `crops/card_asfotase_390.png` | `.proof-note` and `.no-path` live in `web/index.html`, so the old page and the print view change too. Searched: `test_approval_proof.py`, `test_label_limit_line.py`, `test_no_regulator_line.py`, `test_print_page.py`, `test_wider_labels_2_63.py`, `test_withdrawal_line.py` name `proof-note`. |
 | 1.4 | g | Protein rows are uneven: a short full name sits beside the symbol, a long one drops below it. | The full name always sits on its own line under the symbol, lined up with it. | `crops/proteins_390.png` | Nothing pins `.prow`, `.pname`, `.plist`. |
 | 1.5 | h | The pinned safety line is 51 px at 375 to 412 px (two lines), but **67 px at 320 and 360 px** (three lines). | Padding 9 → 8 px on phones. Under 375 px the shield picture is not drawn, which gives the words room for two lines: 67 → 49 px. Every word stays, and it stays pinned. | `crops/safety_360.png` | `.safety` is in `web/index.html`: `test_design_pass.py`, `test_small_words.py`, `test_address_back_3_27.py` (it measures the line's height). **Layout of the safety line: Kashish should see the picture before it ships, though no word changes.** |
-| 1.6 | – | Small tap targets on the page (measured): "Show more" 36 px, "Print this page" 39, "Newest approval first" and "A to Z" 37, "How to read a card" 15. | Give each `min-height:44px`. | in the mockups | `.order-switch`, `.card-help`, `.about-more` are in `web/index.html`. |
+| 1.6 **→ G15** | – | Small tap targets on the page (measured): "Show more" 36 px, "Print this page" 39, "Newest approval first" and "A to Z" 37, "How to read a card" 15. | Give each `min-height:44px`. | in the mockups | `.order-switch`, `.card-help`, `.about-more` are in `web/index.html`. |
+| 1.7 | – | Two tile styles on one page (the scout's finding, checked in the CSS): the top tiles are 24 px Space Grotesk, left-aligned; the left-out numbers are 26 px, centred, in the system face. | The left-out numbers take the top tiles' style. | `crops/left_out_390.png` | `.count` is in `web/index.html`; the guide may show the same box. Searched: the `left-out` tests check numbers, not looks. |
 
 ### Tier 2: layout changes (markup moves, no new words)
 
@@ -65,14 +68,16 @@ One thing every ticket must know: with scripts on, the page's script draws the t
 | 2.3 | k | "Also called" (2 lines) plus description (4 lines) plus "Show more" plus "Source: Open Targets" take 203 px on a phone. The breadcrumb's last part repeats the heading right under it. | On phones: description folds at 3 lines; "Also called" shows after "Show more"; "Show more" and "Source: Open Targets" share one row (the source stays visible). The last breadcrumb part is hidden from eyes on phones and kept for screen readers. With no script everything shows whole, as today. | first-screen shots | `test_disease_description.py`, `test_names_and_the_breadcrumb_stay_plain_text`. Search engines still get the whole text. |
 | 2.4 | g | On a wide screen each protein row is two stacked lines of different lengths. | From 760 px: two fixed columns, name on the left, "Linked to this disease by" on the right. | `crops/proteins_1280.png` | Nothing pins it. Rows with no "Linked by" words still look shorter (see 3.6). |
 | 2.5 | k | Gaps between blocks are 14, 16, 22 and 46 px with no pattern. | One step of 16 px between blocks in the top part, 40 px before each section. | full-page shots | Nothing pins it. |
+| 2.6 | – | Empty states differ (the scout's finding, seen on the empty page): an empty Approved tab is a bold sentence in a box; an empty In trials tab is a small grey line. | "No medicine in this data is being studied for this disease." gets the same box as the Approved empty words. No word changes. | not drawn | `#studied-note` is filled by the script too. |
+| 2.7 | – | The tile row changes shape: 3 tiles across, or 4 in a 2 × 2 grid when the wider-group tile shows, with rows of 81 and 65 px. At 360 px a three-across label wraps to 3 lines. | Leave the shape. Fixing it costs first-screen height: one tile per row adds about 70 px, and the labels are signed words that cannot be shortened here. After G16 the wider-group tile matters more, not less, because the tab no longer counts those cards. | – | Parked on purpose. |
 
 ### Tier 3: needs a decision or new words
 
 | # | Issue | What is wrong | The proposal | Before / after | Needs |
 |---|---|---|---|---|---|
-| 3.1 | b | Tile and tab disagree. Fragile X: tile "0 medicines approved for it", tab "Approved (1)". PAH: 11 and 12. Rheumatoid arthritis: **51 and 119**. The tab adds the narrower and wider folded boxes; the tile does not. | The count rule in section 4: the tab counts the main list only. | `crops/tabs_390.png`, `crops/tiles_390.png` | **Question 1.** It changes what the tab number counts (16 Nov and 24 Nov decisions). Pinned by `test_the_tab_numbers_are_todays`, the browser comparison test, `scripts/smoke_live.py` (G5), and by search `test_pages_p4.py`, `test_no_regulator_box.py`, `test_wrong_approvals_box.py`, `test_withdrawal_line.py`, `test_no_score_in_trials_3_62.py`. |
-| 3.2 | – | Heritable PAH's tile reads "1 medicines in trials for it". | **W210** and **W211**: with exactly one, the tile says "medicine". | `crops/tiles_390.png` | Signature on W210, W211. `test_the_fact_tiles_use_the_main_list` pins "1 medicines in trials for it". |
-| 3.3 | e | "Forms: Asfotase Alfa" right under the name "Asfotase Alfa". | The Forms line is not drawn when its only form is the name itself. A medicine with two or more forms keeps the line. | `crops/card_asfotase_390.png`, `crops/card_sotatercept_390.png` | **Question 3** (it touches the "all forms shown inside it" rule). `test_more_in_trials.py`, `test_new_in_trials.py`, `test_api.py`, `test_caution_once.py`, `test_protein_sentence.py` name the Forms line. |
+| 3.1 **→ G16 for Approved (decided 12 A)** | b | Tile and tab disagree. Fragile X: tile "0 medicines approved for it", tab "Approved (1)". PAH: 11 and 12. Rheumatoid arthritis: **51 and 119**. The tab adds the narrower and wider folded boxes; the tile does not. | The count rule in section 4: the tab counts the main list only. | `crops/tabs_390.png`, `crops/tiles_390.png` | Approved: decided, ticket G16. Still open: the New clues tab and its opposite-way box (**question 1**). Pinned by `test_the_tab_numbers_are_todays`, the browser comparison test, `scripts/smoke_live.py` (G5), and by search `test_pages_p4.py`, `test_no_regulator_box.py`, `test_wrong_approvals_box.py`, `test_withdrawal_line.py`, `test_no_score_in_trials_3_62.py`. |
+| 3.2 **→ G15** | – | Heritable PAH's tile reads "1 medicines in trials for it". | **W210** and **W211**: with exactly one, the tile says "medicine". | `crops/tiles_390.png` | Signature on W210, W211. `test_the_fact_tiles_use_the_main_list` pins "1 medicines in trials for it". |
+| 3.3 **→ G15** | e | "Forms: Asfotase Alfa" right under the name "Asfotase Alfa". | The Forms line is not drawn when its only form is the name itself. A medicine with two or more forms keeps the line. | `crops/card_asfotase_390.png`, `crops/card_sotatercept_390.png` | Issued as G15. The scout counted the Forms line identical to the name on 2,320 of 2,665 cards (87%; not recounted by me). `test_more_in_trials.py`, `test_new_in_trials.py`, `test_api.py`, `test_caution_once.py`, `test_protein_sentence.py` name the Forms line. |
 | 3.4 | i | Labels that sound like our own notes: "Left-out counts", "Unclear link", "1 record". | **W212**, **W213**, **W214** (table below). The record count also moves from beside the name to the card's foot, next to "Source record", so a long medicine name gets the whole row. | `crops/left_out_390.png`, `crops/card_sotatercept_390.png` | **Question 6.** "Unclear link" is in `test_api.py`, `test_condensed_guide.py`, `test_guide_and_front_page.py`. "record(s)" is in many card tests, including `test_hide_zero_records_t13.py`, `test_card_words_3_10.py`, `test_guide_card_3_9.py`. The guide and the left-out box must change together with the page. |
 | 3.5 | l | Asfotase alfa shows on fragile X and on heritable PAH as "Approved for hereditary disease, a wider group the database puts this disease in." Nearly every genetic disease sits inside "hereditary disease", so that card would appear on thousands of pages and tells the reader nothing about this disease. | Add "hereditary disease" to `moonlight/broad_groups.json` under decision 25N-9 (no wider-group box for groups that are too broad). Fragile X's Approved tab then shows its live empty words, and its page stays listed because it has 28 medicines in trials. | not drawn | **Question 4.** A data entry under an existing rule. The ticket must read the group's id from the data, not from memory. Fragile X's search description (W203) loses "1 approved for a wider group". |
 | 3.6 | g | Three of fragile X's six proteins (GABBR2, GABBR1, PDE4D) have no "Linked to this disease by" line. The engine names six kinds of evidence; these proteins are linked by a kind it does not name. | Leave as it is after 1.4 and 2.4. Naming a seventh kind is a rule change, not polish. | `crops/proteins_390.png` | Parked. No question. |
@@ -139,7 +144,7 @@ What the table shows:
 - Tile and tab disagree on 9 of these 14 pages, always for the same reason: the tab adds the narrower and wider boxes.
 - Epilepsy: the tab says 24 and the tab holds 55 cards (23 + 1 + 31). Under the rule the tab says 23, and each box says its own number, so every card is counted exactly once and in the place it sits.
 - The New clues tab has the same habit: on Parkinson disease it says 94, and 48 of those are in the folded opposite-way box.
-- **A separate bug, cystic fibrosis:** the server sends tile 478 and tab (478); after the page's script runs, the tab says (479) while the tile stays 478. The script redraws the tab from `/api/clues`, whose answer differs by one from the stored page. Ticket D2-C must pin "tile equals tab after the script has run".
+- **A separate bug, cystic fibrosis:** the server sends tile 478 and tab (478); after the page's script runs, the tab says (479) while the tile stays 478. Issued as G17.
 - Every box heading already equals the cards inside it on all 14 pages.
 
 Things that stay:
@@ -225,22 +230,22 @@ No new colour is used. Open and closed tabs differ by fill, not by colour alone.
 ## 7. Questions for Kashish
 
 1. **The tab numbers.** The tile says 11 medicines approved and the tab says 12 (rheumatoid arthritis: 51 and 119), because the tab also counts two of its folded boxes; the New clues tab does the same with its "opposite way" box.
-   - **A (recommended): a tab counts its main list only, and every set-aside box shows its own number** (the In trials boxes are parts of the list, so they still add up to the tab). Then no two numbers can disagree.
-   - B: keep the tabs as they are, and live with tile and tab being different.
+   - **Decided for the Approved tab: 12 A, 3 Dec (ticket G16).** Still to answer, for the other two tabs:
+   - **A (recommended): the New clues tab also counts its main list only, and the "opposite way" box shows its own number; the In trials tab keeps adding its boxes, because every medicine in them is in trials for this disease.** Then all three tabs follow one rule.
+   - B: leave New clues counting its folded box (Parkinson disease: 94 on the tab, 48 of them folded).
 2. **The New clues tab.** Its dashed edge looks unfinished.
    - **A (recommended): a small star, a thin line beside it, and navy when open; no new words.**
    - B: take New clues out of the tab bar and give it its own door under the facts (this changes "three tabs", 13 Nov).
 3. **"Forms: Asfotase Alfa" under "Asfotase Alfa".** The line repeats the name when a medicine has only one form.
-   - **A (recommended): leave the Forms line out when the only form is the name itself.**
-   - B: always show it, as now.
+   - **Settled: issued as ticket G15.** No answer needed here.
 4. **Very wide groups.** Asfotase alfa shows on fragile X only because both sit inside "hereditary disease", a group that holds almost every genetic disease.
-   - **A (recommended): add "hereditary disease" to the too-broad list (25N-9), so that card is not shown.**
+   - **A (recommended): add "hereditary disease" to the too-broad list (25N-9), so that card is not shown.** The scout names three more wide groups to look at on the weekly sheet (section 12).
    - B: keep showing it in the wider-group box.
 5. **The fragile X description.** Open Targets' sentence holds an outdated, hurtful word inside the protein's old name.
    - **A (recommended): a hand list leaves the description out on this one page, we write to Open Targets, and it returns when they fix it.** Nothing is rewritten and no new source is used.
    - B: show it as sourced, as now. (A third way, writing our own sentence, would need a new rule: today no decision lets Moonlight write a disease description, and it would bring in a source beyond the two we allow.)
 6. **Plain labels.** "Left-out counts", "Unclear link" and "1 record" sound like our own notes.
-   - **A (recommended): sign W212, W213 and W214, and W210 and W211 with them.**
+   - **A (recommended): sign W212, W213 and W214.** (W210 and W211, the "1 medicine" words, belong to G15.)
    - B: keep today's labels.
 
 ---
@@ -250,33 +255,34 @@ No new colour is used. Open and closed tabs differ by fill, not by colour alone.
 Each ticket: tests first, show them failing, then code. None may change the safety line's words, put a clue or a point in the server's HTML, or change a colour.
 
 ### D2-A. Tier 1 quick fixes. Model: Sonnet
-- **Scope:** fixes 1.1 to 1.5. CSS only. Fix 1.6 (tap targets under 44 px) is in MAIN's ticket G15; do not do it twice.
+- **Scope:** fixes 1.1 to 1.5 and 1.7. CSS only. Fix 1.6 (tap targets under 44 px) is G15.
 - **Files:** `moonlight/disease_page.py` (`NEW_CSS` only), `web/index.html` (the `<style>` block only: `.proof-note`, `.no-path`, `.safety-inner`, `.safety svg`, `.order-switch button`, `.card-help`, `.about-more`).
 - **Tests to add** (in `tests/test_disease_page_p6.py`, browser part; run each at 360 px and 390 px): the tile number's computed `font-variant-numeric` is `normal`; at 360 px the safety line is at most 52 px tall and holds every word of the safety line; a card with a `.no-path` line has no grey box under a `.proof-note`; "Show more", both order buttons and "How to read a card" are at least 44 px tall.
 - **Old tests that pin the look:** `test_design_pass.py`, `test_small_words.py`, `test_address_back_3_27.py` (safety line); the six `proof-note` files in 1.3; `test_print_page.py`.
 - **Needs first:** Kashish has seen `crops/safety_360.png`.
 
 ### D2-B. Tier 2 layout. Model: Opus
-- **Scope:** fixes 2.1 to 2.5 and the two small targets left over ("Source record", the year link).
+- **Scope:** fixes 2.1 to 2.6. (Tap targets are G15.)
 - **Files:** `moonlight/disease_page.py` (`render`, `_about`, `_toc`, `NEW_CSS`, `NOSCRIPT_CSS`), `web/index.html` (the script where it touches the tabs and the description fold; CSS).
 - **Tests to add:** in the server's HTML the order is name, the line under the name, description, tiles, tabs; `#print-page` and `#how-we-know` come after the last panel; each tab's text is still "Name (n)"; the New clues tab has no `dashed` border and holds one `aria-hidden` picture; at 360 px all three tabs are the same height and no tab's name wraps; at 360 px and at 390 px the tiles start above 560 px on PAH; with no script the description shows whole and Print is not drawn; no id is used twice.
 - **Old tests that pin the look:** `test_the_tab_numbers_are_todays`, `test_tabs_are_real_links_that_work_with_no_script`, `test_how_we_know_names_the_release_and_both_dates`, `test_with_no_script_nothing_that_needs_one_is_drawn`, `test_one_h1_and_no_id_used_twice`, `test_the_server_page_shows_todays_cards_order_counts_and_words`, `test_disease_description.py`, `test_print_page.py`, `test_contrast_g3.py`.
 - **Needs first:** question 2.
 
-### D2-C. The count rule. Model: Opus
-- **Scope:** fix 3.1 and the whole rule in section 4. The Approved tab's number is the main list and the New clues tab's number is the main clue list, on the server page and the browser-drawn page. Also the cystic fibrosis bug: the In trials tab must not change from 478 to 479 when the script runs.
-- **Files:** `moonlight/disease_page.py` (`approved_panel`), `web/index.html` (`draw()`), `scripts/smoke_live.py`, `scripts/build_pages.py` only if a stored number changes.
-- **Tests to add:** for PAH, fragile X, heritable PAH, rheumatoid arthritis and epilepsy: the tab's number equals tile 1 and equals the count of cards in `#approved-cards`; each folded box's heading number equals its own cards; no card is counted in two numbers. In the browser: the New clues tab's number equals the cards in `#new-cards`, and the opposite-way box's number equals its own cards (Parkinson disease or a fixture with both). On a fixture shaped like cystic fibrosis: the In trials tile and tab are equal before and after the script runs. All of these at 360 px as well as 390.
-- **Old tests that pin today's number** (they follow the decision; Claude clears and reports them): `test_the_tab_numbers_are_todays`, the browser comparison test, and by search `test_pages_p4.py`, `test_no_regulator_box.py`, `test_wrong_approvals_box.py`, `test_withdrawal_line.py`, `test_no_score_in_trials_3_62.py`.
-- **Needs first:** question 1 answered A, and a new DECISIONS.md line.
+### D2-C. The count rule for New clues and In trials. Model: Opus
+- **Not in this ticket:** the Approved tab (G16) and cystic fibrosis 478 → 479 (G17).
+- **Scope:** the New clues tab's number is the main clue list; the opposite-way box keeps its own number. The In trials tile and tab stay the sum of the list and its boxes. Browser only for New clues: the server still never writes a clue number.
+- **Files:** `web/index.html` (`draw()`, where the New clues count is written).
+- **Tests to add** (browser, at 360 px and 390 px): on a fixture with both lists, the New clues tab's number equals the cards in `#new-cards` and the opposite-way box's number equals its own cards; no clue card is counted twice; the In trials tab equals its list plus its three boxes; the server's HTML still holds no clue number.
+- **Old tests that pin today's number:** by search `test_opposite_way_box.py`, `test_snapshot_opposite_way.py`, and the browser comparison test in `test_disease_page_p6.py` (`counts`).
+- **Needs first:** question 1 answered A, and a new DECISIONS.md line. Build on G16 so the two do not collide in `draw()`.
 
 ### D2-D. Words and the Forms line. Model: Sonnet
-- **Note:** MAIN's quick-fix ticket G15 already takes the "1 medicines" grammar (3.2) and the repeated Forms line (3.3). If G15 lands first, this ticket is only 3.4 (W212, W213, W214).
-- **Scope:** fixes 3.2, 3.3, 3.4.
+- **Not in this ticket:** the "1 medicine" words (3.2) and the repeated Forms line (3.3). They are G15.
+- **Scope:** fix 3.4 only: W212, W213, W214, and the record count moved to the card's foot.
 - **Files:** `moonlight/disease_page.py` (`W107`, `W108`, `_tiles`, `_top`, `LEFT_OUT_TITLE`, `UNCLEAR_LINK`), `web/index.html` (card drawing, left-out box, guide where it shows the same labels).
-- **Tests to add:** a tile with 1 says "medicine"; a one-form card has no Forms line and a two-form card has it (beraprost on heritable PAH: "Beraprost, Beraprost Sodium"); the record count sits in the card foot with W214; the left-out box shows W212 and W213; the server page and the script draw the same words.
-- **Old tests that pin the words:** `test_the_fact_tiles_use_the_main_list`; the Forms and "record" files listed in 3.3 and 3.4; `test_api.py`, `test_condensed_guide.py`, `test_guide_and_front_page.py`.
-- **Needs first:** questions 3 and 6, and Kashish's signature on W210 to W214.
+- **Tests to add:** the record count sits in the card foot with W214; the left-out box shows W212 and W213; the server page and the script draw the same words.
+- **Old tests that pin the words:** the "record" files listed in 3.4; `test_api.py`, `test_condensed_guide.py`, `test_guide_and_front_page.py`.
+- **Needs first:** question 6, and Kashish's signature on W212 to W214.
 
 ### D2-E. "Hereditary disease" is too broad. Model: Sonnet
 - **Scope:** fix 3.5. One entry in `moonlight/broad_groups.json`.
@@ -292,7 +298,7 @@ Each ticket: tests first, show them failing, then code. None may change the safe
 - **Old tests:** `test_disease_description.py`.
 - **Needs first:** question 5 and a new DECISIONS.md line. Someone writes to Open Targets.
 
-Order: D2-A can go now. D2-B after question 2. D2-C, D2-D, D2-E and D2-F each wait for their question.
+Order: D2-A can go now, after G15 lands (both touch the same CSS). D2-B after question 2. D2-C after G16 and question 1. D2-D, D2-E and D2-F each wait for their question.
 
 ---
 
@@ -333,7 +339,7 @@ Before/after crops, in `docs/disease_polish/crops/`: `tabs_390.png`, `tabs_360.p
 
 `facts.json` holds the measurements behind sections 5 and 6.
 
-The "after" mockups are drawn with the recommended answers to questions 1, 2, 3 and 6. Questions 4 and 5 are not drawn: the asfotase alfa card and the fragile X description are still there.
+The "after" mockups are drawn with the recommended answers to questions 1, 2, 3 and 6, except that the New clues tab's number is left as the live page wrote it (question 1's open half is not drawn). Questions 4 and 5 are not drawn: the asfotase alfa card and the fragile X description are still there.
 
 ---
 
@@ -358,3 +364,40 @@ The "after" mockups are drawn with the recommended answers to questions 1, 2, 3 
 | Font fallback on the not-found and "Did you mean" pages | **Not reproduced.** At 360 px in Chromium both pages preload and use Space Grotesk for the heading. It may show only on a slow first load (the font is set to swap in late) or in another browser. G15 should first find a way to see it. | – |
 
 G15 changes the same lines as fixes 1.6, 3.2 and 3.3, so tickets D2-A and D2-D now say to skip what G15 has done.
+
+---
+
+## 12. The design scout's findings (DS1), gone through
+
+"Checked" means I measured it myself on the live site or read it in the code. "Scout's number" means I am passing it on unchecked.
+
+| Scout's finding | Checked by me? | Where it lands |
+|---|---|---|
+| Tile and Approved tab disagree on 9 of 11 pages | Checked on fragile X, heritable PAH, PAH, RA, T2D, epilepsy (same numbers). AML, Cushing, Wolcott-Rallison: scout's numbers. | Decided 12 A, ticket G16 |
+| The Approved tab leaves out the "no regulator" and "mistakes" boxes (epilepsy 24 against 55, asthma 48 against 72, T2D 80 against 102, RA 119 against 139) | Checked: all four match my counts | Section 4: those boxes are set aside and show their own number. G16 |
+| New clues counts the cards folded in the opposite-way box (asthma 126, about 24 folded) | Checked: asthma 102 + 24 | Question 1, ticket D2-C |
+| 3 or 4 tiles; rows 81 and 65 px; labels wrap to 3 lines | Checked (81 and 65 px; 3 lines at 360 px) | Fix 2.7, parked with the reason |
+| "N records" reads like a score | Not a measurement. I agree: it sits where a score would. | Fix 3.4, W214, moved to the card's foot |
+| Fragile X's wider box opens by itself, PAH's is folded | Checked in the code: the box opens when the main list is empty | Leave. It is the rule that softens "Approved (0)". |
+| PAH In trials says 79 but shows 44 with "Show all 48" and "Show all 27" | Checked in the code: each box shows 20 first (4 + 20 + 20) | Leave. The number is true and the buttons say how many more. |
+| The digit 1; "1,429" jammed | Checked, and the cause found | Fix 1.1 |
+| Tab digits are a different face from tile digits | Checked in the CSS (tabs use the system face) | Leave: tabs are labels, tiles are display numbers. Fix 1.7 makes the two tile styles one. |
+| Dashed tab; small square in the desktop rail | Checked | Fix 2.1 (the rail gets the star too) |
+| Teal border and tab wrapping not seen at 390 px | Checked: both belong to 360 px | Section 11 |
+| Forms line identical on 87% of cards | Scout's number | G15 |
+| 459 cards with 2 or more note boxes, 95 with 3 or more, one RA card with 4 | Scout's number. I looked at one two-note card. | Fix 1.3 joins neighbouring grey notes. **I did not look at a 3- or 4-note card**; D2-A must test one from RA. |
+| Protein rows 50 to 93 px (fragile X), 93 to 129 px (PAH) | Seen, not measured row by row | Fixes 1.4, 2.4, and 3.6 parked |
+| Gaps of 6, 10, 15, 16, 22, 8, 22, 46 px | I measured 14, 16, 22, 46 between the big blocks | Fix 2.5 |
+| Two tile styles | Checked in the CSS | Fix 1.7 (new, drawn) |
+| Safety line 50.9 px, 6% of the screen; header and safety line 20.7% | Checked: 51 px at 390, 67 px at 360 | Fix 1.5. Not proposed: shrinking the header (it removes signed words from view). |
+| No body text reaches 16 px on a phone | Checked in the CSS: body is 15 px, most lines 11 to 14 | **Parked for a ticket with Sidha.** Raising the base size reflows every card and the guide's 4,000 px height test. It is the biggest readability win not in this review. |
+| Tap targets under 44 px | Checked | G15 |
+| Metformin on fragile X lists 15 pathway proteins one by one | Scout's finding; I did not open that card | Parked. Folding a card's protein list needs its own words ("Show all 15 proteins") and a look at the direction rule: every result must show up or down. |
+| Empty states differ | Checked on the empty page | Fix 2.6 (new) |
+| "Did you mean": two near-identical links, a quarter screen empty | Checked | Fix 3.8, parked; G15 has the page's header |
+| Desktop column about 730 px of 1280, right side empty | Checked: 760 px column, rail on the left | Leave. A reading column should not be wider, and the right side is where medicine and protein links will want room later. |
+| First card at 1.5 screens, pages of 41 to 96 screens on New clues | First card: checked (1,296 px on PAH, 992 px after). Page lengths: scout's numbers. | Section 5 for the top. Long lists are parked: "20, then Show all" already exists on the trial boxes and could be reused for New clues and long Approved lists in a later ticket. |
+| Title block 473 to 507 px; "How we know" 143 px | Checked (143 px; title block within that range) | Fixes 2.2, 2.3 |
+| Wider groups too wide: "hereditary disease", "endocrine system disorder" (Cushing), "rheumatic disorder" and "arthritic joint disease" (RA) | Only "hereditary disease" checked | Question 4 and ticket D2-E for "hereditary disease". The other three go on Kashish's weekly sheet with their cards listed: "rheumatic disorder" and "arthritic joint disease" are near enough to RA that I would not drop them unseen. |
+| Labels a first-timer may not know | Agree | "Left-out counts", "Unclear link", "N records": W212 to W214. "1 medicines", "Forms:": G15. "Not approved anywhere" is clear enough to keep. The rest ("path", "Up" and "Down", "pieces of one machine", trial phases, "Status unknown · Expected to end 2021") are explained in "How to use Moonlight"; rewording them is a guide-and-card ticket of its own, not polish. |
+| Benchmarks | Not checked; ideas only | Two are already in this review's direction: open one section and fold the rest (the description fold, facts first), and one fixed order per card. Paging long lists is the parked item above. |
