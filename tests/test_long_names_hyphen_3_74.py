@@ -1,0 +1,266 @@
+"""Ticket 3.74. A long medicine name never breaks without a hyphen, on any font.
+
+Seen on GitHub's runner (DejaVu Sans): "Dexbrompheniramine" in the rheumatoid
+arthritis mistakes box broke as "Dexbromphenirami / ne", with no hyphen. The
+2.67 test counts lines only, so it could not see the missing hyphen.
+
+What this test measures, in a real browser at 390 px, for every card title on
+every tab and in every folded box:
+- the title is on one line, or
+- each break is a place where the browser shows a hyphen.
+
+How it tells the two kinds of break apart: the title is copied into a twin box
+of the same width, font and language that is not allowed emergency breaks
+(overflow-wrap: normal). In the twin, a single word can only break where a
+hyphen is drawn (the browser's hyphenation, a soft hyphen or a real "-").
+If the twin breaks at the same letters without spilling out, every break in
+the card shows a hyphen. If the twin spills out, or breaks somewhere else, the
+card broke the word with no hyphen.
+
+Three fonts:
+- "normal": the machine's own fonts, the site font not loaded (as every other
+  browser test here);
+- "dejavu": the same, with the machine's sans-serif fonts swapped for DejaVu
+  Sans by a fontconfig file written in the test's own temporary folder;
+- "site": the site's own font (web/fonts), served to the page.
+
+Saved answers only (rheumatoid arthritis, fixtures/). A copy also puts the
+long name on the first card of New clues and of each In trials place.
+No network.
+"""
+import copy
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+
+import pytest
+
+from test_red_warnings_2_62 import page as saved_page_2_62
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PAGE_FILE = ROOT / "web" / "index.html"
+FONT_FILE = ROOT / "web" / "fonts" / "space-grotesk-latin-wght-normal.woff2"
+LONG_NAME = "Dexbrompheniramine"
+RA = "MONDO_0008383"
+FONTS = ["normal", "dejavu", "site"]
+
+DEJAVU_CONF = """<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+  <match target="pattern">
+    <test qual="any" name="family"><string>system-ui</string></test>
+    <edit name="family" mode="assign" binding="strong"><string>DejaVu Sans</string></edit>
+  </match>
+  <match target="pattern">
+    <test qual="any" name="family"><string>sans-serif</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>DejaVu Sans</string></edit>
+  </match>
+  <match target="pattern">
+    <test qual="any" name="family"><string>Inter</string></test>
+    <edit name="family" mode="assign" binding="strong"><string>DejaVu Sans</string></edit>
+  </match>
+</fontconfig>
+"""
+
+BROWSER_SCRIPT = r"""
+"use strict";
+const fs = require("fs");
+const { chromium } = require("playwright");
+const PAGE = fs.readFileSync(process.argv[1], "utf-8");
+const ANSWERS = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
+const FONT = process.argv[3];  // a woff2 path, or "" for no site font
+const SHOTS = process.argv[4];
+const LONG = process.argv[5];
+const SITE = "http://moonlight.test";
+
+function measure() {
+  const out = [];
+  for (const title of document.querySelectorAll('.card [data-slot="medicine-name"]')) {
+    if (!title.checkVisibility()) continue;
+    const box = title.closest("h3") || title;
+    const tops = el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].map(r => Math.round(r.top));
+    };
+    // letters on each line (a drawn hyphen is not a letter of the text, so it is not counted)
+    const linesOf = el => {
+      const lines = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let last = null, cur = "";
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (let i = 0; i < node.length; i++) {
+          const r = document.createRange();
+          r.setStart(node, i); r.setEnd(node, i + 1);
+          const rect = r.getBoundingClientRect();
+          if (!rect.width && !rect.height) { cur += node.data[i]; continue; }
+          const top = Math.round(rect.top);
+          if (last !== null && top !== last) { lines.push(cur); cur = ""; }
+          cur += node.data[i]; last = top;
+        }
+      }
+      lines.push(cur);
+      return lines;
+    };
+    const lines = linesOf(title);
+    let twinLines = null, twinSpills = null;
+    if (lines.length > 1) {
+      const twin = box.cloneNode(true);
+      const s = getComputedStyle(box);
+      twin.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;margin:0;padding:0;border:0;box-sizing:content-box";
+      twin.style.width = box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) + "px";
+      twin.style.overflowWrap = "normal";
+      twin.style.wordBreak = "normal";
+      twin.lang = box.closest("[lang]") ? box.closest("[lang]").lang : "";
+      box.parentNode.appendChild(twin);
+      const twinTitle = twin.matches('[data-slot="medicine-name"]') ? twin : twin.querySelector('[data-slot="medicine-name"]');
+      twinLines = linesOf(twinTitle);
+      twinSpills = twin.scrollWidth > twin.clientWidth + 0.5;
+      twin.remove();
+    }
+    out.push({
+      name: title.textContent,
+      lines,
+      twinLines,
+      twinSpills,
+      spills: box.scrollWidth > box.clientWidth + 0.5,
+      font: getComputedStyle(title).fontFamily,
+    });
+  }
+  return out;
+}
+
+async function oneSearch(browser, name, answer) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", problem => errors.push(String(problem)));
+  await context.route("**/*", route => {
+    const url = route.request().url();
+    if (url === SITE + "/" || url.startsWith(SITE + "/?"))
+      return route.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
+    if (url.startsWith(SITE + "/api/clues?"))
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify(answer) });
+    if (url.startsWith(SITE + "/api/explain?"))
+      return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+    if (FONT && url.startsWith(SITE + "/fonts/"))
+      return route.fulfill({ contentType: "font/woff2", body: fs.readFileSync(FONT) });
+    return route.abort();
+  });
+  await page.goto(SITE + "/?disease=MONDO_TEST");
+  await page.waitForSelector("#found", { state: "visible" });
+  await page.evaluate(() => document.fonts.ready);
+  const out = { errors, titles: [], siteFontLoaded: await page.evaluate(() => document.fonts.check('22px "Space Grotesk"')) };
+  for (const tab of ["tab-clues", "tab-trials", "tab-approved"]) {
+    await page.click("#" + tab);
+    await page.evaluate(() => {
+      for (const box of document.querySelectorAll("details")) if (!box.hidden) box.open = true;
+    });
+    for (const button of await page.locator('button[id$="show-all"]').all())
+      if (await button.isVisible()) await button.click();
+    await page.waitForTimeout(200);
+    for (const title of await page.evaluate(measure)) out.titles.push({ tab, ...title });
+    if (SHOTS && name === "ra" && tab === "tab-approved")
+      await page.locator("#wrong-cards > .card", { hasText: LONG }).first()
+        .screenshot({ path: SHOTS + "/ra_wrong_box.png" });
+  }
+  await context.close();
+  return out;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const out = {};
+  for (const name of Object.keys(ANSWERS)) out[name] = await oneSearch(browser, name, ANSWERS[name]);
+  await browser.close();
+  console.log(JSON.stringify(out));
+})().catch(problem => { console.error(problem); process.exit(1); });
+"""
+
+
+@pytest.fixture(scope="module")
+def answers():
+    ra = saved_page_2_62(RA)
+    assert "CHEMBL1201287" in ra["wrong_approvals_box"]  # Dexbrompheniramine, the real card
+    long_name = copy.deepcopy(ra)
+    for place in ("new_clues", "being_studied", "more_in_trials", "new_in_trials"):
+        long_name[place][0]["medicine"] = LONG_NAME
+        long_name[place][0]["forms"] = [LONG_NAME]
+    return {"ra": ra, "long": long_name}
+
+
+def has_dejavu():
+    match = shutil.which("fc-match")
+    if not match:
+        return False
+    run = subprocess.run([match, "-f", "%{family}", "DejaVu Sans"], capture_output=True, text=True)
+    return "DejaVu Sans" in run.stdout
+
+
+@pytest.fixture(scope="module", params=FONTS)
+def seen(request, answers, tmp_path_factory):
+    font = request.param
+    node = shutil.which("node")
+    if not node or subprocess.run(
+            [node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    folder = tmp_path_factory.mktemp("long_names_" + font)
+    env = dict(os.environ)
+    if font == "dejavu":
+        if not has_dejavu():
+            pytest.skip("needs the DejaVu Sans font installed")
+        conf = folder / "fonts.conf"
+        conf.write_text(DEJAVU_CONF, encoding="utf-8")
+        env["FONTCONFIG_FILE"] = str(conf)
+    answers_file = folder / "answers.json"
+    answers_file.write_text(json.dumps(answers), encoding="utf-8")
+    shots = os.environ.get("MOONLIGHT_SHOTS", "")  # a folder, to keep the 390 px picture
+    if shots:
+        shots = str(pathlib.Path(shots) / font)
+        pathlib.Path(shots).mkdir(parents=True, exist_ok=True)
+    run = subprocess.run(
+        [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file),
+         str(FONT_FILE) if font == "site" else "", shots, LONG_NAME],
+        capture_output=True, text=True, timeout=300, cwd=str(ROOT), env=env)
+    assert run.returncode == 0, run.stderr[-3000:]
+    out = json.loads(run.stdout)
+    for name in answers:
+        assert out[name]["errors"] == [], name
+        assert out[name]["siteFontLoaded"] == (font == "site"), name
+    return font, out
+
+
+def broken_without_hyphen(title):
+    if len(title["lines"]) == 1:
+        return False
+    return title["twinSpills"] or title["twinLines"] != title["lines"]
+
+
+def test_browser_dexbrompheniramine_in_the_rheumatoid_arthritis_mistakes_box_breaks_only_with_a_hyphen(seen):
+    font, out = seen
+    cards = [t for t in out["ra"]["titles"] if t["name"] == LONG_NAME]
+    assert cards, font
+    for title in cards:
+        assert not title["spills"], (font, title)
+        assert not broken_without_hyphen(title), (font, title)
+
+
+def test_browser_a_long_name_on_new_clues_and_in_trials_breaks_only_with_a_hyphen(seen):
+    font, out = seen
+    cards = [t for t in out["long"]["titles"] if t["name"] == LONG_NAME]
+    assert len(cards) >= 5, (font, len(cards))  # four places it was put, and the real mistakes card
+    for title in cards:
+        assert not title["spills"], (font, title)
+        assert not broken_without_hyphen(title), (font, title)
+
+
+def test_browser_no_card_title_on_the_page_breaks_a_word_without_a_hyphen(seen):
+    font, out = seen
+    titles = out["ra"]["titles"]
+    assert len(titles) > 100, font
+    bad = [(t["tab"], t["name"], t["lines"], t["twinLines"]) for t in titles if broken_without_hyphen(t)]
+    assert bad == [], font
+    assert [t["name"] for t in titles if t["spills"]] == [], font
