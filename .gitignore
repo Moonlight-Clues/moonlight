@@ -5,3 +5,4 @@ __pycache__/
 .env
 .moonlight-cache/
 moonlight/trials.sqlite
+moonlight/moonlight_ot.sqlite
