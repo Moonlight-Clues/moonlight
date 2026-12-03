@@ -1,0 +1,1103 @@
+"""Ticket P6. /disease/<slug>: the disease page, drawn on the server.
+
+The contract is DISEASE_PAGE_REVIEW.md (D-1), section 10's P6 checklist, with
+Kashish's decisions Q1 to Q4 all A. Like a printed page from a library shelf:
+the page arrives already drawn, so it opens with no script and a search engine
+can read it.
+
+Where everything comes from:
+
+    pages.sqlite (ticket P4)  one row per disease: its name, level, release,
+                              the Approved and In trials parts of /api/clues,
+                              the numbers and the top 25 proteins. Built in the
+                              image from Moonlight's Open Targets copy, the
+                              trials file and every hand list.
+    the trials file           the Recruiting now panel and its 14-day rule,
+                              worked out when the page is asked for (api.py
+                              hands it in), never when the file was built.
+    web/index.html            the live page's own CSS, header, safety line,
+                              footer words, templates and script, read from that
+                              file, so the server page looks and behaves as today.
+
+What the server never writes (Q1 A): a New clue, a New clues number, or a
+point. The New clues panel is empty and marked data-nosnippet; the browser
+fills it from /api/clues, as today.
+
+The drawing of the Approved and In trials tabs follows web/index.html's own
+draw(), approvedCard(), card(), trialBoxCard() and ctgovOnlyCard(), part for
+part, and tests/test_disease_page_p6.py checks the result against today's page
+in a real browser. With the script on, the page's script draws the same tabs
+again from /api/clues (the same answer the row was made from), adds the parts
+only a script can work (Report, Print, the order switch, the country picker)
+and fills New clues.
+
+Nothing here asks Open Targets, Gemini or anyone else.
+"""
+
+import datetime
+import functools
+import html
+import json
+import os
+import pathlib
+import re
+import sqlite3
+import threading
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START
+
+HERE = pathlib.Path(__file__).resolve().parent
+DEFAULT_FILE = HERE / "pages.sqlite"
+FILE_ENV = "MOONLIGHT_PAGES_FILE"
+PAGE_FILE = HERE.parent / "web" / "index.html"
+
+SITE = "https://moonlightclues.com"  # the canonical address (ticket P6, item 5)
+# Item 2. Every ?tab= and ?order= is its own address, and so its own copy in any
+# cache: nothing here tells a cache to drop the query. Browsers ask again each
+# time; a shared cache may keep a copy for 10 minutes (Recruiting now is worked
+# out per request, and its 14-day rule moves by whole days).
+CACHE_CONTROL = "public, max-age=0, s-maxage=600"
+
+TABS = ("approved", "trials", "clues")
+FIRST_TAB = "approved"
+LISTED = "listed"
+TOP_PROTEINS = 6  # shown before "Show more proteins" (D-1 row 19)
+MORE_SHOWN = 20  # cards shown in a trial box before "Show all" (tickets 2.T14, T14b, T8)
+RECRUITING_US = "United States"
+
+# ---------------------------------------------------------------- words
+# Live words, each copied from web/index.html (a test checks each is still there).
+DISEASE_LINE = "What open research data says about medicines and this disease. Nothing here is medical advice."
+APPROVED_WORDS = ("Already approved for this disease in at least one country, according to the database. "
+                  "Nothing here says how well any of them works. Listed A to Z.")
+OLD_ORDER_WORDS = " Listed A to Z."
+DOCTOR_LINE = "Talk to your doctor before changing any medicine."
+CAUTION_LINE = "Never start, stop or change any medicine without a doctor."
+APPROVED_EMPTY = ("The database lists no approved medicine under this exact name. That does not mean there is "
+                  "none. Ask a doctor.")
+NARROWER_TITLE = "Approved for a narrower disease"
+WIDER_TITLE = "Approved for a wider group"
+NO_REGULATOR_TITLE = "The database lists these as approved, but gives no regulator record for them."
+WRONG_TITLE = "The database lists these as approved for this disease. They look like mistakes."
+TAP_OPEN, TAP_CLOSE = "Tap to open", "Tap to close"
+ORDER_NOTE = "Newest approvals are listed first. Newer does not mean better."
+ORDER_NEWEST, ORDER_AZ = "Newest approval first", "A to Z"
+FIRST_APPROVED = "First approved: {year} ({region})"
+TRIALS_HEADING = "Already being studied for this disease"
+TRIALS_WORDS = ("Medicines being tested for this disease. A separate research category, not a prediction of "
+                "effectiveness. Not every trial is listed.")
+FINISHED_NOTE = "'Finished' means the trial ended. It does not mean the medicine worked."
+NOT_STUDIED = "No medicine in this data is being studied for this disease."
+MORE_TRIALS_TITLE = "More medicines in trials for this disease. They do not act on one of the 25 proteins."
+NEW_TRIALS_TITLE = ("New medicines being tested for this disease. The database records no approval for them "
+                    "for any disease.")
+CTGOV_ONLY_TITLE = "Medicines found only on ClinicalTrials.gov"
+TRIAL_ROWS_HEAD = "Trials for this disease, newest first"
+NO_DETAILS = "No trial details were found on ClinicalTrials.gov."
+NO_SOURCE = "The database gives no source link for this medicine."
+NO_STUDY = "No study of this disease was found for this medicine."
+NO_PATH = ("This medicine does not act on one of the 25 proteins most linked to this disease, so no path is "
+           "shown.")
+MACHINE = " are pieces of one machine, counted once."
+LEFT_OUT_TITLE = "Left-out counts"
+LEFT_OUT_WORDS = "Counts only. No medicine names are displayed here."
+NOT_APPROVED_ANYWHERE, UNCLEAR_LINK = "Not approved anywhere", "Unclear link"
+NEW_SEARCH = "New search"
+CARD_HELP = "How to read a card"
+PRINT = "Print this page"
+SHOW_MORE = "Show more"
+ALSO_CALLED = "Also called: "
+DESCRIPTION_SOURCE = "Source: Open Targets"
+TAB_NAMES = {"approved": "Approved", "trials": "In trials", "clues": "New clues"}
+TABS_LABEL = "Kinds of medicine for this disease"
+CLUE_WORDS = ("Approved for another disease, with no recorded link to this one. Connections worth reading "
+              "about, never treatments.")
+LOADING = "Please wait, fetching data"
+PROBLEM = "Moonlight could not get the data."
+PROBLEM_TEXT = "Please try again in a moment. Nothing is wrong with what you typed."
+DID_YOU_MEAN = "Did you mean:"
+RELEASE_LINE = "Data: Open Targets release {release}"  # W35
+TRIALS_CHECKED = "Trial details checked {date}."
+RECRUITING_CAUTION = "Not every trial is listed. This is not advice to join one."
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December")
+THE_COUNTRIES = ("United States", "United Kingdom", "Netherlands", "Philippines")
+
+# D-P words (PAGE_DESIGN.md section 10) that D-1 uses as proposed. Unsigned.
+W41 = "On this page"
+W50 = ("How we know:", " from the Open Targets Platform {release}, read {read}, and ClinicalTrials.gov, checked "
+       "{checked}. Each fact below names its source.")
+W51 = "Hand corrections on this page: {n}."
+W96 = "Strongest link first. Showing {k} of {n}. Source: Open Targets."
+W104 = "Diseases"
+W105 = "Proteins most linked to it"
+W106 = "Disease"
+W107 = "medicines approved for it"
+W108 = "medicines in trials for it"
+W109 = "proteins linked to it"
+W111 = "Show more proteins"
+W121 = "approved for a wider group"
+W137 = "{name}: approved medicines and trials"
+W138 = ("{n} medicines approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
+        "Not medical advice.")
+# D-1 words W200 to W208 (DISEASE_PAGE_REVIEW.md section 11). Unsigned: they
+# need Kashish's signature before the redirect switch goes on.
+W201 = "Moonlight has no page for this disease."
+W202 = "Moonlight has little of its own to say about {name}, so this page is not listed on search engines."
+W203 = "No medicine is listed as approved for this exact name in Open Targets."
+W203_WIDER = " {w} approved for a wider group,"
+W203_END = " {t} in trials. Not medical advice."
+W204 = ("1 medicine approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
+        "Not medical advice.")
+W205 = "{name}: medicines in trials"
+W206 = "New clues are worked out in your browser. Scripts are turned off here, so they cannot be shown."
+W207 = "Breadcrumb"
+W208 = ("How we know:", " from the Open Targets Platform {release}, read {read}. Each fact below names its source.")
+
+BRAND = "Moonlight"
+
+# ------------------------------------------------------- the live page's parts
+
+
+def _one(pattern: str, text: str) -> str:
+    found = re.search(pattern, text, re.S)
+    if not found:
+        raise RuntimeError(f"web/index.html has no part matching {pattern[:50]!r}")
+    return found.group(1)
+
+
+@functools.lru_cache(maxsize=1)
+def live_parts() -> Dict[str, str]:
+    """The pieces of web/index.html this page reuses, read once."""
+    page = PAGE_FILE.read_text(encoding="utf-8")
+    parts = {
+        "style": _one(r"<style>(.*?)</style>", page),
+        "font": _one(r'(<link rel="preload" href="/fonts/[^"]+"[^>]*>)', page),
+        "header": _one(r'(<header class="site-header">.*?</header>)', page),
+        "safety": _one(r'(<div class="safety" data-slot="safety-line".*?</span></div></div>)', page),
+        "footer_row": _one(r'(<div class="footer-row">.*?</div>)', page),
+        "footer_note": _one(r'<div class="footer-note">(.*?)</div>', page),
+        "clue_panel": _one(r'<section class="panel" data-slot="new-clues" id="panel-clues"[^>]*>(.*?)</section>', page),
+        "loading": _one(r'<div id="loading"[^>]*>(.*?)\n    </div>', page),
+        "register": _one(r'(<section id="register".*?</section>)', page),
+        "tail": _one(r"(<!-- One medicine card\..*?)</body>", page),
+        "warning_svg": _one(r'<p class="wrong-warning"[^>]*>(<svg.*?</svg>)', page),
+        "recruiting_head": _one(r'(<div class="r-bar">.*?</div>)<span class="r-number"', page),
+        "safety_svg": "",
+    }
+    for kind in ("up", "down", "mixed", "unknown"):
+        parts["direction-" + kind] = _one(rf'<template id="direction-{kind}">(.*?)</template>', page)
+    parts["header"] = parts["header"].replace('<span class="wordmark">Moonlight</span>',
+                                              '<a class="wordmark" href="/">Moonlight</a>', 1)
+    return parts
+
+
+# The new parts' CSS (D-1 mockups, docs/disease_review/*.html). Everything else
+# is the live page's own CSS.
+NEW_CSS = """
+/* ---- Ticket P6: the server-drawn disease page (D-1). Only the new parts. ---- */
+a.wordmark{color:#F5F0E8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+body[data-page="disease"] .main{padding-top:0}
+body[data-page="disease"] .results{margin-top:0}
+#found{position:relative}
+.crumbs{font-size:12px;color:var(--muted);padding:4px 0 0;display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;list-style:none;margin:0}
+.crumbs li{display:flex;align-items:center;gap:6px}
+.crumbs li:last-child{flex-basis:100%;margin-top:-8px;line-height:1.4}
+@media(min-width:760px){.crumbs li:last-child{flex-basis:auto;margin-top:0}}
+.crumbs a{color:var(--muted);display:inline-flex;align-items:center;min-height:44px}
+.g{display:inline-block;width:14px;height:14px;flex:none;color:var(--teal)}
+.kind{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:#267776;margin:6px 0 0}
+.unlisted{background:var(--slate);border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:13px;line-height:1.5;margin:12px 0 0}
+.how{display:flex;gap:9px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin:16px 0 0}
+.how svg{flex:none;margin-top:2px;color:var(--teal)}
+.how b{font-weight:750}
+.how p{margin:0}.how p+p{margin-top:2px}
+.how a{display:inline-flex;align-items:center;min-height:44px;color:#287D7C}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--navy);min-height:64px;display:flex;flex-direction:column}
+.tile .num{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .lab{font-size:12px;color:var(--muted);line-height:1.35}
+a.tile:hover{border-color:var(--teal)}
+a.tab{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box}
+.tab.clue{border:1.5px dashed #5F9E9B}
+.tabs{scroll-margin-top:64px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#proteins{scroll-margin-top:64px}
+.plist{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 13px #101F3107;overflow:hidden}
+.prow{padding:13px 16px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.pname{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0}
+.pname .g{align-self:center;width:12px;height:12px}
+.pname b{font-weight:750;font-size:15px}
+.pname .full{font-size:12px;color:var(--muted);line-height:1.35}
+.prow .protein-evidence{margin:5px 0 0}
+details.more-proteins{margin-top:12px}
+details.more-proteins summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
+details.more-proteins summary::-webkit-details-marker{display:none}
+details.more-proteins[open] summary{margin-bottom:12px}
+a.ghost-btn.new-search{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+.dym{list-style:none;margin:8px 0 0;padding:0}
+.dym a{display:inline-flex;align-items:center;min-height:44px}
+.toc{display:none}
+.toc-label{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 4px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc a{display:flex;align-items:center;min-height:44px;font-size:13px;color:var(--navy);text-decoration:none}
+.toc a:hover{color:#287D7C}
+.toc a.clue::before{content:"";width:9px;height:9px;border:1.5px dashed #5F9E9B;border-radius:3px;margin-right:7px}
+@media(min-width:760px){.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){
+  body[data-page="disease"] .results{position:relative;left:128px}
+  .toc-rail{position:absolute;top:0;bottom:0;left:-256px;width:200px}
+  .toc{display:block;position:sticky;top:64px;padding-top:58px}
+}
+"""
+
+# Item 3 and D-1 section 9: with no script, nothing that needs one is drawn,
+# folded words are shown whole, and the cards a "Show all" button would show are shown.
+NOSCRIPT_CSS = (".print-line,.order-switch,.r-controls,.show-all,.report-row,#about-more{display:none!important}"
+                ".about .about-text,.about .also-called{display:block!important;-webkit-line-clamp:none!important;"
+                "line-clamp:none!important;overflow:visible!important}"
+                "#more-trials-cards>.card[hidden],#new-trials-cards>.card[hidden],"
+                "#ctgov-only-cards>.card[hidden]{display:block!important}")
+
+DISEASE_GLYPH = ('<svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" '
+                 'stroke="currentColor" stroke-width="2"></circle><circle cx="8" cy="8" r="1.8" '
+                 'fill="currentColor"></circle></svg>')
+PROTEIN_GLYPH = ('<svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 '
+                 '11.2V4.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>')
+HOW_GLYPH = ('<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" '
+             'fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16 16 5 5" stroke="currentColor" '
+             'stroke-width="2"></path></svg>')
+
+EU_REGISTER_COUNTRIES = frozenset((
+    "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland", "France",
+    "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia", "Liechtenstein", "Lithuania",
+    "Luxembourg", "Malta", "Netherlands", "Norway", "Poland", "Portugal", "Romania", "Slovakia", "Slovenia",
+    "Spain", "Sweden"))
+
+
+def esc(text) -> str:
+    return html.escape("" if text is None else str(text), quote=True)
+
+
+def capital(text: str) -> str:
+    """web/index.html's capital(): the first letter made a capital."""
+    return text[:1].upper() + text[1:] if text else text
+
+
+def num(n: int) -> str:
+    """toLocaleString("en-US")."""
+    return f"{n:,}"
+
+
+def listed(words: Sequence[str]) -> str:
+    words = list(words)
+    if len(words) < 2:
+        return "".join(words)
+    return ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def day_words(iso: str) -> str:
+    """"2026-11-30" -> "30 November 2026" (the page's dateWords); "" when unreadable."""
+    found = re.match(r"(\d{4})-(\d{2})-(\d{2})", iso or "")
+    if not found or not 1 <= int(found.group(2)) <= 12:
+        return ""
+    return f"{int(found.group(3))} {MONTHS[int(found.group(2)) - 1]} {found.group(1)}"
+
+
+def short_day(iso: str) -> str:
+    """"2026-11-30..." -> "30 Nov 2026", the How we know box's dates (D-1 mockups)."""
+    long = day_words(iso)
+    if not long:
+        return ""
+    d, month, year = long.split(" ")
+    return f"{d} {month[:3]} {year}"
+
+
+# ------------------------------------------------------------------ the file
+
+class Pages:
+    """pages.sqlite, opened read-only, once. Rows are read by slug or id."""
+
+    def __init__(self, con: sqlite3.Connection, path: pathlib.Path):
+        self._con = con
+        self._lock = threading.Lock()
+        self.path = path
+        self.record = dict(self._all("select key, value from build"))
+
+    @classmethod
+    def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Pages"]:
+        """None when the file is missing or cannot be read: then no /disease/ page exists."""
+        path = pathlib.Path(path or os.environ.get(FILE_ENV) or DEFAULT_FILE)
+        if not path.is_file():
+            return None
+        try:
+            con = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, check_same_thread=False)
+            con.row_factory = sqlite3.Row
+            con.execute("select id from page limit 1").fetchall()
+            return cls(con, path)
+        except sqlite3.Error:
+            return None
+
+    def _all(self, sql: str, args: Sequence = ()) -> List[sqlite3.Row]:
+        with self._lock:
+            return self._con.execute(sql, args).fetchall()
+
+    def by_slug(self, slug: str) -> Optional[dict]:
+        rows = self._all("select * from page where slug = ?", (slug,))
+        return _row(rows[0]) if rows else None
+
+    def has_id(self, disease_id: str) -> bool:
+        return bool(self._all("select 1 from page where id = ?", (disease_id,)))
+
+    def slug_of(self, disease_id: str) -> Optional[str]:
+        rows = self._all("select slug from page where id = ?", (disease_id,))
+        return rows[0]["slug"] if rows else None
+
+    def clash(self, bare: str) -> List[Tuple[str, str]]:
+        """(slug, name) of each page whose slug is this bare slug plus its clash
+        tail (build_addresses.clash_tails: -<prefix> or -<prefix>-<number>),
+        when two or more share it. Otherwise []."""
+        found = []
+        pattern = bare.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "-%"
+        for row in self._all("select id, slug, name from page where slug like ? escape '\\'", (pattern,)):
+            prefix, _, number = row["id"].partition("_")
+            tail = row["slug"][len(bare):]
+            if tail in ("-" + prefix.lower(), f"-{prefix.lower()}-{number.lower()}"):
+                found.append((row["slug"], row["name"]))
+        return sorted(found) if len(found) >= 2 else []
+
+
+def _row(row: sqlite3.Row) -> dict:
+    found = dict(row)
+    found["facts"] = json.loads(found["facts"])
+    found["proteins"] = json.loads(found["proteins"])
+    return found
+
+
+# ------------------------------------------------------------------- cards
+
+def _hidden(flag: bool) -> str:
+    return " hidden" if flag else ""
+
+
+def _study_phase_words(tokens) -> str:
+    found = []
+    for token in tokens if isinstance(tokens, list) else []:
+        hit = re.fullmatch(r"(EARLY_)?PHASE_?(\d)", str(token))
+        if hit:
+            found.append((bool(hit.group(1)), hit.group(2)))
+    if found and not any(early for early, _ in found):
+        return "Phase " + "/".join(n for _, n in found)
+    return " / ".join(("Early " if early else "") + "Phase " + n for early, n in found)
+
+
+def _phase_and_started(tokens, year) -> str:
+    parts = [_study_phase_words(tokens)]
+    if isinstance(year, int) and not isinstance(year, bool):
+        parts.append(f"Started {year}")
+    return " · ".join(p for p in parts if p)
+
+
+def _shown_studies(card: dict) -> list:
+    return card["studies"][:3] if isinstance(card.get("studies"), list) else []
+
+
+def _study_row(trial: dict) -> str:
+    tag = "a" if trial.get("url") else "span"
+    href = f' href="{esc(trial["url"])}"' if trial.get("url") else ""
+    phase = _phase_and_started(trial.get("phases"), trial.get("start_year"))
+    stage = f'<span class="phase-t">{esc(phase)}</span>' if phase else ""
+    line = " · ".join(str(trial[k]) for k in ("status", "end", "role") if trial.get(k))
+    return (f'<li><{tag} class="study-row"{href}><span class="sr1"><span class="nct">{esc(trial.get("nct_id"))}'
+            f'</span>{stage}</span><span class="sr2">{esc(line)}</span></{tag}></li>')
+
+
+def _studies_holder(card: dict, no_study_shown: bool) -> str:
+    """fillStudies, then finishStudies."""
+    rows = _shown_studies(card)
+    if rows:
+        more = ""
+        if (card.get("study_total") or 0) > 3 and card.get("studies_url"):
+            more = (f'<a class="all-studies" href="{esc(card["studies_url"])}">All {esc(card["study_total"])} '
+                    f'trials on ClinicalTrials.gov</a>')
+        return (f'<div data-slot="studies"><p class="card-subhead">{TRIAL_ROWS_HEAD}</p><ul class="studies">'
+                + "".join(_study_row(t) for t in rows) + f"</ul>{more}</div>")
+    if no_study_shown or not isinstance(card.get("studies"), list):
+        return ""
+    return f'<div data-slot="studies"><p class="fine muted no-details">{NO_DETAILS}</p></div>'
+
+
+def _ctgov_note(card: dict) -> str:
+    if not card.get("ctgov_note"):
+        return ""
+    return f'<p class="proof-note" data-slot="ctgov-note">{esc(card["ctgov_note"])}</p>'
+
+
+def _evidence_line(protein: dict) -> str:
+    kinds = [k for k in protein.get("evidence") or [] if k in EVIDENCE_NAMES]
+    if not kinds:
+        return ""
+    words = EVIDENCE_START + ", ".join(EVIDENCE_NAMES[k] for k in kinds) + "."
+    start = EVIDENCE_START.rstrip()
+    return (f'<span class="evidence-start">{esc(start)}</span><span>{esc(words[len(start):])}</span>')
+
+
+def _protein_rows(proteins: List[dict], is_clue: bool) -> Tuple[str, str]:
+    parts = live_parts()
+    rows, machines = [], {}
+    for protein in proteins:
+        extra = ""
+        if protein.get("opposite_way"):
+            extra += f'<p class="opposite-way" data-slot="opposite-way">{esc(protein["opposite_way"])}</p>'
+        if protein.get("function"):
+            extra += f'<p class="protein-function" data-slot="protein-function">{esc(protein["function"])}</p>'
+        evidence = _evidence_line(protein) if is_clue else ""
+        if evidence:
+            extra += f'<p class="protein-evidence" data-slot="protein-evidence">{evidence}</p>'
+        wrap = ' style="flex-wrap: wrap;"' if extra else ""
+        badge = parts.get("direction-" + str(protein.get("direction")), parts["direction-unknown"])
+        rows.append(f'<div class="protein-row" data-slot="protein"{wrap}><span class="protein-id">'
+                    f'{esc(protein.get("symbol"))}</span><span class="protein-facts">{badge}</span>{extra}</div>')
+        if protein.get("piece_of_machine"):
+            machines.setdefault(protein.get("machine"), []).append(protein.get("symbol"))
+    notes = "".join(f'<p class="machine-note">{esc(listed(pieces))}{MACHINE}</p>' for pieces in machines.values())
+    return "".join(rows), notes
+
+
+def _path(card: dict, disease_name: str) -> str:
+    symbols = [p.get("symbol") for p in card["proteins"]]
+    head = "Research pathways" if len(symbols) > 1 else "Research pathway"
+    arrow = '<span class="path-arrow" aria-hidden="true">→</span>'
+    nodes = arrow.join(f'<span class="path-node{kind}">{esc(words)}</span>' for words, kind in (
+        (card["medicine"], ""), (" / ".join(symbols), " protein-node"), (disease_name, "")))
+    return f'<p class="card-subhead" data-part="path-head">{head}</p><div class="path" data-slot="path">{nodes}</div>'
+
+
+def _year_of(card: dict) -> Optional[int]:
+    first = card.get("first_approved")
+    if not isinstance(first, dict):
+        return None
+    year = first.get("year")
+    region = first.get("region")
+    if isinstance(year, int) and not isinstance(year, bool) and 1800 <= year <= 2100 \
+            and isinstance(region, str) and region.strip():
+        return year
+    return None
+
+
+def _first_year_line(card: dict) -> str:
+    year = _year_of(card)
+    if year is None:
+        return ""
+    before, after = FIRST_APPROVED.replace("{region}", card["first_approved"]["region"].strip()).split("{year}")
+    source = card["first_approved"].get("source")
+    part = (f'<a href="{esc(source)}" class="source-link">{year}</a>' if isinstance(source, str) and source
+            else str(year))
+    return f'<p class="first-year" data-slot="first-year">{esc(before)}{part}{esc(after)}</p>'
+
+
+def _name(card: dict, diagnostic: bool = True) -> str:
+    name = esc(card.get("medicine") or card.get("name"))
+    tag = card.get("diagnostic_tag") if diagnostic else None
+    if tag:
+        return (f'<h3 data-slot="medicine-name" data-diagnostic="{esc(tag)}" '
+                f'aria-label="{name}, {esc(str(tag).lower())}">{name}</h3>')
+    return f'<h3 data-slot="medicine-name">{name}</h3>'
+
+
+def _top(card: dict, first_year: str = "", reports: bool = True, forms: bool = True) -> str:
+    forms_line = f'<p class="forms" data-slot="forms">Forms: {esc(", ".join(card.get("forms") or []))}</p>' \
+        if forms else ""
+    count = card.get("reports")
+    corner = (f'<span class="reports" data-slot="reports">{esc(count)} {"record" if count == 1 else "records"}</span>'
+              if reports else "")
+    return (f'<div class="card-top"><div class="card-title"><div>{_name(card)}{forms_line}{first_year}</div></div>'
+            f'{corner}</div>')
+
+
+def _source(card: dict, rows: list) -> str:
+    if card.get("source") and not any(t.get("url") == card["source"] for t in rows):
+        return f'<a class="source-link" data-slot="source" href="{esc(card["source"])}">Source record</a>'
+    return ""
+
+
+def approved_card(card: dict, disease_name: str, with_year: bool = False) -> str:
+    """approvedCard(): baseCard(isClue false, no points) without rank, ending, phase or direction line."""
+    lines = ""
+    if card.get("label"):
+        lines += f'<p class="where-label" data-slot="label">{esc(card["label"])}</p>'
+    for key, slot in (("proof_note", "proof-note"), ("limit_note", "limit-note"),
+                      ("withdrawal_note", "withdrawal-note"), ("wider_label_note", "wider-label-note")):
+        if card.get(key):
+            lines += f'<p class="proof-note" data-slot="{slot}">{esc(card[key])}</p>'
+    if card.get("warning"):
+        lines += (f'<p class="wrong-warning" data-slot="warning">{live_parts()["warning_svg"]}'
+                  f'<span data-part="warning-words">{esc(card["warning"])}</span></p>')
+    if card["proteins"]:
+        rows, machines = _protein_rows(card["proteins"], False)
+        body = (_path(card, disease_name) + f'<div class="protein-list" data-part="proteins">{rows}</div>'
+                f'<div data-part="machines">{machines}</div>')
+    else:
+        body = (f'<div class="protein-list" data-part="proteins"></div><div data-part="machines"></div>'
+                f'<p class="machine-note no-path" data-part="no-path">{NO_PATH}</p>')
+    foot = _source(card, []) or ("" if card.get("source") else f'<span class="fine muted" data-part="no-source">'
+                                                                  f'{NO_SOURCE}</span>')
+    symbols = ",".join(p.get("symbol", "") for p in card["proteins"])
+    return (f'<article class="card" data-slot="card" data-proteins="{esc(symbols)}">'
+            f'{_top(card, _first_year_line(card) if with_year else "")}{_ctgov_note(card)}{lines}{body}'
+            f'<div class="card-foot">{foot}</div></article>')
+
+
+def studied_card(card: dict, disease_name: str) -> str:
+    """card(clue, diseaseName, null): an In trials card. No record count, no points,
+    no direction line, no catch box (tickets T13, 3.62, 3.68)."""
+    rows = _shown_studies(card)
+    no_study = bool(card.get("trial_phase")) and not card.get("source")
+    proteins, machines = _protein_rows(card["proteins"], True)
+    foot = _source(card, rows)
+    if not card.get("source"):
+        foot += (f'<span class="fine muted" data-part="no-study">{NO_STUDY}</span>' if no_study
+                 else f'<span class="fine muted" data-part="no-source">{NO_SOURCE}</span>')
+    if card.get("trial_phase") and not rows:
+        foot += f'<span class="phase" data-slot="phase">{esc(card["trial_phase"])}</span>'
+    symbols = ",".join(p.get("symbol", "") for p in card["proteins"])
+    return (f'<article class="card" data-slot="card" data-proteins="{esc(symbols)}">{_top(card, reports=False)}'
+            f'{_studies_holder(card, no_study)}{_ctgov_note(card)}{_path(card, disease_name)}'
+            f'<div class="protein-list" data-part="proteins">{proteins}</div><div data-part="machines">{machines}'
+            f'</div><div class="card-foot">{foot}</div></article>')
+
+
+def trial_box_card(card: dict, hidden: bool = False) -> str:
+    """trialBoxCard(): a card of a folded box on the In trials tab."""
+    rows = _shown_studies(card)
+    foot = ""
+    if card.get("trial_phase") and not rows:
+        foot += f'<span class="phase" data-slot="phase">{esc(card["trial_phase"])}</span>'
+    no_study = not card.get("source")
+    foot = _source(card, rows) + (f'<span class="fine muted" data-part="no-study">{NO_STUDY}</span>'
+                                  if no_study else "") + foot
+    return (f'<article class="card" data-slot="card"{_hidden(hidden)}>{_top(card, reports=False)}'
+            f'{_studies_holder(card, no_study)}{_ctgov_note(card)}<div class="card-foot">{foot}</div></article>')
+
+
+def ctgov_only_card(item: dict, line: str, hidden: bool = False) -> str:
+    return (f'<article class="card" data-slot="card"{_hidden(hidden)}><div class="card-top"><div class="card-title">'
+            f'<div>{_name({"name": item.get("name")}, False)}</div></div></div>'
+            f'<p class="proof-note" data-slot="ctgov-only-line">{esc(line or "")}</p><div class="card-foot"></div>'
+            f'</article>')
+
+
+# ------------------------------------------------------------------- the tabs
+
+def _box(box_id: str, title: str, count: int, cards: str, opened: bool, caution: str = "",
+         count_id: str = "", tap: bool = True, after: str = "") -> str:
+    tap_words = f' <span data-part="tap">{TAP_CLOSE if opened else TAP_OPEN}</span>' if tap else ""
+    return (f'<details class="wider-box" id="{box_id}"{" open" if opened else ""}><summary>{title} '
+            f'(<span id="{count_id}">{count}</span>){tap_words}</summary>{caution}'
+            f'<div class="cards" id="{box_id.replace("-box", "-cards")}">{cards}</div>{after}</details>')
+
+
+def _above_and_box(items: List[dict], boxed: Iterable[str]) -> Tuple[List[dict], List[dict]]:
+    inside = set(boxed or [])
+    return [i for i in items if i["id"] not in inside], [i for i in items if i["id"] in inside]
+
+
+def _newest_first(items: List[dict]) -> List[dict]:
+    def key(pair):
+        place, item = pair
+        year = _year_of(item)
+        return (year is None, -(year or 0), place)
+    return [item for _, item in sorted(enumerate(items), key=key)]
+
+
+def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> Tuple[str, Dict[str, int]]:
+    """draw()'s Approved tab. Returns the panel and its numbers."""
+    approved = facts.get("approved") or []
+    wrong_ids = facts.get("wrong_approvals_box") or []
+    not_wrong, _ = _above_and_box(approved, wrong_ids)
+    main, no_regulator = _above_and_box(not_wrong, facts.get("no_regulator_box"))
+    narrower, _ = _above_and_box(facts.get("narrower") or [], wrong_ids)
+    wider, _ = _above_and_box(facts.get("wider_group") or [], wrong_ids)
+    card_of: Dict[str, dict] = {}
+    for item in approved + (facts.get("narrower") or []) + (facts.get("wider_group") or []):
+        card_of[item["id"]] = item  # a later list wins, as the page's Map does
+    wrong = [card_of[i] for i in wrong_ids if i in card_of]
+
+    with_years = any(_year_of(item) is not None for item in main)
+    order = "az" if order == "az" else "newest"
+    words = APPROVED_WORDS
+    if with_years:
+        shown_main = main if order == "az" else _newest_first(main)
+        if order != "az" and words.endswith(OLD_ORDER_WORDS):
+            words = words[:-len(OLD_ORDER_WORDS)]
+    else:
+        shown_main = main
+    switch = ""
+    if with_years:
+        switch = (f'<p class="order-note" id="order-note"{_hidden(order == "az")}>{ORDER_NOTE}</p>'
+                  f'<div class="order-switch" id="order-switch" role="group">'
+                  f'<button type="button" data-order="newest" aria-pressed="{str(order == "newest").lower()}">'
+                  f'{ORDER_NEWEST}</button><button type="button" data-order="az" '
+                  f'aria-pressed="{str(order == "az").lower()}">{ORDER_AZ}</button></div>')
+    else:
+        switch = ('<p class="order-note" id="order-note" hidden></p><div class="order-switch" id="order-switch" '
+                  'role="group" hidden><button type="button" data-order="newest" aria-pressed="true"></button>'
+                  '<button type="button" data-order="az" aria-pressed="false"></button></div>')
+    boxed = len(narrower) + len(wider)
+    more = ("1 more approved medicine is in the folded box below." if boxed == 1
+            else f"{boxed} more approved medicines are in the folded boxes below.")
+    empty = not main and not wider and not narrower and not wrong and not no_regulator
+    cards = "".join(approved_card(item, disease_name, with_years) for item in shown_main)
+    doctor = f'<p class="doctor-line">{DOCTOR_LINE}</p>'
+    parts = [
+        f'<section class="panel" data-slot="approved" id="panel-approved" aria-labelledby="tab-approved"'
+        f'{_hidden(not shown)}><h2 class="sr-only">Approved</h2>',
+        f'<div id="approved-list"{_hidden(not main)}><p class="tab-words">{words}</p>{doctor}{switch}'
+        f'<p class="more-line" id="more-line"{_hidden(not main or not boxed)}>{more if main and boxed else ""}</p>'
+        f'<div class="cards" id="approved-cards">{cards}</div></div>',
+        f'<div class="state-box empty-box" id="approved-empty"{_hidden(not empty)}><h3>{APPROVED_EMPTY}</h3></div>',
+    ]
+    if narrower:
+        parts.append(_box("narrower-box", NARROWER_TITLE, len(narrower),
+                          "".join(approved_card(i, disease_name) for i in narrower), not main, doctor,
+                          "narrower-count"))
+    if wider:
+        parts.append(_box("wider-box", WIDER_TITLE, len(wider),
+                          "".join(approved_card(i, disease_name) for i in wider), not main, doctor, "wider-count"))
+    if no_regulator:
+        parts.append(_box("no-regulator-box", NO_REGULATOR_TITLE, len(no_regulator),
+                          "".join(approved_card(i, disease_name) for i in no_regulator), False,
+                          count_id="no-regulator-count"))
+    if wrong:
+        parts.append(_box("wrong-box", WRONG_TITLE, len(wrong),
+                          "".join(approved_card(i, disease_name) for i in wrong), False, count_id="wrong-count"))
+    # The boxes the page's script looks up by id are always there, empty and hidden when not used.
+    for box_id, title, count_id, caution in (("narrower-box", NARROWER_TITLE, "narrower-count", doctor),
+                                             ("wider-box", WIDER_TITLE, "wider-count", doctor),
+                                             ("no-regulator-box", NO_REGULATOR_TITLE, "no-regulator-count", ""),
+                                             ("wrong-box", WRONG_TITLE, "wrong-count", "")):
+        if f'id="{box_id}"' not in "".join(parts):
+            parts.append(f'<details class="wider-box" id="{box_id}" hidden><summary>{title} (<span id="{count_id}">'
+                         f'</span>) <span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
+                         f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
+    parts.append("</section>")
+    return "".join(parts), {"approved": len(main) + len(narrower) + len(wider), "main": len(main)}
+
+
+def _trial_box(box_id: str, title: str, cards: List[str], count_id: str) -> str:
+    after = ""
+    if len(cards) > MORE_SHOWN:
+        after = (f'<button type="button" id="{box_id.replace("-box", "-show-all")}" class="show-all">Show all '
+                 f'{len(cards)}</button>')
+    caution = f'<p class="doctor-line" data-part="caution">{CAUTION_LINE}</p>'
+    if not cards:
+        return (f'<details class="wider-box" id="{box_id}" hidden><summary>{title} (<span id="{count_id}"></span>) '
+                f'<span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
+                f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
+    box = _box(box_id, title, len(cards), "".join(cards), True, caution, count_id)
+    return box.replace("</div></details>", "</div>" + after + "</details>") if after else box
+
+
+def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]:
+    """draw()'s In trials tab (without the Recruiting now panel, which sits above it)."""
+    studied = facts.get("being_studied") or []
+    more = facts.get("more_in_trials") or []
+    new = facts.get("new_in_trials") or []
+    every = studied + more + new
+    finished = any(str(t.get("status") or "").startswith("Finished") for c in every for t in _shown_studies(c))
+    count_line, sources_line = facts.get("trials_count_line"), facts.get("trials_sources_line")
+    all_trials = facts.get("all_trials") or {}
+    if all_trials.get("url") and all_trials.get("total"):
+        all_line = (f'<p class="trials-count" id="all-trials-line"><a class="all-studies" id="all-trials-link" '
+                    f'href="{esc(all_trials["url"])}">All {esc(all_trials["total"])} trials on ClinicalTrials.gov'
+                    f'</a></p>')
+    else:
+        all_line = '<p class="trials-count" id="all-trials-line" hidden><a class="all-studies" id="all-trials-link"></a></p>'
+    note = "" if (studied or more or new) else NOT_STUDIED
+    only = facts.get("ctgov_only") or None
+    only_items = only.get("cards") if only and isinstance(only.get("cards"), list) else []
+    only_cards = [ctgov_only_card(item, only.get("line"), place >= MORE_SHOWN) for place, item in enumerate(only_items)]
+    if only_cards:
+        trials_words = "1 trial" if only.get("trials") == 1 else f'{esc(only.get("trials"))} trials'
+        after = ""
+        if len(only_cards) > MORE_SHOWN:
+            after += f'<button type="button" id="ctgov-only-show-all" class="show-all">Show all {len(only_cards)}</button>'
+        if only.get("more_url"):
+            after += (f'<a id="ctgov-only-more" class="all-studies" href="{esc(only["more_url"])}">All '
+                      f'{esc(only.get("trials"))} trials on ClinicalTrials.gov</a>')
+        only_box = (f'<details class="wider-box" id="ctgov-only-box" open><summary>{CTGOV_ONLY_TITLE} '
+                    f'(<span id="ctgov-only-trials">{trials_words}</span>)</summary>'
+                    f'<p class="trials-count" id="ctgov-only-note">{esc(only.get("note") or "")}</p>'
+                    f'<div class="cards" id="ctgov-only-cards">{"".join(only_cards)}</div>{after}</details>')
+    else:
+        only_box = (f'<details class="wider-box" id="ctgov-only-box" hidden><summary>{CTGOV_ONLY_TITLE} '
+                    f'(<span id="ctgov-only-trials"></span>)</summary><p class="trials-count" id="ctgov-only-note">'
+                    f'</p><div class="cards" id="ctgov-only-cards"></div></details>')
+    panel = (
+        f'<section class="panel studied" data-slot="studied" id="panel-trials" aria-labelledby="tab-trials"'
+        f'{_hidden(not shown)}><h2>{TRIALS_HEADING}</h2><p class="section-desc">{TRIALS_WORDS}</p>'
+        f'<p class="finished-note" id="finished-note"{_hidden(not finished)}>{FINISHED_NOTE}</p>'
+        f'<p class="trials-count" id="trials-count-line"{_hidden(not count_line)}>{esc(count_line or "")}</p>'
+        f'<p class="trials-count" id="trials-sources-line"{_hidden(not sources_line)}>{esc(sources_line or "")}</p>'
+        f'{all_line}<p class="filter-note" id="studied-note">{note}</p>'
+        f'<div class="cards" id="studied-cards">{"".join(studied_card(c, disease_name) for c in studied)}</div>'
+        + _trial_box("more-trials-box", MORE_TRIALS_TITLE,
+                     [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(more)], "more-trials-count")
+        + _trial_box("new-trials-box", NEW_TRIALS_TITLE,
+                     [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(new)], "new-trials-count")
+        + only_box + "</section>")
+    return panel, len(studied) + len(more) + len(new) + len(only_cards)
+
+
+def trials_checked_line(facts: dict) -> str:
+    """drawTrialNotes(): the footer line, from the trial cards' own date."""
+    cards = (facts.get("being_studied") or []) + (facts.get("more_in_trials") or []) + (facts.get("new_in_trials") or [])
+    checked = next((c["trials_checked"] for c in cards if isinstance(c.get("trials_checked"), str)), None)
+    words = day_words(checked) if checked else ""
+    return TRIALS_CHECKED.format(date=words) if words else ""
+
+
+# ---------------------------------------------------------- Recruiting now
+
+def _recruiting_trials(recruiting: dict, country: str) -> list:
+    if not country:
+        return recruiting["trials"]
+    return [t for t in recruiting["trials"] if country in (t.get("countries") or [])]
+
+
+def _by_invitation(item: dict) -> bool:
+    return item.get("status") == "ENROLLING_BY_INVITATION"
+
+
+def _invitation_words(m: int) -> str:
+    if not m:
+        return ""
+    return ("1 more is" if m == 1 else f"{num(m)} more are") + " by invitation only. "
+
+
+def recruiting_fact(recruiting: dict, country: str) -> str:
+    """recruitingFact(), word for word."""
+    day = "Checked on " + day_words(recruiting["checked"]) + "."
+    recruiting_countries = [c for c in recruiting["countries"] if c["count"] >= 1]
+    if country:
+        items = _recruiting_trials(recruiting, country)
+        invited = sum(1 for t in items if _by_invitation(t))
+        n = len(items) - invited
+        place = "the " + country if country in THE_COUNTRIES else country
+        if n == 0 and invited >= 1:
+            return (f"No trials are recruiting in {place}. " + ("1 is" if invited == 1 else f"{num(invited)} are")
+                    + " by invitation only. " + day)
+        return (("1 trial is" if n == 1 else f"{num(n)} trials are") + f" recruiting in {place}. "
+                + _invitation_words(invited) + day)
+    n, m = recruiting["total"], len(recruiting_countries)
+    line = (("1 trial is" if n == 1 else f"{num(n)} trials are") + " recruiting in "
+            + ("1 country" if m == 1 else f"{num(m)} countries") + ". "
+            + _invitation_words(sum(1 for t in recruiting["trials"] if _by_invitation(t))) + day)
+    if not any(c["name"] == RECRUITING_US for c in recruiting_countries):
+        line = "No trial is recruiting in the United States. " + line
+    return line
+
+
+def recruiting_panel(recruiting: Optional[dict], shown: bool) -> str:
+    """drawRecruiting() and paintRecruiting() for the first pick, with the list
+    shut (its rows are drawn by the browser, D-1 row 16). Always in the page,
+    hidden when there is nothing to show: the script looks it up by id."""
+    head = live_parts()["recruiting_head"]
+    ok = (isinstance(recruiting, dict) and (recruiting.get("total") or 0) >= 1
+          and isinstance(recruiting.get("trials"), list) and isinstance(recruiting.get("countries"), list))
+    number = fact = options = toggle = number_class = ""
+    if ok:
+        pick = RECRUITING_US if any(c["name"] == RECRUITING_US and c["count"] >= 1
+                                    for c in recruiting["countries"]) else ""
+        items = _recruiting_trials(recruiting, pick)
+        count = len(items) - sum(1 for t in items if _by_invitation(t))
+        number = num(count)
+        number_class = " d4" if count > 999 else " d3" if count > 99 else ""
+        fact = recruiting_fact(recruiting, pick)
+        for c in recruiting["countries"]:
+            if c["count"] + (c.get("by_invitation_count") or 0) >= 1:
+                label = c["name"] + (f' ({num(c["count"])})' if c["count"] >= 1 else " (by invitation only)")
+                options += (f'<option value="{esc(c["name"])}"{" selected" if c["name"] == pick else ""}>'
+                            f'{esc(label)}</option>')
+        options += (f'<option value=""{" selected" if not pick else ""}>All countries ({num(recruiting["total"])})'
+                    f'</option>')
+        toggle = "See the trial" + ("" if len(items) == 1 else "s")
+    return (f'<section class="recruiting" id="recruiting-panel" aria-labelledby="recruiting-heading"'
+            f'{_hidden(not (ok and shown))}><div class="r-head">{head}'
+            f'<span class="r-number{number_class}" id="recruiting-number" aria-hidden="true">{number}</span></div>'
+            f'<p class="r-fact" id="recruiting-fact" aria-live="polite">{esc(fact)}</p>'
+            f'<div class="r-controls"><div class="r-pick"><label class="r-label" for="recruiting-country">Country'
+            f'</label><select class="r-select" id="recruiting-country">{options}</select></div>'
+            f'<button class="r-toggle" type="button" id="recruiting-toggle" aria-expanded="false" '
+            f'aria-controls="recruiting-list">{toggle}</button></div>'
+            f'<p class="r-caution" id="recruiting-eu" hidden></p>'
+            f'<p class="r-caution" id="recruiting-caution">{RECRUITING_CAUTION}</p></div>'
+            f'<div class="r-list" id="recruiting-list" hidden><ul class="r-rows" id="recruiting-rows"></ul></div>'
+            f'</section>')
+
+
+# ------------------------------------------------------------------- the page
+
+def tab_href(tab: str, order: str) -> str:
+    return f"?tab={tab}" + ("&order=az" if order == "az" else "") + "#tabs"
+
+
+def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
+    """D-1 section 7. Built only from the row's own numbers; never a clue."""
+    name = row["name"]
+    shown = capital(name)
+    main, trials = row["approved_main"], row["trials_tab"]
+    if row["level"] != LISTED:
+        return f"{shown} | {BRAND}", None
+    title = (W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}"
+    if main >= 2:
+        return title, W138.format(n=num(main), name=name, t=num(trials))
+    if main == 1:
+        return title, W204.format(name=name, t=num(trials))
+    if row["approved_red"] or row["approved_no_regulator"]:
+        return title, None  # D-1: the empty words would be untrue; no description
+    wider = W203_WIDER.format(w=num(row["approved_wider"])) if row["approved_wider"] else ""
+    return title, W203 + wider + W203_END.format(t=num(trials))
+
+
+def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str, extra_css: str = "") -> str:
+    parts = live_parts()
+    lines = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">',
+             '<meta name="viewport" content="width=device-width, initial-scale=1">',
+             '<meta name="color-scheme" content="light">',
+             '<meta name="referrer" content="strict-origin-when-cross-origin">',
+             f"<title>{esc(title)}</title>"]
+    if description:
+        lines.append(f'<meta name="description" content="{esc(description)}">')
+    lines.append(f'<meta name="robots" content="{robots}">')
+    lines.append(f'<meta property="og:title" content="{esc(title)}">')
+    if description:
+        lines.append(f'<meta property="og:description" content="{esc(description)}">')
+    if canonical:
+        lines.append(f'<link rel="canonical" href="{esc(canonical)}">')
+    lines.append(parts["font"])
+    lines.append(f"<style>{parts['style']}{NEW_CSS}{extra_css}</style>")
+    lines.append(f"<noscript><style>{NOSCRIPT_CSS}</style></noscript>")
+    lines.append("</head>")
+    return "\n".join(lines)
+
+
+def _footer(fingerprint: str, paper_url: str, trials_line: str, release: str) -> str:
+    parts = live_parts()
+    paper = (f' · <a id="paper-link" href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">Paper</a>'
+             if paper_url else "")
+    build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
+    release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
+    return (f'<footer class="site-footer"><div class="wrap">\n  {parts["footer_row"]}\n'
+            f'  <div class="footer-note">{parts["footer_note"]}{paper}</div>\n'
+            f'  <div class="build-line" id="build-line">{build}</div>\n'
+            f'  <div class="trials-checked-line" id="trials-checked-line"{_hidden(not trials_line)}>{trials_line}</div>\n'
+            f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
+            f"</div></footer>")
+
+
+def _shell(head: str, main: str, footer: str, body_attrs: str = "", tail: str = "") -> str:
+    parts = live_parts()
+    return (f"{head}\n<body{body_attrs}>\n\n{parts['header']}\n\n{parts['safety']}\n\n"
+            f'<main class="wrap main">\n{main}\n</main>\n\n{footer}\n{tail}</body>\n</html>\n')
+
+
+def _about(about: dict) -> str:
+    names = about.get("also_called") or []
+    description = about.get("description") or ""
+    also = (f'<p id="disease-also-called" class="also-called">{esc(ALSO_CALLED + "; ".join(names))}</p>' if names
+            else '<p id="disease-also-called" class="also-called" hidden></p>')
+    text = (f'<div id="disease-about"><p id="disease-description" class="about-text">{esc(description)}</p>'
+            f'<button id="about-more" class="about-more" type="button" aria-expanded="false" '
+            f'aria-controls="disease-description disease-also-called" hidden>{SHOW_MORE}</button>'
+            f'<p class="fine muted about-source">{DESCRIPTION_SOURCE}</p></div>' if description else
+            f'<div id="disease-about" hidden><p id="disease-description" class="about-text"></p>'
+            f'<button id="about-more" class="about-more" type="button" aria-expanded="false" '
+            f'aria-controls="disease-description disease-also-called" hidden>{SHOW_MORE}</button>'
+            f'<p class="fine muted about-source">{DESCRIPTION_SOURCE}</p></div>')
+    described = " described" if description else ""
+    return f'<div class="about{described}" id="about" data-slot="about-disease">{also}{text}</div>'
+
+
+def _how_we_know(row: dict, record: dict) -> str:
+    read = short_day(record.get("copy_built", ""))
+    checked = short_day(record.get("trials_checked", ""))
+    if row["trials_tab"] >= 1 and checked:
+        start, rest = W50
+        words = rest.format(release=esc(row["release"]), read=read, checked=checked)
+    else:
+        start, rest = W208
+        words = rest.format(release=esc(row["release"]), read=read)
+    return (f'<div class="how" id="how-we-know">{HOW_GLYPH}<div><p><b>{start}</b>{words}</p>'
+            f'<p>{W51.format(n=row["corrections"])} <a href="/corrections">Corrections</a></p></div></div>')
+
+
+def _tiles(row: dict, order: str) -> str:
+    main = row["approved_main"]
+    tiles = []
+    if not (main == 0 and (row["approved_red"] or row["approved_no_regulator"])):
+        tiles.append(("approved", num(main), W107))
+    if main == 0 and row["approved_wider"]:
+        tiles.append(("approved", num(row["approved_wider"]), W121))
+    tiles.append(("trials", num(row["trials_tab"]), W108))
+    out = []
+    for tab, number, label in tiles:
+        out.append(f'<a class="tile" data-tab-link="{tab}" href="{tab_href(tab, order)}"><span class="num">{number}'
+                   f'</span><span class="lab">{label}</span></a>')
+    if row["proteins"]:
+        out.append(f'<a class="tile" href="#proteins"><span class="num">{num(row["proteins_total"])}</span>'
+                   f'<span class="lab">{W109}</span></a>')
+    else:
+        out.append(f'<div class="tile"><span class="num">{num(row["proteins_total"])}</span>'
+                   f'<span class="lab">{W109}</span></div>')
+    four = " four" if len(out) == 4 else ""
+    return f'<div class="tiles{four}" id="tiles">{"".join(out)}</div>'
+
+
+def _toc(row: dict, order: str) -> str:
+    links = "".join(f'<li><a{" class=" + chr(34) + "clue" + chr(34) if tab == "clues" else ""} data-tab-link="{tab}" '
+                    f'href="{tab_href(tab, order)}">{TAB_NAMES[tab]}</a></li>' for tab in TABS)
+    if row["proteins"]:
+        links += f'<li><a href="#proteins">{W105}</a></li>'
+    return (f'<div class="toc-rail"><nav class="toc" aria-labelledby="toc-label"><p class="toc-label" id="toc-label">'
+            f'{W41}</p><ul>{links}</ul></nav></div>')
+
+
+def _proteins(row: dict) -> str:
+    proteins = row["proteins"]
+    if not proteins:
+        return ""
+
+    def one(p):
+        evidence = _evidence_line(p)
+        line = f'<p class="protein-evidence">{evidence}</p>' if evidence else ""
+        full = f'<span class="full">{esc(p.get("name"))}</span>' if p.get("name") else ""
+        return f'<div class="prow"><p class="pname">{PROTEIN_GLYPH}<b>{esc(p.get("symbol"))}</b>{full}</p>{line}</div>'
+
+    first, rest = proteins[:TOP_PROTEINS], proteins[TOP_PROTEINS:]
+    more = (f'<details class="more-proteins"><summary>{W111}</summary><div class="plist">'
+            f'{"".join(one(p) for p in rest)}</div></details>' if rest else "")
+    return (f'<section class="section" id="proteins" aria-labelledby="proteins-title">'
+            f'<h2 id="proteins-title">{W105}</h2><p class="section-desc">'
+            f'{W96.format(k=len(first), n=num(row["proteins_total"]))}</p>'
+            f'<div class="plist">{"".join(one(p) for p in first)}</div>{more}</section>')
+
+
+# The parts of today's page the page's script looks up by id but that a
+# disease page does not show (the search, the guide, its loading lines). They
+# wait in a template, hidden and empty; the script puts them in the page,
+# hidden, so it runs unchanged.
+QUIET_PARTS = ('<div hidden data-part="quiet"><section id="home" hidden><form id="search-form">'
+               '<input id="disease-search" aria-label="Disease" tabindex="-1"></form><p id="search-note"></p>'
+               '<div id="did-you-mean"><div id="suggestions"></div></div><ol id="disease-matches"></ol>'
+               '<button id="new-search" type="button" tabindex="-1"></button></section>'
+               '<section id="guide" hidden></section><div id="loading"></div><div id="problem">'
+               '<p id="problem-text"></p></div><p id="disease-database-name"></p></div>')
+
+
+def _clue_parts() -> str:
+    """The New clues panel's own parts, in templates: not drawn, not read, and
+    holding no clue. The script puts them in place when it runs."""
+    parts = live_parts()
+    loading = (f'<div id="clues-loading" class="state-box" role="status">{parts["loading"]}</div>')
+    # The print register's own heading is an h1 on today's page. Here it waits in a
+    # template as an h2 marked data-h1 (one h1 per page); the script makes it an h1 again.
+    register = parts["register"].replace('<h1 data-reg="disease"></h1>', '<h2 data-reg="disease" data-h1></h2>')
+    problem = (f'<div id="clues-problem" class="state-box empty-box" role="alert" hidden><h3>{PROBLEM}</h3>'
+               f'<p>{PROBLEM_TEXT}</p></div>')
+    return (f'<template id="drawn-clues-panel">{loading}{problem}<div id="clues-drawn" hidden>'
+            f'{parts["clue_panel"]}</div></template>\n'
+            f'<template id="drawn-register">{register}</template>\n'
+            f'<template id="drawn-quiet">{QUIET_PARTS}</template>\n')
+
+
+def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruiting: Optional[dict] = None,
+           fingerprint: str = "", paper_url: str = "") -> str:
+    """The whole page for one pages.sqlite row."""
+    tab = tab if tab in TABS else FIRST_TAB
+    order = "az" if order == "az" else ""
+    facts = row["facts"]
+    name = facts["disease"]["name"]
+    shown_name = capital(name)
+    title, description = title_and_description(row)
+    listed_page = row["level"] == LISTED
+    approved, numbers = approved_panel(facts, shown_name, order, tab == "approved")
+    studied, trials_count = trials_panel(facts, shown_name, tab == "trials")
+    recruiting_shown = tab == "trials" and recruiting is not None and (recruiting.get("total") or 0) >= 1
+    tabs = []
+    for one in TABS:
+        on = one == tab
+        count = {"approved": numbers["approved"], "trials": trials_count}.get(one)
+        number = f"({count})" if count is not None else ""
+        kind = " clue" if one == "clues" else ""
+        tabs.append(f'<a class="tab{kind}{" on" if on else ""}" id="tab-{one}" data-tab="{one}" '
+                    f'href="{tab_href(one, order)}"{" aria-current=" + chr(34) + "true" + chr(34) if on else ""}>'
+                    f'{TAB_NAMES[one]} <span class="tab-count" data-part="count">{number}</span></a>')
+    left_out = facts.get("left_out") or {}
+    unlisted = "" if listed_page else f'<p class="unlisted">{esc(W202.format(name=name))}</p>'
+    main = f"""<section id="results" class="results">
+    <div id="found">
+      <nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li><li><span>{W104}</span><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(name)}</span></li></ol></nav>
+      <p class="kind">{DISEASE_GLYPH}<span>{W106}</span></p>
+      <h1 id="disease-title">{esc(shown_name)}</h1>
+      {_about(facts.get("about_disease") or {})}
+      <p class="muted">{DISEASE_LINE}</p>{unlisted}
+      <p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p>
+      {_how_we_know(row, record)}
+      {_tiles(row, order)}
+      {_toc(row, order)}
+      <nav class="tabs" data-slot="tabs" id="tabs" aria-label="{TABS_LABEL}">
+        {"".join(tabs)}
+      </nav>
+      {recruiting_panel(recruiting, tab == "trials")}
+      <p class="card-help" id="card-help"{_hidden(recruiting_shown)}><a href="/?guide=1">{CARD_HELP}</a></p>
+      {approved}
+      {studied}
+      <section class="panel" data-slot="new-clues" id="panel-clues" aria-labelledby="tab-clues" data-nosnippet{_hidden(tab != "clues")}><noscript><div class="state-box empty-box"><p>{W206}</p></div></noscript></section>
+      {_proteins(row)}
+      <section aria-labelledby="left-out-title" class="section" data-slot="left-out">
+        <h2 id="left-out-title">{LEFT_OUT_TITLE}</h2>
+        <p class="section-desc">{LEFT_OUT_WORDS}</p>
+        <div class="left-out">
+          <div class="count"><strong id="count-not-approved">{esc(left_out.get("not_approved", 0))}</strong><span>{NOT_APPROVED_ANYWHERE}</span></div>
+          <div class="count"><strong id="count-unclear-link">{esc(left_out.get("unclear_link", 0))}</strong><span>{UNCLEAR_LINK}</span></div>
+        </div>
+      </section>
+    </div>
+    <div class="page-actions"><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>
+  </section>"""
+    canonical = f"{SITE}/disease/{row['slug']}"
+    head = _head(title, description, canonical, "index" if listed_page else "noindex")
+    footer = _footer(fingerprint, paper_url, trials_checked_line(facts), row["release"])
+    attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
+    return _shell(head, main, footer, attrs, _clue_parts() + live_parts()["tail"])
+
+
+def _small_page(title: str, h1: str, body: str, fingerprint: str = "", paper_url: str = "") -> str:
+    main = (f'<section id="results" class="results"><div id="found"><h1 id="disease-title">{h1}</h1>{body}</div>'
+            f'<div class="page-actions"><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div></section>')
+    head = _head(title, None, None, "noindex")
+    return _shell(head, main, _footer(fingerprint, paper_url, "", ""), ' data-page="small"', _umami_only())
+
+
+def _umami_only() -> str:
+    """The visit counter only (its guard and its tag): a small page has nothing for the page script to do."""
+    tail = live_parts()["tail"]
+    start = tail.index("<!-- Counting visits with Umami.")
+    return tail[start:]
+
+
+def not_found_page(fingerprint: str = "", paper_url: str = "") -> str:
+    return _small_page(f"{W201} | {BRAND}", esc(W201), "", fingerprint, paper_url)
+
+
+def did_you_mean_page(choices: Sequence[Tuple[str, str]], fingerprint: str = "", paper_url: str = "") -> str:
+    items = "".join(f'<li><a href="/disease/{esc(slug)}">{esc(capital(name))}</a></li>' for slug, name in choices)
+    return _small_page(f"{DID_YOU_MEAN} | {BRAND}", DID_YOU_MEAN, f'<ul class="dym">{items}</ul>',
+                       fingerprint, paper_url)
+
+
+SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")

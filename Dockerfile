@@ -32,6 +32,13 @@ RUN python -m moonlight.trials_fetch
 # failure fails the build, so the live site stays as it is.
 RUN python -m moonlight.ot_fetch
 
+# Ticket P6 (the lines ticket P4 took out). moonlight/pages.sqlite: every
+# disease page's server facts, built from the copy, the trials file and the
+# hand lists just downloaded. Nothing is asked over the network. Any failure
+# fails the build, so the live site stays as it is.
+COPY scripts/build_pages.py scripts/build_pages.py
+RUN python scripts/build_pages.py build --out moonlight/pages.sqlite
+
 COPY web/ web/
 
 # Run as an ordinary user, not root.
