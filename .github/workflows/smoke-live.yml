@@ -1,0 +1,29 @@
+# Ticket G5. A live smoke check, run by hand: version, then 12 diseases.
+# Read only. Start it from the Actions tab; base_url defaults to the live site.
+name: smoke-live
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Site address to check
+        required: false
+        default: https://moonlightclues.com
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31"
+      - name: Smoke check
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+        run: python3 scripts/smoke_live.py --base-url "$BASE_URL" | tee -a "$GITHUB_STEP_SUMMARY"
