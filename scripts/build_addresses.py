@@ -15,9 +15,14 @@ The rules are PAGE_STRUCTURE.md section 3, exactly:
     marks it: "measurement" (EFO_0001444) is its ONLY therapeutic area. The
     ids are kept in the file under "measurements", so the server can send an
     old link to the home page; they are not slugs.
+  - Folding (Shreshth, 3 Dec 2026): accents dropped, apostrophes removed, en
+    and em dashes and any other run of marks become one hyphen.
   - When two ids share a slug, neither gets the bare slug. Each gets the slug
-    plus a tail chosen BY HAND, in CLASH_TAILS below. A clash that is not
-    listed there is a stop: this script prints both ids and writes nothing.
+    plus a tail by a rule: the id's prefix in small letters (-mondo,
+    -orphanet, -efo); ids of one clash that share a prefix get prefix and
+    number (-mondo-0017855). A clash the rule cannot separate is a stop.
+  - SKIPPED ids (three Cyrillic-only names) get no slug and keep today's page.
+    Any other name that gives an empty slug is a stop.
   - The file only grows. An id that has a slug keeps it forever, whatever
     its name does later. A slug that belongs to one id is never given to
     another.
@@ -42,23 +47,16 @@ OUT = ROOT / "moonlight" / "addresses.json"
 # and nothing else is a measurement (the same mark that hides it from search).
 MEASUREMENT_AREA = "EFO_0001444"
 
-# Hand-chosen tails for same-name clashes: Open Targets id -> tail, for EVERY
-# id of a clash. Only Kashish's choices go here; the script never makes one up.
-# Empty on purpose until she has chosen them. See the G1 report.
-# Decided by Shreshth, 3 Dec 2026 (MAIN 7): "-orphanet" for an Orphanet id,
-# "-mondo" for a MONDO id. That settles the three clashes between a MONDO id
-# and an Orphanet id (checked on the 26.09 copy). Two clashes found in 26.09
-# are NOT settled and are left out on purpose, so the build stops on them:
-#   pik3ca-related-overgrowth-spectrum: MONDO_1040002 and EFO_0009146
-#   t-b-severe-combined-immunodeficiency: MONDO_0017855, MONDO_0044200, MONDO_0044201
-CLASH_TAILS: Dict[str, str] = {
-    "MONDO_0010535": "-mondo", "Orphanet_113": "-orphanet",        # Bazex-Dupre-Christol syndrome
-    "MONDO_0011669": "-mondo", "Orphanet_163690": "-orphanet",     # hypotonia-cystinuria syndrome
-    "MONDO_0800444": "-mondo", "Orphanet_122": "-orphanet",        # Birt-Hogg-Dube syndrome
+# Entries that get no slug and keep today's page, unlisted (Shreshth, 3 Dec 2026,
+# MAIN 7). Each id has its reason. Any OTHER name that gives an empty slug is a stop.
+SKIPPED: Dict[str, str] = {
+    "GSSO_000703": "name is Cyrillic only: no Latin letter or number to make a slug from; keeps today's page, unlisted",
+    "GSSO_000705": "name is Cyrillic only: no Latin letter or number to make a slug from; keeps today's page, unlisted",
+    "GSSO_000706": "name is Cyrillic only: no Latin letter or number to make a slug from; keeps today's page, unlisted",
 }
 
-# A tail is a hyphen and small letters or numbers.
-_TAIL = re.compile(r"-[a-z0-9]+(-[a-z0-9]+)*")
+# Apostrophes are removed, not turned into hyphens ("Löfgren's" -> "lofgrens").
+_APOSTROPHES = "'\u2019\u2018\u02bc\u0060\u00b4"
 _NOT_SLUG = re.compile(r"[^a-z0-9]+")
 
 # (id, name, therapeutic areas)
@@ -70,10 +68,11 @@ class AddressError(Exception):
 
 
 def slugify(name: str) -> str:
-    """Small letters, numbers and hyphens; accents dropped; marks between
-    words become one hyphen. "" if the name holds no letter or number."""
+    """Small letters, numbers and hyphens. Accents dropped (NFKD, marks
+    stripped), apostrophes removed, en and em dashes and any other run of
+    marks become one hyphen. "" if the name holds no letter or number."""
     plain = unicodedata.normalize("NFKD", name or "")
-    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    plain = "".join(c for c in plain if not unicodedata.combining(c) and c not in _APOSTROPHES)
     return _NOT_SLUG.sub("-", plain.lower()).strip("-")
 
 
@@ -82,11 +81,37 @@ def is_measurement(areas: Optional[Iterable[str]]) -> bool:
     return set(areas or ()) == {MEASUREMENT_AREA}
 
 
-def build_addresses(rows: Iterable[Row], tails: Dict[str, str],
-                    existing: Optional[dict] = None) -> dict:
+def _prefix_and_number(disease_id: str) -> Tuple[str, str]:
+    """"MONDO_0017855" -> ("mondo", "0017855"), in small letters."""
+    prefix, _, number = disease_id.partition("_")
+    return prefix.lower(), number.lower()
+
+
+def clash_tails(ids: Sequence[str]) -> Dict[str, str]:
+    """The tails for ids that share a slug (Shreshth, 3 Dec 2026): the id's
+    prefix in small letters ("-mondo", "-orphanet", "-efo"). Ids that share a
+    prefix with another id of the clash each get prefix and number
+    ("-mondo-0017855"). Raises AddressError when this cannot separate them."""
+    tails: Dict[str, str] = {}
+    prefixes = [_prefix_and_number(i)[0] for i in ids]
+    for disease_id, prefix in zip(ids, prefixes):
+        _, number = _prefix_and_number(disease_id)
+        tail = "-" + prefix if prefixes.count(prefix) == 1 else f"-{prefix}-{number}"
+        if not prefix or "_" not in disease_id or not re.fullmatch(r"-[a-z0-9]+(-[a-z0-9]+)*", tail):
+            raise AddressError(f"{disease_id}: the rule cannot make a tail from this id.")
+        tails[disease_id] = tail
+    if len(set(tails.values())) != len(ids):
+        raise AddressError(f"The tail rule cannot tell {', '.join(ids)} apart.")
+    return tails
+
+
+def build_addresses(rows: Iterable[Row], existing: Optional[dict] = None,
+                    skipped: Optional[Dict[str, str]] = None) -> dict:
     """{"slugs": {id: slug}, "measurements": [id, ...]} from the disease rows.
 
-    existing is the file as it stands; its slugs are kept as they are."""
+    existing is the file as it stands; its slugs are kept as they are.
+    skipped maps an id to the reason it gets no slug (default: SKIPPED)."""
+    skipped = SKIPPED if skipped is None else skipped
     old_slugs: Dict[str, str] = dict((existing or {}).get("slugs") or {})
     measurements = set((existing or {}).get("measurements") or [])
     wanted: Dict[str, str] = {}  # id -> bare slug, for ids that still need one
@@ -103,13 +128,18 @@ def build_addresses(rows: Iterable[Row], tails: Dict[str, str],
             raise AddressError(
                 f"{disease_id} is in the file as a measurement but is now a disease. "
                 f"This needs a person to look at it.")
+        if disease_id in skipped:
+            continue
         slug = slugify(name)
         if not slug:
-            raise AddressError(f"{disease_id}: the name {name!r} has no letter or number to make an address from.")
+            raise AddressError(f"{disease_id}: the name {name!r} has no letter or number to make an address from. "
+                               f"Add it to SKIPPED with a reason, or choose its address by hand.")
         if disease_id in old_slugs:
-            if old_slugs[disease_id] != slug and not _is_clash_slug(old_slugs[disease_id], slug, tails.get(disease_id)):
+            prefix = _prefix_and_number(disease_id)[0]
+            old = old_slugs[disease_id]
+            if old != slug and not old.startswith(f"{slug}-{prefix}"):
                 raise AddressError(
-                    f"{disease_id}: its address is {old_slugs[disease_id]!r} but its name now gives "
+                    f"{disease_id}: its address is {old!r} but its name now gives "
                     f"{slug!r}. An address never moves; add the new one by hand if wanted.")
             continue
         wanted[disease_id] = slug
@@ -121,37 +151,19 @@ def build_addresses(rows: Iterable[Row], tails: Dict[str, str],
     for disease_id, slug in wanted.items():
         by_slug.setdefault(slug, []).append(disease_id)
 
-    # A tail may only be given to an id that really clashes. (A tail for an id
-    # this source does not hold is ignored: the list outlives one source.)
-    clashing = {i for ids in by_slug.values() if len(ids) > 1 for i in ids}
-    seen = set(wanted) | set(old_slugs)
-    for disease_id in sorted(tails):
-        if disease_id in seen and disease_id not in clashing and disease_id not in old_slugs:
-            raise AddressError(f"{disease_id} has a hand-chosen tail but is in no clash.")
-
     for slug in sorted(by_slug):
         ids = sorted(by_slug[slug])
         if len(ids) > 1:
-            missing = [i for i in ids if i not in tails]
-            if missing:
-                raise AddressError(
-                    f"Same name, no hand-chosen tail: {slug!r} is the name of {', '.join(ids)}. "
-                    f"No tail is listed for {', '.join(missing)}. Stop: Kashish chooses the tails "
-                    f"(CLASH_TAILS in scripts/build_addresses.py).")
+            try:
+                tails = clash_tails(ids)
+            except AddressError as err:
+                raise AddressError(f"Same name {slug!r} for {', '.join(ids)}: {err}") from None
             for i in ids:
-                if not _TAIL.fullmatch(tails[i]):
-                    raise AddressError(f"{i}: the tail {tails[i]!r} must be a hyphen and small letters or numbers.")
                 _give(slugs, taken, i, slug + tails[i])
         else:
             _give(slugs, taken, ids[0], slug)
 
     return {"slugs": dict(sorted(slugs.items())), "measurements": sorted(measurements)}
-
-
-def _is_clash_slug(old: str, bare: str, tail: Optional[str]) -> bool:
-    """Is old simply the bare slug plus the hand-chosen tail (a clash that was
-    already settled)?"""
-    return tail is not None and old == bare + tail
 
 
 def _give(slugs: Dict[str, str], taken: Dict[str, str], disease_id: str, slug: str) -> None:
@@ -233,7 +245,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = ap.parse_args(argv)
     existing = json.loads(args.out.read_text(encoding="utf-8")) if args.out.exists() else None
     try:
-        got = build_addresses(read_source(args.source), CLASH_TAILS, existing)
+        got = build_addresses(read_source(args.source), existing)
     except AddressError as err:
         print(f"STOP: {err}", file=sys.stderr)
         return 1
