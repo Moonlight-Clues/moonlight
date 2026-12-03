@@ -221,9 +221,10 @@ body[data-page="disease"] .results{margin-top:0}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
 .tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tile{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--navy);min-height:64px;display:flex;flex-direction:column}
-.tile .num{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .num{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;letter-spacing:0;line-height:1.1}
 .tile .lab{font-size:12px;color:var(--muted);line-height:1.35}
-a.tile:hover{border-color:var(--teal)}
+@media(hover:hover){a.tile:hover{border-color:var(--teal)}}
+a.tile:active{background:var(--mist)}
 a.tab{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box}
 .tab.clue{border:1.5px dashed #5F9E9B}
 .tabs{scroll-margin-top:64px}
@@ -232,8 +233,9 @@ a.tab{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .plist{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 13px #101F3107;overflow:hidden}
 .prow{padding:13px 16px;border-top:1px solid var(--line)}
 .prow:first-child{border-top:0}
-.pname{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0}
-.pname .g{align-self:center;width:12px;height:12px}
+.pname{display:grid;grid-template-columns:12px minmax(0,1fr);align-items:center;gap:1px 8px;margin:0}
+.pname .g{width:12px;height:12px}
+.pname .full{grid-column:2}
 .pname b{font-weight:750;font-size:15px}
 .pname .full{font-size:12px;color:var(--muted);line-height:1.35}
 .prow .protein-evidence{margin:5px 0 0}

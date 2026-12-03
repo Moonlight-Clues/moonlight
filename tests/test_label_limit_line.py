@@ -524,7 +524,7 @@ function readApproved() {
   const style = el => {
     const s = getComputedStyle(el);
     return [s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.borderTopColor,
-            s.paddingTop, s.paddingLeft, s.borderRadius].join("|");
+            s.paddingTop, s.paddingLeft].join("|");  // D2-A fix 1.3: joined notes differ only in which corners are round
   };
   const readCard = card => {
     const shown = [...card.querySelectorAll(".proof-note, .wrong-warning")]
@@ -613,7 +613,7 @@ def test_browser_at_phone_width_the_card_shows_the_two_grey_lines_stacked(tmp_pa
         {"slot": "proof-note", "words": ADDED_LINE, "cls": "proof-note"},
         {"slot": "limit-note", "words": LINE, "cls": "proof-note"}]
     assert card["sameStyle"] and card["fits"]
-    assert card["gaps"] == [12]  # the same gap the grey lines already keep
+    assert card["gaps"] == [0]  # D2-A fix 1.3: neighbouring grey lines join into one box (was 12)
     assert cards["Methimazole"]["lines"] == [
         {"slot": "proof-note", "words": ADDED_LINE, "cls": "proof-note"}]
     for item in answer["approved"]:

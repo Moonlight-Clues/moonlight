@@ -152,7 +152,7 @@ def test_the_safety_lines_own_styles_are_as_before(page):
         ".safety-inner{display:flex;align-items:flex-start;gap:10px;padding:11px 0;"
         "font-size:12px;line-height:1.45;color:#F4F0E9}",
         ".safety svg{flex:none;margin-top:1px}",
-        ".safety-inner{padding:9px 0;font-size:11px}",
+        ".safety-inner{padding:8px 0;font-size:11px}",  # D2-A fix 1.5: 9px -> 8px
     ):
         assert rule in page, rule
 
