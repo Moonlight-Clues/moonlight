@@ -4,7 +4,7 @@ listed.json next to the --out folder. No network.
 
     python docs/index_design/count.py --pages pages.sqlite --copy moonlight_ot.sqlite --out FOLDER
 """
-import argparse, collections, gzip, html, json, pathlib, sqlite3, sys
+import argparse, collections, gzip, html, json, pathlib, re, sqlite3, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -17,6 +17,11 @@ NOT_BODY_AREAS = {"EFO_0000651": "phenotype", "EFO_0001444": "measurement",
 
 def capital(text):
     return text[:1].upper() + text[1:]
+
+
+def natural(text):
+    """Numbers inside a name sort as numbers: type 2 comes before type 10."""
+    return [(0, int(t)) if t.isdigit() else (1, t) for t in re.findall(r"\d+|\D+", text.casefold())]
 
 
 def letter(name):
@@ -37,7 +42,7 @@ def main():
     copy = sqlite3.connect(f"file:{a.copy}?mode=ro", uri=True)
     names = dict(copy.execute("select id, name from disease"))
     areas_of = {i: json.loads(t or "[]") for i, t in copy.execute("select id, therapeutic_areas from disease")}
-    rows.sort(key=lambda r: (r[2].casefold(), r[1]))
+    rows.sort(key=lambda r: (natural(r[2]), r[1]))
     listed = [{"id": r[0], "slug": r[1], "name": capital(r[2]), "approved": r[3], "trials": r[4],
                "areas": areas_of.get(r[0], [])} for r in rows]
     per_letter = collections.Counter(letter(d["name"]) for d in listed)
