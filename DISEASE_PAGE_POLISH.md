@@ -5,7 +5,7 @@
 - Written 3 Dec 2026 from the live site (`https://moonlightclues.com/disease/<slug>`, build `cd7363efc92b`, Open Targets 26.09), read the same day.
 - Pages looked at, at 390 px and 1280 px: fragile X syndrome, pulmonary arterial hypertension (PAH), heritable PAH, rheumatoid arthritis, complement 3 glomerulopathy, one empty page (PAH associated with schistosomiasis) and one "Did you mean" page (`/disease/birt-hogg-dube-syndrome`). The tab bar and safety line were also measured at 320, 360, 375 and 412 px.
 - Mockups and pictures: `docs/disease_polish/` (list in section 10).
-- `DESIGN_SCOUT_DS1.md` was not in the repo, so nothing here rests on it.
+- `DESIGN_SCOUT_DS1.md` was not in the repo, and its text did not arrive with MAIN 7's second message either, so nothing here rests on it. MAIN 7's three notes of 3 Dec are answered in section 11, each checked on the live site.
 
 ---
 
@@ -50,7 +50,7 @@ One thing every ticket must know: with scripts on, the page's script draws the t
 | # | Issue | What is wrong, and where | The fix | Before / after | What could break |
 |---|---|---|---|---|---|
 | 1.1 | c | The digit 1 in the tiles. `.tile .num` has `font-variant-numeric:tabular-nums` and `letter-spacing:-.03em`. Tabular numbers swap in Space Grotesk's wide "1" with a foot, and the tight spacing pushes it into the next digit. Checked by drawing the same digits with and without it. | Remove `tabular-nums` from `.tile .num` and set `letter-spacing:0`. The font stays. | `crops/tiles_390.png` | Nothing pins it. `NEW_CSS` in `disease_page.py`. |
-| 1.2 | d | One tile has a teal edge. The rule is `a.tile:hover{border-color:var(--teal)}`. A phone keeps `:hover` on the last thing tapped, so the tapped tile stays teal. On a page with no proteins the third tile is a `div`, not a link, and never gets it. | Wrap the hover rule in `@media(hover:hover)`. Add `a.tile:active{background:var(--mist)}` so a tap still answers. | not drawn (it needs a finger) | Nothing pins it. |
+| 1.2 | d | One tile has a teal edge. The rule is `a.tile:hover{border-color:var(--teal)}`. A phone keeps `:hover` on the last thing tapped, so the tapped tile stays teal. On a page with no proteins the third tile is a `div`, not a link, and never gets it. | Wrap the hover rule in `@media(hover:hover)`. Add `a.tile:active{background:var(--mist)}` so a tap still answers. | not drawn. On a touch phone emulated at 360 px, a tapped tile showed the teal edge with `:hover` on in one run of two; a tap gives it focus but no focus ring (`:focus-visible` is off). The hover rule is the only rule that can turn a tile's edge teal. | Nothing pins it. |
 | 1.3 | f | Two stacked grey notes on one card: a grey `.proof-note`, a gap, then the grey `.no-path` box ("…so no path is shown."). | `.no-path` loses its box and becomes plain small muted text. Two `.proof-note` lines in a row join into one box. | `crops/card_asfotase_390.png` | `.proof-note` and `.no-path` live in `web/index.html`, so the old page and the print view change too. Searched: `test_approval_proof.py`, `test_label_limit_line.py`, `test_no_regulator_line.py`, `test_print_page.py`, `test_wider_labels_2_63.py`, `test_withdrawal_line.py` name `proof-note`. |
 | 1.4 | g | Protein rows are uneven: a short full name sits beside the symbol, a long one drops below it. | The full name always sits on its own line under the symbol, lined up with it. | `crops/proteins_390.png` | Nothing pins `.prow`, `.pname`, `.plist`. |
 | 1.5 | h | The pinned safety line is 51 px at 375 to 412 px (two lines), but **67 px at 320 and 360 px** (three lines). | Padding 9 → 8 px on phones. Under 375 px the shield picture is not drawn, which gives the words room for two lines: 67 → 49 px. Every word stays, and it stays pinned. | `crops/safety_360.png` | `.safety` is in `web/index.html`: `test_design_pass.py`, `test_small_words.py`, `test_address_back_3_27.py` (it measures the line's height). **Layout of the safety line: Kashish should see the picture before it ships, though no word changes.** |
@@ -95,30 +95,58 @@ In the mockups these have a dotted amber line under them. The line is not part o
 
 ## 4. The count rule
 
-> **Every number counts the cards you can see under the exact words printed beside it, and the same words show the same number wherever they appear on the page.**
+> **Every number counts only the cards listed straight under its own words. A box of medicines that were set aside is never added into a tab's number and shows its own number in its heading. Where a tab's list is split into parts, the parts add up to the tab's number. A tile and a tab with the same meaning always show the same number.**
 
-So "approved for it" and the Approved tab both count the main list. Each folded box carries its own number in its own heading and is never added into another number.
+What that means for each number on the page:
 
-| Fragile X | Today | Under the rule |
-|---|---|---|
-| Tile "medicines approved for it" | 0 | 0 |
-| Tab "Approved" | (1) | **(0)** |
-| Tile "approved for a wider group" | 1 | 1 |
-| Box "Approved for a wider group" | (1) | (1) |
-| Tile "medicines in trials for it" and tab "In trials" | 28 and (28) | 28 and (28) |
+| Number | Counts | Today | Change |
+|---|---|---|---|
+| Tile "medicines approved for it" | cards on the main Approved list | the same | none |
+| Tab "Approved" | cards on the main Approved list | main list + narrower box + wider box | **yes** |
+| Box "Approved for a narrower disease" | its own cards (set aside) | its own cards, and also inside the tab's number | leaves the tab's number |
+| Box "Approved for a wider group", and the tile of the same name | its own cards (set aside) | its own cards, and also inside the tab's number | leaves the tab's number |
+| Box "…no regulator record…" | its own cards (set aside) | the same; not in the tab's number (24 Nov) | none |
+| Box "…They look like mistakes." | its own cards (set aside) | the same; not in the tab's number | none |
+| Tile "medicines in trials for it" and tab "In trials" | every medicine in trials: the main list plus the tab's boxes, which are **parts** of the list, not set aside | the same sum | none to the rule; one bug below |
+| The In trials boxes | their own cards. "Medicines found only on ClinicalTrials.gov" counts **trials** and says so ("420 trials") | the same | none |
+| Tab "New clues" (browser only) | cards on the main clue list | main clue list + the "opposite way" box | **yes** |
+| Box "These push the opposite way…" | its own cards (set aside, 23 Nov) | its own cards, and also inside the tab's number | leaves the tab's number |
+| Tile "proteins linked to it"; "Showing 6 of 1,429" | all linked proteins; rows shown | the same | none |
 
-| PAH | Today | Under the rule |
-|---|---|---|
-| Tile "medicines approved for it" | 11 | 11 |
-| Tab "Approved" | (12) | **(11)** |
-| Box "Approved for a wider group" | (1) | (1) |
-| Box "…no regulator record…" | (1) | (1) |
-| Box "…They look like mistakes." | (1) | (1) |
-| Tile "medicines in trials for it" and tab "In trials" | 79 and (79) | 79 and (79) |
+Why the two folded Approved boxes and the opposite-way box are "set aside": each card in them says why it does not truly sit under the tab's name ("Not listed as approved for this exact disease", "push the opposite way"). The In trials boxes are different: every medicine in them is in trials for this disease.
 
-- The live line "1 more approved medicine is in the folded box below." stays and points at the boxes.
+Read from the live site at 360 px on 3 Dec, with scripts on. **Bold** marks a tile and tab that disagree today.
+
+| Page | Tile approved | Tab Approved today → rule | Narrower | Wider | No regulator | Mistakes | In trials tile / tab | New clues today → rule | Opposite way |
+|---|---:|---|---:|---:|---:|---:|---|---|---:|
+| Fragile X | 0 | **(1)** → (0) | – | 1 | – | – | 28 / 28 | (14) → (14) | – |
+| PAH | 11 | **(12)** → (11) | – | 1 | 1 | 1 | 79 / 79 | (50) → (49) | 1 |
+| Heritable PAH | 0 | **(14)** → (0) | – | 14 | – | – | 1 / 1 | (90) → (90) | – |
+| Rheumatoid arthritis | 51 | **(119)** → (51) | 8 | 60 | 12 | 8 | 310 / 310 | (76) → (73) | 3 |
+| C3 glomerulopathy | 2 | (2) | – | – | – | – | 7 / 7 | (3) | – |
+| Empty page | 0 | (0) | – | – | – | – | 0 / 0 | (0) | – |
+| Epilepsy | 23 | **(24)** → (23) | 1 | – | 31 | – | 59 / 59 | (74) → (69) | 5 |
+| Hemophilia A | 21 | **(31)** → (21) | – | 10 | – | 2 | 20 / 20 | (27) → (24) | 3 |
+| Type 2 diabetes | 44 | **(80)** → (44) | – | 36 | 6 | 16 | 398 / 398 | (11) → (9) | 2 |
+| Lupus | 8 | **(10)** → (8) | – | 2 | – | – | 174 / 174 | (61) → (47) | 14 |
+| Asthma | 48 | (48) | – | – | 20 | 4 | 268 / 268 | (126) → (102) | 24 |
+| Huntington disease | 2 | **(6)** → (2) | – | 4 | – | 4 | 47 / 47 | (174) → (174) | – |
+| Parkinson disease | 21 | (21) | – | – | 23 | – | 228 / 228 | (94) → (46) | 48 |
+| Cystic fibrosis | 13 | (13) | – | – | 1 | 1 | **478 / 479** | (2) → (1) | 1 |
+
+What the table shows:
+
+- Tile and tab disagree on 9 of these 14 pages, always for the same reason: the tab adds the narrower and wider boxes.
+- Epilepsy: the tab says 24 and the tab holds 55 cards (23 + 1 + 31). Under the rule the tab says 23, and each box says its own number, so every card is counted exactly once and in the place it sits.
+- The New clues tab has the same habit: on Parkinson disease it says 94, and 48 of those are in the folded opposite-way box.
+- **A separate bug, cystic fibrosis:** the server sends tile 478 and tab (478); after the page's script runs, the tab says (479) while the tile stays 478. The script redraws the tab from `/api/clues`, whose answer differs by one from the stored page. Ticket D2-C must pin "tile equals tab after the script has run".
+- Every box heading already equals the cards inside it on all 14 pages.
+
+Things that stay:
+
+- The live line "1 more approved medicine is in the folded box below." stays and keeps counting the narrower and wider boxes only.
 - The honest cost: on heritable PAH the tab would read "Approved (0)" with 14 cards in the wider-group box inside it. Two things soften that: the tile beside it says "14 approved for a wider group", and that box already opens by itself when the main list is empty.
-- The tab number on the old browser-drawn page (`/?disease=`) must follow the same rule, or the two pages disagree.
+- The old browser-drawn page (`/?disease=`) must follow the same rule, or the two pages disagree.
 
 ---
 
@@ -149,7 +177,18 @@ Distance from the top of the page to the first fact (the tiles), in px. A phone 
 | Heritable PAH | 840 | 511 | 1,015 | 680 | 743 | 581 |
 | Empty page | 985 | 656 | 1,088 | 753 | 780 | 635 |
 
-Before, a phone showed at most the top edge of the tiles on the first screen. After, on fragile X, PAH and heritable PAH the tiles and the whole tab bar are on the first screen. The first medicine card moves up by about 300 px (PAH: 1,296 → 992).
+At 360 px (Shreshth's phone; screen taken as 360 × 780) the same distances are:
+
+| Page | Tiles before | Tiles after | Tabs before | Tabs after | Safety line before | after |
+|---|---:|---:|---:|---:|---:|---:|
+| Fragile X | 846 | 477 | 1,021 | 647 | 67 | 49 |
+| PAH | 879 | 511 | 998 | 624 | 67 | 49 |
+| Heritable PAH | 879 | 511 | 1,054 | 680 | 67 | 49 |
+| Empty page | 1,024 | 656 | 1,143 | 769 | 67 | 49 |
+
+At 360 px today no tile is on the first screen at all. After, the tiles and the tab bar are on it for fragile X, PAH and heritable PAH (`*_after_360_first.png`).
+
+Before, a 390 px phone showed at most the top edge of the tiles on the first screen. After, on fragile X, PAH and heritable PAH the tiles and the whole tab bar are on the first screen. The first medicine card moves up by about 300 px (PAH: 1,296 → 992).
 
 Not proposed: hiding the header's tagline on phones. It would save about 45 px more, but it removes signed words from a page.
 
@@ -185,9 +224,9 @@ No new colour is used. Open and closed tabs differ by fill, not by colour alone.
 
 ## 7. Questions for Kashish
 
-1. **The tab number.** The tile says 11 medicines approved and the tab says 12, because the tab also counts folded boxes.
-   - **A (recommended): the Approved tab counts the main list only, and each folded box shows its own number.** Then no two numbers can disagree.
-   - B: keep the tab as it is, and live with tile and tab being different.
+1. **The tab numbers.** The tile says 11 medicines approved and the tab says 12 (rheumatoid arthritis: 51 and 119), because the tab also counts two of its folded boxes; the New clues tab does the same with its "opposite way" box.
+   - **A (recommended): a tab counts its main list only, and every set-aside box shows its own number** (the In trials boxes are parts of the list, so they still add up to the tab). Then no two numbers can disagree.
+   - B: keep the tabs as they are, and live with tile and tab being different.
 2. **The New clues tab.** Its dashed edge looks unfinished.
    - **A (recommended): a small star, a thin line beside it, and navy when open; no new words.**
    - B: take New clues out of the tab bar and give it its own door under the facts (this changes "three tabs", 13 Nov).
@@ -211,27 +250,28 @@ No new colour is used. Open and closed tabs differ by fill, not by colour alone.
 Each ticket: tests first, show them failing, then code. None may change the safety line's words, put a clue or a point in the server's HTML, or change a colour.
 
 ### D2-A. Tier 1 quick fixes. Model: Sonnet
-- **Scope:** fixes 1.1 to 1.6. CSS only.
+- **Scope:** fixes 1.1 to 1.5. CSS only. Fix 1.6 (tap targets under 44 px) is in MAIN's ticket G15; do not do it twice.
 - **Files:** `moonlight/disease_page.py` (`NEW_CSS` only), `web/index.html` (the `<style>` block only: `.proof-note`, `.no-path`, `.safety-inner`, `.safety svg`, `.order-switch button`, `.card-help`, `.about-more`).
-- **Tests to add** (in `tests/test_disease_page_p6.py`, browser part): the tile number's computed `font-variant-numeric` is `normal`; at 360 px the safety line is at most 52 px tall and holds every word of the safety line; a card with a `.no-path` line has no grey box under a `.proof-note`; "Show more", both order buttons and "How to read a card" are at least 44 px tall.
+- **Tests to add** (in `tests/test_disease_page_p6.py`, browser part; run each at 360 px and 390 px): the tile number's computed `font-variant-numeric` is `normal`; at 360 px the safety line is at most 52 px tall and holds every word of the safety line; a card with a `.no-path` line has no grey box under a `.proof-note`; "Show more", both order buttons and "How to read a card" are at least 44 px tall.
 - **Old tests that pin the look:** `test_design_pass.py`, `test_small_words.py`, `test_address_back_3_27.py` (safety line); the six `proof-note` files in 1.3; `test_print_page.py`.
 - **Needs first:** Kashish has seen `crops/safety_360.png`.
 
 ### D2-B. Tier 2 layout. Model: Opus
 - **Scope:** fixes 2.1 to 2.5 and the two small targets left over ("Source record", the year link).
 - **Files:** `moonlight/disease_page.py` (`render`, `_about`, `_toc`, `NEW_CSS`, `NOSCRIPT_CSS`), `web/index.html` (the script where it touches the tabs and the description fold; CSS).
-- **Tests to add:** in the server's HTML the order is name, the line under the name, description, tiles, tabs; `#print-page` and `#how-we-know` come after the last panel; each tab's text is still "Name (n)"; the New clues tab has no `dashed` border and holds one `aria-hidden` picture; at 360 px all three tabs are the same height; at 390 px the tiles start above 560 px on PAH; with no script the description shows whole and Print is not drawn; no id is used twice.
+- **Tests to add:** in the server's HTML the order is name, the line under the name, description, tiles, tabs; `#print-page` and `#how-we-know` come after the last panel; each tab's text is still "Name (n)"; the New clues tab has no `dashed` border and holds one `aria-hidden` picture; at 360 px all three tabs are the same height and no tab's name wraps; at 360 px and at 390 px the tiles start above 560 px on PAH; with no script the description shows whole and Print is not drawn; no id is used twice.
 - **Old tests that pin the look:** `test_the_tab_numbers_are_todays`, `test_tabs_are_real_links_that_work_with_no_script`, `test_how_we_know_names_the_release_and_both_dates`, `test_with_no_script_nothing_that_needs_one_is_drawn`, `test_one_h1_and_no_id_used_twice`, `test_the_server_page_shows_todays_cards_order_counts_and_words`, `test_disease_description.py`, `test_print_page.py`, `test_contrast_g3.py`.
 - **Needs first:** question 2.
 
 ### D2-C. The count rule. Model: Opus
-- **Scope:** fix 3.1. The Approved tab's number is the main list, on the server page and the browser-drawn page.
+- **Scope:** fix 3.1 and the whole rule in section 4. The Approved tab's number is the main list and the New clues tab's number is the main clue list, on the server page and the browser-drawn page. Also the cystic fibrosis bug: the In trials tab must not change from 478 to 479 when the script runs.
 - **Files:** `moonlight/disease_page.py` (`approved_panel`), `web/index.html` (`draw()`), `scripts/smoke_live.py`, `scripts/build_pages.py` only if a stored number changes.
-- **Tests to add:** for PAH, fragile X, heritable PAH and rheumatoid arthritis: the tab's number equals tile 1 and equals the count of cards in `#approved-cards`; each folded box's heading number equals its own cards.
+- **Tests to add:** for PAH, fragile X, heritable PAH, rheumatoid arthritis and epilepsy: the tab's number equals tile 1 and equals the count of cards in `#approved-cards`; each folded box's heading number equals its own cards; no card is counted in two numbers. In the browser: the New clues tab's number equals the cards in `#new-cards`, and the opposite-way box's number equals its own cards (Parkinson disease or a fixture with both). On a fixture shaped like cystic fibrosis: the In trials tile and tab are equal before and after the script runs. All of these at 360 px as well as 390.
 - **Old tests that pin today's number** (they follow the decision; Claude clears and reports them): `test_the_tab_numbers_are_todays`, the browser comparison test, and by search `test_pages_p4.py`, `test_no_regulator_box.py`, `test_wrong_approvals_box.py`, `test_withdrawal_line.py`, `test_no_score_in_trials_3_62.py`.
 - **Needs first:** question 1 answered A, and a new DECISIONS.md line.
 
 ### D2-D. Words and the Forms line. Model: Sonnet
+- **Note:** MAIN's quick-fix ticket G15 already takes the "1 medicines" grammar (3.2) and the repeated Forms line (3.3). If G15 lands first, this ticket is only 3.4 (W212, W213, W214).
 - **Scope:** fixes 3.2, 3.3, 3.4.
 - **Files:** `moonlight/disease_page.py` (`W107`, `W108`, `_tiles`, `_top`, `LEFT_OUT_TITLE`, `UNCLEAR_LINK`), `web/index.html` (card drawing, left-out box, guide where it shows the same labels).
 - **Tests to add:** a tile with 1 says "medicine"; a one-form card has no Forms line and a two-form card has it (beraprost on heritable PAH: "Beraprost, Beraprost Sodium"); the record count sits in the card foot with W214; the left-out box shows W212 and W213; the server page and the script draw the same words.
@@ -261,7 +301,8 @@ Order: D2-A can go now. D2-B after question 2. D2-C, D2-D, D2-E and D2-F each wa
 - `DESIGN_SCOUT_DS1.md` and its screenshots were not in the repo.
 - The tests in "Pinned by" were found by searching for words, classes and ids. I did not read each one, and I ran no test: nothing they test was changed.
 - Rheumatoid arthritis and complement 3 glomerulopathy were measured and their first screens captured, but I did not study their full pages card by card.
-- The teal tile edge (1.2): I read the cause from the CSS. I did not reproduce it with a finger on a real phone.
+- The teal tile edge (1.2): seen once in two runs on an emulated touch phone at 360 px, not on a real phone. A real phone may also keep the edge until the next tap elsewhere; I could not test that.
+- The font on the not-found and "Did you mean" pages: in Chromium at 360 px Space Grotesk loads on both (section 11). I could not make the fallback font appear, so I cannot confirm that item.
 - The 1280 px mockups are made from a page drawn at 390 px, so "Show more" shows on them where the live wide page sometimes hides it. The 1280 px "before" distances in section 5 are from the live page, not the mockup.
 - The mockups cut long card lists and say so in a dashed note. The In trials tab was not redrawn or studied; its cards get the same card fixes but I did not look at them.
 - No screen reader, no keyboard-only run, no real phone, no iOS Safari. Contrast is worked out from colour codes.
@@ -279,6 +320,8 @@ All in `docs/disease_polish/`. Remake with `node docs/disease_polish/build.js`, 
 
 Each saved HTML file is the live page with every script, template and the New clues panel removed. `build.js` stops if a New clue's name is left in a file. The number on the New clues tab is written by three lines of script at the end of the file, as the live page's own script does.
 
+First screens at 360 px (360 × 780): `<name>_before_360_first.png` and `<name>_after_360_first.png` for `fragile_x`, `pah`, `hpah` and `empty`.
+
 | Page | HTML before / after | 390 px whole page | 390 px first screen | 1280 px whole page |
 |---|---|---|---|---|
 | Fragile X | `fragile_x_before.html`, `fragile_x_after.html` | `fragile_x_before_390.png`, `fragile_x_after_390.png` | `fragile_x_before_390_first.png`, `fragile_x_after_390_first.png` | `fragile_x_before_1280.png`, `fragile_x_after_1280.png` |
@@ -291,3 +334,27 @@ Before/after crops, in `docs/disease_polish/crops/`: `tabs_390.png`, `tabs_360.p
 `facts.json` holds the measurements behind sections 5 and 6.
 
 The "after" mockups are drawn with the recommended answers to questions 1, 2, 3 and 6. Questions 4 and 5 are not drawn: the asfotase alfa card and the fragile X description are still there.
+
+---
+
+## 11. MAIN 7's notes of 3 Dec, checked
+
+**360 px.** Confirmed on the live site at 360 px (and 320 px):
+
+- All three tabs wrap to two lines there whenever any number has two or more digits (tab height 53 px, against 46 px at 375 px and up). With the dashed edge, the New clues tab is the one that looks broken. In the mockups every tab is two lines on purpose at every phone width (52 px), so nothing wraps by itself: `crops/tabs_360.png`.
+- The safety line is three lines, 67 px, on every page including the not-found and "Did you mean" pages. After: two lines, 49 px.
+- The teal edge on one tile: see fix 1.2. It is a stuck `:hover`, not a focus ring. A tapped tile does keep focus, but the page draws a focus ring only for keyboard focus.
+- The mockups now have first-screen shots at 360 px, and every ticket's tests name 360 px as well as 390.
+
+**The count problem.** Confirmed and widened: section 4 now covers the tiles, all three tabs, each folded box and the New clues tab's opposite-way box, with 14 live pages. I measured 9 of my 14 pages with tile and tab disagreeing (I do not know which 11 pages the scout used). Epilepsy is as MAIN says: tab 24, 55 cards. One more bug turned up on cystic fibrosis (478 against 479).
+
+**The four G15 items.** Confirmed only; no more time spent:
+
+| Item | Confirmed? | Where |
+|---|---|---|
+| "1 medicines in trials for it" | Yes. Heritable PAH, in the server's HTML. | fix 3.2 |
+| "Forms: X" when X is the name | Yes. Asfotase Alfa, Sotatercept, Selexipag, Macitentan, Riociguat and more. Beraprost ("Beraprost, Beraprost Sodium") must keep its line. | fix 3.3 |
+| Tap targets under 44 px | Yes: Show more 36, Print this page 39, the two order buttons 37, How to read a card 15, Source record 19, the approval-year link 15. | fix 1.6 |
+| Font fallback on the not-found and "Did you mean" pages | **Not reproduced.** At 360 px in Chromium both pages preload and use Space Grotesk for the heading. It may show only on a slow first load (the font is set to swap in late) or in another browser. G15 should first find a way to see it. | – |
+
+G15 changes the same lines as fixes 1.6, 3.2 and 3.3, so tickets D2-A and D2-D now say to skip what G15 has done.

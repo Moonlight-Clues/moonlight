@@ -1,6 +1,33 @@
 {
  "fragile_x": {
   "slug": "fragile-x-syndrome",
+  "before_360": {
+   "safety_height": 67,
+   "h1": 285,
+   "tiles": 846,
+   "tabs": 1021,
+   "tab_height": 53,
+   "first_card_or_empty_words": 1289,
+   "page_height": 2984,
+   "page_width": 360,
+   "tabs_text": [
+    "Approved (1)",
+    "In trials (28)",
+    "New clues (14)"
+   ],
+   "tiles_text": [
+    "0 medicines approved for it",
+    "1 approved for a wider group",
+    "28 medicines in trials for it",
+    "1,429 proteins linked to it"
+   ],
+   "under_44": [
+    "Show more (36)",
+    "Print this page (39)",
+    "How to read a card (15)",
+    "Source record (19)"
+   ]
+  },
   "before_390": {
    "safety_height": 51,
    "h1": 269,
@@ -55,6 +82,30 @@
     "Source record (19)"
    ]
   },
+  "after_360": {
+   "safety_height": 49,
+   "h1": 255,
+   "tiles": 477,
+   "tabs": 647,
+   "tab_height": 52,
+   "first_card_or_empty_words": 932,
+   "page_height": 2910,
+   "page_width": 360,
+   "tabs_text": [
+    "Approved (0)",
+    "In trials (28)",
+    "New clues (14)"
+   ],
+   "tiles_text": [
+    "0 medicines approved for it",
+    "1 approved for a wider group",
+    "28 medicines in trials for it",
+    "1,429 proteins linked to it"
+   ],
+   "under_44": [
+    "Source record (19)"
+   ]
+  },
   "after_390": {
    "safety_height": 49,
    "h1": 255,
@@ -106,6 +157,37 @@
  },
  "pah": {
   "slug": "pulmonary-arterial-hypertension",
+  "before_360": {
+   "safety_height": 67,
+   "h1": 285,
+   "tiles": 879,
+   "tabs": 998,
+   "tab_height": 53,
+   "first_card_or_empty_words": 1415,
+   "page_height": 4503,
+   "page_width": 360,
+   "tabs_text": [
+    "Approved (12)",
+    "In trials (79)",
+    "New clues (50)"
+   ],
+   "tiles_text": [
+    "11 medicines approved for it",
+    "79 medicines in trials for it",
+    "4,549 proteins linked to it"
+   ],
+   "under_44": [
+    "Show more (36)",
+    "Print this page (39)",
+    "How to read a card (15)",
+    "Newest approval first (37)",
+    "A to Z (37)",
+    "2024 (15)",
+    "Source record (19)",
+    "2015 (15)",
+    "2013 (15)"
+   ]
+  },
   "before_390": {
    "safety_height": 51,
    "h1": 269,
@@ -168,6 +250,32 @@
     "2013 (15)"
    ]
   },
+  "after_360": {
+   "safety_height": 49,
+   "h1": 255,
+   "tiles": 511,
+   "tabs": 624,
+   "tab_height": 52,
+   "first_card_or_empty_words": 1065,
+   "page_height": 4363,
+   "page_width": 360,
+   "tabs_text": [
+    "Approved (11)",
+    "In trials (79)",
+    "New clues (50)"
+   ],
+   "tiles_text": [
+    "11 medicines approved for it",
+    "79 medicines in trials for it",
+    "4,549 proteins linked to it"
+   ],
+   "under_44": [
+    "2024 (15)",
+    "Source record (19)",
+    "2015 (15)",
+    "2013 (15)"
+   ]
+  },
   "after_390": {
    "safety_height": 49,
    "h1": 255,
@@ -223,6 +331,33 @@
  },
  "hpah": {
   "slug": "heritable-pulmonary-arterial-hypertension",
+  "before_360": {
+   "safety_height": 67,
+   "h1": 285,
+   "tiles": 879,
+   "tabs": 1054,
+   "tab_height": 53,
+   "first_card_or_empty_words": 1323,
+   "page_height": 3672,
+   "page_width": 360,
+   "tabs_text": [
+    "Approved (14)",
+    "In trials (1)",
+    "New clues (90)"
+   ],
+   "tiles_text": [
+    "0 medicines approved for it",
+    "14 approved for a wider group",
+    "1 medicines in trials for it",
+    "1,314 proteins linked to it"
+   ],
+   "under_44": [
+    "Show more (36)",
+    "Print this page (39)",
+    "How to read a card (15)",
+    "Source record (19)"
+   ]
+  },
   "before_390": {
    "safety_height": 51,
    "h1": 269,
@@ -277,6 +412,30 @@
     "Source record (19)"
    ]
   },
+  "after_360": {
+   "safety_height": 49,
+   "h1": 255,
+   "tiles": 511,
+   "tabs": 680,
+   "tab_height": 52,
+   "first_card_or_empty_words": 966,
+   "page_height": 3536,
+   "page_width": 360,
+   "tabs_text": [
+    "Approved (0)",
+    "In trials (1)",
+    "New clues (90)"
+   ],
+   "tiles_text": [
+    "0 medicines approved for it",
+    "14 approved for a wider group",
+    "1 medicine in trials for it",
+    "1,314 proteins linked to it"
+   ],
+   "under_44": [
+    "Source record (19)"
+   ]
+  },
   "after_390": {
    "safety_height": 49,
    "h1": 255,
@@ -328,6 +487,31 @@
  },
  "empty": {
   "slug": "pulmonary-arterial-hypertension-associated-with-schistosomiasis",
+  "before_360": {
+   "safety_height": 67,
+   "h1": 301,
+   "tiles": 1024,
+   "tabs": 1143,
+   "tab_height": 46,
+   "first_card_or_empty_words": 1248,
+   "page_height": 1907,
+   "page_width": 360,
+   "tabs_text": [
+    "Approved (0)",
+    "In trials (0)",
+    "New clues (0)"
+   ],
+   "tiles_text": [
+    "0 medicines approved for it",
+    "0 medicines in trials for it",
+    "0 proteins linked to it"
+   ],
+   "under_44": [
+    "Show more (36)",
+    "Print this page (39)",
+    "How to read a card (15)"
+   ]
+  },
   "before_390": {
    "safety_height": 51,
    "h1": 286,
@@ -377,6 +561,27 @@
     "Print this page (39)",
     "How to read a card (15)"
    ]
+  },
+  "after_360": {
+   "safety_height": 49,
+   "h1": 255,
+   "tiles": 656,
+   "tabs": 769,
+   "tab_height": 52,
+   "first_card_or_empty_words": 897,
+   "page_height": 1784,
+   "page_width": 360,
+   "tabs_text": [
+    "Approved (0)",
+    "In trials (0)",
+    "New clues (0)"
+   ],
+   "tiles_text": [
+    "0 medicines approved for it",
+    "0 medicines in trials for it",
+    "0 proteins linked to it"
+   ],
+   "under_44": []
   },
   "after_390": {
    "safety_height": 49,

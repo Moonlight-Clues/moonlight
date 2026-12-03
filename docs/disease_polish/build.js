@@ -234,15 +234,15 @@ function tidy(html, clueCount, note) {
     await ctx.close();
 
     facts[one.key] = { slug: one.slug };
-    for (const kind of ["before", "after"]) for (const width of [390, 1280]) {
-      const shot = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 800 }, deviceScaleFactor: 1 });
+    for (const kind of ["before", "after"]) for (const width of [360, 390, 1280]) {
+      const shot = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : width === 360 ? 780 : 800 }, deviceScaleFactor: 1 });
       const p = await shot.newPage();
       await p.goto("file://" + path.join(OUT, `${one.key}_${kind}.html`));
       await p.evaluate(() => document.fonts.ready);
-      await p.screenshot({ path: path.join(OUT, `${one.key}_${kind}_${width}.png`), fullPage: true });
+      if (width !== 360) await p.screenshot({ path: path.join(OUT, `${one.key}_${kind}_${width}.png`), fullPage: true });
       /* Measures and the first screen are taken without the mockup note, as a visitor sees the page. */
       await p.addStyleTag({ content: ".mock-note{display:none}" });
-      if (width === 390) await p.screenshot({ path: path.join(OUT, `${one.key}_${kind}_390_first.png`) });
+      if (width !== 1280) await p.screenshot({ path: path.join(OUT, `${one.key}_${kind}_${width}_first.png`) });
       facts[one.key][`${kind}_${width}`] = await p.evaluate(() => {
         const top = s => { const e = document.querySelector(s); return e && e.getClientRects().length ? Math.round(e.getBoundingClientRect().top + scrollY) : null; };
         const card = [...document.querySelectorAll(".card, #approved-empty")].find(c => c.getClientRects().length);
