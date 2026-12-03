@@ -162,7 +162,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from moonlight import abbreviations, approval_years, disease_search, explain, protein, reports, translate, trials, version
+from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -415,6 +415,9 @@ async def _check_hand_lists(_app: FastAPI):
     # Ticket P6. pages.sqlite, opened once. Missing: no /disease/ page, the rest as before.
     global _pages
     _pages = disease_page.Pages.open()
+    # Ticket IX1. The disease index's rows, read once. Missing: no /diseases page.
+    global _index
+    _index = disease_index.Index.open()
     try:
         yield
     finally:
@@ -505,6 +508,8 @@ async def _one_front_door(request: Request, call_next):
 _trials: Optional[trials.Trials] = None
 # Ticket P6. moonlight/pages.sqlite (ticket P4), opened once when the app starts.
 _pages: Optional[disease_page.Pages] = None
+# Ticket IX1. moonlight/disease_index/diseases.json, read once when the app starts.
+_index: Optional[disease_index.Index] = None
 # Ticket 2.66. The corrections page, built when the app starts.
 _corrections_page: Optional[str] = None
 # Ticket T7. moonlight/disease_search.sqlite, opened once at the same time.
@@ -1309,6 +1314,56 @@ def disease(slug: str, tab: str = "", order: str = ""):
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), **extras)
     return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
+
+
+# Ticket IX1. The disease index (DW3): /diseases is the letter grid,
+# /diseases/<letter> one page per letter, /diseases/search our own search over
+# the same rows. All drawn here from _index; nothing is asked over the network.
+_INDEX_KEY = re.compile(r"[a-z]|0-9")
+
+
+def _index_extras() -> dict:
+    return {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL}
+
+
+def _no_index_page() -> HTMLResponse:
+    return _disease_answer(disease_page.not_found_page(**_index_extras()), status=404, noindex=True)
+
+
+@app.get("/disease", include_in_schema=False)
+@app.get("/disease/", include_in_schema=False)
+@app.get("/diseases/", include_in_schema=False)
+def to_the_index() -> RedirectResponse:
+    """/disease with no slug, and the slash forms, go to /diseases."""
+    return RedirectResponse("/diseases", status_code=301)
+
+
+@app.get("/diseases", response_class=HTMLResponse)
+def diseases():
+    if _index is None:
+        return _no_index_page()
+    return _disease_answer(disease_index.landing(_index, **_index_extras()))
+
+
+@app.get("/diseases/search", response_class=HTMLResponse)
+def diseases_search(q: str = ""):
+    """Server-drawn, so it works with scripts off. Never indexed."""
+    if _index is None:
+        return _no_index_page()
+    return _disease_answer(disease_index.search_page(_index, q, **_index_extras()), noindex=True)
+
+
+@app.get("/diseases/{letter}", response_class=HTMLResponse)
+def diseases_letter(letter: str):
+    if _index is None:
+        return _no_index_page()
+    low = letter.lower()
+    if not _INDEX_KEY.fullmatch(low) or (low.upper() if low != "0-9" else low) not in _index.keys:
+        return _no_index_page()
+    if low != letter:
+        return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low), status_code=301)
+    key = low.upper() if low != "0-9" else disease_index.DIGITS
+    return _disease_answer(disease_index.letter_page(_index, key, **_index_extras()))
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)

@@ -1,0 +1,439 @@
+"""Ticket IX1. /diseases: the disease index, drawn on the server, and its search.
+
+The design is DW3 (INDEX_DESIGN.md and the mockups in docs/index_design/,
+commit e35c004), copied, not redrawn. Like the contents pages at the front of
+a big book: /diseases is the letter grid, /diseases/<letter> lists the names
+that start with that letter, and /diseases/search finds a name.
+
+Where the rows come from
+    moonlight/disease_index/diseases.json, written while the image is built
+    by scripts/build_disease_index.py from moonlight/pages.sqlite, with the
+    sitemap's own function (build_sitemap.listed_rows). So the index lists
+    exactly the pages the sitemap lists: 3,273 in the 26.09 build. Each row
+    keeps the page's slug, its name and its "Also called" names (Open
+    Targets' exact synonyms, as the disease page shows them). Nothing is
+    asked over the network, when the file is built or when a page is asked for.
+
+Every page works with scripts off: letters, names and the search box are plain
+links and a plain form. The look is the live site's own CSS (web/index.html,
+read by disease_page), plus the .ix- rules below, which are DW3's.
+"""
+
+import collections
+import json
+import os
+import pathlib
+import re
+import unicodedata
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from moonlight import disease_page
+from moonlight.disease_page import BRAND, DISEASE_GLYPH, SITE, W104, W207, esc, num
+
+HERE = pathlib.Path(__file__).resolve().parent
+DEFAULT_FILE = HERE / "disease_index" / "diseases.json"
+FILE_ENV = "MOONLIGHT_INDEX_FILE"
+
+DIGITS = "0-9"
+KEYS = (DIGITS,) + tuple(chr(c) for c in range(ord("A"), ord("Z") + 1))  # 0-9 first (DA2 measure 8)
+SPLIT_OVER = 200  # a letter with more names than this gets two-letter headings (MAIN 7: C, P, A, H, S, M)
+MOST_RESULTS = 50
+QUERY_LONGEST = 100  # the home page's box takes at most 100 characters too
+
+# ---------------------------------------------------------------- the words
+# DW3's proposed words (INDEX_DESIGN.md section 10). None is signed yet.
+# AWAITING KASHISH (DW3 option A, MAIN 7): X2, X5 and the landing's title.
+X1 = "Diseases, A to Z"
+X2 = "A disease is something that goes wrong in the body and makes a person unwell."  # AWAITING KASHISH
+X4 = "{n} diseases have at least one approved medicine or one trial in the database. Each has a page."
+X5 = ("The database also files some signs, like pain, and some operations under diseases. "
+      "They are on this list too.")  # AWAITING KASHISH
+X6 = "Pick a letter"
+X7 = "Or search every disease by name"
+X8 = "Diseases: {letter}"
+X9_MANY = "{n} diseases start with {letter}."
+X9_ONE = "1 disease starts with {letter}."
+X9_DIGITS = "{n} diseases start with a number."
+X9_DIGITS_ONE = "1 disease starts with a number."
+X10 = "Jump to"
+X11 = "Top"
+X12 = "Other letters"
+X13 = "Browse diseases, A to Z"  # the home page's line (web/index.html)
+X14 = "Skip to the list"
+# Section 7, option 1 (DW3's recommendation, MAIN 7's option A). AWAITING KASHISH.
+X15 = "Diseases A to Z: approved medicines and trials"
+X16 = ("An A to Z list of {n} diseases with at least one approved medicine or trial, according to Open Targets "
+       "and ClinicalTrials.gov. Not medical advice.")
+X17 = "Diseases starting with {letter}"
+X17_DIGITS = "Diseases starting with a number"
+X18 = ("{n} diseases starting with {letter}, from {first} to {last}. Each page lists approved medicines and "
+       "trials. Not medical advice.")
+X18_ONE = "1 disease starting with {letter}: {first}. Its page lists approved medicines and trials. Not medical advice."
+X18_DIGITS = ("{n} diseases starting with a number, from {first} to {last}. Each page lists approved medicines "
+              "and trials. Not medical advice.")
+X18_DIGITS_ONE = ("1 disease starting with a number: {first}. Its page lists approved medicines and trials. "
+                  "Not medical advice.")
+# Ticket IX1's search (MAIN 7). New words, not in DW3. Unsigned.
+S_LABEL = "Search by disease name"  # the home page's own label, reused
+S_BUTTON = "Search"
+S_H1 = "Search the disease list"
+S_FOUND = "Diseases matching “{q}”"
+S_COUNT_MANY = "{n} found."
+S_COUNT_ONE = "1 found."
+S_COUNT_CAPPED = "Showing the first {n}."
+S_ALSO = "also called {name}"
+S_NONE = "No disease found"
+S_BACK = "Back to " + X1
+S_TITLE = "Search diseases"
+
+SEARCH_GLYPH = ('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                'stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/>'
+                '</svg>')
+
+# DW3's .ix- rules (docs/index_design/make_mockups.py, IX_CSS), copied. The
+# last block is new for IX1's search box: the live box, with every target 44 px.
+IX_CSS = """
+/* ---- Ticket IX1 (DW3): the index pages. Only the new parts. No script needed. ---- */
+.ix-def{font-size:16px;line-height:1.5;max-width:60ch;margin:0 0 8px;color:var(--navy)}
+.ix-scope{font-size:13px;line-height:1.5;color:var(--muted);max-width:68ch;margin:0 0 4px}
+.ix-label{font-size:12px;color:var(--muted);margin:20px 0 8px}
+.ix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.ix-grid a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;min-width:44px;background:var(--paper);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--teal-text)}
+.ix-grid a:hover{border-color:var(--teal)}.ix-grid a:active{background:var(--mist)}
+.ix-grid b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:650;line-height:1.15}
+.ix-grid small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ix-grid a[aria-current]{background:#287D7C;border-color:#287D7C;color:#fff}.ix-grid a[aria-current] small{color:#fff}
+.ix-search{margin:18px 0 0}.ix-search a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.ix-jump{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.ix-jump a{display:flex;align-items:center;justify-content:center;gap:5px;min-width:56px;min-height:44px;padding:0 10px;background:var(--paper);border:1px solid #C7D7D9;border-radius:999px;text-decoration:none;color:var(--teal-text);font-weight:650;font-size:14px}
+.ix-jump small{font-weight:400;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ix-sec{margin:22px 0 0;scroll-margin-top:70px}
+.ix-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--teal);padding:0 2px 2px}
+.ix-head h2{margin:0;font-size:24px}
+.ix-head h2 span{font-family:system-ui,sans-serif;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:6px}
+.ix-head a{font-size:12px;display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;min-width:44px}
+.ix-list{list-style:none;margin:0;padding:0}
+.ix-list.plain{border-top:2px solid var(--teal);margin-top:18px}
+.ix-list li{border-bottom:1px solid var(--line)}
+.ix-list a{display:flex;align-items:center;min-height:56px;padding:10px 2px;text-decoration:none;color:var(--teal-text);font-size:16px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.ix-list a:hover,.ix-list a:active{text-decoration:underline;text-underline-offset:3px}
+.ix-step{display:flex;justify-content:space-between;gap:12px;margin:22px 0 0}
+.ix-step a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:14px;font-weight:650}
+.ix-skip{position:absolute;left:8px;top:-60px;z-index:20;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--paper);color:var(--teal-text);border:2px solid var(--teal);border-radius:9px;font-weight:650}
+.ix-skip:focus{top:8px}
+.ix-form{margin:14px 0 6px;max-width:760px}
+.ix-form label{display:block;margin:0 0 6px}
+.ix-form input{min-height:44px}
+.ix-form .btn{min-height:44px;min-width:44px}
+.ix-list a.ix-hit{flex-direction:column;align-items:flex-start;justify-content:center}
+.ix-also{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.ix-none{font-size:16px;font-weight:650;margin:18px 0 4px}
+/* The shared footer's short links ("Paper") are 44 px tall but narrower; here they are 44 wide too (DA2 measure 4). */
+.site-footer a{min-width:44px;justify-content:center}
+"""
+
+
+class IndexBuildError(RuntimeError):
+    """Something the index build must not guess about. Nothing is written."""
+
+
+# ------------------------------------------------------------ sorting rules
+
+def natural_key(text: str) -> list:
+    """Numbers inside a name sort as numbers (type 2 before type 10); capitals
+    do not matter. The same rule as DW3's count.py."""
+    return [(0, int(part)) if part.isdigit() else (1, part) for part in re.findall(r"\d+|\D+", text.casefold())]
+
+
+def _base_letter(char: str) -> str:
+    """The plain letter under an accent: É -> E."""
+    return unicodedata.normalize("NFKD", char)[:1].upper()
+
+
+def letter_of(name: str) -> Optional[str]:
+    """The group a name sits in: "A" to "Z", or "0-9". None if it starts with
+    anything else (the build stops on that rather than guess)."""
+    first = _base_letter((name or "").strip()[:1])
+    if "A" <= first <= "Z":
+        return first
+    if first.isdigit():
+        return DIGITS
+    return None
+
+
+def shown_key(key: str) -> str:
+    return "0–9" if key == DIGITS else key
+
+
+def letter_path(key: str) -> str:
+    return "/diseases/" + key.lower()
+
+
+def two_letter_key(name: str) -> str:
+    """"Cachexia" -> "Ca", "C3 glomerulonephritis" -> "C3" (DW3)."""
+    return _base_letter(name[:1]) + name[1:2].lower()
+
+
+def _section_id(key: str) -> str:
+    """"Ca" -> "ca" (DW3's #ca). A key with any other character gets a plain-word id."""
+    low = key.lower()
+    if low.isascii() and low.isalnum():
+        return low
+    return "s-" + "".join(c if c.isascii() and c.isalnum() else f"x{ord(c):x}" for c in low)
+
+
+# ------------------------------------------------------------------ the file
+
+class Index:
+    """The listed pages, in natural order, grouped by letter."""
+
+    def __init__(self, rows: Sequence[dict], release: str = ""):
+        self.release = release
+        self.rows = sorted(({"slug": r["slug"], "name": r["name"], "also_called": list(r.get("also_called") or [])}
+                            for r in rows), key=lambda r: (natural_key(r["name"]), r["slug"]))
+        self.groups: "collections.OrderedDict[str, List[dict]]" = collections.OrderedDict((k, []) for k in KEYS)
+        for row in self.rows:
+            key = letter_of(row["name"])
+            if key is None:
+                raise IndexBuildError(f"the name of {row['slug']} starts with neither a letter nor a number")
+            self.groups[key].append(row)
+        self.keys = [k for k, found in self.groups.items() if found]
+        self._exact_names: Dict[str, List[dict]] = collections.defaultdict(list)
+        self._exact_also: Dict[str, List[Tuple[dict, str]]] = collections.defaultdict(list)
+        for row in self.rows:
+            self._exact_names[fold(row["name"])].append(row)
+            seen = set()
+            for other in row["also_called"]:
+                folded = fold(other)
+                if folded and folded not in seen:
+                    seen.add(folded)
+                    self._exact_also[folded].append((row, other))
+
+    @classmethod
+    def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Index"]:
+        """None when the file is missing or cannot be read: then no index page exists."""
+        path = pathlib.Path(path or os.environ.get(FILE_ENV) or DEFAULT_FILE)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            return cls(data["rows"], data.get("release") or "")
+        except (OSError, ValueError, KeyError, TypeError, IndexBuildError):
+            return None
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def slugs(self) -> List[str]:
+        return [r["slug"] for r in self.rows]
+
+    # ------------------------------------------------------------ search
+    def search(self, query: str) -> List[Tuple[dict, Optional[str]]]:
+        """(row, the "also called" name it was found by, or None), best first:
+        exact name, then exact synonym, then names starting with the query,
+        then names holding it. Natural order inside each group. At most 50."""
+        q = fold(query)
+        if not q:
+            return []
+        found: List[Tuple[dict, Optional[str]]] = []
+        taken = set()
+
+        def add(rows):
+            for row, via in sorted(rows, key=lambda hit: (natural_key(hit[0]["name"]), hit[0]["slug"])):
+                if row["slug"] not in taken:
+                    taken.add(row["slug"])
+                    found.append((row, via))
+
+        add([(row, None) for row in self._exact_names.get(q, [])])
+        add(self._exact_also.get(q, []))
+        add([(row, None) for row in self.rows if _starts(fold(row["name"]), q)])
+        add([(row, None) for row in self.rows if _holds(fold(row["name"]), q)])
+        return found[:MOST_RESULTS]
+
+
+def fold(text: str) -> str:
+    """Small letters, single spaces, one kind of apostrophe: "Huntington’s" and
+    "huntington's" are the same query."""
+    text = (text or "").replace("’", "'").replace("‘", "'").replace("`", "'")
+    return " ".join(text.split()).casefold()
+
+
+def _digit_edge(name: str, at: int, end: int) -> bool:
+    """A query that ends in a number does not stop inside a longer one:
+    "type 2" is not found inside "type 21"."""
+    before_ok = at == 0 or not (name[at - 1].isdigit() and name[at].isdigit())
+    after_ok = end >= len(name) or not (name[end - 1].isdigit() and name[end].isdigit())
+    return before_ok and after_ok
+
+
+def _starts(name: str, q: str) -> bool:
+    return name.startswith(q) and _digit_edge(name, 0, len(q))
+
+
+def _holds(name: str, q: str) -> bool:
+    at = name.find(q)
+    while at != -1:
+        if _digit_edge(name, at, at + len(q)):
+            return True
+        at = name.find(q, at + 1)
+    return False
+
+
+# --------------------------------------------------------------- the pages
+
+def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str) -> str:
+    return disease_page._head(title, description, canonical, robots, extra_css=IX_CSS)
+
+
+def _page(title: str, description: Optional[str], canonical: Optional[str], robots: str, main: str,
+          fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    head = _head(title, description, canonical, robots)
+    footer = disease_page._footer(fingerprint, paper_url, "", release)
+    page = disease_page._shell(head, main, footer, ' data-page="disease"', disease_page._umami_only())
+    # The skip link is the first thing Tab reaches (DW3, DA2 measure 6).
+    return page.replace('<body data-page="disease">\n', f'<body data-page="disease">\n<a class="ix-skip" href="#list">{X14}</a>\n', 1)
+
+
+def _crumbs(*tail: Tuple[str, Optional[str]]) -> str:
+    items = [f'<li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li>']
+    for words, href in tail[:-1]:
+        items.append(f'<li><a href="{esc(href)}">{esc(words)}</a><span class="sep" aria-hidden="true">›</span></li>')
+    items.append(f'<li><span aria-current="page">{esc(tail[-1][0])}</span></li>')
+    return f'<nav aria-label="{W207}"><ol class="crumbs">{"".join(items)}</ol></nav>'
+
+
+def _kind() -> str:
+    return f'<p class="kind">{DISEASE_GLYPH}<span>{W104}</span></p>'
+
+
+def search_form(value: str = "") -> str:
+    """A plain form: it works with scripts off."""
+    filled = f' value="{esc(value)}"' if value else ""
+    return (f'<form class="ix-form" method="get" action="/diseases/search" role="search">'
+            f'<label for="ix-q" class="fine muted">{S_LABEL}</label>'
+            f'<div class="search-box">{SEARCH_GLYPH}'
+            f'<input id="ix-q" name="q" type="search" maxlength="{QUERY_LONGEST}"{filled}>'
+            f'<button class="btn" type="submit">{S_BUTTON}</button></div></form>')
+
+
+def grid(index: Index, current: Optional[str] = None) -> str:
+    cells = []
+    for key in index.keys:
+        now = ' aria-current="page"' if key == current else ""
+        cells.append(f'<li><a href="{letter_path(key)}"{now}><b>{shown_key(key)}</b>'
+                     f'<small>{num(len(index.groups[key]))}</small></a></li>')
+    return f'<nav aria-label="Letters"><ol class="ix-grid">{"".join(cells)}</ol></nav>'
+
+
+def _rows(rows: Sequence[dict], plain: bool = False) -> str:
+    items = "".join(f'<li><a href="/disease/{esc(r["slug"])}">{esc(r["name"])}</a></li>' for r in rows)
+    return f'<ul class="ix-list{" plain" if plain else ""}">{items}</ul>'
+
+
+def landing_title_and_description(index: Index) -> Tuple[str, str]:
+    return f"{X15} | {BRAND}", X16.format(n=num(len(index)))
+
+
+def landing(index: Index, fingerprint: str = "", paper_url: str = "") -> str:
+    """/diseases: the letter grid (DW3 section 3 A)."""
+    main = (f'<section class="results"><div id="found">'
+            f'{_crumbs((X1, None))}{_kind()}<h1>{X1}</h1>'
+            f'{search_form()}'
+            f'<p class="ix-def">{esc(X2)}</p>'
+            f'<p class="ix-scope">{X4.format(n=num(len(index)))} {X5}</p>'
+            f'<p class="ix-label" id="pick">{X6}</p><div id="list" tabindex="-1">{grid(index)}</div>'
+            f'<p class="ix-search"><a href="/">{X7}</a></p>'
+            f'</div></section>')
+    title, description = landing_title_and_description(index)
+    return _page(title, description, f"{SITE}/diseases", "index", main, fingerprint, paper_url, index.release)
+
+
+def letter_title_and_description(index: Index, key: str) -> Tuple[str, str]:
+    rows = index.groups[key]
+    first, last = rows[0]["name"], rows[-1]["name"]
+    if key == DIGITS:
+        title = X17_DIGITS
+        words = (X18_DIGITS_ONE if len(rows) == 1 else X18_DIGITS).format(n=num(len(rows)), first=first, last=last)
+    else:
+        title = X17.format(letter=key)
+        words = (X18_ONE if len(rows) == 1 else X18).format(n=num(len(rows)), letter=key, first=first, last=last)
+    return f"{title} | {BRAND}", words
+
+
+def _count_line(key: str, n: int) -> str:
+    if key == DIGITS:
+        return X9_DIGITS_ONE if n == 1 else X9_DIGITS.format(n=num(n))
+    return X9_ONE.format(letter=key) if n == 1 else X9_MANY.format(n=num(n), letter=key)
+
+
+def split(rows: Sequence[dict]) -> "collections.OrderedDict[str, List[dict]]":
+    parts: "collections.OrderedDict[str, List[dict]]" = collections.OrderedDict()
+    for row in rows:
+        parts.setdefault(two_letter_key(row["name"]), []).append(row)
+    return parts
+
+
+def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = "") -> str:
+    """/diseases/<letter> (DW3 section 3 A)."""
+    rows = index.groups[key]
+    h1 = X8.format(letter=shown_key(key))
+    body = (f'{_crumbs((W104, "/diseases"), (h1, None))}{_kind()}<h1 id="top">{esc(h1)}</h1>'
+            f'{search_form()}<p class="ix-scope">{_count_line(key, len(rows))}</p>')
+    if len(rows) > SPLIT_OVER:
+        parts = split(rows)
+        chips = "".join(f'<li><a href="#{_section_id(k)}">{esc(k)}<small>{num(len(v))}</small></a></li>'
+                        for k, v in parts.items())
+        body += f'<p class="ix-label">{X10}</p><nav aria-label="{X10}"><ol class="ix-jump">{chips}</ol></nav>'
+        body += '<div id="list" tabindex="-1">'
+        for k, v in parts.items():
+            body += (f'<section class="ix-sec" id="{_section_id(k)}"><div class="ix-head"><h2>{esc(k)}'
+                     f'<span>{num(len(v))}</span></h2><a href="#top">↑ {X11}</a></div>{_rows(v)}</section>')
+    else:
+        body += '<div id="list" tabindex="-1">' + _rows(rows, plain=True)
+    body += "</div>"
+    at = index.keys.index(key)
+    before = (f'<a href="{letter_path(index.keys[at - 1])}">← {shown_key(index.keys[at - 1])}</a>'
+              if at else "<span></span>")
+    after = (f'<a href="{letter_path(index.keys[at + 1])}">{shown_key(index.keys[at + 1])} →</a>'
+             if at + 1 < len(index.keys) else "<span></span>")
+    body += f'<div class="ix-step">{before}{after}</div><p class="ix-label">{X12}</p>{grid(index, current=key)}'
+    main = f'<section class="results"><div id="found">{body}</div></section>'
+    title, description = letter_title_and_description(index, key)
+    return _page(title, description, f"{SITE}{letter_path(key)}", "index", main, fingerprint, paper_url,
+                 index.release)
+
+
+def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str = "") -> str:
+    """/diseases/search?q=...: noindex, never in the sitemap."""
+    query = (query or "").strip()[:QUERY_LONGEST]
+    found = index.search(query)
+    body = f'{_crumbs((W104, "/diseases"), (S_H1, None))}{_kind()}<h1>{S_H1}</h1>{search_form(query)}'
+    if query:
+        body += f'<h2 class="ix-label">{esc(S_FOUND.format(q=query))}</h2>'
+    if found:
+        count = S_COUNT_ONE if len(found) == 1 else S_COUNT_MANY.format(n=num(len(found)))
+        if len(found) >= MOST_RESULTS:
+            count = S_COUNT_CAPPED.format(n=MOST_RESULTS)
+        items = []
+        for row, via in found:
+            also = f'<span class="ix-also">{esc(S_ALSO.format(name=via))}</span>' if via else ""
+            items.append(f'<li><a class="ix-hit" href="/disease/{esc(row["slug"])}"><span>{esc(row["name"])}</span>'
+                         f'{also}</a></li>')
+        body += (f'<p class="ix-scope" role="status">{count}</p>'
+                 f'<div id="list" tabindex="-1"><ul class="ix-list plain">{"".join(items)}</ul></div>')
+    elif query:
+        body += f'<p class="ix-none" role="status">{S_NONE}</p><div id="list" tabindex="-1"></div>'
+    else:
+        body += '<div id="list" tabindex="-1"></div>'
+    body += f'<p class="ix-search"><a href="/diseases">{S_BACK}</a></p>'
+    main = f'<section class="results"><div id="found">{body}</div></section>'
+    return _page(f"{S_TITLE} | {BRAND}", None, None, "noindex", main, fingerprint, paper_url, index.release)
+
+
+# ------------------------------------------------------------------ the build
+
+def rows_for_file(rows: Sequence[Tuple[str, str, str, Sequence[str]]]) -> List[dict]:
+    """(id, slug, name, also called) -> the file's rows: the name as the page
+    shows it (first letter a capital), in natural order."""
+    out = []
+    for _id, slug, name, also in rows:
+        out.append({"slug": slug, "name": disease_page.capital(name), "also_called": list(also)})
+    return Index(out).rows
