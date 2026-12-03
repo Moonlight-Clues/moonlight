@@ -48,9 +48,12 @@ class FakeSite:
         if code != 200:
             return code, "{}"
         answer = (self.clues or {}).get(disease_id) or saved("clues_pah.json")
-        if disease_id in ("MONDO_0010383", "MONDO_0017148") and disease_id not in (self.clues or {}):
+        if disease_id == "MONDO_0017148" and disease_id not in (self.clues or {}):
             # as live: nothing on the main list, the medicines in the wider-group box
             answer = {**answer, "approved": [], "wider_group": [{"id": "CHEMBL1", "name": "x"}]}
+        if disease_id == "MONDO_0010383" and disease_id not in (self.clues or {}):
+            # as live after D2-E: no approved medicine at all (hereditary disease is too broad)
+            answer = {**answer, "approved": [], "wider_group": []}
         return 200, json.dumps(answer)
 
 
@@ -116,7 +119,7 @@ def test_both_empty_fails(site):
     assert not ok and "Approved empty" in lines[6]
 
 
-@pytest.mark.parametrize("disease_id,index", [(FRAGILE_X, 4), (HERITABLE_PAH, 5)])
+@pytest.mark.parametrize("disease_id,index", [(HERITABLE_PAH, 5)])
 def test_expected_shape_main_gets_a_row_fails(site, disease_id, index):
     site.clues = {disease_id: _with(wider_group=WIDER_ROW)}  # main list now has a row
     ok, lines = sl.smoke(BASE, pause=0)
@@ -124,12 +127,25 @@ def test_expected_shape_main_gets_a_row_fails(site, disease_id, index):
     assert "FAIL" in lines[index] and "expected main list empty" in lines[index]
 
 
-@pytest.mark.parametrize("disease_id,index", [(FRAGILE_X, 4), (HERITABLE_PAH, 5)])
+@pytest.mark.parametrize("disease_id,index", [(HERITABLE_PAH, 5)])
 def test_expected_shape_wider_group_emptied_fails(site, disease_id, index):
     site.clues = {disease_id: _with(approved=[], wider_group=[])}
     ok, lines = sl.smoke(BASE, pause=0)
     assert not ok
     assert "FAIL" in lines[index] and "wider-group box empty" in lines[index]
+
+
+@pytest.mark.parametrize("changes", [{"wider_group": WIDER_ROW}, {"approved": saved("clues_pah.json")["approved"]}])
+def test_fragile_x_expects_no_approved_medicine(site, changes):
+    site.clues = {FRAGILE_X: _with(**{"approved": [], "wider_group": [], **changes})}
+    ok, lines = sl.smoke(BASE, pause=0)
+    assert not ok
+    assert "FAIL" in lines[4] and "expected Approved empty" in lines[4]
+
+
+def test_fragile_x_with_no_approved_medicine_passes(site):
+    ok, lines = sl.smoke(BASE, pause=0)
+    assert ok and "ok" in lines[4] and "Approved 0 (wider group 0)" in lines[4]
 
 
 def test_expected_shape_does_not_apply_to_other_diseases(site):

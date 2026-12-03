@@ -347,7 +347,7 @@ def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
     _, page = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
     assert "<title>Heritable pulmonary arterial hypertension: medicines in trials | Moonlight</title>" in page
     assert _meta(page, "description") == (
-        "No medicine is listed as approved for this exact name in Open Targets. 14 approved for a wider "
+        "No medicine is listed as approved for this exact name in Open Targets. 13 approved for a wider "
         "group, 1 in trials. Not medical advice.")
 
 
@@ -415,7 +415,7 @@ def test_the_fact_tiles_use_the_main_list(site):
     assert tiles.endswith("proteins linked to it")
     _, hpah = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
     assert text_of(element(hpah, "tiles")).startswith(
-        "0 medicines approved for it 14 approved for a wider group 1 medicine in trials for it")
+        "0 medicines approved for it 13 approved for a wider group 1 medicine in trials for it")
 
 
 def test_proteins_most_linked_show_no_points(site, built):

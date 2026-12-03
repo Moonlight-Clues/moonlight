@@ -4,5 +4,6 @@
   {"disease_id": "MONDO_0005275", "name": "lung disorder", "date": "2026-11-25", "reason": "Too broad: on the COPD page it brings surfactants for premature babies (Q9, Kashish's decision of 25 Nov)."},
   {"disease_id": "MONDO_0005560", "name": "brain disorder", "date": "2026-11-25", "reason": "Too broad: on the MS, epilepsy and migraine pages it brings contrast agents (Q9, Kashish's decision of 25 Nov)."},
   {"disease_id": "MONDO_0005267", "name": "heart disorder", "date": "2026-11-25", "reason": "Too broad: on the heart failure page its cards mislead (Q9, Kashish's decision of 25 Nov)."},
-  {"disease_id": "MONDO_0005087", "name": "respiratory system disorder", "date": "2026-11-25", "reason": "Too broad: on the cystic fibrosis page its cards mislead (Q9, Kashish's decision of 25 Nov)."}
+  {"disease_id": "MONDO_0005087", "name": "respiratory system disorder", "date": "2026-11-25", "reason": "Too broad: on the cystic fibrosis page its cards mislead (Q9, Kashish's decision of 25 Nov)."},
+  {"disease_id": "MONDO_0003847", "name": "hereditary disease", "date": "2026-12-03", "reason": "Too broad: nearly every genetic disease sits inside it, so on the fragile X and heritable PAH pages its card (asfotase alfa) says nothing about the disease (D2-E, Kashish's decision 4 A of 3 Dec)."}
 ]

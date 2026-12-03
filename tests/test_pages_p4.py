@@ -326,14 +326,14 @@ def test_each_row_equals_api_clues_from_the_copy(proof_result, disease_id):
 
 def test_the_pinned_numbers_of_the_ticket_diseases(proof_result):
     # Read from the live page and D-1 (3 Dec): PAH 11 main / Approved (12) / 79 in
-    # trials; RA 51 / 310; C3G 2 / 7; heritable PAH 0 main, 14 wider, 1 in trials.
+    # trials; RA 51 / 310; C3G 2 / 7; heritable PAH 0 main, 13 wider (14 before D2-E), 1 in trials.
     pah, ra, c3g, hpah = (proof_result[i] for i in (PAH, RA, C3G, HPAH))
     assert (pah["approved_rows"], pah["approved_main"], pah["approved_red_main"], pah["approved_no_regulator"],
             pah["approved_narrower"], pah["approved_wider"], pah["approved_tab"], pah["trials_tab"]) == \
         (13, 11, 1, 1, 0, 1, 12, 79)
     assert (ra["approved_main"], ra["trials_tab"]) == (51, 310)
     assert (c3g["approved_main"], c3g["trials_tab"]) == (2, 7)
-    assert (hpah["approved_main"], hpah["approved_wider"], hpah["trials_tab"]) == (0, 14, 1)
+    assert (hpah["approved_main"], hpah["approved_wider"], hpah["trials_tab"]) == (0, 13, 1)
     assert all(proof_result[i]["level"] == "listed" for i in TICKET_DISEASES)
     assert proof_result[FRAGILE_X]["approved_main"] == 0 and proof_result[FRAGILE_X]["trials_tab"] >= 1
 
