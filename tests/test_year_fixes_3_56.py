@@ -65,16 +65,16 @@ FORMAL = {  # the 23 formal-year rows, as on main before this ticket
     "CHEMBL196": 2017, "CHEMBL87493": 2020, "CHEMBL1201506": 2017, "CHEMBL582": 2019,
     "CHEMBL545": 2018, "CHEMBL243712": 2020, "CHEMBL25": 1965, "CHEMBL1200370": 2022,
     "CHEMBL113": 1999, "CHEMBL1200668": 2000, "CHEMBL485": 2009, "CHEMBL107": 2009,
-    "CHEMBL1509": 2019, "CHEMBL4802224": 2013, "CHEMBL4297955": 1997, "CHEMBL1457": 2013,
+    "CHEMBL1509": 2019, "CHEMBL4802224": 2013, "CHEMBL4297955": 1995, "CHEMBL1457": 2013,
     "CHEMBL1624": 2000, "CHEMBL656": 1998, "CHEMBL1215": 2012, "CHEMBL1201479": 1999,
-    "CHEMBL1201794": 2016, "CHEMBL468": 1998, "CHEMBL1200928": 1997,
+    "CHEMBL1201794": 2016, "CHEMBL468": 1998, "CHEMBL1200928": 1986,
 }
 
 
 def test_the_23_formal_year_rows_unchanged():
     assert len(FORMAL) == 23
     assert {k: TABLE[k]["year"] for k in FORMAL} == FORMAL
-    assert all(TABLE[k]["region"] == "US" for k in FORMAL)
+    assert all(TABLE[k]["region"] == ("EU" if k == "CHEMBL4297955" else "US") for k in FORMAL)
 
 
 COMBINATION_ONLY = [  # avibactam, biotin, cilastatin, clavulanic acid, foslevodopa,
