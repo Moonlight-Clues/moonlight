@@ -6,9 +6,10 @@
 2. For each of 12 diseases, /api/clues must answer 200 with the Approved tab
    and the In trials tab both filled. Approved counts as filled when its main
    list OR its wider-group box ("wider_group") has at least one row; In trials
-   must be non-empty. Two diseases have a fixed expected shape (EXPECTED_WIDER_ONLY):
-   main list empty and wider-group box non-empty, so a change either way shows
-   up as a failure. The line printed for each
+   must be non-empty. Two diseases have a fixed expected shape: heritable PAH
+   (EXPECTED_WIDER_ONLY) has its main list empty and its wider-group box non-empty;
+   fragile X (EXPECTED_NO_APPROVED) has both empty (D2-E). A change either way
+   shows up as a failure. The line printed for each
    disease shows the release, the trials panel counts (recruiting, by
    invitation, countries) and the time taken.
 
@@ -51,7 +52,10 @@ DISEASES: Sequence[Tuple[str, str]] = (
 
 
 # Ticket G5 fix. Their approved medicines are all in the folded wider-group box.
-EXPECTED_WIDER_ONLY = frozenset({"MONDO_0010383", "MONDO_0017148"})  # fragile X, heritable PAH
+EXPECTED_WIDER_ONLY = frozenset({"MONDO_0017148"})  # heritable PAH
+# Ticket D2-E (decision 4 A): "hereditary disease" is a too-broad group, so fragile X
+# has no approved medicine on its page at all. Its page is listed for its trials.
+EXPECTED_NO_APPROVED = frozenset({"MONDO_0010383"})  # fragile X
 
 
 class Line(NamedTuple):
@@ -122,7 +126,10 @@ def check_disease(base: str, label: str, disease_id: str) -> Line:
     main_rows = len(approved) if isinstance(approved, list) else 0
     wider_rows = len(wider) if isinstance(wider, list) else 0
     problems = []
-    if not main_rows and not wider_rows:
+    if disease_id in EXPECTED_NO_APPROVED:
+        if main_rows or wider_rows:
+            problems.append("expected Approved empty, it has %d (wider group %d)" % (main_rows, wider_rows))
+    elif not main_rows and not wider_rows:
         problems.append("Approved empty")
     if disease_id in EXPECTED_WIDER_ONLY:
         if main_rows:
