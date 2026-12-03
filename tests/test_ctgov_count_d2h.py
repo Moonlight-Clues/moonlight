@@ -16,7 +16,9 @@ BROWSER = r"""
 "use strict";
 const fs = require("fs");
 const { chromium } = require("playwright");
-const PAGE = fs.readFileSync(process.argv[1], "utf-8");
+const FONT = process.argv[3];  // "" keeps the page's own font; a name forces that family on the tabs
+const PAGE = fs.readFileSync(process.argv[1], "utf-8").replace("</head>",
+  FONT ? "<style>.tab,.tab *{font-family:'" + FONT + "' !important}</style></head>" : "</head>");
 const ANSWER = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
 const SITE = "http://moonlight.test";
 (async () => {
@@ -77,22 +79,32 @@ def seen(tmp_path_factory):
     }
     path = tmp_path_factory.mktemp("d2h") / "answer.json"
     path.write_text(json.dumps(answer), encoding="utf-8")
-    run = subprocess.run([node, "-e", BROWSER, str(ROOT / "web" / "index.html"), str(path)],
-                         capture_output=True, text=True, timeout=120, cwd=str(ROOT))
-    assert run.returncode == 0, run.stderr[-3000:]
-    return json.loads(run.stdout)
+    seen = {}
+    # The machine that runs the tests may have a narrower system font than a visitor's phone or CI's
+    # runner, so the tabs are also measured in DejaVu Sans, one of the widest common sans fonts.
+    for font in ("", "DejaVu Sans"):
+        run = subprocess.run([node, "-e", BROWSER, str(ROOT / "web" / "index.html"), str(path), font],
+                             capture_output=True, text=True, timeout=120, cwd=str(ROOT))
+        assert run.returncode == 0, run.stderr[-3000:]
+        for width, result in json.loads(run.stdout).items():
+            seen[(width, font)] = result
+    return seen
+
+
+WIDTHS = [(w, f) for w in ("360", "390") for f in ("", "DejaVu Sans")]
 
 
 @pytest.mark.parametrize("width", ["360", "390"])
 def test_the_box_counts_medicines_first_and_trials_second(seen, width):
-    summary = seen[width]["summary"]
+    summary = seen[(width, "")]["summary"]
     assert "(300 medicines, 420 trials)" in summary
-    assert seen[width]["shifted"] is False
+    assert seen[(width, "")]["shifted"] is False
 
 
-@pytest.mark.parametrize("width", ["360", "390"])
-def test_the_tab_labels_stay_on_one_line(seen, width):
-    for tab in seen[width]["tabs"]:
+@pytest.mark.parametrize("width,font", WIDTHS)
+def test_the_tab_labels_stay_on_one_line(seen, width, font):
+    assert seen[(width, font)]["shifted"] is False
+    for tab in seen[(width, font)]["tabs"]:
         assert tab["rows"] == 1, tab
         assert tab["over"] is False, tab
 
