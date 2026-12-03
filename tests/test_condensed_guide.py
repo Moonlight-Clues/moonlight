@@ -50,16 +50,15 @@ TILES = [
 CARD_EXPLANATION = "Doxapram grabs a protein called KCNK3 and turns it down, like a volume knob."
 KEY = [
     ("A", "Medicine and its forms"),
-    ("B", "Trial and approval records in the database"),  # ticket 3.9
-    ("C", "The path, in three steps"),
-    ("D", "Up, down or unknown"),
-    ("E", "How strong the link is (New clues only)"),  # ticket 3.69, row 5.9
-    # Ticket 3.9: Kashish's signed words of 25 Nov. B is new words; F, G and J are new
-    # parts of the card; the catch and the source move to H and I.
-    ("F", "What the protein does"),
-    ("G", "Why the gene is linked"),
-    ("H", "The catch, on every clue"),
-    ("I", "Where the fact comes from"),
+    ("B", "The path, in three steps"),
+    ("C", "Up, down or unknown"),
+    ("D", "How strong the link is (New clues only)"),  # ticket 3.69, row 5.9
+    ("E", "What the protein does"),
+    ("F", "Why the gene is linked"),
+    ("G", "The catch, on every clue"),
+    ("H", "Where the fact comes from"),
+    # Ticket D2-D (decision 7): the record count moved to the card's foot, so it is the last gold letter but one.
+    ("I", "Trial and approval records in the database"),
     ("J", "Tell us if something is wrong"),
 ]
 CAN = [
@@ -237,7 +236,7 @@ def test_the_example_card_has_no_explanation(guide):
 def test_the_example_cards_fixed_ending_is_word_for_word(guide):
     card = part(guide, '<article class="card">', "</article>")
     ending = card[card.index('<div class="ending">'):card.index('<div class="card-foot">')]
-    assert plain(ending) == "H " + ENDING  # ticket 3.9: the catch is letter H now, was G
+    assert plain(ending) == "G " + ENDING  # ticket D2-D: the catch is letter G now, was H
 
 
 # Ticket 3.8, commit B: seven chips now. This test used to be

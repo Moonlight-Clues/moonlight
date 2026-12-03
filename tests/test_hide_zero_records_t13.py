@@ -69,7 +69,7 @@ def test_only_the_in_trials_list_is_told_to_hide_the_count():
     assert 'slot(el, "reports").hidden' not in approved
     assert 'slot(el, "reports").hidden' not in clues
     # The other tabs still write the count, one record or many.
-    assert '(clue.reports === 1 ? " record" : " records")' in PAGE
+    assert 'clue.reports === 1 ? "1 record in the database" : clue.reports + " records in the database"' in PAGE
 
 
 # ---- the page, in a real browser, at 390 px ----
@@ -159,8 +159,8 @@ def test_example_udenafil_on_in_trials_does_not_show_0_records(seen):
 def test_example_sotatercept_on_approved_still_shows_17_records(seen):
     sotatercept = card_named(seen["approved"], "Sotatercept")
     assert sotatercept["reportsShown"] is True
-    assert sotatercept["reportsText"] == "17 records"
-    assert "17 records" in sotatercept["words"]
+    assert sotatercept["reportsText"] == "17 records in the database"
+    assert "17 records in the database" in sotatercept["words"]
 
 
 def test_a_new_clue_still_shows_its_record_count(seen, pah):
@@ -168,7 +168,7 @@ def test_a_new_clue_still_shows_its_record_count(seen, pah):
     boxed = set(pah.get("opposite_way_box") or [])
     sent = next(card for card in pah["new_clues"] if card["id"] not in boxed)
     card = card_named(seen["clues"], sent["medicine"])
-    words = "1 record" if sent["reports"] == 1 else f"{sent['reports']} records"
+    words = "1 record in the database" if sent["reports"] == 1 else f"{sent['reports']} records in the database"
     assert card["reportsShown"] is True
     assert card["reportsText"] == words
     assert words in card["words"]

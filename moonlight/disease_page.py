@@ -100,9 +100,12 @@ NO_STUDY = "No study of this disease was found for this medicine."
 NO_PATH = ("This medicine does not act on one of the 25 proteins most linked to this disease, so no path is "
            "shown.")
 MACHINE = " are pieces of one machine, counted once."
-LEFT_OUT_TITLE = "Left-out counts"
+W212 = "Medicines left out of this page"  # Kashish, decision 6 A, 3 Dec
+LEFT_OUT_TITLE = W212
 LEFT_OUT_WORDS = "Counts only. No medicine names are displayed here."
-NOT_APPROVED_ANYWHERE, UNCLEAR_LINK = "Not approved anywhere", "Unclear link"
+W213 = "No test in people yet for this disease"
+W214_ONE, W214 = "1 record in the database", "{n} records in the database"
+NOT_APPROVED_ANYWHERE, UNCLEAR_LINK = "Not approved anywhere", W213
 NEW_SEARCH = "New search"
 CARD_HELP = "How to read a card"
 PRINT = "Print this page"
@@ -568,14 +571,18 @@ def _only_the_name(card: dict) -> bool:
     return len(forms) == 1 and str(forms[0]).strip().casefold() == str(name).strip().casefold()
 
 
-def _top(card: dict, first_year: str = "", reports: bool = True, forms: bool = True) -> str:
+def _top(card: dict, first_year: str = "", forms: bool = True) -> str:
     forms_line = f'<p class="forms" data-slot="forms">Forms: {esc(", ".join(card.get("forms") or []))}</p>' \
         if forms and card.get("forms") and not _only_the_name(card) else ""
-    count = card.get("reports")
-    corner = (f'<span class="reports" data-slot="reports">{esc(count)} {"record" if count == 1 else "records"}</span>'
-              if reports else "")
     return (f'<div class="card-top"><div class="card-title"><div>{_name(card)}{forms_line}{first_year}</div></div>'
-            f'{corner}</div>')
+            f'</div>')
+
+
+def _records(card: dict) -> str:
+    """Ticket D2-D: the record count (W214) sits in the card's foot, next to "Source record"."""
+    count = card.get("reports")
+    words = W214_ONE if count == 1 else W214.format(n=esc(count))
+    return f'<span class="reports" data-slot="reports">{words}</span>'
 
 
 def _source(card: dict, rows: list) -> str:
@@ -605,6 +612,7 @@ def approved_card(card: dict, disease_name: str, with_year: bool = False) -> str
                 f'<p class="machine-note no-path" data-part="no-path">{NO_PATH}</p>')
     foot = _source(card, []) or ("" if card.get("source") else f'<span class="fine muted" data-part="no-source">'
                                                                   f'{NO_SOURCE}</span>')
+    foot += _records(card)
     symbols = ",".join(p.get("symbol", "") for p in card["proteins"])
     return (f'<article class="card" data-slot="card" data-proteins="{esc(symbols)}">'
             f'{_top(card, _first_year_line(card) if with_year else "")}{_ctgov_note(card)}{lines}{body}'
@@ -624,7 +632,7 @@ def studied_card(card: dict, disease_name: str) -> str:
     if card.get("trial_phase") and not rows:
         foot += f'<span class="phase" data-slot="phase">{esc(card["trial_phase"])}</span>'
     symbols = ",".join(p.get("symbol", "") for p in card["proteins"])
-    return (f'<article class="card" data-slot="card" data-proteins="{esc(symbols)}">{_top(card, reports=False)}'
+    return (f'<article class="card" data-slot="card" data-proteins="{esc(symbols)}">{_top(card)}'
             f'{_studies_holder(card, no_study)}{_ctgov_note(card)}{_path(card, disease_name)}'
             f'<div class="protein-list" data-part="proteins">{proteins}</div><div data-part="machines">{machines}'
             f'</div><div class="card-foot">{foot}</div></article>')
@@ -639,7 +647,7 @@ def trial_box_card(card: dict, hidden: bool = False) -> str:
     no_study = not card.get("source")
     foot = _source(card, rows) + (f'<span class="fine muted" data-part="no-study">{NO_STUDY}</span>'
                                   if no_study else "") + foot
-    return (f'<article class="card" data-slot="card"{_hidden(hidden)}>{_top(card, reports=False)}'
+    return (f'<article class="card" data-slot="card"{_hidden(hidden)}>{_top(card)}'
             f'{_studies_holder(card, no_study)}{_ctgov_note(card)}<div class="card-foot">{foot}</div></article>')
 
 

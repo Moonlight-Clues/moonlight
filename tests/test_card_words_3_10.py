@@ -313,14 +313,14 @@ def test_the_old_phrases_are_gone(old):
 # ---- PART C: records ----
 
 def test_the_count_says_records():
-    assert '(clue.reports === 1 ? " record" : " records")' in PAGE
+    assert 'clue.reports === 1 ? "1 record in the database" : clue.reports + " records in the database"' in PAGE
     assert '" report" : " reports"' not in PAGE
 
 
 def test_the_how_to_card_says_8_records():
     guide = PAGE[PAGE.index('id="guide-card"'):]
     guide = guide[:guide.index("</article>")]
-    assert '<span class="reports">8 records <span class="k" aria-label="B">B</span></span>' in guide
+    assert '<span class="reports">8 records in the database <span class="k" aria-label="I">I</span></span>' in guide
     assert "8 reports" not in guide
 
 
@@ -507,7 +507,7 @@ def test_the_printed_register_shows_a_black_outlined_pill(seen, name):
 
 def test_the_counts_say_records_on_screen(seen):
     counts = [card["reports"] for card in seen["alzheimer"]["cards"] if card["reports"]]
-    assert counts and all(re.fullmatch(r"1 record|\d+ records", words) for words in counts)
+    assert counts and all(re.fullmatch(r"1 record in the database|\d+ records in the database", words) for words in counts)
     assert not any("report" in words for words in counts)
 
 

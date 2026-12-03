@@ -1368,7 +1368,7 @@ def test_53_left_out_shows_two_numbers_on_the_page(client):
     left_out = page[page.index('data-slot="left-out"'):]
     left_out = left_out[:left_out.index("</section>")]
     assert left_out.count('class="count"') == 2
-    assert "Not approved anywhere" in left_out and "Unclear link" in left_out
+    assert "Not approved anywhere" in left_out and "No test in people yet for this disease" in left_out
     assert "Already approved for this disease" not in left_out
 
 
@@ -1622,8 +1622,8 @@ def test_54_the_guides_key_is_chips_and_the_four_wrong_sentences_stay_out(client
     guide = guide_of(client.get("/").text)
     key = guide[guide.index('<ul class="key"'):]
     key = key[:key.index("</ul>")]
-    for letter, words in (("C", "The path, in three steps"), ("D", "Up, down or unknown"),
-                          ("H", "The catch, on every clue")):  # ticket 3.9: was G
+    for letter, words in (("B", "The path, in three steps"), ("C", "Up, down or unknown"),
+                          ("G", "The catch, on every clue")):  # ticket D2-D: re-lettered, the count is I
         assert '>%s</span><span>%s</span>' % (letter, words) in key, letter
     # Ticket 3.8, commit B: the sample card has no explanation, so no chip F.
     # Ticket 3.9: F is back, for the protein sentence, never for an explanation.

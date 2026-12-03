@@ -51,7 +51,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 FONT_FILE = ROOT / "web" / "fonts" / "space-grotesk-latin-wght-normal.woff2"
 LONG_NAME = "Dexbrompheniramine"
-TOO_LONG = "Dexbrompheniraminezolimabine"  # made up: too wide even at 85%
+TOO_LONG = "Dexbrompheniraminezolimabine"  # made up: too wide even at 85% while the record count sat beside the name
+# Ticket D2-D (decision 7): the count moved to the card's foot, so the name has the whole row and
+# TOO_LONG now fits on one line. This longer made-up name is the one that still wraps.
+STILL_TOO_LONG = "Dexbrompheniraminezolimabinetartrate"
 FLOOR = 0.85
 RA = "MONDO_0008383"
 FONTS = ["normal", "dejavu", "site"]
@@ -84,6 +87,7 @@ const ANSWERS = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
 const FONT = process.argv[3];  // a woff2 path, or "" for no site font
 const SHOTS = process.argv[4];
 const LONG = process.argv[5];
+const WIDTH = Number(process.argv[6] || 390);  // phone width in px
 const SITE = "http://moonlight.test";
 
 function measure() {
@@ -150,7 +154,7 @@ function measure() {
 }
 
 async function oneSearch(browser, name, answer) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: 844 }, deviceScaleFactor: 2 });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", problem => errors.push(String(problem)));
@@ -208,6 +212,8 @@ def answers():
         if place != "being_studied":  # that list's cards are wider: the made-up name fits there at 88%
             long_name[place][1]["medicine"] = TOO_LONG
             long_name[place][1]["forms"] = [TOO_LONG]
+            long_name[place][2]["medicine"] = STILL_TOO_LONG
+            long_name[place][2]["forms"] = [STILL_TOO_LONG]
     return {"ra": ra, "long": long_name}
 
 
@@ -219,14 +225,12 @@ def has_dejavu():
     return "DejaVu Sans" in run.stdout
 
 
-@pytest.fixture(scope="module", params=FONTS)
-def seen(request, answers, tmp_path_factory):
-    font = request.param
+def run_browser(font, width, answers, tmp_path_factory):
     node = shutil.which("node")
     if not node or subprocess.run(
             [node, "-e", "require('playwright')"], capture_output=True).returncode:
         pytest.skip("needs node with playwright to open a real browser")
-    folder = tmp_path_factory.mktemp("long_names_" + font)
+    folder = tmp_path_factory.mktemp(f"long_names_{font}_{width}")
     env = dict(os.environ)
     if font == "dejavu":
         if not has_dejavu():
@@ -236,13 +240,13 @@ def seen(request, answers, tmp_path_factory):
         env["FONTCONFIG_FILE"] = str(conf)
     answers_file = folder / "answers.json"
     answers_file.write_text(json.dumps(answers), encoding="utf-8")
-    shots = os.environ.get("MOONLIGHT_SHOTS", "")  # a folder, to keep the 390 px picture
+    shots = os.environ.get("MOONLIGHT_SHOTS", "") if width == 390 else ""  # a folder, to keep the 390 px picture
     if shots:
         shots = str(pathlib.Path(shots) / font)
         pathlib.Path(shots).mkdir(parents=True, exist_ok=True)
     run = subprocess.run(
         [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file),
-         str(FONT_FILE) if font == "site" else "", shots, LONG_NAME],
+         str(FONT_FILE) if font == "site" else "", shots, LONG_NAME, str(width)],
         capture_output=True, text=True, timeout=300, cwd=str(ROOT), env=env)
     assert run.returncode == 0, run.stderr[-3000:]
     out = json.loads(run.stdout)
@@ -250,6 +254,16 @@ def seen(request, answers, tmp_path_factory):
         assert out[name]["errors"] == [], name
         assert out[name]["siteFontLoaded"] == (font == "site"), name
     return font, out
+
+
+@pytest.fixture(scope="module", params=FONTS)
+def seen(request, answers, tmp_path_factory):
+    return run_browser(request.param, 390, answers, tmp_path_factory)
+
+
+@pytest.fixture(scope="module", params=FONTS)
+def seen_360(request, answers, tmp_path_factory):
+    return run_browser(request.param, 360, answers, tmp_path_factory)
 
 
 def broken_without_hyphen(title):
@@ -292,9 +306,44 @@ def test_browser_dexbrompheniramine_on_new_clues_and_in_trials_follows_kashish_r
     assert [t["tab"] for t in cards if len(t["lines"]) > 1] in ([], ["tab-clues"]), font
 
 
-def test_browser_a_made_up_name_too_long_at_85_percent_stays_at_85_percent_and_wraps_to_two_lines(seen):
+def test_browser_a_made_up_name_that_used_to_wrap_on_new_clues_now_fits_on_one_line(seen):
+    """Ticket D2-D: with the record count in the card's foot, a New clues name has the whole row.
+    This test used to be ..._too_long_at_85_percent_stays_at_85_percent_and_wraps_to_two_lines.
+    Card names are set in Space Grotesk, which the site ships: in that font ("site") the name fits on
+    one line. In a system font (the font did not load; widths differ by device) one line cannot be
+    promised, so that case is pinned by the test below. In Trials the cards never had the count beside
+    the name, so there the name still wraps."""
     font, out = seen
-    cards = [t for t in out["long"]["titles"] if t["name"] == TOO_LONG]
+    clues = [t for t in out["long"]["titles"] if t["name"] == TOO_LONG and t["tab"] == "tab-clues"]
+    assert len(clues) == 1, (font, len(clues))
+    for title in clues:
+        assert title["size"] >= title["normalSize"] * FLOOR - 0.05, (font, title)
+        assert not title["spills"], (font, title)
+        if font == "site":
+            assert len(title["lines"]) == 1, (font, title)
+    others = [t for t in out["long"]["titles"] if t["name"] == TOO_LONG and t["tab"] != "tab-clues"]
+    assert len(others) == 2, (font, len(others))
+    for title in others:
+        assert abs(title["size"] - title["normalSize"] * FLOOR) < 0.05, (font, title)
+        assert len(title["lines"]) == 2, (font, title)
+        assert not title["spills"], (font, title)
+
+
+def test_browser_in_any_font_the_name_is_never_cut_off_wraps_to_at_most_two_lines_at_360_px(seen_360):
+    """Ticket D2-D (decision 7, option C): what can be promised whatever the device's font is."""
+    font, out = seen_360
+    cards = [t for t in out["long"]["titles"] if t["name"] in (LONG_NAME, TOO_LONG)]
+    assert len(cards) >= 8, (font, len(cards))
+    for title in cards:
+        assert not title["spills"], (font, title)
+        assert len(title["lines"]) <= 2, (font, title)
+        assert follows_kashish_rule(title), (font, title)
+
+
+def test_browser_a_longer_made_up_name_stays_at_85_percent_and_wraps_to_two_lines(seen):
+    """The hyphen rule stays tested: a name too wide even at 85% keeps 85% and wraps to two lines."""
+    font, out = seen
+    cards = [t for t in out["long"]["titles"] if t["name"] == STILL_TOO_LONG]
     assert len(cards) == 3, (font, len(cards))
     for title in cards:
         assert abs(title["size"] - title["normalSize"] * FLOOR) < 0.05, (font, title)
