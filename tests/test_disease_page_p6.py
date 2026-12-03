@@ -275,7 +275,10 @@ def test_the_server_html_holds_no_clue_no_clue_count_and_no_points(site):
         for name in clue_names:  # not anywhere, scripts and templates included
             assert html_lib.escape(name) not in page and name not in page, name
         # The clue tab has an empty number; the browser writes it.
-        assert re.search(r'id="tab-clues"[^>]*>New clues <span class="tab-count" data-part="count"></span></a>', page)
+        # D2-B (decision 2 A, 3 Dec): the name sits in a name part with the star picture before it.
+        assert re.search(r'id="tab-clues"[^>]*><span class="tab-name"><svg class="star"[^>]*aria-hidden="true">'
+                         r'<path [^>]*></path></svg>New clues</span> <span class="tab-count" data-part="count"></span></a>',
+                         page)
         assert str(len(answer["new_clues"])) not in text_of(element(page, "tab-clues"))
         # No points: not one number of points anywhere, and no word "points" in what is read.
         assert not re.search(r"\d+\s*/\s*100 points", page)
