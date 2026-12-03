@@ -29,10 +29,10 @@ No medicine rule is written here. The answer is then cut down:
 Any other key in the answer stops the build, so a new key is never stored
 or dropped without someone deciding which it is.
 
-No live Open Targets call. The copy answers the three questions P3 gave it.
-The other three a page asks (the disease record, its parents and children,
-and medicines asked for by id for T7) are answered here from the same copy
-(its disease and drug tables). Any other question, and any real HTTP call,
+No live Open Targets call. The copy answers the three questions P3 gave it,
+and (ticket G17) medicines asked for by id for T7, exactly as the site does.
+The other two a page asks (the disease record, its parents and children) are
+answered here from the same copy (its disease table). Any other question, and any real HTTP call,
 stops the build.
 
 Numbers, worked out from the kept answer exactly as web/index.html counts its
@@ -497,7 +497,9 @@ LIVE_ASKED = (fetch.DISEASE_QUERY, fetch.FAMILY_QUERY)
 
 
 def _is_live_question(body: dict) -> bool:
-    return body["query"] in LIVE_ASKED or body["query"].startswith("query Drugs(")
+    # Ticket G17: a medicine asked for by id ("query Drugs(") is no longer one.
+    # On a copy page it is read from the copy, so asking live for it is a mix.
+    return body["query"] in LIVE_ASKED
 
 
 def api_from_copy(disease_id: str, live: Callable[[dict], dict]) -> dict:
