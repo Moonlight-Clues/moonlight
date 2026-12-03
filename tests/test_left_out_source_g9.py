@@ -6,10 +6,8 @@ The entries that stood in the file on 3 Dec are exempt. They are named, by
 medicine and disease, in fixtures/left_out_exempt_g9.json. That file is never
 added to: a new entry has to carry its source instead.
 
-Not in this ticket: moonlight/engine.py still reads a left-out entry as exactly
-medicine_id, disease_id and date (engine.LEFT_OUT_KEYS) and refuses a "source".
-It must learn to accept one before the first new entry is written. See the pull
-request.
+The engine accepts an optional "source" on a left-out entry
+(engine.LEFT_OUT_EXTRA_KEY); the last tests below check that.
 """
 
 import json
@@ -68,3 +66,38 @@ def test_the_rule_on_made_up_rows():
 @pytest.mark.parametrize("value", [None, "", "label", "ftp://x", "see DECISIONS.md", "https://", 5])
 def test_a_source_must_be_a_link_or_a_decisions_reference(value):
     assert not is_a_source(value)
+
+
+# ---- the engine reads a "source" (G9, decision 9) ----
+
+from unittest import mock  # noqa: E402
+
+from moonlight import engine  # noqa: E402
+
+NEW_ENTRY = {"medicine_id": "CHEMBL999", "disease_id": "MONDO_9", "date": "2026-12-04"}
+
+
+def read_with(entries):
+    with mock.patch.object(engine, "_read_left_out", return_value=entries):
+        return engine.left_out_by_hand()
+
+
+def test_a_new_entry_with_a_source_loads():
+    assert read_with([dict(NEW_ENTRY, source="https://example.org/label")]) == {("CHEMBL999", "MONDO_9")}
+    assert read_with([dict(NEW_ENTRY, source="DECISIONS.md 2026-12-03")]) == {("CHEMBL999", "MONDO_9")}
+
+
+def test_an_entry_with_a_source_and_a_correction_id_loads():
+    assert read_with([dict(NEW_ENTRY, id="C-999", source="https://example.org/x")]) == {("CHEMBL999", "MONDO_9")}
+
+
+def test_an_entry_without_a_source_still_loads_the_old_ones_need_this():
+    assert read_with([NEW_ENTRY]) == {("CHEMBL999", "MONDO_9")}
+
+
+@pytest.mark.parametrize("bad", [dict(NEW_ENTRY, source=""), dict(NEW_ENTRY, source=5),
+                                 dict(NEW_ENTRY, source="a label"), dict(NEW_ENTRY, reason="x"),
+                                 dict(NEW_ENTRY, source="https://e.org/x", reason="x")])
+def test_a_bad_source_or_any_other_extra_key_is_still_refused(bad):
+    with pytest.raises(ValueError):
+        read_with([bad])
