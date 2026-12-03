@@ -1,0 +1,672 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Pulmonary arterial hypertension associated with schistosomiasis | Moonlight</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Pulmonary arterial hypertension associated with schistosomiasis | Moonlight">
+
+
+<style>
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(../../web/fonts/space-grotesk-latin-wght-normal.woff2) format("woff2")}
+/* MOONLIGHT / LUNAR OBSERVATORY. Sidha's design. One file, mobile first. The only outside asset is the visit counter at the end of the page. */
+:root{
+  --cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--gold:#E9B45B;
+  /* Ticket G3. Darker teal for TEXT only (Shreshth, 3 Dec 2026). --teal stays for arrows, borders, backgrounds, the Send button and the navy guide band. */
+  --teal-text:#2F7778;
+  --paper:#FFFFFF;--mist:#E7F1EF;--slate:#EAEFF2;--line:#D5E0E2;
+  --muted:#566877;--neutral:#53606C;--neutral-bg:#EFF1F3;
+  --radius:14px;--space:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}button{cursor:pointer}a{color:var(--teal-text);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.wordmark,h1,h2,h3,.display{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.035em}
+.wrap{width:min(100% - 32px,1060px);margin-inline:auto}
+[hidden]{display:none!important}.hide{display:none!important}
+
+/* header and the pinned safety line */
+.site-header{background:var(--navy);color:#F5F0E8;padding:20px 0}
+.brandline{display:flex;align-items:center;gap:10px}
+.wordmark{font-size:clamp(27px,5.5vw,35px);line-height:1.12;font-weight:700;color:#F5F0E8}
+.brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}
+.tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
+.safety{position:sticky;top:0;z-index:10;background:#203448;color:white;border-bottom:1px solid #5F9E9B}
+.safety-inner{display:flex;align-items:flex-start;gap:10px;padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
+.safety svg{flex:none;margin-top:1px}
+
+/* type */
+.main{padding:28px 0 58px;min-height:60vh}
+.eyebrow{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:var(--teal-text)}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(29px,6vw,43px);line-height:1.15;margin:9px 0 10px;font-weight:650}
+h2{font-size:clamp(23px,4vw,29px);line-height:1.2;margin:0 0 11px}
+h3{font-size:22px;line-height:1.2;margin:0}
+small,.fine{font-size:12px}.muted{color:var(--muted)}
+.intro{max-width:760px;margin-bottom:24px}.intro h1{max-width:650px}.intro p{color:var(--muted);margin:0}
+#home h1{font-size:20px;line-height:1.3;letter-spacing:-.02em}
+@media(min-width:760px){#home h1{font-size:24px}}
+
+/* the disease in Open Targets' own words, under its name (ticket 5.5).
+   A long description shows its first --about-lines lines, and the names their
+   first --names-lines lines, until "Show more" is tapped. The words themselves
+   are never changed or shortened: the rest is only folded away. */
+.about{--about-lines:4;--names-lines:2;max-width:68ch;margin:0 0 16px}
+.also-called{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 10px;overflow-wrap:anywhere}
+.about-text{font-size:14px;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.about:not(.open) .about-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--about-lines);line-clamp:var(--about-lines);overflow:hidden}
+.about.described:not(.open) .also-called{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--names-lines);line-clamp:var(--names-lines);overflow:hidden}
+.about-more{display:block;border:0;background:transparent;padding:0;margin:4px 0 0;min-height:36px;color:var(--teal-text);font-size:13px;font-weight:750}
+.about-more:hover{text-decoration:underline;text-underline-offset:3px}
+.about-source{margin:6px 0 0}
+
+/* search */
+.search-area{max-width:760px;margin-inline:auto;scroll-margin-top:96px}
+.search-box{border:1px solid #C4D4D1;background:var(--paper);border-radius:var(--radius);padding:8px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 22px #101F3108}
+.search-box svg{flex:none;color:var(--teal);margin-left:6px}
+.search-box input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--navy);padding:9px 0;font-size:15px}
+.search-box input:focus-visible{outline:none}.search-box:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+.btn{border:0;border-radius:9px;background:#287D7C;color:#fff;padding:11px 14px;font-weight:650;font-size:13px;min-height:42px}
+.btn:hover{background:#2C7977}
+.match-list{margin:8px 0 0;padding:5px;list-style:none;border:1px solid var(--line);background:var(--paper);border-radius:12px;max-width:720px}
+.match-list li+li{border-top:1px solid var(--line)}
+.match-list button{width:100%;text-align:left;border:0;background:transparent;padding:11px;border-radius:8px;color:var(--navy)}
+.match-list button:hover,.match-list button:focus-visible{background:var(--mist)}
+.match-list .secondary{display:block;font-size:11px;color:var(--muted)}
+.did-you-mean{margin-top:10px}.did-you-mean .chip-label{margin:0 0 9px;font-size:13px;font-weight:700;color:var(--navy)}
+.chip .secondary{display:block;font-size:11px;color:var(--muted)}.did-you-mean .chip{text-align:left;border-radius:14px}
+.chip-label{font-size:12px;color:var(--muted);margin:16px 0 9px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #C7D7D9;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:36px}
+.chip:hover,.chip:focus-visible{background:var(--mist);border-color:var(--teal)}
+.selection-note{min-height:19px;font-size:12px;color:var(--muted);margin-top:10px}
+
+/* results: one column */
+.results{max-width:760px;margin-inline:auto;margin-top:40px;scroll-margin-top:70px}
+
+/* the three tabs: one row, one list showing at a time */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:22px 0 0;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 13px #101F3107}
+.tab{border:0;background:transparent;border-radius:10px;padding:9px 4px;min-height:46px;color:var(--navy);font-weight:700;font-size:13px;line-height:1.25;text-align:center}
+.tab:hover{background:var(--mist)}
+.tab[aria-selected="true"],.tab.on{background:#287D7C;color:#fff}
+.tab-count{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel{margin-top:22px}
+.panel>.section-desc,.tab-words{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
+.trials-count{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
+.doctor-line{background:var(--paper);border:1px solid #EADFC8;border-left:4px solid var(--gold);border-radius:0 11px 11px 0;padding:12px 15px;font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
+.no-path{margin:16px 0 4px}
+.where-label{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0 0}
+.proof-note{font-size:13px;line-height:1.5;color:var(--navy);background:var(--slate);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0 0}
+/* Bright red on purpose: it is outside the page's palette so it cannot be missed. The sign and the words carry the warning too. */
+.wrong-warning{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45;font-weight:750;color:#D40000;background:#FFF1F1;border:2px solid #D40000;border-radius:9px;padding:10px 12px;margin:12px 0 0}
+.wrong-warning[hidden]{display:none}
+.wrong-warning svg{flex:none;margin-top:1px}
+.wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
+.wider-box summary{cursor:pointer;font-weight:700;color:var(--navy);padding:14px 0}
+.wider-box[open]{padding-bottom:14px}
+/* "Tap to open" always sits on a line of its own under the label, on every
+   folded box, with nothing drawn in front of it (ticket 2.37). */
+.wider-box summary [data-part="tap"]{display:block;font-weight:500;color:var(--muted);white-space:nowrap}
+/* Ticket 2.T14. Under the first 20 cards of "More medicines in trials". */
+.show-all{display:block;width:100%;box-sizing:border-box;margin-top:15px;min-height:44px;padding:9px 12px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
+.show-all:hover{background:var(--mist)}
+.more-line{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
+.section{margin-top:46px}.section-head{display:flex;align-items:center;gap:12px}
+.section-head h2,.section>h2{color:var(--teal-text)}
+.rule{background:var(--mist);border-left:3px solid var(--teal);padding:14px 15px;border-radius:0 11px 11px 0;font-size:13px;line-height:1.55;margin:6px 0 17px}
+.filter-label{font-size:12px;color:var(--muted);margin:0 0 9px}
+.filters{margin-bottom:8px}
+.filter{font-weight:700}
+.filter[aria-pressed="true"]{background:#287D7C;border-color:#287D7C;color:#fff}
+.filter-note{font-size:12px;color:var(--muted);min-height:19px;margin:0 0 12px}
+.cards{display:grid;gap:15px}
+
+/* cards */
+.card{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:18px 16px 17px;box-shadow:0 4px 13px #101F3107;min-width:0}
+.card-top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.card-title{display:flex;align-items:flex-start;gap:11px;min-width:0}
+/* Ticket 3.25. The title's text box may shrink below its longest word, so a long name wraps (2.67) instead of widening the card. */
+.card-title>div{min-width:0}
+.rank{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--mist);color:#286F70;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+/* Ticket 2.67 (W6). A long name breaks only with a hyphen (the page is lang="en"), never mid-word without one.
+   Ticket 3.74: Chromium does not hyphenate a capitalised word, so the page script shrinks a too-wide name (to 85% at most) first. */
+.card h3{hyphens:auto;overflow-wrap:break-word;word-break:normal}
+/* Ticket 3.10. The tag on a scan medicine's card, right after its name: a solid navy pill,
+   white words. Not red (warnings), teal (links, Report) or gold (the How-to letters). It is
+   one piece, so on a narrow card it goes under the name instead of running out of the card.
+   It is drawn by the style sheet from the API's word, so the name itself is unchanged. */
+[data-diagnostic]::after{content:attr(data-diagnostic);display:inline-block;margin-left:8px;padding:3px 9px;border:1px solid var(--navy);border-radius:999px;background:var(--navy);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;line-height:1.35;vertical-align:middle;white-space:nowrap}
+.register [data-diagnostic]::after{display:block;width:max-content;max-width:100%;box-sizing:border-box;margin:3px 0 0;padding:1px 5px;background:#fff;color:#000;border-color:#000;font-size:8.5px;letter-spacing:.03em}
+@media print{[data-diagnostic]::after{background:#fff!important;color:#000!important;border:1px solid #000!important}}
+.forms{font-size:12px;color:var(--muted);margin:8px 0 0}
+.first-year{font-size:12px;color:var(--muted);margin:4px 0 0}
+.order-note{font-size:12px;color:var(--muted);margin:0 0 8px}
+.order-switch{display:flex;gap:8px;margin:0 0 14px}
+.order-switch button{border:1px solid #C7D7D9;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:36px;cursor:pointer}
+.order-switch button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media print{.order-switch{display:none!important}}
+.reports{font-size:11px;color:var(--muted);white-space:nowrap;text-align:right;flex:none}
+.card-subhead{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:750;margin:18px 0 8px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}
+.path-node{background:var(--mist);border-radius:7px;padding:6px 9px;font-size:11px;overflow-wrap:anywhere}
+.path-node.protein-node{font-weight:700;color:var(--teal-text)}
+.path-arrow{color:var(--teal);font-size:16px;line-height:1}
+.protein-list{display:grid;gap:8px;margin:13px 0}
+.protein-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:0 0 8px}
+.protein-row:last-child{border-bottom:0;padding-bottom:0}
+.protein-id{font-weight:700;font-size:13px}
+.protein-facts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.score{font-weight:750;color:var(--navy);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+/* Ticket 2.63 (W2). Once under a card's protein rows: what the points mean. Small and grey. */
+.points-line{font-size:12px;line-height:1.45;color:var(--muted);margin:-5px 0 12px}
+.machine-note{font-size:12px;background:var(--slate);border-radius:6px;padding:8px 10px;margin:4px 0 12px;color:var(--neutral)}
+.direction{display:inline-flex;align-items:center;gap:5px;border:1px solid #C8CFD6;background:var(--neutral-bg);color:var(--neutral);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:650;white-space:nowrap}
+.direction svg{width:13px;height:13px}
+.direction-note{font-size:12px;color:var(--muted);margin:12px 0 16px}
+/* Ticket 3.7. Plain words under the protein they are true for. No red, no icon. */
+.opposite-way{flex-basis:100%;font-size:12px;line-height:1.45;color:var(--muted);margin:0}
+.protein-function{flex-basis:100%;font-size:12px;line-height:1.45;font-weight:400;color:var(--muted);margin:0;overflow-wrap:anywhere}
+/* Ticket 3.1. Why the gene is linked to the disease: the same small, muted style, under the protein's sentence. */
+.protein-evidence{flex-basis:100%;font-size:13px;line-height:1.45;font-weight:400;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}
+/* Ticket 3.5. "Linked to this disease by:" in the card's dark text; the names after it stay grey. */
+.evidence-start{color:var(--navy);font-weight:600}
+/* Ticket 2.18. One plain line under the New clues cards. */
+.wrong-way-line{font-size:13px;line-height:1.5;color:var(--muted);margin:14px 0 0}
+
+.ghost-btn{display:inline-block;text-decoration:none;color:#287D7C;border:1px solid #A9CACB;background:white;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700}
+.ghost-btn:hover{background:var(--mist)}
+.ending{background:var(--cream);padding:12px;border-radius:9px;font-size:12px;line-height:1.6;margin:13px 0;border:1px solid #EAE4D8}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.source-link{font-size:12px;font-weight:700}
+.phase{display:inline-flex;border-radius:6px;border:1px solid #CBD3DB;background:var(--neutral-bg);font-size:12px;padding:4px 8px;color:var(--neutral);font-weight:700}
+/* the Report link and its small panel, at the bottom of every card (ticket 3.3). Tap targets 44 px. */
+.report-row{margin-top:6px;font-size:12px;color:var(--muted)}
+/* Ticket 3.5. The link is "Source record"'s teal, but regular weight, so "Source record" stays the stronger link. */
+.report-link{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--teal-text);font-size:13px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.report-panel{position:relative;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--slate);scroll-margin:12px}
+.report-panel fieldset{border:0;margin:0;padding:0}
+/* Ticket 3.5. The heading, now shown, sits clear of the close mark at the top right. */
+.report-heading{padding:0;margin:0 44px 2px 0;font-size:12px;font-weight:600;color:var(--muted);line-height:44px}
+.report-close{position:absolute;top:2px;right:2px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:none;color:var(--muted);font-size:22px;line-height:1}
+.report-close:hover{color:var(--navy);background:#fff}
+.report-choice{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--navy);cursor:pointer}
+.report-choice input{width:20px;height:20px;margin:0;flex:none}
+.report-panel textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;line-height:1.5;height:calc(3em + 18px);resize:vertical}
+.report-privacy{margin:6px 0 0;color:var(--muted)}
+.report-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.report-buttons{display:flex;gap:8px;margin-top:8px}
+.report-buttons button{min-height:44px;padding:0 16px;border-radius:9px;font-size:13px;font-weight:700}
+.report-send{border:1px solid var(--teal);background:var(--teal);color:#fff}
+.report-send:disabled{opacity:.5;cursor:default}
+.report-cancel{border:1px solid #A9CACB;background:#fff;color:#287D7C}
+.report-problem,.report-thanks{margin:8px 0 0}
+@media print{.report-row{display:none!important}}
+
+/* Ticket R3. The "Recruiting now" panel, layout A. Navy head, gold count, white list. */
+.recruiting{margin-top:22px;background:var(--navy);border:1px solid var(--navy);border-radius:16px;overflow:hidden;color:var(--cream)}
+.r-head{display:flex;flex-direction:column;gap:12px;padding:20px 18px 18px}
+.r-bar{display:flex;align-items:center;gap:12px;min-width:0}
+.r-name{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.r-dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--gold)}
+.r-name h2{margin:0;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:26px;line-height:1.15;letter-spacing:-.03em;color:var(--cream);white-space:nowrap}
+.r-number{flex:none;margin-left:auto;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:54px;line-height:.9;letter-spacing:-.04em;color:var(--gold);white-space:nowrap}
+.r-number.d3{font-size:44px}.r-number.d4{font-size:34px}
+.r-fact{margin:0;font-size:16px;line-height:1.45;color:var(--cream)}
+.r-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.r-pick,.r-toggle{flex:1 1 220px}
+.r-label{display:block;margin-bottom:5px;font-size:12px;color:#C4D2D9}
+.r-select{display:block;width:100%;min-height:48px;padding:8px 10px;border:1px solid #C7D7D9;border-radius:10px;background:#fff;color:var(--navy);font-size:16px}
+.r-toggle{min-height:48px;padding:10px 16px;border:0;border-radius:10px;background:var(--cream);color:var(--navy);font-size:16px;font-weight:700}
+.r-caution{margin:0;font-size:12px;line-height:1.5;color:#C4D2D9}
+.r-caution a{color:inherit;text-decoration:underline}  /* ticket 3.41: the EU line, same as the caution */
+.r-list{background:#fff;color:var(--navy);padding:0 14px 14px}
+.r-rows{list-style:none;margin:0;padding:0}
+.r-rows li+li{border-top:1px solid var(--line)}
+.r-row{display:block;min-height:44px;padding:10px 0;text-decoration:none;color:inherit}
+.r-top{display:flex;justify-content:space-between;gap:8px}
+.r-nct{font-size:13px;font-weight:700;color:#287D7C}
+.r-phase{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}
+.r-title{display:block;margin-top:3px;font-size:13px;line-height:1.45;color:var(--navy)}
+.r-countries{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.r-invite{display:block;margin-top:2px;font-size:12px;font-weight:700;color:var(--navy)}  /* ticket R6, W20 */
+.r-link{display:block;margin-top:6px;font-size:13px;font-weight:650;color:#287D7C;text-decoration:underline;text-underline-offset:3px}
+.r-list .show-all{margin-top:12px}
+@media print{.recruiting{display:none}}
+
+/* being studied box and left-out counts */
+.studied{background:#E9EEF2;border:1px solid #D0DBE2;border-radius:16px;padding:18px 14px}
+.studied h2{color:var(--navy)}.studied .card{border-left-color:#788A9F;box-shadow:none}
+.section-desc{font-size:12px;color:var(--muted);margin:0 0 16px}
+.left-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.count{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center}
+.count strong{display:block;font-size:26px;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.2}
+.count span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.page-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+
+/* states */
+.state-box{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:17px}
+.loading-line{display:flex;align-items:center;gap:10px;font-weight:700}
+.spinner{width:17px;height:17px;border:2px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+.skeleton{border-radius:5px;background:linear-gradient(90deg,#E8EEEC 20%,#F5F8F7 50%,#E8EEEC 80%);background-size:200% 100%;animation:shimmer 2s linear infinite;height:12px;margin:10px 0}
+.skeleton.short{width:58%}.skeleton.medium{width:80%}
+.empty-box h3{font-size:19px}.empty-box p{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* the guide, "How to use Moonlight". Hidden until one of its links is tapped.
+   It uses the page's own card, tab, rank and button styles. Only what is new is here. */
+.guide-line{font-size:12px;color:var(--muted);margin:10px 0 0}
+.intro h1{text-wrap:balance}
+.card-help{font-size:12px;text-align:right;margin:8px 2px 0}
+.guide{max-width:760px;margin-inline:auto;display:grid;gap:28px}
+/* Ticket 3.33. The page padding of the guide is 24 16 40 on a phone and 36 32 56 on a wide screen.
+   The page's own column already gives 16 at the sides and .main gives 28 and 58 (44 and 74 on a wide
+   screen), so the guide adds only the difference. Nothing outside the guide changes. */
+.guide{margin-block:-4px -18px}
+/* Ticket 3.9. The guide is the first thing under the header when it opens, so a margin this
+   tall makes the jump to it stop at the very top of the page: the brand header stays in view.
+   Its parts keep 70px, to stop below the pinned safety line. */
+.guide{scroll-margin-top:100vh}
+.guide>section{scroll-margin-top:70px;min-width:0}
+:where(.guide) :where(p,ul,ol,dl,dd){margin:0}
+:where(.guide) :where(ul,ol){padding:0;list-style:none}
+.guide :where(h1,h2,h3){text-wrap:balance}
+.guide h1{font-size:29px;line-height:1.15;font-weight:650;letter-spacing:-.035em}
+.guide h2{font-size:23px;line-height:1.2;font-weight:700;color:var(--teal-text);margin-bottom:10px}
+.guide h3{font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-.02em}
+.guide .intro{margin-bottom:0}.guide .intro p{max-width:62ch}.guide .intro .ghost-btn{margin-top:18px}
+/* Ticket 3.33. Both "Back to search" buttons: 44 tall, easy to hit with a thumb. */
+.guide .ghost-btn{display:inline-flex;align-items:center;height:44px;padding:0 14px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:13px;font-weight:700}
+.guide>.ghost-btn{justify-self:start}
+.guide-sub{color:var(--muted);font-size:14px;max-width:62ch;margin-bottom:18px}
+
+/* the idea: medicine, protein, disease */
+.idea{background:var(--navy);color:var(--cream);border-radius:18px;padding:22px 16px;display:grid;gap:18px}
+.guide .idea h2{color:var(--cream);margin:0;max-width:22ch}
+.idea p{color:#C4D2D9;font-size:14px;max-width:60ch}
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:start;gap:4px;text-align:center}
+.chain .shape{width:40px;height:40px;margin:0 auto 12px}
+.chain .circle{border-radius:50%;background:var(--gold)}
+.chain .diamond{background:var(--teal);transform:rotate(45deg) scale(.78);border-radius:5px}
+.chain .square{background:var(--cream);border-radius:9px}
+.chain strong{display:block;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.chain span{display:block;font-size:12px;color:#C4D2D9;line-height:1.4;margin-top:3px}
+.chain .arrow{color:var(--teal);font-size:18px;padding-top:8px}
+
+/* three steps, and what each tab holds: one white card, three rows (ticket 3.33) */
+.steps,.tab-notes{display:grid;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:2px 16px}
+.steps li,.tab-note{padding:13px 0;border-top:1px solid var(--line)}
+.steps li:first-child,.tab-note:first-child{border-top:0}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:14px;align-items:start}
+.steps .rank{justify-self:start}
+.tab-note{display:grid;gap:4px;align-content:start}
+.steps p,.tab-note p{font-size:14px;line-height:1.45;color:var(--muted)}
+.steps p{margin-top:3px}
+
+/* the example card, with its lettered key */
+.guide .card h3{font-size:22px;letter-spacing:-.035em}
+.guide .reports,.guide .card-subhead{display:flex;align-items:center;gap:7px}
+.guide .ending{display:grid;grid-template-columns:auto 1fr;gap:9px}
+/* Ticket 3.33. The legend is right under the card on a phone and beside it on a wide screen. */
+.card-key{display:grid;gap:8px;align-items:start;min-width:0}
+.card-key>*{min-width:0}
+.guide .card-foot{justify-content:flex-start;gap:7px}
+/* Ticket 3.9. Each letter hugs the part it names: 5px to it, the row's 10px to the next part. */
+.kp{display:inline-flex;align-items:center;gap:5px}
+.guide .protein-row{flex-wrap:wrap}
+.guide .protein-function .k,.guide .protein-evidence .k{margin-left:5px}
+.guide .report-row{display:flex;align-items:center;gap:7px}
+.guide .report-link{cursor:default}
+.guide .source-link{color:var(--teal-text);text-decoration:underline;text-underline-offset:3px}
+.k{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--navy);font:750 12px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;letter-spacing:0;text-transform:none;text-decoration:none;display:inline-block}
+/* the key: one white card, ten rows in one column (ticket 3.33) */
+.key{display:grid;margin:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:2px 16px}
+/* Ticket T11. A picture of one trial row, using the same classes as a row on a card. Not a link. */
+.guide-trial{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--radius);padding:6px 16px 4px;margin-top:16px;box-shadow:0 4px 13px #101F3107}
+.guide-trial-line{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+/* Ticket G5. "On the In trials tab": a still copy of the Recruiting now panel, built from the panel's own classes.
+   Nothing in it is a link, a button or a picker; the name is a span so the guide gains no heading from it. */
+.guide-part-title{margin:26px 0 0}
+.guide-part-title+.guide-trial{margin-top:12px}
+.guide-recruiting .recruiting{margin-top:12px}
+.guide-recruiting .r-still{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:26px;line-height:1.15;letter-spacing:-.03em;color:var(--cream);white-space:nowrap}
+.guide-recruiting .r-select{display:flex;align-items:center;opacity:.7}
+.guide-recruiting .r-row{cursor:default}
+@media print{.guide-recruiting .recruiting{display:block}}
+.key li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.3;min-width:0}
+.key li:first-child{border-top:0}
+
+/* the two folded parts: the wider-group box, holding a list */
+.folds{display:grid;gap:12px;min-width:0}
+.guide .wider-box{margin:0}
+/* the last strip: the navy block, shorter */
+.idea.strip{padding:20px;gap:8px}
+.guide .idea.strip h2{max-width:none}
+.guide-missing{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.idea .contact a{color:var(--cream)}
+.guide .idea .contact a{display:inline-flex;align-items:center;height:44px}
+.limits{display:grid;border-top:1px solid var(--line)}
+.limits li{display:grid;grid-template-columns:20px 1fr;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.limits li::before{content:"";width:9px;height:2px;background:var(--neutral);margin-top:11px;border-radius:2px}
+.limits span{color:var(--muted)}
+
+/* use it to, do not use it to */
+.pair{display:grid;gap:12px}
+.box{border-radius:var(--radius);padding:18px 16px;display:grid;gap:10px;align-content:start}
+.box.do{background:var(--mist)}
+.box.dont{background:var(--paper);border:1px solid var(--line)}
+.box ul{display:grid;gap:8px;font-size:14px}
+.box li{display:grid;grid-template-columns:18px 1fr;gap:8px}
+.box.do li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);margin-top:8px}
+.box.dont li::before{content:"";width:9px;height:2px;background:var(--navy);margin-top:11px}
+
+.site-footer{border-top:1px solid var(--line);padding:24px 0 36px}
+.site-footer .wrap{max-width:760px}
+.footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+.contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
+.footer-note{margin-top:12px;color:var(--muted);font-size:11px}
+.build-line{margin-top:4px;color:var(--muted);font-size:11px;min-height:0}
+.trials-checked-line{margin-top:2px;color:var(--muted);font-size:11px}
+/* Tickets T4 and T4b. Trial rows on trial cards. The words and the rules are MAIN 5's spec.
+   Ticket 3.26: the "Trials for this disease" subhead has no rule of its own any more. It is a plain
+   .card-subhead, so it looks exactly like "Research pathway". */
+.studies{list-style:none;margin:0 0 4px;padding:0}
+.studies li{border-top:1px solid var(--line)}
+.studies li:first-child{border-top:0}
+.study-row{display:block;min-height:44px;padding:8px 0;text-decoration:none;color:inherit}
+.study-row .sr1{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.study-row .nct{color:var(--teal-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}
+.study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
+.all-studies{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:650}
+.finished-note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.no-details{margin:18px 0 8px}  /* ticket 3.26: the grey line where the rows would be; same top spacing as the subhead */
+@media print{.study-row .nct{color:#000}}
+/* the register: the plain view behind the print button (ticket 5.1).
+   Black on white. Nothing in it needs a colour to be understood. While it
+   shows, the rest of the page is put away, on screen and on paper. */
+.print-line{margin:14px 0 0}
+body.registering{background:#fff}
+body.registering>:not(.register){display:none!important}
+.register{background:#fff;padding:16px;font:400 13px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.register,.register *{color:#000}
+.register-bar{max-width:800px;margin:0 auto 16px}
+.register-bar button{border:1px solid #000;border-radius:6px;background:#fff;padding:9px 12px;font-size:13px;font-weight:700;min-height:42px}
+.register-sheet{width:100%;max-width:800px;margin:0 auto;border-collapse:collapse}
+.register-sheet>tbody>tr>td,.register-sheet>tfoot>tr>td{padding:0}
+/* A table's foot is printed again at the bottom of every page the table runs over. */
+.register-sheet>tfoot{display:table-footer-group}
+.register-foot{border-top:1px solid #000;margin:14px 0 0;padding:6px 0 0;font-size:11px;line-height:1.4}
+.register h1{font:700 24px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;margin:0 0 4px}
+.register h2{font:700 15px/1.3 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;margin:22px 0 6px;border-bottom:2px solid #000;padding-bottom:3px;break-after:avoid}
+.register h3{font:700 13px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:16px 0 6px;break-after:avoid}
+.register p{margin:0 0 8px}
+.register-safety{font-weight:700;border:2px solid #000;padding:8px 10px;margin-top:8px}
+.register-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.4;margin:0 0 8px}
+.register-table thead{display:table-header-group}
+.register-table th,.register-table td{border:1px solid #000;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.register-table th{font-weight:700;overflow-wrap:normal}
+.register-table th:nth-child(1){width:22%}.register-table th:nth-child(2){width:13%}.register-table th:nth-child(3){width:11%}.register-table th:nth-child(4){width:11%}
+.register-table td:first-child{font-weight:700}
+.register-table.no-points th:nth-child(4){width:auto}
+/* a medicine and the lines under it stay together on one printed page */
+.register-table tbody,.register-table tr{break-inside:avoid;page-break-inside:avoid}
+.register-table tr[data-row="note"] td{font-weight:400}
+/* ticket 3.1: a new clue's protein sentence and evidence line, under its row */
+.register-table tr[data-row="protein-note"] td{font-weight:400}
+.register-protein-id{font-weight:700}
+/* Ticket 5.2. An empty line in the Protein and Points columns, beside the
+   opposite-way words in "Turns it", so the next protein stays level across
+   the row. The empty line holds the same words, unseen, at the same width,
+   so it wraps the same way and is exactly as tall as the words beside it.
+   On paper and wide screens all three are 5em wide. Where "Turns it" is
+   narrower than that, the empty lines work out its width from their own
+   column: --reg-edge is a cell's padding and border, --reg-protein and
+   --reg-points are the "Turns it" width over theirs. */
+.register-table{--reg-edge:13px;--reg-protein:calc(11 / 13);--reg-points:1}
+.register-opposite{width:min(100%,5em)}
+.register-level{visibility:hidden}
+.register-level::before{content:attr(data-level)}
+.register-table td:nth-child(2) .register-level{width:min(calc((100% + var(--reg-edge)) * var(--reg-protein) - var(--reg-edge)),5em)}
+.register-table td:nth-child(4) .register-level{width:min(calc((100% + var(--reg-edge)) * var(--reg-points) - var(--reg-edge)),5em)}
+@media(max-width:540px){.register-table{font-size:11px}.register-table th,.register-table td{padding:3px 4px}.register-table th:nth-child(2){width:16%}.register-table th:nth-child(3){width:15%}.register-table th:nth-child(4){width:14%}.register-table{--reg-edge:9px;--reg-protein:calc(15 / 16);--reg-points:calc(15 / 14)}}
+@media print{.register{padding:0;font-size:10.5pt}.register-bar{display:none}.register-table{font-size:9.5pt}.register-foot{font-size:8.5pt}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes shimmer{to{background-position-x:-200%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spinner,.skeleton{animation:none}}
+@media(min-width:760px){.main{padding-top:44px;padding-bottom:74px}.intro{margin-bottom:28px}.card{padding:21px 22px}.studied{padding:23px}.tabs{gap:6px;padding:5px}.tab{font-size:14px;padding:10px 8px}.left-out{gap:13px}.count{padding:16px}.safety-inner{font-size:13px;padding:12px 0}.rule{padding:15px 18px}.guide{padding-inline:16px;margin-block:-8px -18px}.guide h1{font-size:43px}.steps,.tab-notes{grid-template-columns:repeat(3,1fr)}.steps li,.tab-note{border-top:0;padding:13px 16px}.steps li:first-child,.tab-note:first-child{padding-left:0}.steps li:last-child,.tab-note:last-child{padding-right:0}.steps li+li,.tab-note+.tab-note{border-left:1px solid var(--line)}.card-key{grid-template-columns:minmax(0,1fr) 280px;gap:20px}.pair{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.card-top{gap:8px}.reports{white-space:normal}.safety-inner{padding:9px 0;font-size:11px}.site-header{padding:16px 0}.page-actions{flex-direction:column}.page-actions button{text-align:center}}
+
+
+/* ---- Ticket P6: the server-drawn disease page (D-1). Only the new parts. ---- */
+a.wordmark{color:#F5F0E8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+body[data-page="disease"] .main{padding-top:0}
+body[data-page="disease"] .results{margin-top:0}
+#found{position:relative}
+.crumbs{font-size:12px;color:var(--muted);padding:4px 0 0;display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;list-style:none;margin:0}
+.crumbs li{display:flex;align-items:center;gap:6px}
+.crumbs li:last-child{flex-basis:100%;margin-top:-8px;line-height:1.4}
+@media(min-width:760px){.crumbs li:last-child{flex-basis:auto;margin-top:0}}
+.crumbs a{color:var(--muted);display:inline-flex;align-items:center;min-height:44px}
+.g{display:inline-block;width:14px;height:14px;flex:none;color:var(--teal)}
+.kind{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:#267776;margin:6px 0 0}
+.unlisted{background:var(--slate);border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:13px;line-height:1.5;margin:12px 0 0}
+.how{display:flex;gap:9px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin:16px 0 0}
+.how svg{flex:none;margin-top:2px;color:var(--teal)}
+.how b{font-weight:750}
+.how p{margin:0}.how p+p{margin-top:2px}
+.how a{display:inline-flex;align-items:center;min-height:44px;color:#287D7C}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0}
+.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--navy);min-height:64px;display:flex;flex-direction:column}
+.tile .num{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .lab{font-size:12px;color:var(--muted);line-height:1.35}
+a.tile:hover{border-color:var(--teal)}
+a.tab{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box}
+.tab.clue{border:1.5px dashed #5F9E9B}
+.tabs{scroll-margin-top:64px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#proteins{scroll-margin-top:64px}
+.plist{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 4px 13px #101F3107;overflow:hidden}
+.prow{padding:13px 16px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.pname{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0}
+.pname .g{align-self:center;width:12px;height:12px}
+.pname b{font-weight:750;font-size:15px}
+.pname .full{font-size:12px;color:var(--muted);line-height:1.35}
+.prow .protein-evidence{margin:5px 0 0}
+details.more-proteins{margin-top:12px}
+details.more-proteins summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
+details.more-proteins summary::-webkit-details-marker{display:none}
+details.more-proteins[open] summary{margin-bottom:12px}
+a.ghost-btn.new-search{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+.dym{list-style:none;margin:8px 0 0;padding:0}
+.dym a{display:inline-flex;align-items:center;min-height:44px}
+.toc{display:none}
+.toc-label{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 4px}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc a{display:flex;align-items:center;min-height:44px;font-size:13px;color:var(--navy);text-decoration:none}
+.toc a:hover{color:#287D7C}
+.toc a.clue::before{content:"";width:9px;height:9px;border:1.5px dashed #5F9E9B;border-radius:3px;margin-right:7px}
+@media(min-width:760px){.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){
+  body[data-page="disease"] .results{position:relative;left:128px}
+  .toc-rail{position:absolute;top:0;bottom:0;left:-256px;width:200px}
+  .toc{display:block;position:sticky;top:64px;padding-top:58px}
+}
+
+/* ---- mockup-only marks. Not part of the page. ---- */
+.mock-note{background:#FFF7E2;border-bottom:2px dashed #C98A1B;color:#3D2E0B;font:400 12px/1.5 system-ui,sans-serif;padding:8px 16px;word-break:break-word}
+.mock-cut{border:1.5px dashed #C98A1B;background:#FFF7E2;color:#3D2E0B;border-radius:9px;font-size:12px;padding:8px 12px;margin:12px 0}
+.unsigned{text-decoration:underline dotted #C98A1B 2px;text-underline-offset:3px}
+</style>
+
+<style type="text/css">
+/* ================= D-2 polish. Tier 1: CSS only ================= */
+/* 1c. The digit 1. tabular-nums swaps in Space Grotesk's wide "1" with a foot,
+   and the tight letter-spacing (-.03em) then pushes it into its neighbour. */
+.tile .num{font-variant-numeric:normal;letter-spacing:0}
+/* 1d. The teal edge was a :hover style. A phone keeps :hover on the last thing
+   tapped, so one tile stayed teal. Hover only where there is a real pointer. */
+a.tile:hover{border-color:var(--line)}
+@media(hover:hover){a.tile:hover{border-color:var(--teal)}}
+a.tile:active{background:var(--mist)}
+/* 1f. One grey note per card: notes that follow each other join into one box,
+   and the "no path" line becomes plain small text. */
+.proof-note:not([hidden])+.proof-note:not([hidden]){margin-top:-1px;border-top-left-radius:0;border-top-right-radius:0}
+.proof-note:not([hidden]):has(+.proof-note:not([hidden])){border-bottom-left-radius:0;border-bottom-right-radius:0}
+.machine-note.no-path{background:none;padding:0;margin:14px 0 0;border-radius:0;font-size:12px;line-height:1.5;color:var(--muted)}
+/* 1g. Protein rows: the full name always sits on its own line. */
+.pname .full{flex-basis:100%;margin-left:20px}
+.prow .protein-evidence{margin:4px 0 0 20px}
+/* 1.7. One tile style. The left-out numbers were a second style (26 px, centred, another face). */
+.count{text-align:left;padding:10px 12px}
+.count strong{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:normal}
+.count span{font-size:12px;line-height:1.35;margin-top:0}
+
+/* ================= Tier 2: layout ================= */
+/* 2a. The tab bar. Facts on the left, ideas on the right behind a thin line.
+   No dashes. The New clues tab carries a small star and turns navy, not teal. */
+.tab.clue{border:0;position:relative;margin-left:9px}
+.tab.clue::before{content:"";position:absolute;left:-7px;top:7px;bottom:7px;width:1px;background:var(--line)}
+.tab .star{width:13px;height:13px;flex:none;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
+.tab.clue[aria-selected="true"],.tab.clue.on{background:var(--navy);color:#fff}
+.tab.clue[aria-selected="true"] .star,.tab.clue.on .star{stroke:var(--gold)}
+.tab-name{display:inline-flex;align-items:center;gap:5px}
+.toc a.clue::before{content:none}
+.toc a.clue .star{width:11px;height:11px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
+@media(max-width:540px){
+  /* The number goes under the name on every tab, so no tab ever wraps by itself. */
+  a.tab{flex-direction:column;gap:1px;min-height:52px;padding:7px 2px}
+  .tab-count{font-size:12px}
+}
+/* 2k. Order and rhythm. One step of 16 between blocks, 40 between sections. */
+#found>p.muted{margin:0 0 12px;font-size:14px;line-height:1.5}
+.about{margin:0}
+.tiles{margin:16px 0 0}
+.tabs{margin:16px 0 0}
+.section{margin-top:40px}
+.how{margin:40px 0 0}
+.about-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.about-foot .about-more{margin:0;min-height:44px}
+.about-foot .about-source{margin:0}
+.page-actions{align-items:stretch}
+.page-actions .ghost-btn{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
+.page-actions .print-line{margin:0;display:flex}
+.page-actions .print-line .ghost-btn{flex:1;justify-content:flex-start}
+@media(max-width:540px){
+  /* The last crumb repeats the heading right under it. Screen readers still get it. */
+  .crumbs li:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+  .crumbs li:nth-last-child(2) .sep{display:none}
+  .about{--about-lines:3}
+  .about.described:not(.open) .also-called{display:none}
+  h1{margin:6px 0 8px}
+}
+/* 2g. Proteins on a wide screen: name on the left, "Linked by" on the right, in two fixed columns. */
+@media(min-width:760px){
+  .prow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4px 24px;align-items:start}
+  .prow .protein-evidence{margin:1px 0 0}
+}
+/* 2h. The safety line stays pinned and stays whole. On the narrowest phones it
+   was three lines (67 px); without the icon it is two again. */
+@media(max-width:540px){.safety-inner{padding:8px 0}}
+@media(max-width:374px){.safety svg{display:none}}
+/* 3i. The record count moves from the name's corner to the card's foot. */
+.card-foot .reports{font-size:12px;white-space:normal;text-align:left}
+/* 44 px targets that were smaller */
+.order-switch button{min-height:44px}
+.card-help a{display:inline-flex;align-items:center;min-height:44px}
+.card-help{margin-top:0}
+</style></head>
+<body data-page="disease" data-drawn-id="EFO_0009198" data-release="26.09">
+<div class="mock-note">AFTER: Tier 1 and Tier 2, drawn with the recommended answers to questions 1, 2, 3 and 6. Words with a dotted amber line under them are new and unsigned (W210 to W214). Questions 4 and 5 are not drawn. <b>/disease/pulmonary-arterial-hypertension-associated-with-schistosomiasis</b>, read from the live site on 2026-12-03. Review D-2, not live.</div>
+
+<header class="site-header"><div class="wrap">
+  <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span></div>
+  <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
+</div></header>
+
+<div class="safety" data-slot="safety-line" role="note"><div class="wrap safety-inner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 21 6v6c0 5-3.4 8.2-9 10-5.6-1.8-9-5-9-10V6l9-4Z"></path><path d="M12 7v6m0 3h.01"></path></svg><span>For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.</span></div></div>
+
+<main class="wrap main">
+<section id="results" class="results">
+    <div id="found">
+      <nav aria-label="Breadcrumb" id="breadcrumb"><ol class="crumbs"><li><a href="/">Moonlight</a><span class="sep" aria-hidden="true">›</span></li><li><span>Diseases</span><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">Pulmonary arterial hypertension associated with schistosomiasis</span></li></ol></nav>
+      <p class="kind"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="8" cy="8" r="1.8" fill="currentColor"></circle></svg><span>Disease</span></p>
+      <h1 id="disease-title">Pulmonary arterial hypertension associated with schistosomiasis</h1><p class="muted">What open research data says about medicines and this disease. Nothing here is medical advice.</p><div class="about described" id="about" data-slot="about-disease"><p id="disease-also-called" class="also-called">Also called: PAH associated with schistosomiasis; schistosomiasis-associated PAH</p><div id="disease-about"><p id="disease-description" class="about-text">Pulmonary arterial hypertension associated with schistosomiasis (PAHS) is a form of pulmonary arterial hypertension (see this term) characterized by an elevated pulmonary arterial resistance leading to right heart failure, observed as a complication of a chronic schistosomiasis (see this term).</p><div class="about-foot"><button id="about-more" class="about-more" type="button" aria-expanded="false" aria-controls="disease-description disease-also-called">Show more</button><p class="fine muted about-source">Source: Open Targets</p></div></div></div><p class="unlisted">Moonlight has little of its own to say about Pulmonary arterial hypertension associated with schistosomiasis, so this page is not listed on search engines.</p><div class="tiles" id="tiles"><a class="tile" data-tab-link="approved" href="?tab=approved#tabs"><span class="num">0</span><span class="lab">medicines approved for it</span></a><a class="tile" data-tab-link="trials" href="?tab=trials#tabs"><span class="num">0</span><span class="lab">medicines in trials for it</span></a><div class="tile"><span class="num">0</span><span class="lab">proteins linked to it</span></div></div>
+      
+      
+      
+      
+      
+      <div class="toc-rail"><nav class="toc" aria-labelledby="toc-label"><p class="toc-label" id="toc-label">On this page</p><ul><li><a data-tab-link="approved" href="?tab=approved#tabs">Approved</a></li><li><a data-tab-link="trials" href="?tab=trials#tabs">In trials</a></li><li><a class="clue" data-tab-link="clues" href="?tab=clues#tabs"><svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 9.9 6.1 14.8 8 9.9 9.9 8 14.8 6.1 9.9 1.2 8 6.1 6.1z"></path></svg>New clues</a></li></ul></nav></div>
+      <nav class="tabs" data-slot="tabs" id="tabs" aria-label="Kinds of medicine for this disease" role="tablist">
+        <a class="tab" id="tab-approved" data-tab="approved" href="?tab=approved#tabs" role="tab" aria-controls="panel-approved" aria-selected="true" tabindex="0"><span class="tab-name">Approved</span> <span class="tab-count" data-part="count">(0)</span></a><a class="tab" id="tab-trials" data-tab="trials" href="?tab=trials#tabs" role="tab" aria-controls="panel-trials" aria-selected="false" tabindex="-1"><span class="tab-name">In trials</span> <span class="tab-count" data-part="count">(0)</span></a><a class="tab clue" id="tab-clues" data-tab="clues" href="?tab=clues#tabs" role="tab" aria-controls="panel-clues" aria-selected="false" tabindex="-1"><span class="tab-name"><svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 9.9 6.1 14.8 8 9.9 9.9 8 14.8 6.1 9.9 1.2 8 6.1 6.1z"></path></svg>New clues</span> <span class="tab-count" data-part="count"></span></a>
+      </nav>
+      <section class="recruiting" id="recruiting-panel" aria-labelledby="recruiting-heading" hidden=""><div class="r-head"><div class="r-bar"><div class="r-name"><span class="r-dot" aria-hidden="true"></span><h2 id="recruiting-heading">Recruiting now</h2></div><span class="r-number" id="recruiting-number" aria-hidden="true"></span></div><p class="r-fact" id="recruiting-fact" aria-live="polite"></p><div class="r-controls"><div class="r-pick"><label class="r-label" for="recruiting-country">Country</label><select class="r-select" id="recruiting-country"></select></div><button class="r-toggle" type="button" id="recruiting-toggle" aria-expanded="false" aria-controls="recruiting-list"></button></div><p class="r-caution" id="recruiting-eu" hidden=""></p><p class="r-caution" id="recruiting-caution">Not every trial is listed. This is not advice to join one.</p></div><div class="r-list" id="recruiting-list" hidden=""><ul class="r-rows" id="recruiting-rows"></ul></div></section>
+      <p class="card-help" id="card-help"><a href="/?guide=1">How to read a card</a></p>
+      <section class="panel" data-slot="approved" id="panel-approved" aria-labelledby="tab-approved" role="tabpanel"><h2 class="sr-only">Approved</h2><div id="approved-list" hidden=""><p class="tab-words" data-original="Already approved for this disease in at least one country, according to the database. Nothing here says how well any of them works. Listed A to Z.">Already approved for this disease in at least one country, according to the database. Nothing here says how well any of them works. Listed A to Z.</p><p class="doctor-line">Talk to your doctor before changing any medicine.</p><p class="order-note" id="order-note" hidden=""></p><div class="order-switch" id="order-switch" role="group" hidden=""><button type="button" data-order="newest" aria-pressed="true"></button><button type="button" data-order="az" aria-pressed="false"></button></div><p class="more-line" id="more-line" hidden="">0 more approved medicines are in the folded boxes below.</p><div class="cards" id="approved-cards" data-total="0"></div></div><div class="state-box empty-box" id="approved-empty"><h3>The database lists no approved medicine under this exact name. That does not mean there is none. Ask a doctor.</h3></div><details class="wider-box" id="narrower-box" hidden="" open=""><summary>Approved for a narrower disease (<span id="narrower-count">0</span>) <span data-part="tap">Tap to close</span></summary><p class="doctor-line">Talk to your doctor before changing any medicine.</p><div class="cards" id="narrower-cards"></div></details><details class="wider-box" id="wider-box" hidden="" open=""><summary>Approved for a wider group (<span id="wider-count">0</span>) <span data-part="tap">Tap to close</span></summary><p class="doctor-line">Talk to your doctor before changing any medicine.</p><div class="cards" id="wider-cards"></div></details><details class="wider-box" id="no-regulator-box" hidden=""><summary>The database lists these as approved, but gives no regulator record for them. (<span id="no-regulator-count">0</span>) <span data-part="tap">Tap to open</span></summary><div class="cards" id="no-regulator-cards"></div></details><details class="wider-box" id="wrong-box" hidden=""><summary>The database lists these as approved for this disease. They look like mistakes. (<span id="wrong-count">0</span>) <span data-part="tap">Tap to open</span></summary><div class="cards" id="wrong-cards"></div></details></section>
+      <section class="panel studied" data-slot="studied" id="panel-trials" aria-labelledby="tab-trials" hidden="" role="tabpanel"><h2>Already being studied for this disease</h2><p class="section-desc">Medicines being tested for this disease. A separate research category, not a prediction of effectiveness. Not every trial is listed.</p><p class="finished-note" id="finished-note" hidden="">'Finished' means the trial ended. It does not mean the medicine worked.</p><p class="trials-count" id="trials-count-line" hidden=""></p><p class="trials-count" id="trials-sources-line" hidden=""></p><p class="trials-count" id="all-trials-line" hidden=""><a class="all-studies" id="all-trials-link"></a></p><p class="filter-note" id="studied-note">No medicine in this data is being studied for this disease.</p><div class="cards" id="studied-cards"></div><details class="wider-box" id="more-trials-box" hidden=""><summary>More medicines in trials for this disease. They do not act on one of the 25 proteins. (<span id="more-trials-count">0</span>) <span data-part="tap">Tap to open</span></summary><p class="doctor-line" data-part="caution">Never start, stop or change any medicine without a doctor.</p><div class="cards" id="more-trials-cards"></div></details><details class="wider-box" id="new-trials-box" hidden=""><summary>New medicines being tested for this disease. The database records no approval for them for any disease. (<span id="new-trials-count">0</span>) <span data-part="tap">Tap to open</span></summary><p class="doctor-line" data-part="caution">Never start, stop or change any medicine without a doctor.</p><div class="cards" id="new-trials-cards"></div></details><details class="wider-box" id="ctgov-only-box" hidden=""><summary>Medicines found only on ClinicalTrials.gov (<span id="ctgov-only-trials"></span>)</summary><p class="trials-count" id="ctgov-only-note"></p><div class="cards" id="ctgov-only-cards"></div></details></section>
+      <section class="panel" data-slot="new-clues" id="panel-clues" aria-labelledby="tab-clues" data-nosnippet="" hidden="" role="tabpanel"></section>
+      
+      <div class="how" id="how-we-know"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16 16 5 5" stroke="currentColor" stroke-width="2"></path></svg><div><p><b>How we know:</b> from the Open Targets Platform 26.09, read 3 Dec 2026. Each fact below names its source.</p><p>Hand corrections on this page: 0. <a href="/corrections">Corrections</a></p></div></div><section aria-labelledby="left-out-title" class="section" data-slot="left-out">
+        <h2 id="left-out-title"><span class="unsigned">Medicines left out of this page</span></h2>
+        <p class="section-desc">Counts only. No medicine names are displayed here.</p>
+        <div class="left-out">
+          <div class="count"><strong id="count-not-approved">0</strong><span>Not approved anywhere</span></div>
+          <div class="count"><strong id="count-unclear-link">0</strong><span><span class="unsigned">No test in people yet for this disease</span></span></div>
+        </div>
+      </section>
+    </div>
+    <div class="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">Print this page</button></p><a class="ghost-btn new-search" href="/">New search</a></div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="wrap">
+  <div class="footer-row"><span class="contact">Found something wrong or have any feedback? Contact <a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a></span></div>
+  <div class="footer-note">Moonlight · Research exploration only · Not clinical findings · Data from Open Targets and ClinicalTrials.gov · <a href="/corrections">Corrections</a> · <a id="paper-link" href="https://doi.org/10.5281/zenodo.24549100" target="_blank" rel="noopener noreferrer">Paper</a></div>
+  <div class="build-line" id="build-line">Build 10c450945164</div>
+  <div class="trials-checked-line" id="trials-checked-line" hidden=""></div>
+  <div class="build-line" id="release-line">Data: Open Targets release 26.09</div>
+</div></footer>
+
+
+
+<!-- One medicine card. The script copies this and fills the slots. -->
+
+
+<!-- Ticket 3.3. The Report link, put at the bottom of every card on the screen when the
+     results are drawn (never on the register). Tapping it puts report-template inside it. -->
+
+
+<!-- Ticket 3.3. The small panel inside a card. Its grey line is written by the script, from REPORT_PRIVACY. -->
+
+
+
+
+
+
+<!-- What the protein does: one sentence, UniProt's words, as the API sent them (ticket 3.8). -->
+
+
+<!-- Why the gene is linked to the disease (ticket 3.1). The words are built in the script from EVIDENCE_START and EVIDENCE_NAMES. -->
+
+
+<!-- What the medicine does to the protein. All four badges share one neutral style. -->
+
+
+
+
+
+
+
+<!-- Counting visits with Umami. Kashish's decision, 16 Nov (ticket 8.3).
+     This is the one thing the page loads from outside. If it is blocked
+     or fails to load, the page works exactly the same. -->
+
+
+
+
+<script>/* The browser part. The live page's script writes this number after it has fetched New clues. It is not in what the server sends. */
+document.querySelector("#tab-clues .tab-count").textContent = "(0)";</script>
+</body></html>
