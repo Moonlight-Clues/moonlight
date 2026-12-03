@@ -5,6 +5,8 @@ serves changes: the file goes to a Cloud Storage bucket, not into moonlight/.
 
     python scripts/publish_trials.py download --out clinical_report.parquet
         The Open Targets parquet named by OT_SOURCE in scripts/build_trials.py.
+    python scripts/publish_trials.py download --what diseases --out disease.parquet
+        Ticket 3.61: the disease names parquet, OT_DISEASE_SOURCE.
 
     python scripts/publish_trials.py check --file NEW.sqlite --build-exit 0 \
         [--bucket NAME] [--previous-file tests/fixtures/trials_2026-11-30.sqlite] \
@@ -96,17 +98,23 @@ def run_gcloud(args: Sequence[str]) -> None:
 
 # ---------------------------------------------------------------- download
 
+DOWNLOADS = {"clinical_report": build_trials.OT_SOURCE,
+             "diseases": build_trials.OT_DISEASE_SOURCE}  # ticket 3.61
+
+
 def download(out: pathlib.Path, get: Callable[[str], Tuple[int, bytes]] = None,
              sleep: Callable[[float], None] = time.sleep,
-             tries: int = DOWNLOAD_TRIES) -> int:
-    """The clinical_report parquet named by OT_SOURCE, to out. Retries a
+             tries: int = DOWNLOAD_TRIES, url: Optional[str] = None) -> int:
+    """The clinical_report parquet named by OT_SOURCE (or, ticket 3.61, the
+    parquet at url), to out. Retries a
     dropped connection or a 5xx; stops at once on any other answer (a 403
     is a refusal: stop and ask). Returns the size in bytes."""
     get = get or http_get
+    url = url or build_trials.OT_SOURCE
     last = ""
     for attempt in range(tries):
         try:
-            status, body = get(build_trials.OT_SOURCE)
+            status, body = get(url)
         except (urllib.error.URLError, OSError) as error:
             status, body = 0, str(error).encode()
         if status == 200:
@@ -117,9 +125,9 @@ def download(out: pathlib.Path, get: Callable[[str], Tuple[int, bytes]] = None,
             return len(body)
         last = f"{status}: {body[:200]!r}"
         if status != 0 and status < 500:
-            raise RuntimeError(f"{build_trials.OT_SOURCE} answered {last}")
+            raise RuntimeError(f"{url} answered {last}")
         sleep(min(60, 5 * (attempt + 1)))
-    raise RuntimeError(f"{build_trials.OT_SOURCE} failed {tries} times; last {last}")
+    raise RuntimeError(f"{url} failed {tries} times; last {last}")
 
 
 # ------------------------------------------------------------------- counts
@@ -305,6 +313,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     get = sub.add_parser("download")
     get.add_argument("--out", type=pathlib.Path, required=True)
+    get.add_argument("--what", choices=sorted(DOWNLOADS), default="clinical_report")
     chk = sub.add_parser("check")
     chk.add_argument("--file", type=pathlib.Path, required=True)
     chk.add_argument("--build-exit", type=int, required=True)
@@ -322,8 +331,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "download":
-        size = download(args.out)
-        print(f"downloaded {build_trials.OT_SOURCE} ({size} bytes) to {args.out}")
+        size = download(args.out, url=DOWNLOADS[args.what])
+        print(f"downloaded {DOWNLOADS[args.what]} ({size} bytes) to {args.out}")
         return 0
     if args.command == "check":
         passed, line, _ = check(args.file, args.build_exit, args.today, args.bucket or None,

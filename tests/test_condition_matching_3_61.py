@@ -353,21 +353,36 @@ def test_same_input_same_bytes(tmp_path):
     assert a.read_bytes() == b.read_bytes()
 
 
-# ---------------------------------------------------------- the committed file
+# ------------------------------------------- a small file built with this code
+#
+# Ticket R7b took the trials file out of git, and the real build now runs on
+# GitHub (refresh trials), so no rebuilt file exists here to test. These
+# tests build a small file instead, with the builder's own functions, from
+# saved data only: the five pages' Open Targets links in the 30 Nov file
+# (old_open_targets_links.json), the live register answer for fragile X
+# (register_fragile_x.json) and four Open Targets disease names
+# (ot_diseases.json). Every study gets a short stand-in body (_study), with
+# the register's status where the register answer has one.
 
-REAL_FILE = ROOT / "moonlight" / "trials.sqlite"
-pytestmark_real = pytest.mark.skipif(not REAL_FILE.exists(), reason="no moonlight/trials.sqlite")
-MAX_BYTES = 52_428_800
+OLD_LINKS = json.loads((FIXTURES / "old_open_targets_links.json").read_text(encoding="utf-8"))["links"]
 
 
-@pytestmark_real
-def test_real_file_is_under_the_size_limit():
-    assert REAL_FILE.stat().st_size <= MAX_BYTES
+@pytest.fixture(scope="module")
+def small_file(tmp_path_factory):
+    open_targets = sorted((disease, nct) for disease, ncts in OLD_LINKS.items() for nct in ncts)
+    in_file = {nct for _, nct in open_targets}
+    by_condition = bt.register_condition_links(interventional_conditions(), index())
+    kept, added = bt.keep_register_links(by_condition, REGISTER, in_file)
+    nct_ids = sorted(in_file | set(added))
+    studies = [_study(nct, (REGISTER.get(nct) or {}).get("status", "COMPLETED")) for nct in nct_ids]
+    out = tmp_path_factory.mktemp("small") / "trials.sqlite"
+    bt.build(nct_ids, {}, studies, {"apiVersion": "2.0.5", "dataTimestamp": "2026-12-01T10:00:00"},
+             out, "2026-12-01", links=bt.all_links(open_targets, kept))
+    return out
 
 
-@pytestmark_real
-def test_real_file_links_the_fragile_x_audit_trials_to_fragile_x():
-    con = sqlite3.connect(f"file:{REAL_FILE}?mode=ro", uri=True)
+def test_small_file_links_the_fragile_x_audit_trials_to_fragile_x(small_file):
+    con = sqlite3.connect(f"file:{small_file}?mode=ro", uri=True)
     try:
         rows = dict(con.execute("SELECT nct_id, linked_by FROM study_diseases WHERE disease_id = ?", (FXS,)))
         stored = {r[0] for r in con.execute("SELECT nct_id FROM studies")}
@@ -376,39 +391,49 @@ def test_real_file_links_the_fragile_x_audit_trials_to_fragile_x():
     expected = set(AUDIT) - {PARTLY_ONLY}
     assert expected <= set(rows)
     assert expected <= stored
-    # The seven the audit found missing were linked by the register's condition name.
+    # The three the page showed stay Open Targets links.
+    for nct in ("NCT07209462", "NCT06261502", "NCT00768820"):
+        assert rows[nct] == OT, nct
+    # The eight the audit found missing are linked by the register's condition name.
     for nct in ("NCT06081348", "NCT05301361", "NCT07654114", "NCT06740162",
                 "NCT05957549", "NCT06560242", "NCT06227780", "NCT03836300"):
         assert rows[nct] == REG, nct
     assert PARTLY_ONLY not in rows
 
 
-@pytest.mark.skipif(not (FIXTURES / "old_open_targets_links.json").exists(), reason="no fixture")
-@pytestmark_real
-def test_real_file_keeps_every_open_targets_link_the_old_file_had_for_the_five_pages():
-    saved = json.loads((FIXTURES / "old_open_targets_links.json").read_text(encoding="utf-8"))
-    con = sqlite3.connect(f"file:{REAL_FILE}?mode=ro", uri=True)
+def test_small_file_keeps_every_open_targets_link_of_the_five_pages(small_file):
+    con = sqlite3.connect(f"file:{small_file}?mode=ro", uri=True)
     try:
-        for disease, old in saved["links"].items():
+        for disease, old in OLD_LINKS.items():
             now = {r[0] for r in con.execute(
-                "SELECT nct_id FROM study_diseases WHERE disease_id = ? AND linked_by = 0",
-                (disease,))}
-            missing = set(old) - now
-            # A study the registry no longer calls interventional is dropped by the
-            # builder as before; allow only those, and say how many.
-            assert len(missing) <= saved["allowed_drop"].get(disease, 0), (disease, sorted(missing)[:5])
+                "SELECT nct_id FROM study_diseases WHERE disease_id = ? AND linked_by = 0", (disease,))}
+            assert now == set(old), disease
     finally:
         con.close()
 
 
-@pytestmark_real
-def test_real_file_has_the_column_and_only_the_two_kinds():
-    con = sqlite3.connect(f"file:{REAL_FILE}?mode=ro", uri=True)
+def test_small_file_has_the_column_and_only_the_two_kinds(small_file):
+    con = sqlite3.connect(f"file:{small_file}?mode=ro", uri=True)
     try:
         kinds = {r[0] for r in con.execute("SELECT DISTINCT linked_by FROM study_diseases")}
+        names = con.execute("SELECT code, name FROM link_kinds ORDER BY code").fetchall()
     finally:
         con.close()
     assert kinds == {OT, REG}
+    assert names == [(OT, "open_targets"), (REG, "register_condition")]
+
+
+def test_the_app_reads_the_small_file_recruiting_panel_with_the_new_trials(small_file):
+    from moonlight.trials import Trials
+    found = Trials.open(small_file)
+    try:
+        items = found.recruiting_for(FXS)
+    finally:
+        found.close()
+    shown = {item["nct_id"] for item in items}
+    # Every recruiting or by-invitation audit trial but the partial match.
+    assert shown == set(AUDIT) - {PARTLY_ONLY}
+    assert sum(item["status"] == "ENROLLING_BY_INVITATION" for item in items) == 2
 
 
 # --------------------------------------------------------- the whole build run
@@ -479,3 +504,41 @@ def test_main_without_the_register_name_list_fails_loudly(tmp_path, monkeypatch)
                  str(tmp_path / "cache"), "--offline", "--run-date", "2026-12-01",
                  "--out", str(tmp_path / "t.sqlite")])
     assert not (tmp_path / "t.sqlite").exists()
+
+
+# ------------------------------------------- the weekly build on GitHub (R7a)
+
+def _load_publisher():
+    spec = importlib.util.spec_from_file_location("publish_trials", ROOT / "scripts" / "publish_trials.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_publish_trials_can_download_the_disease_names_parquet(tmp_path):
+    pub = _load_publisher()
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return 200, b"PAR1 disease rows PAR1"
+
+    size = pub.download(tmp_path / "disease.parquet", get=get, sleep=lambda s: None,
+                        url=pub.build_trials.OT_DISEASE_SOURCE)
+    assert asked == [pub.build_trials.OT_DISEASE_SOURCE]
+    assert size == len(b"PAR1 disease rows PAR1")
+
+
+def test_publish_trials_download_command_takes_the_disease_source(tmp_path, monkeypatch):
+    pub = _load_publisher()
+    asked = []
+    monkeypatch.setattr(pub, "http_get", lambda url: (asked.append(url), (200, b"PAR1xPAR1"))[1])
+    assert pub.main(["download", "--what", "diseases", "--out", str(tmp_path / "d.parquet")]) == 0
+    assert pub.main(["download", "--out", str(tmp_path / "c.parquet")]) == 0
+    assert asked == [pub.build_trials.OT_DISEASE_SOURCE, pub.build_trials.OT_SOURCE]
+
+
+def test_the_weekly_workflow_gives_the_build_both_name_lists():
+    text = (ROOT / ".github" / "workflows" / "refresh-trials.yml").read_text(encoding="utf-8")
+    assert "download --what diseases" in text
+    assert '--ot-diseases "$WORK/disease.parquet"' in text

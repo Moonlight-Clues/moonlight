@@ -59,6 +59,11 @@ jobs:
       - name: Download the Open Targets clinical_report parquet (OT_SOURCE)
         run: python3 scripts/publish_trials.py download --out "$WORK/clinical_report.parquet"
 
+      # Ticket 3.61: the build also links trials by the register's condition
+      # names, matched to Open Targets disease names; without them it fails.
+      - name: Download the Open Targets disease parquet (OT_DISEASE_SOURCE)
+        run: python3 scripts/publish_trials.py download --what diseases --out "$WORK/disease.parquet"
+
       - name: Build the trials file (full fresh read, into a temp folder)
         id: build
         run: |
@@ -66,6 +71,7 @@ jobs:
           set +e
           python3 scripts/build_trials.py \
             --ot-parquet "$WORK/clinical_report.parquet" \
+            --ot-diseases "$WORK/disease.parquet" \
             --cache "$WORK/cache" \
             --run-date "$RUN_DATE" \
             --out "$WORK/trials.sqlite"
