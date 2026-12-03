@@ -798,12 +798,12 @@ def test_browser_example_the_empty_sentence_is_not_shown(seen):
 
 def test_browser_one_new_box_card_in_full(seen):
     card = seen["example"]["tapped"]["newBox"]["cards"][1]
-    assert card["name"] == "ATYR-1940" and card["forms"] == "Forms: ATYR-1940"
+    assert card["name"] == "ATYR-1940" and card["forms"] == ""  # G15: the one form is the name, so no Forms line
     assert card["phase"] == "Phase 1/2"
     assert card["source"] == "https://clinicaltrials.gov/study/NCT02579239" and card["sourceShown"]
     # Nothing else is written on the card.
     # Ticket 2.29: the sentence is once at the top of the box, not on the card.
-    assert card["words"] == "ATYR-1940 Forms: ATYR-1940 Source record Phase 1/2 Report"  # 3.3: the Report link
+    assert card["words"] == "ATYR-1940 Source record Phase 1/2 Report"  # 3.3: the Report link
 
 
 def test_browser_a_new_box_card_has_no_score_and_no_explain_button(seen):

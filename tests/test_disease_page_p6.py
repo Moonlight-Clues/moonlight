@@ -1,0 +1,909 @@
+"""Ticket P6. /disease/<slug>: the disease page, drawn on the server.
+
+Contract: DISEASE_PAGE_REVIEW.md (D-1) section 10's P6 checklist and the
+mockups in docs/disease_review/, with Kashish's decisions Q1 to Q4 all A.
+
+No network. The pages file is built here by P4's own build
+(scripts/build_pages.py) from tests/fixtures/pages_p4/proof_cut_26_09.sqlite.xz,
+the cut of the published 26.09 copy P4's proof uses, with every hand list on
+(the markers below). The trials file is the frozen 30 Nov one (conftest).
+Two pages the cut does not hold are added by hand: a kept-but-unlisted page,
+and the two ids of a clash pair.
+
+Today's page (/?disease=<id>) asks live Open Targets three questions the copy
+does not answer; here they are answered from P4's saved live answers
+(tests/fixtures/pages_p4/live_answers.json.gz), as P4's proof does.
+"""
+
+import datetime
+import html as html_lib
+import importlib.util
+import json
+import lzma
+import pathlib
+import re
+import shutil
+import socket
+import sqlite3
+import subprocess
+import threading
+import time
+
+import pytest
+import uvicorn
+from fastapi.testclient import TestClient
+
+from moonlight import api, disease_page, fetch, ot_copy, trials
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIX = ROOT / "tests" / "fixtures" / "pages_p4"
+CUT = FIX / "proof_cut_26_09.sqlite.xz"
+LIVE = FIX / "live_answers.json.gz"
+COMPARE = ROOT / "tests" / "disease_page_p6" / "compare.js"
+
+pytestmark = [pytest.mark.salt_parents, pytest.mark.wider_labels, pytest.mark.pmda_summaries,
+              pytest.mark.approval_years]
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+P4 = _load("build_pages")
+
+PAH, HPAH, RA, C3G, FRAGILE_X = "MONDO_0015924", "MONDO_0017148", "MONDO_0008383", "MONDO_0018013", "MONDO_0010383"
+SLUGS = {PAH: "pulmonary-arterial-hypertension", HPAH: "heritable-pulmonary-arterial-hypertension",
+         RA: "rheumatoid-arthritis", C3G: "complement-3-glomerulopathy", FRAGILE_X: "fragile-x-syndrome"}
+KEPT = "EFO_0009196"  # D-1 mockup 3: kept but unlisted
+KEPT_SLUG = "pulmonary-arterial-hypertension-associated-with-connective-tissue-disease"
+CLASH = {"MONDO_1040002": ("pik3ca-related-overgrowth-spectrum-mondo", "PIK3CA-related overgrowth spectrum"),
+         "EFO_0009146": ("pik3ca-related-overgrowth-spectrum-efo", "pik3ca related overgrowth spectrum")}
+TODAY = datetime.date(2026, 12, 3)  # 3 days after the frozen trials file was checked
+
+SAFETY = ("For learning and research exploration, not medical advice. Never start, stop or change any "
+          "medicine without a doctor.")
+W201 = "Moonlight has no page for this disease."
+W202_START = "Moonlight has little of its own to say about "
+W206 = ("New clues are worked out in your browser. Scripts are turned off here, so they cannot be shown.")
+
+
+# ---------------------------------------------------------------- the file
+
+def _restore_doors(mp):
+    mp.setattr(fetch, "_post_json", fetch._post_json)
+    mp.setattr(fetch, "_send", fetch._send)
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    """pages.sqlite for the five ticket diseases, plus the hand-added pages."""
+    folder = tmp_path_factory.mktemp("p6")
+    cut = folder / "proof_cut.sqlite"
+    cut.write_bytes(lzma.decompress(CUT.read_bytes()))
+    out = folder / "pages.sqlite"
+    import conftest
+    with pytest.MonkeyPatch.context() as mp:
+        _restore_doors(mp)
+        mp.setenv(ot_copy.FILE_ENV, str(cut))
+        mp.setattr(conftest, "_years_on", True)
+        try:
+            P4.build(cut, out, sorted(SLUGS.items()), workers=1, log=lambda line: None)
+        finally:
+            P4.stop_app()
+            ot_copy.forget()
+            api.forget_answers()
+    _add_hand_rows(out)
+    return {"cut": cut, "pages": out}
+
+
+def _add_hand_rows(out):
+    """A kept-but-unlisted page shaped like mockup 3 (proteins, no medicine),
+    and the clash pair. Each is a copy of heritable PAH's row with its
+    medicines taken away, so every column is a real one."""
+    lite = sqlite3.connect(out)
+    lite.row_factory = sqlite3.Row
+    base = dict(lite.execute("select * from page where id = ?", (HPAH,)).fetchone())
+    facts = json.loads(base["facts"])
+    for key in ("approved", "narrower", "wider_group", "being_studied", "more_in_trials", "new_in_trials",
+                "wrong_approvals_box", "no_regulator_box", "ctgov_only", "trials_count_line",
+                "trials_sources_line", "all_trials"):
+        facts.pop(key, None)
+    facts["approved"], facts["being_studied"] = [], []
+    zero = {k: 0 for k in base if k.startswith("approved_")} | {"trials_tab": 0}
+    proteins = json.loads(base["proteins"])[:5]
+
+    def put(disease_id, slug, name, level):
+        row = dict(base, **zero, id=disease_id, slug=slug, name=name, level=level, corrections=0,
+                   proteins_total=len(proteins))
+        f = json.loads(json.dumps(facts))
+        f["disease"] = {"id": disease_id, "name": name}
+        f["about_disease"] = {"description": "", "source": None, "also_called": []}
+        row["facts"] = json.dumps(f)
+        row["proteins"] = json.dumps(proteins)
+        lite.execute(f"insert into page ({','.join(row)}) values ({','.join('?' * len(row))})", list(row.values()))
+
+    put(KEPT, KEPT_SLUG, "pulmonary arterial hypertension associated with connective tissue disease", "unlisted")
+    for disease_id, (slug, name) in CLASH.items():
+        put(disease_id, slug, name, "unlisted")
+    lite.commit()
+    lite.close()
+
+
+def _door_for_today(cut):
+    """fetch's door while the site runs: the three questions the copy does not
+    answer come from P4's saved live answers; any other is a mistake."""
+    live = P4.saved_live(LIVE)
+
+    def door(body):
+        if body["query"] in P4.LIVE_ASKED or body["query"].startswith("query Drugs("):
+            return live(body)
+        raise AssertionError("asked live: " + body["query"][:60])
+    return door
+
+
+@pytest.fixture
+def site(built, monkeypatch):
+    monkeypatch.setenv(ot_copy.FILE_ENV, str(built["cut"]))
+    ot_copy.forget()
+    monkeypatch.setattr(fetch, "_post_json", _door_for_today(built["cut"]))
+    monkeypatch.setattr(fetch, "_send", P4.refuse_http)
+    monkeypatch.setattr(api, "_pages", disease_page.Pages.open(built["pages"]))
+    monkeypatch.setattr(api, "_trials", trials.Trials.open())
+    monkeypatch.setattr(api, "_today", lambda: TODAY)
+    monkeypatch.delenv(api.REDIRECT_SETTING, raising=False)
+    yield TestClient(api.app, follow_redirects=False)
+    ot_copy.forget()
+    api.forget_answers()
+
+
+def get(site, url):
+    answer = site.get(url)
+    return answer, answer.text
+
+
+def strip_inert(page):
+    """What a reader or a search engine reads: no <script>, no <template>, no <noscript>."""
+    for tag in ("script", "template", "noscript", "style"):
+        page = re.sub(rf"(?is)<{tag}\b.*?</{tag}>", " ", page)
+    return page
+
+
+def text_of(fragment):
+    return re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"(?s)<[^>]+>", " ", fragment))).strip()
+
+
+def element(page, element_id):
+    """The whole element with this id, by counting its own tag."""
+    start = re.search(rf'<(\w+)\b[^>]*\bid="{re.escape(element_id)}"', page)
+    assert start, element_id
+    tag, depth, at = start.group(1), 0, start.start()
+    for found in re.finditer(rf"(?i)<(/?){tag}\b[^>]*>", page[at:]):
+        depth += -1 if found.group(1) else 1
+        if depth == 0:
+            return page[at:at + found.end()]
+    raise AssertionError("unclosed " + element_id)
+
+
+def opening_tag(page, element_id):
+    return re.search(rf'<\w+\b[^>]*\bid="{re.escape(element_id)}"[^>]*>', page).group(0)
+
+
+# ---------------------------------------------------------- 2. the route
+
+def test_pah_is_drawn_on_the_server(site):
+    r, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert page.count("<h1") == 1
+    assert ">Pulmonary arterial hypertension</h1>" in page
+    # Approved and In trials are in the server's HTML: cards, not a "please wait".
+    approved, studied = element(page, "panel-approved"), element(page, "panel-trials")
+    assert approved.count('<article class="card"') >= 11
+    assert "Sotatercept" in approved and "Selexipag" in approved
+    assert studied.count('<article class="card"') >= 20
+    assert "Please wait" not in strip_inert(page)
+
+
+def test_the_tab_numbers_are_todays(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    assert text_of(element(page, "tab-approved")) == "Approved (12)"
+    assert text_of(element(page, "tab-trials")) == "In trials (79)"
+
+
+def test_tabs_are_real_links_that_work_with_no_script(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    links = re.findall(r'<a class="tab[^"]*" id="tab-(\w+)" data-tab="\w+" href="([^"]+)"', page)
+    assert links == [("approved", "?tab=approved#tabs"), ("trials", "?tab=trials#tabs"), ("clues", "?tab=clues#tabs")]
+    assert 'role="tab"' not in strip_inert(page)  # the script makes them tabs; with none they are links
+    # No ?tab=: Approved is open, In trials is in the page but hidden.
+    assert "hidden" not in opening_tag(page, "panel-approved")
+    assert "hidden" in opening_tag(page, "panel-trials")
+    assert 'aria-current="true"' in opening_tag(page, "tab-approved")
+    # ?tab=trials: the other way round, read by the server.
+    _, trials_page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials")
+    assert "hidden" in opening_tag(trials_page, "panel-approved")
+    assert "hidden" not in opening_tag(trials_page, "panel-trials")
+    assert 'aria-current="true"' in opening_tag(trials_page, "tab-trials")
+    # ?tab=clues: the empty clue panel opens; both fact panels stay in the page, hidden.
+    _, clues_page = get(site, "/disease/pulmonary-arterial-hypertension?tab=clues")
+    assert "hidden" not in opening_tag(clues_page, "panel-clues")
+    assert "hidden" in opening_tag(clues_page, "panel-approved") and "hidden" in opening_tag(clues_page, "panel-trials")
+    # Anything else: Approved, as on today's page.
+    _, odd = get(site, "/disease/pulmonary-arterial-hypertension?tab=%3Cb%3E")
+    assert "hidden" not in opening_tag(odd, "panel-approved")
+    assert "tab=<b>" not in odd and "tab=&lt;b&gt;" not in odd and "%3Cb%3E" not in odd  # never written back
+
+
+def test_order_az_rides_along_on_every_tab_link(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials&order=az")
+    hrefs = re.findall(r'<a class="tab[^"]*" id="tab-\w+" data-tab="\w+" href="([^"]+)"', page)
+    assert hrefs == ["?tab=approved&order=az#tabs", "?tab=trials&order=az#tabs", "?tab=clues&order=az#tabs"]
+
+
+def _main_names(page):
+    return re.findall(r'<h3 data-slot="medicine-name"[^>]*>([^<]+)</h3>', element(page, "approved-cards"))
+
+
+def test_the_server_sorts_the_main_list_itself(site):
+    _, newest = get(site, "/disease/pulmonary-arterial-hypertension")
+    _, az = get(site, "/disease/pulmonary-arterial-hypertension?order=az")
+    assert sorted(_main_names(newest)) == sorted(_main_names(az)) and len(_main_names(az)) == 11
+    assert _main_names(az) == sorted(_main_names(az), key=str.casefold)
+    assert _main_names(newest)[0] == "Sotatercept"  # first approved 2024, the newest
+    assert _main_names(newest) != _main_names(az)
+    # The switch and its words say which order is shown, as today.
+    assert re.search(r'data-order="az" aria-pressed="true"', az)
+    assert re.search(r'data-order="newest" aria-pressed="true"', newest)
+    assert "hidden" in opening_tag(az, "order-note") and "hidden" not in opening_tag(newest, "order-note")
+    assert "Listed A to Z." in text_of(element(az, "approved-list"))
+    assert "Listed A to Z." not in text_of(element(newest, "approved-list"))
+
+
+# ----------------------------------------------- 3. New clues: browser only (Q1 A)
+
+def test_the_server_html_holds_no_clue_no_clue_count_and_no_points(site):
+    answer = site.get("/api/clues", params={"disease_id": PAH}).json()
+    clue_names = {c["medicine"] for c in answer["new_clues"]} | {f for c in answer["new_clues"] for f in c["forms"]}
+    clue_names -= {c["medicine"] for k in ("approved", "being_studied", "narrower", "wider_group",
+                                           "more_in_trials", "new_in_trials") for c in answer.get(k, [])}
+    assert len(answer["new_clues"]) >= 40
+    for url in ("/disease/pulmonary-arterial-hypertension", "/disease/pulmonary-arterial-hypertension?tab=clues"):
+        _, page = get(site, url)
+        for name in clue_names:  # not anywhere, scripts and templates included
+            assert html_lib.escape(name) not in page and name not in page, name
+        # The clue tab has an empty number; the browser writes it.
+        assert re.search(r'id="tab-clues"[^>]*>New clues <span class="tab-count" data-part="count"></span></a>', page)
+        assert str(len(answer["new_clues"])) not in text_of(element(page, "tab-clues"))
+        # No points: not one number of points anywhere, and no word "points" in what is read.
+        assert not re.search(r"\d+\s*/\s*100 points", page)
+        assert "points" not in strip_inert(page).lower()
+        assert "score" not in strip_inert(page).lower()
+        # The clue panel is empty and not to be quoted.
+        panel = element(page, "panel-clues")
+        assert "data-nosnippet" in opening_tag(page, "panel-clues")
+        assert text_of(strip_inert(panel)) == ""
+        assert W206 in panel  # what a reader with scripts off sees there
+    # The title and the description never give a clue count either.
+    head = page[:page.index("</head>")]
+    assert str(len(answer["new_clues"])) not in re.findall(r"\d+", text_of(re.sub(r"(?is)<style.*?</style>", "", head)))
+
+
+# ----------------------------------------------- 4. request time, not build time
+
+def test_recruiting_now_is_worked_out_when_the_page_is_asked_for(site, monkeypatch):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials")
+    panel = element(page, "recruiting-panel")
+    assert "hidden" not in opening_tag(page, "recruiting-panel")
+    expected = api._recruiting(PAH, api._trials, TODAY)
+    us = next(c["count"] for c in expected["countries"] if c["name"] == "United States")
+    assert re.search(rf'id="recruiting-number"[^>]*>{us}</span>', panel)
+    assert "Checked on 30 November 2026." in text_of(panel)
+    # The rows are drawn by the browser (D-1 row 16).
+    assert "<li" not in element(page, "recruiting-rows")
+    # The same page asked 15 days after the file was checked: no panel. Nothing was rebuilt.
+    monkeypatch.setattr(api, "_today", lambda: datetime.date(2026, 12, 15))
+    _, late = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials")
+    assert 'id="recruiting-panel"' not in late or "hidden" in opening_tag(late, "recruiting-panel")
+    assert "Checked on" not in strip_inert(late)
+    # The trial rows on the cards and "Trial details checked" stay, with their date.
+    assert "Trial details checked 30 November 2026." in text_of(element(late, "trials-checked-line"))
+    assert "NCT0" in element(late, "studied-cards")
+
+
+def test_recruiting_now_shows_on_the_trials_tab_only(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    assert "hidden" in opening_tag(page, "recruiting-panel")
+    assert "hidden" not in opening_tag(page, "card-help")
+    _, trials_page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials")
+    assert "hidden" in opening_tag(trials_page, "card-help")  # ticket R4: no guide link under the panel
+
+
+# ------------------------------------------------------------ 5. the head
+
+def _head(page):
+    return page[:page.index("</head>")]
+
+
+def _meta(page, name):
+    found = re.search(rf'<meta name="{name}" content="([^"]*)">', _head(page))
+    return html_lib.unescape(found.group(1)) if found else None
+
+
+def test_title_description_canonical_and_robots_of_a_listed_page(site):
+    r, page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials&order=az")
+    assert "<title>Pulmonary arterial hypertension: approved medicines and trials | Moonlight</title>" in page
+    assert _meta(page, "description") == (
+        "11 medicines approved for pulmonary arterial hypertension and 79 in trials, according to Open "
+        "Targets and ClinicalTrials.gov. Not medical advice.")
+    assert '<link rel="canonical" href="https://moonlightclues.com/disease/pulmonary-arterial-hypertension">' in page
+    assert _meta(page, "robots") == "index"
+    assert "x-robots-tag" not in r.headers
+
+
+def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
+    _, page = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
+    assert "<title>Heritable pulmonary arterial hypertension: medicines in trials | Moonlight</title>" in page
+    assert _meta(page, "description") == (
+        "No medicine is listed as approved for this exact name in Open Targets. 13 approved for a wider "
+        "group, 1 in trials. Not medical advice.")
+
+
+def test_c3g_and_ra_descriptions(site):
+    _, c3g = get(site, "/disease/complement-3-glomerulopathy")
+    assert _meta(c3g, "description") == (
+        "2 medicines approved for complement 3 glomerulopathy and 7 in trials, according to Open Targets "
+        "and ClinicalTrials.gov. Not medical advice.")
+    _, ra = get(site, "/disease/rheumatoid-arthritis")
+    assert _meta(ra, "description").startswith("51 medicines approved for rheumatoid arthritis and 310 in trials")
+
+
+def test_a_kept_but_unlisted_page_is_noindex_with_no_description(site):
+    r, page = get(site, "/disease/" + KEPT_SLUG)
+    assert r.status_code == 200
+    assert r.headers["x-robots-tag"] == "noindex"
+    assert _meta(page, "robots") == "noindex"
+    assert _meta(page, "description") is None
+    assert 'property="og:description"' not in page
+    assert ("<title>Pulmonary arterial hypertension associated with connective tissue disease | Moonlight"
+            "</title>") in page
+    assert f'<link rel="canonical" href="https://moonlightclues.com/disease/{KEPT_SLUG}">' in page
+    assert W202_START + "pulmonary arterial hypertension associated with connective tissue disease, so this " \
+        "page is not listed on search engines." in text_of(page)
+    # The same page and tabs, with today's empty words.
+    assert text_of(element(page, "tab-approved")) == "Approved (0)"
+    assert "The database lists no approved medicine under this exact name." in text_of(element(page, "approved-empty"))
+    assert "hidden" not in opening_tag(page, "approved-empty")
+    assert "No medicine in this data is being studied for this disease." in text_of(element(page, "studied-note"))
+
+
+def test_a_listed_page_never_says_noindex(site):
+    for slug in SLUGS.values():
+        r, page = get(site, "/disease/" + slug)
+        assert "noindex" not in page and "x-robots-tag" not in r.headers, slug
+        assert W202_START not in page
+
+
+def test_the_release_line_comes_from_the_row(site, built):
+    lite = sqlite3.connect(built["pages"])
+    release = lite.execute("select release from page where id = ?", (PAH,)).fetchone()[0]
+    lite.close()
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    assert text_of(element(page, "release-line")) == f"Data: Open Targets release {release}" == \
+        "Data: Open Targets release 26.09"
+    assert "hidden" not in opening_tag(page, "release-line")
+
+
+def test_how_we_know_names_the_release_and_both_dates(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    box = text_of(element(page, "how-we-know"))
+    assert box.startswith("How we know: from the Open Targets Platform 26.09, read ")
+    assert ", and ClinicalTrials.gov, checked 30 Nov 2026. Each fact below names its source." in box
+    assert "Hand corrections on this page: 1. Corrections" in box
+    _, kept = get(site, "/disease/" + KEPT_SLUG)
+    kept_box = text_of(element(kept, "how-we-know"))
+    assert "ClinicalTrials.gov" not in kept_box  # W208: no trial fact on this page
+    assert kept_box.endswith("Each fact below names its source. Hand corrections on this page: 0. Corrections")
+
+
+def test_the_fact_tiles_use_the_main_list(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    tiles = text_of(element(page, "tiles"))
+    assert tiles.startswith("11 medicines approved for it 79 medicines in trials for it ")
+    assert tiles.endswith("proteins linked to it")
+    _, hpah = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
+    assert text_of(element(hpah, "tiles")).startswith(
+        "0 medicines approved for it 13 approved for a wider group 1 medicine in trials for it")
+
+
+def test_proteins_most_linked_show_no_points(site, built):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    section = element(page, "proteins")
+    lite = sqlite3.connect(built["pages"])
+    proteins, total = lite.execute("select proteins, proteins_total from page where id = ?", (PAH,)).fetchone()
+    lite.close()
+    proteins = json.loads(proteins)
+    assert text_of(section).startswith(f"Proteins most linked to it Strongest link first. Showing 6 of {total:,}. "
+                                       "Source: Open Targets.")
+    symbols = re.findall(r"<b>([^<]+)</b>", section)
+    assert symbols == [p["symbol"] for p in proteins]
+    assert "Show more proteins" in section
+    assert "Linked to this disease by:" in section
+    assert not re.search(r"\d+\s*/\s*100", section) and "points" not in section.lower()
+
+
+# ------------------------------------------------------- 6. the visit counter
+
+def test_the_visit_counter_is_told_only_disease(site):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("needs node")
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials")
+    script = re.search(r"(?s)<script>\s*(/\* Umami calls this.*?)</script>", page).group(1)
+    run = f"""
+      const location = {{hostname: "moonlightclues.com", pathname: process.argv[1]}};
+      const document = {{referrer: ""}};
+      const window = {{}};
+      {script}
+      const sent = window.moonlightVisit("event", {{website: "w", screen: "390x844", language: "en"}});
+      process.stdout.write(JSON.stringify(sent));
+    """
+    for path, url in (("/disease/pulmonary-arterial-hypertension", "/disease"), ("/disease/x", "/disease"),
+                      ("/", "/"), ("/corrections", "/corrections")):
+        out = subprocess.run([node, "-e", run, path], capture_output=True, text=True, check=True)
+        sent = json.loads(out.stdout)
+        assert sent["url"] == url, path
+        assert sent["title"] == "Moonlight"
+        assert "pulmonary" not in out.stdout and "hypertension" not in out.stdout
+
+
+# --------------------------------------------------------------- 7. edges
+
+def test_an_unknown_slug_is_a_404_with_the_safety_line(site):
+    r, page = get(site, "/disease/not-a-disease")
+    assert r.status_code == 404
+    assert r.headers["x-robots-tag"] == "noindex"
+    assert _meta(page, "robots") == "noindex"
+    assert W201 in text_of(page)
+    assert SAFETY in text_of(page)
+    assert '<a class="ghost-btn new-search" href="/">New search</a>' in page
+
+
+def test_a_strange_slug_is_never_written_back(site):
+    r, page = get(site, "/disease/%3Cscript%3Ealert(1)%3C%2Fscript%3E")
+    assert r.status_code == 404
+    assert "<script>alert" not in page
+
+
+def test_the_bare_slug_of_a_clash_pair_says_did_you_mean(site):
+    r, page = get(site, "/disease/pik3ca-related-overgrowth-spectrum")
+    assert r.status_code == 200
+    assert r.headers["x-robots-tag"] == "noindex"
+    assert "Did you mean:" in text_of(page)
+    links = re.findall(r'<a href="(/disease/[^"]+)">([^<]+)</a>', page)
+    assert sorted(links) == sorted((f"/disease/{slug}", name[0].upper() + name[1:]) for slug, name in CLASH.values())
+    assert SAFETY in text_of(page)
+    # A half-made tail is not a clash.
+    assert site.get("/disease/pik3ca-related-overgrowth").status_code == 404
+
+
+def test_an_id_in_the_address_goes_to_its_page_and_a_measurement_goes_home(site):
+    r = site.get("/disease/MONDO_0015924?tab=trials")
+    assert r.status_code == 301 and r.headers["location"] == "/disease/pulmonary-arterial-hypertension?tab=trials"
+    r = site.get("/disease/EFO_0004352")  # mortality, a measurement (Q4 A)
+    assert r.status_code == 301 and r.headers["location"] == "/"
+
+
+def test_names_and_the_breadcrumb_stay_plain_text(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials")
+    read = strip_inert(page)
+    assert not re.search(r"<h3[^>]*>\s*<a", read)  # medicine names
+    assert not re.search(r'class="(protein-id|path-node[^"]*)"[^>]*>\s*<a', read)  # protein names
+    assert "All about" not in read
+    crumbs = element(page, "breadcrumb")
+    assert '<a href="/">Moonlight</a>' in crumbs
+    assert re.search(r"<span>Diseases</span>", crumbs) and "/diseases" not in crumbs
+
+
+def test_one_h1_and_no_id_used_twice(site):
+    for url in ("/disease/pulmonary-arterial-hypertension", "/disease/" + KEPT_SLUG, "/disease/nope",
+                "/disease/pik3ca-related-overgrowth-spectrum"):
+        _, page = get(site, url)
+        read = re.sub(r"(?is)<(script|template)\b.*?</\1>", " ", page)
+        ids = re.findall(r'\bid="([^"]+)"', read)
+        assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
+        assert read.count("<h1") == 1, url
+
+
+def test_the_safety_line_is_in_every_answer(site):
+    for url in ("/disease/pulmonary-arterial-hypertension", "/disease/" + KEPT_SLUG, "/disease/nope",
+                "/disease/pik3ca-related-overgrowth-spectrum"):
+        assert SAFETY in text_of(strip_inert(site.get(url).text)), url
+
+
+def test_an_hidden_approved_heading_for_screen_readers(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    assert '<h2 class="sr-only">Approved</h2>' in element(page, "panel-approved")
+
+
+def test_with_no_script_nothing_that_needs_one_is_drawn(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials")
+    hidden = re.search(r"(?is)<noscript><style>(.*?)</style></noscript>", _head(page)).group(1)
+    for selector in (".print-line", ".order-switch", ".r-controls", ".show-all"):
+        assert selector in hidden, selector
+    assert "Report</button>" not in strip_inert(page)
+    assert "<li" not in element(page, "recruiting-rows")
+
+
+# ------------------------------------------------- 9. the switch stays off
+
+def test_old_links_keep_working_as_now_with_the_switch_off(site):
+    r = site.get("/?disease=MONDO_0015924&tab=trials")
+    assert r.status_code == 200 and "location" not in r.headers
+    assert '<section id="home"' in r.text
+
+
+def test_with_the_switch_on_an_id_with_no_row_keeps_todays_page(site, monkeypatch, tmp_path):
+    path = tmp_path / "addresses.json"
+    path.write_text(json.dumps({"slugs": {PAH: SLUGS[PAH], "MONDO_0000001": "no-row-here"},
+                                "measurements": []}))
+    monkeypatch.setattr(api, "ADDRESSES_FILE", path)
+    monkeypatch.setattr(api, "_og_title", lambda disease_id: api._HOME_TITLE)
+    api._addresses.cache_clear()
+    monkeypatch.setenv(api.REDIRECT_SETTING, "1")
+    try:
+        assert site.get("/?disease=MONDO_0015924").headers["location"] == "/disease/" + SLUGS[PAH]
+        r = site.get("/?disease=MONDO_0000001")
+        assert r.status_code == 200 and '<section id="home"' in r.text
+    finally:
+        api._addresses.cache_clear()
+
+
+# --------------------------------------------------- edge cache, Dockerfile
+
+def test_each_tab_and_order_is_its_own_copy_for_the_edge_cache(site):
+    bodies = {}
+    for query in ("", "?tab=approved", "?tab=trials", "?tab=clues", "?order=az", "?tab=trials&order=az"):
+        r = site.get("/disease/pulmonary-arterial-hypertension" + query)
+        assert r.headers["cache-control"] == disease_page.CACHE_CONTROL
+        assert "vary" not in r.headers or "cookie" not in r.headers["vary"].lower()
+        bodies[query] = r.text
+    assert bodies[""] == bodies["?tab=approved"]
+    assert len({bodies[q] for q in ("", "?tab=trials", "?tab=clues", "?order=az")}) == 4
+
+
+def test_the_dockerfile_builds_pages_after_the_copy_and_the_trials_file():
+    lines = [line.strip() for line in (ROOT / "Dockerfile").read_text().splitlines()]
+    at = {line: n for n, line in enumerate(lines)}
+    trials_step = at["RUN python -m moonlight.trials_fetch"]
+    copy_step = at["RUN python -m moonlight.ot_fetch"]
+    pages_step = at["RUN python scripts/build_pages.py build --out moonlight/pages.sqlite"]
+    assert at["COPY scripts/build_pages.py scripts/build_pages.py"] < pages_step
+    assert trials_step < pages_step and copy_step < pages_step
+
+
+def test_the_pages_file_is_read_only_and_missing_is_no_page(tmp_path):
+    assert disease_page.Pages.open(tmp_path / "missing.sqlite") is None
+
+
+# ------------------------------------------ 10. the same cards as today's page
+
+def _free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+@pytest.fixture(scope="module")
+def compared(built):
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    import conftest
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(conftest, "_years_on", True)
+        mp.setenv(ot_copy.FILE_ENV, str(built["cut"]))
+        ot_copy.forget()
+        mp.setattr(fetch, "_post_json", _door_for_today(built["cut"]))
+        mp.setattr(fetch, "_send", P4.refuse_http)
+        mp.setattr(api, "_pages", disease_page.Pages.open(built["pages"]))
+        mp.setattr(api, "_trials", trials.Trials.open())
+        mp.setattr(api, "_today", lambda: TODAY)
+        mp.delenv(api.REDIRECT_SETTING, raising=False)
+        port = _free_port()
+        server = uvicorn.Server(uvicorn.Config(api.app, host="127.0.0.1", port=port, log_level="error",
+                                               lifespan="off"))
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+        while not server.started:
+            time.sleep(0.05)
+        try:
+            diseases = [{"id": i, "slug": s} for i, s in SLUGS.items()]
+            run = subprocess.run([node, str(COMPARE), f"http://127.0.0.1:{port}", json.dumps(diseases)],
+                                 capture_output=True, text=True, timeout=900)
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10)
+            ot_copy.forget()
+            api.forget_answers()
+    assert run.returncode == 0, run.stderr
+    return json.loads(run.stdout)
+
+
+@pytest.mark.parametrize("disease_id", list(SLUGS))
+@pytest.mark.parametrize("tab", ["approved", "trials"])
+def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, disease_id, tab):
+    one = compared[disease_id][tab]
+    today, server, hydrated = one["today"], one["server"], one["hydrated"]
+    assert today["errors"] == [] and hydrated["errors"] == []
+    for key in ("names", "text", "boxes", "recruiting", "title", "release", "trialsChecked", "leftOut"):
+        assert server[key] == today[key], key
+        assert hydrated[key] == today[key], key
+    assert server["counts"]["approved"] == today["counts"]["approved"]
+    assert server["counts"]["trials"] == today["counts"]["trials"]
+    assert server["counts"]["clues"] == ""  # never from the server
+    assert hydrated["counts"] == today["counts"]  # the browser added the clue number, as today
+    assert server["panelShown"] and not any(server["otherPanelShown"])
+
+
+# ------------------------------------------------------------ ticket D2-A: CSS polish, in a real browser
+#
+# DISEASE_PAGE_POLISH.md fixes 1.1 to 1.5 and 1.7. Each check runs at 360 px and 390 px (the protein
+# layout also at 1280 px). The pages are drawn by the server from the same built file as above; the
+# cards the page script would draw (a card with three or four grey notes) are made from the page's own
+# card template. Every request but the page and the font is refused.
+
+D2A_WIDTHS = [360, 390]
+D2A_FONT = ROOT / "web" / "fonts" / "space-grotesk-latin-wght-normal.woff2"
+D2A_SHOW = {"pah": SLUGS[PAH], "hpah": SLUGS[HPAH], "fx": SLUGS[FRAGILE_X], "empty": KEPT_SLUG}
+
+D2A_MEASURE = r"""
+"use strict";
+const fs = require("fs");
+const { chromium } = require("playwright");
+const pages = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
+const FONT = fs.readFileSync(process.argv[3]);
+const SITE = "http://moonlight.test";
+
+async function open(browser, name, width, touch) {
+  const options = { viewport: { width, height: 800 } };
+  if (touch) Object.assign(options, { hasTouch: true, isMobile: true });
+  const context = await browser.newContext(options);
+  await context.route("**/*", route => {
+    const url = route.request().url();
+    if (url.endsWith(".woff2")) return route.fulfill({ contentType: "font/woff2", body: FONT });
+    if (url === SITE + "/page") return route.fulfill({ contentType: "text/html; charset=utf-8", body: pages[name] });
+    return route.abort();
+  });
+  const page = await context.newPage();
+  await page.goto(SITE + "/page");
+  await page.waitForTimeout(300);
+  await page.evaluate("document.fonts.ready");
+  return { page, context };
+}
+
+const READ = `(() => {
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const css = (el, p) => getComputedStyle(el)[p];
+  const out = {};
+  const num = $$(".tile .num")[0];
+  out.tile = num && { variant: css(num, "fontVariantNumeric"), spacing: css(num, "letterSpacing"),
+    family: css(num, "fontFamily"), size: css(num, "fontSize"), weight: css(num, "fontWeight"),
+    text: $$(".tile .num").map(n => n.textContent.trim()) };
+  const strong = $$(".count strong")[0];
+  out.count = strong && { variant: css(strong, "fontVariantNumeric"), spacing: css(strong, "letterSpacing"),
+    family: css(strong, "fontFamily"), size: css(strong, "fontSize"), weight: css(strong, "fontWeight"),
+    align: css(strong.parentElement, "textAlign"), radius: css(strong.parentElement, "borderTopLeftRadius"),
+    boxLeft: Math.round(strong.getBoundingClientRect().left - strong.parentElement.getBoundingClientRect().left) };
+  const tile = $$(".tile")[0];
+  out.tileBox = tile && { radius: css(tile, "borderTopLeftRadius"),
+    padLeft: css(tile, "paddingLeft"), padTop: css(tile, "paddingTop"),
+    numLeft: Math.round(num.getBoundingClientRect().left - tile.getBoundingClientRect().left) };
+  const safety = document.querySelector(".safety");
+  out.safety = safety && { h: Math.round(safety.getBoundingClientRect().height * 10) / 10,
+    text: safety.innerText.replace(/\\s+/g, " ").trim(), position: css(safety, "position"),
+    svgShown: [...safety.querySelectorAll("svg")].some(s => s.getBoundingClientRect().width > 0) };
+  out.proteins = $$(".prow").map(row => {
+    const b = row.querySelector(".pname b"), full = row.querySelector(".pname .full");
+    if (!full) return { symbol: b.textContent, full: null };
+    const bb = b.getBoundingClientRect(), fb = full.getBoundingClientRect();
+    return { symbol: b.textContent, left: Math.round(fb.left - bb.left), below: Math.round(fb.top - bb.bottom) };
+  });
+  out.overflow = document.documentElement.scrollWidth > window.innerWidth;
+  return out;
+})()`;
+
+const NOTES = ["proof-note", "limit-note", "withdrawal-note", "wider-label-note"];
+// A card the page script would draw, made from the page's own template, with the notes in the given
+// "on" state (an array of four booleans) and the "no path" line on or off.
+const CARD = `(on, noPath) => {
+  const found = document.getElementById("found");
+  for (let n = found; n && n !== document.body; n = n.parentElement) { n.hidden = false; n.removeAttribute("hidden"); }
+  const card = document.getElementById("card-template").content.firstElementChild.cloneNode(true);
+  const names = ${JSON.stringify(NOTES)};
+  names.forEach((name, i) => {
+    const p = card.querySelector('[data-slot="' + name + '"]');
+    p.textContent = "Grey note number " + (i + 1) + " on this card, long enough to need a second line on a phone.";
+    p.hidden = !on[i];
+  });
+  const np = card.querySelector('[data-part="no-path"]');
+  np.hidden = !noPath;
+  card.querySelector('[data-slot="medicine-name"]').textContent = "Example medicine";
+  found.append(card);
+  const rect = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom }; };
+  const shown = names.map((name, i) => on[i] ? card.querySelector('[data-slot="' + name + '"]') : null).filter(Boolean);
+  const css = (el, p) => getComputedStyle(el)[p];
+  return {
+    gaps: shown.slice(1).map((el, i) => Math.round((rect(el).top - rect(shown[i]).bottom) * 10) / 10),
+    firstMargin: shown.length ? css(shown[0], "marginTop") : null,
+    outerRadii: shown.length ? [css(shown[0], "borderTopLeftRadius"), css(shown[shown.length - 1], "borderBottomLeftRadius")] : null,
+    innerRadii: shown.slice(0, -1).map(el => css(el, "borderBottomLeftRadius")).concat(shown.slice(1).map(el => css(el, "borderTopLeftRadius"))),
+    noPath: noPath ? { background: css(np, "backgroundColor"), border: css(np, "borderTopWidth"), size: css(np, "fontSize"),
+      color: css(np, "color"), text: np.textContent.trim() } : null,
+  };
+}`;
+
+(async () => {
+  const browser = await chromium.launch();
+  const result = {};
+  for (const name of Object.keys(pages)) {
+    if (name === "spa") continue;
+    for (const width of [360, 390, 1280]) {
+      const { page, context } = await open(browser, name, width, false);
+      result[name + "@" + width] = await page.evaluate(READ);
+      await context.close();
+    }
+    for (const width of [360, 390]) {  // a touch phone: tap the "proteins linked to it" tile, then read its edge
+      const { page, context } = await open(browser, name, width, true);
+      const tile = await page.$('a.tile[href="#proteins"]');
+      if (tile) {
+        await tile.tap();
+        await page.waitForTimeout(100);
+        result[name + "@" + width].tapped = await page.evaluate(`(() => {
+          const t = document.querySelector('a.tile[href="#proteins"]');
+          const s = getComputedStyle(t);
+          return { hoverCapable: matchMedia("(hover:hover)").matches, border: s.borderTopColor,
+                   line: getComputedStyle(document.documentElement).getPropertyValue("--line").trim() };
+        })()`);
+        // and a tap in progress answers: the page shows the mist colour while pressed
+        result[name + "@" + width].pressed = await page.evaluate(`(() => {
+          const rule = [...document.styleSheets].flatMap(s => [...s.cssRules]).some(r => r.selectorText === "a.tile:active");
+          return rule;
+        })()`);
+      }
+      await context.close();
+    }
+  }
+  for (const width of [360, 390]) {
+    const { page, context } = await open(browser, "spa", width, false);
+    result["spa@" + width] = {
+      three: await page.evaluate(`(${CARD})([true, true, true, false], true)`),
+      four: await page.evaluate(`(${CARD})([true, true, true, true], true)`),
+      gap: await page.evaluate(`(${CARD})([true, false, true, false], false)`),
+      one: await page.evaluate(`(${CARD})([true, false, false, false], true)`),
+      safety: await page.evaluate(READ),
+    };
+    await context.close();
+  }
+  await browser.close();
+  console.log(JSON.stringify(result));
+})().catch(error => { console.error(error); process.exit(1); });
+"""
+
+
+@pytest.fixture(scope="module")
+def polished(built, tmp_path_factory):
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv(ot_copy.FILE_ENV, str(built["cut"]))
+        ot_copy.forget()
+        mp.setattr(fetch, "_post_json", _door_for_today(built["cut"]))
+        mp.setattr(fetch, "_send", P4.refuse_http)
+        mp.setattr(api, "_pages", disease_page.Pages.open(built["pages"]))
+        mp.setattr(api, "_trials", trials.Trials.open())
+        mp.setattr(api, "_today", lambda: TODAY)
+        mp.delenv(api.REDIRECT_SETTING, raising=False)
+        client = TestClient(api.app, follow_redirects=False)
+        pages = {name: client.get("/disease/" + slug).text for name, slug in D2A_SHOW.items()}
+        pages["spa"] = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        ot_copy.forget()
+        api.forget_answers()
+    folder = tmp_path_factory.mktemp("d2a")
+    (folder / "pages.json").write_text(json.dumps(pages), encoding="utf-8")
+    (folder / "measure.js").write_text(D2A_MEASURE, encoding="utf-8")
+    run = subprocess.run([node, str(folder / "measure.js"), str(folder / "pages.json"), str(D2A_FONT)],
+                         capture_output=True, text=True, timeout=600)
+    assert run.returncode == 0, run.stderr
+    return json.loads(run.stdout)
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+@pytest.mark.parametrize("name", list(D2A_SHOW))
+def test_d2a_the_tile_number_keeps_the_font_but_not_tabular_digits(polished, name, width):
+    tile = polished[f"{name}@{width}"]["tile"]
+    assert tile["variant"] == "normal"  # fix 1.1: no wide "1" with a foot
+    assert tile["spacing"] in ("0px", "normal")
+    assert "Space Grotesk" in tile["family"] and tile["size"] == "24px" and tile["weight"] == "700"
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+@pytest.mark.parametrize("name", ["pah", "hpah", "fx"])
+def test_d2a_a_tapped_tile_does_not_keep_the_teal_edge_and_still_answers_a_press(polished, name, width):
+    shown = polished[f"{name}@{width}"]
+    assert shown["tapped"]["hoverCapable"] is False  # the emulated phone cannot hover
+    assert shown["tapped"]["border"] != "rgb(95, 158, 155)" and shown["tapped"]["border"] == "rgb(213, 224, 226)"
+    assert shown["pressed"] is True  # fix 1.2: a.tile:active is a real rule
+
+
+def test_d2a_the_hover_rule_lives_inside_a_can_hover_query():
+    css = disease_page.NEW_CSS
+    assert re.search(r"@media\(hover:hover\)\{[^}]*a\.tile:hover\{border-color:var\(--teal\)\}", css)
+    assert not re.search(r"(?m)^a\.tile:hover", css)
+    assert "a.tile:active{background:var(--mist)}" in css
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+def test_d2a_the_safety_line_is_two_lines_with_every_word_and_stays_pinned(polished, width):
+    for name in list(D2A_SHOW) + ["spa"]:
+        key = f"{name}@{width}"
+        safety = polished[key]["safety"] if name != "spa" else polished[key]["safety"]["safety"]
+        assert safety["h"] <= 52, f"{name} at {width}: the safety line is {safety['h']} px tall"
+        assert safety["text"] == SAFETY
+        assert safety["position"] == "sticky"
+
+
+def test_d2a_the_shield_picture_gives_way_only_under_375_px(polished):
+    assert polished["pah@360"]["safety"]["svgShown"] is False
+    assert polished["pah@390"]["safety"]["svgShown"] is True
+
+
+@pytest.mark.parametrize("width", [360, 390, 1280])
+@pytest.mark.parametrize("name", ["pah", "hpah", "fx"])
+def test_d2a_the_full_protein_name_sits_under_the_symbol_lined_up_with_it(polished, name, width):
+    named = [p for p in polished[f"{name}@{width}"]["proteins"] if p.get("below") is not None]
+    assert named, "the page should have protein rows with a full name"
+    for p in named:
+        assert p["left"] == 0, f"{p['symbol']}: the full name is {p['left']} px off the symbol's left edge"
+        assert p["below"] >= 0, f"{p['symbol']}: the full name shares a line with the symbol"
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+@pytest.mark.parametrize("name", list(D2A_SHOW))
+def test_d2a_the_left_out_numbers_take_the_top_tiles_style(polished, name, width):
+    shown = polished[f"{name}@{width}"]
+    tile, count = shown["tile"], shown["count"]
+    for key in ("variant", "spacing", "family", "size", "weight"):
+        assert count[key] == tile[key], key
+    assert count["align"] in ("left", "start")
+    assert count["radius"] == shown["tileBox"]["radius"]
+    assert count["boxLeft"] == shown["tileBox"]["numLeft"]
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+def test_d2a_a_no_path_line_is_plain_muted_text_not_a_second_grey_box(polished, width):
+    line = polished[f"spa@{width}"]["three"]["noPath"]
+    assert line["background"] == "rgba(0, 0, 0, 0)" and line["border"] == "0px"
+    assert line["size"] == "12px"
+    assert line["text"].endswith("so no path is shown.")
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+@pytest.mark.parametrize("which", ["three", "four", "gap"])
+def test_d2a_neighbouring_grey_notes_on_a_card_join_into_one_box(polished, width, which):
+    card = polished[f"spa@{width}"][which]
+    assert card["gaps"], which
+    assert all(g <= 0 for g in card["gaps"]), card["gaps"]  # no space between neighbours, including across a hidden one
+    assert card["firstMargin"] == "12px"
+    assert card["outerRadii"] == ["9px", "9px"]  # the outside corners stay round
+    assert set(card["innerRadii"]) == {"0px"}  # the corners where notes meet are square
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+def test_d2a_one_note_alone_is_still_a_full_rounded_box(polished, width):
+    card = polished[f"spa@{width}"]["one"]
+    assert card["gaps"] == [] and card["firstMargin"] == "12px"
+    assert card["outerRadii"] == ["9px", "9px"]

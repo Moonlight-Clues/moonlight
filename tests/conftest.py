@@ -44,6 +44,12 @@ os.environ["MOONLIGHT_TRIALS_FILE"] = str(FROZEN_TRIALS_FILE)
 NO_OT_COPY = pathlib.Path(__file__).resolve().parent / "fixtures" / "no_ot_copy_here.sqlite"
 os.environ["MOONLIGHT_OT_FILE"] = str(NO_OT_COPY)
 
+# Ticket P6. The same for moonlight/pages.sqlite (built in the image, not in
+# git): every test starts with none, so a checkout that built one sees the
+# old tests exactly as before. The P6 tests open their own.
+NO_PAGES_FILE = pathlib.Path(__file__).resolve().parent / "fixtures" / "no_pages_file_here.sqlite"
+os.environ["MOONLIGHT_PAGES_FILE"] = str(NO_PAGES_FILE)
+
 import pytest  # noqa: E402
 
 from moonlight import api, approval_years, cache  # noqa: E402

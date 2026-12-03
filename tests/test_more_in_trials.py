@@ -814,13 +814,13 @@ def test_browser_the_box_cards_are_in_the_answers_order(seen):
 def test_browser_a_box_card_shows_the_medicine_its_stage_and_its_source(seen):
     colchicine = seen["example"]["tapped"]["box"][2]
     assert colchicine["name"] == "Colchicine"
-    assert colchicine["forms"] == "Forms: Colchicine"
+    assert colchicine["forms"] == ""  # G15: the one form is the name, so no Forms line
     assert colchicine["phase"] == "Phase 3" and colchicine["phaseShown"]
     assert colchicine["source"] == "https://clinicaltrials.gov/study/NCT00004748"
     assert colchicine["sourceShown"] and not colchicine["noSourceShown"]
     # Nothing else is written on the card.
     # Ticket 2.29: the sentence is once at the top of the box, not on the card.
-    assert colchicine["words"] == "Colchicine Forms: Colchicine Source record Phase 3 Report"  # 3.3: the Report link
+    assert colchicine["words"] == "Colchicine Source record Phase 3 Report"  # 3.3: the Report link
 
 
 def test_browser_a_box_card_has_no_score_and_no_explain_button(seen):

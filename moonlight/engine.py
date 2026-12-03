@@ -400,6 +400,10 @@ CORRECTION_LABEL = "label"
 # Ticket 2.18. The clues left out by hand. Nothing in Moonlight writes here.
 LEFT_OUT_FILE = pathlib.Path(__file__).resolve().parent / "left_out.json"
 LEFT_OUT_KEYS = {"medicine_id", "disease_id", "date"}
+# Ticket G9, Kashish's decision 9 (3 Dec 2026). The one extra key a left-out
+# entry may carry: where the entry came from, a link or a DECISIONS.md
+# reference. tests/test_left_out_source_g9.py makes it required on new entries.
+LEFT_OUT_EXTRA_KEY = "source"
 # Ticket 2.26. The approvals added by hand. Nothing in Moonlight writes here.
 APPROVALS_FILE = pathlib.Path(__file__).resolve().parent / "approvals.json"
 APPROVAL_KEYS = {"medicine_id", "name", "disease_id", "date", "label"}
@@ -459,6 +463,11 @@ JAPAN_REGION = "Japan"
 # Moonlight writes here.
 BROAD_GROUPS_FILE = pathlib.Path(__file__).resolve().parent / "broad_groups.json"
 BROAD_GROUP_KEYS = {"disease_id", "name", "date", "reason"}
+# Ticket D2-F (Kashish's decision 5 A, 3 Dec 2026). A disease on this hand list
+# shows no Open Targets description; its "Also called" names and everything
+# else stay. Nothing is rewritten and no new source is used.
+HIDDEN_DESCRIPTIONS_FILE = pathlib.Path(__file__).resolve().parent / "hidden_descriptions.json"
+HIDDEN_DESCRIPTION_KEYS = {"id", "disease_id", "reason", "date"}
 
 # Ticket 2.63. The cards whose label names a wider group. Nothing in Moonlight
 # writes here.
@@ -957,6 +966,48 @@ def broad_group_ids() -> Set[str]:
             raise ValueError(f"A broad group is written twice: {entry!r}")
         ids.add(entry["disease_id"])
     return ids
+
+
+def _read_hidden_descriptions() -> list:
+    """The one place the hidden descriptions file is read. Tests replace this."""
+    return json.loads(HIDDEN_DESCRIPTIONS_FILE.read_text(encoding="utf-8"))
+
+
+def hidden_description_ids() -> Set[str]:
+    """The ids of the diseases on moonlight/hidden_descriptions.json (ticket D2-F).
+
+    Each entry holds exactly four things: its own id (like "HD-001"), the
+    disease id, the reason and the date (like "2026-12-03"). An entry not
+    written this way (no reason, a blank reason, a date that is not a real
+    one), a disease or an id written twice, raises ValueError: the list is
+    never half read. Written by hand. No code adds to it, and no entry is
+    ever deleted (tests/test_hand_lists_append_only.py).
+    """
+    entries = _read_hidden_descriptions()
+    if not isinstance(entries, list):
+        raise ValueError("hidden_descriptions.json must hold a list.")
+    diseases: Set[str] = set()
+    own_ids: Set[str] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != HIDDEN_DESCRIPTION_KEYS:
+            raise ValueError(f"A hidden description must hold exactly {sorted(HIDDEN_DESCRIPTION_KEYS)}: {entry!r}")
+        if not all(isinstance(entry[key], str) and entry[key].strip() for key in HIDDEN_DESCRIPTION_KEYS):
+            raise ValueError(f"A hidden description needs an id, a disease, a reason and a date: {entry!r}")
+        datetime.date.fromisoformat(entry["date"])  # ValueError if it is not a real date
+        if entry["disease_id"] in diseases or entry["id"] in own_ids:
+            raise ValueError(f"A hidden description is written twice: {entry!r}")
+        diseases.add(entry["disease_id"])
+        own_ids.add(entry["id"])
+    return diseases
+
+
+def without_hidden_description(disease_id: str, about: dict) -> dict:
+    """The "about" block of a disease page, with the description and its
+    source taken out when the disease is on the hand list. "Also called"
+    and every other key stay as they are (ticket D2-F)."""
+    if disease_id not in hidden_description_ids():
+        return about
+    return {**about, "description": "", "source": None}
 
 
 def _comes_back(entry: Listed) -> bool:
@@ -2486,7 +2537,8 @@ def left_out_by_hand() -> Set[Tuple[str, str]]:
     """The left-out list as (medicine id, disease id) pairs (ticket 2.18).
 
     Each entry holds exactly three things: the medicine's id, the disease's
-    id and the date. An entry that is not written this way raises
+    id and the date; it may also carry a "source" (ticket G9). An entry that
+    is not written this way raises
     ValueError, as for corrections: the list is never half read.
 
     Kashish's rule of 19 Nov: only a hand check may remove a card. This
@@ -2495,7 +2547,18 @@ def left_out_by_hand() -> Set[Tuple[str, str]]:
     entries = _read_left_out()
     if not isinstance(entries, list):
         raise ValueError("left_out.json must hold a list.")
-    return {_checked_pair(entry, LEFT_OUT_KEYS, "A left-out entry") for entry in entries}
+    pairs = set()
+    for entry in entries:
+        keys = LEFT_OUT_KEYS
+        if isinstance(entry, dict) and LEFT_OUT_EXTRA_KEY in entry:
+            source = entry[LEFT_OUT_EXTRA_KEY]
+            if not (isinstance(source, str) and (source.startswith(("https://", "http://"))
+                                                 or source.startswith("DECISIONS.md"))):
+                raise ValueError(f"A left-out entry's source must be a link or a DECISIONS.md "
+                                 f"reference: {entry!r}")
+            keys = LEFT_OUT_KEYS | {LEFT_OUT_EXTRA_KEY}
+        pairs.add(_checked_pair(entry, keys, "A left-out entry"))
+    return pairs
 
 
 def pushes_wrong_way(disease_id: str) -> Set[str]:

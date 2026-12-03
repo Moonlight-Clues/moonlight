@@ -66,7 +66,8 @@ FRIEDREICH = Disease(id="MONDO_0100339", name="Friedreich ataxia")
 
 REGULATORS = {"DailyMed", "FDA", "EMA Human Drugs", "PMDA"}
 # Every value met in the study of 124 diseases (its REPORT.md, part 2).
-MET = REGULATORS | {"TTD", "ATC", "ClinicalTrials.gov", "USAN", "INN"}
+# Ticket G9 (Kashish, decision 8, 3 Dec): "EMA" is a report source Moonlight has met. It is not a regulator.
+MET = REGULATORS | {"TTD", "ATC", "ClinicalTrials.gov", "USAN", "INN", "EMA"}
 
 COLLAGENASE_ID = "CHEMBL2108709"
 METHYLPHENIDATE_ID = "CHEMBL796"
@@ -220,7 +221,8 @@ def test_every_source_value_in_the_saved_lists_is_one_moonlight_has_met():
     met = {report["source"] for file in (SAVED / "disease_drugs").glob("*.response.json")
            for row in load(file)["data"]["disease"]["drugAndClinicalCandidates"]["rows"]
            for report in row["clinicalReports"]}
-    assert met == MET - {"ATC"}  # ATC was met in the study, not in these 34 lists
+    # ATC was met in the study, not in these 34 lists. EMA (ticket G9) is named by decision, not met in them.
+    assert met == MET - {"ATC", "EMA"}
 
 
 # ---- rule 2 in fetch: does the family have a regulator's approval report? ----
@@ -352,6 +354,17 @@ def test_a_value_moonlight_has_never_met_is_written_in_the_log(offline, caplog):
         newine(offline, answer)
     assert "Health Canada" in caplog.text
     assert "TTD" not in caplog.text and "NEWINE" not in caplog.text
+
+
+def test_ema_is_a_known_source_so_it_is_not_written_in_the_log(offline, caplog):
+    """Ticket G9, decision 8. "EMA" is met, not a regulator: no log line, no regulator record."""
+    assert "EMA" in fetch.KNOWN_SOURCES and "EMA" not in fetch.REGULATOR_SOURCES
+    answer = made_up_list([report("EMA"), report("Health Canada")])
+    with caplog.at_level(logging.WARNING, logger="moonlight.fetch"):
+        listed = newine(offline, answer)
+    assert "Health Canada" in caplog.text
+    assert "EMA" not in caplog.text.replace("Health Canada", "")
+    assert listed.regulator_record is False
 
 
 def test_values_moonlight_has_met_write_nothing_in_the_log(caplog):

@@ -160,7 +160,7 @@ import requests
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_search, explain, protein, reports, translate, trials, version
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
@@ -174,7 +174,8 @@ from moonlight.engine import leave_out, pushes_wrong_way, warning_words, wrong_w
 from moonlight.engine import MORE_IN_TRIALS_ENDING, TrialMedicine, keep_out
 from moonlight.engine import HandApproval, added_by_hand, withdrawal_notes
 from moonlight.engine import hand_withdrawal_notes, limit_notes, limits_by_hand
-from moonlight.engine import wider_label_notes, wider_labels_by_hand
+from moonlight.engine import (hidden_description_ids, wider_label_notes, wider_labels_by_hand,
+                              without_hidden_description)
 from moonlight.engine import withdrawals_by_hand
 from moonlight.engine import discontinued_by_hand, discontinued_notes  # ticket 2.65
 from moonlight.engine import DIAGNOSTIC_TAG, diagnostic_ids
@@ -182,6 +183,7 @@ from moonlight.engine import evidence_ids
 from moonlight.engine import studies_for_this_disease
 from moonlight import corrections_page  # ticket 2.66
 from moonlight import ot_copy  # ticket P3
+from moonlight import disease_page  # ticket P6
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -397,6 +399,7 @@ async def _check_hand_lists(_app: FastAPI):
     # Ticket 2.63: the hand-written list of wider labels. A pair that is
     # also on corrections.json stops the app here.
     wider_labels_by_hand()
+    hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
     pmda_summaries()
     # Ticket 2.66. The public corrections page, built once from the lists.
     # An entry with no name in names.json, or no link, stops the app here:
@@ -409,6 +412,9 @@ async def _check_hand_lists(_app: FastAPI):
     _trials = trials.Trials.open()
     # Ticket T7. The disease-search file, read once. Missing: the page is as before.
     _search = disease_search.SearchFile.open()
+    # Ticket P6. pages.sqlite, opened once. Missing: no /disease/ page, the rest as before.
+    global _pages
+    _pages = disease_page.Pages.open()
     try:
         yield
     finally:
@@ -432,6 +438,33 @@ class _FontFiles(StaticFiles):
 app.mount("/fonts", _FontFiles(directory=FONTS_DIR, check_dir=False), name="fonts")
 # Ticket 3.6. Answers over 1000 bytes are gzipped for a browser that asks.
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+
+# Ticket G8. HEAD is answered like GET: the same status and headers, no body.
+# One general rule for every route (the home page, the API, and any route added
+# later), so no GET answer changes. A HEAD is run as the GET, and the body
+# pieces are dropped on the way out. A route with no GET (the report POST)
+# answers a HEAD as it always did, with its own 405.
+class _HeadLikeGet:
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "HEAD":
+            await self.inner(scope, receive, send)
+            return
+
+        async def without_body(message):
+            if message["type"] == "http.response.body":
+                if message.get("more_body"):
+                    return  # a streamed piece: dropped; the last one ends the answer
+                message = {"type": "http.response.body", "body": b""}
+            await send(message)
+
+        await self.inner({**scope, "method": "GET"}, receive, without_body)
+
+
+app.add_middleware(_HeadLikeGet)
 
 
 # Ticket 3.71. One front door. Always answered, whatever the host: the
@@ -470,6 +503,8 @@ async def _one_front_door(request: Request, call_next):
 # Ticket T3. moonlight/trials.sqlite, opened once when the app starts
 # (_check_hand_lists). None until then, and for good if the file is missing.
 _trials: Optional[trials.Trials] = None
+# Ticket P6. moonlight/pages.sqlite (ticket P4), opened once when the app starts.
+_pages: Optional[disease_page.Pages] = None
 # Ticket 2.66. The corrections page, built when the app starts.
 _corrections_page: Optional[str] = None
 # Ticket T7. moonlight/disease_search.sqlite, opened once at the same time.
@@ -1010,16 +1045,18 @@ def _about_json(disease: Disease) -> dict:
     description is "" and there is no source, so the page shows neither.
     The "also called" names are Open Targets' exact ones, as it spells them
     and in its order. The disease's own name is not repeated among them.
+    Ticket D2-F: a disease on moonlight/hidden_descriptions.json is sent
+    with no description and no source; its names stay.
     """
     own_name = " ".join(disease.name.lower().split())
-    return {
+    return without_hidden_description(disease.id, {
         "description": disease.description,
         "source": DESCRIPTION_SOURCE if disease.description else None,
         "also_called": [
             name for name in disease.also_called
             if " ".join(name.lower().split()) != own_name
         ],
-    }
+    })
 
 
 def _shown_new_clues(found: _Found) -> Tuple[List[Clue], int]:
@@ -1161,6 +1198,10 @@ def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectRespo
     slug = slugs.get(disease)
     if slug is None:
         return None
+    # Ticket P6: an id with no row in pages.sqlite keeps today's page. With no
+    # pages file at all (tests of ticket P5), the address file alone decides.
+    if _pages is not None and not _pages.has_id(disease):
+        return None
     kept = [(key, request.query_params[key]) for key in _KEPT_QUERY if request.query_params.get(key)]
     target = "/disease/" + urllib.parse.quote(slug, safe="-")
     if kept:
@@ -1186,10 +1227,107 @@ def page(request: Request, disease: str = ""):
     return _with_canonical(text, _origin(request), disease)
 
 
+# Ticket G6. The sitemap and the robots.txt line that names it. OFF unless
+# SITEMAP_ENABLED is 1, true, on or yes: with it off, robots.txt is exactly as
+# it was and the sitemap addresses answer 404. The files are written by
+# scripts/build_sitemap.py into SITEMAP_DIR (default moonlight/sitemap).
+SITEMAP_SETTING = "SITEMAP_ENABLED"
+SITEMAP_DIR = pathlib.Path(__file__).resolve().parent / "sitemap"
+SITEMAP_INDEX_URL = "https://moonlightclues.com/sitemap.xml"
+_SITEMAP_PART = re.compile(r"sitemap-[1-9][0-9]*\.xml")
+
+
+def _sitemap_on() -> bool:
+    return os.environ.get(SITEMAP_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _sitemap_file(name: str) -> Response:
+    """The named sitemap file, or 404 (off, odd name, or file not there)."""
+    if not _sitemap_on() or not (name == "sitemap.xml" or _SITEMAP_PART.fullmatch(name)):
+        raise HTTPException(status_code=404, detail="Not Found")
+    folder = pathlib.Path(os.environ.get("SITEMAP_DIR") or SITEMAP_DIR)
+    try:
+        body = (folder / name).read_bytes()
+    except OSError:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(body, media_type="application/xml")
+
+
+# Ticket G13. Structured data (JSON-LD) on /disease/<slug>. OFF unless
+# STRUCTURED_DATA_ENABLED is 1, true, on or yes: with it off the page is byte
+# for byte what it was.
+STRUCTURED_DATA_SETTING = "STRUCTURED_DATA_ENABLED"
+
+
+def _structured_data_on() -> bool:
+    return os.environ.get(STRUCTURED_DATA_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _disease_answer(body: str, status: int = 200, noindex: bool = False) -> HTMLResponse:
+    answer = HTMLResponse(body, status_code=status)
+    answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL
+    if noindex:
+        answer.headers["X-Robots-Tag"] = "noindex"
+    return answer
+
+
+def _kept_query(tab: str, order: str) -> str:
+    kept = [(key, value) for key, value in (("tab", tab), ("order", order)) if value]
+    return "?" + urllib.parse.urlencode(kept, quote_via=urllib.parse.quote) if kept else ""
+
+
+@app.get("/disease/{slug}", response_class=HTMLResponse)
+def disease(slug: str, tab: str = "", order: str = ""):
+    """Ticket P6. One disease's page, drawn on the server from its
+    pages.sqlite row (DISEASE_PAGE_REVIEW.md, D-1). The Approved and In
+    trials tabs are in the HTML; tabs are real links (?tab=, ?order=az), so
+    they work with no script. New clues are never in it: the browser fetches
+    them, as today. Recruiting now is worked out here, from the trials file,
+    when the page is asked for. Edges (D-1 section 6): an id goes to its
+    page, a measurement goes home, the bare slug of a clash pair lists each,
+    anything else is a 404 with the not-found words."""
+    tab = tab if tab in disease_page.TABS else ""
+    order = "az" if order == "az" else ""
+    extras = {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL}
+    if _DISEASE_ID.fullmatch(slug):
+        found = _addresses()
+        if found is not None and slug in found[1]:
+            return RedirectResponse("/", status_code=301)
+        moved = _pages.slug_of(slug) if _pages is not None else None
+        if moved:
+            return RedirectResponse("/disease/" + urllib.parse.quote(moved, safe="-") + _kept_query(tab, order),
+                                    status_code=301)
+    row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        choices = _pages.clash(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else []
+        if choices:
+            return _disease_answer(disease_page.did_you_mean_page(choices, **extras), noindex=True)
+        return _disease_answer(disease_page.not_found_page(**extras), status=404, noindex=True)
+    recruiting = _recruiting(row["id"], _trials)
+    if recruiting is not None:
+        recruiting = {**recruiting, "eu_register_url": trials.EU_REGISTER_URL}
+    body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
+                              with_structured_data=_structured_data_on(), **extras)
+    return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
+
+
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots() -> str:
-    """Ticket 3.50. Search engines may read everything except the API. No sitemap yet."""
+    """Ticket 3.50. Search engines may read everything except the API.
+    Ticket G6: with SITEMAP_ENABLED on, it also says so and names the sitemap."""
+    if _sitemap_on():
+        return f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITEMAP_INDEX_URL}\n"
     return "User-agent: *\nDisallow: /api/\n"
+
+
+@app.get("/sitemap.xml")
+def sitemap_index() -> Response:
+    return _sitemap_file("sitemap.xml")
+
+
+@app.get("/sitemap-{n}.xml")
+def sitemap_part(n: str) -> Response:
+    return _sitemap_file(f"sitemap-{n}.xml")
 
 
 @app.get("/corrections", response_class=HTMLResponse)
