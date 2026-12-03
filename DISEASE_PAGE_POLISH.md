@@ -2,7 +2,7 @@
 
 **Status: design only. Not for merge until Kashish signs. Nothing in `moonlight/`, `web/`, `tests/` or any workflow was changed. Words W210 to W214 are proposals, unsigned.**
 
-**Already issued by MAIN on 3 Dec, so not in this review's tickets:** G15 ("1 medicine", the repeated Forms line, 44 px tap targets, fonts and header on the not-found and "Did you mean" pages), G16 (Kashish's decision 12 A: the Approved tab counts the main list only; every set-aside box shows its own number), G17 (cystic fibrosis 478 → 479). The fixes stay in the list below so the pictures make sense, each marked with its ticket.
+**Already issued by MAIN on 3 Dec, so not in this review's tickets:** G15 ("1 medicine", the repeated Forms line, 44 px tap targets, fonts and header on the not-found and "Did you mean" pages), G16 (Kashish's decisions 12 A and 13 A: the Approved tab and the New clues tab each count their main list only; every set-aside box shows its own number), G17 (cystic fibrosis 478 → 479). The fixes stay in the list below so the pictures make sense, each marked with its ticket.
 
 - Written 3 Dec 2026 from the live site (`https://moonlightclues.com/disease/<slug>`, build `cd7363efc92b`, Open Targets 26.09), read the same day.
 - Pages looked at, at 390 px and 1280 px: fragile X syndrome, pulmonary arterial hypertension (PAH), heritable PAH, rheumatoid arthritis, complement 3 glomerulopathy, one empty page (PAH associated with schistosomiasis) and one "Did you mean" page (`/disease/birt-hogg-dube-syndrome`). The tab bar and safety line were also measured at 320, 360, 375 and 412 px.
@@ -75,7 +75,7 @@ One thing every ticket must know: with scripts on, the page's script draws the t
 
 | # | Issue | What is wrong | The proposal | Before / after | Needs |
 |---|---|---|---|---|---|
-| 3.1 **→ G16 for Approved (decided 12 A)** | b | Tile and tab disagree. Fragile X: tile "0 medicines approved for it", tab "Approved (1)". PAH: 11 and 12. Rheumatoid arthritis: **51 and 119**. The tab adds the narrower and wider folded boxes; the tile does not. | The count rule in section 4: the tab counts the main list only. | `crops/tabs_390.png`, `crops/tiles_390.png` | Approved: decided, ticket G16. Still open: the New clues tab and its opposite-way box (**question 1**). Pinned by `test_the_tab_numbers_are_todays`, the browser comparison test, `scripts/smoke_live.py` (G5), and by search `test_pages_p4.py`, `test_no_regulator_box.py`, `test_wrong_approvals_box.py`, `test_withdrawal_line.py`, `test_no_score_in_trials_3_62.py`. |
+| 3.1 **→ G16 (decided 12 A, 13 A)** | b | Tile and tab disagree. Fragile X: tile "0 medicines approved for it", tab "Approved (1)". PAH: 11 and 12. Rheumatoid arthritis: **51 and 119**. The tab adds the narrower and wider folded boxes; the tile does not. | The count rule in section 4: the tab counts the main list only. | `crops/tabs_390.png`, `crops/tiles_390.png` | Decided (12 A and 13 A), ticket G16. Pinned by `test_the_tab_numbers_are_todays`, the browser comparison test, `scripts/smoke_live.py` (G5), and by search `test_pages_p4.py`, `test_no_regulator_box.py`, `test_wrong_approvals_box.py`, `test_withdrawal_line.py`, `test_no_score_in_trials_3_62.py`. |
 | 3.2 **→ G15** | – | Heritable PAH's tile reads "1 medicines in trials for it". | **W210** and **W211**: with exactly one, the tile says "medicine". | `crops/tiles_390.png` | Signature on W210, W211. `test_the_fact_tiles_use_the_main_list` pins "1 medicines in trials for it". |
 | 3.3 **→ G15** | e | "Forms: Asfotase Alfa" right under the name "Asfotase Alfa". | The Forms line is not drawn when its only form is the name itself. A medicine with two or more forms keeps the line. | `crops/card_asfotase_390.png`, `crops/card_sotatercept_390.png` | Issued as G15. The scout counted the Forms line identical to the name on 2,320 of 2,665 cards (87%; not recounted by me). `test_more_in_trials.py`, `test_new_in_trials.py`, `test_api.py`, `test_caution_once.py`, `test_protein_sentence.py` name the Forms line. |
 | 3.4 | i | Labels that sound like our own notes: "Left-out counts", "Unclear link", "1 record". | **W212**, **W213**, **W214** (table below). The record count also moves from beside the name to the card's foot, next to "Source record", so a long medicine name gets the whole row. | `crops/left_out_390.png`, `crops/card_sotatercept_390.png` | **Question 6.** "Unclear link" is in `test_api.py`, `test_condensed_guide.py`, `test_guide_and_front_page.py`. "record(s)" is in many card tests, including `test_hide_zero_records_t13.py`, `test_card_words_3_10.py`, `test_guide_card_3_9.py`. The guide and the left-out box must change together with the page. |
@@ -230,9 +230,7 @@ No new colour is used. Open and closed tabs differ by fill, not by colour alone.
 ## 7. Questions for Kashish
 
 1. **The tab numbers.** The tile says 11 medicines approved and the tab says 12 (rheumatoid arthritis: 51 and 119), because the tab also counts two of its folded boxes; the New clues tab does the same with its "opposite way" box.
-   - **Decided for the Approved tab: 12 A, 3 Dec (ticket G16).** Still to answer, for the other two tabs:
-   - **A (recommended): the New clues tab also counts its main list only, and the "opposite way" box shows its own number; the In trials tab keeps adding its boxes, because every medicine in them is in trials for this disease.** Then all three tabs follow one rule.
-   - B: leave New clues counting its folded box (Parkinson disease: 94 on the tab, 48 of them folded).
+   - **Settled: decisions 12 A (Approved) and 13 A (New clues), 3 Dec, both in ticket G16.** In trials keeps adding its boxes, as today. No answer needed here.
 2. **The New clues tab.** Its dashed edge looks unfinished.
    - **A (recommended): a small star, a thin line beside it, and navy when open; no new words.**
    - B: take New clues out of the tab bar and give it its own door under the facts (this changes "three tabs", 13 Nov).
@@ -268,13 +266,8 @@ Each ticket: tests first, show them failing, then code. None may change the safe
 - **Old tests that pin the look:** `test_the_tab_numbers_are_todays`, `test_tabs_are_real_links_that_work_with_no_script`, `test_how_we_know_names_the_release_and_both_dates`, `test_with_no_script_nothing_that_needs_one_is_drawn`, `test_one_h1_and_no_id_used_twice`, `test_the_server_page_shows_todays_cards_order_counts_and_words`, `test_disease_description.py`, `test_print_page.py`, `test_contrast_g3.py`.
 - **Needs first:** question 2.
 
-### D2-C. The count rule for New clues and In trials. Model: Opus
-- **Not in this ticket:** the Approved tab (G16) and cystic fibrosis 478 → 479 (G17).
-- **Scope:** the New clues tab's number is the main clue list; the opposite-way box keeps its own number. The In trials tile and tab stay the sum of the list and its boxes. Browser only for New clues: the server still never writes a clue number.
-- **Files:** `web/index.html` (`draw()`, where the New clues count is written).
-- **Tests to add** (browser, at 360 px and 390 px): on a fixture with both lists, the New clues tab's number equals the cards in `#new-cards` and the opposite-way box's number equals its own cards; no clue card is counted twice; the In trials tab equals its list plus its three boxes; the server's HTML still holds no clue number.
-- **Old tests that pin today's number:** by search `test_opposite_way_box.py`, `test_snapshot_opposite_way.py`, and the browser comparison test in `test_disease_page_p6.py` (`counts`).
-- **Needs first:** question 1 answered A, and a new DECISIONS.md line. Build on G16 so the two do not collide in `draw()`.
+### D2-C. Dropped
+The count rule is decided (12 A and 13 A) and issued as G16; cystic fibrosis is G17. In trials does not change. Nothing is left for this ticket. G16 should still test that the In trials tab equals its list plus its three boxes, at 360 px and 390 px, so the rule in section 4 is pinned whole.
 
 ### D2-D. Words and the Forms line. Model: Sonnet
 - **Not in this ticket:** the "1 medicine" words (3.2) and the repeated Forms line (3.3). They are G15.
@@ -298,7 +291,7 @@ Each ticket: tests first, show them failing, then code. None may change the safe
 - **Old tests:** `test_disease_description.py`.
 - **Needs first:** question 5 and a new DECISIONS.md line. Someone writes to Open Targets.
 
-Order: D2-A can go now, after G15 lands (both touch the same CSS). D2-B after question 2. D2-C after G16 and question 1. D2-D, D2-E and D2-F each wait for their question.
+Order: D2-A can go now, after G15 lands (both touch the same CSS). D2-B after question 2. D2-D, D2-E and D2-F each wait for their question.
 
 ---
 
@@ -339,7 +332,7 @@ Before/after crops, in `docs/disease_polish/crops/`: `tabs_390.png`, `tabs_360.p
 
 `facts.json` holds the measurements behind sections 5 and 6.
 
-The "after" mockups are drawn with the recommended answers to questions 1, 2, 3 and 6, except that the New clues tab's number is left as the live page wrote it (question 1's open half is not drawn). Questions 4 and 5 are not drawn: the asfotase alfa card and the fragile X description are still there.
+The "after" mockups are drawn with the recommended answers to questions 1, 2, 3 and 6. One thing is not drawn: the New clues tab's number is still the live page's (decision 13 A will lower it where an opposite-way box exists). Questions 4 and 5 are not drawn: the asfotase alfa card and the fragile X description are still there.
 
 ---
 
@@ -375,7 +368,7 @@ G15 changes the same lines as fixes 1.6, 3.2 and 3.3, so tickets D2-A and D2-D n
 |---|---|---|
 | Tile and Approved tab disagree on 9 of 11 pages | Checked on fragile X, heritable PAH, PAH, RA, T2D, epilepsy (same numbers). AML, Cushing, Wolcott-Rallison: scout's numbers. | Decided 12 A, ticket G16 |
 | The Approved tab leaves out the "no regulator" and "mistakes" boxes (epilepsy 24 against 55, asthma 48 against 72, T2D 80 against 102, RA 119 against 139) | Checked: all four match my counts | Section 4: those boxes are set aside and show their own number. G16 |
-| New clues counts the cards folded in the opposite-way box (asthma 126, about 24 folded) | Checked: asthma 102 + 24 | Question 1, ticket D2-C |
+| New clues counts the cards folded in the opposite-way box (asthma 126, about 24 folded) | Checked: asthma 102 + 24 | Decided 13 A, ticket G16 |
 | 3 or 4 tiles; rows 81 and 65 px; labels wrap to 3 lines | Checked (81 and 65 px; 3 lines at 360 px) | Fix 2.7, parked with the reason |
 | "N records" reads like a score | Not a measurement. I agree: it sits where a score would. | Fix 3.4, W214, moved to the card's foot |
 | Fragile X's wider box opens by itself, PAH's is folded | Checked in the code: the box opens when the main list is empty | Leave. It is the rule that softens "Approved (0)". |
