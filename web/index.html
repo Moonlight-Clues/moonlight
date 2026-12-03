@@ -40,6 +40,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .safety{position:sticky;top:0;z-index:10;background:#203448;color:white;border-bottom:1px solid #5F9E9B}
 .safety-inner{display:flex;align-items:flex-start;gap:10px;padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
 .safety svg{flex:none;margin-top:1px}
+@media(max-width:374px){.safety svg{display:none}}
 
 /* type */
 .main{padding:28px 0 58px;min-height:60vh}
@@ -105,8 +106,11 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .trials-count{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
 .doctor-line{background:var(--paper);border:1px solid #EADFC8;border-left:4px solid var(--gold);border-radius:0 11px 11px 0;padding:12px 15px;font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
 .no-path{margin:16px 0 4px}
+.machine-note.no-path{background:none;border-radius:0;padding:0;font-size:12px;line-height:1.5;color:var(--muted)}
 .where-label{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0 0}
 .proof-note{font-size:13px;line-height:1.5;color:var(--navy);background:var(--slate);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0 0}
+.proof-note:not([hidden]) ~ .proof-note:not([hidden]){margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.proof-note:not([hidden]):has(~ .proof-note:not([hidden])){border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 /* Bright red on purpose: it is outside the page's palette so it cannot be missed. The sign and the words carry the warning too. */
 .wrong-warning{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45;font-weight:750;color:#D40000;background:#FFF1F1;border:2px solid #D40000;border-radius:9px;padding:10px 12px;margin:12px 0 0}
 .wrong-warning[hidden]{display:none}
@@ -248,9 +252,9 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .studied h2{color:var(--navy)}.studied .card{border-left-color:#788A9F;box-shadow:none}
 .section-desc{font-size:12px;color:var(--muted);margin:0 0 16px}
 .left-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.count{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center}
-.count strong{display:block;font-size:26px;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.2}
-.count span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.count{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
+.count strong{display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;letter-spacing:0;color:var(--navy);line-height:1.1}
+.count span{display:block;font-size:12px;color:var(--muted);line-height:1.35}
 .page-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
 
 /* states */
@@ -441,8 +445,8 @@ body.registering>:not(.register){display:none!important}
 @media print{.register{padding:0;font-size:10.5pt}.register-bar{display:none}.register-table{font-size:9.5pt}.register-foot{font-size:8.5pt}}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes shimmer{to{background-position-x:-200%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spinner,.skeleton{animation:none}}
-@media(min-width:760px){.main{padding-top:44px;padding-bottom:74px}.intro{margin-bottom:28px}.card{padding:21px 22px}.studied{padding:23px}.tabs{gap:6px;padding:5px}.tab{font-size:14px;padding:10px 8px}.left-out{gap:13px}.count{padding:16px}.safety-inner{font-size:13px;padding:12px 0}.rule{padding:15px 18px}.guide{padding-inline:16px;margin-block:-8px -18px}.guide h1{font-size:43px}.steps,.tab-notes{grid-template-columns:repeat(3,1fr)}.steps li,.tab-note{border-top:0;padding:13px 16px}.steps li:first-child,.tab-note:first-child{padding-left:0}.steps li:last-child,.tab-note:last-child{padding-right:0}.steps li+li,.tab-note+.tab-note{border-left:1px solid var(--line)}.card-key{grid-template-columns:minmax(0,1fr) 280px;gap:20px}.pair{grid-template-columns:1fr 1fr}}
-@media(max-width:540px){.card-top{gap:8px}.reports{white-space:normal}.safety-inner{padding:9px 0;font-size:11px}.site-header{padding:16px 0}.page-actions{flex-direction:column}.page-actions button{text-align:center}}
+@media(min-width:760px){.main{padding-top:44px;padding-bottom:74px}.intro{margin-bottom:28px}.card{padding:21px 22px}.studied{padding:23px}.tabs{gap:6px;padding:5px}.tab{font-size:14px;padding:10px 8px}.left-out{gap:13px}.safety-inner{font-size:13px;padding:12px 0}.rule{padding:15px 18px}.guide{padding-inline:16px;margin-block:-8px -18px}.guide h1{font-size:43px}.steps,.tab-notes{grid-template-columns:repeat(3,1fr)}.steps li,.tab-note{border-top:0;padding:13px 16px}.steps li:first-child,.tab-note:first-child{padding-left:0}.steps li:last-child,.tab-note:last-child{padding-right:0}.steps li+li,.tab-note+.tab-note{border-left:1px solid var(--line)}.card-key{grid-template-columns:minmax(0,1fr) 280px;gap:20px}.pair{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){.card-top{gap:8px}.reports{white-space:normal}.safety-inner{padding:8px 0;font-size:11px}.site-header{padding:16px 0}.page-actions{flex-direction:column}.page-actions button{text-align:center}}
 
 </style>
 </head>
@@ -2294,7 +2298,7 @@ body.registering>:not(.register){display:none!important}
      (any capitals), so it is left off. With another form in the list it is written as before. */
   function formsLine(name, forms) {
     const same = forms.length === 1 && String(forms[0]).trim().toLowerCase() === String(name).trim().toLowerCase();
-    return same ? "" : "Forms: " + forms.join(", ");
+    return same || !forms.length ? "" : "Forms: " + forms.join(", ");
   }
   function drawForms(el, name, forms) {
     const words = formsLine(name, forms);

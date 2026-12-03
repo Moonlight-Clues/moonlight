@@ -646,3 +646,264 @@ def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, dis
     assert server["counts"]["clues"] == ""  # never from the server
     assert hydrated["counts"] == today["counts"]  # the browser added the clue number, as today
     assert server["panelShown"] and not any(server["otherPanelShown"])
+
+
+# ------------------------------------------------------------ ticket D2-A: CSS polish, in a real browser
+#
+# DISEASE_PAGE_POLISH.md fixes 1.1 to 1.5 and 1.7. Each check runs at 360 px and 390 px (the protein
+# layout also at 1280 px). The pages are drawn by the server from the same built file as above; the
+# cards the page script would draw (a card with three or four grey notes) are made from the page's own
+# card template. Every request but the page and the font is refused.
+
+D2A_WIDTHS = [360, 390]
+D2A_FONT = ROOT / "web" / "fonts" / "space-grotesk-latin-wght-normal.woff2"
+D2A_SHOW = {"pah": SLUGS[PAH], "hpah": SLUGS[HPAH], "fx": SLUGS[FRAGILE_X], "empty": KEPT_SLUG}
+
+D2A_MEASURE = r"""
+"use strict";
+const fs = require("fs");
+const { chromium } = require("playwright");
+const pages = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
+const FONT = fs.readFileSync(process.argv[3]);
+const SITE = "http://moonlight.test";
+
+async function open(browser, name, width, touch) {
+  const options = { viewport: { width, height: 800 } };
+  if (touch) Object.assign(options, { hasTouch: true, isMobile: true });
+  const context = await browser.newContext(options);
+  await context.route("**/*", route => {
+    const url = route.request().url();
+    if (url.endsWith(".woff2")) return route.fulfill({ contentType: "font/woff2", body: FONT });
+    if (url === SITE + "/page") return route.fulfill({ contentType: "text/html; charset=utf-8", body: pages[name] });
+    return route.abort();
+  });
+  const page = await context.newPage();
+  await page.goto(SITE + "/page");
+  await page.waitForTimeout(300);
+  await page.evaluate("document.fonts.ready");
+  return { page, context };
+}
+
+const READ = `(() => {
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const css = (el, p) => getComputedStyle(el)[p];
+  const out = {};
+  const num = $$(".tile .num")[0];
+  out.tile = num && { variant: css(num, "fontVariantNumeric"), spacing: css(num, "letterSpacing"),
+    family: css(num, "fontFamily"), size: css(num, "fontSize"), weight: css(num, "fontWeight"),
+    text: $$(".tile .num").map(n => n.textContent.trim()) };
+  const strong = $$(".count strong")[0];
+  out.count = strong && { variant: css(strong, "fontVariantNumeric"), spacing: css(strong, "letterSpacing"),
+    family: css(strong, "fontFamily"), size: css(strong, "fontSize"), weight: css(strong, "fontWeight"),
+    align: css(strong.parentElement, "textAlign"), radius: css(strong.parentElement, "borderTopLeftRadius"),
+    boxLeft: Math.round(strong.getBoundingClientRect().left - strong.parentElement.getBoundingClientRect().left) };
+  const tile = $$(".tile")[0];
+  out.tileBox = tile && { radius: css(tile, "borderTopLeftRadius"),
+    padLeft: css(tile, "paddingLeft"), padTop: css(tile, "paddingTop"),
+    numLeft: Math.round(num.getBoundingClientRect().left - tile.getBoundingClientRect().left) };
+  const safety = document.querySelector(".safety");
+  out.safety = safety && { h: Math.round(safety.getBoundingClientRect().height * 10) / 10,
+    text: safety.innerText.replace(/\\s+/g, " ").trim(), position: css(safety, "position"),
+    svgShown: [...safety.querySelectorAll("svg")].some(s => s.getBoundingClientRect().width > 0) };
+  out.proteins = $$(".prow").map(row => {
+    const b = row.querySelector(".pname b"), full = row.querySelector(".pname .full");
+    if (!full) return { symbol: b.textContent, full: null };
+    const bb = b.getBoundingClientRect(), fb = full.getBoundingClientRect();
+    return { symbol: b.textContent, left: Math.round(fb.left - bb.left), below: Math.round(fb.top - bb.bottom) };
+  });
+  out.overflow = document.documentElement.scrollWidth > window.innerWidth;
+  return out;
+})()`;
+
+const NOTES = ["proof-note", "limit-note", "withdrawal-note", "wider-label-note"];
+// A card the page script would draw, made from the page's own template, with the notes in the given
+// "on" state (an array of four booleans) and the "no path" line on or off.
+const CARD = `(on, noPath) => {
+  const found = document.getElementById("found");
+  for (let n = found; n && n !== document.body; n = n.parentElement) { n.hidden = false; n.removeAttribute("hidden"); }
+  const card = document.getElementById("card-template").content.firstElementChild.cloneNode(true);
+  const names = ${JSON.stringify(NOTES)};
+  names.forEach((name, i) => {
+    const p = card.querySelector('[data-slot="' + name + '"]');
+    p.textContent = "Grey note number " + (i + 1) + " on this card, long enough to need a second line on a phone.";
+    p.hidden = !on[i];
+  });
+  const np = card.querySelector('[data-part="no-path"]');
+  np.hidden = !noPath;
+  card.querySelector('[data-slot="medicine-name"]').textContent = "Example medicine";
+  found.append(card);
+  const rect = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom }; };
+  const shown = names.map((name, i) => on[i] ? card.querySelector('[data-slot="' + name + '"]') : null).filter(Boolean);
+  const css = (el, p) => getComputedStyle(el)[p];
+  return {
+    gaps: shown.slice(1).map((el, i) => Math.round((rect(el).top - rect(shown[i]).bottom) * 10) / 10),
+    firstMargin: shown.length ? css(shown[0], "marginTop") : null,
+    outerRadii: shown.length ? [css(shown[0], "borderTopLeftRadius"), css(shown[shown.length - 1], "borderBottomLeftRadius")] : null,
+    innerRadii: shown.slice(0, -1).map(el => css(el, "borderBottomLeftRadius")).concat(shown.slice(1).map(el => css(el, "borderTopLeftRadius"))),
+    noPath: noPath ? { background: css(np, "backgroundColor"), border: css(np, "borderTopWidth"), size: css(np, "fontSize"),
+      color: css(np, "color"), text: np.textContent.trim() } : null,
+  };
+}`;
+
+(async () => {
+  const browser = await chromium.launch();
+  const result = {};
+  for (const name of Object.keys(pages)) {
+    if (name === "spa") continue;
+    for (const width of [360, 390, 1280]) {
+      const { page, context } = await open(browser, name, width, false);
+      result[name + "@" + width] = await page.evaluate(READ);
+      await context.close();
+    }
+    for (const width of [360, 390]) {  // a touch phone: tap the "proteins linked to it" tile, then read its edge
+      const { page, context } = await open(browser, name, width, true);
+      const tile = await page.$('a.tile[href="#proteins"]');
+      if (tile) {
+        await tile.tap();
+        await page.waitForTimeout(100);
+        result[name + "@" + width].tapped = await page.evaluate(`(() => {
+          const t = document.querySelector('a.tile[href="#proteins"]');
+          const s = getComputedStyle(t);
+          return { hoverCapable: matchMedia("(hover:hover)").matches, border: s.borderTopColor,
+                   line: getComputedStyle(document.documentElement).getPropertyValue("--line").trim() };
+        })()`);
+        // and a tap in progress answers: the page shows the mist colour while pressed
+        result[name + "@" + width].pressed = await page.evaluate(`(() => {
+          const rule = [...document.styleSheets].flatMap(s => [...s.cssRules]).some(r => r.selectorText === "a.tile:active");
+          return rule;
+        })()`);
+      }
+      await context.close();
+    }
+  }
+  for (const width of [360, 390]) {
+    const { page, context } = await open(browser, "spa", width, false);
+    result["spa@" + width] = {
+      three: await page.evaluate(`(${CARD})([true, true, true, false], true)`),
+      four: await page.evaluate(`(${CARD})([true, true, true, true], true)`),
+      gap: await page.evaluate(`(${CARD})([true, false, true, false], false)`),
+      one: await page.evaluate(`(${CARD})([true, false, false, false], true)`),
+      safety: await page.evaluate(READ),
+    };
+    await context.close();
+  }
+  await browser.close();
+  console.log(JSON.stringify(result));
+})().catch(error => { console.error(error); process.exit(1); });
+"""
+
+
+@pytest.fixture(scope="module")
+def polished(built, tmp_path_factory):
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv(ot_copy.FILE_ENV, str(built["cut"]))
+        ot_copy.forget()
+        mp.setattr(fetch, "_post_json", _door_for_today(built["cut"]))
+        mp.setattr(fetch, "_send", P4.refuse_http)
+        mp.setattr(api, "_pages", disease_page.Pages.open(built["pages"]))
+        mp.setattr(api, "_trials", trials.Trials.open())
+        mp.setattr(api, "_today", lambda: TODAY)
+        mp.delenv(api.REDIRECT_SETTING, raising=False)
+        client = TestClient(api.app, follow_redirects=False)
+        pages = {name: client.get("/disease/" + slug).text for name, slug in D2A_SHOW.items()}
+        pages["spa"] = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        ot_copy.forget()
+        api.forget_answers()
+    folder = tmp_path_factory.mktemp("d2a")
+    (folder / "pages.json").write_text(json.dumps(pages), encoding="utf-8")
+    (folder / "measure.js").write_text(D2A_MEASURE, encoding="utf-8")
+    run = subprocess.run([node, str(folder / "measure.js"), str(folder / "pages.json"), str(D2A_FONT)],
+                         capture_output=True, text=True, timeout=600)
+    assert run.returncode == 0, run.stderr
+    return json.loads(run.stdout)
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+@pytest.mark.parametrize("name", list(D2A_SHOW))
+def test_d2a_the_tile_number_keeps_the_font_but_not_tabular_digits(polished, name, width):
+    tile = polished[f"{name}@{width}"]["tile"]
+    assert tile["variant"] == "normal"  # fix 1.1: no wide "1" with a foot
+    assert tile["spacing"] in ("0px", "normal")
+    assert "Space Grotesk" in tile["family"] and tile["size"] == "24px" and tile["weight"] == "700"
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+@pytest.mark.parametrize("name", ["pah", "hpah", "fx"])
+def test_d2a_a_tapped_tile_does_not_keep_the_teal_edge_and_still_answers_a_press(polished, name, width):
+    shown = polished[f"{name}@{width}"]
+    assert shown["tapped"]["hoverCapable"] is False  # the emulated phone cannot hover
+    assert shown["tapped"]["border"] != "rgb(95, 158, 155)" and shown["tapped"]["border"] == "rgb(213, 224, 226)"
+    assert shown["pressed"] is True  # fix 1.2: a.tile:active is a real rule
+
+
+def test_d2a_the_hover_rule_lives_inside_a_can_hover_query():
+    css = disease_page.NEW_CSS
+    assert re.search(r"@media\(hover:hover\)\{[^}]*a\.tile:hover\{border-color:var\(--teal\)\}", css)
+    assert not re.search(r"(?m)^a\.tile:hover", css)
+    assert "a.tile:active{background:var(--mist)}" in css
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+def test_d2a_the_safety_line_is_two_lines_with_every_word_and_stays_pinned(polished, width):
+    for name in list(D2A_SHOW) + ["spa"]:
+        key = f"{name}@{width}"
+        safety = polished[key]["safety"] if name != "spa" else polished[key]["safety"]["safety"]
+        assert safety["h"] <= 52, f"{name} at {width}: the safety line is {safety['h']} px tall"
+        assert safety["text"] == SAFETY
+        assert safety["position"] == "sticky"
+
+
+def test_d2a_the_shield_picture_gives_way_only_under_375_px(polished):
+    assert polished["pah@360"]["safety"]["svgShown"] is False
+    assert polished["pah@390"]["safety"]["svgShown"] is True
+
+
+@pytest.mark.parametrize("width", [360, 390, 1280])
+@pytest.mark.parametrize("name", ["pah", "hpah", "fx"])
+def test_d2a_the_full_protein_name_sits_under_the_symbol_lined_up_with_it(polished, name, width):
+    named = [p for p in polished[f"{name}@{width}"]["proteins"] if p.get("below") is not None]
+    assert named, "the page should have protein rows with a full name"
+    for p in named:
+        assert p["left"] == 0, f"{p['symbol']}: the full name is {p['left']} px off the symbol's left edge"
+        assert p["below"] >= 0, f"{p['symbol']}: the full name shares a line with the symbol"
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+@pytest.mark.parametrize("name", list(D2A_SHOW))
+def test_d2a_the_left_out_numbers_take_the_top_tiles_style(polished, name, width):
+    shown = polished[f"{name}@{width}"]
+    tile, count = shown["tile"], shown["count"]
+    for key in ("variant", "spacing", "family", "size", "weight"):
+        assert count[key] == tile[key], key
+    assert count["align"] in ("left", "start")
+    assert count["radius"] == shown["tileBox"]["radius"]
+    assert count["boxLeft"] == shown["tileBox"]["numLeft"]
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+def test_d2a_a_no_path_line_is_plain_muted_text_not_a_second_grey_box(polished, width):
+    line = polished[f"spa@{width}"]["three"]["noPath"]
+    assert line["background"] == "rgba(0, 0, 0, 0)" and line["border"] == "0px"
+    assert line["size"] == "12px"
+    assert line["text"].endswith("so no path is shown.")
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+@pytest.mark.parametrize("which", ["three", "four", "gap"])
+def test_d2a_neighbouring_grey_notes_on_a_card_join_into_one_box(polished, width, which):
+    card = polished[f"spa@{width}"][which]
+    assert card["gaps"], which
+    assert all(g <= 0 for g in card["gaps"]), card["gaps"]  # no space between neighbours, including across a hidden one
+    assert card["firstMargin"] == "12px"
+    assert card["outerRadii"] == ["9px", "9px"]  # the outside corners stay round
+    assert set(card["innerRadii"]) == {"0px"}  # the corners where notes meet are square
+
+
+@pytest.mark.parametrize("width", D2A_WIDTHS)
+def test_d2a_one_note_alone_is_still_a_full_rounded_box(polished, width):
+    card = polished[f"spa@{width}"]["one"]
+    assert card["gaps"] == [] and card["firstMargin"] == "12px"
+    assert card["outerRadii"] == ["9px", "9px"]
