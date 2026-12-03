@@ -1,23 +1,27 @@
 """Ticket R7c. After a real publish, write moonlight/trials_pin.json for the
-pull request the weekly run opens (.github/workflows/refresh-trials.yml).
+pull request the weekly run opens (job pin-pr in
+.github/workflows/refresh-trials.yml). Standard library only: that job installs
+nothing and has no Google sign-in.
 
-    python scripts/trials_pin_pr.py --latest latest.json --bucket NAME \
-        --pin moonlight/trials_pin.json --body-out pr_body.md \
-        [--github-output "$GITHUB_OUTPUT"]
+    python scripts/trials_pin_pr.py --bucket NAME --path trials/D/trials.sqlite \
+        --sha256 HEX --bytes N --run-date D --pin moonlight/trials_pin.json \
+        --body-out pr_body.md [--github-output "$GITHUB_OUTPUT"]
 
-latest.json is the manifest the run just published (scripts/publish_trials.py).
-This writes the pin in exactly the format ticket R7b uses (key order bucket,
-path, sha256, bytes, run_date; two-space indent; one newline at the end) and
-checks it with moonlight.trials_fetch.read_pin.
+The five values are the ones the refresh job published (its job outputs). This
+writes the pin in exactly the format ticket R7b uses (key order bucket, path,
+sha256, bytes, run_date; two-space indent; one newline at the end) and checks
+it with moonlight.trials_fetch.read_pin.
 
     pin unchanged   writes nothing, prints "changed=false" (no pull request)
     pin changed     writes the pin and the pull request text, "changed=true"
 
-The pull request text gives the studies, recruiting and by-invitation counts
-with the change from the previous pin's file. That file is fetched from the
-public bucket the way the site build fetches it (moonlight.trials_fetch.fetch,
-size and sha256 checked); if that fails the text says the counts are not
-available and the pull request is still opened.
+Before writing, the published file is fetched from the public bucket the way
+the site build fetches it (moonlight.trials_fetch.fetch: size, sha256, opens,
+run date all checked) and its studies, recruiting and by-invitation counts are
+read. If that fails the script stops and writes no pin: no pull request points
+at a file that cannot be read. The previous pin's file is read the same way for
+the "change" column; if only that fails the pull request is still opened, with
+a note.
 
 The network is used through moonlight.trials_fetch.http_download only, so
 tests replace that one function. Nothing is merged by this code.
@@ -37,7 +41,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import publish_trials  # noqa: E402
+import publish_trials  # noqa: E402  (standard library only: no pyarrow needed)
 from moonlight import trials_fetch  # noqa: E402
 
 PIN_FILE = ROOT / "moonlight" / "trials_pin.json"
@@ -46,10 +50,10 @@ COUNT_NAMES = (("studies", "Studies"), ("recruiting", "Recruiting"),
                ("by_invitation", "By invitation"))
 
 
-def pin_from_latest(latest: dict, bucket: str) -> dict:
-    """The pin for the file latest.json describes, keys in R7b's order."""
-    return {"bucket": bucket, "path": latest["path"], "sha256": latest["sha256"],
-            "bytes": latest["bytes"], "run_date": latest["run_date"]}
+def make_pin(bucket: str, path: str, sha256: str, size: int, run_date: str) -> dict:
+    """The pin for the file just published, keys in R7b's order."""
+    return {"bucket": bucket, "path": path, "sha256": sha256, "bytes": size,
+            "run_date": run_date}
 
 
 def pin_text(pin: dict) -> str:
@@ -80,17 +84,22 @@ def write_pin(pin_path: pathlib.Path, pin: dict) -> bool:
     return True
 
 
-def previous_counts(pin_path: pathlib.Path,
-                    fetch: Callable = None, counts: Callable = None) -> Optional[dict]:
-    """The counts in the file the pin at pin_path names, or None if that file
-    cannot be fetched and read."""
+def counts_of(pin_path: pathlib.Path,
+              fetch: Callable = None, counts: Callable = None) -> dict:
+    """The counts in the file the pin at pin_path names. Raises if that file
+    cannot be fetched (and checked) and read."""
     fetch = fetch or trials_fetch.fetch
     counts = counts or publish_trials.file_counts
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "trials.sqlite"
+        fetch(pin_path, out, log=lambda line: None)
+        return counts(out)
+
+
+def previous_counts(pin_path: pathlib.Path) -> Optional[dict]:
+    """counts_of, or None if the file cannot be fetched and read."""
     try:
-        with tempfile.TemporaryDirectory() as tmp:
-            out = pathlib.Path(tmp) / "trials.sqlite"
-            fetch(pin_path, out, log=lambda line: None)
-            return counts(out)
+        return counts_of(pin_path)
     except (trials_fetch.FetchError, OSError, sqlite3.Error, zlib.error,
             ValueError, TypeError):
         return None
@@ -116,11 +125,10 @@ def body_text(pin: dict, new_counts: dict, old_pin: Optional[dict],
     return "\n".join(lines)
 
 
-def run(latest_path: pathlib.Path, bucket: str, pin_path: pathlib.Path,
-        body_out: Optional[pathlib.Path], log: Callable[[str], None] = print) -> bool:
+def run(pin: dict, pin_path: pathlib.Path, body_out: Optional[pathlib.Path],
+        log: Callable[[str], None] = print) -> bool:
     """Write the pin and the pull request text. True if the pin changed."""
-    latest = json.loads(pathlib.Path(latest_path).read_text(encoding="utf-8"))
-    pin = pin_from_latest(latest, bucket)
+    pin_path = pathlib.Path(pin_path)
     try:
         old_pin = trials_fetch.read_pin(pin_path)
     except trials_fetch.FetchError:
@@ -128,6 +136,12 @@ def run(latest_path: pathlib.Path, bucket: str, pin_path: pathlib.Path,
     if old_pin == pin:
         log(f"trials pin already names {pin['path']}: no pull request")
         return False
+    # The new file must be readable, and is checked against the pin, first.
+    with tempfile.TemporaryDirectory() as tmp:
+        candidate = pathlib.Path(tmp) / "trials_pin.json"
+        candidate.write_text(pin_text(pin), encoding="utf-8")
+        trials_fetch.read_pin(candidate)
+        new_counts = counts_of(candidate)
     # The previous pin's file is read before the pin is replaced.
     old_counts = previous_counts(pin_path) if old_pin is not None else None
     write_pin(pin_path, pin)
@@ -135,19 +149,23 @@ def run(latest_path: pathlib.Path, bucket: str, pin_path: pathlib.Path,
         f"{old_pin['path'] if old_pin else 'no readable pin'})")
     if body_out is not None:
         pathlib.Path(body_out).write_text(
-            body_text(pin, latest["counts"], old_pin, old_counts), encoding="utf-8")
+            body_text(pin, new_counts, old_pin, old_counts), encoding="utf-8")
     return True
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--latest", type=pathlib.Path, required=True)
     parser.add_argument("--bucket", required=True)
+    parser.add_argument("--path", required=True)
+    parser.add_argument("--sha256", required=True)
+    parser.add_argument("--bytes", type=int, required=True)
+    parser.add_argument("--run-date", required=True)
     parser.add_argument("--pin", type=pathlib.Path, default=PIN_FILE)
     parser.add_argument("--body-out", type=pathlib.Path)
     parser.add_argument("--github-output", default="")
     args = parser.parse_args(argv)
-    changed = run(args.latest, args.bucket, args.pin, args.body_out)
+    pin = make_pin(args.bucket, args.path, args.sha256, args.bytes, args.run_date)
+    changed = run(pin, args.pin, args.body_out)
     line = f"changed={'true' if changed else 'false'}"
     print(line)
     if args.github_output:

@@ -2,9 +2,9 @@
 
 No network and no GitHub:
 - the pin writer is tested with files in tmp_path; the one outside call
-  (moonlight.trials_fetch.http_download, used to read the previous pin's
-  file) is replaced with unittest.mock.patch;
-- the pull-request step of .github/workflows/refresh-trials.yml is run for
+  (moonlight.trials_fetch.http_download, used to read the published file and
+  the previous pin's file) is replaced with unittest.mock.patch;
+- the pull-request step of job pin-pr in .github/workflows/refresh-trials.yml is run for
   real (its own shell text, cut out of the workflow) in a throw-away git
   repository whose "origin" is a local bare repository, with a fake `gh`
   that only writes down what it was asked.
@@ -34,18 +34,22 @@ COUNTS_OLD = {"studies": 1000, "recruiting": 200, "by_invitation": 30}
 COUNTS_NEW = {"studies": 1010, "recruiting": 190, "by_invitation": 31}
 
 
-def latest_for(run_date="2026-12-09", **changes):
-    found = {"run_date": run_date, "path": f"trials/{run_date}/trials.sqlite",
-             "bytes": 123456, "sha256": hashlib.sha256(run_date.encode()).hexdigest(),
-             "counts": COUNTS_NEW, "commit": "abc"}
+def pin_for(run_date="2026-12-09", **changes):
+    found = {"bucket": "moonlight-clues-data", "path": f"trials/{run_date}/trials.sqlite",
+             "sha256": hashlib.sha256(run_date.encode()).hexdigest(), "bytes": 123456,
+             "run_date": run_date}
     found.update(changes)
     return found
 
 
-def put(tmp_path, latest):
-    path = tmp_path / "latest.json"
-    path.write_text(json.dumps(latest), encoding="utf-8")
-    return path
+def run_main(tmp_path, pin_path, pin, extra=()):
+    out = tmp_path / "github_output"
+    body = tmp_path / "body.md"
+    code = trials_pin_pr.main([
+        "--bucket", pin["bucket"], "--path", pin["path"], "--sha256", pin["sha256"],
+        "--bytes", str(pin["bytes"]), "--run-date", pin["run_date"], "--pin", str(pin_path),
+        "--body-out", str(body), "--github-output", str(out), *extra])
+    return code, out, body
 
 
 def seed_pin(tmp_path, **changes):
@@ -60,16 +64,15 @@ def seed_pin(tmp_path, **changes):
 
 def test_same_values_give_byte_for_byte_the_r7b_pin():
     real = json.loads(REAL_PIN.read_text(encoding="utf-8"))
-    latest = {"run_date": real["run_date"], "path": real["path"], "bytes": real["bytes"],
-              "sha256": real["sha256"], "counts": COUNTS_NEW}
-    pin = trials_pin_pr.pin_from_latest(latest, real["bucket"])
+    pin = trials_pin_pr.make_pin(real["bucket"], real["path"], real["sha256"],
+                                 real["bytes"], real["run_date"])
     assert list(pin) == ["bucket", "path", "sha256", "bytes", "run_date"]
     assert trials_pin_pr.pin_text(pin) == REAL_PIN.read_text(encoding="utf-8")
 
 
 def test_a_written_pin_passes_read_pin_and_has_r7b_bytes(tmp_path):
     pin_path = seed_pin(tmp_path)
-    pin = trials_pin_pr.pin_from_latest(latest_for(), "moonlight-clues-data")
+    pin = pin_for()
     assert trials_pin_pr.write_pin(pin_path, pin) is True
     assert trials_fetch.read_pin(pin_path) == pin
     assert pin_path.read_text(encoding="utf-8") == trials_pin_pr.pin_text(pin)
@@ -87,7 +90,7 @@ def test_an_unchanged_pin_writes_nothing(tmp_path):
 def test_a_pin_that_fails_read_pin_is_never_written(tmp_path):
     pin_path = seed_pin(tmp_path)
     original = pin_path.read_text(encoding="utf-8")
-    bad = trials_pin_pr.pin_from_latest(latest_for(sha256="not-hex"), "moonlight-clues-data")
+    bad = pin_for(sha256="not-hex")
     with pytest.raises(trials_fetch.FetchError):
         trials_pin_pr.write_pin(pin_path, bad)
     assert pin_path.read_text(encoding="utf-8") == original
@@ -96,18 +99,10 @@ def test_a_pin_that_fails_read_pin_is_never_written(tmp_path):
 
 # -------------------------------------------------- run: changed / unchanged
 
-def test_unchanged_pin_means_no_pull_request(tmp_path, capsys):
-    real = json.loads(REAL_PIN.read_text(encoding="utf-8"))
-    latest = put(tmp_path, latest_for(real["run_date"], path=real["path"],
-                                      bytes=real["bytes"], sha256=real["sha256"]))
+def test_unchanged_pin_means_no_pull_request(tmp_path):
     pin_path = seed_pin(tmp_path)
-    out = tmp_path / "github_output"
-    body = tmp_path / "body.md"
-    with patch.object(trials_fetch, "http_download",
-                      side_effect=AssertionError("no network")):
-        code = trials_pin_pr.main(["--latest", str(latest), "--bucket", real["bucket"],
-                                   "--pin", str(pin_path), "--body-out", str(body),
-                                   "--github-output", str(out)])
+    with patch.object(trials_fetch, "http_download", side_effect=AssertionError("no network")):
+        code, out, body = run_main(tmp_path, pin_path, trials_fetch.read_pin(pin_path))
     assert code == 0
     assert out.read_text(encoding="utf-8") == "changed=false\n"
     assert not body.exists()
@@ -115,25 +110,22 @@ def test_unchanged_pin_means_no_pull_request(tmp_path, capsys):
 
 
 def test_changed_pin_is_written_with_a_body_that_shows_the_change(tmp_path):
-    latest = put(tmp_path, latest_for("2026-12-09"))
     pin_path = seed_pin(tmp_path)
-    out = tmp_path / "github_output"
-    body = tmp_path / "body.md"
     asked = []
 
     def fake_fetch(pin_file, dest, log=print):
-        asked.append(trials_fetch.read_pin(pin_file)["run_date"])  # still the old pin
+        asked.append(trials_fetch.read_pin(pin_file)["run_date"])
 
     with patch.object(trials_fetch, "fetch", side_effect=fake_fetch), \
-            patch.object(trials_pin_pr.publish_trials, "file_counts", return_value=COUNTS_OLD):
-        code = trials_pin_pr.main(["--latest", str(latest), "--bucket", "moonlight-clues-data",
-                                   "--pin", str(pin_path), "--body-out", str(body),
-                                   "--github-output", str(out)])
+            patch.object(trials_pin_pr.publish_trials, "file_counts",
+                         side_effect=[COUNTS_NEW, COUNTS_OLD]):
+        code, out, body = run_main(tmp_path, pin_path, pin_for("2026-12-09"))
     assert code == 0
-    assert asked == ["2026-12-02"]  # the previous pin's file was read before the pin changed
+    # the published file first, then the previous pin's file (before the pin changed)
+    assert asked == ["2026-12-09", "2026-12-02"]
     assert out.read_text(encoding="utf-8") == "changed=true\n"
     pin = trials_fetch.read_pin(pin_path)
-    assert pin["run_date"] == "2026-12-09" and pin["path"] == "trials/2026-12-09/trials.sqlite"
+    assert pin == pin_for("2026-12-09")
     text = body.read_text(encoding="utf-8")
     assert "| Studies | 1010 | 1000 | +10 |" in text
     assert "| Recruiting | 190 | 200 | -10 |" in text
@@ -141,18 +133,36 @@ def test_changed_pin_is_written_with_a_body_that_shows_the_change(tmp_path):
     assert text.rstrip().endswith("Merge only after the tests check is green.")
 
 
-def test_previous_file_unreadable_still_opens_with_a_plain_note(tmp_path):
-    latest = put(tmp_path, latest_for("2026-12-09"))
+def test_published_file_that_cannot_be_read_writes_no_pin(tmp_path):
     pin_path = seed_pin(tmp_path)
-    body = tmp_path / "body.md"
     with patch.object(trials_fetch, "http_download",
                       side_effect=trials_fetch.FetchError("HTTP 404")):
-        changed = trials_pin_pr.run(latest, "moonlight-clues-data", pin_path, body,
-                                    log=lambda line: None)
-    assert changed is True
+        with pytest.raises(trials_fetch.FetchError):
+            run_main(tmp_path, pin_path, pin_for("2026-12-09"))
+    assert pin_path.read_text(encoding="utf-8") == REAL_PIN.read_text(encoding="utf-8")
+
+
+def test_previous_file_unreadable_still_opens_with_a_plain_note(tmp_path):
+    pin_path = seed_pin(tmp_path)
+
+    def fake_fetch(pin_file, dest, log=print):
+        if trials_fetch.read_pin(pin_file)["run_date"] != "2026-12-09":
+            raise trials_fetch.FetchError("HTTP 404")
+
+    with patch.object(trials_fetch, "fetch", side_effect=fake_fetch), \
+            patch.object(trials_pin_pr.publish_trials, "file_counts", return_value=COUNTS_NEW):
+        code, out, body = run_main(tmp_path, pin_path, pin_for("2026-12-09"))
+    assert code == 0 and out.read_text(encoding="utf-8") == "changed=true\n"
     text = body.read_text(encoding="utf-8")
     assert "| Studies | 1010 |" in text and "could not be read" in text
     assert "Merge only after the tests check is green." in text
+
+
+def test_the_script_needs_nothing_but_the_standard_library():
+    code = ("import sys; sys.modules['pyarrow'] = None; sys.modules['requests'] = None; "
+            f"sys.path[:0] = [{str(ROOT)!r}, {str(ROOT / 'scripts')!r}]; import trials_pin_pr")
+    done = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
 
 
 # ------------------------------------------- the PR step, run without GitHub
@@ -199,13 +209,12 @@ def repo(tmp_path):
     body = tmp_path / "pr_body.md"
     body.write_text("the body\n", encoding="utf-8")
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
-           "GH_CALLS": str(calls), "WORK": str(tmp_path), "RUN_DATE": "2026-12-09",
-           "DEFAULT_BRANCH": "main", "GITHUB_REF_NAME": "main", "GH_TOKEN": "x",
+           "GH_CALLS": str(calls), "RUNNER_TEMP": str(tmp_path), "RUN_DATE": "2026-12-09",
+           "DEFAULT_BRANCH": "main", "GH_TOKEN": "x",
            "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md")}
     # What the pin step did: the pin now names the new file.
-    pin = trials_pin_pr.pin_from_latest(latest_for("2026-12-09"), "moonlight-clues-data")
-    (work / "moonlight" / "trials_pin.json").write_text(trials_pin_pr.pin_text(pin),
-                                                        encoding="utf-8")
+    (work / "moonlight" / "trials_pin.json").write_text(
+        trials_pin_pr.pin_text(pin_for("2026-12-09")), encoding="utf-8")
     return work, origin, calls, env
 
 
@@ -227,7 +236,7 @@ def test_pr_step_pushes_the_branch_opens_the_pr_and_starts_the_tests(repo):
     lines = calls.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2
     assert lines[0] == ("pr create --base main --head trials-pin-2026-12-09 "
-                        f"--title Trials pin: 2026-12-09 --body-file {env['WORK']}/pr_body.md")
+                        f"--title Trials pin: 2026-12-09 --body-file {env['RUNNER_TEMP']}/pr_body.md")
     assert lines[1] == "workflow run tests.yml --ref trials-pin-2026-12-09"
     # The main branch on origin was not touched.
     assert sh(["git", "rev-parse", "main"], origin).stdout == \
@@ -245,30 +254,54 @@ def test_pr_step_stops_clearly_when_the_branch_already_exists(repo):
     assert not calls.exists()  # no PR, no tests started
 
 
-def test_pr_step_does_not_open_a_pr_from_another_branch(repo):
-    work, origin, calls, env = repo
-    done = run_pr_step(work, {**env, "GITHUB_REF_NAME": "some-feature"})
-    assert done.returncode == 1
-    assert "not main" in done.stdout + done.stderr
-    assert sh(["git", "branch", "--list", "trials-pin-*"], origin).stdout == ""
-    assert not calls.exists()
-
-
 # ------------------------------------------------------ the workflow files
 
-def test_workflow_only_publishes_pin_steps_after_the_upload_and_with_the_asked_permissions():
+def job_text(name: str) -> str:
     text = WORKFLOW.read_text(encoding="utf-8")
-    upload = text.index("- name: Upload the dated file, then latest.json last")
-    pin = text.index("- name: Write the trials pin from the file just published")
-    pr = text.index("- name: Open the pin pull request and start its tests")
-    summary = text.index("- name: Summary")
-    assert upload < pin < pr < summary
-    assert text.count("env.PUBLISH == 'true'") == 5  # sign-in, gcloud, upload, pin, PR
-    assert "PUBLISH: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}" in text
-    job = text[text.index("  refresh:"):text.index("    env:")]
-    for line in ("contents: write", "pull-requests: write", "actions: write", "id-token: write"):
-        assert line in job
-    assert job.count(": write") == 4
+    start = text.index(f"\n  {name}:\n") + 1
+    rest = text[start + 1:]
+    import re
+    nxt = re.search(r"^  \S", rest, re.M)
+    return text[start:start + 1 + (nxt.start() if nxt else len(rest))]
+
+
+def test_refresh_job_is_as_on_main_and_exposes_the_values_after_the_upload():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    main = sh(["git", "show", "origin/main:.github/workflows/refresh-trials.yml"], ROOT,
+              check=False).stdout
+    top = text[text.index("\npermissions:\n"):text.index("\nconcurrency:")]
+    assert top == "\npermissions:\n  contents: read\n  id-token: write\n"
+    refresh = job_text("refresh")
+    assert "permissions:" not in refresh  # no job-level change: the two above stand
+    assert "PUBLISH: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}" in refresh
+    assert refresh.index("Upload the dated file, then latest.json last") < \
+        refresh.index("- name: Expose the published values") < refresh.index("- name: Summary")
+    expose = refresh[refresh.index("- name: Expose the published values"):refresh.index("- name: Summary")]
+    assert "if: env.PUBLISH == 'true'" in expose and "id: published" in expose
+    for key in ("bucket", "path", "sha256", "bytes", "run_date"):
+        assert f"      {key}: ${{{{ steps.published.outputs.{key} }}}}" in refresh
+    if main:  # every line of main's refresh job is still there, in order
+        kept = [l for l in main.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        now = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        it = iter(now)
+        assert all(any(line == other for other in it) for line in kept)
+
+
+def test_pin_pr_job_runs_only_after_a_real_publish_with_only_three_write_permissions():
+    job = job_text("pin-pr")
+    assert "needs: refresh" in job
+    assert ("if: needs.refresh.result == 'success' && "
+            "(github.event_name == 'schedule' || inputs.dry_run == false)") in job
+    perms = job[job.index("    permissions:\n"):job.index("    env:")]
+    assert perms == ("    permissions:\n      contents: write\n"
+                     "      pull-requests: write\n      actions: write\n")
+    assert "id-token" not in job
+    for banned in ("pip ", "setup-python", "google-github-actions", "gcloud", "npm "):
+        assert banned not in job
+    assert "ref: ${{ github.event.repository.default_branch }}" in job
+    assert "scripts/trials_pin_pr.py" in job
+    for key in ("bucket", "path", "sha256", "bytes", "run_date"):
+        assert f"needs.refresh.outputs.{key}" in job
 
 
 def test_tests_workflow_gains_only_workflow_dispatch():
