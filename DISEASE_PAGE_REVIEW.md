@@ -1,6 +1,6 @@
 # Design review D-1: the disease page, final design for P4 to P6
 
-**Status: design. Not for merge until Kashish signs. Nothing here is live. No file in `moonlight/`, `web/`, `tests/` or any workflow was changed. Words W200 to W208 are proposals, unsigned.**
+**Status: design. Kashish decided questions 1 to 4 on 3 Dec 2026 (all A, section 14). Not for merge until MAIN says so. Nothing here is live. No file in `moonlight/`, `web/`, `tests/` or any workflow was changed. Words W200 to W208 are proposals, unsigned.**
 
 - Written 3 Dec 2026 on Open Targets 26.09 and the trials file checked 2 Dec 2026.
 - Mockups: `docs/disease_review/*.html`, with shots at 390 px and 1280 px (list in section 13).
@@ -15,7 +15,7 @@
 2. The printed part holds only facts: the disease's name, the Approved and In trials tabs exactly as they are today, a list of its proteins, and a line saying which Open Targets release it shows.
 3. New clues are never printed: the browser adds them afterwards, behind a dashed tab, so a search engine never sees one.
 4. An old link from WhatsApp or the paper still works: it lands on the new address with the same tab open and the same A to Z order.
-5. I found one place where two of your decisions pull in different directions (points on the protein list), so I drew the safer one and ask you four A or B questions in section 14.
+5. I found one place where two of your decisions pulled in different directions (points on the protein list), drew the safer one, and asked you four A or B questions; you chose A for all four on 3 Dec (section 14).
 
 ---
 
@@ -174,7 +174,7 @@ Other old links:
 | an id Open Targets has retired | follows the copy's `obsoleteTerms` list to the new id's page (PAGE_STRUCTURE.md section 3). |
 | an id that is in neither the copy nor `addresses.json` | no redirect; see "live fallback" in section 8. |
 | an id nobody knows | the home page, with no error, as today. |
-| a measurement id | question 4. |
+| a measurement id | the home page, like an unknown id (decided 3 Dec, Q4). |
 | `/?guide=1` | unchanged. |
 
 ---
@@ -310,7 +310,7 @@ No page is wider than its screen: the mockups measure 390 px wide at 390 px.
 - [ ] `/?disease=<id>` → 301 to `/disease/<slug>`, copying only `tab` and `order`.
 - [ ] An id with no slug is **not** redirected: today's page keeps serving it (live fallback), with `noindex`.
 - [ ] A retired id follows the copy's `obsoleteTerms` to the new id's slug.
-- [ ] An unknown id goes to the home page, as today. A measurement id: question 4.
+- [ ] An unknown id goes to the home page, as today. A measurement id does the same (decided 3 Dec, Q4).
 - [ ] `/disease/<unknown>` → 404 with W201 and `noindex`.
 - [ ] Slugs come from the database's name. The two same-name clashes get hand-chosen tails.
 - [ ] `/api/clues?disease_id=` and `/?guide=1` stay.
@@ -330,7 +330,7 @@ No page is wider than its screen: the mockups measure 390 px wide at 390 px.
 - [ ] The visit counter is told `/disease`, never the slug. Today `moonlightVisit` sends `location.pathname`, which on the new address is the disease's name. The title it sends stays "Moonlight". The test in `test_umami.py` is extended to pin this.
 - [ ] With the script off, nothing that needs the script is drawn (Print, Report, the country picker, "See the trials").
 - [ ] The safety line is in the HTML of every answer, including the 404 and the kept-but-unlisted page.
-- [ ] No points anywhere outside the New clues panel, unless Kashish answers B to question 1.
+- [ ] No points anywhere outside the New clues panel (decided 3 Dec, Q1).
 - [ ] Tests that follow a decision and need Kashish's approval before they are re-pinned: `test_page_title_3_29.py` (title), `test_address_back_3_27.py` (address).
 - [ ] Lighthouse after against the "before" in PAGE_STRUCTURE.md: the largest thing painted is the disease's name, and nothing shifts when New clues arrive, because they arrive inside a hidden panel.
 
@@ -393,24 +393,24 @@ In the mockups the New clues tab shows its number as it looks after the browser 
 
 ---
 
-## 14. Questions for Kashish
+## 14. Questions, and Kashish's decisions (3 Dec 2026)
 
-Each has my recommendation first.
+**Kashish decided all four on 3 Dec 2026: Q1 A, Q2 A, Q3 A, Q4 A.** The mockups and sections 2 to 10 already follow A in each case, so nothing else in this document changes. The words W200 to W208 are still unsigned.
 
-**Q1. Points on the protein list.** Your safety rule of 2 Dec says points are shown on New clues only, but D-P's disease page shows points beside each protein ("BMPR2 85 / 100") and a tile "85 points, its strongest link".
-- **A (recommended): no points outside New clues.** The protein list stays in strongest-first order with its "Linked to this disease by" words, and there is no points tile. Why: it keeps the safety rule exactly as you signed it, and the server's HTML is what a search engine quotes, so a bare "85 points" could appear beside a disease name with no line explaining it. The mockups are drawn this way.
+**Q1. Points on the protein list. DECIDED: A, no points outside New clues.** Your safety rule of 2 Dec says points are shown on New clues only, but D-P's disease page shows points beside each protein ("BMPR2 85 / 100") and a tile "85 points, its strongest link".
+- **A (decided): no points outside New clues.** The protein list stays in strongest-first order with its "Linked to this disease by" words, and there is no points tile. Why: it keeps the safety rule exactly as you signed it, and the server's HTML is what a search engine quotes, so a bare "85 points" could appear beside a disease name with no line explaining it. The mockups are drawn this way.
 - B: show the points on the protein list and the tile, with the line W97 under them. This changes a safety rule, so it needs your signature on new rule words.
 
-**Q2. Which pages are listed on search engines.** D-P's test would list any page with a description or a wider-group approval; PAGE_STRUCTURE's lists only a page with its own approved or in-trials medicine.
-- **A (recommended): only pages with their own approved medicine or their own trial: 3,356 pages.** Why: the other pages either repeat facts that are on a wider disease's page or have nothing but clues, which a search engine must never see. They still open for anyone with a link.
+**Q2. Which pages are listed on search engines. DECIDED: A, only pages with their own approved medicine or their own trial.** D-P's test would list any page with a description or a wider-group approval; PAGE_STRUCTURE's lists only a page with its own approved or in-trials medicine.
+- **A (decided): only pages with their own approved medicine or their own trial: 3,356 pages.** Why: the other pages either repeat facts that are on a wider disease's page or have nothing but clues, which a search engine must never see. They still open for anyone with a link.
 - B: also list pages that have only a description, a wider-group approval or linked proteins: up to 17,206 more pages.
 
-**Q3. The search box on a disease page.** Today the search box sits above every disease's results; D-P's page starts with the disease and has no box.
-- **A (recommended): no search box on the disease page.** "Moonlight" at the top and "New search" at the bottom go to the home page. Why: the disease's name is then the first thing a reader and a search engine see, and the tab bar sits higher than today.
+**Q3. The search box on a disease page. DECIDED: A, no search box on the disease page.** Today the search box sits above every disease's results; D-P's page starts with the disease and has no box.
+- **A (decided): no search box on the disease page.** "Moonlight" at the top and "New search" at the bottom go to the home page. Why: the disease's name is then the first thing a reader and a search engine see, and the tab bar sits higher than today.
 - B: keep the live search box (label, box and "Explore") under the safety line on every disease page.
 
-**Q4. Old links to a measurement.** A measurement such as "mortality" is hidden from search but its old link `/?disease=EFO_0004352` still opens a page today, with 65 medicine rows.
-- **A (recommended): the old link goes to the home page, like an unknown id.** Why: you decided on 13 Nov that a measurement is not a disease, and this makes links and search agree.
+**Q4. Old links to a measurement. DECIDED: A, the old link goes to the home page.** A measurement such as "mortality" is hidden from search but its old link `/?disease=EFO_0004352` still opens a page today, with 65 medicine rows.
+- **A (decided): the old link goes to the home page, like an unknown id.** Why: you decided on 13 Nov that a measurement is not a disease, and this makes links and search agree.
 - B: keep today's browser-drawn page for measurement ids, unlisted.
 
 O1 to O4 in PAGE_DESIGN.md do not touch the disease page, so none is asked here.
