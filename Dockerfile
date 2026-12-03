@@ -39,6 +39,13 @@ RUN python -m moonlight.ot_fetch
 COPY scripts/build_pages.py scripts/build_pages.py
 RUN python scripts/build_pages.py build --out moonlight/pages.sqlite
 
+# Ticket G10. The sitemap files, written from the pages.sqlite just built, so
+# they ship in the image (moonlight/sitemap). The sitemap stays OFF until
+# SITEMAP_ENABLED is set on the running service; building the files does not
+# turn it on. Any failure fails the build, so the live site stays as it is.
+COPY scripts/build_sitemap.py scripts/build_sitemap.py
+RUN python scripts/build_sitemap.py --pages moonlight/pages.sqlite --out moonlight/sitemap
+
 COPY web/ web/
 
 # Run as an ordinary user, not root.

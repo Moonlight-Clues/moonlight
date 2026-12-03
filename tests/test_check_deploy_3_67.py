@@ -218,3 +218,9 @@ def test_the_workflow_runs_on_push_to_main_and_reads_the_variable():
     assert "scripts/check_deploy.py" in text
     assert "timeout-minutes" in text
     assert "moonlightclues.com" not in text  # the domain switch needs no code change
+
+
+def test_the_workflow_waits_35_minutes_and_its_job_outlasts_the_wait_g10():
+    text = (ROOT / ".github" / "workflows" / "check-deploy.yml").read_text(encoding="utf-8")
+    assert "scripts/check_deploy.py --wait 2100" in text  # 35 minutes
+    assert int(re.search(r"timeout-minutes:\s*(\d+)", text).group(1)) > 35
