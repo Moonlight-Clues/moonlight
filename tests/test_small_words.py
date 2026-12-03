@@ -35,7 +35,7 @@ SAFETY_LINE = (
     "Never start, stop or change any medicine without a doctor."
 )
 # The page's rule: the sentence is hidden when the tab has anything in it.
-EMPTY_RULE = 'byId("approved-empty").hidden = !!approvedCards.length || !!widerCards.length || !!narrowerCards.length;'
+EMPTY_RULE = 'byId("approved-empty").hidden = !!approvedCards.length;'  # ticket G16: the main list only
 
 
 @pytest.fixture(autouse=True)
@@ -73,8 +73,8 @@ def empty_box_of(page):
 
 
 def sentence_is_shown(approved, wider_group):
-    """The page's rule, worked by hand: shown only when both are empty."""
-    return not approved and not wider_group
+    """The page's rule, worked by hand: shown when the main list is empty (ticket G16)."""
+    return not approved
 
 
 # ---- Example 1: the empty Approved tab ----

@@ -209,7 +209,7 @@ def test_pah_is_drawn_on_the_server(site):
 
 def test_the_tab_numbers_are_todays(site):
     _, page = get(site, "/disease/pulmonary-arterial-hypertension")
-    assert text_of(element(page, "tab-approved")) == "Approved (12)"
+    assert text_of(element(page, "tab-approved")) == "Approved (11)"  # G16: the main list only
     assert text_of(element(page, "tab-trials")) == "In trials (79)"
 
 
@@ -956,7 +956,7 @@ NEW_SEARCH_LINK = 'class="ghost-btn new-search"'
 
 def test_d2b_each_tab_reads_name_space_number_and_holds_a_name_part(site):
     _, page = get(site, "/disease/pulmonary-arterial-hypertension")
-    assert text_of(element(page, "tab-approved")) == "Approved (12)"  # G16 changes this number, not D2-B
+    assert text_of(element(page, "tab-approved")) == "Approved (11)"  # G16: the main list only
     assert text_of(element(page, "tab-trials")) == "In trials (79)"
     assert text_of(element(page, "tab-clues")) == "New clues"  # never a number from the server
     for one in ("approved", "trials", "clues"):

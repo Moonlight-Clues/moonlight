@@ -105,15 +105,15 @@ HUNTINGTON_BOX_4 = [
 ]
 HUNTINGTON_MAIN_2 = [("CHEMBL117785", "Tetrabenazine"), ("CHEMBL2364639", "Valbenazine")]
 HUNTINGTON_WIDER_4 = ["Ioflupane", "Penicillamine", "Trientine", "Zinc Acetate Anhydrous"]
-# The tab's number, worked out from the saved answers:
-# 2 on the main list + 0 in the narrower box + 4 in the wider-group box.
-HUNTINGTON_TAB = "Approved (6)"
-HUNTINGTON_TAB_BEFORE = "Approved (10)"  # the same, with the four counted
+# The tab's number, worked out from the saved answers. Ticket G16: the main list only,
+# 2 (the narrower box's 0 and the wider-group box's 4 are not added in).
+HUNTINGTON_TAB = "Approved (2)"
+HUNTINGTON_TAB_BEFORE = "Approved (6)"  # the same, with the four on the main list
 VALBENAZINE_LINE = "This approval is missing from the database. We added it from the official label."
 
 TAFAMIDIS = ("CHEMBL2103837", "Tafamidis")
 DARATUMUMAB = ("CHEMBL1743007", "Daratumumab")
-AL_TAB = "Approved (7)"  # 1 on the main list + 0 narrower + 6 in the wider-group box
+AL_TAB = "Approved (1)"  # ticket G16: the 1 on the main list (the wider-group box's 6 not added)
 
 # What main (60aad4f) sent before the ticket, part by part, as fingerprints:
 # sha256 of the part written as JSON with sorted keys. A part that changes
@@ -384,12 +384,11 @@ def test_example_approved_is_unchanged_the_same_six_in_the_same_order(huntington
     assert fingerprint(before_2_39(huntington)["approved"]) == MAIN_SENT[HUNTINGTON]["approved"]
 
 
-def test_example_the_number_on_the_tab_is_six(huntington):
-    # The main list and the two older boxes, and not the four.
+def test_example_the_number_on_the_tab_is_two(huntington):
+    # Ticket G16: the main list only, not the boxes, and not the four.
     assert "narrower" not in huntington
     assert names(huntington["wider_group"]) == HUNTINGTON_WIDER_4
-    counted = len(main_list(huntington)) + len(huntington.get("narrower", [])) + len(
-        huntington["wider_group"])
+    counted = len(main_list(huntington))
     assert f"Approved ({counted})" == HUNTINGTON_TAB
     assert f"Approved ({counted + len(huntington[KEY])})" == HUNTINGTON_TAB_BEFORE
 
@@ -711,7 +710,7 @@ def test_browser_example_the_page_opens_on_the_approved_tab(seen):
     assert seen["example"]["firstTab"] == "approved"
 
 
-def test_browser_example_the_tab_says_six_and_before_it_said_ten(seen):
+def test_browser_example_the_tab_says_two_and_before_it_said_six(seen):
     assert seen["example"]["opened"]["tab"] == HUNTINGTON_TAB
     assert seen["before"]["opened"]["tab"] == HUNTINGTON_TAB_BEFORE
 
@@ -822,7 +821,7 @@ def test_browser_second_example_tafamidis_is_in_the_box_and_daratumumab_is_alone
     assert opened["wrong"]["summary"] in (f"{LABEL} (1) Tap to open",
                                           f"{LABEL} (1) · Tap to open")
     assert opened["tab"] == AL_TAB
-    assert seen["second_before"]["opened"]["tab"] == "Approved (8)"
+    assert seen["second_before"]["opened"]["tab"] == "Approved (2)"  # ticket G16: main list only
 
 
 def test_browser_no_key_means_no_box_and_the_tab_as_before(seen):
@@ -859,7 +858,7 @@ def test_browser_empty_main_list_the_wider_box_opens_as_before_and_this_box_does
     assert opened["wider"]["shown"] is True and opened["wider"]["open"] is True  # as today
     assert opened["wrong"]["shown"] is True and opened["wrong"]["open"] is False
     assert opened["emptyShown"] is False
-    assert opened["tab"] == "Approved (4)"  # the wider-group box's four
+    assert opened["tab"] == "Approved (0)"  # ticket G16: the wider-group box's four are not added
     assert opened["wrongIsLast"] is True
 
 

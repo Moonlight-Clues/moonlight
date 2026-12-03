@@ -238,7 +238,7 @@ def test_the_server_numbers_equal_the_numbers_the_redraw_counts(cut, built, dise
             ot_copy.forget()
             api.forget_answers()
     counts = P4.counts_of(P4.facts_of(answer))
-    assert _tab_number(page, "approved") == f"({counts['approved_tab']})"
+    assert _tab_number(page, "approved") == f"({counts['approved_main']})"  # ticket G16: the main list only
     assert _tab_number(page, "trials") == f"({counts['trials_tab']})"
     assert door.drugs_asked == []
 
