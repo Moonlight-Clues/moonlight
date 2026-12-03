@@ -1036,8 +1036,9 @@ def _how_we_know(row: dict, record: dict) -> str:
 def _tiles(row: dict, order: str) -> str:
     main = row["approved_main"]
     tiles = []
-    if not (main == 0 and (row["approved_red"] or row["approved_no_regulator"])):
-        tiles.append(("approved", num(main), W107_ONE if main == 1 else W107))
+    # Ticket D2-H: every page gets this tile, even when its main list is empty and a folded
+    # box (red warning, no regulator) holds cards. The number is the main list, as on the tab.
+    tiles.append(("approved", num(main), W107_ONE if main == 1 else W107))
     if main == 0 and row["approved_wider"]:
         tiles.append(("approved", num(row["approved_wider"]), W121))
     tiles.append(("trials", num(row["trials_tab"]), W108_ONE if row["trials_tab"] == 1 else W108))
