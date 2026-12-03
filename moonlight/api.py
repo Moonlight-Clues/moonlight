@@ -160,7 +160,7 @@ import requests
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_search, explain, protein, reports, translate, trials, version
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
@@ -1186,10 +1186,49 @@ def page(request: Request, disease: str = ""):
     return _with_canonical(text, _origin(request), disease)
 
 
+# Ticket G6. The sitemap and the robots.txt line that names it. OFF unless
+# SITEMAP_ENABLED is 1, true, on or yes: with it off, robots.txt is exactly as
+# it was and the sitemap addresses answer 404. The files are written by
+# scripts/build_sitemap.py into SITEMAP_DIR (default moonlight/sitemap).
+SITEMAP_SETTING = "SITEMAP_ENABLED"
+SITEMAP_DIR = pathlib.Path(__file__).resolve().parent / "sitemap"
+SITEMAP_INDEX_URL = "https://moonlightclues.com/sitemap.xml"
+_SITEMAP_PART = re.compile(r"sitemap-[1-9][0-9]*\.xml")
+
+
+def _sitemap_on() -> bool:
+    return os.environ.get(SITEMAP_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _sitemap_file(name: str) -> Response:
+    """The named sitemap file, or 404 (off, odd name, or file not there)."""
+    if not _sitemap_on() or not (name == "sitemap.xml" or _SITEMAP_PART.fullmatch(name)):
+        raise HTTPException(status_code=404, detail="Not Found")
+    folder = pathlib.Path(os.environ.get("SITEMAP_DIR") or SITEMAP_DIR)
+    try:
+        body = (folder / name).read_bytes()
+    except OSError:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(body, media_type="application/xml")
+
+
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots() -> str:
-    """Ticket 3.50. Search engines may read everything except the API. No sitemap yet."""
+    """Ticket 3.50. Search engines may read everything except the API.
+    Ticket G6: with SITEMAP_ENABLED on, it also says so and names the sitemap."""
+    if _sitemap_on():
+        return f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITEMAP_INDEX_URL}\n"
     return "User-agent: *\nDisallow: /api/\n"
+
+
+@app.get("/sitemap.xml")
+def sitemap_index() -> Response:
+    return _sitemap_file("sitemap.xml")
+
+
+@app.get("/sitemap-{n}.xml")
+def sitemap_part(n: str) -> Response:
+    return _sitemap_file(f"sitemap-{n}.xml")
 
 
 @app.get("/corrections", response_class=HTMLResponse)
