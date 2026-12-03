@@ -46,7 +46,7 @@ const SITE = "http://moonlight.test";
         const line = parseFloat(getComputedStyle(tab).lineHeight);
         const range = document.createRange(); range.selectNodeContents(tab);
         const rows = new Set([...range.getClientRects()].map(r => Math.round(r.top)));
-        return { text: tab.innerText.replace(/\s+/g, " ").trim(), rows: rows.size,
+        return { size: parseFloat(getComputedStyle(tab).fontSize), text: tab.innerText.replace(/\s+/g, " ").trim(), rows: rows.size,
                  over: tab.scrollWidth > tab.clientWidth + 1 };
       });
       return {
@@ -107,6 +107,7 @@ def test_the_tab_labels_stay_on_one_line(seen, width, font):
     for tab in seen[(width, font)]["tabs"]:
         assert tab["rows"] == 1, tab
         assert tab["over"] is False, tab
+        assert tab["size"] >= 12, tab  # fitting must not be done by shrinking the label
 
 
 def test_one_medicine_is_singular():
