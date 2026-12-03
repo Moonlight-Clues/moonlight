@@ -136,7 +136,7 @@ def answers(base):
 
 def test_the_slot_is_in_the_template_right_after_the_top_before_the_pathway():
     template = PAGE[PAGE.index('<template id="card-template">'):PAGE.index("</template>", PAGE.index('<template id="card-template">'))]
-    assert re.search(r'<span class="reports" data-slot="reports"></span>\s*</div>\s*(<!--.*?-->\s*)?'
+    assert re.search(r'</div>\s*(<!--.*?-->\s*)?'
                      r'<div data-slot="studies" hidden></div>\s*<p class="where-label"', template, re.S)
     assert template.index('data-slot="studies"') < template.index('data-part="path-head"')
     assert template.count('data-slot="studies"') == 1

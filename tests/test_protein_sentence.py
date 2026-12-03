@@ -873,7 +873,7 @@ def test_browser_b_example_the_first_card_reads_like_this_top_to_bottom(seen):
     first = seen["graves"]["read"]["clues"][0]
     lines = [line.strip() for line in first["text"].split("\n") if line.strip()]
     assert lines == [
-        "1", "Ipilimumab", "804 records", "RESEARCH PATHWAY",
+        "1", "Ipilimumab", "RESEARCH PATHWAY",
         "Ipilimumab", "→", "CTLA4", "→", "Graves disease",
         "CTLA4", "Down", "59 / 100 points",
         CTLA4_SENTENCE,
@@ -881,5 +881,6 @@ def test_browser_b_example_the_first_card_reads_like_this_top_to_bottom(seen):
         "Not how well the medicine works.",  # ticket 2.63 (W2): once, under the protein rows
         ENDING,  # ticket 3.68: no grey direction line above it
         "Source record",
+        "804 records in the database",  # ticket D2-D (W214): the count sits in the card's foot
         "Report",  # ticket 3.3: the Report link, last on every card
     ]

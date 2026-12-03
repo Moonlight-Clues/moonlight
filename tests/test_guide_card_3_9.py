@@ -32,14 +32,15 @@ PAGE = PAGE_FILE.read_text(encoding="utf-8")
 # Kashish's signed words, 25 Nov. Word for word.
 LEGEND = [
     ("A", "Medicine and its forms"),
-    ("B", "Trial and approval records in the database"),
-    ("C", "The path, in three steps"),
-    ("D", "Up, down or unknown"),
-    ("E", "How strong the link is (New clues only)"),  # ticket 3.69, row 5.9
-    ("F", "What the protein does"),
-    ("G", "Why the gene is linked"),
-    ("H", "The catch, on every clue"),
-    ("I", "Where the fact comes from"),
+    ("B", "The path, in three steps"),
+    ("C", "Up, down or unknown"),
+    ("D", "How strong the link is (New clues only)"),  # ticket 3.69, row 5.9
+    ("E", "What the protein does"),
+    ("F", "Why the gene is linked"),
+    ("G", "The catch, on every clue"),
+    ("H", "Where the fact comes from"),
+    # Ticket D2-D (decision 7): the record count moved to the card's foot, so it is the last gold letter but one.
+    ("I", "Trial and approval records in the database"),
     ("J", "Tell us if something is wrong"),
 ]
 REPORT_NOTE = "We read every report. Nothing about you is kept."
@@ -345,7 +346,7 @@ def test_browser_the_legend_grid_has_no_orphan(seen, width):
 def test_browser_on_a_phone_d_and_e_sit_by_their_own_parts_without_crowding(seen):
     shape = seen["390"]["shape"]
     at = {found["letter"]: found for found in shape["letters"]}
-    down, score, d, e = shape["down"], shape["score"], at["D"], at["E"]
+    down, score, d, e = shape["down"], shape["score"], at["C"], at["D"]  # ticket D2-D: were D and E
     # nothing overlaps
     for one, other in ((down, d), (d, score), (score, e)):
         assert one["right"] <= other["left"] or one["bottom"] <= other["top"], (one, other)

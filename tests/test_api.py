@@ -1368,7 +1368,7 @@ def test_53_left_out_shows_two_numbers_on_the_page(client):
     left_out = page[page.index('data-slot="left-out"'):]
     left_out = left_out[:left_out.index("</section>")]
     assert left_out.count('class="count"') == 2
-    assert "Not approved anywhere" in left_out and "Unclear link" in left_out
+    assert "Not approved anywhere" in left_out and "No test in people yet for this disease" in left_out
     assert "Already approved for this disease" not in left_out
 
 

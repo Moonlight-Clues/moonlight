@@ -51,7 +51,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 FONT_FILE = ROOT / "web" / "fonts" / "space-grotesk-latin-wght-normal.woff2"
 LONG_NAME = "Dexbrompheniramine"
-TOO_LONG = "Dexbrompheniraminezolimabine"  # made up: too wide even at 85%
+TOO_LONG = "Dexbrompheniraminezolimabine"  # made up: too wide even at 85% while the record count sat beside the name
+# Ticket D2-D (decision 7): the count moved to the card's foot, so the name has the whole row and
+# TOO_LONG now fits on one line. This longer made-up name is the one that still wraps.
+STILL_TOO_LONG = "Dexbrompheniraminezolimabinetartrate"
 FLOOR = 0.85
 RA = "MONDO_0008383"
 FONTS = ["normal", "dejavu", "site"]
@@ -208,6 +211,8 @@ def answers():
         if place != "being_studied":  # that list's cards are wider: the made-up name fits there at 88%
             long_name[place][1]["medicine"] = TOO_LONG
             long_name[place][1]["forms"] = [TOO_LONG]
+            long_name[place][2]["medicine"] = STILL_TOO_LONG
+            long_name[place][2]["forms"] = [STILL_TOO_LONG]
     return {"ra": ra, "long": long_name}
 
 
@@ -292,9 +297,31 @@ def test_browser_dexbrompheniramine_on_new_clues_and_in_trials_follows_kashish_r
     assert [t["tab"] for t in cards if len(t["lines"]) > 1] in ([], ["tab-clues"]), font
 
 
-def test_browser_a_made_up_name_too_long_at_85_percent_stays_at_85_percent_and_wraps_to_two_lines(seen):
+def test_browser_a_made_up_name_that_used_to_wrap_on_new_clues_now_fits_on_one_line(seen):
+    """Ticket D2-D: with the record count in the card's foot, a New clues name has the whole row.
+    This test used to be ..._too_long_at_85_percent_stays_at_85_percent_and_wraps_to_two_lines.
+    In Trials the cards never had the count beside the name, so there it still wraps (next lines).
+    Under DejaVu (wider letters) it still wraps on New clues too."""
     font, out = seen
-    cards = [t for t in out["long"]["titles"] if t["name"] == TOO_LONG]
+    clues = [t for t in out["long"]["titles"] if t["name"] == TOO_LONG and t["tab"] == "tab-clues"]
+    assert len(clues) == 1, (font, len(clues))
+    for title in clues:
+        assert title["size"] >= title["normalSize"] * FLOOR - 0.05, (font, title)
+        assert not title["spills"], (font, title)
+        if font != "dejavu":
+            assert len(title["lines"]) == 1, (font, title)
+    others = [t for t in out["long"]["titles"] if t["name"] == TOO_LONG and t["tab"] != "tab-clues"]
+    assert len(others) == 2, (font, len(others))
+    for title in others:
+        assert abs(title["size"] - title["normalSize"] * FLOOR) < 0.05, (font, title)
+        assert len(title["lines"]) == 2, (font, title)
+        assert not title["spills"], (font, title)
+
+
+def test_browser_a_longer_made_up_name_stays_at_85_percent_and_wraps_to_two_lines(seen):
+    """The hyphen rule stays tested: a name too wide even at 85% keeps 85% and wraps to two lines."""
+    font, out = seen
+    cards = [t for t in out["long"]["titles"] if t["name"] == STILL_TOO_LONG]
     assert len(cards) == 3, (font, len(cards))
     for title in cards:
         assert abs(title["size"] - title["normalSize"] * FLOOR) < 0.05, (font, title)
