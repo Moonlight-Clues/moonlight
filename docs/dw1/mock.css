@@ -1,0 +1,39 @@
+/* DW1: the few new parts. Everything else is live.css, unchanged. Same tokens: teal #2F7778 text, cream, white cards. */
+h1{margin:4px 0 6px}
+.facts-line{margin:0;font-size:13px;color:var(--muted)}
+.first-year,.forms{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.status{display:flex;gap:8px;align-items:center;margin:12px 0 4px;padding:9px 12px;border-radius:10px;background:var(--mist);font-size:13px;font-weight:600;color:var(--navy)}
+.status .g,.kind .g{width:14px;height:14px;flex:none;color:var(--teal-text)}
+.proof-note{font-size:13px;color:var(--navy);margin:8px 0 0}
+.how{margin-top:16px}
+.tabs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{margin-top:16px}
+.card h3.lk{display:flex;gap:8px;align-items:baseline;margin:0;font-size:17px}
+.card h3.lk .g{width:12px;height:12px;flex:none;color:var(--teal-text);transform:translateY(1px)}
+.card h3.lk a{color:var(--navy);text-decoration:underline;text-decoration-color:#A9CACB;text-underline-offset:4px}
+.go{font-size:13px;font-weight:700;color:var(--teal-text);margin-left:auto}
+.cards{display:grid;gap:12px}
+.pname b a{color:var(--navy);text-decoration:underline;text-decoration-color:#A9CACB;text-underline-offset:3px}
+.pname .g{color:var(--teal-text)}
+.row-facts{margin:6px 0 0 20px}
+.prow .protein-evidence{margin-left:20px}
+.chipline{font-size:12px;line-height:1.7;color:var(--teal-text);margin:6px 0 4px}
+details.mini{margin:6px 0 0 20px}details.mini summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--teal-text)}
+.more-btn{margin:12px 0 0}
+.section{margin-top:28px}.section h2{font-size:21px;margin:0 0 4px}
+.wider-box{margin-top:14px}
+.wider-box .where-label{font-size:13px;margin:0 0 10px}
+.clue-box{border:1.5px dashed #5F9E9B;margin-top:28px}
+.about-box{margin:10px 0 0;font-size:14px}.about-box p{margin:0 0 4px}
+.shape{margin:14px 0 0}.shape figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+.shape-ph{height:150px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(160deg,#fff,#E7F1EF);display:grid;place-items:center;color:#9CC3C1}
+.shape-ph .g{width:64px;height:64px}
+.relay{margin-top:4px}.relay-note{font-size:12px;color:var(--muted);margin:6px 0 0}
+.lane{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0 0}
+.lane-head{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px}
+.lane-head .direction{padding:3px 6px}
+.lane-row{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:14px}
+.lane-row .g{width:13px;height:13px;color:var(--teal-text)}
+.topcase{padding:0 0 22px;margin:0 0 22px;border-bottom:1px dashed var(--line)}
+.main{padding-top:16px}
+.results{margin-top:0}
