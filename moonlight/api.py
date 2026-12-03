@@ -140,13 +140,16 @@ memory, never kept with a report, never printed, never written down.
 """
 
 import datetime
+import functools
 import html
+import json
 import os
 import pathlib
 import re
 import sqlite3
 import threading
 import time
+import urllib.parse
 import zlib
 from collections import OrderedDict, deque
 import contextlib
@@ -1091,8 +1094,61 @@ def _with_canonical(page: str, origin: str, disease_id: str) -> str:
     return page.replace(_CANONICAL_TAG, tag, 1)
 
 
+# Ticket G1 (P5). Old links /?disease=<id> -> 301 to /disease/<slug>.
+# The /disease/<slug> page is built later (P6), so the redirect sits behind a
+# setting that is OFF unless it is set to 1, true, on or yes. With it off
+# nothing here runs and the page is exactly as it was.
+REDIRECT_SETTING = "DISEASE_ADDRESS_REDIRECTS"
+ADDRESSES_FILE = pathlib.Path(__file__).resolve().parent / "addresses.json"
+# Only these parts of an old address say which view to show; the rest is dropped.
+_KEPT_QUERY = ("tab", "order")
+
+
+def _redirects_on() -> bool:
+    return os.environ.get(REDIRECT_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+@functools.lru_cache(maxsize=None)
+def _addresses() -> Optional[Tuple[Dict[str, str], frozenset]]:
+    """(id -> slug, measurement ids) from moonlight/addresses.json, read once
+    (when first needed). A missing or unreadable file gives None: no redirect."""
+    try:
+        data = json.loads(ADDRESSES_FILE.read_text(encoding="utf-8"))
+        slugs, measurements = data["slugs"], data["measurements"]
+        if not (isinstance(slugs, dict) and isinstance(measurements, list)):
+            return None
+        return dict(slugs), frozenset(measurements)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectResponse]:
+    """The 301 for an old /?disease=<id> link, or None to serve the page as
+    today. A badly made id and a measurement go to the home page. An id with
+    a slug goes to /disease/<slug>, keeping only tab and order. Any other id
+    (not in the file) is served as today: it may be new in a later release."""
+    if not disease:
+        return None
+    if not _DISEASE_ID.fullmatch(disease):
+        return RedirectResponse("/", status_code=301)
+    found = _addresses()
+    if found is None:
+        return None
+    slugs, measurements = found
+    if disease in measurements:
+        return RedirectResponse("/", status_code=301)
+    slug = slugs.get(disease)
+    if slug is None:
+        return None
+    kept = [(key, request.query_params[key]) for key in _KEPT_QUERY if request.query_params.get(key)]
+    target = "/disease/" + urllib.parse.quote(slug, safe="-")
+    if kept:
+        target += "?" + urllib.parse.urlencode(kept, quote_via=urllib.parse.quote)
+    return RedirectResponse(target, status_code=301)
+
+
 @app.get("/", response_class=HTMLResponse)
-def page(request: Request, disease: str = "") -> str:
+def page(request: Request, disease: str = ""):
     """The page. With ?disease=<id>, og:title is already filled in.
 
     WhatsApp and other link previews do not run the page's script, so
@@ -1101,6 +1157,10 @@ def page(request: Request, disease: str = "") -> str:
     Ticket 3.50: the canonical link is written here too.
     """
     disease = disease.strip()
+    if _redirects_on():
+        moved = _old_link_redirect(request, disease)
+        if moved is not None:
+            return moved
     text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
     return _with_canonical(text, _origin(request), disease)
 
