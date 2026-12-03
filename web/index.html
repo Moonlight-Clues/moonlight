@@ -637,11 +637,11 @@ body.registering>:not(.register){display:none!important}
       </section>
 
       <section aria-labelledby="left-out-title" class="section" data-slot="left-out">
-        <h2 id="left-out-title">Left-out counts</h2>
+        <h2 id="left-out-title">Medicines left out of this page</h2>
         <p class="section-desc">Counts only. No medicine names are displayed here.</p>
         <div class="left-out">
           <div class="count"><strong id="count-not-approved">0</strong><span>Not approved anywhere</span></div>
-          <div class="count"><strong id="count-unclear-link">0</strong><span>Unclear link</span></div>
+          <div class="count"><strong id="count-unclear-link">0</strong><span>No test in people yet for this disease</span></div>
         </div>
       </section>
     </div>
@@ -700,7 +700,6 @@ body.registering>:not(.register){display:none!important}
       <article class="card">
         <div class="card-top">
           <div class="card-title"><span class="rank">6</span><div><h3>Doxapram <span class="k" aria-label="A">A</span></h3><p class="forms">Forms: Doxapram, Doxapram Hydrochloride</p></div></div>
-          <span class="reports">8 records <span class="k" aria-label="B">B</span></span>
         </div>
         <p class="card-subhead">Research pathway <span class="k" aria-label="C">C</span></p>
         <div class="path"><span class="path-node">Doxapram</span><span class="path-arrow" aria-hidden="true">→</span><span class="path-node protein-node">KCNK3</span><span class="path-arrow" aria-hidden="true">→</span><span class="path-node">Pulmonary arterial hypertension</span></div>
@@ -711,7 +710,7 @@ body.registering>:not(.register){display:none!important}
           <p class="protein-evidence" data-guide-evidence="genetic_association literature"><span class="k" aria-label="G">G</span></p>
         </div></div>
         <div class="ending"><span class="k" aria-label="H">H</span><span>But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.</span></div>
-        <div class="card-foot"><span class="source-link">Source record</span> <span class="k" aria-label="I">I</span></div>
+        <div class="card-foot"><span class="source-link">Source record</span> <span class="k" aria-label="I">I</span><span class="reports">8 records in the database <span class="k" aria-label="B">B</span></span></div>
         <div class="report-row"><span class="report-link">Report</span> <span class="k" aria-label="J">J</span></div>
       </article>
       <ul class="key">
@@ -871,7 +870,6 @@ body.registering>:not(.register){display:none!important}
         <span class="rank" data-slot="rank" hidden></span>
         <div><h3 data-slot="medicine-name"></h3><p class="forms" data-slot="forms"></p><p class="first-year" data-slot="first-year" hidden></p></div>
       </div>
-      <span class="reports" data-slot="reports"></span>
     </div>
     <!-- Tickets T4 and T4b. Trials for this disease, filled from the API's "studies". Removed when a card has none. -->
     <div data-slot="studies" hidden></div>
@@ -897,6 +895,8 @@ body.registering>:not(.register){display:none!important}
       <!-- Ticket 2.67 (W6). Kashish's words, signed 26 Nov. Only on an In trials card with no link, in place of the line above. -->
       <span class="fine muted" data-part="no-study" hidden>No study of this disease was found for this medicine.</span>
       <span class="phase" data-slot="phase" hidden></span>
+      <!-- Ticket D2-D (W214). The record count, at the card's foot. -->
+      <span class="reports" data-slot="reports"></span>
     </div>
   </article>
 </template>
@@ -2394,7 +2394,7 @@ body.registering>:not(.register){display:none!important}
     drawForms(el, clue.medicine, clue.forms);
     fillStudies(el, clue);  // ticket T4: only a trial card has any
     // Ticket 3.10 (Q15): the count says records. The Report link keeps its name.
-    slot(el, "reports").textContent = clue.reports + (clue.reports === 1 ? " record" : " records");
+    slot(el, "reports").textContent = clue.reports === 1 ? "1 record in the database" : clue.reports + " records in the database";
 
     if (symbols.length > 1) part(el, "path-head").textContent = "Research pathways";
     const path = slot(el, "path");
