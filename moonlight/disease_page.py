@@ -158,6 +158,14 @@ W203_END = " {t} in trials. Not medical advice."
 W204 = ("1 medicine approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
         "Not medical advice.")
 W205 = "{name}: medicines in trials"
+# Ticket D2-I. A listed page with nothing on its main Approved list and a card in the red or the
+# no-regulator box: W203's "No medicine is listed as approved" would be untrue there, so it had no
+# description. These words claim nothing about approvals. Unsigned: new words, they need Kashish's
+# signature before they go live.
+W209 = ("{t} medicines in trials for {name}, according to Open Targets and ClinicalTrials.gov. "
+        "Not medical advice.")
+W209_ONE = ("1 medicine in trials for {name}, according to Open Targets and ClinicalTrials.gov. "
+            "Not medical advice.")
 W206 = "New clues are worked out in your browser. Scripts are turned off here, so they cannot be shown."
 W207 = "Breadcrumb"
 W208 = ("How we know:", " from the Open Targets Platform {release}, read {read}. Each fact below names its source.")
@@ -929,7 +937,8 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     if main == 1:
         return title, W204.format(name=name, t=num(trials))
     if row["approved_red"] or row["approved_no_regulator"]:
-        return title, None  # D-1: the empty words would be untrue; no description
+        # D-1: W203's empty words would be untrue here. Ticket D2-I: W209 says only the trials.
+        return title, (W209_ONE if trials == 1 else W209).format(name=name, t=num(trials))
     wider = W203_WIDER.format(w=num(row["approved_wider"])) if row["approved_wider"] else ""
     return title, W203 + wider + W203_END.format(t=num(trials))
 
@@ -1141,7 +1150,9 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
     tabs = []
     for one in TABS:
         on = one == tab
-        count = {"approved": numbers["approved"], "trials": trials_count}.get(one)
+        # Ticket D2-I: New clues too, from the build's count of the main clues (the browser writes the same
+        # number). A pages file built before D2-I has no such column: the number stays empty, as it was.
+        count = {"approved": numbers["approved"], "trials": trials_count, "clues": row.get("clues_main")}.get(one)
         number = f"({count})" if count is not None else ""
         kind = " clue" if one == "clues" else ""
         tabs.append(f'<a class="tab{kind}{" on" if on else ""}" id="tab-{one}" data-tab="{one}" '
