@@ -955,6 +955,7 @@ body.registering>:not(.register){display:none!important}
   const fittedWidth = new WeakMap();
   function fitName(name) {
     name.style.fontSize = "";
+    if (!name.getAttribute("style")) name.removeAttribute("style");
     if (!name.clientWidth) return;
     const normal = parseFloat(getComputedStyle(name).fontSize);
     const floor = normal * NAME_FLOOR;
@@ -965,6 +966,7 @@ body.registering>:not(.register){display:none!important}
       name.style.fontSize = size + "px";
     }
     name.style.overflowWrap = "";
+    if (!name.getAttribute("style")) name.removeAttribute("style");  // no empty style="" left on a card
   }
   const cardWatch = new ResizeObserver(entries => {
     for (const { target: card, contentRect } of entries) {
