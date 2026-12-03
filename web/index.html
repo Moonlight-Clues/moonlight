@@ -132,7 +132,8 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 /* Ticket 3.25. The title's text box may shrink below its longest word, so a long name wraps (2.67) instead of widening the card. */
 .card-title>div{min-width:0}
 .rank{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:999px;background:var(--mist);color:#286F70;font-weight:750;font-size:13px;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
-/* Ticket 2.67 (W6). A long name breaks only with a hyphen (the page is lang="en"), never mid-word without one. */
+/* Ticket 2.67 (W6). A long name breaks only with a hyphen (the page is lang="en"), never mid-word without one.
+   Ticket 3.74: Chromium does not hyphenate a capitalised word, so the page script shrinks a too-wide name (to 85% at most) first. */
 .card h3{hyphens:auto;overflow-wrap:break-word;word-break:normal}
 /* Ticket 3.10. The tag on a scan medicine's card, right after its name: a solid navy pill,
    white words. Not red (warnings), teal (links, Report) or gold (the How-to letters). It is
@@ -944,7 +945,47 @@ body.registering>:not(.register){display:none!important}
 (() => {
   "use strict";
   const byId = id => document.getElementById(id);
-  const copyOf = id => byId(id).content.firstElementChild.cloneNode(true);
+  /* Ticket 3.74 (Kashish, 3 Dec 2026). Chromium never hyphenates a word that starts
+     with a capital letter, and every medicine name does. So a name too wide for its
+     card is made smaller until it fits on one line, never below 85% of the normal
+     size. Still too wide at 85%: it wraps to two lines as before (decision A, 2 Dec).
+     Each card is watched: it is fitted when it first gets a width (a hidden tab has
+     none), when its width changes, and when a font finishes loading. */
+  const NAME_FLOOR = 0.85;
+  const fittedWidth = new WeakMap();
+  function fitName(name) {
+    name.style.fontSize = "";
+    if (!name.getAttribute("style")) name.removeAttribute("style");
+    if (!name.clientWidth) return;
+    const normal = parseFloat(getComputedStyle(name).fontSize);
+    const floor = normal * NAME_FLOOR;
+    name.style.overflowWrap = "normal";  // measure: does a word stick out?
+    let size = normal;
+    for (let tries = 0; tries < 4 && size > floor && name.scrollWidth > name.clientWidth; tries++) {
+      size = Math.max(floor, size * name.clientWidth / name.scrollWidth - 0.1);
+      name.style.fontSize = size + "px";
+    }
+    name.style.overflowWrap = "";
+    if (!name.getAttribute("style")) name.removeAttribute("style");  // no empty style="" left on a card
+  }
+  const cardWatch = new ResizeObserver(entries => {
+    for (const { target: card, contentRect } of entries) {
+      if (!card.isConnected) { cardWatch.unobserve(card); continue; }
+      const width = Math.round(contentRect.width);
+      if (fittedWidth.get(card) === width) continue;  // only its height changed
+      fittedWidth.set(card, width);
+      const name = card.querySelector('[data-slot="medicine-name"]');
+      if (name) fitName(name);
+    }
+  });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => {
+    for (const name of document.querySelectorAll('.card [data-slot="medicine-name"]')) fitName(name);
+  });
+  const copyOf = id => {
+    const el = byId(id).content.firstElementChild.cloneNode(true);
+    if (id === "card-template") cardWatch.observe(el);
+    return el;
+  };
   const part = (el, name) => el.querySelector('[data-part="' + name + '"]');
   const slot = (el, name) => el.querySelector('[data-slot="' + name + '"]');
   const capital = text => text ? text[0].toUpperCase() + text.slice(1) : text;
