@@ -1049,6 +1049,8 @@ const READ = `(() => {
     moreShown: shown(more), namesShown: shown(names), namesHave: !!names.textContent.trim(),
     more: box(more), source: box($(".about-source")), expanded: more.getAttribute("aria-expanded") } : null;
   const crumb = $(".crumbs li:last-child");
+  out.described = { aboutShown: shown($("#disease-about")), sourceShown: shown($(".about-source")),
+    moreShown: shown($("#about-more")), namesShown: shown($("#disease-also-called")) };
   out.crumb = { w: crumb.getBoundingClientRect().width, text: crumb.textContent.trim() };
   out.printShown = shown($(".print-line"));
   out.proteinRows = $$("#proteins .plist")[0] ? [...$$("#proteins .plist")[0].querySelectorAll(".prow")].map(row => {
@@ -1189,7 +1191,7 @@ def test_d2b_the_new_clues_tab_has_a_star_a_thin_line_no_dashes_and_turns_navy_w
 
 
 @pytest.mark.parametrize("width", D2B_PHONES)
-@pytest.mark.parametrize("name", ["pah", "hpah", "fx"])
+@pytest.mark.parametrize("name", ["pah", "hpah"])  # fragile X shows no description (D2-F): see below
 def test_d2b_on_a_phone_the_description_folds_at_three_lines_with_show_more_beside_the_source(laid_out, name, width):
     shown = laid_out[f"{name}@{width}"]
     fold = shown["first"]["fold"]
@@ -1215,7 +1217,7 @@ def test_d2b_names_alone_behind_the_fold_still_get_a_show_more(laid_out, width):
 
 
 @pytest.mark.parametrize("width", D2B_WIDTHS)
-@pytest.mark.parametrize("name", ["pah", "hpah", "fx"])
+@pytest.mark.parametrize("name", ["pah", "hpah"])  # fragile X shows no description (D2-F): see below
 def test_d2b_with_no_script_the_description_shows_whole_and_print_is_not_drawn(laid_out, name, width):
     off = laid_out[f"{name}@{width}"]["noScript"]
     assert off["fold"]["whole"], off["fold"]
@@ -1258,3 +1260,21 @@ def test_d2b_an_empty_in_trials_tab_looks_like_an_empty_approved_tab(laid_out, w
 def test_d2b_no_page_is_wider_than_its_screen(laid_out, name, width):
     for state in ("first", "clues", "noScript"):
         assert laid_out[f"{name}@{width}"][state]["overflow"] is False, state
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+def test_d2b_fragile_x_keeps_its_description_hidden_in_the_new_layout(site, laid_out, width):
+    # Ticket D2-F (Kashish's decision 5 A): fragile X shows no description and no source line. The new
+    # order must not bring it back: not in the server's HTML, not on screen, with or without the script.
+    _, page = get(site, "/disease/" + SLUGS[FRAGILE_X])
+    assert "hidden" in opening_tag(page, "disease-about")
+    assert element(page, "disease-description").count(">") == 2 and "</p>" in element(page, "disease-description")
+    assert text_of(element(page, "disease-description")) == ""
+    for state in ("first", "noScript"):
+        shown = laid_out[f"fx@{width}"][state]
+        assert shown["described"]["aboutShown"] is False, state
+        assert shown["described"]["sourceShown"] is False, state
+        assert shown["described"]["moreShown"] is False, state
+        assert shown["described"]["namesShown"] is True, state  # its "Also called" names stay (D2-F)
+        b = shown["blocks"]
+        assert b["h1"]["bottom"] <= b["line"]["top"] < b["tiles"]["top"] < b["tabs"]["top"], state
