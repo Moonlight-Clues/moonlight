@@ -306,7 +306,8 @@ def test_the_whole_page_is_as_it_was_before_the_entry():
         response = TestClient(api.app).get(
             "/api/clues", params={"disease_id": first_batch.ESSENTIAL_TREMOR})
     assert response.status_code == 200
-    assert back_to_before(trials_back_to_before(tag_back_to_before(labels_back_to_before(response.json())))) == \
+    assert first_batch.without_tetrabenazine_line(  # ticket G14
+        back_to_before(trials_back_to_before(tag_back_to_before(labels_back_to_before(response.json()))))) == \
         first_batch.before(first_batch.ESSENTIAL_TREMOR)
 
 

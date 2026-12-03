@@ -64,6 +64,18 @@ PROPRANOLOL = "CHEMBL27"
 METHIMAZOLE = "CHEMBL1515"
 PROPYLTHIOURACIL = "CHEMBL1518"  # ticket 2.33 added it to the Graves disease page
 PRIMIDONE = "CHEMBL856"  # ticket 2.54 (signed answer Q13) added it to essential tremor
+# Ticket G14, Kashish's decision 10 A (3 Dec 2026): corrections.json C-311 puts the red line on
+# tetrabenazine's card for essential tremor (label: a different disease), so it also joins the
+# red-warning box. These two changes are set aside, and asserted, before the old page is compared.
+TETRABENAZINE = "CHEMBL117785"
+TETRABENAZINE_LINE = "This looks like a mistake in the database. The official label is for a different disease."
+
+
+def without_tetrabenazine_line(page):
+    assert page.pop("wrong_approvals_box") == [TETRABENAZINE]
+    (card,) = [c for c in page["wider_group"] if c["id"] == TETRABENAZINE]
+    assert card.pop("warning") == TETRABENAZINE_LINE
+    return page
 PROPRANOLOL_LABEL = ("https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm"
                      "?setid=013a485a-4227-46ae-b19f-c550302fcb96")
 METHIMAZOLE_LABEL = ("https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm"
@@ -364,7 +376,8 @@ def test_nothing_else_on_the_essential_tremor_page_changes():
     expected = copy.deepcopy(before(ESSENTIAL_TREMOR))
     expected["approved"] = [PROPRANOLOL_CARD]
     with without_primidone():  # Ticket 2.54, signed answer Q13
-        assert back_to_before(trials_back_to_before(tag_back_to_before(labels_back_to_before(page(ESSENTIAL_TREMOR))))) == expected
+        assert without_tetrabenazine_line(  # ticket G14
+            back_to_before(trials_back_to_before(tag_back_to_before(labels_back_to_before(page(ESSENTIAL_TREMOR)))))) == expected
 
 
 # ---- the EXAMPLE, page 2: methimazole for Graves disease ----

@@ -367,6 +367,13 @@ CHANGED = {
 }
 
 
+# Ticket G14, Kashish's decision 10 A (3 Dec 2026): C-311 puts the red line on
+# tetrabenazine's wider-group card for essential tremor, and its id in the
+# red-warning box. Nothing else on the page.
+WARNED = {(ESSENTIAL_TREMOR, "wider_group", "CHEMBL117785"): {"warning": by_hand.TETRABENAZINE_LINE}}
+RED_BOX_ADDED = {ESSENTIAL_TREMOR: ["CHEMBL117785"]}
+
+
 # Ticket 3.28 (MAIN 5's named OK): the In-trials Ixazomib card that 3.23 took
 # off AL amyloidosis is back. It is the one card added; nothing else is.
 ADDED = {AL_AMYLOIDOSIS: [("more_in_trials", IXAZOMIB)]}  # ticket 3.28
@@ -381,11 +388,16 @@ def test_every_other_card_on_the_3_23_pages_is_unchanged(pages, disease_id):
     new = {key: card for key, card in new.items() if key not in added}  # ticket 3.28
     assert list(new) == list(old)  # the same cards, in the same places and order
     for key, card in old.items():
-        expected = dict(card, **CHANGED.get((disease_id,) + key, {}))
+        expected = dict(card, **CHANGED.get((disease_id,) + key, {}),
+                        **WARNED.get((disease_id,) + key, {}))  # ticket G14
         assert new[key] == expected, key
     # every other part of the answer, letter for letter
-    assert {k: v for k, v in after.items() if k not in CARD_PARTS and k != "recruiting"} == \
-        {k: v for k, v in before.items() if k not in CARD_PARTS}
+    # (ticket G14: the red-warning box gains one id on essential tremor, and only there)
+    assert after.get("wrong_approvals_box", []) == \
+        before.get("wrong_approvals_box", []) + RED_BOX_ADDED.get(disease_id, [])
+    assert {k: v for k, v in after.items()
+            if k not in CARD_PARTS and k != "recruiting" and k != "wrong_approvals_box"} == \
+        {k: v for k, v in before.items() if k not in CARD_PARTS and k != "wrong_approvals_box"}
 
 
 def test_each_change_listed_is_a_real_change():
