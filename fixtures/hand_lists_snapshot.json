@@ -452,7 +452,8 @@
     {"disease_id": "MONDO_0005275"},
     {"disease_id": "MONDO_0005560"},
     {"disease_id": "MONDO_0005267"},
-    {"disease_id": "MONDO_0005087"}
+    {"disease_id": "MONDO_0005087"},
+    {"disease_id": "MONDO_0003847"}
   ],
   "combination_only": [
     {"medicine_id": "CHEMBL3137301"},
