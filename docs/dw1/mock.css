@@ -37,3 +37,12 @@ details.mini{margin:6px 0 0 20px}details.mini summary{cursor:pointer;font-size:1
 .topcase{padding:0 0 22px;margin:0 0 22px;border-bottom:1px dashed var(--line)}
 .main{padding-top:16px}
 .results{margin-top:0}
+/* DW1.1. The molecule drawing, or the "Protein medicine" label, in the same spot. */
+.med-head{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px;align-items:start}
+.mol{margin:8px 0 4px;width:140px}
+.mol img{display:block;width:140px;height:auto}
+.mol figcaption{font-size:10.5px;line-height:1.3;color:var(--muted);margin-top:2px}
+.med-head .mol{margin-top:18px}
+.mol-label{height:100px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px}
+.mol-label p{margin:0;font-size:13px;font-weight:600;color:var(--teal-text)}
+.nw{white-space:nowrap}

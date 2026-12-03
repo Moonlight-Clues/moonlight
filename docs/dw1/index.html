@@ -57,9 +57,9 @@ th{background:var(--mist);font-size:13px}
 <header class="top">
   <p class="brand">Moonlight <i></i></p>
   <h1>A page for every medicine, and a page for every protein</h1>
-  <p>Design window DW1 · 3 Dec 2026 · Pictures only. Nothing here is built, and every new sentence is a proposal until Kashish signs it.</p>
+  <p>Design window DW1, updated as DW1.1 (molecule drawing) · 3 Dec 2026 · Pictures only. Nothing here is built, and every new sentence is a proposal until Kashish signs it.</p>
 </header>
-<nav class="nav"><a href="#medicine">1. Medicine page</a><a href="#protein">2. Protein page</a><a href="#broad">3. Too broad</a><a href="#questions">4. Questions</a><a href="#notes">Notes for MAIN 7</a></nav>
+<nav class="nav"><a href="#medicine">1. Medicine page</a><a href="#protein">2. Protein page</a><a href="#broad">3. Too broad</a><a href="#drawing">1b. Drawing</a><a href="#questions">4. Questions</a><a href="#notes">Notes for MAIN 7</a></nav>
 <main>
 
 <section>
@@ -75,8 +75,8 @@ th{background:var(--mist);font-size:13px}
   <h2>1. Medicine page</h2>
   <p>Example: <b>Pentoxifylline</b>. It is approved for a leg-pain disease (intermittent claudication), in trials for 86 diseases, acts on 25 proteins, and is a New clue on the live fragile X page.</p>
   <div class="frames">
-    <div class="frame"><b>A · Like the disease page <span class="pill">suggested</span></b><small>3 tabs: Approved | In trials | New clues. "Proteins it acts on" sits under the tabs, where the disease page has "Proteins most linked to it".</small><iframe src="m-med-a.html" title="Medicine page, option A, 390 px" loading="lazy"></iframe></div>
-    <div class="frame"><b>B · Relay first</b><small>A small relay picture on top (medicine → proteins → diseases), then 4 tabs in two rows, with Proteins as a tab.</small><iframe src="m-med-b.html" title="Medicine page, option B, 390 px" loading="lazy"></iframe></div>
+    <div class="frame"><b>A · Like the disease page <span class="pill">suggested</span></b><small>3 tabs: Approved | In trials | New clues. "Proteins it acts on" sits under the tabs, where the disease page has "Proteins most linked to it". The drawing sits beside the name.</small><iframe src="m-med-a.html" title="Medicine page, option A, 390 px" loading="lazy"></iframe></div>
+    <div class="frame"><b>B · Relay first</b><small>A small relay picture on top (medicine → proteins → diseases), then 4 tabs in two rows, with Proteins as a tab. The drawing sits under the name.</small><iframe src="m-med-b.html" title="Medicine page, option B, 390 px" loading="lazy"></iframe></div>
   </div>
 
   <h3>What goes on top</h3>
@@ -88,13 +88,39 @@ th{background:var(--mist);font-size:13px}
     <tr><td>Withdrawal line</td><td>Right under the status, word for word: "The database records a withdrawal for this medicine in some country or region."</td><td>Open Targets WITHDRAWAL reports</td></tr>
     <tr><td>How we know, tiles</td><td>The live box. Tiles count the same lists as the tabs.</td><td>All sources</td></tr>
   </tbody></table>
-  <div class="frames"><div class="frame"><b>Two more tops</b><small>Sildenafil (two forms) and Tobramycin (the withdrawal line). Both are on live disease pages today.</small><iframe src="m-med-tops.html" title="Medicine page tops" loading="lazy" style="height:760px"></iframe></div>
+  <div class="frames"><div class="frame"><b>Three more tops</b><small>Asfotase Alfa (an enzyme, so the "Protein medicine" label), Sildenafil (two forms) and Tobramycin (the withdrawal line).</small><iframe src="m-med-tops.html" title="Medicine page tops" loading="lazy" style="height:1080px"></iframe></div>
   <div class="frame"><b>The tabs</b>
     <p><b style="display:inline">Approved</b>: one card per disease, A to Z, each with country, source record and "Open the disease page →". Approvals for a wide group (here "cardiovascular disorder") go in their own folded box with its count. That box starts "Not listed as approved for one exact disease."</p>
     <p><b style="display:inline">In trials</b>: one short row per disease, highest phase first, with phase and source. Rows, not cards, because the list can be long.</p>
     <p><b style="display:inline">New clues</b>: dashed, like the disease page. One row per disease page that lists this medicine as a clue, with the protein and its direction, and "Read this clue on its page →". The catch, which ends with "Never start, stop or change any medicine without a doctor.", is said once under the rows. No points here: they live on the disease page with their line.</p>
     <p><b style="display:inline">Links</b>: every disease name goes to its disease page, every protein to its protein page. On disease pages, each medicine name becomes a link to its page.</p>
   </div></div>
+</section>
+
+<section id="drawing">
+  <h2>1b. The molecule drawing (DW1.1)</h2>
+  <p>A medicine's shape, drawn flat, like a map of its atoms. It goes at the top of the medicine page only, never on disease-page cards.</p>
+  <table class="stack"><thead><tr><th>Part</th><th>The plan</th></tr></thead><tbody>
+    <tr><td>How it is made</td><td>When the site is built, RDKit draws each medicine from its SMILES (a one-line text recipe for the molecule) into a small SVG file. The file is served from moonlightclues.com, so the page loads nothing from outside. Pentoxifylline's file is 9.6 KB.</td></tr>
+    <tr><td>Look</td><td>Only teal #2F7778 lines and letters. No coloured atoms, and no background, so the page shows through. 140 px wide at 390 px.</td></tr>
+    <tr><td>Where</td><td>Option A: to the right of the name. Option B: under the name.</td></tr>
+    <tr><td>Big medicines</td><td>Antibodies, enzymes and other protein medicines show a plain "Protein medicine" box in the same spot (see Asfotase Alfa above).</td></tr>
+    <tr><td>Where the SMILES comes from</td><td>Our own Open Targets copy, release 26.09: the <code>canonicalSmiles</code> field of <code>drug_molecule</code>. Open Targets takes it from ChEMBL. Pentoxifylline (CHEMBL628): <code>CC(=O)CCCCn1c(=O)c2c(ncn2C)n(C)c1=O</code>. Its InChIKey, BYPFEZZEUUWMEJ-UHFFFAOYSA-N, is the same as PubChem's, so both name the same molecule.</td></tr>
+  </tbody></table>
+  <h3>Licence: use ChEMBL, through our copy</h3>
+  <ul>
+    <li><b>ChEMBL</b> data is under "Creative Commons Attribution-Share Alike 3.0 Unported" (ChEMBL's own page). Open Targets marks its platform CC0, but its licence page still lists ChEMBL as "CC BY-SA 3.0". So we treat the drawings as CC BY-SA 3.0: we credit ChEMBL, and the SVG files carry the same licence.</li>
+    <li><b>PubChem</b> is not simply public domain. NCBI "places no restrictions", but it warns that depositors "may claim patent, copyright, or other intellectual property rights". It would also be a third machine source, and CLAUDE.md allows only two (Open Targets and the trials register).</li>
+    <li><b>Credit line</b> under each drawing (a new sentence, needs Kashish's signature): "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)". I'd also add ChEMBL to the footer's data line.</li>
+  </ul>
+  <h3>How many medicines get a drawing</h3>
+  <p>Counted in Open Targets 26.09 (<code>drug_molecule</code>): medicines at the "approved" stage, with salt forms joined into their parent, as on the cards. That makes <b>4,475</b> medicines.</p>
+  <table><thead><tr><th>What the top shows</th><th style="text-align:right">Medicines</th><th>Which</th></tr></thead><tbody>
+    <tr><td><b>A drawing</b></td><td style="text-align:right"><b>3,338</b></td><td>Small molecules with a SMILES. RDKit read every one of them.</td></tr>
+    <tr><td><b>"Protein medicine" label</b></td><td style="text-align:right"><b>548</b></td><td>Antibody 192, Protein 268, Enzyme 67, Antibody drug conjugate 21. The 80 Protein entries that do have a SMILES (insulin detemir, exenatide and others, with up to 413 atoms) are too big to read at 140 px, so they get the label too.</td></tr>
+    <tr><td>Nothing in that spot</td><td style="text-align:right">589</td><td>Unknown type 298, small molecules with no SMILES 144, vaccines 53, oligonucleotides 32, oligosaccharides 27, genes 24, cells 11. This follows the 1 Dec rule: when the data says nothing, show nothing.</td></tr>
+  </tbody></table>
+  <p class="tip">These counts use Open Targets' "approved" stage. Moonlight's own test ("approved for at least one disease", after the hand lists) is a little stricter, so the real numbers will be a bit lower.</p>
 </section>
 
 <section id="protein">
@@ -126,13 +152,14 @@ th{background:var(--mist);font-size:13px}
 
 <section id="questions">
   <h2>4. Questions for Kashish</h2>
-  <p class="muted">Six questions. The first answer is my suggestion each time.</p>
+  <p class="muted">Seven questions (Q7 is new in DW1.1). The first answer is my suggestion each time.</p>
   <div class="q"><h3>Q1. Medicine page layout</h3><div class="a"><b>A</b><span>Like the disease page: 3 tabs, and proteins under them.</span></div><div class="a"><b>B</b><span>Relay picture on top, and 4 tabs in two rows.</span></div></div>
   <div class="q"><h3>Q2. Protein page layout</h3><div class="a"><b>A</b><span>3 tabs, with Up, Down or Unknown on each medicine.</span></div><div class="a"><b>B</b><span>Swim lanes: turn it up, turn it down, not known.</span></div></div>
   <div class="q"><h3>Q3. A medicine approved for a wide group (like "cardiovascular disorder")</h3><div class="a"><b>A</b><span>Its own folded box with a count, starting "Not listed as approved for one exact disease."</span></div><div class="a"><b>B</b><span>In the main list, with a label on the card.</span></div></div>
   <div class="q"><h3>Q4. New clues on a protein page (open item O4)</h3><div class="a"><b>A</b><span>Link rows, the same as the medicine page: "Read this clue on its page →".</span></div><div class="a"><b>B</b><span>Whole clue cards copied from each disease page.</span></div></div>
   <div class="q"><h3>Q5. Wide groups like "hereditary disease" on a protein's disease list (open item O2)</h3><div class="a"><b>A</b><span>Their own folded box with a count, so the exact diseases come first.</span></div><div class="a"><b>B</b><span>Leave them in the list in strength order.</span></div></div>
   <div class="q"><h3>Q6. Long lists</h3><div class="a"><b>A</b><span>A first few, then "Show all", with the numbers in section 3.</span></div><div class="a"><b>B</b><span>Show everything at once.</span></div></div>
+  <div class="q"><h3>Q7. A drawing of the molecule (new)</h3><div class="a"><b>A</b><span>A drawing on the medicine page only, with "Protein medicine" for big medicines and the ChEMBL credit line.</span></div><div class="a"><b>B</b><span>No drawing.</span></div></div>
 </section>
 
 <section id="notes">
@@ -151,12 +178,14 @@ th{background:var(--mist);font-size:13px}
   <p>Both kinds use the live disease page's desktop layout: "On this page" on the left, the column on the right, tiles in one row. Nothing new is needed there, so I did not draw it.</p>
   <h3>What I did not check</h3>
   <ul>
+    <li>DW1.1: I did not get a lawyer's view of whether a drawing made from a SMILES counts as an "adaptation" under CC BY-SA. Treating it as one is the safe choice. ChEMBL's own API answered with an error (500), so the SMILES were read only from the Open Targets release file.</li>
+    <li>DW1.1: 16 of the small molecules have more than 80 atoms and will look busy at 140 px. Even Tobramycin (32 atoms) has tiny letters in the mockup. A tap to see it bigger may be needed later.</li>
     <li>New-clue rows come from 3 live pages only (cystic fibrosis, fragile X, PAH). The real counts need every disease page.</li>
     <li>CFTR's disease order uses the protein-side numbers. The build uses the disease-side numbers (decision Q5), so the order may change a little.</li>
     <li>Dexamethasone's "about 370" is Open Targets' indication rows minus its 75 approvals. That is not a count of trials from ClinicalTrials.gov.</li>
     <li>No phone or screen reader was used, only Chromium at 390 px. The new sentences have no word numbers yet, and none is signed.</li>
   </ul>
-  <p class="tip">Files: <code>docs/dw1/</code> on branch <code>ccr-e670f0c1-cvogqy</code>. Remake the mockups with <code>python3 docs/dw1/build.py</code>. <code>live.css</code> is a copy of the live page's CSS.</p>
+  <p class="tip">Files: <code>docs/dw1/</code> on branch <code>ccr-e670f0c1-cvogqy</code>. Remake the mockups with <code>python3 docs/dw1/build.py</code>, and a drawing with <code>python3 docs/dw1/draw_molecule.py "&lt;SMILES&gt;" out.svg</code> (needs RDKit, at build time only). <code>live.css</code> is a copy of the live page's CSS.</p>
 </section>
 </main>
 <script>{

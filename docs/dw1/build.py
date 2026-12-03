@@ -100,11 +100,30 @@ def more(label):
 
 
 # ---------------------------------------------------------------- medicine: Pentoxifylline (CHEMBL628)
-MED_TOP = (crumbs("Medicines", "pentoxifylline")
-           + f'<p class="kind">{MED}<span>Medicine</span></p><h1>Pentoxifylline</h1>'
-           + '<p class="first-year">First approved: <a class="source-link" href="#">1984</a> (US)</p>'
-           + '<p class="facts-line">Small molecule</p>'
-           + f'<p class="status">{MED}<span>Approved for at least one disease, according to the database.</span></p>')
+CREDIT = '<figcaption>Drawn by Moonlight from ChEMBL data <span class="nw">(CC BY-SA 3.0)</span></figcaption>'
+
+
+def mol(svg, name):
+    """DW1.1. The flat drawing, a small SVG served from Moonlight's own site."""
+    return f'<figure class="mol"><img src="{svg}" alt="Drawing of the {name} molecule" width="140" height="100">{CREDIT}</figure>'
+
+
+PROTEIN_LABEL = '<figure class="mol mol-label"><p>Protein medicine</p></figure>'
+
+
+def med_head(slug, name, lines, art, beside=True):
+    """Name block with the drawing (or the Protein medicine label) beside it (A) or under it (B)."""
+    words = f'<p class="kind">{MED}<span>Medicine</span></p><h1>{name}</h1>'
+    if beside:
+        return crumbs("Medicines", slug) + f'<div class="med-head"><div>{words}{lines}</div>{art}</div>'
+    return crumbs("Medicines", slug) + words + art + lines
+
+
+PENTOX_LINES = ('<p class="first-year">First approved: <a class="source-link" href="#">1984</a> (US)</p>'
+                '<p class="facts-line">Small molecule</p>')
+STATUS = f'<p class="status">{MED}<span>Approved for at least one disease, according to the database.</span></p>'
+MED_TOP_A = med_head("pentoxifylline", "Pentoxifylline", PENTOX_LINES, mol("pentoxifylline.svg", "pentoxifylline")) + STATUS
+MED_TOP_B = med_head("pentoxifylline", "Pentoxifylline", PENTOX_LINES, mol("pentoxifylline.svg", "pentoxifylline"), beside=False) + STATUS
 
 TRIAL_ROWS = [("Cirrhosis of liver", "Phase 3"), ("Diabetic kidney disease", "Phase 3"), ("Erectile dysfunction", "Phase 3"),
               ("Metabolic dysfunction-associated steatohepatitis", "Phase 3"), ("Nephrotic syndrome", "Phase 3"), ("Sepsis", "Phase 3")]
@@ -140,7 +159,7 @@ PROTEINS_MED = ('<div class="plist">'
 
 
 def med_a():
-    body = (MED_TOP + HOW
+    body = (MED_TOP_A + HOW
             + tiles([("1", "disease it is approved for"), ("86", "diseases in trials"), ("25", "proteins it acts on")])
             + tabbar([("a1", "Approved", 1, False), ("a2", "In trials", 86, False), ("a3", "New clues", 1, True)])
             + panel("a1", APPROVED, True) + panel("a2", TRIALS) + panel("a3", CLUES_MED)
@@ -155,7 +174,7 @@ def med_b():
              '<span class="path-node protein-node">25 proteins</span><span class="path-arrow" aria-hidden="true">→</span>'
              '<span class="path-node">diseases</span></div>'
              '<p class="relay-note">Like a relay: the medicine hands on to proteins, and proteins are linked to diseases.</p>')
-    body = (MED_TOP + relay + HOW
+    body = (MED_TOP_B + relay + HOW
             + tabbar([("b1", "Approved", 1, False), ("b2", "In trials", 86, False),
                       ("b3", "Proteins", 25, False), ("b4", "New clues", 1, True)], four=True)
             + panel("b1", APPROVED, True) + panel("b2", TRIALS)
@@ -165,14 +184,13 @@ def med_b():
 
 
 def med_tops():
-    def top(name, slug, forms, year, extra=""):
-        return (f'<div class="topcase">' + crumbs("Medicines", slug)
-                + f'<p class="kind">{MED}<span>Medicine</span></p><h1>{name}</h1>'
-                + (f'<p class="forms">Forms: {forms}</p>' if forms else "")
-                + f'<p class="first-year">First approved: <a class="source-link" href="#">{year}</a> (US)</p>'
-                + f'<p class="status">{MED}<span>Approved for at least one disease, according to the database.</span></p>{extra}</div>')
-    body = (top("Sildenafil", "sildenafil", "Sildenafil, Sildenafil Citrate", "1998")
-            + top("Tobramycin", "tobramycin", "", "1975",
+    def top(slug, name, forms, year, art, extra="", kind_line=""):
+        lines = ((f'<p class="forms">Forms: {forms}</p>' if forms else "")
+                 + f'<p class="first-year">First approved: <a class="source-link" href="#">{year}</a> (US)</p>' + kind_line)
+        return f'<div class="topcase">' + med_head(slug, name, lines, art) + STATUS + extra + '</div>'
+    body = (top("asfotase-alfa", "Asfotase Alfa", "", "2015", PROTEIN_LABEL, kind_line='<p class="facts-line">Enzyme</p>')
+            + top("sildenafil", "Sildenafil", "Sildenafil, Sildenafil Citrate", "1998", mol("sildenafil.svg", "sildenafil"))
+            + top("tobramycin", "Tobramycin", "", "1975", mol("tobramycin.svg", "tobramycin"),
                   '<p class="proof-note">The database records a withdrawal for this medicine in some country or region.</p>'))
     return page("Medicine page tops", body)
 
