@@ -322,9 +322,16 @@ def test_main_offline_end_to_end_and_deterministic(tmp_path, monkeypatch):
     monkeypatch.setattr(bt, "read_ot_parquet", lambda path: OT_ROWS)
     bt.fetch_all(IDS, cache, offline=False,
                  fetcher=_fetcher(FakeNet([(200, VERSION), (200, RESPONSE)])))
+    # Ticket 3.61 (Kashish, 1 Dec 2026): a build needs both name lists, or fails.
+    # Here they give no extra link.
+    monkeypatch.setattr(bt, "read_ot_disease_parquet",
+                        lambda path: [{"id": "D1", "name": "no such condition"}])
+    bt.fetch_register_conditions(cache, False, _fetcher(FakeNet([(200, {"studies": [
+        {"protocolSection": {"identificationModule": {"nctId": "NCT00000105"},
+                             "conditionsModule": {"conditions": ["Something"]}}}]})])))
     a, b = tmp_path / "a.sqlite", tmp_path / "b.sqlite"
-    assert bt.main(["--ot-parquet", "x.parquet", "--cache", str(cache), "--offline",
-                    "--run-date", "2026-11-26", "--out", str(a)]) == 0
+    assert bt.main(["--ot-parquet", "x.parquet", "--ot-diseases", "d.parquet", "--cache", str(cache),
+                    "--offline", "--run-date", "2026-11-26", "--out", str(a)]) == 0
     assert bt.main(["--cache", str(cache), "--offline", "--run-date", "2026-11-26",
                     "--out", str(b)]) == 0
     assert _sha(a) == _sha(b)

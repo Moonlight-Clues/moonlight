@@ -35,6 +35,17 @@ on:
         description: "Build and check only; upload nothing"
         type: boolean
         default: true
+      # Ticket 3.61 (Kashish's decision A, 3 Dec 2026): a one-time announced
+      # jump. Give both, and the studies and recruiting gates compare with
+      # these numbers instead of the previous file. Leave empty normally.
+      expected_studies:
+        description: "Announced jump only: expected studies count (leave empty normally)"
+        type: string
+        default: ""
+      expected_recruiting:
+        description: "Announced jump only: expected recruiting count (leave empty normally)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -79,6 +90,11 @@ jobs:
       - name: Download the Open Targets clinical_report parquet (OT_SOURCE)
         run: python3 scripts/publish_trials.py download --out "$WORK/clinical_report.parquet"
 
+      # Ticket 3.61: the build also links trials by the register's condition
+      # names, matched to Open Targets disease names; without them it fails.
+      - name: Download the Open Targets disease parquet (OT_DISEASE_SOURCE)
+        run: python3 scripts/publish_trials.py download --what diseases --out "$WORK/disease.parquet"
+
       - name: Build the trials file (full fresh read, into a temp folder)
         id: build
         run: |
@@ -86,6 +102,7 @@ jobs:
           set +e
           python3 scripts/build_trials.py \
             --ot-parquet "$WORK/clinical_report.parquet" \
+            --ot-diseases "$WORK/disease.parquet" \
             --cache "$WORK/cache" \
             --run-date "$RUN_DATE" \
             --out "$WORK/trials.sqlite"
@@ -106,6 +123,9 @@ jobs:
         id: check
         env:
           BUILD_EXIT: ${{ steps.build.outputs.exit }}
+          # Only a run by hand can announce a jump; a scheduled run passes nothing.
+          EXPECTED_STUDIES: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_studies || '' }}
+          EXPECTED_RECRUITING: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_recruiting || '' }}
         run: |
           if [ "$PUBLISH" = true ] && [ -z "$TRIALS_BUCKET" ]; then
             echo "TRIALS_BUCKET repository variable is not set" > "$WORK/summary.txt"
@@ -119,6 +139,8 @@ jobs:
             --today "$RUN_DATE" \
             --commit "$GITHUB_SHA" \
             --latest-out "$WORK/latest.json" \
+            --expected-studies "$EXPECTED_STUDIES" \
+            --expected-recruiting "$EXPECTED_RECRUITING" \
             --summary-out "$WORK/summary.txt"
 
       # Only on a real run, and only once every gate passed (the step above

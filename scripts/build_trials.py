@@ -105,6 +105,7 @@ import pathlib
 import sqlite3
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -117,6 +118,8 @@ OUT = ROOT / "moonlight" / "trials.sqlite"
 OT_RELEASE = "26.09"
 OT_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
              "output/clinical_report/00000000.parquet")
+OT_DISEASE_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
+                     "output/disease/00000000.parquet")
 CTGOV_SOURCE = "ClinicalTrials.gov"
 
 API = "https://clinicaltrials.gov/api/v2/studies"
@@ -147,6 +150,15 @@ FIELDS = (
     "protocolSection.armsInterventionsModule.interventions.armGroupLabels",
     "protocolSection.contactsLocationsModule.locations.country",
 )
+
+# Ticket 3.61: the register read for condition names. Every interventional
+# study, only its number, status and listed conditions.
+CONDITIONS_FIELDS = (
+    "protocolSection.identificationModule.nctId",
+    "protocolSection.statusModule.overallStatus",
+    "protocolSection.conditionsModule.conditions",
+)
+CONDITIONS_FILTER = "AREA[StudyType]INTERVENTIONAL"
 
 # What is kept of each module (anything else ClinicalTrials.gov sends is dropped).
 KEEP = {
@@ -214,6 +226,118 @@ def disease_links_from_reports(rows: Iterable[dict]) -> List[Tuple[str, str]]:
     return sorted(links)
 
 
+# ------------------------------------- ticket 3.61: the register's condition names
+
+LINK_OPEN_TARGETS = "open_targets"
+LINK_REGISTER_CONDITION = "register_condition"
+LINK_KINDS = (LINK_OPEN_TARGETS, LINK_REGISTER_CONDITION)
+# Kashish, 1 Dec 2026: study_diseases.linked_by is stored as this number (its
+# place in LINK_KINDS), because 0 and 1 take no bytes in SQLite. The file's
+# own link_kinds table says what each number means.
+LINK_CODES = {name: code for code, name in enumerate(LINK_KINDS)}
+
+
+NAME_RULE = "name-only, NFKD without combining marks, lower-cased, trimmed (ticket 3.61, 1 Dec 2026)"
+SHOWN_STATUSES = ("RECRUITING", "ENROLLING_BY_INVITATION")
+
+
+def normalize_name(text) -> str:
+    """Kashish's rule (ticket 3.61, 1 Dec 2026): Unicode NFKD, combining marks
+    dropped (so accents go: "Ménière" -> "meniere"), lower-cased and trimmed.
+    No other change: no brackets, words or punctuation cut off."""
+    if not isinstance(text, str):
+        return ""
+    plain = "".join(ch for ch in unicodedata.normalize("NFKD", text)
+                    if not unicodedata.combining(ch))
+    return plain.lower().strip()
+
+
+def disease_name_index(rows: Iterable[dict]) -> Dict[str, List[str]]:
+    """Ticket 3.61. Open Targets disease rows (id, name) -> {normalized name:
+    sorted disease ids}. Only the disease's own name counts: no synonyms of
+    any kind, no obsolete terms. A name two diseases share lists both. Pure."""
+    found: Dict[str, set] = {}
+    for row in rows:
+        disease_id = row.get("id")
+        key = normalize_name(row.get("name"))
+        if disease_id and key:
+            found.setdefault(key, set()).add(disease_id)
+    return {key: sorted(ids) for key, ids in found.items()}
+
+
+def register_condition_links(conditions_by_nct: Dict[str, Optional[List[str]]],
+                             index: Dict[str, List[str]]) -> List[Tuple[str, str]]:
+    """Ticket 3.61. The register's listed conditions for each trial -> sorted,
+    distinct (disease_id, NCT number) pairs: a trial is linked to a disease
+    when one of its conditions, normalized (normalize_name), is exactly the
+    disease's own name, normalized the same way (index, from
+    disease_name_index). No partial or fuzzy matching. Pure."""
+    links = set()
+    for nct, conditions in conditions_by_nct.items():
+        for condition in conditions or []:
+            for disease_id in index.get(normalize_name(condition), ()):
+                links.add((disease_id, nct))
+    return sorted(links)
+
+
+def keep_register_links(by_condition: Iterable[Tuple[str, str]], register: Dict[str, dict],
+                        in_file: set) -> Tuple[List[Tuple[str, str]], List[str]]:
+    """Ticket 3.61, Kashish's rule 3. Of the condition-name links, keep those
+    to a trial already in the file (Open Targets' list), whatever its status;
+    and those to a trial the register says is recruiting or enrolling by
+    invitation, which is then added to the file. Returns (kept links, sorted
+    NCT numbers to add). Pure."""
+    kept, added = [], set()
+    for disease, nct in by_condition:
+        if nct in in_file:
+            kept.append((disease, nct))
+        elif (register.get(nct) or {}).get("status") in SHOWN_STATUSES:
+            kept.append((disease, nct))
+            added.add(nct)
+    return sorted(kept), sorted(added)
+
+
+def all_links(open_targets: Iterable[Tuple[str, str]],
+              register: Iterable[Tuple[str, str]]) -> List[Tuple[str, str, str]]:
+    """Ticket 3.61. Both kinds of link as (disease_id, NCT number, linked_by),
+    sorted. Every Open Targets pair is kept exactly as it was; a pair the
+    register's condition names also give stays an Open Targets link."""
+    made: Dict[Tuple[str, str], str] = {}
+    for disease, nct in register:
+        made[(disease, nct)] = LINK_REGISTER_CONDITION
+    for disease, nct in open_targets:
+        made[(disease, nct)] = LINK_OPEN_TARGETS
+    return sorted((disease, nct, how) for (disease, nct), how in made.items())
+
+
+def read_ot_disease_parquet(path: pathlib.Path) -> List[dict]:
+    """The disease parquet, as plain rows (id, name, exactSynonyms). Build time only."""
+    import pyarrow.parquet as pq  # noqa: WPS433 - optional, build-time only
+    return pq.read_table(str(path), columns=["id", "name", "exactSynonyms"]).to_pylist()
+
+
+def ot_disease_index(cache: pathlib.Path, parquet: Optional[pathlib.Path]) -> Dict[str, List[str]]:
+    """The name index from the parquet, saved to the cache; or from the cache."""
+    saved = cache / "ot_disease_names.json"
+    if parquet is not None:
+        index = disease_name_index(read_ot_disease_parquet(parquet))
+        write_json_file(saved, {"index": index, "release": OT_RELEASE, "rule": NAME_RULE,
+                                "source": OT_DISEASE_SOURCE})
+    else:
+        if not saved.exists():
+            raise FileNotFoundError(f"no Open Targets disease names: give --ot-diseases, or keep "
+                                    f"{saved} from an earlier run")
+        found = json.loads(saved.read_text(encoding="utf-8"))
+        if found.get("release") != OT_RELEASE:
+            raise ValueError(f"{saved} is for Open Targets {found.get('release')}, not {OT_RELEASE}")
+        if found.get("rule") != NAME_RULE:
+            raise ValueError(f"{saved} was made with another matching rule: {found.get('rule')!r}")
+        index = dict(found["index"])
+    if not index:
+        raise ValueError("the Open Targets disease name list is empty")
+    return index
+
+
 def read_ot_parquet(path: pathlib.Path) -> List[dict]:
     """The clinical_report parquet, as plain rows. Needs pyarrow (build time only)."""
     import pyarrow.parquet as pq  # noqa: WPS433 - optional, build-time only
@@ -255,6 +379,16 @@ def batches(ids: List[str], size: int = BATCH) -> List[List[str]]:
 
 def batch_url(ids: List[str], page_token: Optional[str] = None) -> str:
     query = [("filter.ids", ",".join(ids)), ("fields", ",".join(FIELDS)),
+             ("pageSize", str(PAGE_SIZE)), ("format", "json")]
+    if page_token:
+        query.append(("pageToken", page_token))
+    return API + "?" + urllib.parse.urlencode(query, safe=",")
+
+
+def conditions_url(page_token: Optional[str] = None) -> str:
+    """Ticket 3.61. One page of the register's interventional studies, with
+    only each one's number, status and listed conditions."""
+    query = [("filter.advanced", CONDITIONS_FILTER), ("fields", ",".join(CONDITIONS_FIELDS)),
              ("pageSize", str(PAGE_SIZE)), ("format", "json")]
     if page_token:
         query.append(("pageToken", page_token))
@@ -379,6 +513,42 @@ def fetch_all(ids: List[str], cache: pathlib.Path, offline: bool,
                 f"{fetcher.calls} calls so far")
         studies.extend(saved["response"]["studies"])
     return studies, version
+
+
+def fetch_register_conditions(cache: pathlib.Path, offline: bool,
+                              fetcher: Optional[Fetcher] = None,
+                              log: Callable[[str], None] = lambda text: None) -> Dict[str, dict]:
+    """Ticket 3.61. Every interventional study in the register -> {"status",
+    "conditions"} (the conditions as the register lists them), following
+    nextPageToken. Every page is saved, gzip'd, under cache/ctgov_conditions,
+    so a run with offline=True gives the same answer without the network."""
+    fetcher = fetcher or Fetcher(log=log)
+    folder = cache / "ctgov_conditions"
+    found: Dict[str, dict] = {}
+    token: Optional[str] = None
+    number = 0
+    while True:
+        file = folder / f"page_{number:05d}.json.gz"
+        saved = read_gzip_json(file) if file.exists() else None
+        if saved is None or saved.get("token") != token:
+            if offline:
+                raise FileNotFoundError(f"offline, and page {number} is not saved in {file}")
+            saved = {"token": token, "response": fetcher.json(conditions_url(token))}
+            write_gzip_json(file, saved)
+            if number % 25 == 0:
+                log(f"register page {number + 1}: {len(found)} studies so far, "
+                    f"{fetcher.calls} calls")
+        for study in saved["response"].get("studies") or []:
+            section = study.get("protocolSection") or {}
+            nct = ((section.get("identificationModule") or {}).get("nctId") or "").strip().upper()
+            if not nct:
+                continue
+            found[nct] = {"status": (section.get("statusModule") or {}).get("overallStatus"),
+                          "conditions": list((section.get("conditionsModule") or {}).get("conditions") or [])}
+        token = saved["response"].get("nextPageToken")
+        number += 1
+        if not token:
+            return found
 
 
 # ------------------------------------------------------------------ the rows
@@ -511,7 +681,7 @@ def _struct_date(study: dict, key: str) -> Optional[str]:
 
 def write_sqlite(out: pathlib.Path, rows: List[Tuple[str, dict]], meta: dict,
                  countries_by_nct: Optional[Dict[str, List[str]]] = None,
-                 links: Iterable[Tuple[str, str]] = ()) -> None:
+                 links: Iterable[tuple] = ()) -> None:
     """Write the file in one go, rows in NCT order, then VACUUM: the same rows
     give the same bytes. countries_by_nct and links are ticket R1's: a study
     with no countries given gets an empty list, and a link to an NCT number
@@ -538,12 +708,23 @@ META_COLUMNS = ("run_date", "ot_release", "ot_source", "ctgov_api_version",
 
 
 def write_rows(out: pathlib.Path, ready: List[Tuple[str, Optional[str], Optional[str], bytes, str]],
-               zdict: bytes, meta: dict, links: Iterable[Tuple[str, str]]) -> None:
+               zdict: bytes, meta: dict, links: Iterable[tuple]) -> None:
     """The file from rows that are ready to store: (nct_id, start_date,
     last_update, compressed study, countries JSON), in NCT order."""
     ready = sorted(ready)
     stored = {row[0] for row in ready}
-    links = sorted({(disease, nct) for disease, nct in links if nct in stored})
+    # Ticket 3.61: a link is (disease_id, nct_id) or (disease_id, nct_id,
+    # linked_by). A plain pair is an Open Targets link; a pair given both ways
+    # is one row, made by Open Targets.
+    made: Dict[Tuple[str, str], str] = {}
+    for link in links:
+        disease, nct = link[0], link[1]
+        how = link[2] if len(link) > 2 else LINK_OPEN_TARGETS
+        if how not in LINK_KINDS:
+            raise ValueError(f"unknown way of linking: {how!r}")
+        if nct in stored and made.get((disease, nct)) != LINK_OPEN_TARGETS:
+            made[(disease, nct)] = how
+    links = sorted((disease, nct, LINK_CODES[how]) for (disease, nct), how in made.items())
     meta = {**meta, "zdict": zdict}
     meta.setdefault("countries_counts", None)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -566,12 +747,15 @@ def write_rows(out: pathlib.Path, ready: List[Tuple[str, Optional[str], Optional
         # The primary key is the index by disease_id: one look-up finds a
         # disease's trials, and no second copy of the pairs is stored.
         con.execute("CREATE TABLE study_diseases (disease_id TEXT NOT NULL, nct_id TEXT NOT NULL, "
-                    "PRIMARY KEY (disease_id, nct_id)) WITHOUT ROWID")
+                    "linked_by INTEGER NOT NULL, PRIMARY KEY (disease_id, nct_id)) WITHOUT ROWID")
+        con.execute("CREATE TABLE link_kinds (code INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+        con.executemany("INSERT INTO link_kinds VALUES (?, ?)",
+                        [(code, name) for name, code in sorted(LINK_CODES.items(), key=lambda x: x[1])])
         con.execute(f"INSERT INTO meta ({', '.join(META_COLUMNS)}) VALUES "
                     f"({', '.join('?' * len(META_COLUMNS))})",
                     [meta[column] for column in META_COLUMNS])
         con.executemany("INSERT INTO studies VALUES (?, ?, ?, ?, ?)", ready)
-        con.executemany("INSERT INTO study_diseases VALUES (?, ?)", links)
+        con.executemany("INSERT INTO study_diseases VALUES (?, ?, ?)", links)
         con.execute("COMMIT")
         con.execute("VACUUM")
     finally:
@@ -611,7 +795,7 @@ def read_study(path: pathlib.Path, nct_id: str) -> Optional[dict]:
 
 
 def build(ids: List[str], ot_counts: Dict[str, int], studies: List[dict], version: dict,
-          out: pathlib.Path, run_date: str, links: Iterable[Tuple[str, str]] = (),
+          out: pathlib.Path, run_date: str, links: Iterable[tuple] = (),
           keep_from: Optional[pathlib.Path] = None) -> dict:
     """Write the file. links are the (disease_id, NCT number) pairs (ticket R1).
 
@@ -663,6 +847,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--ot-parquet", type=pathlib.Path,
                         help="Open Targets 26.09 clinical_report parquet. Without it, "
                              "the ids saved in the cache are used.")
+    parser.add_argument("--ot-diseases", type=pathlib.Path,
+                        help="Open Targets 26.09 disease parquet (ticket 3.61). Without it, "
+                             "the names saved in the cache are used.")
+    parser.add_argument("--register-only", action="store_true",
+                        help="ticket 3.61: read the register's condition names, report how "
+                             "many links they give, and stop before the study details")
     parser.add_argument("--cache", type=pathlib.Path, required=True)
     parser.add_argument("--out", type=pathlib.Path, default=OUT)
     parser.add_argument("--run-date", default=datetime.date.today().isoformat())
@@ -680,13 +870,44 @@ def main(argv: Optional[List[str]] = None) -> int:
     ids, ot_counts = ot_ids(args.cache, args.ot_parquet)
     log(f"Open Targets {OT_RELEASE}: {len(ids)} NCT numbers linked to a disease {ot_counts}")
     fetcher = Fetcher(log=log)
+    # Ticket 3.61: the register's own condition names give more links. Both
+    # name lists are needed (Kashish, 1 Dec 2026): the Open Targets disease
+    # names (--ot-diseases, or ot_disease_names.json saved by an earlier run)
+    # and the register's condition names. If either is missing, the run fails.
+    open_targets = ot_links(args.cache)
+    index = ot_disease_index(args.cache, args.ot_diseases)
+    try:
+        register = fetch_register_conditions(args.cache, args.offline, fetcher, log)
+    except StopAndAsk as error:
+        log(f"STOP AND ASK: {error} (calls made: {fetcher.calls})")
+        return 3
+    if not register:
+        raise ValueError("the register's condition name list is empty")
+    by_condition = register_condition_links(
+        {nct: found["conditions"] for nct, found in register.items()}, index)
+    in_ot = set(ids)
+    kept, extra = keep_register_links(by_condition, register, in_ot)
+    links = all_links(open_targets, kept)
+    ot_counts = {**ot_counts,
+                 "register_interventional_studies": len(register),
+                 "register_condition_links_all": len(by_condition),
+                 "register_condition_links_kept": len(kept),
+                 "register_condition_links_new": sum(1 for _, _, how in links
+                                                     if how == LINK_REGISTER_CONDITION),
+                 "register_condition_trials_added": len(extra)}
+    log(f"register: {len(register)} interventional studies; {len(by_condition)} links by condition "
+        f"name, {len(kept)} kept, {ot_counts['register_condition_links_new']} of them new; "
+        f"{len(extra)} recruiting or by-invitation trials added")
+    if args.register_only:
+        return 0
+    ids = sorted(in_ot | set(extra))
     try:
         studies, version = fetch_all(ids, args.cache, args.offline, fetcher, log)
     except StopAndAsk as error:
         log(f"STOP AND ASK: {error} (calls made: {fetcher.calls})")
         return 3
     meta = build(ids, ot_counts, studies, version, args.out, args.run_date,
-                 links=ot_links(args.cache), keep_from=args.keep_from)
+                 links=links, keep_from=args.keep_from)
     size = args.out.stat().st_size
     log(f"wrote {args.out} ({size} bytes); calls this run: {fetcher.calls}, "
         f"refusals: {fetcher.refusals}; {time.monotonic() - started:.0f} s")

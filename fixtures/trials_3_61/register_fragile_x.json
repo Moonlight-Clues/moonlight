@@ -1,0 +1,198 @@
+{
+ "saved": "2026-12-01 live ClinicalTrials.gov API v2, query.cond=\"fragile X syndrome\", RECRUITING|ENROLLING_BY_INVITATION",
+ "studies": {
+  "NCT00768820": {
+   "conditions": [
+    "Velocardiofacial Syndrome",
+    "Williams Syndrome",
+    "Fragile X Syndrome"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT03836300": {
+   "conditions": [
+    "Fragile X Syndrome",
+    "Angelman Syndrome",
+    "Prader-Willi Syndrome",
+    "Dup15Q Syndrome",
+    "Duchenne Muscular Dystrophy",
+    "Phelan-McDermid Syndrome",
+    "Rett Syndrome",
+    "Smith Magenis Syndrome",
+    "Williams Syndrome",
+    "Turner Syndrome",
+    "Klinefelter Syndrome",
+    "Chromosome 22q11.2 Deletion Syndrome",
+    "Tuberous Sclerosis",
+    "Down Syndrome"
+   ],
+   "status": "ENROLLING_BY_INVITATION",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT05301361": {
+   "conditions": [
+    "Intellectual Disability",
+    "Fragile X Syndrome",
+    "Down Syndrome",
+    "Attention Deficit Hyperactivity Disorder"
+   ],
+   "status": "ENROLLING_BY_INVITATION",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT05957549": {
+   "conditions": [
+    "Fragile X Syndrome"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT06081348": {
+   "conditions": [
+    "Neurodevelopmental Disorders",
+    "Autism",
+    "Autism Spectrum Disorder",
+    "Fragile X Syndrome",
+    "Tuberous Sclerosis",
+    "22Q11 Deletion Syndrome",
+    "22Q11 Deletion",
+    "ADHD",
+    "Tic Disorders",
+    "Tourette Syndrome",
+    "Tourette Syndrome in Children",
+    "Tourette Syndrome in Adolescence",
+    "ADHD - Combined Type",
+    "ADHD Predominantly Inattentive Type",
+    "ADHD, Predominantly Hyperactive - Impulsive",
+    "Anxiety",
+    "Anxiety Disorders"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT06147414": {
+   "conditions": [
+    "Invasive PreNatal Diagnosis in a Context of Family History of Single-gene Disorders, Including",
+    "Sickle Cell Disease",
+    "Cystic Fibrosis",
+    "Fragile X Syndrome",
+    "Proximal Spinal Muscular Atrophy",
+    "Myotonic Dystrophy",
+    "Muscular Dystrophy, Duchenne",
+    "Muscular Dystrophy, Becker",
+    "Neurofibromatosis-Noonan Syndrome",
+    "Huntington Disease",
+    "Hemophilia A",
+    "Hemophilia B",
+    "MODY2 Diabetes",
+    "X-Linked Hydrocephalus",
+    "Autosomal Recessive Polycystic Kidney Disease"
+   ],
+   "status": "RECRUITING",
+   "studyType": "OBSERVATIONAL"
+  },
+  "NCT06227780": {
+   "conditions": [
+    "Fragile X Syndrome",
+    "Autism Spectrum Disorder",
+    "Autistic Disorder",
+    "Asperger Syndrome"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT06261502": {
+   "conditions": [
+    "Fragile X Syndrome"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT06560242": {
+   "conditions": [
+    "Fragile X Syndrome"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT06740162": {
+   "conditions": [
+    "Intellectual Disability",
+    "Neurodevelopmental Disorders",
+    "Autism Spectrum Disorder",
+    "Down Syndrome",
+    "Fragile X Syndrome",
+    "Cri-du-Chat Syndrome",
+    "De Lange Syndrome",
+    "Mental Retardation, X-Linked",
+    "Prader-Willi Syndrome",
+    "Rubinstein-Taybi Syndrome",
+    "Trisomy 13 Syndrome",
+    "WAGR Syndrome",
+    "Williams Syndrome"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT06868979": {
+   "conditions": [
+    "Fragile X Syndrome (FXS)",
+    "Creatine Transporter Deficiency"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT07209462": {
+   "conditions": [
+    "Fragile X Syndrome"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  },
+  "NCT07434037": {
+   "conditions": [
+    "Down Syndrome (Trisomy 21)",
+    "Fragile X Syndrome (FXS)"
+   ],
+   "status": "RECRUITING",
+   "studyType": "OBSERVATIONAL"
+  },
+  "NCT07493096": {
+   "conditions": [
+    "Neurodevelopmental Disorders",
+    "Neurodevelopmental Disorders (NDD)",
+    "Neurodevelopmental Disorders and Developmental Abnormalities",
+    "Developmental Delay (Disorder)",
+    "Cerebral Palsy (CP)",
+    "Cerebral Palsy Hemiparetic Cerebral Palsy Spasticity Gait Disorders, Neurologic Postural Balance Impairment",
+    "Cerebral Palsy Infantile",
+    "Cerebral Palsy Spastic Hemiplegic",
+    "Cerebral Palsy, Dyskinetic",
+    "Autism Spectrum Disorder",
+    "Autism Spectrum Disorder (ASD",
+    "Hypoxic Ischemic Encephalopathy",
+    "Hypoxic Ischemic Encephalopathy (HIE)",
+    "Traumatic Brain Injury (TBI)",
+    "Sensory Processing Disorder",
+    "Chromosomal Abnormalities",
+    "Genetic Disorders",
+    "Down Syndrome (Trisomy 21)",
+    "Fragile X Syndrome (FXS)",
+    "RETT Syndrome With Proven MECP2 Mutation",
+    "Williams Syndrome",
+    "22q11.2 Deletion Syndrome",
+    "Sensorimotor Integration"
+   ],
+   "status": "RECRUITING",
+   "studyType": "OBSERVATIONAL"
+  },
+  "NCT07654114": {
+   "conditions": [
+    "Fragile X Syndrome (FXS)",
+    "Fragile X Syndrome"
+   ],
+   "status": "RECRUITING",
+   "studyType": "INTERVENTIONAL"
+  }
+ }
+}

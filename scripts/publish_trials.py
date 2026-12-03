@@ -5,6 +5,8 @@ serves changes: the file goes to a Cloud Storage bucket, not into moonlight/.
 
     python scripts/publish_trials.py download --out clinical_report.parquet
         The Open Targets parquet named by OT_SOURCE in scripts/build_trials.py.
+    python scripts/publish_trials.py download --what diseases --out disease.parquet
+        Ticket 3.61: the disease names parquet, OT_DISEASE_SOURCE.
 
     python scripts/publish_trials.py check --file NEW.sqlite --build-exit 0 \
         [--bucket NAME] [--previous-file tests/fixtures/trials_2026-11-30.sqlite] \
@@ -37,6 +39,14 @@ Gates (any one failing: no upload, the job fails)
     by_invitation  ENROLLING_BY_INVITATION above 0
     not_found   at most 1% of the NCT numbers requested
     run_date    is today, and not older than the previous run_date
+
+A one-time announced jump (ticket 3.61, Kashish's decision A, 3 Dec 2026)
+    check --expected-studies N --expected-recruiting M (both, or neither):
+    the studies and recruiting gates compare the new file with N and M (the
+    same 2% and 10%) instead of the previous file. Every other gate is the
+    same, the previous manifest is still read, and the summary line and
+    latest.json say "announced jump: expected_studies=N, expected_recruiting=M".
+    The workflow passes them only on a run by hand; empty means no jump.
 
 The network is used through http_get only, and gcloud through run_gcloud
 only, so tests replace those two functions.
@@ -96,17 +106,23 @@ def run_gcloud(args: Sequence[str]) -> None:
 
 # ---------------------------------------------------------------- download
 
+DOWNLOADS = {"clinical_report": build_trials.OT_SOURCE,
+             "diseases": build_trials.OT_DISEASE_SOURCE}  # ticket 3.61
+
+
 def download(out: pathlib.Path, get: Callable[[str], Tuple[int, bytes]] = None,
              sleep: Callable[[float], None] = time.sleep,
-             tries: int = DOWNLOAD_TRIES) -> int:
-    """The clinical_report parquet named by OT_SOURCE, to out. Retries a
+             tries: int = DOWNLOAD_TRIES, url: Optional[str] = None) -> int:
+    """The clinical_report parquet named by OT_SOURCE (or, ticket 3.61, the
+    parquet at url), to out. Retries a
     dropped connection or a 5xx; stops at once on any other answer (a 403
     is a refusal: stop and ask). Returns the size in bytes."""
     get = get or http_get
+    url = url or build_trials.OT_SOURCE
     last = ""
     for attempt in range(tries):
         try:
-            status, body = get(build_trials.OT_SOURCE)
+            status, body = get(url)
         except (urllib.error.URLError, OSError) as error:
             status, body = 0, str(error).encode()
         if status == 200:
@@ -117,9 +133,9 @@ def download(out: pathlib.Path, get: Callable[[str], Tuple[int, bytes]] = None,
             return len(body)
         last = f"{status}: {body[:200]!r}"
         if status != 0 and status < 500:
-            raise RuntimeError(f"{build_trials.OT_SOURCE} answered {last}")
+            raise RuntimeError(f"{url} answered {last}")
         sleep(min(60, 5 * (attempt + 1)))
-    raise RuntimeError(f"{build_trials.OT_SOURCE} failed {tries} times; last {last}")
+    raise RuntimeError(f"{url} failed {tries} times; last {last}")
 
 
 # ------------------------------------------------------------------- counts
@@ -182,15 +198,30 @@ def _within(name: str, now: int, before: int, limit: float) -> Tuple[str, bool, 
     return (name, ok, f"{now} now, {before} before ({change:+.1%}; limit {limit:.0%})")
 
 
+def announced_note(expected: dict) -> str:
+    """Ticket 3.61. The words the summary line and latest.json carry."""
+    return (f"announced jump: expected_studies={expected['studies']}, "
+            f"expected_recruiting={expected['recruiting']}")
+
+
 def gates(new: dict, previous: Optional[dict], build_exit: int, size: int, opens: bool,
-          today: str, previous_note: str) -> List[Tuple[str, bool, str]]:
+          today: str, previous_note: str,
+          expected: Optional[dict] = None) -> List[Tuple[str, bool, str]]:
     """Every gate as (name, passed, what it read). previous None means the
-    previous manifest could not be read: the comparing gates fail too."""
+    previous manifest could not be read: the comparing gates fail too.
+
+    expected (ticket 3.61): {"studies": N, "recruiting": M}, a jump announced
+    by hand. Then the studies and recruiting gates compare with N and M, at
+    the same limits; nothing else changes."""
     found = [("build", build_exit == 0 and size <= build_trials.MAX_BYTES,
               f"build_trials.py exited {build_exit}; {size} bytes, limit {build_trials.MAX_BYTES}"),
              ("opens", opens, "Trials.open opened it" if opens else "Trials.open gave None"),
              ("previous", previous is not None, previous_note)]
-    if previous is not None:
+    if expected is not None:
+        for name, limit in (("studies", STUDIES_LIMIT), ("recruiting", RECRUITING_LIMIT)):
+            gate, ok, what = _within(name, new[name], expected[name], limit)
+            found.append((gate, ok, what.replace(" before (", " announced (", 1)))
+    elif previous is not None:
         found.append(_within("studies", new["studies"], previous["studies"], STUDIES_LIMIT))
         found.append(_within("recruiting", new["recruiting"], previous["recruiting"],
                              RECRUITING_LIMIT))
@@ -218,21 +249,32 @@ def sha256(path: pathlib.Path) -> str:
     return digest.hexdigest()
 
 
-def manifest(path: pathlib.Path, new: dict, commit: str) -> dict:
-    return {"run_date": new["run_date"], "ot_release": new["ot_release"],
+def manifest(path: pathlib.Path, new: dict, commit: str, note: str = "") -> dict:
+    found = {"run_date": new["run_date"], "ot_release": new["ot_release"],
             "ctgov_data_timestamp": new["ctgov_data_timestamp"],
             "path": DATED_OBJECT.format(run_date=new["run_date"]),
             "bytes": path.stat().st_size, "sha256": sha256(path),
             "counts": {"studies": new["studies"], "recruiting": new["recruiting"],
                        "by_invitation": new["by_invitation"]},
             "commit": commit}
+    if note:
+        found["announced_jump"] = note  # ticket 3.61
+    return found
 
 
 def check(file: pathlib.Path, build_exit: int, today: str, bucket: Optional[str] = None,
           previous_file: pathlib.Path = REPO_FILE, commit: str = "",
           latest_out: Optional[pathlib.Path] = None,
-          log: Callable[[str], None] = print) -> Tuple[bool, str, List[Tuple[str, bool, str]]]:
-    """Run every gate. Returns (all passed, the one summary line, the gates)."""
+          log: Callable[[str], None] = print,
+          expected_studies: Optional[int] = None,
+          expected_recruiting: Optional[int] = None) -> Tuple[bool, str, List[Tuple[str, bool, str]]]:
+    """Run every gate. Returns (all passed, the one summary line, the gates).
+    expected_studies and expected_recruiting (ticket 3.61): an announced
+    jump, used only when both are given."""
+    expected = None
+    if expected_studies is not None and expected_recruiting is not None:
+        expected = {"studies": int(expected_studies), "recruiting": int(expected_recruiting)}
+    note = announced_note(expected) if expected else ""
     file = pathlib.Path(file)
     size = file.stat().st_size if file.is_file() else 0
     opened = trials_module.Trials.open(file) if file.is_file() else None
@@ -244,20 +286,21 @@ def check(file: pathlib.Path, build_exit: int, today: str, bucket: Optional[str]
         line = f"trials check FAILED: the file cannot be read ({error}); nothing uploaded"
         log(line)
         return False, line, [("opens", False, str(error))]
-    previous, note = None, ""
+    previous, previous_note = None, ""
     if bucket:
         try:
-            previous, note = previous_from_bucket(bucket)
+            previous, previous_note = previous_from_bucket(bucket)
         except RuntimeError as error:
-            note = str(error)
+            previous_note = str(error)
         else:
             if previous is None:
                 previous = file_counts(previous_file)
-                note += f"; compared with {previous_file.name} in the repo"
+                previous_note += f"; compared with {previous_file.name} in the repo"
     else:
         previous = file_counts(previous_file)
-        note = f"no bucket given; compared with {previous_file}"
-    found = gates(new, previous, build_exit, size, opened is not None, today, note)
+        previous_note = f"no bucket given; compared with {previous_file}"
+    found = gates(new, previous, build_exit, size, opened is not None, today, previous_note,
+                  expected)
     for name, ok, what in found:
         log(f"{'PASS' if ok else 'FAIL'} {name}: {what}")
     passed = all(ok for _, ok, _ in found)
@@ -265,10 +308,12 @@ def check(file: pathlib.Path, build_exit: int, today: str, bucket: Optional[str]
     line = (f"trials {new['run_date']}: {new['studies']} studies, {new['recruiting']} recruiting, "
             f"{new['by_invitation']} by invitation, {new['not_found']} not found of "
             f"{new['requested']}; {size} bytes; ")
+    if note:
+        line += note + "; "
     line += "every gate passed" if passed else "FAILED " + ", ".join(failed) + "; nothing uploaded"
     if passed and latest_out is not None:
         latest_out = pathlib.Path(latest_out)
-        latest_out.write_text(json.dumps(manifest(file, new, commit), indent=2, sort_keys=True)
+        latest_out.write_text(json.dumps(manifest(file, new, commit, note), indent=2, sort_keys=True)
                               + "\n", encoding="utf-8")
     return passed, line, found
 
@@ -300,11 +345,25 @@ def _summary(path: Optional[str], line: str) -> None:
             file.write(line + "\n")
 
 
+def _announced(parser: argparse.ArgumentParser, studies: str,
+               recruiting: str) -> Tuple[Optional[int], Optional[int]]:
+    """Ticket 3.61. Both empty: no jump. Both whole numbers above 0: the
+    jump. Anything else stops before any gate (exit 2)."""
+    studies, recruiting = studies.strip(), recruiting.strip()
+    if not studies and not recruiting:
+        return None, None
+    if not (studies.isdigit() and recruiting.isdigit()) or not int(studies) or not int(recruiting):
+        parser.error("--expected-studies and --expected-recruiting: give both, as whole "
+                     f"numbers above 0, or neither (got {studies!r} and {recruiting!r})")
+    return int(studies), int(recruiting)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     get = sub.add_parser("download")
     get.add_argument("--out", type=pathlib.Path, required=True)
+    get.add_argument("--what", choices=sorted(DOWNLOADS), default="clinical_report")
     chk = sub.add_parser("check")
     chk.add_argument("--file", type=pathlib.Path, required=True)
     chk.add_argument("--build-exit", type=int, required=True)
@@ -314,6 +373,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     chk.add_argument("--commit", default="")
     chk.add_argument("--latest-out", type=pathlib.Path)
     chk.add_argument("--summary-out", default="")
+    # Ticket 3.61: a one-time announced jump; empty (every scheduled run) means none.
+    chk.add_argument("--expected-studies", default="")
+    chk.add_argument("--expected-recruiting", default="")
     up = sub.add_parser("upload")
     up.add_argument("--file", type=pathlib.Path, required=True)
     up.add_argument("--latest", type=pathlib.Path, required=True)
@@ -322,12 +384,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "download":
-        size = download(args.out)
-        print(f"downloaded {build_trials.OT_SOURCE} ({size} bytes) to {args.out}")
+        size = download(args.out, url=DOWNLOADS[args.what])
+        print(f"downloaded {DOWNLOADS[args.what]} ({size} bytes) to {args.out}")
         return 0
     if args.command == "check":
+        expected = _announced(parser, args.expected_studies, args.expected_recruiting)
         passed, line, _ = check(args.file, args.build_exit, args.today, args.bucket or None,
-                                args.previous_file, args.commit, args.latest_out)
+                                args.previous_file, args.commit, args.latest_out,
+                                expected_studies=expected[0], expected_recruiting=expected[1])
         _summary(args.summary_out, line)
         return 0 if passed else 1
     if not args.bucket:
