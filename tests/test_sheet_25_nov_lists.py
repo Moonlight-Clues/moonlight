@@ -53,10 +53,9 @@ NEW = {
                   "tasmar-epar-product-information_en.pdf"},
     ],
     "withdrawals.json": [
-        {"medicine_id": "CHEMBL1469", "disease_id": ALS, "date": THE_DAY,
-         "source": "https://www.amylyx.com/news/amylyx-pharmaceuticals-announces-formal-"
-                   "intention-to-remove-relyvrior/albriozatm-from-the-market-provides-"
-                   "updates-on-access-to-therapy-pipeline-corporate-restructuring-and-strategy"},
+        # Ticket G9 (Kashish, decision 1): an entry's link may be edited, so it is not
+        # copied here; the test below only asks that it is still a link.
+        {"medicine_id": "CHEMBL1469", "disease_id": ALS, "date": THE_DAY},
     ],
     "left_out.json": [
         {"medicine_id": "CHEMBL1201532", "disease_id": GRAVES, "date": THE_DAY},  # thyrotropin
@@ -119,9 +118,11 @@ def test_each_file_ends_with_the_new_entries_all_dated_25_nov(name):
     # Ticket 3.65: no end slices and no counts. The ticket's own entries are found by id and
     # must be one block, in the ticket's order; later tickets add after them and change nothing here.
     own = own_in_order(name[:-len(".json")], new, adjacent=True)
-    bare = lambda entry: {k: v for k, v in entry.items() if k not in ("label", "id", "report")}
+    bare = lambda entry: {k: v for k, v in entry.items() if k not in ("label", "id", "report", "source")}
     assert [bare(entry) for entry in own] == [bare(entry) for entry in new]
     assert all(entry["date"] == THE_DAY for entry in new)
+    if name == "withdrawals.json":
+        assert all(entry["source"].startswith("https://") for entry in own)
     assert len(entries) > len(new)  # the older entries stay in front, untouched
 
 
