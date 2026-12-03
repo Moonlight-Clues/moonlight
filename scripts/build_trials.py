@@ -102,6 +102,7 @@ import gzip
 import json
 import os
 import pathlib
+import re
 import sqlite3
 import sys
 import time
@@ -114,6 +115,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "moonlight" / "trials.sqlite"
+LINK_DROPS_FILE = ROOT / "moonlight" / "trial_link_drops.json"
 
 OT_RELEASE = "26.09"
 OT_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
@@ -702,6 +704,59 @@ def write_sqlite(out: pathlib.Path, rows: List[Tuple[str, dict]], meta: dict,
     write_rows(out, ready, zdict, meta, links)
 
 
+# ------------------------------------------- ticket G19: register links left out by hand
+
+LINK_DROP_KEYS = {"id", "disease_id", "nct_id", "reason", "source", "date"}
+_NCT = re.compile(r"^NCT\d{8}$")
+
+
+def read_link_drops(path: pathlib.Path = LINK_DROPS_FILE) -> List[dict]:
+    """Ticket G19. The hand-written list of register-name links to leave out
+    (moonlight/trial_link_drops.json), in the file's order. Each entry holds
+    exactly id, disease_id, nct_id, reason, source and date (a real date, like
+    "2026-12-03"); every one but the date is a non-empty string, and the NCT
+    number looks like one. A pair (disease_id, nct_id) or an id written twice
+    raises ValueError. Entries are only ever added (tests/test_hand_lists_append_only.py)."""
+    entries = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if not isinstance(entries, list):
+        raise ValueError("trial_link_drops.json must hold a list.")
+    pairs, ids = set(), set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != LINK_DROP_KEYS:
+            raise ValueError(f"A trial link drop must hold exactly {sorted(LINK_DROP_KEYS)}: {entry!r}")
+        if not all(isinstance(entry[key], str) and entry[key].strip() for key in LINK_DROP_KEYS):
+            raise ValueError(f"A trial link drop needs every field filled in, "
+                             f"a reason and a source included: {entry!r}")
+        if not _NCT.match(entry["nct_id"]):
+            raise ValueError(f"A trial link drop needs an NCT number: {entry!r}")
+        datetime.date.fromisoformat(entry["date"])  # ValueError if not a real date
+        pair = (entry["disease_id"], entry["nct_id"])
+        if pair in pairs or entry["id"] in ids:
+            raise ValueError(f"A trial link drop is written twice: {entry!r}")
+        pairs.add(pair)
+        ids.add(entry["id"])
+    return entries
+
+
+def drop_register_links(kept: Iterable[Tuple[str, str]], extra: Iterable[str],
+                        drops: Iterable[dict]) -> Tuple[List[Tuple[str, str]], List[str]]:
+    """Ticket G19. Take the listed (disease_id, nct_id) pairs out of the
+    register-name links (kept, from keep_register_links). A trial added to the
+    file (extra) only because of those links is left out too: it stays only
+    while another register link to it remains. Open Targets links are not
+    handled here, so one with the same pair is never dropped (all_links still
+    gives it, as an Open Targets link). With no drops both lists come back
+    unchanged. Pure."""
+    gone = {(entry["disease_id"], entry["nct_id"]) for entry in drops}
+    kept = list(kept)
+    extra = list(extra)
+    if not gone:
+        return kept, extra
+    kept = [link for link in kept if link not in gone]
+    still = {nct for _, nct in kept}
+    return kept, [nct for nct in extra if nct in still]
+
+
 META_COLUMNS = ("run_date", "ot_release", "ot_source", "ctgov_api_version",
                 "ctgov_data_timestamp", "compression", "counts", "zdict",
                 "countries_read_date", "countries_data_timestamp", "countries_counts")
@@ -887,6 +942,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         {nct: found["conditions"] for nct, found in register.items()}, index)
     in_ot = set(ids)
     kept, extra = keep_register_links(by_condition, register, in_ot)
+    # Ticket G19: register links Kashish's hand list leaves out (none yet).
+    drops = read_link_drops()
+    before = len(kept)
+    kept, extra = drop_register_links(kept, extra, drops)
+    if drops:
+        log(f"trial_link_drops.json: {len(drops)} entries, {before - len(kept)} register links "
+            f"left out, {len(extra)} trials still added")
     links = all_links(open_targets, kept)
     ot_counts = {**ot_counts,
                  "register_interventional_studies": len(register),

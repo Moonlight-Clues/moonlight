@@ -484,5 +484,6 @@
   "abbreviations": [
     {"abbreviation": "DCMP", "disease_id": "MONDO_0005021", "source": "Feedback desk row 116"}
   ],
-  "discontinued": []
+  "discontinued": [],
+  "trial_link_drops": []
 }
