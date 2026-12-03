@@ -530,8 +530,9 @@ def names(cards_read):
     return [card["name"] for card in cards_read]
 
 
-def test_browser_example_the_tab_count_is_unchanged(seen):
-    assert seen["example"]["closed"]["tab"] == f"New clues ({ADPKD_NEW_CLUES})"
+def test_browser_example_the_tab_counts_the_list_above_the_box(seen):
+    # Ticket G16 (decisions 12 A and 13 A): the box's four are not added into the tab.
+    assert seen["example"]["closed"]["tab"] == f"New clues ({ADPKD_NEW_CLUES - 4})"
     assert seen["before"]["closed"]["tab"] == f"New clues ({ADPKD_NEW_CLUES})"
     assert seen["example"]["firstTab"] == "approved"  # the page still opens on Approved
 
@@ -642,8 +643,10 @@ def test_browser_the_box_is_open_when_it_is_the_only_thing_on_the_tab(seen):
     assert closed["box"]["shown"] is True and closed["box"]["open"] is True
     assert closed["box"]["summary"] == f"{LABEL} (4) Tap to close"
     assert [card["onScreen"] for card in closed["box"]["cards"]] == [True] * 4
-    assert closed["tab"] == "New clues (4)"
-    assert closed["emptyShown"] is False  # there ARE new clues: the "no new clues" words stay away
+    # Ticket G16 (decisions 12 A and 13 A): the main list is empty, so the tab reads (0)
+    # and the empty-list words show, then the box as before.
+    assert closed["tab"] == "New clues (0)"
+    assert closed["emptyShown"] is True
 
 
 # Ticket 3.8, commit B. This test used to be

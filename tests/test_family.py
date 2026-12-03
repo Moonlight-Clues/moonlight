@@ -736,15 +736,16 @@ def test_the_page_has_the_folded_box_closed_and_hidden_until_there_is_something_
     assert 'id="wider-cards"' in panel[panel.index('id="wider-box"'):]
 
 
-def test_the_page_opens_the_box_when_the_main_list_is_empty_and_hides_the_empty_sentence():
+def test_the_page_opens_the_box_when_the_main_list_is_empty_and_shows_the_empty_sentence():
     script = PAGE[PAGE.index("function draw(data)"):]
     script = script[:script.index("\n  }\n")]
     assert "data.wider_group || []" in script
     assert 'byId("wider-box").hidden = !widerCards.length' in script
     assert 'byId("wider-box").open = !approvedCards.length' in script
-    assert 'byId("approved-empty").hidden = !!approvedCards.length || !!widerCards.length' in script
-    # The number on the tab counts everything in the tab: main list and box.
-    assert "approved: approvedCards.length + narrowerCards.length + widerCards.length," in script
+    # Ticket G16 (decisions 12 A and 13 A): the empty words show, then the box.
+    assert 'byId("approved-empty").hidden = !!approvedCards.length;' in script
+    # Ticket G16: the number on the tab counts the main list only; the box shows its own count.
+    assert "approved: approvedCards.length," in script
     assert 'byId("wider-count").textContent = widerCards.length' in script
 
 

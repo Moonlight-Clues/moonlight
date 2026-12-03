@@ -959,8 +959,9 @@ def test_browser_example_the_approved_tab_shows_the_same_18_cards_in_order(seen)
     # Ticket 2.47: Obizur (susoctocog alfa) is in the red box now, so the main list shows 17.
     assert seen["example"]["firstTab"] == "approved"
     # The tab's number is one less: the red box's card is not counted (ticket 2.47).
-    assert seen["before"]["read"]["tab"] == "Approved (29)"
-    assert seen["example"]["read"]["tab"] == "Approved (28)"
+    # Ticket G16: the tab counts the main list only (18, then 17), not the wider box's 11.
+    assert seen["before"]["read"]["tab"] == "Approved (18)"
+    assert seen["example"]["read"]["tab"] == "Approved (17)"
     assert [item["name"] for item in seen["example"]["read"]["approved"]] == [
         name for name in HEM_A_APPROVED_18 if name != "Susoctocog Alfa"]
     assert [item["name"] for item in seen["example"]["read"]["wider"]] == HEM_A_WIDER_11

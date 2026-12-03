@@ -1,13 +1,13 @@
-"""Ticket 3.23 (MAIN 4). Each of the 33 older pinned pages: switching the salt
+"""Ticket 3.23 (MAIN 4). Each of the 32 older pinned pages: switching the salt
 list on is one merge per listed pair found, and nothing more.
 
-The 33 older tests below pin a page, a card count or an order as it was before
+The 32 older tests below pin a page, a card count or an order as it was before
 the list existed. They are NOT changed. conftest.py keeps the list empty for
 them, so they pass as written. This file proves, for each one, what the list
-does to the pages it builds, by running exactly those 33 tests twice in a child
+does to the pages it builds, by running exactly those 32 tests twice in a child
 pytest (tests/salt_pin_recorder.py writes down every page the engine builds):
 
-  OFF  the list empty (as in the suite). All 33 must pass, as written.
+  OFF  the list empty (as in the suite). All 32 must pass, as written.
   ON   MOONLIGHT_SALT_PARENTS=on, the real moonlight/salt_parents.json.
 
 For every pinned test, over the pages it builds (its own, and those of the
@@ -20,7 +20,7 @@ module-scoped fixtures its file builds), comparing page by page, OFF vs ON:
     cards that are in no pair stay in the same order.
   * A salt whose parent is not on the page is the same card under the parent's
     id (the card's id is the family's id). Nothing else is added or lost.
-  * Each of the 33 finds at least one pair somewhere: that is why it changed.
+  * Each of the 32 finds at least one pair somewhere: that is why it changed.
 
 Saved answers only. No network (the child runs the same saved-answer tests).
 """
@@ -74,7 +74,9 @@ PINS = [
     "tests/test_wrong_approvals_box.py::test_example_every_old_key_answers_what_main_answered_and_one_key_is_new[MONDO_0007739]",
     "tests/test_wrong_approvals_box.py::test_example_every_old_key_answers_what_main_answered_and_one_key_is_new[MONDO_0019438]",
     "tests/test_wrong_approvals_box.py::test_browser_example_in_trials_and_new_clues_are_letter_for_letter_as_before",
-    "tests/test_wrong_approvals_box.py::test_browser_second_example_tafamidis_is_in_the_box_and_daratumumab_is_alone",
+    # Ticket G16: test_browser_second_example_tafamidis_is_in_the_box_and_daratumumab_is_alone left
+    # this list. It changed with the list on only through the wider-group box, which the
+    # Approved tab no longer adds in (decisions 12 A and 13 A).
 ]
 
 
@@ -116,13 +118,13 @@ def _flat(page):
     return [card for name in LISTS for card in page[name]]
 
 
-def test_the_33_pins_pass_as_written_with_the_list_empty(records):
-    assert len(PINS) == len(set(PINS)) == 33
+def test_the_32_pins_pass_as_written_with_the_list_empty(records):
+    assert len(PINS) == len(set(PINS)) == 32
     outcomes = {node: records[("off", node)]["outcomes"].get(node) for node in PINS}
     assert outcomes == {node: "passed" for node in PINS}
 
 
-def test_with_the_list_on_each_of_the_33_pins_fails_so_it_really_was_changed(records):
+def test_with_the_list_on_each_of_the_32_pins_fails_so_it_really_was_changed(records):
     outcomes = {node: records[("on", node)]["outcomes"].get(node) for node in PINS}
     assert outcomes == {node: "failed" for node in PINS}
 
@@ -184,5 +186,5 @@ def test_the_list_on_is_one_merge_per_pair_found_and_nothing_more(nodeid, record
                 # a merged card is one card, never two
                 assert len(new[name]) == len(set(new[name])), (where, name)
     assert compared, f"no page recorded with the list on for {nodeid}"
-    # each of the 33 changed because of at least one merge on a page it builds
+    # each of the 32 changed because of at least one merge on a page it builds
     assert found_in_all >= 1, f"{nodeid}: no listed pair found on any page it builds"

@@ -524,14 +524,14 @@ def test_the_page_opens_every_box_that_has_cards_when_the_main_list_is_empty():
     assert 'byId("wider-box").open = !approvedCards.length' in script
 
 
-def test_the_page_hides_the_empty_sentence_when_any_box_has_cards():
-    assert ('byId("approved-empty").hidden = !!approvedCards.length || !!widerCards.length'
-            ' || !!narrowerCards.length') in draw_script()
+def test_the_page_shows_the_empty_sentence_above_the_boxes_when_the_main_list_is_empty():
+    # Ticket G16 (decisions 12 A and 13 A): the empty words show, then the boxes.
+    assert 'byId("approved-empty").hidden = !!approvedCards.length;' in draw_script()
 
 
-def test_the_number_on_the_approved_tab_counts_the_main_list_and_both_boxes():
-    assert ("approved: approvedCards.length + narrowerCards.length + widerCards.length,"
-            in draw_script())
+def test_the_number_on_the_approved_tab_counts_the_main_list_only():
+    # Ticket G16: each box shows its own count in its heading and is not added in.
+    assert "approved: approvedCards.length," in draw_script()
 
 
 def test_the_page_empties_the_narrower_box_when_a_new_search_starts():
