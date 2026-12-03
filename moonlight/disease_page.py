@@ -45,7 +45,7 @@ import sqlite3
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START
+from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "pages.sqlite"
@@ -1093,7 +1093,7 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
       <nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li><li><span>{W104}</span><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(name)}</span></li></ol></nav>
       <p class="kind">{DISEASE_GLYPH}<span>{W106}</span></p>
       <h1 id="disease-title">{esc(shown_name)}</h1>
-      {_about(facts.get("about_disease") or {})}
+      {_about(without_hidden_description(facts["disease"]["id"], facts.get("about_disease") or {}))}
       <p class="muted">{DISEASE_LINE}</p>{unlisted}
       <p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p>
       {_how_we_know(row, record)}

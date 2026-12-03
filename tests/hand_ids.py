@@ -57,6 +57,7 @@ IDENTITY.update({
     "wider_labels": ("medicine_id", "disease_id"),
     "abbreviations": ("abbreviation",),
     "discontinued": ("medicine_id", "disease_id"),
+    "hidden_descriptions": ("id",),
 })
 IDENTITY["salt_parents"] = ("id",)
 

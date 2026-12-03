@@ -174,7 +174,8 @@ from moonlight.engine import leave_out, pushes_wrong_way, warning_words, wrong_w
 from moonlight.engine import MORE_IN_TRIALS_ENDING, TrialMedicine, keep_out
 from moonlight.engine import HandApproval, added_by_hand, withdrawal_notes
 from moonlight.engine import hand_withdrawal_notes, limit_notes, limits_by_hand
-from moonlight.engine import wider_label_notes, wider_labels_by_hand
+from moonlight.engine import (hidden_description_ids, wider_label_notes, wider_labels_by_hand,
+                              without_hidden_description)
 from moonlight.engine import withdrawals_by_hand
 from moonlight.engine import discontinued_by_hand, discontinued_notes  # ticket 2.65
 from moonlight.engine import DIAGNOSTIC_TAG, diagnostic_ids
@@ -398,6 +399,7 @@ async def _check_hand_lists(_app: FastAPI):
     # Ticket 2.63: the hand-written list of wider labels. A pair that is
     # also on corrections.json stops the app here.
     wider_labels_by_hand()
+    hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
     pmda_summaries()
     # Ticket 2.66. The public corrections page, built once from the lists.
     # An entry with no name in names.json, or no link, stops the app here:
@@ -1043,16 +1045,18 @@ def _about_json(disease: Disease) -> dict:
     description is "" and there is no source, so the page shows neither.
     The "also called" names are Open Targets' exact ones, as it spells them
     and in its order. The disease's own name is not repeated among them.
+    Ticket D2-F: a disease on moonlight/hidden_descriptions.json is sent
+    with no description and no source; its names stay.
     """
     own_name = " ".join(disease.name.lower().split())
-    return {
+    return without_hidden_description(disease.id, {
         "description": disease.description,
         "source": DESCRIPTION_SOURCE if disease.description else None,
         "also_called": [
             name for name in disease.also_called
             if " ".join(name.lower().split()) != own_name
         ],
-    }
+    })
 
 
 def _shown_new_clues(found: _Found) -> Tuple[List[Clue], int]:

@@ -463,6 +463,11 @@ JAPAN_REGION = "Japan"
 # Moonlight writes here.
 BROAD_GROUPS_FILE = pathlib.Path(__file__).resolve().parent / "broad_groups.json"
 BROAD_GROUP_KEYS = {"disease_id", "name", "date", "reason"}
+# Ticket D2-F (Kashish's decision 5 A, 3 Dec 2026). A disease on this hand list
+# shows no Open Targets description; its "Also called" names and everything
+# else stay. Nothing is rewritten and no new source is used.
+HIDDEN_DESCRIPTIONS_FILE = pathlib.Path(__file__).resolve().parent / "hidden_descriptions.json"
+HIDDEN_DESCRIPTION_KEYS = {"id", "disease_id", "reason", "date"}
 
 # Ticket 2.63. The cards whose label names a wider group. Nothing in Moonlight
 # writes here.
@@ -961,6 +966,48 @@ def broad_group_ids() -> Set[str]:
             raise ValueError(f"A broad group is written twice: {entry!r}")
         ids.add(entry["disease_id"])
     return ids
+
+
+def _read_hidden_descriptions() -> list:
+    """The one place the hidden descriptions file is read. Tests replace this."""
+    return json.loads(HIDDEN_DESCRIPTIONS_FILE.read_text(encoding="utf-8"))
+
+
+def hidden_description_ids() -> Set[str]:
+    """The ids of the diseases on moonlight/hidden_descriptions.json (ticket D2-F).
+
+    Each entry holds exactly four things: its own id (like "HD-001"), the
+    disease id, the reason and the date (like "2026-12-03"). An entry not
+    written this way (no reason, a blank reason, a date that is not a real
+    one), a disease or an id written twice, raises ValueError: the list is
+    never half read. Written by hand. No code adds to it, and no entry is
+    ever deleted (tests/test_hand_lists_append_only.py).
+    """
+    entries = _read_hidden_descriptions()
+    if not isinstance(entries, list):
+        raise ValueError("hidden_descriptions.json must hold a list.")
+    diseases: Set[str] = set()
+    own_ids: Set[str] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != HIDDEN_DESCRIPTION_KEYS:
+            raise ValueError(f"A hidden description must hold exactly {sorted(HIDDEN_DESCRIPTION_KEYS)}: {entry!r}")
+        if not all(isinstance(entry[key], str) and entry[key].strip() for key in HIDDEN_DESCRIPTION_KEYS):
+            raise ValueError(f"A hidden description needs an id, a disease, a reason and a date: {entry!r}")
+        datetime.date.fromisoformat(entry["date"])  # ValueError if it is not a real date
+        if entry["disease_id"] in diseases or entry["id"] in own_ids:
+            raise ValueError(f"A hidden description is written twice: {entry!r}")
+        diseases.add(entry["disease_id"])
+        own_ids.add(entry["id"])
+    return diseases
+
+
+def without_hidden_description(disease_id: str, about: dict) -> dict:
+    """The "about" block of a disease page, with the description and its
+    source taken out when the disease is on the hand list. "Also called"
+    and every other key stay as they are (ticket D2-F)."""
+    if disease_id not in hidden_description_ids():
+        return about
+    return {**about, "description": "", "source": None}
 
 
 def _comes_back(entry: Listed) -> bool:
