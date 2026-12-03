@@ -30,7 +30,11 @@ const PAGES = JSON.parse(process.argv[3]);
       await page.waitForFunction(() => {
         const found = document.getElementById("found");
         const count = document.querySelector("#tab-clues [data-part=count]");
-        return found && !found.hidden && count && count.textContent.trim() !== "";
+        // Ticket D2-I: a server-drawn page now carries the clue number from the start, so the number no longer
+        // says the script has finished. There, the drawn clues part is shown only once the browser is done.
+        const drawn = document.getElementById("clues-drawn");
+        const done = document.body.dataset.drawnId ? !!drawn && !drawn.hidden : true;
+        return found && !found.hidden && count && count.textContent.trim() !== "" && done;
       }, null, { timeout: 120000 });
       await page.waitForTimeout(300);
       result[one.key] = await page.evaluate(() => {

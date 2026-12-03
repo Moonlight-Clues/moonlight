@@ -53,6 +53,9 @@ noRegulatorCards, and the tab counts):
     approved_tab         the Approved tab's number (main + narrower + wider)
     trials_tab           the In trials tab's number (the list, both boxes,
                          and the ClinicalTrials.gov-only box)
+    clues_main           the New clues tab's number (ticket D2-I): the main
+                         clues, above the folded opposite-way box. Only this
+                         number is stored. No clue, name or point is.
 
 Level (D-1 section 4, Q2 A): "listed" when approved_main >= 1 or
 trials_tab >= 1; otherwise "unlisted" (kept but unlisted). The ids on
@@ -123,6 +126,7 @@ create table page(
     approved_no_regulator integer not null,
     approved_tab          integer not null,
     trials_tab            integer not null,
+    clues_main            integer not null,
     proteins_total        integer not null,
     facts                 text not null,
     proteins              text not null
@@ -242,6 +246,13 @@ def counts_of(facts: dict) -> Dict[str, int]:
             "approved_tab": len(main) + len(narrower) + len(wider), "trials_tab": trials}
 
 
+def clues_main_of(answer: dict) -> int:
+    """Ticket D2-I. How many New clues the page's tab counts: the clues above the folded opposite-way
+    box, as web/index.html draw() counts them (aboveCards). Only this number is kept; no clue is."""
+    boxed = set(answer.get("opposite_way_box") or [])
+    return len([clue for clue in answer.get("new_clues") or [] if clue["id"] not in boxed])
+
+
 def level_of(disease_id: str, counts: Dict[str, int]) -> str:
     """D-1 section 4 (Q2 A)."""
     if disease_id in SKIPPED:
@@ -281,6 +292,7 @@ def build_row(disease_id: str, slug: Optional[str]) -> dict:
     if facts.get("release") != ot_copy.release():
         raise BuildError(f"{disease_id}: the page's release {facts.get('release')!r} is not the copy's")
     counts = counts_of(facts)
+    counts["clues_main"] = clues_main_of(answer)
     disease = Disease(id=facts["disease"]["id"], name=facts["disease"]["name"])
     proteins, total = proteins_of(disease)
     return {"id": disease_id, "slug": slug, "level": level_of(disease_id, counts),
@@ -376,10 +388,10 @@ def write_rows(out: pathlib.Path, rows: Iterable[dict], record: Dict[str, str]) 
     levels = {LISTED: 0, UNLISTED: 0}
     for row in rows:
         levels[row["level"]] += 1
-        lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             row["id"], row["slug"], row["level"], row["name"], row["release"], row["corrections"],
             row["approved_rows"], row["approved_main"], row["approved_red_main"], row["approved_narrower"], row["approved_wider"], row["approved_red"],
-            row["approved_no_regulator"], row["approved_tab"], row["trials_tab"], row["proteins_total"],
+            row["approved_no_regulator"], row["approved_tab"], row["trials_tab"], row["clues_main"], row["proteins_total"],
             json.dumps(row["facts"], ensure_ascii=False, separators=(",", ":")),
             json.dumps(row["proteins"], ensure_ascii=False, separators=(",", ":"))))
     record = {**record, "rows": str(sum(levels.values())), "listed": str(levels[LISTED]),
@@ -403,7 +415,7 @@ def build_record(copy_path: pathlib.Path) -> Dict[str, str]:
             "trials_sha256": sha256_of(trials_path) if trials_path.is_file() else "",
             "hand_lists_sha256": hand_lists_fingerprint(),
             "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "schema": "p4-1"}
+            "schema": "p4-2"}
 
 
 def build(copy_path: pathlib.Path, out: pathlib.Path, wanted: Sequence[Tuple[str, Optional[str]]],

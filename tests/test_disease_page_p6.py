@@ -274,12 +274,14 @@ def test_the_server_html_holds_no_clue_no_clue_count_and_no_points(site):
         _, page = get(site, url)
         for name in clue_names:  # not anywhere, scripts and templates included
             assert html_lib.escape(name) not in page and name not in page, name
-        # The clue tab has an empty number; the browser writes it.
+        # Ticket D2-I (MAIN 7): the clue tab's number is in the server HTML, the main clues (above the folded
+        # opposite-way box), and only the number: the browser writes the same one after it loads.
         # D2-B (decision 2 A, 3 Dec): the name sits in a name part with the star picture before it.
+        boxed = set(answer.get("opposite_way_box") or [])
+        main = len([c for c in answer["new_clues"] if c["id"] not in boxed])
         assert re.search(r'id="tab-clues"[^>]*><span class="tab-name"><svg class="star"[^>]*aria-hidden="true">'
-                         r'<path [^>]*></path></svg>New clues</span> <span class="tab-count" data-part="count"></span></a>',
-                         page)
-        assert str(len(answer["new_clues"])) not in text_of(element(page, "tab-clues"))
+                         r'<path [^>]*></path></svg>New clues</span> <span class="tab-count" data-part="count">'
+                         rf'\({main}\)</span></a>', page)
         # No points: not one number of points anywhere, and no word "points" in what is read.
         assert not re.search(r"\d+\s*/\s*100 points", page)
         assert "points" not in strip_inert(page).lower()
@@ -649,8 +651,9 @@ def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, dis
         assert hydrated[key] == today[key], key
     assert server["counts"]["approved"] == today["counts"]["approved"]
     assert server["counts"]["trials"] == today["counts"]["trials"]
-    assert server["counts"]["clues"] == ""  # never from the server
-    assert hydrated["counts"] == today["counts"]  # the browser added the clue number, as today
+    # Ticket D2-I (MAIN 7): the server now says the New clues number too, the same one the browser writes.
+    assert server["counts"]["clues"] == today["counts"]["clues"] != ""
+    assert hydrated["counts"] == today["counts"]
     assert server["panelShown"] and not any(server["otherPanelShown"])
 
 
@@ -961,7 +964,7 @@ def test_d2b_each_tab_reads_name_space_number_and_holds_a_name_part(site):
     _, page = get(site, "/disease/pulmonary-arterial-hypertension")
     assert text_of(element(page, "tab-approved")) == "Approved (11)"  # G16: the main list only
     assert text_of(element(page, "tab-trials")) == "In trials (79)"
-    assert text_of(element(page, "tab-clues")) == "New clues"  # never a number from the server
+    assert re.fullmatch(r"New clues \(\d+\)", text_of(element(page, "tab-clues")))  # D2-I: the server says the number
     for one in ("approved", "trials", "clues"):
         tab = element(page, "tab-" + one)
         assert tab.count('<span class="tab-name">') == 1, one
