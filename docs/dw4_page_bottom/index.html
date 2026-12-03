@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DW4 disease page bottom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a design review Kashish reads on a phone, calm and exact
+   IDEA the back page of a lab notebook: where the facts came from, once, in a ruled list
+   PICTURE three 390 px phones side by side: today, option A, option B
+   COLOUR Moonlight's own: cream ground, navy ink, teal links, gold for words waiting for Kashish
+   TYPE Space Grotesk titles + system sans text, as on moonlightclues.com
+   LAYOUT laptop: three phones in a row, notes beneath; phone: one phone after another */
+:root{color-scheme:light dark;--bg:light-dark(#F5F0E8,#0E1A28);--ink:light-dark(#101F31,#EEF2F4);--muted:light-dark(#566877,#A9B8C3);--line:light-dark(#D5E0E2,#2A3A4C);--card:light-dark(#FFFFFF,#15263A);--teal:light-dark(#287D7C,#7CCBC8);--gold:#E9B45B;--goldbg:light-dark(#FBEFD9,#3A2F1A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}
+h2{font-size:24px;margin:0 0 12px}
+a{color:var(--teal)}
+.band{padding:clamp(24px,4vw,52px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{max-width:70ch;margin:12px 0 0}
+.meta{font-size:13px;color:var(--muted);margin:10px 0 0}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,390px));gap:28px;justify-content:center;align-items:start}
+@media(max-width:1279px){.phones{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),390px))}}
+.ph h3{font-size:19px;margin:0 0 4px}
+.ph .cap{font-size:13px;color:var(--muted);margin:0 0 10px;min-height:3em}
+.ph .h{font-size:13px;color:var(--muted);margin:8px 0 0}
+.shot{display:block;width:100%;max-width:390px;border:1px solid var(--line);border-radius:18px;background:#F5F0E8}
+.new{background:var(--goldbg);box-shadow:inset 0 -2px 0 var(--gold);border-radius:2px}
+.key{display:inline-flex;gap:8px;align-items:center;font-size:13px;margin-top:10px}
+/* --- the mock site, always light, built with the live site's tokens --- */
+.site{--cream:#F5F0E8;--navy:#101F31;--tl:#287D7C;--tline:#A9CACB;--sl:#D5E0E2;--mu:#566877;--pa:#fff;width:100%;max-width:390px;background:var(--cream);color:var(--navy);border:1px solid var(--line);border-radius:18px;overflow:hidden;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+.site .in{padding:24px 16px 0}
+.site a{color:var(--tl);text-underline-offset:3px}
+.site h4{font-family:"Space Grotesk",system-ui,sans-serif;font-size:19px;letter-spacing:-.035em;margin:0;color:var(--navy)}
+.prov{background:var(--pa);border:1px solid var(--sl);border-radius:14px;overflow:hidden}
+.prov .hd{padding:14px 16px 4px}
+.prov .sub{font-size:13px;color:var(--mu);margin:4px 0 0}
+.rows{list-style:none;margin:0;padding:0 16px}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--sl);font-size:14px;line-height:1.4}
+.rows li:first-child{border-top:0}
+.rows b{font-weight:700}
+.rows .v{color:var(--mu);font-size:13px;text-align:right;white-space:nowrap}
+.rows .v a{display:inline-flex;align-items:center;min-height:24px}
+.lo{border-top:1px solid var(--sl);background:#FAFBFB;padding:12px 16px 14px}
+.lo .t{font-size:13px;font-weight:700;margin:0}
+.lo .d{font-size:12.5px;color:var(--mu);margin:0 0 8px}
+.lo .n{display:flex;align-items:baseline;gap:10px}
+.lo .n strong{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;line-height:1}
+.lo .n span{font-size:13px;color:var(--mu)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--tline);background:#fff;border-radius:9px;font-size:13px;font-weight:700;color:var(--tl);text-decoration:none}
+.foot{margin-top:28px;border-top:1px solid var(--sl);padding:14px 16px 20px;font-size:12px;color:var(--mu);line-height:1.5}
+.foot p{margin:0}.foot p+p{margin-top:6px}
+.foot .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foot .bid{font-variant-numeric:tabular-nums;opacity:.75;font-size:11px}
+/* option B: one navy band */
+.nb{background:#101F31;color:#E8EEF1;margin-top:24px;padding:20px 16px 20px}
+.nb h4{color:#fff}
+.nb .sub{color:#AFC0CB;font-size:13px;margin:4px 0 6px}
+.nb .rows{padding:0}
+.nb .rows li{border-top-color:#2B3D51}
+.nb .rows .v{color:#AFC0CB}
+.nb a{color:#8ED6D2}
+.nb .loB{display:flex;gap:10px;align-items:baseline;margin:0 0 14px;padding:12px 14px;border:1px solid #2B3D51;border-radius:12px}
+.nb .loB strong{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;line-height:1;color:#fff}
+.nb .loB span{font-size:13px;color:#C9D5DC}
+.nb .btn{background:transparent;border-color:#3E5368;color:#8ED6D2}
+.nb .end{border-top:1px solid #2B3D51;margin-top:16px;padding-top:12px;font-size:12px;color:#AFC0CB}
+.nb .end p{margin:0}.nb .end p+p{margin-top:6px}
+.nb .new{background:#4A3B1C;color:#fff;box-shadow:inset 0 -2px 0 var(--gold)}
+.loT{font-size:13px;font-weight:700;margin:0;color:#fff}
+.loD{font-size:12.5px;color:#AFC0CB;margin:0 0 8px}
+/* notes */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--muted);font-size:13px;border-top:0}
+.scroll{overflow-x:auto}
+ol.q{padding-left:1.2em;margin:0}
+ol.q li{margin:0 0 18px}
+ol.q b{display:block}
+.pick{display:block;margin-top:4px}
+.rec{font-weight:700;color:var(--teal)}
+ul.plain{margin:0;padding-left:1.1em}
+ul.plain li{margin:0 0 6px}
+.note{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;font-size:14px}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:12px"><div class="wrap">
+  <h1>The bottom of a disease page, said once</h1>
+  <p class="lede">Today the bottom of the page names the Open Targets release three times, the trial date twice in two formats, “Corrections” twice, and shows a tile with 0. Both options gather the data’s origin into one ruled list, hide zero tiles, and shrink the footer to three short lines. I recommend <b>Option A</b>.</p>
+  <p class="meta">DW4 · design only, no code · real text from moonlightclues.com/disease/complement-3-glomerulopathy, read 3 Dec 2026 (build 9f6f94b40090, Open Targets 26.09, paper doi.org/10.5281/zenodo.24549100) · <span class="new">gold underline</span> = new or moved words Kashish has not signed</p>
+</div></header>
+
+<section class="band" style="padding-top:12px"><div class="wrap phones">
+
+  <div class="ph">
+    <h3>Before (live)</h3>
+    <p class="cap">Screenshot at 390 px, everything under the tab panels and protein list.</p>
+    <img class="shot" src="before_c3g_390.png" alt="Live disease page bottom at 390 px: How we know box, Left-out counts tiles 11 and 0, Print this page and New search buttons, a loose footer with contact email, brand line, build id, trial date and release.">
+    <p class="h">About 785 px tall. 11 lines of small print.</p>
+  </div>
+
+  <div class="ph">
+    <h3>Option A · one card, short footer</h3>
+    <p class="cap">One white card holds where the data came from and what was left out. The two buttons share a row. The footer keeps only who we are and how to reach us.</p>
+    <div class="site"><div class="in">
+      <div class="prov">
+        <div class="hd">
+          <h4>How we know</h4>
+          <p class="sub"><span class="new">Each fact on this page names its source.</span></p>
+        </div>
+        <ul class="rows">
+          <li><span><b>Open Targets Platform</b></span><span class="v"><span class="new">release 26.09 · read 3 Dec 2026</span></span></li>
+          <li><span><b>ClinicalTrials.gov</b></span><span class="v"><span class="new">checked 3 Dec 2026</span></span></li>
+          <li><span>Hand corrections on this page: 0.</span><span class="v"><a href="#">Corrections</a></span></li>
+          <li><span><a href="#">Paper</a> <span class="new">on Zenodo</span></span><span class="v"><span class="new">doi 10.5281/zenodo.24549100</span></span></li>
+        </ul>
+        <div class="lo">
+          <p class="t">Left-out counts</p>
+          <p class="d">Counts only. No medicine names are displayed here.</p>
+          <div class="n"><strong>11</strong><span>Not approved anywhere</span></div>
+        </div>
+      </div>
+      <div class="acts"><a class="btn" href="#">Print this page</a><a class="btn" href="#">New search</a></div>
+    </div>
+    <div class="foot">
+      <p>Found something wrong or have any feedback? Contact <a href="#">hello@moonlightclues.com</a></p>
+      <div class="row"><p>Moonlight · Research exploration only · Not clinical findings</p><p class="bid">Build 9f6f94b40090</p></div>
+    </div></div>
+    <p class="h">About 600 px tall (today 785). Each fact once.</p>
+  </div>
+
+  <div class="ph">
+    <h3>Option B · one navy band</h3>
+    <p class="cap">Everything under the tabs becomes one dark band, like the header, so the page closes the way it opens. Left-out counts sit at its top.</p>
+    <div class="site">
+    <div class="nb" style="margin-top:0">
+      <p class="loT">Left-out counts</p>
+      <p class="loD">Counts only. No medicine names are displayed here.</p>
+      <div class="loB"><strong>11</strong><span>Not approved anywhere</span></div>
+      <h4>How we know</h4>
+      <p class="sub"><span class="new">Each fact on this page names its source.</span></p>
+      <ul class="rows">
+        <li><span><b>Open Targets Platform</b></span><span class="v"><span class="new">release 26.09 · read 3 Dec 2026</span></span></li>
+        <li><span><b>ClinicalTrials.gov</b></span><span class="v"><span class="new">checked 3 Dec 2026</span></span></li>
+        <li><span>Hand corrections on this page: 0.</span><span class="v"><a href="#">Corrections</a></span></li>
+        <li><span><a href="#">Paper</a> <span class="new">on Zenodo</span></span><span class="v"><span class="new">doi 10.5281/zenodo.24549100</span></span></li>
+      </ul>
+      <div class="acts"><a class="btn" href="#">Print this page</a><a class="btn" href="#">New search</a></div>
+      <div class="end">
+        <p>Found something wrong or have any feedback? Contact <a href="#">hello@moonlightclues.com</a></p>
+        <p>Moonlight · Research exploration only · Not clinical findings · <span style="opacity:.7">Build 9f6f94b40090</span></p>
+      </div>
+    </div></div>
+    <p class="h">About 575 px tall (today 785). Changes the footer on every page.</p>
+  </div>
+
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap cols">
+  <div>
+    <h2>Three questions for Kashish</h2>
+    <ol class="q">
+      <li><b>Where does “How we know” live?</b>
+        <span class="pick"><span class="rec">A (recommended):</span> a white card at the end of the page, above a short cream footer. Only the disease page changes.</span>
+        <span class="pick">B: one navy band from the counts to the end. Bolder, but every page’s footer changes too.</span></li>
+      <li><b>When a left-out count is 0, what shows?</b>
+        <span class="pick"><span class="rec">A (recommended):</span> hide that tile, as T13 does. If both are 0, hide the whole Left-out part. “Counts only” stays true: what is shown is still only numbers.</span>
+        <span class="pick">B: keep the part and write the zero as words, for example “0 unclear links”. Needs new words.</span></li>
+      <li><b>What happens to “New search”?</b>
+        <span class="pick"><span class="rec">A (recommended):</span> keep it beside Print until the list of diseases at /diseases is live (today it answers “not found”). Then it becomes a link to that list, with words Kashish signs.</span>
+        <span class="pick">B: remove it now. The Moonlight name at the top already goes back to search.</span></li>
+    </ol>
+  </div>
+  <div>
+    <h2>Each fact, once</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Fact</th><th>Today</th><th>A and B</th></tr></thead>
+      <tbody>
+        <tr><td>Open Targets release 26.09</td><td>3 times (box, footer, release line)</td><td>Once, in the list</td></tr>
+        <tr><td>Trials checked date</td><td>Twice, “3 Dec 2026” and “3 December 2026”</td><td>Once, “3 Dec 2026”</td></tr>
+        <tr><td>Corrections link</td><td>Twice (box and footer)</td><td>Once, beside the count</td></tr>
+        <tr><td>Paper on Zenodo</td><td>Footer, last link</td><td>In the list, with what it is</td></tr>
+        <tr><td>Left-out zero tile</td><td>Shown (“0 Unclear link”)</td><td>Hidden</td></tr>
+        <tr><td>Build id</td><td>Above the data lines</td><td>Last, smallest, greyer</td></tr>
+        <tr><td>Contact email</td><td>Pushed to its own line, far from “Contact”</td><td>Follows “Contact” on the same line</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:8px"><div class="wrap cols">
+  <div>
+    <h2>Words: kept and new</h2>
+    <p style="margin:0 0 8px;font-size:14px"><b>Kept as signed or as on the site:</b></p>
+    <ul class="plain" style="font-size:14px">
+      <li>“Found something wrong or have any feedback? Contact hello@moonlightclues.com” (signed 16 Nov).</li>
+      <li>“Paper” link and the release number (W35, signed 2 Dec).</li>
+      <li>“Left-out counts”, “Counts only. No medicine names are displayed here.”, “Not approved anywhere”, “Unclear link”, “Print this page”, “New search”.</li>
+      <li>“Moonlight · Research exploration only · Not clinical findings”.</li>
+      <li>“How we know”, “Hand corrections on this page: 0.” (on the site; D-P words still on Kashish’s sheet).</li>
+    </ul>
+    <p style="margin:12px 0 8px;font-size:14px"><b>New or moved, for Kashish to sign (gold underline):</b></p>
+    <ul class="plain" style="font-size:14px">
+      <li>N1 “Each fact on this page names its source.” Today it says “below”, but the box now sits at the end of the page, so nothing is below it.</li>
+      <li>N2 The How we know sentence split into rows: “release 26.09 · read 3 Dec 2026”, “checked 3 Dec 2026”.</li>
+      <li>N3 “Paper on Zenodo”, with its DOI shown, so a reader can tell what the link opens.</li>
+      <li>N4 One date format everywhere: “3 Dec 2026”. “Trial details checked 3 December 2026.” and “Data: Open Targets release 26.09” leave the footer.</li>
+      <li>N5 The footer drops “Data from Open Targets and ClinicalTrials.gov · Corrections · Paper” on the disease page, because the card above says them.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Rules held</h2>
+    <ul class="plain" style="font-size:14px">
+      <li>No accuracy figure anywhere.</li>
+      <li>No Open Targets or ClinicalTrials.gov logo, and no “with”, “by” or “powered by”: the sources are named as places the data was read from, nothing more.</li>
+      <li>The safety line at the top of the page is untouched. “Research exploration only · Not clinical findings” stays in the footer.</li>
+      <li>On a page with no trials, the ClinicalTrials.gov row is left out, as W208 does today.</li>
+      <li>Buttons stay 44 px tall. Links in the list keep a 44 px tap row.</li>
+      <li>Print: the card prints as it is; the buttons and footer do not.</li>
+    </ul>
+    <div class="note" style="margin-top:16px"><b>DA4’s audit</b> had not landed when this was drawn. These mockups start from the live page; DA4’s findings will be folded in and marked when it arrives.</div>
+  </div>
+</div></section>
+
+</body>
+</html>
