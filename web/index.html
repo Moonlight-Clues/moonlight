@@ -16,6 +16,8 @@
 /* MOONLIGHT / LUNAR OBSERVATORY. Sidha's design. One file, mobile first. The only outside asset is the visit counter at the end of the page. */
 :root{
   --cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--gold:#E9B45B;
+  /* Ticket G3. Darker teal for TEXT only (Shreshth, 3 Dec 2026). --teal stays for arrows, borders, backgrounds, the Send button and the navy guide band. */
+  --teal-text:#2F7778;
   --paper:#FFFFFF;--mist:#E7F1EF;--slate:#EAEFF2;--line:#D5E0E2;
   --muted:#566877;--neutral:#53606C;--neutral-bg:#EFF1F3;
   --radius:14px;--space:16px;
@@ -23,7 +25,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit}button{cursor:pointer}a{color:var(--teal);text-underline-offset:3px}
+button,input,select{font:inherit}button{cursor:pointer}a{color:var(--teal-text);text-underline-offset:3px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .wordmark,h1,h2,h3,.display{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.035em}
 .wrap{width:min(100% - 32px,1060px);margin-inline:auto}
@@ -41,7 +43,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 
 /* type */
 .main{padding:28px 0 58px;min-height:60vh}
-.eyebrow{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:#327F80}
+.eyebrow{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:var(--teal-text)}
 h1,h2,h3,p{margin-top:0}
 h1{font-size:clamp(29px,6vw,43px);line-height:1.15;margin:9px 0 10px;font-weight:650}
 h2{font-size:clamp(23px,4vw,29px);line-height:1.2;margin:0 0 11px}
@@ -60,7 +62,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .about-text{font-size:14px;line-height:1.6;margin:0;overflow-wrap:anywhere}
 .about:not(.open) .about-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--about-lines);line-clamp:var(--about-lines);overflow:hidden}
 .about.described:not(.open) .also-called{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--names-lines);line-clamp:var(--names-lines);overflow:hidden}
-.about-more{display:block;border:0;background:transparent;padding:0;margin:4px 0 0;min-height:36px;color:#327F80;font-size:13px;font-weight:750}
+.about-more{display:block;border:0;background:transparent;padding:0;margin:4px 0 0;min-height:36px;color:var(--teal-text);font-size:13px;font-weight:750}
 .about-more:hover{text-decoration:underline;text-underline-offset:3px}
 .about-source{margin:6px 0 0}
 
@@ -116,7 +118,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .show-all:hover{background:var(--mist)}
 .more-line{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
 .section{margin-top:46px}.section-head{display:flex;align-items:center;gap:12px}
-.section-head h2,.section>h2{color:#327F80}
+.section-head h2,.section>h2{color:var(--teal-text)}
 .rule{background:var(--mist);border-left:3px solid var(--teal);padding:14px 15px;border-radius:0 11px 11px 0;font-size:13px;line-height:1.55;margin:6px 0 17px}
 .filter-label{font-size:12px;color:var(--muted);margin:0 0 9px}
 .filters{margin-bottom:8px}
@@ -153,7 +155,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .card-subhead{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:750;margin:18px 0 8px}
 .path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}
 .path-node{background:var(--mist);border-radius:7px;padding:6px 9px;font-size:11px;overflow-wrap:anywhere}
-.path-node.protein-node{font-weight:700;color:#327F80}
+.path-node.protein-node{font-weight:700;color:var(--teal-text)}
 .path-arrow{color:var(--teal);font-size:16px;line-height:1}
 .protein-list{display:grid;gap:8px;margin:13px 0}
 .protein-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:0 0 8px}
@@ -186,7 +188,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 /* the Report link and its small panel, at the bottom of every card (ticket 3.3). Tap targets 44 px. */
 .report-row{margin-top:6px;font-size:12px;color:var(--muted)}
 /* Ticket 3.5. The link is "Source record"'s teal, but regular weight, so "Source record" stays the stronger link. */
-.report-link{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--teal);font-size:13px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.report-link{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--teal-text);font-size:13px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 .report-panel{position:relative;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--slate);scroll-margin:12px}
 .report-panel fieldset{border:0;margin:0;padding:0}
 /* Ticket 3.5. The heading, now shown, sits clear of the close mark at the top right. */
@@ -274,7 +276,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 :where(.guide) :where(ul,ol){padding:0;list-style:none}
 .guide :where(h1,h2,h3){text-wrap:balance}
 .guide h1{font-size:29px;line-height:1.15;font-weight:650;letter-spacing:-.035em}
-.guide h2{font-size:23px;line-height:1.2;font-weight:700;color:#327F80;margin-bottom:10px}
+.guide h2{font-size:23px;line-height:1.2;font-weight:700;color:var(--teal-text);margin-bottom:10px}
 .guide h3{font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-.02em}
 .guide .intro{margin-bottom:0}.guide .intro p{max-width:62ch}.guide .intro .ghost-btn{margin-top:18px}
 /* Ticket 3.33. Both "Back to search" buttons: 44 tall, easy to hit with a thumb. */
@@ -319,7 +321,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .guide .protein-function .k,.guide .protein-evidence .k{margin-left:5px}
 .guide .report-row{display:flex;align-items:center;gap:7px}
 .guide .report-link{cursor:default}
-.guide .source-link{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.guide .source-link{color:var(--teal-text);text-decoration:underline;text-underline-offset:3px}
 .k{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--navy);font:750 12px/22px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;letter-spacing:0;text-transform:none;text-decoration:none;display:inline-block}
 /* the key: one white card, ten rows in one column (ticket 3.33) */
 .key{display:grid;margin:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:2px 16px}
@@ -377,7 +379,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .studies li:first-child{border-top:0}
 .study-row{display:block;min-height:44px;padding:8px 0;text-decoration:none;color:inherit}
 .study-row .sr1{display:flex;justify-content:space-between;gap:8px;font-size:13px}
-.study-row .nct{color:var(--teal);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.study-row .nct{color:var(--teal-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}
 .study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
 .all-studies{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:650}
