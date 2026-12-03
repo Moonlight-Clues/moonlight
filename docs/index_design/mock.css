@@ -542,13 +542,12 @@ body[data-page="disease"] .section{margin-top:40px}
 .ix-scope{font-size:13px;line-height:1.5;color:var(--muted);max-width:68ch;margin:0 0 4px}
 .ix-label{font-size:12px;color:var(--muted);margin:20px 0 8px}
 /* letter buttons: never smaller than 44 x 44, each with its count */
-.ix-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.ix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;list-style:none;margin:0;padding:0}
 .ix-grid a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;min-width:44px;background:var(--paper);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--teal-text)}
 .ix-grid a:hover{border-color:var(--teal)}.ix-grid a:active{background:var(--mist)}
 .ix-grid b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:650;line-height:1.15}
 .ix-grid small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.ix-grid a[aria-current]{background:#287D7C;border-color:#287D7C;color:#fff}.ix-grid a[aria-current] small{color:#E7F1EF}
-@media(min-width:760px){.ix-grid{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.ix-grid a[aria-current]{background:#287D7C;border-color:#287D7C;color:#fff}.ix-grid a[aria-current] small{color:#fff}
 .ix-search{margin:18px 0 0}.ix-search a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
 /* two-letter jumps on a long letter */
 .ix-jump{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
@@ -558,7 +557,7 @@ body[data-page="disease"] .section{margin-top:40px}
 .ix-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--teal);padding:0 2px 2px}
 .ix-head h2{margin:0;font-size:24px}
 .ix-head h2 span{font-family:system-ui,sans-serif;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:6px}
-.ix-head a{font-size:12px;display:inline-flex;align-items:center;min-height:44px}
+.ix-head a{font-size:12px;display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;min-width:44px}
 /* rows: the name only, the whole row is the link, never shorter than 56 px */
 .ix-list{list-style:none;margin:0;padding:0}
 .ix-list.plain{border-top:2px solid var(--teal);margin-top:18px}
@@ -566,7 +565,10 @@ body[data-page="disease"] .section{margin-top:40px}
 .ix-list a{display:flex;align-items:center;min-height:56px;padding:10px 2px;text-decoration:none;color:var(--teal-text);font-size:16px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 .ix-list a:hover,.ix-list a:active{text-decoration:underline;text-underline-offset:3px}
 .ix-step{display:flex;justify-content:space-between;gap:12px;margin:22px 0 0}
-.ix-step a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+.ix-step a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:14px;font-weight:650}
+/* the first thing Tab reaches; drawn only while it has focus */
+.ix-skip{position:absolute;left:8px;top:-60px;z-index:20;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--paper);color:var(--teal-text);border:2px solid var(--teal);border-radius:9px;font-weight:650}
+.ix-skip:focus{top:8px}
 .ix-areas{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
 .ix-areas li{border-bottom:1px solid var(--line)}
 .ix-areas a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:7px 2px;text-decoration:none;color:var(--navy)}

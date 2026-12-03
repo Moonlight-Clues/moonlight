@@ -43,6 +43,7 @@ X_DIGITS_LINE = "{n} diseases start with a number."
 X_JUMP = "Jump to"
 X_TOP = "Top"
 X_OTHER = "Other letters"
+X_SKIP = "Skip to the list"
 
 IX_CSS = """
 /* ---- DW3: the index pages. Only the new parts. No script anywhere. ---- */
@@ -50,13 +51,12 @@ IX_CSS = """
 .ix-scope{font-size:13px;line-height:1.5;color:var(--muted);max-width:68ch;margin:0 0 4px}
 .ix-label{font-size:12px;color:var(--muted);margin:20px 0 8px}
 /* letter buttons: never smaller than 44 x 44, each with its count */
-.ix-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.ix-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;list-style:none;margin:0;padding:0}
 .ix-grid a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;min-width:44px;background:var(--paper);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--teal-text)}
 .ix-grid a:hover{border-color:var(--teal)}.ix-grid a:active{background:var(--mist)}
 .ix-grid b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:650;line-height:1.15}
 .ix-grid small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.ix-grid a[aria-current]{background:#287D7C;border-color:#287D7C;color:#fff}.ix-grid a[aria-current] small{color:#E7F1EF}
-@media(min-width:760px){.ix-grid{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.ix-grid a[aria-current]{background:#287D7C;border-color:#287D7C;color:#fff}.ix-grid a[aria-current] small{color:#fff}
 .ix-search{margin:18px 0 0}.ix-search a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
 /* two-letter jumps on a long letter */
 .ix-jump{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
@@ -66,7 +66,7 @@ IX_CSS = """
 .ix-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--teal);padding:0 2px 2px}
 .ix-head h2{margin:0;font-size:24px}
 .ix-head h2 span{font-family:system-ui,sans-serif;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:6px}
-.ix-head a{font-size:12px;display:inline-flex;align-items:center;min-height:44px}
+.ix-head a{font-size:12px;display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;min-width:44px}
 /* rows: the name only, the whole row is the link, never shorter than 56 px */
 .ix-list{list-style:none;margin:0;padding:0}
 .ix-list.plain{border-top:2px solid var(--teal);margin-top:18px}
@@ -74,7 +74,10 @@ IX_CSS = """
 .ix-list a{display:flex;align-items:center;min-height:56px;padding:10px 2px;text-decoration:none;color:var(--teal-text);font-size:16px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 .ix-list a:hover,.ix-list a:active{text-decoration:underline;text-underline-offset:3px}
 .ix-step{display:flex;justify-content:space-between;gap:12px;margin:22px 0 0}
-.ix-step a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+.ix-step a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;font-size:14px;font-weight:650}
+/* the first thing Tab reaches; drawn only while it has focus */
+.ix-skip{position:absolute;left:8px;top:-60px;z-index:20;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--paper);color:var(--teal-text);border:2px solid var(--teal);border-radius:9px;font-weight:650}
+.ix-skip:focus{top:8px}
 .ix-areas{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
 .ix-areas li{border-bottom:1px solid var(--line)}
 .ix-areas a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:7px 2px;text-decoration:none;color:var(--navy)}
@@ -134,7 +137,7 @@ def letter(name):
 
 
 def groups():
-    found = collections.OrderedDict((key, []) for key in [chr(c) for c in range(65, 91)] + ["0-9"])
+    found = collections.OrderedDict((key, []) for key in ["0-9"] + [chr(c) for c in range(65, 91)])  # 0-9 first (DA2 measure 8)
     for d in LISTED:
         found[letter(d["name"])].append(d)
     return found
@@ -179,6 +182,7 @@ def page(title, main, body_attr=""):
 <title>{esc(title)}</title>
 <link rel="stylesheet" href="mock.css"></head>
 <body data-page="disease"{body_attr}>
+<a class="ix-skip" href="#list">{X_SKIP}</a>
 {HEADER}
 <main class="wrap main"><section class="results"><div id="found">
 {main}
@@ -199,7 +203,7 @@ def landing(definition=X_DEF_A):
     body = (crumbs(X_H1) + f'<p class="kind">{GLYPH}<span>Diseases</span></p><h1>{X_H1}</h1>'
             f'<p class="ix-def">{esc(definition)}</p>'
             f'<p class="ix-scope">{X_SCOPE.format(n=f"{TOTAL:,}")} {X_ALSO}</p>'
-            f'<p class="ix-label" id="pick">{X_PICK}</p>{grid()}'
+            f'<p class="ix-label" id="pick">{X_PICK}</p><div id="list" tabindex="-1">{grid()}</div>'
             f'<p class="ix-search"><a href="/">{X_SEARCH}</a></p>')
     return page("Diseases A to Z: approved medicines and trials | Moonlight", body)
 
@@ -218,12 +222,13 @@ def letter_page(key):
     if len(rows) > SPLIT_OVER:
         parts = two_letter(rows)
         chips = "".join(f'<li><a href="#{esc(k.lower())}">{esc(k)}<small>{len(v)}</small></a></li>' for k, v in parts.items())
-        body += f'<p class="ix-label">{X_JUMP}</p><nav aria-label="{X_JUMP}"><ol class="ix-jump">{chips}</ol></nav>'
+        body += f'<p class="ix-label">{X_JUMP}</p><nav aria-label="{X_JUMP}"><ol class="ix-jump">{chips}</ol></nav><div id="list" tabindex="-1">'
         for k, v in parts.items():
             body += (f'<section class="ix-sec" id="{esc(k.lower())}"><div class="ix-head"><h2>{esc(k)}<span>{len(v)}</span></h2>'
                      f'<a href="#top">↑ {X_TOP}</a></div>{rows_html(v)}</section>')
     else:
-        body += rows_html(rows, plain=True)
+        body += '<div id="list" tabindex="-1">' + rows_html(rows, plain=True)
+    body += "</div>"
     at = KEYS.index(key)
     before = f'<a href="{address(KEYS[at - 1])}">← {shown(KEYS[at - 1])}</a>' if at else "<span></span>"
     after = f'<a href="{address(KEYS[at + 1])}">{shown(KEYS[at + 1])} →</a>' if at + 1 < len(KEYS) else "<span></span>"
@@ -250,7 +255,7 @@ def main():
     for old in HERE.glob("mock_*.html"):
         old.unlink()
     out = {"mock.css": LIVE_CSS + disease_page.NEW_CSS + IX_CSS, "mock_diseases.html": landing(),
-           "mock_diseases_def_b.html": landing(X_DEF_B), "mock_areas.html": areas_page()}
+           "mock_areas.html": areas_page()}
     for key in KEYS:
         out[address(key)] = letter_page(key)
     for name, text in out.items():

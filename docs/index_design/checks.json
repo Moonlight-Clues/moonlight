@@ -1,0 +1,330 @@
+{
+ "width_390": {
+  "pages": 28,
+  "links": 4219,
+  "under_44_wide": 0,
+  "under_44_tall": 0,
+  "smallest": [
+   44,
+   44
+  ],
+  "overlaps": 0,
+  "sideways": [],
+  "clipped": 0,
+  "rows_2_lines": 126,
+  "rows_3_plus": 8
+ },
+ "width_360": {
+  "pages": 28,
+  "links": 4219,
+  "under_44_wide": 0,
+  "under_44_tall": 0,
+  "smallest": [
+   44,
+   44
+  ],
+  "overlaps": 0,
+  "sideways": [],
+  "clipped": 0,
+  "rows_2_lines": 203,
+  "rows_3_plus": 13
+ },
+ "width_195": {
+  "pages": 28,
+  "links": 4219,
+  "under_44_wide": 0,
+  "under_44_tall": 0,
+  "smallest": [
+   44,
+   44
+  ],
+  "overlaps": 0,
+  "sideways": [],
+  "clipped": 0,
+  "rows_2_lines": 1395,
+  "rows_3_plus": 407
+ },
+ "tap_walk": {
+  "names": 39,
+  "most_taps": 3,
+  "all_found": true,
+  "with_3_taps": 12,
+  "walks": [
+   {
+    "name": "Severe combined immunodeficiency, autosomal recessive, T cell-negative, B cell-negative, NK cell-negative, due to adenosine deaminase deficiency",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Macrothrombocytopenia and granulocyte inclusions with or without nephritis or sensorineural hearing loss",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Hereditary thrombocytopenia and hematological cancer predisposition syndrome associated with RUNX1",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "ADNP-related multiple congenital anomalies - intellectual disability - autism spectrum disorder",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Retinal dystrophy, optic nerve edema, splenomegaly, anhidrosis, and migraine headache syndrome",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Systemic mastocytosis with an associated clonal hematologic non-mast cell lineage disease",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Central hypoventilation syndrome, congenital, 1, with or without Hirschsprung disease",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Encephalopathy, progressive, early-onset, with brain edema and/or leukoencephalopathy",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Developmental and/or epileptic encephalopathy with spike-wave activation in sleep",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Neuromuscular disease caused by qualitative or quantitative defects of dystrophin",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Burn",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Coma",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Gout",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Pain",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Yaws",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "15q11q13 microduplication syndrome",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "22q11.2 deletion syndrome",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Quadriplegia",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "X-linked dominant hypophosphatemic rickets",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Zellweger spectrum disorders",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Charcot-Marie-Tooth disease type 1A",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Mucopolysaccharidosis type 3A",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Spinocerebellar ataxia type 10",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Glycogen storage disease Ib",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Bipolar II disorder",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Photophobia",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Hypophosphatemia",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Candidiasis, Invasive",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Total knee arthroplasty",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Angiofibromas",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Abetalipoproteinemia",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Autosomal recessive polycystic kidney disease",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Chronic prostatitis",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Endocrine gland neoplasm",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Heart valve disorder",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Intussusception",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Morbid obesity",
+    "taps": 2,
+    "found": true
+   },
+   {
+    "name": "Pulmonary arterial hypertension",
+    "taps": 3,
+    "found": true
+   },
+   {
+    "name": "Stutter disorder",
+    "taps": 2,
+    "found": true
+   }
+  ]
+ },
+ "keyboard": {
+  "mock_diseases.html": {
+   "tabs_to_first": 2,
+   "used_skip_link": true,
+   "focus_follows_page": true
+  },
+  "mock_letter_b.html": {
+   "tabs_to_first": 2,
+   "used_skip_link": true,
+   "focus_follows_page": true
+  },
+  "mock_letter_c.html": {
+   "tabs_to_first": 3,
+   "used_skip_link": true,
+   "focus_follows_page": true
+  },
+  "mock_letter_a.html": {
+   "tabs_to_first": 3,
+   "used_skip_link": true,
+   "focus_follows_page": true
+  },
+  "mock_letter_p.html": {
+   "tabs_to_first": 3,
+   "used_skip_link": true,
+   "focus_follows_page": true
+  }
+ },
+ "structure": {
+  "labelled_navs": [
+   "Breadcrumb",
+   "Jump to",
+   "Letters"
+  ],
+  "h1": 1,
+  "h2": 11,
+  "lists_under_h2": true,
+  "skip_link_is_first": true,
+  "two_rows_read_the_same": 0
+ },
+ "axe": {
+  "mock_diseases.html": {
+   "serious_or_critical": [],
+   "other": [
+    "region (moderate, 1)"
+   ]
+  },
+  "mock_letter_c.html": {
+   "serious_or_critical": [],
+   "other": [
+    "region (moderate, 1)"
+   ]
+  },
+  "mock_letter_q.html": {
+   "serious_or_critical": [],
+   "other": [
+    "region (moderate, 1)"
+   ]
+  }
+ },
+ "weight": {
+  "landing_html_gzip": 1557,
+  "biggest_letter_html_gzip": [
+   "mock_letter_p.html",
+   7092
+  ],
+  "css_gzip": 12223,
+  "font_bytes": 22288,
+  "first_view_landing": 36068,
+  "first_view_biggest_letter": 41603
+ },
+ "order": {
+  "first_button": "0–9",
+  "rows": 3273,
+  "same_as_reference_sort": true,
+  "same_when_all_lowercase": true,
+  "first_two": [
+   "15q11q13 microduplication syndrome",
+   "22q11.2 deletion syndrome"
+  ]
+ }
+}

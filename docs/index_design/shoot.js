@@ -48,8 +48,6 @@ const listed = JSON.parse(fs.readFileSync(path.join(here, 'listed.json'), 'utf8'
   m.landing = { ...land, names: undefined, headings: undefined, screens: +(land.page_h / 844).toFixed(1) };
   m.landing.counts_add_up_to = land.grid_counts.reduce((n, c) => n + c[1], 0);
   await shot(page, 'landing_390_full.png', true);
-  await page.goto(file('mock_diseases_def_b.html')); await page.waitForTimeout(300);
-  await shot(page, 'landing_def_b_390_first.png');
 
   const drawn = [];
   for (const [label] of land.grid_counts) {
@@ -61,7 +59,7 @@ const listed = JSON.parse(fs.readFileSync(path.join(here, 'listed.json'), 'utf8'
       jump_min_w: got.jump_min_w, jump_min_h: got.jump_min_h, jumps_all_land: got.jumps_all_land, headings: got.headings,
       small_links: got.small_links, scripts_in_page: got.scripts_in_page, wider_than_screen: got.wider_than_screen,
       page_h: got.page_h, screens: +(got.page_h / 844).toFixed(1) };
-    if (['c', 'q', '0-9'].includes(key)) await shot(page, `letter_${key}_390_first.png`);
+    if (key === 'c') await shot(page, `letter_${key}_390_first.png`);
     if (key === 'c') {
       await page.evaluate(() => window.scrollTo({ top: document.getElementById('co').getBoundingClientRect().top + scrollY - 70, behavior: 'instant' })); await page.waitForTimeout(300);
       await shot(page, 'letter_c_390_jumped.png');
@@ -78,8 +76,7 @@ const listed = JSON.parse(fs.readFileSync(path.join(here, 'listed.json'), 'utf8'
   m.checks = {
     letter_pages: L.length,
     rows_on_all_letter_pages: drawn.length,
-    // the pages run A to Z and then 0-9; listed.json has the number names first
-    every_listed_name_once_and_in_natural_order: JSON.stringify(drawn) === JSON.stringify([...listed.filter((d) => /^[a-z]/i.test(d.name)), ...listed.filter((d) => !/^[a-z]/i.test(d.name))].map((d) => d.name)),
+        every_listed_name_once_and_in_natural_order: JSON.stringify(drawn) === JSON.stringify(listed.map((d) => d.name)),
     landing_counts_match_pages: land.grid_counts.every(([label, n]) => m.letters[label === '0–9' ? '0-9' : label.toLowerCase()].rows === n),
     smallest_letter_button: [Math.min(land.grid_min_w, ...L.map((x) => x.grid_min_w)), Math.min(land.grid_min_h, ...L.map((x) => x.grid_min_h))],
     shortest_row: Math.min(...L.map((x) => x.row_min_h)),

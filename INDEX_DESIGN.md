@@ -1,11 +1,11 @@
 # DW3: an index for the listed disease pages
 
-**Status: design study, second version (3 Dec 2026), with DA2 folded in. Nothing here is built or live. Every new word below is a proposal, unsigned.** It follows Kashish's 1 Dec decisions in `PAGE_DESIGN.md` and does not reopen them.
+**Status: design study, third version (3 Dec 2026), with DA2 read in full and folded in. Nothing here is built or live. Every new word below is a proposal, unsigned.** It follows Kashish's 1 Dec decisions in `PAGE_DESIGN.md` and does not reopen them.
 
-**One gap, said first.** The DA2 document itself did not reach this window. Main's message listed its points by name, and every one of them is folded in below. But I have not read DA2's Part 3, so section 9 holds acceptance checks built from the points Main named, each with what the mockups measure today. **Part 3's own numbers need to be pasted in over them.**
+DA2's Part 3 measures are now the acceptance checks in section 9, each with what the mockups measure today.
 
 - Mockups (390 px, real names): `docs/index_design/mock_diseases.html` and 27 pages `mock_letter_<x>.html`, drawn by `make_mockups.py` with the live site's own CSS. They are plain pages with no script, and they link to each other, so they can be tapped through.
-- Shots: `docs/index_design/*.png`, taken by `shoot.js` **with scripts turned off**. The same script writes `measures.json`.
+- Shots: `docs/index_design/*.png`, taken by `shoot.js` **with scripts turned off**. The same script writes `measures.json`. `check.js` tests the mockups against DA2's measures and writes `checks.json`.
 - Counts: `docs/index_design/counts.json`. The 3,273 rows: `listed.json`.
 
 ## What changed from the first version
@@ -18,19 +18,21 @@
 | Sorting | plain alphabet | natural: type 2 before type 10 |
 | Long letters | one stretch | C, P and A get two-letter headings to jump to |
 | Filter box | yes, needs a script | gone. Every page works with scripts off |
+| 0–9 group | at the end | first, as DA2's measure 8 asks |
+| Keyboard | no skip link | "Skip to the list" is the first thing Tab reaches |
 
 ## The short answer
 
 `/diseases` is a small page: one sentence, then 27 big letter buttons, each showing how many diseases it holds. Tapping C opens `/diseases/c`, a page of names. Every row is one link. No page needs a script.
 
-The strongest reason to build it has not changed: **today nothing links to the disease pages.** The home page's Quick start chip is a button, not a link. No disease page links to another. `/sitemap.xml` answers 404. A search engine that reaches the home page has no road to any of the 3,273 pages.
+The reason to build it: **no page on the site links to the disease pages.** The home page's Quick start chip is a button, not a link, and no disease page links to another. The sitemap was switched on during 3 Dec (it answered 404 at my first check and holds 3,273 addresses now), so search engines have a list. People still have no page to browse.
 
 ![The /diseases landing](docs/index_design/landing_390_full.png)
 ![The page for C](docs/index_design/letter_c_390_first.png)
 
 ## Where the numbers come from
 
-I ran the site's own page build (`scripts/build_pages.py`) on the pinned Open Targets 26.09 copy and the pinned trials file of 3 Dec. Both checksums match the pins. It made 20,562 pages: **3,273 listed**, 17,289 kept but unlisted. The 3,273 are picked by the sitemap's own function (`build_sitemap.listed_slugs`), so the index and the sitemap cannot disagree.
+I ran the site's own page build (`scripts/build_pages.py`) on the pinned Open Targets 26.09 copy and the pinned trials file of 3 Dec. Both checksums match the pins. It made 20,562 pages: **3,273 listed**, 17,289 kept but unlisted. The 3,273 are picked by the sitemap's own function (`build_sitemap.listed_slugs`), so the index and the sitemap cannot disagree. **The live sitemap agrees: its 3,273 addresses are exactly my 3,273, none missing, none extra.** DA2 opened every one and found no dead link and no duplicate name.
 
 ## 1. Addresses
 
@@ -38,14 +40,14 @@ I ran the site's own page build (`scripts/build_pages.py`) on the pinned Open Ta
 |---|---|
 | `/diseases` | the landing: the letter grid |
 | `/diseases/a` … `/diseases/z` | one page per letter, 26 of them |
-| `/diseases/0-9` | names that start with a number |
+| `/diseases/0-9` | names that start with a number, first in the grid |
 | `/disease`, `/disease/`, `/diseases/` | sent on to `/diseases` (301) |
 | `/diseases/C` | sent on to `/diseases/c` (301) |
 | `/diseases/anything-else` | Moonlight's not-found page |
 
 Plural for the shelf, singular for one book: `/diseases` and `/disease/cystic-fibrosis`. The live breadcrumb already says "Diseases" (W104).
 
-What the live site does today (checked 3 Dec): `www.moonlightclues.com` sends everything to `moonlightclues.com`. `/diseases`, `/disease`, `/disease/`, `/medicines` and `/proteins` all answer 404 with the bare text `{"detail":"Not Found"}`, not Moonlight's not-found page. `/sitemap.xml` answers 404 and `robots.txt` names no sitemap.
+What the live site does today (checked 3 Dec): `www.moonlightclues.com` sends everything to `moonlightclues.com`. `/diseases`, `/disease`, `/disease/`, `/medicines` and `/proteins` all answer 404 with the bare text `{"detail":"Not Found"}`, not Moonlight's not-found page. `/sitemap.xml` now answers with the 3,273 disease addresses, and `robots.txt` names it.
 
 ## 2. The sentence that says what a disease is
 
@@ -64,7 +66,7 @@ A stays true for more rows. B's "a part of the body" fits asthma but fits an inf
 
 ### A. A to Z (the design)
 
-**The landing is the letter grid.** 27 buttons, five across on a phone. Each shows its letter and its count. The smallest is 67 × 60 px. The whole landing is 1.5 phone screens.
+**The landing is the letter grid.** 27 buttons, five across on a phone, with 0–9 first. Each shows its letter and its count. The smallest is 67 × 60 px. The whole landing is 1.5 phone screens.
 
 | A | B | C | D | E | F | G | H | I |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -78,9 +80,9 @@ A stays true for more rows. B's "a part of the body" fits asthma but fits an inf
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | 234 | 126 | 56 | 64 | 19 | 10 | 3 | 4 | 2 |
 
-Every letter has at least one entry, so no button is dead. Q has one ("Quadriplegia"). **0–9** is its own group at the end, with two names: "15q11q13 microduplication syndrome" and "22q11.2 deletion syndrome".
+Every letter has at least one entry, so no button is dead. Q has one ("Quadriplegia"). **0–9** is its own group at the start, with two names: "15q11q13 microduplication syndrome" and "22q11.2 deletion syndrome".
 
-**Each letter page** has: the breadcrumb (Moonlight › Diseases), the heading, one count line, the names, then "← B" and "D →", then the same letter grid again under "Other letters" with this letter filled in.
+**Each letter page** has: the breadcrumb (Moonlight › Diseases), the heading, one count line, the names, then "← B" and "D →" to step to the next letter, then the same letter grid again under "Other letters" with this letter filled in.
 
 ![The end of a letter page](docs/index_design/letter_c_390_end.png)
 
@@ -161,13 +163,13 @@ How both problems would be handled: show a disease under every area it belongs t
 
 ## 4. What each row shows
 
-**The name only.** The whole row is the link, 56 px tall or more, so a thumb cannot miss it. A long name wraps and the row grows. Nothing is cut off.
+**The name only.** The whole row is the link, 56 px tall or more, so a thumb cannot miss it. A long name wraps and the row grows. Nothing is cut off. At 390 px, 126 names take two lines and 8 take three or more (DA2 counted 121 and 7 with a slightly lighter font).
 
 The first version put "13 approved · 478 in trials" under each name. That is out of the first build and listed as a later question (section 11).
 
 ## 5. Search or filter box
 
-**No box.** A filter needs a script, and every page here must work with scripts off. The landing has one plain link under the grid, "Or search every disease by name", which goes to the home page's search. That search also knows other names ("PAH") and finds the 17,289 kept-but-unlisted pages, which are never on these lists.
+**No box.** A filter needs a script, and every page here must work with scripts off. The landing has one plain link under the grid, "Or search every disease by name", which goes to the home page's search. DA2's fifth pattern is a search that matches other names and sits next to the list. That is the home page's search today, one tap away: it also knows other names ("PAH") and finds the 17,289 kept-but-unlisted pages, which are never on these lists.
 
 ## 6. Links
 
@@ -180,7 +182,7 @@ The first version put "13 approved · 478 in trials" under each name. That is ou
 
 ![Home page with the two links](docs/index_design/home_link_390.png)
 
-- **Sitemap: yes, 28 more lines.** `/diseases` and the 27 letter pages, each marked `index` with itself as its canonical address. No noindex page can appear, because the lists come from the sitemap's own function.
+- **Sitemap: yes, 28 more lines** beside the 3,273 already there. `/diseases` and the 27 letter pages, each marked `index` with itself as its canonical address. No noindex page can appear, because the lists come from the sitemap's own function.
 - **Visit counter:** it is told `/diseases` for the landing and for every letter page. It never gets the letter.
 
 ## 7. What Google would show
@@ -213,26 +215,29 @@ The same two pages, three times. Only the glyph, the definition sentence and the
 - The sizes are rough upper counts from the Open Targets copy before Moonlight's own rules: medicines with any approved use (3,812), proteins with a UniProt sentence (14,698).
 - Kept-but-unlisted pages stay off all three, by the same single rule.
 
-## 9. Acceptance checks
+## 9. Acceptance checks (DA2 Part 3)
 
-**From the points Main named out of DA2. Part 3's own numbers replace these when it is pasted in.** "Measured" is what the mockups give today, in Chromium at 390 × 844 with scripts off (`measures.json`).
+DA2's eight measures, kept as written. "Mockups today" is what `check.js` and `shoot.js` measure on the 28 mock pages, in Chromium with scripts off. The real page must be tested again when it is built.
 
-| # | Check | Pass when | Measured |
+| # | DA2 measure | Pass when | Mockups today |
 |--:|---|---|---|
-| 1 | Each letter has its own address | 27 letter pages answer, each with its own title and canonical | 27 mock pages |
-| 2 | `/diseases` is the letter grid | the landing holds the grid and no disease rows | 27 buttons, 0 rows |
-| 3 | Letter buttons are big enough | every one at least 44 × 44 px | smallest 67 × 60 |
-| 4 | Buttons carry counts | each count equals the rows on its page; they add up to the listed total | all 27 match; sum 3,273 |
-| 5 | 0–9 group | names starting with a number are on `/diseases/0-9` and nowhere else | 2 names |
-| 6 | Natural sort | "type 2" before "type 10"; all names, each once, in natural order | true for all 3,273 |
-| 7 | Rows | name only; every row at least 56 px tall; the whole row is the link | shortest 56 |
-| 8 | Two-letter headings | C, P and A have them; every jump button lands on its heading; jump buttons at least 44 px tall | a, c, p; all land; smallest 56 × 44 |
-| 9 | Scripts off | every page is complete with scripts off, and holds no script of its own | 0 scripts in 28 pages; all shots taken with scripts off |
-| 10 | Tap height | no link in the page body under 44 px tall | 0 found |
-| 11 | No sideways scroll at 390 px | true on every page | true |
-| 12 | Only listed pages | the names equal the sitemap's listed set; no noindex page | built from the same 3,273 |
+| 1 | Taps to reach any disease | 3 or fewer by browsing; 2 or fewer by search; every link resolves; the page lists exactly the sitemap's addresses | **Browsing: passes.** 39 sampled names walked with touch: 2 taps, or 3 on C, P and A. Addresses equal the live sitemap: 3,273, 0 missing, 0 extra. **Search: not met.** See below. |
+| 2 | Page weight | first view 150 KB or less; a letter page's HTML 30 KB or less (gzip) | Passes. Landing first view 36 KB (HTML 1.6 KB, CSS 12 KB, font 22 KB). Biggest letter page 7 KB of HTML, 42 KB first view. |
+| 3 | Time to first paint | first paint within 1.8 s and largest paint within 2.5 s on slow 4G; no layout shift | **Not measured.** A mockup opened from a file says nothing true about this. Test on the built page. |
+| 4 | Tap targets 44 px both ways | every link and button at least 44 × 44 at 360 and 390 px, no overlap | Passes for the index's own parts: 4,219 links, smallest 44 × 44, 0 overlaps, at both widths. The site's footer links were not measured here. |
+| 5 | Works with scripts off | letters are real links; every name is a plain link | Passes. No index page holds a script. Every test here ran with scripts off. |
+| 6 | Keyboard and screen reader | focus follows the page; a labelled letter `nav`; headings and lists; under 10 Tab presses to the first name; no two rows read the same; axe: 0 serious; fine at 200% zoom | Passes on what a machine can test. Tab presses to the first name: 2 on the landing and on B, 3 on C, P and A, using the skip link. Without the skip link C, P and A took 16 to 21, because the jump buttons come first. Three labelled navs. One `h1`; `h2` + list under each two-letter heading. 0 rows read the same. axe-core: 0 serious on three pages. No sideways scroll at 195 px wide. **VoiceOver and TalkBack: not tested.** |
+| 7 | Wrapping and cut-off names | no ellipsis; no sideways scroll at 360 and 390; rows grow | Passes. 0 names cut. Rows grow to two, three or four lines. |
+| 8 | Sort order | 0–9 first; natural number order; same with and without capitals | Passes. The pages' order equals a separate natural sort of all 3,273 names, and equals it again with every name in lower case. |
 
-Check 9 counts the index pages' own scripts. The visit counter's script is the site's, as on every page.
+**Two things for Main.**
+
+- **Measure 1, the search half.** DA2 asks for 2 taps by search (focus, pick). With no search box on the page, search is 3 taps: the link to the home page, focus, pick. A box on `/diseases` would need a script, or the home search form would need to work as a plain form (DA2 notes it has no `action` today). Both are outside this design. Either relax this half for the first build or open a ticket for the form.
+- **Measure 6, the skip link.** I found no skip link on the live disease page. The mockups add one, "Skip to the list", drawn only when it has keyboard focus. It is a new word (X14), and it is what brings C, P and A under 10 Tab presses.
+
+axe-core also reports one "moderate" note on every page: the safety line sits outside a landmark. That is the site's own shell, not the index.
+
+Checks beyond DA2's eight, from Main's list, all passing on the mockups: 27 letter pages; the landing holds the grid and no rows; each button's count equals its page's rows, and they add up to 3,273; C, P and A have two-letter headings and every jump lands; the shortest row is 56 px; the smallest letter button is 67 × 60.
 
 ## 10. The proposed words (all unsigned)
 
@@ -253,7 +258,8 @@ Main gives these their W numbers.
 | X11 | ↑ Top | each two-letter heading |
 | X12 | Other letters | above the grid at the end |
 | X13 | Browse diseases, A to Z | home page |
-| X14 to X17 | the titles and descriptions in section 7 | search engines, browser tab |
+| X14 | Skip to the list | first keyboard stop on each page, shown only on focus |
+| X15 to X18 | the titles and descriptions in section 7 | search engines, browser tab |
 
 Reused, already live: "Diseases" (W104), "Breadcrumb" (W207), the safety line, the header, the footer.
 
@@ -273,14 +279,17 @@ Think of it as the contents pages at the front of a big book with 3,273 chapters
 
 ### Later questions, not for the first build
 
-- **Alias rows.** Should a second name point to its page, like "PAH, see Pulmonary arterial hypertension"? Out of scope now. It needs its own rules: which names count, and how to keep them from looking like extra diseases.
+- **Alias rows.** Should an everyday name point to its page, like "Flu, see Orthomyxoviridae infectious disease"? Out of scope for the first build. DA2 found 30 names a non-doctor may not know, 26 of them ending "infectious disease", and a few that search does not catch ("bedwetting" finds nothing). It needs its own rules: who owns the alias list, and how to keep alias rows from looking like extra diseases.
+- **Subtypes.** Should "Mucopolysaccharidosis type 1" sit under "Mucopolysaccharidosis", or stay a flat row as now? DA2 lists 22 such groups.
+- **A search box on the page** (DA2 measure 1's search half).
 - **Numbers on rows.** "13 approved · 478 in trials" under each name. Mocked in the first version, then dropped.
 - **A filter box**, as an extra for people with scripts on.
 - **A body-area view** beside A to Z (section 3 B).
 
 ## 12. What was not checked
 
-- **DA2 itself, and its Part 3.** I worked from Main's list of its points.
+- DA2's measure 3 (paint times) and the screen-reader part of measure 6.
+- DA2's own numbers (the eight other sites, the wrap counts, the search checks) are quoted from DA2, not re-measured.
 - The 3,273 comes from a build I ran on 3 Dec from this branch, not from the deployed image. It matches the number in the brief. I did not compare it row by row with the deployed pages file.
 - Sizes and lengths are from Chromium at 390 × 844. No real phone and no screen reader were used.
 - I did not test how search engines treat 28 linked pages.
