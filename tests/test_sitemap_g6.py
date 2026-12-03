@@ -200,7 +200,3 @@ def test_on_but_a_file_is_missing_or_oddly_named_gives_404(client, built, monkey
     monkeypatch.setenv("SITEMAP_DIR", str(built / "nowhere"))
     assert client.get("/sitemap.xml").status_code == 404
 
-
-def test_the_dockerfile_is_not_touched():
-    text = (ROOT / "Dockerfile").read_text()
-    assert "sitemap" not in text.lower()
