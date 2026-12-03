@@ -26,6 +26,12 @@ COPY moonlight/ moonlight/
 # and the live site stays as it is.
 RUN python -m moonlight.trials_fetch
 
+# Ticket P3. moonlight/moonlight_ot.sqlite, Moonlight's own Open Targets copy,
+# is not in git either. Download the exact file named in moonlight/ot_pin.json
+# and check it (size, sha256, opens, the release inside equals the pin). Any
+# failure fails the build, so the live site stays as it is.
+RUN python -m moonlight.ot_fetch
+
 COPY web/ web/
 
 # Run as an ordinary user, not root.

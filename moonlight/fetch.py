@@ -24,6 +24,14 @@ and one about the data itself:
 
     data_version()                 -> the Open Targets data release, like "26.09"
 
+Ticket P3 (Kashish's decision A, 3 Dec 2026). Three of the questions are
+answered from Moonlight's own Open Targets copy (moonlight/ot_copy.py) when it
+holds the disease: fetch_targets, fetch_paths and the disease's own list
+(fetch_listed_medicines, fetch_approved, fetch_withdrawn). The choice is made
+once per page, by the page's disease (see page()), so one page never mixes the
+copy's answers with live ones. Search, the disease record, its family and a
+medicine asked for by id are asked live, exactly as before.
+
 Nothing here sorts medicines into groups or ranks them.
 
 Every question goes through _post_json. It looks in the saved results
@@ -61,6 +69,8 @@ the live API on 2026-11-25 (data 26.09). So was "therapeuticAreas" ("id") on
 a disease. Both are saved in fixtures/gene_evidence/.
 """
 
+import contextlib
+import contextvars
 import json
 import logging
 import pathlib
@@ -72,7 +82,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import requests
 from requests.adapters import HTTPAdapter
 
-from moonlight import abbreviations, cache, correction_ids
+from moonlight import abbreviations, cache, correction_ids, ot_copy
 from moonlight.records import (
     STAGE_ORDER,
     Disease,
@@ -675,12 +685,64 @@ def started(tell) -> None:
     _turn.tell = tell
 
 
-def _ask(query: str, variables: dict) -> dict:
-    """Send one question and hand back the "data" part of the answer."""
+def _tell_started() -> None:
     tell = getattr(_turn, "tell", None)
     if tell is not None:
         _turn.tell = None
         tell()
+
+
+# ---- ticket P3: the copy or live, chosen once per page ----
+
+COPY = "copy"
+LIVE = "live"
+# The page's choice, for every question asked while the page is built. Lanes
+# (engine._in_lanes) carry it into their threads. None outside a page: then
+# each question is decided by its own disease.
+_page_source: contextvars.ContextVar = contextvars.ContextVar("moonlight_page_source", default=None)
+
+
+def choose(disease_id: str) -> str:
+    """COPY when Moonlight's copy holds this disease, LIVE when it does not
+    (or there is no copy). Going live is written in the log once."""
+    return COPY if ot_copy.holds(disease_id) else LIVE
+
+
+@contextlib.contextmanager
+def page(disease_id: str):
+    """Build one disease's page from one place. Inside it, every question the
+    copy can answer is answered from the copy if the copy holds THIS disease,
+    and live if it does not: for the disease itself and for its parents and
+    children alike. Yields COPY or LIVE."""
+    token = _page_source.set(choose(disease_id))
+    try:
+        yield _page_source.get()
+    finally:
+        _page_source.reset(token)
+
+
+def page_source() -> Optional[str]:
+    """COPY or LIVE inside page(), None outside it."""
+    return _page_source.get()
+
+
+def _uses_copy(disease_id: str) -> bool:
+    chosen = _page_source.get()
+    return (chosen or choose(disease_id)) == COPY and ot_copy.current() is not None
+
+
+def _ask_about(disease_id: str, query: str, variables: dict, local) -> dict:
+    """One of the three questions the copy answers: from the copy (local())
+    when this page uses it, else _ask exactly as before."""
+    if not _uses_copy(disease_id):
+        return _ask(query, variables)
+    _tell_started()
+    return local(ot_copy.current())
+
+
+def _ask(query: str, variables: dict) -> dict:
+    """Send one question and hand back the "data" part of the answer."""
+    _tell_started()
     answer = _post_json({"query": query, "variables": variables})
     if answer.get("errors"):
         raise FetchError(f"Open Targets returned errors: {answer['errors']}")
@@ -901,7 +963,8 @@ def _evidence_scores(row: dict, kind_of: Dict[str, str]) -> Tuple[Tuple[str, flo
 
 def fetch_targets(disease: Disease, limit: int = 25) -> List[Target]:
     """The proteins most strongly linked to the disease, highest score first."""
-    data = _ask(TARGETS_QUERY, {"diseaseId": disease.id, "size": limit})
+    data = _ask_about(disease.id, TARGETS_QUERY, {"diseaseId": disease.id, "size": limit},
+                      lambda copy: copy.targets(disease.id, limit))
     if data["disease"] is None:
         return []
     # Ticket 3.1, decision 1 of 25 Nov. The disease's therapeutic areas, on
@@ -1014,7 +1077,8 @@ def fetch_paths(disease: Disease, target: Target) -> List[Path]:
     mentions them. Each form remembers whether it was withdrawn in any
     country. If Open Targets did not say, that is written in the log.
     """
-    data = _ask(TARGET_DRUGS_QUERY, {"targetId": target.id})
+    data = _ask_about(disease.id, TARGET_DRUGS_QUERY, {"targetId": target.id},
+                      lambda copy: copy.target_drugs(target.id))
     if data["target"] is None:
         return []
 
@@ -1129,7 +1193,8 @@ class Listed:
 def _list_families(disease: Disease) -> Dict[str, dict]:
     """Every medicine family on the disease's own list, by family id, with
     what was gathered about it. {} if the disease is not known."""
-    data = _ask(DISEASE_DRUGS_QUERY, {"diseaseId": disease.id})
+    data = _ask_about(disease.id, DISEASE_DRUGS_QUERY, {"diseaseId": disease.id},
+                      lambda copy: copy.disease_drugs(disease.id))
     if data["disease"] is None:
         return {}
 

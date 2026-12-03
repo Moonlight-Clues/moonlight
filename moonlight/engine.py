@@ -212,6 +212,7 @@ of time. From a terminal:
     python -m moonlight.engine MONDO_0015924 EFO_0000685
 """
 
+import contextvars
 import datetime
 import heapq
 import json
@@ -845,7 +846,10 @@ def _in_lanes(count: int, work: Callable[[int], Answer]) -> List[Answer]:
             go[number + 1].set()  # also if it never asked, or went wrong
 
     with ThreadPoolExecutor(max_workers=AT_ONCE) as pool:
-        waiting = [pool.submit(one, number) for number in range(count)]
+        # Ticket P3. Each lane carries the page's choice (fetch.page: the copy
+        # or live) into its thread, so every lane asks the same place.
+        waiting = [pool.submit(contextvars.copy_context().run, one, number)
+                   for number in range(count)]
         try:
             return [answer.result() for answer in waiting]
         except BaseException:

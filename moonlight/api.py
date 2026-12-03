@@ -181,6 +181,8 @@ from moonlight.engine import DIAGNOSTIC_TAG, diagnostic_ids
 from moonlight.engine import evidence_ids
 from moonlight.engine import studies_for_this_disease
 from moonlight import corrections_page  # ticket 2.66
+from moonlight import ot_copy  # ticket P3
+from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
                               place_matched, trials_count_line)
@@ -522,6 +524,10 @@ class _Found:
                  withdrawn_listed: List[Listed] = (), neighbours: List[Neighbour] = (),
                  on_list: List[OnList] = (), by_hand: List[HandApproval] = ()):
         self.disease = disease
+        # Ticket P3. Where the page came from (fetch.COPY or fetch.LIVE) and
+        # its release, set by _find. None when the page was built elsewhere.
+        self.source: Optional[str] = None
+        self.release: Optional[str] = None
         # by_hand (ticket 2.26): the hand-written list's entries for this
         # disease. Each is on the main Approved list and nowhere else.
         tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand)
@@ -654,21 +660,36 @@ def _apply_matched(found: _Found, on_list, tray) -> None:
     found.held = placed.held  # on a hand list for this disease: not added
 
 
+def _page_release(source: str) -> Optional[str]:
+    """Ticket P3. The release a page was drawn from, for the page's release
+    line: the copy's when the page came from the copy; the live release a
+    page asked live came from. None when there is no copy: the page then
+    reads /api/version as before."""
+    if ot_copy.release() is None:
+        return None
+    return ot_copy.release() if source == COPY else remembered_version()
+
+
 def _find(disease_id: str) -> _Found:
     """Disease -> its top proteins and its own medicine list -> the three tabs."""
     try:
-        disease = fetch_disease(disease_id)
-        if disease is None:
-            raise HTTPException(status_code=404, detail="Open Targets does not know this disease.")
-        targets = fetch_targets(disease, TOP_TARGETS)
-        tray = find_clues(disease, targets)
-        on_list = fetch_listed_medicines(disease)  # the same saved answer again
-        found = _Found(disease, tray, fetch_approved(disease),
-                       fetch_withdrawn(disease),  # the same saved answer, not a new question
-                       fetch_neighbours(disease),  # one step up and one step down
-                       on_list,
-                       added_by_hand(disease.id))  # a file, not a question (ticket 2.26)
-        _apply_matched(found, on_list, tray)  # ticket T7
+        # Ticket P3. The whole page from one place: Moonlight's copy when it
+        # holds this disease, live when it does not. Never both.
+        with one_page(disease_id) as source:
+            disease = fetch_disease(disease_id)
+            if disease is None:
+                raise HTTPException(status_code=404, detail="Open Targets does not know this disease.")
+            targets = fetch_targets(disease, TOP_TARGETS)
+            tray = find_clues(disease, targets)
+            on_list = fetch_listed_medicines(disease)  # the same saved answer again
+            found = _Found(disease, tray, fetch_approved(disease),
+                           fetch_withdrawn(disease),  # the same saved answer, not a new question
+                           fetch_neighbours(disease),  # one step up and one step down
+                           on_list,
+                           added_by_hand(disease.id))  # a file, not a question (ticket 2.26)
+            _apply_matched(found, on_list, tray)  # ticket T7
+            found.source = source
+            found.release = _page_release(source)
         return found
     except (FetchError, requests.RequestException):
         raise HTTPException(
@@ -1189,8 +1210,9 @@ def build() -> dict:
     footer's Paper link from it) and the Open Targets release, for the footer
     line on a disease page. The release is only what fetch.py already
     remembers: this never asks Open Targets, and it is null when not known."""
+    # Ticket P3: the copy's release while Moonlight's copy is in use.
     return {"fingerprint": version.FINGERPRINT, "revision": version.REVISION,
-            "paper_url": version.PAPER_URL, "release": remembered_version()}
+            "paper_url": version.PAPER_URL, "release": ot_copy.release() or remembered_version()}
 
 
 @app.get("/api/forwarded")
@@ -1321,6 +1343,10 @@ def _build_clues(disease_id: str) -> dict:
         "new_clues": [_clue_json(clue, disease, one_way) for clue in new_clues],
         "left_out": {group: found.left_out[group] for group in LEFT_OUT_GROUPS},
     }
+    if found.release:
+        # Ticket P3. The release this page was drawn from. Only there while
+        # Moonlight's copy is in use; the page's release line shows it.
+        answer["release"] = found.release
     if found.narrower:
         # The folded box "Approved for a narrower disease". Only there when
         # it holds something. The page shows it above the wider-group box.
@@ -1482,8 +1508,9 @@ def explain_clue(request: Request, disease_id: str, clue_id: str) -> dict:
             raise HTTPException(status_code=404, detail="No clue with this id for this disease.")
         # A finished explanation is saved under the data version the clue came
         # from. _find has just read that version, so this asks nothing new.
+        # Ticket P3: a page drawn from Moonlight's copy came from the copy's release.
         try:
-            version = data_version()
+            version = found.release if found.source == COPY else data_version()
         except (FetchError, requests.RequestException):
             raise HTTPException(
                 status_code=502, detail="Could not get the data from Open Targets."
@@ -1548,10 +1575,13 @@ def _an_id(body: dict, name: str) -> str:
     return value
 
 
-def _release() -> Optional[str]:
+def _release(disease_id: str = "") -> Optional[str]:
     """The Open Targets release the page was drawn from. It is remembered by
     fetch.py, so this normally asks nothing. If it cannot be read, the
-    report is still kept, without it."""
+    report is still kept, without it. Ticket P3: the copy's release when
+    Moonlight's copy holds the page's disease."""
+    if disease_id and ot_copy.holds(disease_id):
+        return ot_copy.release()
     try:
         return data_version()
     except (FetchError, requests.RequestException):
@@ -1601,7 +1631,7 @@ async def report(request: Request):
         "reason": reason,
         "note": reports.clean_note(note),
         "created_at": datetime.datetime.now(datetime.timezone.utc),
-        "release": _release(),
+        "release": _release(disease_id),
         "revision": os.environ.get("K_REVISION") or None,
         "status": "new",
     }

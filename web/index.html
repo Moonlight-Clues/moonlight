@@ -1062,10 +1062,14 @@ body.registering>:not(.register){display:none!important}
   /* Ticket 3.50 (W35). The Open Targets release from /api/version; "" until it is known. The footer line
      shows only while a disease page is showing. */
   let openTargetsRelease = "";
+  /* Ticket P3. The release this disease page was drawn from, when /api/clues sends one (only while Moonlight's
+     own Open Targets copy is in use). It takes the place of /api/version's in the same line, same words. */
+  let pageRelease = "";
   function paintRelease() {
     const line = byId("release-line");
     const onDisease = !byId("results").hidden;
-    line.textContent = openTargetsRelease && onDisease ? "Data: Open Targets release " + openTargetsRelease : "";
+    const shown = pageRelease || openTargetsRelease;
+    line.textContent = shown && onDisease ? "Data: Open Targets release " + shown : "";
     line.hidden = !line.textContent;
   }
 
@@ -1227,6 +1231,7 @@ body.registering>:not(.register){display:none!important}
     if (mine !== latest) return;
     byId("loading").hidden = true;
     draw(data);
+    pageRelease = typeof data.release === "string" && /^[0-9]{2}\.[0-9]{2}$/.test(data.release) ? data.release : "";
     drawHeading(data.disease, alsoCalled);
     selectTab(namedTab || FIRST_TAB);
     byId("found").hidden = false;

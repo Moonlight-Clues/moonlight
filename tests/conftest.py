@@ -24,6 +24,9 @@ Ticket R7b. A fifth thing: moonlight/trials.sqlite is no longer in git. Every
 test reads the frozen 30 Nov file, tests/fixtures/trials_2026-11-30.sqlite,
 through MOONLIGHT_TRIALS_FILE, set here before the app is imported (the path
 is read once, when moonlight.trials is imported).
+
+Ticket P3. A sixth thing: no Open Targets copy for any test unless it asks for
+one (see NO_OT_COPY below).
 """
 
 import os
@@ -31,6 +34,15 @@ import pathlib
 
 FROZEN_TRIALS_FILE = pathlib.Path(__file__).resolve().parent / "fixtures" / "trials_2026-11-30.sqlite"
 os.environ["MOONLIGHT_TRIALS_FILE"] = str(FROZEN_TRIALS_FILE)
+
+# Ticket P3. A sixth thing: moonlight/moonlight_ot.sqlite (Moonlight's own Open
+# Targets copy) is not in git, and a checkout that fetched it must not change
+# what the old tests see. Every test starts with NO copy: MOONLIGHT_OT_FILE
+# names a file that is never there, so every question goes live through the
+# replaced _post_json / _send, exactly as before. The P3 tests point it at a
+# small copy built from fixtures/ot_copy_p2/small_26_09.json.
+NO_OT_COPY = pathlib.Path(__file__).resolve().parent / "fixtures" / "no_ot_copy_here.sqlite"
+os.environ["MOONLIGHT_OT_FILE"] = str(NO_OT_COPY)
 
 import pytest  # noqa: E402
 
