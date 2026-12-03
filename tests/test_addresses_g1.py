@@ -203,13 +203,13 @@ def test_main_writes_the_file_from_the_fixture(tmp_path):
 def test_main_stops_with_code_1_on_a_clash_without_tails(tmp_path, capsys):
     src = tmp_path / "d.json"
     src.write_text(json.dumps({"diseases": [
-        ["Orphanet_163690", "hypotonia-cystinuria syndrome", "", {}, [], [], [], []],
-        ["MONDO_0011669", "hypotonia-cystinuria syndrome", "", {}, [], [], [], []],
+        ["MONDO_1040002", "PIK3CA-related overgrowth spectrum", "", {}, [], [], [], []],
+        ["EFO_0009146", "pik3ca related overgrowth spectrum", "", {}, [], [], [], []],
     ]}))
     out = tmp_path / "addresses.json"
     assert ba.main(["--source", str(src), "--out", str(out)]) == 1
     assert not out.exists()
-    assert "Orphanet_163690" in capsys.readouterr().err
+    assert "MONDO_1040002" in capsys.readouterr().err
 
 
 def test_the_committed_file_follows_its_own_rules():
@@ -378,3 +378,50 @@ def test_setting_on_with_a_missing_or_broken_file_changes_nothing(client, monkey
         r = client.get("/?disease=MONDO_0015924")
         assert r.status_code == 200
     api._addresses.cache_clear()
+
+
+# ------------------------------- the real tails, and the P2 copy as source
+
+def test_the_listed_tails_settle_the_three_mondo_orphanet_clashes():
+    pairs = [("MONDO_0010535", "Orphanet_113", "bazex-dupre-christol-syndrome"),
+             ("MONDO_0011669", "Orphanet_163690", "hypotonia-cystinuria-syndrome"),
+             ("MONDO_0800444", "Orphanet_122", "birt-hogg-dube-syndrome")]
+    rows = [row(i, slug) for m, o, slug in pairs for i in (m, o)]
+    got = ba.build_addresses(rows, tails=ba.CLASH_TAILS)["slugs"]
+    for m, o, slug in pairs:
+        assert got[m] == slug + "-mondo"
+        assert got[o] == slug + "-orphanet"
+
+
+def test_the_unsettled_clashes_still_stop_the_build():
+    rows = [row("MONDO_1040002", "PIK3CA-related overgrowth spectrum"),
+            row("EFO_0009146", "pik3ca related overgrowth spectrum")]
+    with pytest.raises(ba.AddressError, match="EFO_0009146"):
+        ba.build_addresses(rows, tails=ba.CLASH_TAILS)
+    scid = [row("MONDO_0017855", "T-B- severe combined immunodeficiency"),
+            row("MONDO_0044200", "T-B+ severe combined immunodeficiency"),
+            row("MONDO_0044201", "T+ B+ severe combined immunodeficiency")]
+    with pytest.raises(ba.AddressError, match="MONDO_0044201"):
+        ba.build_addresses(scid, tails=ba.CLASH_TAILS)
+
+
+def test_a_name_in_another_alphabet_with_no_latin_letters_is_a_stop():
+    with pytest.raises(ba.AddressError, match="GSSO_000703"):
+        ba.build_addresses([row("GSSO_000703", "бисексуа́лност")], tails={})
+
+
+def test_the_p2_copy_is_read_as_a_source(tmp_path):
+    import sqlite3
+    db = tmp_path / "moonlight_ot.sqlite"
+    con = sqlite3.connect(db)
+    con.execute("create table disease(id text primary key, name text, therapeutic_areas text)")
+    con.executemany("insert into disease values (?,?,?)", [
+        ("MONDO_1", "Sjögren syndrome", json.dumps(["MONDO_0005151"])),
+        ("EFO_1", "mortality", json.dumps([MEASUREMENT_AREA])),
+        ("MONDO_2", "no groups", None),
+    ])
+    con.commit()
+    con.close()
+    got = ba.build_addresses(ba.read_source(db), tails={})
+    assert got["slugs"] == {"MONDO_1": "sjogren-syndrome", "MONDO_2": "no-groups"}
+    assert got["measurements"] == ["EFO_1"]

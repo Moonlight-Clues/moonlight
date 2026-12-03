@@ -3,8 +3,8 @@
     python scripts/build_addresses.py --source DISEASE.parquet
     python scripts/build_addresses.py --source fixtures/ot_copy_p2/small_26_09.json
 
-The source is the Open Targets disease list: the output/disease parquet that
-the P2 copy downloads (needs duckdb or pyarrow, at build time only), or the
+The source is the Open Targets disease list: moonlight_ot.sqlite (the P2
+copy), or the output/disease parquet that the P2 copy downloads (needs duckdb or pyarrow, at build time only), or the
 small saved copy in fixtures/ot_copy_p2/ (JSON, "diseases" rows as the copy
 reads them: id, name, description, synonyms, parents, children, areas, ...).
 
@@ -30,6 +30,7 @@ import argparse
 import json
 import pathlib
 import re
+import sqlite3
 import sys
 import unicodedata
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -44,7 +45,17 @@ MEASUREMENT_AREA = "EFO_0001444"
 # Hand-chosen tails for same-name clashes: Open Targets id -> tail, for EVERY
 # id of a clash. Only Kashish's choices go here; the script never makes one up.
 # Empty on purpose until she has chosen them. See the G1 report.
-CLASH_TAILS: Dict[str, str] = {}
+# Decided by Shreshth, 3 Dec 2026 (MAIN 7): "-orphanet" for an Orphanet id,
+# "-mondo" for a MONDO id. That settles the three clashes between a MONDO id
+# and an Orphanet id (checked on the 26.09 copy). Two clashes found in 26.09
+# are NOT settled and are left out on purpose, so the build stops on them:
+#   pik3ca-related-overgrowth-spectrum: MONDO_1040002 and EFO_0009146
+#   t-b-severe-combined-immunodeficiency: MONDO_0017855, MONDO_0044200, MONDO_0044201
+CLASH_TAILS: Dict[str, str] = {
+    "MONDO_0010535": "-mondo", "Orphanet_113": "-orphanet",        # Bazex-Dupre-Christol syndrome
+    "MONDO_0011669": "-mondo", "Orphanet_163690": "-orphanet",     # hypotonia-cystinuria syndrome
+    "MONDO_0800444": "-mondo", "Orphanet_122": "-orphanet",        # Birt-Hogg-Dube syndrome
+}
 
 # A tail is a hyphen and small letters or numbers.
 _TAIL = re.compile(r"-[a-z0-9]+(-[a-z0-9]+)*")
@@ -110,10 +121,12 @@ def build_addresses(rows: Iterable[Row], tails: Dict[str, str],
     for disease_id, slug in wanted.items():
         by_slug.setdefault(slug, []).append(disease_id)
 
-    # A tail may only be given to an id that really clashes.
+    # A tail may only be given to an id that really clashes. (A tail for an id
+    # this source does not hold is ignored: the list outlives one source.)
     clashing = {i for ids in by_slug.values() if len(ids) > 1 for i in ids}
+    seen = set(wanted) | set(old_slugs)
     for disease_id in sorted(tails):
-        if disease_id not in clashing and disease_id not in old_slugs:
+        if disease_id in seen and disease_id not in clashing and disease_id not in old_slugs:
             raise AddressError(f"{disease_id} has a hand-chosen tail but is in no clash.")
 
     for slug in sorted(by_slug):
@@ -192,9 +205,23 @@ def read_parquet_source(path: pathlib.Path) -> List[Row]:
     return [(i, n, list(a or [])) for i, n, a in found]
 
 
+def read_sqlite_source(path: pathlib.Path) -> List[Row]:
+    """moonlight_ot.sqlite (the P2 copy): its disease table holds id, name
+    and therapeutic_areas (a JSON list)."""
+    con = sqlite3.connect(f"file:{pathlib.Path(path).resolve()}?mode=ro", uri=True)
+    try:
+        found = con.execute("select id, name, therapeutic_areas from disease").fetchall()
+    finally:
+        con.close()
+    return [(i, n, json.loads(a) if a else []) for i, n, a in found]
+
+
 def read_source(path: pathlib.Path) -> List[Row]:
-    if pathlib.Path(path).suffix == ".json":
+    suffix = pathlib.Path(path).suffix
+    if suffix == ".json":
         return read_json_source(path)
+    if suffix in (".sqlite", ".db"):
+        return read_sqlite_source(path)
     return read_parquet_source(path)
 
 
