@@ -48,6 +48,9 @@ class FakeSite:
         if code != 200:
             return code, "{}"
         answer = (self.clues or {}).get(disease_id) or saved("clues_pah.json")
+        if disease_id in ("MONDO_0010383", "MONDO_0017148") and disease_id not in (self.clues or {}):
+            # as live: nothing on the main list, the medicines in the wider-group box
+            answer = {**answer, "approved": [], "wider_group": [{"id": "CHEMBL1", "name": "x"}]}
         return 200, json.dumps(answer)
 
 
@@ -85,6 +88,54 @@ def test_only_get_requests_to_the_base_address(site):
     sl.smoke(BASE + "/", pause=0)  # a trailing slash is tolerated
     assert len(site.urls) == 13
     assert all(url.startswith(BASE + "/api/") and "//api" not in url for url in site.urls)
+
+
+WIDER_ROW = [{"id": "CHEMBL1", "name": "x"}]
+FRAGILE_X, HERITABLE_PAH = "MONDO_0010383", "MONDO_0017148"
+
+
+def _with(**changes):
+    return {**saved("clues_pah.json"), **changes}
+
+
+def test_wider_group_alone_counts_as_approved_filled(site):
+    site.clues = {"MONDO_0005148": _with(approved=[], wider_group=WIDER_ROW)}
+    ok, lines = sl.smoke(BASE, pause=0)
+    assert ok and lines[-1].startswith("PASS")
+    assert "wider group 1" in lines[6]
+
+
+def test_main_list_alone_counts_as_approved_filled(site):
+    ok, lines = sl.smoke(BASE, pause=0)  # the ten others: a main list, no wider-group box
+    assert ok and "wider group 0" in lines[1]
+
+
+def test_both_empty_fails(site):
+    site.clues = {"MONDO_0005148": _with(approved=[], wider_group=[])}
+    ok, lines = sl.smoke(BASE, pause=0)
+    assert not ok and "Approved empty" in lines[6]
+
+
+@pytest.mark.parametrize("disease_id,index", [(FRAGILE_X, 4), (HERITABLE_PAH, 5)])
+def test_expected_shape_main_gets_a_row_fails(site, disease_id, index):
+    site.clues = {disease_id: _with(wider_group=WIDER_ROW)}  # main list now has a row
+    ok, lines = sl.smoke(BASE, pause=0)
+    assert not ok
+    assert "FAIL" in lines[index] and "expected main list empty" in lines[index]
+
+
+@pytest.mark.parametrize("disease_id,index", [(FRAGILE_X, 4), (HERITABLE_PAH, 5)])
+def test_expected_shape_wider_group_emptied_fails(site, disease_id, index):
+    site.clues = {disease_id: _with(approved=[], wider_group=[])}
+    ok, lines = sl.smoke(BASE, pause=0)
+    assert not ok
+    assert "FAIL" in lines[index] and "wider-group box empty" in lines[index]
+
+
+def test_expected_shape_does_not_apply_to_other_diseases(site):
+    site.clues = {"MONDO_0008383": _with(wider_group=WIDER_ROW)}  # main AND wider: fine
+    ok, _ = sl.smoke(BASE, pause=0)
+    assert ok
 
 
 def test_empty_approved_fails(site):
