@@ -188,7 +188,7 @@ def test_browser_the_sample_row_looks_like_a_trial_row_at_390(seen_at_390):
     assert seen["tag"] == "SPAN" and seen["href"] is None
     assert seen["insideCard"] is False
     assert (seen["nct"], seen["phase"], seen["line"]) == (TOP, PHASE + " \u00b7 Started 2012", BOTTOM)  # ticket 3.40
-    assert seen["nctColor"] == "rgb(66, 157, 154)"  # the row's teal
+    assert seen["nctColor"] == "rgb(47, 119, 120)"  # the row's teal
     assert "underline" in seen["nctLine"]
     assert seen["phaseColor"] == "rgb(83, 96, 108)"  # the row's phase grey
     assert seen["phaseWeight"] in ("700", "bold")

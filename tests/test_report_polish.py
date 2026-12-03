@@ -29,7 +29,7 @@ T2D = "MONDO_0005148"
 
 HEADING = "What looks wrong?"
 START = "Linked to this disease by:"
-TEAL = "rgb(66, 157, 154)"   # --teal, the colour of "Source record"
+TEAL = "rgb(47, 119, 120)"   # --teal, the colour of "Source record"
 NAVY = "rgb(16, 31, 49)"     # --navy, the card's dark text
 MUTED = "rgb(86, 104, 119)"  # --muted, the grey
 NAMES = {
