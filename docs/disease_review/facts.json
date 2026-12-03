@@ -1,0 +1,486 @@
+{
+ "pah": {
+  "name": "Pulmonary arterial hypertension",
+  "dbName": "pulmonary arterial hypertension",
+  "title": "Pulmonary arterial hypertension: approved medicines and trials | Moonlight",
+  "description": "11 medicines approved for pulmonary arterial hypertension and 79 in trials, according to Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "canonical": "https://www.moonlightclues.com/disease/pulmonary-arterial-hypertension",
+  "robots": "index",
+  "facts": {
+   "approved": 11,
+   "wider": 1,
+   "narrower": 0,
+   "trials": 79,
+   "tabs": {
+    "approved": "(12)",
+    "trials": "(79)",
+    "clues": "(50)"
+   },
+   "trialsChecked": "2 December 2026",
+   "proteins": 4549
+  },
+  "measure390": {
+   "tabsTop": 1003,
+   "h1Top": 329,
+   "headings": [
+    "H1 Pulmonary arterial hypertension",
+    "H2 Approved",
+    "H3 Sotatercept",
+    "H3 Selexipag",
+    "H3 Macitentan",
+    "H3 Riociguat",
+    "H3 Tolazoline",
+    "H3 Beraprost",
+    "H3 Nitric Oxide",
+    "H2 Proteins most linked to it",
+    "H2 Left-out counts"
+   ],
+   "under44": [
+    [
+     "Show more",
+     71,
+     36
+    ],
+    [
+     "Print this page",
+     111,
+     39
+    ],
+    [
+     "How to read a card",
+     108,
+     15
+    ],
+    [
+     "Newest approval first",
+     147,
+     37
+    ],
+    [
+     "A to Z",
+     60,
+     37
+    ],
+    [
+     "2024",
+     31,
+     15
+    ],
+    [
+     "Source record",
+     83,
+     19
+    ],
+    [
+     "hello@moonlightclues.com",
+     153,
+     15
+    ],
+    [
+     "Corrections",
+     61,
+     14
+    ],
+    [
+     "Paper",
+     31,
+     14
+    ]
+   ],
+   "scrollWidth": 390
+  },
+  "measure1280": {
+   "tabsTop": 863,
+   "h1Top": 283,
+   "headings": [
+    "H1 Pulmonary arterial hypertension",
+    "H2 Approved",
+    "H3 Sotatercept",
+    "H3 Selexipag",
+    "H3 Macitentan",
+    "H3 Riociguat",
+    "H3 Tolazoline",
+    "H3 Beraprost",
+    "H3 Nitric Oxide",
+    "H2 Proteins most linked to it",
+    "H2 Left-out counts"
+   ],
+   "under44": [
+    [
+     "Show more",
+     71,
+     36
+    ],
+    [
+     "Print this page",
+     111,
+     39
+    ],
+    [
+     "How to read a card",
+     108,
+     15
+    ],
+    [
+     "Newest approval first",
+     147,
+     37
+    ],
+    [
+     "A to Z",
+     60,
+     37
+    ],
+    [
+     "2024",
+     31,
+     15
+    ],
+    [
+     "Source record",
+     83,
+     19
+    ],
+    [
+     "hello@moonlightclues.com",
+     153,
+     15
+    ],
+    [
+     "Corrections",
+     61,
+     14
+    ],
+    [
+     "Paper",
+     31,
+     14
+    ]
+   ],
+   "scrollWidth": 1280
+  }
+ },
+ "hpah": {
+  "name": "Heritable pulmonary arterial hypertension",
+  "dbName": "heritable pulmonary arterial hypertension",
+  "title": "Heritable pulmonary arterial hypertension: medicines in trials | Moonlight",
+  "description": "No medicine is listed as approved for this exact name in Open Targets. 14 approved for a wider group, 1 in trials. Not medical advice.",
+  "canonical": "https://www.moonlightclues.com/disease/heritable-pulmonary-arterial-hypertension",
+  "robots": "index",
+  "facts": {
+   "approved": 0,
+   "wider": 14,
+   "narrower": 0,
+   "trials": 1,
+   "tabs": {
+    "approved": "(14)",
+    "trials": "(1)",
+    "clues": "(90)"
+   },
+   "trialsChecked": "2 December 2026",
+   "proteins": 1314
+  },
+  "measure390": {
+   "tabsTop": 1053,
+   "h1Top": 347,
+   "headings": [
+    "H1 Heritable pulmonary arterial hypertensio",
+    "H2 Approved",
+    "H3 Ambrisentan",
+    "H3 Asfotase Alfa",
+    "H3 Beraprost",
+    "H2 Proteins most linked to it",
+    "H2 Left-out counts"
+   ],
+   "under44": [
+    [
+     "Print this page",
+     111,
+     39
+    ],
+    [
+     "How to read a card",
+     108,
+     15
+    ],
+    [
+     "Source record",
+     83,
+     19
+    ],
+    [
+     "hello@moonlightclues.com",
+     153,
+     15
+    ],
+    [
+     "Corrections",
+     61,
+     14
+    ],
+    [
+     "Paper",
+     31,
+     14
+    ]
+   ],
+   "scrollWidth": 390
+  },
+  "measure1280": {
+   "tabsTop": 872,
+   "h1Top": 283,
+   "headings": [
+    "H1 Heritable pulmonary arterial hypertensio",
+    "H2 Approved",
+    "H3 Ambrisentan",
+    "H3 Asfotase Alfa",
+    "H3 Beraprost",
+    "H2 Proteins most linked to it",
+    "H2 Left-out counts"
+   ],
+   "under44": [
+    [
+     "Print this page",
+     111,
+     39
+    ],
+    [
+     "How to read a card",
+     108,
+     15
+    ],
+    [
+     "Source record",
+     83,
+     19
+    ],
+    [
+     "hello@moonlightclues.com",
+     153,
+     15
+    ],
+    [
+     "Corrections",
+     61,
+     14
+    ],
+    [
+     "Paper",
+     31,
+     14
+    ]
+   ],
+   "scrollWidth": 1280
+  }
+ },
+ "kept": {
+  "name": "Pulmonary arterial hypertension associated with connective tissue disease",
+  "dbName": "Pulmonary arterial hypertension associated with connective tissue disease",
+  "title": "Pulmonary arterial hypertension associated with connective tissue disease | Moonlight",
+  "description": "",
+  "canonical": "https://www.moonlightclues.com/disease/pulmonary-arterial-hypertension-associated-with-connective-tissue-disease",
+  "robots": "noindex",
+  "facts": {
+   "approved": 0,
+   "wider": 0,
+   "narrower": 0,
+   "trials": 0,
+   "tabs": {
+    "approved": "(0)",
+    "trials": "(0)",
+    "clues": "(5)"
+   },
+   "trialsChecked": "",
+   "proteins": 5
+  },
+  "measure390": {
+   "tabsTop": 1159,
+   "h1Top": 364,
+   "headings": [
+    "H1 Pulmonary arterial hypertension associat",
+    "H2 Approved",
+    "H3 The database lists no approved medicine ",
+    "H2 Proteins most linked to it",
+    "H2 Left-out counts"
+   ],
+   "under44": [
+    [
+     "Print this page",
+     111,
+     39
+    ],
+    [
+     "How to read a card",
+     108,
+     15
+    ],
+    [
+     "hello@moonlightclues.com",
+     153,
+     15
+    ],
+    [
+     "Corrections",
+     61,
+     14
+    ],
+    [
+     "Paper",
+     31,
+     14
+    ]
+   ],
+   "scrollWidth": 390
+  },
+  "measure1280": {
+   "tabsTop": 958,
+   "h1Top": 283,
+   "headings": [
+    "H1 Pulmonary arterial hypertension associat",
+    "H2 Approved",
+    "H3 The database lists no approved medicine ",
+    "H2 Proteins most linked to it",
+    "H2 Left-out counts"
+   ],
+   "under44": [
+    [
+     "Print this page",
+     111,
+     39
+    ],
+    [
+     "How to read a card",
+     108,
+     15
+    ],
+    [
+     "hello@moonlightclues.com",
+     153,
+     15
+    ],
+    [
+     "Corrections",
+     61,
+     14
+    ],
+    [
+     "Paper",
+     31,
+     14
+    ]
+   ],
+   "scrollWidth": 1280
+  }
+ },
+ "old_link": {
+  "name": "Pulmonary arterial hypertension",
+  "dbName": "pulmonary arterial hypertension",
+  "title": "Pulmonary arterial hypertension: approved medicines and trials | Moonlight",
+  "description": "11 medicines approved for pulmonary arterial hypertension and 79 in trials, according to Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "canonical": "https://www.moonlightclues.com/disease/pulmonary-arterial-hypertension",
+  "robots": "index",
+  "facts": {
+   "approved": 11,
+   "wider": 1,
+   "narrower": 0,
+   "trials": 79,
+   "tabs": {
+    "approved": "(12)",
+    "trials": "(79)",
+    "clues": "(50)"
+   },
+   "trialsChecked": "2 December 2026",
+   "proteins": 4549
+  },
+  "measure390": {
+   "tabsTop": 1093,
+   "h1Top": 419,
+   "headings": [
+    "H1 Pulmonary arterial hypertension",
+    "H2 Recruiting now",
+    "H2 Already being studied for this disease",
+    "H3 Udenafil",
+    "H3 Vardenafil",
+    "H3 Artesunate",
+    "H3 Empagliflozin",
+    "H3 Tiprelestat",
+    "H3 Treprostinil Palmitil",
+    "H2 Proteins most linked to it",
+    "H2 Left-out counts"
+   ],
+   "under44": [
+    [
+     "Show more",
+     71,
+     36
+    ],
+    [
+     "Print this page",
+     111,
+     39
+    ],
+    [
+     "hello@moonlightclues.com",
+     153,
+     15
+    ],
+    [
+     "Corrections",
+     61,
+     14
+    ],
+    [
+     "Paper",
+     31,
+     14
+    ]
+   ],
+   "scrollWidth": 390
+  },
+  "measure1280": {
+   "tabsTop": 881,
+   "h1Top": 301,
+   "headings": [
+    "H1 Pulmonary arterial hypertension",
+    "H2 Recruiting now",
+    "H2 Already being studied for this disease",
+    "H3 Udenafil",
+    "H3 Vardenafil",
+    "H3 Artesunate",
+    "H3 Empagliflozin",
+    "H3 Tiprelestat",
+    "H3 Treprostinil Palmitil",
+    "H2 Proteins most linked to it",
+    "H2 Left-out counts"
+   ],
+   "under44": [
+    [
+     "Show more",
+     71,
+     36
+    ],
+    [
+     "Print this page",
+     111,
+     39
+    ],
+    [
+     "hello@moonlightclues.com",
+     153,
+     15
+    ],
+    [
+     "Corrections",
+     61,
+     14
+    ],
+    [
+     "Paper",
+     31,
+     14
+    ]
+   ],
+   "scrollWidth": 1280
+  }
+ }
+}
