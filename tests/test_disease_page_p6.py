@@ -415,7 +415,7 @@ def test_the_fact_tiles_use_the_main_list(site):
     assert tiles.endswith("proteins linked to it")
     _, hpah = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
     assert text_of(element(hpah, "tiles")).startswith(
-        "0 medicines approved for it 14 approved for a wider group 1 medicines in trials for it")
+        "0 medicines approved for it 14 approved for a wider group 1 medicine in trials for it")
 
 
 def test_proteins_most_linked_show_no_points(site, built):
