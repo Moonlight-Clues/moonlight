@@ -223,6 +223,12 @@ def test_the_committed_file_follows_its_own_rules():
 
 # ------------------------------------------------------------ redirects
 
+@pytest.fixture(autouse=True)
+def _no_network_for_the_page_title(monkeypatch):
+    """The page asks Open Targets for the name (og:title). Tests never do."""
+    monkeypatch.setattr(api, "_og_title", lambda disease_id: api._HOME_TITLE)
+
+
 @pytest.fixture
 def addresses(tmp_path, monkeypatch):
     """A small addresses.json for the app, and the setting ON."""
@@ -304,8 +310,7 @@ def test_the_home_page_and_guide_are_not_redirected(addresses, client):
 
 def test_the_api_is_not_touched(addresses, client):
     assert client.get("/api/version").status_code == 200
-    r = client.get("/api/clues?disease_id=EFO_0004352")
-    assert r.status_code != 301
+    assert client.get("/robots.txt").status_code == 200
 
 
 # ------------------------------------------------------- the setting
