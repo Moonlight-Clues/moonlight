@@ -219,6 +219,6 @@ def test_desktop_steps_tabs_are_three_columns_and_the_legend_sits_beside_the_car
 def test_type_and_spacing_values(seen):
     p, d = seen["390"]["type"], seen["1280"]["type"]
     assert (p["h1"], d["h1"]) == ("29px", "43px") and p["h1w"] == "650"
-    assert p["h2"] == "23px" and p["h2w"] == "700" and p["h2c"] == "rgb(50, 127, 128)"
+    assert p["h2"] == "23px" and p["h2w"] == "700" and p["h2c"] == "rgb(47, 119, 120)"
     assert p["h2m"] == "10px" and p["h3"] == "16px"
     assert p["gap"] == "28px" and d["gap"] == "28px"

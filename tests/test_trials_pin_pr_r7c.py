@@ -111,6 +111,7 @@ def test_unchanged_pin_means_no_pull_request(tmp_path):
 
 def test_changed_pin_is_written_with_a_body_that_shows_the_change(tmp_path):
     pin_path = seed_pin(tmp_path)
+    before = trials_fetch.read_pin(pin_path)["run_date"]  # the seeded pin's own date
     asked = []
 
     def fake_fetch(pin_file, dest, log=print):
@@ -122,7 +123,7 @@ def test_changed_pin_is_written_with_a_body_that_shows_the_change(tmp_path):
         code, out, body = run_main(tmp_path, pin_path, pin_for("2026-12-09"))
     assert code == 0
     # the published file first, then the previous pin's file (before the pin changed)
-    assert asked == ["2026-12-09", "2026-12-02"]
+    assert asked == ["2026-12-09", before]
     assert out.read_text(encoding="utf-8") == "changed=true\n"
     pin = trials_fetch.read_pin(pin_path)
     assert pin == pin_for("2026-12-09")
