@@ -1,13 +1,17 @@
 # Leave everything out of the image...
 *
 
-# ...except the three things the app needs to run.
+# ...except the three things the app needs to run, and the two build
+# steps the Dockerfile runs (the page build, Ticket P6).
 !requirements.txt
 !moonlight/
 !web/
+!scripts/build_pages.py
+!scripts/build_sitemap.py
 
-# This leaves out tests/, fixtures/, docs/, .git, tickets/, scripts/ and
-# any .env file. Caches are left out even inside the folders kept above.
+# This leaves out tests/, fixtures/, docs/, .git, tickets/, any .env file
+# and scripts/ (except those two build steps). Caches are left out even
+# inside the folders kept above.
 **/__pycache__/
 **/*.pyc
 **/.pytest_cache/
