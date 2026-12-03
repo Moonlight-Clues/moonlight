@@ -339,11 +339,14 @@ def test_the_pinned_numbers_of_the_ticket_diseases(proof_result):
 
 
 def test_the_one_known_difference_is_a_medicine_the_copy_does_not_hold(proof_result):
-    # Cystic fibrosis: T7 asks live for XO-176 (CHEMBL6068547) by id; the copy has
-    # no record of it, so the row has one card fewer in "new in trials" and the
-    # count line says 478, not 479. Every other part is the same.
+    # Cystic fibrosis: T7 asked live for XO-176 (CHEMBL6068547) by id; the copy has
+    # no record of it, so the row had one card fewer in "new in trials" and the
+    # count line said 478, not 479. Ticket G17 (P3's rule, Kashish's decision A:
+    # one page never mixes copy and live): a copy page now reads that medicine
+    # from the copy too, so there is no difference left. Both say 478.
     cf = proof_result["MONDO_0009061"]
-    assert cf["differ"] == ["new_in_trials", "trials_count_line"]
+    assert cf["differ"] == []
+    assert cf["trials_tab"] == 478
     for disease_id in ("MONDO_0007254", "MONDO_0018646", "MONDO_0100339"):
         assert proof_result[disease_id]["same"], disease_id
 

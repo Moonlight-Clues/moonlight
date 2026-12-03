@@ -29,8 +29,9 @@ answered from Moonlight's own Open Targets copy (moonlight/ot_copy.py) when it
 holds the disease: fetch_targets, fetch_paths and the disease's own list
 (fetch_listed_medicines, fetch_approved, fetch_withdrawn). The choice is made
 once per page, by the page's disease (see page()), so one page never mixes the
-copy's answers with live ones. Search, the disease record, its family and a
-medicine asked for by id are asked live, exactly as before.
+copy's answers with live ones. Search, the disease record and its family are
+asked live, exactly as before. Ticket G17: a medicine asked for by id
+(fetch_drug_facts, for T7) is read from the copy on a copy page, live otherwise.
 
 Nothing here sorts medicines into groups or ranks them.
 
@@ -1519,6 +1520,10 @@ _DRUGS_AT_ONCE = 40
 def fetch_drug_facts(ids: Sequence[str]) -> Dict[str, DrugFact]:
     """The named medicines, from Open Targets. An id it does not know is left out.
 
+    Ticket G17: inside a copy page (page() chose COPY) they are read from
+    Moonlight's copy, never live, so one page never mixes the two. Outside a
+    page, or on a live page, they are asked live as before.
+
     One question asks for up to 40, so a long list is not 40 separate waits.
     Tests replace _post_json, the same door as every other question.
     """
@@ -1534,7 +1539,16 @@ def fetch_drug_facts(ids: Sequence[str]) -> Dict[str, DrugFact]:
         variables = {f"id{i}": drug_id for i, drug_id in enumerate(chunk)}
         var_defs = " ".join(f"${key}: String!" for key in variables)
         fields = " ".join(f"{key}: drug(chemblId: ${key}) {{ {_DRUG_FIELDS} }}" for key in variables)
-        data = _ask(f"query Drugs({var_defs}) {{ {fields} }}", variables)
+        if _page_source.get() == COPY and ot_copy.current() is not None:
+            # Ticket G17. A copy page asks the copy, never live: the page the
+            # server drew (pages.sqlite) was built from the same copy, so the
+            # browser's redraw shows the same medicines. One the copy does not
+            # hold is left out, as it is in that build (XO-176 on cystic fibrosis).
+            _tell_started()
+            copy = ot_copy.current()
+            data = {key: copy.drug(drug_id) for key, drug_id in variables.items()}
+        else:
+            data = _ask(f"query Drugs({var_defs}) {{ {fields} }}", variables)
         for key, drug_id in variables.items():
             fact = _drug_fact(data.get(key))
             if fact is not None and fact.id == drug_id:

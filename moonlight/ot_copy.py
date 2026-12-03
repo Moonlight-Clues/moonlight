@@ -18,8 +18,13 @@ engine.py and filter.py runs on it unchanged:
     target_drugs(target_id)    TargetDrugs: the medicines acting on a protein
     disease_drugs(disease_id)  DiseaseDrugs: the disease's own medicine list
 
-Everything else (search, the disease record and its family, a medicine asked
-for by id) is asked live, as before.
+and, for ticket G17, one more:
+
+    drug(drug_id)              one medicine form, as fetch_drug_facts asks for it
+                               (a medicine asked for by id on a copy page)
+
+Everything else (search, the disease record and its family) is asked live,
+as before.
 
 A disease is "in the copy" when the copy's disease table has its id. The
 copy holds every disease of its release, and every disease's own list, so a
@@ -107,6 +112,11 @@ class Copy:
                 "parentMolecule": ({"id": parent[0], "name": parent[1],
                                     "drugWarnings": self._warnings(parent[0])} if parent else None),
                 "childMolecules": children}
+
+    def drug(self, drug_id: str) -> Optional[dict]:
+        """Ticket G17. One medicine asked for by id, in the shape live drug()
+        sends it. None when the copy does not hold it."""
+        return self._drug_core(drug_id)
 
     def disease_drugs(self, disease_id: str) -> dict:
         """The DiseaseDrugs answer's data. disease None when not in the copy."""
