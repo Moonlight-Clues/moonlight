@@ -1143,7 +1143,7 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
     unlisted = "" if listed_page else f'<p class="unlisted">{esc(W202.format(name=name))}</p>'
     main = f"""<section id="results" class="results">
     <div id="found">
-      <nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li><li><span>{W104}</span><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(name)}</span></li></ol></nav>
+      <nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li><li><a href="{esc(_letter_href(shown_name))}">{W104}</a><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(name)}</span></li></ol></nav>
       <p class="kind">{DISEASE_GLYPH}<span>{W106}</span></p>
       <h1 id="disease-title">{esc(shown_name)}</h1>
       <p class="muted under-name">{DISEASE_LINE}</p>
@@ -1177,6 +1177,14 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
     footer = _footer(fingerprint, paper_url, trials_checked_line(facts), row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs, _clue_parts() + live_parts()["tail"])
+
+
+def _letter_href(name: str) -> str:
+    """Ticket IX1 (D-1 note a: "Diseases" becomes a link once a list page
+    exists). The letter page the name sits under, or /diseases."""
+    from moonlight import disease_index  # here, not at the top: disease_index imports this file
+    key = disease_index.letter_of(name)
+    return disease_index.letter_path(key) if key else "/diseases"
 
 
 def _small_page(title: str, h1: str, body: str, fingerprint: str = "", paper_url: str = "") -> str:

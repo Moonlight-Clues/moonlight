@@ -92,12 +92,12 @@ jobs:
 
       - name: Install Playwright with Chromium
         run: |
-          npm install -g playwright
+          npm install -g playwright axe-core  # axe-core: ticket IX1's accessibility check
           npx playwright install --with-deps chromium
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
 
       - name: Check the browser tests can really run (not skip)
-        run: node -e "require('playwright'); console.log('playwright found')"
+        run: node -e "require('playwright'); require('axe-core'); console.log('playwright and axe-core found')"
 
       - name: Pick this half of the sorted test files
         run: |

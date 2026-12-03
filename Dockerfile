@@ -46,6 +46,15 @@ RUN python scripts/build_pages.py build --out moonlight/pages.sqlite
 COPY scripts/build_sitemap.py scripts/build_sitemap.py
 RUN python scripts/build_sitemap.py --pages moonlight/pages.sqlite --out moonlight/sitemap
 
+# Ticket IX1. The disease index's rows (moonlight/disease_index/diseases.json),
+# from the same pages.sqlite and the sitemap's own list. The sitemap above
+# also holds /diseases and its letter pages. This step reads the sitemap back
+# and fails unless its /disease/ addresses are exactly the index's (none
+# missing, none extra). Nothing is asked over the network.
+COPY scripts/build_disease_index.py scripts/build_disease_index.py
+RUN python scripts/build_disease_index.py --pages moonlight/pages.sqlite --sitemap moonlight/sitemap \
+        --out moonlight/disease_index/diseases.json
+
 COPY web/ web/
 
 # Run as an ordinary user, not root.

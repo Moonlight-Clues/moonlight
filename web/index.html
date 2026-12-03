@@ -90,6 +90,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .chip.filter{min-height:44px}
 a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center;min-height:44px}
 .print-line .ghost-btn{display:inline-flex;align-items:center;min-height:44px}
+.browse-line{margin:14px 0 0;font-size:14px}.browse-line a{display:inline-flex;align-items:center;min-height:44px}
 .selection-note{min-height:19px;font-size:12px;color:var(--muted);margin-top:10px}
 
 /* results: one column */
@@ -467,11 +468,11 @@ body.registering>:not(.register){display:none!important}
       <h1>Research a disease: approved medicines, trials and new clues.</h1>
       <p>Type a disease name to begin. Research clues, not treatment recommendations.</p>
     </div>
-    <form id="search-form" data-slot="search" autocomplete="off">
+    <form id="search-form" data-slot="search" autocomplete="off" method="get" action="/diseases/search">
       <label for="disease-search" class="fine muted">Search by disease name</label>
       <div class="search-box">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/></svg>
-        <input id="disease-search" type="search" maxlength="100" placeholder="Type a disease name" aria-controls="disease-matches">
+        <input id="disease-search" name="q" type="search" maxlength="100" placeholder="Type a disease name" aria-controls="disease-matches">
         <button class="btn" type="submit">Explore</button>
       </div>
     </form>
@@ -484,6 +485,7 @@ body.registering>:not(.register){display:none!important}
     <ul id="disease-matches" class="match-list" data-slot="matches" aria-label="Disease matches" hidden></ul>
     <p class="chip-label">Quick start</p>
     <div class="chips" data-slot="chips"><button class="chip" type="button" data-disease-id="MONDO_0015924">Pulmonary arterial hypertension</button></div>
+    <p class="browse-line"><a href="/diseases">Browse diseases, A to Z</a></p>  <!-- ticket IX1 (DW3 X13) -->
   </section>
 
   <section id="results" class="results" hidden>
