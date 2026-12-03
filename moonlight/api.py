@@ -1249,6 +1249,16 @@ def _sitemap_file(name: str) -> Response:
     return Response(body, media_type="application/xml")
 
 
+# Ticket G13. Structured data (JSON-LD) on /disease/<slug>. OFF unless
+# STRUCTURED_DATA_ENABLED is 1, true, on or yes: with it off the page is byte
+# for byte what it was.
+STRUCTURED_DATA_SETTING = "STRUCTURED_DATA_ENABLED"
+
+
+def _structured_data_on() -> bool:
+    return os.environ.get(STRUCTURED_DATA_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
 def _disease_answer(body: str, status: int = 200, noindex: bool = False) -> HTMLResponse:
     answer = HTMLResponse(body, status_code=status)
     answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL
@@ -1292,7 +1302,8 @@ def disease(slug: str, tab: str = "", order: str = ""):
     recruiting = _recruiting(row["id"], _trials)
     if recruiting is not None:
         recruiting = {**recruiting, "eu_register_url": trials.EU_REGISTER_URL}
-    body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting, **extras)
+    body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
+                              with_structured_data=_structured_data_on(), **extras)
     return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
 
 

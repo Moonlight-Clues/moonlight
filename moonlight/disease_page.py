@@ -863,7 +863,41 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     return title, W203 + wider + W203_END.format(t=num(trials))
 
 
-def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str, extra_css: str = "") -> str:
+def structured_data(row: dict, canonical: str) -> str:
+    """Ticket G13. The <script type="application/ld+json"> block for a LISTED
+    page: a MedicalWebPage about one MedicalCondition. Only facts the page
+    itself shows: the name (the h1), "Also called" (the same list), the
+    canonical address, and the trials-checked date (the footer line). No
+    clue, no points, no medicine and no claim about treatment. A kept-but-
+    unlisted page, or a page with no name, gets "" (nothing is written)."""
+    if row["level"] != LISTED:
+        return ""
+    facts = row["facts"]
+    name = (facts.get("disease") or {}).get("name")
+    if not isinstance(name, str) or not name.strip():
+        return ""
+    condition = {"@type": "MedicalCondition", "name": capital(name), "url": canonical}
+    also = [n for n in ((facts.get("about_disease") or {}).get("also_called") or []) if isinstance(n, str) and n]
+    if also:
+        condition["alternateName"] = also
+    page = {"@context": "https://schema.org", "@type": "MedicalWebPage", "url": canonical, "about": condition}
+    cards = (facts.get("being_studied") or []) + (facts.get("more_in_trials") or []) + (facts.get("new_in_trials") or [])
+    checked = next((c["trials_checked"] for c in cards if isinstance(c.get("trials_checked"), str)), None)
+    try:
+        page["lastReviewed"] = datetime.date.fromisoformat(checked).isoformat() if checked else None
+    except ValueError:
+        page["lastReviewed"] = None
+    if page["lastReviewed"] is None:
+        del page["lastReviewed"]
+    # "<", ">" and "&" are written as \u escapes so no text can end the script block.
+    text = json.dumps(page, ensure_ascii=False, sort_keys=True)
+    for char, escaped in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026")):
+        text = text.replace(char, escaped)
+    return f'<script type="application/ld+json">{text}</script>'
+
+
+def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str, extra_css: str = "",
+          structured: str = "") -> str:
     parts = live_parts()
     lines = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -881,6 +915,8 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
     lines.append(parts["font"])
     lines.append(f"<style>{parts['style']}{NEW_CSS}{extra_css}</style>")
     lines.append(f"<noscript><style>{NOSCRIPT_CSS}</style></noscript>")
+    if structured:
+        lines.append(structured)
     lines.append("</head>")
     return "\n".join(lines)
 
@@ -1015,8 +1051,10 @@ def _clue_parts() -> str:
 
 
 def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruiting: Optional[dict] = None,
-           fingerprint: str = "", paper_url: str = "") -> str:
-    """The whole page for one pages.sqlite row."""
+           fingerprint: str = "", paper_url: str = "", with_structured_data: bool = False) -> str:
+    """The whole page for one pages.sqlite row. Ticket G13: with_structured_data
+    (default off) adds the JSON-LD block to the head of a listed page; off, the
+    page is byte for byte what it was."""
     tab = tab if tab in TABS else FIRST_TAB
     order = "az" if order == "az" else ""
     facts = row["facts"]
@@ -1070,7 +1108,8 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
     <div class="page-actions"><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>
   </section>"""
     canonical = f"{SITE}/disease/{row['slug']}"
-    head = _head(title, description, canonical, "index" if listed_page else "noindex")
+    head = _head(title, description, canonical, "index" if listed_page else "noindex",
+                 structured=structured_data(row, canonical) if with_structured_data else "")
     footer = _footer(fingerprint, paper_url, trials_checked_line(facts), row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs, _clue_parts() + live_parts()["tail"])
