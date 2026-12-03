@@ -1592,8 +1592,10 @@ body.registering>:not(.register){display:none!important}
   /* "Show more" is only offered when some words are really folded away. */
   function fitAbout() {
     if (aboutBox.classList.contains("open") || byId("results").hidden) return;
-    const folded = [byId("disease-description"), byId("disease-also-called")]
-      .some(el => el.scrollHeight > el.clientHeight + 1);
+    const names = byId("disease-also-called");
+    // Ticket D2-B: on a phone the disease page puts the "Also called" names away whole behind "Show more".
+    const namesAway = !names.hidden && !!names.textContent && getComputedStyle(names).display === "none";
+    const folded = namesAway || [byId("disease-description"), names].some(el => el.scrollHeight > el.clientHeight + 1);
     aboutMore.hidden = !folded;
   }
 

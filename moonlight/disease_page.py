@@ -213,7 +213,7 @@ body[data-page="disease"] .results{margin-top:0}
 .g{display:inline-block;width:14px;height:14px;flex:none;color:var(--teal)}
 .kind{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:#267776;margin:6px 0 0}
 .unlisted{background:var(--slate);border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-size:13px;line-height:1.5;margin:12px 0 0}
-.how{display:flex;gap:9px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin:16px 0 0}
+.how{display:flex;gap:9px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.5;margin:40px 0 0}
 .how svg{flex:none;margin-top:2px;color:var(--teal)}
 .how b{font-weight:750}
 .how p{margin:0}.how p+p{margin-top:2px}
@@ -226,7 +226,6 @@ body[data-page="disease"] .results{margin-top:0}
 @media(hover:hover){a.tile:hover{border-color:var(--teal)}}
 a.tile:active{background:var(--mist)}
 a.tab{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box}
-.tab.clue{border:1.5px dashed #5F9E9B}
 .tabs{scroll-margin-top:64px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #proteins{scroll-margin-top:64px}
@@ -251,8 +250,51 @@ a.ghost-btn.new-search{display:inline-flex;align-items:center;min-height:44px;bo
 .toc ul{list-style:none;margin:0;padding:0}
 .toc a{display:flex;align-items:center;min-height:44px;font-size:13px;color:var(--navy);text-decoration:none}
 .toc a:hover{color:#287D7C}
-.toc a.clue::before{content:"";width:9px;height:9px;border:1.5px dashed #5F9E9B;border-radius:3px;margin-right:7px}
+.toc a.clue .star{width:11px;height:11px;flex:none;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
 @media(min-width:760px){.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* ---- Ticket D2-B: layout (DISEASE_PAGE_POLISH.md fixes 2.1 to 2.6, Kashish's decision 2 A). ---- */
+/* 2.1 The New clues tab: facts on the left, ideas on the right behind a thin line. A small star,
+   and navy when open where the fact tabs turn teal. No dashes, no new words, three tabs. */
+.tab-name{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tab .star{width:13px;height:13px;flex:none;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
+.tab.clue{position:relative;margin-left:9px}
+.tab.clue::before{content:"";position:absolute;left:-7px;top:7px;bottom:7px;width:1px;background:var(--line)}
+.tab.clue[aria-selected="true"],.tab.clue.on{background:var(--navy);color:#fff}
+.tab.clue[aria-selected="true"] .star,.tab.clue.on .star{stroke:var(--gold)}
+@media(max-width:540px){
+  /* Every tab puts its number under its name, so no tab ever wraps by itself. */
+  a.tab{flex-direction:column;gap:1px;min-height:52px;padding:7px 2px}
+  .tab-count{font-size:12px}
+}
+/* 2.2 and 2.5 Order and rhythm: name, the line under the name, description, tiles, tabs.
+   One step of 16 px between blocks in the top part, 40 px before each section. */
+#found>.under-name{margin:0 0 16px}
+body[data-page="disease"] .about{margin:0}
+body[data-page="disease"] .unlisted{margin:16px 0 0}
+body[data-page="disease"] .tabs{margin-top:16px}
+body[data-page="disease"] .section{margin-top:40px}
+/* 2.3 The description: "Show more" and its source share one row. */
+.about-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
+.about-foot .about-more{margin:0}
+.about-foot .about-source{margin:0}
+@media(max-width:540px){
+  /* On a phone the description folds at 3 lines and "Also called" waits behind "Show more". */
+  body[data-page="disease"] .about{--about-lines:3}
+  body[data-page="disease"] .about.described:not(.open) .also-called{display:none}
+  /* The last crumb repeats the heading right under it: kept for screen readers only. */
+  .crumbs li:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+  .crumbs li:nth-last-child(2) .sep{display:none}
+}
+/* Print waits at the page's foot, beside New search. */
+.page-actions .print-line{margin:0;display:flex}
+.page-actions .print-line .ghost-btn{flex:1}
+/* 2.4 Proteins on a wide screen: the name on the left, "Linked to this disease by" on the right. */
+@media(min-width:760px){
+  .prow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4px 24px;align-items:start}
+  .prow .protein-evidence{margin:1px 0 0}
+}
+/* 2.6 An empty In trials tab looks like an empty Approved tab: the same box, the same type. */
+#studied-note:not(:empty){border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:17px;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.035em;color:var(--navy)}
 @media(min-width:1100px){
   body[data-page="disease"] .results{position:relative;left:128px}
   .toc-rail{position:absolute;top:0;bottom:0;left:-256px;width:200px}
@@ -276,6 +318,11 @@ PROTEIN_GLYPH = ('<svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d=
 HOW_GLYPH = ('<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" '
              'fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16 16 5 5" stroke="currentColor" '
              'stroke-width="2"></path></svg>')
+
+# Ticket D2-B, Kashish's decision 2 A (3 Dec): the New clues tab and its "On this page" link carry a small
+# four-point star, gold with a navy edge (the gold of the dot after "Moonlight"). A picture only: no words.
+STAR = ('<svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 9.9 6.1 14.8 8 9.9 9.9 8 14.8 '
+        '6.1 9.9 1.2 8 6.1 6.1z"></path></svg>')
 
 EU_REGISTER_COUNTRIES = frozenset((
     "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland", "France",
@@ -959,14 +1006,13 @@ def _about(about: dict) -> str:
     description = about.get("description") or ""
     also = (f'<p id="disease-also-called" class="also-called">{esc(ALSO_CALLED + "; ".join(names))}</p>' if names
             else '<p id="disease-also-called" class="also-called" hidden></p>')
-    text = (f'<div id="disease-about"><p id="disease-description" class="about-text">{esc(description)}</p>'
-            f'<button id="about-more" class="about-more" type="button" aria-expanded="false" '
-            f'aria-controls="disease-description disease-also-called" hidden>{SHOW_MORE}</button>'
-            f'<p class="fine muted about-source">{DESCRIPTION_SOURCE}</p></div>' if description else
-            f'<div id="disease-about" hidden><p id="disease-description" class="about-text"></p>'
-            f'<button id="about-more" class="about-more" type="button" aria-expanded="false" '
+    # Ticket D2-B (fix 2.3): "Show more" and "Source: Open Targets" share one row under the description.
+    foot = (f'<div class="about-foot"><button id="about-more" class="about-more" type="button" aria-expanded="false" '
             f'aria-controls="disease-description disease-also-called" hidden>{SHOW_MORE}</button>'
             f'<p class="fine muted about-source">{DESCRIPTION_SOURCE}</p></div>')
+    text = (f'<div id="disease-about"><p id="disease-description" class="about-text">{esc(description)}</p>{foot}</div>'
+            if description else
+            f'<div id="disease-about" hidden><p id="disease-description" class="about-text"></p>{foot}</div>')
     described = " described" if description else ""
     return f'<div class="about{described}" id="about" data-slot="about-disease">{also}{text}</div>'
 
@@ -1009,7 +1055,8 @@ def _tiles(row: dict, order: str) -> str:
 
 def _toc(row: dict, order: str) -> str:
     links = "".join(f'<li><a{" class=" + chr(34) + "clue" + chr(34) if tab == "clues" else ""} data-tab-link="{tab}" '
-                    f'href="{tab_href(tab, order)}">{TAB_NAMES[tab]}</a></li>' for tab in TABS)
+                    f'href="{tab_href(tab, order)}">{STAR if tab == "clues" else ""}{TAB_NAMES[tab]}</a></li>'
+                    for tab in TABS)
     if row["proteins"]:
         links += f'<li><a href="#proteins">{W105}</a></li>'
     return (f'<div class="toc-rail"><nav class="toc" aria-labelledby="toc-label"><p class="toc-label" id="toc-label">'
@@ -1087,7 +1134,8 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
         kind = " clue" if one == "clues" else ""
         tabs.append(f'<a class="tab{kind}{" on" if on else ""}" id="tab-{one}" data-tab="{one}" '
                     f'href="{tab_href(one, order)}"{" aria-current=" + chr(34) + "true" + chr(34) if on else ""}>'
-                    f'{TAB_NAMES[one]} <span class="tab-count" data-part="count">{number}</span></a>')
+                    f'<span class="tab-name">{STAR if one == "clues" else ""}{TAB_NAMES[one]}</span> '
+                    f'<span class="tab-count" data-part="count">{number}</span></a>')
     left_out = facts.get("left_out") or {}
     unlisted = "" if listed_page else f'<p class="unlisted">{esc(W202.format(name=name))}</p>'
     main = f"""<section id="results" class="results">
@@ -1095,10 +1143,8 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
       <nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li><li><span>{W104}</span><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(name)}</span></li></ol></nav>
       <p class="kind">{DISEASE_GLYPH}<span>{W106}</span></p>
       <h1 id="disease-title">{esc(shown_name)}</h1>
-      {_about(without_hidden_description(facts["disease"]["id"], facts.get("about_disease") or {}))}
-      <p class="muted">{DISEASE_LINE}</p>{unlisted}
-      <p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p>
-      {_how_we_know(row, record)}
+      <p class="muted under-name">{DISEASE_LINE}</p>
+      {_about(without_hidden_description(facts["disease"]["id"], facts.get("about_disease") or {}))}{unlisted}
       {_tiles(row, order)}
       {_toc(row, order)}
       <nav class="tabs" data-slot="tabs" id="tabs" aria-label="{TABS_LABEL}">
@@ -1110,6 +1156,7 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
       {studied}
       <section class="panel" data-slot="new-clues" id="panel-clues" aria-labelledby="tab-clues" data-nosnippet{_hidden(tab != "clues")}><noscript><div class="state-box empty-box"><p>{W206}</p></div></noscript></section>
       {_proteins(row)}
+      {_how_we_know(row, record)}
       <section aria-labelledby="left-out-title" class="section" data-slot="left-out">
         <h2 id="left-out-title">{LEFT_OUT_TITLE}</h2>
         <p class="section-desc">{LEFT_OUT_WORDS}</p>
@@ -1119,7 +1166,7 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
         </div>
       </section>
     </div>
-    <div class="page-actions"><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>
+    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>
   </section>"""
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",

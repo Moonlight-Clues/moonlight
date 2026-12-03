@@ -275,7 +275,10 @@ def test_the_server_html_holds_no_clue_no_clue_count_and_no_points(site):
         for name in clue_names:  # not anywhere, scripts and templates included
             assert html_lib.escape(name) not in page and name not in page, name
         # The clue tab has an empty number; the browser writes it.
-        assert re.search(r'id="tab-clues"[^>]*>New clues <span class="tab-count" data-part="count"></span></a>', page)
+        # D2-B (decision 2 A, 3 Dec): the name sits in a name part with the star picture before it.
+        assert re.search(r'id="tab-clues"[^>]*><span class="tab-name"><svg class="star"[^>]*aria-hidden="true">'
+                         r'<path [^>]*></path></svg>New clues</span> <span class="tab-count" data-part="count"></span></a>',
+                         page)
         assert str(len(answer["new_clues"])) not in text_of(element(page, "tab-clues"))
         # No points: not one number of points anywhere, and no word "points" in what is read.
         assert not re.search(r"\d+\s*/\s*100 points", page)
@@ -907,3 +910,371 @@ def test_d2a_one_note_alone_is_still_a_full_rounded_box(polished, width):
     card = polished[f"spa@{width}"]["one"]
     assert card["gaps"] == [] and card["firstMargin"] == "12px"
     assert card["outerRadii"] == ["9px", "9px"]
+
+
+# ------------------------------------------------------------ ticket D2-B: layout
+#
+# DISEASE_PAGE_POLISH.md fixes 2.1 to 2.6, with Kashish's decision 2 A (3 Dec): the New clues tab keeps
+# its place as the third tab and is marked by a small star, a thin dividing line and navy when open. No
+# new words and no count changes (G16 owns the counts). First the server's HTML, then a real browser at
+# 360, 390 and 1280 px, opened the same way as D2-A's checks above.
+
+D2B_LINE = disease_page.DISEASE_LINE
+
+
+def _at(page, needle):
+    at = page.find(needle)
+    assert at >= 0, needle
+    return at
+
+
+@pytest.mark.parametrize("slug", [SLUGS[PAH], SLUGS[FRAGILE_X], KEPT_SLUG])
+def test_d2b_the_top_blocks_come_name_line_description_tiles_tabs(site, slug):
+    _, page = get(site, "/disease/" + slug)
+    order = [_at(page, "<h1"), _at(page, D2B_LINE), _at(page, 'id="about"'), _at(page, 'id="tiles"'),
+             _at(page, 'id="tabs"')]
+    assert order == sorted(order), order
+
+
+def test_d2b_an_unlisted_page_says_so_under_the_description_and_above_the_tiles(site):
+    _, page = get(site, "/disease/" + KEPT_SLUG)
+    assert _at(page, 'id="about"') < _at(page, 'class="unlisted"') < _at(page, 'id="tiles"')
+
+
+@pytest.mark.parametrize("slug", [SLUGS[PAH], KEPT_SLUG])
+def test_d2b_print_and_how_we_know_come_after_the_last_panel(site, slug):
+    _, page = get(site, "/disease/" + slug)
+    order = [_at(page, 'id="panel-clues"'), _at(page, 'id="proteins"'), _at(page, 'id="how-we-know"'),
+             _at(page, 'data-slot="left-out"'), _at(page, 'id="print-page"'), _at(page, NEW_SEARCH_LINK)]
+    assert order == sorted(order), order
+    # Print sits in the page's foot, beside New search.
+    assert 'id="print-page"' in element(page, "page-actions")
+
+
+NEW_SEARCH_LINK = 'class="ghost-btn new-search"'
+
+
+def test_d2b_each_tab_reads_name_space_number_and_holds_a_name_part(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    assert text_of(element(page, "tab-approved")) == "Approved (12)"  # G16 changes this number, not D2-B
+    assert text_of(element(page, "tab-trials")) == "In trials (79)"
+    assert text_of(element(page, "tab-clues")) == "New clues"  # never a number from the server
+    for one in ("approved", "trials", "clues"):
+        tab = element(page, "tab-" + one)
+        assert tab.count('<span class="tab-name">') == 1, one
+        assert '<span class="tab-count" data-part="count">' in tab, one
+
+
+def test_d2b_the_new_clues_tab_and_its_rail_link_carry_one_hidden_star_and_no_dashes(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    clue = element(page, "tab-clues")
+    assert clue.count("<svg") == 1 and re.search(r'<svg class="star"[^>]*aria-hidden="true"', clue)
+    for one in ("approved", "trials"):
+        assert "<svg" not in element(page, "tab-" + one), one
+    rail = re.search(r'<a class="clue"[^>]*>.*?</a>', page).group(0)
+    assert rail.count("<svg") == 1 and 'aria-hidden="true"' in rail
+    assert "dashed" not in disease_page.NEW_CSS  # no dashed edge on the tab or the rail link
+
+
+def test_d2b_show_more_and_the_source_share_one_row_in_the_markup(site):
+    _, page = get(site, "/disease/pulmonary-arterial-hypertension")
+    foot = re.search(r'<div class="about-foot">(.*?)</div>', element(page, "disease-about")).group(1)
+    assert 'id="about-more"' in foot and "Source: Open Targets" in foot
+
+
+def test_d2b_with_no_script_the_description_and_names_show_whole_and_print_is_hidden():
+    css = disease_page.NOSCRIPT_CSS
+    assert ".print-line" in css
+    assert ".about .about-text,.about .also-called{display:block!important" in css
+
+
+D2B_SHOW = {"pah": SLUGS[PAH], "hpah": SLUGS[HPAH], "fx": SLUGS[FRAGILE_X], "empty": KEPT_SLUG}
+D2B_WIDTHS = [360, 390, 1280]
+D2B_PHONES = [360, 390]
+
+D2B_MEASURE = r"""
+"use strict";
+const fs = require("fs");
+const { chromium } = require("playwright");
+const pages = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
+const FONT = fs.readFileSync(process.argv[3]);
+const SITE = "http://moonlight.test";
+
+async function open(browser, name, width, script) {
+  const context = await browser.newContext({ viewport: { width, height: 780 }, javaScriptEnabled: script });
+  await context.route("**/*", route => {
+    const url = route.request().url();
+    if (url.endsWith(".woff2")) return route.fulfill({ contentType: "font/woff2", body: FONT });
+    if (url.startsWith(SITE + "/page")) return route.fulfill({ contentType: "text/html; charset=utf-8", body: pages[name] });
+    return route.abort();
+  });
+  const page = await context.newPage();
+  await page.goto(SITE + "/page");
+  await page.waitForTimeout(300);
+  await page.evaluate("document.fonts.ready");
+  await page.waitForTimeout(100);
+  return { page, context };
+}
+
+const READ = `(() => {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const css = (el, p) => getComputedStyle(el)[p];
+  const box = (el) => { if (!el) return null; const b = el.getBoundingClientRect();
+    return { top: Math.round((b.top + scrollY) * 10) / 10, bottom: Math.round((b.bottom + scrollY) * 10) / 10,
+             left: Math.round(b.left), right: Math.round(b.right), h: Math.round(b.height * 10) / 10, w: Math.round(b.width) }; };
+  const shown = (el) => !!el && el.getBoundingClientRect().height > 0 && css(el, "display") !== "none";
+  const out = {};
+  const line = [...$("#found").children].find(e => e.matches("p.muted"));
+  out.blocks = { h1: box($("h1")), line: box(line), about: box($("#about")), unlisted: box($(".unlisted")),
+    tiles: box($("#tiles")), tabs: box($("#tabs")), how: box($("#how-we-know")), proteins: box($("#proteins")),
+    leftOut: box($('[data-slot="left-out"]')), print: box($("#print-page")), newSearch: box($(".new-search")),
+    lastPanel: Math.max(...["panel-approved", "panel-trials", "panel-clues"].map(id => box($("#" + id)).bottom)) };
+  out.margins = { how: css($("#how-we-know"), "marginTop"), proteins: $("#proteins") && css($("#proteins"), "marginTop"),
+    leftOut: css($('[data-slot="left-out"]'), "marginTop") };
+  out.tabList = $$("#tabs .tab").map(t => {
+    const n = t.querySelector(".tab-name");
+    return { id: t.id, h: box(t).h, nameH: n ? Math.round(n.getBoundingClientRect().height * 10) / 10 : null,
+      lineH: parseFloat(css(t, "lineHeight")), border: css(t, "borderTopStyle"), bg: css(t, "backgroundColor"),
+      color: css(t, "color"), stars: t.querySelectorAll('svg[aria-hidden="true"]').length,
+      starShown: [...t.querySelectorAll("svg")].filter(s => s.getBoundingClientRect().width > 0).length,
+      text: t.textContent.replace(/\s+/g, " ").trim(), selected: t.getAttribute("aria-selected") };
+  });
+  const clue = $("#tab-clues");
+  out.divider = clue ? getComputedStyle(clue, "::before").backgroundColor : null;
+  out.dividerWidth = clue ? getComputedStyle(clue, "::before").width : null;
+  const text = $("#disease-description"), names = $("#disease-also-called"), more = $("#about-more");
+  out.fold = text && $("#disease-about") && !$("#disease-about").hidden ? {
+    lines: Math.round(text.clientHeight / parseFloat(css(text, "lineHeight"))),
+    whole: text.scrollHeight <= text.clientHeight + 1,
+    moreShown: shown(more), namesShown: shown(names), namesHave: !!names.textContent.trim(),
+    more: box(more), source: box($(".about-source")), expanded: more.getAttribute("aria-expanded") } : null;
+  const crumb = $(".crumbs li:last-child");
+  out.described = { aboutShown: shown($("#disease-about")), sourceShown: shown($(".about-source")),
+    moreShown: shown($("#about-more")), namesShown: shown($("#disease-also-called")) };
+  out.crumb = { w: crumb.getBoundingClientRect().width, text: crumb.textContent.trim() };
+  out.printShown = shown($(".print-line"));
+  out.proteinRows = $$("#proteins .plist")[0] ? [...$$("#proteins .plist")[0].querySelectorAll(".prow")].map(row => {
+    const name = row.querySelector(".pname"), ev = row.querySelector(".protein-evidence");
+    return { name: box(name), ev: box(ev) };
+  }) : [];
+  out.overflow = document.documentElement.scrollWidth > window.innerWidth;
+  return out;
+})()`;
+
+const EMPTY = `(() => {
+  const css = (el, p) => getComputedStyle(el)[p];
+  const look = (boxEl, textEl) => ({ border: css(boxEl, "borderTopWidth") + " " + css(boxEl, "borderTopStyle") + " " + css(boxEl, "borderTopColor"),
+    background: css(boxEl, "backgroundColor"), radius: css(boxEl, "borderTopLeftRadius"), padding: css(boxEl, "paddingTop") + " " + css(boxEl, "paddingLeft"),
+    size: css(textEl, "fontSize"), weight: css(textEl, "fontWeight"), family: css(textEl, "fontFamily"), color: css(textEl, "color"),
+    text: textEl.textContent.trim() });
+  const a = document.getElementById("approved-empty"), s = document.getElementById("studied-note");
+  return { approved: look(a, a.querySelector("h3")), trials: look(s, s) };
+})()`;
+
+(async () => {
+  const browser = await chromium.launch();
+  const result = {};
+  for (const name of Object.keys(pages)) {
+    for (const width of [360, 390, 1280]) {
+      const { page, context } = await open(browser, name, width, true);
+      const one = { first: await page.evaluate(READ) };
+      if (one.first.fold && one.first.fold.moreShown) {
+        await page.click("#about-more");
+        await page.waitForTimeout(100);
+        one.opened = await page.evaluate(READ);
+      }
+      await page.click("#tab-clues");
+      await page.waitForTimeout(100);
+      one.clues = await page.evaluate(READ);
+      await page.click("#tab-trials");
+      await page.waitForTimeout(100);
+      if (name === "empty") one.empty = await page.evaluate(EMPTY);
+      await context.close();
+      const off = await open(browser, name, width, false);
+      one.noScript = await off.page.evaluate(READ);
+      await off.context.close();
+      result[name + "@" + width] = one;
+    }
+  }
+  await browser.close();
+  console.log(JSON.stringify(result));
+})().catch(error => { console.error(error); process.exit(1); });
+"""
+
+
+@pytest.fixture(scope="module")
+def laid_out(built, tmp_path_factory):
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv(ot_copy.FILE_ENV, str(built["cut"]))
+        ot_copy.forget()
+        mp.setattr(fetch, "_post_json", _door_for_today(built["cut"]))
+        mp.setattr(fetch, "_send", P4.refuse_http)
+        mp.setattr(api, "_pages", disease_page.Pages.open(built["pages"]))
+        mp.setattr(api, "_trials", trials.Trials.open())
+        mp.setattr(api, "_today", lambda: TODAY)
+        mp.delenv(api.REDIRECT_SETTING, raising=False)
+        client = TestClient(api.app, follow_redirects=False)
+        pages = {name: client.get("/disease/" + slug).text for name, slug in D2B_SHOW.items()}
+        ot_copy.forget()
+        api.forget_answers()
+    folder = tmp_path_factory.mktemp("d2b")
+    (folder / "pages.json").write_text(json.dumps(pages), encoding="utf-8")
+    (folder / "measure.js").write_text(D2B_MEASURE, encoding="utf-8")
+    run = subprocess.run([node, str(folder / "measure.js"), str(folder / "pages.json"), str(D2A_FONT)],
+                         capture_output=True, text=True, timeout=900)
+    assert run.returncode == 0, run.stderr
+    return json.loads(run.stdout)
+
+
+@pytest.mark.parametrize("width", D2B_PHONES)
+def test_d2b_on_pah_the_tiles_start_above_560_px_and_the_whole_tab_bar_is_on_the_first_screen(laid_out, width):
+    blocks = laid_out[f"pah@{width}"]["first"]["blocks"]
+    assert blocks["tiles"]["top"] < 560, blocks["tiles"]
+    assert blocks["tabs"]["bottom"] <= 780, blocks["tabs"]  # 360 x 780 and 390 x 780 screens
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+@pytest.mark.parametrize("name", list(D2B_SHOW))
+def test_d2b_on_screen_the_blocks_come_in_the_new_order(laid_out, name, width):
+    b = laid_out[f"{name}@{width}"]["first"]["blocks"]
+    assert b["h1"]["bottom"] <= b["line"]["top"] <= b["about"]["top"] <= b["tiles"]["top"] < b["tabs"]["top"]
+    assert b["lastPanel"] <= b["how"]["top"] < b["leftOut"]["top"] < b["print"]["top"]
+    if b["proteins"]:
+        assert b["proteins"]["bottom"] <= b["how"]["top"]
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+@pytest.mark.parametrize("name", list(D2B_SHOW))
+def test_d2b_one_16_px_step_in_the_top_part_and_40_px_before_each_section(laid_out, name, width):
+    shown = laid_out[f"{name}@{width}"]["first"]
+    b = shown["blocks"]
+    above = b["unlisted"] or b["about"]
+    if not above["h"]:  # no description and no names: the line under the name is the block above
+        above = b["line"]
+    assert round(b["tiles"]["top"] - above["bottom"]) == 16, (above, b["tiles"])
+    assert round(b["tabs"]["top"] - b["tiles"]["bottom"]) == 16, (b["tiles"], b["tabs"])
+    for key, margin in shown["margins"].items():
+        if margin is not None:
+            assert margin == "40px", key
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+@pytest.mark.parametrize("name", list(D2B_SHOW))
+def test_d2b_the_three_tabs_stay_one_height_and_no_name_wraps(laid_out, name, width):
+    for state in ("first", "clues"):
+        tabs = laid_out[f"{name}@{width}"][state]["tabList"]
+        assert [t["id"] for t in tabs] == ["tab-approved", "tab-trials", "tab-clues"]
+        assert len({t["h"] for t in tabs}) == 1, tabs
+        for t in tabs:
+            assert t["nameH"] is not None and t["nameH"] < 1.5 * t["lineH"], t
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+@pytest.mark.parametrize("name", list(D2B_SHOW))
+def test_d2b_the_new_clues_tab_has_a_star_a_thin_line_no_dashes_and_turns_navy_when_open(laid_out, name, width):
+    shown = laid_out[f"{name}@{width}"]
+    shut = {t["id"]: t for t in shown["first"]["tabList"]}
+    opened = {t["id"]: t for t in shown["clues"]["tabList"]}
+    for tabs in (shut, opened):
+        assert all(t["border"] != "dashed" for t in tabs.values())
+        assert tabs["tab-clues"]["stars"] == 1 and tabs["tab-clues"]["starShown"] == 1
+        assert tabs["tab-approved"]["stars"] == 0 and tabs["tab-trials"]["stars"] == 0
+    assert shown["first"]["dividerWidth"] == "1px"  # the thin line beside New clues
+    assert shut["tab-approved"]["bg"] == "rgb(40, 125, 124)"  # an open fact tab stays teal
+    assert opened["tab-clues"]["selected"] == "true"
+    assert opened["tab-clues"]["bg"] == "rgb(16, 31, 49)"  # navy when open
+    assert opened["tab-clues"]["color"] == "rgb(255, 255, 255)"
+    assert shut["tab-clues"]["bg"] != "rgb(16, 31, 49)"
+
+
+@pytest.mark.parametrize("width", D2B_PHONES)
+@pytest.mark.parametrize("name", ["pah", "hpah"])  # fragile X shows no description (D2-F): see below
+def test_d2b_on_a_phone_the_description_folds_at_three_lines_with_show_more_beside_the_source(laid_out, name, width):
+    shown = laid_out[f"{name}@{width}"]
+    fold = shown["first"]["fold"]
+    assert fold and fold["lines"] <= 3 and not fold["whole"], fold
+    assert fold["moreShown"] and fold["expanded"] == "false"
+    if fold["namesHave"]:
+        assert fold["namesShown"] is False  # "Also called" waits behind "Show more"
+    more, source = fold["more"], fold["source"]
+    assert more["top"] < source["bottom"] and source["top"] < more["bottom"], (more, source)  # one row
+    opened = shown["opened"]["fold"]
+    assert opened["whole"] and opened["expanded"] == "true"
+    if opened["namesHave"]:
+        assert opened["namesShown"] is True
+
+
+@pytest.mark.parametrize("width", D2B_PHONES)
+def test_d2b_names_alone_behind_the_fold_still_get_a_show_more(laid_out, width):
+    # Every phone page with names but a short description must still offer "Show more".
+    for name in D2B_SHOW:
+        fold = laid_out[f"{name}@{width}"]["first"]["fold"]
+        if fold and fold["namesHave"]:
+            assert fold["moreShown"], name
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+@pytest.mark.parametrize("name", ["pah", "hpah"])  # fragile X shows no description (D2-F): see below
+def test_d2b_with_no_script_the_description_shows_whole_and_print_is_not_drawn(laid_out, name, width):
+    off = laid_out[f"{name}@{width}"]["noScript"]
+    assert off["fold"]["whole"], off["fold"]
+    if off["fold"]["namesHave"]:
+        assert off["fold"]["namesShown"]
+    assert off["printShown"] is False
+
+
+@pytest.mark.parametrize("width", D2B_PHONES)
+def test_d2b_on_a_phone_the_last_crumb_is_kept_for_screen_readers_only(laid_out, width):
+    crumb = laid_out[f"pah@{width}"]["first"]["crumb"]
+    assert crumb["w"] <= 1 and crumb["text"] == "pulmonary arterial hypertension"
+    assert laid_out["pah@1280"]["first"]["crumb"]["w"] > 1
+
+
+@pytest.mark.parametrize("name", ["pah", "hpah", "fx"])
+def test_d2b_on_a_wide_screen_proteins_sit_in_two_fixed_columns(laid_out, name):
+    rows = [r for r in laid_out[f"{name}@1280"]["first"]["proteinRows"] if r["ev"]]
+    assert rows, name
+    for r in rows:
+        assert abs(r["ev"]["top"] - r["name"]["top"]) <= 4, r  # side by side, not stacked
+        assert r["ev"]["left"] >= r["name"]["right"], r
+    assert len({r["ev"]["left"] for r in rows}) == 1  # one fixed column
+    for width in D2B_PHONES:  # phones keep the stacked row
+        for r in laid_out[f"{name}@{width}"]["first"]["proteinRows"]:
+            if r["ev"]:
+                assert r["ev"]["top"] >= r["name"]["bottom"] - 1, r
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+def test_d2b_an_empty_in_trials_tab_looks_like_an_empty_approved_tab(laid_out, width):
+    empty = laid_out[f"empty@{width}"]["empty"]
+    assert empty["trials"]["text"] == "No medicine in this data is being studied for this disease."
+    for key in ("border", "background", "radius", "padding", "size", "weight", "family", "color"):
+        assert empty["trials"][key] == empty["approved"][key], key
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+@pytest.mark.parametrize("name", list(D2B_SHOW))
+def test_d2b_no_page_is_wider_than_its_screen(laid_out, name, width):
+    for state in ("first", "clues", "noScript"):
+        assert laid_out[f"{name}@{width}"][state]["overflow"] is False, state
+
+
+@pytest.mark.parametrize("width", D2B_WIDTHS)
+def test_d2b_fragile_x_keeps_its_description_hidden_in_the_new_layout(site, laid_out, width):
+    # Ticket D2-F (Kashish's decision 5 A): fragile X shows no description and no source line. The new
+    # order must not bring it back: not in the server's HTML, not on screen, with or without the script.
+    _, page = get(site, "/disease/" + SLUGS[FRAGILE_X])
+    assert "hidden" in opening_tag(page, "disease-about")
+    assert element(page, "disease-description").count(">") == 2 and "</p>" in element(page, "disease-description")
+    assert text_of(element(page, "disease-description")) == ""
+    for state in ("first", "noScript"):
+        shown = laid_out[f"fx@{width}"][state]
+        assert shown["described"]["aboutShown"] is False, state
+        assert shown["described"]["sourceShown"] is False, state
+        assert shown["described"]["moreShown"] is False, state
+        assert shown["described"]["namesShown"] is True, state  # its "Also called" names stay (D2-F)
+        b = shown["blocks"]
+        assert b["h1"]["bottom"] <= b["line"]["top"] < b["tiles"]["top"] < b["tabs"]["top"], state
