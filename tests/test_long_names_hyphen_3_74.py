@@ -2,20 +2,27 @@
 
 Seen on GitHub's runner (DejaVu Sans): "Dexbrompheniramine" in the rheumatoid
 arthritis mistakes box broke as "Dexbromphenirami / ne", with no hyphen. The
-2.67 test counts lines only, so it could not see the missing hyphen.
+2.67 test counts lines only, so it could not see the missing hyphen. Chromium
+never hyphenates a word that starts with a capital letter.
+
+Kashish's decision, 3 Dec 2026: a name too wide for its card is made smaller
+so it stays on one line, never below 85% of the normal size. If it still does
+not fit at 85%, it wraps to two lines as before (decision A, 2 Dec).
 
 What this test measures, in a real browser at 390 px, for every card title on
 every tab and in every folded box:
-- the title is on one line, or
-- each break is a place where the browser shows a hyphen.
+- a title on one line is at 85% of the normal size or more;
+- a title that wraps only where a hyphen (or a space) is shown is fine;
+- a title that breaks a word with no hyphen is at exactly 85% and on two lines;
+- nothing sticks out of its card.
 
 How it tells the two kinds of break apart: the title is copied into a twin box
-of the same width, font and language that is not allowed emergency breaks
-(overflow-wrap: normal). In the twin, a single word can only break where a
-hyphen is drawn (the browser's hyphenation, a soft hyphen or a real "-").
-If the twin breaks at the same letters without spilling out, every break in
-the card shows a hyphen. If the twin spills out, or breaks somewhere else, the
-card broke the word with no hyphen.
+of the same width, font, size and language that is not allowed emergency breaks
+(overflow-wrap: normal). In the twin, a word can only break where a hyphen is
+drawn (the browser's hyphenation, a soft hyphen or a real "-"). If the twin
+breaks at the same letters without spilling out, every break in the card shows
+a hyphen. If the twin spills out, or breaks somewhere else, the card broke the
+word with no hyphen.
 
 Three fonts:
 - "normal": the machine's own fonts, the site font not loaded (as every other
@@ -24,9 +31,10 @@ Three fonts:
   Sans by a fontconfig file written in the test's own temporary folder;
 - "site": the site's own font (web/fonts), served to the page.
 
-Saved answers only (rheumatoid arthritis, fixtures/). A copy also puts the
-long name on the first card of New clues and of each In trials place.
-No network.
+Saved answers only (rheumatoid arthritis, fixtures/). A copy puts the long name
+on the first card of New clues and of each In trials place, and a made-up name
+too long to fit even at 85% on the second card of New clues and of the two
+folded In trials boxes. No network.
 """
 import copy
 import json
@@ -43,6 +51,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 FONT_FILE = ROOT / "web" / "fonts" / "space-grotesk-latin-wght-normal.woff2"
 LONG_NAME = "Dexbrompheniramine"
+TOO_LONG = "Dexbrompheniraminezolimabine"  # made up: too wide even at 85%
+FLOOR = 0.85
 RA = "MONDO_0008383"
 FONTS = ["normal", "dejavu", "site"]
 
@@ -121,8 +131,14 @@ function measure() {
       twinSpills = twin.scrollWidth > twin.clientWidth + 0.5;
       twin.remove();
     }
+    const inline = title.style.fontSize;
+    title.style.fontSize = "";
+    const normalSize = parseFloat(getComputedStyle(title).fontSize);
+    title.style.fontSize = inline;
     out.push({
       name: title.textContent,
+      size: parseFloat(getComputedStyle(title).fontSize),
+      normalSize,
       lines,
       twinLines,
       twinSpills,
@@ -189,6 +205,9 @@ def answers():
     for place in ("new_clues", "being_studied", "more_in_trials", "new_in_trials"):
         long_name[place][0]["medicine"] = LONG_NAME
         long_name[place][0]["forms"] = [LONG_NAME]
+        if place != "being_studied":  # that list's cards are wider: the made-up name fits there at 88%
+            long_name[place][1]["medicine"] = TOO_LONG
+            long_name[place][1]["forms"] = [TOO_LONG]
     return {"ra": ra, "long": long_name}
 
 
@@ -239,28 +258,62 @@ def broken_without_hyphen(title):
     return title["twinSpills"] or title["twinLines"] != title["lines"]
 
 
-def test_browser_dexbrompheniramine_in_the_rheumatoid_arthritis_mistakes_box_breaks_only_with_a_hyphen(seen):
+def follows_kashish_rule(title):
+    """Decision of 3 Dec 2026 (and decision A, 2 Dec)."""
+    if title["spills"]:
+        return False
+    at_floor = abs(title["size"] - title["normalSize"] * FLOOR) < 0.05
+    if title["size"] < title["normalSize"] * FLOOR - 0.05:
+        return False  # never below 85%
+    if broken_without_hyphen(title):
+        return at_floor and len(title["lines"]) <= 2
+    return True
+
+
+def test_browser_dexbrompheniramine_in_the_rheumatoid_arthritis_mistakes_box_is_one_line_at_85_percent_or_more(seen):
     font, out = seen
     cards = [t for t in out["ra"]["titles"] if t["name"] == LONG_NAME]
     assert cards, font
     for title in cards:
+        assert len(title["lines"]) == 1, (font, title)
+        assert title["size"] >= title["normalSize"] * FLOOR - 0.05, (font, title)
         assert not title["spills"], (font, title)
-        assert not broken_without_hyphen(title), (font, title)
 
 
-def test_browser_a_long_name_on_new_clues_and_in_trials_breaks_only_with_a_hyphen(seen):
+def test_browser_dexbrompheniramine_on_new_clues_and_in_trials_follows_kashish_rule(seen):
+    """One line at 85% or more; where even 85% is too wide (New clues under
+    DejaVu, beside the rank), two lines at exactly 85% (decision A)."""
     font, out = seen
     cards = [t for t in out["long"]["titles"] if t["name"] == LONG_NAME]
     assert len(cards) >= 5, (font, len(cards))  # four places it was put, and the real mistakes card
     for title in cards:
-        assert not title["spills"], (font, title)
-        assert not broken_without_hyphen(title), (font, title)
+        assert follows_kashish_rule(title), (font, title)
+        assert len(title["lines"]) <= 2, (font, title)
+    assert [t["tab"] for t in cards if len(t["lines"]) > 1] in ([], ["tab-clues"]), font
 
 
-def test_browser_no_card_title_on_the_page_breaks_a_word_without_a_hyphen(seen):
+def test_browser_a_made_up_name_too_long_at_85_percent_stays_at_85_percent_and_wraps_to_two_lines(seen):
     font, out = seen
-    titles = out["ra"]["titles"]
-    assert len(titles) > 100, font
-    bad = [(t["tab"], t["name"], t["lines"], t["twinLines"]) for t in titles if broken_without_hyphen(t)]
-    assert bad == [], font
-    assert [t["name"] for t in titles if t["spills"]] == [], font
+    cards = [t for t in out["long"]["titles"] if t["name"] == TOO_LONG]
+    assert len(cards) == 3, (font, len(cards))
+    for title in cards:
+        assert abs(title["size"] - title["normalSize"] * FLOOR) < 0.05, (font, title)
+        assert len(title["lines"]) == 2, (font, title)
+        assert not title["spills"], (font, title)
+
+
+def test_browser_a_short_name_keeps_the_normal_size(seen):
+    font, out = seen
+    short = [t for t in out["ra"]["titles"] if len(t["name"]) <= 8]
+    assert short, font
+    assert [t["name"] for t in short if t["size"] != t["normalSize"]] == [], font
+
+
+def test_browser_every_card_title_on_the_page_follows_kashish_rule(seen):
+    font, out = seen
+    for answer in ("ra", "long"):
+        titles = out[answer]["titles"]
+        assert len(titles) > 100, (font, answer)
+        bad = [(t["tab"], t["name"], t["size"], t["lines"], t["twinLines"])
+               for t in titles if not follows_kashish_rule(t)]
+        assert bad == [], (font, answer)
