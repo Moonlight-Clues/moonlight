@@ -62,7 +62,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .about-text{font-size:14px;line-height:1.6;margin:0;overflow-wrap:anywhere}
 .about:not(.open) .about-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--about-lines);line-clamp:var(--about-lines);overflow:hidden}
 .about.described:not(.open) .also-called{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--names-lines);line-clamp:var(--names-lines);overflow:hidden}
-.about-more{display:block;border:0;background:transparent;padding:0;margin:4px 0 0;min-height:36px;color:var(--teal-text);font-size:13px;font-weight:750}
+.about-more{display:block;border:0;background:transparent;padding:0;margin:4px 0 0;min-height:44px;color:var(--teal-text);font-size:13px;font-weight:750}
 .about-more:hover{text-decoration:underline;text-underline-offset:3px}
 .about-source{margin:6px 0 0}
 
@@ -85,6 +85,10 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chip{border:1px solid #C7D7D9;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:36px}
 .chip:hover,.chip:focus-visible{background:var(--mist);border-color:var(--teal)}
+/* Ticket G15. Tap height 44 px on a phone. The text keeps its size; only the room around it grows. */
+.chip.filter{min-height:44px}
+a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center;min-height:44px}
+.print-line .ghost-btn{display:inline-flex;align-items:center;min-height:44px}
 .selection-note{min-height:19px;font-size:12px;color:var(--muted);margin-top:10px}
 
 /* results: one column */
@@ -148,7 +152,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .first-year{font-size:12px;color:var(--muted);margin:4px 0 0}
 .order-note{font-size:12px;color:var(--muted);margin:0 0 8px}
 .order-switch{display:flex;gap:8px;margin:0 0 14px}
-.order-switch button{border:1px solid #C7D7D9;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:36px;cursor:pointer}
+.order-switch button{border:1px solid #C7D7D9;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:44px;cursor:pointer}
 .order-switch button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
 @media print{.order-switch{display:none!important}}
 .reports{font-size:11px;color:var(--muted);white-space:nowrap;text-align:right;flex:none}
@@ -2286,6 +2290,24 @@ body.registering>:not(.register){display:none!important}
     }
   }
 
+  /* Ticket G15. The Forms line says nothing new when the one form is the card's own name
+     (any capitals), so it is left off. With another form in the list it is written as before. */
+  function formsLine(name, forms) {
+    const same = forms.length === 1 && String(forms[0]).trim().toLowerCase() === String(name).trim().toLowerCase();
+    return same ? "" : "Forms: " + forms.join(", ");
+  }
+  function drawForms(el, name, forms) {
+    const words = formsLine(name, forms);
+    slot(el, "forms").textContent = words;
+    slot(el, "forms").hidden = !words;
+  }
+
+  /* Ticket G15: "1 new clue" in the singular. The rest of the sentence is as it was. */
+  function newClueWords(shown, total) {
+    if (total === 1) return "Showing the first " + shown + " of 1 new clue. Being first on the list does not mean best.";
+    return "Showing the first " + shown + " of " + total + " new clues. Being first on the list does not mean best.";
+  }
+
   /* A card of a folded box on the In trials tab (tickets 2.21 and 2.24):
      the medicine, its trial stage and its source link. The caution
      sentence is written once at the top of the box, not on each card
@@ -2293,7 +2315,7 @@ body.registering>:not(.register){display:none!important}
   function trialBoxCard(medicine) {
     const el = copyOf("card-template");
     slot(el, "medicine-name").textContent = medicine.medicine;
-    slot(el, "forms").textContent = "Forms: " + medicine.forms.join(", ");
+    drawForms(el, medicine.medicine, medicine.forms);
     for (const name of ["rank", "reports", "label", "proof-note", "limit-note", "withdrawal-note", "wider-label-note", "warning", "path", "points-line", "ending"])
       slot(el, name).remove();
     for (const name of ["path-head", "proteins", "machines", "no-path"]) part(el, name).remove();
@@ -2358,7 +2380,7 @@ body.registering>:not(.register){display:none!important}
     el.dataset.proteins = symbols.join(",");
 
     slot(el, "medicine-name").textContent = clue.medicine;
-    slot(el, "forms").textContent = "Forms: " + clue.forms.join(", ");
+    drawForms(el, clue.medicine, clue.forms);
     fillStudies(el, clue);  // ticket T4: only a trial card has any
     // Ticket 3.10 (Q15): the count says records. The Report link keeps its name.
     slot(el, "reports").textContent = clue.reports + (clue.reports === 1 ? " record" : " records");
@@ -2660,8 +2682,7 @@ body.registering>:not(.register){display:none!important}
 
     // The page's own order, from the list above the opposite-way box (ticket 2.28).
     const first = aboveAndBox(data.new_clues, data.opposite_way_box, data.new_clues)[0].slice(0, REGISTER_CLUES);
-    reg("clues-count").textContent = "Showing the first " + first.length + " of " + data.new_clues.length
-      + " new clues. Being first on the list does not mean best.";
+    reg("clues-count").textContent = newClueWords(first.length, data.new_clues.length);
     registerRows(byId("register-clues"), first, null, true, true);
     reg("wrong-way").textContent = data.wrong_way_line || "";  // the API's words (ticket 2.18), as the page shows them
     reg("wrong-way").hidden = !data.wrong_way_line;

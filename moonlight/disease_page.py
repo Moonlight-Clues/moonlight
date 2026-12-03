@@ -136,6 +136,10 @@ W106 = "Disease"
 W107 = "medicines approved for it"
 W108 = "medicines in trials for it"
 W109 = "proteins linked to it"
+# Ticket G15: the same three tile words when the count is 1. Unsigned: Kashish signs them on her sheet.
+W107_ONE = "medicine approved for it"
+W108_ONE = "medicine in trials for it"
+W109_ONE = "protein linked to it"
 W111 = "Show more proteins"
 W121 = "approved for a wider group"
 W137 = "{name}: approved medicines and trials"
@@ -508,9 +512,16 @@ def _name(card: dict, diagnostic: bool = True) -> str:
     return f'<h3 data-slot="medicine-name">{name}</h3>'
 
 
+def _only_the_name(card: dict) -> bool:
+    """Ticket G15: the one form is the card's own name (any capitals), so a Forms line says nothing new."""
+    forms = card.get("forms") or []
+    name = card.get("medicine") or card.get("name") or ""
+    return len(forms) == 1 and str(forms[0]).strip().casefold() == str(name).strip().casefold()
+
+
 def _top(card: dict, first_year: str = "", reports: bool = True, forms: bool = True) -> str:
     forms_line = f'<p class="forms" data-slot="forms">Forms: {esc(", ".join(card.get("forms") or []))}</p>' \
-        if forms else ""
+        if forms and not _only_the_name(card) else ""
     count = card.get("reports")
     corner = (f'<span class="reports" data-slot="reports">{esc(count)} {"record" if count == 1 else "records"}</span>'
               if reports else "")
@@ -975,20 +986,21 @@ def _tiles(row: dict, order: str) -> str:
     main = row["approved_main"]
     tiles = []
     if not (main == 0 and (row["approved_red"] or row["approved_no_regulator"])):
-        tiles.append(("approved", num(main), W107))
+        tiles.append(("approved", num(main), W107_ONE if main == 1 else W107))
     if main == 0 and row["approved_wider"]:
         tiles.append(("approved", num(row["approved_wider"]), W121))
-    tiles.append(("trials", num(row["trials_tab"]), W108))
+    tiles.append(("trials", num(row["trials_tab"]), W108_ONE if row["trials_tab"] == 1 else W108))
     out = []
     for tab, number, label in tiles:
         out.append(f'<a class="tile" data-tab-link="{tab}" href="{tab_href(tab, order)}"><span class="num">{number}'
                    f'</span><span class="lab">{label}</span></a>')
+    protein_words = W109_ONE if row["proteins_total"] == 1 else W109
     if row["proteins"]:
         out.append(f'<a class="tile" href="#proteins"><span class="num">{num(row["proteins_total"])}</span>'
-                   f'<span class="lab">{W109}</span></a>')
+                   f'<span class="lab">{protein_words}</span></a>')
     else:
         out.append(f'<div class="tile"><span class="num">{num(row["proteins_total"])}</span>'
-                   f'<span class="lab">{W109}</span></div>')
+                   f'<span class="lab">{protein_words}</span></div>')
     four = " four" if len(out) == 4 else ""
     return f'<div class="tiles{four}" id="tiles">{"".join(out)}</div>'
 
