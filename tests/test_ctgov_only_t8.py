@@ -260,8 +260,8 @@ def test_one_card_has_no_show_all_button(seen):
     one = seen["one"]["open"]
     assert one["errors"] == [] if "errors" in one else seen["one"]["errors"] == []
     assert one["names"] == ["Only drug"]
-    assert "(1 trial)" in one["summary"]
-    assert "(1 trials)" not in one["summary"]
+    assert "(1 medicine, 1 trial)" in one["summary"]  # ticket D2-H: medicines first, trials second
+    assert "1 trials" not in one["summary"]
     assert one["showAll"] is None
     assert one["count"] == "(1)"
     assert one["dashed"] is False
