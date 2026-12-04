@@ -1,6 +1,6 @@
 # OT1: Open Targets 26.12 beside 26.09 (report only)
 
-*Written by Opus 5.5 for OT1, 4 Dec 2026. Base: `main` at `f3e8a8f`. Report only: this PR adds this file and nothing else. Nothing was uploaded, pinned, dispatched or put live. No hand-list entry was retired.*
+*Written by Claude Code for OT1, 4 Dec 2026. Base: `main` at `f3e8a8f`. Report only: this PR adds this file and nothing else. Nothing was uploaded, pinned, dispatched or put live. No hand-list entry was retired.*
 
 **Scratch folder.** Everything was built in a scratch folder outside the repository: two copies of `main` (`git archive`), the 26.12 download, both `pages.sqlite` files and the sitemaps. The only patches (section 0) were made to the scratch copy.
 
