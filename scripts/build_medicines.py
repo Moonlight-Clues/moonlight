@@ -45,6 +45,9 @@ from (the build stops if pages.sqlite names another copy or other hand lists):
                 every action on it, its machine (one mechanism row is one
                 machine). symbol is None when the copy holds no row for it
                 (the copy keeps only the proteins of the top 25s).
+                A form with no name (Open Targets then sends its own id as its
+                name, e.g. CHEMBL3094198) is left off this list (MP2b). It is
+                still one of the medicine's forms for warnings and proteins.
     withdrawn   1 when any form has Open Targets' "Withdrawn" warning (as
                 fetch._was_withdrawn), or withdrawals.json names a form, or
                 discontinued.json does. Marked, never dropped.
@@ -197,6 +200,11 @@ def read_pages(pages: pathlib.Path) -> Tuple[Dict[str, str], Iterable[tuple]]:
 
 # ---------------------------------------------------- medicines from the copy
 
+def has_name(drug_id: str, name: Optional[str]) -> bool:
+    """False for a form Open Targets gives no name: nothing, or its own id as the name."""
+    return bool(name and name.strip() and name.strip().upper() != drug_id.upper())
+
+
 def families_from_copy(copy: ot_copy.Copy) -> Dict[str, dict]:
     """Every medicine family in the copy, folded as fetch._parent_of folds a form."""
     drugs = {i: (name, stage, parent) for i, name, stage, parent in copy.rows(
@@ -228,7 +236,7 @@ def families_from_copy(copy: ot_copy.Copy) -> Dict[str, dict]:
         families[root] = {
             "name": explain._display(name),
             "form_ids": ids,
-            "forms": [explain._display(drugs[i][0]) for i in ids],
+            "forms": [explain._display(drugs[i][0]) for i in ids if has_name(i, drugs[i][0])],
             "best_stage": best,
             "withdrawn": any(i in withdrawn for i in ids),
             "proteins": proteins_of(copy, ids),
@@ -319,7 +327,8 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             name, forms = family["name"], family["forms"]
             if len(names) > 1:
                 problems.append(f"{medicine_id}: its cards carry {len(names)} names: {sorted(names)}")
-            extra = sorted({f for c in cards for f in c.get("forms") or []} - set(forms))
+            card_forms = {f for c in cards for f in c.get("forms") or [] if has_name(f, f)}
+            extra = sorted(card_forms - set(forms))
             if extra:
                 problems.append(f"{medicine_id} ({name}): cards name forms the copy does not fold in: {extra}")
         hand = by_hand.get(medicine_id, [])
