@@ -284,6 +284,10 @@ def build_row(disease_id: str, slug: Optional[str]) -> dict:
     with fetch.page(disease_id) as source:
         if source != fetch.COPY:
             raise BuildError(f"{disease_id} is not in the Open Targets copy")
+    return _row_and_answer(disease_id, slug)[0]
+
+
+def _row_and_answer(disease_id: str, slug: Optional[str]) -> Tuple[dict, dict]:
     answer = api.clues(disease_id)
     facts = facts_of(answer)
     if facts.get("release") != ot_copy.release():
@@ -295,7 +299,20 @@ def build_row(disease_id: str, slug: Optional[str]) -> dict:
     return {"id": disease_id, "slug": slug, "level": level_of(disease_id, counts),
             "name": disease.name, "release": facts["release"],
             "corrections": _CORRECTIONS.get(disease_id, 0), **counts,
-            "proteins_total": total, "facts": facts, "proteins": proteins}
+            "proteins_total": total, "facts": facts, "proteins": proteins}, answer
+
+
+def clue_links_of(answer: dict) -> List[dict]:
+    """Ticket MED3. The link rows a medicine page's New clues tab is drawn from: for each main New
+    clue of this page (the ones its tab counts, clues_main_of), the medicine's id and the proteins
+    of its path with their direction. No points, no name, no explanation. Never put in pages.sqlite
+    (Q1 A): build() writes them to their own file, and only when asked to."""
+    boxed = set(answer.get("opposite_way_box") or [])
+    return [{"id": clue["id"],
+             "proteins": [{"symbol": p.get("symbol"), "direction": p.get("direction"),
+                           "machine": p.get("machine"), "piece_of_machine": p.get("piece_of_machine")}
+                          for p in clue.get("proteins") or []]}
+            for clue in answer.get("new_clues") or [] if clue["id"] not in boxed]
 
 
 # -------------------------------------------------------- the app, offline
@@ -327,14 +344,28 @@ def stop_app() -> None:
         _client = None
 
 
-def _worker_start(copy_path: str) -> None:
+_KEEP_CLUE_LINKS = False  # ticket MED3: set by build(clue_links=...), in this process and in each worker
+CLUE_LINKS_KEY = "clue_links"
+CLUE_LINKS_ENV = "MOONLIGHT_CLUE_LINKS"  # the Dockerfile sets it for the build step only (an ARG)  # rides on the row's JSON from the worker; taken off before the row is stored
+
+
+def _worker_start(copy_path: str, keep_clue_links: bool = False) -> None:
+    global _KEEP_CLUE_LINKS
+    _KEEP_CLUE_LINKS = keep_clue_links
     start_app(pathlib.Path(copy_path))
 
 
 def _worker_row(item: Tuple[str, Optional[str]]) -> Tuple[str, Optional[str], Optional[str]]:
     disease_id, slug = item
     try:
-        row = build_row(disease_id, slug)
+        if _KEEP_CLUE_LINKS:
+            with fetch.page(disease_id) as source:
+                if source != fetch.COPY:
+                    raise BuildError(f"{disease_id} is not in the Open Targets copy")
+            row, answer = _row_and_answer(disease_id, slug)
+            row[CLUE_LINKS_KEY] = clue_links_of(answer)
+        else:
+            row = build_row(disease_id, slug)
         return disease_id, json.dumps(row, ensure_ascii=False, separators=(",", ":")), None
     except Exception as error:  # reported with its id; the build then fails
         return disease_id, None, f"{type(error).__name__}: {error}"
@@ -401,6 +432,21 @@ def write_rows(out: pathlib.Path, rows: Iterable[dict], record: Dict[str, str]) 
     return levels
 
 
+def write_clue_links(path: pathlib.Path, links: Dict[str, list], record: Dict[str, str]) -> None:
+    """One JSON line per disease that has a link row, sorted by id, after one line that says which
+    copy and hand lists they came from (the medicine build checks it against pages.sqlite)."""
+    path = pathlib.Path(path)
+    temporary = path.with_name(path.name + ".part")
+    with open(temporary, "w", encoding="utf-8") as handle:
+        head = {key: record.get(key, "") for key in ("release", "copy_sha256", "hand_lists_sha256", "built")}
+        handle.write(json.dumps({"record": head}, separators=(",", ":")) + "\n")
+        for disease_id in sorted(links):
+            if links[disease_id]:
+                handle.write(json.dumps({"disease_id": disease_id, "clues": links[disease_id]},
+                                        ensure_ascii=False, separators=(",", ":")) + "\n")
+    os.replace(temporary, path)
+
+
 def build_record(copy_path: pathlib.Path) -> Dict[str, str]:
     copy = ot_copy.Copy(copy_path)
     meta = dict(copy.rows("select key, value from meta"))
@@ -416,8 +462,14 @@ def build_record(copy_path: pathlib.Path) -> Dict[str, str]:
 
 
 def build(copy_path: pathlib.Path, out: pathlib.Path, wanted: Sequence[Tuple[str, Optional[str]]],
-          workers: int = 1, log: Callable[[str], None] = print) -> Dict[str, int]:
-    """Every wanted page, then the file. Any failed page: nothing is written."""
+          workers: int = 1, log: Callable[[str], None] = print,
+          clue_links: Optional[pathlib.Path] = None) -> Dict[str, int]:
+    """Every wanted page, then the file. Any failed page: nothing is written.
+    Ticket MED3: clue_links names a second file (never pages.sqlite) that gets each page's
+    New clue link rows (clue_links_of), one JSON line per disease, for the medicine pages' build."""
+    global _KEEP_CLUE_LINKS
+    _KEEP_CLUE_LINKS = clue_links is not None
+    links: Dict[str, list] = {}
     copy_path = pathlib.Path(copy_path)
     started = time.monotonic()
     rows: Dict[str, str] = {}
@@ -428,6 +480,10 @@ def build(copy_path: pathlib.Path, out: pathlib.Path, wanted: Sequence[Tuple[str
         if error:
             failed[disease_id] = error
         else:
+            if clue_links is not None:
+                row = json.loads(text)
+                links[disease_id] = row.pop(CLUE_LINKS_KEY)
+                text = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
             rows[disease_id] = text
         done = len(rows) + len(failed)
         if done % 1000 == 0:
@@ -448,7 +504,8 @@ def build(copy_path: pathlib.Path, out: pathlib.Path, wanted: Sequence[Tuple[str
         finally:
             stop_app()
         context = multiprocessing.get_context("spawn")
-        with context.Pool(workers, initializer=_worker_start, initargs=(str(copy_path),)) as pool:
+        with context.Pool(workers, initializer=_worker_start,
+                          initargs=(str(copy_path), clue_links is not None)) as pool:
             for result in pool.imap_unordered(_worker_row, wanted, chunksize=8):
                 take(result)
     if failed:
@@ -456,6 +513,8 @@ def build(copy_path: pathlib.Path, out: pathlib.Path, wanted: Sequence[Tuple[str
             log(f"FAILED {disease_id}: {error}")
         raise BuildError(f"{len(failed)} pages failed; nothing was written")
     levels = write_rows(out, (json.loads(rows[i]) for i, _ in wanted), record)
+    if clue_links is not None:
+        write_clue_links(clue_links, links, record)
     log(f"rows {sum(levels.values())}: listed {levels[LISTED]}, kept but unlisted {levels[UNLISTED]}; "
         f"measurements have no row; {time.monotonic() - started:.0f} s")
     return levels
@@ -717,6 +776,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     b.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
     b.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     b.add_argument("--only", nargs="*", help="build only these ids (a trial run)")
+    b.add_argument("--clue-links", type=pathlib.Path,
+                   default=pathlib.Path(os.environ[CLUE_LINKS_ENV]) if os.environ.get(CLUE_LINKS_ENV) else None,
+                   help="ticket MED3: also write each page's New clue link rows to this file (never "
+                        f"pages.sqlite). The Dockerfile names the file with {CLUE_LINKS_ENV}.")
     p = sub.add_parser("proof")
     p.add_argument("--copy", type=pathlib.Path, default=ot_copy.DEFAULT_FILE)
     p.add_argument("--record", type=pathlib.Path, help="save the live answers asked, gzipped JSON")
@@ -731,7 +794,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.only:
             wanted = [item for item in wanted if item[0] in set(args.only)]
         started = time.monotonic()
-        build(args.copy, args.out, wanted, workers=args.workers)
+        build(args.copy, args.out, wanted, workers=args.workers, clue_links=args.clue_links)
         print(json.dumps(summary(args.out), indent=1))
         print(f"time {time.monotonic() - started:.0f} s, peak memory of one process {_peak_mb():.0f} MB, "
               f"file {args.out.stat().st_size / 1e6:.1f} MB")
