@@ -1548,14 +1548,19 @@ def fetch_listed_medicines(disease: Disease) -> List[OnList]:
 
 def _add_hand_parents(families: Dict[str, dict]) -> None:
     """MAIN 8 (FOLD1). A family the hand list joined (salt_parents.json) whose
-    parent has no row of its own on the disease's list: the parent is read by
-    id (fetch_drug_facts: the copy on a copy page, as ticket G17), and its own
-    record goes first among the family's forms. It has no stage for this
-    disease (it has no row), but its own stage for any disease and its
-    withdrawals are known, so the family can be told whole (ticket 2.24).
-    One the database does not know is left out, as before: nothing is guessed.
-    Families with every member on the list are not touched, and nothing is
-    asked when there is none."""
+    parent has no row of its own on the disease's list: on a copy page the
+    parent is read from Moonlight's copy by id (fetch_drug_facts, as ticket
+    G17), and its own record goes first among the family's forms. It has no
+    stage for this disease (it has no row), but its own stage for any disease
+    and its withdrawals are known, so the family can be told whole (ticket
+    2.24). One the copy does not hold is left out: nothing is guessed.
+
+    Only on a copy page: reading the copy asks Open Targets nothing. A live
+    page (a disease the copy does not hold) asks no new question and the
+    family is as before FOLD1. Families with every member on the list are not
+    touched."""
+    if _page_source.get() != COPY or ot_copy.current() is None:
+        return
     missing = {
         family_id: family for family_id, family in families.items()
         if family["hand_parent"] and family_id not in {record.id for record in family["records"]}

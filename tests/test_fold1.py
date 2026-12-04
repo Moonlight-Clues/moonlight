@@ -307,35 +307,66 @@ def _list_answer(rows):
     return {"data": {"disease": {"drugAndClinicalCandidates": {"count": len(rows), "rows": rows}}}}
 
 
-def _drug_answer(body):
-    """A Drugs question (ticket G17's shape): Nandrolone, approved, never withdrawn."""
-    data = {}
-    for key, drug_id in body["variables"].items():
-        if drug_id == "CHEMBL757":
-            data[key] = {"id": "CHEMBL757", "name": "NANDROLONE", "maximumClinicalStage": "APPROVAL",
-                         "drugWarnings": [], "parentMolecule": None, "childMolecules": []}
-        else:
-            data[key] = None
-    return {"data": data}
+class _FakeCopy:
+    """Stands in for ot_copy.current(): the list answer and drugs by id."""
+
+    def __init__(self, rows, drugs):
+        self._rows, self._drugs = rows, drugs
+
+    def disease_drugs(self, disease_id):
+        return _list_answer(self._rows)["data"]
+
+    def drug(self, drug_id):
+        return self._drugs.get(drug_id)
 
 
-def test_a_hand_parent_with_no_row_on_the_list_is_read_by_id_so_the_family_is_seen_whole():
-    """Nandrolone Decanoate (phase 3, no OT parent) on sarcopenia's list; nandrolone has no row.
-    Its own record is read by id: the family is approved for something and in trials here."""
+NANDROLONE = {"id": "CHEMBL757", "name": "NANDROLONE", "maximumClinicalStage": "APPROVAL",
+              "drugWarnings": [], "parentMolecule": None, "childMolecules": []}
+
+
+def _nandrolone_decanoate_rows():
     rows = [_row("CHEMBL1200946", "NANDROLONE DECANOATE", stage="PHASE_3")]
     rows[0]["drug"]["maximumClinicalStage"] = "PHASE_3"
+    return rows
+
+
+def test_on_a_copy_page_a_hand_parent_with_no_row_is_read_by_id_so_the_family_is_seen_whole():
+    """Nandrolone Decanoate (phase 3, no OT parent) on sarcopenia's list; nandrolone has no row.
+    Its own record is read from the copy by id: the family is approved for something and in
+    trials here. The copy is read, nothing is asked of Open Targets."""
     salts = hand({"CHEMBL1200946": ("CHEMBL757", "Nandrolone")})
-
-    def answer(body):
-        return _list_answer(rows) if "diseaseId" in body["variables"] else _drug_answer(body)
-
-    with patch.object(fetch, "_post_json", side_effect=answer), \
-            patch.object(fetch, "_salt_parents", return_value=salts):
-        [entry] = fetch.fetch_listed_medicines(DISEASE)
+    fake = _FakeCopy(_nandrolone_decanoate_rows(), {"CHEMBL757": NANDROLONE})
+    token = fetch._page_source.set(fetch.COPY)
+    try:
+        with patch.object(fetch.ot_copy, "current", return_value=fake), \
+                patch.object(fetch, "_post_json", side_effect=AssertionError("asked live")), \
+                patch.object(fetch, "_salt_parents", return_value=salts):
+            [entry] = fetch.fetch_listed_medicines(DISEASE)
+    finally:
+        fetch._page_source.reset(token)
     assert [form.id for form in entry.medicine.forms] == ["CHEMBL757", "CHEMBL1200946"]
     assert entry.medicine.forms[0].disease_stage is None  # no row of its own for this disease
     assert entry.all_seen is True
     assert entry.medicine.best_stage == "APPROVAL" and entry.medicine.disease_stage == "PHASE_3"
+
+
+def test_on_a_live_page_nothing_new_is_asked_and_the_family_is_as_before():
+    """A live page (a disease the copy does not hold) asks no new question:
+    the parent stays unread and the family is not told whole, as before FOLD1."""
+    rows = _nandrolone_decanoate_rows()
+    salts = hand({"CHEMBL1200946": ("CHEMBL757", "Nandrolone")})
+    asked = []
+
+    def answer(body):
+        asked.append(body["variables"])
+        return _list_answer(rows)
+
+    with patch.object(fetch, "_post_json", side_effect=answer), \
+            patch.object(fetch, "_salt_parents", return_value=salts):
+        [entry] = fetch.fetch_listed_medicines(DISEASE)
+    assert asked == [{"diseaseId": "MONDO_1"}]
+    assert [form.id for form in entry.medicine.forms] == ["CHEMBL1200946"]
+    assert entry.all_seen is False
 
 
 def test_with_no_hand_parent_missing_nothing_is_asked_by_id():
