@@ -1,0 +1,48 @@
+"""Ticket MED3. Write tests/med3/disease_pages_before.json: every proof disease
+page as main drew it BEFORE MED3 (commit 3ed7a92), one SHA-256 per address.
+
+Run once, in a checkout of that commit with this folder copied in:
+
+    python -m pytest tests/med3/make_before.py -q -p no:cacheprovider
+
+test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
+today's code draws the same bytes. Only the build line in the footer is fixed
+to one value on both sides (it changes with every commit).
+"""
+
+import datetime
+import json
+import pathlib
+import sys
+
+import pytest
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import helper as med3_site  # noqa: E402  (tests/med3/helper.py)
+
+from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
+
+pytestmark = med3_site.MARKS
+TODAY = datetime.date(2026, 12, 3)
+
+
+def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch):
+    cut, pages = med3_site.build_pages(tmp_path)
+    monkeypatch.setenv(ot_copy.FILE_ENV, str(cut))
+    ot_copy.forget()
+    monkeypatch.setattr(fetch, "_send", med3_site.P4.refuse_http)
+    monkeypatch.setattr(api, "_pages", disease_page.Pages.open(pages))
+    monkeypatch.setattr(api, "_trials", trials.Trials.open())
+    monkeypatch.setattr(api, "_today", lambda: TODAY)
+    monkeypatch.setattr(version, "FINGERPRINT", med3_site.FIXED_FINGERPRINT)
+    site = TestClient(api.app, follow_redirects=False)
+    found = {}
+    for _disease_id, slug in med3_site.proof_slugs():
+        for view in med3_site.VIEWS:
+            answer = site.get(f"/disease/{slug}{view}")
+            assert answer.status_code == 200
+            found[f"/disease/{slug}{view}"] = med3_site.sha(answer.text)
+    med3_site.BEFORE.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    ot_copy.forget()
+    api.forget_answers()

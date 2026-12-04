@@ -9,6 +9,9 @@
 !scripts/build_pages.py
 !scripts/build_sitemap.py
 !scripts/build_disease_index.py
+# Ticket MED3: the medicine pages' build step, and the slug rule it imports.
+!scripts/build_medicines.py
+!scripts/build_addresses.py
 # Ticket CL2. The fingerprint (moonlight/version.py) reads these two as well.
 !Dockerfile
 !.dockerignore

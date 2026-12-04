@@ -20,6 +20,7 @@ read by disease_page), plus the .ix- rules below, which are DW3's.
 """
 
 import collections
+import dataclasses
 import json
 import os
 import pathlib
@@ -132,6 +133,46 @@ IX_CSS = """
 """
 
 
+@dataclasses.dataclass(frozen=True)
+class Kind:
+    """Ticket MED3. What one list is a list of. /diseases was the only list; /medicines is drawn
+    by the same code with its own words and addresses (moonlight/medicine_page.py holds them).
+    The defaults are the disease list's own, so /diseases is drawn exactly as before."""
+    base: str = "/diseases"          # the landing page; letters and the search hang under it
+    item: str = "/disease/"          # a row links to this plus its slug
+    glyph: str = DISEASE_GLYPH
+    crumb: str = W104
+    h1: str = X1
+    definition: str = X2             # "" leaves the line out
+    scope: str = X4
+    scope_more: str = X5             # "" leaves it out
+    pick: str = X6
+    search_link: str = X7
+    search_link_href: str = "/"
+    letter_h1: str = X8
+    count_many: str = X9_MANY
+    count_one: str = X9_ONE
+    count_digits: str = X9_DIGITS
+    count_digits_one: str = X9_DIGITS_ONE
+    landing_title: str = X15
+    landing_description: Optional[str] = X16
+    letter_title: str = X17
+    letter_title_digits: str = X17_DIGITS
+    letter_description: Optional[str] = X18     # None: the letter pages get no description
+    letter_description_one: str = X18_ONE
+    letter_description_digits: str = X18_DIGITS
+    letter_description_digits_one: str = X18_DIGITS_ONE
+    search_label: str = S_LABEL
+    search_h1: str = S_H1
+    search_found: str = S_FOUND
+    search_none: str = S_NONE
+    search_back: str = S_BACK
+    search_title: str = S_TITLE
+
+
+DISEASES = Kind()
+
+
 class IndexBuildError(RuntimeError):
     """Something the index build must not guess about. Nothing is written."""
 
@@ -164,8 +205,8 @@ def shown_key(key: str) -> str:
     return "0–9" if key == DIGITS else key
 
 
-def letter_path(key: str) -> str:
-    return "/diseases/" + key.lower()
+def letter_path(key: str, kind: "Kind" = None) -> str:
+    return (kind.base if kind is not None else "/diseases") + "/" + key.lower()
 
 
 def two_letter_key(name: str) -> str:
@@ -299,68 +340,73 @@ def _crumbs(*tail: Tuple[str, Optional[str]]) -> str:
     return f'<nav aria-label="{W207}"><ol class="crumbs">{"".join(items)}</ol></nav>'
 
 
-def _kind() -> str:
-    return f'<p class="kind">{DISEASE_GLYPH}<span>{W104}</span></p>'
+def _kind(kind: Kind = DISEASES) -> str:
+    return f'<p class="kind">{kind.glyph}<span>{kind.crumb}</span></p>'
 
 
-def search_form(value: str = "") -> str:
+def search_form(value: str = "", kind: Kind = DISEASES) -> str:
     """A plain form: it works with scripts off."""
     filled = f' value="{esc(value)}"' if value else ""
-    return (f'<form class="ix-form" method="get" action="/diseases/search" role="search">'
-            f'<label for="ix-q" class="fine muted">{S_LABEL}</label>'
+    return (f'<form class="ix-form" method="get" action="{kind.base}/search" role="search">'
+            f'<label for="ix-q" class="fine muted">{kind.search_label}</label>'
             f'<div class="search-box">{SEARCH_GLYPH}'
             f'<input id="ix-q" name="q" type="search" maxlength="{QUERY_LONGEST}"{filled}>'
             f'<button class="btn" type="submit">{S_BUTTON}</button></div></form>')
 
 
-def grid(index: Index, current: Optional[str] = None) -> str:
+def grid(index: Index, current: Optional[str] = None, kind: Kind = DISEASES) -> str:
     cells = []
     for key in index.keys:
         now = ' aria-current="page"' if key == current else ""
-        cells.append(f'<li><a href="{letter_path(key)}"{now}><b>{shown_key(key)}</b>'
+        cells.append(f'<li><a href="{letter_path(key, kind)}"{now}><b>{shown_key(key)}</b>'
                      f'<small>{num(len(index.groups[key]))}</small></a></li>')
     return f'<nav aria-label="Letters"><ol class="ix-grid">{"".join(cells)}</ol></nav>'
 
 
-def _rows(rows: Sequence[dict], plain: bool = False) -> str:
-    items = "".join(f'<li><a href="/disease/{esc(r["slug"])}">{esc(r["name"])}</a></li>' for r in rows)
+def _rows(rows: Sequence[dict], plain: bool = False, kind: Kind = DISEASES) -> str:
+    items = "".join(f'<li><a href="{kind.item}{esc(r["slug"])}">{esc(r["name"])}</a></li>' for r in rows)
     return f'<ul class="ix-list{" plain" if plain else ""}">{items}</ul>'
 
 
-def landing_title_and_description(index: Index) -> Tuple[str, str]:
-    return f"{X15} | {BRAND}", X16.format(n=num(len(index)))
+def landing_title_and_description(index: Index, kind: Kind = DISEASES) -> Tuple[str, Optional[str]]:
+    description = kind.landing_description.format(n=num(len(index))) if kind.landing_description else None
+    return f"{kind.landing_title} | {BRAND}", description
 
 
-def landing(index: Index, fingerprint: str = "", paper_url: str = "") -> str:
+def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind = DISEASES) -> str:
     """/diseases: the letter grid (DW3 section 3 A)."""
+    definition = f'<p class="ix-def">{esc(kind.definition)}</p>' if kind.definition else ""
+    more = f" {kind.scope_more}" if kind.scope_more else ""
     main = (f'<section class="results"><div id="found">'
-            f'{_crumbs((X1, None))}{_kind()}<h1>{X1}</h1>'
-            f'{search_form()}'
-            f'<p class="ix-def">{esc(X2)}</p>'
-            f'<p class="ix-scope">{X4.format(n=num(len(index)))} {X5}</p>'
-            f'<p class="ix-label" id="pick">{X6}</p><div id="list" tabindex="-1">{grid(index)}</div>'
-            f'<p class="ix-search"><a href="/">{X7}</a></p>'
+            f'{_crumbs((kind.h1, None))}{_kind(kind)}<h1>{kind.h1}</h1>'
+            f'{search_form(kind=kind)}'
+            f'{definition}'
+            f'<p class="ix-scope">{kind.scope.format(n=num(len(index)))}{more}</p>'
+            f'<p class="ix-label" id="pick">{kind.pick}</p><div id="list" tabindex="-1">{grid(index, kind=kind)}</div>'
+            f'<p class="ix-search"><a href="{kind.search_link_href}">{kind.search_link}</a></p>'
             f'</div></section>')
-    title, description = landing_title_and_description(index)
-    return _page(title, description, f"{SITE}/diseases", "index", main, fingerprint, paper_url, index.release)
+    title, description = landing_title_and_description(index, kind)
+    return _page(title, description, f"{SITE}{kind.base}", "index", main, fingerprint, paper_url, index.release)
 
 
-def letter_title_and_description(index: Index, key: str) -> Tuple[str, str]:
+def letter_title_and_description(index: Index, key: str, kind: Kind = DISEASES) -> Tuple[str, Optional[str]]:
     rows = index.groups[key]
     first, last = rows[0]["name"], rows[-1]["name"]
     if key == DIGITS:
-        title = X17_DIGITS
-        words = (X18_DIGITS_ONE if len(rows) == 1 else X18_DIGITS).format(n=num(len(rows)), first=first, last=last)
+        title = kind.letter_title_digits
+        words = (kind.letter_description_digits_one if len(rows) == 1 else kind.letter_description_digits)
     else:
-        title = X17.format(letter=key)
-        words = (X18_ONE if len(rows) == 1 else X18).format(n=num(len(rows)), letter=key, first=first, last=last)
-    return f"{title} | {BRAND}", words
+        title = kind.letter_title.format(letter=key)
+        words = (kind.letter_description_one if len(rows) == 1 else kind.letter_description)
+    if kind.letter_description is None:
+        return f"{title} | {BRAND}", None
+    return f"{title} | {BRAND}", words.format(n=num(len(rows)), letter=key, first=first, last=last)
 
 
-def _count_line(key: str, n: int) -> str:
+def _count_line(key: str, n: int, kind: Kind = DISEASES) -> str:
     if key == DIGITS:
-        return X9_DIGITS_ONE if n == 1 else X9_DIGITS.format(n=num(n))
-    return X9_ONE.format(letter=key) if n == 1 else X9_MANY.format(n=num(n), letter=key)
+        return kind.count_digits_one if n == 1 else kind.count_digits.format(n=num(n))
+    return kind.count_one.format(letter=key) if n == 1 else kind.count_many.format(n=num(n), letter=key)
 
 
 def split(rows: Sequence[dict]) -> "collections.OrderedDict[str, List[dict]]":
@@ -370,12 +416,13 @@ def split(rows: Sequence[dict]) -> "collections.OrderedDict[str, List[dict]]":
     return parts
 
 
-def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = "") -> str:
+def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = "",
+                kind: Kind = DISEASES) -> str:
     """/diseases/<letter> (DW3 section 3 A)."""
     rows = index.groups[key]
-    h1 = X8.format(letter=shown_key(key))
-    body = (f'{_crumbs((W104, "/diseases"), (h1, None))}{_kind()}<h1 id="top">{esc(h1)}</h1>'
-            f'{search_form()}<p class="ix-scope">{_count_line(key, len(rows))}</p>')
+    h1 = kind.letter_h1.format(letter=shown_key(key))
+    body = (f'{_crumbs((kind.crumb, kind.base), (h1, None))}{_kind(kind)}<h1 id="top">{esc(h1)}</h1>'
+            f'{search_form(kind=kind)}<p class="ix-scope">{_count_line(key, len(rows), kind)}</p>')
     if len(rows) > SPLIT_OVER:
         parts = split(rows)
         chips = "".join(f'<li><a href="#{_section_id(k)}">{esc(k)}<small>{num(len(v))}</small></a></li>'
@@ -384,29 +431,32 @@ def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = 
         body += '<div id="list" tabindex="-1">'
         for k, v in parts.items():
             body += (f'<section class="ix-sec" id="{_section_id(k)}"><div class="ix-head"><h2>{esc(k)}'
-                     f'<span>{num(len(v))}</span></h2><a href="#top">↑ {X11}</a></div>{_rows(v)}</section>')
+                     f'<span>{num(len(v))}</span></h2><a href="#top">↑ {X11}</a></div>{_rows(v, kind=kind)}</section>')
     else:
-        body += '<div id="list" tabindex="-1">' + _rows(rows, plain=True)
+        body += '<div id="list" tabindex="-1">' + _rows(rows, plain=True, kind=kind)
     body += "</div>"
     at = index.keys.index(key)
-    before = (f'<a href="{letter_path(index.keys[at - 1])}">← {shown_key(index.keys[at - 1])}</a>'
+    before = (f'<a href="{letter_path(index.keys[at - 1], kind)}">← {shown_key(index.keys[at - 1])}</a>'
               if at else "<span></span>")
-    after = (f'<a href="{letter_path(index.keys[at + 1])}">{shown_key(index.keys[at + 1])} →</a>'
+    after = (f'<a href="{letter_path(index.keys[at + 1], kind)}">{shown_key(index.keys[at + 1])} →</a>'
              if at + 1 < len(index.keys) else "<span></span>")
-    body += f'<div class="ix-step">{before}{after}</div><p class="ix-label">{X12}</p>{grid(index, current=key)}'
+    body += (f'<div class="ix-step">{before}{after}</div><p class="ix-label">{X12}</p>'
+             f'{grid(index, current=key, kind=kind)}')
     main = f'<section class="results"><div id="found">{body}</div></section>'
-    title, description = letter_title_and_description(index, key)
-    return _page(title, description, f"{SITE}{letter_path(key)}", "index", main, fingerprint, paper_url,
+    title, description = letter_title_and_description(index, key, kind)
+    return _page(title, description, f"{SITE}{letter_path(key, kind)}", "index", main, fingerprint, paper_url,
                  index.release)
 
 
-def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str = "") -> str:
+def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str = "",
+                kind: Kind = DISEASES) -> str:
     """/diseases/search?q=...: noindex, never in the sitemap."""
     query = (query or "").strip()[:QUERY_LONGEST]
     found = index.search(query)
-    body = f'{_crumbs((W104, "/diseases"), (S_H1, None))}{_kind()}<h1>{S_H1}</h1>{search_form(query)}'
+    body = (f'{_crumbs((kind.crumb, kind.base), (kind.search_h1, None))}{_kind(kind)}<h1>{kind.search_h1}</h1>'
+            f'{search_form(query, kind)}')
     if query:
-        body += f'<h2 class="ix-label">{esc(S_FOUND.format(q=query))}</h2>'
+        body += f'<h2 class="ix-label">{esc(kind.search_found.format(q=query))}</h2>'
     if found:
         count = S_COUNT_ONE if len(found) == 1 else S_COUNT_MANY.format(n=num(len(found)))
         if len(found) >= MOST_RESULTS:
@@ -414,17 +464,18 @@ def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str 
         items = []
         for row, via in found:
             also = f'<span class="ix-also">{esc(S_ALSO.format(name=via))}</span>' if via else ""
-            items.append(f'<li><a class="ix-hit" href="/disease/{esc(row["slug"])}"><span>{esc(row["name"])}</span>'
+            items.append(f'<li><a class="ix-hit" href="{kind.item}{esc(row["slug"])}"><span>{esc(row["name"])}</span>'
                          f'{also}</a></li>')
         body += (f'<p class="ix-scope" role="status">{count}</p>'
                  f'<div id="list" tabindex="-1"><ul class="ix-list plain">{"".join(items)}</ul></div>')
     elif query:
-        body += f'<p class="ix-none" role="status">{S_NONE}</p><div id="list" tabindex="-1"></div>'
+        body += f'<p class="ix-none" role="status">{kind.search_none}</p><div id="list" tabindex="-1"></div>'
     else:
         body += '<div id="list" tabindex="-1"></div>'
-    body += f'<p class="ix-search"><a href="/diseases">{S_BACK}</a></p>'
+    body += f'<p class="ix-search"><a href="{kind.base}">{kind.search_back}</a></p>'
     main = f'<section class="results"><div id="found">{body}</div></section>'
-    return _page(f"{S_TITLE} | {BRAND}", None, None, "noindex", main, fingerprint, paper_url, index.release)
+    return _page(f"{kind.search_title} | {BRAND}", None, None, "noindex", main, fingerprint, paper_url,
+                 index.release)
 
 
 # ------------------------------------------------------------------ the build

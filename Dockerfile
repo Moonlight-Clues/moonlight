@@ -38,7 +38,17 @@ RUN python -m moonlight.ot_fetch
 # fails the build, so the live site stays as it is.
 COPY web/ web/
 COPY scripts/build_pages.py scripts/build_pages.py
+# Ticket MED3. MOONLIGHT_CLUE_LINKS is set for the build steps only (an ARG is
+# not in the running image). With it, the pages build also writes each page's
+# New clue link rows to that file, never into pages.sqlite.
+ARG MOONLIGHT_CLUE_LINKS=/tmp/clue_links.jsonl
 RUN python scripts/build_pages.py build --out moonlight/pages.sqlite
+# Ticket MED3. The medicine pages' file, read backwards from the disease pages
+# just built and from that clue file. Served only when MEDICINE_PAGES_ENABLED
+# is on.
+COPY scripts/build_addresses.py scripts/build_addresses.py
+COPY scripts/build_medicines.py scripts/build_medicines.py
+RUN python scripts/build_medicines.py build --out moonlight/medicines.sqlite --clue-links "$MOONLIGHT_CLUE_LINKS"
 
 # Ticket G10. The sitemap files, written from the pages.sqlite just built, so
 # they ship in the image (moonlight/sitemap). The sitemap stays OFF until
