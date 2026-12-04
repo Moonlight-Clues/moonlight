@@ -149,7 +149,8 @@ def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
 
 def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_script(site):
     now = site["html"]["/corrections"]
-    now = re.sub(r'<style id="night".*?</style>\n<script>.*?</script>\n', "", now, flags=re.S)
+    # CL6: the night rules are index.html's own block (with its markers); _strip_new_parts removes it.
+    now = re.sub(r'<script>\n\(function\(\)\{var d=document.*?</script>\n', "", now, flags=re.S)
     now = _strip_new_parts(now)
     assert now == (FIX / "corrections_before.html").read_text(encoding="utf-8")
 

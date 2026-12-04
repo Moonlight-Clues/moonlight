@@ -35,7 +35,7 @@
     }
    ],
    "reports": 9,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B06AC06"
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B06AC06"
   },
   {
    "id": "CHEMBL2108350",
@@ -53,7 +53,7 @@
     }
    ],
    "reports": 34,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B06AC04"
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B06AC04"
   },
   {
    "id": "CHEMBL4650235",
@@ -81,7 +81,7 @@
     }
    ],
    "reports": 16,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B06AC03"
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B06AC03"
   },
   {
    "id": "CHEMBL4297549",
@@ -120,7 +120,7 @@
     }
    ],
    "reports": 24,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B06AC01"
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B06AC01"
   },
   {
    "id": "CHEMBL2028850",
@@ -139,7 +139,7 @@
     }
    ],
    "reports": 27,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B06AC02"
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B06AC02"
   },
   {
    "id": "CHEMBL3545189",
@@ -157,7 +157,7 @@
     }
    ],
    "reports": 12,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B06AC05"
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B06AC05"
   },
   {
    "id": "CHEMBL5095248",
@@ -167,7 +167,7 @@
    ],
    "proteins": [],
    "reports": 9,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B06AC08"
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B06AC08"
   },
   {
    "id": "CHEMBL2079587",
@@ -263,7 +263,7 @@
     }
    ],
    "reports": 19,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B01AD01",
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B01AD01",
    "trial_phase": null,
    "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
   },
@@ -288,7 +288,7 @@
     }
    ],
    "reports": 18,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B01AX01",
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B01AX01",
    "trial_phase": null,
    "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
   },
@@ -338,7 +338,7 @@
     }
    ],
    "reports": 2,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=B01AD03",
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=B01AD03",
    "trial_phase": null,
    "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
   },
@@ -1030,7 +1030,7 @@
     }
    ],
    "reports": 17,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=S01LA07",
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=S01LA07",
    "trial_phase": null,
    "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
   },
@@ -1053,7 +1053,7 @@
     }
    ],
    "reports": 10,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=D03AX16",
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=D03AX16",
    "trial_phase": null,
    "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
   },
@@ -1321,7 +1321,7 @@
     }
    ],
    "reports": 83,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=L01EB08",
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EB08",
    "trial_phase": null,
    "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
   },
@@ -1589,7 +1589,7 @@
     }
    ],
    "reports": 10,
-   "source": "https://www.whocc.no/atc_ddd_index/?code=L01EB05",
+   "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EB05",
    "trial_phase": null,
    "ending": "But there is a catch. Nobody knows from our information if the disease needs this protein turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
   },

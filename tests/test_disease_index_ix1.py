@@ -70,7 +70,7 @@ def _pages(path, rows):
     lite.execute("insert into build values ('release', '26.09')")
     for disease_id, slug, level, name, also in rows:
         facts = json.dumps({"about_disease": {"also_called": also}})
-        lite.execute("insert into page values (?,?,?,?,'26.09',0,0,0,0,0,0,0,0,0,0,0,0,?,'[]')",
+        lite.execute("insert into page values (?,?,?,?,'26.09',0,0,0,0,0,0,0,0,0,0,0,?,'[]')",
                      (disease_id, slug, level, name, facts))
     lite.commit()
     lite.close()
