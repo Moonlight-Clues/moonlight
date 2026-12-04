@@ -34,6 +34,7 @@ and fills New clues.
 Nothing here asks Open Targets, Gemini or anyone else.
 """
 
+import contextvars
 import functools
 import html
 import json
@@ -561,13 +562,59 @@ def _first_year_line(card: dict) -> str:
     return f'<p class="first-year" data-slot="first-year">{esc(before)}{part}{esc(after)}</p>'
 
 
+# Ticket MED3. The medicine id -> /medicine/<slug> links of the page being drawn. None (always, unless
+# MEDICINE_PAGES_ENABLED is on) draws every name as plain text, byte for byte as before.
+_MEDICINE_LINKS: "contextvars.ContextVar[Optional[Dict[str, str]]]" = contextvars.ContextVar(
+    "medicine_links", default=None)
+LINK_CSS = ('.card h3[data-slot="medicine-name"] a{color:inherit;text-decoration:underline;'
+            "text-decoration-color:var(--line);text-underline-offset:4px}"
+            '.card h3[data-slot="medicine-name"] a:hover{text-decoration-color:currentColor}')
+_LINK_SCRIPT = r"""<script>
+/* Ticket MED3. The page script redraws cards from data and writes each medicine's name as plain text.
+   This puts the link back, and links the New clues' names: only names /api/medicine-links gives. */
+(function(){
+"use strict";
+var id=document.body.getAttribute("data-drawn-id"),names=null,asked=false;
+if(!id||!window.MutationObserver||!window.fetch)return;
+function link(){
+  if(!names)return;
+  var heads=document.querySelectorAll('h3[data-slot="medicine-name"]');
+  for(var i=0;i<heads.length;i++){var h=heads[i];
+    if(h.querySelector("a"))continue;
+    var first=h.firstChild;
+    if(!first||first.nodeType!==3)continue;
+    var slug=Object.prototype.hasOwnProperty.call(names,first.nodeValue)?names[first.nodeValue]:null;
+    if(!slug)continue;
+    var a=document.createElement("a");a.href="/medicine/"+encodeURIComponent(slug);a.textContent=first.nodeValue;
+    h.replaceChild(a,first)}
+}
+function ask(){
+  if(asked){link();return}
+  asked=true;
+  fetch("/api/medicine-links?disease_id="+encodeURIComponent(id)).then(function(r){return r.ok?r.json():null})
+   .then(function(d){if(d&&d.names){names=d.names;link()}}).catch(function(){});
+}
+var found=document.getElementById("found");
+if(found)new MutationObserver(ask).observe(found,{childList:true,subtree:true});
+})();
+</script>
+"""
+
+
+def link_script() -> str:
+    return _LINK_SCRIPT
+
+
 def _name(card: dict, diagnostic: bool = True) -> str:
-    name = esc(card.get("medicine") or card.get("name"))
+    name = shown = esc(card.get("medicine") or card.get("name"))
+    slug = (_MEDICINE_LINKS.get() or {}).get(card.get("id"))
+    if slug:  # ticket MED3: only with MEDICINE_PAGES_ENABLED on, and only when that page exists
+        shown = f'<a href="/medicine/{esc(slug)}">{name}</a>'
     tag = card.get("diagnostic_tag") if diagnostic else None
     if tag:
         return (f'<h3 data-slot="medicine-name" data-diagnostic="{esc(tag)}" '
-                f'aria-label="{name}, {esc(str(tag).lower())}">{name}</h3>')
-    return f'<h3 data-slot="medicine-name">{name}</h3>'
+                f'aria-label="{name}, {esc(str(tag).lower())}">{shown}</h3>')
+    return f'<h3 data-slot="medicine-name">{shown}</h3>'
 
 
 def _only_the_name(card: dict) -> bool:
@@ -1135,10 +1182,23 @@ def _clue_parts() -> str:
 
 
 def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruiting: Optional[dict] = None,
-           fingerprint: str = "", paper_url: str = "", with_structured_data: bool = False) -> str:
+           fingerprint: str = "", paper_url: str = "", with_structured_data: bool = False,
+           medicine_links: Optional[Dict[str, str]] = None) -> str:
     """The whole page for one pages.sqlite row. Ticket G13: with_structured_data
     (default off) adds the JSON-LD block to the head of a listed page; off, the
-    page is byte for byte what it was."""
+    page is byte for byte what it was. Ticket MED3: medicine_links (medicine id ->
+    slug; None unless MEDICINE_PAGES_ENABLED is on) makes those medicines' names
+    links; None, the page is byte for byte what it was."""
+    token = _MEDICINE_LINKS.set(medicine_links)
+    try:
+        return _render(row, record, tab, order, recruiting, fingerprint, paper_url, with_structured_data,
+                       medicine_links is not None)
+    finally:
+        _MEDICINE_LINKS.reset(token)
+
+
+def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[dict], fingerprint: str,
+            paper_url: str, with_structured_data: bool, linked: bool) -> str:
     tab = tab if tab in TABS else FIRST_TAB
     order = "az" if order == "az" else ""
     facts = row["facts"]
@@ -1195,10 +1255,11 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
   </section>"""
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
+                 extra_css=LINK_CSS if linked else "",
                  structured=structured_data(row, canonical) if with_structured_data else "")
     footer = _footer(fingerprint, paper_url, trials_checked_line(facts), row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
-    return _shell(head, main, footer, attrs, _clue_parts() + live_parts()["tail"])
+    return _shell(head, main, footer, attrs, _clue_parts() + live_parts()["tail"] + (link_script() if linked else ""))
 
 
 def _letter_href(name: str) -> str:

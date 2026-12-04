@@ -45,6 +45,9 @@ from (the build stops if pages.sqlite names another copy or other hand lists):
                 every action on it, its machine (one mechanism row is one
                 machine). symbol is None when the copy holds no row for it
                 (the copy keeps only the proteins of the top 25s).
+                A form with no name (Open Targets then sends its own id as its
+                name, e.g. CHEMBL3094198) is left off this list (MP2b). It is
+                still one of the medicine's forms for warnings and proteins.
     withdrawn   1 when any form has Open Targets' "Withdrawn" warning (as
                 fetch._was_withdrawn), or withdrawals.json names a form, or
                 discontinued.json does. Marked, never dropped.
@@ -58,6 +61,43 @@ at least one In trials card (list or box).
 Slugs: the disease rule (build_addresses.slugify). When two medicines share
 a slug, neither gets the bare slug: each gets the slug plus its id in small
 letters ("insulin-chembl1").
+
+Ticket MED3 adds what the medicine pages (moonlight/medicine_page.py) read.
+Nothing MP2 wrote changes its meaning; these are new columns and tables:
+
+    page         "full", "short" or "": which page the medicine gets.
+                 ""      approved for no disease (no page, MP1 section 5), or
+                         it has no pinned address;
+                 "short" the database records a withdrawal and no disease page
+                         shows the medicine anywhere: name, forms, where and
+                         when, sources;
+                 "full"  every other medicine approved for at least one disease.
+    page_listed  1 when a full page has at least one card on its main Approved
+                 list (K7 A). Not MP2's "listed", which is kept as it was.
+    extra        the page's other facts: the kind of medicine and whether it has
+                 a SMILES, the boxed-warning link (the label checked, only for a "yes" in
+                 boxed_warning_checks.json, MP2c), where and when it
+                 was withdrawn (all from moonlight/medicine_facts.json, MP2b),
+                 the first-approved year (approval_years.json, any form), the
+                 proteins' full names, which of its approved diseases are wide
+                 groups (K1 A: an id the database uses as a top group, or one on
+                 broad_groups.json), and its count of hand corrections.
+    clues        the New clues link rows: each disease page that lists the
+                 medicine as a main New clue, with the proteins of that path and
+                 their direction. From the clue file scripts/build_pages.py
+                 writes beside pages.sqlite (--clue-links); "[]" without it.
+    form         table: every form's ChEMBL id -> its medicine (for redirects).
+    alias        table: the slug of each named form -> its medicine (a salt's
+                 name redirects to the parent). A medicine's own address wins
+                 over a form's name; a name two medicines share redirects nowhere.
+
+Addresses (MED3 item 6) are pinned in moonlight/medicine_addresses.json, as
+addresses.json pins the diseases': an id keeps its slug for good.
+
+    python scripts/build_medicines.py addresses [--pages F] [--copy F] [--addresses F]
+
+adds a slug for every medicine that gets a page and has none yet. The image's
+build only reads the file: a medicine with no pinned address gets no page.
 """
 
 import argparse
@@ -80,13 +120,18 @@ os.environ.setdefault("MOONLIGHT_FIRESTORE_CACHE", "0")
 
 import build_pages as P4  # noqa: E402  (its fingerprints and its copy schema)
 from build_addresses import slugify  # noqa: E402  (the disease slug rule)
-from moonlight import explain, fetch, ot_copy  # noqa: E402
+from moonlight import approval_years, engine, explain, fetch, medicine_page, ot_copy  # noqa: E402
 from moonlight.records import direction_from_action_types, stronger_stage  # noqa: E402
 
 DEFAULT_PAGES = P4.DEFAULT_OUT
 DEFAULT_OUT = ROOT / "moonlight" / "medicines.sqlite"
 WITHDRAWALS = ROOT / "moonlight" / "withdrawals.json"
 DISCONTINUED = ROOT / "moonlight" / "discontinued.json"
+CORRECTIONS = ROOT / "moonlight" / "corrections.json"
+DEFAULT_FACTS = ROOT / "moonlight" / "medicine_facts.json"  # MP2b
+DEFAULT_CHECKS = ROOT / "moonlight" / "boxed_warning_checks.json"  # MP2c (BW1/BW1b)
+LABEL_LINK = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
+DEFAULT_ADDRESSES = ROOT / "moonlight" / "medicine_addresses.json"  # MED3: the pinned slugs
 
 BOXES = ("approved", "no_regulator", "narrower", "wider_group", "red",
          "in_trials", "more_in_trials", "new_in_trials")
@@ -115,9 +160,17 @@ create table medicine(
     forms             text not null,
     proteins          text not null,
     withdrawal        text not null,
-    diseases          text not null
+    diseases          text not null,
+    page              text not null check (page in ('full', 'short', '')),
+    page_listed       integer not null,
+    extra             text not null,
+    clues             text not null
 );
 create index medicine_by_listed on medicine(listed);
+create index medicine_by_page on medicine(page_listed, page);
+create table form(id text primary key, medicine_id text not null);
+create table alias(slug text primary key, medicine_id text not null);
+create table clue(disease_id text not null, medicine_id text not null, primary key (disease_id, medicine_id)) without rowid;
 """
 
 
@@ -159,6 +212,7 @@ class Inverted:
         self.by_medicine: Dict[str, Dict[str, List[dict]]] = {}
         self.ctgov_only_names = 0
         self.pages = 0
+        self.names: Dict[str, Tuple[Optional[str], str]] = {}  # disease id -> (slug, name)
 
 
 def invert(pages: Iterable[Tuple[str, Optional[str], str, str, dict]]) -> Inverted:
@@ -166,6 +220,7 @@ def invert(pages: Iterable[Tuple[str, Optional[str], str, str, dict]]) -> Invert
     found = Inverted()
     for disease_id, slug, name, level, facts in pages:
         found.pages += 1
+        found.names[disease_id] = (slug, name)
         found.ctgov_only_names += len((facts.get("ctgov_only") or {}).get("cards") or [])
         seen = set()
         for box, card in piles(facts):
@@ -196,6 +251,11 @@ def read_pages(pages: pathlib.Path) -> Tuple[Dict[str, str], Iterable[tuple]]:
 
 
 # ---------------------------------------------------- medicines from the copy
+
+def has_name(drug_id: str, name: Optional[str]) -> bool:
+    """False for a form Open Targets gives no name: nothing, or its own id as the name."""
+    return bool(name and name.strip() and name.strip().upper() != drug_id.upper())
+
 
 def families_from_copy(copy: ot_copy.Copy) -> Dict[str, dict]:
     """Every medicine family in the copy, folded as fetch._parent_of folds a form."""
@@ -228,7 +288,7 @@ def families_from_copy(copy: ot_copy.Copy) -> Dict[str, dict]:
         families[root] = {
             "name": explain._display(name),
             "form_ids": ids,
-            "forms": [explain._display(drugs[i][0]) for i in ids],
+            "forms": [explain._display(drugs[i][0]) for i in ids if has_name(i, drugs[i][0])],
             "best_stage": best,
             "withdrawn": any(i in withdrawn for i in ids),
             "proteins": proteins_of(copy, ids),
@@ -287,11 +347,69 @@ def _form_family(families: Dict[str, dict]) -> Dict[str, str]:
     return {form: root for root, family in families.items() for form in family["form_ids"]}
 
 
+def wide_group_ids(copy: ot_copy.Copy) -> set:
+    """K1 A. The groups too wide to count as one exact disease on a medicine page: every id the
+    database uses as a top group (a disease's therapeutic area), and the ids on broad_groups.json."""
+    tops = set()
+    for (areas,) in copy.rows("select therapeutic_areas from disease where therapeutic_areas is not null"):
+        tops.update(a for a in json.loads(areas or "[]") if a)
+    return tops | set(engine.broad_group_ids())
+
+
+def first_approved_of(form_ids: Sequence[str], years: Dict[str, dict]) -> Optional[dict]:
+    """The earliest hand-listed first approval of any form (3 Dec, Decisions 2 and 3); the
+    medicine's own entry wins a tie. None when no form has one."""
+    best = None
+    for form in form_ids:
+        entry = years.get(form)
+        if entry is not None and (best is None or entry["year"] < best["year"]):
+            best = entry
+    return best
+
+
+def clues_by_medicine(clue_links: Optional[Dict[str, list]], pages: Dict[str, Tuple[Optional[str], str]]
+                      ) -> Dict[str, List[dict]]:
+    """medicine id -> its New clue link rows, A to Z by disease name. Only pages with an address."""
+    found: Dict[str, List[dict]] = {}
+    for disease_id, clues in (clue_links or {}).items():
+        slug, name = pages.get(disease_id, (None, ""))
+        if not slug:
+            continue
+        for clue in clues:
+            found.setdefault(clue["id"], []).append({
+                "disease_id": disease_id, "disease_slug": slug, "disease_name": name,
+                "proteins": [{"symbol": p.get("symbol"), "direction": p.get("direction")}
+                             for p in clue.get("proteins") or []]})
+    for rows in found.values():
+        rows.sort(key=lambda r: (r["disease_name"].casefold(), r["disease_name"], r["disease_id"]))
+    return found
+
+
 def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
-             discontinued: Sequence[dict], problems: Optional[List[str]] = None) -> Dict[str, dict]:
-    """Every row, by medicine id. problems collects what does not fold cleanly."""
+             discontinued: Sequence[dict], problems: Optional[List[str]] = None, *,
+             facts: Optional[Dict[str, dict]] = None, addresses: Optional[Dict[str, str]] = None,
+             clue_links: Optional[Dict[str, list]] = None, years: Optional[Dict[str, dict]] = None,
+             corrections: Sequence[dict] = (),
+             boxed_checks: Optional[Dict[str, dict]] = None) -> Dict[str, dict]:
+    """Every row, by medicine id. problems collects what does not fold cleanly.
+
+    Ticket MED3. facts is medicine_facts.json's "medicines" (None: no kind, no boxed warning, no
+    withdrawal details). addresses is the pinned id -> slug (None: MP2's own slugs, and every
+    medicine the rule gives a page gets one; given: a medicine not in it gets no page).
+    clue_links is disease id -> its clue link rows (build_pages.clue_links_of). years is
+    approval_years.load(). corrections is corrections.json.
+    Ticket MP2c. boxed_checks is boxed_warning_checks.json's "medicines". When given, the boxed-warning
+    link is the DailyMed label that was checked, and only for a "yes"; "no" and a medicine the file
+    does not list get none. When None, the facts file's own link is used, as before."""
     problems = problems if problems is not None else []
+    facts = facts or {}
+    years = years or {}
     families = families_from_copy(copy)
+    wide = wide_group_ids(copy)
+    page_names = {e["disease_id"]: (e["disease_slug"], e["disease_name"])
+                  for boxes in found.by_medicine.values() for entries in boxes.values() for e in entries}
+    page_names.update(getattr(found, "names", {}))
+    clues = clues_by_medicine(clue_links, page_names)
     family_of = _form_family(families)
     wanted = set(found.by_medicine) | {i for i, f in families.items() if f["best_stage"] == "APPROVAL"}
     by_hand: Dict[str, List[dict]] = {}
@@ -319,30 +437,111 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             name, forms = family["name"], family["forms"]
             if len(names) > 1:
                 problems.append(f"{medicine_id}: its cards carry {len(names)} names: {sorted(names)}")
-            extra = sorted({f for c in cards for f in c.get("forms") or []} - set(forms))
+            card_forms = {f for c in cards for f in c.get("forms") or [] if has_name(f, f)}
+            extra = sorted(card_forms - set(forms))
             if extra:
                 problems.append(f"{medicine_id} ({name}): cards name forms the copy does not fold in: {extra}")
         hand = by_hand.get(medicine_id, [])
         gone = stopped.get(medicine_id, [])
         database = bool(family and family["withdrawn"])
         counts = {f"n_{box}": len(boxes.get(box, [])) for box in BOXES}
+        form_ids = family["form_ids"] if family else [medicine_id]
+        fact = facts.get(medicine_id) or {}
+        approved_anywhere = bool(family and family["best_stage"] == "APPROVAL")
+        diseases = {box: boxes[box] for box in BOXES if box in boxes}
+        wide_here = sorted({e["disease_id"] for e in diseases.get("approved", []) if e["disease_id"] in wide})
+        if not approved_anywhere or (addresses is not None and medicine_id not in addresses):
+            page = ""
+        elif database and not cards:
+            page = "short"
+        else:
+            page = "full"
+        main, _wide_cards = medicine_page.split_approved(diseases, wide_here)
+        sources = fact.get("boxed_warning_sources") or []
+        if boxed_checks is not None:
+            check = boxed_checks.get(medicine_id) or {}
+            sources = [LABEL_LINK + check["setid"]] if check.get("result") == "yes" and check.get("setid") else []
+        names_of = {}
+        for protein in (family["proteins"] if family else []):
+            full = copy.one("select name from target where id = ?", (protein["id"],))
+            if full and full[0]:
+                names_of[protein["id"]] = full[0]
+        extra = {
+            "drug_type": fact.get("drugType"), "has_smiles": bool(fact.get("smiles")),
+            "boxed_warning_source": sources[0] if sources else None,
+            "database_withdrawal": database, "withdrawn_details": fact.get("withdrawn") or [],
+            "first_approved": first_approved_of(form_ids, years),
+            "protein_names": names_of, "wide_groups": wide_here,
+            "corrections": sum(1 for c in corrections if c.get("medicine_id") in set(form_ids)),
+        }
         rows[medicine_id] = {
             "id": medicine_id, "name": name,
             "listed": int(bool(counts["n_approved"] or any(counts[f"n_{b}"] for b in TRIAL_BOXES))),
-            "approved_anywhere": int(bool(family and family["best_stage"] == "APPROVAL")),
+            "approved_anywhere": int(approved_anywhere),
             "withdrawn": int(database or bool(hand) or bool(gone)),
-            "type": None,
+            "type": fact.get("drugType"),
             "n_diseases": len({e["disease_id"] for entries in boxes.values() for e in entries}),
             **counts,
             "forms": forms,
             "proteins": family["proteins"] if family else [],
             "withdrawal": {"database": database, "by_hand": hand, "discontinued": gone},
-            "diseases": {box: boxes[box] for box in BOXES if box in boxes},
+            "diseases": diseases,
+            "page": page, "page_listed": int(page == "full" and bool(main)),
+            "extra": extra, "clues": clues.get(medicine_id, []) if page == "full" else [],
+            "form_ids": list(form_ids),
         }
-    slugs = slugs_for({i: r["name"] for i, r in rows.items()})
+    # MED3: a pinned address is the medicine's slug. The others keep MP2's rule, with a tail if
+    # the rule's slug is already someone's pinned address (the column is unique).
+    pinned = {i: addresses[i] for i in rows if addresses and i in addresses}
+    taken = set(pinned.values())
+    slugs = slugs_for({i: r["name"] for i, r in rows.items() if i not in pinned})
     for medicine_id, row in rows.items():
-        row["slug"] = slugs[medicine_id]
+        slug = pinned.get(medicine_id) or slugs[medicine_id]
+        if medicine_id not in pinned and slug in taken:
+            slug = f"{slug}-{medicine_id.lower()}"
+        row["slug"] = slug
     return rows
+
+
+def aliases_of(rows: Dict[str, dict]) -> Tuple[Dict[str, str], Dict[str, int]]:
+    """slug of a form's name -> the medicine it redirects to, for medicines with a page.
+    A medicine's own address wins over a form's name; a name two medicines share goes nowhere."""
+    own = {row["slug"] for row in rows.values()}
+    claims: Dict[str, set] = {}
+    for medicine_id, row in rows.items():
+        if not row["page"]:
+            continue
+        for form in row["forms"]:
+            slug = slugify(form)
+            if slug and slug != row["slug"]:
+                claims.setdefault(slug, set()).add(medicine_id)
+    aliases = {slug: next(iter(ids)) for slug, ids in claims.items() if len(ids) == 1 and slug not in own}
+    return aliases, {"lost_to_a_medicine": sum(1 for s in claims if s in own),
+                     "shared": sum(1 for s, ids in claims.items() if len(ids) > 1 and s not in own)}
+
+
+def pin_addresses(names: Dict[str, str], existing: Optional[dict] = None) -> dict:
+    """{"slugs": {id: slug}} with every id in names. An id already in existing keeps its slug
+    for good. New ids get the disease rule's slug (build_addresses.slugify). New ids that share a
+    slug each get it with their id as a tail ("insulin-chembl1"); a new id whose slug an older
+    medicine already has gets the tail too, and the older one keeps its address."""
+    slugs: Dict[str, str] = dict((existing or {}).get("slugs") or {})
+    new = {i: slugify(n) for i, n in names.items() if i not in slugs}
+    counted = collections.Counter(new.values())
+    taken = set(slugs.values())
+    for medicine_id in sorted(new):
+        bare = new[medicine_id]
+        if not bare:
+            slug = medicine_id.lower()
+        elif counted[bare] > 1 or bare in taken:
+            slug = f"{bare}-{medicine_id.lower()}"
+        else:
+            slug = bare
+        if slug in taken:
+            raise BuildError(f"{medicine_id}: the address {slug!r} is already taken")
+        slugs[medicine_id] = slug
+        taken.add(slug)
+    return {"slugs": dict(sorted(slugs.items()))}
 
 
 # --------------------------------------------------------------- the file
@@ -359,10 +558,20 @@ def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str])
     lite = sqlite3.connect(temporary)
     lite.executescript(SCHEMA)
     for row in rows.values():
-        lite.execute("insert into medicine values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        lite.execute("insert into medicine values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             row["id"], row["slug"], row["name"], row["listed"], row["approved_anywhere"], row["withdrawn"],
             row["type"], row["n_diseases"], *[row[f"n_{box}"] for box in BOXES],
-            _dumps(row["forms"]), _dumps(row["proteins"]), _dumps(row["withdrawal"]), _dumps(row["diseases"])))
+            _dumps(row["forms"]), _dumps(row["proteins"]), _dumps(row["withdrawal"]), _dumps(row["diseases"]),
+            row.get("page", ""), row.get("page_listed", 0), _dumps(row.get("extra", {})),
+            _dumps(row.get("clues", []))))
+        if row.get("page"):
+            lite.executemany("insert or ignore into form values (?, ?)",
+                             [(form, row["id"]) for form in row.get("form_ids") or [row["id"]]])
+        if row.get("page"):  # which medicines with a page a disease's New clues name (the links on its page)
+            lite.executemany("insert or ignore into clue values (?, ?)",
+                             [(clue["disease_id"], row["id"]) for clue in row.get("clues") or []])
+    aliases, _lost = aliases_of(rows)
+    lite.executemany("insert into alias values (?, ?)", sorted(aliases.items()))
     lite.executemany("insert into build values (?, ?)", sorted(record.items()))
     lite.commit()
     lite.execute("vacuum")
@@ -370,8 +579,27 @@ def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str])
     os.replace(temporary, out)
 
 
+def read_clue_links(path: pathlib.Path, pages_record: Dict[str, str]) -> Dict[str, list]:
+    """disease id -> clue link rows, from the file build_pages wrote with these pages."""
+    lines = pathlib.Path(path).read_text(encoding="utf-8").splitlines()
+    head = json.loads(lines[0])["record"] if lines else {}
+    for key in ("copy_sha256", "hand_lists_sha256", "built"):
+        if head.get(key) != pages_record.get(key):
+            raise BuildError(f"the clue links file was not written with this pages.sqlite ({key} differs)")
+    found = {}
+    for line in lines[1:]:
+        item = json.loads(line)
+        found[item["disease_id"]] = item["clues"]
+    return found
+
+
 def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
-          log: Callable[[str], None] = print) -> Dict[str, str]:
+          log: Callable[[str], None] = print, *, clue_links: Optional[pathlib.Path] = None,
+          facts: Optional[pathlib.Path] = None, addresses: Optional[pathlib.Path] = None,
+          checks: Optional[pathlib.Path] = None) -> Dict[str, str]:
+    """MP2's build. Ticket MED3: clue_links (the file build_pages wrote), facts
+    (medicine_facts.json) and addresses (the pinned slugs) are each optional; without them the
+    rows are MP2's, with no clue row, no kind and MP2's own slugs."""
     started = time.monotonic()
     pages_record, page_rows = read_pages(pages)
     copy_sha = P4.sha256_of(pathlib.Path(copy_path))
@@ -383,9 +611,24 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
     copy = ot_copy.Copy(pathlib.Path(copy_path))
     found = invert(page_rows)
     problems: List[str] = []
+    links = read_clue_links(clue_links, pages_record) if clue_links is not None else None
+    facts_file = json.loads(pathlib.Path(facts).read_text(encoding="utf-8")) if facts is not None else None
+    if facts_file is not None and facts_file.get("release") != copy.release:
+        raise BuildError(f"medicine_facts.json is from release {facts_file.get('release')!r}, "
+                         f"the copy from {copy.release!r}")
+    boxed_checks = (json.loads(pathlib.Path(checks).read_text(encoding="utf-8"))["medicines"]
+                    if checks is not None else None)
+    pinned = (json.loads(pathlib.Path(addresses).read_text(encoding="utf-8"))["slugs"]
+              if addresses is not None else None)
     rows = rows_for(found, copy,
                     json.loads(WITHDRAWALS.read_text(encoding="utf-8")),
-                    json.loads(DISCONTINUED.read_text(encoding="utf-8")), problems)
+                    json.loads(DISCONTINUED.read_text(encoding="utf-8")), problems,
+                    facts=(facts_file or {}).get("medicines"), addresses=pinned, clue_links=links,
+                    years=approval_years.load(), boxed_checks=boxed_checks,
+                    corrections=json.loads(CORRECTIONS.read_text(encoding="utf-8")))
+    _aliases, lost = aliases_of(rows)
+    no_address = sorted(i for i, r in rows.items() if r["approved_anywhere"] and pinned is not None
+                        and i not in pinned)
     record = {
         "release": copy.release, "pages_sha256": P4.sha256_of(pathlib.Path(pages)),
         "copy_sha256": copy_sha, "hand_lists_sha256": pages_record["hand_lists_sha256"],
@@ -394,12 +637,23 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
         "rows": str(len(rows)), "listed": str(sum(r["listed"] for r in rows.values())),
         "withdrawn": str(sum(r["withdrawn"] for r in rows.values())),
         "ctgov_only_names_not_attached": str(found.ctgov_only_names),
-        "new_clues": "not built", "type": "not in the copy",
+        "new_clues": "not built" if links is None else str(sum(len(r["clues"]) for r in rows.values())),
+        "type": "not in the copy" if facts_file is None else "medicine_facts.json",
         "problems": _dumps(problems), "schema": "mp2-1",
+        # Ticket MED3.
+        "trials_checked": pages_record.get("trials_checked", ""), "copy_built": pages_record.get("copy_built", ""),
+        "pages_full": str(sum(r["page"] == "full" for r in rows.values())),
+        "pages_short": str(sum(r["page"] == "short" for r in rows.values())),
+        "pages_listed": str(sum(r["page_listed"] for r in rows.values())),
+        "approved_without_address": _dumps(no_address),
+        "alias_lost_to_a_medicine": str(lost["lost_to_a_medicine"]), "alias_shared": str(lost["shared"]),
+        "med3_schema": "med3-1",
     }
     write_rows(out, rows, record)
     log(f"medicines {len(rows)}: listed {record['listed']}, withdrawn {record['withdrawn']}; "
-        f"{len(problems)} fold problems; {time.monotonic() - started:.0f} s")
+        f"{len(problems)} fold problems; pages {record['pages_full']} full ({record['pages_listed']} listed), "
+        f"{record['pages_short']} short, {len(no_address)} approved with no pinned address; "
+        f"{time.monotonic() - started:.0f} s")
     return record
 
 
@@ -479,14 +733,36 @@ def main(argv: Optional[List[str]] = None) -> int:
     b.add_argument("--pages", type=pathlib.Path, default=DEFAULT_PAGES)
     b.add_argument("--copy", type=pathlib.Path, default=ot_copy.DEFAULT_FILE)
     b.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
+    b.add_argument("--clue-links", type=pathlib.Path, default=None,
+                   help="the New clue link rows build_pages.py wrote with these pages (--clue-links)")
+    b.add_argument("--facts", type=pathlib.Path, default=DEFAULT_FACTS)
+    b.add_argument("--addresses", type=pathlib.Path, default=DEFAULT_ADDRESSES)
+    b.add_argument("--checks", type=pathlib.Path, default=DEFAULT_CHECKS,
+                   help="boxed_warning_checks.json: the boxed-warning line shows only for a 'yes' (MP2c)")
+    a = sub.add_parser("addresses", help="pin a slug for every medicine that gets a page and has none")
+    a.add_argument("--pages", type=pathlib.Path, default=DEFAULT_PAGES)
+    a.add_argument("--copy", type=pathlib.Path, default=ot_copy.DEFAULT_FILE)
+    a.add_argument("--addresses", type=pathlib.Path, default=DEFAULT_ADDRESSES)
     r = sub.add_parser("report")
     r.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
     if args.command == "build":
         started = time.monotonic()
-        build(args.pages, args.copy, args.out)
+        build(args.pages, args.copy, args.out, clue_links=args.clue_links, facts=args.facts,
+              addresses=args.addresses, checks=args.checks)
         print(f"time {time.monotonic() - started:.1f} s, peak memory {P4._peak_mb():.0f} MB, "
               f"file {args.out.stat().st_size / 1e6:.1f} MB")
+        return 0
+    if args.command == "addresses":
+        _pages_record, page_rows = read_pages(args.pages)
+        rows = rows_for(invert(page_rows), ot_copy.Copy(args.copy),
+                        json.loads(WITHDRAWALS.read_text(encoding="utf-8")),
+                        json.loads(DISCONTINUED.read_text(encoding="utf-8")))
+        existing = json.loads(args.addresses.read_text(encoding="utf-8")) if args.addresses.is_file() else None
+        made = pin_addresses({i: r["name"] for i, r in rows.items() if r["page"]}, existing)
+        args.addresses.write_text(json.dumps(made, indent=0, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"{len(made['slugs'])} addresses in {args.addresses} "
+              f"({len(made['slugs']) - len((existing or {}).get('slugs') or {})} new)")
         return 0
     print(json.dumps(report(args.out), indent=1, ensure_ascii=False))
     return 0

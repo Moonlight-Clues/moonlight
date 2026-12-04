@@ -186,6 +186,7 @@ from moonlight import corrections_page  # ticket 2.66
 from moonlight import ot_copy  # ticket P3
 from moonlight import fetch  # ticket SR1 (fetch.Match)
 from moonlight import disease_page  # ticket P6
+from moonlight import medicine_page  # ticket MED3
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -420,6 +421,11 @@ async def _check_hand_lists(_app: FastAPI):
     # Ticket IX1. The disease index's rows, read once. Missing: no /diseases page.
     global _index
     _index = disease_index.Index.open()
+    # Ticket MED3. moonlight/medicines.sqlite, opened only when the switch is on.
+    global _medicines, _medicine_index
+    if _medicine_pages_on():
+        _medicines = medicine_page.Medicines.open()
+        _medicine_index = medicine_page.index_of(_medicines) if _medicines is not None else None
     try:
         yield
     finally:
@@ -547,6 +553,10 @@ _trials: Optional[trials.Trials] = None
 _pages: Optional[disease_page.Pages] = None
 # Ticket IX1. moonlight/disease_index/diseases.json, read once when the app starts.
 _index: Optional[disease_index.Index] = None
+# Ticket MED3. moonlight/medicines.sqlite and the /medicines index made from it. Both stay None
+# unless MEDICINE_PAGES_ENABLED is on when the app starts.
+_medicines: Optional[medicine_page.Medicines] = None
+_medicine_index: Optional[disease_index.Index] = None
 # Ticket 2.66. The corrections page, built when the app starts.
 _corrections_page: Optional[str] = None
 # Ticket T7. moonlight/disease_search.sqlite, opened once at the same time.
@@ -1350,8 +1360,9 @@ def disease(slug: str, tab: str = "", order: str = ""):
     recruiting = _recruiting(row["id"], _trials)
     if recruiting is not None:
         recruiting = {**recruiting, "eu_register_url": trials.EU_REGISTER_URL}
+    links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # ticket MED3
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
-                              with_structured_data=_structured_data_on(), **extras)
+                              with_structured_data=_structured_data_on(), medicine_links=links, **extras)
     return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
 
 
@@ -1405,6 +1416,120 @@ def diseases_letter(letter: str):
     return _disease_answer(disease_index.letter_page(_index, key, **_index_extras()))
 
 
+# Ticket MED3. The medicine pages (spec MP1). OFF unless MEDICINE_PAGES_ENABLED is 1, true, on
+# or yes. Off: every address below answers the plain 404 of an address the site never had, the
+# sitemap has no medicine in it, and a disease page is byte for byte what it was. On: /medicine/<slug>
+# drawn from medicines.sqlite, the /medicines index, the two small APIs the pages' scripts ask, the
+# sitemap's medicine part, and medicine names on disease pages become links.
+MEDICINE_PAGES_SETTING = "MEDICINE_PAGES_ENABLED"
+_MEDICINES_SITEMAP = "sitemap-medicines.xml"
+
+
+def _medicine_pages_on() -> bool:
+    return os.environ.get(MEDICINE_PAGES_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _medicines_or_404() -> medicine_page.Medicines:
+    if not _medicine_pages_on():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _medicines
+
+
+def _no_medicine_page() -> HTMLResponse:
+    return _disease_answer(medicine_page.not_found_page(**_index_extras()), status=404, noindex=True)
+
+
+@app.get("/medicine", include_in_schema=False)
+@app.get("/medicine/", include_in_schema=False)
+@app.get("/medicines/", include_in_schema=False)
+def to_the_medicine_index() -> RedirectResponse:
+    _medicines_or_404()
+    return RedirectResponse("/medicines", status_code=301)
+
+
+@app.get("/medicine/{slug}", response_class=HTMLResponse)
+def medicine(slug: str, tab: str = ""):
+    """One medicine's page, from its medicines.sqlite row. A ChEMBL id (the medicine's or a
+    form's) and a form's name go to the medicine's page for good; the bare slug two medicines
+    share lists both; anything else is the not-found page (W131, W132)."""
+    medicines = _medicines_or_404()
+    if medicines is None:
+        return _no_medicine_page()
+    tab = tab if tab in medicine_page.TABS else ""
+    row = medicines.by_slug(slug) if medicine_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        moved = medicines.moved(slug) if (medicine_page.SLUG.fullmatch(slug)
+                                          or medicine_page.CHEMBL_ID.fullmatch(slug)) else None
+        if moved:
+            return RedirectResponse("/medicine/" + urllib.parse.quote(moved, safe="-") + _kept_query(tab, ""),
+                                    status_code=301)
+        choices = medicines.clash(slug) if medicine_page.SLUG.fullmatch(slug) else []
+        if choices:
+            return _disease_answer(medicine_page.clash_page(choices, **_index_extras()), noindex=True)
+        return _no_medicine_page()
+    body = medicine_page.render(row, medicines.record, tab=tab, with_structured_data=_structured_data_on(),
+                                **_index_extras())
+    return _disease_answer(body, noindex=not medicine_page.is_listed(row))
+
+
+@app.get("/medicines", response_class=HTMLResponse)
+def medicines_index():
+    _medicines_or_404()
+    if _medicine_index is None:
+        return _no_medicine_page()
+    return _disease_answer(disease_index.landing(_medicine_index, kind=medicine_page.INDEX_KIND, **_index_extras()))
+
+
+@app.get("/medicines/search", response_class=HTMLResponse)
+def medicines_search(q: str = ""):
+    _medicines_or_404()
+    if _medicine_index is None:
+        return _no_medicine_page()
+    return _disease_answer(disease_index.search_page(_medicine_index, q, kind=medicine_page.INDEX_KIND,
+                                                     **_index_extras()), noindex=True)
+
+
+@app.get("/medicines/{letter}", response_class=HTMLResponse)
+def medicines_letter(letter: str):
+    _medicines_or_404()
+    if _medicine_index is None:
+        return _no_medicine_page()
+    low = letter.lower()
+    if not _INDEX_KEY.fullmatch(low) or (low.upper() if low != "0-9" else low) not in _medicine_index.keys:
+        return _no_medicine_page()
+    if low != letter:
+        return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low,
+                                                          medicine_page.INDEX_KIND), status_code=301)
+    key = low.upper() if low != "0-9" else disease_index.DIGITS
+    return _disease_answer(disease_index.letter_page(_medicine_index, key, kind=medicine_page.INDEX_KIND,
+                                                     **_index_extras()))
+
+
+@app.get("/api/medicine-clues")
+def medicine_clues(id: str = "") -> dict:
+    """The New clues tab of a medicine page: link rows to the disease pages that list this
+    medicine as a New clue. No points, and nothing a disease page does not already show."""
+    medicines = _medicines_or_404()
+    row = medicines.by_id(id) if medicines is not None and medicine_page.CHEMBL_ID.fullmatch(id) else None
+    if row is None or row["page"] != medicine_page.FULL:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return medicine_page.clues_answer(row)
+
+
+@app.get("/api/medicine-links")
+def medicine_links(disease_id: str = "") -> dict:
+    """For a disease page's script: the medicine names on that page that have a medicine page."""
+    medicines = _medicines_or_404()
+    slug = _pages.slug_of(disease_id) if _pages is not None and _DISEASE_ID.fullmatch(disease_id) else None
+    row = _pages.by_slug(slug) if slug else None
+    if medicines is None or row is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    facts = row["facts"]
+    cards = [card for key in ("approved", "narrower", "wider_group", "being_studied", "more_in_trials",
+                              "new_in_trials") for card in facts.get(key) or []]
+    return {"names": medicines.names_on(row["id"], cards)}
+
+
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon() -> Response:
     """Ticket CL6. The site has no icon file. Browsers ask anyway; they get
@@ -1423,7 +1548,21 @@ def robots() -> str:
 
 @app.get("/sitemap.xml")
 def sitemap_index() -> Response:
-    return _sitemap_file("sitemap.xml")
+    answer = _sitemap_file("sitemap.xml")
+    if _medicine_pages_on() and _medicine_index is not None:
+        # Ticket MED3: one more part, drawn here from the same rows as /medicines.
+        entry = f"<sitemap><loc>{disease_page.SITE}/{_MEDICINES_SITEMAP}</loc></sitemap>\n</sitemapindex>"
+        body = answer.body.decode("utf-8")
+        if "</sitemapindex>" in body and _MEDICINES_SITEMAP not in body:
+            return Response(body.replace("</sitemapindex>", entry, 1).encode("utf-8"), media_type="application/xml")
+    return answer
+
+
+@app.get("/" + _MEDICINES_SITEMAP)
+def sitemap_medicines() -> Response:
+    if not (_sitemap_on() and _medicine_pages_on() and _medicines is not None and _medicine_index is not None):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(medicine_page.sitemap_text(_medicines).encode("utf-8"), media_type="application/xml")
 
 
 @app.get("/sitemap-{n}.xml")

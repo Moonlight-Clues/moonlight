@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 70.6" role="img" class="mol-svg" data-mol="C 98.4 58.6 h1;C 110.4 37.8 h1;N 98.4 17;C 74.4 17 h1;N 62.4 37.8;C 74.4 58.6 h1|0 1 2 l;1 2 1;2 3 2 l;3 4 1;4 5 2 l;5 0 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Pyrimidine molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="98.4" cy="17" r="9.6"/><circle class="d-N" cx="62.4" cy="37.8" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M98.4 58.6L110.4 37.8M96.2 53.2L104.7 38.6M110.4 37.8L102.1 23.4M92.2 17L74.4 17M92.2 21.6L78 21.6M74.4 17L66.1 31.4M66.1 44.2L74.4 58.6M68.6 39.4L76.6 53.2M74.4 58.6L98.4 58.6"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="98.4" y="22">N</text><text x="62.4" y="42.8">N</text></g>
+</svg>

@@ -10,6 +10,8 @@ Ticket CL2 (AUD1 1.3). The files are:
   in git (not the three the build downloads or writes, BUILT_IN_IMAGE: a
   checkout does not have them, and their pins are moonlight/*_pin.json);
 - everything under web/ (fonts included);
+- everything under moonlight/drawings/ (ticket DR1: the molecule drawings and
+  the skipped list, which the image ships with the rest of moonlight/);
 - BUILD_FILES: the Dockerfile, .dockerignore, requirements.txt and the three
   build steps the Dockerfile runs. The Dockerfile copies all of them into the
   image at the same paths, so the image and a checkout give the same value.
@@ -31,10 +33,12 @@ PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"
 
 
 # Ticket CL2. Built into the image from the files above, never in git.
-BUILT_IN_IMAGE = ("moonlight/moonlight_ot.sqlite", "moonlight/pages.sqlite", "moonlight/trials.sqlite")
+BUILT_IN_IMAGE = ("moonlight/medicines.sqlite", "moonlight/moonlight_ot.sqlite", "moonlight/pages.sqlite",
+                  "moonlight/trials.sqlite")
 # Ticket CL2. What the image is built from, besides moonlight/ and web/.
 BUILD_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "scripts/build_pages.py",
-               "scripts/build_sitemap.py", "scripts/build_disease_index.py")
+               "scripts/build_sitemap.py", "scripts/build_disease_index.py",
+               "scripts/build_medicines.py", "scripts/build_addresses.py")  # the last two: ticket MED3
 _CACHES = ("__pycache__", ".pytest_cache", ".moonlight-cache")
 
 
@@ -47,6 +51,7 @@ def served_files(root: pathlib.Path) -> list:
     root = pathlib.Path(root)
     found = [*root.glob("moonlight/*.json"), *root.glob("moonlight/*.py"),
              *root.glob("moonlight/*.sqlite"), *(root / "web").rglob("*"),
+             *(root / "moonlight" / "drawings").rglob("*"),
              *(root / name for name in BUILD_FILES)]
     names = {path.relative_to(root).as_posix() for path in found if path.is_file()}
     return sorted(rel for rel in names if rel not in BUILT_IN_IMAGE and _not_cache(rel))

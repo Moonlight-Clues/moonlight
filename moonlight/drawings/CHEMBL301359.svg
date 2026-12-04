@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 77" role="img" class="mol-svg" data-mol="C 127.9 53 h1;C 127.9 29 h1;C 107.2 17 h1;C 86.4 29;N 65.6 17;C 44.8 29 h1;N 44.8 53;C 65.6 65 h1;C 86.4 53;C 107.2 65 h1|0 1 2 l;1 2 1;2 3 2 l;3 4 1;4 5 2 l;5 6 1;6 7 2 l;7 8 1;8 9 2 l;9 0 1;8 3 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Quinazoline molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="65.6" cy="17" r="9.6"/><circle class="d-N" cx="44.8" cy="53" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M127.9 53L127.9 29M123.3 49.4L123.3 32.6M127.9 29L107.2 17M107.2 17L86.4 29M106.4 22.7L91.8 31.2M86.4 29L71.8 20.6M59.4 20.6L44.8 29M63.6 23.4L50.2 31.2M44.8 29L44.8 46.6M51 56.6L65.6 65M51 51.3L64.8 59.3M65.6 65L86.4 53M86.4 53L107.2 65M91.8 50.8L106.4 59.3M107.2 65L127.9 53M86.4 53L86.4 29"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="65.6" y="22">N</text><text x="44.8" y="58">N</text></g>
+</svg>

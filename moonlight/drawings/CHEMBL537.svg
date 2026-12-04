@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 65.6" role="img" class="mol-svg" data-mol="O 132 32.8 h1;C 108 32.8;C 96 12 h1;C 72 12 h1;C 60 32.8;O 36 32.8 h1;C 72 53.6 h1;C 96 53.6 h1|0 1 1;1 2 1;2 3 2 l;3 4 1;4 5 1;4 6 2 l;6 7 1;7 1 2 l" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Hydroquinone molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="132" cy="32.8" r="9.6"/><circle class="d-O" cx="36" cy="32.8" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M125.8 32.8L108 32.8M108 32.8L96 12M96 12L72 12M92.4 16.6L75.6 16.6M72 12L60 32.8M60 32.8L42.2 32.8M60 32.8L72 53.6M65.7 33.6L74.2 48.2M72 53.6L96 53.6M96 53.6L108 32.8M93.8 48.2L102.3 33.6"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="132" y="37.8">O</text><text x="137.3" y="37.8" text-anchor="start">H</text><text x="36" y="37.8">O</text><text x="30.7" y="37.8" text-anchor="end">H</text></g>
+</svg>
