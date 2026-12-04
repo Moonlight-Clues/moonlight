@@ -507,7 +507,10 @@ def test_names_and_the_breadcrumb_stay_plain_text(site):
     assert "All about" not in read
     crumbs = element(page, "breadcrumb")
     assert '<a href="/">Moonlight</a>' in crumbs
-    assert re.search(r"<span>Diseases</span>", crumbs) and "/diseases" not in crumbs
+    # D-1 note a: "Diseases" was plain text until a list page existed. Ticket IX1 builds it,
+    # so it is now a link to the disease's letter page. The name itself stays plain text.
+    assert '<a href="/diseases/p">Diseases</a>' in crumbs
+    assert '<span aria-current="page">pulmonary arterial hypertension</span>' in crumbs
 
 
 def test_one_h1_and_no_id_used_twice(site):
