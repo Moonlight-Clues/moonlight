@@ -454,3 +454,31 @@ def test_enoxaparin_stays_in_trials_for_dic_and_is_no_new_clue(tmp_path):
     in_trials = {card["id"] for key in ("being_studied", "more_in_trials") for card in answer[key]}
     clues = {card["id"] for card in answer["new_clues"]}
     assert "CHEMBL1201685" in in_trials and "CHEMBL1201685" not in clues
+
+
+# ---- first-approved year: a folded salt's entry belongs to its medicine ----
+
+def _year(year, link="https://www.accessdata.fda.gov/x"):
+    return {"year": year, "region": "US", "source": link}
+
+
+def test_a_salts_first_approved_year_goes_to_its_medicine_and_the_earliest_wins():
+    """Mometasone Furoate (CHEMBL1161) holds 1987 in approval_years.json; the
+    folded card is Mometasone (CHEMBL1201404), which has no entry of its own.
+    Without this its Approved card would lose its year line."""
+    salts = hand({"CHEMBL1161": ("CHEMBL1201404", "Mometasone"),
+                  "CHEMBL1": ("CHEMBL2", "Two"), "CHEMBL3": ("CHEMBL2", "Two")})
+    table = {"CHEMBL1161": _year(1987), "CHEMBL2": _year(1960, "https://own"), "CHEMBL1": _year(1958),
+             "CHEMBL3": _year(1970), "CHEMBL9": _year(2000)}
+    with patch.object(fetch, "_salt_parents", return_value=salts):
+        folded = engine.folded_first_years(table)
+    assert folded["CHEMBL1201404"] == _year(1987)
+    assert folded["CHEMBL2"] == _year(1958)  # the earliest form's year
+    assert folded["CHEMBL9"] == _year(2000)  # not folded: as it was
+
+
+def test_a_tie_keeps_the_medicines_own_entry():
+    salts = hand({"CHEMBL1": ("CHEMBL2", "Two")})
+    table = {"CHEMBL1": _year(1960, "https://salt"), "CHEMBL2": _year(1960, "https://own")}
+    with patch.object(fetch, "_salt_parents", return_value=salts):
+        assert engine.folded_first_years(table)["CHEMBL2"]["source"] == "https://own"

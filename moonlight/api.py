@@ -168,7 +168,7 @@ from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_int
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
 from moonlight.engine import confirm_by_label, no_regulator_box, wrong_approvals_box
 from moonlight.engine import override_sources, source_overrides
-from moonlight.engine import (earliest_first_approved, join_list_records, link_pmda_summaries,
+from moonlight.engine import (earliest_first_approved, folded_first_years, join_list_records, link_pmda_summaries,
                               pmda_original_approvals, pmda_summaries, skip_boxed_pmda_summaries)
 from moonlight.engine import leave_out, pushes_wrong_way, warning_words, wrong_way_line
 from moonlight.engine import MORE_IN_TRIALS_ENDING, TrialMedicine, keep_out
@@ -1700,7 +1700,7 @@ def _build_clues(disease_id: str) -> dict:
     if row is not None and not row.stored and row.name_trial_total:
         answer["all_trials"] = {"total": row.name_trial_total,
                                 "url": trials.condition_search_url(row.name)}
-    first_years = approval_years.load()
+    first_years = folded_first_years(approval_years.load())  # FOLD1: a salt's year is its medicine's
     japan_firsts = pmda_original_approvals()
     for card, medicine in zip(answer["approved"], found.approved):
         first = earliest_first_approved(first_years.get(medicine.id),

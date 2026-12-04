@@ -2509,6 +2509,22 @@ def pmda_original_approvals() -> Dict[Tuple[str, str], Tuple[str, int]]:
             if kind == "original"}
 
 
+def folded_first_years(table: Dict[str, dict]) -> Dict[str, dict]:
+    """FOLD1. approval_years.json with every salt's entry given to the medicine
+    the hand list folds it into (fetch._hand_top), so a folded card keeps the
+    year line its salt's card had. A medicine with several entries keeps the
+    earliest year; on a tie its own entry stays. An entry not on the hand
+    list is as it was."""
+    folded: Dict[str, dict] = {}
+    for medicine_id, entry in table.items():
+        top = fetch._hand_top(medicine_id) or medicine_id
+        held = folded.get(top)
+        if held is None or entry["year"] < held["year"] \
+                or (entry["year"] == held["year"] and medicine_id == top):
+            folded[top] = entry
+    return folded
+
+
 def earliest_first_approved(table: Optional[dict],
                             original: Optional[Tuple[str, int]]) -> Optional[dict]:
     """Ticket 2.69. The "first_approved" entry for a card: its approval_years
