@@ -180,6 +180,7 @@ def live_parts() -> Dict[str, str]:
     page = PAGE_FILE.read_text(encoding="utf-8")
     parts = {
         "style": _one(r"<style>(.*?)</style>", page),
+        "night": _one(r"(<!-- night:start -->.*?<!-- night:end -->)", page),  # NV1
         "font": _one(r'(<link rel="preload" href="/fonts/[^"]+"[^>]*>)', page),
         "header": _one(r'(<header class="site-header">.*?</header>)', page),
         "safety": _one(r'(<div class="safety" data-slot="safety-line".*?</span></div></div>)', page),
@@ -972,7 +973,8 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
     parts = live_parts()
     lines = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
-             '<meta name="color-scheme" content="light">',
+             '<meta name="color-scheme" content="light dark">',
+             '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1626">',
              '<meta name="referrer" content="strict-origin-when-cross-origin">',
              f"<title>{esc(title)}</title>"]
     if description:
@@ -985,6 +987,7 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
         lines.append(f'<link rel="canonical" href="{esc(canonical)}">')
     lines.append(parts["font"])
     lines.append(f"<style>{parts['style']}{NEW_CSS}{extra_css}</style>")
+    lines.append(parts["night"])  # NV1: after every other sheet, so it wins; screen only
     lines.append(f"<noscript><style>{NOSCRIPT_CSS}</style></noscript>")
     if structured:
         lines.append(structured)
