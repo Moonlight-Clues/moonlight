@@ -12,6 +12,7 @@ No network and no GitHub:
 
 import hashlib
 import json
+import re
 import os
 import pathlib
 import subprocess
@@ -305,13 +306,43 @@ def test_pin_pr_job_runs_only_after_a_real_publish_with_only_three_write_permiss
         assert f"needs.refresh.outputs.{key}" in job
 
 
+def _workflow_on_block(text):
+    """The lines under the top-level `on:` key, up to the next top-level key (read as text, no yaml)."""
+    lines = text.splitlines()
+    start = lines.index("on:") + 1
+    block = []
+    for line in lines[start:]:
+        if line.strip() and not line.startswith((" ", "#")):
+            break
+        block.append(line)
+    return block
+
+
+def _workflow_triggers(text):
+    return {m.group(1) for line in _workflow_on_block(text) if (m := re.match(r"^  (\w+):", line))}
+
+
+def _workflow_steps(text):
+    """The first line of every step: `- name:`, `- uses:`, `- id:` or `- run:` at the step indent."""
+    return {line.strip() for line in text.splitlines()
+            if re.match(r"^      - (name|uses|id|run):", line)}
+
+
 def test_tests_workflow_gains_only_workflow_dispatch():
+    # Ticket CL3 (MAIN 8) loosened this: it used to pin the exact on: text and the exact added lines.
+    # Now, read as plain text: both old triggers are still there, the only triggers added to the
+    # file at 98b74f2 (saved in fixtures/workflows/tests_98b74f2.yml) are workflow_dispatch and a
+    # push to main, and no step line of that file was removed.
+    base = (ROOT / "fixtures" / "workflows" / "tests_98b74f2.yml").read_text(encoding="utf-8")
     text = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
-    assert "on:\n  pull_request:\n  workflow_dispatch:\n\npermissions:" in text
-    diff = sh(["git", "diff", "98b74f2", "--", ".github/workflows/tests.yml"], ROOT, check=False).stdout
-    if diff:  # only when the history is there
-        added = [l for l in diff.splitlines() if l.startswith(("+", "-")) and not l.startswith(("+++", "---"))]
-        assert added == ["+  workflow_dispatch:"]
+    triggers = _workflow_triggers(text)
+    assert {"pull_request", "workflow_dispatch"} <= triggers
+    assert triggers - _workflow_triggers(base) == {"workflow_dispatch", "push"}
+    block = _workflow_on_block(text)
+    push = block[[n for n, line in enumerate(block) if line == "  push:"][0] + 1]
+    assert push == "    branches: [main]"  # push means main only
+    removed = _workflow_steps(base) - _workflow_steps(text)
+    assert not removed, f"steps removed: {sorted(removed)}"
 
 
 # ------------------------------------------- CL1: the branch check comes before the upload

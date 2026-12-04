@@ -59,7 +59,9 @@ def client():
 
 @pytest.fixture
 def page(client):
-    return client.get("/").text
+    answer = client.get("/")
+    assert answer.status_code == 200, answer.status_code  # ticket CL3
+    return answer.text
 
 
 def plain(html):

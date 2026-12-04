@@ -40,6 +40,7 @@ OVERRIDES_FILE = ROOT / "moonlight" / "source_overrides.json"
 LIMITS_FILE = ROOT / "moonlight" / "limits.json"
 WITHDRAWALS_FILE = ROOT / "moonlight" / "withdrawals.json"
 BASE_OVERRIDES = ROOT / "fixtures" / "source_overrides" / "source_overrides_c5cb017.json"
+OLD_LIMITS_FILE = ROOT / "fixtures" / "limits" / "limits_c5cb017.json"
 
 T2D, HAEMOPHILIA_A = "MONDO_0005148", "MONDO_0010602"
 ROSIGLITAZONE, ROCTAVIAN = "CHEMBL121", "CHEMBL4297579"
@@ -170,9 +171,7 @@ def test_the_limits_row_has_the_link_without_attachment_and_nothing_else_changed
 
 
 def test_only_that_one_line_of_limits_json_differs_from_c5cb017():
-    import subprocess
-    old = subprocess.run(["git", "show", "c5cb017:moonlight/limits.json"], cwd=ROOT,
-                         capture_output=True, text=True, check=True).stdout
+    old = OLD_LIMITS_FILE.read_text(encoding="utf-8")  # ticket CL3: saved, not read from git history
     now = LIMITS_FILE.read_text(encoding="utf-8")
     # Permanent correction ids, and a report number where one was added, sit
     # on the lines. This check is the Roctavian link, so both are taken out

@@ -55,7 +55,9 @@ NEVER_SENT = ("disease", "mondo", "tab", "guide", "pulmonary", "arterial",
 
 @pytest.fixture(scope="module")
 def page():
-    return TestClient(api.app).get("/").text
+    answer = TestClient(api.app).get("/")
+    assert answer.status_code == 200, answer.status_code  # ticket CL3
+    return answer.text
 
 
 def outside_script_tags(page):

@@ -33,7 +33,9 @@ CONTACT = "Found something wrong or have any feedback? Contact hello@moonlightcl
 
 @pytest.fixture
 def page():
-    return TestClient(api.app).get("/").text
+    answer = TestClient(api.app).get("/")
+    assert answer.status_code == 200, answer.status_code  # ticket CL3
+    return answer.text
 
 
 def styles_of(page):

@@ -25,6 +25,10 @@ test reads the frozen 30 Nov file, tests/fixtures/trials_2026-11-30.sqlite,
 through MOONLIGHT_TRIALS_FILE, set here before the app is imported (the path
 is read once, when moonlight.trials is imported).
 
+Ticket CL3. A seventh thing: fetch's remembered data version (and which Open
+Targets API answered) is forgotten before and after every test, so a test that
+sets it (the put-back helper of test_broad_groups did) cannot leak into the next.
+
 Ticket P3. A sixth thing: no Open Targets copy for any test unless it asks for
 one (see NO_OT_COPY below).
 """
@@ -52,7 +56,7 @@ os.environ["MOONLIGHT_PAGES_FILE"] = str(NO_PAGES_FILE)
 
 import pytest  # noqa: E402
 
-from moonlight import api, approval_years, cache  # noqa: E402
+from moonlight import api, approval_years, cache, fetch  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -60,9 +64,11 @@ def _speed_set_up(monkeypatch):
     monkeypatch.setenv("MOONLIGHT_FIRESTORE_CACHE", "0")
     cache.forget_firestore_trouble()
     api.forget_answers()
+    fetch.forget_version()  # ticket CL3: no test sees the data version another test left behind
     yield
     api.forget_answers()
     cache.forget_firestore_trouble()
+    fetch.forget_version()
 
 
 def pytest_configure(config):

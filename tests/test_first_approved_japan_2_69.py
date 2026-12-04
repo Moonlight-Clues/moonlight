@@ -219,12 +219,19 @@ def test_vonoprazan_on_both_its_diseases_reads_2014_japan_once_the_entry_says_or
 
 
 @pytest.mark.pmda_summaries
-def test_vonoprazan_keeps_2023_until_its_entry_says_original():
+def test_vonoprazan_entries_now_say_original_so_the_real_files_give_2014_japan():
+    # Ticket CL3: the entries now say "original" (before, this test skipped itself).
     rows = json.loads(REAL_PMDA.read_text(encoding="utf-8"))
-    if any(r.get("approval_type") == "original" for r in rows if r["medicine_id"] == VONOPRAZAN):
-        pytest.skip("New Bot has added approval_type to vonoprazan")
-    with with_pmda(rows):
-        assert not [k for k in engine.pmda_original_approvals() if k[0] == VONOPRAZAN]
+    mine = [r for r in rows if r["medicine_id"] == VONOPRAZAN]
+    assert len(mine) == 2
+    assert all(r.get("approval_type") == "original" for r in mine)
+    table = approval_years.load()[VONOPRAZAN]
+    assert table["year"] == 2023
+    found = {k: v for k, v in engine.pmda_original_approvals().items() if k[0] == VONOPRAZAN}
+    assert set(found) == {(VONOPRAZAN, r["disease_id"]) for r in mine}
+    for r in mine:
+        assert engine.earliest_first_approved(table, found[(VONOPRAZAN, r["disease_id"])]) == \
+            japan(2014, r["link"])
 
 
 # ---- 5. the page at 390 px ----

@@ -1,6 +1,8 @@
 # Ticket 3.66. Run the whole test suite on GitHub for every pull request.
 #
 # - Tests the PR merged onto main (the default merge ref), full history.
+# - Also runs on every push to main (ticket CL3), so a bad merge shows up at once.
+#   A push never skips the suite.
 # - The suite runs as two parallel jobs: the two halves of the sorted
 #   tests/test_*.py files.
 # - The outside network is blocked for the tests (dead proxy), so a test
@@ -11,6 +13,8 @@
 name: tests
 
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -29,6 +33,11 @@ jobs:
           fetch-depth: 0
       - id: look
         run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "A push to main always runs the suite."
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # HEAD is the PR merged onto main; its first parent is main.
           files=$(git diff --name-only HEAD^1 HEAD)
           echo "Files changed by this PR:"
@@ -92,12 +101,14 @@ jobs:
 
       - name: Install Playwright with Chromium
         run: |
-          npm install -g playwright
+          npm install -g playwright axe-core
           npx playwright install --with-deps chromium
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
 
       - name: Check the browser tests can really run (not skip)
-        run: node -e "require('playwright'); console.log('playwright found')"
+        run: |
+          node -e "require('playwright'); console.log('playwright found')"
+          node -e "console.log(require.resolve('axe-core/axe.min.js'))"
 
       - name: Pick this half of the sorted test files
         run: |
