@@ -235,3 +235,38 @@ def test_a_pages_file_made_before_this_ticket_still_draws_with_the_old_empty_num
     page = disease_page.render(row, pages.record)
     assert _tab_number(page) == ""
     assert _tab_number(disease_page.render(dict(row, clues_main=0), pages.record)) == "(0)"
+
+
+# ---------------------------------------------------------------- 4. the ClinicalTrials.gov-only box count
+
+def _only_box_summary(cards, trials):
+    facts = {"ctgov_only": {"trials": trials, "note": "n", "line": "Found only on ClinicalTrials.gov.",
+                            "cards": [{"name": f"Listed drug {i}"} for i in range(cards)]}}
+    panel, _ = disease_page.trials_panel(facts, "Cystic fibrosis", True)
+    summary = text_of(re.search(r'(?s)<details class="wider-box" id="ctgov-only-box".*?<summary>(.*?)</summary>',
+                                panel).group(1))
+    return summary.replace("( ", "(").replace(" )", ")")  # text_of spaces the tags apart
+
+
+def test_the_server_box_counts_medicines_first_and_trials_second_as_the_browser_does():
+    assert _only_box_summary(300, 420).endswith("(300 medicines, 420 trials)")  # cystic fibrosis
+    assert _only_box_summary(1, 1).endswith("(1 medicine, 1 trial)")
+    assert _only_box_summary(1, 5).endswith("(1 medicine, 5 trials)")
+    assert _only_box_summary(2, 2).endswith("(2 medicines, 2 trials)")
+
+
+def test_the_server_box_count_is_written_in_the_html_not_left_for_the_script():
+    facts = {"ctgov_only": {"trials": 420, "note": "n", "line": "x", "cards": [{"name": "A"}] * 300}}
+    panel, _ = disease_page.trials_panel(facts, "Cystic fibrosis", True)
+    assert '<span id="ctgov-only-trials">300 medicines, 420 trials</span>' in panel
+
+
+def test_no_medicine_in_the_box_leaves_it_hidden_and_empty():
+    panel, _ = disease_page.trials_panel({"ctgov_only": {"trials": 0, "cards": []}}, "X", True)
+    assert '<span id="ctgov-only-trials"></span>' in panel and 'id="ctgov-only-box" hidden' in panel
+
+
+def test_a_description_never_says_zero_medicines_in_trials(pages):
+    row = shaped(pages, approved_no_regulator=2, trials_tab=0)
+    description = title_and_description(row)[1]
+    assert description is None or "0 medicines" not in description

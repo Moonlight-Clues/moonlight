@@ -51,7 +51,7 @@ def built(tmp_path_factory):
     lite.execute("insert into build values ('release', ?)", (data["release"],))
     for disease_id, slug, level, name, also in data["pages"]:
         facts = json.dumps({"about_disease": {"also_called": also}}) if also else "{}"
-        lite.execute("insert into page values (?,?,?,?,?,0,0,0,0,0,0,0,0,0,0,0,?,'[]')",
+        lite.execute("insert into page values (?,?,?,?,?,0,0,0,0,0,0,0,0,0,0,0,0,?,'[]')",
                      (disease_id, slug, level, name, data["release"], facts))
     lite.commit()
     lite.close()

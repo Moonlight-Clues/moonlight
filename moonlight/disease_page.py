@@ -800,7 +800,9 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
     only_items = only.get("cards") if only and isinstance(only.get("cards"), list) else []
     only_cards = [ctgov_only_card(item, only.get("line"), place >= MORE_SHOWN) for place, item in enumerate(only_items)]
     if only_cards:
-        trials_words = "1 trial" if only.get("trials") == 1 else f'{esc(only.get("trials"))} trials'
+        # Ticket D2-H/D2-I: medicines (the cards in the box) first, trials second, as web/index.html writes it.
+        trial_words = "1 trial" if only.get("trials") == 1 else f'{esc(only.get("trials"))} trials'
+        trials_words = ("1 medicine" if len(only_cards) == 1 else f"{len(only_cards)} medicines") + ", " + trial_words
         after = ""
         if len(only_cards) > MORE_SHOWN:
             after += f'<button type="button" id="ctgov-only-show-all" class="show-all">Show all {len(only_cards)}</button>'
@@ -938,6 +940,8 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
         return title, W204.format(name=name, t=num(trials))
     if row["approved_red"] or row["approved_no_regulator"]:
         # D-1: W203's empty words would be untrue here. Ticket D2-I: W209 says only the trials.
+        if trials < 1:
+            return title, None  # never "0 medicines in trials": with none, there is nothing true to add
         return title, (W209_ONE if trials == 1 else W209).format(name=name, t=num(trials))
     wider = W203_WIDER.format(w=num(row["approved_wider"])) if row["approved_wider"] else ""
     return title, W203 + wider + W203_END.format(t=num(trials))
