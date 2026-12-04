@@ -16,7 +16,7 @@ as for the copy); the rest runs on the standard library.
 One entry per parent medicine on MP2's rows (medicines.sqlite, built by
 scripts/build_medicines.py). A medicine is folded exactly as MP2 folds it
 (build_medicines.families_from_copy: Open Targets' parent, else
-salt_parents.json, else itself), so a warning on a salt form belongs to its
+salt_parents.json, repeated to the top (FOLD1), else itself), so a warning on a salt form belongs to its
 parent. An entry holds:
 
     drugType               the parent's own drugType (None if the table lacks it)

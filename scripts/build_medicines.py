@@ -36,7 +36,7 @@ from (the build stops if pages.sqlite names another copy or other hand lists):
 
     forms       the medicine and its salt forms, folded exactly as the engine
                 folds them (fetch._parent_of): Open Targets' parent, else
-                salt_parents.json, else itself. One level, as the engine.
+                salt_parents.json, repeated to the top (FOLD1), as the engine.
                 Mirror-image medicines have no parent link, so stay apart.
     type        None. The 26.09 copy holds no medicine type (its drug table
                 is id, name, max_stage, parent_id, children). Not guessed.
@@ -214,14 +214,23 @@ def families_from_copy(copy: ot_copy.Copy) -> Dict[str, dict]:
                                          "where lower(trim(warning_type)) = ?", (WITHDRAWN,))}
     members: Dict[str, List[str]] = {}
     parent_name: Dict[str, str] = {}
-    for drug_id, (_, _, parent) in drugs.items():
-        if parent and parent in drugs:  # parentMolecule is sent only when the copy holds it
-            root = parent
-        elif drug_id in salts:
-            root = salts[drug_id]["parent"]
-            parent_name[root] = salts[drug_id]["parent_name"]
-        else:
-            root = drug_id
+    for drug_id in drugs:
+        # FOLD1: to the top. Each step: Open Targets' parent (sent only when the
+        # copy holds it), else salt_parents.json; a parent already met stops it.
+        root, seen = drug_id, {drug_id}
+        while True:
+            parent = drugs[root][2] if root in drugs else None
+            if parent and parent in drugs:
+                step = parent
+            elif root in salts:
+                step = salts[root]["parent"]
+                parent_name.setdefault(step, salts[root]["parent_name"])
+            else:
+                break
+            if step in seen:
+                break
+            seen.add(step)
+            root = step
         members.setdefault(root, [])
         if drug_id != root:
             members[root].append(drug_id)

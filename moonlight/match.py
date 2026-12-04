@@ -237,8 +237,8 @@ def _ids_for_key(key: str, index: Dict[str, Set[str]], families: Dict[str, str],
     found = set(index.get(key, ()))
     if key in hand:
         hand_id = hand[key]
-        salt = fetch._salt_parents().get(hand_id)
-        found.add(families.get(hand_id) or (salt["parent"] if salt else hand_id))
+        # FOLD1: the hand list is followed to the top, not one step.
+        found.add(families.get(hand_id) or fetch._hand_top(hand_id) or hand_id)
     return found
 
 

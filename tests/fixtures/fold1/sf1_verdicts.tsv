@@ -1,0 +1,118 @@
+Abetimus Sodium	CHEMBL2108835	Abetimus	CHEMBL2108171	unsure	ChEMBL does not join this to Abetimus: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Abiraterone Acetate	CHEMBL271227	Abiraterone	CHEMBL254328	fold	
+Abiraterone Decanoate	CHEMBL5314964	Abiraterone	CHEMBL254328	fold	
+Alclometasone Dipropionate	CHEMBL1200989	Alclometasone	CHEMBL1201361	fold	
+Apatorsen Sodium	CHEMBL3039553	Apatorsen	CHEMBL3039556	unsure	ChEMBL does not join this to Apatorsen: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Arginine Butyrate	CHEMBL6067996	Arginine	CHEMBL1485	unsure	ChEMBL records this as L-arginine butanoate in a 3:4 mix (three arginine molecules and four butyric acid molecules), not a simple one-to-one salt, and does not join it to Arginine. Butyrate is also an active ingredient, so it is not clear that arginine is the only active moiety.
+Arginine Hydrochloride	CHEMBL1200381	Arginine	CHEMBL1485	fold	
+Astodrimer Sodium	CHEMBL2364666	Astodrimer	CHEMBL2364665	unsure	ChEMBL does not join this to Astodrimer: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Atesidorsen Sodium	CHEMBL3989995	Atesidorsen	CHEMBL3989982	unsure	ChEMBL does not join this to Atesidorsen: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Avacincaptad Pegol Sodium	CHEMBL4297889	Avacincaptad Pegol	CHEMBL6068573	unsure	ChEMBL does not join this to Avacincaptad Pegol: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Beclomethasone Dipropionate	CHEMBL1200500	Beclomethasone	CHEMBL1586	unsure	The structures show a dipropionate ester of beclomethasone, but ChEMBL sets active_chembl_id to Beclomethasone 17-monopropionate (CHEMBL2115116), not Beclomethasone (CHEMBL1586). Also listed on DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=beclomethasone%20dipropionate%20monohydrate
+Bemiparin Sodium	CHEMBL2108806	Bemiparin	CHEMBL3707365	unsure	ChEMBL does not join this to Bemiparin: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Betamethasone Acetate	CHEMBL1200538	Betamethasone	CHEMBL632	fold	
+Betamethasone Benzoate	CHEMBL1200376	Betamethasone	CHEMBL632	fold	
+Betamethasone Dipropionate	CHEMBL1200384	Betamethasone	CHEMBL632	fold	
+Betamethasone Phosphoric Acid	CHEMBL1201207	Betamethasone	CHEMBL632	fold	
+Betamethasone Valerate	CHEMBL1497	Betamethasone	CHEMBL632	fold	
+Bismuth Subcitrate Potassium	CHEMBL1201186	Bismuth Subcitrate	CHEMBL1744033	fold	
+Calcium Acetate	CHEMBL1200800	Calcium	CHEMBL1200496	don't fold	Inorganic or elemental pair: Calcium Acetate is a compound (C4H6CaO4) and Calcium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1200800, not CHEMBL1200496.
+Calcium Carbonate	CHEMBL1200539	Calcium	CHEMBL1200496	don't fold	Inorganic or elemental pair: Calcium Carbonate is a compound (CCaO3) and Calcium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1200539, not CHEMBL1200496.
+Calcium Chloride	CHEMBL1200668	Calcium	CHEMBL1200496	don't fold	Inorganic or elemental pair: Calcium Chloride is a compound (CaCl2) and Calcium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1200668, not CHEMBL1200496.
+Calcium Gluconate	CHEMBL2106119	Calcium	CHEMBL1200496	don't fold	Inorganic or elemental pair: Calcium Gluconate is a compound (C12H22CaO14) and Calcium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL2106119, not CHEMBL1200496.
+Calcium Hydroxide	CHEMBL2106388	Calcium	CHEMBL1200496	don't fold	Inorganic or elemental pair: Calcium Hydroxide is a compound (H2CaO2) and Calcium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL2106388, not CHEMBL1200496.
+Carboxymethylcellulose Sodium	CHEMBL2109001	Carboxymethylcellulose	CHEMBL1909054	unsure	ChEMBL does not join this to Carboxymethylcellulose: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Cenersen Sodium	CHEMBL2219776	Cenersen	CHEMBL2108280	unsure	ChEMBL does not join this to Cenersen: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Certoparin Sodium	CHEMBL2109012	Certoparin	CHEMBL4297724	unsure	ChEMBL does not join this to Certoparin: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Chondroitin Sulfate Sodium	CHEMBL2108922	Chondroitin Sulfate	CHEMBL2303614	unsure	ChEMBL does not join this to Chondroitin Sulfate: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Clindamycin Palmitate	CHEMBL1201289	Clindamycin	CHEMBL1753	fold	
+Clindamycin Phosphate	CHEMBL3184512	Clindamycin	CHEMBL1753	fold	
+Clobetasol Propionate	CHEMBL1159650	Clobetasol	CHEMBL1201362	fold	
+Cobitolimod Sodium	CHEMBL5095448	Cobitolimod	CHEMBL4297564	fold	
+Copper Gluconate	CHEMBL6068389	Copper	CHEMBL55643	don't fold	Inorganic or elemental pair: Copper Gluconate is a compound (C12H22CuO14) and Copper is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL6068389, not CHEMBL55643.
+Cortisone Acetate	CHEMBL1650	Cortisone	CHEMBL1499	fold	
+Custirsen Sodium	CHEMBL2219773	Custirsen	CHEMBL2108309	unsure	ChEMBL does not join this to Custirsen: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Cyproterone Acetate	CHEMBL139835	Cyproterone	CHEMBL142130	fold	
+Dasiglucagon Hydrochloride	CHEMBL4650274	Dasiglucagon	CHEMBL4297741	fold	
+Deferitazole Magnesium	CHEMBL4297209	Deferitazole	CHEMBL487465	fold	
+Delcasertib Acetate	CHEMBL2108732	Delcasertib	CHEMBL2107872	unsure	ChEMBL does not join this to Delcasertib: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Dexamethasone Acetate	CHEMBL1530428	Dexamethasone	CHEMBL384467	fold	
+Dexamethasone Phosphoric Acid	CHEMBL1201302	Dexamethasone	CHEMBL384467	fold	
+Diclofenac Etalhyaluronate Sodium	CHEMBL4297232	Diclofenac Etalhyaluronate	CHEMBL4297231	unsure	ChEMBL does not join this to Diclofenac Etalhyaluronate: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Donidalorsen Sodium	CHEMBL4650236	Donidalorsen	CHEMBL4650235	fold	
+Enoxaparin Sodium	CHEMBL1201476	Enoxaparin	CHEMBL1201685	fold	
+Estradiol Acetate	CHEMBL1200430	Estradiol	CHEMBL135	fold	
+Estradiol Cypionate	CHEMBL1200973	Estradiol	CHEMBL135	fold	
+Estradiol Valerate	CHEMBL1511	Estradiol	CHEMBL135	fold	
+Estramustine Phosphate	CHEMBL1756	Estramustine	CHEMBL1575	fold	
+Etoposide Phosphate	CHEMBL1200645	Etoposide	CHEMBL44657	fold	
+Ferric Pyrophosphate Citrate	CHEMBL3833317	Ferric Pyrophosphate	CHEMBL4297752	unsure	ChEMBL does not join this to Ferric Pyrophosphate. The citrate complex (Triferic) has a formula (C18H24Fe4O42P6) while the listed parent has no structure, so a same-moiety salt or ester link was not verified. Also listed on DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=ferric%20pyrophosphate%20citrate
+Fludarabine Phosphate	CHEMBL1096882	Fludarabine	CHEMBL1568	unsure	The structures show a phosphate of fludarabine, but ChEMBL sets active_chembl_id to Fludarabine triphosphate (CHEMBL4570249), not Fludarabine (CHEMBL1568). Also listed on DailyMed: https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=fludarabine%20phosphate
+Fludrocortisone Acetate	CHEMBL1201010	Fludrocortisone	CHEMBL1201388	fold	
+Fluorometholone Acetate	CHEMBL1201064	Fluorometholone	CHEMBL1200600	fold	
+Fluphenazine Decanoate	CHEMBL1200854	Fluphenazine	CHEMBL726	fold	
+Fluphenazine Enanthate	CHEMBL1200951	Fluphenazine	CHEMBL726	fold	
+Fluticasone Furoate	CHEMBL1676	Fluticasone	CHEMBL1201396	fold	
+Fluticasone Propionate	CHEMBL1473	Fluticasone	CHEMBL1201396	fold	
+Fomivirsen Sodium	CHEMBL1201512	Fomivirsen	CHEMBL1201688	unsure	ChEMBL does not join this to Fomivirsen: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Gallium Citrate	CHEMBL2110553	Gallium	CHEMBL1201200	don't fold	Inorganic or elemental pair: Gallium Citrate is a compound (C6H5GaO7) and Gallium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL2110553, not CHEMBL1201200.
+Gallium Nitrate	CHEMBL1200983	Gallium	CHEMBL1201200	don't fold	Inorganic or elemental pair: Gallium Nitrate is a compound (GaN3O9) and Gallium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1200983, not CHEMBL1201200.
+Halobetasol Propionate	CHEMBL1200908	Halobetasol	CHEMBL1201360	fold	
+Haloperidol Decanoate	CHEMBL1200986	Haloperidol	CHEMBL54	fold	
+Heparin Calcium	CHEMBL1201513	Heparin	CHEMBL4650299	unsure	ChEMBL does not join this to Heparin: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Heparin Sodium	CHEMBL1201657	Heparin	CHEMBL4650299	fold	
+Hydrocortisone Acetate	CHEMBL1091	Hydrocortisone	CHEMBL389621	fold	
+Hydrocortisone Butyrate	CHEMBL1683	Hydrocortisone	CHEMBL389621	fold	
+Hydrocortisone Probutate	CHEMBL1200953	Hydrocortisone	CHEMBL389621	fold	
+Imetelstat Sodium	CHEMBL2108702	Imetelstat	CHEMBL2107856	unsure	ChEMBL does not join this to Imetelstat: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Inclisiran Sodium	CHEMBL5095052	Inclisiran	CHEMBL3990033	fold	
+Lademirsen Sodium	CHEMBL4297246	Lademirsen	CHEMBL4298087	unsure	ChEMBL does not join this to Lademirsen: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Lithium Carbonate	CHEMBL1200826	Lithium	CHEMBL1201333	don't fold	Inorganic or elemental pair: Lithium Carbonate is a compound (CLi2O3) and Lithium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1200826, not CHEMBL1201333.
+Magnesium Carbonate	CHEMBL1200736	Magnesium	CHEMBL1201230	don't fold	Inorganic or elemental pair: Magnesium Carbonate is a compound (CMgO3) and Magnesium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1200736, not CHEMBL1201230.
+Magnesium Citrate	CHEMBL3989480	Magnesium	CHEMBL1201230	don't fold	Inorganic or elemental pair: Magnesium Citrate is a compound (C12H10Mg3O14) and Magnesium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL3989480, not CHEMBL1201230.
+Magnesium Hydroxide	CHEMBL1200718	Magnesium	CHEMBL1201230	don't fold	Inorganic or elemental pair: Magnesium Hydroxide is a compound (H2MgO2) and Magnesium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1200718, not CHEMBL1201230.
+Magnesium Stearate	CHEMBL2106633	Magnesium	CHEMBL1201230	don't fold	Inorganic or elemental pair: Magnesium Stearate is a compound (C36H70MgO4) and Magnesium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL2106633, not CHEMBL1201230.
+Methylprednisolone Aceponate	CHEMBL1697782	Methylprednisolone	CHEMBL650	fold	
+Methylprednisolone Acetate	CHEMBL1364144	Methylprednisolone	CHEMBL650	fold	
+Methylprednisolone Hemisuccinate	CHEMBL1201265	Methylprednisolone	CHEMBL650	fold	
+Mometasone Furoate	CHEMBL1161	Mometasone	CHEMBL1201404	fold	
+Motixafortide Acetate	CHEMBL5095449	Motixafortide	CHEMBL5095030	fold	
+Nandrolone Decanoate	CHEMBL1200946	Nandrolone	CHEMBL757	fold	
+Nedosiran Sodium	CHEMBL4594338	Nedosiran	CHEMBL4650244	fold	
+Norethindrone Acetate	CHEMBL1201146	Norethindrone	CHEMBL1162	fold	
+Oblimersen Sodium	CHEMBL2109229	Oblimersen	CHEMBL2108324	unsure	ChEMBL does not join this to Oblimersen: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Paliperidone Palmitate	CHEMBL2107360	Paliperidone	CHEMBL1621	fold	
+Patiromer Calcium	CHEMBL2107840	Patiromer	CHEMBL2107875	unsure	ChEMBL does not join this to Patiromer: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Pexiganan Acetate	CHEMBL2108556	Pexiganan	CHEMBL1275802	unsure	ChEMBL does not join this to Pexiganan: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Pipotiazine Palmitate	CHEMBL2106439	Pipotiazine	CHEMBL398880	fold	
+Plovamer Acetate	CHEMBL2108712	Plovamer	CHEMBL2107864	unsure	ChEMBL does not join this to Plovamer: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Potassium Acetate	CHEMBL1201058	Potassium	CHEMBL1201290	don't fold	Inorganic or elemental pair: Potassium Acetate is a compound (C2H3KO2) and Potassium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1201058, not CHEMBL1201290.
+Potassium Chloride	CHEMBL1200731	Potassium	CHEMBL1201290	don't fold	Inorganic or elemental pair: Potassium Chloride is a compound (ClK) and Potassium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1200731, not CHEMBL1201290.
+Potassium Gluconate	CHEMBL2106978	Potassium	CHEMBL1201290	don't fold	Inorganic or elemental pair: Potassium Gluconate is a compound (C6H11KO7) and Potassium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL2106978, not CHEMBL1201290.
+Potassium Hydroxide	CHEMBL2103983	Potassium	CHEMBL1201290	don't fold	Inorganic or elemental pair: Potassium Hydroxide is a compound (HKO) and Potassium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL2103983, not CHEMBL1201290.
+Potassium Nitrate	CHEMBL1644029	Potassium	CHEMBL1201290	don't fold	Inorganic or elemental pair: Potassium Nitrate is a compound (KNO3) and Potassium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL1644029, not CHEMBL1201290.
+Potassium Sulfate	CHEMBL2021424	Potassium	CHEMBL1201290	don't fold	Inorganic or elemental pair: Potassium Sulfate is a compound (K2O4S) and Potassium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL2021424, not CHEMBL1201290.
+Prednisolone Acetate	CHEMBL1152	Prednisolone	CHEMBL131	fold	
+Prednisolone Phosphoric Acid	CHEMBL1201231	Prednisolone	CHEMBL131	fold	
+Pregnenolone Succinate	CHEMBL2105373	Pregnenolone	CHEMBL253363	fold	
+Pyridoxamine Dihydrochloride	CHEMBL4298078	Pyridoxamine	CHEMBL593019	unsure	ChEMBL does not join this to Pyridoxamine: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Sefaxersen Sodium	CHEMBL6068441	Sefaxersen	CHEMBL6068440	fold	
+Segesterone Acetate	CHEMBL3707377	Segesterone	CHEMBL2107778	fold	
+Sevelamer Hydrochloride	CHEMBL1201492	Sevelamer	CHEMBL5314349	fold	
+Silver Nitrate	CHEMBL177367	Silver	CHEMBL1230866	don't fold	Inorganic or elemental pair: Silver Nitrate is a compound (AgNO3) and Silver is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL177367, not CHEMBL1230866.
+Strontium Chloride	CHEMBL2219640	Strontium	CHEMBL1201359	don't fold	Inorganic or elemental pair: Strontium Chloride is a compound (Cl2Sr) and Strontium is the element. ChEMBL parent_chembl_id and active_chembl_id are CHEMBL2219640, not CHEMBL1201359.
+Tedizolid Phosphate	CHEMBL2105669	Tedizolid	CHEMBL1257051	fold	
+Teriparatide Acetate	CHEMBL1201549	Teriparatide	CHEMBL525610	unsure	ChEMBL does not join this to Teriparatide: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Testosterone Cypionate	CHEMBL1201101	Testosterone	CHEMBL386630	fold	
+Testosterone Enanthate	CHEMBL1200335	Testosterone	CHEMBL386630	fold	
+Testosterone Propionate	CHEMBL1170	Testosterone	CHEMBL386630	fold	
+Testosterone Undecanoate	CHEMBL2107067	Testosterone	CHEMBL386630	fold	
+Tilsotolimod Sodium	CHEMBL4297994	Tilsotolimod	CHEMBL4297838	unsure	ChEMBL does not join this to Tilsotolimod: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Tinzaparin Sodium	CHEMBL1201414	Tinzaparin	CHEMBL6068592	unsure	ChEMBL does not join this to Tinzaparin: both records have their own parent_chembl_id and active_chembl_id. No structure was available to prove a salt or ester link, and no DailyMed, EMA or USAN cross-reference was found on the ChEMBL record.
+Tivanisiran Sodium	CHEMBL5314643	Tivanisiran	CHEMBL3707356	fold	
+Triamcinolone Acetonide	CHEMBL1504	Triamcinolone	CHEMBL1451	don't fold	ChEMBL keeps this as its own parent and its own active moiety, not Triamcinolone. The structures show a 16,17-acetonide (a ketal ring), not a salt or a simple ester of triamcinolone.
+Triamcinolone Hexacetonide	CHEMBL1200878	Triamcinolone	CHEMBL1451	fold	
+Triptorelin Acetate	CHEMBL5315073	Triptorelin	CHEMBL1201334	fold	
+Ulipristal Acetate	CHEMBL260538	Ulipristal	CHEMBL2103846	fold	
+Valomaciclovir Stearate	CHEMBL2105845	Valomaciclovir	CHEMBL2107301	fold	
+Ziconotide Acetate	CHEMBL1795072	Ziconotide	CHEMBL4594214	fold	

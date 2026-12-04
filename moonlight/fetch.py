@@ -162,7 +162,8 @@ _log = logging.getLogger(__name__)
 # {"<salt id>": {"parent": "<parent id>", "parent_name": "...", "source": "...",
 #                "date": "..."}}.
 # A drug with no parentMolecule whose id is on it is treated as a form of that
-# parent. A drug that has a parentMolecule never looks at the list.
+# parent. Ticket FOLD1: the walk then goes on to the top, so a parent that is
+# itself on the list (Open Targets' parent or the list's) folds further up.
 # Ticket 3.24. "parent_name" is the medicine's name as its label writes it.
 # When no Open Targets row names the parent, the family is named parent_name,
 # never the salt's name.
@@ -189,16 +190,48 @@ def _salt_parents() -> Dict[str, dict]:
     return _SALT_PARENTS
 
 
-def _parent_of(drug: dict) -> Optional[dict]:
-    """The medicine this drug is a form of: Open Targets' parentMolecule, else
-    the hand list's parent, named as its label writes it (ticket 3.24), else None."""
-    parent = drug["parentMolecule"]
-    if parent:
-        return parent
-    row = _salt_parents().get(drug["id"])
+def _hand_step(drug_id: str) -> Optional[dict]:
+    """The hand list's parent of one id, named as its label writes it (ticket 3.24)."""
+    row = _salt_parents().get(drug_id)
     if row:
         return {"id": row["parent"], "name": row["parent_name"]}
     return None
+
+
+def _parent_of(drug: dict) -> Optional[dict]:
+    """The medicine this drug is a form of, at the top: None if it is not a form.
+
+    Ticket FOLD1 (Kashish, 3 Dec: salts and esters are the same medicine).
+    Each step takes Open Targets' own parent first, else the hand list's
+    parent, named as its label writes it (ticket 3.24). Steps repeat until
+    there is no parent, so dexamethasone sodium phosphate (Open Targets: a
+    form of dexamethasone phosphoric acid) reaches dexamethasone (the hand
+    list: the ester's parent). A parent already met stops the walk, so a
+    loop in the list never hangs. A step met with no row of its own carries
+    no parentMolecule, so after Open Targets' one step only the list is read.
+    """
+    seen = {drug["id"]}
+    top = None
+    step = drug["parentMolecule"] or _hand_step(drug["id"])
+    while step and step["id"] not in seen:
+        seen.add(step["id"])
+        top = step
+        step = step.get("parentMolecule") or _hand_step(step["id"])
+    return top
+
+
+def _hand_top(drug_id: str) -> Optional[str]:
+    """The id the hand list alone folds this id into, at the top; None if it is
+    not on the list. The same walk as _parent_of, with the same loop stop."""
+    top = _parent_of({"id": drug_id, "parentMolecule": None})
+    return top["id"] if top else None
+
+
+def _reached_by_hand(drug: dict, parent: Optional[dict]) -> bool:
+    """True when the top was reached through the hand list at some step: it is
+    not simply Open Targets' own parent of this drug (ticket 3.24's case, and
+    FOLD1's ester-of-a-listed-ester)."""
+    return bool(parent) and parent is not drug["parentMolecule"]
 
 DISEASE_QUERY = """
 query DiseaseRecord($diseaseId: String!) {
@@ -1305,7 +1338,8 @@ def _list_families(disease: Disease) -> Dict[str, dict]:
         )
         # Ticket 3.24. This row joined its family through the hand list of
         # salt parents: remember the parent's id and name as the list gives them.
-        if parent and not drug["parentMolecule"]:
+        # FOLD1: at any step of the walk to the top.
+        if _reached_by_hand(drug, parent):
             family["hand_parent"] = (parent["id"], parent["name"])
         # Ticket 2.24. Every relative this row names: the medicine it is a
         # form of, and its own tablet forms. If the answer does not say

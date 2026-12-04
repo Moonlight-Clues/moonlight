@@ -1253,12 +1253,10 @@ def sort_into_tabs(
     # Ticket 3.28. A box card that a listed salt joined through the hand list
     # (salt_parents.json). Merging never removes a medicine from In trials:
     # in trials for this disease, it stays in this box too.
-    salt_parents = fetch._salt_parents()
     merged_by_hand = {
         family_id
         for family_id, (_, _, entries) in nearby.items()
-        if any(salt_parents.get(form_id, {}).get("parent") == family_id
-               for entry in entries for form_id, _ in entry.forms)
+        if any(_joined_by_hand(family_id, entry.forms) for entry in entries)
     }
     more_in_trials = [
         _trial_medicine(entry)
@@ -1366,6 +1364,14 @@ def _is_a_trial(stage: Optional[str]) -> bool:
     """Is this stage word a trial in people? The same words filter.group_of
     takes as "being studied": a phase, early or not. Nothing else."""
     return stage is not None and (stage.startswith("PHASE_") or stage.startswith("EARLY_PHASE_"))
+
+
+def _joined_by_hand(family_id: str, forms) -> bool:
+    """Ticket 3.28, FOLD1. True when one of these (id, name) forms joined the
+    family through the hand list (salt_parents.json), at any step of the walk
+    to the top (fetch._hand_top), not only one step."""
+    return any(form_id != family_id and fetch._hand_top(form_id) == family_id
+               for form_id, _ in forms)
 
 
 def _trial_medicine(entry: OnList) -> TrialMedicine:
