@@ -4,6 +4,7 @@
 # ...except the three things the app needs to run, and the three build
 # steps the Dockerfile runs (pages P6, sitemap G10, disease index IX1).
 !requirements.txt
+!constraints.txt
 !moonlight/
 !web/
 !scripts/build_pages.py
