@@ -470,6 +470,36 @@ class _HeadLikeGet:
 app.add_middleware(_HeadLikeGet)
 
 
+# Ticket CL5 (AUD1 5.3). Safety headers on every answer, set in one place.
+# The frame rule is the only part of a Content-Security-Policy so far.
+_SAFETY_HEADERS = (
+    (b"x-content-type-options", b"nosniff"),
+    (b"x-frame-options", b"DENY"),
+    (b"content-security-policy", b"frame-ancestors 'none'"),
+    (b"referrer-policy", b"strict-origin-when-cross-origin"),
+    (b"strict-transport-security", b"max-age=31536000"),
+)
+
+
+class _SafetyHeaders:
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.inner(scope, receive, send)
+            return
+
+        async def with_headers(message):
+            if message["type"] == "http.response.start":
+                ours = {name for name, _ in _SAFETY_HEADERS}
+                kept = [(n, v) for n, v in message.get("headers", ()) if n.lower() not in ours]
+                message = {**message, "headers": kept + list(_SAFETY_HEADERS)}
+            await send(message)
+
+        await self.inner(scope, receive, with_headers)
+
+
 # Ticket 3.71. One front door. Always answered, whatever the host: the
 # deploy check asks /api/version at the run.app address, and
 # /api/forwarded is how PROXIES_IN_FRONT is checked.
@@ -502,6 +532,11 @@ async def _one_front_door(request: Request, call_next):
             target += "?" + query
         return RedirectResponse(target, status_code=301)
     return await call_next(request)
+
+
+# Added after every other middleware, so it is the outermost: redirects,
+# 404s and the other answers all carry the headers.
+app.add_middleware(_SafetyHeaders)
 
 # Ticket T3. moonlight/trials.sqlite, opened once when the app starts
 # (_check_hand_lists). None until then, and for good if the file is missing.
@@ -1229,7 +1264,9 @@ def page(request: Request, disease: str = ""):
         if moved is not None:
             return moved
     text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
-    return _with_canonical(text, _origin(request), disease)
+    answer = HTMLResponse(_with_canonical(text, _origin(request), disease))
+    answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL  # ticket CL5
+    return answer
 
 
 # Ticket G6. The sitemap and the robots.txt line that names it. OFF unless
@@ -1788,6 +1825,10 @@ async def report(request: Request):
     Nothing about the visitor is kept: no address, no browser, no cookie.
     The address is only the key of the report counter, in memory.
     """
+    # Ticket CL5 (AUD1 5.6). Only application/json, with or without a charset.
+    kind = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    if kind != "application/json":
+        raise HTTPException(status_code=415, detail="A report is sent as application/json.")
     try:
         body = await request.json()
     except ValueError:

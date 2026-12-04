@@ -525,9 +525,14 @@ def test_decisions_md_ends_with_the_two_new_lines():
     # where they are, and everything after them is dated later.
     end = next(number for number, line in enumerate(lines)
                if line.startswith("- 2026-11-23: A clue card shows one sentence")) + 1
-    # Ticket 2.54 added lines dated 25 Nov (the signed answers of the sheet of 25 Nov).
-    # Ticket 3.69 added lines dated 2 Dec (Kashish's signed sheet of 2 Dec).
-    assert all(line.startswith(("- 2026-11-24", "- 2026-11-25", "- 2026-11-28", "- 2026-12-02", "- 2026-12-03")) for line in lines[end:])
+    # Ticket CL5: no list of allowed dates. Lines are only ever added at the end, in order:
+    # each starts with "- 2026-", is dated 2026-11-24 or later, and no date goes backwards.
+    dates = []
+    for line in lines[end:]:
+        assert line.startswith("- 2026-"), line
+        dates.append(line[2:12])
+    assert all(date >= "2026-11-24" for date in dates)
+    assert dates == sorted(dates)
     lines = lines[:end]
     assert lines[-2] == (
         "- 2026-11-23: A medicine whose official label covers only some people with the "
