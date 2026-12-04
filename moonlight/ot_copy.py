@@ -40,7 +40,7 @@ import os
 import pathlib
 import sqlite3
 import threading
-from typing import Dict, List, Optional
+from typing import Dict, Iterable, List, Optional, Tuple
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "moonlight_ot.sqlite"
@@ -87,6 +87,20 @@ class Copy:
 
     def one(self, sql: str, args=()):
         return self._con().execute(sql, args).fetchone()
+
+    # ------------------------------------------------------------ diseases
+
+    def disease_links(self, ids: Iterable[str]) -> Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]]:
+        """Ticket SR1. id -> (its direct parents, its therapeutic areas), for
+        each id the copy holds. The search reads these to order its results."""
+        found = {}
+        for disease_id in dict.fromkeys(ids):
+            if disease_id not in self.diseases:
+                continue
+            row = self.one("select parents, therapeutic_areas from disease where id = ?", (disease_id,))
+            if row:
+                found[disease_id] = (tuple(json.loads(row[0] or "[]")), tuple(json.loads(row[1] or "[]")))
+        return found
 
     # ------------------------------------------------------------ medicines
 

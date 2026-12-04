@@ -1270,10 +1270,16 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     }
     didYouMean.hidden = !guesses.length;
     if (!found.length) {
+      matches.before(didYouMean);  // ticket SR1: no list, so the chip is where it always was
       note.textContent = "No disease matched “" + text + "”." + (guesses.length ? "" : " Try another name.");
       return;
     }
     note.textContent = "Pick the disease you mean.";
+    /* Ticket SR1. The list holds a disease whose name, or exact "also called"
+       name, is what was typed: then "Did you mean" waits below the list. */
+    const plainWords = words => String(words).split(/\s+/).filter(Boolean).join(" ").toLowerCase();
+    const exact = found.some(match => alsoCalled[match.id] || plainWords(match.name) === plainWords(text));
+    if (exact) matches.after(didYouMean); else matches.before(didYouMean);
     for (const match of found) {
       const item = document.createElement("li");
       item.append(choice(match, alsoCalled[match.id], ""));
