@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 75.6" role="img" class="mol-svg" data-mol="C 52.6 17 h3;N 64.6 37.8;C 52.6 58.6 h3;C 88.6 37.8;O 100.6 17;O 100.6 58.6 h1|0 1 1;1 2 1;1 3 1;3 4 2 c;3 5 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Dimethylcarbate molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="64.6" cy="37.8" r="9.6"/><circle class="d-O" cx="100.6" cy="17" r="9.6"/><circle class="d-O" cx="100.6" cy="58.6" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M52.6 17L60.9 31.4M60.9 44.2L52.6 58.6M70.8 37.8L88.6 37.8M90.6 38.9L99.5 23.4M86.6 36.7L94.4 23.1M88.6 37.8L96.9 52.2"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="64.6" y="42.8">N</text><text x="100.6" y="22">O</text><text x="100.6" y="63.6">O</text><text x="105.9" y="63.6" text-anchor="start">H</text></g>
+</svg>

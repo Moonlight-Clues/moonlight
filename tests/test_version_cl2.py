@@ -138,6 +138,7 @@ def test_the_real_checkout_reads_every_tracked_input_and_nothing_untracked():
     wanted = {rel for rel in tracked
               if rel in version.BUILD_FILES
               or rel.startswith("web/")
+              or rel.startswith("moonlight/drawings/")   # DR1, MAIN 8: the image ships the drawings
               or re.fullmatch(r"moonlight/[^/]+\.(json|py|sqlite)", rel)}
     assert served == wanted
     for rel in ["Dockerfile", ".dockerignore", "requirements.txt", "scripts/build_pages.py",

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 94.4" role="img" class="mol-svg" data-mol="N 52.4 35.1 h1;C 75.9 40.1;N 85.7 62 h1;C 109.5 59.5;O 125.6 77.3;N 114.5 36;C 114.5 12 h2;C 93.7 24 h1|0 1 2 c;1 2 1;2 3 1;3 4 2 c;3 5 1;5 6 1;6 7 1;7 1 1;7 5 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Imexon molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="52.4" cy="35.1" r="9.6"/><circle class="d-N" cx="85.7" cy="62" r="9.6"/><circle class="d-O" cx="125.6" cy="77.3" r="9.6"/><circle class="d-N" cx="114.5" cy="36" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M58.6 38.7L75.4 42.3M58.6 34.1L76.4 37.9M75.9 40.1L82.8 55.6M91.9 61.4L109.5 59.5M107.8 61L119.4 73.9M111.2 58L122.8 70.9M109.5 59.5L113.1 42.4M114.5 29.6L114.5 12M114.5 12L93.7 24M93.7 24L75.9 40.1M93.7 24L108.3 32.4"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="52.4" y="40.1">N</text><text x="47.1" y="40.1" text-anchor="end">H</text><text x="85.7" y="67">N</text><text x="85.7" y="80.8">H</text><text x="125.6" y="82.3">O</text><text x="114.5" y="41">N</text></g>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 85.8" role="img" class="mol-svg" data-mol="C 45.6 73.7 h3;O 52.7 50.7;C 76.1 45.4;F 81.4 68.7;F 70.7 22;C 99.4 40 h1;Cl 115.8 57.6;Cl 106.5 17|0 1 1;1 2 1;2 3 1;2 4 1;2 5 1;5 6 1;5 7 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Methoxyflurane molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="52.7" cy="50.7" r="9.6"/><circle class="d-F" cx="81.4" cy="68.7" r="9.6"/><circle class="d-F" cx="70.7" cy="22" r="9.6"/><circle class="d-Cl" cx="115.8" cy="57.6" r="9.6"/><circle class="d-Cl" cx="106.5" cy="17" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M45.6 73.7L50.7 57.1M58.9 49.3L76.1 45.4M76.1 45.4L79.9 62.3M76.1 45.4L72.2 28.4M76.1 45.4L99.4 40M99.4 40L109.8 51.2M99.4 40L104.5 23.4"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="52.7" y="55.7">O</text><text x="81.4" y="73.7">F</text><text x="70.7" y="27">F</text><text x="115.8" y="62.6">Cl</text><text x="106.5" y="22">Cl</text></g>
+</svg>

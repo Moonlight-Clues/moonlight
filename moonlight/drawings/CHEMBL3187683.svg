@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 81.9" role="img" class="mol-svg" data-mol="C 198 46.7 h3;C 178 60 h2;C 156.5 49.2 h2;C 136.5 62.5 h2;C 115 51.7 h2;C 95 65 h2;C 73.5 54.2 h1;C 53.5 67.4 h2;C 32 56.7 h2;C 12 69.9 h3;C 72.1 30.3;O 92.1 17;O 50.6 19.5 h1|0 1 1;1 2 1;2 3 1;3 4 1;4 5 1;6 5 1 w;6 7 1;7 8 1;8 9 1;6 10 1;10 11 2 c;10 12 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Arundic Acid molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="92.1" cy="17" r="9.6"/><circle class="d-O" cx="50.6" cy="19.5" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M198 46.7L178 60M178 60L156.5 49.2M156.5 49.2L136.5 62.5M136.5 62.5L115 51.7M115 51.7L95 65M73.5 54.2L53.5 67.4M53.5 67.4L32 56.7M32 56.7L12 69.9M73.5 54.2L72.1 30.3M73.4 32.2L86.5 23.4M70.8 28.4L85.9 18.4M72.1 30.3L56.8 22.6"/>
+<path vector-effect="non-scaling-stroke" fill="currentColor" d="M73.5 54.2L93.7 67.6L96.3 62.4Z"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="92.1" y="22">O</text><text x="50.6" y="24.5">O</text><text x="45.3" y="24.5" text-anchor="end">H</text></g>
+</svg>

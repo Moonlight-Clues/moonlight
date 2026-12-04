@@ -10,6 +10,8 @@ Ticket CL2 (AUD1 1.3). The files are:
   in git (not the three the build downloads or writes, BUILT_IN_IMAGE: a
   checkout does not have them, and their pins are moonlight/*_pin.json);
 - everything under web/ (fonts included);
+- everything under moonlight/drawings/ (ticket DR1: the molecule drawings and
+  the skipped list, which the image ships with the rest of moonlight/);
 - BUILD_FILES: the Dockerfile, .dockerignore, requirements.txt and the three
   build steps the Dockerfile runs. The Dockerfile copies all of them into the
   image at the same paths, so the image and a checkout give the same value.
@@ -49,6 +51,7 @@ def served_files(root: pathlib.Path) -> list:
     root = pathlib.Path(root)
     found = [*root.glob("moonlight/*.json"), *root.glob("moonlight/*.py"),
              *root.glob("moonlight/*.sqlite"), *(root / "web").rglob("*"),
+             *(root / "moonlight" / "drawings").rglob("*"),
              *(root / name for name in BUILD_FILES)]
     names = {path.relative_to(root).as_posix() for path in found if path.is_file()}
     return sorted(rel for rel in names if rel not in BUILT_IN_IMAGE and _not_cache(rel))

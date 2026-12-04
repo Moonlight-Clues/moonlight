@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 62.8" role="img" class="mol-svg" data-mol="C 121.9 31.4 h3;C 97.9 31.4;C 83.7 12 h1;N 60.9 19.4;N 60.9 43.4 h1;C 83.7 50.8 h1|0 1 1;1 2 1;2 3 2 l;3 4 1;4 5 1;5 1 2 l" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Fomepizole molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="60.9" cy="19.4" r="9.6"/><circle class="d-N" cx="60.9" cy="43.4" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M121.9 31.4L97.9 31.4M97.9 31.4L83.7 12M83.7 12L67.1 17.4M81.7 17.4L67.1 22.2M60.9 25.8L60.9 37M67.1 45.4L83.7 50.8M83.7 50.8L97.9 31.4M82.1 45.2L92.1 31.6"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="60.9" y="24.4">N</text><text x="60.9" y="48.4">N</text><text x="55.6" y="48.4" text-anchor="end">H</text></g>
+</svg>

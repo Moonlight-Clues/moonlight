@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 65" role="img" class="mol-svg" data-mol="O 42.4 41 h1;C 63.2 53 h2;C 84 41 h1;O 84 17 h1;C 104.8 53 h2;O 125.6 41 h1|0 1 1;1 2 1;2 3 1;2 4 1;4 5 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Glycerin molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="42.4" cy="41" r="9.6"/><circle class="d-O" cx="84" cy="17" r="9.6"/><circle class="d-O" cx="125.6" cy="41" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M48.6 44.6L63.2 53M63.2 53L84 41M84 41L84 23.4M84 41L104.8 53M104.8 53L119.4 44.6"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="42.4" y="46">O</text><text x="37.1" y="46" text-anchor="end">H</text><text x="84" y="22">O</text><text x="89.3" y="22" text-anchor="start">H</text><text x="125.6" y="46">O</text><text x="130.9" y="46" text-anchor="start">H</text></g>
+</svg>

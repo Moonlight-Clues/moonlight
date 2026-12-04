@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 41" role="img" class="mol-svg" data-mol="C 55.8 24 h3;C 76.6 12 h2;O 97.4 24 h1|0 1 1;1 2 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Alcohol molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="97.4" cy="24" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M55.8 24L76.6 12M76.6 12L91.2 20.4"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="97.4" y="29">O</text><text x="102.7" y="29" text-anchor="start">H</text></g>
+</svg>

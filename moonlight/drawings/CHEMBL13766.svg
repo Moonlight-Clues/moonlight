@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 82.5" role="img" class="mol-svg" data-mol="C 41.1 49.7 h3;O 60 64.5;C 82.3 55.7;C 101.1 70.5 h1;C 123.4 61.7 h1;C 126.9 37.9 h1;C 108 23.1 h1;C 85.7 31.9;O 66.9 17 h1|0 1 1;1 2 1;2 3 2 l;3 4 1;4 5 2 l;5 6 1;6 7 2 l;7 8 1;7 2 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Guaiacol molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="60" cy="64.5" r="9.6"/><circle class="d-O" cx="66.9" cy="17" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M41.1 49.7L53.8 59.7M66.2 62.1L82.3 55.7M82.3 55.7L101.1 70.5M87.9 54.3L101.1 64.7M101.1 70.5L123.4 61.7M123.4 61.7L126.9 37.9M119.4 57.5L121.9 40.8M126.9 37.9L108 23.1M108 23.1L85.7 31.9M106.3 28.7L90.7 34.8M85.7 31.9L73.1 21.9M85.7 31.9L82.3 55.7"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="60" y="69.5">O</text><text x="66.9" y="22">O</text><text x="61.6" y="22" text-anchor="end">H</text></g>
+</svg>
