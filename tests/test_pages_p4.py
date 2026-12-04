@@ -170,7 +170,8 @@ def test_no_new_clue_no_clue_count_and_no_points_are_stored(proof_cut, tmp_path,
     assert len(answer["new_clues"]) >= 40  # about 50 on the live page; the conftest empties some hand lists
     lite = sqlite3.connect(out)
     columns = [r[1] for r in lite.execute("pragma table_info(page)")]
-    assert not [c for c in columns if "clue" in c or "point" in c or "score" in c]
+    # Ticket D2-I (MAIN 7): the one clue number the page's tab shows is stored, as clues_main. Nothing else.
+    assert not [c for c in columns if ("clue" in c and c != "clues_main") or "point" in c or "score" in c]
     text = " ".join(str(v) for row in lite.execute("select * from page") for v in row)
     text += " ".join(v for _, v in lite.execute("select key, value from build"))
     lite.close()
