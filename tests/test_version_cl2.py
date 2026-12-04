@@ -197,3 +197,69 @@ def test_the_two_build_files_are_copied_last_so_the_pip_layer_stays_cached():
     copy_line = docker.index("COPY Dockerfile .dockerignore ./")
     assert copy_line > docker.index("RUN pip install")
     assert copy_line < docker.index("USER moonlight")
+
+
+# ---- MAIN 8 (a): a clean checkout and the image give the same fingerprint ----
+
+# What the Dockerfile's RUN steps download or write inside the image. None of
+# it is in git; the fingerprint must not read any of it.
+MADE_IN_THE_BUILD = {
+    "moonlight/trials.sqlite": b"downloaded\n",
+    "moonlight/moonlight_ot.sqlite": b"downloaded\n",
+    "moonlight/pages.sqlite": b"built\n",
+    "moonlight/sitemap/sitemap.xml": b"<urlset/>\n",
+    "moonlight/sitemap/sitemap-diseases-1.xml": b"<urlset/>\n",
+    "moonlight/disease_index/diseases.json": b"[]\n",
+}
+
+
+def _image_files(tracked):
+    """The tracked files the image holds, at their image paths: kept by
+    .dockerignore and copied by a COPY line to the same place."""
+    copies = _dockerfile_copies()
+    held = {}
+    for rel in tracked:
+        if not _dockerignore_keeps(rel):
+            continue
+        for src, dest in copies:
+            if rel == src or rel.startswith(src + "/"):
+                held[rel] = dest + rel[len(src):]
+    return held
+
+
+def test_the_fingerprint_of_git_ls_files_equals_the_images(tmp_path):
+    tracked = sorted(rel for rel in _git_files() if (ROOT / rel).is_file())
+    # a clean checkout: exactly the git ls-files list, nothing else
+    clean = tmp_path / "clean"
+    for rel in tracked:
+        (clean / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, clean / rel)
+    assert version.fingerprint(clean) == version.fingerprint(ROOT)
+    # the image: what .dockerignore and the COPY lines put in /app, plus what the build makes
+    image = tmp_path / "image"
+    held = _image_files(tracked)
+    assert all(src == dest for src, dest in held.items())  # every file keeps its path
+    for rel in held:
+        (image / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / rel, image / rel)
+    _write(image, MADE_IN_THE_BUILD)
+    assert version.served_files(image) == version.served_files(clean)
+    assert version.fingerprint(image) == version.fingerprint(clean)
+
+
+def test_no_secrets_tests_or_fixtures_reach_the_image():
+    held = _image_files(sorted(_git_files()))
+    for rel in held:
+        top = rel.split("/")[0]
+        assert top not in ("tests", "fixtures", "docs", "tickets", ".github"), rel
+        assert not rel.endswith((".env", ".pem", ".key")) and "secret" not in rel.lower(), rel
+    for name in (".env", "service-account.json", "tests/conftest.py", "fixtures/README.md"):
+        assert not _dockerignore_keeps(name), name
+
+
+def test_only_tracked_sqlite_files_count():
+    tracked_sqlite = {rel for rel in _git_files() if re.fullmatch(r"moonlight/[^/]+\.sqlite", rel)}
+    served_sqlite = {rel for rel in version.served_files(ROOT) if rel.endswith(".sqlite")}
+    assert served_sqlite == tracked_sqlite
+    assert "moonlight/disease_search.sqlite" in served_sqlite
+    assert not served_sqlite & set(version.BUILT_IN_IMAGE)

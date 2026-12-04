@@ -67,11 +67,18 @@ class FakeSite:
             return 200, saved("clues_pah.json")
         if base == "/corrections":
             return 200, saved("corrections.html")
+        # Ticket CL2 added these two pages (saved from the live site).
+        if base == "/disease/pulmonary-arterial-hypertension":
+            return 200, (ROOT / "fixtures" / "check_deploy_cl2" / "disease_pah.html").read_text(encoding="utf-8")
+        if base == "/diseases":
+            return 200, (ROOT / "fixtures" / "check_deploy_cl2" / "diseases.html").read_text(encoding="utf-8")
         raise AssertionError("unexpected " + url)
 
 
 def version_body(fingerprint=FP):
-    return json.dumps({"fingerprint": fingerprint, "revision": "r1"})
+    # Ticket CL2 checks release against moonlight/ot_pin.json.
+    release = json.loads((ROOT / "moonlight" / "ot_pin.json").read_text(encoding="utf-8"))["release"]
+    return json.dumps({"fingerprint": fingerprint, "revision": "r1", "release": release})
 
 
 @pytest.fixture
@@ -96,12 +103,14 @@ def test_everything_matches_and_five_checks_pass(run):
     result = run(site)
     assert result.ok
     assert [name for name, ok, _ in result.checks] == [
-        "home page", "robots.txt", "DCMP search", "PAH clues", "corrections page"]
+        "home page", "robots.txt", "DCMP search", "PAH clues", "corrections page",
+        "PAH disease page", "disease index", "data release", "build unchanged"]  # CL2 added four
     assert all(ok for _, ok, _ in result.checks)
     assert result.summary.startswith("PASS")
     assert FP in result.summary and "\n" not in result.summary
     paths = [url[len(SITE):].split("?")[0] for _, url in site.requests]
-    assert paths == ["/api/version", "/", "/robots.txt", "/api/search", "/api/clues", "/corrections"]
+    assert paths == ["/api/version", "/", "/robots.txt", "/api/search", "/api/clues", "/corrections",
+                     "/disease/pulmonary-arterial-hypertension", "/diseases", "/api/version"]  # CL2
 
 
 def test_waits_for_the_new_build_with_a_fresh_query_each_time(run):
@@ -118,7 +127,7 @@ def test_never_more_than_one_request_every_10_seconds(run):
     site = FakeSite([version_body("ffffffffffff")] * 3 + [version_body()])
     run(site)
     times = [t for t, _ in site.requests]
-    assert len(times) == 4 + 5
+    assert len(times) == 4 + 7 + 1  # CL2: two more pages, then /api/version again
     assert all(b - a >= 10 for a, b in zip(times, times[1:]))
 
 
@@ -157,7 +166,7 @@ def test_each_bad_answer_fails_its_own_check_and_the_rest_still_run(run, path, a
     result = run(site)
     assert not result.ok
     assert [name for name, ok, _ in result.checks if not ok] == [failing]
-    assert len(result.checks) == 5
+    assert len(result.checks) == 9  # CL2
     assert result.summary.startswith("FAIL") and failing in result.summary
 
 
