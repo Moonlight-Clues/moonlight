@@ -100,8 +100,29 @@ def http_get(url: str) -> Tuple[int, bytes]:
 
 
 def run_gcloud(args: Sequence[str]) -> None:
-    """One gcloud command. The one place gcloud is used. Raises if it fails."""
-    subprocess.run(["gcloud", *args], check=True)
+    """One gcloud command. The one place gcloud is used. Raises if it fails;
+    gcloud's own message is still printed, and kept on the error as .stderr."""
+    done = subprocess.run(["gcloud", *args], stderr=subprocess.PIPE, text=True)
+    if done.stderr:
+        print(done.stderr, end="", file=sys.stderr, flush=True)
+    if done.returncode:
+        raise subprocess.CalledProcessError(done.returncode, ["gcloud", *args], stderr=done.stderr)
+
+
+def copy_new(gcloud: Callable[[Sequence[str]], None], args: Sequence[str],
+             source: str, target: str) -> None:
+    """Ticket CL1. Copy to a path that must not exist yet (--if-generation-match=0),
+    so a published file can never be replaced. If gcloud refuses, stop with a plain
+    error naming the path."""
+    try:
+        gcloud(["storage", "cp", "--if-generation-match=0", *args, source, target])
+    except subprocess.CalledProcessError as error:
+        text = str(getattr(error, "stderr", "") or "")
+        said = (" gcloud said 412 (precondition failed), so the object is already there."
+                if "412" in text or "precondition" in text.lower() else
+                f" gcloud failed (exit {error.returncode}); see its message above.")
+        raise RuntimeError(f"{target} was refused, most likely because it already exists. "
+                           f"Nothing was overwritten and nothing after it was uploaded.{said}") from error
 
 
 # ---------------------------------------------------------------- download
@@ -323,13 +344,14 @@ def check(file: pathlib.Path, build_exit: int, today: str, bucket: Optional[str]
 def upload(file: pathlib.Path, latest: pathlib.Path, bucket: str,
            gcloud: Callable[[Sequence[str]], None] = None) -> str:
     """The dated file first, then latest.json last, so latest.json never
-    names a file that is not there yet. No delete of any kind."""
+    names a file that is not there yet. No delete of any kind. The dated file is
+    copied only if it does not exist yet; latest.json is meant to move."""
     gcloud = gcloud or run_gcloud
     found = json.loads(pathlib.Path(latest).read_text(encoding="utf-8"))
     if found["sha256"] != sha256(pathlib.Path(file)):
         raise RuntimeError("latest.json does not describe this file")
     dated = f"gs://{bucket}/{found['path']}"
-    gcloud(["storage", "cp", str(file), dated])
+    copy_new(gcloud, [], str(file), dated)  # CL1: a published dated file is never replaced
     # A public object is cached for an hour by default; the manifest must not be.
     gcloud(["storage", "cp", "--cache-control=no-cache", "--content-type=application/json",
             str(latest), f"gs://{bucket}/{LATEST_OBJECT}"])
@@ -397,7 +419,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.bucket:
         print("no bucket name (repository variable TRIALS_BUCKET)", file=sys.stderr)
         return 2
-    _summary(args.summary_out, upload(args.file, args.latest, args.bucket))
+    try:
+        line = upload(args.file, args.latest, args.bucket)
+    except RuntimeError as error:
+        print(f"upload stopped: {error}", file=sys.stderr, flush=True)
+        return 1
+    _summary(args.summary_out, line)
     return 0
 
 

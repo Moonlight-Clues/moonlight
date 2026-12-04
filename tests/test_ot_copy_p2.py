@@ -291,8 +291,8 @@ def test_upload_sends_the_file_first_then_the_manifest_last_no_cache(tmp_path):
     calls = []
     line = ot.upload(db, man, "a-bucket", "26.09", gcloud=calls.append)
     assert calls == [
-        ["storage", "cp", str(db), "gs://a-bucket/ot/26.09/moonlight_ot.sqlite"],
-        ["storage", "cp", "--cache-control=no-cache", "--content-type=application/json",
+        ["storage", "cp", "--if-generation-match=0", str(db), "gs://a-bucket/ot/26.09/moonlight_ot.sqlite"],
+        ["storage", "cp", "--if-generation-match=0", "--cache-control=no-cache", "--content-type=application/json",
          str(man), "gs://a-bucket/ot/26.09/manifest.json"]]
     assert "rm" not in json.dumps(calls) and "delete" not in json.dumps(calls)
     assert line.endswith("gs://a-bucket/ot/26.09/manifest.json")

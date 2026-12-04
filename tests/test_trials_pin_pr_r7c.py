@@ -312,3 +312,33 @@ def test_tests_workflow_gains_only_workflow_dispatch():
     if diff:  # only when the history is there
         added = [l for l in diff.splitlines() if l.startswith(("+", "-")) and not l.startswith(("+++", "---"))]
         assert added == ["+  workflow_dispatch:"]
+
+
+# ------------------------------------------- CL1: the branch check comes before the upload
+
+def test_refresh_checks_the_pin_branch_before_the_dated_file_is_uploaded():
+    refresh = job_text("refresh")
+    check = refresh.index("git ls-remote --exit-code --heads origin")
+    assert 'trials-pin-$RUN_DATE' in refresh
+    assert refresh.index("- name: Pick today's date") < check
+    assert check < refresh.index("- name: Upload the dated file, then latest.json last")
+    assert check < refresh.index("publish_trials.py upload")
+    # The check is its own step, and does not wait for the sign-in.
+    step = refresh[refresh.rindex("- name:", 0, check):check]
+    assert "if: env.PUBLISH == 'true'" in step
+    assert "already exists" in refresh[check:refresh.index("publish_trials.py upload")]
+    # The second guard in pin-pr stays.
+    assert "git ls-remote --exit-code --heads origin" in job_text("pin-pr")
+
+
+def test_refresh_branch_check_stops_before_uploading_when_the_branch_exists(repo):
+    work, origin, calls, env = repo
+    sh(["git", "push", "-q", "origin", "main:trials-pin-2026-12-09"], work)
+    script = step_script("Stop if the pin branch already exists")
+    done = subprocess.run(["bash", "-e", "-c", script], cwd=work, env=env,
+                          capture_output=True, text=True)
+    assert done.returncode == 1
+    assert "Branch trials-pin-2026-12-09 already exists" in done.stdout + done.stderr
+    free = subprocess.run(["bash", "-e", "-c", script], cwd=work,
+                          env={**env, "RUN_DATE": "2026-12-10"}, capture_output=True, text=True)
+    assert free.returncode == 0, free.stdout + free.stderr
