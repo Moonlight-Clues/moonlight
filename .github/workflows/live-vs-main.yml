@@ -1,0 +1,53 @@
+# Ticket CL2 (AUD1 1.1, 1.2). Is the live site serving main's build?
+#
+# Hourly, and on demand from the Actions tab. It works out main's fingerprint
+# (scripts/check_deploy.py uses moonlight/version.py), reads /api/version once,
+# and fails if the two differ more than 45 minutes after main's last push or
+# merge. Report only: it never builds or deploys anything.
+#
+# The site address is the repository variable SITE_URL, as for check-deploy.
+name: live-vs-main
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-vs-main
+  cancel-in-progress: false
+
+jobs:
+  live-vs-main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31"
+      - name: When main last changed
+        id: pushed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The newest push or merge on main. If the activity list cannot be
+        # read, the commit time of main's HEAD is used instead.
+        run: |
+          at=$(gh api "repos/${{ github.repository }}/activity?ref=refs/heads/main&per_page=1" \
+                 --jq '.[0].timestamp' 2>/dev/null || true)
+          if [ -z "$at" ] || [ "$at" = "null" ]; then
+            at=$(git log -1 --format=%cI HEAD)
+          fi
+          echo "Main last changed at $at"
+          echo "at=$at" >> "$GITHUB_OUTPUT"
+      - name: Compare live with main
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          PUSHED_AT: ${{ steps.pushed.outputs.at }}
+        run: python3 scripts/check_deploy.py --live-vs-main --pushed-at "$PUSHED_AT"

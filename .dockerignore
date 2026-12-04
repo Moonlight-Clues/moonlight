@@ -1,17 +1,20 @@
 # Leave everything out of the image...
 *
 
-# ...except the three things the app needs to run, and the two build
-# steps the Dockerfile runs (the page build, Ticket P6).
+# ...except the three things the app needs to run, and the three build
+# steps the Dockerfile runs (pages P6, sitemap G10, disease index IX1).
 !requirements.txt
 !moonlight/
 !web/
 !scripts/build_pages.py
 !scripts/build_sitemap.py
 !scripts/build_disease_index.py
+# Ticket CL2. The fingerprint (moonlight/version.py) reads these two as well.
+!Dockerfile
+!.dockerignore
 
 # This leaves out tests/, fixtures/, docs/, .git, tickets/, any .env file
-# and scripts/ (except those two build steps). Caches are left out even
+# and scripts/ (except those three build steps). Caches are left out even
 # inside the folders kept above.
 **/__pycache__/
 **/*.pyc
