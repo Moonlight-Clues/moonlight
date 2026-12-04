@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 86.6" role="img" class="mol-svg" data-mol="C 138.5 59.9 h3;O 114.5 58.5;C 103.7 37.1;O 116.8 17;C 79.7 35.8;C 68.9 14.4 h1;C 45 13 h2;C 31.8 33.1 h2;N 42.6 54.5;C 29.5 74.6 h3;C 66.6 55.9 h2|0 1 1;1 2 1;2 3 2 c;2 4 1;4 5 2 l;5 6 1;6 7 1;7 8 1;8 9 1;8 10 1;10 4 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Arecoline molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="114.5" cy="58.5" r="9.6"/><circle class="d-O" cx="116.8" cy="17" r="9.6"/><circle class="d-N" cx="42.6" cy="54.5" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M138.5 59.9L120.7 58.9M111.2 52.1L103.7 37.1M105.6 38.3L115.3 23.4M101.8 35.9L110.6 22.3M103.7 37.1L79.7 35.8M79.7 35.8L68.9 14.4M74 34.6L66.5 19.7M68.9 14.4L45 13M45 13L31.8 33.1M31.8 33.1L39.3 48.1M38.4 60.9L29.5 74.6M48.8 54.9L66.6 55.9M66.6 55.9L79.7 35.8"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="114.5" y="63.5">O</text><text x="116.8" y="22">O</text><text x="42.6" y="59.5">N</text></g>
+</svg>

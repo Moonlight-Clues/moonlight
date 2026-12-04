@@ -38,10 +38,14 @@ Where things really live today (the six steps above are the idea; this is the co
   one saved trial), disease_index.py (/diseases), disease_page.py
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
   search keeps), corrections_page.py (/corrections), match.py (matches a
-  trial's medicine name), ot_copy.py and ot_fetch.py (Moonlight's own Open
+  trial's medicine name), medicine_page.py (/medicine/<slug>, drawn on the
+  server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set), ot_copy.py and ot_fetch.py (Moonlight's own Open
   Targets copy and fetching it), protein.py (UniProt's sentence), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), version.py (which build is live).
+- Molecule drawings (ticket DR1, not shown on any page yet): drawings.py draws
+  and reads the SVG files in moonlight/drawings/, made by scripts/build_drawings.py
+  with RDKit (a build-time tool only, requirements-build.txt).
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy).

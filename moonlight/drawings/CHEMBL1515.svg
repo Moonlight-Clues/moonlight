@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 81.3" role="img" class="mol-svg" data-mol="C 63.2 69.3 h3;N 82.6 55.1;C 105.5 62.6 h1;C 119.6 43.1 h1;N 105.5 23.7;C 82.6 31.1;S 63.2 17 h1|0 1 1;1 2 1;2 3 2 l;3 4 1;4 5 2 l;5 6 1;5 1 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Methimazole molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="82.6" cy="55.1" r="9.6"/><circle class="d-N" cx="105.5" cy="23.7" r="9.6"/><circle class="d-S" cx="63.2" cy="17" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M63.2 69.3L76.4 59.6M88.8 57.1L105.5 62.6M105.5 62.6L119.6 43.1M103.9 57L113.8 43.3M119.6 43.1L110.2 30.1M99.3 25.7L82.6 31.1M100.4 30.1L87.4 34.3M82.6 31.1L69.4 21.5M82.6 31.1L82.6 48.7"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="82.6" y="60.1">N</text><text x="105.5" y="28.7">N</text><text x="63.2" y="22">S</text><text x="57.9" y="22" text-anchor="end">H</text></g>
+</svg>

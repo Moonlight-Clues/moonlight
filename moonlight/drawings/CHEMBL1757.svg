@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 82.5" role="img" class="mol-svg" data-mol="C 129.9 55.7 h3;C 111.9 39.8 h1;O 104.2 17;C 88.4 35 h1;P 65.6 42.7;O 42.9 50.3;O 58 19.9 h1;O 73.3 65.4 h1|1 0 1 w;1 2 1;2 3 1;3 4 1 w;4 5 2 c;4 6 1;4 7 1;3 1 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Fosfomycin molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="104.2" cy="17" r="9.6"/><circle class="d-P" cx="65.6" cy="42.7" r="9.6"/><circle class="d-O" cx="42.9" cy="50.3" r="9.6"/><circle class="d-O" cx="58" cy="19.9" r="9.6"/><circle class="d-O" cx="73.3" cy="65.4" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M111.9 39.8L106.4 23.4M98.5 23.4L88.4 35M59.4 42.4L49.1 45.8M59.4 47.2L49.1 50.6M63.5 36.3L60.1 26.3M67.8 49.1L71.1 59M88.4 35L111.9 39.8"/>
+<path vector-effect="non-scaling-stroke" fill="currentColor" d="M111.9 39.8L128 57.9L131.8 53.5ZM88.4 35L70.8 37.9L72.7 43.3Z"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="104.2" y="22">O</text><text x="65.6" y="47.7">P</text><text x="42.9" y="55.3">O</text><text x="58" y="24.9">O</text><text x="52.7" y="24.9" text-anchor="end">H</text><text x="73.3" y="70.4">O</text><text x="78.6" y="70.4" text-anchor="start">H</text></g>
+</svg>

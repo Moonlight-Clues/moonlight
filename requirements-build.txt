@@ -1,0 +1,3 @@
+# Ticket DR1. Build-time tools only: never installed in the image (the Dockerfile reads requirements.txt).
+# RDKit lays molecules out in 2D and reads structures for scripts/build_drawings.py and its chemistry check.
+rdkit==2026.9.3

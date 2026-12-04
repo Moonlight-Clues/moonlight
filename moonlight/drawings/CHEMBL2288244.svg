@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 82.4" role="img" class="mol-svg" data-mol="C 25.2 20.7 h2;C 49.2 22.3 h1;C 59.8 43.8;C 38.3 54.4 h3;O 70.4 65.4 h1;C 81.3 33.2 h2;C 101.3 46.6 h1;C 122.8 35.9;C 142.8 49.3 h3;C 124.4 12 h3|0 1 2 c;1 2 1;2 3 1 w;2 4 1;2 5 1;5 6 1;6 7 2 l;7 8 1;7 9 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the (-)-LINALOOL molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="70.4" cy="65.4" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M25 23L49 24.6M25.4 18.4L49.4 20M49.2 22.3L59.8 43.8M59.8 43.8L67.2 59M59.8 43.8L81.3 33.2M81.3 33.2L101.3 46.6M101.3 46.6L122.8 35.9M102.5 40.9L117.5 33.4M122.8 35.9L142.8 49.3M122.8 35.9L124.4 12"/>
+<path vector-effect="non-scaling-stroke" fill="currentColor" d="M59.8 43.8L37 51.8L39.6 57Z"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="70.4" y="70.4">O</text><text x="75.7" y="70.4" text-anchor="start">H</text></g>
+</svg>
