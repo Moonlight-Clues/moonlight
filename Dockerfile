@@ -56,6 +56,11 @@ COPY scripts/build_disease_index.py scripts/build_disease_index.py
 RUN python scripts/build_disease_index.py --pages moonlight/pages.sqlite --sitemap moonlight/sitemap \
         --out moonlight/disease_index/diseases.json
 
+# Ticket CL2. The build fingerprint (moonlight/version.py) also reads these two
+# files, so they ship at the same paths as in git. Copied last so editing them
+# does not throw away the cached pip and data layers above.
+COPY Dockerfile .dockerignore ./
+
 # Run as an ordinary user, not root.
 RUN useradd --no-create-home --uid 10001 moonlight
 USER moonlight
