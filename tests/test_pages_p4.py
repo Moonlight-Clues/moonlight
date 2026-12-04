@@ -258,11 +258,12 @@ def test_the_counts_follow_the_page_pah_is_11_not_12_or_13():
     counts = P4.counts_of(facts)
     assert counts == {"approved_rows": 13, "approved_main": 11, "approved_red_main": 1,
                       "approved_narrower": 0, "approved_wider": 1, "approved_red": 1,
-                      "approved_no_regulator": 1, "approved_tab": 12, "trials_tab": 79}
-    # MAIN 7: the API's 13 = main 11 + red 1 + no regulator 1; the tab's 12 = main 11 + narrower 0 + wider 1.
+                      "approved_no_regulator": 1, "trials_tab": 79}
+    # MAIN 7: the API's 13 = main 11 + red 1 + no regulator 1. (CL6: no "approved_tab" number any more;
+    # the page counts the main list only, so the build proof does too.)
     assert counts["approved_rows"] == (counts["approved_main"] + counts["approved_red_main"]
                                        + counts["approved_no_regulator"])
-    assert counts["approved_tab"] == counts["approved_main"] + counts["approved_narrower"] + counts["approved_wider"]
+    assert "approved_tab" not in counts
 
 
 def test_a_red_card_from_a_box_is_counted_once_in_the_red_box():
@@ -270,7 +271,6 @@ def test_a_red_card_from_a_box_is_counted_once_in_the_red_box():
              "wrong_approvals_box": ["N1", "X-no-card"]}
     counts = P4.counts_of(facts)
     assert (counts["approved_narrower"], counts["approved_wider"], counts["approved_red"]) == (1, 1, 1)
-    assert counts["approved_tab"] == 2
 
 
 def test_the_trials_number_counts_the_clinicaltrials_gov_only_box():
@@ -326,12 +326,12 @@ def test_each_row_equals_api_clues_from_the_copy(proof_result, disease_id):
 
 
 def test_the_pinned_numbers_of_the_ticket_diseases(proof_result):
-    # Read from the live page and D-1 (3 Dec): PAH 11 main / Approved (12) / 79 in
+    # Read from the live page and D-1 (3 Dec): PAH 11 main / 79 in
     # trials; RA 51 / 310; C3G 2 / 7; heritable PAH 0 main, 13 wider (14 before D2-E), 1 in trials.
     pah, ra, c3g, hpah = (proof_result[i] for i in (PAH, RA, C3G, HPAH))
     assert (pah["approved_rows"], pah["approved_main"], pah["approved_red_main"], pah["approved_no_regulator"],
-            pah["approved_narrower"], pah["approved_wider"], pah["approved_tab"], pah["trials_tab"]) == \
-        (13, 11, 1, 1, 0, 1, 12, 79)
+            pah["approved_narrower"], pah["approved_wider"], pah["trials_tab"]) == \
+        (13, 11, 1, 1, 0, 1, 79)
     assert (ra["approved_main"], ra["trials_tab"]) == (51, 310)
     assert (c3g["approved_main"], c3g["trials_tab"]) == (2, 7)
     assert (hpah["approved_main"], hpah["approved_wider"], hpah["trials_tab"]) == (0, 13, 1)

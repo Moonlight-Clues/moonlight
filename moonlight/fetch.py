@@ -80,6 +80,7 @@ import threading
 import time
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
+from urllib.parse import urlsplit, urlunsplit
 
 import requests
 from requests.adapters import HTTPAdapter
@@ -1091,6 +1092,25 @@ def _same_machine_ids(drug: dict, target_id: str) -> List[str]:
     return found
 
 
+# Ticket CL6 (AUD1). The WHO ATC index moved from whocc.no to atcddd.fhi.no.
+# Open Targets still sends the old host, so the link is pointed straight at the
+# new one: same path and query, nothing else changed. Only these two exact
+# hosts; a look-alike host, or the old address inside another link, is left alone.
+_OLD_ATC_HOSTS = ("www.whocc.no", "whocc.no")
+_NEW_ATC_HOST = "atcddd.fhi.no"
+
+
+def straight_link(url):
+    """A report link as Moonlight shows it: a WHO ATC link goes straight to
+    atcddd.fhi.no (same path and query); every other link is returned as it is."""
+    if not isinstance(url, str) or not url:
+        return url
+    parts = urlsplit(url)
+    if parts.scheme != "https" or parts.netloc.lower() not in _OLD_ATC_HOSTS:
+        return url
+    return urlunsplit(parts._replace(netloc=_NEW_ATC_HOST))
+
+
 def _was_withdrawn(drug: dict) -> Optional[bool]:
     """Was this form, the medicine it is a form of, or one of its own
     tablet forms withdrawn in any country?
@@ -1176,7 +1196,7 @@ def fetch_paths(disease: Disease, target: Target) -> List[Path]:
             if other not in family["machine"]:
                 family["machine"].append(other)
         for report in row["clinicalReports"]:
-            url = report["url"]
+            url = straight_link(report["url"])
             if url and url not in family["sources"]:
                 family["sources"].append(url)
 
@@ -1326,7 +1346,7 @@ def _list_families(disease: Disease) -> Dict[str, dict]:
         if row["maxClinicalStage"] == APPROVAL and drug["maximumClinicalStage"] == APPROVAL:
             family["approved"] = True
         for report in row["clinicalReports"]:
-            url = report["url"]
+            url = straight_link(report["url"])
             if url and url not in family["sources"]:
                 family["sources"].append(url)
             # Ticket 2.21. Each link once, with the stage of its own report.

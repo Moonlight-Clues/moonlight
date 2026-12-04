@@ -69,7 +69,6 @@ DATASETS = (
     "view/association_otf",
 )
 
-DB_NAME = "moonlight_ot.sqlite"
 DB_OBJECT = "ot/{release}/moonlight_ot.sqlite"
 MANIFEST_OBJECT = "ot/{release}/manifest.json"
 
