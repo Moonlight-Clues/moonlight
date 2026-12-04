@@ -513,3 +513,69 @@ def test_a_tie_keeps_the_medicines_own_entry():
     table = {"CHEMBL1": _year(1960, "https://salt"), "CHEMBL2": _year(1960, "https://own")}
     with patch.object(fetch, "_salt_parents", return_value=salts):
         assert engine.folded_first_years(table)["CHEMBL2"]["source"] == "https://own"
+
+
+# ---- hand lists that name a salt by id follow it into its folded medicine ----
+# Found in the full build (4 Dec): after folding, a card carries the medicine's
+# id, so an entry written for the salt's own card no longer matched it.
+
+HEMOPHILIA_A = "MONDO_0010602"
+ENOXAPARIN, ENOXAPARIN_SODIUM = "CHEMBL1201685", "CHEMBL1201476"
+
+
+@pytest.mark.salt_parents
+def test_a_salt_left_out_by_hand_leaves_out_its_folded_medicine():
+    """left_out.json leaves Enoxaparin Sodium (a blood thinner) out of hemophilia A.
+    Folded, the card is Enoxaparin: it stays out."""
+    out = engine.pushes_wrong_way(HEMOPHILIA_A)
+    assert ENOXAPARIN_SODIUM in out and ENOXAPARIN in out
+
+
+@pytest.mark.salt_parents
+@pytest.mark.parametrize("salt, medicine, disease_id", [
+    ("CHEMBL3184512", "CHEMBL1753", "MONDO_0005052"),     # clindamycin phosphate -> clindamycin
+    ("CHEMBL1676", "CHEMBL1201396", "MONDO_0005002"),     # fluticasone furoate -> fluticasone
+])
+def test_a_salt_on_the_corrections_list_keeps_its_red_warning_on_the_folded_card(salt, medicine, disease_id):
+    assert {salt, medicine} <= engine.looks_wrong(disease_id)
+    words = engine.warning_words(disease_id)
+    assert words[medicine] == words[salt]
+
+
+@pytest.mark.salt_parents
+def test_a_medicines_own_correction_entry_wins_over_its_salts():
+    """Dexamethasone and dexamethasone phosphoric acid each have an entry for
+    MONDO_0015909: the folded card shows its own entry's words."""
+    own = {m: n for (m, d), n in engine._corrections_with_notes().items() if d == "MONDO_0015909"}
+    assert "CHEMBL384467" in own and "CHEMBL1201302" in own
+    assert engine.warning_words("MONDO_0015909")["CHEMBL384467"] == engine.RED_WORDS[own["CHEMBL384467"]]
+
+
+def _approved_card(medicine_id):
+    return engine.ApprovedMedicine(id=medicine_id, name="x", forms=("x",), clue=None, listed_sources=())
+
+
+@pytest.mark.salt_parents
+def test_a_salts_confirmed_label_goes_to_its_folded_card():
+    """confirmed.json holds Fluticasone Propionate's label for MONDO_0011786."""
+    label = engine.confirmed_by_label()[("CHEMBL1473", "MONDO_0011786")]
+    card, = engine.confirm_by_label([_approved_card("CHEMBL1201396")], "MONDO_0011786")
+    assert card.confirmed_from_label == label
+
+
+@pytest.mark.salt_parents
+def test_a_salts_source_override_goes_to_its_folded_card():
+    """source_overrides.json gives Betamethasone Dipropionate its SERNIVO label for psoriasis."""
+    url = engine.source_overrides()[("CHEMBL1200384", "MONDO_0005083")]
+    card, = engine.override_sources([_approved_card("CHEMBL632")], "MONDO_0005083")
+    assert card.source_override == url
+
+
+@pytest.mark.salt_parents
+def test_a_medicines_own_source_override_wins_over_its_salts():
+    links = engine.source_overrides()
+    own = [(m, d) for (m, d) in links if fetch._hand_top(m) is None
+           and any(fetch._hand_top(s) == m and ds == d for (s, ds) in links)]
+    for medicine_id, disease_id in own:
+        card, = engine.override_sources([_approved_card(medicine_id)], disease_id)
+        assert card.source_override == links[(medicine_id, disease_id)]

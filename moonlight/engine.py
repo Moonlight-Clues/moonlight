@@ -2206,13 +2206,38 @@ def corrections() -> Set[Tuple[str, str]]:
     return set(_corrections_with_notes())
 
 
+def _folded_id(medicine_id: str) -> str:
+    """Ticket FOLD1. The id of the card a hand-list entry's medicine is on: a
+    salt the hand list folds is on its medicine's card (fetch._hand_top);
+    every other id is its own card's."""
+    return fetch._hand_top(medicine_id) or medicine_id
+
+
+def _with_folded(ids: Iterable[str]) -> Set[str]:
+    """The ids, and the folded card's id for each (ticket FOLD1)."""
+    ids = set(ids)
+    return ids | {_folded_id(medicine_id) for medicine_id in ids}
+
+
+def _own_first(entries: Dict[Tuple[str, str], str]) -> Dict[Tuple[str, str], str]:
+    """Ticket FOLD1. A (medicine id, disease) table, with each salt's entry also
+    under its folded medicine's id, unless the medicine has its own entry for
+    that disease: its own entry wins (as the parent's own label in ticket 3.24).
+    Two salts of one medicine: the first in the table's order."""
+    found = dict(entries)
+    for (medicine_id, disease_id), value in entries.items():
+        found.setdefault((_folded_id(medicine_id), disease_id), value)
+    return found
+
+
 def looks_wrong(disease_id: str) -> Set[str]:
     """The ids of the medicines on the corrections list for this disease.
 
     Their Approved cards show a red warning. The same medicine under
-    another disease is not in the answer.
+    another disease is not in the answer. Ticket FOLD1: a listed salt's
+    folded medicine is in the answer too.
     """
-    return {medicine_id for medicine_id, listed_for in corrections() if listed_for == disease_id}
+    return _with_folded(medicine_id for medicine_id, listed_for in corrections() if listed_for == disease_id)
 
 
 def warning_words(disease_id: str) -> Dict[str, str]:
@@ -2221,11 +2246,12 @@ def warning_words(disease_id: str) -> Dict[str, str]:
     Ticket 2.18. A card shows what its own entry carries: WRONG_WARNING
     for the first note, as before, and SECOND_NOTE itself for the second.
     Ticket 2.55: THIRD_NOTE itself for the third.
-    The ids are the same ones looks_wrong gives.
+    The ids are the same ones looks_wrong gives (ticket FOLD1: a folded
+    medicine shows its salt's words, unless it has an entry of its own).
     """
     return {
         medicine_id: RED_WORDS[note]
-        for (medicine_id, listed_for), note in _corrections_with_notes().items()
+        for (medicine_id, listed_for), note in _own_first(_corrections_with_notes()).items()
         if listed_for == disease_id
     }
 
@@ -2322,7 +2348,7 @@ def confirm_by_label(approved: Iterable[ApprovedMedicine],
     the same order. A card added by hand is never changed: its own label
     is already its source. Nothing is added or taken off the list.
     """
-    labels = confirmed_by_label()
+    labels = _own_first(confirmed_by_label())  # ticket FOLD1: a salt's label is its medicine's
     return [
         replace(medicine, confirmed_from_label=labels[(medicine.id, disease_id)])
         if (medicine.id, disease_id) in labels and not medicine.added_from_label
@@ -2416,7 +2442,7 @@ def override_sources(approved: Iterable[ApprovedMedicine],
     changes: no line, no box, no count. Every other card comes back as it
     was, in the same order. Nothing is added or taken off.
     """
-    links = source_overrides()
+    links = _own_first(source_overrides())  # ticket FOLD1: a salt's label is its medicine's
     out: List[ApprovedMedicine] = []
     for medicine in approved:
         link = links.get((medicine.id, disease_id)) or links.get((medicine.id, EVERY_PAGE))
@@ -2619,10 +2645,12 @@ def left_out_by_hand() -> Set[Tuple[str, str]]:
 def pushes_wrong_way(disease_id: str) -> Set[str]:
     """The ids of the medicines left out by hand for this disease.
 
-    The same medicine under another disease is not in the answer.
+    The same medicine under another disease is not in the answer. Ticket
+    FOLD1: a listed salt's folded medicine is in the answer too (Kashish,
+    3 Dec: a salt is the same medicine).
     """
-    return {medicine_id for medicine_id, listed_for in left_out_by_hand()
-            if listed_for == disease_id}
+    return _with_folded(medicine_id for medicine_id, listed_for in left_out_by_hand()
+                        if listed_for == disease_id)
 
 
 def leave_out(new_clues: Iterable[Clue], listed: Iterable[str]) -> Tuple[List[Clue], int]:

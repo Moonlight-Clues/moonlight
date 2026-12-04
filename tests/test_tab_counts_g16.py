@@ -238,13 +238,13 @@ def test_the_browser_approved_tab_counts_its_main_list(drawn, rows, site, diseas
         assert one["fits"]
 
 
-def test_parkinson_new_clues_counts_45_and_its_opposite_box_48(drawn):
-    # FOLD1 (MAIN 8): 46 -> 45, one New clue fewer after the folds (the opposite box keeps 48)
+def test_parkinson_new_clues_counts_45_and_its_opposite_box_45(drawn):
+    # FOLD1 (MAIN 8): New clues 46 -> 45 and the opposite box 48 -> 45, after the folds
     for one in _both(drawn, PARKINSON):
         assert one["errors"] == []
         assert one["counts"]["clues"] == "(45)"
         assert one["main"]["clues"] == 45
-        assert ["opposite-box", f"{OPPOSITE_TITLE} (48)", "shut"] in one["boxes"]
+        assert ["opposite-box", f"{OPPOSITE_TITLE} (45)", "shut"] in one["boxes"]
         assert one["fits"]
 
 
