@@ -12,7 +12,7 @@ Ticket CL2 (AUD1 1.3). The files are:
 - everything under web/ (fonts included);
 - everything under moonlight/drawings/ (ticket DR1: the molecule drawings and
   the skipped list, which the image ships with the rest of moonlight/);
-- BUILD_FILES: the Dockerfile, .dockerignore, requirements.txt and the three
+- BUILD_FILES: the Dockerfile, .dockerignore, requirements.txt, constraints.txt and the three
   build steps the Dockerfile runs. The Dockerfile copies all of them into the
   image at the same paths, so the image and a checkout give the same value.
 Caches (__pycache__, .pytest_cache, .moonlight-cache, *.pyc) are never read.
@@ -36,7 +36,8 @@ PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"
 BUILT_IN_IMAGE = ("moonlight/medicines.sqlite", "moonlight/moonlight_ot.sqlite", "moonlight/pages.sqlite",
                   "moonlight/trials.sqlite")
 # Ticket CL2. What the image is built from, besides moonlight/ and web/.
-BUILD_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "scripts/build_pages.py",
+BUILD_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "constraints.txt",
+               "scripts/build_pages.py",
                "scripts/build_sitemap.py", "scripts/build_disease_index.py",
                "scripts/build_medicines.py", "scripts/build_addresses.py")  # the last two: ticket MED3
 _CACHES = ("__pycache__", ".pytest_cache", ".moonlight-cache")
