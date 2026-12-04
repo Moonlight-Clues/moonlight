@@ -118,7 +118,7 @@ def test_waits_for_the_new_build_with_a_fresh_query_each_time(run):
     result = run(site)
     assert result.ok
     version_urls = [u for _, u in site.requests if "/api/version" in u]
-    assert len(version_urls) == 4
+    assert len(version_urls) == 4 + 1  # +1: CL2's final re-read of /api/version after the checks
     assert len(set(version_urls)) == 4  # a different query every time
     assert all(re.search(r"/api/version\?\w+=", u) for u in version_urls)
 
