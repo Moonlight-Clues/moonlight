@@ -305,13 +305,30 @@ def test_pin_pr_job_runs_only_after_a_real_publish_with_only_three_write_permiss
         assert f"needs.refresh.outputs.{key}" in job
 
 
+def _workflow_triggers_and_steps(text):
+    import yaml
+    doc = yaml.safe_load(text)
+    triggers = doc.get("on", doc.get(True))  # PyYAML reads a bare `on` as True
+    steps = {(job, step.get("name") or step.get("id") or step.get("uses") or step.get("run"))
+             for job, body in doc["jobs"].items() for step in body["steps"]}
+    return set(triggers), steps
+
+
 def test_tests_workflow_gains_only_workflow_dispatch():
+    # Ticket CL3 (MAIN 8) loosened this: it used to pin the exact on: text and the exact added lines.
+    # Now: both old triggers are still there, the only triggers added are workflow_dispatch and
+    # the push to main, and no step of the base file (fixtures/workflows/tests_98b74f2.yml,
+    # the file at 98b74f2) was removed.
+    import yaml
+    base_text = (ROOT / "fixtures" / "workflows" / "tests_98b74f2.yml").read_text(encoding="utf-8")
     text = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
-    assert "on:\n  pull_request:\n  workflow_dispatch:\n\npermissions:" in text
-    diff = sh(["git", "diff", "98b74f2", "--", ".github/workflows/tests.yml"], ROOT, check=False).stdout
-    if diff:  # only when the history is there
-        added = [l for l in diff.splitlines() if l.startswith(("+", "-")) and not l.startswith(("+++", "---"))]
-        assert added == ["+  workflow_dispatch:"]
+    base_triggers, base_steps = _workflow_triggers_and_steps(base_text)
+    triggers, steps = _workflow_triggers_and_steps(text)
+    assert {"pull_request", "workflow_dispatch"} <= triggers
+    assert triggers - base_triggers == {"workflow_dispatch", "push"}
+    doc = yaml.safe_load(text)
+    assert (doc.get("on") or doc.get(True))["push"] == {"branches": ["main"]}  # push means main only
+    assert base_steps <= steps, f"steps removed: {sorted(base_steps - steps)}"
 
 
 # ------------------------------------------- CL1: the branch check comes before the upload

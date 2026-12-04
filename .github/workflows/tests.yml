@@ -105,7 +105,7 @@ jobs:
           npx playwright install --with-deps chromium
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
 
-      - name: Check the browser and accessibility tests can really run (not skip)
+      - name: Check the browser tests can really run (not skip)
         run: |
           node -e "require('playwright'); console.log('playwright found')"
           node -e "console.log(require.resolve('axe-core/axe.min.js'))"
