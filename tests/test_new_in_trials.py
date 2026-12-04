@@ -55,6 +55,7 @@ from moonlight.records import STAGE_ORDER, Disease, Medicine, MedicineForm, Path
 import test_more_in_trials
 from test_more_in_trials import PBC, PBC_BOX_26, PBC_LIST_7
 from source_3_11 import back_to_before as trials_back_to_before  # ticket 3.11: In trials links
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "new_in_trials"
@@ -565,7 +566,7 @@ def test_pbc_the_7_cards_and_the_26_box_cards_are_unchanged(pbc):
 
 
 def test_pbc_every_old_key_answers_what_it_answered_before(pbc):
-    before = load(ROOT / "fixtures" / "more_in_trials" / "clues_before_2.21.json")
+    before = straight(load(ROOT / "fixtures" / "more_in_trials" / "clues_before_2.21.json"))
     before = test_more_in_trials.with_ursodiol_confirmed(before)  # ticket 2.42
     for key in before:
         assert trials_back_to_before(pbc)[key] == before[key], key
@@ -745,7 +746,7 @@ def answers():
     nothing = copy.deepcopy(only_new)
     del nothing["new_in_trials"]
     return {"example": example, "pbc": liver, "only_new": only_new, "nothing": nothing,
-            "before": load(ROOT / "fixtures" / "more_in_trials" / "clues_before_2.21.json")}
+            "before": straight(load(ROOT / "fixtures" / "more_in_trials" / "clues_before_2.21.json"))}
 
 
 @pytest.fixture(scope="module")

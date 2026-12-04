@@ -31,6 +31,7 @@ from test_red_warnings_2_62 import LIMIT_ROWS, RED_ROWS  # noqa: E402
 from moonlight.filter import sort_paths
 from moonlight.records import Disease, Medicine, MedicineForm, Path, Target
 from source_3_11 import back_to_before as trials_back_to_before  # ticket 3.11: In trials links
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORRECTIONS_FILE = ROOT / "moonlight" / "corrections.json"
@@ -207,7 +208,7 @@ def test_no_other_card_on_the_page_has_a_warning():
 def test_the_card_keeps_its_place_and_nothing_else_on_the_page_changes():
     # clues_before_2.25.json is what main answered for this page before the
     # entry. Today's answer is the same, plus the warning on one card.
-    before = json.loads((SAVED / "clues_before_2.25.json").read_text(encoding="utf-8"))
+    before = straight(json.loads((SAVED / "clues_before_2.25.json").read_text(encoding="utf-8")))
     expected = copy.deepcopy(before)
     expected["approved"][0]["warning"] = SECOND_NOTE
     # Ticket 2.24 added the box of new medicines in trials after that copy

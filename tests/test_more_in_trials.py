@@ -59,6 +59,7 @@ from moonlight.records import Disease, Medicine, MedicineForm, Path, Target
 
 import test_narrower_box
 from source_3_11 import back_to_before as trials_back_to_before  # ticket 3.11: In trials links
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "more_in_trials"
@@ -461,7 +462,7 @@ def with_ursodiol_confirmed(before):
 
 
 def test_every_old_key_answers_what_it_answered_before(pbc):
-    before = load(SAVED / "clues_before_2.21.json")  # made on main, commit 7734f6f
+    before = straight(load(SAVED / "clues_before_2.21.json"))  # made on main, commit 7734f6f
     before = with_ursodiol_confirmed(before)  # ticket 2.42
     assert {key: trials_back_to_before(pbc)[key] for key in before} == before
     # This ticket's key, ticket 2.24's, and ticket 2.42's (taurursodiol is in the new box).
@@ -756,7 +757,7 @@ def answers():
     del no_list_no_box["more_in_trials"]
     del no_list_no_box["new_in_trials"]
     return {"example": example, "empty_list": empty_list,
-            "before": load(SAVED / "clues_before_2.21.json"), "nothing": no_list_no_box}
+            "before": straight(load(SAVED / "clues_before_2.21.json")), "nothing": no_list_no_box}
 
 
 @pytest.fixture(scope="module")

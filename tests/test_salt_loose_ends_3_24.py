@@ -43,6 +43,7 @@ import test_approvals_by_hand as by_hand
 import test_approvals_third_batch as huntington_files
 import test_givosiran_2_61 as givosiran
 import test_tafamidis_warning as amyloidosis_files
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 pytestmark = pytest.mark.salt_parents  # the real list
@@ -199,7 +200,7 @@ def test_ixazomib_on_al_amyloidosis_is_titled_ixazomib_with_both_forms(pages):
 
 
 def test_ixazomib_keeps_its_box_and_source(pages):
-    before = cards(load(BEFORE / f"{AL_AMYLOIDOSIS}.json"))[("wider_group", IXAZOMIB)]
+    before = cards(straight(load(BEFORE / f"{AL_AMYLOIDOSIS}.json")))[("wider_group", IXAZOMIB)]
     after = cards(pages[AL_AMYLOIDOSIS])[("wider_group", IXAZOMIB)]
     assert {k: v for k, v in after.items() if k not in ("medicine", "forms")} == \
         {k: v for k, v in before.items() if k not in ("medicine", "forms")}
@@ -332,7 +333,7 @@ def test_zilucoplan_on_myasthenia_gravis_keeps_the_parents_own_label(pages):
     assert card["medicine"] == "Zilucoplan"
     assert card["forms"] == ["Zilucoplan", "Zilucoplan Sodium"]
     assert card["source"] == ZILBRYSQ_EMA
-    before = cards(load(BEFORE / f"{MYASTHENIA_GRAVIS}.json"))[("approved", ZILUCOPLAN)]
+    before = cards(straight(load(BEFORE / f"{MYASTHENIA_GRAVIS}.json")))[("approved", ZILUCOPLAN)]
     assert before["source"] == ZILBRYSQ_FDA
 
 
@@ -345,7 +346,7 @@ def test_eplontersen_on_al_amyloidosis_is_a_clue_card_and_keeps_its_link(pages):
 
 @pytest.mark.parametrize("disease_id", [ESSENTIAL_TREMOR, HUNTINGTON])
 def test_eslicarbazepine_cards_are_as_they_were(pages, disease_id):
-    before = {key: card for key, card in cards(load(BEFORE / f"{disease_id}.json")).items()
+    before = {key: card for key, card in cards(straight(load(BEFORE / f"{disease_id}.json"))).items()
               if key[1] == ESLICARBAZEPINE}
     after = {key: card for key, card in cards(pages[disease_id]).items()
              if key[1] == ESLICARBAZEPINE}
@@ -381,7 +382,7 @@ ADDED = {AL_AMYLOIDOSIS: [("more_in_trials", IXAZOMIB)]}  # ticket 3.28
 
 @pytest.mark.parametrize("disease_id", sorted(PAGES))
 def test_every_other_card_on_the_3_23_pages_is_unchanged(pages, disease_id):
-    before, after = load(BEFORE / f"{disease_id}.json"), pages[disease_id]
+    before, after = straight(load(BEFORE / f"{disease_id}.json")), pages[disease_id]
     old, new = cards(before), cards(after)
     added = ADDED.get(disease_id, [])  # ticket 3.28
     assert [key for key in new if key not in old] == added  # ticket 3.28
@@ -402,5 +403,5 @@ def test_every_other_card_on_the_3_23_pages_is_unchanged(pages, disease_id):
 
 def test_each_change_listed_is_a_real_change():
     for (disease_id, part, medicine_id), change in CHANGED.items():
-        card = cards(load(BEFORE / f"{disease_id}.json"))[(part, medicine_id)]
+        card = cards(straight(load(BEFORE / f"{disease_id}.json")))[(part, medicine_id)]
         assert all(card[key] != value for key, value in change.items()), (disease_id, part)

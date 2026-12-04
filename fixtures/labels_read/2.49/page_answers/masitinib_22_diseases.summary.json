@@ -43,7 +43,7 @@
   "name": "neoplasm",
   "hits": {
    "approved": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": null,
     "proteins": [
      [
@@ -62,7 +62,7 @@
   "name": "mastocytosis",
   "hits": {
    "being_studied": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": "Phase 2",
     "proteins": [
      [
@@ -99,7 +99,7 @@
   "name": "plasma cell myeloma",
   "hits": {
    "being_studied": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": "Phase 3",
     "proteins": [
      [
@@ -114,7 +114,7 @@
   "name": "colorectal cancer",
   "hits": {
    "being_studied": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": "Phase 3",
     "proteins": [
      [
@@ -149,7 +149,7 @@
   "name": "cutaneous mastocytosis",
   "hits": {
    "being_studied": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": "Phase 3",
     "proteins": [
      [
@@ -196,7 +196,7 @@
   "name": "gastrointestinal stromal tumor",
   "hits": {
    "being_studied": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": "Phase 3",
     "proteins": [
      [
@@ -223,7 +223,7 @@
   "name": "systemic mastocytosis",
   "hits": {
    "being_studied": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": "Phase 3",
     "proteins": [
      [
@@ -260,7 +260,7 @@
   "name": "ovarian cancer",
   "hits": {
    "being_studied": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": "Phase 3",
     "proteins": [
      [
@@ -295,7 +295,7 @@
   "name": "melanoma",
   "hits": {
    "being_studied": {
-    "source": "https://atcddd.fhi.no/atc_ddd_index/?code=L01EX06",
+    "source": "https://www.whocc.no/atc_ddd_index/?code=L01EX06",
     "phase": "Phase 3",
     "proteins": [
      [

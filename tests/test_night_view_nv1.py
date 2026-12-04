@@ -152,7 +152,14 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     # CL6: the night rules are index.html's own block (with its markers); _strip_new_parts removes it.
     now = re.sub(r'<script>\n\(function\(\)\{var d=document.*?</script>\n', "", now, flags=re.S)
     now = _strip_new_parts(now)
-    assert now == (FIX / "corrections_before.html").read_text(encoding="utf-8")
+    # CL6: the recording stays as it was (links in --teal, AA fail). The day sheet now links in
+    # --teal-text; the same two changes are made to the recording as it is loaded.
+    before = (FIX / "corrections_before.html").read_text(encoding="utf-8")
+    before = before.replace(":root{--cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--gold",
+                            ":root{--cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--teal-text:#2F7778;--gold", 1)
+    before = before.replace("a{color:var(--teal);text-underline-offset:3px}",
+                            "a{color:var(--teal-text);text-underline-offset:3px}", 1)
+    assert now == before
 
 
 # ---- in a real browser ----

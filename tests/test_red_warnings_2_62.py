@@ -25,6 +25,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine, fetch
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "red_warnings_2_62"
@@ -324,8 +325,8 @@ def test_only_that_card_changes_on_a_limit_page(row, before, after):
 
 @pytest.mark.parametrize("disease", pages())
 def test_the_offline_before_is_the_live_answer_saved_at_recording(disease, before):
-    assert {k: v for k, v in before[disease].items() if k != "recruiting"} == read(
-        SAVED / "before" / f"{disease}.clues.json")  # ticket R2: recruiting is set aside
+    assert {k: v for k, v in before[disease].items() if k != "recruiting"} == straight(read(
+        SAVED / "before" / f"{disease}.clues.json"))  # ticket R2: recruiting is set aside
 
 
 # ---- part 3 row 8: daratumumab, marked in approvals.json (MAIN 4, 26 Nov) ----
