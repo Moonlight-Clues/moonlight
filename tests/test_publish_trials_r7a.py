@@ -9,6 +9,7 @@ import importlib.util
 import json
 import pathlib
 import shutil
+import subprocess
 import sqlite3
 from unittest import mock
 
@@ -244,6 +245,60 @@ def test_upload_sends_the_dated_file_first_and_latest_last_and_deletes_nothing(
     for word in ("rm", "delete", "rsync", "--delete"):
         assert word not in flat.split()
     assert "trials/latest.json" in line
+
+
+def _refused(args):
+    """A fake gcloud that refuses any copy carrying --if-generation-match=0, as the
+    real one does (HTTP 412) when the object already exists."""
+    if "--if-generation-match=0" in args:
+        raise subprocess.CalledProcessError(
+            1, ["gcloud", *args],
+            stderr="ERROR: HTTPError 412: At least one of the pre-conditions you specified did not hold.")
+
+
+def _latest(small_file, repo_run_date, tmp_path):
+    latest = tmp_path / "latest.json"
+    pub.check(small_file, 0, repo_run_date, previous_file=small_file, latest_out=latest,
+              log=lambda text: None)
+    return latest
+
+
+def test_the_dated_copy_carries_if_generation_match_0_and_latest_json_does_not(
+        small_file, repo_run_date, tmp_path):
+    latest = _latest(small_file, repo_run_date, tmp_path)
+    calls = []
+    with mock.patch.object(pub, "run_gcloud", calls.append):
+        pub.upload(small_file, latest, "a-bucket")
+    assert "--if-generation-match=0" in calls[0]
+    assert calls[0][-1] == f"gs://a-bucket/trials/{repo_run_date}/trials.sqlite"
+    assert not any(a.startswith("--if-generation-match") for a in calls[1])
+    assert calls[1][-1] == "gs://a-bucket/trials/latest.json"
+
+
+def test_a_refused_dated_copy_means_latest_json_is_never_uploaded(
+        small_file, repo_run_date, tmp_path):
+    latest = _latest(small_file, repo_run_date, tmp_path)
+    calls = []
+    def gcloud(args):
+        calls.append(args)
+        _refused(args)
+    with mock.patch.object(pub, "run_gcloud", gcloud):
+        with pytest.raises(RuntimeError) as error:
+            pub.upload(small_file, latest, "a-bucket")
+    path = f"gs://a-bucket/trials/{repo_run_date}/trials.sqlite"
+    assert path in str(error.value) and "already exists" in str(error.value)
+    assert "412" in str(error.value)
+    assert len(calls) == 1 and not any("latest.json" in a for call in calls for a in call)
+
+
+def test_main_prints_a_plain_error_and_exits_1_when_the_dated_copy_is_refused(
+        small_file, repo_run_date, tmp_path, capsys):
+    latest = _latest(small_file, repo_run_date, tmp_path)
+    with mock.patch.object(pub, "run_gcloud", _refused):
+        code = pub.main(["upload", "--file", str(small_file), "--latest", str(latest),
+                         "--bucket", "a-bucket"])
+    assert code == 1
+    assert "already exists" in capsys.readouterr().err
 
 
 def test_upload_refuses_a_manifest_for_another_file(small_file, tmp_path):
