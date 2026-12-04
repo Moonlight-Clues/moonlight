@@ -71,6 +71,28 @@ def _speed_set_up(monkeypatch):
     fetch.forget_version()
 
 
+# Ticket CL3b. An eighth thing: what the app's start-up (the lifespan in api.py) sets is
+# put back before and after every test FILE. A test that starts the real app (test_umami's
+# browser fixture) leaves api._search (the disease-search file), api._pages, api._index and
+# api._corrections_page set, because the shutdown only closes api._trials. The next file then
+# saw a search file and asked Open Targets live (test_broad_groups, MONDO_0009061).
+# Module scope, and before the file's own module fixtures, so a fixture that sets one of them
+# on purpose is not undone.
+_APP_START_UP_STATE = ("_trials", "_search", "_pages", "_index", "_corrections_page")
+
+
+def _app_start_up_state_off():
+    for name in _APP_START_UP_STATE:
+        setattr(api, name, None)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _app_start_up_state_reset():
+    _app_start_up_state_off()
+    yield
+    _app_start_up_state_off()
+
+
 def pytest_configure(config):
     # Both markers are registered here, once (a second pytest_configure in this
     # file would silently replace this one).
