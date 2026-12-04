@@ -247,6 +247,14 @@ def test_aip_every_other_card_is_as_before():
     assert [c["id"] for c in before["being_studied"]] == [GIVOSIRAN]
     assert after["being_studied"] == []  # it moved to Approved, nowhere else
     assert [c for c in after["approved"] if c["id"] != GIVOSIRAN] == before["approved"]
+    # FOLD1 (MAIN 8, row C-337): the Estramustine Phosphate new clue folds to its
+    # parent; the card is named Estramustine, in the same place, with its forms.
+    folded = [c["id"] for c in before["new_clues"]].index("CHEMBL1756")
+    estramustine = after["new_clues"][folded]
+    assert (estramustine["id"], estramustine["medicine"]) == ("CHEMBL1575", "Estramustine")
+    assert "Estramustine Phosphate" in estramustine["forms"]
+    before = dict(before, new_clues=[estramustine if i == folded else c
+                                     for i, c in enumerate(before["new_clues"])])
     for key in before:
         if key not in ("approved", "being_studied"):
             assert after[key] == before[key], key

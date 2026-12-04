@@ -52,7 +52,8 @@ SLUGS = {**p6.SLUGS, T2D: "type-2-diabetes-mellitus", AML: "acute-myeloid-leukem
          EPILEPSY: "epilepsy", ASTHMA: "asthma", PARKINSON: "parkinson-disease"}
 
 # The Approved tab's number on each page: the main list only (the ticket's "Expected").
-APPROVED = {FRAGILE_X: 0, HPAH: 0, PAH: 11, RA: 51, T2D: 44, AML: 15, CUSHING: 4, EPILEPSY: 23, ASTHMA: 48,
+# FOLD1 (MAIN 8): RA 51 -> 48 and asthma 48 -> 42, salt and ester cards folded into their parents' cards
+APPROVED = {FRAGILE_X: 0, HPAH: 0, PAH: 11, RA: 48, T2D: 44, AML: 15, CUSHING: 4, EPILEPSY: 23, ASTHMA: 42,
             C3G: 2}
 WIDER_TITLE = "Approved for a wider group"
 OPPOSITE_TITLE = "These push the opposite way to the approved medicines for this disease."
@@ -237,11 +238,12 @@ def test_the_browser_approved_tab_counts_its_main_list(drawn, rows, site, diseas
         assert one["fits"]
 
 
-def test_parkinson_new_clues_counts_46_and_its_opposite_box_48(drawn):
+def test_parkinson_new_clues_counts_45_and_its_opposite_box_48(drawn):
+    # FOLD1 (MAIN 8): 46 -> 45, one New clue fewer after the folds (the opposite box keeps 48)
     for one in _both(drawn, PARKINSON):
         assert one["errors"] == []
-        assert one["counts"]["clues"] == "(46)"
-        assert one["main"]["clues"] == 46
+        assert one["counts"]["clues"] == "(45)"
+        assert one["main"]["clues"] == 45
         assert ["opposite-box", f"{OPPOSITE_TITLE} (48)", "shut"] in one["boxes"]
         assert one["fits"]
 
@@ -252,7 +254,8 @@ def test_asthma_new_clues_drop_by_their_folded_count(drawn):
         folded = [box for box in one["boxes"] if box[0] == "opposite-box"]
         assert folded, "asthma has an opposite-way box"
         boxed = int(re.search(r"\((\d+)\)$", folded[0][1]).group(1))
-        assert one["main"]["clues"] + boxed == 126  # the old New clues (126), less its folded count
+        # the old New clues (126 before FOLD1, 118 after its folds), less its folded count
+        assert one["main"]["clues"] + boxed == 118
 
 
 def test_the_browser_heritable_pah_shows_the_empty_words_then_its_box(drawn):

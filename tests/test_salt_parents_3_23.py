@@ -95,18 +95,20 @@ def real_list():
 
 # ---- the hand list ----
 
-def test_the_list_holds_exactly_the_ten_pairs_and_not_sefaxersen():
+def test_the_list_holds_the_ten_pairs():
     found = {salt: row["parent"] for salt, row in real_list().items()}
     assert {salt: found[salt] for salt in PAIRS} == PAIRS  # ticket 3.65: the ten, by salt id; later rows are not counted
     assert len(PAIRS) == 10
-    assert "CHEMBL6068441" not in real_list()  # sefaxersen sodium
+    # FOLD1 (MAIN 8): sefaxersen sodium is one of SF1's "fold" pairs, so it is listed now
+    assert found["CHEMBL6068441"] == "CHEMBL6068440"
 
 
 def test_every_row_has_a_source_and_the_build_date():
     for salt, row in real_list().items():
         assert set(row) - {"id", "report"} == {"parent", "parent_name", "source", "date"}, salt  # ticket 3.24; id and report are set aside
         assert row["source"].strip(), salt
-        assert row["date"] == "2026-11-26", salt  # ticket 3.24
+        # ticket 3.24: the ten are dated 26 Nov; FOLD1's rows the day they were made (4 Dec)
+        assert row["date"] == ("2026-11-26" if salt in PAIRS else "2026-12-04"), salt
         assert row["source"].startswith("https://"), salt  # Product's 26 Nov evidence URL
 
 
@@ -226,17 +228,20 @@ def test_every_other_family_on_every_saved_list_is_unchanged(disease_id):
         old, new = families(disease_id, {}), families(disease_id, real_list())
     except (KeyError, TypeError):
         pytest.skip("not a list answer of the current shape")
-    touched = set(PAIRS) | set(PAIRS.values())
+    # FOLD1: every listed salt and parent may merge, not only the ten pairs
+    touched = set(real_list()) | {row["parent"] for row in real_list().values()}
+    # FOLD1: a family is touched by its key too, since a listed salt can be the
+    # Open Targets parent of a form on the list (folding now goes to the top)
     untouched = {key for key, family in old.items()
-                 if not touched & {form[0] for form in family["forms"]}}
+                 if not touched & ({key} | {form[0] for form in family["forms"]})}
     assert {key: new[key] for key in untouched} == {key: old[key] for key in untouched}
     for key, family in new.items():
         if key not in untouched:
-            assert touched & {form[0] for form in family["forms"]}
+            assert touched & ({key} | {form[0] for form in family["forms"]})
     # a merge only ever lowers the count, and by the number of pairs found together
     assert len(new) <= len(old)
     for key in old:
-        assert key in new or key in PAIRS  # only a salt's own family can disappear
+        assert key in new or key in real_list()  # only a salt's own family can disappear
 
 
 def test_protein_paths_merge_too_and_keep_both_forms():
