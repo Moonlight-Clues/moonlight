@@ -362,7 +362,8 @@ def test_c3g_and_ra_descriptions(site):
         "2 medicines approved for complement 3 glomerulopathy and 7 in trials, according to Open Targets "
         "and ClinicalTrials.gov. Not medical advice.")
     _, ra = get(site, "/disease/rheumatoid-arthritis")
-    assert _meta(ra, "description").startswith("51 medicines approved for rheumatoid arthritis and 310 in trials")
+    # FOLD1 (MAIN 8): 51 -> 48 approved and 310 -> 308 in trials, salt and ester cards folded
+    assert _meta(ra, "description").startswith("48 medicines approved for rheumatoid arthritis and 308 in trials")
 
 
 def test_a_kept_but_unlisted_page_is_noindex_with_no_description(site):

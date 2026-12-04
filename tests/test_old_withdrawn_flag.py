@@ -271,6 +271,15 @@ def test_the_others_the_flag_hides_stay_in_no_tab(pages, disease_id, medicine_id
 
 # ---- nothing shown today moves ----
 
+UNION_FORMS_FOLD1 = {
+    "MONDO_0018874": {  # acute myeloid leukemia
+        "CHEMBL1336": {"forms": ["Sorafenib", "Sorafenib Tosylate", "CM-4307"]},
+        "CHEMBL1421": {"forms": ["Dasatinib Anhydrous", "Dasatinib"]},
+        "CHEMBL491473": {"forms": ["Cediranib", "Cediranib Maleate"], "trial_phase": "Phase 2"},
+    },
+}
+
+
 @pytest.mark.parametrize("disease_id", DISEASES)
 def test_every_card_shown_today_is_where_it_was_letter_for_letter(pages, disease_id):
     before = saved.before(disease_id)
@@ -306,6 +315,14 @@ def test_every_card_shown_today_is_where_it_was_letter_for_letter(pages, disease
         ({key: value for key, value in card.items() if key != "warning"}
          if card["id"] in wider_red else card) for card in after["wider_group"]]}
         if wider_red else {}))
+    # FOLD1 (MAIN 8): a medicine's own list is the union of all its folded forms'
+    # rows, so a form with its own trial for the disease joins the card, and the
+    # highest stage on any form counts. Only these In-trials cards change.
+    for card_id, change in UNION_FORMS_FOLD1.get(disease_id, {}).items():
+        index = [card["id"] for card in before["being_studied"]].index(card_id)
+        assert all(before["being_studied"][index][k] != v for k, v in change.items()), card_id
+        before = dict(before, being_studied=[dict(card, **change) if i == index else card
+                                             for i, card in enumerate(before["being_studied"])])
     for key in before:
         if key in ("approved", "left_out", "wrong_approvals_box"):
             continue

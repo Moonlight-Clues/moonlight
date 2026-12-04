@@ -162,7 +162,8 @@ _log = logging.getLogger(__name__)
 # {"<salt id>": {"parent": "<parent id>", "parent_name": "...", "source": "...",
 #                "date": "..."}}.
 # A drug with no parentMolecule whose id is on it is treated as a form of that
-# parent. A drug that has a parentMolecule never looks at the list.
+# parent. Ticket FOLD1: the walk then goes on to the top, so a parent that is
+# itself on the list (Open Targets' parent or the list's) folds further up.
 # Ticket 3.24. "parent_name" is the medicine's name as its label writes it.
 # When no Open Targets row names the parent, the family is named parent_name,
 # never the salt's name.
@@ -189,16 +190,48 @@ def _salt_parents() -> Dict[str, dict]:
     return _SALT_PARENTS
 
 
-def _parent_of(drug: dict) -> Optional[dict]:
-    """The medicine this drug is a form of: Open Targets' parentMolecule, else
-    the hand list's parent, named as its label writes it (ticket 3.24), else None."""
-    parent = drug["parentMolecule"]
-    if parent:
-        return parent
-    row = _salt_parents().get(drug["id"])
+def _hand_step(drug_id: str) -> Optional[dict]:
+    """The hand list's parent of one id, named as its label writes it (ticket 3.24)."""
+    row = _salt_parents().get(drug_id)
     if row:
         return {"id": row["parent"], "name": row["parent_name"]}
     return None
+
+
+def _parent_of(drug: dict) -> Optional[dict]:
+    """The medicine this drug is a form of, at the top: None if it is not a form.
+
+    Ticket FOLD1 (Kashish, 3 Dec: salts and esters are the same medicine).
+    Each step takes Open Targets' own parent first, else the hand list's
+    parent, named as its label writes it (ticket 3.24). Steps repeat until
+    there is no parent, so dexamethasone sodium phosphate (Open Targets: a
+    form of dexamethasone phosphoric acid) reaches dexamethasone (the hand
+    list: the ester's parent). A parent already met stops the walk, so a
+    loop in the list never hangs. A step met with no row of its own carries
+    no parentMolecule, so after Open Targets' one step only the list is read.
+    """
+    seen = {drug["id"]}
+    top = None
+    step = drug["parentMolecule"] or _hand_step(drug["id"])
+    while step and step["id"] not in seen:
+        seen.add(step["id"])
+        top = step
+        step = step.get("parentMolecule") or _hand_step(step["id"])
+    return top
+
+
+def _hand_top(drug_id: str) -> Optional[str]:
+    """The id the hand list alone folds this id into, at the top; None if it is
+    not on the list. The same walk as _parent_of, with the same loop stop."""
+    top = _parent_of({"id": drug_id, "parentMolecule": None})
+    return top["id"] if top else None
+
+
+def _reached_by_hand(drug: dict, parent: Optional[dict]) -> bool:
+    """True when the top was reached through the hand list at some step: it is
+    not simply Open Targets' own parent of this drug (ticket 3.24's case, and
+    FOLD1's ester-of-a-listed-ester)."""
+    return bool(parent) and parent is not drug["parentMolecule"]
 
 DISEASE_QUERY = """
 query DiseaseRecord($diseaseId: String!) {
@@ -1305,7 +1338,8 @@ def _list_families(disease: Disease) -> Dict[str, dict]:
         )
         # Ticket 3.24. This row joined its family through the hand list of
         # salt parents: remember the parent's id and name as the list gives them.
-        if parent and not drug["parentMolecule"]:
+        # FOLD1: at any step of the walk to the top.
+        if _reached_by_hand(drug, parent):
             family["hand_parent"] = (parent["id"], parent["name"])
         # Ticket 2.24. Every relative this row names: the medicine it is a
         # form of, and its own tablet forms. If the answer does not say
@@ -1497,6 +1531,8 @@ def fetch_listed_medicines(disease: Disease) -> List[OnList]:
     Nothing is sorted into groups here. engine.py does that, with the rule
     in filter.py.
     """
+    families = _list_families(disease)
+    _add_hand_parents(families)  # MAIN 8 (FOLD1)
     return [
         OnList(
             medicine=Medicine(name=family["name"], forms=family["records"]),
@@ -1506,8 +1542,40 @@ def fetch_listed_medicines(disease: Disease) -> List[OnList]:
             withdrawal_report=family["withdrawal_report"],
             study_links=tuple(family["study_links"]),
         )
-        for family in _list_families(disease).values()
+        for family in families.values()
     ]
+
+
+def _add_hand_parents(families: Dict[str, dict]) -> None:
+    """MAIN 8 (FOLD1). A family the hand list joined (salt_parents.json) whose
+    parent has no row of its own on the disease's list: on a copy page the
+    parent is read from Moonlight's copy by id (fetch_drug_facts, as ticket
+    G17), and its own record goes first among the family's forms. It has no
+    stage for this disease (it has no row), but its own stage for any disease
+    and its withdrawals are known, so the family can be told whole (ticket
+    2.24). One the copy does not hold is left out: nothing is guessed.
+
+    Only on a copy page: reading the copy asks Open Targets nothing. A live
+    page (a disease the copy does not hold) asks no new question and the
+    family is as before FOLD1. Families with every member on the list are not
+    touched."""
+    if _page_source.get() != COPY or ot_copy.current() is None:
+        return
+    missing = {
+        family_id: family for family_id, family in families.items()
+        if family["hand_parent"] and family_id not in {record.id for record in family["records"]}
+    }
+    if not missing:
+        return
+    facts = fetch_drug_facts(list(missing))
+    for family_id, family in missing.items():
+        fact = facts.get(family_id)
+        if fact is None:
+            continue
+        family["records"].insert(0, MedicineForm(
+            id=fact.id, name=fact.name, best_stage=fact.best_stage, disease_stage=None,
+            parent_id=None, withdrawn=fact.withdrawn))
+        family["named"].add(fact.id)
 
 
 def fetch_withdrawn(disease: Disease) -> List[Listed]:

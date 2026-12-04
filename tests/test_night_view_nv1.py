@@ -152,6 +152,12 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     # CL6: the night rules are index.html's own block (with its markers); _strip_new_parts removes it.
     now = re.sub(r'<script>\n\(function\(\)\{var d=document.*?</script>\n', "", now, flags=re.S)
     now = _strip_new_parts(now)
+    # FOLD1 (MAIN 8): the hand list gains rows C-312 to C-377 after the recording was
+    # made; the page shows each as a row. Those rows are set aside, nothing else.
+    fold1 = "|".join(f"C-{n}" for n in range(312, 378))
+    now, rows = re.subn(r'<tr class="row"><td class="ident"><span class="cid">Correction (?:%s)</span>.*?</tr>\n?'
+                        % fold1, "", now, flags=re.S)
+    assert rows == 66
     # CL6: the recording stays as it was (links in --teal, AA fail). The day sheet now links in
     # --teal-text; the same two changes are made to the recording as it is loaded.
     before = (FIX / "corrections_before.html").read_text(encoding="utf-8")
@@ -159,6 +165,8 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
                             ":root{--cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--teal-text:#2F7778;--gold", 1)
     before = before.replace("a{color:var(--teal);text-underline-offset:3px}",
                             "a{color:var(--teal-text);text-underline-offset:3px}", 1)
+    # FOLD1 item 3: names.json writes "Human Coagulation Factor VIII" (the "Viii" slip)
+    before = before.replace("Human Coagulation Factor Viii", "Human Coagulation Factor VIII")
     assert now == before
 
 

@@ -177,7 +177,8 @@ def test_every_row_has_parent_name_as_the_label_writes_it():
 
 
 def test_every_row_is_dated_the_day_it_was_made_and_merged():
-    assert {row["date"] for row in real_list().values()} == {"2026-11-26"}
+    # FOLD1 (MAIN 8): its rows are dated the day they were made, 4 Dec
+    assert {row["date"] for row in real_list().values()} == {"2026-11-26", "2026-12-04"}
 
 
 def test_the_engine_refuses_a_row_without_parent_name(tmp_path, monkeypatch):
@@ -355,6 +356,7 @@ def test_eslicarbazepine_cards_are_as_they_were(pages, disease_id):
 
 
 # ---- Every other card on the 3.23 pages is unchanged ----
+# (FOLD1: except the cards a fold merges, and the parent cards they merge into.)
 
 # What 3.24 may change: Ixazomib's title and forms on AL amyloidosis and on
 # amyloidosis (its card holds only the salt's row), and Zilucoplan's Source
@@ -385,9 +387,20 @@ def test_every_other_card_on_the_3_23_pages_is_unchanged(pages, disease_id):
     before, after = straight(load(BEFORE / f"{disease_id}.json")), pages[disease_id]
     old, new = cards(before), cards(after)
     added = ADDED.get(disease_id, [])  # ticket 3.28
-    assert [key for key in new if key not in old] == added  # ticket 3.28
     new = {key: card for key, card in new.items() if key not in added}  # ticket 3.28
-    assert list(new) == list(old)  # the same cards, in the same places and order
+    # FOLD1 (MAIN 8): a salt or ester now folds to the top of its chain. Its card
+    # is merged into its parent's card (named after the parent when the parent
+    # had no card; the union of the forms' rows can put it in another box, as
+    # Haloperidol on schizophrenia). Only those cards may change or appear.
+    folded = {key: fetch._hand_top(key[1]) for key in old
+              if key not in new and fetch._hand_top(key[1])}
+    tops = set(folded.values())
+    assert [key for key in old if key not in new] == list(folded)  # nothing else is gone
+    assert tops <= {key[1] for key in new}  # each merged into its parent's card
+    assert all(key[1] in tops for key in new if key not in old)  # the only new cards are parents
+    old = {key: card for key, card in old.items() if key not in folded and key[1] not in tops}
+    new = {key: card for key, card in new.items() if key[1] not in tops}
+    assert list(new) == list(old)  # every other card: same places, same order
     for key, card in old.items():
         expected = dict(card, **CHANGED.get((disease_id,) + key, {}),
                         **WARNED.get((disease_id,) + key, {}))  # ticket G14

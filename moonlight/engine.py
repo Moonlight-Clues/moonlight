@@ -828,6 +828,39 @@ def find_clues(disease: Disease, targets: Iterable[Target]) -> Dict[str, List[Pa
     return sort_paths(paths)
 
 
+def join_list_records(tray: Dict[str, List[Path]], on_list: Iterable[OnList]) -> Dict[str, List[Path]]:
+    """MAIN 8 (FOLD1). A medicine's own list for a disease is the union of
+    all its folded forms' rows: the highest stage on any form counts, and
+    every form's trial and approval records go with it.
+
+    A protein path knows only the forms that act on the protein. A form that
+    is on the disease's own list but has no path (enoxaparin's trial row,
+    when only enoxaparin sodium acts on the protein) is added to the path's
+    medicine as the list holds it, and the paths are sorted again. So a
+    medicine in trials for the disease on any form is in trials, never a New
+    clue. A path whose medicine is not on the list is left as it was.
+    """
+    by_family = {_family_id(entry.medicine): entry for entry in on_list}
+    paths: List[Path] = []
+    changed = False
+    for group in GROUPS:
+        for path in tray.get(group, []):
+            entry = by_family.get(_family_id(path.medicine))
+            if entry is not None:
+                have = {form.id for form in path.medicine.forms}
+                extra = tuple(form for form in entry.medicine.forms if form.id not in have)
+                if extra:
+                    path = replace(path, medicine=Medicine(
+                        name=path.medicine.name, forms=path.medicine.forms + extra))
+                    changed = True
+            paths.append(path)
+    if not changed:
+        return tray
+    # Sorted again with the same rule. Within each group the paths keep the
+    # order they had; the order shown is the ranking's, not the tray's.
+    return sort_paths(paths)
+
+
 Answer = TypeVar("Answer")
 
 
@@ -1253,12 +1286,10 @@ def sort_into_tabs(
     # Ticket 3.28. A box card that a listed salt joined through the hand list
     # (salt_parents.json). Merging never removes a medicine from In trials:
     # in trials for this disease, it stays in this box too.
-    salt_parents = fetch._salt_parents()
     merged_by_hand = {
         family_id
         for family_id, (_, _, entries) in nearby.items()
-        if any(salt_parents.get(form_id, {}).get("parent") == family_id
-               for entry in entries for form_id, _ in entry.forms)
+        if any(_joined_by_hand(family_id, entry.forms) for entry in entries)
     }
     more_in_trials = [
         _trial_medicine(entry)
@@ -1366,6 +1397,14 @@ def _is_a_trial(stage: Optional[str]) -> bool:
     """Is this stage word a trial in people? The same words filter.group_of
     takes as "being studied": a phase, early or not. Nothing else."""
     return stage is not None and (stage.startswith("PHASE_") or stage.startswith("EARLY_PHASE_"))
+
+
+def _joined_by_hand(family_id: str, forms) -> bool:
+    """Ticket 3.28, FOLD1. True when one of these (id, name) forms joined the
+    family through the hand list (salt_parents.json), at any step of the walk
+    to the top (fetch._hand_top), not only one step."""
+    return any(form_id != family_id and fetch._hand_top(form_id) == family_id
+               for form_id, _ in forms)
 
 
 def _trial_medicine(entry: OnList) -> TrialMedicine:
@@ -2167,13 +2206,38 @@ def corrections() -> Set[Tuple[str, str]]:
     return set(_corrections_with_notes())
 
 
+def _folded_id(medicine_id: str) -> str:
+    """Ticket FOLD1. The id of the card a hand-list entry's medicine is on: a
+    salt the hand list folds is on its medicine's card (fetch._hand_top);
+    every other id is its own card's."""
+    return fetch._hand_top(medicine_id) or medicine_id
+
+
+def _with_folded(ids: Iterable[str]) -> Set[str]:
+    """The ids, and the folded card's id for each (ticket FOLD1)."""
+    ids = set(ids)
+    return ids | {_folded_id(medicine_id) for medicine_id in ids}
+
+
+def _own_first(entries: Dict[Tuple[str, str], str]) -> Dict[Tuple[str, str], str]:
+    """Ticket FOLD1. A (medicine id, disease) table, with each salt's entry also
+    under its folded medicine's id, unless the medicine has its own entry for
+    that disease: its own entry wins (as the parent's own label in ticket 3.24).
+    Two salts of one medicine: the first in the table's order."""
+    found = dict(entries)
+    for (medicine_id, disease_id), value in entries.items():
+        found.setdefault((_folded_id(medicine_id), disease_id), value)
+    return found
+
+
 def looks_wrong(disease_id: str) -> Set[str]:
     """The ids of the medicines on the corrections list for this disease.
 
     Their Approved cards show a red warning. The same medicine under
-    another disease is not in the answer.
+    another disease is not in the answer. Ticket FOLD1: a listed salt's
+    folded medicine is in the answer too.
     """
-    return {medicine_id for medicine_id, listed_for in corrections() if listed_for == disease_id}
+    return _with_folded(medicine_id for medicine_id, listed_for in corrections() if listed_for == disease_id)
 
 
 def warning_words(disease_id: str) -> Dict[str, str]:
@@ -2182,11 +2246,12 @@ def warning_words(disease_id: str) -> Dict[str, str]:
     Ticket 2.18. A card shows what its own entry carries: WRONG_WARNING
     for the first note, as before, and SECOND_NOTE itself for the second.
     Ticket 2.55: THIRD_NOTE itself for the third.
-    The ids are the same ones looks_wrong gives.
+    The ids are the same ones looks_wrong gives (ticket FOLD1: a folded
+    medicine shows its salt's words, unless it has an entry of its own).
     """
     return {
         medicine_id: RED_WORDS[note]
-        for (medicine_id, listed_for), note in _corrections_with_notes().items()
+        for (medicine_id, listed_for), note in _own_first(_corrections_with_notes()).items()
         if listed_for == disease_id
     }
 
@@ -2283,7 +2348,7 @@ def confirm_by_label(approved: Iterable[ApprovedMedicine],
     the same order. A card added by hand is never changed: its own label
     is already its source. Nothing is added or taken off the list.
     """
-    labels = confirmed_by_label()
+    labels = _own_first(confirmed_by_label())  # ticket FOLD1: a salt's label is its medicine's
     return [
         replace(medicine, confirmed_from_label=labels[(medicine.id, disease_id)])
         if (medicine.id, disease_id) in labels and not medicine.added_from_label
@@ -2377,7 +2442,7 @@ def override_sources(approved: Iterable[ApprovedMedicine],
     changes: no line, no box, no count. Every other card comes back as it
     was, in the same order. Nothing is added or taken off.
     """
-    links = source_overrides()
+    links = _own_first(source_overrides())  # ticket FOLD1: a salt's label is its medicine's
     out: List[ApprovedMedicine] = []
     for medicine in approved:
         link = links.get((medicine.id, disease_id)) or links.get((medicine.id, EVERY_PAGE))
@@ -2468,6 +2533,22 @@ def pmda_original_approvals() -> Dict[Tuple[str, str], Tuple[str, int]]:
     that says "new use", or says nothing, is not here: it never sets a year."""
     return {pair: (link, int(year)) for pair, (link, year, kind) in _pmda_entries().items()
             if kind == "original"}
+
+
+def folded_first_years(table: Dict[str, dict]) -> Dict[str, dict]:
+    """FOLD1. approval_years.json with every salt's entry given to the medicine
+    the hand list folds it into (fetch._hand_top), so a folded card keeps the
+    year line its salt's card had. A medicine with several entries keeps the
+    earliest year; on a tie its own entry stays. An entry not on the hand
+    list is as it was."""
+    folded: Dict[str, dict] = {}
+    for medicine_id, entry in table.items():
+        top = fetch._hand_top(medicine_id) or medicine_id
+        held = folded.get(top)
+        if held is None or entry["year"] < held["year"] \
+                or (entry["year"] == held["year"] and medicine_id == top):
+            folded[top] = entry
+    return folded
 
 
 def earliest_first_approved(table: Optional[dict],
@@ -2564,10 +2645,12 @@ def left_out_by_hand() -> Set[Tuple[str, str]]:
 def pushes_wrong_way(disease_id: str) -> Set[str]:
     """The ids of the medicines left out by hand for this disease.
 
-    The same medicine under another disease is not in the answer.
+    The same medicine under another disease is not in the answer. Ticket
+    FOLD1: a listed salt's folded medicine is in the answer too (Kashish,
+    3 Dec: a salt is the same medicine).
     """
-    return {medicine_id for medicine_id, listed_for in left_out_by_hand()
-            if listed_for == disease_id}
+    return _with_folded(medicine_id for medicine_id, listed_for in left_out_by_hand()
+                        if listed_for == disease_id)
 
 
 def leave_out(new_clues: Iterable[Clue], listed: Iterable[str]) -> Tuple[List[Clue], int]:

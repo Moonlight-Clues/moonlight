@@ -1,7 +1,8 @@
 """Ticket MP2c. The medicine page's boxed-warning line follows moonlight/boxed_warning_checks.json.
 
 Source: the file BW1/BW1b wrote (513 medicines: 501 "yes", 12 "no"). The line shows only for
-"yes", with a link to the label that was checked. "No", and a medicine the file does not list,
+"yes", with a link to the label that was checked. FOLD1 (MAIN 8): the checks of a medicine's
+folded forms count for it; its own "yes" label first, else the first "yes" form by id. "No", and a medicine the file does not list,
 show nothing. The file is not copied into medicine_facts.json. No network.
 """
 import json
@@ -89,14 +90,30 @@ def test_the_line_renders_for_yes_with_its_link_and_not_otherwise():
     assert BOXED not in hidden
 
 
-def test_the_whole_file_gives_501_lines_and_none_for_the_12(tmp_path):
+def test_the_whole_file_gives_492_lines_and_none_for_the_12(tmp_path):
+    """FOLD1 (MAIN 8, 4 Dec): the line follows a medicine's folded forms. Before FOLD1 each of the
+    501 "yes" ids was its own medicine: 501 lines. FOLD1 folds 11 of them into their medicine:
+    9 of those medicines have their own "yes" and keep their own label; Enoxaparin (CHEMBL1201685)
+    and Ziconotide (CHEMBL4594214) have no check of their own and take their salt's label.
+    501 - 11 + 2 = 492 lines, and every "yes" is behind one of them."""
+    from moonlight import fetch
     ids = sorted(_checks())
     rows = MP2.rows_for(MP2.invert([]), _tiny(tmp_path, ids), [], [], boxed_checks=_checks())
     shown = {i for i, r in rows.items() if r["extra"]["boxed_warning_source"]}
-    assert shown == {i for i, e in _checks().items() if e["result"] == "yes"} and len(shown) == 501
+    yes = {i for i, e in _checks().items() if e["result"] == "yes"}
+    folded = {i: fetch._hand_top(i) for i in yes if i not in rows}
+    assert len(folded) == 11 and all(top in rows for top in folded.values())
+    assert shown == (yes - set(folded)) | set(folded.values()) and len(shown) == 492
+    assert shown - yes == {"CHEMBL1201685", "CHEMBL4594214"}
     assert CHENODIOL not in shown
+    assert not any(_checks().get(i, {}).get("result") == "no" for i in shown)
     for i in shown:
-        assert rows[i]["extra"]["boxed_warning_source"].endswith("setid=" + _checks()[i]["setid"])
+        own = _checks().get(i, {})
+        expected = own["setid"] if own.get("result") == "yes" else \
+            min((s for s, top in folded.items() if top == i), key=MP2._id_order)
+        if own.get("result") != "yes":
+            expected = _checks()[expected]["setid"]
+        assert rows[i]["extra"]["boxed_warning_source"].endswith("setid=" + expected), i
 
 
 def test_the_pages_stay_behind_the_switch():

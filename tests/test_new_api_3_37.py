@@ -534,10 +534,21 @@ def listed_by_name(items):
 REPORT = json.loads((FX / "report_section7.json").read_text(encoding="utf-8"))["diseases"]
 
 
+@pytest.fixture
+def the_list_the_report_was_made_with():
+    """FOLD1 (MAIN 8): the report was made with the hand list as it was then, its
+    ten rows of 26 Nov. FOLD1's rows (4 Dec) fold more salts on both APIs alike;
+    this test compares the two APIs, so it keeps the report's list."""
+    then = {salt: row for salt, row in fetch._salt_parents().items() if row["date"] == "2026-11-26"}
+    assert len(then) == 10
+    with patch.object(fetch, "_salt_parents", return_value=then):
+        yield
+
+
 # The report was made with the real hand list of salt parents, so this test uses it too.
 @pytest.mark.salt_parents
 @pytest.mark.parametrize("disease_id", sorted(DISEASES))
-def test_eleven_diseases_on_staging_answers_match_section_7_of_the_report(disease_id):
+def test_eleven_diseases_on_staging_answers_match_section_7_of_the_report(disease_id, the_list_the_report_was_made_with):
     """Offline, the saved answers of STAGING_REPORT.md (rows 100 at a time, warnings
     100 at a time): rows equal count, and Moonlight's Approved list and its list of
     withdrawn families are the report's."""
