@@ -405,6 +405,15 @@ class Pages:
     def has_id(self, disease_id: str) -> bool:
         return bool(self._all("select 1 from page where id = ?", (disease_id,)))
 
+    def listed_ids(self, ids: Iterable[str]) -> set:
+        """Ticket SR1. The ids among these whose page is listed."""
+        wanted = list(dict.fromkeys(ids))
+        if not wanted:
+            return set()
+        marks = ",".join("?" * len(wanted))
+        return {row["id"] for row in self._all(f"select id from page where level = ? and id in ({marks})",
+                                               (LISTED, *wanted))}
+
     def slug_of(self, disease_id: str) -> Optional[str]:
         rows = self._all("select slug from page where id = ?", (disease_id,))
         return rows[0]["slug"] if rows else None
