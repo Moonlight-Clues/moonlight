@@ -15,8 +15,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.txt constraints.txt ./
+# Ticket HF1. After installing: no broken requirements, and exactly the packages
+# in constraints.txt at exactly those versions (nothing extra, nothing different).
+RUN pip install --no-cache-dir -r requirements.txt -c constraints.txt \
+    && pip check \
+    && pip freeze | tr 'A-Z_' 'a-z-' | sort > /tmp/frozen.txt \
+    && grep -v -e '^#' -e '^$' constraints.txt | tr 'A-Z_' 'a-z-' | sort > /tmp/pinned.txt \
+    && comm -3 /tmp/frozen.txt /tmp/pinned.txt > /tmp/pin_diff.txt \
+    && { [ ! -s /tmp/pin_diff.txt ] || { echo 'Installed set differs from constraints.txt (left: installed only, right: pinned only):'; cat /tmp/pin_diff.txt; exit 1; }; }
 
 COPY moonlight/ moonlight/
 

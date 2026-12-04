@@ -342,6 +342,11 @@ def test_tests_workflow_gains_only_workflow_dispatch():
     push = block[[n for n, line in enumerate(block) if line == "  push:"][0] + 1]
     assert push == "    branches: [main]"  # push means main only
     removed = _workflow_steps(base) - _workflow_steps(text)
+    # Ticket HF1 (MAIN 8): this one step counts as kept when the same step is there with
+    # " -c constraints.txt" added. Every other removed step still fails.
+    pip = "- run: pip install -r requirements.txt"
+    if pip in removed and pip + " -c constraints.txt" in _workflow_steps(text):
+        removed.discard(pip)
     assert not removed, f"steps removed: {sorted(removed)}"
 
 
