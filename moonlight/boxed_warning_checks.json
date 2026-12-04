@@ -1,0 +1,4124 @@
+{
+  "medicines": {
+    "CHEMBL1005": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-09-15",
+      "result": "yes",
+      "setid": "d2374b84-81c9-44f9-a4a9-1071281b2531",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1014": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-05-12",
+      "result": "yes",
+      "setid": "904b357e-97bf-475e-90a5-f0449f2a428e",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1017": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-03-15",
+      "result": "yes",
+      "setid": "c3658bc8-1524-43db-930e-66f9ac01b808",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL1020": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-30",
+      "result": "yes",
+      "setid": "15467b19-e43a-5be9-e063-6294a90a3cca",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1023": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-12-30",
+      "result": "yes",
+      "setid": "d7fc7c7b-2ecf-4543-8bb4-9b4415d66613",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL1024": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-09",
+      "result": "yes",
+      "setid": "a311a947-7b78-4226-bfe0-f4aa0be20e27",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL103": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-03-11",
+      "result": "yes",
+      "setid": "3acad9b0-7ec6-4d5e-9852-32ffadbbed6d",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL105": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-29",
+      "result": "yes",
+      "setid": "5917f7a7-cd20-407b-8dda-9fd58c5f47a6",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL1069": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-05-19",
+      "result": "yes",
+      "setid": "a81a72dd-e828-4208-af9b-bb9ac4938537",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL1070": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-01",
+      "result": "yes",
+      "setid": "079a8a9e-6d71-414a-83f3-ef68e323c1fd",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1071": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-04-19",
+      "result": "yes",
+      "setid": "53d958ba-7a60-461b-8622-b73831a00725",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1072": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-04-03",
+      "result": "yes",
+      "setid": "805a6574-ce08-4dbd-a0f2-c423e14bb897",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL108": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-13",
+      "result": "yes",
+      "setid": "88dd818c-80b5-a85c-e053-2a95a90aa84d",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL1089": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-11",
+      "result": "yes",
+      "setid": "40483372-448f-4284-976c-8462ef256661",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL109": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-02-16",
+      "result": "yes",
+      "setid": "9cfdcb58-d6d7-43bb-b6e1-17172b143296",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL1094": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-10-10",
+      "result": "yes",
+      "setid": "aa3fd2c0-98d6-45f3-81b0-a902526214c6",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL1096882": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-09-30",
+      "result": "yes",
+      "setid": "3adca34b-4f65-4e21-8058-3c01fc7fc9bb",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL1098": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-02-22",
+      "result": "yes",
+      "setid": "464690ce-cc70-4bbb-8769-69b710908be1",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL11": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-11",
+      "result": "yes",
+      "setid": "490263ce-b4d2-428a-87da-fcd07f85499a",
+      "source": "spl_xml",
+      "version_number": "21"
+    },
+    "CHEMBL1108": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-03-20",
+      "result": "yes",
+      "setid": "147e033d-d997-4ef6-8bb5-a9ba372590b2",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1110": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-01",
+      "result": "yes",
+      "setid": "38f5341f-5ae3-46bf-8bfc-30dff2068477",
+      "source": "spl_xml",
+      "version_number": "103"
+    },
+    "CHEMBL1111": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-01-10",
+      "result": "yes",
+      "setid": "e20ab2fe-bc9f-48a3-b15a-e4bc9532c2ac",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1112": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-30",
+      "result": "yes",
+      "setid": "686d0088-ac61-41df-8909-ae12f7957644",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1113": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-10-07",
+      "result": "yes",
+      "setid": "a16297df-3158-48db-85e5-5cd506885556",
+      "source": "spl_xml",
+      "version_number": "21"
+    },
+    "CHEMBL1115": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-23",
+      "result": "yes",
+      "setid": "0b296555-c32f-42db-b5f3-ea981a3dd2f8",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1117": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-15",
+      "result": "yes",
+      "setid": "0a5a6d93-cc1e-4d7f-8da1-446c134503b3",
+      "source": "spl_xml",
+      "version_number": "27"
+    },
+    "CHEMBL1118": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-01-27",
+      "result": "yes",
+      "setid": "9f74708c-6f6a-46cf-8c79-87a25c2bb6f8",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL112": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-05-18",
+      "result": "yes",
+      "setid": "6d763554-913d-4bed-9efd-b9c9b936a2f4",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL1131": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-20",
+      "result": "yes",
+      "setid": "6af396c2-af3e-436d-ba9a-583637495910",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL11359": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-09-26",
+      "result": "yes",
+      "setid": "a32820f7-9ff6-4c13-a96a-4483a943fe82",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1141": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-26",
+      "result": "no",
+      "setid": "47762f8f-30e2-445d-aaa1-e04479f8dd5b",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1161681": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-09",
+      "result": "yes",
+      "setid": "52f01c6e-172a-47a9-98a6-9eab7651a032",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL1162": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-10-23",
+      "result": "yes",
+      "setid": "af851d82-b30f-463b-9dba-0437225dc1ee",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1164729": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-13",
+      "result": "yes",
+      "setid": "39ee3ba8-af0d-4273-8c2e-552ba19084a4",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1165": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-23",
+      "result": "yes",
+      "setid": "baac91ad-f8ee-4694-89f8-5c47a8eda39a",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL1168": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-27",
+      "result": "yes",
+      "setid": "d270b634-0d6d-4614-b223-a2af1e238c2f",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1171837": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-14",
+      "result": "yes",
+      "setid": "16d804b6-4957-43ee-b18c-3b36ec37c5ac",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL1175": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-20",
+      "result": "yes",
+      "setid": "829a4f51-c882-4b64-81f3-abfb03a52ebe",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL117785": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-02-28",
+      "result": "yes",
+      "setid": "7ea3c60a-45c7-44cc-afc2-d87fa53993c0",
+      "source": "spl_xml",
+      "version_number": "36"
+    },
+    "CHEMBL118": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-07-01",
+      "result": "yes",
+      "setid": "fbe2ac60-fc15-471a-b616-7a378a549f1c",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL12": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-05",
+      "result": "yes",
+      "setid": "41044928-dd1f-40bf-1fa6-709dff559124",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL1200335": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-01",
+      "result": "no",
+      "setid": "8a3d204c-be26-49e0-8599-0ac12a272e81",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL1200346": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-04-18",
+      "result": "yes",
+      "setid": "1e9a37e2-f28a-4373-bf0f-3e9b60f42d8a",
+      "source": "spl_xml",
+      "version_number": "24"
+    },
+    "CHEMBL1200430": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-29",
+      "result": "yes",
+      "setid": "7aaa97f9-a9d1-c815-e053-2991aa0afb9e",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1200431": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-07-23",
+      "result": "yes",
+      "setid": "abef9e9b-a29f-4abe-aeff-88ae42648057",
+      "source": "dailymed_page",
+      "version_number": "12"
+    },
+    "CHEMBL1200436": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-03-26",
+      "result": "yes",
+      "setid": "8e6af85f-e44e-4c47-8a1a-7c5cb7893167",
+      "source": "dailymed_page",
+      "version_number": "7"
+    },
+    "CHEMBL1200455": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-07",
+      "result": "yes",
+      "setid": "eee15ebe-d349-4497-acef-6abe7a8247fb",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL1200472": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-23",
+      "result": "yes",
+      "setid": "9727e8b4-14f1-451d-9630-84eabc772e42",
+      "source": "dailymed_page",
+      "version_number": "20"
+    },
+    "CHEMBL1200507": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-16",
+      "result": "yes",
+      "setid": "2d964c13-88ad-43be-88d4-a3a7ea4d5b5e",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL1200558": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-08-11",
+      "result": "yes",
+      "setid": "fa6026e0-cfa0-46dc-a6ea-b3757c189329",
+      "source": "dailymed_page",
+      "version_number": "6"
+    },
+    "CHEMBL1200571": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-03-14",
+      "result": "yes",
+      "setid": "59077a3e-5f03-4342-ae24-856267545631",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL1200585": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2012-10-03",
+      "result": "yes",
+      "setid": "4b9c6c34-9cb2-4d70-b70e-c7ce2fda4212",
+      "source": "dailymed_page",
+      "version_number": "7"
+    },
+    "CHEMBL1200593": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-03-14",
+      "result": "yes",
+      "setid": "778aee03-7d4c-481a-be8a-a75db0702f5a",
+      "source": "spl_xml",
+      "version_number": "24"
+    },
+    "CHEMBL1200614": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-02-17",
+      "result": "yes",
+      "setid": "549d38db-d4ed-4708-8f76-7cdaa157063f",
+      "source": "spl_xml",
+      "version_number": "50"
+    },
+    "CHEMBL1200686": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-30",
+      "result": "yes",
+      "setid": "6601e43e-ce7d-446a-8568-8e7b24b86f06",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1200692": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-20",
+      "result": "yes",
+      "setid": "04f0107b-4194-4412-9ebb-3219da5a9ac9",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL1200826": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-01",
+      "result": "yes",
+      "setid": "d3291474-8ef2-4cd8-aecc-2f550fd6a299",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1200830": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-26",
+      "result": "yes",
+      "setid": "5514d582-19b5-4f1e-b794-f790afb8211c",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1200854": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-25",
+      "result": "yes",
+      "setid": "970e6fde-9cc8-475b-8a9e-bde0579a72a7",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1200973": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-02-28",
+      "result": "yes",
+      "setid": "9a4229fd-fecd-4ac1-9c4f-6d442533457f",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL1200986": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-27",
+      "result": "yes",
+      "setid": "7a6331b5-1f3c-44b0-87e5-a5ef8102d150",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1201": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-01-28",
+      "result": "yes",
+      "setid": "d9909bb6-3ccd-487c-8228-f955135ed38f",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL1201112": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-04-16",
+      "result": "yes",
+      "setid": "8cb23281-93ca-40b8-b8e0-c57dd4298322",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL1201168": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-07-17",
+      "result": "yes",
+      "setid": "ac387aa0-3f04-4865-a913-db6ed6f4fdc5",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL1201170": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-11-22",
+      "result": "yes",
+      "setid": "7dc9c6d2-6d9a-49e4-a8ab-437b0ed5f84e",
+      "source": "spl_xml",
+      "version_number": "28"
+    },
+    "CHEMBL1201201": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-09-30",
+      "result": "yes",
+      "setid": "90c02ac6-e5e2-4c97-8c68-81e4e389a195",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL1201202": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-15",
+      "result": "yes",
+      "setid": "4b65f642-87f7-4da5-a9c9-02cd1f8d9d16",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL1201212": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-14",
+      "result": "yes",
+      "setid": "1c2e8707-550f-430f-87f3-4bb3d55f4aba",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL1201219": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-12-06",
+      "result": "yes",
+      "setid": "86d81719-534c-4e50-ae39-d8b20e50dfad",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1201222": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-30",
+      "result": "yes",
+      "setid": "704e4378-ca83-445c-8b45-3cfa51c1ecad",
+      "source": "spl_xml",
+      "version_number": "81"
+    },
+    "CHEMBL1201281": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-10-10",
+      "result": "yes",
+      "setid": "aed29594-211d-49ef-813f-131975a8d0e3",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1201288": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-30",
+      "result": "yes",
+      "setid": "5ec05285-4cbd-49c4-951b-86829da6f587",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL1201289": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-04-24",
+      "result": "yes",
+      "setid": "0800afad-e4cd-4f70-aaa1-a14547be4729",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1201314": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-06-25",
+      "result": "yes",
+      "setid": "92281301-5fb5-4eea-8766-4863e241c234",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL1201336": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-01-04",
+      "result": "yes",
+      "setid": "c92df63b-5140-4213-8d43-8327ff6230b7",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1201438": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-05-23",
+      "result": "yes",
+      "setid": "4e2b687e-47f2-4f3c-80ab-e3224befffca",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL1201439": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-26",
+      "result": "yes",
+      "setid": "1af01887-b69d-444b-91ed-ebfe12784440",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL1201458": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-20",
+      "result": "yes",
+      "setid": "511d1f64-5cb9-4baa-a123-96205467e59a",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL1201460": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-30",
+      "result": "yes",
+      "setid": "23527b8b-9b28-4e6d-9751-33b143975ac7",
+      "source": "spl_xml",
+      "version_number": "27"
+    },
+    "CHEMBL1201476": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-09-01",
+      "result": "yes",
+      "setid": "3e6bf2b3-9339-4104-bda3-ad86a1949703",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL1201485": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-10",
+      "result": "no",
+      "setid": "193290b1-a0a1-4054-a22a-de5c9e7a8b73",
+      "source": "spl_xml",
+      "version_number": "29"
+    },
+    "CHEMBL1201506": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-19",
+      "result": "yes",
+      "setid": "32fd2bb2-1cfa-4250-feb8-d7956c794e05",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL1201544": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-08-02",
+      "result": "yes",
+      "setid": "94b01b1e-794b-4bea-8e24-2e54683fc023",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL1201550": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-01-23",
+      "result": "yes",
+      "setid": "ac3613d7-4304-40e7-a3f5-adb8a8adca5d",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1201566": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-07",
+      "result": "yes",
+      "setid": "0fd36cb9-c4f6-4167-93c9-8530865db3f9",
+      "source": "spl_xml",
+      "version_number": "161"
+    },
+    "CHEMBL1201569": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-05",
+      "result": "yes",
+      "setid": "675cb354-9d13-482e-8ac2-22f709c58b4f",
+      "source": "spl_xml",
+      "version_number": "22"
+    },
+    "CHEMBL1201572": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-10-03",
+      "result": "yes",
+      "setid": "2dc2ed4b-f234-4ccc-bd95-0b63ac3ef421",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL1201576": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-01-06",
+      "result": "yes",
+      "setid": "b172773b-3905-4a1c-ad95-bab4b6126563",
+      "source": "spl_xml",
+      "version_number": "36"
+    },
+    "CHEMBL1201577": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-16",
+      "result": "yes",
+      "setid": "8bc6397e-4bd8-4d37-a007-a327e4da34d9",
+      "source": "spl_xml",
+      "version_number": "58"
+    },
+    "CHEMBL1201580": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-15",
+      "result": "yes",
+      "setid": "526d626f-8c9f-496c-b838-00a73bb36383",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL1201581": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-01-26",
+      "result": "yes",
+      "setid": "3827e1be-f328-45f7-b113-311b57039f8c",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL1201585": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-29",
+      "result": "yes",
+      "setid": "492dbdb2-077e-4064-bff3-372d6af0a7a2",
+      "source": "spl_xml",
+      "version_number": "27"
+    },
+    "CHEMBL1201587": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-11-03",
+      "result": "yes",
+      "setid": "6236b0bc-82e9-4447-9a78-f57d94770269",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL1201589": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-13",
+      "result": "yes",
+      "setid": "7f6a2191-adfb-48b9-9bfa-0d9920479f0d",
+      "source": "spl_xml",
+      "version_number": "32"
+    },
+    "CHEMBL1201595": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-11",
+      "result": "yes",
+      "setid": "a80ac249-cae4-41f3-88bb-344088b20e60",
+      "source": "spl_xml",
+      "version_number": "39"
+    },
+    "CHEMBL1201607": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-09",
+      "result": "yes",
+      "setid": "c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "source": "spl_xml",
+      "version_number": "48"
+    },
+    "CHEMBL1201651": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-03-18",
+      "result": "yes",
+      "setid": "7a31fc4c-579f-45cc-9559-39cfad9a57b3",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1201772": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-06-29",
+      "result": "yes",
+      "setid": "41a4e332-6725-4cb7-940a-8291cf56cfe4",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL1201776": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-10-22",
+      "result": "yes",
+      "setid": "40671852-846e-4bc1-8e15-1f71add24414",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL1201824": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-01-10",
+      "result": "yes",
+      "setid": "d6bfbc45-2d34-439e-8aad-59ee2d53d4df",
+      "source": "spl_xml",
+      "version_number": "21"
+    },
+    "CHEMBL1201826": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-04-15",
+      "result": "yes",
+      "setid": "60cba843-5aab-4dd7-96dc-66648d413be3",
+      "source": "spl_xml",
+      "version_number": "25"
+    },
+    "CHEMBL1201827": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-23",
+      "result": "yes",
+      "setid": "e0fa4bca-f245-4d92-ae29-b0c630a315c2",
+      "source": "spl_xml",
+      "version_number": "161"
+    },
+    "CHEMBL1201828": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-08",
+      "result": "yes",
+      "setid": "ebcd67fa-b4d1-4a22-b33d-ee8bf6b9c722",
+      "source": "spl_xml",
+      "version_number": "44"
+    },
+    "CHEMBL1201833": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-09",
+      "result": "yes",
+      "setid": "9e260a47-55af-4c92-8d88-a86ccc767fff",
+      "source": "spl_xml",
+      "version_number": "28"
+    },
+    "CHEMBL1201836": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-02-17",
+      "result": "yes",
+      "setid": "77785ce3-e8df-4ca1-8f8e-6c418c6a17de",
+      "source": "dailymed_page",
+      "version_number": "12"
+    },
+    "CHEMBL1201837": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-01",
+      "result": "yes",
+      "setid": "f56aec67-c662-477c-b866-bfc23e8809cf",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL121": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-11-18",
+      "result": "yes",
+      "setid": "ec682aec-e98f-41a1-9d21-eb7580ea3a8a",
+      "source": "dailymed_page",
+      "version_number": "16"
+    },
+    "CHEMBL1213252": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-10",
+      "result": "yes",
+      "setid": "6e07efe5-29b6-6d1e-661a-f696c4b17f43",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL1220": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-12-27",
+      "result": "yes",
+      "setid": "a0d01539-8413-4703-94cc-d221918630a1",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL1237": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-10-31",
+      "result": "yes",
+      "setid": "e65f2d8c-a4f6-40ba-a85d-8ee7806bd65f",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL1237021": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-01-06",
+      "result": "yes",
+      "setid": "36b6bacd-ac11-493b-a8a4-8dad448ed9d5",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1237022": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-16",
+      "result": "yes",
+      "setid": "2e5365ff-cb2a-4b16-b2c7-e35c6bf2de13",
+      "source": "spl_xml",
+      "version_number": "53"
+    },
+    "CHEMBL1237025": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-02",
+      "result": "yes",
+      "setid": "6e566303-d93a-4130-b764-25749829aa95",
+      "source": "spl_xml",
+      "version_number": "1150"
+    },
+    "CHEMBL1237044": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-14",
+      "result": "yes",
+      "setid": "8907b1f3-d238-695b-e053-2995a90aaa51",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1237122": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-20",
+      "result": "yes",
+      "setid": "4dcda284-cfea-4b95-b432-a3d5af536e63",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL125": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-08",
+      "result": "yes",
+      "setid": "bcb387ac-2e90-4f5e-94b2-d3635190678e",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL1259059": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-26",
+      "result": "yes",
+      "setid": "80beab2c-396e-4a37-a4dc-40fdb62859cf",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL1263": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-10-10",
+      "result": "yes",
+      "setid": "12d9728e-6b5c-4aee-bfb0-745e542ed2e4",
+      "source": "spl_xml",
+      "version_number": "32"
+    },
+    "CHEMBL1269025": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-10",
+      "result": "yes",
+      "setid": "e77d3400-56ad-11e3-949a-0800200c9a66",
+      "source": "spl_xml",
+      "version_number": "28"
+    },
+    "CHEMBL1274": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-26",
+      "result": "yes",
+      "setid": "d5740b8f-fbb3-4023-9133-9e359a9ab980",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1276308": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-25",
+      "result": "yes",
+      "setid": "542f3fae-8bc8-4f00-9228-e4b66c9ad6a9",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL1287853": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-20",
+      "result": "yes",
+      "setid": "f0f55a2a-4e0c-4cba-8571-03e1424486d7",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL129": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-02-10",
+      "result": "yes",
+      "setid": "51abd2ce-6be1-412d-b806-5f24935ac5e3",
+      "source": "spl_xml",
+      "version_number": "22"
+    },
+    "CHEMBL1294": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-02-01",
+      "result": "yes",
+      "setid": "5023f053-fcc4-4c2c-aa59-9ec198ad185e",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL1297": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-18",
+      "result": "yes",
+      "setid": "1a6aeca8-82c9-4bf7-99ad-6d065032762b",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL13": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-02-20",
+      "result": "yes",
+      "setid": "a07891a5-152e-4a38-8179-e05a90458a7d",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL1324": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-09-11",
+      "result": "yes",
+      "setid": "d94891be-2fef-4e39-8e35-ab7afe93e78e",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL134": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-11",
+      "result": "yes",
+      "setid": "ada02f1f-ae78-4435-879e-492ae862d504",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL1342": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-01",
+      "result": "yes",
+      "setid": "926eb076-a4a8-45e4-91ef-411f0aa4f3ca",
+      "source": "spl_xml",
+      "version_number": "27"
+    },
+    "CHEMBL135": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-28",
+      "result": "yes",
+      "setid": "c8a2d29c-299c-4559-b859-87b303a4af81",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL1351": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-11-09",
+      "result": "yes",
+      "setid": "9eb057eb-29ce-40d2-9ac8-ed107f25f5ab",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1366": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-11-08",
+      "result": "yes",
+      "setid": "43ba3de1-ab2e-06f6-e054-00144ff8d46c",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL137": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-01",
+      "result": "yes",
+      "setid": "a56c2842-8ad4-4396-8eb6-cbcd1629fcb1",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1374379": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-01",
+      "result": "yes",
+      "setid": "19f1e761-69e9-4330-ad3c-1f1180d70cb0",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL1380": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-13",
+      "result": "yes",
+      "setid": "e5cbf204-c10d-444b-aba0-180a30645d55",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL139": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-04-08",
+      "result": "yes",
+      "setid": "dff10e66-a577-451d-ba75-1889458ca833",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1393": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-01-21",
+      "result": "yes",
+      "setid": "50d3dfb4-c679-1a3f-e054-00144ff88e88",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL141": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-02-06",
+      "result": "yes",
+      "setid": "2d7db3b2-9b3c-3031-e063-6294a90a342c",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL1428": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-08-16",
+      "result": "yes",
+      "setid": "a323ebd8-ef1b-439b-93d1-ba73a5b0127d",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1429": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-24",
+      "result": "yes",
+      "setid": "29df0492-f7ef-47bb-aa67-4ef9e5c2846f",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL1431": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-06-01",
+      "result": "yes",
+      "setid": "1b9b6db9-1bac-4252-a03c-18dc0271f05f",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1433": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-02-21",
+      "result": "yes",
+      "setid": "5df74bff-1e68-460c-8327-ee7ffd2471e8",
+      "source": "dailymed_page",
+      "version_number": "6"
+    },
+    "CHEMBL14376": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-03-13",
+      "result": "yes",
+      "setid": "eeb0fcfd-e4e8-4fb1-9635-901dc9446235",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1447": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-10-14",
+      "result": "yes",
+      "setid": "61f4851d-d919-400d-912a-05eb9dca11d4",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL1456": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-08",
+      "result": "yes",
+      "setid": "8015f042-54fb-4a7a-a10b-6219e1a450c8",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1457": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-31",
+      "result": "yes",
+      "setid": "a7b8ea07-e926-f0a5-c20d-92f23ed350d0",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1460": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-02-16",
+      "result": "yes",
+      "setid": "b3ad0449-fd60-482a-9ba7-afd8f5555b83",
+      "source": "dailymed_page",
+      "version_number": "12"
+    },
+    "CHEMBL1463": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-08-26",
+      "result": "yes",
+      "setid": "5721b46a-4a9f-46c2-8804-a9bad4d5f80a",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL1464": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-14",
+      "result": "yes",
+      "setid": "7f604dc4-c2cd-4b1f-b94d-b5877a1be66b",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1479": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-04-30",
+      "result": "yes",
+      "setid": "f2c9b713-aafc-49ca-866e-334d9b5c2e2d",
+      "source": "spl_xml",
+      "version_number": "28"
+    },
+    "CHEMBL1508": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-09-25",
+      "result": "yes",
+      "setid": "5a05b94a-6dd9-572e-e053-2a91aa0a660f",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL1511": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-13",
+      "result": "yes",
+      "setid": "e8f94df9-0692-4462-a7f0-fe019a0a3f07",
+      "source": "spl_xml",
+      "version_number": "29"
+    },
+    "CHEMBL1513": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-06",
+      "result": "yes",
+      "setid": "e8635a1c-ae06-4e23-99f7-e704f91d6f43",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL1518": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-25",
+      "result": "yes",
+      "setid": "b0c23a2c-b250-4c0d-9b2a-c1483faa2ca0",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL1519": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-07-26",
+      "result": "yes",
+      "setid": "10f25119-9970-46fe-bf36-6fec6064895b",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL152": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-04-15",
+      "result": "yes",
+      "setid": "56541229-8c1a-4550-8951-2415ed08e7e9",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1521": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-05-30",
+      "result": "yes",
+      "setid": "bec67c5d-9f8f-4490-a0b4-9b7905b565f1",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1522": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-06-15",
+      "result": "yes",
+      "setid": "48925d07-1e06-4761-bbdc-d8b7e70ad155",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL1538": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-01-24",
+      "result": "yes",
+      "setid": "14a8db19-3c49-4faa-b572-850176f1b8f1",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL154": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-01-02",
+      "result": "yes",
+      "setid": "0fd4b067-560b-4425-bd9b-9f27f31e0a43",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL154111": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-12-23",
+      "result": "yes",
+      "setid": "1e63322d-8171-48a0-93db-6f737630fe16",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1542": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-08-02",
+      "result": "yes",
+      "setid": "b1b0fa3e-11c3-46d0-9537-6b372c2a1b56",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL1544": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-22",
+      "result": "yes",
+      "setid": "57744c7c-af44-4bc4-a5a8-79f05710f469",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1550": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-06-14",
+      "result": "yes",
+      "setid": "f922f301-f5ab-4db8-b6a6-364f95fff09c",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL1560": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-07-14",
+      "result": "yes",
+      "setid": "2f87bcd5-6fc8-4084-9644-519fa5ee8a6b",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL157101": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-03-27",
+      "result": "yes",
+      "setid": "e63b2fa8-84db-4d42-8659-1905a29bbdb7",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL15770": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-12-27",
+      "result": "yes",
+      "setid": "6db52fd3-172f-47ab-8aa6-4f3d031c6b25",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1580": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-19",
+      "result": "yes",
+      "setid": "674e0e6d-46ed-4868-9196-04019d667716",
+      "source": "spl_xml",
+      "version_number": "29"
+    },
+    "CHEMBL1581": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-03-13",
+      "result": "yes",
+      "setid": "cbc5b3c3-4d2c-4fa0-adbb-8ddf42e881c5",
+      "source": "dailymed_page",
+      "version_number": "12"
+    },
+    "CHEMBL15891": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-10",
+      "result": "yes",
+      "setid": "13ddf5e6-ac0e-41e6-b95d-d5bdd6b26fcd",
+      "source": "dailymed_page",
+      "version_number": "8"
+    },
+    "CHEMBL1592": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-01",
+      "result": "yes",
+      "setid": "f33dbbb1-1a4a-42b0-a5c5-3ac905823206",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL16": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-04-09",
+      "result": "yes",
+      "setid": "035a8d4e-2063-4240-83cb-d7eebcabe301",
+      "source": "spl_xml",
+      "version_number": "27"
+    },
+    "CHEMBL160": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-04-01",
+      "result": "yes",
+      "setid": "2de1e8b1-625f-43ce-a1d5-d543be208b11",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1619": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-27",
+      "result": "yes",
+      "setid": "9c75e30a-a410-40f1-b653-04d532bd9144",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1621": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-03",
+      "result": "yes",
+      "setid": "0dc3a9b2-2edf-4fa2-a949-459b4218e763",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL1624": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-04-15",
+      "result": "yes",
+      "setid": "73219266-dbcd-4db3-8b1e-53d5a2bdc15d",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL1628227": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-15",
+      "result": "yes",
+      "setid": "1533343b-f1ed-4c3a-bb36-23a748452b05",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL163": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-23",
+      "result": "yes",
+      "setid": "2849298e-de6e-47bb-8194-56e075b33fc3",
+      "source": "spl_xml",
+      "version_number": "1653"
+    },
+    "CHEMBL1639": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-05-01",
+      "result": "yes",
+      "setid": "41c0e5e0-eb26-4d9e-bcd2-d0f2cc8fc6db",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL1643": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-05-09",
+      "result": "yes",
+      "setid": "27c184e4-e8ac-4ec5-882f-cf4f27030e4c",
+      "source": "dailymed_page",
+      "version_number": "14"
+    },
+    "CHEMBL1650559": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-20",
+      "result": "yes",
+      "setid": "eccf9fd9-53ac-4252-a106-5567b3a82a70",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1655": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-11-13",
+      "result": "yes",
+      "setid": "2cab8dd1-3a10-48e6-86ce-0e5275ed49e5",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL1663": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-03-13",
+      "result": "yes",
+      "setid": "8ab9c79c-1b5c-4e86-899c-cc74686f070a",
+      "source": "spl_xml",
+      "version_number": "32"
+    },
+    "CHEMBL1670": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-08",
+      "result": "yes",
+      "setid": "f0cd76e9-460c-450e-b094-172e636f340a",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL170": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-04-15",
+      "result": "yes",
+      "setid": "e782283e-2608-4fd6-a8b2-6c30b9d5d3b0",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL1732": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-29",
+      "result": "yes",
+      "setid": "1ecb2311-eee3-4230-a019-a3496308cff1",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1742990": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-07-28",
+      "result": "yes",
+      "setid": "c16ac648-d5d2-9f7d-8637-e2328572754e",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL1742994": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-11-11",
+      "result": "yes",
+      "setid": "3904f8dd-1aef-3490-e48f-bd55f32ed67f",
+      "source": "spl_xml",
+      "version_number": "38"
+    },
+    "CHEMBL1742996": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-28",
+      "result": "yes",
+      "setid": "1a550c33-456a-4833-814e-8591aea7c688",
+      "source": "spl_xml",
+      "version_number": "24"
+    },
+    "CHEMBL1743043": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-09-03",
+      "result": "yes",
+      "setid": "8ddffb08-aab1-41f5-bbc6-09457e4e80ca",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL1743047": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-17",
+      "result": "yes",
+      "setid": "89bcf553-669a-40b0-a9d7-67a5c1d2f591",
+      "source": "dailymed_page",
+      "version_number": "6"
+    },
+    "CHEMBL1743048": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-18",
+      "result": "yes",
+      "setid": "df12ceb2-5b4b-4ab5-a317-2a36bf2a3cda",
+      "source": "spl_xml",
+      "version_number": "24"
+    },
+    "CHEMBL1743082": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-01",
+      "result": "yes",
+      "setid": "23f3c1f4-0fc8-4804-a9e3-04cf25dd302e",
+      "source": "spl_xml",
+      "version_number": "35"
+    },
+    "CHEMBL1747": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-02-07",
+      "result": "yes",
+      "setid": "9a5cecd6-aa65-42d2-b15a-06b4fcebcc0f",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL1753": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-24",
+      "result": "yes",
+      "setid": "80217bd6-2bc4-401c-9345-22532b36a24f",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL1760": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-09",
+      "result": "yes",
+      "setid": "94742710-e87e-4e1c-85ee-0a2e7a77f0de",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL177": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-27",
+      "result": "yes",
+      "setid": "f260ff2a-76a0-4672-9516-91c344b67890",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1771": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-11-07",
+      "result": "yes",
+      "setid": "2ed86bc8-8ea5-4ffa-a762-4fc266c1e620",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL1773": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-08-20",
+      "result": "yes",
+      "setid": "2777b481-7d7f-461a-b5e0-c09ce2990c34",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL178": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-02-15",
+      "result": "yes",
+      "setid": "227784a8-ce68-4dd4-8ac5-a65265969677",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL1789941": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-30",
+      "result": "yes",
+      "setid": "24da5509-6631-4795-9d42-273faecd08e7",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL1795072": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-05-31",
+      "result": "yes",
+      "setid": "b025d8ed-937d-4597-9ad1-0b2f6e0ee5b1",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL182": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-01-30",
+      "result": "yes",
+      "setid": "69017374-ac20-4b8c-86c7-d35907046dce",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL184412": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-27",
+      "result": "yes",
+      "setid": "3bd4006a-8bad-4909-ac6d-b6d84390155c",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL19019": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-08-05",
+      "result": "no",
+      "setid": "81e25c6a-81b6-4cfb-91bf-be20c3ae546b",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL1908360": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-16",
+      "result": "yes",
+      "setid": "e082a024-7850-400b-a5c2-2a140612562a",
+      "source": "spl_xml",
+      "version_number": "30"
+    },
+    "CHEMBL191": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-10-07",
+      "result": "yes",
+      "setid": "2f738295-53d6-4d4f-8864-9faf893dbdf2",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL191083": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-18",
+      "result": "yes",
+      "setid": "4f6848e5-35ed-4046-b13c-3032b5ba3232",
+      "source": "spl_xml",
+      "version_number": "29"
+    },
+    "CHEMBL1977579": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-03-17",
+      "result": "yes",
+      "setid": "15d161ed-9e7b-4c92-ba45-0556d2423e67",
+      "source": "dailymed_page",
+      "version_number": "13"
+    },
+    "CHEMBL198362": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-11-10",
+      "result": "yes",
+      "setid": "3e95389b-0a93-4560-98c5-02637fb2600f",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL20": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-05-24",
+      "note": "page has an ordinary WARNINGS section (sulfonamide reactions), not a boxed warning",
+      "result": "no",
+      "setid": "91dce113-7e16-4194-837e-d45719f8ec70",
+      "source": "dailymed_page",
+      "version_number": "6"
+    },
+    "CHEMBL2007641": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-30",
+      "result": "yes",
+      "setid": "17f85d17-ab71-4f5b-9fe3-0b8c822f69ff",
+      "source": "spl_xml",
+      "version_number": "27"
+    },
+    "CHEMBL2028019": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-18",
+      "result": "yes",
+      "setid": "4b5f7c65-aa2d-452a-b3db-bc85c06ff12f",
+      "source": "spl_xml",
+      "version_number": "32"
+    },
+    "CHEMBL2028661": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-23",
+      "result": "yes",
+      "setid": "52b27c75-9f5a-4816-bafd-dace9d7d2063",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL203321": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-04-18",
+      "result": "yes",
+      "setid": "12569e7c-9c2a-4b8b-94e2-f05607b4a866",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL2043437": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-12",
+      "result": "yes",
+      "setid": "204a6f7e-c9a4-472b-abd2-9527bda64d17",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL2048484": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-02-17",
+      "result": "no",
+      "setid": "5f76e16f-0c24-454a-81af-4080b312c940",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL207538": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-31",
+      "result": "yes",
+      "setid": "b40f3b2a-1859-4ed6-8551-444300806d13",
+      "source": "dailymed_page",
+      "version_number": "12"
+    },
+    "CHEMBL2097081": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-07-20",
+      "result": "yes",
+      "setid": "5acf0836-93ff-4064-b888-3f560e8a558d",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL2103758": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-12-18",
+      "result": "yes",
+      "setid": "4aea30ff-eb0d-45c1-b114-3127966328ff",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL2103827": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-07-01",
+      "result": "yes",
+      "setid": "2179f02c-48d7-48eb-8007-5ae43d8d16bc",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL2103867": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-04-04",
+      "result": "yes",
+      "setid": "fe2895bf-71a6-493a-b0ca-e06b2dfefc82",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL2103873": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-04-11",
+      "result": "yes",
+      "setid": "1e484a50-55db-4b85-8c57-6cd1b0353abd",
+      "source": "spl_xml",
+      "version_number": "35"
+    },
+    "CHEMBL2104993": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-03-05",
+      "result": "yes",
+      "setid": "1a5b68e2-14d0-419d-9ec6-1ca97145e838",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL2105395": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-03-16",
+      "result": "yes",
+      "setid": "8462d6ab-e3cd-4efa-a360-75bf8f917287",
+      "source": "dailymed_page",
+      "version_number": "27"
+    },
+    "CHEMBL2105637": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-08-01",
+      "result": "yes",
+      "setid": "fb77637a-88d9-4aea-958f-e270030ce30d",
+      "source": "spl_xml",
+      "version_number": "21"
+    },
+    "CHEMBL2105648": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-24",
+      "result": "yes",
+      "setid": "67dce406-7cc4-4d66-92de-ad18b6df0625",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL2105737": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-31",
+      "result": "yes",
+      "setid": "028312dc-d155-4fd5-8abd-6bb9f011d3cc",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL2105759": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-09",
+      "result": "yes",
+      "setid": "866e9f35-9035-4581-a4b1-75a621ab55cf",
+      "source": "spl_xml",
+      "version_number": "32"
+    },
+    "CHEMBL2105760": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-24",
+      "result": "yes",
+      "setid": "2d301358-6291-4ec1-bd87-37b4ad9bd850",
+      "source": "spl_xml",
+      "version_number": "28"
+    },
+    "CHEMBL2107067": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-15",
+      "result": "yes",
+      "setid": "f80f025b-17d8-40af-8739-20ce07902045",
+      "source": "spl_xml",
+      "version_number": "45"
+    },
+    "CHEMBL2107360": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-02-14",
+      "result": "yes",
+      "setid": "c39e65d7-fa44-4e4c-8b12-a654d3ed0eae",
+      "source": "spl_xml",
+      "version_number": "25"
+    },
+    "CHEMBL2107825": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-14",
+      "result": "yes",
+      "setid": "72e6b33c-0351-4070-9172-eeaa186c01d2",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL2107834": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-13",
+      "result": "yes",
+      "setid": "7b57509a-3d5d-41d4-8fed-1471e26372a3",
+      "source": "spl_xml",
+      "version_number": "32"
+    },
+    "CHEMBL2107841": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-12-20",
+      "result": "yes",
+      "setid": "5fcad939-76e7-49cf-af94-4e6aef17901f",
+      "source": "dailymed_page",
+      "version_number": "17"
+    },
+    "CHEMBL2107857": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-03-25",
+      "result": "yes",
+      "setid": "d3b50bbd-140b-425c-b5ec-d4682aad62bc",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL2107874": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-16",
+      "result": "yes",
+      "setid": "471baba2-7154-4488-9891-0db2f46791e7",
+      "source": "spl_xml",
+      "version_number": "21"
+    },
+    "CHEMBL2107884": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-02-29",
+      "result": "yes",
+      "setid": "053b9158-2a5b-48b9-bf47-5fa78a35ec33",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL2108027": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-12-12",
+      "result": "yes",
+      "setid": "58353438-3236-4596-9324-62fed9615cb7",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL2108078": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-27",
+      "result": "yes",
+      "setid": "d11fba31-0a6c-11e3-8ffd-0800200c9a66",
+      "source": "dailymed_page",
+      "version_number": "18"
+    },
+    "CHEMBL2108448": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-30",
+      "result": "yes",
+      "setid": "d64f961a-3e1f-4b04-cf83-604474af2775",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL2108611": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-02-06",
+      "result": "yes",
+      "setid": "cc7014b1-c775-411d-b374-8113248b4077",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL2108638": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-28",
+      "result": "yes",
+      "setid": "f6927e91-bb46-47b3-ab66-f9d8a9d7b12a",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL2108676": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-30",
+      "result": "yes",
+      "setid": "0caa2565-12b2-0ad0-1f9a-273e81c3d4cc",
+      "source": "spl_xml",
+      "version_number": "38"
+    },
+    "CHEMBL2108724": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-30",
+      "result": "yes",
+      "setid": "27f15fac-7d98-4114-a2ec-92494a91da98",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL2108730": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-02-27",
+      "result": "yes",
+      "setid": "827bc01c-d379-4266-a18c-c7f904b76af3",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL2108878": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-21",
+      "result": "yes",
+      "setid": "7a44b924-7545-4809-98ac-da207e0881ae",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL2111101": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-18",
+      "result": "yes",
+      "setid": "1e6bea44-57d6-4bac-9328-46e1ee59f83b",
+      "source": "spl_xml",
+      "version_number": "23"
+    },
+    "CHEMBL21731": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2014-12-25",
+      "result": "yes",
+      "setid": "c3ca69e6-1ea0-4c2c-abcb-7264b2e79a87",
+      "source": "dailymed_page",
+      "version_number": "12"
+    },
+    "CHEMBL2216870": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-10",
+      "result": "yes",
+      "setid": "efbdafa9-d18c-4e85-b4a2-1e620fc74e50",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL2219425": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-01-28",
+      "result": "yes",
+      "setid": "17a8d11b-73b0-4833-a0b4-cf1ef85edefb",
+      "source": "spl_xml",
+      "version_number": "32"
+    },
+    "CHEMBL221959": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-06",
+      "result": "yes",
+      "setid": "68e3d6b2-7838-4d2d-a417-09d919b43e13",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL2221250": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-05-19",
+      "note": "page has an ordinary WARNINGS section (renal / auditory caution), not a boxed warning",
+      "result": "no",
+      "setid": "808e4421-2b9c-41e1-a82c-39256b112ae8",
+      "source": "dailymed_page",
+      "version_number": "12"
+    },
+    "CHEMBL2221312": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-02",
+      "result": "yes",
+      "setid": "6218b1e1-cbc3-4c14-bec7-528ac163a561",
+      "source": "spl_xml",
+      "version_number": "25"
+    },
+    "CHEMBL222559": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-13",
+      "result": "yes",
+      "setid": "08982e49-d2eb-4b25-b01a-1be52fd669ef",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL231068": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-22",
+      "result": "yes",
+      "setid": "3819daf3-e935-2c53-c527-e1d57922f394",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL231779": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-08-02",
+      "result": "yes",
+      "setid": "8917e527-990a-17c0-e053-2a95a90a4631",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL2364639": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-17",
+      "result": "yes",
+      "setid": "4c970164-cafb-421f-9eb5-c226ef0a3417",
+      "source": "spl_xml",
+      "version_number": "34"
+    },
+    "CHEMBL2364649": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-01-23",
+      "result": "yes",
+      "setid": "e97a5872-eabf-463b-8f4c-5b5aed9c7bf0",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL24": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2016-07-06",
+      "result": "yes",
+      "setid": "36fdf50e-6714-3353-e054-00144ff8d46c",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL240597": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-12",
+      "note": "older SPECIAL NOTE block, not a boxed warning section; read by hand later",
+      "result": "no",
+      "setid": "769e0a3b-826d-4faf-9129-5eeb7ebe0b67",
+      "source": "dailymed_page",
+      "version_number": "15"
+    },
+    "CHEMBL2443262": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-31",
+      "result": "yes",
+      "setid": "ce167984-8b9d-40b7-84ce-d0f33fff1eaa",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL24828": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-30",
+      "result": "yes",
+      "setid": "e5721cb8-4185-47b9-bbb3-1c587e558a03",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL255863": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-16",
+      "result": "yes",
+      "setid": "6093952a-5248-45cb-ad17-33716a411146",
+      "source": "spl_xml",
+      "version_number": "42"
+    },
+    "CHEMBL256907": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-09-26",
+      "result": "yes",
+      "setid": "46f30ac5-c96b-429e-976d-8c5ee1c0761b",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL259209": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-03-13",
+      "result": "yes",
+      "setid": "c288bf12-cbab-4bc5-afb8-9853c0a15792",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL262777": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-03-23",
+      "result": "yes",
+      "setid": "60bee69b-be70-412c-9e83-a24a0a8a5e7b",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL267345": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-23",
+      "result": "yes",
+      "setid": "a0a54943-9ce4-4f3e-b681-a1a9144c16ce",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL269732": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-05-03",
+      "result": "yes",
+      "setid": "4caa20af-45a8-4365-9f06-1568afae61b1",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL27": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-27",
+      "result": "no",
+      "setid": "ac196ff5-9215-402b-bc57-69aa87f8bade",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL270190": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-01",
+      "result": "yes",
+      "setid": "2a0645b4-daf8-421f-b987-a4e478843c5d",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL285674": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-06-30",
+      "result": "yes",
+      "setid": "a1e3b4bf-22e9-430a-a768-4d86ae886c9e",
+      "source": "spl_xml",
+      "version_number": "23"
+    },
+    "CHEMBL29": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-21",
+      "result": "yes",
+      "setid": "012d46f1-d0a0-4676-a879-cd320297ab16",
+      "source": "spl_xml",
+      "version_number": "35"
+    },
+    "CHEMBL295698": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-10",
+      "result": "yes",
+      "setid": "d4c5fead-bc4a-fb02-e053-2a95a90ae4fc",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL3039502": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-02-11",
+      "result": "yes",
+      "setid": "47547f93-489c-4298-aeea-d6a37ca6cb1d",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL3039540": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-08-31",
+      "result": "yes",
+      "setid": "41706573-546f-6774-6872-5374726f6e67",
+      "source": "dailymed_page",
+      "version_number": "9"
+    },
+    "CHEMBL3039598": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-01-20",
+      "result": "yes",
+      "setid": "736fe52f-69fb-48b2-b1c5-f06531878538",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL3137342": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-06",
+      "result": "yes",
+      "setid": "d66bdf0d-9d65-45de-ae5b-a58617c27492",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL3184512": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-05-15",
+      "result": "yes",
+      "setid": "896a046f-95d0-100e-e053-2a95a90aa59c",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL3187365": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-01-30",
+      "result": "yes",
+      "setid": "685eaf44-5944-4f38-afba-0a4fc0b3462b",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL32": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-20",
+      "result": "yes",
+      "setid": "4fd26bda-2eba-1730-e054-00144ff88e88",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL3301574": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-26",
+      "result": "yes",
+      "setid": "aad3ba54-dfd3-4cb3-9e2b-c5ef89559189",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL3301581": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-11",
+      "result": "no",
+      "setid": "712143d9-e21e-4013-bb3b-3426a21060a8",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL3301589": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-04",
+      "result": "yes",
+      "setid": "b5631d3e-4604-4363-8f20-11dfc5a4a8ed",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL3301622": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-01",
+      "result": "yes",
+      "setid": "b5ff59aa-9c0d-49a8-9053-1f179b482383",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL3301675": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-09",
+      "result": "yes",
+      "setid": "09beda19-56d6-4a56-afdc-9a77b70b2ef3",
+      "source": "spl_xml",
+      "version_number": "40"
+    },
+    "CHEMBL3304485": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-05-28",
+      "result": "yes",
+      "setid": "2102da5f-a1a0-4ac7-a1f6-38698cf7273a",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL3306803": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-05",
+      "result": "yes",
+      "setid": "db730b06-6351-47fd-8183-e61e61bbead5",
+      "source": "spl_xml",
+      "version_number": "28"
+    },
+    "CHEMBL33986": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-04-11",
+      "result": "yes",
+      "setid": "bded5531-8847-4576-9a29-3e44f979d2e0",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL34259": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-17",
+      "result": "yes",
+      "setid": "b080eb92-fc72-4ce6-a7ab-3f9ce2415526",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL344159": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-07",
+      "result": "yes",
+      "setid": "5526617c-c7b9-4556-886d-729bbabbc566",
+      "source": "spl_xml",
+      "version_number": "23"
+    },
+    "CHEMBL35": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-10-02",
+      "result": "yes",
+      "setid": "5a95bc6e-5cee-4813-e053-2a91aa0a8c35",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL3544926": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-14",
+      "result": "yes",
+      "setid": "39ad8799-00a4-4fc8-9852-c0536350c474",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL3545262": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-24",
+      "result": "yes",
+      "setid": "57a597d2-03f0-472e-b148-016d7169169d",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL354541": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-20",
+      "result": "yes",
+      "setid": "e4c45bb5-15f4-437e-ab98-a649b3676d14",
+      "source": "spl_xml",
+      "version_number": "23"
+    },
+    "CHEMBL3622821": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-30",
+      "result": "yes",
+      "setid": "2966aec7-2ef0-923c-d8ff-fe1a957bf095",
+      "source": "spl_xml",
+      "version_number": "101"
+    },
+    "CHEMBL3655081": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-09",
+      "result": "yes",
+      "setid": "3f6d6fcd-e9f9-42c8-bfa2-bb2cfc9ed258",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL3707358": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-11",
+      "result": "yes",
+      "setid": "01a910ee-a33e-4be3-ac41-322d64c34311",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL3707382": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-23",
+      "result": "yes",
+      "setid": "925d4e21-fd98-474d-a34d-a0b3558ed750",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL370805": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-25",
+      "result": "yes",
+      "setid": "0fb0298f-9756-26e8-e063-6294a90ae8f2",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL372795": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-21",
+      "result": "yes",
+      "setid": "abd1f64e-4283-4370-aae8-3666316aa36e",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL376140": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-06",
+      "result": "yes",
+      "setid": "230484a8-408c-dcc1-d0c4-d9dd9a46831b",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL376488": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-17",
+      "result": "yes",
+      "setid": "1534c9ae-4948-4cf4-9f66-222a99db6d0e",
+      "source": "spl_xml",
+      "version_number": "33"
+    },
+    "CHEMBL38": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-16",
+      "result": "yes",
+      "setid": "b22d5a07-623a-4645-b87d-a151b86da8d5",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL3813873": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-17",
+      "result": "yes",
+      "setid": "24c5a6f1-b640-4d14-b44b-dd293ed002b1",
+      "source": "dailymed_page",
+      "version_number": "15"
+    },
+    "CHEMBL3833393": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-11",
+      "result": "yes",
+      "setid": "2483adba-fab6-4d1b-96c5-c195577ed071",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL386630": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-08-31",
+      "result": "yes",
+      "setid": "54fcdcb9-fb0e-4164-9e51-f2a5feae3217",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL398435": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-14",
+      "result": "yes",
+      "setid": "4f9bd52a-99a7-4606-92b4-456a917aabef",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL398707": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-15",
+      "result": "yes",
+      "setid": "e034eb96-03e0-46e1-8b92-5e1f94555e7b",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL3989751": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-03",
+      "result": "yes",
+      "setid": "f430c5d9-ae82-3314-e053-2a95a90af04c",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL3989843": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-02",
+      "result": "yes",
+      "setid": "b72d8187-dfcc-4ea0-b5e9-c0be95b69a27",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL3989908": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-01-16",
+      "result": "yes",
+      "setid": "a5b4cdf0-3fa8-4c6c-80f6-8d8a00e3a5b6",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL3989958": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-22",
+      "result": "yes",
+      "setid": "65d254c0-67ad-42c4-b972-ad463b755b2d",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL3989986": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-29",
+      "result": "yes",
+      "setid": "a9a590d9-0217-43c7-908d-e62a71279791",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL3989989": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-06",
+      "result": "yes",
+      "setid": "9b70606e-b99c-4272-a0f1-b5523cce0c59",
+      "source": "spl_xml",
+      "version_number": "23"
+    },
+    "CHEMBL4": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-26",
+      "result": "yes",
+      "setid": "ee1bf431-97fa-4aba-9cc3-0cfcea779ca2",
+      "source": "dailymed_page",
+      "version_number": "5"
+    },
+    "CHEMBL40": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-23",
+      "result": "yes",
+      "setid": "8c7d0402-4977-4c25-bc4b-11db91339e9a",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL405": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-02-24",
+      "result": "yes",
+      "setid": "ae304b29-0b40-40ec-ad0d-76b742d4a9b9",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL4065616": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-01-27",
+      "note": "listed label is a VEKLURY EUA page; the Warning block is the authorized-use box, not a boxed warning section",
+      "result": "no",
+      "setid": "98b7e6bf-2668-4a61-a874-194eb674b15c",
+      "source": "dailymed_page",
+      "version_number": "8"
+    },
+    "CHEMBL4066936": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-21",
+      "result": "yes",
+      "setid": "17056d73-1b1b-4bf2-9c07-b7a9367f0d6d",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL407": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-03",
+      "result": "yes",
+      "setid": "8175c1eb-80af-48f1-813c-c8f0e736d894",
+      "source": "spl_xml",
+      "version_number": "18"
+    },
+    "CHEMBL4084119": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-14",
+      "result": "yes",
+      "setid": "5a9ef4ea-c76a-4d34-a604-27c5b505f5a4",
+      "source": "spl_xml",
+      "version_number": "31"
+    },
+    "CHEMBL41": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-01",
+      "result": "yes",
+      "setid": "1a2a5194-b793-4c62-a177-040dad38526b",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL4105630": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-19",
+      "result": "yes",
+      "setid": "f18e53b0-d0bb-422d-8de7-ab64b7292b29",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL413": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-10",
+      "result": "yes",
+      "setid": "6a85ad01-8144-4d9c-e053-2991aa0a4f85",
+      "source": "spl_xml",
+      "version_number": "21"
+    },
+    "CHEMBL414357": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-05-28",
+      "result": "yes",
+      "setid": "2d18cfc4-e0de-4814-a712-c1b7c504bff5",
+      "source": "dailymed_page",
+      "version_number": "39"
+    },
+    "CHEMBL414804": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-11-14",
+      "result": "yes",
+      "setid": "33d4f4b4-bb4e-46af-9e89-df20154436d0",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL415": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-10-22",
+      "result": "yes",
+      "setid": "1809bcb4-5fcc-45ca-986a-4fa5edcd4b5e",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL416": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-24",
+      "result": "yes",
+      "setid": "a6ec8292-9189-4ebd-862a-e1725eb29eef",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL416956": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-26",
+      "result": "yes",
+      "setid": "09716a24-d7da-42b2-af29-c03a1b6670bd",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL417": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-24",
+      "result": "yes",
+      "setid": "0a03c798-a652-4895-b29c-3b521a89ba42",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL42": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-06",
+      "result": "yes",
+      "setid": "2592c9a8-fd74-4e0d-a895-b07b014cf355",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL422": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-22",
+      "result": "yes",
+      "setid": "f742a579-411a-4140-91c4-edc735d638fa",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL428647": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-09-19",
+      "result": "yes",
+      "setid": "a6c24189-293f-42ca-b969-75870bb55af0",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL4297513": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-11-07",
+      "result": "yes",
+      "setid": "c33be3a1-c4fd-512c-e053-2995a90a63eb",
+      "source": "dailymed_page",
+      "version_number": "12"
+    },
+    "CHEMBL4297517": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-30",
+      "result": "yes",
+      "setid": "669c936b-3ee6-4e36-8a22-79dd11b1255b",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL4297526": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-02-20",
+      "result": "yes",
+      "setid": "4e1838f2-b999-41a7-a761-d94f09aa531f",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL4297573": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-09",
+      "result": "yes",
+      "setid": "80eb1080-fe20-4af0-b2a5-a67999923fa8",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL4297770": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-25",
+      "result": "yes",
+      "setid": "8513207e-b55f-417b-9473-af785146a543",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL4297802": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-02",
+      "result": "yes",
+      "setid": "6dba844a-db02-44f8-8593-ce497ed9406c",
+      "source": "spl_xml",
+      "version_number": "36"
+    },
+    "CHEMBL4297839": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-16",
+      "result": "yes",
+      "setid": "d2d7da5d-ad07-4228-955f-cf7e355c8cc0",
+      "source": "spl_xml",
+      "version_number": "41"
+    },
+    "CHEMBL4297841": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-16",
+      "result": "yes",
+      "setid": "c9fe3f32-4219-466e-acb9-3f609b4f4df1",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL4297844": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-05-15",
+      "result": "yes",
+      "setid": "7e67e73e-ddf4-4e4d-8b50-09d7514910b6",
+      "source": "spl_xml",
+      "version_number": "28"
+    },
+    "CHEMBL4297862": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-10",
+      "result": "yes",
+      "setid": "ccdc3aae-6e2d-4cd0-a51c-8375bfee9458",
+      "source": "spl_xml",
+      "version_number": "34"
+    },
+    "CHEMBL4297984": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-03",
+      "result": "yes",
+      "setid": "29a80c6b-8bad-4650-8c7f-f18490c868ec",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL4298209": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-02-28",
+      "result": "yes",
+      "setid": "16a160a4-3ec0-4ddf-99ce-05912dd3382d",
+      "source": "dailymed_page",
+      "version_number": "5"
+    },
+    "CHEMBL4298211": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-21",
+      "result": "yes",
+      "setid": "c23d89e9-b00b-4520-e053-2995a90a95af",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL43452": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-02-26",
+      "result": "yes",
+      "setid": "2b25ef01-5c9e-11e1-b86c-0800200c9a66",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL439849": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-04-26",
+      "result": "yes",
+      "setid": "8b95b850-8bdf-4255-a691-783d1a94bd07",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL442": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-04-10",
+      "result": "yes",
+      "setid": "dac9637f-3326-4f25-b7b9-f9f54b738232",
+      "source": "dailymed_page",
+      "version_number": "7"
+    },
+    "CHEMBL445": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-07-19",
+      "result": "yes",
+      "setid": "51778813-0ec1-6b4f-e054-00144ff8d46c",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL44657": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2016-04-19",
+      "result": "yes",
+      "setid": "508a418e-985f-4208-9324-2230655bb5c2",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL451": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-09",
+      "result": "yes",
+      "setid": "3d4cab96-8a67-4d26-a9cc-b1a02fb6c146",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL452": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-09",
+      "result": "yes",
+      "setid": "429a15d1-1675-42cc-97f1-c49b03747416",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL452231": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-10-04",
+      "result": "yes",
+      "setid": "f19cf6d7-a1c8-42ec-844c-c798512139d9",
+      "source": "dailymed_page",
+      "version_number": "4"
+    },
+    "CHEMBL4585668": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-06",
+      "result": "yes",
+      "setid": "13e15ee0-d679-4fa9-9430-e2e2170474da",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL4594320": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-06-05",
+      "result": "yes",
+      "setid": "80eb3c9c-01d3-44fe-90ef-81df101b954d",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL4594505": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-10",
+      "result": "yes",
+      "setid": "54e0f974-ccee-44ea-9254-40e9883cee1e",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL460": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-17",
+      "result": "yes",
+      "setid": "1275e92f-9573-4d0c-8e77-1c9ac47696d2",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL461101": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-18",
+      "result": "yes",
+      "setid": "7714a0ed-34bb-46e6-a0a5-b363908b22c2",
+      "source": "spl_xml",
+      "version_number": "31"
+    },
+    "CHEMBL4650319": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-02-03",
+      "result": "yes",
+      "setid": "f1a91500-a944-4cb8-b4a8-ae278bcf728d",
+      "source": "dailymed_page",
+      "version_number": "5"
+    },
+    "CHEMBL467": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-07",
+      "result": "yes",
+      "setid": "76957c0d-0f98-4376-bb06-eee651adc09d",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL468": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-03",
+      "result": "yes",
+      "setid": "2eda833b-1357-4ed4-a093-194524fcb061",
+      "source": "spl_xml",
+      "version_number": "26"
+    },
+    "CHEMBL469": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-09-15",
+      "result": "yes",
+      "setid": "ccf905ca-e164-4779-9485-2d139c821bad",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL471": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-06-26",
+      "result": "yes",
+      "setid": "5ede17b7-3898-4f9f-abec-e15620cef76a",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL473": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-01-10",
+      "result": "yes",
+      "setid": "0cb2ef7d-e35b-483b-9985-cfef99d7b96f",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL473417": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-02",
+      "result": "yes",
+      "setid": "eb368bb6-80e3-4df9-8a85-91df0a2ada6a",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL476": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-22",
+      "result": "yes",
+      "setid": "0d81315c-7021-4091-b703-ad135390c936",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL477772": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-20",
+      "result": "yes",
+      "setid": "eeaaaf38-fb86-4d9f-a19d-0f61daac2fd7",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL479": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-12",
+      "result": "yes",
+      "setid": "56b3f4c2-52af-4947-b225-6808ae9f26f5",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL481": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-06-28",
+      "result": "yes",
+      "setid": "9c6aa884-750e-4b11-9955-bc7ab6e9c2ad",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL483254": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-07-27",
+      "result": "yes",
+      "setid": "1b97bd3a-1040-4511-b0e6-4758e8083ae5",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL485": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-22",
+      "result": "yes",
+      "setid": "010905f9-3bcb-4b50-9fe8-a3ad0010f14c",
+      "source": "spl_xml",
+      "version_number": "25"
+    },
+    "CHEMBL490": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-31",
+      "result": "yes",
+      "setid": "2c5836c3-2099-452e-b6af-d2d50dc359fd",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL493982": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-04-08",
+      "result": "yes",
+      "setid": "f001f406-8cf1-40a4-bbf5-1775fe020122",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL494753": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-10-22",
+      "result": "yes",
+      "setid": "4252d631-03d0-4b37-8a0e-c7dc8fc5438a",
+      "source": "dailymed_page",
+      "version_number": "13"
+    },
+    "CHEMBL495": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-10",
+      "result": "yes",
+      "setid": "dea460fa-d05e-4191-8461-f185a711ad89",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL502109": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-27",
+      "result": "yes",
+      "setid": "a212e12c-2bef-f3dd-e053-2995a90adcd8",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL507870": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-19",
+      "result": "yes",
+      "setid": "5359b759-db7c-4672-9e8a-59c93869bd91",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL509": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-15",
+      "result": "yes",
+      "setid": "96f19af4-de8f-4fd7-90d8-55fe6ebdd81d",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL511142": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-27",
+      "result": "yes",
+      "setid": "6189fb21-9432-45f8-8481-0bfaf3ccde95",
+      "source": "spl_xml",
+      "version_number": "43"
+    },
+    "CHEMBL512351": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-10-22",
+      "result": "yes",
+      "setid": "ebaa2dd9-257e-4a68-ab6a-fb2791bb62ce",
+      "source": "dailymed_page",
+      "version_number": "6"
+    },
+    "CHEMBL514": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-23",
+      "result": "yes",
+      "setid": "7f77526b-4c40-409c-82ea-d0f934d89cc2",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL515": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-08-01",
+      "result": "yes",
+      "setid": "967ed3ff-d99b-41e8-b768-dfb586d3d9a6",
+      "source": "dailymed_page",
+      "version_number": "16"
+    },
+    "CHEMBL517": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-18",
+      "result": "yes",
+      "setid": "31e79459-107f-4d69-a163-90014f1c4772",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL521": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-07-25",
+      "result": "yes",
+      "setid": "a2f34915-4898-3a6e-e053-2a95a90a56a8",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL521606": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-22",
+      "result": "yes",
+      "setid": "5a8014fb-9b65-4457-bfd5-0ab7e6de330e",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL525610": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-08-03",
+      "result": "no",
+      "setid": "aae667c5-381f-4f92-93df-2ed6158d07b0",
+      "source": "spl_xml",
+      "version_number": "44"
+    },
+    "CHEMBL527": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-21",
+      "result": "yes",
+      "setid": "549c92e1-114b-0203-e054-00144ff8d46c",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL5314354": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-02-28",
+      "result": "yes",
+      "setid": "fbc12c18-567b-41bc-89d0-efd29616615c",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL5314379": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-11",
+      "result": "yes",
+      "setid": "9f489295-1156-52c7-5fd0-5c4c52f9b813",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL533": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-25",
+      "result": "yes",
+      "setid": "b7d717ed-022d-4459-b5e6-098c2a8b7427",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL53463": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-07-01",
+      "result": "yes",
+      "setid": "33ddfdb1-b4bc-464d-a186-49c4b156279f",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL535": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-02-20",
+      "result": "yes",
+      "setid": "43a4d7f8-48ae-4a63-9108-2fa8e3ea9d9c",
+      "source": "spl_xml",
+      "version_number": "50"
+    },
+    "CHEMBL539697": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-06-16",
+      "result": "yes",
+      "setid": "80637981-d5a7-48cb-b7b2-f50807a8ab20",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL54": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-06-16",
+      "result": "yes",
+      "setid": "0ac0cc44-3924-447d-9051-f84c44312380",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL547": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-20",
+      "result": "yes",
+      "setid": "27b3cf26-f22e-5b70-1c24-009933b7c6ee",
+      "source": "spl_xml",
+      "version_number": "29"
+    },
+    "CHEMBL5483015": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-08-21",
+      "result": "yes",
+      "setid": "a482eccd-8837-47ea-904d-2f2c294d10fa",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL549": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-11-01",
+      "result": "yes",
+      "setid": "1a136cc3-d655-4f3c-8710-2603dc008492",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL550348": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-08",
+      "result": "yes",
+      "setid": "0354cbc7-9b32-4513-976a-2ef2da39b6b3",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL553025": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-05-31",
+      "result": "yes",
+      "setid": "dd3dcc9a-e40c-4677-9ee6-f318e7c7d835",
+      "source": "spl_xml",
+      "version_number": "31"
+    },
+    "CHEMBL554": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-27",
+      "result": "yes",
+      "setid": "eee37f88-ec6a-4c30-b8aa-e2c71f93088c",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL558": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-15",
+      "result": "yes",
+      "setid": "c528aae3-ff51-b9e4-a401-4ef5910e4b43",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL563": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-06-10",
+      "result": "yes",
+      "setid": "6c6a0daa-de1b-5455-e053-2991aa0a4cf8",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL566315": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-11-14",
+      "result": "yes",
+      "setid": "cdfbe0cd-eb15-45a1-ac17-531bcda21aec",
+      "source": "dailymed_page",
+      "version_number": "14"
+    },
+    "CHEMBL567": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-11-14",
+      "result": "yes",
+      "setid": "c209f1f6-f440-4366-8140-1d24cf0c2ce6",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL568": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-08-01",
+      "result": "yes",
+      "setid": "a0d5a4c1-ec79-42e6-8e8f-ae4d144edb43",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL57": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-17",
+      "result": "yes",
+      "setid": "effb86cc-4b80-4fac-aaa3-9f373b3d0f7d",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL571": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-07-20",
+      "result": "yes",
+      "setid": "71770241-8e44-c120-e053-2a95a90a107b",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL577": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-04",
+      "result": "yes",
+      "setid": "eabae489-e254-4987-ab90-7cda20a6f856",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL578": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-01-20",
+      "result": "yes",
+      "setid": "17465047-9539-4499-8ae7-a1fadda739e3",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL58": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-14",
+      "result": "yes",
+      "setid": "accf9569-4b57-4e83-a7db-4e890a75d1ba",
+      "source": "spl_xml",
+      "version_number": "25"
+    },
+    "CHEMBL580": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-09-12",
+      "result": "yes",
+      "setid": "b5b17cde-a94c-4105-871c-54e7d2bd47e8",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL585": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-07-03",
+      "result": "yes",
+      "setid": "a09c2212-1dd5-4fbe-ad09-2a57aeabcaea",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL592": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-28",
+      "result": "yes",
+      "setid": "6e7ca993-c8b9-4510-a2b0-5bcc678d2571",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL595": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-01",
+      "result": "yes",
+      "setid": "1b77dbeb-61d1-4df3-872b-2f4f75a110db",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL596": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-01-20",
+      "result": "yes",
+      "setid": "bcf3d225-2404-4cf5-8a58-bb8f27fe2a35",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL599": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-03-07",
+      "result": "yes",
+      "setid": "108397e9-672d-4061-bb74-65818c782d61",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL6": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-07-11",
+      "result": "yes",
+      "setid": "891ab059-a11e-0f81-e053-2995a90a03bf",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL606": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-02-01",
+      "result": "yes",
+      "setid": "f15b41bd-ed36-4908-aba5-f0a019b7a26e",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL6067485": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-10-20",
+      "result": "yes",
+      "setid": "a73a5453-c091-43fd-aae2-d992152363b1",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL6067492": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-17",
+      "result": "yes",
+      "setid": "640602f9-a7df-46f0-a9b1-19c471008bee",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL607": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-11-29",
+      "result": "yes",
+      "setid": "fae5cc34-5917-4445-9516-25f97ffca8db",
+      "source": "spl_xml",
+      "version_number": "30"
+    },
+    "CHEMBL612": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-05-21",
+      "result": "yes",
+      "setid": "ec2d13f3-d14f-47e4-abe9-7763f95a8e94",
+      "source": "spl_xml",
+      "version_number": "22"
+    },
+    "CHEMBL621": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-08-01",
+      "result": "yes",
+      "setid": "a90caa68-b28e-425f-b77c-7b566ac17dc2",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL622": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-01",
+      "result": "yes",
+      "setid": "4712e069-83b6-4052-8d95-f59ab1dba744",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL623": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-09-04",
+      "result": "yes",
+      "setid": "0bd4c34a-4f43-4c84-8b98-1d074cba97d5",
+      "source": "spl_xml",
+      "version_number": "19"
+    },
+    "CHEMBL629": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-08",
+      "result": "yes",
+      "setid": "4e520c63-1cf6-40f6-a51c-3f9b0e181342",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL631": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-07-21",
+      "result": "yes",
+      "setid": "0c887381-42fe-4f37-858a-d9ffb218dd1c",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL633": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-08-09",
+      "result": "yes",
+      "setid": "d42293e9-07fa-41b4-a08b-2e388f5b1e13",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL634": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-01-25",
+      "result": "yes",
+      "setid": "098af6c6-7400-4b2b-bae6-03d5913ad712",
+      "source": "dailymed_page",
+      "version_number": "14"
+    },
+    "CHEMBL637": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-01",
+      "result": "yes",
+      "setid": "b5fc0187-590c-4bb9-a910-821eb0dc1fc8",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL64": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-06-02",
+      "result": "yes",
+      "setid": "8a309582-1bb7-4b21-af43-c38710ac83d5",
+      "source": "spl_xml",
+      "version_number": "21"
+    },
+    "CHEMBL640": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2016-12-15",
+      "result": "yes",
+      "setid": "d7cb1594-61cf-41c4-9007-1ee28aa69c50",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL641": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-25",
+      "result": "yes",
+      "setid": "10d36b32-0202-4c03-8a1a-cd5d53f231e7",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL643": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-09-13",
+      "result": "yes",
+      "setid": "a4fbc2d8-19b3-4556-b0b9-6e7a14cd4c36",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL64391": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-12-19",
+      "result": "yes",
+      "setid": "46732a10-1f0d-4022-9689-256c44683e96",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL644": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-17",
+      "result": "yes",
+      "setid": "4f31df66-7dc2-1f04-e054-00144ff88e88",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL646": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2017-11-16",
+      "result": "yes",
+      "setid": "97164a9c-4bc7-4f15-829e-5f9e653c7fa5",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL651": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-05",
+      "result": "yes",
+      "setid": "8f4cf84e-165c-489d-a668-0f715053f196",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL652": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-04-03",
+      "result": "yes",
+      "setid": "2013e6ef-9141-42c3-8ea8-285840ecdd15",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL654": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2016-06-21",
+      "result": "yes",
+      "setid": "03395e21-ea63-4a4b-b1e0-418c414a35fc",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL655": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-05-21",
+      "result": "yes",
+      "setid": "e55d49cb-ef77-496f-b74d-05b69ff19df0",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL656": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-30",
+      "result": "yes",
+      "setid": "b0a5ded2-8ee2-49ca-a86c-2b28ae40f60c",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL658": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-09-14",
+      "result": "yes",
+      "setid": "95e639db-1ca3-4328-b347-7ea348f6cc72",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL661": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-10-24",
+      "result": "yes",
+      "setid": "79619e0f-1600-40ea-e053-2a91aa0a2700",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL666": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-11",
+      "result": "yes",
+      "setid": "90e3da4e-3b1f-428b-99ca-e4bed1c80028",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL668": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-01-10",
+      "result": "yes",
+      "setid": "a023e637-bee9-8c86-e053-2a95a90aa488",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL671": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-01-30",
+      "result": "yes",
+      "setid": "559e353c-2dc0-16ba-e054-00144ff8d46c",
+      "source": "spl_xml",
+      "version_number": "30"
+    },
+    "CHEMBL686": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-20",
+      "result": "yes",
+      "setid": "d15733a9-d5fd-4d5f-86ce-e7ed8c706c7f",
+      "source": "spl_xml",
+      "version_number": "13"
+    },
+    "CHEMBL70": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-11-28",
+      "result": "yes",
+      "setid": "f7e9a4b3-a2ee-4f0a-becd-6ef90867332b",
+      "source": "spl_xml",
+      "version_number": "42"
+    },
+    "CHEMBL701": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-03-26",
+      "result": "yes",
+      "setid": "63c13374-f4d1-4437-a703-acb8211f2ae4",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL703": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-11-29",
+      "result": "yes",
+      "setid": "04a4e6f5-6fa1-42e1-a3f9-21fca7786b15",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL70418": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-01",
+      "result": "yes",
+      "setid": "5e3d8fcb-aa7d-4822-88fc-4f06264c3242",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL708": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2021-01-01",
+      "result": "yes",
+      "setid": "80c13492-3873-48ba-882f-58e02dc7237d",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL70927": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-05-28",
+      "result": "yes",
+      "setid": "5af1643d-4c6e-4668-ae9b-1046f0ad6d8a",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL71": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-05-22",
+      "result": "yes",
+      "setid": "b72ba6dc-3fb3-46d1-a444-8a79f66a74ed",
+      "source": "dailymed_page",
+      "version_number": "15"
+    },
+    "CHEMBL713": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-10",
+      "result": "yes",
+      "setid": "def332bf-2906-4a6c-b85d-dfb56bb94312",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL714": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-06-18",
+      "result": "yes",
+      "setid": "8c278b6f-d32b-b750-e053-2995a90ad7e9",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL715": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-03-27",
+      "result": "yes",
+      "setid": "028aa88e-fa50-7aa8-cc0b-97c0c9a0357c",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL716": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-05-02",
+      "result": "yes",
+      "setid": "8048ac0a-5d4d-4d00-ab9c-7fcac27f0a60",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL717": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-02-01",
+      "result": "yes",
+      "setid": "0df6fd1e-7d9c-4a38-848c-1e562e211c91",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL72": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-07-01",
+      "result": "yes",
+      "setid": "ba02a95d-d82e-4a13-90b4-a219abc0249a",
+      "source": "spl_xml",
+      "version_number": "22"
+    },
+    "CHEMBL726": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-01-23",
+      "result": "yes",
+      "setid": "0860b3f3-3116-40f8-bcb0-e5c47731bdc8",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL728": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-13",
+      "result": "yes",
+      "setid": "b23b67eb-78b7-48eb-84ff-c95d3ce8683c",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL741": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-18",
+      "result": "yes",
+      "setid": "25a6a6f9-cbaa-4328-8846-f73844dbd01d",
+      "source": "spl_xml",
+      "version_number": "10"
+    },
+    "CHEMBL780": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-11",
+      "result": "yes",
+      "setid": "bc563e90-10e5-475d-aa84-b0e3d582ae95",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL787": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-30",
+      "result": "yes",
+      "setid": "a7c11cbe-0834-27a5-e053-2995a90ac43f",
+      "source": "spl_xml",
+      "version_number": "6"
+    },
+    "CHEMBL79": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-12-17",
+      "result": "yes",
+      "setid": "79b42076-359d-4258-b1d8-f40e67ac5424",
+      "source": "spl_xml",
+      "version_number": "15"
+    },
+    "CHEMBL796": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-16",
+      "result": "yes",
+      "setid": "2c312c31-3198-4775-91ab-294e0b4b9e7f",
+      "source": "spl_xml",
+      "version_number": "30"
+    },
+    "CHEMBL799": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-10",
+      "result": "yes",
+      "setid": "ceac1ae3-c343-28ca-c083-b748d21a15e6",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL8": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-09-19",
+      "result": "yes",
+      "setid": "7049f870-6741-4a67-8033-398c36126a06",
+      "source": "spl_xml",
+      "version_number": "24"
+    },
+    "CHEMBL802": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-02-01",
+      "result": "yes",
+      "setid": "ab30461c-f8c8-409d-9e24-d58ed8a34873",
+      "source": "spl_xml",
+      "version_number": "11"
+    },
+    "CHEMBL803": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-04-08",
+      "result": "yes",
+      "setid": "8105e590-fc7e-45b7-9604-c2d0d1be5eac",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL806": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-01-13",
+      "result": "yes",
+      "setid": "56b6ba36-9b49-4422-a2a4-7bfa0d941a5d",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL809": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-04-01",
+      "result": "yes",
+      "setid": "a0b4b9c9-bd5b-4900-8abf-b55d3283c53c",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL81": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-04-27",
+      "result": "yes",
+      "setid": "6fd63a06-5bc5-4c50-9b85-b09c89100b80",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL814": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-24",
+      "result": "yes",
+      "setid": "d492230c-f56a-4759-ba86-7090b9f44063",
+      "source": "spl_xml",
+      "version_number": "27"
+    },
+    "CHEMBL820": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-14",
+      "result": "yes",
+      "setid": "5cb9d285-1803-4a99-946a-d0b239b32df6",
+      "source": "spl_xml",
+      "version_number": "33"
+    },
+    "CHEMBL827": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-01",
+      "result": "yes",
+      "setid": "dd659d39-41f5-4612-8f17-bad602b4784d",
+      "source": "spl_xml",
+      "version_number": "25"
+    },
+    "CHEMBL83": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-01",
+      "result": "yes",
+      "setid": "9b8a4211-120f-4981-ad69-928accb97637",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL831": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-01",
+      "result": "yes",
+      "setid": "50e11732-7387-452d-b3e6-db3a431d5c4a",
+      "source": "spl_xml",
+      "version_number": "9"
+    },
+    "CHEMBL838": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-07-01",
+      "result": "yes",
+      "setid": "be41d21c-4747-47bb-b4b7-bbfabcd7a9b1",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL84": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2016-04-28",
+      "result": "yes",
+      "setid": "a439bf07-53db-0352-846a-99d9da772f9b",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL841": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2018-12-26",
+      "result": "yes",
+      "setid": "59a44282-30f2-103b-e053-2a91aa0a643a",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL848": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-03-24",
+      "result": "yes",
+      "setid": "5fa97bf5-28a2-48f1-8955-f56012d296be",
+      "source": "spl_xml",
+      "version_number": "41"
+    },
+    "CHEMBL85": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-12-26",
+      "result": "yes",
+      "setid": "25ae8836-a738-4929-8461-add8491f32a8",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL852": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-09-15",
+      "result": "yes",
+      "setid": "69f55869-dc11-408e-8fc7-47634269a52c",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL86": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-06-07",
+      "result": "yes",
+      "setid": "cc739885-e10e-4bcb-a781-c726c518f3d1",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL866": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-20",
+      "result": "yes",
+      "setid": "93763b39-ba21-449b-bdc5-254ba57154e4",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL87493": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-10-22",
+      "result": "yes",
+      "setid": "e88f360e-33ad-4cd6-b2de-5ef885857c5d",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL885": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-11-06",
+      "result": "yes",
+      "setid": "d6599395-3944-44f9-97f2-e0424c6b6a1f",
+      "source": "spl_xml",
+      "version_number": "20"
+    },
+    "CHEMBL894": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-03-04",
+      "result": "yes",
+      "setid": "6494d2d9-0ce4-4126-b1c7-49684395942b",
+      "source": "spl_xml",
+      "version_number": "27"
+    },
+    "CHEMBL895": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-05-23",
+      "result": "yes",
+      "setid": "6bde2184-5643-3ec6-e053-2991aa0a115f",
+      "source": "spl_xml",
+      "version_number": "3"
+    },
+    "CHEMBL89598": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-07-24",
+      "result": "yes",
+      "setid": "93eee563-7254-42ed-93df-1da7dc4c235d",
+      "source": "dailymed_page",
+      "version_number": "5"
+    },
+    "CHEMBL898": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2024-08-05",
+      "result": "yes",
+      "setid": "5baf9f35-6b5e-4666-a14a-ac0f9d4e9f76",
+      "source": "spl_xml",
+      "version_number": "5"
+    },
+    "CHEMBL90": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-04-03",
+      "result": "yes",
+      "setid": "5c20f3f4-65f8-4cdb-bdd1-5774da1c551b",
+      "source": "spl_xml",
+      "version_number": "16"
+    },
+    "CHEMBL90555": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-30",
+      "result": "yes",
+      "setid": "49596de6-ab18-49d1-9e5b-30968fc21c36",
+      "source": "spl_xml",
+      "version_number": "28"
+    },
+    "CHEMBL911": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2019-01-08",
+      "result": "yes",
+      "setid": "acfcfe91-83a0-44ab-95c0-dd98b73ac69a",
+      "source": "spl_xml",
+      "version_number": "2"
+    },
+    "CHEMBL92": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-15",
+      "result": "yes",
+      "setid": "a6417655-9448-4886-ba03-f57f36bcbd14",
+      "source": "spl_xml",
+      "version_number": "4"
+    },
+    "CHEMBL922": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-03-24",
+      "result": "yes",
+      "setid": "e047f3b2-feae-4c5e-9d07-1fefb4c0ec25",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL945": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-05-05",
+      "result": "yes",
+      "setid": "2b70cf0c-45be-428f-b396-5001ed4e30fc",
+      "source": "spl_xml",
+      "version_number": "7"
+    },
+    "CHEMBL957": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-01-17",
+      "result": "yes",
+      "setid": "aceac005-5c16-41bf-9a5f-35ed4b2c1096",
+      "source": "dailymed_page",
+      "version_number": "7"
+    },
+    "CHEMBL960": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-11-13",
+      "result": "yes",
+      "setid": "40dd071a-d07f-452f-bf1a-2a23b9d22ca4",
+      "source": "spl_xml",
+      "version_number": "14"
+    },
+    "CHEMBL963": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-15",
+      "result": "yes",
+      "setid": "95804e72-232d-425d-b23d-a66f43bdf0c6",
+      "source": "spl_xml",
+      "version_number": "12"
+    },
+    "CHEMBL964": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-04-07",
+      "result": "yes",
+      "setid": "bd09ba63-7eef-4740-b5e9-383887024f1f",
+      "source": "spl_xml",
+      "version_number": "1"
+    },
+    "CHEMBL967": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-06-09",
+      "result": "yes",
+      "setid": "bc56f7fd-1aaf-48ff-8aa7-d467e59e1015",
+      "source": "spl_xml",
+      "version_number": "25"
+    },
+    "CHEMBL968": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2022-02-17",
+      "result": "yes",
+      "setid": "048f5b08-71ff-4b14-bafa-922ce27a6213",
+      "source": "dailymed_page",
+      "version_number": "15"
+    },
+    "CHEMBL972": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2020-05-15",
+      "result": "yes",
+      "setid": "b891bd9f-fdb8-4862-89c5-ecdd700398a3",
+      "source": "spl_xml",
+      "version_number": "17"
+    },
+    "CHEMBL973": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2023-02-03",
+      "result": "yes",
+      "setid": "63ba28ef-5055-461a-99ef-c49e8ece4b54",
+      "source": "spl_xml",
+      "version_number": "8"
+    },
+    "CHEMBL978": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2026-07-15",
+      "result": "yes",
+      "setid": "e8983096-65e6-41f2-8b6f-bbf0a7227307",
+      "source": "spl_xml",
+      "version_number": "30"
+    },
+    "CHEMBL991": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-12-23",
+      "result": "yes",
+      "setid": "17e597bc-d663-4d8e-a5d3-39816b628996",
+      "source": "dailymed_page",
+      "version_number": "9"
+    },
+    "CHEMBL99946": {
+      "date_checked": "2026-12-04",
+      "label_version_date": "2025-10-08",
+      "result": "yes",
+      "setid": "bcbc5d92-e022-4a0d-ab4d-2b0d7aa68c58",
+      "source": "dailymed_page",
+      "version_number": "9"
+    }
+  },
+  "record": {
+    "bw1_boxed_csv_sha256": "944a2b849eac8448f1f17c852236fb1d2a723c06ca66199f2590592866c87396",
+    "bw1b_boxed_csv_sha256": "74d49facfc0e08599dda2fa943e8f3ad16ba813a3e28c3cfb6b10aa4eb747941",
+    "counts": {
+      "no": 12,
+      "total": 513,
+      "yes": 501
+    },
+    "generated_date": "2026-12-04",
+    "method": "Each medicine was checked on DailyMed SPL XML for a Boxed Warning section (LOINC 34066-1). When the XML service returned 404, remaining listed setids were tried in order, then the first setid's DailyMed HTML page.",
+    "source_commit": "3ed7a92507318100b2dc4499d34fb84688d895ff"
+  }
+}
