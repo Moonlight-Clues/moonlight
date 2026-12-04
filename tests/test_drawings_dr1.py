@@ -42,6 +42,15 @@ SILDENAFIL = (DIR / "CHEMBL192.svg").read_text(encoding="utf-8")
 SVG = "{http://www.w3.org/2000/svg}"
 
 
+def _shape(path):
+    d = drawings.parse(path.read_text(encoding="utf-8"))
+    return d.height / d.width
+
+
+TALLEST = max(FILES, key=_shape).stem if FILES else ""
+TINIEST = min(FILES, key=_shape).stem if FILES else ""
+
+
 # ---- the files (no RDKit needed) -------------------------------------------------
 
 def test_sildenafil_is_drawn_in_our_own_style():
@@ -97,13 +106,25 @@ def test_the_longest_side_lies_flat():
         assert d.width >= d.height, path.name
 
 
-def test_a_molecule_too_big_to_read_at_140_px_has_no_drawing():
+def test_a_molecule_too_large_to_read_small_has_no_drawing():
+    """MAIN 8: a 140 px drawing only if, at that size, its bonds are about 9 px long or longer. Measured, not counted."""
     biggest = max((i for i, f in FACTS.items() if f.get("smiles")), key=lambda i: len(FACTS[i]["smiles"]))
-    assert biggest in SKIPPED and "too big" in SKIPPED[biggest]
+    assert SKIPPED[biggest] == "too large to read small"
+    assert drawings.SMALL_PX == 140 and drawings.MIN_BOND_PX == 9
+    smallest = 99.0
     for path in FILES:
         d = drawings.parse(path.read_text(encoding="utf-8"))
-        assert d.width <= drawings.MAX_WIDTH and len(d.atoms) <= drawings.MAX_ATOMS, path.name
+        assert drawings.bond_px(d) >= drawings.MIN_BOND_PX, path.name
         assert d.bonds, f"{path.name}: a lone atom is not a molecule drawing"
+        smallest = min(smallest, drawings.bond_px(d))
+    assert smallest < drawings.MIN_BOND_PX + 0.5, "the rule is the measured bond, so some drawing sits right at it"
+    assert not hasattr(drawings, "MAX_ATOMS"), "not by atom count"
+    assert not any("too big" in why for why in SKIPPED.values())
+
+
+def test_bond_px_is_the_usual_bond_measured_at_140_px():
+    d = drawings.parse(SILDENAFIL)
+    assert round(drawings.bond_px(d), 1) == round(drawings.BOND * 140 / d.width, 1)
 
 
 # ---- the markup for the medicine page ----------------------------------------------
@@ -127,6 +148,9 @@ def test_markup_small_drawing_large_view_key_and_words():
     assert '<p class="mol-corner">Each corner is a carbon atom.</p>' in html
     assert re.search(r'<button type="button" class="mol-close">Close</button>', html)
     assert "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)" in html
+    # MAIN 8: the zoom icon and the credit have their own space under the drawing
+    assert html.index("</svg>") < html.index('class="mol-open"') < html.index('class="mol-credit"') < html.index("<dialog")
+    assert ".mol-pic{position:relative;padding-bottom:24px}" in drawings.CSS, "a strip under the drawing for the icon"
     assert html.count("<svg") == 2, "the drawing and the little magnifier; the large view reuses the drawing"
 
 
@@ -285,6 +309,7 @@ def probe(tmp_path_factory):
             + "body{background:var(--cream);color:var(--navy)}" + drawings.CSS + "</style>"
             + '<style id="night" media="not all">' + root(night) + "</style>"
             + "<body><h1>Sildenafil</h1>" + drawings.drawing_html("CHEMBL192", "Sildenafil")
+            + drawings.drawing_html(TALLEST, "tall") + drawings.drawing_html(TINIEST, "tiny")
             + "<script>" + drawings.JS + "</script></body></html>")
     (d / "page.html").write_text(page, encoding="utf-8")
     out = subprocess.run([node, str(ROOT / "tests" / "drawings_dr1" / "probe.js"), str(d / "page.html")],
@@ -313,6 +338,15 @@ def test_night_view_recolours_lines_and_dots(probe):
     assert probe["colour"]["day"]["line"] == "rgb(47, 119, 120)"
     assert probe["colour"]["night"]["line"] == "rgb(121, 199, 194)"
     assert probe["colour"]["day"]["dot"] != probe["colour"]["night"]["dot"]
+
+
+def test_credit_and_zoom_icon_never_overlap_the_drawing(probe):
+    """MAIN 8. Measured in the browser, for a tall drawing, a tiny one and sildenafil."""
+    assert len(probe["space"]) == 3
+    for box in probe["space"]:
+        assert box["iconTop"] >= box["drawingBottom"], box
+        assert box["creditTop"] >= box["iconBottom"], box
+        assert box["tapHeight"] >= 44 and box["tapCoversDrawing"], box
 
 
 def test_scripts_off_the_small_drawing_simply_stays(probe):

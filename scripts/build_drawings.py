@@ -57,7 +57,10 @@ SHEET = ROOT / "docs" / "dr1" / "sheet.html"
 DRAWN_TYPES = ("Small molecule", "Unknown")   # MAIN 8: "Unknown" only if it has a SMILES
 
 # The reasons a molecule is skipped, as the skipped list says them.
-TOO_BIG = "too big to read at 140 px"
+# At 140 px: letters of two atoms stay this far apart, and two bonds that do not share an atom this far.
+LETTER_GAP_PX = 0.75
+BOND_GAP_PX = 2.5
+TOO_BIG = "too large to read small"
 TANGLED = "tangled"
 NO_PARSE = "the SMILES could not be read"
 NO_BONDS = "single atoms with no bond between them: not a molecule to draw"
@@ -156,10 +159,14 @@ def problems(drawing: Drawing) -> list:
     """Everything that would make this drawing hard to read. An empty list means it may be shown."""
     found = []
     atoms, bonds = drawing.atoms, drawing.bonds
-    if drawing.width > drawings.MAX_WIDTH or len(drawing.atoms) > drawings.MAX_ATOMS:
+    if drawing.bonds and drawings.bond_px(drawing) < drawings.MIN_BOND_PX:
         found.append(TOO_BIG)
     if drawing.height > drawing.width:
         found.append("the longest side does not lie flat")
+    # Collisions are judged at the small size: a px there is this many drawing units.
+    px = drawing.width / drawings.SMALL_PX
+    letter_gap = max(1.5, LETTER_GAP_PX * px)
+    bond_gap = max(0.3 * BOND, BOND_GAP_PX * px)
     at = [(a.x, a.y) for a in atoms]
     bonded = {frozenset((b.a, b.b)) for b in bonds}
     rings, caged = _rings(drawing)
@@ -196,7 +203,7 @@ def problems(drawing: Drawing) -> list:
                 continue
             if _cross(a, b, c, d):
                 crossing = True
-            elif min(_seg_dist(a, c, d), _seg_dist(b, c, d), _seg_dist(c, a, b), _seg_dist(d, a, b)) < 0.3 * BOND:
+            elif min(_seg_dist(a, c, d), _seg_dist(b, c, d), _seg_dist(c, a, b), _seg_dist(d, a, b)) < bond_gap:
                 touching = True
     if crossing:
         found.append("bonds cross")
@@ -209,7 +216,7 @@ def problems(drawing: Drawing) -> list:
     for n, i in enumerate(ids):
         for j in ids[n + 1:]:
             if abs(atoms[i].x - atoms[j].x) < 3 * BOND and abs(atoms[i].y - atoms[j].y) < 3 * BOND:
-                if any(_boxes_overlap(r, s) for r in labels[i].rects + labels[i].marks
+                if any(_boxes_overlap(r, s, letter_gap) for r in labels[i].rects + labels[i].marks
                        for s in labels[j].rects + labels[j].marks):
                     on_letters = True
         for k, a, b in segments:
@@ -391,8 +398,6 @@ def depict(smiles: str, name: str):
         return None, NO_PARSE
     if mol.GetNumBonds() == 0:
         return None, NO_BONDS
-    if mol.GetNumAtoms() > drawings.MAX_ATOMS:
-        return None, TOO_BIG
     title = drawings.title_for(name)
     first_why = ""
     for make, draw_h, full_ends in ((m, h, e) for m in _layouts(mol) for h in (True, False) for e in (True, False)):
@@ -509,7 +514,9 @@ def _pick(directory: pathlib.Path, facts: dict):
     parsed = {p.stem: drawings.parse(p.read_text(encoding="utf-8")) for p in sorted(directory.glob("*.svg"))}
     number = lambda i: int(i[6:])  # noqa: E731
     by_size = sorted(parsed, key=lambda i: (len(parsed[i].atoms), number(i)))
-    smallest, biggest = by_size[:10], by_size[-10:][::-1]
+    smallest = by_size[:10]
+    # the largest that pass the rule: the ones whose bonds come out shortest at 140 px
+    biggest = sorted(parsed, key=lambda i: (round(drawings.bond_px(parsed[i]), 2), -len(parsed[i].atoms), number(i)))[:10]
     taken = set(smallest) | set(biggest)
     handed = sorted((i for i in parsed if i not in taken
                      and sum(b.mark in ("w", "h") for b in parsed[i].bonds) >= 3), key=number)
@@ -518,7 +525,7 @@ def _pick(directory: pathlib.Path, facts: dict):
     more = [i for i in KNOWN if i in parsed and i not in taken]
     rest = sorted((i for i in parsed if i not in taken and i not in more), key=number)
     more += rest[len(rest) // 44::len(rest) // 22][:30 - len(more)]
-    return parsed, (("The 10 biggest", biggest), ("The 10 smallest", smallest),
+    return parsed, (("The 10 largest that pass the rule (shortest bonds at 140 px)", biggest), ("The 10 smallest", smallest),
                     ("10 with handedness (stereo wedges)", handed), ("30 more", more))
 
 
@@ -534,7 +541,7 @@ def sheet(facts_file: pathlib.Path, copy: pathlib.Path, directory: pathlib.Path,
 
     def card(i):
         figure = drawings.drawing_html(i, names[i])
-        return (f'<div class="card"><p class="name"><b>{esc(names[i])}</b> <span>{i} · {len(parsed[i].atoms)} atoms drawn</span></p>'
+        return (f'<div class="card"><p class="name"><b>{esc(names[i])}</b> <span>{i} · {len(parsed[i].atoms)} atoms · bonds {drawings.bond_px(parsed[i]):.1f} px</span></p>'
                 f'<div class="pair"><div class="day">{figure}</div><div class="night">{figure}</div></div></div>')
 
     def large(i):
@@ -601,6 +608,11 @@ def sheet(facts_file: pathlib.Path, copy: pathlib.Path, directory: pathlib.Path,
         "(Escape or Close shuts it).</p>",
         f"<p><b>{drawn:,}</b> molecules drawn · <b>{len(skipped):,}</b> skipped (listed at the end, with why) · "
         f"all the SVG files together: <b>{total:,} bytes</b> ({total / 1e6:.1f} MB, about {total / drawn / 1000:.1f} kB each).</p>",
+        f"<p><b>The legibility rule (MAIN 8).</b> A molecule gets a drawing only if, shown {drawings.SMALL_PX} px wide, its usual bond "
+        f"measures at least <b>{drawings.MIN_BOND_PX} px</b>, letters of different atoms stay {LETTER_GAP_PX} px apart and bonds that do not "
+        f"share an atom stay {BOND_GAP_PX} px apart. It is measured on the finished drawing, not counted from atoms. "
+        f"Shortest bond among the drawings kept: <b>{min(drawings.bond_px(d) for d in parsed.values()):.1f} px</b>. "
+        "The zoom icon and the credit line sit in their own space under each drawing.</p>",
         "<h2>1. Sixty drawings at 140 px, day and night</h2>",
     ]
     for heading, ids in groups:

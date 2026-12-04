@@ -17,6 +17,14 @@ const page_url = 'file://' + process.argv[2];
     focusBack: document.activeElement === document.querySelector('.mol-open'),
   }));
   out.start = await state();
+  out.space = await page.evaluate(() => [...document.querySelectorAll('figure.mol')].map((f) => {
+    const svg = f.querySelector('.mol-pic svg.mol-svg').getBoundingClientRect();
+    const icon = f.querySelector('.mol-open svg').getBoundingClientRect();
+    const tap = f.querySelector('.mol-open').getBoundingClientRect();
+    const credit = f.querySelector('.mol-credit').getBoundingClientRect();
+    return { drawingBottom: svg.bottom, iconTop: icon.top, iconBottom: icon.bottom, creditTop: credit.top,
+      tapHeight: tap.height, tapCoversDrawing: tap.top <= svg.top && tap.bottom >= svg.bottom && tap.left <= svg.left && tap.right >= svg.right };
+  }));
   const dotShow = (sel) => page.evaluate((s) => getComputedStyle(document.querySelector(s + ' .mol-dots')).display, sel);
   out.dots = { small: await dotShow('.mol-pic') };
 

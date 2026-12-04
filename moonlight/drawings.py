@@ -45,11 +45,12 @@ FONT = 14.0            # letter size
 SMALL = 10.0           # the little numbers and charges
 PAD = 12.0             # empty edge around the molecule
 MIN_WIDTH = 7 * BOND   # a tiny molecule is not blown up to fill the box
-# Too big to read at 140 px: wider than 16 bonds (then a letter is under 5 px
-# tall; sildenafil is 13 bonds wide), or more than 60 atoms (then the lines
-# crowd into a blot however they are laid out).
-MAX_WIDTH = 16 * BOND
-MAX_ATOMS = 60
+# The legibility rule (MAIN 8, 4 Dec). A molecule gets a small drawing only if,
+# shown SMALL_PX wide, its usual bond is at least MIN_BOND_PX long. It is
+# measured on the finished drawing (bond_px below), never guessed from the atom
+# count. At 9 px a letter is 5 px tall and a double bond's two lines are 1.7 px apart.
+SMALL_PX = 140
+MIN_BOND_PX = 9
 DOUBLE = 0.19 * BOND   # gap between a double bond's two lines
 WEDGE = 0.12 * BOND    # half the wide end of a wedge
 DOT = 0.4 * BOND       # the coloured dot's radius (large view)
@@ -71,6 +72,17 @@ def _n(value: float) -> str:
     if text.endswith(".0"):
         text = text[:-2]
     return "0" if text == "-0" else text
+
+
+def bond_px(drawing) -> float:
+    """How long this drawing's usual (median) bond is, in px, when the drawing is shown SMALL_PX wide."""
+    lengths = sorted(math.hypot(drawing.atoms[b.a].x - drawing.atoms[b.b].x, drawing.atoms[b.a].y - drawing.atoms[b.b].y)
+                     for b in drawing.bonds)
+    if not lengths:
+        return 0.0
+    middle = len(lengths) // 2
+    median = lengths[middle] if len(lengths) % 2 else (lengths[middle - 1] + lengths[middle]) / 2
+    return median * SMALL_PX / drawing.width
 
 
 # ---- the record ---------------------------------------------------------------------
@@ -454,14 +466,15 @@ def _dot_css() -> str:
 
 CSS = (
     ".mol{position:relative;margin:8px 0 4px;width:140px}"
-    ".mol-pic{position:relative;display:flex;align-items:center;min-height:44px}"
+    ".mol-pic{position:relative;padding-bottom:24px}"
     ".mol-pic svg.mol-svg{display:block;width:140px;height:auto}"
     ".mol svg.mol-svg path{stroke-width:1.1px}"
-    ".mol-open{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;width:100%;min-height:44px;padding:2px;"
+    # The tap target covers the drawing and the strip under it; its magnifier sits in the strip, never on the drawing.
+    ".mol-open{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;width:100%;min-height:44px;padding:0 2px 4px;"
     "border:0;border-radius:10px;background:none;color:var(--muted);cursor:zoom-in}"
     ".mol-open[hidden]{display:none}"
     ".mol-open:focus-visible,.mol-close:focus-visible{outline:3px solid var(--teal);outline-offset:3px}"
-    ".mol-credit{font-size:10.5px;line-height:1.3;color:var(--muted);margin-top:2px}"
+    ".mol-credit{font-size:10.5px;line-height:1.3;color:var(--muted);margin-top:4px}"
     "dialog.mol-large{width:min(92vw,720px);max-height:92vh;padding:16px;border:1px solid var(--line);border-radius:14px;"
     "background:var(--paper);color:var(--navy)}"
     "dialog.mol-large::backdrop{background:#0D1626B3}"
