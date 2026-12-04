@@ -36,6 +36,7 @@ import datetime
 import html
 import json
 import pathlib
+import re
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -243,6 +244,27 @@ td.date{white-space:nowrap}
 }
 """
 
+# Ticket NV1 (DW5): the night view for this page's own sheet. Screen only; the
+# sun/moon script and button are the ones in web/index.html, read here so there
+# is one copy of each.
+_NIGHT = """
+:root{color-scheme:dark;--cream:#101F31;--navy:#E6DFD3;--teal:#4FAFAB;--paper:#1B2A45;--line:#33476A;--muted:#A7B3C1}
+a{color:#79C7C2}
+a:focus-visible,button:focus-visible{outline-color:#E9B45B}
+.site-header{background:#0D1626;border-bottom:1px solid var(--line)}
+.wordmark{color:#E6DFD3}
+.tagline{color:#B6C4CF}
+.safety{background:#1A2B40;border-bottom-color:#3E7F7C}
+.safety-inner{color:#E6DFD3}
+"""
+
+
+def _live(pattern: str) -> str:
+    found = re.search(pattern, (pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html").read_text(encoding="utf-8"), re.S)
+    if not found:
+        raise RuntimeError(f"web/index.html has no part matching {pattern[:40]!r}")
+    return found.group(1)
+
 
 def _ident_cell(row: Row) -> str:
     """The card's first cell: "Correction C-014", then "From report E36" if any.
@@ -275,13 +297,16 @@ def page_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1626">
 <title>Moonlight</title>
-<style>{_STYLE}</style>
+<style>{_STYLE}{_live(r"(\.theme-btn\{display:none.*?@media print\{\.theme-btn\{display:none!important\}\})")}</style>
+<style id="night" media="screen and (prefers-color-scheme: dark)">{_NIGHT}</style>
+{_live(r"(<script>\n\(function\(\)\{var d=document.*?</script>)")}
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-  <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span></div>
+  <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span>{_live(r"(<button type=.button. class=.theme-btn.*?</button>)")}</div>
   <p class="tagline">{e(TAGLINE)}</p>
 </div></header>
 <div class="safety" role="note"><div class="wrap safety-inner"><span>{e(SAFETY_LINE)}</span></div></div>

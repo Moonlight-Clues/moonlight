@@ -399,7 +399,7 @@ def test_the_page_has_the_safety_line_word_for_word(client):
 
 def test_the_safety_line_is_in_the_html_before_any_script(client):
     page = client.get("/").text
-    assert page.index(SAFETY_LINE) < page.index("<script")
+    assert page.index(SAFETY_LINE) < page.index("<script", page.index("<!-- night:end -->"))  # NV1: the night script comes first, on purpose
     assert 'data-slot="safety-line"' in page[: page.index(SAFETY_LINE)]
 
 
@@ -982,7 +982,7 @@ def test_nothing_typed_asks_gemini_nothing(client):
 # ---- the page ----
 
 def page_script(client):
-    return re.search(r"(?s)<script>(.*?)</script>", client.get("/").text).group(1)
+    return re.search(r"(?s)<!-- night:end -->.*?<script>(.*?)</script>", client.get("/").text).group(1)  # NV1: after the night script
 
 
 def test_did_you_mean_sits_above_the_matches_on_the_page(client):

@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1626">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Moonlight</title>
 <meta name="description" content="What open research records about the medicine for any disease, with the official label beside each one.">
@@ -33,7 +34,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 
 /* header and the pinned safety line */
 .site-header{background:var(--navy);color:#F5F0E8;padding:20px 0}
-.brandline{display:flex;align-items:center;gap:10px}
+.brandline{display:flex;align-items:center;gap:10px}.theme-btn{display:none;margin-left:auto;width:44px;height:44px;padding:0;align-items:center;justify-content:center;background:transparent;color:#F5F0E8;border:1px solid rgba(245,240,232,.45);border-radius:50%;cursor:pointer}.js .theme-btn{display:inline-flex}.theme-btn .ico-sun,html[data-mode=dark] .theme-btn .ico-moon{display:none}html[data-mode=dark] .theme-btn .ico-sun{display:block}.theme-btn:focus-visible{outline:3px solid #E9B45B;outline-offset:2px}@media print{.theme-btn{display:none!important}}
 .wordmark{font-size:clamp(27px,5.5vw,35px);line-height:1.12;font-weight:700;color:#F5F0E8}
 .brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}
 .tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
@@ -452,11 +453,82 @@ body.registering>:not(.register){display:none!important}
 @media(max-width:540px){.card-top{gap:8px}.reports{white-space:normal}.safety-inner{padding:8px 0;font-size:11px}.site-header{padding:16px 0}.page-actions{flex-direction:column}.page-actions button{text-align:center}}
 
 </style>
+<!-- night:start -->
+<style id="night" media="screen and (prefers-color-scheme: dark)">
+/* NIGHT VIEW (ticket NV1, from DW5). Screen only: this style element's media never matches print. Navy #101F31 and gold #E9B45B are the site's own. The sun/moon script switches this element's media: "screen" (forced night), "not all" (forced day), or the phone's own setting. */
+:root{
+  color-scheme:dark;
+  --cream:#101F31;--navy:#E6DFD3;--paper:#1B2A45;--teal:#4FAFAB;--teal-text:#79C7C2;--gold:#E9B45B;
+  --mist:#1D3443;--slate:#202E44;--line:#33476A;--muted:#A7B3C1;--neutral:#B3BDC8;--neutral-bg:#222F42;
+  --night-band:#0D1626;--night-fill:#2C7273;--night-fill-text:#F3EDE3;--night-inset:#17253D;
+}
+.site-header{background:var(--night-band);color:#E6DFD3;border-bottom:1px solid var(--line)}
+.wordmark,a.wordmark{color:#E6DFD3}
+.tagline,.r-label,.r-caution,.idea p,.chain span{color:#B6C4CF}
+.safety{background:#1A2B40;border-bottom-color:#3E7F7C}
+.safety-inner{color:#E6DFD3}
+.recruiting{background:var(--night-band);border-color:#36507A;color:#E6DFD3}
+.r-name h2,.r-fact,.guide-recruiting .r-still{color:#E6DFD3}
+.r-toggle{background:#E6DFD3;color:#101F31}
+.r-select{background:#101B2E;color:#E6DFD3;border-color:#4A6488}
+.r-list{background:var(--paper);color:var(--navy)}
+.r-nct,.r-link{color:var(--teal-text)}
+.idea{background:var(--night-band);color:#E6DFD3;border:1px solid var(--line)}
+.guide .idea h2,.idea .contact a{color:#E6DFD3}
+.chain .square{background:#E6DFD3}
+.k{color:#101F31}
+[data-diagnostic]::after{background:#E6DFD3;color:#101F31;border-color:#E6DFD3}
+.order-switch button[aria-pressed="true"]{background:#E6DFD3;color:#101F31;border-color:#E6DFD3}
+.btn,.tab[aria-selected="true"],.tab.on,.filter[aria-pressed="true"],.ix-grid a[aria-current],.report-send{background:var(--night-fill);border-color:var(--night-fill);color:var(--night-fill-text)}
+.ix-grid a[aria-current] small{color:var(--night-fill-text)}
+.btn:hover{background:#337F80}
+.tab.clue[aria-selected="true"],.tab.clue.on{background:#34496B;color:#F3EDE3}
+.star,.tab .star,.toc a.clue .star{stroke:#0D1626}
+.tab.clue[aria-selected="true"] .star,.tab.clue.on .star{stroke:var(--gold)}
+.show-all,.ghost-btn,.guide .ghost-btn,.report-cancel,details.more-proteins summary{background:transparent;border-color:#3F6E72;color:var(--teal-text)}
+.chip,.order-switch button,.ix-jump a{border-color:#3A5070}
+.search-box{border-color:#3A5070;box-shadow:none}
+.direction{border-color:#3A4A60}
+.phase{border-color:#3A4A60}
+.rank{color:var(--teal-text)}
+.how a,.kind,.toc a:hover{color:var(--teal-text)}
+.report-close:hover{background:var(--slate)}
+.report-panel textarea{background:#101B2E;color:var(--navy);border-color:var(--line)}
+.doctor-line{border-color:#3D3A33;border-left-color:var(--gold)}
+.ending{background:var(--night-inset);border-color:var(--line)}
+.wrong-warning{color:#FF9C94;background:#3B1A20;border-color:#F0675E}
+.proof-note{background:#222D3D;border-color:var(--line);color:#C9D0D8}
+.wider-box{background:var(--night-inset);border-style:dashed;border-color:#41557A}
+.wider-box[open]{border-style:solid}
+.studied{background:#17253B;border-color:var(--line)}
+.studied .card{border-left-color:#7D90A8}
+.skeleton{background:linear-gradient(90deg,#1E2C44 20%,#26364F 50%,#1E2C44 80%);background-size:200% 100%}
+.card,.tabs,.plist,.guide-trial{box-shadow:none}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline-color:var(--gold)}
+.search-box:focus-within{outline-color:var(--gold)}
+body.registering{background:#fff}
+</style>
+<script>
+(function(){var d=document.documentElement,s=document.getElementById("night"),K="moonlight-theme",Q="screen and (prefers-color-scheme: dark)",m=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):{matches:false};
+function get(){try{var v=localStorage.getItem(K);return v==="dark"||v==="light"?v:null}catch(e){return null}}
+function put(v){try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K)}catch(e){}}
+function show(c){var dark=c?c==="dark":m.matches;d.setAttribute("data-mode",dark?"dark":"light");
+ for(var b=document.querySelectorAll(".theme-btn"),i=0;i<b.length;i++)b[i].setAttribute("aria-label",dark?"Switch to day view":"Switch to night view")}
+function apply(c){s.media=c==="dark"?"screen":c==="light"?"not all":Q;d.style.colorScheme=c||"";show(c)}
+var cur=get();d.className+=" js";apply(cur);
+if(m.addEventListener)m.addEventListener("change",function(){if(!cur)show(null)});
+document.addEventListener("DOMContentLoaded",function(){show(cur);
+ for(var b=document.querySelectorAll(".theme-btn"),i=0;i<b.length;i++)b[i].addEventListener("click",function(){
+  var next=d.getAttribute("data-mode")==="dark"?"light":"dark";
+  cur=next===(m.matches?"dark":"light")?null:next;put(cur);apply(cur)})});
+})();
+</script>
+<!-- night:end -->
 </head>
 <body>
 
 <header class="site-header"><div class="wrap">
-  <div class="brandline"><span class="wordmark">Moonlight</span><span class="brand-dot" aria-hidden="true"></span></div>
+  <div class="brandline"><span class="wordmark">Moonlight</span><span class="brand-dot" aria-hidden="true"></span><button type="button" class="theme-btn" aria-label="Switch to night view"><svg class="ico-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="ico-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div>
   <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
 </div></header>
 

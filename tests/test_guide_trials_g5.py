@@ -281,7 +281,7 @@ const PROPS = ["display", "color", "backgroundColor", "fontSize", "fontWeight", 
       const cs = getComputedStyle(el), r = el.getBoundingClientRect();
       styles[sel] = Object.fromEntries(props.map(p => [p, cs[p]]).concat([["_w", Math.round(r.width)], ["_h", Math.round(r.height)]]));
     }
-    const rules = [...document.styleSheets].flatMap(s => [...s.cssRules])
+    const rules = [...document.styleSheets].filter(s => !(s.ownerNode && s.ownerNode.id === "night")).flatMap(  /* NV1: the night sheet is its own */ s => [...s.cssRules])
       .filter(r => r.type === 1 && /^\.(recruiting|r-)/.test(r.selectorText)).map(r => r.cssText);
     // Kashish's decision B, 2 Dec 2026: every shown part sits fully inside the panel,
     // with no overflow or clipping. Each copy of a part is checked against the panel and
