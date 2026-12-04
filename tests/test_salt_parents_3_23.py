@@ -13,7 +13,6 @@ fixtures/ folders earlier tickets saved.
 
 import json
 import pathlib
-import re
 from unittest.mock import patch
 
 import pytest
@@ -37,8 +36,6 @@ T2D = "MONDO_0005148"
 GIVOSIRAN, GIVOSIRAN_SODIUM = "CHEMBL4297760", "CHEMBL4594265"
 PATISIRAN, PATISIRAN_SODIUM = "CHEMBL3989987", "CHEMBL4297536"
 METFORMIN_GLYCINATE = "CHEMBL2108299"
-# MP2b (Kashish, 3 Dec rule: esters are the same medicine): a row added after the ten.
-DEXAMETHASONE, DEXAMETHASONE_PHOSPHORIC_ACID = "CHEMBL384467", "CHEMBL1201302"
 
 # The ten pairs (MAIN 4 dropped sefaxersen sodium: no page names both): salt -> parent.
 PAIRS = {
@@ -109,10 +106,7 @@ def test_every_row_has_a_source_and_the_build_date():
     for salt, row in real_list().items():
         assert set(row) - {"id", "report"} == {"parent", "parent_name", "source", "date"}, salt  # ticket 3.24; id and report are set aside
         assert row["source"].strip(), salt
-        if salt in PAIRS:
-            assert row["date"] == "2026-11-26", salt  # ticket 3.24
-        else:  # MP2b: a later row carries its own date
-            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", row["date"]), salt
+        assert row["date"] == "2026-11-26", salt  # ticket 3.24
         assert row["source"].startswith("https://"), salt  # Product's 26 Nov evidence URL
 
 
@@ -232,8 +226,7 @@ def test_every_other_family_on_every_saved_list_is_unchanged(disease_id):
         old, new = families(disease_id, {}), families(disease_id, real_list())
     except (KeyError, TypeError):
         pytest.skip("not a list answer of the current shape")
-    # MP2b: dexamethasone and its phosphoric acid form may differ too, nothing else.
-    touched = set(PAIRS) | set(PAIRS.values()) | {DEXAMETHASONE, DEXAMETHASONE_PHOSPHORIC_ACID}
+    touched = set(PAIRS) | set(PAIRS.values())
     untouched = {key for key, family in old.items()
                  if not touched & {form[0] for form in family["forms"]}}
     assert {key: new[key] for key in untouched} == {key: old[key] for key in untouched}
@@ -243,7 +236,7 @@ def test_every_other_family_on_every_saved_list_is_unchanged(disease_id):
     # a merge only ever lowers the count, and by the number of pairs found together
     assert len(new) <= len(old)
     for key in old:
-        assert key in new or key in PAIRS or key == DEXAMETHASONE_PHOSPHORIC_ACID  # only a salt's own family can disappear
+        assert key in new or key in PAIRS  # only a salt's own family can disappear
 
 
 def test_protein_paths_merge_too_and_keep_both_forms():
@@ -266,22 +259,3 @@ def test_protein_paths_merge_too_and_keep_both_forms():
     touched = set(PAIRS) | set(PAIRS.values())
     # every other path keeps its place; a merged one stands where Open Targets first named it
     assert [i for i in old_ids if i not in touched] == [i for i in new_ids if i not in touched]
-
-
-# ---- MP2b: dexamethasone phosphoric acid under dexamethasone (an ester, 3 Dec rule) ----
-
-def test_dexamethasone_phosphoric_acid_is_listed_under_dexamethasone_with_a_link_and_the_rule():
-    row = real_list()[DEXAMETHASONE_PHOSPHORIC_ACID]
-    assert row["parent"] == DEXAMETHASONE and row["parent_name"] == "Dexamethasone"
-    assert row["source"].startswith(
-        "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201302/")
-    assert "Decision 3" in row["source"] and "3 Dec" in row["source"]  # the rule named beside the link
-
-
-def test_with_the_row_dexamethasone_and_its_phosphoric_acid_form_are_one_family():
-    parent = {"id": DEXAMETHASONE, "name": "DEXAMETHASONE", "parentMolecule": None}
-    ester = {"id": DEXAMETHASONE_PHOSPHORIC_ACID, "name": "DEXAMETHASONE PHOSPHORIC ACID",
-             "parentMolecule": None}
-    with patch.object(fetch, "_salt_parents", return_value=real_list()):
-        assert fetch._parent_of(parent) is None
-        assert fetch._parent_of(ester) == {"id": DEXAMETHASONE, "name": "Dexamethasone"}

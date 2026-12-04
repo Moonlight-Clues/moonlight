@@ -8,6 +8,5 @@
   "CHEMBL4298005": {"id": "C-284", "report": "E52", "parent": "CHEMBL471498", "parent_name": "Mitiglinide", "source": "https://www.pmda.go.jp/drugs/2007/P200700084/230034000_21600AMZ00035000_A100_1.pdf", "date": "2026-11-26"},
   "CHEMBL4297658": {"id": "C-285", "report": "E52", "parent": "CHEMBL2018096", "parent_name": "Ipragliflozin", "source": "https://www.pmda.go.jp/files/000206796.pdf", "date": "2026-11-26"},
   "CHEMBL3545432": {"id": "C-286", "report": "E52", "parent": "CHEMBL2141296", "parent_name": "Ixazomib", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=038f2461-834b-4488-9ebd-863c83eef5a7", "date": "2026-11-26"},
-  "CHEMBL87992": {"id": "C-287", "report": "E52", "parent": "CHEMBL315985", "parent_name": "Eslicarbazepine", "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zebinix", "date": "2026-11-26"},
-  "CHEMBL1201302": {"id": "C-312", "parent": "CHEMBL384467", "parent_name": "Dexamethasone", "source": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201302/ (Decision 3, 3 Dec: esters count as the same medicine)", "date": "2026-12-04"}
+  "CHEMBL87992": {"id": "C-287", "report": "E52", "parent": "CHEMBL315985", "parent_name": "Eslicarbazepine", "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zebinix", "date": "2026-11-26"}
 }
