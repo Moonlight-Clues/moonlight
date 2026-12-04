@@ -50,15 +50,17 @@ def test_the_shape_of_a_listed_page(site, on):
     assert data["@context"] == "https://schema.org"
     assert data["@type"] == "MedicalWebPage"
     assert data["url"] == canonical
-    assert data["lastReviewed"] == "2026-11-30"  # the trials-checked date the footer line shows
     about = data["about"]
     assert about["@type"] == "MedicalCondition"
     assert about["name"] == "Pulmonary arterial hypertension" == text_of(element(page, "disease-title"))
     assert about["url"] == canonical
     assert about["alternateName"] and all(isinstance(n, str) and n for n in about["alternateName"])
+    # Ticket SD1: the code is the disease's own id, prefix = coding system.
+    disease_id = api._pages.by_slug("pulmonary-arterial-hypertension")["facts"]["disease"]["id"]
+    assert about["code"] == {"@type": "MedicalCode", "codeValue": disease_id, "codingSystem": disease_id.split("_")[0]}
     # Only these keys, nowhere else.
-    assert set(data) == {"@context", "@type", "url", "lastReviewed", "about"}
-    assert set(about) == {"@type", "name", "url", "alternateName"}
+    assert set(data) == {"@context", "@type", "url", "about"}
+    assert set(about) == {"@type", "name", "url", "alternateName", "code"}
 
 
 def test_alternate_names_are_the_also_called_list_on_the_page(site, on):
@@ -68,13 +70,15 @@ def test_alternate_names_are_the_also_called_list_on_the_page(site, on):
     assert visible == "Also called: " + "; ".join(names)
 
 
-def test_the_date_is_the_trials_checked_date_on_the_page(site, on):
+def test_the_block_has_no_review_date_though_the_page_shows_one(site, on):
+    # Ticket SD1 (Kashish, 4 Dec): lastReviewed is gone from the block.
     r, page = get(site, "/disease/rheumatoid-arthritis")
     assert "Trial details checked 30 November 2026." in text_of(element(page, "trials-checked-line"))
-    assert data_of(page)["lastReviewed"] == "2026-11-30"
+    assert "lastReviewed" not in data_of(page)
+    assert "lastReviewed" not in blocks(page)[0]
 
 
-def test_no_alternate_name_key_when_the_page_has_none_and_no_date_when_it_shows_none(site, on, monkeypatch):
+def test_no_alternate_name_key_when_the_page_has_none_and_never_a_date(site, on, monkeypatch):
     base = api._pages.by_slug("pulmonary-arterial-hypertension")
     facts = json.loads(json.dumps(base["facts"]))
     facts["about_disease"]["also_called"] = []
@@ -84,6 +88,34 @@ def test_no_alternate_name_key_when_the_page_has_none_and_no_date_when_it_shows_
     data = json.loads(BLOCK.search(text).group(1))
     assert "alternateName" not in data["about"]
     assert "lastReviewed" not in data
+
+
+def with_id(disease_id):
+    base = api._pages.by_slug("pulmonary-arterial-hypertension")
+    facts = json.loads(json.dumps(base["facts"]))
+    facts["disease"]["id"] = disease_id
+    text = disease_page.structured_data(dict(base, facts=facts), "https://moonlightclues.com/x")
+    return json.loads(BLOCK.search(text).group(1))["about"]
+
+
+def test_every_listed_page_has_the_code_of_its_own_id(site, on):
+    for slug in LISTED_SLUGS:
+        r, page = get(site, "/disease/" + slug)
+        disease_id = api._pages.by_slug(slug)["facts"]["disease"]["id"]
+        assert data_of(page)["about"]["code"] == {
+            "@type": "MedicalCode", "codeValue": disease_id, "codingSystem": disease_id.split("_")[0]}
+
+
+@pytest.mark.parametrize("disease_id,system", [("MONDO_0005301", "MONDO"), ("EFO_0000685", "EFO"),
+                                               ("HP_0001297", "HP")])
+def test_mondo_efo_and_hp_ids_get_a_code(site, disease_id, system):
+    assert with_id(disease_id)["code"] == {"@type": "MedicalCode", "codeValue": disease_id, "codingSystem": system}
+
+
+@pytest.mark.parametrize("disease_id", ["Orphanet_182090", "OTAR_0000018", "mondo_0005301", "MONDO0005301",
+                                        "XMONDO_1", "MONDO", "", None, 5])
+def test_any_other_id_gets_no_code_key(site, disease_id):
+    assert "code" not in with_id(disease_id)
 
 
 def test_the_block_holds_no_clue_no_points_no_medicine_and_no_claim(site, on):
@@ -103,6 +135,8 @@ def test_nothing_in_the_block_that_the_page_does_not_say(site, on):
     assert data["about"]["name"] in shown
     for name in data["about"].get("alternateName", []):
         assert name in shown
+    # Ticket SD1: the code is a source fact the page does not print; it is the id the page is built from.
+    assert data["about"]["code"]["codeValue"] == api._pages.by_slug("rheumatoid-arthritis")["facts"]["disease"]["id"]
 
 
 def test_the_block_sits_in_the_head_and_text_cannot_end_it(site, on):

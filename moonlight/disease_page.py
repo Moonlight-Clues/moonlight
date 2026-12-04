@@ -160,8 +160,7 @@ W204 = ("1 medicine approved for {name} and {t} in trials, according to Open Tar
 W205 = "{name}: medicines in trials"
 # Ticket D2-I. A listed page with nothing on its main Approved list and a card in the red or the
 # no-regulator box: W203's "No medicine is listed as approved" would be untrue there, so it had no
-# description. These words claim nothing about approvals. Unsigned: new words, they need Kashish's
-# signature before they go live.
+# description. These words claim nothing about approvals. Signed by Kashish on 4 Dec 2026.
 W209 = ("{t} medicines in trials for {name}, according to Open Targets and ClinicalTrials.gov. "
         "Not medical advice.")
 W209_ONE = ("1 medicine in trials for {name}, according to Open Targets and ClinicalTrials.gov. "
@@ -951,8 +950,8 @@ def structured_data(row: dict, canonical: str) -> str:
     """Ticket G13. The <script type="application/ld+json"> block for a LISTED
     page: a MedicalWebPage about one MedicalCondition. Only facts the page
     itself shows: the name (the h1), "Also called" (the same list), the
-    canonical address, and the trials-checked date (the footer line). No
-    clue, no points, no medicine and no claim about treatment. A kept-but-
+    canonical address, and the disease's own code (its MONDO, EFO or HP id,
+    Ticket SD1). No review date, no clue, no points, no medicine and no claim about treatment. A kept-but-
     unlisted page, or a page with no name, gets "" (nothing is written)."""
     if row["level"] != LISTED:
         return ""
@@ -964,15 +963,13 @@ def structured_data(row: dict, canonical: str) -> str:
     also = [n for n in ((facts.get("about_disease") or {}).get("also_called") or []) if isinstance(n, str) and n]
     if also:
         condition["alternateName"] = also
+    # Ticket SD1: the code is the id's own prefix and id; any other prefix gets no code key.
+    disease_id = facts["disease"].get("id")
+    if isinstance(disease_id, str):
+        system, _, rest = disease_id.partition("_")
+        if system in ("MONDO", "EFO", "HP") and rest:
+            condition["code"] = {"@type": "MedicalCode", "codeValue": disease_id, "codingSystem": system}
     page = {"@context": "https://schema.org", "@type": "MedicalWebPage", "url": canonical, "about": condition}
-    cards = (facts.get("being_studied") or []) + (facts.get("more_in_trials") or []) + (facts.get("new_in_trials") or [])
-    checked = next((c["trials_checked"] for c in cards if isinstance(c.get("trials_checked"), str)), None)
-    try:
-        page["lastReviewed"] = datetime.date.fromisoformat(checked).isoformat() if checked else None
-    except ValueError:
-        page["lastReviewed"] = None
-    if page["lastReviewed"] is None:
-        del page["lastReviewed"]
     # "<", ">" and "&" are written as \u escapes so no text can end the script block.
     text = json.dumps(page, ensure_ascii=False, sort_keys=True)
     for char, escaped in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026")):
