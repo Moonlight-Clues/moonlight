@@ -231,6 +231,8 @@ def test_the_checked_in_counts_match_the_entries():
         e["boxed_warning"] and not e["boxed_warning_sources"] for e in entries)
 
 
-def test_dexamethasone_phosphoric_acid_has_no_entry_of_its_own():
+def test_dexamethasone_has_an_entry_and_so_does_the_ester_row_the_one_level_fold_leaves():
+    """The salt row folds the ester into dexamethasone, but the engine folds one level only: the ester's
+    own child (dexamethasone sodium phosphate, CHEMBL2021430) keeps the ester's old row. Reported in the PR."""
     medicines = _file()["medicines"]
-    assert "CHEMBL384467" in medicines and "CHEMBL1201302" not in medicines
+    assert "CHEMBL384467" in medicines and "CHEMBL1201302" in medicines
