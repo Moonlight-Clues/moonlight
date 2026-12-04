@@ -579,3 +579,64 @@ def test_a_medicines_own_source_override_wins_over_its_salts():
     for medicine_id, disease_id in own:
         card, = engine.override_sources([_approved_card(medicine_id)], disease_id)
         assert card.source_override == links[(medicine_id, disease_id)]
+
+
+# ---- MAIN 8: a medicine's boxed-warning line follows its folded forms ----
+
+LABEL = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
+
+
+def _boxed_rows(tmp_path, checks, salts):
+    """One medicine, CHEMBL100, with three salts folded in by the hand list.
+    CHEMBL9 comes before CHEMBL12 by id (number order)."""
+    P4, MP2 = _load("build_pages"), _load("build_medicines")
+    path = tmp_path / "c.sqlite"
+    lite = sqlite3.connect(path)
+    lite.executescript(P4.ot_copy_schema()["tables"])
+    lite.execute("insert into meta values ('release', '26.09')")
+    lite.executemany("insert into drug values (?,?,?,?,?)", [
+        ("CHEMBL100", "MEDICINE", "APPROVAL", None, "[]"),
+        ("CHEMBL12", "MEDICINE SODIUM", "APPROVAL", None, "[]"),
+        ("CHEMBL9", "MEDICINE ACETATE", "APPROVAL", None, "[]"),
+        ("CHEMBL50", "MEDICINE HYDROCHLORIDE", "APPROVAL", None, "[]"),
+        ("CHEMBL200", "OTHER", "APPROVAL", None, "[]"),
+    ])
+    lite.commit()
+    lite.close()
+    full = {i: {"result": r, "setid": s, "source": "spl_xml", "label_version_date": "2025-01-01",
+                "date_checked": "2026-12-04"} for i, (r, s) in checks.items()}
+    with patch.object(fetch, "_salt_parents", return_value=hand(salts)):
+        return MP2.rows_for(MP2.invert([]), ot_copy.Copy(path), [], [], boxed_checks=full)
+
+
+FOLDED = {"CHEMBL12": ("CHEMBL100", "Medicine"), "CHEMBL9": ("CHEMBL100", "Medicine"),
+          "CHEMBL50": ("CHEMBL100", "Medicine")}
+
+
+def test_a_salts_yes_gives_its_folded_medicine_the_boxed_warning_line(tmp_path):
+    rows = _boxed_rows(tmp_path, {"CHEMBL12": ("yes", "salt-12")}, FOLDED)
+    assert "CHEMBL12" not in rows
+    assert rows["CHEMBL100"]["extra"]["boxed_warning_source"] == LABEL + "salt-12"
+
+
+def test_the_medicines_own_yes_label_comes_first(tmp_path):
+    rows = _boxed_rows(tmp_path, {"CHEMBL100": ("yes", "own"), "CHEMBL9": ("yes", "salt-9")}, FOLDED)
+    assert rows["CHEMBL100"]["extra"]["boxed_warning_source"] == LABEL + "own"
+
+
+def test_with_several_yes_forms_the_first_by_id_is_linked(tmp_path):
+    rows = _boxed_rows(tmp_path, {"CHEMBL12": ("yes", "salt-12"), "CHEMBL50": ("yes", "salt-50"),
+                                  "CHEMBL9": ("yes", "salt-9")}, FOLDED)
+    assert rows["CHEMBL100"]["extra"]["boxed_warning_source"] == LABEL + "salt-9"
+
+
+def test_a_medicines_own_no_does_not_hide_a_forms_yes(tmp_path):
+    rows = _boxed_rows(tmp_path, {"CHEMBL100": ("no", "own"), "CHEMBL50": ("yes", "salt-50")}, FOLDED)
+    assert rows["CHEMBL100"]["extra"]["boxed_warning_source"] == LABEL + "salt-50"
+
+
+def test_no_yes_on_any_form_shows_no_line_and_other_medicines_are_untouched(tmp_path):
+    rows = _boxed_rows(tmp_path, {"CHEMBL100": ("no", "own"), "CHEMBL12": ("no", "salt-12"),
+                                  "CHEMBL200": ("yes", "other")}, FOLDED)
+    assert rows["CHEMBL100"]["extra"]["boxed_warning_source"] is None
+    assert rows["CHEMBL200"]["extra"]["boxed_warning_source"] == LABEL + "other"
