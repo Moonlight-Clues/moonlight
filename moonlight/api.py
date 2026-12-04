@@ -140,6 +140,7 @@ memory, never kept with a report, never printed, never written down.
 """
 
 import datetime
+import dataclasses
 import functools
 import html
 import json
@@ -183,6 +184,7 @@ from moonlight.engine import evidence_ids
 from moonlight.engine import studies_for_this_disease
 from moonlight import corrections_page  # ticket 2.66
 from moonlight import ot_copy  # ticket P3
+from moonlight import fetch  # ticket SR1 (fetch.Match)
 from moonlight import disease_page  # ticket P6
 from moonlight import medicine_page  # ticket MED3
 from moonlight.fetch import COPY, page as one_page  # ticket P3
@@ -1601,6 +1603,93 @@ def forwarded(request: Request) -> dict:
     return {"entries": len(_forwarded_entries(request))}
 
 
+# ---- Ticket SR1: the order of the home search (DA8) ----
+# Shreshth approved, 4 Dec. Like a librarian putting the book you named on
+# top of the pile, in four steps:
+# 1. A match whose name, or exact "also called" name, is exactly the typed
+#    words comes first (fetch.py already did this; it is kept).
+# 2. Then a listed page comes before a page that is not listed.
+#    Otherwise Open Targets' own order is kept.
+# 3. A subtype is never above its plain parent (its direct parent in the
+#    copy) when both match: both hold the typed words, as whole words, in
+#    their name or an exact "also called" name. The parent moves up to just
+#    above the subtype, even past listed pages ("thyroid": thyroid gland
+#    disorder, not listed, above thyroid tumor). So "Crohn disease" comes
+#    before "Crohn's colitis", and inflammatory bowel disease, which does
+#    not hold "Crohn's", does not move. An exact match stays above a parent
+#    that is not exact ("type 2 diabetes" stays above diabetes mellitus).
+# 4. A measurement entry (the copy files it under "measurement") is never
+#    first: the first match that is not one moves to the top.
+# A hand-list abbreviation's entry (ticket 3.47) stays first.
+MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as build_addresses.py)
+
+
+@dataclasses.dataclass(frozen=True)
+class SearchFacts:
+    listed: bool = False
+    parents: Tuple[str, ...] = ()
+    measurement: bool = False
+
+
+def _search_facts(ids: Sequence[str]) -> Dict[str, SearchFacts]:
+    """id -> what the order needs, from pages.sqlite and the Open Targets
+    copy. Read from files only; nothing is asked over the network. An id
+    neither file knows gets nothing, and then keeps Open Targets' place."""
+    ids = list(dict.fromkeys(ids))
+    listed = _pages.listed_ids(ids) if _pages is not None else set()
+    known = _addresses()
+    if known is not None:
+        listed -= known[1]  # a measurement is never listed (as the sitemap)
+    copy = ot_copy.current()
+    links = copy.disease_links(ids) if copy is not None else {}
+    found = {}
+    for disease_id in ids:
+        parents, areas = links.get(disease_id, ((), ()))
+        found[disease_id] = SearchFacts(listed=disease_id in listed, parents=parents,
+                                        measurement=MEASUREMENT_AREA in areas)
+    return found
+
+
+def search_order(text: str, found: Sequence[fetch.Match]) -> List[fetch.Match]:
+    """The matches in SR1's order (the four steps above)."""
+    found = list(found)
+    head = [found.pop(0)] if found and found[0].abbreviation else []
+    facts = _search_facts([match.disease.id for match in found])
+    blank = SearchFacts()
+
+    def fact(match):
+        return facts.get(match.disease.id, blank)
+
+    def exact(match):
+        return fetch._is_what_was_typed(text, match)
+
+    words = re.compile(r"(?<![a-z0-9])" + re.escape(fetch.plain_words(text)) + r"(?![a-z0-9])")
+
+    def holds_the_words(match):
+        return any(words.search(fetch.plain_words(name)) for name in (match.disease.name, *match.also_called))
+
+    ordered = sorted(found, key=lambda match: (not exact(match), not fact(match).listed))  # keeps Open Targets' order inside a step
+    for _ in range(len(ordered) ** 2):  # each pass moves one parent up; a loop in the data cannot hang
+        moved = False
+        for at, match in enumerate(ordered):
+            if not holds_the_words(match):
+                continue
+            below = [i for i in range(at + 1, len(ordered))
+                     if ordered[i].disease.id in fact(match).parents and exact(ordered[i]) == exact(match)
+                     and holds_the_words(ordered[i])]
+            if below:
+                ordered.insert(at, ordered.pop(below[0]))
+                moved = True
+                break
+        if not moved:
+            break
+    if ordered and fact(ordered[0]).measurement:
+        other = next((i for i, match in enumerate(ordered) if not fact(match).measurement), None)
+        if other is not None:
+            ordered.insert(0, ordered.pop(other))
+    return head + ordered
+
+
 @app.get("/api/search")
 def search(request: Request, q: str = "") -> dict:
     """The matches, as before, plus "did_you_mean" and "also_called".
@@ -1626,6 +1715,9 @@ def search(request: Request, q: str = "") -> dict:
         # The same question once more, answered from the saved results:
         # is what the person typed one of an entry's "also called" names?
         found = search_matches(text)
+        # Ticket SR1. Only the order changes: never which diseases are listed.
+        rank = {match.disease.id: at for at, match in enumerate(search_order(text, found))}
+        matches = sorted(matches, key=lambda disease: rank.get(disease.id, len(rank)))
         also_called = {match.disease.id: translate.small_print(text, match) for match in found}
         # Ticket 3.47 (W34). The line under a result found by a hand-list abbreviation.
         short_names = {

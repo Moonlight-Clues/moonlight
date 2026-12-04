@@ -1,0 +1,6073 @@
+{
+"EFO_0000180": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005109"
+]
+},
+"EFO_0000551": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0011057"
+]
+},
+"EFO_0003046": {
+"listed": true,
+"measurement": false,
+"parents": [
+"GO_0008150"
+]
+},
+"EFO_0003917": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0000651"
+]
+},
+"EFO_0003949": {
+"listed": false,
+"measurement": false,
+"parents": [
+"EFO_0000651"
+]
+},
+"EFO_0004272": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0001877"
+]
+},
+"EFO_0004531": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0004586": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004503"
+]
+},
+"EFO_0004612": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0001547",
+"OBA_1001017"
+]
+},
+"EFO_0004731": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0004761": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004298"
+]
+},
+"EFO_0004833": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0803548",
+"EFO_0007987"
+]
+},
+"EFO_0005090": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004872",
+"EFO_0803539",
+"EFO_0007987"
+]
+},
+"EFO_0005091": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004586",
+"EFO_0803547"
+]
+},
+"EFO_0005401": {
+"listed": false,
+"measurement": false,
+"parents": [
+"EFO_0010757"
+]
+},
+"EFO_0005426": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000708"
+]
+},
+"EFO_0005597": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847"
+]
+},
+"EFO_0005763": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0005278"
+]
+},
+"EFO_0006319": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006843"
+]
+},
+"EFO_0006335": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004298",
+"EFO_0004303"
+]
+},
+"EFO_0006336": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004298",
+"EFO_0004303"
+]
+},
+"EFO_0006514": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006848"
+]
+},
+"EFO_0006798": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006514"
+]
+},
+"EFO_0006801": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002602",
+"EFO_0003765"
+]
+},
+"EFO_0006943": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0006945": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006943"
+]
+},
+"EFO_0006953": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006841"
+]
+},
+"EFO_0007008": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0007016": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0007008"
+]
+},
+"EFO_0007127": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005113"
+]
+},
+"EFO_0007248": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0700226"
+]
+},
+"EFO_0007373": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004992",
+"MONDO_0021043",
+"MONDO_0004993"
+]
+},
+"EFO_0007411": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005108",
+"MONDO_0100329",
+"MONDO_0024352"
+]
+},
+"EFO_0007431": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005108"
+]
+},
+"EFO_0007540": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0043424",
+"MONDO_0005108",
+"MONDO_0100329",
+"MONDO_0005154"
+]
+},
+"EFO_0007614": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0010049"
+]
+},
+"EFO_0007627": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006841"
+]
+},
+"EFO_0007773": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0007791": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0007034"
+]
+},
+"EFO_0007795": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006848"
+]
+},
+"EFO_0007804": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004611"
+]
+},
+"EFO_0007805": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004612"
+]
+},
+"EFO_0007806": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004574"
+]
+},
+"EFO_0007860": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006848"
+]
+},
+"EFO_0007904": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0008422"
+]
+},
+"EFO_0007948": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0100543"
+]
+},
+"EFO_0007987": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004586"
+]
+},
+"EFO_0007992": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0005090"
+]
+},
+"EFO_0008322": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0002715"
+]
+},
+"EFO_0008400": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006843",
+"EFO_0008422"
+]
+},
+"EFO_0008411": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0008422",
+"EFO_0006843"
+]
+},
+"EFO_0008579": {
+"listed": false,
+"measurement": false,
+"parents": [
+"GO_0007610"
+]
+},
+"EFO_0008618": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0019236",
+"MONDO_0002473",
+"MONDO_0005240",
+"MONDO_0008264",
+"Orphanet_98056",
+"MONDO_0000608"
+]
+},
+"EFO_0009085": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005385"
+]
+},
+"EFO_0009157": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005136",
+"Orphanet_156601"
+]
+},
+"EFO_0009355": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006843"
+]
+},
+"EFO_0009410": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0009459": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0008383"
+]
+},
+"EFO_0009460": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0008383"
+]
+},
+"EFO_0009603": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0009720": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0009759": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004979"
+]
+},
+"EFO_0009842": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0009838"
+]
+},
+"EFO_0009846": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0003765"
+]
+},
+"EFO_0009854": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002009"
+]
+},
+"EFO_0009863": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0007803"
+]
+},
+"EFO_0009874": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0011918"
+]
+},
+"EFO_0010049": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006841"
+]
+},
+"EFO_0010097": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0010090"
+]
+},
+"EFO_0010158": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0007829",
+"EFO_0008111"
+]
+},
+"EFO_0010555": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0005278"
+]
+},
+"EFO_0010638": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004979"
+]
+},
+"EFO_0010647": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847",
+"MONDO_0007179"
+]
+},
+"EFO_0010653": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000426"
+]
+},
+"EFO_0010695": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001871"
+]
+},
+"EFO_0010789": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"EFO_0010791": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"EFO_0010970": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005136",
+"MONDO_0002280"
+]
+},
+"EFO_0011047": {
+"listed": false,
+"measurement": false,
+"parents": [
+"EFO_0011057"
+]
+},
+"EFO_0011057": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0044745",
+"EFO_0011061"
+]
+},
+"EFO_0011064": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_98364"
+]
+},
+"EFO_0020040": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0100086",
+"MONDO_0015967"
+]
+},
+"EFO_0020190": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0020268": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0020680": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0020734": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0020921": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005098"
+]
+},
+"EFO_0020933": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006843"
+]
+},
+"EFO_0021287": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004725"
+]
+},
+"EFO_0021525": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005393"
+]
+},
+"EFO_0021794": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0007658"
+]
+},
+"EFO_0021903": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004574"
+]
+},
+"EFO_0022028": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0022120": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004725"
+]
+},
+"EFO_0022194": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005061"
+]
+},
+"EFO_0022243": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004574"
+]
+},
+"EFO_0022264": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0008591"
+]
+},
+"EFO_0022267": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0008591"
+]
+},
+"EFO_0022957": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004975"
+]
+},
+"EFO_0022959": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004980",
+"MONDO_0005480"
+]
+},
+"EFO_0022984": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007254"
+]
+},
+"EFO_0600011": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0001444"
+]
+},
+"EFO_0600019": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0006843"
+]
+},
+"EFO_0600020": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0600019"
+]
+},
+"EFO_0600095": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005276"
+]
+},
+"EFO_0600096": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005276"
+]
+},
+"EFO_0700055": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0016537"
+]
+},
+"EFO_0700062": {
+"listed": false,
+"measurement": false,
+"parents": [
+"EFO_0010283"
+]
+},
+"EFO_0700066": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019050",
+"MONDO_0002280"
+]
+},
+"EFO_0800680": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004725"
+]
+},
+"EFO_0800933": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004725"
+]
+},
+"EFO_0801084": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0012531"
+]
+},
+"EFO_0801429": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0801672": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0801782": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0802054": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0802336": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0802585": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0803076": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0803089": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0803129": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0803299": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004747"
+]
+},
+"EFO_0803362": {
+"listed": false,
+"measurement": false,
+"parents": [
+"EFO_0004645"
+]
+},
+"EFO_0803536": {
+"listed": true,
+"measurement": true,
+"parents": [
+"EFO_0001444",
+"MONDO_0020800",
+"MONDO_0006704",
+"MONDO_0000568",
+"MONDO_0005560"
+]
+},
+"EFO_0803544": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0004309"
+]
+},
+"EFO_0803679": {
+"listed": false,
+"measurement": true,
+"parents": [
+"EFO_0803595"
+]
+},
+"EFO_0920052": {
+"listed": false,
+"measurement": false,
+"parents": [
+"GO_0009410"
+]
+},
+"EFO_1000016": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005233",
+"MONDO_0005232"
+]
+},
+"EFO_1000178": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005059",
+"EFO_0004251"
+]
+},
+"EFO_1000739": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100086",
+"MONDO_0005093"
+]
+},
+"EFO_1001340": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001945"
+]
+},
+"EFO_1001348": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005109"
+]
+},
+"EFO_1001365": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0018908"
+]
+},
+"EFO_1001474": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005114",
+"MONDO_0004652"
+]
+},
+"EFO_1001478": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MP_0001845"
+]
+},
+"EFO_1001494": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005083"
+]
+},
+"EFO_1001498": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005113"
+]
+},
+"EFO_1001504": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005098"
+]
+},
+"EFO_1001777": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005093"
+]
+},
+"EFO_1001877": {
+"listed": false,
+"measurement": false,
+"parents": [
+"GO_0007610"
+]
+},
+"EFO_1001888": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0043885"
+]
+},
+"EFO_1001954": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005833",
+"MONDO_0007243"
+]
+},
+"EFO_1001976": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005098"
+]
+},
+"EFO_1002011": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004979"
+]
+},
+"GO_0097332": {
+"listed": false,
+"measurement": false,
+"parents": [
+"GO_0050896"
+]
+},
+"HP_0000010": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0011277",
+"HP_0002719"
+]
+},
+"HP_0000112": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0012211"
+]
+},
+"HP_0000157": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000153"
+]
+},
+"HP_0000221": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000157"
+]
+},
+"HP_0000278": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000277"
+]
+},
+"HP_0000308": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000278",
+"HP_0000347"
+]
+},
+"HP_0000494": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000271"
+]
+},
+"HP_0000820": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000818"
+]
+},
+"HP_0000952": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001751",
+"HP_0011121"
+]
+},
+"HP_0000989": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0011122"
+]
+},
+"HP_0001250": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0012638"
+]
+},
+"HP_0001273": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0002500"
+]
+},
+"HP_0001325": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001259"
+]
+},
+"HP_0001700": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005453"
+]
+},
+"HP_0001742": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0000366"
+]
+},
+"HP_0001873": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0011875"
+]
+},
+"HP_0001882": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0001881"
+]
+},
+"HP_0001913": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0001881"
+]
+},
+"HP_0001943": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0011015"
+]
+},
+"HP_0001945": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0004370"
+]
+},
+"HP_0001998": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001943"
+]
+},
+"HP_0002205": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0002719",
+"HP_0011947"
+]
+},
+"HP_0002315": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0012638"
+]
+},
+"HP_0002500": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0002060"
+]
+},
+"HP_0002719": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0010978"
+]
+},
+"HP_0002788": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0002205",
+"HP_0000366"
+]
+},
+"HP_0002829": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0012531"
+]
+},
+"HP_0002837": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0002783"
+]
+},
+"HP_0003074": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0011015"
+]
+},
+"HP_0003110": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001939",
+"HP_0011277"
+]
+},
+"HP_0003124": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0003119"
+]
+},
+"HP_0003326": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0012531"
+]
+},
+"HP_0003330": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0011842"
+]
+},
+"HP_0003418": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0000925",
+"HP_0012531"
+]
+},
+"HP_0003419": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0003418"
+]
+},
+"HP_0003771": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000164"
+]
+},
+"HP_0004348": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0003330"
+]
+},
+"HP_0006150": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001167"
+]
+},
+"HP_0006575": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0001751"
+]
+},
+"HP_0006579": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000952"
+]
+},
+"HP_0007370": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001273"
+]
+},
+"HP_0008672": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0004724"
+]
+},
+"HP_0008905": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0008873",
+"HP_0009826"
+]
+},
+"HP_0010972": {
+"listed": false,
+"measurement": false,
+"parents": [
+"EFO_0004272",
+"MONDO_0002280"
+]
+},
+"HP_0011108": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0012649",
+"HP_0002788",
+"HP_0011821"
+]
+},
+"HP_0012021": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0011025",
+"HP_0034057"
+]
+},
+"HP_0012312": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001881"
+]
+},
+"HP_0012388": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0010978",
+"HP_0011947"
+]
+},
+"HP_0012393": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0010978"
+]
+},
+"HP_0012531": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0025142"
+]
+},
+"HP_0012532": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0012531"
+]
+},
+"HP_0012603": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0003110"
+]
+},
+"HP_0012734": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001943"
+]
+},
+"HP_0012735": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0002086"
+]
+},
+"HP_0030058": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001877"
+]
+},
+"HP_0030833": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0012531"
+]
+},
+"HP_0032310": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0001881"
+]
+},
+"HP_0040187": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0100806"
+]
+},
+"HP_0100595": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0000925"
+]
+},
+"HP_0100607": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0000078",
+"HP_0012531"
+]
+},
+"HP_0100727": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0001881"
+]
+},
+"HP_0100806": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0010978"
+]
+},
+"MONDO_0000166": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021669",
+"MONDO_0100545",
+"MONDO_0024619",
+"MONDO_0005560"
+]
+},
+"MONDO_0000257": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001673"
+]
+},
+"MONDO_0000429": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847"
+]
+},
+"MONDO_0000430": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015760",
+"MONDO_0005169"
+]
+},
+"MONDO_0000432": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004095"
+]
+},
+"MONDO_0000507": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017276",
+"MONDO_0016112"
+]
+},
+"MONDO_0000569": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007179",
+"MONDO_0005151"
+]
+},
+"MONDO_0000577": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0009332",
+"MONDO_0002280"
+]
+},
+"MONDO_0000588": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007179",
+"MONDO_0004335"
+]
+},
+"MONDO_0000605": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005046"
+]
+},
+"MONDO_0000608": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0100191"
+]
+},
+"MONDO_0000675": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005638"
+]
+},
+"MONDO_0000700": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018925",
+"MONDO_0100545"
+]
+},
+"MONDO_0000709": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005539"
+]
+},
+"MONDO_0000710": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005539",
+"MONDO_0004627",
+"MONDO_0004966"
+]
+},
+"MONDO_0000775": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005271"
+]
+},
+"MONDO_0000777": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005271"
+]
+},
+"MONDO_0000831": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005385"
+]
+},
+"MONDO_0000833": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005381"
+]
+},
+"MONDO_0000873": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003538",
+"MONDO_0018908"
+]
+},
+"MONDO_0000936": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007000",
+"MONDO_0041825"
+]
+},
+"MONDO_0001007": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021108"
+]
+},
+"MONDO_0001014": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005059"
+]
+},
+"MONDO_0001056": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002516",
+"MONDO_0021085"
+]
+},
+"MONDO_0001098": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005618"
+]
+},
+"MONDO_0001122": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006031",
+"MONDO_0005842"
+]
+},
+"MONDO_0001208": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021113"
+]
+},
+"MONDO_0001247": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003699"
+]
+},
+"MONDO_0001280": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0006918",
+"MONDO_0001898",
+"MONDO_0018882"
+]
+},
+"MONDO_0001282": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002156",
+"MONDO_0005133"
+]
+},
+"MONDO_0001284": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005020",
+"MONDO_0005133"
+]
+},
+"MONDO_0001285": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005133"
+]
+},
+"MONDO_0001288": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005133"
+]
+},
+"MONDO_0001314": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0800486",
+"MONDO_0005066",
+"HP_0011842",
+"MONDO_0005578",
+"HP_0003549"
+]
+},
+"MONDO_0001316": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006670",
+"MONDO_0021680"
+]
+},
+"MONDO_0001343": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005240"
+]
+},
+"MONDO_0001416": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021148",
+"MONDO_0002149"
+]
+},
+"MONDO_0001422": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003009",
+"HP_0000859"
+]
+},
+"MONDO_0001464": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006971",
+"MONDO_0021063"
+]
+},
+"MONDO_0001475": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004805",
+"HP_0001881"
+]
+},
+"MONDO_0001549": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001531"
+]
+},
+"MONDO_0001567": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0003837",
+"HP_0012210",
+"MONDO_0005240"
+]
+},
+"MONDO_0001577": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005856",
+"MONDO_0024352"
+]
+},
+"MONDO_0001627": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002039",
+"HP_0001268"
+]
+},
+"MONDO_0001713": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015909",
+"MONDO_0003847"
+]
+},
+"MONDO_0001741": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0000818",
+"MONDO_0001223"
+]
+},
+"MONDO_0001852": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004699",
+"MONDO_0000956"
+]
+},
+"MONDO_0001942": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005618"
+]
+},
+"MONDO_0002009": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002050"
+]
+},
+"MONDO_0002032": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021063",
+"MONDO_0024331",
+"MONDO_0024479"
+]
+},
+"MONDO_0002050": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005371"
+]
+},
+"MONDO_0002083": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024882"
+]
+},
+"MONDO_0002108": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021069",
+"MONDO_0015074"
+]
+},
+"MONDO_0002116": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0009831",
+"MONDO_0021076"
+]
+},
+"MONDO_0002149": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004992",
+"MONDO_0006054"
+]
+},
+"MONDO_0002203": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0011458",
+"MONDO_0004880"
+]
+},
+"MONDO_0002238": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021063"
+]
+},
+"MONDO_0002258": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004867"
+]
+},
+"MONDO_0002280": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005570",
+"HP_0001877"
+]
+},
+"MONDO_0002406": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005093",
+"HP_0011122",
+"HP_0012649"
+]
+},
+"MONDO_0002444": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002050"
+]
+},
+"MONDO_0002465": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0010978",
+"MONDO_0005275",
+"HP_0011947"
+]
+},
+"MONDO_0002467": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021205",
+"MONDO_0002409"
+]
+},
+"MONDO_0002471": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0006816",
+"MONDO_0056802"
+]
+},
+"MONDO_0002473": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005240",
+"HP_0012210"
+]
+},
+"MONDO_0002477": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019496",
+"MONDO_0021259"
+]
+},
+"MONDO_0002656": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021634",
+"MONDO_0002898",
+"MONDO_0004993"
+]
+},
+"MONDO_0002706": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002256",
+"MONDO_0005133"
+]
+},
+"MONDO_0003105": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003150"
+]
+},
+"MONDO_0003122": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007803",
+"MONDO_0019052",
+"MONDO_0024237"
+]
+},
+"MONDO_0003240": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005151"
+]
+},
+"MONDO_0003409": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024634"
+]
+},
+"MONDO_0003539": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003541",
+"MONDO_0005525"
+]
+},
+"MONDO_0003582": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0016419",
+"MONDO_0008170",
+"MONDO_0000426",
+"MONDO_0002229",
+"MONDO_0015356"
+]
+},
+"MONDO_0003659": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005062",
+"MONDO_0006517"
+]
+},
+"MONDO_0003660": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005062"
+]
+},
+"MONDO_0003689": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0001878",
+"MONDO_0004139",
+"MONDO_0003847",
+"MONDO_0021559"
+]
+},
+"MONDO_0003781": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021925",
+"MONDO_0001358"
+]
+},
+"MONDO_0003799": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0002597",
+"MONDO_0006170",
+"HP_0012372",
+"HP_0012649",
+"HP_0000271"
+]
+},
+"MONDO_0003832": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0010978",
+"MONDO_0003778",
+"MONDO_0021094"
+]
+},
+"MONDO_0004126": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003240"
+]
+},
+"MONDO_0004189": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003749",
+"MONDO_0005768"
+]
+},
+"MONDO_0004355": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005059",
+"MONDO_0006517"
+]
+},
+"MONDO_0004471": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005113",
+"MONDO_0042485"
+]
+},
+"MONDO_0004586": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0008383",
+"MONDO_0005275"
+]
+},
+"MONDO_0004619": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005857"
+]
+},
+"MONDO_0004643": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0004251",
+"MONDO_0005059"
+]
+},
+"MONDO_0004652": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005113",
+"MONDO_0005249"
+]
+},
+"MONDO_0004656": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100329"
+]
+},
+"MONDO_0004670": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005554",
+"MONDO_0007179"
+]
+},
+"MONDO_0004678": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024268",
+"MONDO_0005982"
+]
+},
+"MONDO_0004691": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0020642",
+"MONDO_0000426"
+]
+},
+"MONDO_0004694": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005154"
+]
+},
+"MONDO_0004784": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004979",
+"MONDO_0000771"
+]
+},
+"MONDO_0004796": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024619",
+"MONDO_0021108"
+]
+},
+"MONDO_0004849": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005002"
+]
+},
+"MONDO_0004855": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004857",
+"MONDO_0006816",
+"MONDO_0024876"
+]
+},
+"MONDO_0004941": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015691"
+]
+},
+"MONDO_0004948": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004949",
+"MONDO_0017594",
+"MONDO_0004967",
+"MONDO_0001014"
+]
+},
+"MONDO_0004967": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005402",
+"MONDO_0010643",
+"MONDO_0003538",
+"MONDO_0018908",
+"MONDO_0005168"
+]
+},
+"MONDO_0004975": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001627",
+"MONDO_0005574"
+]
+},
+"MONDO_0004979": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0010978",
+"MONDO_0001358",
+"HP_0002086"
+]
+},
+"MONDO_0004980": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005271",
+"MONDO_0002406"
+]
+},
+"MONDO_0004985": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005371"
+]
+},
+"MONDO_0004989": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0007254",
+"MONDO_0004993"
+]
+},
+"MONDO_0004992": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005070"
+]
+},
+"MONDO_0005002": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002567",
+"MONDO_0005275"
+]
+},
+"MONDO_0005011": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005265"
+]
+},
+"MONDO_0005015": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0002546",
+"HP_0000818",
+"MONDO_0002908",
+"MONDO_0001933"
+]
+},
+"MONDO_0005027": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005560"
+]
+},
+"MONDO_0005034": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024622",
+"MONDO_0015447"
+]
+},
+"MONDO_0005044": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000473",
+"HP_0032263"
+]
+},
+"MONDO_0005047": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005039"
+]
+},
+"MONDO_0005052": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005020"
+]
+},
+"MONDO_0005059": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0044881"
+]
+},
+"MONDO_0005061": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004970",
+"MONDO_0005233"
+]
+},
+"MONDO_0005062": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015757",
+"MONDO_0005157"
+]
+},
+"MONDO_0005068": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024643"
+]
+},
+"MONDO_0005075": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002512",
+"MONDO_0024622",
+"MONDO_0015447"
+]
+},
+"MONDO_0005082": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005159",
+"MONDO_0004970"
+]
+},
+"MONDO_0005083": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005046",
+"MONDO_0002406",
+"MONDO_0100118"
+]
+},
+"MONDO_0005097": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005138",
+"MONDO_0005096"
+]
+},
+"MONDO_0005098": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0011057",
+"HP_0100659"
+]
+},
+"MONDO_0005101": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005292"
+]
+},
+"MONDO_0005108": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005550"
+]
+},
+"MONDO_0005109": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0022034",
+"MONDO_0021682"
+]
+},
+"MONDO_0005113": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005550"
+]
+},
+"MONDO_0005130": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024635",
+"MONDO_0020598",
+"MONDO_0000588",
+"MONDO_0003847"
+]
+},
+"MONDO_0005133": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000931"
+]
+},
+"MONDO_0005136": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0044347",
+"MONDO_0002428",
+"MONDO_0100120"
+]
+},
+"MONDO_0005138": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0008903",
+"MONDO_0004993"
+]
+},
+"MONDO_0005139": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0011122"
+]
+},
+"MONDO_0005147": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005015",
+"MONDO_0000569",
+"MONDO_0000588"
+]
+},
+"MONDO_0005148": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005015"
+]
+},
+"MONDO_0005159": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0008315",
+"MONDO_0004993"
+]
+},
+"MONDO_0005178": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005578"
+]
+},
+"MONDO_0005180": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100545",
+"MONDO_0021095"
+]
+},
+"MONDO_0005192": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002116",
+"MONDO_0006181"
+]
+},
+"MONDO_0005201": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000591"
+]
+},
+"MONDO_0005229": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005113",
+"MONDO_1040015"
+]
+},
+"MONDO_0005231": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0007540"
+]
+},
+"MONDO_0005233": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005138"
+]
+},
+"MONDO_0005235": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0009693"
+]
+},
+"MONDO_0005240": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002118"
+]
+},
+"MONDO_0005247": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005113",
+"MONDO_0100338"
+]
+},
+"MONDO_0005249": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024355",
+"MONDO_0043905",
+"HP_0011947",
+"HP_0012649"
+]
+},
+"MONDO_0005258": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000594"
+]
+},
+"MONDO_0005260": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005258",
+"HP_0000729"
+]
+},
+"MONDO_0005265": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005046",
+"MONDO_0005020",
+"MONDO_0003847"
+]
+},
+"MONDO_0005271": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000605"
+]
+},
+"MONDO_0005276": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002220"
+]
+},
+"MONDO_0005277": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0017181",
+"MONDO_0005560",
+"MONDO_0043218"
+]
+},
+"MONDO_0005282": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004670"
+]
+},
+"MONDO_0005298": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0800486",
+"MONDO_0000837",
+"MONDO_0800064"
+]
+},
+"MONDO_0005300": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005240"
+]
+},
+"MONDO_0005303": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004938"
+]
+},
+"MONDO_0005306": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0008383",
+"MONDO_0003937",
+"MONDO_0005095",
+"MONDO_0037847"
+]
+},
+"MONDO_0005316": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0006706",
+"MONDO_0023557"
+]
+},
+"MONDO_0005324": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0011786"
+]
+},
+"MONDO_0005344": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005786",
+"EFO_0007540"
+]
+},
+"MONDO_0005346": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004868"
+]
+},
+"MONDO_0005358": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005502",
+"MONDO_0018087"
+]
+},
+"MONDO_0005379": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005618"
+]
+},
+"MONDO_0005393": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005066",
+"MONDO_0005578"
+]
+},
+"MONDO_0005397": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003240",
+"HP_0000820"
+]
+},
+"MONDO_0005401": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003409",
+"MONDO_0005335"
+]
+},
+"MONDO_0005402": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005157",
+"MONDO_0005059"
+]
+},
+"MONDO_0005405": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004979"
+]
+},
+"MONDO_0005468": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000473",
+"HP_0030972"
+]
+},
+"MONDO_0005475": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005277"
+]
+},
+"MONDO_0005478": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005477"
+]
+},
+"MONDO_0005490": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000473",
+"MONDO_0005098"
+]
+},
+"MONDO_0005502": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100120",
+"MONDO_0005763"
+]
+},
+"MONDO_0005507": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000637",
+"MONDO_0005515",
+"MONDO_0021086",
+"MONDO_0005627"
+]
+},
+"MONDO_0005532": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005011",
+"MONDO_0024634"
+]
+},
+"MONDO_0005534": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000709",
+"MONDO_0005292"
+]
+},
+"MONDO_0005537": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005011"
+]
+},
+"MONDO_0005539": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005011",
+"MONDO_0043579"
+]
+},
+"MONDO_0005551": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005328",
+"MONDO_0005271"
+]
+},
+"MONDO_0005554": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003900"
+]
+},
+"MONDO_0005556": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002462"
+]
+},
+"MONDO_0005575": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005814",
+"MONDO_0005335"
+]
+},
+"MONDO_0005578": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0011842",
+"MONDO_0002614",
+"MONDO_0005554",
+"MONDO_0006816"
+]
+},
+"MONDO_0005579": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100576"
+]
+},
+"MONDO_0005607": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003781",
+"MONDO_0005002"
+]
+},
+"MONDO_0005618": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005084"
+]
+},
+"MONDO_0005619": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000827"
+]
+},
+"MONDO_0005623": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000569",
+"MONDO_0004126"
+]
+},
+"MONDO_0005625": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005560",
+"MONDO_0005136",
+"MONDO_0024619"
+]
+},
+"MONDO_0005632": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005275"
+]
+},
+"MONDO_0005639": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005109"
+]
+},
+"MONDO_0005667": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005281",
+"MONDO_0002866",
+"MONDO_0002356",
+"MONDO_0002886"
+]
+},
+"MONDO_0005670": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005136"
+]
+},
+"MONDO_0005700": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005608",
+"MONDO_0006617",
+"MONDO_0024294"
+]
+},
+"MONDO_0005709": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024352",
+"MONDO_0001040"
+]
+},
+"MONDO_0005749": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005249"
+]
+},
+"MONDO_0005768": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0043424",
+"MONDO_0000368"
+]
+},
+"MONDO_0005787": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000369",
+"MONDO_0005154",
+"MONDO_0006743",
+"MONDO_0005768"
+]
+},
+"MONDO_0005796": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024571"
+]
+},
+"MONDO_0005797": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024571",
+"MONDO_0005109"
+]
+},
+"MONDO_0005798": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024571",
+"MONDO_0005363",
+"MONDO_0004369"
+]
+},
+"MONDO_0005825": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021839",
+"MONDO_0000314"
+]
+},
+"MONDO_0005826": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002572"
+]
+},
+"MONDO_0005848": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000368"
+]
+},
+"MONDO_0005867": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004652",
+"MONDO_1030003"
+]
+},
+"MONDO_0005920": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005136"
+]
+},
+"MONDO_0005921": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005136"
+]
+},
+"MONDO_0005922": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000368",
+"MONDO_0000986",
+"MONDO_0024355"
+]
+},
+"MONDO_0005929": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002050"
+]
+},
+"MONDO_0005962": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000368",
+"MONDO_0005172"
+]
+},
+"MONDO_0005970": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024313",
+"MONDO_0004652"
+]
+},
+"MONDO_0006009": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0020067",
+"MONDO_0100329",
+"MONDO_0024318"
+]
+},
+"MONDO_0006025": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000429"
+]
+},
+"MONDO_0006038": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005292"
+]
+},
+"MONDO_0006045": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000548",
+"MONDO_0005004",
+"MONDO_0002752"
+]
+},
+"MONDO_0006052": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005087",
+"MONDO_0018076"
+]
+},
+"MONDO_0006078": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005062",
+"MONDO_0017341"
+]
+},
+"MONDO_0006115": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0011996"
+]
+},
+"MONDO_0006336": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006335"
+]
+},
+"MONDO_0006337": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005558",
+"MONDO_0005133"
+]
+},
+"MONDO_0006479": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006478"
+]
+},
+"MONDO_0006512": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0006116"
+]
+},
+"MONDO_0006513": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0006116"
+]
+},
+"MONDO_0006515": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004982"
+]
+},
+"MONDO_0006521": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002406"
+]
+},
+"MONDO_0006533": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006530",
+"MONDO_0003276"
+]
+},
+"MONDO_0006540": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006615"
+]
+},
+"MONDO_0006559": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002260"
+]
+},
+"MONDO_0006570": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005093"
+]
+},
+"MONDO_0006604": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005093"
+]
+},
+"MONDO_0006608": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002406",
+"MONDO_0004980"
+]
+},
+"MONDO_0006633": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005281",
+"MONDO_0004789",
+"MONDO_0006032"
+]
+},
+"MONDO_0006670": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004796",
+"MONDO_0005113"
+]
+},
+"MONDO_0006699": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002886",
+"MONDO_0005346",
+"MONDO_0012672"
+]
+},
+"MONDO_0006753": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006670"
+]
+},
+"MONDO_0006764": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004796",
+"MONDO_0002041"
+]
+},
+"MONDO_0006781": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021678"
+]
+},
+"MONDO_0006809": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_1060198"
+]
+},
+"MONDO_0006861": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015667",
+"MONDO_0005089"
+]
+},
+"MONDO_0006874": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0006322",
+"MONDO_0001751"
+]
+},
+"MONDO_0006955": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005267"
+]
+},
+"MONDO_0007105": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005144",
+"MONDO_0017161",
+"MONDO_0030923"
+]
+},
+"MONDO_0007179": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0010978",
+"MONDO_0005046"
+]
+},
+"MONDO_0007186": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003847",
+"MONDO_0003749",
+"MONDO_0004298"
+]
+},
+"MONDO_0007201": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019852",
+"MONDO_0008537",
+"MONDO_0000426"
+]
+},
+"MONDO_0007254": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003274",
+"MONDO_0021100"
+]
+},
+"MONDO_0007295": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017704",
+"MONDO_0800502",
+"Orphanet_166475",
+"Orphanet_182083"
+]
+},
+"MONDO_0007319": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005554",
+"MONDO_0019052",
+"MONDO_0001314",
+"MONDO_0023603",
+"MONDO_0800096"
+]
+},
+"MONDO_0007420": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_183763",
+"MONDO_0003847",
+"Orphanet_68346",
+"Orphanet_139027",
+"Orphanet_90642",
+"MONDO_0002051"
+]
+},
+"MONDO_0007450": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003381",
+"MONDO_0100070",
+"MONDO_0000426",
+"MONDO_0100191",
+"MONDO_0004782",
+"MONDO_0015127",
+"HP_0000818",
+"MONDO_0100545",
+"Orphanet_183628"
+]
+},
+"MONDO_0007488": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001627",
+"MONDO_0000510"
+]
+},
+"MONDO_0007650": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004949",
+"MONDO_0003847",
+"MONDO_0017604"
+]
+},
+"MONDO_0007699": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005623"
+]
+},
+"MONDO_0007728": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024516"
+]
+},
+"MONDO_0007743": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000592"
+]
+},
+"MONDO_0007745": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002408"
+]
+},
+"MONDO_0007803": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000510",
+"MONDO_0005395"
+]
+},
+"MONDO_0007813": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017266",
+"MONDO_0017339"
+]
+},
+"MONDO_0007915": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000605",
+"MONDO_0005240",
+"MONDO_0007179",
+"MONDO_0023603",
+"MONDO_0004670"
+]
+},
+"MONDO_0007947": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0017310",
+"MONDO_0000426",
+"MONDO_0005172"
+]
+},
+"MONDO_0008040": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0004251"
+]
+},
+"MONDO_0008159": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005298"
+]
+},
+"MONDO_0008165": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003689",
+"MONDO_0017319",
+"MONDO_0020102"
+]
+},
+"MONDO_0008171": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005240",
+"MONDO_0024647"
+]
+},
+"MONDO_0008201": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0100624",
+"MONDO_0021095"
+]
+},
+"MONDO_0008315": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021259",
+"MONDO_0005836"
+]
+},
+"MONDO_0008383": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005554",
+"MONDO_0000589",
+"MONDO_0005578"
+]
+},
+"MONDO_0008433": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000402",
+"MONDO_0005138",
+"MONDO_0005454"
+]
+},
+"MONDO_0008487": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005151",
+"MONDO_0003847"
+]
+},
+"MONDO_0008558": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0019098",
+"MONDO_0043768",
+"MONDO_0004680"
+]
+},
+"MONDO_0008585": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001641"
+]
+},
+"MONDO_0008608": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0700124"
+]
+},
+"MONDO_0008903": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000376",
+"MONDO_0003274",
+"MONDO_0021117"
+]
+},
+"MONDO_0009061": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005087",
+"MONDO_0006025"
+]
+},
+"MONDO_0009067": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015962",
+"MONDO_0019216"
+]
+},
+"MONDO_0009115": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017706"
+]
+},
+"MONDO_0009124": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015159",
+"MONDO_0019287"
+]
+},
+"MONDO_0009134": {
+"listed": true,
+"measurement": false,
+"parents": [
+"Orphanet_183651",
+"MONDO_0019403",
+"MONDO_0017749",
+"MONDO_0000577"
+]
+},
+"MONDO_0009194": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021669",
+"MONDO_0005108",
+"MONDO_0003847"
+]
+},
+"MONDO_0009313": {
+"listed": false,
+"measurement": false,
+"parents": [
+"OTAR_0000018"
+]
+},
+"MONDO_0009341": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015159",
+"MONDO_0002320",
+"MONDO_0100601",
+"MONDO_0015653"
+]
+},
+"MONDO_0009380": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002408"
+]
+},
+"MONDO_0009383": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002408",
+"MONDO_0005154"
+]
+},
+"MONDO_0009563": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000688",
+"MONDO_0019242"
+]
+},
+"MONDO_0009571": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018921",
+"MONDO_0800066",
+"MONDO_1040068"
+]
+},
+"MONDO_0009595": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005172",
+"MONDO_0019287",
+"MONDO_0015708",
+"MONDO_0006025"
+]
+},
+"MONDO_0009693": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004959",
+"MONDO_0000621",
+"HP_0001871",
+"MONDO_0005170"
+]
+},
+"MONDO_0009820": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006025",
+"Orphanet_93446",
+"MONDO_0800064",
+"MONDO_0700228",
+"MONDO_0020247",
+"Orphanet_98657",
+"Orphanet_183763"
+]
+},
+"MONDO_0009830": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005180"
+]
+},
+"MONDO_0009831": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021040",
+"MONDO_0002516"
+]
+},
+"MONDO_0009835": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006009"
+]
+},
+"MONDO_0009866": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017320"
+]
+},
+"MONDO_0009946": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006506",
+"MONDO_0019238"
+]
+},
+"MONDO_0010026": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_1060136",
+"MONDO_0015160",
+"MONDO_0005328",
+"MONDO_0015161",
+"MONDO_0020087",
+"MONDO_0015327"
+]
+},
+"MONDO_0010066": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847",
+"MONDO_0003778"
+]
+},
+"MONDO_0010080": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015518",
+"MONDO_0003122"
+]
+},
+"MONDO_0010178": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_7770004",
+"MONDO_0018801"
+]
+},
+"MONDO_0010299": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0016088"
+]
+},
+"MONDO_0010395": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019236"
+]
+},
+"MONDO_0010455": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015131"
+]
+},
+"MONDO_0010518": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015356",
+"MONDO_0021181",
+"MONDO_0000425",
+"MONDO_0015131"
+]
+},
+"MONDO_0010811": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003105",
+"MONDO_0005043"
+]
+},
+"MONDO_0010837": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001741"
+]
+},
+"MONDO_0010857": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015059",
+"MONDO_0017160"
+]
+},
+"MONDO_0010888": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000931"
+]
+},
+"MONDO_0010916": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004691"
+]
+},
+"MONDO_0010939": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0700225",
+"MONDO_0012672"
+]
+},
+"MONDO_0010961": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019182",
+"MONDO_0015770"
+]
+},
+"MONDO_0011020": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_93446",
+"MONDO_0002081",
+"MONDO_0003847"
+]
+},
+"MONDO_0011057": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005560",
+"MONDO_0043218"
+]
+},
+"MONDO_0011086": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0031520",
+"MONDO_0017855"
+]
+},
+"MONDO_0011122": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003916",
+"HP_0004324"
+]
+},
+"MONDO_0011232": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000700"
+]
+},
+"MONDO_0011269": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005083"
+]
+},
+"MONDO_0011382": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0019050",
+"MONDO_0006025"
+]
+},
+"MONDO_0011429": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005578",
+"MONDO_0005554"
+]
+},
+"MONDO_0011438": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100118",
+"MONDO_0006607",
+"MONDO_0002406"
+]
+},
+"MONDO_0011450": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003582",
+"MONDO_0700268"
+]
+},
+"MONDO_0011668": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018911"
+]
+},
+"MONDO_0011751": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847",
+"MONDO_0005002"
+]
+},
+"MONDO_0011786": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000771",
+"MONDO_0003014"
+]
+},
+"MONDO_0011849": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0008383"
+]
+},
+"MONDO_0011913": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015140"
+]
+},
+"MONDO_0011918": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100545",
+"MONDO_0005618",
+"HP_0011446"
+]
+},
+"MONDO_0011953": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000166",
+"MONDO_0100198"
+]
+},
+"MONDO_0011988": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015978",
+"MONDO_0017855"
+]
+},
+"MONDO_0011996": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004643",
+"MONDO_0023603"
+]
+},
+"MONDO_0012268": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003780",
+"MONDO_0005109"
+]
+},
+"MONDO_0012320": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000700"
+]
+},
+"MONDO_0012335": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019182"
+]
+},
+"MONDO_0012350": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018013",
+"MONDO_0005334"
+]
+},
+"MONDO_0012480": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0020525"
+]
+},
+"MONDO_0012500": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018827",
+"MONDO_0700256"
+]
+},
+"MONDO_0012672": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0004868"
+]
+},
+"MONDO_0012839": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021094"
+]
+},
+"MONDO_0012933": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003582",
+"MONDO_0700269"
+]
+},
+"MONDO_0012953": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015356"
+]
+},
+"MONDO_0013196": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005835"
+]
+},
+"MONDO_0013232": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0016761"
+]
+},
+"MONDO_0013397": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024516"
+]
+},
+"MONDO_0013398": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024516"
+]
+},
+"MONDO_0013423": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0044209"
+]
+},
+"MONDO_0013542": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0013452",
+"MONDO_0016820"
+]
+},
+"MONDO_0013597": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000009",
+"MONDO_0021181"
+]
+},
+"MONDO_0013623": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000009",
+"Orphanet_275736"
+]
+},
+"MONDO_0013626": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019751",
+"MONDO_0023603",
+"MONDO_0100491",
+"MONDO_0019268"
+]
+},
+"MONDO_0013685": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0700268"
+]
+},
+"MONDO_0013743": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_271870",
+"MONDO_0007915"
+]
+},
+"MONDO_0013872": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0700275"
+]
+},
+"MONDO_0013991": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015770",
+"MONDO_0019182"
+]
+},
+"MONDO_0014179": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000507"
+]
+},
+"MONDO_0014180": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017610"
+]
+},
+"MONDO_0014224": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0100500"
+]
+},
+"MONDO_0014248": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_371071",
+"MONDO_0015327",
+"Orphanet_371235",
+"Orphanet_404577",
+"MONDO_0017740",
+"Orphanet_180772",
+"MONDO_0019942",
+"Orphanet_371064"
+]
+},
+"MONDO_0014267": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0044201"
+]
+},
+"MONDO_0014334": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017855"
+]
+},
+"MONDO_0014361": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002320",
+"MONDO_0100601",
+"MONDO_0015159"
+]
+},
+"MONDO_0014379": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100601",
+"Orphanet_183530",
+"MONDO_0015159",
+"MONDO_0002320",
+"Orphanet_183763"
+]
+},
+"MONDO_0014715": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847",
+"MONDO_0003778"
+]
+},
+"MONDO_0014842": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015802"
+]
+},
+"MONDO_0014858": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015802"
+]
+},
+"MONDO_0014948": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847"
+]
+},
+"MONDO_0015074": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002082",
+"MONDO_0003240"
+]
+},
+"MONDO_0015194": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0010972",
+"MONDO_0002280"
+]
+},
+"MONDO_0015198": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_108987",
+"Orphanet_183763",
+"Orphanet_98640",
+"Orphanet_98632",
+"OTAR_0000018"
+]
+},
+"MONDO_0015253": {
+"listed": true,
+"measurement": false,
+"parents": [
+"Orphanet_79191",
+"MONDO_0001705",
+"Orphanet_156237",
+"Orphanet_183422",
+"MONDO_0001713"
+]
+},
+"MONDO_0015264": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002429"
+]
+},
+"MONDO_0015268": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002473"
+]
+},
+"MONDO_0015277": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005034",
+"MONDO_0002120"
+]
+},
+"MONDO_0015278": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005192",
+"MONDO_0003847"
+]
+},
+"MONDO_0015447": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015075"
+]
+},
+"MONDO_0015465": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0042973"
+]
+},
+"MONDO_0015518": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005559"
+]
+},
+"MONDO_0015547": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847",
+"MONDO_0001627"
+]
+},
+"MONDO_0015574": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005282"
+]
+},
+"MONDO_0015667": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0018874"
+]
+},
+"MONDO_0015701": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0044200"
+]
+},
+"MONDO_0015759": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0018908",
+"MONDO_0004095"
+]
+},
+"MONDO_0015760": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0018908"
+]
+},
+"MONDO_0015781": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_183763",
+"Orphanet_183530",
+"MONDO_0015159"
+]
+},
+"MONDO_0015909": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002280",
+"EFO_0004272",
+"HP_0001876"
+]
+},
+"MONDO_0015914": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005071"
+]
+},
+"MONDO_0015967": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005015",
+"MONDO_0019052",
+"Orphanet_156638"
+]
+},
+"MONDO_0016244": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0957097",
+"MONDO_0003832",
+"MONDO_0019737"
+]
+},
+"MONDO_0016342": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0016587",
+"MONDO_0005217"
+]
+},
+"MONDO_0016383": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001343",
+"MONDO_0015962",
+"MONDO_0004782"
+]
+},
+"MONDO_0016419": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_183734",
+"MONDO_0004989",
+"MONDO_0003847",
+"MONDO_0002149"
+]
+},
+"MONDO_0016512": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847",
+"MONDO_0015159"
+]
+},
+"MONDO_0016542": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0023603",
+"MONDO_0003778",
+"MONDO_0005554",
+"Orphanet_165655",
+"MONDO_0005265"
+]
+},
+"MONDO_0016668": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_183651",
+"MONDO_0019050"
+]
+},
+"MONDO_0016669": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_183651",
+"MONDO_0011382"
+]
+},
+"MONDO_0016670": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_183651",
+"MONDO_0019050"
+]
+},
+"MONDO_0016671": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019050",
+"Orphanet_183651"
+]
+},
+"MONDO_0016672": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019050"
+]
+},
+"MONDO_0017051": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0009563"
+]
+},
+"MONDO_0017052": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0009563"
+]
+},
+"MONDO_0017053": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0009563"
+]
+},
+"MONDO_0017161": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015547",
+"MONDO_0024237",
+"MONDO_0005395"
+]
+},
+"MONDO_0017276": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015547",
+"MONDO_0024237",
+"MONDO_0001627"
+]
+},
+"MONDO_0017376": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005578",
+"MONDO_0005554"
+]
+},
+"MONDO_0017403": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0016342"
+]
+},
+"MONDO_0017408": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005151",
+"Orphanet_240371"
+]
+},
+"MONDO_0017604": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0036696",
+"MONDO_0017594"
+]
+},
+"MONDO_0017706": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019214"
+]
+},
+"MONDO_0017737": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017706",
+"MONDO_0019366"
+]
+},
+"MONDO_0017773": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005066",
+"HP_0003119"
+]
+},
+"MONDO_0017794": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017010"
+]
+},
+"MONDO_0017992": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0023603",
+"MONDO_0002412",
+"MONDO_0005046",
+"MONDO_0019751"
+]
+},
+"MONDO_0018004": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018872"
+]
+},
+"MONDO_0018059": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006670",
+"MONDO_0005373"
+]
+},
+"MONDO_0018076": {
+"listed": true,
+"measurement": false,
+"parents": [
+"EFO_0009429",
+"MONDO_0000314"
+]
+},
+"MONDO_0018125": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_166478",
+"MONDO_0015653"
+]
+},
+"MONDO_0018310": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005833",
+"MONDO_0004805",
+"MONDO_0020082"
+]
+},
+"MONDO_0018315": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005298"
+]
+},
+"MONDO_0018353": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005020"
+]
+},
+"MONDO_0018360": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007915",
+"MONDO_0018356"
+]
+},
+"MONDO_0018626": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000827"
+]
+},
+"MONDO_0018630": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0023113",
+"MONDO_0015356"
+]
+},
+"MONDO_0018866": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0957408",
+"MONDO_0006025",
+"MONDO_0023603",
+"Orphanet_183763",
+"MONDO_0003778",
+"MONDO_0019046"
+]
+},
+"MONDO_0018874": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0010643",
+"MONDO_0004643"
+]
+},
+"MONDO_0018908": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005062"
+]
+},
+"MONDO_0018911": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015967",
+"MONDO_0017688"
+]
+},
+"MONDO_0018925": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005475"
+]
+},
+"MONDO_0018940": {
+"listed": true,
+"measurement": false,
+"parents": [
+"Orphanet_98577",
+"Orphanet_98495",
+"Orphanet_98690",
+"MONDO_0020124",
+"MONDO_0100546"
+]
+},
+"MONDO_0019091": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005087"
+]
+},
+"MONDO_0019100": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0044685",
+"MONDO_0005071"
+]
+},
+"MONDO_0019115": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019182"
+]
+},
+"MONDO_0019182": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_183573",
+"MONDO_0003847",
+"MONDO_0011122",
+"MONDO_0005151",
+"Orphanet_156638"
+]
+},
+"MONDO_0019266": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0019751"
+]
+},
+"MONDO_0019391": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015327",
+"MONDO_0021190",
+"MONDO_0015161",
+"MONDO_0000577",
+"MONDO_0003225",
+"MONDO_0001713"
+]
+},
+"MONDO_0019409": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005554",
+"MONDO_0005298"
+]
+},
+"MONDO_0019432": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018456"
+]
+},
+"MONDO_0019433": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0011429"
+]
+},
+"MONDO_0019434": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0019751",
+"MONDO_0011429"
+]
+},
+"MONDO_0019435": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018456"
+]
+},
+"MONDO_0019436": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0011429",
+"MONDO_0011849"
+]
+},
+"MONDO_0019437": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0011429"
+]
+},
+"MONDO_0019448": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000160"
+]
+},
+"MONDO_0019454": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0044881",
+"MONDO_0018881"
+]
+},
+"MONDO_0019468": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003537",
+"MONDO_0000430",
+"MONDO_0001023",
+"MONDO_0004963"
+]
+},
+"MONDO_0019506": {
+"listed": false,
+"measurement": false,
+"parents": [
+"OTAR_0000018",
+"Orphanet_181396"
+]
+},
+"MONDO_0019557": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015574",
+"MONDO_0000603",
+"MONDO_0019293"
+]
+},
+"MONDO_0019694": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018230"
+]
+},
+"MONDO_0019737": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0001531"
+]
+},
+"MONDO_0019954": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005815",
+"MONDO_0000386"
+]
+},
+"MONDO_0020072": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015650"
+]
+},
+"MONDO_0020325": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0000430"
+]
+},
+"MONDO_0020460": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0020599",
+"MONDO_0002243",
+"MONDO_0024574"
+]
+},
+"MONDO_0020511": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0017595",
+"MONDO_0004967"
+]
+},
+"MONDO_0020526": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018872"
+]
+},
+"MONDO_0020561": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005060"
+]
+},
+"MONDO_0020642": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0019741"
+]
+},
+"MONDO_0020673": {
+"listed": false,
+"measurement": false,
+"parents": [
+"HP_0002597",
+"MONDO_0000473",
+"HP_0011025",
+"MONDO_0020672"
+]
+},
+"MONDO_0020689": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024619",
+"MONDO_0021669",
+"MONDO_0001627"
+]
+},
+"MONDO_0020753": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005718"
+]
+},
+"MONDO_0020920": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005113"
+]
+},
+"MONDO_0020944": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0043885",
+"MONDO_0002041"
+]
+},
+"MONDO_0020950": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005108",
+"MONDO_0043885"
+]
+},
+"MONDO_0021040": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0021223",
+"HP_0001732",
+"MONDO_0002356"
+]
+},
+"MONDO_0021063": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005575",
+"MONDO_0005401"
+]
+},
+"MONDO_0021076": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021040"
+]
+},
+"MONDO_0021100": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002657",
+"MONDO_0021350"
+]
+},
+"MONDO_0021108": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0002011",
+"HP_0010978",
+"MONDO_0005156"
+]
+},
+"MONDO_0021117": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0002088",
+"MONDO_0021350",
+"MONDO_0020641",
+"MONDO_0005275"
+]
+},
+"MONDO_0021201": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002406",
+"MONDO_0024294"
+]
+},
+"MONDO_0021220": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005328",
+"MONDO_0005586"
+]
+},
+"MONDO_0021259": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0003105",
+"MONDO_0006054"
+]
+},
+"MONDO_0021454": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021220",
+"MONDO_0000633"
+]
+},
+"MONDO_0021634": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005626",
+"MONDO_0002531"
+]
+},
+"MONDO_0021666": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021205",
+"MONDO_0005550"
+]
+},
+"MONDO_0021678": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005113"
+]
+},
+"MONDO_0021679": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005113"
+]
+},
+"MONDO_0022205": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005083"
+]
+},
+"MONDO_0022519": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004496",
+"MONDO_0030701"
+]
+},
+"MONDO_0022742": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0022736",
+"MONDO_0004979"
+]
+},
+"MONDO_0023113": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005575",
+"MONDO_0003847"
+]
+},
+"MONDO_0023258": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002413"
+]
+},
+"MONDO_0023297": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005083"
+]
+},
+"MONDO_0023691": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0009563"
+]
+},
+"MONDO_0023692": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0009563"
+]
+},
+"MONDO_0024295": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005113",
+"MONDO_0024294"
+]
+},
+"MONDO_0024318": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024619",
+"MONDO_0005108"
+]
+},
+"MONDO_0024352": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024355",
+"MONDO_0005108"
+]
+},
+"MONDO_0024354": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0006012",
+"MONDO_0005132"
+]
+},
+"MONDO_0024479": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005626",
+"MONDO_0005401"
+]
+},
+"MONDO_0024516": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0006559",
+"MONDO_0100118"
+]
+},
+"MONDO_0024571": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0024572",
+"MONDO_0021669"
+]
+},
+"MONDO_0024574": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0002242"
+]
+},
+"MONDO_0024644": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0024643",
+"MONDO_0005053"
+]
+},
+"MONDO_0024647": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002118"
+]
+},
+"MONDO_0026045": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005093"
+]
+},
+"MONDO_0026767": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021094"
+]
+},
+"MONDO_0030428": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021094"
+]
+},
+"MONDO_0030602": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0030603",
+"MONDO_0004652"
+]
+},
+"MONDO_0030970": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021094"
+]
+},
+"MONDO_0031446": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0100327"
+]
+},
+"MONDO_0032654": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018037"
+]
+},
+"MONDO_0033554": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0017855",
+"MONDO_0979261"
+]
+},
+"MONDO_0035525": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007201"
+]
+},
+"MONDO_0041086": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0002050",
+"MONDO_0005618"
+]
+},
+"MONDO_0041806": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0018076"
+]
+},
+"MONDO_0043004": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005825"
+]
+},
+"MONDO_0043224": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004648",
+"MONDO_0002679"
+]
+},
+"MONDO_0043836": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005962",
+"MONDO_0000812"
+]
+},
+"MONDO_0043885": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005550",
+"MONDO_0005328"
+]
+},
+"MONDO_0044675": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0018230"
+]
+},
+"MONDO_0044685": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005328"
+]
+},
+"MONDO_0100073": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005545"
+]
+},
+"MONDO_0100096": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0020753"
+]
+},
+"MONDO_0100163": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0035375",
+"MONDO_0005108"
+]
+},
+"MONDO_0100191": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005240",
+"MONDO_0003847"
+]
+},
+"MONDO_0100233": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0100320"
+]
+},
+"MONDO_0100319": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0035375"
+]
+},
+"MONDO_0100431": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005277"
+]
+},
+"MONDO_0100491": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0022205"
+]
+},
+"MONDO_0100525": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0700092"
+]
+},
+"MONDO_0100539": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0000700",
+"MONDO_0100062"
+]
+},
+"MONDO_0100577": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0015650"
+]
+},
+"MONDO_0100607": {
+"listed": false,
+"measurement": false,
+"parents": [
+"EFO_1001352"
+]
+},
+"MONDO_0100610": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005258"
+]
+},
+"MONDO_0100619": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015650"
+]
+},
+"MONDO_0100627": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019052"
+]
+},
+"MONDO_0700000": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0004691"
+]
+},
+"MONDO_0700057": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005071"
+]
+},
+"MONDO_0700226": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0005271"
+]
+},
+"MONDO_0700228": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0019516"
+]
+},
+"MONDO_0700268": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015356"
+]
+},
+"MONDO_0700275": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0008315",
+"MONDO_0003847"
+]
+},
+"MONDO_0700374": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005308"
+]
+},
+"MONDO_0700418": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0015962",
+"MONDO_0002118"
+]
+},
+"MONDO_0800130": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0023603",
+"MONDO_0019751"
+]
+},
+"MONDO_0800495": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0100619"
+]
+},
+"MONDO_0859253": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847"
+]
+},
+"MONDO_0859261": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007743"
+]
+},
+"MONDO_0957097": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0001549",
+"MONDO_0021181"
+]
+},
+"MONDO_0957535": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021094"
+]
+},
+"MONDO_0979570": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0021094"
+]
+},
+"MONDO_0979880": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0020496"
+]
+},
+"MONDO_1040015": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005550"
+]
+},
+"MONDO_1060174": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0007915"
+]
+},
+"MONDO_1060198": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0002060",
+"MONDO_0005299",
+"MONDO_0005098"
+]
+},
+"MONDO_7770004": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0003847"
+]
+},
+"MONDO_7770005": {
+"listed": false,
+"measurement": false,
+"parents": [
+"MONDO_0005154"
+]
+},
+"MONDO_8000010": {
+"listed": true,
+"measurement": false,
+"parents": [
+"MONDO_0007179"
+]
+},
+"MP_0001845": {
+"listed": true,
+"measurement": false,
+"parents": [
+"HP_0002715"
+]
+},
+"OBA_1000547": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_0100003"
+]
+},
+"OBA_1000554": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_0100003"
+]
+},
+"OBA_2001001": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2020000"
+]
+},
+"OBA_2001015": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2001001"
+]
+},
+"OBA_2001026": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2055790"
+]
+},
+"OBA_2001027": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2001026"
+]
+},
+"OBA_2040822": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2041245": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071",
+"OBA_2050588"
+]
+},
+"OBA_2041901": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2042224": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2042935": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2043639": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2043784": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2043785": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2043796": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2043797": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2043798": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050071"
+]
+},
+"OBA_2045223": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0000217",
+"OBA_0005899"
+]
+},
+"OBA_2045300": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0010120"
+]
+},
+"OBA_2050095": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0001757"
+]
+},
+"OBA_2050200": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0010120"
+]
+},
+"OBA_2050417": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050078",
+"OBA_1000947"
+]
+},
+"OBA_2050419": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0001757"
+]
+},
+"OBA_2050440": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"OBA_2050588": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"OBA_2051074": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"OBA_2051105": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"OBA_2051121": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416",
+"OBA_2050147"
+]
+},
+"OBA_2052255": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_2050129",
+"OBA_VT0005416"
+]
+},
+"OBA_2052321": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"OBA_2052402": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"OBA_2052538": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"OBA_2052706": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0005416"
+]
+},
+"OBA_2060173": {
+"listed": false,
+"measurement": true,
+"parents": [
+"PATO_0000070",
+"OBA_0100003",
+"EFO_0004747"
+]
+},
+"OBA_VT0000183": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_1000617",
+"OBA_2045431"
+]
+},
+"OBA_VT0002092": {
+"listed": false,
+"measurement": true,
+"parents": [
+"OBA_VT0003743"
+]
+},
+"Orphanet_1331": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_271844",
+"MONDO_0006295",
+"MONDO_0005159"
+]
+},
+"Orphanet_180772": {
+"listed": false,
+"measurement": false,
+"parents": [
+"Orphanet_168778"
+]
+}
+}

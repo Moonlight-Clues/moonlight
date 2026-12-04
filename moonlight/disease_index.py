@@ -224,13 +224,20 @@ def _section_id(key: str) -> str:
 
 # ------------------------------------------------------------------ the file
 
+def _index_row(row: dict) -> dict:
+    """A row as the index keeps it. "exact" (ticket SR1) only when it holds a name."""
+    kept = {"slug": row["slug"], "name": row["name"], "also_called": list(row.get("also_called") or [])}
+    if row.get("exact"):
+        kept["exact"] = list(row["exact"])
+    return kept
+
+
 class Index:
     """The listed pages, in natural order, grouped by letter."""
 
     def __init__(self, rows: Sequence[dict], release: str = ""):
         self.release = release
-        self.rows = sorted(({"slug": r["slug"], "name": r["name"], "also_called": list(r.get("also_called") or [])}
-                            for r in rows), key=lambda r: (natural_key(r["name"]), r["slug"]))
+        self.rows = sorted((_index_row(r) for r in rows), key=lambda r: (natural_key(r["name"]), r["slug"]))
         self.groups: "collections.OrderedDict[str, List[dict]]" = collections.OrderedDict((k, []) for k in KEYS)
         for row in self.rows:
             key = letter_of(row["name"])
@@ -240,14 +247,21 @@ class Index:
         self.keys = [k for k, found in self.groups.items() if found]
         self._exact_names: Dict[str, List[dict]] = collections.defaultdict(list)
         self._exact_also: Dict[str, List[Tuple[dict, str]]] = collections.defaultdict(list)
+        # Ticket SR1. The copy's other exact synonyms: found, but never shown.
+        self._exact_hidden: Dict[str, List[dict]] = collections.defaultdict(list)
         for row in self.rows:
             self._exact_names[fold(row["name"])].append(row)
-            seen = set()
+            seen = {fold(row["name"])}
             for other in row["also_called"]:
                 folded = fold(other)
                 if folded and folded not in seen:
                     seen.add(folded)
                     self._exact_also[folded].append((row, other))
+            for other in row.get("exact", ()):
+                folded = fold(other)
+                if folded and folded not in seen:
+                    seen.add(folded)
+                    self._exact_hidden[folded].append(row)
 
     @classmethod
     def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Index"]:
@@ -268,7 +282,9 @@ class Index:
     # ------------------------------------------------------------ search
     def search(self, query: str) -> List[Tuple[dict, Optional[str]]]:
         """(row, the "also called" name it was found by, or None), best first:
-        exact name, then exact synonym, then names starting with the query,
+        exact name, then exact synonym shown on the page, then any other exact
+        synonym in the Open Targets copy (ticket SR1: found by it, but the row
+        shows only the page's own name), then names starting with the query,
         then names holding it. Natural order inside each group. At most 50."""
         q = fold(query)
         if not q:
@@ -284,6 +300,7 @@ class Index:
 
         add([(row, None) for row in self._exact_names.get(q, [])])
         add(self._exact_also.get(q, []))
+        add([(row, None) for row in self._exact_hidden.get(q, [])])
         add([(row, None) for row in self.rows if _starts(fold(row["name"]), q)])
         add([(row, None) for row in self.rows if _holds(fold(row["name"]), q)])
         return found[:MOST_RESULTS]
@@ -480,10 +497,19 @@ def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str 
 
 # ------------------------------------------------------------------ the build
 
-def rows_for_file(rows: Sequence[Tuple[str, str, str, Sequence[str]]]) -> List[dict]:
+def rows_for_file(rows: Sequence[Tuple[str, str, str, Sequence[str]]],
+                  exact: Optional[Dict[str, Sequence[str]]] = None) -> List[dict]:
     """(id, slug, name, also called) -> the file's rows: the name as the page
-    shows it (first letter a capital), in natural order."""
+    shows it (first letter a capital), in natural order. Ticket SR1: exact is
+    id -> every exact synonym in the Open Targets copy; a row keeps those
+    that are neither its name nor one of its "also called" names."""
     out = []
-    for _id, slug, name, also in rows:
-        out.append({"slug": slug, "name": disease_page.capital(name), "also_called": list(also)})
+    for disease_id, slug, name, also in rows:
+        shown = {fold(name)} | {fold(other) for other in also}
+        hidden = []
+        for other in (exact or {}).get(disease_id) or []:
+            if fold(other) and fold(other) not in shown:
+                shown.add(fold(other))
+                hidden.append(other)
+        out.append({"slug": slug, "name": disease_page.capital(name), "also_called": list(also), "exact": hidden})
     return Index(out).rows
