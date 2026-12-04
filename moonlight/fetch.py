@@ -70,6 +70,7 @@ the live API on 2026-11-25 (data 26.09). So was "therapeuticAreas" ("id") on
 a disease. Both are saved in fixtures/gene_evidence/.
 """
 
+import collections
 import contextlib
 import contextvars
 import json
@@ -540,7 +541,13 @@ def _post_json(body: dict) -> dict:
     if on_new_api:
         # Filed under the new text at the first sizes, whatever size is in use.
         key = {"query": for_new_api(body["query"]), "variables": body["variables"]}
-    saved = cache.load("open-targets", version, key, max_age_seconds=USE_BY_SECONDS)
+    # Ticket CL5. What a visitor typed is never written to disk or Firestore.
+    # A search is kept in memory only, with a size limit.
+    searching = body["query"] == SEARCH_QUERY
+    if searching:
+        saved = _searches_load(version, key)
+    else:
+        saved = cache.load("open-targets", version, key, max_age_seconds=USE_BY_SECONDS)
     if saved is not None:
         return saved
     if on_new_api:
@@ -551,8 +558,55 @@ def _post_json(body: dict) -> dict:
     else:
         answer = _send(body)
     if _is_good(answer):
-        cache.save("open-targets", version, key, answer)
+        if searching:
+            _searches_save(version, key, answer)
+        else:
+            cache.save("open-targets", version, key, answer)
     return answer
+
+
+# Ticket CL5. Search answers, in memory only: (version, question) -> (answer,
+# when kept). Oldest-used goes first once SEARCH_MEMORY_LIMIT are kept.
+SEARCH_MEMORY_LIMIT = 500
+_searches: "collections.OrderedDict[str, tuple]" = collections.OrderedDict()
+_searches_lock = threading.Lock()
+
+
+def _searches_key(version: str, key: dict) -> str:
+    # The cache folder is in the key, as in cache.py, so a test or a run that
+    # points at another folder never sees these answers.
+    return str(cache.folder()) + "\n" + version + "\n" + json.dumps(key, sort_keys=True)
+
+
+def _searches_load(version: str, key: dict):
+    place = _searches_key(version, key)
+    with _searches_lock:
+        found = _searches.get(place)
+        if found is None:
+            return None
+        if time.time() - found[1] > USE_BY_SECONDS:
+            del _searches[place]
+            return None
+        _searches.move_to_end(place)
+        return found[0]
+
+
+def _searches_save(version: str, key: dict, answer: dict) -> None:
+    with _searches_lock:
+        _searches[_searches_key(version, key)] = (answer, time.time())
+        _searches.move_to_end(_searches_key(version, key))
+        while len(_searches) > SEARCH_MEMORY_LIMIT:
+            _searches.popitem(last=False)
+
+
+def forget_searches() -> None:
+    with _searches_lock:
+        _searches.clear()
+
+
+def searches_kept() -> int:
+    with _searches_lock:
+        return len(_searches)
 
 
 class _TooComplex(Exception):

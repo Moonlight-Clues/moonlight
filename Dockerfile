@@ -63,4 +63,4 @@ USER moonlight
 EXPOSE 8080
 
 # "exec" lets uvicorn hear Cloud Run's stop signal and shut down cleanly.
-CMD ["sh", "-c", "exec uvicorn moonlight.api:app --host 0.0.0.0 --port ${PORT:-8080}"]
+CMD ["sh", "-c", "exec uvicorn moonlight.api:app --no-access-log --host 0.0.0.0 --port ${PORT:-8080}"]
