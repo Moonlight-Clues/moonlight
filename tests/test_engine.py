@@ -179,33 +179,53 @@ def test_a_medicine_on_two_proteins_is_one_clue_with_the_scores_added():
 # ---- Ticket 6.1. Several proteins are fetched at the same time ----
 
 import threading  # noqa: E402
-import time  # noqa: E402
 
 from moonlight.filter import sort_paths  # noqa: E402
 
 
 class SlowOpenTargets:
-    """fake_post_json, made slow, counting how many calls run at once."""
+    """fake_post_json, held so that `at_once` calls are alive together, counting how many run at once.
 
-    def __init__(self, seconds_for):
-        self.seconds_for = seconds_for  # target id -> seconds to wait
+    Ticket CL3: no sleeps. The first `at_once` calls each wait at a threading.Barrier(at_once,
+    timeout=5), so the test only goes on once that many really are running together (and fails
+    after 5 seconds, not by luck, if they are not). `finish_after` maps a target id to the target
+    id whose answer must come back first, which fixes the order the answers return in.
+    """
+
+    def __init__(self, at_once, finish_after=None):
+        self.at_once = at_once
+        self.barrier = threading.Barrier(at_once, timeout=5)
+        self.finish_after = finish_after or {}
+        self.done = {}  # target id -> Event, set when its answer has come back
         self.lock = threading.Lock()
+        self.arrived = 0
         self.running = 0
         self.most_at_once = 0
         self.finished = []  # target ids, in the order their answers came back
+
+    def _event(self, target_id):
+        with self.lock:
+            return self.done.setdefault(target_id, threading.Event())
 
     def __call__(self, body):
         target_id = body["variables"]["targetId"]
         with self.lock:
             self.running += 1
             self.most_at_once = max(self.most_at_once, self.running)
+            self.arrived += 1
+            waits_here = self.arrived <= self.at_once
         try:
-            time.sleep(self.seconds_for(target_id))
+            if waits_here:
+                self.barrier.wait()  # raises BrokenBarrierError after 5 seconds
+            first = self.finish_after.get(target_id)
+            if first is not None:
+                assert self._event(first).wait(timeout=5), "the answer it waits for never came"
             return fake_post_json(body)
         finally:
             with self.lock:
                 self.running -= 1
                 self.finished.append(target_id)
+            self._event(target_id).set()
 
 
 # Example 3
@@ -213,10 +233,10 @@ def test_parallel_gives_the_same_clues_in_the_same_order_as_one_at_a_time(offlin
     targets = targets_named(*FIVE)
     one_at_a_time = sort_paths([p for t in targets for p in fetch.fetch_paths(PAH, t)])
 
-    # The first protein answers slowest and the last one fastest, so the
-    # answers come back in the opposite order to the one they were asked in.
-    wait = {t.id: 0.05 * (len(targets) - n) for n, t in enumerate(targets)}
-    slow = SlowOpenTargets(wait.get)
+    # The first protein answers last and the last one first, so the answers
+    # come back in the opposite order to the one they were asked in.
+    ids = [t.id for t in targets]
+    slow = SlowOpenTargets(len(targets), finish_after={ids[n]: ids[n + 1] for n in range(len(ids) - 1)})
     offline.side_effect = slow
     together = engine.find_clues(PAH, targets)
 
@@ -231,7 +251,7 @@ def test_parallel_gives_the_same_clues_in_the_same_order_as_one_at_a_time(offlin
 def test_parallel_ranked_clues_are_the_same_as_one_at_a_time(offline):
     targets = targets_named(*FIVE)
     tray = sort_paths([p for t in targets for p in fetch.fetch_paths(PAH, t)])
-    offline.side_effect = SlowOpenTargets(lambda target_id: 0.01)
+    offline.side_effect = SlowOpenTargets(len(targets))
     ranked = engine.find_ranked_clues(PAH, targets)
     assert ranked.new_clues == rank_clues(tray["new_clue"])
     assert ranked.being_studied == rank_clues(tray["being_studied"])
@@ -240,7 +260,7 @@ def test_parallel_ranked_clues_are_the_same_as_one_at_a_time(offline):
 def test_at_most_15_proteins_are_fetched_at_once(offline):
     saved = fetch.fetch_targets(PAH)[:10]  # the ten with saved files
     targets = saved * 2  # twenty, so that fifteen can really run together
-    slow = SlowOpenTargets(lambda target_id: 0.03)
+    slow = SlowOpenTargets(engine.AT_ONCE)
     offline.side_effect = slow
     engine.find_clues(PAH, targets)
     assert engine.AT_ONCE == 15
