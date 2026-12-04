@@ -1,0 +1,162 @@
+{
+ "ticket": "DR1",
+ "note": "Words for the molecule drawings. All unsigned: they go live only with MED3's switch, after Kashish signs. M11 is MP1's word. M17 onward are numbered after MP1's list (M1 to M16). The element names are the ones some drawing shows. The credit line is DW1.1's proposal.",
+ "words": [
+  {
+   "n": "M11",
+   "key": "title",
+   "text": "Drawing of the {name} molecule",
+   "signed": false
+  },
+  {
+   "n": "M17",
+   "key": "open",
+   "text": "See the molecule larger",
+   "signed": false
+  },
+  {
+   "n": "M18",
+   "key": "close",
+   "text": "Close",
+   "signed": false
+  },
+  {
+   "n": "M19",
+   "key": "corner",
+   "text": "Each corner is a carbon atom.",
+   "signed": false
+  },
+  {
+   "n": "M20",
+   "key": "element-O",
+   "text": "oxygen",
+   "signed": false
+  },
+  {
+   "n": "M21",
+   "key": "element-N",
+   "text": "nitrogen",
+   "signed": false
+  },
+  {
+   "n": "M22",
+   "key": "element-S",
+   "text": "sulfur",
+   "signed": false
+  },
+  {
+   "n": "M23",
+   "key": "element-F",
+   "text": "fluorine",
+   "signed": false
+  },
+  {
+   "n": "M24",
+   "key": "element-Cl",
+   "text": "chlorine",
+   "signed": false
+  },
+  {
+   "n": "M25",
+   "key": "element-Br",
+   "text": "bromine",
+   "signed": false
+  },
+  {
+   "n": "M26",
+   "key": "element-I",
+   "text": "iodine",
+   "signed": false
+  },
+  {
+   "n": "M27",
+   "key": "element-P",
+   "text": "phosphorus",
+   "signed": false
+  },
+  {
+   "n": "M28",
+   "key": "element-Ag",
+   "text": "silver",
+   "signed": false
+  },
+  {
+   "n": "M29",
+   "key": "element-Al",
+   "text": "aluminium",
+   "signed": false
+  },
+  {
+   "n": "M30",
+   "key": "element-As",
+   "text": "arsenic",
+   "signed": false
+  },
+  {
+   "n": "M31",
+   "key": "element-B",
+   "text": "boron",
+   "signed": false
+  },
+  {
+   "n": "M32",
+   "key": "element-Ca",
+   "text": "calcium",
+   "signed": false
+  },
+  {
+   "n": "M33",
+   "key": "element-D",
+   "text": "heavy hydrogen",
+   "signed": false
+  },
+  {
+   "n": "M34",
+   "key": "element-H",
+   "text": "hydrogen",
+   "signed": false
+  },
+  {
+   "n": "M35",
+   "key": "element-K",
+   "text": "potassium",
+   "signed": false
+  },
+  {
+   "n": "M36",
+   "key": "element-Mg",
+   "text": "magnesium",
+   "signed": false
+  },
+  {
+   "n": "M37",
+   "key": "element-Na",
+   "text": "sodium",
+   "signed": false
+  },
+  {
+   "n": "M38",
+   "key": "element-Se",
+   "text": "selenium",
+   "signed": false
+  },
+  {
+   "n": "M39",
+   "key": "element-Si",
+   "text": "silicon",
+   "signed": false
+  },
+  {
+   "n": "M40",
+   "key": "element-Zn",
+   "text": "zinc",
+   "signed": false
+  },
+  {
+   "n": null,
+   "key": "credit",
+   "text": "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)",
+   "signed": false
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 51.7" role="img" class="mol-svg" data-mol="O 60 34.6;O 80.8 22.6 q1;O 101.5 34.6 q-1|0 1 2 c;1 2 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Ozone molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="60" cy="34.6" r="9.6"/><circle class="d-O" cx="80.8" cy="22.6" r="9.6"/><circle class="d-O" cx="101.5" cy="34.6" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M66.2 33.7L74.6 28.8M66.2 28.4L74.6 23.5M87 26.2L95.3 31"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="60" y="39.6">O</text><text x="80.8" y="27.6">O</text><text x="86.1" y="21.3" text-anchor="start"><tspan font-size="10">+</tspan></text><text x="101.5" y="39.6">O</text><text x="106.8" y="33.3" text-anchor="start"><tspan font-size="10">−</tspan></text></g>
+</svg>

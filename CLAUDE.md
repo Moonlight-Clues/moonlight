@@ -43,6 +43,9 @@ Where things really live today (the six steps above are the idea; this is the co
   Targets copy and fetching it), protein.py (UniProt's sentence), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), version.py (which build is live).
+- Molecule drawings (ticket DR1, not shown on any page yet): drawings.py draws
+  and reads the SVG files in moonlight/drawings/, made by scripts/build_drawings.py
+  with RDKit (a build-time tool only, requirements-build.txt).
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy).

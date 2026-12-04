@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 72" role="img" class="mol-svg" data-mol="C 141.2 20.6 h3;C 122.8 36;O 141.2 51.4 h1;C 110.8 15.2 h2;C 86.8 15.2 h2;C 74.8 36 h1;C 50.8 36;C 50.8 60 h3;C 50.8 12 h3;O 26.8 36 h1;C 86.8 56.8 h2;C 110.8 56.8 h2|0 1 1;1 2 1;1 3 1;3 4 1;4 5 1;5 6 1;6 7 1;6 8 1;6 9 1;5 10 1;10 11 1;11 1 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Terpin molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="141.2" cy="51.4" r="9.6"/><circle class="d-O" cx="26.8" cy="36" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M141.2 20.6L122.8 36M122.8 36L135 46.2M122.8 36L110.8 15.2M110.8 15.2L86.8 15.2M86.8 15.2L74.8 36M74.8 36L50.8 36M50.8 36L50.8 60M50.8 36L50.8 12M50.8 36L33 36M74.8 36L86.8 56.8M86.8 56.8L110.8 56.8M110.8 56.8L122.8 36"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="141.2" y="56.4">O</text><text x="146.5" y="56.4" text-anchor="start">H</text><text x="26.8" y="41">O</text><text x="21.5" y="41" text-anchor="end">H</text></g>
+</svg>

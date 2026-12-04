@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 39.7" role="img" class="mol-svg" data-mol="N 60 22.6 q-1;N 84 22.6 q1;O 108 22.6|0 1 2 c;1 2 2 c" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Nitrous Oxide molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="60" cy="22.6" r="9.6"/><circle class="d-N" cx="84" cy="22.6" r="9.6"/><circle class="d-O" cx="108" cy="22.6" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M66.2 24.9L77.8 24.9M66.2 20.3L77.8 20.3M90.2 24.9L101.8 24.9M90.2 20.3L101.8 20.3"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="60" y="27.6">N</text><text x="65.3" y="21.3" text-anchor="start"><tspan font-size="10">−</tspan></text><text x="84" y="27.6">N</text><text x="89.3" y="21.3" text-anchor="start"><tspan font-size="10">+</tspan></text><text x="108" y="27.6">O</text></g>
+</svg>

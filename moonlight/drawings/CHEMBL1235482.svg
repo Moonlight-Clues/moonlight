@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 41" role="img" class="mol-svg" data-mol="O 21.6 17;C 42.4 29 h1;C 63.2 17 h2;C 84 29 h2;C 104.8 17 h2;C 125.6 29 h1;O 146.4 17|0 1 2 c;1 2 1;2 3 1;3 4 1;4 5 1;5 6 2 c" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Glutaral molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="21.6" cy="17" r="9.6"/><circle class="d-O" cx="146.4" cy="17" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M27.8 23.2L41.3 31M27.8 17.9L43.5 27M42.4 29L63.2 17M63.2 17L84 29M84 29L104.8 17M104.8 17L125.6 29M126.7 31L140.2 23.2M124.5 27L140.2 17.9"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="21.6" y="22">O</text><text x="146.4" y="22">O</text></g>
+</svg>

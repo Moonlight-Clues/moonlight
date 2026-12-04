@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 90.8" role="img" class="mol-svg" data-mol="O 125.6 60;C 104.8 48;C 104.8 24 h1;C 84 12 h1;N 63.2 24 h1;C 63.2 48;O 42.4 60;N 84 60 h1|0 1 2 c;1 2 1;2 3 2 l;3 4 1;4 5 1;5 6 2 c;5 7 1;7 1 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Uracil molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="125.6" cy="60" r="9.6"/><circle class="d-N" cx="63.2" cy="24" r="9.6"/><circle class="d-O" cx="42.4" cy="60" r="9.6"/><circle class="d-N" cx="84" cy="60" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M119.4 53.8L105.9 46M119.4 59.1L103.7 50M104.8 48L104.8 24M104.8 24L84 12M99.4 26.2L84.8 17.7M84 12L69.4 20.4M63.2 30.4L63.2 48M62.1 46L48.6 53.8M64.3 50L48.6 59.1M63.2 48L77.8 56.4M90.2 56.4L104.8 48"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="125.6" y="65">O</text><text x="63.2" y="29">N</text><text x="57.9" y="29" text-anchor="end">H</text><text x="42.4" y="65">O</text><text x="84" y="65">N</text><text x="84" y="78.8">H</text></g>
+</svg>

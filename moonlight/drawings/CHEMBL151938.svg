@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 92.5" role="img" class="mol-svg" data-mol="C 21 36.8 h3;O 37 54.7;N 60.5 49.7;C 76.6 67.6 h1;C 100 62.6;C 116.1 80.5 h1;C 139.6 75.5 h2;C 147 52.7 h2;N 131 34.8;C 138.4 12 h3;C 107.5 39.8 h2|0 1 1;1 2 1;2 3 2 le;3 4 1;4 5 2 l;5 6 1;6 7 1;7 8 1;8 9 1;8 10 1;10 4 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Milameline molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="37" cy="54.7" r="9.6"/><circle class="d-N" cx="60.5" cy="49.7" r="9.6"/><circle class="d-N" cx="131" cy="34.8" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M21 36.8L31.2 48.3M43.2 53.4L54.3 51M66.3 56.1L76.6 67.6M66.7 49.7L77.6 61.9M76.6 67.6L100 62.6M100 62.6L116.1 80.5M105.8 62.2L117.1 74.8M116.1 80.5L139.6 75.5M139.6 75.5L147 52.7M147 52.7L136.8 41.2M133.1 28.4L138.4 12M124.8 36.1L107.5 39.8M107.5 39.8L100 62.6"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="37" y="59.7">O</text><text x="60.5" y="54.7">N</text><text x="131" y="39.8">N</text></g>
+</svg>

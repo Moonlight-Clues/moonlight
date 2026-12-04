@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 85.9" role="img" class="mol-svg" data-mol="C 22.8 62.2 h3;C 44.6 52.1;C 65.5 63.8 h1;C 83.1 47.5;C 106.7 52.2 h1;C 116.7 73.9 h2;C 140.6 71.1 h2;C 145.2 47.5 h2;N 124.3 35.8;C 121.4 12 h3;O 73 25.7;N 49.2 28.6|0 1 1;1 2 1;2 3 2 l;4 3 1 w;4 5 1;5 6 1;6 7 1;7 8 1;8 9 1;3 10 1;10 11 1;11 1 2 l;8 4 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the ABT-418 molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="124.3" cy="35.8" r="9.6"/><circle class="d-O" cx="73" cy="25.7" r="9.6"/><circle class="d-N" cx="49.2" cy="28.6" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M22.8 62.2L44.6 52.1M44.6 52.1L65.5 63.8M65.5 63.8L83.1 47.5M65 58L77.4 46.6M106.7 52.2L116.7 73.9M116.7 73.9L140.6 71.1M140.6 71.1L145.2 47.5M145.2 47.5L130.5 39.2M123.5 29.4L121.4 12M83.1 47.5L76 32.1M66.8 26.5L55.4 27.8M47.9 35L44.6 52.1M52.6 35L49.8 49.4M118.1 41.5L106.7 52.2"/>
+<path vector-effect="non-scaling-stroke" fill="currentColor" d="M106.7 52.2L83.7 44.7L82.5 50.3Z"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="124.3" y="40.8">N</text><text x="73" y="30.7">O</text><text x="49.2" y="33.6">N</text></g>
+</svg>

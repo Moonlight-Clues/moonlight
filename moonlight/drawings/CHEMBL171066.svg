@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 70.1" role="img" class="mol-svg" data-mol="C 32.2 17 h3;C 53 29 h1;C 53 53 h3;C 73.8 17 h2;C 94.6 29;N 115.4 17 h2;O 94.6 53|0 1 1;1 2 1;1 3 1;3 4 1;4 5 1;4 6 2 c" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Isovaleramide molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="115.4" cy="17" r="9.6"/><circle class="d-O" cx="94.6" cy="53" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M32.2 17L53 29M53 29L53 53M53 29L73.8 17M73.8 17L94.6 29M94.6 29L109.2 20.6M92.3 29L92.3 46.6M96.9 29L96.9 46.6"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="115.4" y="22">N</text><text x="120.7" y="22" text-anchor="start">H<tspan dy="3" font-size="10">2</tspan></text><text x="94.6" y="58">O</text></g>
+</svg>

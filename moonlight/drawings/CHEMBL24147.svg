@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 77" role="img" class="mol-svg" data-mol="O 125.6 60 h1;C 104.8 48;C 104.8 24 h1;C 84 12 h1;C 63.2 24 h1;C 63.2 48;O 42.4 60 h1;C 84 60 h1|0 1 1;1 2 1;2 3 2 l;3 4 1;4 5 2 l;5 6 1;5 7 1;7 1 2 l" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Resorcinol molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="125.6" cy="60" r="9.6"/><circle class="d-O" cx="42.4" cy="60" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M119.4 56.4L104.8 48M104.8 48L104.8 24M104.8 24L84 12M99.4 26.2L84.8 17.7M84 12L63.2 24M63.2 24L63.2 48M67.8 27.6L67.8 44.4M63.2 48L48.6 56.4M63.2 48L84 60M84 60L104.8 48M84.8 54.3L99.4 45.8"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="125.6" y="65">O</text><text x="130.9" y="65" text-anchor="start">H</text><text x="42.4" y="65">O</text><text x="37.1" y="65" text-anchor="end">H</text></g>
+</svg>

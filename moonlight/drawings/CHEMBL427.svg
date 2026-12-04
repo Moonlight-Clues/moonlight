@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 101" role="img" class="mol-svg" data-mol="C 84 12 h3;N 84 36;C 63.2 48 h2;C 63.2 72 h2;Cl 42.4 84;C 104.8 48 h2;C 104.8 72 h2;Cl 125.6 84|0 1 1;1 2 1;2 3 1;3 4 1;1 5 1;5 6 1;6 7 1" style="color:var(--teal-text,#2F7778)" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<title>Drawing of the Mechlorethamine molecule</title>
+<g class="mol-dots" display="none" stroke="none"><circle class="d-N" cx="84" cy="36" r="9.6"/><circle class="d-Cl" cx="42.4" cy="84" r="9.6"/><circle class="d-Cl" cx="125.6" cy="84" r="9.6"/></g>
+<path vector-effect="non-scaling-stroke" d="M84 12L84 29.6M77.8 39.6L63.2 48M63.2 48L63.2 72M63.2 72L50.4 79.4M90.2 39.6L104.8 48M104.8 48L104.8 72M104.8 72L117.6 79.4"/>
+<g class="mol-letters" fill="currentColor" stroke="none" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="600" text-anchor="middle"><text x="84" y="41">N</text><text x="42.4" y="89">Cl</text><text x="125.6" y="89">Cl</text></g>
+</svg>
