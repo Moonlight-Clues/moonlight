@@ -1531,6 +1531,8 @@ def fetch_listed_medicines(disease: Disease) -> List[OnList]:
     Nothing is sorted into groups here. engine.py does that, with the rule
     in filter.py.
     """
+    families = _list_families(disease)
+    _add_hand_parents(families)  # MAIN 8 (FOLD1)
     return [
         OnList(
             medicine=Medicine(name=family["name"], forms=family["records"]),
@@ -1540,8 +1542,35 @@ def fetch_listed_medicines(disease: Disease) -> List[OnList]:
             withdrawal_report=family["withdrawal_report"],
             study_links=tuple(family["study_links"]),
         )
-        for family in _list_families(disease).values()
+        for family in families.values()
     ]
+
+
+def _add_hand_parents(families: Dict[str, dict]) -> None:
+    """MAIN 8 (FOLD1). A family the hand list joined (salt_parents.json) whose
+    parent has no row of its own on the disease's list: the parent is read by
+    id (fetch_drug_facts: the copy on a copy page, as ticket G17), and its own
+    record goes first among the family's forms. It has no stage for this
+    disease (it has no row), but its own stage for any disease and its
+    withdrawals are known, so the family can be told whole (ticket 2.24).
+    One the database does not know is left out, as before: nothing is guessed.
+    Families with every member on the list are not touched, and nothing is
+    asked when there is none."""
+    missing = {
+        family_id: family for family_id, family in families.items()
+        if family["hand_parent"] and family_id not in {record.id for record in family["records"]}
+    }
+    if not missing:
+        return
+    facts = fetch_drug_facts(list(missing))
+    for family_id, family in missing.items():
+        fact = facts.get(family_id)
+        if fact is None:
+            continue
+        family["records"].insert(0, MedicineForm(
+            id=fact.id, name=fact.name, best_stage=fact.best_stage, disease_stage=None,
+            parent_id=None, withdrawn=fact.withdrawn))
+        family["named"].add(fact.id)
 
 
 def fetch_withdrawn(disease: Disease) -> List[Listed]:

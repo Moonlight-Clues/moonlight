@@ -828,6 +828,39 @@ def find_clues(disease: Disease, targets: Iterable[Target]) -> Dict[str, List[Pa
     return sort_paths(paths)
 
 
+def join_list_records(tray: Dict[str, List[Path]], on_list: Iterable[OnList]) -> Dict[str, List[Path]]:
+    """MAIN 8 (FOLD1). A medicine's own list for a disease is the union of
+    all its folded forms' rows: the highest stage on any form counts, and
+    every form's trial and approval records go with it.
+
+    A protein path knows only the forms that act on the protein. A form that
+    is on the disease's own list but has no path (enoxaparin's trial row,
+    when only enoxaparin sodium acts on the protein) is added to the path's
+    medicine as the list holds it, and the paths are sorted again. So a
+    medicine in trials for the disease on any form is in trials, never a New
+    clue. A path whose medicine is not on the list is left as it was.
+    """
+    by_family = {_family_id(entry.medicine): entry for entry in on_list}
+    paths: List[Path] = []
+    changed = False
+    for group in GROUPS:
+        for path in tray.get(group, []):
+            entry = by_family.get(_family_id(path.medicine))
+            if entry is not None:
+                have = {form.id for form in path.medicine.forms}
+                extra = tuple(form for form in entry.medicine.forms if form.id not in have)
+                if extra:
+                    path = replace(path, medicine=Medicine(
+                        name=path.medicine.name, forms=path.medicine.forms + extra))
+                    changed = True
+            paths.append(path)
+    if not changed:
+        return tray
+    # Sorted again with the same rule. Within each group the paths keep the
+    # order they had; the order shown is the ranking's, not the tray's.
+    return sort_paths(paths)
+
+
 Answer = TypeVar("Answer")
 
 

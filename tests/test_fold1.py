@@ -6,8 +6,15 @@ are the same medicine; every entry gives its source).
    the list stops; it never hangs.
 2. salt_parents.json gains SF1's 67 "fold" pairs (dexamethasone phosphoric
    acid, CHEMBL1201302, under dexamethasone among them), each with its ChEMBL
-   link as source. SF1's 22 "don't fold" and 29 "unsure" get no entry; they
-   are listed in docs/SF1_not_folded.md with SF1's reasons.
+   link as source, except Ulipristal Acetate (MAIN 8: held back for Kashish's
+   sheet; folding it would hide ulipristal on 32 pages through its withdrawn
+   flag). SF1's 22 "don't fold" and 29 "unsure" get no entry; they and the
+   held-back row are listed in docs/SF1_not_folded.md with the reasons.
+4. MAIN 8. A medicine's own list for a disease is the union of all its folded
+   forms' rows: the highest stage on any form counts, and every form's trial
+   and approval records go with it. A parent the hand list names but the
+   disease's list holds no row for is read by id, so its own stage is known.
+   Guard: no card that exists before folding vanishes after it.
 3. names.json: "Human Coagulation Factor VIII" (not "Viii").
 
 Saved or made-up answers only, no network.
@@ -23,7 +30,8 @@ from unittest.mock import patch
 import pytest
 
 from moonlight import engine, explain, fetch, match, ot_copy
-from moonlight.records import Disease
+from moonlight.filter import BEING_STUDIED, NEW_CLUE, sort_paths
+from moonlight.records import Disease, Medicine, MedicineForm, Path, Target
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 pytestmark = pytest.mark.salt_parents  # the real list, where a test reads it
@@ -35,6 +43,8 @@ NOT_FOLDED = ROOT / "docs" / "SF1_not_folded.md"
 DEXAMETHASONE = "CHEMBL384467"
 DEXA_PHOSPHORIC_ACID = "CHEMBL1201302"  # an ester of dexamethasone (no OT parent)
 DEXA_SODIUM_PHOSPHATE = "CHEMBL2021430"  # Open Targets' own child of the ester
+ULIPRISTAL_ACETATE = "CHEMBL260538"  # MAIN 8: not folded, on Kashish's sheet
+HELD_BACK = {ULIPRISTAL_ACETATE}
 
 
 def _load(name):
@@ -192,7 +202,7 @@ def test_sf1_is_the_118_rows_67_22_29():
 def test_every_fold_pair_is_on_the_list_with_its_chembl_link():
     held = real_list()
     for row in sf1_rows():
-        if row["verdict"] != "fold":
+        if row["verdict"] != "fold" or row["id"] in HELD_BACK:
             continue
         entry = held[row["id"]]
         assert entry["parent"] == row["parent"], row["name"]
@@ -206,38 +216,43 @@ def test_dexamethasone_phosphoric_acid_is_under_dexamethasone():
     assert (entry["parent"], entry["parent_name"]) == (DEXAMETHASONE, "Dexamethasone")
 
 
-def test_no_dont_fold_or_unsure_row_has_an_entry():
+def test_no_dont_fold_or_unsure_row_has_an_entry_and_ulipristal_acetate_is_held_back():
     held = real_list()
     for row in sf1_rows():
         if row["verdict"] != "fold":
             assert row["id"] not in held, row["name"]
+    assert ULIPRISTAL_ACETATE not in held
 
 
 def test_the_new_rows_take_the_next_ids_in_sf1_order_dexamethasone_first():
     held = real_list()
-    fold = [row["id"] for row in sf1_rows() if row["verdict"] == "fold"]
+    fold = [row["id"] for row in sf1_rows() if row["verdict"] == "fold" and row["id"] not in HELD_BACK]
     order = [DEXA_PHOSPHORIC_ACID] + [salt for salt in fold if salt != DEXA_PHOSPHORIC_ACID]
-    assert list(held)[-67:] == order
-    assert [held[salt]["id"] for salt in order] == [f"C-{n}" for n in range(312, 312 + 67)]
+    assert len(order) == 66
+    assert list(held)[-66:] == order
+    assert [held[salt]["id"] for salt in order] == [f"C-{n}" for n in range(312, 312 + 66)]
 
 
 def test_the_real_list_reads_and_every_new_salt_and_parent_has_a_name():
     fetch._SALT_PARENTS = None
     try:
-        assert len(fetch._salt_parents()) == 77
+        assert len(fetch._salt_parents()) == 76
     finally:
         fetch._SALT_PARENTS = None
     names = json.loads((ROOT / "moonlight" / "names.json").read_text(encoding="utf-8"))
     for row in sf1_rows():
-        if row["verdict"] == "fold":
+        if row["verdict"] == "fold" and row["id"] not in HELD_BACK:
             assert row["id"] in names and row["parent"] in names, row["name"]
 
 
-def test_the_not_folded_list_names_all_51_with_sf1s_reasons():
+def test_the_not_folded_list_names_all_51_with_sf1s_reasons_and_the_held_back_row():
     text = NOT_FOLDED.read_text(encoding="utf-8")
+    held_back = next(line for line in text.splitlines() if f"| {ULIPRISTAL_ACETATE} |" in line)
+    assert "held back" in held_back and "MAIN 8" in held_back and "Kashish" in held_back
     for row in sf1_rows():
         if row["verdict"] == "fold":
-            assert f"| {row['id']} |" not in text, row["name"]
+            if row["id"] not in HELD_BACK:
+                assert f"| {row['id']} |" not in text, row["name"]
             continue
         line = next(line for line in text.splitlines() if f"| {row['id']} |" in line)
         assert row["name"] in line and row["verdict"] in line, row["name"]
@@ -250,3 +265,192 @@ def test_human_coagulation_factor_viii_is_spelt_with_roman_numerals():
     names = json.loads((ROOT / "moonlight" / "names.json").read_text(encoding="utf-8"))
     assert names["CHEMBL2108175"] == "Human Coagulation Factor VIII"
     assert explain._display(names["CHEMBL2108175"]) == "Human Coagulation Factor VIII"
+
+
+# ---- 4. MAIN 8: the union of every form's rows on the disease's own list ----
+
+TARGET = Target("ENSG1", "P1", "protein one", 0.5)
+DISEASE = Disease("MONDO_1", "d")
+
+
+def _path(*forms):
+    return Path(medicine=Medicine(name="Enoxaparin", forms=forms), target=TARGET, disease=DISEASE,
+                action_types=("INHIBITOR",), score=0.5, sources=())
+
+
+def test_a_trial_on_the_parents_list_row_moves_the_salts_protein_path_into_in_trials():
+    """Enoxaparin on DIC: the trial is on enoxaparin's row of the list, the
+    protein link only on enoxaparin sodium. Joined, it is in trials: never a New clue."""
+    sodium = MedicineForm("CHEMBL1201476", "ENOXAPARIN SODIUM", "APPROVAL", None, "CHEMBL1201685", False)
+    tray = sort_paths([_path(sodium)])
+    assert tray[NEW_CLUE] and not tray[BEING_STUDIED]
+    on_list = [fetch.OnList(
+        medicine=Medicine(name="Enoxaparin", forms=(
+            MedicineForm("CHEMBL1201685", "ENOXAPARIN", "APPROVAL", "PHASE_2", None, False),)),
+        reports=(("https://example.org/trial", "PHASE_2"),), all_seen=True)]
+    joined = engine.join_list_records(tray, on_list)
+    assert not joined[NEW_CLUE]
+    [path] = joined[BEING_STUDIED]
+    assert [form.id for form in path.medicine.forms] == ["CHEMBL1201476", "CHEMBL1201685"]
+    assert path.medicine.disease_stage == "PHASE_2"
+
+
+def test_a_path_whose_family_is_not_on_the_list_is_left_as_it_was():
+    sodium = MedicineForm("CHEMBL1201476", "ENOXAPARIN SODIUM", "APPROVAL", None, "CHEMBL1201685", False)
+    tray = sort_paths([_path(sodium)])
+    other = [fetch.OnList(medicine=Medicine(name="X", forms=(
+        MedicineForm("CHEMBL9", "X", "APPROVAL", "PHASE_2", None, False),)), reports=())]
+    assert engine.join_list_records(tray, other) == tray
+
+
+def _list_answer(rows):
+    return {"data": {"disease": {"drugAndClinicalCandidates": {"count": len(rows), "rows": rows}}}}
+
+
+def _drug_answer(body):
+    """A Drugs question (ticket G17's shape): Nandrolone, approved, never withdrawn."""
+    data = {}
+    for key, drug_id in body["variables"].items():
+        if drug_id == "CHEMBL757":
+            data[key] = {"id": "CHEMBL757", "name": "NANDROLONE", "maximumClinicalStage": "APPROVAL",
+                         "drugWarnings": [], "parentMolecule": None, "childMolecules": []}
+        else:
+            data[key] = None
+    return {"data": data}
+
+
+def test_a_hand_parent_with_no_row_on_the_list_is_read_by_id_so_the_family_is_seen_whole():
+    """Nandrolone Decanoate (phase 3, no OT parent) on sarcopenia's list; nandrolone has no row.
+    Its own record is read by id: the family is approved for something and in trials here."""
+    rows = [_row("CHEMBL1200946", "NANDROLONE DECANOATE", stage="PHASE_3")]
+    rows[0]["drug"]["maximumClinicalStage"] = "PHASE_3"
+    salts = hand({"CHEMBL1200946": ("CHEMBL757", "Nandrolone")})
+
+    def answer(body):
+        return _list_answer(rows) if "diseaseId" in body["variables"] else _drug_answer(body)
+
+    with patch.object(fetch, "_post_json", side_effect=answer), \
+            patch.object(fetch, "_salt_parents", return_value=salts):
+        [entry] = fetch.fetch_listed_medicines(DISEASE)
+    assert [form.id for form in entry.medicine.forms] == ["CHEMBL757", "CHEMBL1200946"]
+    assert entry.medicine.forms[0].disease_stage is None  # no row of its own for this disease
+    assert entry.all_seen is True
+    assert entry.medicine.best_stage == "APPROVAL" and entry.medicine.disease_stage == "PHASE_3"
+
+
+def test_with_no_hand_parent_missing_nothing_is_asked_by_id():
+    rows = [_row(DEXAMETHASONE, "DEXAMETHASONE", stage="PHASE_2")]
+    asked = []
+
+    def answer(body):
+        asked.append(body["variables"])
+        return _list_answer(rows)
+
+    with patch.object(fetch, "_post_json", side_effect=answer), \
+            patch.object(fetch, "_salt_parents", return_value={}):
+        fetch.fetch_listed_medicines(DISEASE)
+    assert asked == [{"diseaseId": "MONDO_1"}]
+
+
+# ---- the guard: no card that exists before folding vanishes after it ----
+
+PROOF_CUT = ROOT / "tests" / "fixtures" / "pages_p4" / "proof_cut_26_09.sqlite.xz"
+# A cut of the 26.09 copy (build_pages.py cut) holding the seven diseases where
+# the first FOLD1 build lost cards: DIC (enoxaparin), pruritus (methylprednisolone
+# aceponate), vulvar lichen sclerosus (clobetasol), sarcopenia (nandrolone
+# decanoate), varicella zoster (valomaciclovir stearate), obstructive sleep apnoea
+# (fluticasone), ARDS (donidalorsen sodium).
+FOLD1_CUT = ROOT / "tests" / "fixtures" / "fold1" / "cut_26_09.sqlite.xz"
+FOLD1_DISEASES = ("HP_0005521", "HP_0000989", "MONDO_0006491", "EFO_1000653", "MONDO_0005608",
+                  "MONDO_0007147", "MONDO_0006502")
+
+# A card hidden by a rule you can name: (disease id, card id) -> the rule.
+# Empty: on these 25 pages no card is hidden by folding.
+HIDDEN_BY_A_NAMED_RULE = {}
+
+
+def _cards(facts):
+    found = set()
+    for key, value in facts.items():
+        if isinstance(value, list):
+            found |= {card["id"] for card in value if isinstance(card, dict) and card.get("id")}
+    return found
+
+
+def _build_pages(folder, cut, diseases, salts, name):
+    import contextlib
+    import lzma
+    from moonlight import api
+    P4 = _load("build_pages")
+    copy = folder / f"{cut.name}.sqlite"
+    if not copy.exists():
+        copy.write_bytes(lzma.decompress(cut.read_bytes()))
+    out = folder / f"pages_{name}.sqlite"
+    slugs = json.loads(P4.ADDRESSES.read_text())["slugs"]
+    with pytest.MonkeyPatch.context() as mp, contextlib.ExitStack() as stack:
+        mp.setattr(fetch, "_post_json", fetch._post_json)
+        mp.setattr(fetch, "_send", fetch._send)
+        mp.setenv(ot_copy.FILE_ENV, str(ROOT / "tests" / "fixtures" / "no_ot_copy_here.sqlite"))
+        stack.enter_context(patch.object(fetch, "_salt_parents", return_value=salts))
+        try:
+            P4.build(copy, out, [(d, slugs.get(d)) for d in diseases], workers=1, log=lambda line: None)
+        finally:
+            P4.stop_app()
+            ot_copy.forget()
+            api.forget_answers()
+    lite = sqlite3.connect(out)
+    pages = {i: json.loads(f) for i, f in lite.execute("select id, facts from page")}
+    lite.close()
+    return pages
+
+
+@pytest.mark.parametrize("cut, diseases", [
+    (PROOF_CUT, "proof"),
+    (FOLD1_CUT, FOLD1_DISEASES),
+], ids=["18 proof diseases", "7 FOLD1 diseases"])
+def test_no_card_that_exists_before_folding_vanishes_after_it(tmp_path, cut, diseases):
+    """Every card is still there, or merged into its parent's card, or hidden
+    by a rule named in HIDDEN_BY_A_NAMED_RULE."""
+    if diseases == "proof":
+        diseases = _load("build_pages").PROOF_DISEASES
+    salts = real_list()
+    before = _build_pages(tmp_path, cut, diseases, {}, "before")
+    after = _build_pages(tmp_path, cut, diseases, salts, "after")
+    assert set(before) == set(after)
+    merged = 0
+    with patch.object(fetch, "_salt_parents", return_value=salts):
+        for disease_id, facts in before.items():
+            now = _cards(after[disease_id])
+            for card_id in _cards(facts):
+                if card_id in now:
+                    continue
+                if fetch._hand_top(card_id) in now:
+                    merged += 1
+                    continue
+                assert (disease_id, card_id) in HIDDEN_BY_A_NAMED_RULE, (disease_id, card_id)
+    assert merged > 0  # these pages do hold folded salts
+
+
+def test_enoxaparin_stays_in_trials_for_dic_and_is_no_new_clue(tmp_path):
+    """MAIN 8's example, on the real page: built from the cut with the real list."""
+    from moonlight import api
+    P4 = _load("build_pages")
+    import lzma
+    copy = tmp_path / "cut.sqlite"
+    copy.write_bytes(lzma.decompress(FOLD1_CUT.read_bytes()))
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(fetch, "_post_json", fetch._post_json)
+        mp.setattr(fetch, "_send", fetch._send)
+        try:
+            P4.start_app(copy)
+            with patch.object(fetch, "_salt_parents", return_value=real_list()):
+                with fetch.page("HP_0005521"):
+                    pass
+                answer = api.clues("HP_0005521")
+        finally:
+            P4.stop_app()
+            ot_copy.forget()
+            api.forget_answers()
+    in_trials = {card["id"] for key in ("being_studied", "more_in_trials") for card in answer[key]}
+    clues = {card["id"] for card in answer["new_clues"]}
+    assert "CHEMBL1201685" in in_trials and "CHEMBL1201685" not in clues

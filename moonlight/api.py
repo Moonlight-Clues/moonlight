@@ -168,7 +168,7 @@ from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_int
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
 from moonlight.engine import confirm_by_label, no_regulator_box, wrong_approvals_box
 from moonlight.engine import override_sources, source_overrides
-from moonlight.engine import (earliest_first_approved, link_pmda_summaries,
+from moonlight.engine import (earliest_first_approved, join_list_records, link_pmda_summaries,
                               pmda_original_approvals, pmda_summaries, skip_boxed_pmda_summaries)
 from moonlight.engine import leave_out, pushes_wrong_way, warning_words, wrong_way_line
 from moonlight.engine import MORE_IN_TRIALS_ENDING, TrialMedicine, keep_out
@@ -757,6 +757,8 @@ def _find(disease_id: str) -> _Found:
             targets = fetch_targets(disease, TOP_TARGETS)
             tray = find_clues(disease, targets)
             on_list = fetch_listed_medicines(disease)  # the same saved answer again
+            # MAIN 8 (FOLD1): a medicine's list rows, every form's, join its paths.
+            tray = join_list_records(tray, on_list)
             found = _Found(disease, tray, fetch_approved(disease),
                            fetch_withdrawn(disease),  # the same saved answer, not a new question
                            fetch_neighbours(disease),  # one step up and one step down

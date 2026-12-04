@@ -1,14 +1,21 @@
 # SF1: salt and ester names that are not folded
 
 Ticket FOLD1. SF1 (4 December 2026, ChEMBL 37) looked at 118 salt and ester names.
-67 were "fold" and are now rows in `moonlight/salt_parents.json`, each with its ChEMBL link as source.
-The 51 below were not folded, so they have **no entry** in `salt_parents.json`.
+67 were "fold". 66 are now rows in `moonlight/salt_parents.json`, each with its ChEMBL link as source.
+One "fold" row is held back (below, MAIN 8). The 51 "don't fold" and "unsure" rows were not folded.
+None of these 52 has an entry in `salt_parents.json`.
 Each one stays its own medicine on the pages. The reason in each row is SF1's own words.
 
 - **don't fold** (22): SF1 found they are a different compound from the listed parent
   (mostly an element beside one of its compounds, like calcium beside calcium carbonate).
 - **unsure** (29): SF1 found the evidence missing or pulling two ways. Nothing was guessed.
   A later hand decision can move one of these to fold, with its own source.
+
+## Held back (1)
+
+| name | CHEMBL id | parent | verdict | why it is not folded yet | ChEMBL record |
+| --- | --- | --- | --- | --- | --- |
+| Ulipristal Acetate | CHEMBL260538 | Ulipristal (CHEMBL2103846) | fold (SF1), held back (MAIN 8, 4 Dec) | Open Targets marks Ulipristal Acetate "Withdrawn" (one product's history). Folded in, the whole medicine would count as withdrawn and ulipristal would be hidden on 32 disease pages. That is Kashish's call, not a side effect: it goes on her sheet. | https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL260538 |
 
 ## Don't fold (22)
 
