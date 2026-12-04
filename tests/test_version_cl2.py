@@ -264,3 +264,9 @@ def test_only_tracked_sqlite_files_count():
     assert served_sqlite == tracked_sqlite
     assert "moonlight/disease_search.sqlite" in served_sqlite
     assert not served_sqlite & set(version.BUILT_IN_IMAGE)
+
+
+def test_constraints_txt_is_a_build_file_and_moves_the_fingerprint():
+    # HF2: the image installs from constraints.txt, so a change there is a new build.
+    assert "constraints.txt" in version.BUILD_FILES
+    assert "constraints.txt" in version.served_files(ROOT)
