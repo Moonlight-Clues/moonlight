@@ -75,7 +75,8 @@ Nothing MP2 wrote changes its meaning; these are new columns and tables:
     page_listed  1 when a full page has at least one card on its main Approved
                  list (K7 A). Not MP2's "listed", which is kept as it was.
     extra        the page's other facts: the kind of medicine and whether it has
-                 a SMILES, the first boxed-warning source link, where and when it
+                 a SMILES, the boxed-warning link (the label checked, only for a "yes" in
+                 boxed_warning_checks.json, MP2c), where and when it
                  was withdrawn (all from moonlight/medicine_facts.json, MP2b),
                  the first-approved year (approval_years.json, any form), the
                  proteins' full names, which of its approved diseases are wide
@@ -128,6 +129,8 @@ WITHDRAWALS = ROOT / "moonlight" / "withdrawals.json"
 DISCONTINUED = ROOT / "moonlight" / "discontinued.json"
 CORRECTIONS = ROOT / "moonlight" / "corrections.json"
 DEFAULT_FACTS = ROOT / "moonlight" / "medicine_facts.json"  # MP2b
+DEFAULT_CHECKS = ROOT / "moonlight" / "boxed_warning_checks.json"  # MP2c (BW1/BW1b)
+LABEL_LINK = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
 DEFAULT_ADDRESSES = ROOT / "moonlight" / "medicine_addresses.json"  # MED3: the pinned slugs
 
 BOXES = ("approved", "no_regulator", "narrower", "wider_group", "red",
@@ -386,14 +389,18 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
              discontinued: Sequence[dict], problems: Optional[List[str]] = None, *,
              facts: Optional[Dict[str, dict]] = None, addresses: Optional[Dict[str, str]] = None,
              clue_links: Optional[Dict[str, list]] = None, years: Optional[Dict[str, dict]] = None,
-             corrections: Sequence[dict] = ()) -> Dict[str, dict]:
+             corrections: Sequence[dict] = (),
+             boxed_checks: Optional[Dict[str, dict]] = None) -> Dict[str, dict]:
     """Every row, by medicine id. problems collects what does not fold cleanly.
 
     Ticket MED3. facts is medicine_facts.json's "medicines" (None: no kind, no boxed warning, no
     withdrawal details). addresses is the pinned id -> slug (None: MP2's own slugs, and every
     medicine the rule gives a page gets one; given: a medicine not in it gets no page).
     clue_links is disease id -> its clue link rows (build_pages.clue_links_of). years is
-    approval_years.load(). corrections is corrections.json."""
+    approval_years.load(). corrections is corrections.json.
+    Ticket MP2c. boxed_checks is boxed_warning_checks.json's "medicines". When given, the boxed-warning
+    link is the DailyMed label that was checked, and only for a "yes"; "no" and a medicine the file
+    does not list get none. When None, the facts file's own link is used, as before."""
     problems = problems if problems is not None else []
     facts = facts or {}
     years = years or {}
@@ -451,6 +458,9 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             page = "full"
         main, _wide_cards = medicine_page.split_approved(diseases, wide_here)
         sources = fact.get("boxed_warning_sources") or []
+        if boxed_checks is not None:
+            check = boxed_checks.get(medicine_id) or {}
+            sources = [LABEL_LINK + check["setid"]] if check.get("result") == "yes" and check.get("setid") else []
         names_of = {}
         for protein in (family["proteins"] if family else []):
             full = copy.one("select name from target where id = ?", (protein["id"],))
@@ -585,7 +595,8 @@ def read_clue_links(path: pathlib.Path, pages_record: Dict[str, str]) -> Dict[st
 
 def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
           log: Callable[[str], None] = print, *, clue_links: Optional[pathlib.Path] = None,
-          facts: Optional[pathlib.Path] = None, addresses: Optional[pathlib.Path] = None) -> Dict[str, str]:
+          facts: Optional[pathlib.Path] = None, addresses: Optional[pathlib.Path] = None,
+          checks: Optional[pathlib.Path] = None) -> Dict[str, str]:
     """MP2's build. Ticket MED3: clue_links (the file build_pages wrote), facts
     (medicine_facts.json) and addresses (the pinned slugs) are each optional; without them the
     rows are MP2's, with no clue row, no kind and MP2's own slugs."""
@@ -605,13 +616,15 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
     if facts_file is not None and facts_file.get("release") != copy.release:
         raise BuildError(f"medicine_facts.json is from release {facts_file.get('release')!r}, "
                          f"the copy from {copy.release!r}")
+    boxed_checks = (json.loads(pathlib.Path(checks).read_text(encoding="utf-8"))["medicines"]
+                    if checks is not None else None)
     pinned = (json.loads(pathlib.Path(addresses).read_text(encoding="utf-8"))["slugs"]
               if addresses is not None else None)
     rows = rows_for(found, copy,
                     json.loads(WITHDRAWALS.read_text(encoding="utf-8")),
                     json.loads(DISCONTINUED.read_text(encoding="utf-8")), problems,
                     facts=(facts_file or {}).get("medicines"), addresses=pinned, clue_links=links,
-                    years=approval_years.load(),
+                    years=approval_years.load(), boxed_checks=boxed_checks,
                     corrections=json.loads(CORRECTIONS.read_text(encoding="utf-8")))
     _aliases, lost = aliases_of(rows)
     no_address = sorted(i for i, r in rows.items() if r["approved_anywhere"] and pinned is not None
@@ -724,6 +737,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help="the New clue link rows build_pages.py wrote with these pages (--clue-links)")
     b.add_argument("--facts", type=pathlib.Path, default=DEFAULT_FACTS)
     b.add_argument("--addresses", type=pathlib.Path, default=DEFAULT_ADDRESSES)
+    b.add_argument("--checks", type=pathlib.Path, default=DEFAULT_CHECKS,
+                   help="boxed_warning_checks.json: the boxed-warning line shows only for a 'yes' (MP2c)")
     a = sub.add_parser("addresses", help="pin a slug for every medicine that gets a page and has none")
     a.add_argument("--pages", type=pathlib.Path, default=DEFAULT_PAGES)
     a.add_argument("--copy", type=pathlib.Path, default=ot_copy.DEFAULT_FILE)
@@ -734,7 +749,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "build":
         started = time.monotonic()
         build(args.pages, args.copy, args.out, clue_links=args.clue_links, facts=args.facts,
-              addresses=args.addresses)
+              addresses=args.addresses, checks=args.checks)
         print(f"time {time.monotonic() - started:.1f} s, peak memory {P4._peak_mb():.0f} MB, "
               f"file {args.out.stat().st_size / 1e6:.1f} MB")
         return 0
