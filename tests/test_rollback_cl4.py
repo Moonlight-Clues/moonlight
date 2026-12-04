@@ -9,10 +9,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROLLBACK = ROOT / "docs" / "ROLLBACK.md"
 SERVICE = ROOT / "deploy" / "service.yaml"
 
-# Every switch the code reads from the running service (names checked in
-# moonlight/api.py, cache.py, reports.py, explain.py, version.py).
+# Every env entry on the live service (console YAML, 4 Dec 2026). FIRESTORE_DB
+# and MOONLIGHT_FIRESTORE_CACHE are read by the code but not set live, so the
+# code's defaults apply; the file's header says so.
 SWITCHES = ("SITEMAP_ENABLED", "STRUCTURED_DATA_ENABLED", "DISEASE_ADDRESS_REDIRECTS",
-            "CANONICAL_HOST", "PROXIES_IN_FRONT", "FIRESTORE_DB", "MOONLIGHT_FIRESTORE_CACHE")
+            "CANONICAL_HOST", "PROXIES_IN_FRONT", "GEMINI_API_KEY")
 
 
 def test_rollback_page_has_both_paths_and_the_trigger_steps():
@@ -40,3 +41,7 @@ def test_service_snapshot_holds_no_key_value():
     # GEMINI_API_KEY may appear only as a reference to a secret, never a value.
     for block in re.finditer(r"- name: (\S*(KEY|TOKEN|SECRET|PASSWORD)\S*)\n((?:\s+.*\n?){0,4})", text):
         assert "secretKeyRef" in block.group(3) and "value:" not in block.group(3), block.group(1)
+
+
+def test_service_snapshot_has_no_personal_email():
+    assert re.search(r"[\w.+-]+@(?!developer\.gserviceaccount\.com)[\w-]+\.[\w.]+", SERVICE.read_text(encoding="utf-8")) is None

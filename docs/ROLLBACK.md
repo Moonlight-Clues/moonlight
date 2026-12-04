@@ -3,9 +3,10 @@
 Ticket CL4 (AUD1 1.8, 7.4). Read top to bottom. Use **Path A** first: it takes
 about two minutes. Path B is the slow, tidy way and comes after.
 
-Names to fill in once (the repo does not hold them, the console does):
-`SERVICE` = the Cloud Run service, `TRIGGER` = the Cloud Build trigger that
-runs on push to `main`. Write them here: SERVICE = `________`, TRIGGER = `________`.
+Names used below: `SERVICE` = `moonlight` (Cloud Run, region `asia-south1`).
+`TRIGGER` = `rmgpgab-moonlight-asia-south1-kashishdugar2017-moonlight--makuy`
+(the Cloud Build trigger that runs on push to `main`; it may show a shorter name).
+The settings are in `deploy/service.yaml` (a read-only picture, not a deploy file).
 
 ## 1. Read the live fingerprint (do this before and after)
 
@@ -26,7 +27,7 @@ It answers `{"fingerprint": "...", "revision": "...", ...}`.
 
 ## 2. Path A: send traffic to the previous revision (Cloud Run console)
 
-1. Open the Google Cloud console. Menu, **Cloud Run**, click `SERVICE`.
+1. Open the Google Cloud console. Menu, **Cloud Run**, make sure region `asia-south1`, click `SERVICE`.
 2. Click the **Revisions** tab. The top revision is the newest.
 3. Find the last revision you trust (the one that was live before the bad
    change). Write its name down. Check its time against the merge.
