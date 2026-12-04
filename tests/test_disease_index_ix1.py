@@ -297,7 +297,8 @@ def test_index_pages_are_drawn_with_no_script_of_their_own(site):
         page = site.get(path).text
         scripts = re.findall(r"<script\b[^>]*>", page)
         # Only the visit counter's guard and tag (the site's one outside asset), as on the not-found page.
-        assert len(scripts) == 2 and "cloud.umami.is" in scripts[1]
+        # NV1: plus the tiny night-view script in the head (the sun/moon button), first.
+        assert len(scripts) == 3 and scripts[0] == "<script>" and "cloud.umami.is" in scripts[2]
 
 
 def test_the_letter_page_html_is_under_30_kb_gzipped(site):

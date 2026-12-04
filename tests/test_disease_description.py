@@ -410,7 +410,7 @@ def page(client):
 
 
 def page_script(page):
-    return re.search(r"(?s)<script>(.*?)</script>", page).group(1)
+    return re.search(r"(?s)<!-- night:end -->.*?<script>(.*?)</script>", page).group(1)  # NV1: after the night script
 
 
 def tag_with_id(page, name):
