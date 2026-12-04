@@ -158,6 +158,24 @@ jobs:
         with:
           project_id: ${{ vars.GCP_PROJECT_ID }}
 
+      # CL1. Before anything is uploaded: if the pin branch for this date is
+      # already there, stop. (pin-pr keeps its own check as a second guard.)
+      - name: Stop if the pin branch already exists
+        if: env.PUBLISH == 'true'
+        run: |
+          branch="trials-pin-$RUN_DATE"
+          set +e
+          git ls-remote --exit-code --heads origin "$branch" > /dev/null
+          code=$?
+          set -e
+          if [ "$code" = 0 ]; then
+            echo "::error::Branch $branch already exists. Nothing was uploaded. Look at that branch, then delete it or open the pull request by hand."
+            exit 1
+          elif [ "$code" != 2 ]; then
+            echo "::error::Could not check for branch $branch (git ls-remote exit $code)."
+            exit 1
+          fi
+
       - name: Upload the dated file, then latest.json last
         if: env.PUBLISH == 'true'
         run: |

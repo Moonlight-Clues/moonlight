@@ -12,8 +12,11 @@ import gzip
 import importlib.util
 import json
 import logging
+import hashlib
 import pathlib
+import subprocess
 import threading
+from unittest import mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -266,3 +269,61 @@ def test_the_11_diseases_from_the_copy_equal_the_saved_live_answers(tmp_path):
     assert result["totals"]["scores_within_1e-4"] >= 270
     assert result["totals"]["medicines_identical"] == 11
     assert result["totals"]["scores_within_1e-4"] == 274  # as P2's manifest for 26.09 says
+
+
+# ----------------------------------------------- CL1: a published release is never replaced
+
+def _release_files(tmp_path):
+    db = tmp_path / "moonlight_ot.sqlite"
+    db.write_bytes(b"pretend database")
+    man = tmp_path / "manifest.json"
+    man.write_text(json.dumps({"release": "26.09", "sha256": hashlib.sha256(b"pretend database").hexdigest(),
+                               "gates": {"opens": {"passed": True, "read": ""}}}))
+    return db, man
+
+
+def _refused(args):
+    if "--if-generation-match=0" in args:
+        raise subprocess.CalledProcessError(
+            1, ["gcloud", *args],
+            stderr="ERROR: HTTPError 412: At least one of the pre-conditions you specified did not hold.")
+
+
+def test_each_release_object_copy_carries_if_generation_match_0(tmp_path):
+    db, man = _release_files(tmp_path)
+    calls = []
+    P2.upload(db, man, "a-bucket", "26.09", gcloud=calls.append)
+    assert [c[-1] for c in calls] == ["gs://a-bucket/ot/26.09/moonlight_ot.sqlite",
+                                      "gs://a-bucket/ot/26.09/manifest.json"]
+    assert all("--if-generation-match=0" in c for c in calls)
+
+
+def test_a_refused_database_copy_means_the_manifest_is_never_uploaded(tmp_path):
+    db, man = _release_files(tmp_path)
+    calls = []
+    def gcloud(args):
+        calls.append(args)
+        _refused(args)
+    with pytest.raises(RuntimeError) as error:
+        P2.upload(db, man, "a-bucket", "26.09", gcloud=gcloud)
+    assert "gs://a-bucket/ot/26.09/moonlight_ot.sqlite" in str(error.value)
+    assert "already exists" in str(error.value) and "412" in str(error.value)
+    assert len(calls) == 1 and not any("manifest.json" in a for c in calls for a in c)
+
+
+def test_a_refused_manifest_copy_stops_with_its_path_named(tmp_path):
+    db, man = _release_files(tmp_path)
+    def gcloud(args):
+        if args[-1].endswith("manifest.json"):
+            _refused(args)
+    with pytest.raises(RuntimeError, match="ot/26.09/manifest.json"):
+        P2.upload(db, man, "a-bucket", "26.09", gcloud=gcloud)
+
+
+def test_main_prints_a_plain_error_and_exits_1_when_the_release_is_already_there(tmp_path, capsys):
+    db, man = _release_files(tmp_path)
+    with mock.patch.object(P2, "run_gcloud", _refused):
+        code = P2.main(["upload", "--release", "26.09", "--file", str(db),
+                        "--manifest", str(man), "--bucket", "a-bucket"])
+    assert code == 1
+    assert "already exists" in capsys.readouterr().err

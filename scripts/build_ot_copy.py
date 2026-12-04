@@ -123,8 +123,29 @@ def curl_resume(url: str, part: pathlib.Path) -> None:
 
 
 def run_gcloud(args: Sequence[str]) -> None:
-    """One gcloud command. Raises if it fails."""
-    subprocess.run(["gcloud", *args], check=True)
+    """One gcloud command. The one place gcloud is used. Raises if it fails;
+    gcloud's own message is still printed, and kept on the error as .stderr."""
+    done = subprocess.run(["gcloud", *args], stderr=subprocess.PIPE, text=True)
+    if done.stderr:
+        print(done.stderr, end="", file=sys.stderr, flush=True)
+    if done.returncode:
+        raise subprocess.CalledProcessError(done.returncode, ["gcloud", *args], stderr=done.stderr)
+
+
+def copy_new(gcloud: Callable[[Sequence[str]], None], args: Sequence[str],
+             source: str, target: str) -> None:
+    """Ticket CL1. Copy to a path that must not exist yet (--if-generation-match=0),
+    so a published file can never be replaced. If gcloud refuses, stop with a plain
+    error naming the path."""
+    try:
+        gcloud(["storage", "cp", "--if-generation-match=0", *args, source, target])
+    except subprocess.CalledProcessError as error:
+        text = str(getattr(error, "stderr", "") or "")
+        said = (" gcloud said 412 (precondition failed), so the object is already there."
+                if "412" in text or "precondition" in text.lower() else
+                f" gcloud failed (exit {error.returncode}); see its message above.")
+        raise RuntimeError(f"{target} was refused, most likely because it already exists. "
+                           f"Nothing was overwritten and nothing after it was uploaded.{said}") from error
 
 
 def _get_retrying(url: str, get: Callable[[str], Tuple[int, bytes]],
@@ -729,7 +750,8 @@ def check(path: pathlib.Path, release: str, commit: str = "", manifest_out: Opti
 def upload(path: pathlib.Path, manifest_path: pathlib.Path, bucket: str, release: str,
            gcloud: Callable[[Sequence[str]], None] = None) -> str:
     """The file first, then manifest.json last (no-cache), so the manifest
-    never names a file that is not there yet. No delete of any kind."""
+    never names a file that is not there yet. No delete of any kind. Both
+    objects are copied only if they do not exist yet (CL1)."""
     gcloud = gcloud or run_gcloud
     found = json.loads(pathlib.Path(manifest_path).read_text(encoding="utf-8"))
     if found.get("release") != release or found.get("sha256") != sha256_of(pathlib.Path(path)):
@@ -738,9 +760,10 @@ def upload(path: pathlib.Path, manifest_path: pathlib.Path, bucket: str, release
         raise RuntimeError("manifest.json records a failed gate")
     db = f"gs://{bucket}/{DB_OBJECT.format(release=release)}"
     man = f"gs://{bucket}/{MANIFEST_OBJECT.format(release=release)}"
-    gcloud(["storage", "cp", str(path), db])
-    gcloud(["storage", "cp", "--cache-control=no-cache", "--content-type=application/json",
-            str(manifest_path), man])
+    # CL1: a published release is never replaced; each copy must be new.
+    copy_new(gcloud, [], str(path), db)
+    copy_new(gcloud, ["--cache-control=no-cache", "--content-type=application/json"],
+             str(manifest_path), man)
     return f"uploaded {db}, then {man}"
 
 
@@ -942,7 +965,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.bucket:
         print("no bucket name (repository variable OT_BUCKET)", file=sys.stderr)
         return 2
-    _summary(args.summary_out, upload(args.file, args.manifest, args.bucket, args.release))
+    try:
+        line = upload(args.file, args.manifest, args.bucket, args.release)
+    except RuntimeError as error:
+        print(f"upload stopped: {error}", file=sys.stderr, flush=True)
+        return 1
+    _summary(args.summary_out, line)
     return 0
 
 
