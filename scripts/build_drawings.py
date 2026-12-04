@@ -600,7 +600,11 @@ def sheet(facts_file: pathlib.Path, copy: pathlib.Path, directory: pathlib.Path,
         ".sw.big{width:34px;height:34px;line-height:34px;text-align:center;font-weight:600}",
         ".two{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}details{background:#fff;border:1px solid #D5E0E2;border-radius:10px;padding:8px 12px;margin:8px 0}",
         "summary{cursor:pointer;font-weight:600}.skips{columns:3 260px;font-size:12px;margin:8px 0 0;padding-left:18px}",
-        drawings.CSS, "</style></head><body>",
+        drawings.CSS,
+        ".choose{display:grid;gap:12px}.choose-row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}"
+        ".choose-one .day{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;box-sizing:content-box}"
+        ".choose-one svg.mol-svg{display:block;width:100%;height:auto}.choose-one svg.mol-svg path{stroke-width:1.1px}.choose-one p{margin:4px 0 0}",
+        "</style></head><body>",
         "<h1>DR1 contact sheet: the molecule drawings</h1>",
         f'<p class="safety">{esc(SAFETY)}</p>',
         "<p>Nothing on this sheet is live. Every drawing below is the real file from <code>moonlight/drawings/</code>, shown by the real page code "
@@ -617,6 +621,24 @@ def sheet(facts_file: pathlib.Path, copy: pathlib.Path, directory: pathlib.Path,
     ]
     for heading, ids in groups:
         parts.append(f"<h3>{esc(heading)}</h3><div class=\"grid\">" + "".join(card(i) for i in ids) + "</div>")
+    # MAIN 8: the same three borderline molecules, each shown with its bonds 9, 10 and 11 px long
+    def choose(i):
+        figure = drawings.drawing_html(i, names[i])
+        svg = figure[figure.index("<svg"):figure.index("</svg>") + 6]
+        real = drawings.bond_px(parsed[i])
+        cells = "".join(f'<div class="choose-one"><div class="day" style="width:{round(drawings.SMALL_PX * px / real)}px">{svg}</div>'
+                        f'<p class="fine">bonds {px} px</p></div>' for px in (9, 10, 11))
+        return f'<div class="card"><p class="name"><b>{esc(names[i])}</b> <span>{i} · {len(parsed[i].atoms)} atoms</span></p><div class="choose-row">{cells}</div></div>'
+
+    def dropped(px):
+        return sum(drawings.bond_px(d) < px for d in parsed.values())
+
+    parts.append("<h3>Choosing the cut-off by eye: 9, 10 or 11</h3><p class=\"fine\">These three molecules sit right at today's cut-off "
+                 f"({drawings.MIN_BOND_PX} px). Each is shown three times: as it is now (bonds 9 px), and enlarged until its bonds are 10 px "
+                 "and 11 px. So the left picture is the hardest-to-read drawing the site keeps with a cut-off of 9, the middle one with 10, "
+                 "the right one with 11. The page's small drawing is always 140 px wide, so a higher cut-off does not make these three bigger: "
+                 f"it removes them. A cut-off of 10 would remove {dropped(10):,} of the {drawn:,} drawings; 11 would remove {dropped(11):,}.</p>"
+                 '<div class="choose">' + "".join(choose(i) for i in groups[0][1][:3]) + "</div>")
     ten = [i for i in ("CHEMBL192", "CHEMBL628", "CHEMBL25", "CHEMBL113") if i in parsed]
     spread = groups[2][1][:3] + groups[0][1][:2] + groups[1][1][:1]
     ten = (ten + [i for i in spread if i not in ten])[:10]

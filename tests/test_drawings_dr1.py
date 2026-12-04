@@ -144,7 +144,9 @@ def test_markup_small_drawing_large_view_key_and_words():
     assert re.search(r'<button type="button" class="mol-open" aria-label="See the molecule larger" hidden>', html)
     assert "<dialog" in html and "<dialog open" not in html
     key = re.search(r'<p class="mol-key">(.*?)</p>', html).group(1)
-    assert re.sub(r"<[^>]+>", "", key) == "O oxygen · N nitrogen · S sulfur"
+    # MAIN 8: sildenafil's NH shows an H letter, so the key names it too
+    assert re.sub(r"<[^>]+>", "", key) == "O oxygen · N nitrogen · S sulfur · H hydrogen"
+    assert key.count('class="mol-sw') == 3, "a dot swatch only for letters that have a dot: the H in NH has none"
     assert '<p class="mol-corner">Each corner is a carbon atom.</p>' in html
     assert re.search(r'<button type="button" class="mol-close">Close</button>', html)
     assert "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)" in html
@@ -161,7 +163,25 @@ def test_key_lists_only_this_molecules_elements():
         shown = re.findall(r"<b>([A-Za-z]+)</b>", re.search(r'<p class="mol-key">(.*?)</p>', html).group(1)) \
             if 'class="mol-key"' in html else []
         assert shown == drawings.key_elements(d), path.name
-        assert set(shown) == {drawings.letter(a) for a in d.atoms if drawings.has_dot(a)}, path.name
+        letters = {drawings.letter(a) for a in d.atoms if drawings.has_dot(a)}
+        if any(a.h for a in d.atoms if a.symbol != "C"):
+            letters.add("H")   # MAIN 8: the H written in OH or NH is a letter a child sees
+        assert set(shown) == letters, path.name
+
+
+def test_key_lists_hydrogen_whenever_an_h_letter_shows():
+    """MAIN 8: a child who sees the letter H (in OH, NH) finds it in the key."""
+    with_h = without_h = 0
+    for path in FILES[::41]:
+        text = path.read_text(encoding="utf-8")
+        d = drawings.parse(text)
+        letters = "".join(re.sub(r"<[^>]+>", "", t) for t in re.findall(r"<text[^>]*>(.*?)</text>", text))
+        shows_h = "H" in re.sub(r"Hg|Ho|Hf|He|Hs", "", letters)
+        assert ("H" in drawings.key_elements(d)) == shows_h, path.name
+        with_h += shows_h
+        without_h += not shows_h
+    assert with_h > 20 and without_h > 5
+
 
 
 def test_new_words_are_numbered_after_mp1_and_unsigned():
@@ -351,3 +371,45 @@ def test_credit_and_zoom_icon_never_overlap_the_drawing(probe):
 
 def test_scripts_off_the_small_drawing_simply_stays(probe):
     assert probe["noScript"] == {"buttonHidden": True, "dialogOpen": False, "smallWidth": 140, "drawingVisible": True}
+
+
+
+# ---- MAIN 8: the drawings are in the build fingerprint (CL2's rule) -----------------
+
+def test_every_drawing_file_is_in_the_fingerprint():
+    from moonlight import version
+    served = set(version.served_files(ROOT))
+    tracked = set(subprocess.run(["git", "ls-files", "moonlight/drawings"], cwd=str(ROOT), capture_output=True,
+                                 text=True, check=True).stdout.splitlines())
+    assert len(FILES) > 5000
+    for path in FILES:
+        assert "moonlight/drawings/" + path.name in served, path.name
+    assert "moonlight/drawings/skipped.json" in served
+    assert {rel for rel in served if rel.startswith("moonlight/drawings/")} == tracked
+
+
+def test_one_changed_byte_in_a_drawing_changes_the_fingerprint(tmp_path):
+    from moonlight import version
+    for rel, body in {"moonlight/a.py": b"A = 1\n", "web/index.html": b"<html></html>\n",
+                      "moonlight/drawings/CHEMBL192.svg": b"<svg/>\n", "moonlight/drawings/skipped.json": b"{}\n",
+                      "moonlight/drawings/__pycache__/x.pyc": b"cache\n"}.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_bytes(body)
+    assert version.served_files(tmp_path) == ["moonlight/a.py", "moonlight/drawings/CHEMBL192.svg",
+                                              "moonlight/drawings/skipped.json", "web/index.html"]
+    before = version.fingerprint(tmp_path)
+    (tmp_path / "moonlight/drawings/CHEMBL192.svg").write_bytes(b"<svg />\n")
+    after = version.fingerprint(tmp_path)
+    assert after != before
+    (tmp_path / "moonlight/drawings/CHEMBL25.svg").write_bytes(b"<svg/>\n")
+    assert version.fingerprint(tmp_path) != after, "a new drawing changes it too"
+
+
+def test_the_sheet_shows_three_borderline_molecules_at_9_10_and_11():
+    sheet = (ROOT / "docs" / "dr1" / "sheet.html").read_text(encoding="utf-8")
+    row = sheet[sheet.index('<div class="choose">'):]
+    row = row[:row.index("<h2>")]
+    assert row.count('class="choose-one"') == 9, "three molecules, each at 9, 10 and 11"
+    for px in (9, 10, 11):
+        assert row.count(f"bonds {px} px") == 3
+

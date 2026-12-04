@@ -394,8 +394,11 @@ _KEY_FIRST = ("O", "N", "S", "F", "Cl", "Br", "I", "P")
 
 
 def key_elements(drawing: Drawing) -> list:
-    """The letters in the large view's key: only the elements this molecule has, carbon aside."""
+    """The letters in the large view's key: only the letters this drawing shows, carbon aside."""
     seen = {letter(a) for a in drawing.atoms if has_dot(a)}
+    degree = _degrees(drawing)
+    if any(a.h and is_lettered(a, degree[i]) for i, a in enumerate(drawing.atoms)):
+        seen.add("H")   # MAIN 8: the H written in OH or NH is a letter the reader sees
     return [e for e in _KEY_FIRST if e in seen] + sorted(seen - set(_KEY_FIRST))
 
 
@@ -430,8 +433,9 @@ def drawing_html(chembl_id: str, name: str) -> str:
     title = html.escape(title_for(name), quote=False)
     svg = re.sub(r' data-mol="[^"]*"', "", svg, count=1)
     svg = re.sub(r"<title>.*?</title>", lambda _: f"<title>{title}</title>", svg, count=1).strip()
-    key = " · ".join(f'<span class="mol-k"><i class="mol-sw d-{e}" aria-hidden="true"></i><b>{e}</b> '
-                     f'{html.escape(WORDS["element-" + e]["text"])}</span>' for e in key_elements(drawing))
+    dotted = {letter(a) for a in drawing.atoms if has_dot(a)}   # the H of OH or NH has no dot of its own
+    key = " · ".join('<span class="mol-k">' + (f'<i class="mol-sw d-{e}" aria-hidden="true"></i>' if e in dotted else "")
+                     + f'<b>{e}</b> {html.escape(WORDS["element-" + e]["text"])}</span>' for e in key_elements(drawing))
     degree = _degrees(drawing)
     corners = any(not is_lettered(a, degree[i]) for i, a in enumerate(drawing.atoms))
     return ('<figure class="mol"><div class="mol-pic">' + svg
