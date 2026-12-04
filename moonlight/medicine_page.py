@@ -38,7 +38,7 @@ import urllib.parse
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page
+from moonlight import disease_index, disease_page, drawings
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, PROTEIN_GLYPH, SITE, STAR,
                                     TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, capital, esc, listed, num)
 
@@ -178,7 +178,7 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
 @media(min-width:1100px){body[data-kind="medicine"] .results{left:0}}
 @media(max-width:540px){.med-head{flex-direction:column;gap:0}.med-drawing.protein{margin-top:10px}}
 @media print{details.show-rest>summary,.page-actions{display:none!important}}
-"""
+""" + drawings.CSS
 
 
 # ------------------------------------------------------------------ the file
@@ -523,15 +523,26 @@ def first_year_line(row: dict) -> str:
                         '<p class="first-year" id="first-year" data-slot="first-year">', 1)
 
 
+def _drawing_figure(row: dict) -> str:
+    """DR1's drawing of this medicine, inline ("" when it has none: a skipped molecule, or a
+    medicine of a kind that is not drawn). Nothing here is fetched by the browser."""
+    kind = row["extra"].get("drug_type")
+    if kind in PROTEIN_KINDS or not row["extra"].get("has_smiles"):
+        return ""
+    return drawings.drawing_html(row["id"], row["name"])
+
+
 def drawing_spot(row: dict) -> str:
-    """Where the molecule drawing goes. This ticket draws nothing: a small molecule's spot is an
-    empty element nobody sees (DR1 fills it). A protein medicine says so. A medicine of unknown kind
-    gets a spot only if it has a SMILES (MAIN 8, 4 Dec); anything else gets nothing."""
+    """Where the molecule drawing goes. A small molecule that has a drawing file (DR1) shows it,
+    inline; one in skipped.json keeps the empty spot nobody sees. A protein medicine says so. A
+    medicine of unknown kind gets a spot only if it has a SMILES (MAIN 8, 4 Dec); anything else
+    gets nothing."""
     kind = row["extra"].get("drug_type")
     if kind in PROTEIN_KINDS:
         return f'<div class="med-drawing protein" id="drawing" data-drawing="protein">{PROTEIN_MEDICINE}</div>'
     if row["extra"].get("has_smiles"):
-        return f'<div class="med-drawing" id="drawing" data-drawing="molecule" data-chembl="{esc(row["id"])}"></div>'
+        return (f'<div class="med-drawing" id="drawing" data-drawing="molecule" data-chembl="{esc(row["id"])}">'
+                f'{_drawing_figure(row)}</div>')
     return ""
 
 
@@ -749,7 +760,8 @@ def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", pap
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  structured=structured_data(row, canonical) if with_structured_data else "")
     return _shell(head, main, record.get("release", ""), fingerprint, paper_url,
-                  page_script(row) + disease_page._umami_only())
+                  page_script(row) + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")
+                  + disease_page._umami_only())
 
 
 def _host(link: str) -> str:
