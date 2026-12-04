@@ -36,6 +36,7 @@ RUN python -m moonlight.ot_fetch
 # disease page's server facts, built from the copy, the trials file and the
 # hand lists just downloaded. Nothing is asked over the network. Any failure
 # fails the build, so the live site stays as it is.
+COPY web/ web/
 COPY scripts/build_pages.py scripts/build_pages.py
 RUN python scripts/build_pages.py build --out moonlight/pages.sqlite
 
@@ -54,8 +55,6 @@ RUN python scripts/build_sitemap.py --pages moonlight/pages.sqlite --out moonlig
 COPY scripts/build_disease_index.py scripts/build_disease_index.py
 RUN python scripts/build_disease_index.py --pages moonlight/pages.sqlite --sitemap moonlight/sitemap \
         --out moonlight/disease_index/diseases.json
-
-COPY web/ web/
 
 # Run as an ordinary user, not root.
 RUN useradd --no-create-home --uid 10001 moonlight
