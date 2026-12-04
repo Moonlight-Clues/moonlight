@@ -50,7 +50,6 @@ noRegulatorCards, and the tab counts):
     approved_wider       the wider-group box, without its red cards
     approved_red         the red "look like mistakes" box
     approved_no_regulator  the no-regulator box
-    approved_tab         the Approved tab's number (main + narrower + wider)
     trials_tab           the In trials tab's number (the list, both boxes,
                          and the ClinicalTrials.gov-only box)
     clues_main           the New clues tab's number (ticket D2-I): the main
@@ -67,7 +66,6 @@ copy, the trials file and the hand lists, and the counts.
 """
 
 import argparse
-import contextlib
 import datetime
 import gzip
 import hashlib
@@ -124,7 +122,6 @@ create table page(
     approved_wider        integer not null,
     approved_red          integer not null,
     approved_no_regulator integer not null,
-    approved_tab          integer not null,
     trials_tab            integer not null,
     clues_main            integer not null,
     proteins_total        integer not null,
@@ -243,7 +240,7 @@ def counts_of(facts: dict) -> Dict[str, int]:
             "approved_narrower": len(narrower),
             "approved_wider": len(wider), "approved_red": len(red),
             "approved_no_regulator": len(boxed),
-            "approved_tab": len(main) + len(narrower) + len(wider), "trials_tab": trials}
+            "trials_tab": trials}
 
 
 def clues_main_of(answer: dict) -> int:
@@ -388,10 +385,10 @@ def write_rows(out: pathlib.Path, rows: Iterable[dict], record: Dict[str, str]) 
     levels = {LISTED: 0, UNLISTED: 0}
     for row in rows:
         levels[row["level"]] += 1
-        lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             row["id"], row["slug"], row["level"], row["name"], row["release"], row["corrections"],
             row["approved_rows"], row["approved_main"], row["approved_red_main"], row["approved_narrower"], row["approved_wider"], row["approved_red"],
-            row["approved_no_regulator"], row["approved_tab"], row["trials_tab"], row["clues_main"], row["proteins_total"],
+            row["approved_no_regulator"], row["trials_tab"], row["clues_main"], row["proteins_total"],
             json.dumps(row["facts"], ensure_ascii=False, separators=(",", ":")),
             json.dumps(row["proteins"], ensure_ascii=False, separators=(",", ":"))))
     record = {**record, "rows": str(sum(levels.values())), "listed": str(levels[LISTED]),
@@ -542,7 +539,7 @@ def compare(row: dict, page: dict) -> dict:
             "counts_same": all(row[k] == v for k, v in counts.items()),
             "approved_rows": row["approved_rows"], "approved_red_main": row["approved_red_main"],
             "approved_narrower": row["approved_narrower"],
-            "approved_main": row["approved_main"], "approved_tab": row["approved_tab"],
+            "approved_main": row["approved_main"],
             "approved_wider": row["approved_wider"], "approved_red": row["approved_red"],
             "approved_no_regulator": row["approved_no_regulator"], "trials_tab": row["trials_tab"],
             "cards": sum(len(row["facts"].get(k) or []) for k in (
@@ -573,15 +570,15 @@ def proof(copy_path: pathlib.Path, live: Callable[[dict], dict], disease_ids: Se
 def proof_table(result: Dict[str, dict]) -> str:
     yes = {True: "yes", False: "NO"}
     lines = ["| Disease | Same cards, order, words, warnings, corrections | Cards | API approved rows | Main | "
-             "Red (from approved) | No regulator | Narrower | Wider | Red (all) | Approved tab | In trials tab | "
+             "Red (from approved) | No regulator | Narrower | Wider | Red (all) | In trials tab | "
              "Corrections | Level |",
-             "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+             "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     for disease_id, d in result.items():
         same = yes[d["same"] and d["counts_same"]] + ("" if d["same"] else f" ({', '.join(d['differ'])})")
         lines.append(f"| {d['name']} ({disease_id}) | {same} | {d['cards']} | {d['approved_rows']} | "
                      f"{d['approved_main']} | {d['approved_red_main']} | {d['approved_no_regulator']} | "
                      f"{d['approved_narrower']} | {d['approved_wider']} | {d['approved_red']} | "
-                     f"{d['approved_tab']} | {d['trials_tab']} | {d['corrections']} | {d['level']} |")
+                     f"{d['trials_tab']} | {d['corrections']} | {d['level']} |")
     return "\n".join(lines)
 
 
@@ -592,7 +589,7 @@ _REAL_POST = fetch._post_json
 def live_open_targets(body: dict) -> dict:
     """One question to live Open Targets, through fetch's own door (its saved
     answers and its rules), for the proof only."""
-    refused, door = fetch._send, fetch._post_json
+    refused = fetch._send
     fetch._send = _REAL_SEND
     try:
         return _REAL_POST(body)

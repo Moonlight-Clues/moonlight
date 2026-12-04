@@ -58,7 +58,6 @@ X9_DIGITS_ONE = "1 disease starts with a number."
 X10 = "Jump to"
 X11 = "Top"
 X12 = "Other letters"
-X13 = "Browse diseases, A to Z"  # the home page's line (web/index.html)
 X14 = "Skip to the list"
 # Section 7, option 1 (DW3's recommendation, MAIN 7's option A). AWAITING KASHISH.
 X15 = "Diseases A to Z: approved medicines and trials"

@@ -31,6 +31,7 @@ from moonlight import engine
 from moonlight.engine import ApprovedMedicine, Tabs
 
 import test_withdrawal_line as hem_a_page
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILE = ROOT / "moonlight" / "withdrawals.json"
@@ -200,7 +201,7 @@ def sickle_without():
 
 def test_sickle_cell_saved_answers_give_the_saved_page():
     # The real hand-written lists, as when the page was saved.
-    saved = load(SICKLE_SAVED / "clues_MONDO_0011382.json")
+    saved = straight(load(SICKLE_SAVED / "clues_MONDO_0011382.json"))
     with patch.object(hem_a_page, "SAVED", SICKLE_SAVED):
         answer = hem_a_page.page_answer(
             SICKLE_CELL, approvals=load(ROOT / "moonlight" / "approvals.json"),

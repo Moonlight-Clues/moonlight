@@ -20,7 +20,6 @@ import argparse
 import json
 import pathlib
 import re
-import shutil
 import sqlite3
 import sys
 from typing import Dict, Iterable, List, Optional, Tuple

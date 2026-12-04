@@ -52,6 +52,7 @@ import test_fetch
 from source_3_17 import back_to_before as labels_back_to_before  # ticket 3.17 and 2.60: own-label links
 from source_2_53 import back_to_before  # ticket 2.53: Source record links
 from source_3_11 import back_to_before as trials_back_to_before  # ticket 3.11: In trials links
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "withdrawal_reports"
@@ -244,7 +245,7 @@ def hem_a():
 def before():
     """What main answered for haemophilia A before the ticket, from the same
     saved answers."""
-    return load(SAVED / f"clues_before_2.31_{HEM_A}.json")
+    return straight(load(SAVED / f"clues_before_2.31_{HEM_A}.json"))
 
 
 def card(answer, medicine_id, where="approved"):

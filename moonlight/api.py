@@ -1403,6 +1403,13 @@ def diseases_letter(letter: str):
     return _disease_answer(disease_index.letter_page(_index, key, **_index_extras()))
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    """Ticket CL6. The site has no icon file. Browsers ask anyway; they get
+    "no content" instead of a 404 error."""
+    return Response(status_code=204)
+
+
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots() -> str:
     """Ticket 3.50. Search engines may read everything except the API.

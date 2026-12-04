@@ -46,6 +46,7 @@ from moonlight.records import Disease, Medicine, MedicineForm, Path, Target
 
 import test_new_in_trials
 from source_3_11 import back_to_before as trials_back_to_before  # ticket 3.11: In trials links
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "opposite_way_box"
@@ -143,7 +144,7 @@ def adpkd():
 @pytest.fixture(scope="module")
 def before():
     """What main answered for ADPKD before the ticket, from the same saved answers."""
-    return load(SAVED / f"clues_before_2.28_{ADPKD}.json")
+    return straight(load(SAVED / f"clues_before_2.28_{ADPKD}.json"))
 
 
 def carries_the_line(clue):

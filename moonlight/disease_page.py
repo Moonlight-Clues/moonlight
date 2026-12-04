@@ -34,7 +34,6 @@ and fills New clues.
 Nothing here asks Open Targets, Gemini or anyone else.
 """
 
-import datetime
 import functools
 import html
 import json
@@ -114,9 +113,6 @@ ALSO_CALLED = "Also called: "
 DESCRIPTION_SOURCE = "Source: Open Targets"
 TAB_NAMES = {"approved": "Approved", "trials": "In trials", "clues": "New clues"}
 TABS_LABEL = "Kinds of medicine for this disease"
-CLUE_WORDS = ("Approved for another disease, with no recorded link to this one. Connections worth reading "
-              "about, never treatments.")
-LOADING = "Please wait, fetching data"
 PROBLEM = "Moonlight could not get the data."
 PROBLEM_TEXT = "Please try again in a moment. Nothing is wrong with what you typed."
 DID_YOU_MEAN = "Did you mean:"
@@ -334,13 +330,6 @@ HOW_GLYPH = ('<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
 # four-point star, gold with a navy edge (the gold of the dot after "Moonlight"). A picture only: no words.
 STAR = ('<svg class="star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 9.9 6.1 14.8 8 9.9 9.9 8 14.8 '
         '6.1 9.9 1.2 8 6.1 6.1z"></path></svg>')
-
-EU_REGISTER_COUNTRIES = frozenset((
-    "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland", "France",
-    "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Latvia", "Liechtenstein", "Lithuania",
-    "Luxembourg", "Malta", "Netherlands", "Norway", "Poland", "Portugal", "Romania", "Slovakia", "Slovenia",
-    "Spain", "Sweden"))
-
 
 def esc(text) -> str:
     return html.escape("" if text is None else str(text), quote=True)

@@ -38,7 +38,7 @@ def _pages(path, rows):
     lite = sqlite3.connect(path)
     lite.executescript(P4.SCHEMA)
     for disease_id, slug, level in rows:
-        lite.execute("insert into page values (?,?,?,?,'26.09',0,0,0,0,0,0,0,0,0,0,0,0,'{}','[]')",
+        lite.execute("insert into page values (?,?,?,?,'26.09',0,0,0,0,0,0,0,0,0,0,0,'{}','[]')",
                      (disease_id, slug, level, "name " + disease_id))
     lite.commit()
     lite.close()

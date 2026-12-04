@@ -15,6 +15,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine, fetch
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "old_withdrawn_flag"
@@ -74,4 +75,4 @@ def page_answer(disease_id, post_json=saved_post_json, wrong=None):
 
 def before(disease_id):
     """What main (af4e14d) sent before ticket 2.40, from the same saved answers."""
-    return json.loads((SAVED / f"clues_before_2.40_{disease_id}.json").read_text(encoding="utf-8"))
+    return straight(json.loads((SAVED / f"clues_before_2.40_{disease_id}.json").read_text(encoding="utf-8")))

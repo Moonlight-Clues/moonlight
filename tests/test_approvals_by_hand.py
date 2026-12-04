@@ -48,6 +48,7 @@ from source_2_53 import back_to_before  # ticket 2.53: Source record links
 from source_3_11 import back_to_before as trials_back_to_before  # ticket 3.11: In trials links
 from diagnostic_3_10 import back_to_before as tag_back_to_before  # ticket 3.10: the DIAGNOSTIC tag
 from source_3_17 import back_to_before as labels_back_to_before  # ticket 3.17: own-label links
+from saved_links import straight  # ticket CL6: saved answers keep the recorded link; see saved_links.py
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APPROVALS_FILE = ROOT / "moonlight" / "approvals.json"
@@ -222,7 +223,7 @@ def without_primidone():
 
 def before(disease_id):
     """What main answered for this page before the ticket, from the same saved answers."""
-    return load(SAVED / f"clues_before_2.26_{disease_id}.json")
+    return straight(load(SAVED / f"clues_before_2.26_{disease_id}.json"))
 
 
 def cards_naming(a_page, word):

@@ -209,10 +209,10 @@ def rows() -> List[Row]:
 
 _STYLE = """
 @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/space-grotesk-latin-wght-normal.woff2) format("woff2")}
-:root{--cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--gold:#E9B45B;--paper:#FFFFFF;--line:#D5E0E2;--muted:#566877}
+:root{--cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--teal-text:#2F7778;--gold:#E9B45B;--paper:#FFFFFF;--line:#D5E0E2;--muted:#566877}
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-a{color:var(--teal);text-underline-offset:3px}
+a{color:var(--teal-text);text-underline-offset:3px}
 a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .wrap{width:min(100% - 32px,1060px);margin-inline:auto}
 .site-header{background:var(--navy);padding:20px 0}
@@ -244,21 +244,9 @@ td.date{white-space:nowrap}
 }
 """
 
-# Ticket NV1 (DW5): the night view for this page's own sheet. Screen only; the
-# sun/moon script and button are the ones in web/index.html, read here so there
-# is one copy of each.
-_NIGHT = """
-:root{color-scheme:dark;--cream:#101F31;--navy:#E6DFD3;--teal:#4FAFAB;--paper:#1B2A45;--line:#33476A;--muted:#A7B3C1}
-a{color:#79C7C2}
-a:focus-visible,button:focus-visible{outline-color:#E9B45B}
-.site-header{background:#0D1626;border-bottom:1px solid var(--line)}
-.wordmark{color:#E6DFD3}
-.tagline{color:#B6C4CF}
-.safety{background:#1A2B40;border-bottom-color:#3E7F7C}
-.safety-inner{color:#E6DFD3}
-"""
 
-
+# The night rules, the sun/moon script and the button are web/index.html's own,
+# read here so there is one copy of each (ticket NV1, CL6).
 def _live(pattern: str) -> str:
     found = re.search(pattern, (pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html").read_text(encoding="utf-8"), re.S)
     if not found:
@@ -301,7 +289,7 @@ def page_html() -> str:
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1626">
 <title>Moonlight</title>
 <style>{_STYLE}{_live(r"(\.theme-btn\{display:none.*?@media print\{\.theme-btn\{display:none!important\}\})")}</style>
-<style id="night" media="screen and (prefers-color-scheme: dark)">{_NIGHT}</style>
+{_live(r"(<!-- night:start -->.*?<!-- night:end -->)")}
 {_live(r"(<script>\n\(function\(\)\{var d=document.*?</script>)")}
 </head>
 <body>

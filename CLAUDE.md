@@ -29,6 +29,25 @@ down to her.
 Shared record types live in moonlight/records.py: Disease, Target,
 MedicineForm, Medicine, Path.
 
+Where things really live today (the six steps above are the idea; this is the code):
+- engine.py holds most of Kashish's medicine rules (sorting into the tabs, the
+  hand lists, withdrawals, warnings). filter.py is only the small first sort.
+- Other modules in moonlight/: abbreviations.py (search abbreviations),
+  approval_years.py (first-approved year), cache.py (saved answers: memory,
+  disk, Firestore), correction_ids.py (ids for the hand lists), ctgov.py (reads
+  one saved trial), disease_index.py (/diseases), disease_page.py
+  (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
+  search keeps), corrections_page.py (/corrections), match.py (matches a
+  trial's medicine name), ot_copy.py and ot_fetch.py (Moonlight's own Open
+  Targets copy and fetching it), protein.py (UniProt's sentence), reports.py
+  (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
+  register file and fetching it), version.py (which build is live).
+- Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
+  disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
+  (the Open Targets copy).
+- Three pages are drawn on the server (disease pages, the disease index,
+  /corrections); the home page is the one static page, web/index.html.
+
 ## Kashish's rules for medicines
 - A medicine and its tablet (salt) forms are one item, with all forms
   shown inside it. The item takes the strongest stage of its forms.
@@ -47,8 +66,9 @@ MedicineForm, Medicine, Path.
 - Being studied: approved, and in trials for the disease. Separate box
   labelled "Already being studied for this disease", with the trial
   phase and source. Never say or hint it is more likely to work.
-- Already approved for the disease: shown in its own tab, Approved, in
-  A to Z order. Never ranked, never explained as a clue. It is not a clue.
+- Already approved for the disease: shown in its own tab, Approved.
+  Newest approval first, with A to Z as a choice (ticket 3.22).
+  Never ranked, never explained as a clue. It is not a clue.
 - A medicine approved for a disease the database lists under this one,
   or for a wider group, is shown in the Approved tab with a label, in
   its own folded box: one box for narrower diseases, one for the wider
@@ -69,6 +89,10 @@ Changing safety text or the grounding rule needs Kashish's explicit approval.
 
 ## Data and network
 - Open Targets Platform GraphQL: https://api.platform.opentargets.org/api/v4/graphql
+  Open Targets data also reaches Moonlight as release files from
+  ftp.ebi.ac.uk (parquet), built into Moonlight's own copy (ot_copy.py).
+  Pages show the copy; live Open Targets is asked only when the copy is
+  missing the disease.
 - Gemini API at generativelanguage.googleapis.com, called over REST with the
   requests library. Do not add a Gemini SDK.
   - In agent sessions the environment adds the key to each request. Send no
@@ -80,8 +104,14 @@ Changing safety text or the grounding rule needs Kashish's explicit approval.
     to a file.
   - Check the model name against the API's model list. Never assume it.
 - Moonlight's code reads facts from two machine sources and no more:
-  Open Targets and the trials register (approved, not built yet).
+  Open Targets and the trials register (built and live: trials.sqlite, made
+  from Open Targets' clinical reports and ClinicalTrials.gov,
+  clinicaltrials.gov/api/v2, then published and fetched by trials_fetch.py).
   Gemini only explains. It is not a source of facts. Do not use any other.
+- Other hosts are for storing or counting, never for facts:
+  storage.googleapis.com (the published trials and Open Targets files),
+  Firestore (saved answers and visitors' reports) and cloud.umami.is (visit
+  counts; see DECISIONS.md, 4 Dec, for what it receives).
   Open Targets also sends UniProt's sentence on what a protein does.
   Moonlight shows it as sent, cleaned, never rewritten.
 - Official labels are read by hand, never by code, and only for
@@ -97,7 +127,8 @@ Changing safety text or the grounding rule needs Kashish's explicit approval.
   write the code.
 - Tests use saved JSON responses in fixtures/ and must never touch the
   network. Each module makes its HTTP calls through one small function, and
-  tests replace that function using unittest.mock.patch.
+  tests replace that function using unittest.mock.patch. (cache.py reaches
+  Firestore through reports._get_client(); tests replace that instead.)
 - Never edit, skip or delete a test to make it pass. If a test looks wrong,
   stop and say so. One exception: a test change that only follows a
   decision Kashish has approved. Claude clears it and reports it.
@@ -106,6 +137,8 @@ Changing safety text or the grounding rule needs Kashish's explicit approval.
   for the API, one static HTML page. Open Targets
   queries are plain POST requests with a JSON body holding "query" and
   "variables". Keep dependencies few and list them in requirements.txt.
+  The build scripts also import duckdb and pyarrow, which requirements.txt
+  does not list; only the build workflows install them.
 
 ## End every session with a report
 1. What changed (files).

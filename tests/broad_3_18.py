@@ -22,10 +22,11 @@ import json
 import pathlib
 
 from moonlight.engine import parent_label
+from saved_links import straight
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REMOVED = json.loads(
-    (ROOT / "fixtures" / "broad_groups" / "removed_3_18.json").read_text(encoding="utf-8"))
+REMOVED = straight(json.loads(  # ticket CL6: the recording keeps its link; see saved_links.py
+    (ROOT / "fixtures" / "broad_groups" / "removed_3_18.json").read_text(encoding="utf-8")))
 LISTED = {entry["name"] for entry in json.loads(
     (ROOT / "moonlight" / "broad_groups.json").read_text(encoding="utf-8"))}
 
