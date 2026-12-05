@@ -22,7 +22,7 @@ No words change. The medicine pages are still behind `MEDICINE_PAGES_ENABLED` (o
 
 ### Left edges, in px (header's text column / content / footer's text column)
 
-Measured in Chromium on the pages MED3's test site draws (switch on). "Before" is main 81aefbd.
+Measured in Chromium on the pages MED3's test site draws (switch on). "Before" is main 8a804bd.
 
 | page | width | rail | before: header / content / footer | after: header / content / footer |
 |---|---|---|---|---|
@@ -50,9 +50,9 @@ the rail. Their right edges are equal too: at 1280 the column ends at 1148, whic
 
 ## Per-page diffs (item 12)
 
-`tests/ds1/page_diffs.py` compares every saved page drawn by main (81aefbd, after DR3) with the same page drawn by
+`tests/ds1/page_diffs.py` compares every saved page drawn by main (8a804bd, after DR3, DR4, EMP1, TR3 and FLAKE1) with the same page drawn by
 DS1. It sorts every changed line into one of the kinds below, and it checks that every page's visible words stay
-exactly the same. Any line that fits no kind fails the check. Result: **0 lines outside these kinds on all 6,297
+exactly the same. Any line that fits no kind fails the check. Result: **0 lines outside these kinds on all 5,379
 pages, and no visible words changed.**
 
 | kind | what it is |
@@ -64,17 +64,17 @@ pages, and no visible words changed.**
 | opening-tab | only on a medicine page's own address (no `?tab=`) when Approved is 0: which tab is marked `on` and which panel is `hidden` |
 
 Switch off (what is live today): the 72 saved disease addresses, the home page and /corrections. 74 pages: `css safety-landmark`.
-Switch on (MED3's test site): 6,223 pages. 2,884 `css drawing-phone-size drawing-script safety-landmark`;
-1,706 `css safety-landmark`; 1,115 `css drawing-phone-size drawing-script opening-tab safety-landmark`;
-518 `css opening-tab safety-landmark`. One row per page is in `page_diffs_switch_off.csv` and `page_diffs_switch_on.csv`.
+Switch on (MED3's test site): 5,305 pages. 2,440 `css drawing-phone-size drawing-script safety-landmark`;
+1,538 `css safety-landmark`; 893 `css drawing-phone-size drawing-script opening-tab safety-landmark`;
+434 `css opening-tab safety-landmark`. One row per page is in `page_diffs_switch_off.csv` and `page_diffs_switch_on.csv`.
 
 Three full diffs, as examples: `diff_disease_asthma.txt` (a saved disease page), `diff_medicine_acetazolamide.txt` and
-`diff_medicine_abrocitinib_opens_in_trials.txt` (Approved 0, so it opens on In trials).
+`diff_medicine_acetaminophen_opens_in_trials.txt` (Approved 0, so it opens on In trials).
 
 `tests/med3/disease_pages_before.json` is re-recorded: all 72 addresses change, by `css safety-landmark` only.
 
 ## Screenshots
 
 `ds1_*.png`: main on the left, DS1 on the right, at device scale 2. Acetazolamide at 360, 390, 768 and 1280, day and
-night; abrocitinib (opens on In trials); adalimumab (the plain Protein medicine badge); sildenafil on a phone (140 px:
+night; acetaminophen (Approved 0: opens on In trials); adalimumab (the plain Protein medicine badge); sildenafil on a phone (140 px:
 its bonds would be 8.8 px at 112) and its night large view.

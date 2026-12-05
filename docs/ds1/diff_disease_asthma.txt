@@ -1,26 +1,25 @@
---- off_before/disease__asthma.html	2026-12-05 05:21:02.330935479 +0000
-+++ off_after/disease__asthma.html	2026-12-05 05:57:07.440799825 +0000
-@@ -21,6 +21,8 @@
-   /* Ticket G3. Darker teal for TEXT only (Shreshth, 3 Dec 2026). --teal stays for arrows, borders, backgrounds, the Send button and the navy guide band. */
-   --teal-text:#2F7778;
-   --paper:#FFFFFF;--mist:#E7F1EF;--slate:#EAEFF2;--line:#D5E0E2;
-+  /* Ticket DS1. The warning colour, one name for every page: the red warning lines and the boxed-warning bar. */
-+  --warn:#D40000;
+--- off_before/disease__asthma.html	2026-12-05 07:06:48.692740831 +0000
++++ off_after/disease__asthma.html	2026-12-05 07:09:15.885012610 +0000
+@@ -24,6 +24,9 @@
    --muted:#566877;--neutral:#53606C;--neutral-bg:#EFF1F3;
    --radius:14px;--space:16px;
  }
-@@ -39,7 +41,9 @@
++/* Ticket DS1. The warning colour, one name for every page (the red warning lines and the boxed-warning bar). Its own
++   block: the red stays outside the page's palette, on purpose (test_approval_proof). */
++:root{--warn:#D40000}
+ *{box-sizing:border-box}
+ html{scroll-behavior:smooth}
+ body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+@@ -39,6 +42,8 @@
  .wordmark{font-size:clamp(27px,5.5vw,35px);line-height:1.12;font-weight:700;color:#F5F0E8}
  .brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}
  .tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
--.safety{position:sticky;top:0;z-index:10;background:#203448;color:white;border-bottom:1px solid #5F9E9B}
-+/* Ticket DS1: the safety line sits in a landmark (<aside>). The band is what sticks now, so the line still stays on top. */
++/* Ticket DS1: the safety line sits in a landmark (<aside>). The aside sticks (its child alone could not, inside it). */
 +.safety-band{position:sticky;top:0;z-index:10}
-+.safety{background:#203448;color:white;border-bottom:1px solid #5F9E9B}
+ .safety{position:sticky;top:0;z-index:10;background:#203448;color:white;border-bottom:1px solid #5F9E9B}
  .safety-inner{display:flex;align-items:flex-start;gap:10px;padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
  .safety svg{flex:none;margin-top:1px}
- @media(max-width:374px){.safety svg{display:none}}
-@@ -71,11 +75,11 @@
+@@ -71,11 +76,11 @@
  
  /* search */
  .search-area{max-width:760px;margin-inline:auto;scroll-margin-top:96px}
@@ -35,7 +34,7 @@
  .btn:hover{background:#2C7977}
  .match-list{margin:8px 0 0;padding:5px;list-style:none;border:1px solid var(--line);background:var(--paper);border-radius:12px;max-width:720px}
  .match-list li+li{border-top:1px solid var(--line)}
-@@ -90,6 +94,9 @@
+@@ -90,6 +95,9 @@
  .chip:hover,.chip:focus-visible{background:var(--mist);border-color:var(--teal)}
  /* Ticket G15. Tap height 44 px on a phone. The text keeps its size; only the room around it grows. */
  .chip.filter{min-height:44px}
@@ -45,7 +44,7 @@
  a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center;min-height:44px}
  .print-line .ghost-btn{display:inline-flex;align-items:center;min-height:44px}
  .browse-line{margin:14px 0 0;font-size:14px}.browse-line a{display:inline-flex;align-items:center;min-height:44px}
-@@ -117,7 +124,7 @@
+@@ -117,7 +125,7 @@
  .proof-note:not([hidden]) ~ .proof-note:not([hidden]){margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
  .proof-note:not([hidden]):has(~ .proof-note:not([hidden])){border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
  /* Bright red on purpose: it is outside the page's palette so it cannot be missed. The sign and the words carry the warning too. */
@@ -54,7 +53,7 @@
  .wrong-warning[hidden]{display:none}
  .wrong-warning svg{flex:none;margin-top:1px}
  .wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
-@@ -379,6 +386,11 @@
+@@ -379,6 +387,11 @@
  
  .site-footer{border-top:1px solid var(--line);padding:24px 0 36px}
  .site-footer .wrap{max-width:760px}
@@ -66,7 +65,7 @@
  .footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
  .contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
  .footer-note{margin-top:12px;color:var(--muted);font-size:11px}
-@@ -556,7 +568,7 @@
+@@ -556,7 +569,7 @@
  /* 2.6 An empty In trials tab looks like an empty Approved tab: the same box, the same type. */
  #studied-note:not(:empty){border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:17px;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.035em;color:var(--navy)}
  @media(min-width:1100px){
@@ -75,7 +74,7 @@
    .toc-rail{position:absolute;top:0;bottom:0;left:-256px;width:200px}
    .toc{display:block;position:sticky;top:64px;padding-top:58px}
  }
-@@ -569,6 +581,9 @@
+@@ -569,6 +582,9 @@
    --cream:#101F31;--navy:#E6DFD3;--paper:#1B2A45;--teal:#4FAFAB;--teal-text:#79C7C2;--gold:#E9B45B;
    --mist:#1D3443;--slate:#202E44;--line:#33476A;--muted:#A7B3C1;--neutral:#B3BDC8;--neutral-bg:#222F42;
    --night-band:#0D1626;--night-fill:#2C7273;--night-fill-text:#F3EDE3;--night-inset:#17253D;
@@ -85,7 +84,7 @@
  }
  .site-header{background:var(--night-band);color:#E6DFD3;border-bottom:1px solid var(--line)}
  .wordmark,a.wordmark{color:#E6DFD3}
-@@ -604,7 +619,7 @@
+@@ -604,7 +620,7 @@
  .report-panel textarea{background:#101B2E;color:var(--navy);border-color:var(--line)}
  .doctor-line{border-color:#3D3A33;border-left-color:var(--gold)}
  .ending{background:var(--night-inset);border-color:var(--line)}
@@ -94,7 +93,7 @@
  .proof-note{background:#222D3D;border-color:var(--line);color:#C9D0D8}
  .wider-box{background:var(--night-inset);border-style:dashed;border-color:#41557A}
  .wider-box[open]{border-style:solid}
-@@ -641,7 +656,7 @@
+@@ -641,7 +657,7 @@
    <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
  </div></header>
  
