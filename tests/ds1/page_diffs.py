@@ -17,7 +17,7 @@ import sys
 KINDS = (
     ("css", lambda line: True),  # decided by where the line is (inside <style>), see below
     ("safety-landmark", lambda line: '<aside class="safety-band"><div class="safety" data-slot="safety-line"' in line
-     or '<div class="safety" data-slot="safety-line"' in line),
+     or '<div class="safety" ' in line),
     ("drawing-phone-size", lambda line: '<figure class="mol"' in line),
     ("drawing-script", lambda line: line.lstrip().startswith('<script>(function(){') and "figure.mol" in line),
     ("opening-tab", lambda line: 'class="tab' in line or 'id="panel-' in line),
