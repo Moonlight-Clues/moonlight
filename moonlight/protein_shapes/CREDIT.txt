@@ -1,0 +1,14 @@
+Protein shape data: AlphaFold Protein Structure Database (AlphaFold DB), EMBL-EBI and Google DeepMind.
+
+Files: P13569.csv.gz (CFTR), P04150.csv.gz (NR3C1), P62942.csv.gz (FKBP1A).
+Each file holds one alpha-carbon point per residue (residue, x, y, z in angstroms, pLDDT confidence), taken from the AlphaFold DB canonical model AF-{accession}-F1 (version 6), fetched 5 December 2026. Other atoms were removed; nothing else was changed.
+
+Licence: Data is available for academic and commercial use, under a CC-BY-4.0 licence.
+https://creativecommons.org/licenses/by/4.0/
+
+AlphaFold Data provided by Google DeepMind: AlphaFold Data Copyright (2022) DeepMind Technologies Limited.
+
+Please cite:
+Jumper, J et al. Highly accurate protein structure prediction with AlphaFold. Nature (2021).
+Fleming J. et al. AlphaFold Protein Structure Database and 3D-Beacons: New Data and Capabilities. Journal of Molecular Biology, (2025).
+(Earlier AlphaFold DB paper: Varadi, M et al. AlphaFold Protein Structure Database. Nucleic Acids Research.)
