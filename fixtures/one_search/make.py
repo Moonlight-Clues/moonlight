@@ -17,6 +17,13 @@ da8_first_rows.csv    For each DA8 name: the ids DA8 accepts as the right page
                       right = Y when that row is an accepted page. why_wrong is
                       written by hand and kept when the script is run again.
 da8_right_count.txt   How many of the 100 are right.
+da16_names.csv        DA16's 40 names and their type (30 medicines, 10 proteins), as
+                      MP relayed them from DA16_report.md on 5 Dec. Written by hand.
+da16_first_rows.csv   For each DA16 name: the first row /search gives. For a medicine,
+                      right = Y when that row is a medicine page found by its whole
+                      name (its own name or one of its forms' names). Proteins have no
+                      pages yet: their first row is recorded, right is left empty.
+da16_right_count.txt  How many of the 30 medicines are right.
 """
 
 import csv
@@ -33,6 +40,8 @@ from moonlight.disease_index import fold  # noqa: E402
 
 DA8 = ROOT / "fixtures" / "search_da8.csv"
 FIRST = HERE / "da8_first_rows.csv"
+DA16 = HERE / "da16_names.csv"
+FIRST16 = HERE / "da16_first_rows.csv"
 COLUMNS = ["term", "accepted_ids", "first_kind", "first_id", "first_name", "right", "why_wrong"]
 
 
@@ -100,7 +109,8 @@ def names_from(cut):
 
 def main():
     rows = list(csv.DictReader(DA8.open(encoding="utf-8")))
-    terms = [row["term"] for row in rows]
+    da16 = list(csv.DictReader(DA16.open(encoding="utf-8")))
+    terms = [row["term"] for row in rows] + [row["term"] for row in da16]
     names, id_of_slug = full_names()
     cut = cut_of(names, terms)
     small = names_from(cut)
@@ -126,6 +136,28 @@ def main():
                             "why_wrong": "" if ok else why.get(row["term"], "")})
     (HERE / "da8_right_count.txt").write_text(f"{right}\n", encoding="utf-8")
     print(f"{len(cut['entries'])} pages in the cut; {right} of {len(rows)} DA8 names right")
+    why = {}
+    if FIRST16.is_file():
+        why = {row["term"]: row["why_wrong"] for row in csv.DictReader(FIRST16.open(encoding="utf-8"))}
+    right = 0
+    with FIRST16.open("w", encoding="utf-8", newline="") as out:
+        sheet = csv.DictWriter(out, ["term", "type", "first_kind", "first_id", "first_name", "right", "why_wrong"],
+                               lineterminator="\n")
+        sheet.writeheader()
+        for row in da16:
+            found = names.search(row["term"])
+            first = found.first
+            mark = ""
+            if row["type"] == "medicine":
+                ok = bool(found.exact) and first.entry.kind == "medicine"
+                right += ok
+                mark = "Y" if ok else "N"
+            sheet.writerow({"term": row["term"], "type": row["type"], "first_kind": first.entry.kind if first else "",
+                            "first_id": first.entry.id if first else "",
+                            "first_name": first.entry.name if first else "", "right": mark,
+                            "why_wrong": "" if mark == "Y" else why.get(row["term"], "")})
+    (HERE / "da16_right_count.txt").write_text(f"{right}\n", encoding="utf-8")
+    print(f"{right} of {sum(1 for row in da16 if row['type'] == 'medicine')} DA16 medicines right")
 
 
 if __name__ == "__main__":

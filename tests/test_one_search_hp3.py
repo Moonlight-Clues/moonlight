@@ -421,3 +421,39 @@ def test_da8_first_row(row, saved_names):
 def test_da8_count_of_right_first_rows():
     right = sum(1 for row in DA8_ROWS if row["right"] == "Y")
     assert right == int((SAVED / "da8_right_count.txt").read_text().strip())
+
+
+# ------------------------------------- DA16's 40 names, on the same saved cut
+
+DA16_ROWS = list(csv.DictReader((SAVED / "da16_first_rows.csv").open(encoding="utf-8"))) \
+    if (SAVED / "da16_first_rows.csv").is_file() else []
+
+
+def test_da16_has_30_medicines_and_10_proteins():
+    assert [(row["term"], row["type"]) for row in DA16_ROWS] == [
+        (row["term"], row["type"]) for row in csv.DictReader((SAVED / "da16_names.csv").open(encoding="utf-8"))]
+    assert [row["type"] for row in DA16_ROWS].count("medicine") == 30
+    assert [row["type"] for row in DA16_ROWS].count("protein") == 10
+
+
+@pytest.mark.parametrize("row", DA16_ROWS, ids=[row["term"] for row in DA16_ROWS])
+def test_da16_first_row(row, saved_names):
+    """The first row /search gives for each DA16 name is the row saved for it. A medicine is
+    right when that row is a medicine page found by its whole name. Proteins have no pages yet:
+    what opens first is recorded and nothing is counted."""
+    found = saved_names.search(row["term"])
+    first = found.first
+    assert (first.entry.id if first else "") == row["first_id"]
+    assert (first.entry.name if first else "") == row["first_name"]
+    assert (first.entry.kind if first else "") == row["first_kind"]
+    if row["type"] == "medicine":
+        assert row["right"] == ("Y" if found.exact and first.entry.kind == "medicine" else "N")
+        if row["right"] == "N":
+            assert row["why_wrong"].strip(), "a name still wrong must say why"
+    else:
+        assert row["right"] == "" and (first is None or first.entry.kind != "protein")
+
+
+def test_da16_count_of_right_medicines():
+    right = sum(1 for row in DA16_ROWS if row["right"] == "Y")
+    assert right == int((SAVED / "da16_right_count.txt").read_text().strip()) == 27
