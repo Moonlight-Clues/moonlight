@@ -114,6 +114,15 @@ def _pairs():
     return {salt: row["parent"] for salt, row in json.loads(LIST_FILE.read_text("utf-8")).items()}
 
 
+def _top(card, pairs):
+    """FOLD1: follow the hand list to the top, with a loop guard."""
+    seen = {card}
+    while pairs.get(card) and pairs[card] not in seen:
+        card = pairs[card]
+        seen.add(card)
+    return card
+
+
 def _flat(page):
     return [card for name in LISTS for card in page[name]]
 
@@ -153,6 +162,17 @@ OPEN_FINDING = {
 assert OPEN_FINDING <= set(PINS)
 
 
+# FOLD1 (MAIN 8: "hidden by a rule you can name"). On the saved Cushing syndrome
+# page (fixtures/old_withdrawn_flag, page 6 of that fixture) PREDNISOLONE ACETATE
+# and PREDNISOLONE PHOSPHORIC ACID were new clues. Both fold to PREDNISOLONE,
+# whose own row on that saved list has the stage UNKNOWN, so the joined family is
+# left out by the existing unclear-link rule, as VUTRISIRAN SODIUM above. The
+# full build from the 26.09 copy has neither salt on that page, before or after.
+HIDDEN_BY_A_NAMED_RULE = {
+    ("fixture:pages@tests/test_old_withdrawn_flag.py", 6): {"CHEMBL131"},  # unclear link
+}
+
+
 @pytest.mark.parametrize("nodeid", [
     pytest.param(node, marks=pytest.mark.xfail(strict=True, reason=FINDING)) if node in OPEN_FINDING
     else node for node in PINS])
@@ -170,14 +190,17 @@ def test_the_list_on_is_one_merge_per_pair_found_and_nothing_more(nodeid, record
             old = old_pages[index]
             compared += 1
             old_cards, new_cards = set(_flat(old)), set(_flat(new))
-            found = sum(1 for salt, parent in pairs.items()
-                        if salt in old_cards and parent in old_cards)
+            # FOLD1 (MAIN 8): a salt folds to the top of its chain, and its card is
+            # its top's card, named after the top when the top had no card before
+            tops = {card: _top(card, pairs) for card in old_cards}
+            found = sum(1 for card in old_cards if tops[card] != card)
             found_in_all += found
             where = (key, index, found)
+            expected = set(tops.values()) - HIDDEN_BY_A_NAMED_RULE.get((key, index), set())
             # the count of distinct medicines on the page
-            assert len(old_cards) - len(new_cards) == found, where
-            # nothing added or lost: every salt is its parent's card, the rest are as they were
-            assert new_cards == {pairs.get(card, card) for card in old_cards}, where
+            assert len(old_cards) - len(new_cards) == len(old_cards) - len(expected), where
+            # nothing added or lost: every salt is its top's card, the rest are as they were
+            assert new_cards == expected, where
             assert not set(pairs) & new_cards, where
             for name in LISTS:
                 # every card that is in no pair: same list, same order

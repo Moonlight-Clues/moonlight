@@ -5,6 +5,11 @@ Run once, in a checkout of that commit with this folder copied in:
 
     python -m pytest tests/med3/make_before.py -q -p no:cacheprovider
 
+SR1 redrew it on main (all 72 addresses: its 6 search script lines). FOLD1 (MAIN 8, 4 Dec)
+re-recorded it after merging that main: 44 of the 72 addresses (11 of the 18 pages) change
+again, every changed card a fold listed in docs/FOLD1_changes.md, and each address is
+SR1's drawing plus those folds.
+
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
 to one value on both sides (it changes with every commit).

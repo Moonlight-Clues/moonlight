@@ -36,7 +36,7 @@ from (the build stops if pages.sqlite names another copy or other hand lists):
 
     forms       the medicine and its salt forms, folded exactly as the engine
                 folds them (fetch._parent_of): Open Targets' parent, else
-                salt_parents.json, else itself. One level, as the engine.
+                salt_parents.json, repeated to the top (FOLD1), as the engine.
                 Mirror-image medicines have no parent link, so stay apart.
     type        None. The 26.09 copy holds no medicine type (its drug table
                 is id, name, max_stage, parent_id, children). Not guessed.
@@ -266,14 +266,23 @@ def families_from_copy(copy: ot_copy.Copy) -> Dict[str, dict]:
                                          "where lower(trim(warning_type)) = ?", (WITHDRAWN,))}
     members: Dict[str, List[str]] = {}
     parent_name: Dict[str, str] = {}
-    for drug_id, (_, _, parent) in drugs.items():
-        if parent and parent in drugs:  # parentMolecule is sent only when the copy holds it
-            root = parent
-        elif drug_id in salts:
-            root = salts[drug_id]["parent"]
-            parent_name[root] = salts[drug_id]["parent_name"]
-        else:
-            root = drug_id
+    for drug_id in drugs:
+        # FOLD1: to the top. Each step: Open Targets' parent (sent only when the
+        # copy holds it), else salt_parents.json; a parent already met stops it.
+        root, seen = drug_id, {drug_id}
+        while True:
+            parent = drugs[root][2] if root in drugs else None
+            if parent and parent in drugs:
+                step = parent
+            elif root in salts:
+                step = salts[root]["parent"]
+                parent_name.setdefault(step, salts[root]["parent_name"])
+            else:
+                break
+            if step in seen:
+                break
+            seen.add(step)
+            root = step
         members.setdefault(root, [])
         if drug_id != root:
             members[root].append(drug_id)
@@ -385,6 +394,29 @@ def clues_by_medicine(clue_links: Optional[Dict[str, list]], pages: Dict[str, Tu
     return found
 
 
+def _id_order(chembl_id: str):
+    """CHEMBL9 before CHEMBL12: by the number, as ids are read."""
+    digits = "".join(ch for ch in chembl_id if ch.isdigit())
+    return (int(digits) if digits else 0, chembl_id)
+
+
+def boxed_label_of(medicine_id: str, form_ids: Sequence[str], boxed_checks: Dict[str, dict]) -> Optional[str]:
+    """MAIN 8 (FOLD1). The setid of the checked label behind a medicine's boxed-warning line.
+
+    The line follows the folded forms: it shows if any form's check is "yes". The link is the
+    medicine's own label when its own check is "yes", else the first "yes" form by id. None: no
+    form has a "yes"."""
+    def yes(form_id):
+        check = boxed_checks.get(form_id) or {}
+        return check.get("setid") if check.get("result") == "yes" else None
+    if yes(medicine_id):
+        return yes(medicine_id)
+    for form_id in sorted(set(form_ids) - {medicine_id}, key=_id_order):
+        if yes(form_id):
+            return yes(form_id)
+    return None
+
+
 def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
              discontinued: Sequence[dict], problems: Optional[List[str]] = None, *,
              facts: Optional[Dict[str, dict]] = None, addresses: Optional[Dict[str, str]] = None,
@@ -400,7 +432,7 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
     approval_years.load(). corrections is corrections.json.
     Ticket MP2c. boxed_checks is boxed_warning_checks.json's "medicines". When given, the boxed-warning
     link is the DailyMed label that was checked, and only for a "yes"; "no" and a medicine the file
-    does not list get none. When None, the facts file's own link is used, as before."""
+    does not list get none. FOLD1 (MAIN 8): the checks of all its folded forms count (boxed_label_of). When None, the facts file's own link is used, as before."""
     problems = problems if problems is not None else []
     facts = facts or {}
     years = years or {}
@@ -459,8 +491,8 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
         main, _wide_cards = medicine_page.split_approved(diseases, wide_here)
         sources = fact.get("boxed_warning_sources") or []
         if boxed_checks is not None:
-            check = boxed_checks.get(medicine_id) or {}
-            sources = [LABEL_LINK + check["setid"]] if check.get("result") == "yes" and check.get("setid") else []
+            setid = boxed_label_of(medicine_id, form_ids, boxed_checks)  # FOLD1: every folded form
+            sources = [LABEL_LINK + setid] if setid else []
         names_of = {}
         for protein in (family["proteins"] if family else []):
             full = copy.one("select name from target where id = ?", (protein["id"],))
