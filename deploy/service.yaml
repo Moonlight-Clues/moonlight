@@ -11,7 +11,13 @@
 # One edit from the paste: the creator's personal email is replaced by a note.
 #
 # Not set on the live service, so the code uses its own default:
-#   FIRESTORE_DB (default database "default"), MOONLIGHT_FIRESTORE_CACHE (on).
+#   FIRESTORE_DB (default database "default"), MOONLIGHT_FIRESTORE_CACHE (on),
+#   PREVIEW_MODE (off; only the preview service sets it, to 1. See docs/ROLLBACK.md, section 4).
+#
+# Env names the code reads (names only, no values). Set on the live service below:
+#   CANONICAL_HOST, PROXIES_IN_FRONT, DISEASE_ADDRESS_REDIRECTS, SITEMAP_ENABLED,
+#   STRUCTURED_DATA_ENABLED, GEMINI_API_KEY (a Secret Manager reference).
+# Not set live: PREVIEW_MODE, FIRESTORE_DB, MOONLIGHT_FIRESTORE_CACHE.
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:

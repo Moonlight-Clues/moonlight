@@ -208,6 +208,8 @@ def _firestore_save(kind: str, version: str, key_text: str, saved_at: float, val
     """Put one entry in Firestore. Never raises."""
     if not _firestore_wanted(kind):
         return
+    if os.environ.get("PREVIEW_MODE", "").strip().lower() in ("1", "true", "on", "yes"):
+        return  # Ticket PRV1b: a preview revision writes nothing to Firestore (memory and disk still keep it)
     packed = base64.b64encode(gzip.compress(json.dumps(value).encode("utf-8"))).decode("ascii")
     if len(packed) > FIRESTORE_VALUE_LIMIT:
         return  # too big for a Firestore document: memory and disk still keep it

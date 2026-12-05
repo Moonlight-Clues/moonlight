@@ -88,3 +88,30 @@ then builds and deploys. Check with section 1.
   Revert to a commit outside that range, or use Path A.
 - Switches, Firestore and bucket files, as in Path A.
 - Speed. Use Path A first, then Path B while the trigger is paused.
+
+## 4. Preview
+
+`PREVIEW_MODE` makes a copy of the site that cannot be found, counted or
+written to. Off (not set, or anything but `1`, `true`, `on`, `yes`), the site is
+byte for byte the live site.
+
+**On, these change and nothing else does:**
+
+- Every answer carries `X-Robots-Tag: noindex, nofollow`, and `/robots.txt`
+  disallows everything and names no sitemap (PRV1).
+- The Umami script is left out of every page, so no visit is counted (PRV1).
+- The footer's build line ends with " · preview" (PRV1).
+- `/api/report` answers `{"ok": true}` but saves no report, and no saved
+  answer is written to Firestore. Memory and disk still keep answers (PRV1b).
+
+**How the preview service runs.** It is a separate Cloud Run service made from
+the same image, with `PREVIEW_MODE=1` set and `CANONICAL_HOST` left out, so it
+answers on its own run.app address instead of redirecting to the live domain.
+Give it no live domain and no Secret Manager access beyond `GEMINI_API_KEY`.
+The live service never has `PREVIEW_MODE` set.
+
+**Switch it off.** Edit the preview revision in the Cloud Run console and
+delete `PREVIEW_MODE` (or set it to `0`), then deploy. Check with section 1: a
+page no longer has the " · preview" word in its footer. Never set it on the
+live service; if it was set there by mistake, remove it the same way, or use
+Path A.
