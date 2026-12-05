@@ -10,8 +10,7 @@ Several new pages arrive switched off, each behind its own switch, until Kashish
 Where that is so, the line says "switched off".
 
 > **PLACEHOLDERS, NOT FINAL. Remove this block before the release is tagged.**
-> - **PR 297 (DS1b):** TO BE FILLED IN by MAIN 8. Say what it changed, then move the line into its section.
-> - **AF1:** TO BE FILLED IN by MAIN 8. Say what it changed, then move the line into its section.
+> - **AF1:** TO BE FILLED IN by MAIN 8. AF1 has no pull request and nothing on main yet, so its change is not written here.
 
 ## Medicines
 
@@ -25,6 +24,12 @@ Where that is so, the line says "switched off".
   forms read as one item.
 - **Molecule drawings.** Drawings now appear on the medicine page. In the large view the
   molecule draws itself, and you can tap an atom.
+- **Easier to tap and read.** Small links such as a medicine's name or first-approved year
+  have bigger tap areas. On a very narrow phone the two top buttons get their own row so they
+  no longer sit on top of the page's trail of links. The keyboard focus ring and the edges of
+  buttons use a darker colour the site already had, so they show up better. "Show more" is
+  settled before the page first appears, so the page stops jumping. The little triangle on
+  folded boxes is one small drawing that turns when the box opens. No words changed.
 - **Cleaner cards.** There is a Medicines link, a tighter boxed-warning box and a trial
   phase line under the medicine's name.
 - **Pages that would show nothing.** A medicine page with nothing to show now says so, or
