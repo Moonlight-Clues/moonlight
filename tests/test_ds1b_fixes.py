@@ -30,3 +30,4 @@ def test_3_the_doctor_line_has_10_px_sides_at_390_and_below_and_keeps_its_size()
 def test_4_the_folded_box_triangle_is_drawn_16_px_in_every_browser():
     assert re.search(r"\.wider-box summary::before\{[^}]*width:16px;height:16px", PAGE)
     assert ".wider-box summary::-webkit-details-marker{display:none}" in PAGE
+    assert "conic-gradient" in PAGE and "clip-path" not in PAGE, "older tests forbid clip-path (tickets 2.37, 4.1)"
