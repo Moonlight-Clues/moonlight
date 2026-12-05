@@ -22,6 +22,7 @@ Saved files only: fixtures/narrower_box/ (copied from the probe of ticket
 P2) and fixtures/family/ (ticket 2.12). No network.
 """
 
+import re
 import json
 import pathlib
 from unittest.mock import patch
@@ -632,6 +633,7 @@ def test_add_on_each_box_title_says_tap_to_open_after_its_count():
     for box, title in (("narrower", NARROWER_TITLE), ("wider", "Approved for a wider group")):
         start = PAGE.index(f'id="{box}-box"')
         summary = PAGE[PAGE.index("<summary>", start):PAGE.index("</summary>", start)]
+        summary = re.sub(r'<svg class="tri".*?</svg>', "", summary)  # DS1b (MAIN 8)
         assert summary == (f'<summary>{title} (<span id="{box}-count"></span>) '
                            f'<span data-part="tap">{TAP_OPEN}</span>')
 
