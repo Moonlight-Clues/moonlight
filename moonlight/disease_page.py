@@ -304,10 +304,18 @@ body[data-page="disease"] .section{margin-top:40px}
 /* Print waits at the page's foot, beside New search. */
 .page-actions .print-line{margin:0;display:flex}
 .page-actions .print-line .ghost-btn{flex:1}
-/* UI2: the same pair again, right under the title block. Side by side at every width; neither pair is printed. */
-.page-actions.top-actions{margin:16px 0 0;flex-direction:row;flex-wrap:nowrap}
-.page-actions.top-actions>*{flex:1 1 0;min-width:0}
-.page-actions.top-actions .ghost-btn{justify-content:center;text-align:center;box-sizing:border-box;min-height:44px}
+/* UI2: the same pair again, right under the title block: bordered buttons from 541 px, the same as the foot's. */
+.page-actions.top-actions{margin:16px 0 0}
+.page-actions.top-actions .ghost-btn{box-sizing:border-box;min-height:44px}
+/* UI2, MAIN 8: on a phone (540 px and below) the pair is two small text links on the crumb line's own right
+   side: no box, no height of their own (the page keeps its room, so the tiles do not move). Each link has a
+   44 px tap area made of padding (18 px line + 13 px above and below), not of height. */
+@media(max-width:540px){
+  .page-actions.top-actions{position:absolute;top:4px;right:0;margin:0;gap:14px;flex-direction:row;flex-wrap:nowrap;z-index:1}
+  .page-actions.top-actions .print-line{display:block}
+  .page-actions.top-actions .ghost-btn{display:block;min-height:0;height:auto;padding:13px 2px;border:0;border-radius:0;background:none;
+    font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;cursor:pointer}
+}
 @media print{.page-actions{display:none!important}}
 /* 2.4 Proteins on a wide screen: the name on the left, "Linked to this disease by" on the right. */
 @media(min-width:760px){
