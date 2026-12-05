@@ -27,6 +27,8 @@ by that one line only.
 Then (MAIN 8, 5 Dec) all 72 again for two CSS changes: at 380 px and under the header's gaps tighten and the
 wordmark steps down one size (one line to 320 px), and the footer's Paper link gets a 44 px wide tap area; every
 one of 115 dumped pages differs by those two lines only.
+Then (MAIN 8, 5 Dec) all 72 again for one CSS rule: at 340 px and under, 2 px gaps and the wordmark one more
+size down (24 px), for 16 px or more to spare at 320.
 
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
