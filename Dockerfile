@@ -57,6 +57,15 @@ COPY scripts/build_addresses.py scripts/build_addresses.py
 COPY scripts/build_medicines.py scripts/build_medicines.py
 RUN python scripts/build_medicines.py build --out moonlight/medicines.sqlite --clue-links "$MOONLIGHT_CLUE_LINKS"
 
+# Ticket PP-1. The protein pages' file, read from the disease pages and the
+# medicine pages just built (and the copy, for each protein's name and
+# UniProt's sentence), so a protein page never disagrees with them. Addresses
+# come from moonlight/protein_addresses.json. The check then reads all three
+# files back, both ways, and fails the build on any difference.
+COPY scripts/build_proteins.py scripts/build_proteins.py
+RUN python scripts/build_proteins.py build --out moonlight/proteins.sqlite \
+    && python scripts/build_proteins.py check --proteins moonlight/proteins.sqlite
+
 # Ticket G10. The sitemap files, written from the pages.sqlite just built, so
 # they ship in the image (moonlight/sitemap). The sitemap stays OFF until
 # SITEMAP_ENABLED is set on the running service; building the files does not
