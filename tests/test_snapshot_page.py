@@ -484,16 +484,15 @@ def test_in_trials_is_one_line_the_number_then_the_tabs_top_line(seen):
     assert seen["empty"]["register"]["trials"] == "16 medicines. " + TRIALS_TOP_LINE
 
 
-def test_no_in_trials_medicine_is_named_in_the_register(seen, answers):
-    # Ticket 2.36: a medicine in trials that is also a card of a printed
-    # Approved box is printed there, under the box's title. Nowhere else.
+def test_no_in_trials_medicine_is_named_in_the_in_trials_sentence(seen, answers):
+    # Ticket SNAP1 (MAIN 8, 5 Dec 2026) changed this test: the printout now carries the In trials
+    # tab, so each medicine in trials is printed in the In trials table (tests/test_print_trials_snap1.py).
+    # Before SNAP1 this test said no In trials medicine was named anywhere on the printout.
     big = answers["big"]
-    in_a_box = {card["medicine"] for part in ("narrower", "wider_group") for card in big[part]}
     register = seen["big"]["register"]
-    for medicine in big["being_studied"]:
-        if medicine["medicine"] not in in_a_box:
-            assert medicine["medicine"] not in register["text"]
-    # the In trials section is its one line, with no medicine name in it
+    for medicine in big["being_studied"][:20]:
+        assert medicine["medicine"] in register["text"]
+    # the In trials sentence is as it was, with no medicine name in it
     assert register["trials"] == "16 medicines. " + TRIALS_TOP_LINE
     for medicine in big["being_studied"]:
         assert medicine["medicine"] not in register["trials"]
