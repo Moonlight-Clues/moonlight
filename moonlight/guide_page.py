@@ -15,8 +15,8 @@ each kind of page, in this order:
      7 protein-page   Reading a protein page         new; only with PROTEIN_PAGES_ENABLED on
      8 limits         What Moonlight can and cannot tell you   kept
      9 missing        Why a name may be missing      new, replaces "Missing a medicine?"
-    10 facts          Where the facts come from      kept
        sources        Sources                        new (MAIN 8): one row per source, its licence and credit
+   10  typed          What Moonlight does with what you type   AF3: Words, Visits, Reports (was "Where the facts come from")
     11 corrections    Changes made by hand           new, short
     12 contact        Contact                        kept
 
@@ -71,7 +71,7 @@ FINDING_2 = "The search knows other names and short forms."
 # Kept from "Three steps": "Not sure? Moonlight asks “Did you mean?”" and "Moonlight never picks for you."
 FINDING_KEPT = ("Not sure? Moonlight asks “Did you mean?”", "Moonlight never picks for you.")
 
-TABS_SAME = "They mean the same on every kind of page."
+TABS_SAME = "They mean the same on disease and medicine pages."  # AF3 C: protein pages have no tabs
 
 DISEASE_TITLE = "Reading a disease page"
 TILES_TITLE = "The numbers at the top"
@@ -80,12 +80,12 @@ BOXES_TITLE = "Folded boxes"
 BOXES_LINE = "Some medicines are kept in folded boxes at the bottom of the Approved tab. Tap a box to open it."
 BOX_WIDER = "Approved for a group this disease belongs to, not for this exact disease. Not a new clue."
 BOX_NO_REGULATOR = "Kept apart from the main list. The box never opens by itself."
-BOX_WRONG = "Each card carries a red warning. The box never opens by itself."
+BOX_WRONG = "Each card carries a red warning. This box never opens by itself."  # AF3: not the sentence of the box above
 
 MEDICINE_TITLE = "Reading a medicine page"
 MEDICINE_LINE = ("A medicine page is a disease page turned around. The same three tabs list diseases "
                  "where a disease page lists medicines.")
-MEDICINE_EXAMPLE = "A real medicine page, from the top. Match the gold letters."
+MEDICINE_EXAMPLE = "A real medicine page, from the top. Follow the gold letters."
 MEDICINE_KEY = (
     ("A", "The medicine. Its salt forms are the same medicine, listed inside it."),
     ("B", "The first approval the database records, with its source"),
@@ -99,7 +99,7 @@ EXAMPLE_MEDICINE = ("CHEMBL192", "Sildenafil")  # a medicine with a page, a draw
 PROTEIN_TITLE = "Reading a protein page"
 PROTEIN_LINES = (
     "The medicines that act on it, each with Up, Down or Unknown. Up or down is not good or bad.",
-    "The diseases linked to it, and how each link was found.",
+    "The diseases whose own pages list it among their most linked proteins.",  # AF3 D
     "The picture is a computer prediction.",
 )
 
@@ -137,17 +137,27 @@ SOURCES = (
     ("Open Targets", "Diseases, medicines, proteins, links", "CC0 1.0."),
     ("ClinicalTrials.gov", "Trials and recruiting status",
      'Terms: <a href="https://clinicaltrials.gov/about-site/terms-conditions">ClinicalTrials.gov terms and conditions</a>.'),
-    ("ChEMBL", "Molecule structures for drawings", "CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."),
-    ("UniProt", "What each protein does", "CC BY 4.0. Written by UniProt, read through Open Targets."),
+    ("ChEMBL", "Molecule structures for drawings", "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."),
+    ("UniProt", "What each protein does", "Written by UniProt, read through Open Targets. CC BY 4.0."),
     ("HGNC", "Protein symbols and names", "CC0."),
     ("AlphaFold", "Predicted protein shapes",
-     "CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."),
+     "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."),
     ("FDA, EMA, PMDA", "Approvals and boxed warnings",
      "FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. "
      "EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and "
      "Medical Devices Agency (PMDA) website, linked on each card."),
 )
 PROTEIN_ONLY_SOURCES = ("HGNC", "AlphaFold")
+
+# AF3 F, G. Sources is the one part that names data sources. The rows of "Where the facts come from" that
+# named one (Facts, Trials, Protein descriptions) are gone, "Recruiting now" moved into "On the In trials tab",
+# and Words, Visits and Reports are a part of their own. UNSIGNED: the part's heading, the Words row, and
+# "Recruiting now" standing as a line of its own. G (MAIN 8): "may be sent", because /search sends typed text to
+# Gemini only from its nothing-found page, while the older /api/search sends it to Gemini and Open Targets on every search.
+TYPED_TITLE = "What Moonlight does with what you type"
+TYPED_WORDS = "What you type may be sent to Gemini and to Open Targets to find names. So type no names or private details."
+RECRUITING_ROW = ("Trials the registry lists as recruiting or by invitation only. Not every trial is listed, "
+                  "and this is not advice to join one.")
 
 CORRECTIONS_TITLE = "Changes made by hand"
 CORRECTIONS_LINES = (
@@ -271,6 +281,10 @@ def _disease() -> str:
     card = _kept(r'<h2 id="guide-card-title">How to read a card</h2>\s*(.*?)\s*</section>\s*<section '
                  r'aria-labelledby="guide-limits-title">')
     card = _with_evidence(card)
+    recruiting = re.search(r'<p class="guide-trial-line">Being listed is not advice to join a trial\..*?</p>', card, re.S)
+    assert recruiting, "web/index.html's guide lost its last In trials line"
+    card = card.replace(recruiting.group(0), recruiting.group(0) +
+                        f'<p class="guide-trial-line"><b>Recruiting now.</b> {RECRUITING_ROW}</p>', 1)
     boxes = _lines([f"<b>{disease_page.WIDER_TITLE}.</b> {BOX_WIDER}",
                     f"<b>{disease_page.NO_REGULATOR_TITLE}</b> {BOX_NO_REGULATOR}",
                     f"<b>{disease_page.WRONG_TITLE}</b> {BOX_WRONG}"])
@@ -327,11 +341,15 @@ def _missing() -> str:
     return _part("missing", MISSING_TITLE, _lines(f"<b>{a}</b> {b}" for a, b in MISSING_LINES))
 
 
-def _facts() -> str:
-    """Kept, unfolded so its part can be linked to. Its words are today's, unchanged."""
-    title = _kept(r'<summary id="guide-facts-title">(.*?)</summary>')
-    items = _kept(r'<ul class="limits">(.*?)</ul>')
-    return _part("facts", title, f'<ul class="limits">{items}</ul>')
+def _row(name: str) -> str:
+    """One kept row of today's "Where the facts come from", by its bold name."""
+    return _kept(rf'(<li><div><b>{re.escape(name)}\.</b>.*?</li>)')
+
+
+def _typed() -> str:
+    """AF3 F: what is left of "Where the facts come from": Words (G), Visits and Reports, as they were."""
+    words = f"<li><div><b>Words.</b> <span>{TYPED_WORDS}</span></div></li>"
+    return _part("typed", TYPED_TITLE, f'<ul class="limits">{words}{_row("Visits")}{_row("Reports")}</ul>')
 
 
 def _sources(proteins_on: bool) -> str:
@@ -361,7 +379,7 @@ def render(medicines_on: bool = False, proteins_on: bool = False, fingerprint: s
         parts.append(_medicine())
     if proteins_on:
         parts.append(_protein())
-    parts += [_limits(), _missing(), _facts(), _sources(proteins_on), _corrections(), _contact()]
+    parts += [_limits(), _missing(), _sources(proteins_on), _typed(), _corrections(), _contact()]
     sep = "\n    "
     main = (f'<div id="guide" class="guide gp" data-slot="guide" aria-label="{TITLE}">\n    '
             f'<section class="intro">{intro}</section>{sep}{sep.join(parts)}\n  </div>')
