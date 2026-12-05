@@ -194,3 +194,14 @@ def pytest_runtest_teardown(item, nextitem):
     # A module-scoped fixture is torn down inside the last test's teardown;
     # the list goes back after that, so nothing else sees the patch.
     _salt_parents_stop()
+
+
+@pytest.fixture
+def no_hidden_trials(tmp_path, monkeypatch):
+    """Ticket TR3b. An empty trials hide list, read through the app's own
+    reader. Not autouse: only the four older tests that pin the real trials
+    file as it was before TR3b ask for it. tests/test_trials_hidden_tr3b.py
+    pins the real list."""
+    empty = tmp_path / "trials_hidden.json"
+    empty.write_text("[]\n", encoding="utf-8")
+    monkeypatch.setattr(api, "_HIDDEN_TRIALS", api.read_hidden_trials(empty))
