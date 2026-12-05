@@ -110,14 +110,14 @@ def test_the_page_has_the_frame_of_every_server_page(client, monkeypatch):
 
 def test_parts_in_the_outline_order_without_medicine_or_protein_pages():
     page = guide_page.render()
-    assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "limits", "missing", "facts",
-                           "sources", "corrections", "contact"]
+    assert parts(page) == ["idea", "finding", "tabs", "disease-page", "limits", "missing",
+                           "sources", "typed", "corrections", "contact"]
 
 
 def test_parts_with_medicine_pages_on():
     page = guide_page.render(medicines_on=True)
     assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "medicine-page", "limits",
-                           "missing", "facts", "sources", "corrections", "contact"]
+                           "missing", "sources", "typed", "corrections", "contact"]
 
 
 def test_protein_part_only_with_protein_pages_on(client, monkeypatch):
@@ -127,7 +127,7 @@ def test_protein_part_only_with_protein_pages_on(client, monkeypatch):
     monkeypatch.setenv(MEDICINES_ON, "1")
     page = client.get("/guide").text
     assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "medicine-page", "protein-page",
-                           "limits", "missing", "facts", "sources", "corrections", "contact"]
+                           "limits", "missing", "sources", "typed", "corrections", "contact"]
     words = plain(page)
     assert "Up or down is not good or bad." in words
     assert "The picture is a computer prediction." in words
@@ -142,7 +142,7 @@ def test_each_part_has_one_heading_named_by_the_outline():
         "The three tabs",  # kept
         "Reading a disease page", "Reading a medicine page", "Reading a protein page",
         "What Moonlight can and cannot tell you",  # kept
-        "Why a name may be missing", "Where the facts come from", "Sources", "Changes made by hand",
+        "Why a name may be missing", "Sources", "What Moonlight does with what you type", "Changes made by hand",
         "Doctor, pharmacist or researcher?",  # kept
     ]
 
@@ -181,6 +181,14 @@ def test_every_kept_sentence_of_todays_guide_is_on_the_page_except_what_the_outl
         "Missing a medicine? It may be withdrawn somewhere, or not recorded yet.",
         # Only the guide inside the home file needs these: the page is its own address now.
         "Back to search", "Type a disease. See the medicines that act on its proteins.",
+        # AF3 F: Sources is the one place that names data sources; Words is rewritten (G).
+        "Where the facts come from", "Facts.", "Open Targets Platform, an open research database.", "Trials.",
+        "ClinicalTrials.gov, the US public register of clinical studies.", "Words.",
+        "What you type is sent to Gemini, so type no names or private details.", "Protein descriptions.",
+        "Written by UniProt, read through Open Targets. CC BY 4.0.",
+        "Recruiting now.",  # AF3 (MAIN 8): its row is not moved anywhere; the tab says it
+        "Trials the registry lists as recruiting or by invitation only. Not every trial is listed, and this is "
+        "not advice to join one.",
         # Part 5's heading is the outline's; today's becomes the heading of the card inside it, kept.
     }
     sentences = [plain(s) for s in re.findall(r">([^<>]+)<", TODAY_GUIDE) if plain(s)]
@@ -195,11 +203,11 @@ def test_the_card_still_names_why_the_gene_is_linked_without_a_script():
                                   "research papers.")
 
 
-def test_facts_fold_is_kept_word_for_word():
-    page = guide_page.render()
-    fold = re.search(r'<section id="facts".*?</section>', page, re.S).group(0)
-    today = re.search(r'<ul class="limits">(.*?)</ul>', TODAY_GUIDE, re.S).group(1)
-    assert f'<ul class="limits">{today}</ul>' in fold  # nothing added: ChEMBL is in Sources (MAIN 8)
+def test_visits_and_reports_rows_are_todays_words():  # AF3 F: what is kept of "Where the facts come from"
+    part = re.search(r'<section id="typed".*?</section>', guide_page.render(), re.S).group(0)
+    for name in ("Visits", "Reports"):
+        row = re.search(rf'<li><div><b>{name}\.</b>.*?</li>', TODAY_GUIDE, re.S).group(0)
+        assert row in part
 
 
 # ------------------------------------------------------------ Sources (MAIN 8)
@@ -216,15 +224,17 @@ def test_sources_rows_are_name_descriptor_and_small_type_with_main_8s_descriptor
         ("ClinicalTrials.gov", "Trials and recruiting status"),
         ("ChEMBL", "Molecule structures for drawings"),
         ("UniProt", "What each protein does"),
+        ("HGNC", "Protein symbols and names"),
         ("AlphaFold", "Predicted protein shapes"),
         ("FDA, EMA, PMDA", "Approvals and boxed warnings"),
     ]
 
 
-def test_alphafold_only_with_protein_pages_on_and_no_hgnc_row():
+def test_alphafold_and_hgnc_only_with_protein_pages_on():  # AF3: HGNC has its row, CC0
     names = [name for name, _, _ in source_rows(guide_page.render())]
-    assert "AlphaFold" not in names
-    assert "HGNC" not in plain(guide_page.render(proteins_on=True))  # PP-1b's list has not shipped
+    assert "AlphaFold" not in names and "HGNC" not in names
+    rows = {name: plain(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
+    assert rows["HGNC"].rstrip(".") == "CC0"
 
 
 def test_sources_credits_are_the_existing_credit_lines():
@@ -288,7 +298,8 @@ def test_a_to_z_links_only_where_the_list_exists():
     assert 'href="/diseases"' in off and 'href="/medicines"' not in off
     on = guide_page.render(medicines_on=True)
     assert 'href="/medicines"' in on
-    assert 'href="/proteins"' not in guide_page.render(medicines_on=True, proteins_on=True)  # no such list yet
+    assert 'href="/proteins"' not in on  # AF3: Proteins only when protein pages are on
+    assert 'href="/proteins"' in guide_page.render(medicines_on=True, proteins_on=True)
 
 
 def test_corrections_part_links_to_corrections():
@@ -389,3 +400,143 @@ def test_the_protein_link_for_protein_pages_lands_on_its_part():
 def test_a_page_the_link_cannot_be_placed_on_is_left_alone():
     assert guide_page.with_disease_link("<p>no link here</p>") == "<p>no link here</p>"
     assert guide_page.with_medicine_link("<p>no tabs here</p>") == "<p>no tabs here</p>"
+
+
+# ------------------------------------------------------------------ AF3
+
+def _part(page, key):
+    return re.search(rf'<section id="{key}".*?</section>', page, re.S).group(0)
+
+
+def test_af3_the_guide_never_says_a_red_warning_means_a_doctor():
+    for page in (guide_page.render(), guide_page.render(medicines_on=True, proteins_on=True)):
+        words = plain(_part(page, "corrections"))
+        assert "A red warning on a card means the database's entry looks like a mistake. " \
+               "A person has read the official label, or a doctor has told us." in words
+        assert not re.search(r"red warning[^.]*means a doctor", words)
+
+
+def test_af3_the_three_kinds_sentence_and_every_name_links_to_its_list():
+    page = guide_page.render(medicines_on=True, proteins_on=True)
+    part = _part(page, "kinds")
+    assert "Moonlight has pages for diseases, medicines and proteins. They hold the same facts, seen from three ends." \
+        in plain(part)
+    assert "a page for each" not in plain(part)
+    for name, href in (("Medicines", "/medicines"), ("Proteins", "/proteins"), ("Diseases", "/diseases")):
+        assert f'<a href="{href}">{name}</a>' in part
+    assert "<span>Proteins</span>" not in part
+
+
+def test_af3_finding_a_page_has_one_group_of_links_with_no_dot_at_either_end():
+    page = guide_page.render(medicines_on=True, proteins_on=True)
+    group = re.search(r'<span class="gp-az">(.*?)</span></span>', _part(page, "finding"), re.S).group(0)
+    assert len(re.findall(r'class="gp-az-item"', group)) == 3
+    assert plain(group) == "Diseases · Medicines · Proteins"
+    first, *rest = re.split(r'(?=<span class="gp-az-item">)', group)[1:]
+    assert "·" not in first and all("·" in item for item in rest)  # the dot is inside each item after the first
+    assert re.findall(r'<a href="([^"]*)">', group) == ["/diseases", "/medicines", "/proteins"]
+    assert "white-space:nowrap" in guide_page.GP_CSS and ".gp-az-item{display:inline-flex" in guide_page.GP_CSS
+
+
+def test_af3_finding_a_page_lists_only_the_pages_that_exist():
+    assert plain(_part(guide_page.render(), "finding")).count("·") == 0
+    only_two = plain(_part(guide_page.render(medicines_on=True), "finding"))
+    assert "Diseases · Medicines" in only_two and "Proteins" not in only_two
+
+
+def test_af3_c_the_tabs_sentence_names_disease_and_medicine_pages_only():
+    part = plain(_part(guide_page.render(medicines_on=True, proteins_on=True), "tabs"))
+    assert "They mean the same on disease and medicine pages." in part
+    assert "every kind of page" not in part
+
+
+def test_af3_d_the_protein_part_says_which_diseases_and_drops_how_found():
+    part = plain(_part(guide_page.render(proteins_on=True), "protein-page"))
+    assert "The diseases whose own pages list it among their most linked proteins." in part
+    assert "how each link was found" not in part
+
+
+def test_af3_e_each_source_row_names_its_licence_once_in_the_signed_words():
+    rows = {name: plain(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
+    assert rows["ChEMBL"] == "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."
+    assert rows["AlphaFold"] == "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."
+    assert rows["UniProt"] == "Written by UniProt, read through Open Targets. CC BY 4.0."
+    assert rows["HGNC"].rstrip(".") == "CC0"
+    assert list(rows) == ["Open Targets", "ClinicalTrials.gov", "ChEMBL", "UniProt", "HGNC", "AlphaFold",
+                          "FDA, EMA, PMDA"]
+    for name in ("ChEMBL", "AlphaFold", "UniProt"):
+        licence = "CC BY-SA 3.0" if name == "ChEMBL" else "CC BY 4.0"
+        assert rows[name].count(licence) == 1, name
+
+
+def test_af3_f_the_facts_rows_are_gone_recruiting_now_moved_and_a_new_part_follows_sources():
+    page = guide_page.render(medicines_on=True, proteins_on=True)
+    words = plain(page)
+    assert "Where the facts come from" not in words
+    for gone in ("Facts.", "Trials.", "Protein descriptions."):
+        assert f"<b>{gone}</b>" not in page
+    assert "the US public register of clinical studies" not in words
+    assert "Trials the registry lists as recruiting or by invitation only" not in words  # not moved: removed
+    assert "<b>Recruiting now.</b>" not in page
+    trials = re.search(r'id="guide-trials-title">On the In trials tab</h3>.*?</section>', page, re.S).group(0)
+    assert "Recruiting now lists trials looking for people today, newest first." in plain(trials)  # the kept line stays
+    typed = _part(page, "typed")
+    assert plain(re.search(r"<h2[^>]*>(.*?)</h2>", typed).group(1)) == "What Moonlight does with what you type"
+    assert re.findall(r"<b>(.*?)</b>", typed) == ["Words.", "Visits.", "Reports."]
+    assert page.index('id="sources"') < page.index('id="typed"') < page.index('id="corrections"')
+
+
+def test_af3_g_the_words_row_says_what_is_sent_to_gemini_and_what_to_type():
+    typed = plain(_part(guide_page.render(), "typed"))
+    assert "What you type may be sent to Gemini and to Open Targets to find names. So type no names or private details." in typed
+
+
+def test_af3_g_only_the_search_paths_send_typed_text_to_gemini():
+    """The code behind the Words row: typed text reaches Gemini only through translate.did_you_mean
+    (the home search, /api/search) and one_search.did_you_mean (/search/did-you-mean). Explanations
+    are handed records, never typed words."""
+    import pathlib
+    found = set()
+    for path in sorted((ROOT / "moonlight").glob("*.py")):
+        if "_ask_gemini(" in path.read_text(encoding="utf-8") and path.name not in ("explain.py", "translate.py"):
+            found.add(path.name)
+    assert found == {"one_search.py"}
+    assert 'text' not in re.search(r"def _prompt\(.*?\)", (ROOT / "moonlight" / "explain.py").read_text(),
+                                   re.S).group(0)
+
+
+def test_af3_h_the_red_warning_line():
+    test_af3_the_guide_never_says_a_red_warning_means_a_doctor()
+
+
+def _sentences(page):
+    main = re.search(r'<div id="guide".*?\n  </div>', page, re.S).group(0)
+    main = re.sub(r'<div class="gp-med"[^>]*role="img".*?</ul></div>', " ", main, flags=re.S)  # the still of a real page
+    main = re.sub(r"<(script|style)\b.*?</\1>", " ", main, flags=re.S)
+    found = []
+    for chunk in re.split(r"<[^>]+>", main):
+        for sentence in re.split(r"(?<=[.!?])\s+", plain(chunk)):
+            if len(sentence.split()) >= 4:
+                found.append(sentence.strip())
+    return found
+
+
+def test_af3_no_sentence_on_the_guide_appears_twice():
+    from collections import Counter
+    for page in (guide_page.render(), guide_page.render(medicines_on=True, proteins_on=True)):
+        twice = [s for s, n in Counter(_sentences(page)).items() if n > 1]
+        assert twice == []
+
+
+def test_af3_the_old_facts_descriptor_appears_nowhere():
+    for page in (guide_page.render(), guide_page.render(medicines_on=True, proteins_on=True)):
+        assert "Open Targets Platform, an open research database." not in plain(page)
+
+
+def test_af3_the_kinds_sentence_follows_the_pages_the_site_has():
+    two = guide_page.render(medicines_on=True)
+    assert "Moonlight has pages for diseases and medicines. They hold the same facts, seen from two ends." \
+        in plain(_part(two, "kinds"))
+    assert "Proteins" not in plain(_part(two, "kinds"))
+    for page in (guide_page.render(), guide_page.render(proteins_on=True)):  # no medicine pages: one kind, no section
+        assert 'id="kinds"' not in page and "Three kinds of page" not in page

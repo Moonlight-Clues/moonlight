@@ -31,6 +31,9 @@ Then (MAIN 8, 5 Dec) all 72 again for one CSS rule: at 340 px and under, 2 px ga
 size down (24 px), for 16 px or more to spare at 320.
 Then (AF1, 5 Dec) all 72 again for one CSS rule, ".study-row .phase-t" (white-space:nowrap -> text-align:right, so a
 trial row's phase label wraps at 320), plus the night view's two AF1 lines (the shape's open button, the shape's gold share).
+Then (AF3, 5 Dec) all 72 again for one CSS rule, ".page-actions .ghost-btn{text-decoration-thickness:1px;
+text-underline-offset:3px}", and the same two properties on the phone's top-row pair, so Print this page and New search
+draw one underline.
 
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
