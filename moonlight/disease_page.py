@@ -187,7 +187,7 @@ def live_parts() -> Dict[str, str]:
         "night": _one(r"(<!-- night:start -->.*?<!-- night:end -->)", page),  # NV1
         "font": _one(r'(<link rel="preload" href="/fonts/[^"]+"[^>]*>)', page),
         "header": _one(r'(<header class="site-header">.*?</header>)', page),
-        "safety": _one(r'(<div class="safety" data-slot="safety-line".*?</span></div></div>)', page),
+        "safety": _one(r'(<aside class="safety-band"><div class="safety" data-slot="safety-line".*?</span></div></div></aside>)', page),
         "footer_row": _one(r'(<div class="footer-row">.*?</div>)', page),
         "footer_note": _one(r'<div class="footer-note">(.*?)</div>', page),
         "clue_panel": _one(r'<section class="panel" data-slot="new-clues" id="panel-clues"[^>]*>(.*?)</section>', page),
