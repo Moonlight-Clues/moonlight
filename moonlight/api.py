@@ -190,6 +190,7 @@ from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
+from moonlight import guide_page  # ticket HP-6
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -1393,6 +1394,8 @@ def page(request: Request, disease: str = ""):
     Ticket 3.50: the canonical link is written here too.
     """
     disease = disease.strip()
+    if guide_page.enabled() and request.query_params.get("guide") == "1":
+        return RedirectResponse(guide_page.PATH, status_code=302)  # ticket HP-6: not for good, the switch can go off
     if _redirects_on():
         moved = _old_link_redirect(request, disease)
         if moved is not None:
@@ -1402,6 +1405,8 @@ def page(request: Request, disease: str = ""):
         text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled())  # ticket HP-4
     elif _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
+    if guide_page.enabled():
+        text = guide_page.with_home_links(text)  # ticket HP-6: off, the page is byte for byte the file
     answer = HTMLResponse(_with_canonical(text, _origin(request), disease))
     answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL  # ticket CL5
     return answer
@@ -1507,6 +1512,8 @@ def disease(slug: str, tab: str = "", order: str = ""):
     links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # ticket MED3
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), medicine_links=links, **extras)
+    if guide_page.enabled():
+        body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
 
 
@@ -1625,6 +1632,8 @@ def medicine(slug: str, tab: str = ""):
         return _no_medicine_page()
     body = medicine_page.render(row, medicines.record, tab=tab, with_structured_data=_structured_data_on(),
                                 **_index_extras())
+    if guide_page.enabled():
+        body = guide_page.with_medicine_link(body)  # ticket HP-6: H21, to the guide's medicine part
     return _disease_answer(body, noindex=not medicine_page.is_listed(row))
 
 
@@ -1769,6 +1778,19 @@ def one_search_did_you_mean(request: Request, q: str = "") -> JSONResponse:
     except Exception:  # slow, busy, unreachable or broken
         offered = []
     return JSONResponse({"did_you_mean": offered}, headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
+
+
+# Ticket HP-6. The guide at its own address (HP1 study, step 4). OFF unless GUIDE_PAGE_ENABLED is 1,
+# true, on or yes. Off: /guide answers the plain 404 of an address the site never had, and every page
+# is byte for byte what it was. On: /guide is drawn by guide_page.py, /?guide=1 is sent to it, and the
+# disease, medicine and home pages link to their own part of it. The medicine part shows only with
+# MEDICINE_PAGES_ENABLED on, the protein part only with PROTEIN_PAGES_ENABLED on.
+@app.get(guide_page.PATH, response_class=HTMLResponse)
+def guide():
+    if not guide_page.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _disease_answer(guide_page.render(medicines_on=_medicine_pages_on(), proteins_on=protein_shape.enabled(),
+                                             **_index_extras()))
 
 
 @app.get("/api/medicine-clues")

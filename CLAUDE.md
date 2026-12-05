@@ -37,7 +37,8 @@ Where things really live today (the six steps above are the idea; this is the co
   disk, Firestore), correction_ids.py (ids for the hand lists), ctgov.py (reads
   one saved trial), disease_index.py (/diseases), disease_page.py
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
-  search keeps), corrections_page.py (/corrections), home_page.py (home as design A,
+  search keeps), guide_page.py (/guide, drawn on the server; off unless
+  GUIDE_PAGE_ENABLED is set), corrections_page.py (/corrections), home_page.py (home as design A,
   off unless HOME_V2_ENABLED is set), match.py (matches a
   trial's medicine name), medicine_page.py (/medicine/<slug>, drawn on the
   server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set),

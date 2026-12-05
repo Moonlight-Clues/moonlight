@@ -1,0 +1,407 @@
+"""Ticket HP-6. The guide at its own address, /guide, drawn on the server.
+
+Behind GUIDE_PAGE_ENABLED (api.py). Off: /guide is the plain 404 of an address
+the site never had, and every other page is byte for byte what it was.
+
+The outline is step 4 of the HP1 study (MAIN 8, 5 Dec 2026). One short part for
+each kind of page, in this order:
+
+     1 idea           The idea                       kept
+     2 kinds          Three kinds of page            new
+     3 finding        Finding a page                 rewritten from "Three steps"
+     4 tabs           The three tabs                 kept
+     5 disease-page   Reading a disease page         kept, with the folded boxes added
+     6 medicine-page  Reading a medicine page        new; only with MEDICINE_PAGES_ENABLED on
+     7 protein-page   Reading a protein page         new; only with PROTEIN_PAGES_ENABLED on
+     8 limits         What Moonlight can and cannot tell you   kept
+     9 missing        Why a name may be missing      new, replaces "Missing a medicine?"
+    10 facts          Where the facts come from      kept
+       sources        Sources                        new (MAIN 8): one row per source, its licence and credit
+    11 corrections    Changes made by hand           new, short
+    12 contact        Contact                        kept
+
+Kept words are never typed again here: they are read out of the guide inside
+web/index.html (the same file, the same markup), so the two can never differ.
+A part the switches leave out is not drawn at all: the guide never describes a
+page the site does not have.
+
+H21, "How to read this page", replaces "How to read a card" on a disease page
+and is added to a medicine page, each landing on its own part. A protein page
+gets protein_link() once protein pages exist.
+
+Every sentence below marked UNSIGNED is new. Kashish signs them before the
+switch goes on.
+"""
+
+import functools
+import os
+import re
+from typing import List
+
+from moonlight import approval_years, disease_page, drawings, medicine_page
+from moonlight.disease_page import BRAND, SITE, esc
+
+SETTING = "GUIDE_PAGE_ENABLED"
+PATH = "/guide"
+DISEASE_PART, MEDICINE_PART, PROTEIN_PART = "disease-page", "medicine-page", "protein-page"
+
+
+def enabled() -> bool:
+    return os.environ.get(SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+# ---------------------------------------------------------------- the words
+# H21 is the HP1 study's draft (step 6). Every line in this block is UNSIGNED.
+H21 = "How to read this page"
+TITLE = "How to use Moonlight"  # kept: today's eyebrow and the guide's aria-label
+
+KINDS_TITLE = "Three kinds of page"
+KINDS_THREE = ("Moonlight has a page for each disease, each approved medicine and each protein. "
+               "They hold the same facts, seen from three ends.")
+# Without protein pages the outline's sentence would not be true; this is the same sentence for two.
+KINDS_TWO = ("Moonlight has a page for each disease and each approved medicine. "
+             "They hold the same facts, seen from two ends.")
+KINDS_ONE = "Moonlight has a page for each disease."
+NAMES = {"medicine": "Medicines", "protein": "Proteins", "disease": "Diseases"}  # H16, cleared 5 Dec
+
+FINDING_TITLE = "Finding a page"
+FINDING_1 = "Search by name, or browse A to Z."
+FINDING_2 = "The search knows other names and short forms."
+# Kept from "Three steps": "Not sure? Moonlight asks “Did you mean?”" and "Moonlight never picks for you."
+FINDING_KEPT = ("Not sure? Moonlight asks “Did you mean?”", "Moonlight never picks for you.")
+
+TABS_SAME = "They mean the same on every kind of page."
+
+DISEASE_TITLE = "Reading a disease page"
+TILES_TITLE = "The numbers at the top"
+TILES_LINE = "Each number counts what is on the page. Tap one to go there."
+BOXES_TITLE = "Folded boxes"
+BOXES_LINE = "Some medicines are kept in folded boxes at the bottom of the Approved tab. Tap a box to open it."
+BOX_WIDER = "Approved for a group this disease belongs to, not for this exact disease. Not a new clue."
+BOX_NO_REGULATOR = "Kept apart from the main list. The box never opens by itself."
+BOX_WRONG = "Each card carries a red warning. The box never opens by itself."
+
+MEDICINE_TITLE = "Reading a medicine page"
+MEDICINE_LINE = ("A medicine page is a disease page turned around. The same three tabs list diseases "
+                 "where a disease page lists medicines.")
+MEDICINE_EXAMPLE = "A real medicine page, from the top. Match the gold letters."
+MEDICINE_KEY = (
+    ("A", "The medicine. Its salt forms are the same medicine, listed inside it."),
+    ("B", "The first approval the database records, with its source"),
+    ("C", "The molecule. A medicine made of protein says “{protein}” instead."),
+)
+MEDICINE_WIDER = "On a medicine page, “{title}” holds the diseases that list it only for a wider group."
+MEDICINE_SHORT = ("A medicine withdrawn in some country that no disease page shows has a short page: "
+                  "where and when it was withdrawn, and the sources.")
+EXAMPLE_MEDICINE = ("CHEMBL192", "Sildenafil")  # a medicine with a page, a drawing and a first-approved year
+
+PROTEIN_TITLE = "Reading a protein page"
+PROTEIN_LINES = (
+    "The medicines that act on it, each with Up, Down or Unknown. Up or down is not good or bad.",
+    "The diseases linked to it, and how each link was found.",
+    "The picture is a computer prediction.",
+)
+
+MISSING_TITLE = "Why a name may be missing"
+MISSING_LINES = (
+    ("Not approved for any disease.", "Moonlight shows only medicines approved for at least one disease."),
+    ("Withdrawn.", "A medicine withdrawn in any country is left out, unless a regulator approved it for that "
+                   "disease."),
+    ("A brand name.", "Moonlight does not list brand names."),  # H20; K6 still open
+    ("Not recorded yet.", "The database does not have it yet."),
+    ("Not in the A to Z.", "Some pages exist but are not listed. The search still finds them."),
+)
+
+# Ticket HP-6, MAIN 8's change: the Sources part. One row per source: its name, MAIN 8's descriptor
+# (exact), then the licence and the credit that licence asks for, in small type. No sentence, no logo,
+# nothing that suggests a source endorses, checks or partners with Moonlight.
+# Where each licence and credit line comes from:
+#   Open Targets   CC0 1.0: platform-docs.opentargets.org/licence (read 5 Dec). CC0 asks for no credit.
+#   ClinicalTrials.gov  its terms page draws only with a script and could not be read: the row names the
+#                  page, and no licence is claimed until a person reads it.
+#   ChEMBL         DR1's own credit line (drawing_words.json); CC BY-SA 3.0 confirmed on ChEMBL's About page.
+#   UniProt        the guide's kept line "Written by UniProt, read through Open Targets. CC BY 4.0."
+#   AlphaFold      PV-1's W156 credit (protein_shape_words.json), as it stands; PV-1 still checks it.
+#   FDA            openFDA: CC0 1.0 (open.fda.gov/license, read 5 Dec), the approval years' US source.
+#                  Labels and boxed warnings are read on DailyMed; NLM asks for "Source: National Library
+#                  of Medicine." (nlm.nih.gov/web_policies.html, read 5 Dec).
+#   EMA            "provided that EMA is always acknowledged as the source" (ema.europa.eu legal notice).
+#   PMDA           Public Data License 1.0; "Source: Pharmaceuticals and Medical Devices Agency (PMDA)
+#                  website (relevant page URL)" (pmda.go.jp/english/0013.html). Each card links its page.
+# The regulators named are the three the hand lists and approval_years.json cite for approvals and
+# boxed warnings. HGNC has no row: PP-1b's list has not shipped.
+SOURCES_TITLE = "Sources"
+SOURCES = (
+    ("Open Targets", "Diseases, medicines, proteins, links", "CC0 1.0."),
+    ("ClinicalTrials.gov", "Trials and recruiting status",
+     'Terms: <a href="https://clinicaltrials.gov/about-site/terms-conditions">ClinicalTrials.gov terms and conditions</a>.'),
+    ("ChEMBL", "Molecule structures for drawings", "CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."),
+    ("UniProt", "What each protein does", "CC BY 4.0. Written by UniProt, read through Open Targets."),
+    ("AlphaFold", "Predicted protein shapes",
+     "CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."),
+    ("FDA, EMA, PMDA", "Approvals and boxed warnings",
+     "FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. "
+     "EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and "
+     "Medical Devices Agency (PMDA) website, linked on each card."),
+)
+PROTEIN_ONLY_SOURCES = ("AlphaFold",)
+
+CORRECTIONS_TITLE = "Changes made by hand"
+CORRECTIONS_LINES = (
+    "Some entries are changed by hand, after a person reads a regulator's official label.",
+    "Every change made by hand is listed: {link}.",  # H11
+    "A red warning on a card means a doctor has told us the database's entry looks like a mistake.",
+    "Seen a mistake? Tap Report on a card, or write to us.",
+)
+
+# Only the new parts. Everything else is web/index.html's own guide CSS.
+GP_CSS = """
+/* ---- Ticket HP-6: the guide at /guide. Only the new parts. ---- */
+body[data-page="guide"] .main{padding-top:24px}
+.guide.gp{margin-block:0}
+.guide>.gp-part{scroll-margin-top:16px}
+.gp-kinds{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 0;font-weight:700}
+.gp-kinds a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
+.gp-kinds .arrow{color:var(--teal)}
+.gp-lines{display:grid;gap:8px}
+.gp-lines li{color:var(--muted);font-size:14px;line-height:1.45}
+.gp-lines b{color:var(--navy);font-weight:700}
+.gp-lines a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
+.gp-med{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.gp-med h3{font-size:22px;letter-spacing:-.035em}
+.gp-med .med-head{gap:12px}
+.gp-med .med-drawing{width:auto;max-width:50%}
+.gp-med .mol,.gp-med .mol-pic svg.mol-svg{width:160px;max-width:100%}
+.gp-med .mol-pic>.k{position:absolute;top:0;left:-6px}
+.gp-med .med-drawing .mol-credit{white-space:normal;text-align:left}
+.gp-sources{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.gp-sources li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.gp-sources b{font-weight:700;color:var(--navy)}
+.gp-sources .gp-what{color:var(--muted)}
+.gp-sources small{flex-basis:100%;font-size:12px;line-height:1.45;color:var(--muted)}
+.gp-sources small a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
+"""
+
+
+# ------------------------------------------------- today's guide, read once
+
+HOME_FILE = disease_page.PAGE_FILE
+
+
+@functools.lru_cache(maxsize=1)
+def _today() -> str:
+    page = HOME_FILE.read_text(encoding="utf-8")
+    return page[page.index('<section id="guide"'):page.index("<!-- end of the guide -->")]
+
+
+def _kept(pattern: str) -> str:
+    found = re.search(pattern, _today(), re.S)
+    if found is None:  # the home file changed under the guide: fail loudly, never draw a guide with a hole
+        raise ValueError(f"web/index.html's guide has no {pattern!r}")
+    return found.group(1)
+
+
+def _with_evidence(card: str) -> str:
+    """Today's card writes its gene line with the page script. Here it is written on the server,
+    with the disease page's own words (engine.EVIDENCE_START and EVIDENCE_NAMES)."""
+    def write(found):  # the data attribute is only for today's script: none runs here
+        line = disease_page._evidence_line({"evidence": found.group(2).split()})
+        return '<p class="protein-evidence">' + line
+    return re.sub(r'(<p class="protein-evidence" data-guide-evidence="([^"]*)">)', write, card, count=1)
+
+
+# ------------------------------------------------------------------ the parts
+
+def _part(key: str, title: str, body: str, extra_class: str = "") -> str:
+    return (f'<section id="{key}" class="gp-part{extra_class}" aria-labelledby="{key}-title">'
+            f'<h2 id="{key}-title">{title}</h2>{body}</section>')
+
+
+def _lines(lines) -> str:
+    return '<ul class="gp-lines">' + "".join(f"<li>{line}</li>" for line in lines) + "</ul>"
+
+
+def _idea() -> str:
+    inner = _kept(r'<section class="idea" aria-labelledby="guide-idea-title">\s*(<h2.*?)\s*</section>')
+    return f'<section id="idea" class="gp-part idea" aria-labelledby="guide-idea-title">{inner}</section>'
+
+
+def _kinds(medicines_on: bool, proteins_on: bool) -> str:
+    sentence = KINDS_THREE if (medicines_on and proteins_on) else KINDS_TWO if medicines_on else KINDS_ONE
+    links = {"medicine": "/medicines" if medicines_on else None, "protein": None, "disease": "/diseases"}
+    shown = [k for k in ("medicine", "protein", "disease")
+             if k == "disease" or (k == "medicine" and medicines_on) or (k == "protein" and proteins_on)]
+    names = [f'<a href="{links[k]}">{NAMES[k]}</a>' if links[k] else f"<span>{NAMES[k]}</span>" for k in shown]
+    picture = '<span class="arrow" aria-hidden="true">→</span>'.join(names)
+    return _part("kinds", KINDS_TITLE, f'<p class="guide-sub">{sentence}</p><p class="gp-kinds">{picture}</p>')
+
+
+def _finding(medicines_on: bool) -> str:
+    lists = '<a href="/diseases">' + NAMES["disease"] + "</a>"
+    if medicines_on:
+        lists += ' · <a href="/medicines">' + NAMES["medicine"] + "</a>"
+    return _part("finding", FINDING_TITLE,
+                 _lines([f"{FINDING_1} {lists}", f"{FINDING_2} {FINDING_KEPT[0]}", FINDING_KEPT[1]]))
+
+
+def _tabs(medicines_on: bool) -> str:
+    notes = _kept(r'<h2 id="guide-tabs-title">The three tabs</h2>\s*(<div class="tab-notes">.*?</div>\s*</div>)'
+                  r'\s*</section>')
+    same = f'<p class="guide-sub">{TABS_SAME}</p>' if medicines_on else ""
+    return _part("tabs", "The three tabs", same + notes)
+
+
+def _disease() -> str:
+    card = _kept(r'<h2 id="guide-card-title">How to read a card</h2>\s*(.*?)\s*</section>\s*<section '
+                 r'aria-labelledby="guide-limits-title">')
+    card = _with_evidence(card)
+    boxes = _lines([f"<b>{disease_page.WIDER_TITLE}.</b> {BOX_WIDER}",
+                    f"<b>{disease_page.NO_REGULATOR_TITLE}</b> {BOX_NO_REGULATOR}",
+                    f"<b>{disease_page.WRONG_TITLE}</b> {BOX_WRONG}"])
+    body = (f'<h3 class="guide-part-title">{TILES_TITLE}</h3><p class="guide-trial-line">{TILES_LINE}</p>'
+            f'<h3 class="guide-part-title" id="guide-card-title">{disease_page.CARD_HELP}</h3>{card}'
+            f'<h3 class="guide-part-title">{BOXES_TITLE}</h3><p class="guide-trial-line">{BOXES_LINE}</p>{boxes}')
+    return _part(DISEASE_PART, DISEASE_TITLE, body)
+
+
+def _still_drawing(chembl_id: str, name: str) -> str:
+    svg = drawings.load(chembl_id)
+    if svg is None:
+        return ""
+    svg = re.sub(r' data-mol="[^"]*"', "", svg, count=1)
+    svg = re.sub(r"<title>.*?</title>", lambda _: f"<title>{esc(drawings.title_for(name))}</title>", svg, count=1)
+    return (f'<div class="med-drawing"><div class="mol"><div class="mol-pic">{svg.strip()}</div>'
+            f'<p class="mol-credit">{esc(drawings.WORDS["credit"]["text"])}</p></div></div>')
+
+
+def _medicine() -> str:
+    chembl_id, name = EXAMPLE_MEDICINE
+    first = approval_years.load().get(chembl_id)
+    year = disease_page._first_year_line({"first_approved": first}) if first else ""
+    year = re.sub(r'<a href="[^"]*" class="source-link">(.*?)</a>', r'<span class="source-link">\1</span>', year)  # a still
+    kind = medicine_page._kind_label().replace(' id="kind"', "", 1)  # the page's own label; one id per page
+    year = year.replace("</p>", ' <span class="k" aria-label="B">B</span></p>', 1)
+    drawing = _still_drawing(chembl_id, name).replace(
+        '<div class="mol-pic">', '<div class="mol-pic"><span class="k" aria-label="C">C</span>', 1)
+    head = (f'<div class="med-head"><div class="med-title">{kind}'
+            f'<h3>{esc(name)} <span class="k" aria-label="A">A</span></h3>{year}</div>{drawing}</div>')
+    key = "".join(f'<li><span class="k" aria-hidden="true">{letter}</span>'
+                  f'<span>{words.format(protein=medicine_page.PROTEIN_MEDICINE)}</span></li>'
+                  for letter, words in MEDICINE_KEY)
+    picture = (f'<div class="card-key"><div class="gp-med" role="img" aria-label="{esc(MEDICINE_EXAMPLE)}">{head}'
+               f'</div><ul class="key">{key}</ul></div>')
+    body = (f'<p class="guide-sub">{MEDICINE_LINE}</p><p class="guide-sub">{MEDICINE_EXAMPLE}</p>{picture}'
+            f'<p class="guide-trial-line">{MEDICINE_WIDER.format(title=disease_page.WIDER_TITLE)} '
+            f'{medicine_page.WIDER_FIRST_LINE}</p>'
+            f'<p class="guide-trial-line">{MEDICINE_SHORT}</p>')
+    return _part(MEDICINE_PART, MEDICINE_TITLE, body)
+
+
+def _protein() -> str:
+    return _part(PROTEIN_PART, PROTEIN_TITLE, _lines(PROTEIN_LINES))
+
+
+def _limits() -> str:
+    pair = _kept(r'<h2 id="guide-limits-title">What Moonlight can and cannot tell you</h2>\s*'
+                 r'(<div class="pair">.*?</ul></div>\s*</div>)')
+    return _part("limits", "What Moonlight can and cannot tell you", pair)
+
+
+def _missing() -> str:
+    return _part("missing", MISSING_TITLE, _lines(f"<b>{a}</b> {b}" for a, b in MISSING_LINES))
+
+
+def _facts() -> str:
+    """Kept, unfolded so its part can be linked to. Its words are today's, unchanged."""
+    title = _kept(r'<summary id="guide-facts-title">(.*?)</summary>')
+    items = _kept(r'<ul class="limits">(.*?)</ul>')
+    return _part("facts", title, f'<ul class="limits">{items}</ul>')
+
+
+def _sources(proteins_on: bool) -> str:
+    rows = "".join(f'<li><b>{name}</b> <span class="gp-what">{what}</span><small>{credit}</small></li>'
+                   for name, what, credit in SOURCES if proteins_on or name not in PROTEIN_ONLY_SOURCES)
+    return _part("sources", SOURCES_TITLE, f'<ul class="gp-sources">{rows}</ul>')
+
+
+def _corrections() -> str:
+    link = '<a href="/corrections">Corrections</a>'
+    return _part("corrections", CORRECTIONS_TITLE, _lines(line.format(link=link) for line in CORRECTIONS_LINES))
+
+
+def _contact() -> str:
+    inner = _kept(r'<section class="idea strip" aria-labelledby="guide-invite-title">\s*(<h2.*?)\s*</section>')
+    return f'<section id="contact" class="gp-part idea strip" aria-labelledby="guide-invite-title">{inner}</section>'
+
+
+def render(medicines_on: bool = False, proteins_on: bool = False, fingerprint: str = "",
+           paper_url: str = "") -> str:
+    """The whole /guide page. medicines_on and proteins_on are the two page switches: a part
+    for pages the site does not have is not drawn."""
+    intro = _kept(r'<section class="intro">\s*(<div class="eyebrow">.*?</h1>)')
+    parts: List[str] = [_idea(), _kinds(medicines_on, proteins_on), _finding(medicines_on), _tabs(medicines_on),
+                        _disease()]
+    if medicines_on:
+        parts.append(_medicine())
+    if proteins_on:
+        parts.append(_protein())
+    parts += [_limits(), _missing(), _facts(), _sources(proteins_on), _corrections(), _contact()]
+    sep = "\n    "
+    main = (f'<div id="guide" class="guide gp" data-slot="guide" aria-label="{TITLE}">\n    '
+            f'<section class="intro">{intro}</section>{sep}{sep.join(parts)}\n  </div>')
+    css = GP_CSS + (drawings.CSS + medicine_page.MED_CSS if medicines_on else "")
+    head = disease_page._head(f"{TITLE} | {BRAND}", None, f"{SITE}{PATH}", "index", extra_css=css)
+    footer = disease_page._footer(fingerprint, paper_url, "", "")
+    return disease_page._shell(head, main, footer, ' data-page="guide"', disease_page._umami_only())
+
+
+# ------------------------------------------------------- H21 on other pages
+
+def _help(part: str) -> str:
+    return f'<p class="card-help" id="card-help"><a href="{PATH}#{part}">{H21}</a></p>'
+
+
+def protein_link() -> str:
+    """For the protein page, once it exists: H21, landing on part 7."""
+    return _help(PROTEIN_PART)
+
+
+_CARD_HELP = f'<a href="/?guide=1">{disease_page.CARD_HELP}</a>'
+
+
+def with_disease_link(page: str) -> str:
+    """A drawn disease page: "How to read a card" becomes H21, landing on part 5. The rest is untouched."""
+    if page.count(_CARD_HELP) != 1:
+        return page
+    return page.replace(_CARD_HELP, f'<a href="{PATH}#{DISEASE_PART}">{H21}</a>', 1)
+
+
+_TABS_NAV = re.compile(r'(<nav class="tabs" data-slot="tabs" id="tabs"[^>]*>.*?</nav>)', re.S)
+_SHORT_END = '</div><div class="page-actions"><a class="ghost-btn new-search"'
+
+
+def with_medicine_link(page: str) -> str:
+    """A drawn medicine page: H21 under the tabs, as on a disease page, landing on part 6. The short
+    page of a withdrawn medicine has no tabs: H21 goes under its withdrawal lines."""
+    if "/guide#" in page:
+        return page
+    tabs = _TABS_NAV.findall(page)
+    if len(tabs) == 1:
+        return page.replace(tabs[0], tabs[0] + _help(MEDICINE_PART), 1)
+    if page.count('<div id="withdrawn">') == 1 and page.count(_SHORT_END) == 1:
+        return page.replace(_SHORT_END, _help(MEDICINE_PART) + _SHORT_END, 1)
+    return page
+
+
+_HOME_GUIDE = '<a href="#guide" data-guide>How to use Moonlight.</a>'
+_HOME_CARD = f'<a href="#guide-card" data-guide>{disease_page.CARD_HELP}</a>'
+
+
+def with_home_links(page: str) -> str:
+    """The home page's two links into its own guide go to /guide instead. The words of
+    "New here? How to use Moonlight." are kept; "How to read a card" becomes H21."""
+    if page.count(_HOME_GUIDE) == 1:
+        page = page.replace(_HOME_GUIDE, f'<a href="{PATH}">How to use Moonlight.</a>', 1)
+    if page.count(_HOME_CARD) == 1:
+        page = page.replace(_HOME_CARD, f'<a href="{PATH}#{DISEASE_PART}">{H21}</a>', 1)
+    return page
