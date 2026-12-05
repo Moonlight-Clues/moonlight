@@ -37,7 +37,7 @@ def _load_builder():
 bt = _load_builder()
 DROPS = bt.read_link_drops()
 DROPPED = {(entry["disease_id"], entry["nct_id"]): entry for entry in DROPS}
-ALL_752 = _pairs(ROOT / "moonlight" / "tr2_unrelated_pairs.csv")
+ALL_752 = _pairs(ROOT / "fixtures" / "tr2_unrelated_pairs.csv")
 REGISTER = _pairs(ROOT / "fixtures" / "tr3_register_pairs.csv")
 OPEN_TARGETS = _pairs(ROOT / "fixtures" / "tr3_open_targets_pairs.csv")
 KEEP = _rows(ROOT / "fixtures" / "tr3_keep_pairs.csv")

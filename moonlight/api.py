@@ -1046,6 +1046,31 @@ def _add_trials(cards: Iterable[dict], links: Dict[str, Set[str]], disease_name:
 
 RECRUITING_USE_BY_DAYS = 14  # ticket R2: older than this, the trials file is not shown
 
+# Ticket TR3b. Trials that two models agreed are unrelated to one disease
+# (TR1 + TR2, 4 Dec), linked by Open Targets, so the drop list cannot take
+# them out. Hidden from that disease's Recruiting now panel only (MAIN 8,
+# decision d): card trial rows, the count line and which tab or box a
+# medicine is in are not touched. Deleted in the 26.12 move.
+TRIALS_HIDDEN_FILE = pathlib.Path(__file__).with_name("trials_hidden.json")
+
+
+def read_hidden_trials(path: pathlib.Path = TRIALS_HIDDEN_FILE) -> Dict[str, frozenset]:
+    """disease id -> the NCT numbers hidden on its page. Each entry must hold
+    disease_id, nct_id and source; anything else stops the app starting."""
+    entries = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if not isinstance(entries, list):
+        raise ValueError("trials_hidden.json must hold a list.")
+    hidden: Dict[str, set] = {}
+    for entry in entries:
+        if not (isinstance(entry, dict) and set(entry) == {"disease_id", "nct_id", "source"}
+                and all(isinstance(entry[key], str) and entry[key] for key in entry)):
+            raise ValueError(f"trials_hidden.json: bad entry {entry!r}")
+        hidden.setdefault(entry["disease_id"], set()).add(entry["nct_id"].upper())
+    return {disease_id: frozenset(ncts) for disease_id, ncts in hidden.items()}
+
+
+_HIDDEN_TRIALS = read_hidden_trials()
+
 
 def _today() -> datetime.date:
     return datetime.date.today()
@@ -1067,6 +1092,8 @@ def _recruiting(disease_id: str, file: Optional[trials.Trials],
     three countries counts in each. All or none: no file, a file that cannot
     be read, or a checked date more than 14 days before today gives None, and
     the rest of the answer is served as before.
+    Ticket TR3b: a trial on moonlight/trials_hidden.json for this disease is
+    left out before anything is counted, so the numbers match the list.
     """
     if file is None:
         return None
@@ -1076,6 +1103,8 @@ def _recruiting(disease_id: str, file: Optional[trials.Trials],
         if (today - checked).days > RECRUITING_USE_BY_DAYS:
             return None
         items = file.recruiting_for(disease_id, today=today)
+        hidden = _HIDDEN_TRIALS.get(disease_id, frozenset())  # ticket TR3b
+        items = [item for item in items if str(item.get("nct_id") or "").upper() not in hidden]
         counts: Dict[str, List[int]] = {}  # name -> [recruiting, by invitation]
         totals = [0, 0]
         for item in items:
