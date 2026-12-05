@@ -154,46 +154,71 @@ def classify(row):
     return "none"
 
 
-def write_trial(path, rows):
+CLUE_SHAPES = ("every_clue_row", "clues_by_disease", "no_clues")
+
+
+def write_trial(path, rows, clues="every_clue_row"):
+    """A trial file, one table per kind of link. Names, forms and Approved diseases are not
+    copied: a page would read them from medicines.sqlite and pages.sqlite, as the disease and
+    medicine pages do, so the protein file holds ids only and cannot drift from them."""
     if path.exists():
         path.unlink()
     lite = sqlite3.connect(path)
-    lite.execute("create table protein(id text primary key, slug text, symbol text, level text, row text)")
-    lite.executemany("insert into protein values (?,?,?,?,?)",
-                     [(r["id"], (r["symbol"] or r["id"]).lower(), r["symbol"],
-                       r["level"], json.dumps(r, ensure_ascii=False, separators=(",", ":"))) for r in rows])
+    lite.executescript("""
+        create table protein(id text primary key, slug text, symbol text, name text, sentence text, level text);
+        create table protein_disease(protein_id text, disease_id text, rank integer, wide integer,
+                                     primary key (protein_id, disease_id)) without rowid;
+        create table protein_medicine(protein_id text, medicine_id text, direction text,
+                                      primary key (protein_id, medicine_id)) without rowid;
+        create table protein_clue(protein_id text, disease_id text, medicine_id text,
+                                  primary key (protein_id, disease_id, medicine_id)) without rowid;""")
+    for r in rows:
+        lite.execute("insert into protein values (?,?,?,?,?,?)", (
+            r["id"], (r["symbol"] or r["id"]).lower(), r["symbol"], r["name"], r["sentence"], r["level"]))
+        lite.executemany("insert or ignore into protein_disease values (?,?,?,?)",
+                         [(r["id"], e["disease_id"], e["rank"], int(e["wide"])) for e in r["diseases"] + r["wide_groups"]])
+        lite.executemany("insert or ignore into protein_medicine values (?,?,?)",
+                         [(r["id"], m["id"], m["direction"]) for m in r["medicines"]])
+        if clues == "every_clue_row":
+            pairs = [(r["id"], c["disease_id"], c["medicine_id"]) for c in r["clues"]]
+        elif clues == "clues_by_disease":
+            pairs = [(r["id"], d, "") for d in sorted({c["disease_id"] for c in r["clues"]})]
+        else:
+            pairs = []
+        lite.executemany("insert or ignore into protein_clue values (?,?,?)", pairs)
     lite.commit()
     lite.execute("vacuum")
     lite.close()
     return path.stat().st_size
 
 
-def _rss_kb():
-    with open("/proc/self/status") as f:
-        for line in f:
-            if line.startswith("VmRSS:"):
-                return int(line.split()[1])
-    return 0
+MEMORY_PROBE = """
+import json, random, sqlite3, sys
+def rss():
+    for line in open("/proc/self/status"):
+        if line.startswith("VmRSS:"):
+            return int(line.split()[1]) / 1024
+base = rss()
+con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+ids = [r[0] for r in con.execute("select id from protein")]
+worst = [r[0] for r in con.execute("select id from protein where symbol in ('SCN8A', 'EGFR', 'FGFR3', 'NR3C1')")]
+random.seed(1)
+for pid in worst + random.choices(ids, k=3000):
+    for table in ("protein_disease", "protein_medicine", "protein_clue"):
+        con.execute(f"select * from {table} where protein_id = ?", (pid,)).fetchall()
+print(json.dumps({"growth_mib": round(rss() - base, 1),
+                  "python_alone_mib": round(base, 1)}))
+"""
 
 
-def memory_of(path, n_queries=2000):
-    """RSS growth for: opening the file read-only and serving n random rows (how medicine_page
-    serves medicines.sqlite), and, for contrast, loading every row into Python."""
-    gc.collect()
-    before = _rss_kb()
-    con = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, check_same_thread=False)
-    ids = [r[0] for r in con.execute("select id from protein")]
-    random.seed(1)
-    for tid in random.choices(ids, k=min(n_queries, len(ids) * 4)):
-        json.loads(con.execute("select row from protein where id = ?", (tid,)).fetchone()[0])
-    served = _rss_kb() - before
-    gc.collect()
-    before = _rss_kb()
-    everything = {r[0]: json.loads(r[1]) for r in con.execute("select id, row from protein")}
-    loaded = _rss_kb() - before
-    del everything
-    con.close()
-    return {"served_from_file_mib": round(served / 1024, 1), "all_in_memory_mib": round(loaded / 1024, 1)}
+def memory_of(path):
+    """In a fresh process: open the file read-only (as medicine_page opens medicines.sqlite) and
+    serve the four biggest proteins and 3,000 random ones. RSS growth. (Peak is not read here:
+    a child started from this big process reports the parent's high-water mark.)"""
+    import subprocess
+    out = subprocess.run([sys.executable, "-I", "-c", MEMORY_PROBE, str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return json.loads(out)
 
 
 def main(argv=None):
@@ -223,11 +248,15 @@ def main(argv=None):
             "everything_in_copy": every}
     files = {}
     for name, ids in sets.items():
-        t0 = time.monotonic()
-        size = write_trial(args.out_dir / f"proteins_{name}.sqlite", [rows[t] for t in sorted(ids)])
-        files[name] = {"proteins": len(ids), "bytes": size, "mib": round(size / 2 ** 20, 1),
-                       "write_s": round(time.monotonic() - t0, 1),
-                       **memory_of(args.out_dir / f"proteins_{name}.sqlite")}
+        files[name] = {"proteins": len(ids)}
+        for shape in CLUE_SHAPES:
+            t0 = time.monotonic()
+            path = args.out_dir / f"proteins_{name}_{shape}.sqlite"
+            size = write_trial(path, [rows[t] for t in sorted(ids)], shape)
+            files[name][shape] = {"mib": round(size / 2 ** 20, 1), "write_s": round(time.monotonic() - t0, 1),
+                                  **memory_of(path)}
+    clue_rows = sorted(((len(r["clues"]), len({c["disease_id"] for c in r["clues"]}), r["symbol"] or r["id"])
+                        for r in rows.values()), reverse=True)
 
     symbols = collections.Counter((rows[t]["symbol"] or "").lower() for t in on_pages | with_medicine)
     shared = sorted(s for s, n in symbols.items() if n > 1 and s)
@@ -252,6 +281,11 @@ def main(argv=None):
         "union_shared_lowercase_symbols": shared,
         "union_without_symbol": no_symbol,
         "files": files,
+        "clue_rows_total": sum(n for n, _d, _s in clue_rows),
+        "clue_disease_rows_total": sum(d for _n, d, _s in clue_rows),
+        "clue_rows_biggest": clue_rows[:8],
+        "clue_rows_by_disease_biggest": sorted(clue_rows, key=lambda x: -x[1])[:8],
+        "diseases_per_protein_max": max(len(r["diseases"]) + len(r["wide_groups"]) for r in rows.values()),
         "gather_s": round(gather_s, 1),
         "peak_mib": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
         "notes": notes,
