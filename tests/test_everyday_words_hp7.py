@@ -1,0 +1,190 @@
+"""Ticket HP-7. The everyday-words list for the one search.
+
+moonlight/everyday_words.json: typed words, kind, page id, source. The search
+treats each row as an exact match (rule 1), and the page it names goes first.
+
+No network and no built file. The schema and the rows' checks need only the
+file; the search checks use a small hand-made set; the DA8 check uses the
+saved cut in fixtures/one_search/ with the list added.
+"""
+
+import csv
+import json
+import lzma
+import pathlib
+from unittest.mock import patch
+
+import pytest
+from fastapi.testclient import TestClient
+
+from moonlight import api, everyday_words, one_search
+from moonlight.disease_index import fold
+from moonlight.one_search import Entry, Names
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SAVED = ROOT / "fixtures" / "one_search"
+MS = "EFO_0803536"  # MAIN 8's two MS rows (MS1's report, PR 295)
+GUM = "MONDO_0002635"  # NB-10's row: periodontal disorder
+
+
+def good(**changes):
+    row = {"typed": "gum disease", "kind": "disease", "page_id": GUM, "source": "MedlinePlus Gum Disease"}
+    row.update(changes)
+    return row
+
+
+def read_as(rows):
+    with patch.object(everyday_words, "_read", return_value=rows):
+        return everyday_words.rows(proteins_on=True)
+
+
+# ------------------------------------------------------------------ the schema
+
+def test_the_file_is_read_and_has_the_three_rows_given_so_far():
+    found = {row.typed: row for row in everyday_words.rows()}
+    assert {t: (r.kind, r.page_id) for t, r in found.items() if t in ("multiple sclerosis", "MS", "gum disease")} == {
+        "multiple sclerosis": ("disease", MS), "MS": ("disease", MS), "gum disease": ("disease", GUM)}
+    assert all(row.source.strip() for row in found.values())
+
+
+def test_a_good_row_is_read():
+    row, = read_as([good()])
+    assert (row.typed, row.kind, row.page_id) == ("gum disease", "disease", GUM)
+
+
+@pytest.mark.parametrize("bad", [
+    {"typed": "x"},  # a key short
+    {**good(), "extra": "no"},  # a key too many
+    good(typed=""), good(typed="  gum disease"), good(typed=3),
+    good(kind="drug"), good(kind=""),
+    good(page_id="periodontal"), good(page_id=""), good(page_id="MONDO_0002635 "),
+    good(source=""), good(source="   "), good(source=None),
+])
+def test_a_row_not_written_as_the_header_says_is_refused(bad):
+    with pytest.raises(ValueError):
+        read_as([bad])
+
+
+def test_the_file_must_be_a_list_and_a_word_is_never_written_twice():
+    with pytest.raises(ValueError):
+        read_as({"typed": "x"})
+    with pytest.raises(ValueError):
+        read_as([good(), good(typed="Gum  Disease")])  # the same word once folded
+
+
+def test_the_same_page_may_have_many_words():
+    assert len(read_as([good(), good(typed="periodontal disease")])) == 2
+
+
+def test_protein_rows_are_used_only_when_protein_pages_are_on():
+    rows = [good(), good(typed="HER2", kind="protein", page_id="ENSG00000141736")]
+    with patch.object(everyday_words, "_read", return_value=rows):
+        assert [r.typed for r in everyday_words.rows(proteins_on=False)] == ["gum disease"]
+        assert [r.typed for r in everyday_words.rows(proteins_on=True)] == ["gum disease", "HER2"]
+
+
+def test_protein_rows_follow_the_protein_switch_by_default(monkeypatch):
+    rows = [good(), good(typed="HER2", kind="protein", page_id="ENSG00000141736")]
+    with patch.object(everyday_words, "_read", return_value=rows):
+        monkeypatch.delenv("PROTEIN_PAGES_ENABLED", raising=False)
+        assert [r.typed for r in everyday_words.rows()] == ["gum disease"]
+        monkeypatch.setenv("PROTEIN_PAGES_ENABLED", "1")
+        assert [r.typed for r in everyday_words.rows()] == ["gum disease", "HER2"]
+
+
+# ----------------------------------------------------------------- the search
+
+def names_with(*extra_rows, entries=()):
+    base = [
+        Entry("disease", GUM, "periodontal-disorder", "Periodontal disorder"),
+        Entry("disease", "MONDO_0005301", "multiple-sclerosis", "Multiple sclerosis"),
+        Entry("disease", MS, "multiple-sclerosis-symptom-measurement", "Multiple sclerosis symptom measurement",
+              listed=False, measurement=True),
+        Entry("disease", "MONDO_0001134", "mitral-stenosis", "Mitral stenosis"),
+        Entry("medicine", "CHEMBL112", "acetaminophen", "Acetaminophen"),
+        Entry("medicine", "CHEMBL9", "gumzol", "Gumzol"),
+    ]
+    return Names(base + list(entries), hidden_names={("disease", "MONDO_0001134"): ["MS"]},
+                 everyday=[everyday_words.Row(**row) for row in extra_rows])
+
+
+def test_a_row_is_an_exact_match_and_goes_straight_to_its_page_when_alone():
+    found = names_with(good()).search("gum disease")
+    assert [h.entry.id for h in found.exact] == [GUM]
+    assert found.only is not None and found.only.id == GUM
+
+
+def test_a_page_that_only_holds_the_words_is_listed_below_and_there_is_no_jump():
+    names = names_with(good(), entries=[Entry("medicine", "CHEMBL8", "gdm", "Gum disease medicine")])
+    found = names.search("gum disease")
+    assert found.first.entry.id == GUM and found.only is None
+    assert [h.entry.id for kind, hits in found.groups for h in hits] == ["CHEMBL8"]
+
+
+def test_the_typed_word_is_found_however_it_is_written():
+    names = names_with(good())
+    for typed in ("Gum Disease", "  gum   disease ", "GUM DISEASE"):
+        assert names.search(typed).first.entry.id == GUM
+
+
+def test_a_row_goes_first_even_when_other_pages_match_whole():
+    rows = [good(typed="MS", page_id=MS, source="MS1")]
+    found = names_with(*rows).search("MS")
+    assert found.first.entry.id == MS  # not Mitral stenosis, whose hidden name is "MS"
+    assert "MONDO_0001134" in [h.entry.id for h in found.exact]  # rule 5: no meaning is hidden
+    assert found.only is None  # two meanings: no jump
+
+
+def test_a_row_may_name_a_measurement_page_and_it_is_still_first_and_alone_goes_straight():
+    found = names_with(good(typed="multiple sclerosis", page_id=MS, source="MS1")).search("multiple sclerosis")
+    assert found.first.entry.id == MS
+    assert [h.entry.id for h in found.exact][0] == MS
+
+
+def test_a_medicine_row_goes_first_whatever_the_kinds_order():
+    names = names_with(
+        good(typed="paracetamol", kind="medicine", page_id="CHEMBL112", source="x"),
+        entries=[Entry("disease", "MONDO_9", "paracetamol", "Paracetamol")])
+    assert names.search("paracetamol").first.entry.id == "CHEMBL112"
+
+
+def test_a_row_whose_page_is_not_there_is_ignored_not_an_error():
+    names = names_with(good(typed="nothing", page_id="MONDO_0000000"))
+    assert names.search("nothing").rows == []
+
+
+def test_a_short_word_matches_whole_only():
+    names = names_with(good(typed="MS", page_id=MS, source="x"))
+    assert names.search("M").rows == [] and names.search("MSX").rows == []
+
+
+def test_the_search_page_opens_the_row_first_and_a_lone_row_is_a_303(monkeypatch):
+    monkeypatch.setenv(api.ONE_SEARCH_SETTING, "1")
+    one_search.forget_everything()
+    api.forget_visitors()
+    with patch.object(api, "_one_search", names_with(good())):
+        client = TestClient(api.app, follow_redirects=False)
+        answer = client.get("/search", params={"q": "gum disease"})
+    assert answer.status_code == 303
+    assert answer.headers["location"] == "/disease/periodontal-disorder"
+
+
+# -------------------------------------------------------- DA8 stays at 86 or better
+
+def test_da8_stays_at_86_or_better_with_the_list_added():
+    data = json.loads(lzma.decompress((SAVED / "names_cut.json.xz").read_bytes()))
+    entries = [Entry(e[0], e[1], e[2], e[3], listed=bool(e[4]), parents=tuple(e[5]), measurement=bool(e[6]))
+               for e in data["entries"]]
+    names = Names(entries,
+                  other_names={(k, i): n for k, i, n in data["other_names"]},
+                  hidden_names={(k, i): n for k, i, n in data["hidden_names"]},
+                  ids={extra: (k, i) for extra, k, i in data["ids"]},
+                  short_forms={s: (k, i) for s, k, i in data["short_forms"]},
+                  everyday=everyday_words.rows(proteins_on=True))
+    rows = list(csv.DictReader((SAVED / "da8_first_rows.csv").open(encoding="utf-8")))
+    assert len(rows) == 100
+    right = 0
+    for row in rows:
+        first = names.search(row["term"]).first
+        right += (first.entry.id if first else "") in set(filter(None, row["accepted_ids"].split(" ")))
+    assert right >= 86
