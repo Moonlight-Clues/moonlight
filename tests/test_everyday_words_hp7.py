@@ -253,7 +253,10 @@ def test_former_bans_are_flagged_in_their_source_and_the_held_out_are_not_shippe
     assert all(r.kind == "medicine" for r in flagged)
     for held in ("Beclomethasone", "Cefalexin", "Colaspase", "Zuberitamab", "Fluocinolone"):
         assert fold(held) not in FILE_ROWS
-    assert not any(r.kind == "protein" for r in FILE_ROWS.values())  # NB-8 not in yet
+    # NB-8's held-out words (two Ensembl genes, or clashing with NB-4's medicines) are not shipped
+    assert fold("CD123") not in FILE_ROWS
+    for word in ("eptacog alfa", "interferon gamma"):  # the medicine row (NB-4) stays; no protein row
+        assert FILE_ROWS[fold(word)].kind == "medicine"
 
 
 # ----------------------------------------------- review_at_release (MAIN 8, 5 Dec)
@@ -320,3 +323,80 @@ def test_depression_is_left_out_until_main_picks_a_page_and_high_cholesterol_has
     assert fold("depression") not in FILE_ROWS
     row = FILE_ROWS[fold("high cholesterol")]
     assert row.page_id == "HP_0003124" and "NHS" in row.source and "MedlinePlus" in row.source
+
+
+# ------------------------------------------------ HER2 (NB-8's protein names)
+
+def test_her2_opens_the_erbb2_protein_page_first_when_protein_pages_are_on():
+    row = FILE_ROWS[fold("HER2")]
+    assert (row.kind, row.page_id) == ("protein", "ENSG00000141736")
+    entries = [Entry("protein", "ENSG00000141736", "erbb2", "ERBB2"),
+               Entry("disease", "MONDO_9", "m", "Some disease")]
+    on = Names(entries, other_names={("disease", "MONDO_9"): ["HER2"]},
+               everyday=everyday_words.rows(proteins_on=True))
+    assert on.search("HER2").first.entry.id == "ENSG00000141736"
+
+
+def test_her2_row_is_not_used_when_protein_pages_are_off():
+    assert fold("HER2") not in {fold(r.typed) for r in everyday_words.rows(proteins_on=False)}
+
+
+# ------------------------------- the image-build check (scripts/check_everyday_words.py)
+
+def _built(tmp_path, pages=(), medicines=(), proteins=()):
+    import sqlite3
+    for name, table, ids, extra in (("pages", "page(id text, slug text)", pages, True),
+                                    ("medicines", "medicine(id text, page text)", medicines, True),
+                                    ("proteins", "protein(id text)", proteins, False)):
+        con = sqlite3.connect(tmp_path / f"{name}.sqlite")
+        con.execute(f"create table {table}")
+        for i in ids:
+            if name == "pages":
+                con.execute("insert into page values (?, 'x')", (i,))
+            elif name == "medicines":
+                con.execute("insert into medicine values (?, 'full')", (i,))
+            else:
+                con.execute("insert into protein values (?)", (i,))
+        con.commit()
+        con.close()
+    return ["--pages", str(tmp_path / "pages.sqlite"), "--medicines", str(tmp_path / "medicines.sqlite"),
+            "--proteins", str(tmp_path / "proteins.sqlite")]
+
+
+def _words(tmp_path, *rows):
+    path = tmp_path / "w.json"
+    path.write_text(json.dumps(list(rows)))
+    return ["--words", str(path)]
+
+
+def _row(typed, kind, page_id):
+    return {"typed": typed, "kind": kind, "page_id": page_id, "source": "t"}
+
+
+def _script():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("check_everyday_words", ROOT / "scripts" / "check_everyday_words.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_build_check_passes_when_every_row_has_its_page(tmp_path, capsys):
+    args = _words(tmp_path, _row("a", "disease", "D1"), _row("b", "medicine", "M1"), _row("c", "protein", "P1")) \
+        + _built(tmp_path, pages=["D1"], medicines=["M1"], proteins=["P1"])
+    assert _script().main(args) == 0
+
+
+def test_build_check_fails_and_names_each_missing_row(tmp_path, capsys):
+    args = _words(tmp_path, _row("a", "disease", "D1"), _row("b", "medicine", "M9"), _row("c", "protein", "P9"),
+                  _row("d", "protein", "D1")) + _built(tmp_path, pages=["D1"], medicines=["M1"], proteins=["P1"])
+    assert _script().main(args) == 1
+    err = capsys.readouterr().err
+    assert "3 row(s)" in err and "M9" in err and "P9" in err and "'d': protein D1" in err
+
+
+def test_build_check_reads_the_real_file_shape(tmp_path):
+    rows = json.loads((ROOT / "moonlight" / "everyday_words.json").read_text(encoding="utf-8"))
+    args = ["--words", str(ROOT / "moonlight" / "everyday_words.json")] + _built(tmp_path)
+    assert _script().main(args) == 1  # empty build: every row missing, and it still reads all of them
+    assert len(rows) == 4749
