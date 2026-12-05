@@ -568,7 +568,11 @@ _MEDICINE_LINKS: "contextvars.ContextVar[Optional[Dict[str, str]]]" = contextvar
     "medicine_links", default=None)
 LINK_CSS = ('.card h3[data-slot="medicine-name"] a{color:inherit;text-decoration:underline;'
             "text-decoration-color:var(--line);text-underline-offset:4px}"
-            '.card h3[data-slot="medicine-name"] a:hover{text-decoration-color:currentColor}')
+            '.card h3[data-slot="medicine-name"] a:hover{text-decoration-color:currentColor}'
+            # DS1b: a 44 px tap area (46 px, centred) round the name; the text keeps its size.
+            '.card h3[data-slot="medicine-name"] a{position:relative}'
+            '.card h3[data-slot="medicine-name"] a::after{content:"";position:absolute;left:0;right:0;'
+            "top:calc(50% - max(50%,23px));bottom:calc(50% - max(50%,23px))}")
 _LINK_SCRIPT = r"""<script>
 /* Ticket MED3. The page script redraws cards from data and writes each medicine's name as plain text.
    This puts the link back, and links the New clues' names: only names /api/medicine-links gives. */
@@ -1070,6 +1074,16 @@ def _shell(head: str, main: str, footer: str, body_attrs: str = "", tail: str = 
             f'<main class="wrap main">\n{main}\n</main>\n\n{footer}\n{tail}</body>\n</html>\n')
 
 
+# Ticket DS1b. "Show more" used to appear only after the page script ran, which made the row 44 px taller after
+# the first paint and pushed the tiles, tabs and cards down (CLS 0.095 on osteoarthritis). This is web/index.html's
+# own fitAbout() test, run once as the page is read, so the button is right before anything is painted.
+_ABOUT_FIT = ('<script>(function(){var a=document.getElementById("about"),m=document.getElementById("about-more"),'
+              'n=document.getElementById("disease-also-called"),d=document.getElementById("disease-description");'
+              'if(!a||!m||!n||!d||a.classList.contains("open"))return;'
+              'var away=!n.hidden&&!!n.textContent&&getComputedStyle(n).display==="none";'
+              'm.hidden=!(away||[d,n].some(function(e){return e.scrollHeight>e.clientHeight+1}))})()</script>')
+
+
 def _about(about: dict) -> str:
     names = about.get("also_called") or []
     description = about.get("description") or ""
@@ -1083,7 +1097,7 @@ def _about(about: dict) -> str:
             if description else
             f'<div id="disease-about" hidden><p id="disease-description" class="about-text"></p>{foot}</div>')
     described = " described" if description else ""
-    return f'<div class="about{described}" id="about" data-slot="about-disease">{also}{text}</div>'
+    return f'<div class="about{described}" id="about" data-slot="about-disease">{also}{text}</div>{_ABOUT_FIT}'
 
 
 def _how_we_know(row: dict, record: dict) -> str:

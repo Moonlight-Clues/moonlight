@@ -203,7 +203,9 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
 #panel-approved .card .card-foot{margin-top:6px}
 /* Item 8: 44 px tap areas around the card title link and the year link; the text keeps its size. */
 .card h3[data-slot="disease-name"] a{position:relative}
-.card h3[data-slot="disease-name"] a::after,#first-year a::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+/* DS1b: the area is made from top and bottom edges, not a height and a transform, so that Firefox, Chrome and Safari
+   all give at least 44 px (Firefox gave 43 with the transform). 46 px, centred on the link, or the link's own height. */
+.card h3[data-slot="disease-name"] a::after,#first-year a::after{content:"";position:absolute;left:0;right:0;top:calc(50% - max(50%,23px));bottom:calc(50% - max(50%,23px))}
 #first-year a{position:relative;display:inline-block}
 /* Item 6: the credit line on one line from 768 px, under the drawing's right edge. */
 .med-drawing .mol{width:auto}

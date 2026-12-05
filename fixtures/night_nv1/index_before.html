@@ -116,6 +116,9 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .panel>.section-desc,.tab-words{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
 .trials-count{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
 .doctor-line{background:var(--paper);border:1px solid #EADFC8;border-left:4px solid var(--gold);border-radius:0 11px 11px 0;padding:12px 15px;font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
+/* Ticket DS1b. At 390 px and below the doctor line has 10 px at each side (was 15), so its one sentence fits with
+   slack in Firefox too and does not wrap and push the page down. The words, size and weight do not change. */
+@media(max-width:390px){.doctor-line{padding-left:10px;padding-right:10px}}
 .no-path{margin:16px 0 4px}
 .machine-note.no-path{background:none;border-radius:0;padding:0;font-size:12px;line-height:1.5;color:var(--muted)}
 .where-label{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0 0}
@@ -129,6 +132,13 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
 .wider-box summary{cursor:pointer;font-weight:700;color:var(--navy);padding:14px 0}
 .wider-box[open]{padding-bottom:14px}
+/* Ticket DS1b. The folded boxes' triangle: the browser's own marker is a different size in Chrome, Firefox and Safari.
+   It is drawn here instead, 16 px wide and high in all three, and turns down when the box is open. */
+.wider-box summary{list-style:none}
+.wider-box summary::-webkit-details-marker{display:none}
+.wider-box summary::marker{content:""}
+.wider-box summary::before{content:"";display:inline-block;box-sizing:border-box;width:16px;height:16px;margin-right:8px;vertical-align:-2px;background:currentColor;clip-path:polygon(25% 12%,25% 88%,90% 50%)}
+.wider-box[open]>summary::before{transform:rotate(90deg)}
 /* "Tap to open" always sits on a line of its own under the label, on every
    folded box, with nothing drawn in front of it (ticket 2.37). */
 .wider-box summary [data-part="tap"]{display:block;font-weight:500;color:var(--muted);white-space:nowrap}
