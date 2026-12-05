@@ -1,7 +1,7 @@
 # Merge log since 3,273 pages went live (PR 254 onward)
 
-Main: `2e6f421dde455f4cef584c208616a2e470b19728`
-Generated: 5 Dec 2026, 16:50 IST (Asia/Calcutta)
+Main: `2811431a5b16992b23a05e2765a48a29dcec1fcb`
+Generated: 6 Dec 2026, 01:51 IST (Asia/Calcutta)
 
 First-parent merge commits on main, from the PR 254 merge up to this tip, oldest first.
 PR numbers and titles come from the merge commits. Merge time is the committer date, in IST.
@@ -53,24 +53,29 @@ PR numbers and titles come from the merge commits. Merge time is the committer d
 | 301 | UI2 | Print this page and New search at the top | 5 Dec 2026, 16:08:27 IST |
 | 302 | TR3b | Hide 635 Open Targets trial pairs from Recruiting now only | 5 Dec 2026, 16:42:37 IST |
 | 300 | HP-4 + HP-5 | Home as design A, behind HOME_V2_ENABLED | 5 Dec 2026, 16:42:44 IST |
+| 303 | PRV1b | PREVIEW_MODE writes nothing to Firestore | 5 Dec 2026, 16:59:51 IST |
+| 296 | PP-2 | The protein page, behind PROTEIN_PAGES_ENABLED | 5 Dec 2026, 17:54:12 IST |
+| 299 | HP-6 | The guide at /guide, behind GUIDE_PAGE_ENABLED | 5 Dec 2026, 17:54:53 IST |
+| 305 | PP-1b | Symbols for 21 proteins the Open Targets copy leaves unnamed | 5 Dec 2026, 18:08:58 IST |
+| 306 | HP-7 | Everyday words open a chosen page first | 5 Dec 2026, 18:38:26 IST |
+| 308 | PP-3 | Proteins A to Z, its sitemap part, and links to protein pages | 5 Dec 2026, 19:31:14 IST |
+| 307 | HP-8 | Night sky on the new home page, behind HOME_SKY_ENABLED | 5 Dec 2026, 20:03:50 IST |
+| 298 | HP-1 | One header and one footer everywhere, plus HP-2 | 5 Dec 2026, 20:42:43 IST |
+| 297 | DS1b | Fixes from DA-3 and DA-4 | 5 Dec 2026, 21:46:47 IST |
+| 310 | AF1 | Audit fixes from DA-7 (protein pages, shape, trial rows) | 5 Dec 2026, 22:27:56 IST |
+| 311 | AF2 | Unnamed link on nothing-found search; trial rows' phase label under the name | 6 Dec 2026, 00:10:51 IST |
+| 312 | AF3 | Guide fixes (A to I) and top-row underline | 6 Dec 2026, 01:28:21 IST |
+| 309 | REL1 | Prepare Moonlight v1.5 (release notes, CITATION.cff) | 6 Dec 2026, 01:47:57 IST |
 
 ## PRs from 254 onward not on main
 
-These PR numbers between 254 and 302 (the highest first-parent merge on this tip) have no first-parent merge on main:
+These PR numbers between 254 and 312 (the highest first-parent merge on this tip) have no first-parent merge on main:
 
-- 296
-- 297
-- 298
-- 299
+- 304
 
-GitHub `is:unmerged` check at 5 Dec 2026, 16:48 IST, for PRs numbered 254 or later:
+GitHub `is:unmerged` check at 6 Dec 2026, 01:51 IST, for PRs numbered 254 or later:
 
 | PR | State | Title |
 | --- | --- | --- |
-| 296 | open | PP-2: the protein page, behind PROTEIN_PAGES_ENABLED |
-| 297 | open | DS1b: fixes from DA-3 and DA-4 |
-| 298 | open | HP-1: one header and one footer everywhere, plus HP-2 |
-| 299 | open | HP-6: the guide at /guide, behind GUIDE_PAGE_ENABLED |
-| 303 | open | Ticket PRV1b: PREVIEW_MODE writes nothing to Firestore |
-| 304 | open (draft) | PP-1 follow-up: protein 'listed' uses the main Approved list (838), not the medicine's EMP1b flag (1,005) — Kashish to choose |
+| 304 | closed | PP-1 follow-up: protein 'listed' uses the main Approved list (838), not the medicine's EMP1b flag (1,005) — Kashish to choose |
 
