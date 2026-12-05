@@ -5,7 +5,7 @@ report), everything is behind PROTEIN_PAGES_ENABLED, and the words in
 protein_shape_words.json are unsigned until Kashish signs them.
 
 Each protein's backbone comes from NB-1's compact file, shipped in the image:
-<SHAPES_DIR>/<UniProt accession>.csv.gz, gzip CSV with the header
+<SHAPES_DIR>/<UniProt accession>.csv.gz (default moonlight/protein_shapes/), gzip CSV with the header
 residue,x,y,z,plddt and one row per residue (the CA atom of AlphaFold DB's
 model AF-<acc>-F1, in Å, UniProt numbering). Nothing is loaded from outside and
 no library is used: the standard library on the server, plain JS on the page.
@@ -51,6 +51,8 @@ SMALL_BOX = 120
 SMALL_EVERY = 3     # the small still keeps every third residue
 EDGE = 0.04         # empty edge, as a part of the box
 TUBE = 2.4          # the line's width, in Å, at middle depth
+MAX_TUBE = 45       # a small protein's line is never wider than the box over this
+NEAR_JOINTS = 6     # canvas: pieces each way coloured again over a joint
 FOG = (56, 70, 85, 100)          # percent of the line's colour, far to near (the rest is paper)
 WIDTH = (0.72, 0.86, 1.0, 1.14)  # line width, far to near, times TUBE
 
@@ -60,7 +62,7 @@ def enabled() -> bool:
 
 
 def shapes_dir() -> pathlib.Path:
-    return pathlib.Path(os.environ.get("MOONLIGHT_SHAPES_DIR") or HERE / "shapes")
+    return pathlib.Path(os.environ.get("MOONLIGHT_SHAPES_DIR") or HERE / "protein_shapes")
 
 
 def _load_words() -> dict:
@@ -178,7 +180,7 @@ def still_plan(points, box):
 def still_svg(points, box, title=None, cls="ps-still"):
     s = _scale(points, box)
     xy = [(round(box / 2 + x * s), round(box / 2 - y * s)) for x, y, _ in points]
-    tube = TUBE * s
+    tube = min(TUBE * s, box / MAX_TUBE)
     plan = still_plan(points, box)
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box} {box}" class="{cls}" '
            + ('role="img"' if title else 'aria-hidden="true" focusable="false"')
@@ -330,19 +332,19 @@ JS = (
     "for(var r=0;r<3;r++)for(var k=0;k<3;k++)N.push(M[r*3]*R[k]+M[r*3+1]*R[3+k]+M[r*3+2]*R[6+k]);R=N}"
     "function draw(cv){var w=cv.clientWidth,h=cv.clientHeight,d=window.devicePixelRatio||1;if(!w||!h)return;"
     "if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}"
-    'var g=cv.getContext("2d"),sc=Math.min(w,h)/2*' + f"{1 - 2 * EDGE}" + "/rmax,cx=w/2,cy=h/2,tube=" + f"{TUBE}" + "*sc;"
+    'var g=cv.getContext("2d"),sc=Math.min(w,h)/2*' + f"{1 - 2 * EDGE}" + "/rmax,cx=w/2,cy=h/2,tube=Math.min(" + f"{TUBE}" + "*sc,Math.min(w,h)/" + f"{MAX_TUBE}" + ");"
     "g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineJoin=\"round\";"
     "for(var i=0;i<m;i++){var p=Q[i];sx[i]=cx+(R[0]*p[0]+R[1]*p[1]+R[2]*p[2])*sc;sy[i]=cy-(R[3]*p[0]+R[4]*p[1]+R[5]*p[2])*sc;sz[i]=R[6]*p[0]+R[7]*p[1]+R[8]*p[2]}"
     "order.sort(function(a,b){return sz[a]+sz[a+1]-sz[b]-sz[b+1]});"
     "var edge=css(paper),grow=Math.max(2,tube*.55);"
     # Far to near: each piece edged in paper, then coloured, wider and stronger the nearer it is. A piece's
-    # edge would notch the joint with its neighbours along the chain, so a neighbour already drawn is
-    # coloured again on top (it is at nearly the same depth).
+    # edge would notch the joints with its neighbours along the chain (several pieces fit inside one edge),
+    # so the neighbours already drawn, NEAR_JOINTS each way, are coloured again on top (nearly the same depth).
     "var done=new Uint8Array(m),W=new Float32Array(m),C=[];"
     "for(var j=0;j<order.length;j++){var e=order[j],k=Math.max(0,Math.min(1,((sz[e]+sz[e+1])/2+rmax)/(2*rmax)));"
     "W[e]=tube*(.72+.42*k);C[e]=cols[Math.round(T[e]*23)][Math.round(k*15)];"
     'g.lineCap="butt";line(e,edge,W[e]+grow);g.lineCap="round";line(e,C[e],W[e]);done[e]=1;'
-    "if(e>0&&done[e-1])line(e-1,C[e-1],W[e-1]);if(done[e+1])line(e+1,C[e+1],W[e+1])}"
+    "for(var v=1;v<=" + f"{NEAR_JOINTS}" + ";v++){if(e-v>=0&&done[e-v])line(e-v,C[e-v],W[e-v]);if(e+v<m-1&&done[e+v])line(e+v,C[e+v],W[e+v])}}"
     "function line(e,c,lw){g.beginPath();g.moveTo(sx[e],sy[e]);g.lineTo(sx[e+1],sy[e+1]);g.strokeStyle=c;g.lineWidth=lw;g.stroke()}}"
     "function all(){dirty=0;draw(live);if(box.open)draw(big)}"
     "function later(){if(!dirty)dirty=requestAnimationFrame(all)}"
