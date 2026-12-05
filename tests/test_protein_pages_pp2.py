@@ -230,7 +230,8 @@ def test_every_medicine_is_a_full_medicine_page_that_names_this_protein_and_back
         assert badges.get("direction-" + str(direction), badges["direction-unknown"]) in item
         # the medicine page itself names NR3C1 among its proteins
         medicine = site.get(f"/medicine/{row['slug']}").text
-        assert "<b>NR3C1</b>" in element(medicine, "proteins")
+        # PP-3: the name is a link to this page, when the protein has one
+        assert re.search(r'<b>(<a href="/protein/nr3c1">)?NR3C1(</a>)?</b>', element(medicine, "proteins"))
 
 
 def test_each_medicine_s_approved_diseases_are_its_medicine_page_s_own(site, built):
