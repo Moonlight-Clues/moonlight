@@ -1278,6 +1278,8 @@ def page(request: Request, disease: str = ""):
         if moved is not None:
             return moved
     text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
+    if _medicine_pages_on():
+        text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     answer = HTMLResponse(_with_canonical(text, _origin(request), disease))
     answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL  # ticket CL5
     return answer
@@ -1435,6 +1437,18 @@ def _medicines_or_404() -> medicine_page.Medicines:
     if not _medicine_pages_on():
         raise HTTPException(status_code=404, detail="Not Found")
     return _medicines
+
+
+# Ticket UI1 (UNSIGNED: Kashish signs the words for the record). Under "Browse diseases, A to Z" on the
+# landing page, in the same style; only with MEDICINE_PAGES_ENABLED on. web/index.html itself never changes.
+BROWSE_DISEASES_LINE = '<p class="browse-line"><a href="/diseases">Browse diseases, A to Z</a></p>'
+BROWSE_MEDICINES_LINE = '<p class="browse-line"><a href="/medicines">Browse medicines, A to Z</a></p>'
+
+
+def _with_medicine_link(text: str) -> str:
+    if text.count(BROWSE_DISEASES_LINE) != 1:
+        return text
+    return text.replace(BROWSE_DISEASES_LINE, BROWSE_DISEASES_LINE + "\n    " + BROWSE_MEDICINES_LINE, 1)
 
 
 def _no_medicine_page() -> HTMLResponse:
