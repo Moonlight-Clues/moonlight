@@ -55,8 +55,8 @@ These notes cover everything that reached the main line from pull request 254 on
   act on it.
 - **Proteins A to Z.** `/proteins` and `/proteins/<letter>` list the proteins, with their
   own sitemap part. Medicine pages and disease pages link a protein's name to its page.
-- Audit fixes on protein pages and the trials tab: larger tap areas, clearer buttons at night,
-  and no page wider than a small phone.
+- Audit fixes: larger tap areas on protein pages, clearer buttons at night, no page wider
+  than a small phone, and on disease pages each trial's phase now sits under its number.
 
 ## Search
 
@@ -78,7 +78,9 @@ These notes cover everything that reached the main line from pull request 254 on
 - **Night sky.** The home page shows tonight's moon, worked out from the time of the
   request.
 - **The guide.** `/guide` explains how to read Moonlight and lists its sources with their
-  licences.
+  licences. The guide was read line by line against the code after it went live, and eight
+  sentences were corrected: what a red warning means, where typed words may be sent, and how
+  each source is credited.
 - **Print and New search.** A print button and a New search button sit at the top of a page.
 - **Corrections page.** The page that lists every change made by hand has fixes from its
   review.
