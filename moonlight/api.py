@@ -562,7 +562,11 @@ def _preview_on() -> bool:
 def _previewed(text: str) -> str:
     """A page as a preview revision sends it: no Umami script, " · preview" on the build line."""
     text = _UMAMI_TAG.sub("", text)
-    if _BUILD_LINE.search(text):
+    if '<p class="tagline">' in text and 'id="build-line"' in text and "</body>" in text:
+        # HP-1: the home page (the one page with the tagline) now carries the server's build line too, but its
+        # script writes the line again from /api/version, so there the word is still added by the watch.
+        text = text.replace("</body>", _PREVIEW_WATCH + "</body>", 1)
+    elif _BUILD_LINE.search(text):
         text = _BUILD_LINE.sub(lambda m: m.group(1) + m.group(2) + PREVIEW_WORD + m.group(3), text, count=1)
     elif 'id="build-line"' in text and "</body>" in text:
         text = text.replace("</body>", _PREVIEW_WATCH + "</body>", 1)

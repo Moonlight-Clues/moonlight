@@ -30,6 +30,7 @@ from fastapi.testclient import TestClient
 
 import test_api as saved  # the fakes that read saved files
 from moonlight import api, cache, explain, fetch, translate
+from test_api import without_the_paper_link
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = pathlib.Path(__file__).resolve().parent / "umami"
@@ -147,6 +148,7 @@ def test_nothing_else_comes_from_outside(page):
     exact = '<link rel="canonical" href="http://testserver/">'
     assert exact in page
     page = page.replace(exact, "", 1)
+    page = without_the_paper_link(page)  # HP-1 (MAIN 8): the footer's one Paper link, as on every page
     without = page.replace(SCRIPT_ADDRESS, "")
     assert page.count(SCRIPT_ADDRESS) == 1
     assert "http" not in without.lower()
