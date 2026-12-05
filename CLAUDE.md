@@ -63,6 +63,10 @@ Where things really live today (the six steps above are the idea; this is the co
   /protein/<slug> on the server from proteins.sqlite, medicines.sqlite and pages.sqlite,
   with PV-1's shape for the listed proteins whose AlphaFold file is pinned in
   moonlight/protein_shape_ids.json (scripts/pick_protein_shapes.py, run by hand).
+- Protein index and links (ticket PP-3, same switch): /proteins and /proteins/<letter> are
+  disease_index.py's code with a protein Kind (protein_page.INDEX_KIND, listed proteins only,
+  filed by symbol), sitemap-proteins.xml is drawn from the same rows, and medicine pages and
+  disease pages link a protein name to its page using proteins.sqlite's own addresses.
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy), medicines.sqlite and proteins.sqlite.
