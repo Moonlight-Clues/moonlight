@@ -166,7 +166,7 @@ def get(site, url):
 
 def strip_inert(page):
     """What a reader or a search engine reads: no <script>, no <template>, no <noscript>."""
-    for tag in ("script", "template", "noscript", "style"):
+    for tag in ("script", "template", "noscript", "style", "svg"):  # DS1b: svg = the aria-hidden triangle
         page = re.sub(rf"(?is)<{tag}\b.*?</{tag}>", " ", page)
     return page
 

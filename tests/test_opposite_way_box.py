@@ -27,6 +27,7 @@ fixtures/narrower_box/ for the one answer that folder already held.
 fixtures/new_in_trials/ gives a page with no opposite-way clue. No network.
 """
 
+import re
 import copy
 import json
 import pathlib
@@ -340,7 +341,7 @@ def test_the_page_holds_the_box_at_the_bottom_of_the_tab_with_the_exact_label():
         'id="opposite-box"')
     assert PAGE.count(LABEL) == 1 and LABEL in PANEL
     assert (f"<summary>{LABEL} (<span id=\"opposite-count\"></span>) "
-            "<span data-part=\"tap\">Tap to open</span></summary>") in PANEL
+            "<span data-part=\"tap\">Tap to open</span></summary>") in re.sub(r'<svg class="tri".*?</svg>', "", PANEL)  # DS1b (MAIN 8)
     assert '<details class="wider-box" id="opposite-box" hidden>' in PANEL  # folded, like the others
     assert 'id="opposite-cards"' in PANEL
 

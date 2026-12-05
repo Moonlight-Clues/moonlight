@@ -613,7 +613,8 @@ def test_open_list_styles_are_the_spec(seen):
     assert p["l2"] == "13px|18.85px|rgb(16, 31, 49)|3px"
     assert p["l3"] == "12px|rgb(86, 104, 119)|2px"
     assert p["l4"].startswith("13px|650|rgb(40, 125, 124)|underline|3px|6px")
-    assert p["showAll"] == "true|44px|rgb(255, 255, 255)|1pxrgb(169, 202, 203)|9px|rgb(40, 125, 124)|14px|700|12px"
+    # DS1b (DA14b, MAIN 8): the button border is #287D7C (was #A9CACB, 1.75 : 1)
+    assert p["showAll"] == "true|44px|rgb(255, 255, 255)|1pxrgb(40, 125, 124)|9px|rgb(40, 125, 124)|14px|700|12px"
     for row in seen["pahOpenAll"]["rows"]:
         assert row["linkWhole"]  # the whole row is the one <a>
 
