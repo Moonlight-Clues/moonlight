@@ -1,7 +1,8 @@
-# PP-1 report: the protein data, before the build
+# PP-1 report: the protein data
 
-Ticket PP-1, report part. Nothing has been built for the site yet. This
-waits for Kashish's go.
+Ticket PP-1. Sections 1 to 5 are the report written before the build.
+Kashish said go on 5 Dec, with the answers in section 7. Section 8 is what
+was built and checked.
 
 Measured on 5 Dec 2026 from the files the image builds: the Open Targets copy
 26.09 (`ot_pin.json`), the trials file of 2026-12-03 (`trials_pin.json`),
@@ -181,3 +182,91 @@ Then the CHECK: for 20 proteins, every medicine and disease on the protein's
 row must be on the matching medicine and disease page, and the reverse. Then
 the Dockerfile steps run in a clean copy. Out of scope: the page (PP-2) and
 the index (PP-3).
+
+## 7. Kashish's answers (MAIN 8, 5 Dec)
+
+1. **Rank:** stored for order only. No number is printed: no "93 points", no disease counts.
+2. **New clues:** (a), one link row per disease with its medicines named inside. The page shows the first 10, then the signed "Show all {n}" (`medicine_page.SHOW_ALL`). No other new count. The page itself is PP-2.
+3. **Medicines:** full-page medicines only.
+4. **Listed rule:** kept.
+5. **The 21 with no symbol:** no page.
+6. **Shared symbols:** the symbol plus the id.
+7. **Wide groups:** the same 32 as medicine pages.
+
+Unlisted protein pages send noindex and stay out of the sitemap, like
+unlisted disease and medicine pages. That part is for PP-2 and PP-3.
+
+## 8. What was built
+
+**Files**
+- `scripts/build_proteins.py`: `build`, `check` and `addresses`.
+- `moonlight/protein_addresses.json`: 13,267 addresses, pinned.
+- `tests/test_proteins_pp1.py`.
+- A Dockerfile step after `build_medicines.py`, which builds the file and then checks it. Any difference fails the image build.
+- `.dockerignore` and `.gitignore` lines.
+- `moonlight/version.py`: `proteins.sqlite` joins the build-made files and `build_proteins.py` the build steps (ticket CL2's fingerprint).
+- CLAUDE.md lines.
+- The study script moved to `docs/pp1/` (no test runs it).
+
+**The file** (`proteins.sqlite`, schema `pp1-1`) has five tables:
+
+| Table | What it holds |
+|---|---|
+| `protein` | id, slug, symbol, name, sentence, level |
+| `protein_disease` | protein, disease, rank (1–25), wide |
+| `protein_medicine` | protein, medicine, direction |
+| `protein_clue` | protein, disease, and its medicines as a JSON list of ids: one row per disease (answer 2) |
+| `build` | the record: the sha256 of pages.sqlite, medicines.sqlite and the copy it was built from, and the counts |
+
+Names, forms and Approved diseases are not copied. The page reads them from
+`medicines.sqlite` and `pages.sqlite`.
+
+**Numbers from the real build** (copy 26.09, trials 2026-12-03):
+
+| | |
+|---|---|
+| Proteins with a page | 13,267 |
+| Listed | 838 (the 843 in section 3, minus the 5 with no symbol) |
+| Unlisted | 12,429 |
+| No page: no symbol | 21 (5 would have been listed) |
+| No page: on no disease page and no medicine | 3,623 |
+| No page: no pinned address | 0 |
+| Disease rows | 381,342 |
+| Medicine rows | 5,520 |
+| New clue rows, one per disease | 94,977 |
+| Chips or clues whose symbol two copies share | 4 and 4 |
+| File size | 33.3 MiB (section 2's 19.2 MiB had no medicine ids inside the clue rows) |
+| Build time | 7 s |
+
+**The CHECK.** `python scripts/build_proteins.py check --render 20` reads the
+three files back:
+- **Every protein, both ways (13,267, 0 problems).** Each protein's diseases, medicines and New clue rows are exactly the disease pages, full medicine pages and medicine-page clue rows that show it. No link is stored for a protein with no page. The Dockerfile runs this part on every image build.
+- **20 proteins drawn as the site draws the pages (7,437 pages, 0 problems, 59 s).** The sample is the ones named in this report (EGFR, BMPR2, SCN8A, FGFR3, SOX17, NR3C1), two shared symbols, then evenly by id until 10 are listed and 10 unlisted. For each: every disease page and full medicine page that holds the protein is drawn (`disease_page.render`, `medicine_page.render`), and its symbol must be in that page's protein section. The pages that hold it must be exactly the ones on its row, and every clue row's disease must be on that medicine page's New clue rows.
+
+| Protein | Level | Diseases | Medicines | Clue rows |
+|---|---|---|---|---|
+| EGFR | listed | 1,503 | 23 | 1,502 |
+| BMPR2 | listed | 83 | 2 | 81 |
+| SCN8A | listed | 1,817 | 41 | 1,817 |
+| FGFR3 | listed | 2,692 | 8 | 2,690 |
+| SOX17 | unlisted | 84 | 0 | 0 |
+| NR3C1 | listed | 822 | 41 | 821 |
+| CD99 (`cd99-ensg00000002586`) | unlisted | 18 | 0 | 0 |
+| PDE8B (shared symbol) | listed | 50 | 3 | 50 |
+| FGR | listed | 36 | 1 | 33 |
+| APOC3 | listed | 47 | 2 | 42 |
+| KCNH5 | listed | 21 | 4 | 21 |
+| S1PR1 | listed | 28 | 5 | 28 |
+| TSPAN6 | unlisted | 2 | 0 | 0 |
+| SLC25A1 | unlisted | 11 | 0 | 0 |
+| IFIH1 | unlisted | 68 | 0 | 0 |
+| MKRN1 | unlisted | 2 | 0 | 0 |
+| PMP2 | unlisted | 3 | 0 | 0 |
+| TBXT | unlisted | 15 | 0 | 0 |
+| SLC35G1 | unlisted | 1 | 0 | 0 |
+| ADH5 | unlisted | 4 | 0 | 0 |
+
+A test (`test_the_check_finds_a_missing_disease_a_missing_medicine_and_a_wrong_clue`)
+breaks one row of each kind and shows that the check reports all three.
+
+DOCKER_RESULTS_HERE

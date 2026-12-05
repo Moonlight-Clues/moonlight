@@ -396,23 +396,19 @@ def check(pages: pathlib.Path, medicines: pathlib.Path, proteins: pathlib.Path, 
             found_rows[r[0]][r[1]] = r[2]
         by_table[table] = found_rows
     con.close()
-    # each stored link is on the disease or medicine page
-    for protein_id, links in by_table["protein_disease"].items():
-        if links != {d: rank for d, rank in found.diseases.get(protein_id, {}).items()}:
-            problems.append(f"{protein_id}: its diseases are not the disease pages that show it")
-    for protein_id, links in by_table["protein_medicine"].items():
-        if links != found.medicines.get(protein_id, {}):
-            problems.append(f"{protein_id}: its medicines are not the medicine pages that show it")
-    for protein_id, links in by_table["protein_clue"].items():
-        want = {d: _dumps(sorted(m)) for d, m in found.clues.get(protein_id, {}).items()}
-        if links != want:
-            problems.append(f"{protein_id}: its New clue rows are not its medicines' New clue rows")
-    # the reverse: every page that shows a protein with a page is on that protein's row
+    # both ways at once: for every protein with a page, its stored links are exactly what the
+    # disease and medicine pages show; and no link is stored for a protein with no page
     for protein_id in stored:
-        if found.diseases.get(protein_id, {}) and protein_id not in by_table["protein_disease"]:
-            problems.append(f"{protein_id}: disease pages show it, its row has none")
-        if found.medicines.get(protein_id, {}) and protein_id not in by_table["protein_medicine"]:
-            problems.append(f"{protein_id}: medicine pages show it, its row has none")
+        if by_table["protein_disease"].get(protein_id, {}) != found.diseases.get(protein_id, {}):
+            problems.append(f"{protein_id}: its diseases are not the disease pages that show it")
+        if by_table["protein_medicine"].get(protein_id, {}) != found.medicines.get(protein_id, {}):
+            problems.append(f"{protein_id}: its medicines are not the medicine pages that show it")
+        want = {d: _dumps(sorted(m)) for d, m in found.clues.get(protein_id, {}).items()}
+        if by_table["protein_clue"].get(protein_id, {}) != want:
+            problems.append(f"{protein_id}: its New clue rows are not its medicines' New clue rows")
+    for table, links in by_table.items():
+        for protein_id in set(links) - set(stored):
+            problems.append(f"{protein_id}: {table} rows for a protein with no page")
     every = set(found.diseases) | set(found.medicines)
     missing = [p for p in every if p not in stored and level_of(p, found)]
     log(f"check: {len(stored)} proteins both ways; {len(missing)} shown somewhere with no protein page "
@@ -423,14 +419,19 @@ def check(pages: pathlib.Path, medicines: pathlib.Path, proteins: pathlib.Path, 
 
 
 def sample_for_render(stored: Dict[str, dict], by_table: dict, n: int) -> List[str]:
-    """n proteins, the same every time: the ones the report names, then evenly through the rest,
-    listed and unlisted, by id."""
+    """n proteins, the same every time: the ones the report names, two that share a symbol, then
+    evenly through the listed ones (which have medicines) until half are listed, then evenly
+    through the unlisted ones, by id."""
     named = ("EGFR", "BMPR2", "SCN8A", "FGFR3", "SOX17", "NR3C1")
     picked = [i for s in named for i, r in sorted(stored.items()) if r["symbol"] == s]
     picked += sorted(i for i, r in stored.items() if "-" + i.lower() in r["slug"])[:2]  # shared symbols
-    rest = sorted(i for i in stored if i not in picked)
-    step = max(1, len(rest) // max(1, n - len(picked)))
-    picked += rest[::step]
+
+    def evenly(ids: List[str], k: int) -> List[str]:
+        ids = [i for i in ids if i not in picked]
+        return ids[::max(1, len(ids) // k)][:k] if k > 0 else []
+    listed = sorted(i for i, r in stored.items() if r["level"] == LISTED)
+    picked += evenly(listed, n // 2 - sum(stored[i]["level"] == LISTED for i in picked))
+    picked += evenly(sorted(i for i, r in stored.items() if r["level"] != LISTED), n - len(picked))
     return picked[:n]
 
 

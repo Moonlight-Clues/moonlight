@@ -301,6 +301,23 @@ def test_the_check_passes_both_ways_and_drawn(built):
     assert any("both ways" in line for line in lines)
 
 
+def test_the_check_finds_a_missing_disease_a_missing_medicine_and_a_wrong_clue(built, tmp_path):
+    broken = tmp_path / "proteins.sqlite"
+    broken.write_bytes(built["out"].read_bytes())
+    lite = sqlite3.connect(broken)
+    lite.execute("delete from protein_disease where protein_id = ? and disease_id = ?", (BMPR2, PAH))
+    medicine = lite.execute("select protein_id, medicine_id from protein_medicine limit 1").fetchone()
+    lite.execute("delete from protein_medicine where protein_id = ? and medicine_id = ?", medicine)
+    clue = lite.execute("select protein_id, disease_id from protein_clue limit 1").fetchone()
+    lite.execute("update protein_clue set medicines = '[\"CHEMBL0\"]' where protein_id = ? and disease_id = ?", clue)
+    lite.commit()
+    lite.close()
+    problems = PP1.check(built["pages"], built["medicines"], broken, built["cut"], log=lambda line: None)
+    assert any(p.startswith(BMPR2) and "diseases" in p for p in problems)
+    assert any(p.startswith(medicine[0]) and "medicines" in p for p in problems)
+    assert any(p.startswith(clue[0]) and "New clue" in p for p in problems)
+
+
 # ------------------------------------------------------------------ the image
 
 def test_the_dockerfile_builds_and_checks_proteins_after_medicines():
