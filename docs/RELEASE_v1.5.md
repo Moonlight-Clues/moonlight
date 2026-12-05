@@ -2,21 +2,21 @@
 
 Released 6 December 2026.
 
-Moonlight is an explorer for drug-repurposing clues. It is a learning and research
-exploration tool. It is never treatment advice.
+Moonlight is a place to look up diseases, medicines and proteins, built from public
+research data. It is for learning and research exploration, never treatment advice.
 
 These notes cover everything that reached the main line from pull request 254 onward.
-Several new pages arrive switched off, each behind its own switch, until Kashish says go.
-Where that is so, the line says "switched off".
 
-> **PLACEHOLDERS, NOT FINAL. Remove this block before the release is tagged.**
-> - **AF1:** TO BE FILLED IN by MAIN 8. AF1 has no pull request and nothing on main yet, so its change is not written here.
+**Moonlight today**
+- 3,273 listed disease pages, of 20,562 diseases.
+- 3,388 listed medicine pages.
+- 1,025 listed protein pages, each with its predicted shape where one exists.
+- 4,749 everyday words that open a chosen page first.
 
 ## Medicines
 
-- **Medicine pages.** Every medicine can now have its own page, built from the disease
-  pages Moonlight already holds. The pages are built and shipped, and they are switched off
-  (`MEDICINE_PAGES_ENABLED`).
+- **Medicine pages.** Every listed medicine has its own page, built from the disease pages
+  Moonlight already holds.
 - **Medicine facts.** Each medicine record now carries its type, its structure, any
   withdrawals and whether it has a boxed warning. Forms with no name are left off.
 - **Boxed-warning line.** The line follows the hand-checked list of official labels.
@@ -35,8 +35,10 @@ Where that is so, the line says "switched off".
 - **Pages that would show nothing.** A medicine page with nothing to show now says so, or
   is a 404 instead of an empty page. A disease with an exact "no regulator record" is
   listed.
-- **Trial links.** Trial links that did not belong to a medicine were dropped from the
-  trials register. Some Open Targets trial pairs no longer appear under "Recruiting now".
+- **Trial links.** Some trials were listed under a disease they are not related to. Two
+  independent readers agreed on this, and those links were dropped from the trials register.
+  635 more such links, which come from Open Targets, are hidden from the Recruiting now panel
+  only.
 - **Printed snapshot.** The printed copy of a page carries the In trials tab, with fixes
   after review.
 - **One address moved.** Segesterone's medicine page has a new address. The old one
@@ -50,16 +52,16 @@ Where that is so, the line says "switched off".
 - **Protein shapes.** A protein's predicted shape is drawn from AlphaFold DB's backbone:
   a still on the server and a turnable line on the page.
 - **Protein pages.** `/protein/<name>` shows the protein, its shape and the medicines that
-  act on it. Switched off (`PROTEIN_PAGES_ENABLED`).
+  act on it.
 - **Proteins A to Z.** `/proteins` and `/proteins/<letter>` list the proteins, with their
   own sitemap part. Medicine pages and disease pages link a protein's name to its page.
-  Switched off, with the protein pages.
+- Audit fixes on protein pages and the trials tab: larger tap areas, clearer buttons at night,
+  and no page wider than a small phone.
 
 ## Search
 
 - **The right page first.** Search now puts the best match at the top.
-- **One search.** `/search` looks for diseases and medicines together. Switched off
-  (`ONE_SEARCH_ENABLED`).
+- **One search.** `/search` looks for diseases, medicines and proteins together.
 - **Everyday words.** Words people type, such as everyday names for a condition, open a
   chosen page first.
 - **What search engines read.** The page description and the counts in the server's HTML
@@ -70,14 +72,13 @@ Where that is so, the line says "switched off".
 
 - **One header and one footer.** Every page now has the same header and the same footer,
   drawn from one place. The footer carries the release line, "Data: Open Targets release
-  26.09", and a Sources link. The Sources link goes to the guide when the guide is switched
-  on. The two indexes, `/diseases` and `/medicines`, link to each other.
+  26.09", and a Sources link that goes to the guide. The two indexes, `/diseases` and `/medicines`, link to each other.
 - **Night view.** A sun and moon button switches the page between day and night.
-- **New home page.** The home page in design A is built. Switched off (`HOME_V2_ENABLED`).
-- **Night sky.** The new home page can show tonight's moon, worked out from the time of the
-  request. Switched off (`HOME_SKY_ENABLED`).
+- **New home page.** The home page is now design A.
+- **Night sky.** The home page shows tonight's moon, worked out from the time of the
+  request.
 - **The guide.** `/guide` explains how to read Moonlight and lists its sources with their
-  licences. Switched off (`GUIDE_PAGE_ENABLED`).
+  licences.
 - **Print and New search.** A print button and a New search button sit at the top of a page.
 - **Corrections page.** The page that lists every change made by hand has fixes from its
   review.
@@ -88,8 +89,8 @@ Where that is so, the line says "switched off".
   medical advice. Never start, stop or change any medicine without a doctor."
 - **Privacy and headers.** A set of privacy and security-header fixes from the code and
   build audit.
-- **Preview mode.** A preview switch lets a page be looked at before it goes live, and it
-  writes nothing to Firestore.
+- **Preview mode.** A page can be looked at before it goes live, and doing so saves
+  nothing.
 - **Published data files are written once.** A published file is never replaced.
 - **Deploys tell the truth.** A deploy reports what it really did.
 - **Rollback.** There is a written rollback runbook and a snapshot of the service that cannot be changed.
@@ -105,12 +106,13 @@ Where that is so, the line says "switched off".
   files, and a test no longer leaks the Open Targets file setting into the next one.
 - A build step now copies the web files before the page build.
 - A tidy-up of leftover code and notes from the audit.
+- Each new part sits behind its own switch, so it can be turned off in under a minute.
 
 ## Credits
 
-Moonlight reads facts from Open Targets and the trials register. Gemini explains what it is
-handed and is not a source of facts. These are the data sources behind this release, each
-with its licence line.
+Moonlight reads facts from Open Targets and the trials register. Gemini is used only to
+suggest names when a search finds nothing ('Did you mean'). It is not a source of facts.
+These are the data sources behind this release, each with its credit line.
 
 | Source | Used for | Credit line |
 | --- | --- | --- |
