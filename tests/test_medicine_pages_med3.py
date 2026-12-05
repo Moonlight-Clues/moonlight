@@ -507,7 +507,11 @@ def test_listed_means_at_least_one_card_on_the_main_approved_list(site, built):
             assert row["page_listed"] == 0
             continue
         page = site.get(f"/medicine/{row['slug']}").text
-        assert bool(cards_in(element(page, "approved-cards"))) == bool(row["page_listed"]), row["slug"]
+        # EMP1b (MAIN 8, 5 Dec): or a disease in the no-regulator box that is not a wide group (K1 A)
+        wide = set(json.loads(row["extra"])["wide_groups"])
+        boxed = [d for d in re.findall(r'data-disease="([^"]+)"', element(page, "no-regulator-box"))
+                 if d not in wide] if 'id="no-regulator-box"' in page else []
+        assert bool(cards_in(element(page, "approved-cards")) or boxed) == bool(row["page_listed"]), row["slug"]
 
 
 def test_structured_data_names_the_medicine_its_forms_and_its_chembl_code_only(site, monkeypatch):

@@ -78,15 +78,18 @@ Nothing MP2 wrote changes its meaning; these are new columns and tables:
                  gets "" instead. So no disease page links to it, its address
                  answers 404, and it is counted in the record (pages_empty).
     page_listed  1 when a full page has at least one card on its main Approved
-                 list (K7 A). Not MP2's "listed", which is kept as it was.
+                 list (K7 A), or (ticket EMP1b) at least one disease in its
+                 no-regulator box that is not a wide group: medicine_page.is_listed.
+                 Not MP2's "listed", which is kept as it was.
     extra        the page's other facts: the kind of medicine and whether it has
                  a SMILES, the boxed-warning link (the label checked, only for a "yes" in
                  boxed_warning_checks.json, MP2c), where and when it
                  was withdrawn (all from moonlight/medicine_facts.json, MP2b),
                  the first-approved year (approval_years.json, any form), the
-                 proteins' full names, which of its approved diseases are wide
-                 groups (K1 A: an id the database uses as a top group, or one on
-                 broad_groups.json), and its count of hand corrections.
+                 proteins' full names, which of its approved and (EMP1b)
+                 no-regulator diseases are wide groups (K1 A: an id the database
+                 uses as a top group, or one on broad_groups.json), and its count
+                 of hand corrections.
     clues        the New clues link rows: each disease page that lists the
                  medicine as a main New clue, with the proteins of that path and
                  their direction. From the clue file scripts/build_pages.py
@@ -486,14 +489,14 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
         fact = facts.get(medicine_id) or {}
         approved_anywhere = bool(family and family["best_stage"] == "APPROVAL")
         diseases = {box: boxes[box] for box in BOXES if box in boxes}
-        wide_here = sorted({e["disease_id"] for e in diseases.get("approved", []) if e["disease_id"] in wide})
+        wide_here = sorted({e["disease_id"] for box in ("approved", "no_regulator")  # EMP1b: both boxes
+                            for e in diseases.get(box, []) if e["disease_id"] in wide})
         if not approved_anywhere or (addresses is not None and medicine_id not in addresses):
             page = ""
         elif database and not cards:
             page = "short"
         else:
             page = "full"
-        main, _wide_cards = medicine_page.split_approved(diseases, wide_here)
         sources = fact.get("boxed_warning_sources") or []
         if boxed_checks is not None:
             setid = boxed_label_of(medicine_id, form_ids, boxed_checks)  # FOLD1: every folded form
@@ -528,7 +531,8 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             "proteins": family["proteins"] if family else [],
             "withdrawal": {"database": database, "by_hand": hand, "discontinued": gone},
             "diseases": diseases,
-            "page": page, "page_listed": int(page == "full" and bool(main)),
+            "page": page, "page_listed": int(medicine_page.is_listed({"page": page, "diseases": diseases,
+                                                                      "extra": extra, "proteins": []})),
             "extra": extra, "clues": clues_here,
             "form_ids": list(form_ids), "empty": empty,
         }

@@ -76,8 +76,9 @@ def test_alprenolol_from_hypertensive_disorder_shows_the_disease():
     assert medicine_page.shows_something(row)
     page = medicine_page.render(row, RECORD)
     box = element(page, "no-regulator-box")
-    assert box.startswith("<details") and " open" not in opening_tag(page, "no-regulator-box")
-    assert text_of(box).startswith(f"{NO_REGULATOR_TITLE} (1) Tap to open")
+    # EMP1b (MAIN 8, 5 Dec): the main list is empty, so the box starts open.
+    assert box.startswith("<details") and " open" in opening_tag(page, "no-regulator-box")
+    assert text_of(box).startswith(f"{NO_REGULATOR_TITLE} (1) Tap to close")
     card = cards_in(box)[0]
     assert '<a href="/disease/hypertensive-disorder">Hypertensive disorder</a>' in card
     assert NO_REGULATOR_LINE in text_of(card)  # the card's own grey line, as on the disease page
@@ -136,8 +137,10 @@ def test_every_no_regulator_card_is_the_same_card_in_its_disease_page_s_box(site
     assert disease_side and medicine_side == disease_side
 
 
-def test_listed_still_needs_a_main_list_card():
-    only_box = _row(no_regulator=[_entry("MONDO_2", "two", "gout")])
+def test_listed_still_needs_a_main_list_card_or_an_exact_no_regulator_disease():
+    # EMP1b (MAIN 8, 5 Dec): a no-regulator disease that is not a wide group lists the page; a
+    # wide group does not (K1 A). tests/test_listing_no_regulator_emp1b.py checks the listed case.
+    only_box = _row(no_regulator=[_entry("MONDO_2", "two", "gout")], wide=["MONDO_2"])
     assert not medicine_page.is_listed(only_box)
     assert medicine_page.title_and_description(only_box)[1] is None
     assert '<meta name="robots" content="noindex">' in medicine_page.render(only_box, RECORD)
