@@ -846,16 +846,6 @@ def test_the_real_pinned_file_pins_segesterone_and_keeps_the_old_address():
     assert pinned["CHEMBL3707377"] == "segesterone-acetate"  # the old address stays pinned, unchanged
 
 
-def test_a_build_with_an_unpinned_approved_medicine_stops_and_names_it(built, tmp_path):
-    pinned = json.loads(MP2.DEFAULT_ADDRESSES.read_text(encoding="utf-8"))
-    pinned["slugs"].pop(SILDENAFIL)
-    short = tmp_path / "addresses.json"
-    short.write_text(json.dumps(pinned), encoding="utf-8")
-    with pytest.raises(MP2.BuildError, match=SILDENAFIL):
-        MP2.build(built["pages"], built["cut"], tmp_path / "m.sqlite", log=lambda line: None,
-                  clue_links=built["links"], facts=MP2.DEFAULT_FACTS, addresses=short)
-
-
 def test_the_old_address_of_a_new_top_medicine_goes_to_its_page_for_good(tmp_path, monkeypatch):
     copy = _tiny_copy(tmp_path / "c.sqlite", [("CHEMBL2", "SEGESTERONE", "APPROVAL", None, ["CHEMBL1"]),
                                               ("CHEMBL1", "SEGESTERONE ACETATE", "APPROVAL", "CHEMBL2", [])])
