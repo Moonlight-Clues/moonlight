@@ -25,8 +25,12 @@ marked data-nosnippet; the browser fills it with link rows from /api/protein-clu
 medicine page does.
 
 The whole feature sits behind PROTEIN_PAGES_ENABLED (protein_shape.SETTING), OFF unless set.
-Off, nothing in this file is reached. Unlisted pages send noindex. No index page (that is PP-3),
-no sitemap part, and no other page links here yet.
+Off, nothing in this file is reached. Unlisted pages send noindex.
+
+Ticket PP-3 adds, behind the same switch: /proteins and its letter pages (disease_index.py's code, a
+new Kind, listed proteins only, filed by symbol), sitemap-proteins.xml from the very rows the index
+uses, and links(): protein id -> address, for the medicine and disease pages' protein names. An
+address is always the one proteins.sqlite holds, never built from a symbol.
 """
 
 import json
@@ -36,8 +40,9 @@ import re
 import sqlite3
 import threading
 from typing import Dict, List, Optional, Sequence, Tuple
+from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_page, medicine_page, protein_shape
+from moonlight import disease_index, disease_page, medicine_page, protein_shape
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, STAR, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, capital, esc)
 from moonlight.medicine_page import CAPSULE_GLYPH, SHOW_ALL
@@ -130,6 +135,7 @@ class Proteins:
         self._con = con
         self._lock = threading.Lock()
         self.path = path
+        self._links: Optional[Dict[str, str]] = None
         self.record = dict(self._all("select key, value from build"))
 
     @classmethod
@@ -167,6 +173,24 @@ class Proteins:
 
     def by_slug(self, slug: str) -> Optional[dict]:
         return self._row("slug", slug)
+
+    def links(self) -> Dict[str, str]:
+        """Ticket PP-3. protein id -> slug, for every protein that has a page (listed, or unlisted
+        with a page: every row of the file is one). What a medicine or disease page links a protein to."""
+        if self._links is None:
+            self._links = {r["id"]: r["slug"] for r in self._all("select id, slug from protein")}
+        return self._links
+
+    def listed(self) -> List[dict]:
+        """The listed pages, as index rows: the symbol is the name it is filed by, the protein's own name
+        is the line under it. The one list /proteins and the sitemap's protein part are both made from."""
+        out = []
+        for r in self._all("select slug, symbol, name from protein where level = ? order by slug", (LISTED,)):
+            row = {"slug": r["slug"], "name": r["symbol"], "also_called": []}
+            if r["name"] and r["name"].casefold() != r["symbol"].casefold():
+                row["detail"] = r["name"]
+            out.append(row)
+        return out
 
     def by_id(self, protein_id: str) -> Optional[dict]:
         return self._row("id", protein_id.upper())
@@ -241,6 +265,69 @@ def medicine_entries(row: dict, medicines: Optional[medicine_page.Medicines]) ->
             continue
         out.append({"row": found, "direction": direction})
     return sorted(out, key=lambda e: (e["row"]["name"].casefold(), e["row"]["id"]))
+
+
+# ------------------------------------------------------------ the index (PP-3)
+# UNSIGNED. The medicine index's words (medicine_page.M14 and the IX_ lines) with "protein" in
+# place of "medicine", where the sentence still holds; two are made exact (listed = a listed
+# medicine acts on it; the list is filed by symbol). None is public: only with PROTEIN_PAGES_ENABLED.
+PX1 = "Proteins, A to Z"  # UNSIGNED (M14)
+PX2 = "{n} proteins are acted on by at least one approved medicine in the database. Each has a page."  # UNSIGNED (M15)
+PX3 = "Or search every protein by symbol"  # UNSIGNED (M16)
+PX_LANDING_DESCRIPTION = ("Proteins, A to Z, each with the diseases it is linked to, the medicines that act on it "
+                          "and its new clues, from public research data.")  # UNSIGNED (IX_LANDING_DESCRIPTION)
+PX_LETTER_H1 = "Proteins: {letter}"  # UNSIGNED (IX_LETTER_H1)
+PX_COUNT_MANY = "{n} proteins start with {letter}."  # UNSIGNED
+PX_COUNT_ONE = "1 protein starts with {letter}."  # UNSIGNED
+PX_COUNT_DIGITS = "{n} proteins start with a number."  # UNSIGNED
+PX_COUNT_DIGITS_ONE = "1 protein starts with a number."  # UNSIGNED
+PX_SEARCH_LABEL = "Search by protein symbol"  # UNSIGNED (IX_SEARCH_LABEL: "name" made exact, rows are filed by symbol)
+PX_SEARCH_H1 = "Search the protein list"  # UNSIGNED
+PX_SEARCH_FOUND = "Proteins matching “{q}”"  # UNSIGNED
+PX_SEARCH_NONE = "No protein found"  # UNSIGNED
+PX_SEARCH_BACK = "Back to " + PX1  # UNSIGNED
+PX_SEARCH_TITLE = "Search proteins"  # UNSIGNED
+
+INDEX_KIND = disease_index.Kind(
+    base="/proteins", item="/protein/", glyph=PROTEIN_GLYPH, crumb=W78, h1=PX1, definition="",
+    scope=PX2, scope_more="", search_link=PX3, search_link_href="/proteins/search",
+    letter_h1=PX_LETTER_H1, count_many=PX_COUNT_MANY, count_one=PX_COUNT_ONE, count_digits=PX_COUNT_DIGITS,
+    count_digits_one=PX_COUNT_DIGITS_ONE, landing_title=PX1, landing_description=PX_LANDING_DESCRIPTION,
+    letter_title=PX_LETTER_H1, letter_title_digits=PX_LETTER_H1.format(letter="0–9"), letter_description=None,
+    search_label=PX_SEARCH_LABEL, search_h1=PX_SEARCH_H1, search_found=PX_SEARCH_FOUND,
+    search_none=PX_SEARCH_NONE, search_back=PX_SEARCH_BACK, search_title=PX_SEARCH_TITLE)
+
+
+def listed_rows(proteins: Proteins) -> List[dict]:
+    """ONE function. /proteins and the sitemap's protein part are both made from what this returns."""
+    return proteins.listed()
+
+
+def index_of(proteins: Proteins) -> Optional[disease_index.Index]:
+    """The /proteins index, built by the /diseases code. None when no page is listed or a symbol
+    starts with neither a letter nor a number."""
+    rows = listed_rows(proteins)
+    if not rows:
+        return None
+    try:
+        return disease_index.Index(rows, proteins.record.get("release", ""))
+    except disease_index.IndexBuildError:
+        return None
+
+
+def sitemap_text(proteins: Proteins) -> str:
+    """sitemap-proteins.xml: /proteins, its letter pages, then every listed page, from listed_rows.
+    An unlisted protein never appears."""
+    index = index_of(proteins)
+    paths = []
+    if index is not None:
+        paths = ["/proteins"] + [disease_index.letter_path(key, INDEX_KIND) for key in index.keys]
+        paths += [f"/protein/{row['slug']}" for row in sorted(listed_rows(proteins), key=lambda r: r["slug"])]
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    lines += [f"<url><loc>{xml_escape(SITE + path)}</loc></url>" for path in paths]
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
 
 
 def is_listed(row: dict) -> bool:

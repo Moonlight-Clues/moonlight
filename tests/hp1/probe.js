@@ -22,8 +22,30 @@ const measure = () => {
   }
   const brand = document.querySelector(".site-header .brandline");
   const paper = box(document.querySelector(".site-footer #paper-link"));  // MAIN 8: 44 px wide
+  // MAIN 8: the numbers a failing size prints. The header row's parts, gaps and padding, and every element
+  // that reaches past the screen (the header's or the page body's), so CI shows which one pushes.
+  const css = (sel, prop) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[prop] : null; };
+  const row = {};
+  for (const [name, sel] of [["wordmark", ".site-header a.wordmark"], ["dot", ".site-header .brand-dot"],
+                             ["guide", ".site-header .nav-link"], ["search", ".site-header .search-btn"],
+                             ["theme", ".site-header .theme-btn"]]) {
+    const e = document.querySelector(sel); if (!e) continue; const r = e.getBoundingClientRect();
+    row[name] = [Math.round(r.left * 10) / 10, Math.round(r.right * 10) / 10];
+  }
+  const describe = e => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") +
+    (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/).join(".") : "");
+  const past = [];
+  for (const e of document.body.querySelectorAll("*")) {
+    const r = e.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && r.right > window.innerWidth + 0.5) past.push(describe(e) + " right=" + Math.round(r.right));
+  }
+  const numbers = { viewport: window.innerWidth, pageWidth: document.documentElement.scrollWidth,
+    brandScroll: brand ? brand.scrollWidth : null, brandClient: brand ? brand.clientWidth : null,
+    wrapLeft: header ? Math.round(header.getBoundingClientRect().left) : null,
+    brandGap: css(".site-header .brandline", "gap"), navGap: css(".site-header .site-nav", "gap"),
+    wordmarkFont: css(".site-header a.wordmark", "fontSize"), row, past: past.slice(0, 12) };
   return {
-    header: box(header), footer: box(footer), safety: box(safety), main: box(main), targets, paper,
+    header: box(header), footer: box(footer), safety: box(safety), main: box(main), targets, paper, numbers,
     headerCount: document.querySelectorAll("header.site-header").length,
     footerCount: document.querySelectorAll("footer.site-footer").length,
     brandFits: brand ? brand.scrollWidth <= brand.clientWidth + 1 : false,

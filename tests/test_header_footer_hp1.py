@@ -285,7 +285,10 @@ def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, mo
             for mode, m in modes.items():
                 where = (name, width, mode)
                 assert m["headerCount"] == 1 and m["footerCount"] == 1, where
-                assert m["brandFits"] and m["pageFits"], where
+                # MAIN 8: a failing size prints its numbers (page width, the header row's parts, gaps and padding,
+                # and every element past the screen), so CI's browser shows what pushes.
+                assert m["brandFits"], (where, "header row wider than its box", m["numbers"])
+                assert m["pageFits"], (where, "page wider than the screen", m["numbers"])
                 assert m["tagline"] == (name == "home"), where
                 for target, box in m["targets"].items():
                     assert box and box["shown"], (where, target)

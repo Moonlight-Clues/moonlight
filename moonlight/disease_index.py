@@ -258,6 +258,8 @@ def _section_id(key: str) -> str:
 def _index_row(row: dict) -> dict:
     """A row as the index keeps it. "exact" (ticket SR1) only when it holds a name."""
     kept = {"slug": row["slug"], "name": row["name"], "also_called": list(row.get("also_called") or [])}
+    if row.get("detail"):  # ticket PP-3: a protein's full name, shown under its symbol
+        kept["detail"] = row["detail"]
     if row.get("exact"):
         kept["exact"] = list(row["exact"])
     return kept
@@ -411,8 +413,17 @@ def grid(index: Index, current: Optional[str] = None, kind: Kind = DISEASES) -> 
     return f'<nav aria-label="Letters"><ol class="ix-grid">{"".join(cells)}</ol></nav>'
 
 
+def _row_link(r: dict, kind: Kind) -> str:
+    """One row of a list. A row with a "detail" (a protein's full name, ticket PP-3) shows it under the
+    name, in the search hit's own style; no other row has one, so /diseases and /medicines are as before."""
+    if r.get("detail"):
+        return (f'<li><a class="ix-hit" href="{kind.item}{esc(r["slug"])}"><span>{esc(r["name"])}</span>'
+                f'<span class="ix-also">{esc(r["detail"])}</span></a></li>')
+    return f'<li><a href="{kind.item}{esc(r["slug"])}">{esc(r["name"])}</a></li>'
+
+
 def _rows(rows: Sequence[dict], plain: bool = False, kind: Kind = DISEASES) -> str:
-    items = "".join(f'<li><a href="{kind.item}{esc(r["slug"])}">{esc(r["name"])}</a></li>' for r in rows)
+    items = "".join(_row_link(r, kind) for r in rows)
     return f'<ul class="ix-list{" plain" if plain else ""}">{items}</ul>'
 
 
@@ -529,6 +540,8 @@ def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str 
         items = []
         for row, via in found:
             also = f'<span class="ix-also">{esc(S_ALSO.format(name=via))}</span>' if via else ""
+            if row.get("detail"):  # ticket PP-3: a protein's full name
+                also = f'<span class="ix-also">{esc(row["detail"])}</span>'
             items.append(f'<li><a class="ix-hit" href="{kind.item}{esc(row["slug"])}"><span>{esc(row["name"])}</span>'
                          f'{also}</a></li>')
         body += (f'<p class="ix-scope" role="status">{count}</p>'
