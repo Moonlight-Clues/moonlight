@@ -31,6 +31,12 @@ sets it (the put-back helper of test_broad_groups did) cannot leak into the next
 
 Ticket P3. A sixth thing: no Open Targets copy for any test unless it asks for
 one (see NO_OT_COPY below).
+
+Ticket FLAKE1. A ninth thing: MOONLIGHT_OT_FILE and the opened copy (ot_copy) are put back
+before and after every test FILE, with the page state of CL3b. scripts/build_pages.py's
+start_app writes os.environ itself, so a test that called it without a MonkeyPatch
+(test_fold1's enoxaparin test) left the variable naming its own cut.sqlite, and two version
+tests later saw release "26.09" in a full run.
 """
 
 import os
@@ -56,7 +62,7 @@ os.environ["MOONLIGHT_PAGES_FILE"] = str(NO_PAGES_FILE)
 
 import pytest  # noqa: E402
 
-from moonlight import api, approval_years, cache, fetch  # noqa: E402
+from moonlight import api, approval_years, cache, fetch, ot_copy  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -84,6 +90,10 @@ _APP_START_UP_STATE = ("_trials", "_search", "_pages", "_index", "_corrections_p
 def _app_start_up_state_off():
     for name in _APP_START_UP_STATE:
         setattr(api, name, None)
+    # Ticket FLAKE1. The same for Moonlight's Open Targets copy: the file it is read from
+    # (start_app sets os.environ directly) and the copy that was opened from it.
+    os.environ["MOONLIGHT_OT_FILE"] = str(NO_OT_COPY)
+    ot_copy.forget()
 
 
 @pytest.fixture(autouse=True, scope="module")
