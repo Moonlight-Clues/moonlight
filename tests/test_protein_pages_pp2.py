@@ -501,3 +501,17 @@ def test_write_copies_the_kept_files_removes_others_and_makes_the_credit_count_t
     credit = (out / "CREDIT.txt").read_text()
     assert "This folder holds 1 files named" in credit and credit.startswith("Head.") and credit.endswith("Tail.\n")
     assert json.loads(ids.read_text())["ids"] == {"ENSG00000146648": "P00533"}
+
+
+def test_the_pinned_shape_ids_agree_with_nb14_s_accession_file():
+    # NB-14 (5 Dec): 1,005 listed proteins and their UniProt accessions (UniProt 2026_04), saved as
+    # given. Every protein with a shape here has NB-14's accession; the ones without are its 18 with
+    # no AlphaFold model (IFNA1's accession is P0DY56 in UniProt 2026_04, P01562 in Open Targets 26.09).
+    import hashlib
+    raw = (FIXTURES / "nb14_accessions.csv").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "1a457570b6b665f73393cf7d2f1452fa4473cce687c56dd1b589290df10495d3"
+    rows = dict(line.split(",") for line in raw.decode().splitlines()[1:])
+    assert len(rows) == 1005
+    ids = json.loads((ROOT / "moonlight" / "protein_shape_ids.json").read_text())["ids"]
+    assert all(rows.get(protein_id) == acc for protein_id, acc in ids.items())
+    assert len(ids) == 987 and len(set(rows) - set(ids)) == 18
