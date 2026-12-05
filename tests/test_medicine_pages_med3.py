@@ -832,3 +832,39 @@ def test_every_new_word_is_marked_unsigned_in_the_code():
                    *[f"M{n}" for n in range(1, 17) if n != 6 and n != 11]):
         assert re.search(rf"^{number}(_\w+)? = ", source, re.M), number
     assert "UNSIGNED" in source
+
+
+# ----------------------------------------- ADDR1: no approved medicine without a pinned address
+
+def test_the_build_reports_no_unpinned_approved_medicine(built):
+    record = medicine_page.Medicines.open(built["medicines"]).record
+    assert json.loads(record["approved_without_address"]) == []
+
+
+def test_the_real_pinned_file_pins_segesterone_and_keeps_the_old_address():
+    # FOLD1 made Segesterone a new top-of-family medicine; the build found it with no address.
+    pinned = json.loads(MP2.DEFAULT_ADDRESSES.read_text(encoding="utf-8"))["slugs"]
+    assert pinned["CHEMBL2107778"] == "segesterone"
+    assert pinned["CHEMBL3707377"] == "segesterone-acetate"  # the old address stays pinned, unchanged
+
+
+def test_the_old_address_of_a_new_top_medicine_goes_to_its_page_for_good(tmp_path, monkeypatch):
+    copy = _tiny_copy(tmp_path / "c.sqlite", [("CHEMBL2", "SEGESTERONE", "APPROVAL", None, ["CHEMBL1"]),
+                                              ("CHEMBL1", "SEGESTERONE ACETATE", "APPROVAL", "CHEMBL2", [])])
+    pages = [("MONDO_1", "one", "One", "listed", {"approved": [
+        {"id": "CHEMBL2", "medicine": "Segesterone", "forms": ["Segesterone", "Segesterone Acetate"],
+         "proteins": [], "reports": 1, "source": None}]})]
+    pinned = {"CHEMBL1": "segesterone-acetate", "CHEMBL2": "segesterone"}
+    rows = MP2.rows_for(MP2.invert(pages), ot_copy.Copy(copy), [], [], addresses=pinned)
+    assert rows["CHEMBL2"]["page"] and rows["CHEMBL2"]["slug"] == "segesterone"
+    out = tmp_path / "m.sqlite"
+    MP2.write_rows(out, rows, {"release": "26.09"})
+    medicines = medicine_page.Medicines.open(out)
+    monkeypatch.setattr(api, "_medicines", medicines)
+    monkeypatch.setattr(api, "_medicine_index", medicine_page.index_of(medicines))
+    monkeypatch.setenv(ON, "1")
+    site = TestClient(api.app, follow_redirects=False)
+    assert site.get("/medicine/segesterone").status_code == 200
+    for old in ("/medicine/segesterone-acetate", "/medicine/CHEMBL2"):
+        r = site.get(old)
+        assert r.status_code == 301 and r.headers["location"] == "/medicine/segesterone", old
