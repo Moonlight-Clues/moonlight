@@ -72,6 +72,11 @@ Nothing MP2 wrote changes its meaning; these are new columns and tables:
                          shows the medicine anywhere: name, forms, where and
                          when, sources;
                  "full"  every other medicine approved for at least one disease.
+                 Ticket EMP1: a "full" page that would show nothing at all (no
+                 disease on its Approved tab or in either folded box under it,
+                 none on In trials, no New clue row: medicine_page.shows_something)
+                 gets "" instead. So no disease page links to it, its address
+                 answers 404, and it is counted in the record (pages_empty).
     page_listed  1 when a full page has at least one card on its main Approved
                  list (K7 A). Not MP2's "listed", which is kept as it was.
     extra        the page's other facts: the kind of medicine and whether it has
@@ -506,6 +511,11 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             "protein_names": names_of, "wide_groups": wide_here,
             "corrections": sum(1 for c in corrections if c.get("medicine_id") in set(form_ids)),
         }
+        clues_here = clues.get(medicine_id, []) if page == "full" else []
+        empty = page == "full" and not medicine_page.shows_something(
+            {"page": page, "diseases": diseases, "extra": extra, "proteins": [], "clues": clues_here})
+        if empty:  # ticket EMP1
+            page, clues_here = "", []
         rows[medicine_id] = {
             "id": medicine_id, "name": name,
             "listed": int(bool(counts["n_approved"] or any(counts[f"n_{b}"] for b in TRIAL_BOXES))),
@@ -519,8 +529,8 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             "withdrawal": {"database": database, "by_hand": hand, "discontinued": gone},
             "diseases": diseases,
             "page": page, "page_listed": int(page == "full" and bool(main)),
-            "extra": extra, "clues": clues.get(medicine_id, []) if page == "full" else [],
-            "form_ids": list(form_ids),
+            "extra": extra, "clues": clues_here,
+            "form_ids": list(form_ids), "empty": empty,
         }
     # MED3: a pinned address is the medicine's slug. The others keep MP2's rule, with a tail if
     # the rule's slug is already someone's pinned address (the column is unique).
@@ -677,6 +687,7 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
         "pages_full": str(sum(r["page"] == "full" for r in rows.values())),
         "pages_short": str(sum(r["page"] == "short" for r in rows.values())),
         "pages_listed": str(sum(r["page_listed"] for r in rows.values())),
+        "pages_empty": str(sum(bool(r.get("empty")) for r in rows.values())),  # ticket EMP1: no page
         "approved_without_address": _dumps(no_address),
         "alias_lost_to_a_medicine": str(lost["lost_to_a_medicine"]), "alias_shared": str(lost["shared"]),
         "med3_schema": "med3-1",
@@ -684,7 +695,7 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
     write_rows(out, rows, record)
     log(f"medicines {len(rows)}: listed {record['listed']}, withdrawn {record['withdrawn']}; "
         f"{len(problems)} fold problems; pages {record['pages_full']} full ({record['pages_listed']} listed), "
-        f"{record['pages_short']} short, {len(no_address)} approved with no pinned address; "
+        f"{record['pages_short']} short, {record['pages_empty']} empty (no page), {len(no_address)} approved with no pinned address; "
         f"{time.monotonic() - started:.0f} s")
     return record
 

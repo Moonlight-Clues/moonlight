@@ -164,6 +164,8 @@ def approved_on_medicine_page(page):
     """disease slug -> the card's slots, for the main list and the wider-group box."""
     found = {}
     panel = element(page, "panel-approved")
+    if 'id="no-regulator-box"' in panel:  # EMP1 (MAIN 8, 5 Dec): that box is checked in its own test file
+        panel = panel.replace(element(page, "no-regulator-box"), "")
     for card in cards_in(panel):
         slug = re.search(r'<h3 data-slot="disease-name">.*?<a href="/disease/([^"?]+)">', card, re.S).group(1)
         assert slug not in found
