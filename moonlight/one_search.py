@@ -34,8 +34,9 @@ The rules (HP1 study, step 2; MAIN 8, 5 Dec):
 Inside a group, SR1's order: starts with, then holds; listed before unlisted;
 a parent before its subtype; a measurement never first.
 
-Proteins: KINDS has their place and their words, but no protein row is read
-yet. Protein pages are not in the repo, so a protein row would link nowhere.
+Proteins: with PROTEIN_PAGES_ENABLED on, every protein page (proteins.sqlite) is an entry named by its
+symbol, so HP-7's protein rows (HER2 -> /protein/erbb2) have a page to open. With it off no protein
+entry is read, and no protein row is used.
 
 "Did you mean" keeps its side lane (api.py): the page never waits for it. On
 the nothing-found page only (rule 7), a small script asks
@@ -219,10 +220,11 @@ class Names:
                 self._everyday.setdefault(fold(row.typed), []).append(at)
 
     def missing_everyday(self) -> List["everyday_words.Row"]:
-        """HP-7's rows whose page is not in these files (protein rows are left out: no protein
-        entries are read yet). The search ignores such a row; a release change must not leave one."""
+        """HP-7's rows whose page is not in these files (protein rows are left out when no protein
+        entries were read: protein pages off). The search ignores such a row; a release change must not leave one."""
         return [row for row in self._everyday_rows
-                if row.kind != "protein" and (row.kind, row.page_id) not in self._at]
+                if (row.kind, row.page_id) not in self._at
+                and (row.kind != "protein" or any(e.kind == "protein" for e in self.entries))]
 
     def __len__(self) -> int:
         return len(self.entries)
@@ -326,7 +328,7 @@ class Names:
     @classmethod
     def build(cls, pages: Optional[disease_page.Pages], copy=None,
               medicines: Optional[medicine_page.Medicines] = None,
-              measurements: Iterable[str] = ()) -> Optional["Names"]:
+              measurements: Iterable[str] = (), proteins=None) -> Optional["Names"]:
         """Read every name once, when the app starts. None with no pages file."""
         if pages is None:
             return None
@@ -363,10 +365,14 @@ class Names:
                 for row in medicines._all("select f.id, f.medicine_id from form f join medicine m "
                                           "on m.id = f.medicine_id where m.page != ''"):
                     ids[row["id"]] = ("medicine", row["medicine_id"])
+            if proteins is not None:
+                for row in proteins._all("select id, slug, symbol, level from protein"):
+                    entries.append(Entry("protein", row["id"], row["slug"], row["symbol"],
+                                         listed=row["level"] == "listed"))
         except (sqlite3.Error, ValueError, TypeError):
             return None
         short = {a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()}
-        return cls(entries, other, hidden, ids, short, everyday_words.rows())
+        return cls(entries, other, hidden, ids, short, everyday_words.rows(proteins_on=proteins is not None))
 
 
 # ---------------------------------------------------------------- "Did you mean"

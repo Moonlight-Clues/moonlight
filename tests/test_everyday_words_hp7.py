@@ -400,3 +400,53 @@ def test_build_check_reads_the_real_file_shape(tmp_path):
     args = ["--words", str(ROOT / "moonlight" / "everyday_words.json")] + _built(tmp_path)
     assert _script().main(args) == 1  # empty build: every row missing, and it still reads all of them
     assert len(rows) == 4749
+
+
+# --------------- HER2 end to end: Names.build + /search, protein pages on and off (MAIN 8, 5 Dec)
+
+class _NoPages:
+    """A pages file with no diseases: enough for Names.build to read the protein file."""
+    def _all(self, sql, args=()):
+        return []
+
+
+def _protein_file(tmp_path):
+    import importlib.util
+    import sqlite3
+    spec = importlib.util.spec_from_file_location("build_proteins", ROOT / "scripts" / "build_proteins.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    path = tmp_path / "proteins.sqlite"
+    con = sqlite3.connect(path)
+    con.executescript(module.SCHEMA)
+    con.execute("insert into protein values ('ENSG00000141736', 'erbb2', 'ERBB2', 'Receptor tyrosine-protein kinase erbB-2', null, 'listed')")
+    con.commit()
+    con.close()
+    from moonlight import protein_page
+    return protein_page.Proteins.open(path)
+
+
+def _search(monkeypatch, names, typed):
+    from unittest.mock import patch
+    from fastapi.testclient import TestClient
+    from moonlight import api
+    monkeypatch.setenv(api.ONE_SEARCH_SETTING, "1")
+    with patch.object(api, "_one_search", names):
+        return TestClient(api.app).get("/search", params={"q": typed}, follow_redirects=False)
+
+
+def test_her2_with_protein_pages_on_goes_to_protein_erbb2(tmp_path, monkeypatch):
+    names = Names.build(_NoPages(), None, None, proteins=_protein_file(tmp_path))
+    assert names.search("HER2").first.entry.href == "/protein/erbb2"
+    assert "HER2" not in [r.typed for r in names.missing_everyday()]  # its page is there now
+    reply = _search(monkeypatch, names, "HER2")
+    assert reply.status_code == 303 and reply.headers["location"] == "/protein/erbb2"
+
+
+def test_her2_with_protein_pages_off_shows_no_protein_row(tmp_path, monkeypatch):
+    names = Names.build(_NoPages(), None, None)  # protein pages off: no protein file is read
+    assert not any(e.kind == "protein" for e in names.entries)
+    assert names.search("HER2").first is None
+    assert not any(h.entry.kind == "protein" for h in names.search("HER2").exact)
+    reply = _search(monkeypatch, names, "HER2")
+    assert reply.status_code == 200 and "/protein/" not in reply.text
