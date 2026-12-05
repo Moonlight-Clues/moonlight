@@ -12,6 +12,11 @@ The words are H1 to H13 of the study's table "Unsigned wording for Kashish", as 
 changes: H10 is "Each card names its source.", and while PROTEIN_PAGES_ENABLED is off, H1, H2, H4, H9
 and H13 leave out proteins. H7 (the header's "Guide" link) belongs to HP-1's header and is not here.
 UNSIGNED: Kashish signs the words before the switch goes on.
+
+Ticket HP-8 ("Night sky", HP2 study), behind HOME_SKY_ENABLED and only with HOME_V2_ENABLED on: render() is
+handed tonight's moon (moon.svg) and puts the headline, its line, the box's label, the box and the guide line
+on a navy sky with the moon above them (beside them, in the right margin, from 1260 px wide). Same parts,
+same order, same words; the moon has no words. Without moon_svg, render() is exactly HP-4's.
 """
 
 from typing import List, Optional, Sequence, Tuple
@@ -19,6 +24,7 @@ from typing import List, Optional, Sequence, Tuple
 from moonlight.disease_page import esc, num
 
 SETTING = "HOME_V2_ENABLED"
+SKY_SETTING = "HOME_SKY_ENABLED"  # ticket HP-8
 
 # ---------------------------------------------------------------- the words (UNSIGNED)
 H1 = "An open-source explorer of diseases, medicines and proteins, built from public research data."
@@ -82,6 +88,41 @@ CSS = """<style id="home-v2">
 </style>
 """
 
+# Ticket HP-8. Every rule is for screens: printed, the page is HP-4's and the moon is left off. Colours are
+# the site's own: the day navy #101F31 and cream #F5F0E8, the header's pale grey-blue #C4D2D9 (the tagline),
+# and the gold #E9B45B that the header already uses for focus. The box keeps its own fill.
+SKY_CSS = """<style id="home-sky">
+/* Ticket HP-8: Night sky (HP2 study). Screen only. */
+@media screen{
+#home h1{font-size:35px;line-height:1.1;font-weight:700;letter-spacing:-.035em}
+.home-sky{background:#101F31;box-shadow:0 0 0 100vmax #101F31;clip-path:inset(0 -100vmax);margin-top:-28px;padding:20px 0 22px}
+.home-sky h1{color:#F5F0E8}
+.home-sky .intro p,.home-sky label,.home-sky .guide-line{color:#C4D2D9}
+.home-sky .guide-line a{color:#F5F0E8}
+.home-sky a:focus-visible,.home-sky .search-box:focus-within{outline-color:#E9B45B}
+.home-sky .intro{margin-bottom:20px}
+.home-moon{display:block;width:64px;height:64px;margin:0 0 4px}
+}
+@media screen and (min-width:760px){#home h1{font-size:clamp(35px,4.375vw,56px)}.home-sky{margin-top:-44px;padding:36px 0 28px}}
+@media screen and (min-width:1260px){.home-sky{position:relative}.home-sky>.home-moon{position:absolute;left:calc(100% + 48px);top:50%;width:180px;height:180px;margin:-90px 0 0}}
+@media screen and (prefers-reduced-motion:no-preference){.home-moon-lit{animation:home-moon-in .8s ease-out}}
+@keyframes home-moon-in{from{opacity:0}}
+@media print{.home-moon{display:none!important}}
+</style>
+"""
+# The night view's own style element (screen only, switched by the sun and moon button) gets these.
+SKY_NIGHT_CSS = """/* Ticket HP-8: the night sky is the night band, the header's colour at night. #home: these must beat the
+   day rules of the home-sky style element, which comes later in the page. */
+#home .home-sky{background:var(--night-band);box-shadow:0 0 0 100vmax var(--night-band)}
+#home .home-sky h1{color:#E6DFD3}
+#home .home-sky .intro p,#home .home-sky label,#home .home-sky .guide-line{color:#B6C4CF}
+#home .home-sky .guide-line a{color:#E6DFD3}
+#home .home-sky .home-moon-lit{fill:#E6DFD3}
+"""
+NIGHT_START = '<style id="night" media="screen and (prefers-color-scheme: dark)">'
+SKY_START = '<div class="home-sky">'
+SKY_END = '</div><!-- /home-sky -->'
+
 Row = Tuple[str, int, str]  # (kind, how many pages, the A to Z list's address)
 
 
@@ -103,9 +144,10 @@ def _row(kind: str, n: int, href: str) -> str:
             f'<span class="home-count">{esc(rest)}</span></span></a></li>')
 
 
-def section(found: Sequence[Row], proteins: bool) -> str:
+def section(found: Sequence[Row], proteins: bool, moon_svg: Optional[str] = None) -> str:
     """The new home section. It keeps today's ids (search-form, disease-search) because the page's
-    script binds them when it loads; data-one-search tells that script to let the form go."""
+    script binds them when it loads; data-one-search tells that script to let the form go.
+    HP-8: with moon_svg, the moon, headline, line, label, box and guide line sit in the sky block."""
     heading = H2 if proteins else H2_NO_PROTEINS
     label = H4 if proteins else H4_NO_PROTEINS
     browse = ""
@@ -114,7 +156,10 @@ def section(found: Sequence[Row], proteins: bool) -> str:
                   f'    <ul class="home-rows">{"".join(_row(*r) for r in found)}</ul>\n')
     corrections = f'<a href="{CORRECTIONS_PATH}">{H11_LINK}</a>'
     code = f'<a href="{CODE_URL}">{H12_LINK}</a>'
+    sky_open = f"    {SKY_START}{moon_svg}\n" if moon_svg else ""
+    sky_close = f"    {SKY_END}\n" if moon_svg else ""
     return (f'{OLD_SECTION_START}\n'
+            f'{sky_open}'
             f'    <div class="intro">\n'
             f'      <h1>{heading}</h1>\n'
             f'      <p>{H3} {H3_KEPT}</p>\n'
@@ -130,6 +175,7 @@ def section(found: Sequence[Row], proteins: bool) -> str:
             f'      </div>\n'
             f'    </form>\n'
             f'    {GUIDE_LINE}\n'
+            f'{sky_close}'
             f'{browse}'
             f'    <ul class="home-trust">'
             f'<li><span>{H10}</span></li>'
@@ -139,8 +185,11 @@ def section(found: Sequence[Row], proteins: bool) -> str:
             f'  ')
 
 
-def render(page: str, found: Sequence[Row], proteins: bool) -> str:
-    """Today's page with design A's home. Unchanged if the file is not the shape this expects."""
+def render(page: str, found: Sequence[Row], proteins: bool, moon_svg: Optional[str] = None) -> str:
+    """Today's page with design A's home. Unchanged if the file is not the shape this expects.
+    HP-8: with moon_svg, the night sky too; if the night view's style is not there exactly once, HP-4's page."""
+    if moon_svg and page.count(NIGHT_START) != 1:
+        moon_svg = None
     for piece in (OLD_TITLE, OLD_TAGLINE, OLD_SECTION_START, HEAD_END, OLD_SUBMIT):
         if page.count(piece) != 1:
             return page
@@ -150,8 +199,12 @@ def render(page: str, found: Sequence[Row], proteins: bool) -> str:
         return page
     title = H13 if proteins else H13_NO_PROTEINS
     tagline = H1 if proteins else H1_NO_PROTEINS
-    page = page[:start] + section(found, proteins) + page[end:]
+    page = page[:start] + section(found, proteins, moon_svg) + page[end:]
+    if moon_svg:
+        night = page.index(NIGHT_START)
+        close = page.index("</style>", night)
+        page = page[:close] + SKY_NIGHT_CSS + page[close:]
     page = page.replace(OLD_TITLE, f"<title>{title}</title>", 1)
     page = page.replace(OLD_TAGLINE, f'<p class="tagline">{tagline}</p>', 1)
-    page = page.replace(HEAD_END, CSS + HEAD_END, 1)
+    page = page.replace(HEAD_END, CSS + (SKY_CSS if moon_svg else "") + HEAD_END, 1)
     return page.replace(OLD_SUBMIT, NEW_SUBMIT, 1)
