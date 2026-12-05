@@ -56,7 +56,7 @@ H21 = "How to read this page"
 TITLE = "How to use Moonlight"  # kept: today's eyebrow and the guide's aria-label
 
 KINDS_TITLE = "Three kinds of page"
-KINDS_THREE = ("Moonlight has a page for each disease, each approved medicine and each protein. "
+KINDS_THREE = ("Moonlight has pages for diseases, medicines and proteins. "
                "They hold the same facts, seen from three ends.")
 # Without protein pages the outline's sentence would not be true; this is the same sentence for two.
 KINDS_TWO = ("Moonlight has a page for each disease and each approved medicine. "
@@ -64,6 +64,7 @@ KINDS_TWO = ("Moonlight has a page for each disease and each approved medicine. 
 KINDS_ONE = "Moonlight has a page for each disease."
 NAMES = {"medicine": "Medicines", "protein": "Proteins", "disease": "Diseases"}  # H16, cleared 5 Dec
 
+DOT = '<span class="gp-dot" aria-hidden="true">·</span>'
 FINDING_TITLE = "Finding a page"
 FINDING_1 = "Search by name, or browse A to Z."
 FINDING_2 = "The search knows other names and short forms."
@@ -129,7 +130,8 @@ MISSING_LINES = (
 #   PMDA           Public Data License 1.0; "Source: Pharmaceuticals and Medical Devices Agency (PMDA)
 #                  website (relevant page URL)" (pmda.go.jp/english/0013.html). Each card links its page.
 # The regulators named are the three the hand lists and approval_years.json cite for approvals and
-# boxed warnings. HGNC has no row: PP-1b's list has not shipped.
+# boxed warnings.
+#   HGNC           the protein symbols and names (protein pages only). CC0, as AF3 states it.
 SOURCES_TITLE = "Sources"
 SOURCES = (
     ("Open Targets", "Diseases, medicines, proteins, links", "CC0 1.0."),
@@ -137,6 +139,7 @@ SOURCES = (
      'Terms: <a href="https://clinicaltrials.gov/about-site/terms-conditions">ClinicalTrials.gov terms and conditions</a>.'),
     ("ChEMBL", "Molecule structures for drawings", "CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."),
     ("UniProt", "What each protein does", "CC BY 4.0. Written by UniProt, read through Open Targets."),
+    ("HGNC", "Protein symbols and names", "CC0."),
     ("AlphaFold", "Predicted protein shapes",
      "CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."),
     ("FDA, EMA, PMDA", "Approvals and boxed warnings",
@@ -144,13 +147,14 @@ SOURCES = (
      "EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and "
      "Medical Devices Agency (PMDA) website, linked on each card."),
 )
-PROTEIN_ONLY_SOURCES = ("AlphaFold",)
+PROTEIN_ONLY_SOURCES = ("HGNC", "AlphaFold")
 
 CORRECTIONS_TITLE = "Changes made by hand"
 CORRECTIONS_LINES = (
     "Some entries are changed by hand, after a person reads a regulator's official label.",
     "Every change made by hand is listed: {link}.",  # H11
-    "A red warning on a card means a doctor has told us the database's entry looks like a mistake.",
+    "A red warning on a card means the database's entry looks like a mistake. "
+    "A person has read the official label, or a doctor has told us.",
     "Seen a mistake? Tap Report on a card, or write to us.",
 )
 
@@ -167,6 +171,9 @@ body[data-page="guide"] .main{padding-top:24px}
 .gp-lines li{color:var(--muted);font-size:14px;line-height:1.45}
 .gp-lines b{color:var(--navy);font-weight:700}
 .gp-lines a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
+.gp-az{display:inline-block;white-space:nowrap;vertical-align:middle}
+.gp-az-item{display:inline-flex;align-items:center}
+.gp-az-item .gp-dot{margin:0 8px}
 .gp-med{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
 .gp-med h3{font-size:22px;letter-spacing:-.035em}
 .gp-med .med-head{gap:12px}
@@ -228,7 +235,8 @@ def _idea() -> str:
 
 def _kinds(medicines_on: bool, proteins_on: bool) -> str:
     sentence = KINDS_THREE if (medicines_on and proteins_on) else KINDS_TWO if medicines_on else KINDS_ONE
-    links = {"medicine": "/medicines" if medicines_on else None, "protein": None, "disease": "/diseases"}
+    links = {"medicine": "/medicines" if medicines_on else None, "protein": "/proteins" if proteins_on else None,
+             "disease": "/diseases"}
     shown = [k for k in ("medicine", "protein", "disease")
              if k == "disease" or (k == "medicine" and medicines_on) or (k == "protein" and proteins_on)]
     names = [f'<a href="{links[k]}">{NAMES[k]}</a>' if links[k] else f"<span>{NAMES[k]}</span>" for k in shown]
@@ -236,10 +244,18 @@ def _kinds(medicines_on: bool, proteins_on: bool) -> str:
     return _part("kinds", KINDS_TITLE, f'<p class="guide-sub">{sentence}</p><p class="gp-kinds">{picture}</p>')
 
 
-def _finding(medicines_on: bool) -> str:
-    lists = '<a href="/diseases">' + NAMES["disease"] + "</a>"
-    if medicines_on:
-        lists += ' · <a href="/medicines">' + NAMES["medicine"] + "</a>"
+def _a_to_z(medicines_on: bool, proteins_on: bool) -> str:
+    """The A to Z links as one group. Each item after the first carries its own dot, and the group
+    never breaks across lines, so no line begins or ends with a dot."""
+    kinds = [("disease", "/diseases")] + ([("medicine", "/medicines")] if medicines_on else []) \
+        + ([("protein", "/proteins")] if proteins_on else [])
+    items = "".join(f'<span class="gp-az-item">{"" if i == 0 else DOT}<a href="{href}">{NAMES[kind]}</a></span>'
+                    for i, (kind, href) in enumerate(kinds))
+    return f'<span class="gp-az">{items}</span>'
+
+
+def _finding(medicines_on: bool, proteins_on: bool = False) -> str:
+    lists = _a_to_z(medicines_on, proteins_on)
     return _part("finding", FINDING_TITLE,
                  _lines([f"{FINDING_1} {lists}", f"{FINDING_2} {FINDING_KEPT[0]}", FINDING_KEPT[1]]))
 
@@ -339,7 +355,7 @@ def render(medicines_on: bool = False, proteins_on: bool = False, fingerprint: s
     """The whole /guide page. medicines_on and proteins_on are the two page switches: a part
     for pages the site does not have is not drawn."""
     intro = _kept(r'<section class="intro">\s*(<div class="eyebrow">.*?</h1>)')
-    parts: List[str] = [_idea(), _kinds(medicines_on, proteins_on), _finding(medicines_on), _tabs(medicines_on),
+    parts: List[str] = [_idea(), _kinds(medicines_on, proteins_on), _finding(medicines_on, proteins_on), _tabs(medicines_on),
                         _disease()]
     if medicines_on:
         parts.append(_medicine())

@@ -299,6 +299,8 @@ body[data-page="disease"] .section{margin-top:40px}
 /* Print waits at the page's foot, beside New search. */
 .page-actions .print-line{margin:0;display:flex}
 .page-actions .print-line .ghost-btn{flex:1}
+/* AF3: the button and the link of a pair draw the same underline wherever one shows: explicit, never "auto" on one and 3 px on the other. */
+.page-actions .ghost-btn{text-decoration-thickness:1px;text-underline-offset:3px}
 /* UI2: the same pair again, right under the title block: bordered buttons from 541 px, the same as the foot's. */
 .page-actions.top-actions{margin:16px 0 0}
 .page-actions.top-actions .ghost-btn{box-sizing:border-box;min-height:44px}
@@ -309,7 +311,8 @@ body[data-page="disease"] .section{margin-top:40px}
   .page-actions.top-actions{position:absolute;top:4px;right:0;margin:0;gap:14px;flex-direction:row;flex-wrap:nowrap;z-index:1}
   .page-actions.top-actions .print-line{display:block}
   .page-actions.top-actions .ghost-btn{display:block;min-height:0;height:auto;padding:13px 2px;border:0;border-radius:0;background:none;
-    font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;cursor:pointer}
+    font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;
+    text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
 }
 /* DA14b item 2: at 340 px and below the pair no longer fits beside the crumbs ("MediciPrint this page" at 320). It wraps
    onto its own row under the crumb line, at the left edge, and the room it needs is added under the crumbs (12 px on a

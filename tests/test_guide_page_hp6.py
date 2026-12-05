@@ -216,15 +216,17 @@ def test_sources_rows_are_name_descriptor_and_small_type_with_main_8s_descriptor
         ("ClinicalTrials.gov", "Trials and recruiting status"),
         ("ChEMBL", "Molecule structures for drawings"),
         ("UniProt", "What each protein does"),
+        ("HGNC", "Protein symbols and names"),
         ("AlphaFold", "Predicted protein shapes"),
         ("FDA, EMA, PMDA", "Approvals and boxed warnings"),
     ]
 
 
-def test_alphafold_only_with_protein_pages_on_and_no_hgnc_row():
+def test_alphafold_and_hgnc_only_with_protein_pages_on():  # AF3: HGNC has its row, CC0
     names = [name for name, _, _ in source_rows(guide_page.render())]
-    assert "AlphaFold" not in names
-    assert "HGNC" not in plain(guide_page.render(proteins_on=True))  # PP-1b's list has not shipped
+    assert "AlphaFold" not in names and "HGNC" not in names
+    rows = {name: plain(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
+    assert rows["HGNC"].rstrip(".") == "CC0"
 
 
 def test_sources_credits_are_the_existing_credit_lines():
@@ -288,7 +290,8 @@ def test_a_to_z_links_only_where_the_list_exists():
     assert 'href="/diseases"' in off and 'href="/medicines"' not in off
     on = guide_page.render(medicines_on=True)
     assert 'href="/medicines"' in on
-    assert 'href="/proteins"' not in guide_page.render(medicines_on=True, proteins_on=True)  # no such list yet
+    assert 'href="/proteins"' not in on  # AF3: Proteins only when protein pages are on
+    assert 'href="/proteins"' in guide_page.render(medicines_on=True, proteins_on=True)
 
 
 def test_corrections_part_links_to_corrections():
@@ -389,3 +392,45 @@ def test_the_protein_link_for_protein_pages_lands_on_its_part():
 def test_a_page_the_link_cannot_be_placed_on_is_left_alone():
     assert guide_page.with_disease_link("<p>no link here</p>") == "<p>no link here</p>"
     assert guide_page.with_medicine_link("<p>no tabs here</p>") == "<p>no tabs here</p>"
+
+
+# ------------------------------------------------------------------ AF3
+
+def _part(page, key):
+    return re.search(rf'<section id="{key}".*?</section>', page, re.S).group(0)
+
+
+def test_af3_the_guide_never_says_a_red_warning_means_a_doctor():
+    for page in (guide_page.render(), guide_page.render(medicines_on=True, proteins_on=True)):
+        words = plain(_part(page, "corrections"))
+        assert "A red warning on a card means the database's entry looks like a mistake. " \
+               "A person has read the official label, or a doctor has told us." in words
+        assert not re.search(r"red warning[^.]*means a doctor", words)
+
+
+def test_af3_the_three_kinds_sentence_and_every_name_links_to_its_list():
+    page = guide_page.render(medicines_on=True, proteins_on=True)
+    part = _part(page, "kinds")
+    assert "Moonlight has pages for diseases, medicines and proteins. They hold the same facts, seen from three ends." \
+        in plain(part)
+    assert "a page for each" not in plain(part)
+    for name, href in (("Medicines", "/medicines"), ("Proteins", "/proteins"), ("Diseases", "/diseases")):
+        assert f'<a href="{href}">{name}</a>' in part
+    assert "<span>Proteins</span>" not in part
+
+
+def test_af3_finding_a_page_has_one_group_of_links_with_no_dot_at_either_end():
+    page = guide_page.render(medicines_on=True, proteins_on=True)
+    group = re.search(r'<span class="gp-az">(.*?)</span></span>', _part(page, "finding"), re.S).group(0)
+    assert len(re.findall(r'class="gp-az-item"', group)) == 3
+    assert plain(group) == "Diseases · Medicines · Proteins"
+    first, *rest = re.split(r'(?=<span class="gp-az-item">)', group)[1:]
+    assert "·" not in first and all("·" in item for item in rest)  # the dot is inside each item after the first
+    assert re.findall(r'<a href="([^"]*)">', group) == ["/diseases", "/medicines", "/proteins"]
+    assert "white-space:nowrap" in guide_page.GP_CSS and ".gp-az-item{display:inline-flex" in guide_page.GP_CSS
+
+
+def test_af3_finding_a_page_lists_only_the_pages_that_exist():
+    assert plain(_part(guide_page.render(), "finding")).count("·") == 0
+    only_two = plain(_part(guide_page.render(medicines_on=True), "finding"))
+    assert "Diseases · Medicines" in only_two and "Proteins" not in only_two
