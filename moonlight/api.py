@@ -189,7 +189,9 @@ from moonlight import fetch  # ticket SR1 (fetch.Match)
 from moonlight import disease_page  # ticket P6
 from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
+from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
+from moonlight import guide_page  # ticket HP-6
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -431,6 +433,13 @@ async def _check_hand_lists(_app: FastAPI):
     if _medicine_pages_on():
         _medicines = medicine_page.Medicines.open()
         _medicine_index = medicine_page.index_of(_medicines) if _medicines is not None else None
+    # Ticket PP-2. moonlight/proteins.sqlite, opened only when the switch is on. The protein page
+    # reads each medicine's row from medicines.sqlite, so it opens that file too when the medicine
+    # pages are off (their medicines are then named without links).
+    global _proteins, _protein_medicines
+    if _protein_pages_on():
+        _proteins = protein_page.Proteins.open()
+        _protein_medicines = _medicines if _medicines is not None else medicine_page.Medicines.open()
     # Ticket HP-3. Every name the one search reads, held in memory. Only with ONE_SEARCH_ENABLED on.
     global _one_search
     if _one_search_on():
@@ -1392,6 +1401,8 @@ def page(request: Request, disease: str = ""):
     Ticket 3.50: the canonical link is written here too.
     """
     disease = disease.strip()
+    if guide_page.enabled() and request.query_params.get("guide") == "1":
+        return RedirectResponse(guide_page.PATH, status_code=302)  # ticket HP-6: not for good, the switch can go off
     if _redirects_on():
         moved = _old_link_redirect(request, disease)
         if moved is not None:
@@ -1404,6 +1415,8 @@ def page(request: Request, disease: str = ""):
         text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled())  # ticket HP-4
     elif _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
+    if guide_page.enabled():
+        text = guide_page.with_home_links(text)  # ticket HP-6: off, the page is byte for byte the file
     answer = HTMLResponse(_with_canonical(text, _origin(request), disease))
     answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL  # ticket CL5
     return answer
@@ -1509,6 +1522,8 @@ def disease(slug: str, tab: str = "", order: str = ""):
     links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # ticket MED3
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), medicine_links=links, **extras)
+    if guide_page.enabled():
+        body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
 
 
@@ -1636,6 +1651,8 @@ def medicine(slug: str, tab: str = ""):
         return _no_medicine_page()
     body = medicine_page.render(row, medicines.record, tab=tab, with_structured_data=_structured_data_on(),
                                 **_index_extras())
+    if guide_page.enabled():
+        body = guide_page.with_medicine_link(body)  # ticket HP-6: H21, to the guide's medicine part
     return _disease_answer(body, noindex=not medicine_page.is_listed(row))
 
 
@@ -1671,6 +1688,63 @@ def medicines_letter(letter: str):
     key = low.upper() if low != "0-9" else disease_index.DIGITS
     return _disease_answer(disease_index.letter_page(_medicine_index, key, kind=medicine_page.INDEX_KIND,
                                                      own_search=not _home_v2_on(), **_index_extras()))
+
+
+# Ticket PP-2. The protein pages (PP-1's contract, Kashish's answers of 5 Dec). OFF unless
+# PROTEIN_PAGES_ENABLED is 1, true, on or yes: off, every address below answers the plain 404 of an
+# address the site never had, and nothing else changes. On: /protein/<slug> drawn from
+# proteins.sqlite, medicines.sqlite and pages.sqlite, and the small API its New clues box asks.
+# Unlisted pages send noindex. No index page (PP-3) and no sitemap part yet.
+_proteins: Optional[protein_page.Proteins] = None
+_protein_medicines: Optional[medicine_page.Medicines] = None
+
+
+def _protein_pages_on() -> bool:
+    return protein_page.protein_shape.enabled()
+
+
+def _proteins_or_404() -> Optional[protein_page.Proteins]:
+    if not _protein_pages_on():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _proteins
+
+
+def _no_protein_page() -> HTMLResponse:
+    return _disease_answer(protein_page.not_found_page(**_index_extras()), status=404, noindex=True)
+
+
+@app.get("/protein/{slug}", response_class=HTMLResponse)
+def protein_page_route(slug: str):
+    """One protein's page. Its Open Targets id, or its slug in other capitals, goes to the page for
+    good; the bare symbol two proteins share lists both; anything else is not found (P8)."""
+    proteins = _proteins_or_404()
+    if proteins is None:
+        return _no_protein_page()
+    row = proteins.by_slug(slug) if protein_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        moved = proteins.slug_of(slug) if (protein_page.SLUG.fullmatch(slug.lower())
+                                           or protein_page.TARGET_ID.fullmatch(slug)) else None
+        if moved and moved != slug:
+            return RedirectResponse("/protein/" + urllib.parse.quote(moved, safe="-"), status_code=301)
+        choices = proteins.clash(slug) if protein_page.SLUG.fullmatch(slug) else []
+        if choices:
+            return _disease_answer(protein_page.clash_page(choices, **_index_extras()), noindex=True)
+        return _no_protein_page()
+    body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
+                               medicine_links=_medicine_pages_on(), **_index_extras())
+    return _disease_answer(body, noindex=not protein_page.is_listed(row))
+
+
+@app.get("/api/protein-clues")
+def protein_clues(id: str = "") -> dict:
+    """The New clues box of a protein page: one link row per disease whose own page lists a medicine
+    that acts on this protein as a New clue through it. No points."""
+    proteins = _proteins_or_404()
+    row = proteins.by_id(id) if proteins is not None and protein_page.TARGET_ID.fullmatch(id) else None
+    if row is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return protein_page.clues_answer(row, proteins, _protein_medicines, _pages,
+                                     medicine_links=_medicine_pages_on())
 
 
 # Ticket HP-3. One search for every kind of page (HP1 study, step 2). OFF unless ONE_SEARCH_ENABLED
@@ -1722,6 +1796,19 @@ def one_search_did_you_mean(request: Request, q: str = "") -> JSONResponse:
     except Exception:  # slow, busy, unreachable or broken
         offered = []
     return JSONResponse({"did_you_mean": offered}, headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
+
+
+# Ticket HP-6. The guide at its own address (HP1 study, step 4). OFF unless GUIDE_PAGE_ENABLED is 1,
+# true, on or yes. Off: /guide answers the plain 404 of an address the site never had, and every page
+# is byte for byte what it was. On: /guide is drawn by guide_page.py, /?guide=1 is sent to it, and the
+# disease, medicine and home pages link to their own part of it. The medicine part shows only with
+# MEDICINE_PAGES_ENABLED on, the protein part only with PROTEIN_PAGES_ENABLED on.
+@app.get(guide_page.PATH, response_class=HTMLResponse)
+def guide():
+    if not guide_page.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _disease_answer(guide_page.render(medicines_on=_medicine_pages_on(), proteins_on=protein_shape.enabled(),
+                                             **_index_extras()))
 
 
 @app.get("/api/medicine-clues")

@@ -4,10 +4,11 @@
                                                [--medicines moonlight/medicines.sqlite]
                                                [--copy moonlight/moonlight_ot.sqlite]
                                                [--addresses moonlight/protein_addresses.json]
+                                               [--symbols moonlight/protein_symbols.json]
                                                [--out moonlight/proteins.sqlite]
     python scripts/build_proteins.py check     [--pages F] [--medicines F] [--proteins F] [--copy F]
                                                [--render 20]
-    python scripts/build_proteins.py addresses [--pages F] [--medicines F] [--copy F] [--addresses F]
+    python scripts/build_proteins.py addresses [--pages F] [--medicines F] [--copy F] [--addresses F] [--symbols F]
 
 The hard rule, as for medicine pages (DW1): a protein page never disagrees with a disease
 page or a medicine page. So the rows are read from the two files those pages are drawn
@@ -39,6 +40,12 @@ Levels (PP-1 answer 4):
                 page sends noindex and is left out of the sitemap.
     no page     nothing to show (EMP1), or no symbol in the copy (PP-1 answer 5), or no pinned
                 address. Such a protein has no row here. Each is counted in the build record.
+
+Symbols the copy leaves out (ticket PP-1b): moonlight/protein_symbols.json, a hand list of Ensembl
+id, symbol, name and source (an HGNC id). An entry is used only for an id the copy has no symbol
+for (no row in its target table, or a row with an empty symbol); where the copy has one, the copy
+wins. Such a protein would otherwise have no page (PP-1 answer 5). The record counts the entries
+and how many pages got their symbol from the list.
 
 Addresses: /protein/<slug>, pinned for good in moonlight/protein_addresses.json, as the
 diseases' and medicines' are. The slug is the symbol in small letters; when two proteins in the
@@ -78,10 +85,14 @@ DEFAULT_PAGES = P4.DEFAULT_OUT
 DEFAULT_MEDICINES = ROOT / "moonlight" / "medicines.sqlite"
 DEFAULT_OUT = ROOT / "moonlight" / "proteins.sqlite"
 DEFAULT_ADDRESSES = ROOT / "moonlight" / "protein_addresses.json"
+DEFAULT_SYMBOLS = ROOT / "moonlight" / "protein_symbols.json"
 
 LISTED = "listed"
 UNLISTED = "unlisted"
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
+ENSEMBL = re.compile(r"ENSG\d{11}")
+HGNC = re.compile(r"HGNC:\d+")
+SYMBOL_FIELDS = {"ensembl_id", "symbol", "name", "source"}
 NO_PAGE_COUNTS = ("no_page_nothing_to_show", "no_page_no_symbol", "no_page_no_symbol_listed",
                   "no_page_no_symbol_unlisted", "no_page_no_address", "no_page_on_no_page_in_copy")
 
@@ -138,12 +149,47 @@ def _record(path: pathlib.Path) -> Dict[str, str]:
         con.close()
 
 
-def targets_of(copy: ot_copy.Copy) -> Dict[str, dict]:
-    """id -> symbol, name (trimmed: some end in a space), UniProt's sentence (protein.py)."""
+def load_symbols(path: pathlib.Path = DEFAULT_SYMBOLS) -> Dict[str, dict]:
+    """PP-1b. The hand list of symbols, by Ensembl id. Every entry has all four fields and a
+    source; an id is written once, and so is a symbol (two would share an address). Anything else
+    stops the build."""
+    entries = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    found: Dict[str, dict] = {}
+    symbols = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != SYMBOL_FIELDS or not all(
+                isinstance(v, str) for v in entry.values()):
+            raise BuildError(f"protein_symbols.json: an entry needs exactly {sorted(SYMBOL_FIELDS)}: {entry!r}")
+        where = entry["ensembl_id"]
+        if not ENSEMBL.fullmatch(where):
+            raise BuildError(f"protein_symbols.json: {where!r} is not an Ensembl gene id")
+        if not HGNC.fullmatch(entry["source"]):
+            raise BuildError(f"protein_symbols.json: {where} needs an HGNC id as its source, not {entry['source']!r}")
+        if not entry["symbol"].strip() or not entry["name"].strip():
+            raise BuildError(f"protein_symbols.json: {where} has no symbol or no name")
+        if where in found:
+            raise BuildError(f"protein_symbols.json: {where} is written twice")
+        if entry["symbol"].strip().lower() in symbols:
+            raise BuildError(f"protein_symbols.json: the symbol {entry['symbol']} is written twice")
+        symbols.add(entry["symbol"].strip().lower())
+        found[where] = {"symbol": entry["symbol"].strip(), "name": entry["name"].strip(), "source": entry["source"]}
+    return found
+
+
+def targets_of(copy: ot_copy.Copy, hand: Optional[Dict[str, dict]] = None) -> Dict[str, dict]:
+    """id -> symbol, name (trimmed: some end in a space), UniProt's sentence (protein.py).
+    hand (PP-1b, load_symbols): fills an id the copy has no symbol for, marked "from_hand_list";
+    the copy always wins where it has a symbol. The sentence is the copy's alone (None without)."""
     found = {}
     for target_id, symbol, name, texts in copy.rows("select id, symbol, name, function_texts from target"):
         found[target_id] = {"symbol": (symbol or "").strip() or None, "name": (name or "").strip(),
                             "sentence": protein.sentence(json.loads(texts) if texts else [])}
+    for target_id, entry in (hand or {}).items():
+        have = found.get(target_id)
+        if have is not None and have["symbol"]:
+            continue
+        found[target_id] = {"symbol": entry["symbol"], "name": (have or {}).get("name") or entry["name"],
+                            "sentence": (have or {}).get("sentence"), "from_hand_list": True}
     return found
 
 
@@ -290,7 +336,8 @@ def rows_for(found: Gathered, targets: Dict[str, dict], wide: set,
             "medicines": sorted(found.medicines.get(protein_id, {}).items()),
             "clues": [(d, sorted(m)) for d, m in sorted(found.clues.get(protein_id, {}).items())],
         }
-    counts["no_page_on_no_page_in_copy"] = sum(1 for t in targets if t not in every)
+    counts["no_page_on_no_page_in_copy"] = sum(
+        1 for t, v in targets.items() if t not in every and not v.get("from_hand_list"))
     if len({r["slug"] for r in rows.values()}) != len(rows):
         raise BuildError("two proteins would share an address")
     return rows, dict(counts)
@@ -342,15 +389,19 @@ def _same_inputs(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathli
 
 
 def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
-          log: Callable[[str], None] = print, *, addresses: Optional[pathlib.Path] = None) -> Dict[str, str]:
-    """addresses: the pinned file. None: every protein that gets a page gets its bare slug (tests)."""
+          log: Callable[[str], None] = print, *, addresses: Optional[pathlib.Path] = None,
+          symbols: Optional[pathlib.Path] = DEFAULT_SYMBOLS) -> Dict[str, str]:
+    """addresses: the pinned file. None: every protein that gets a page gets its bare slug (tests).
+    symbols: the PP-1b hand list of symbols the copy leaves out. None: none."""
     started = time.monotonic()
     inputs = _same_inputs(pages, medicines, copy_path)
     copy = ot_copy.Copy(pathlib.Path(copy_path))
     found = gather(pages, medicines)
     pinned = (json.loads(pathlib.Path(addresses).read_text(encoding="utf-8"))["slugs"]
               if addresses is not None else None)
-    rows, counts = rows_for(found, targets_of(copy), wide_group_ids(copy), pinned)
+    hand = load_symbols(symbols) if symbols is not None else {}
+    targets = targets_of(copy, hand)
+    rows, counts = rows_for(found, targets, wide_group_ids(copy), pinned)
     record = {
         "release": copy.release, **inputs,
         "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -361,6 +412,8 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path,
         "disease_rows": str(sum(len(r["diseases"]) for r in rows.values())),
         "medicine_rows": str(sum(len(r["medicines"]) for r in rows.values())),
         "clue_rows": str(sum(len(r["clues"]) for r in rows.values())),
+        "symbols_in_hand_list": str(len(hand)),
+        "symbols_from_hand_list": str(sum(1 for i in rows if targets[i].get("from_hand_list"))),
         "shared_symbol_chips": str(found.shared_symbol_chips),
         "shared_symbol_clues": str(found.shared_symbol_clues),
         **{k: str(v) for k, v in sorted(counts.items())},
@@ -511,6 +564,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         p.add_argument("--medicines", type=pathlib.Path, default=DEFAULT_MEDICINES)
         p.add_argument("--copy", type=pathlib.Path, default=ot_copy.DEFAULT_FILE)
         p.add_argument("--addresses", type=pathlib.Path, default=DEFAULT_ADDRESSES)
+        p.add_argument("--symbols", type=pathlib.Path, default=DEFAULT_SYMBOLS)
         if name == "build":
             p.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
         if name == "check":
@@ -518,7 +572,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--render", type=int, default=0, help="also draw the pages of this many proteins")
     args = parser.parse_args(argv)
     if args.command == "build":
-        record = build(args.pages, args.medicines, args.copy, args.out, addresses=args.addresses)
+        record = build(args.pages, args.medicines, args.copy, args.out, addresses=args.addresses,
+                       symbols=args.symbols)
         print(json.dumps(record, indent=1))
         print(f"file {args.out.stat().st_size / 2 ** 20:.1f} MiB")
         return 0
@@ -531,7 +586,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     # the pages and medicines files must still be from the same copy
     _same_inputs(args.pages, args.medicines, args.copy, hand_lists=False)
     copy = ot_copy.Copy(pathlib.Path(args.copy))
-    targets = targets_of(copy)
+    targets = targets_of(copy, load_symbols(args.symbols))
     found = gather(args.pages, args.medicines)
     rows, _ = rows_for(found, targets, set(), None)
     existing = json.loads(args.addresses.read_text(encoding="utf-8")) if args.addresses.is_file() else None
