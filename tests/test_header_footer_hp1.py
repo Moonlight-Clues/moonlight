@@ -7,7 +7,7 @@ EXAMPLE (each line below is a test; saved files only, no network):
   opens /search), then the sun/moon button. The tagline is on the home page only.
 - "Guide" goes to /guide with GUIDE_PAGE_ENABLED on, otherwise to /?guide=1.
 - With every switch off the home page is byte for byte web/index.html (as UI1 asks).
-- In a real browser, at 360, 390 and 1280 px, day and night: every header target is at least 44 x 44, the
+- In a real browser, at 320 (MAIN 8: DA tests there), 360, 390, 1100 and 1280 px, day and night: every header target is at least 44 x 44, the
   header fits on one line, and the header, safety line, content and footer share one left edge.
 - MAIN 8 (DA's check): one page of every type, drawn by the real app with the real facts (build, Paper,
   release), has the very same header bytes and the very same footer bytes (home's tagline aside). The home
@@ -276,7 +276,7 @@ def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, mo
         f.write_text(page, encoding="utf-8")
         files[name] = str(f)
     cfg = tmp_path / "cfg.json"
-    cfg.write_text(json.dumps({"pages": files, "widths": [360, 390, 1100, 1280]}))
+    cfg.write_text(json.dumps({"pages": files, "widths": [320, 360, 390, 1100, 1280]}))
     run = subprocess.run([node, str(PROBE), str(cfg)], capture_output=True, text=True, timeout=600, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr
     seen = json.loads(run.stdout)
@@ -290,6 +290,10 @@ def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, mo
                 for target, box in m["targets"].items():
                     assert box and box["shown"], (where, target)
                     assert box["height"] >= 44 and box["width"] >= 44, (where, target, box)
+                if name == "home":
+                    assert m["paper"] and m["paper"]["shown"], where  # the real paper_url: the footer has Paper
+                if m["paper"]:
+                    assert m["paper"]["width"] >= 44, (where, "paper", m["paper"])  # MAIN 8: 44 px wide
                 crowded = m["crowdedTheme"]  # MAIN 8: the theme button keeps its 44 x 44 when the row is full
                 assert crowded["width"] >= 44 and crowded["height"] >= 44, (where, "crowded theme", crowded)
                 # The words of the page start where the header, the safety line and the footer start.

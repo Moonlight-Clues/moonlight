@@ -21,8 +21,9 @@ const measure = () => {
     targets[name] = box(document.querySelector(sel));
   }
   const brand = document.querySelector(".site-header .brandline");
+  const paper = box(document.querySelector(".site-footer #paper-link"));  // MAIN 8: 44 px wide
   return {
-    header: box(header), footer: box(footer), safety: box(safety), main: box(main), targets,
+    header: box(header), footer: box(footer), safety: box(safety), main: box(main), targets, paper,
     headerCount: document.querySelectorAll("header.site-header").length,
     footerCount: document.querySelectorAll("footer.site-footer").length,
     brandFits: brand ? brand.scrollWidth <= brand.clientWidth + 1 : false,
