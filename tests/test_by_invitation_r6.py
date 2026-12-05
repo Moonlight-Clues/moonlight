@@ -149,7 +149,7 @@ def test_real_file_totals_after_the_30_nov_read():
     assert counts["ENROLLING_BY_INVITATION"] == 497
 
 
-def test_real_file_pah_united_states():
+def test_real_file_pah_united_states(no_hidden_trials):
     file = trials.Trials.open()
     try:
         got = api._recruiting(PAH, file, today=TODAY)
@@ -320,7 +320,7 @@ def pah_block():
     return json.loads(PAH_FILE.read_text(encoding="utf-8"))
 
 
-def test_the_saved_pah_block_is_what_the_api_gives_from_the_real_file():
+def test_the_saved_pah_block_is_what_the_api_gives_from_the_real_file(no_hidden_trials):
     file = trials.Trials.open()
     try:
         got = api._recruiting(PAH, file, today=TODAY)
