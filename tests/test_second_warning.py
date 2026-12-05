@@ -146,7 +146,8 @@ def test_a_the_page_puts_a_cards_warning_words_in_the_red_box():
     assert "part(slot(el, \"warning\"), \"warning-words\").textContent = medicine.warning;" in PAGE
     assert '<p class="wrong-warning" data-slot="warning" hidden>' in PAGE
     red = re.search(r"\.wrong-warning\{[^}]*\}", PAGE).group(0)
-    assert "color:#D40000" in red and "border:2px solid #D40000" in red
+    # DS1 (awaiting MAIN 8): the red is named once, --warn (#D40000), and used here
+    assert "color:var(--warn)" in red and "border:2px solid var(--warn)" in red and ":root{--warn:#D40000}" in PAGE
     # Neither sentence is typed into the page: a card shows what its entry carries.
     assert SECOND_NOTE not in PAGE and FIRST_WARNING not in PAGE
 

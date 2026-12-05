@@ -149,17 +149,18 @@ MED_CSS = """
 .med-title .first-year{font-size:13px}
 .med-drawing{flex:none;width:140px}
 .med-drawing:empty{display:none}
-.med-drawing.protein{width:auto;max-width:140px;margin-top:8px;border:1px solid var(--line);border-radius:9px;background:var(--slate);padding:8px 11px;font-size:12px;font-weight:650;color:var(--muted);text-align:center}
+/* DS1 item 10: the badge is plain muted text: no border, fill or padding. */
+.med-drawing.protein{width:auto;max-width:140px;margin-top:8px;font-size:13px;font-weight:400;color:var(--muted);text-align:right}
 #found>.proof-note{margin:16px 0 0}
 #found>.proof-note a{display:inline-flex;align-items:center;min-height:44px;margin-left:4px}
 /* UI1: the boxed-warning box. Tighter and stronger: normal line height, a semibold sentence, a solid left bar in the
    warning colour (the red of .wrong-warning in index.html; coral at night), a slightly stronger border. The link is a
    normal line; its 44 px tap area is drawn around it and takes no room. */
-:root{--warn:#D40000;--bw-border:#7B8A94;--bw-link:#1F5C5D}
-@media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]){--warn:#F0675E;--bw-border:#5F7599;--bw-link:#79C7C2}}
-@media screen{html[data-mode="dark"]{--warn:#F0675E;--bw-border:#5F7599;--bw-link:#79C7C2}}
+:root{--bw-border:#7B8A94;--bw-link:#1F5C5D}
+@media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]){--bw-border:#5F7599;--bw-link:#79C7C2}}
+@media screen{html[data-mode="dark"]{--bw-border:#5F7599;--bw-link:#79C7C2}}
 #found>#boxed-warning.proof-note{line-height:normal;padding:6px 10px;border:2px solid var(--bw-border);border-left:5px solid var(--warn)}
-#found>#boxed-warning .bw-sentence{display:block;font-weight:600;color:var(--navy)}
+#found>#boxed-warning .bw-sentence{display:block;font-weight:600;color:var(--navy);font-size:14px}
 #found>#boxed-warning.proof-note a{display:inline-block;position:relative;min-height:0;margin:0;color:var(--bw-link);font-weight:650}
 #found>#boxed-warning.proof-note a::after{content:"";position:absolute;left:-8px;right:-8px;top:-15px;bottom:-15px}
 .card h3[data-slot="disease-name"]{display:flex;align-items:baseline;gap:8px}
@@ -195,8 +196,32 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
 .short-sources{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
 .short-sources a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .short-label{font-size:13px;font-weight:700;margin:16px 0 0}
-@media(min-width:1100px){body[data-kind="medicine"] .results{left:0}}
-@media(max-width:540px){.med-head{flex-direction:column;gap:0}.med-drawing.protein{margin-top:10px}}
+/* ---- Ticket DS1 (DA14's top 10). The warning colour is web/index.html's --warn (item 9). ---- */
+/* Item 3: Approved cards are tighter. */
+#panel-approved .card{padding:12px 16px}
+#panel-approved .card h3[data-slot="disease-name"]{font-size:17px}
+#panel-approved .card .card-foot{margin-top:6px}
+/* Item 8: 44 px tap areas around the card title link and the year link; the text keeps its size. */
+.card h3[data-slot="disease-name"] a{position:relative}
+.card h3[data-slot="disease-name"] a::after,#first-year a::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+#first-year a{position:relative;display:inline-block}
+/* Item 6: the credit line on one line from 768 px, under the drawing's right edge. */
+.med-drawing .mol{width:auto}
+/* Items 1 and 5: 140 px from 541 to 767 px; 200 px from 768 px; on a phone 112 or 140 px (DR1's bonds, MAIN 8 Q1),
+   beside the title. The tap area and magnifier follow the drawing's own width. */
+@media(min-width:768px){
+  .med-drawing{width:auto;max-width:50%}
+  .med-drawing .mol-pic{width:200px;margin-left:auto}
+  .med-drawing .mol-pic svg.mol-svg{width:200px}
+  .med-drawing .mol-credit{white-space:nowrap;text-align:right}
+}
+@media(max-width:540px){
+  .med-head{gap:12px}
+  .med-drawing,.med-drawing .mol,.med-drawing .mol-pic svg.mol-svg{width:140px}
+  .med-drawing:has(.mol[data-phone="112"]),.med-drawing .mol[data-phone="112"],.med-drawing .mol[data-phone="112"] .mol-pic svg.mol-svg{width:112px}
+  .med-drawing.protein{width:auto;max-width:112px}
+  .med-title h1{overflow-wrap:anywhere}
+}
 @media print{details.show-rest>summary,.page-actions{display:none!important}}
 """ + drawings.CSS
 
@@ -765,8 +790,10 @@ def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", pap
     withdrawn medicine no disease page shows."""
     if row.get("page") == SHORT:
         return short_page(row, record, fingerprint=fingerprint, paper_url=paper_url)
-    tab = tab if tab in TABS else FIRST_TAB
     numbers = numbers_of(row)
+    if tab not in TABS:
+        # DS1 item 2: open on In trials when Approved is 0, then on New clues when both are 0.
+        tab = FIRST_TAB if numbers["approved"] else "trials" if numbers["trials"] else "clues"
     title, description = title_and_description(row)
     listed_page = is_listed(row)
     tabs = []

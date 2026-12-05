@@ -10,6 +10,10 @@ re-recorded it after merging that main: 44 of the 72 addresses (11 of the 18 pag
 again, every changed card a fold listed in docs/FOLD1_changes.md, and each address is
 SR1's drawing plus those folds.
 
+DS1 (MAIN 8, 5 Dec) re-recorded all 72 addresses after merging main 81aefbd (DR3): each differs from
+main only by DS1's style lines and the safety line's <aside> landmark, and its visible words are the
+same (docs/ds1/README.md, tests/ds1/page_diffs.py).
+
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
 to one value on both sides (it changes with every commit).

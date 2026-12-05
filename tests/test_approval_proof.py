@@ -519,7 +519,8 @@ def test_the_warning_is_bright_red_and_does_not_rely_on_colour_alone():
     assert 'role="alert"' not in tag  # it is said in its place, not shouted on load
     style = PAGE[PAGE.index(".wrong-warning{"):]
     style = style[:style.index("}")]
-    assert "#D40000" in style  # red, outside the page's palette on purpose
+    # DS1 (awaiting MAIN 8): the red is named once, --warn, in its own :root block (still outside the palette)
+    assert "var(--warn)" in style and ":root{--warn:#D40000}" in PAGE  # red, outside the page's palette on purpose
     assert "font-weight" in style and "border" in style
     palette = PAGE[PAGE.index(":root{"):PAGE.index("}", PAGE.index(":root{"))]
     assert "#D40000" not in palette
