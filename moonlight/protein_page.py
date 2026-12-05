@@ -1,0 +1,513 @@
+"""Ticket PP-2. /protein/<slug>: the protein page, drawn on the server.
+
+Modelled on the medicine page (medicine_page.py), from PP-1's contract (PROTEIN_DATA_PP1.md,
+section 4) and Kashish's seven answers (section 7, MAIN 8, 5 Dec).
+
+Where everything comes from, and nothing else:
+  - proteins.sqlite (scripts/build_proteins.py): the protein's symbol, name, UniProt's
+    sentence, its level and address, and ids only: the diseases whose top-proteins box holds
+    it (with the rank, used for order only), the full-page medicines that act on it (with the
+    direction from that medicine's own row) and its New clue rows (one per disease, with the
+    medicines inside).
+  - medicines.sqlite: each medicine's name, forms and Approved diseases, read from the very row
+    its medicine page is drawn from (split_approved: the main list, and the wide groups apart).
+  - pages.sqlite: each disease's name and address.
+  - protein_shape_ids.json: which AlphaFold file in protein_shapes/ is this protein's (UniProt's
+    Swiss-Prot accession, as Open Targets 26.09 gives it; scripts/pick_protein_shapes.py).
+So a protein page can never show a link the disease and medicine pages do not show.
+
+What the page never prints (Kashish, PP-1 answers 1 and 2): a rank, points, a score or a count
+of diseases or medicines. The one count is the signed "Show all {n}" of the New clue rows.
+Long lists of diseases and medicines fold behind the live "Show more", with no number.
+
+What the server never writes here: a New clue. The New clues box is empty in the HTML and
+marked data-nosnippet; the browser fills it with link rows from /api/protein-clues, as the
+medicine page does.
+
+The whole feature sits behind PROTEIN_PAGES_ENABLED (protein_shape.SETTING), OFF unless set.
+Off, nothing in this file is reached. Unlisted pages send noindex. No index page (that is PP-3),
+no sitemap part, and no other page links here yet.
+"""
+
+import json
+import os
+import pathlib
+import re
+import sqlite3
+import threading
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from moonlight import disease_page, medicine_page, protein_shape
+from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, STAR, TAP_CLOSE,
+                                    TAP_OPEN, W206, W207, capital, esc)
+from moonlight.medicine_page import CAPSULE_GLYPH, SHOW_ALL
+
+HERE = pathlib.Path(__file__).resolve().parent
+DEFAULT_FILE = HERE / "proteins.sqlite"
+FILE_ENV = "MOONLIGHT_PROTEINS_FILE"
+SHAPE_IDS_FILE = HERE / "protein_shape_ids.json"
+SHAPE_IDS_ENV = "MOONLIGHT_SHAPE_IDS_FILE"
+LISTED, UNLISTED = "listed", "unlisted"
+
+# How much of a long list shows before its handle. Every row is in the HTML.
+MEDICINES_SHOWN = 20
+DISEASES_SHOWN = 10
+DISEASES_PER_MEDICINE = 6   # a medicine's Approved diseases before its own "Show more"
+CLUES_SHOWN = 10            # PP-1 answer 2: the first 10, then "Show all {n}"
+
+SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")              # build_proteins.SLUG
+TARGET_ID = re.compile(r"(?i)ensg[0-9]{11}")
+
+# ---------------------------------------------------------------- words
+# UNSIGNED. W numbers are D-P's proposals (PAGE_DESIGN.md, section 10); P numbers are new in PP-2.
+# None is public: they are reached only with PROTEIN_PAGES_ENABLED on. A number never moves.
+W78 = "Proteins"  # UNSIGNED
+W80 = "Diseases linked to it"  # UNSIGNED
+W81 = "Medicines that act on it"  # UNSIGNED
+W83 = "Protein"  # UNSIGNED
+W84 = "Full name:"  # UNSIGNED
+W91 = "In UniProt's words:"  # UNSIGNED
+W99 = "Approved for at least one disease, according to the database. A to Z. Source: Open Targets."  # UNSIGNED
+W102 = "New clues that go through {symbol}"  # UNSIGNED
+W135 = "{symbol} protein: linked diseases and medicines"  # UNSIGNED
+W161 = medicine_page.W161  # "Read this clue on its page →", UNSIGNED (MP1)
+P1 = "Approved for:"  # UNSIGNED
+P2 = "No medicine with a page on Moonlight acts on {symbol}."  # UNSIGNED (W119, made exact)
+# UNSIGNED. Replaces W96 ("Strongest link first. Showing {k} of {n}."): no number (PP-1 answer 1).
+P3 = "Diseases whose own page lists {symbol} among its most linked proteins. Strongest link first. Source: Open Targets."
+P4 = "Wide groups of diseases linked to it"  # UNSIGNED (O2: their own box)
+P5 = ("Diseases whose own page lists a medicine that acts on {symbol} as a new clue, through {symbol}. "
+      "Connections worth reading about, never treatments.")  # UNSIGNED (W77's pattern)
+P6 = "with {medicines}"  # UNSIGNED (W160's pattern)
+P7 = "No disease page lists a new clue through {symbol}."  # UNSIGNED (M10's pattern)
+P8 = "Moonlight has no page for this protein."  # UNSIGNED (W131's pattern)
+
+# Live words, used as they are.
+UNIPROT_CREDIT = "Written by UniProt, read through Open Targets. CC BY 4.0."  # web/index.html, sources list
+WIDER_TITLE = disease_page.WIDER_TITLE  # "Approved for a wider group"
+SHOW_MORE = disease_page.SHOW_MORE
+PRINT = disease_page.PRINT
+NEW_SEARCH = disease_page.NEW_SEARCH
+FORMS = medicine_page.FORMS
+
+# Only the new parts. Lists, rows and folded boxes are the medicine page's (medicine_page.MED_CSS).
+PROTEIN_CSS = """
+/* ---- Ticket PP-2: the protein page. Only the new parts. ---- */
+.prot-head .full-name{font-size:15px;margin:4px 0 0;color:var(--navy)}
+.prot-head .full-name .lab{color:var(--muted)}
+#found>.page-actions.top,#found>.page-actions.top .print-line{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:12px 0 4px}
+#found>.page-actions.top .ghost-btn{flex:none}
+#found>.page-actions.top .print-line{margin:0}
+.uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}
+.uniprot .lab{color:var(--muted)}
+.uniprot-credit{font-size:12px;color:var(--muted);margin:4px 0 0}
+.mrows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.mrow{padding:10px 16px;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .mname{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0}
+.mrow .mname a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650;color:var(--teal-text);text-decoration:none;overflow-wrap:anywhere}
+.mrow .mname a:hover{text-decoration:underline;text-underline-offset:3px}
+.mrow .mname .plain{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650}
+.mrow .forms{font-size:13px;color:var(--muted);margin:0 0 4px 22px}
+.mrow .mfor{font-size:13.5px;line-height:1.5;margin:2px 0 4px 22px}
+.mrow .mfor .lab{color:var(--muted)}
+.mrow .mfor a{color:var(--teal-text)}
+.mrow details.mfor-rest>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text);font-size:13px;font-weight:650}
+.mrow details.mfor-rest[open]>summary{display:none}
+#clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
+#clue-box .clue-body{padding:4px 0 0}
+#clue-box .crow .tmeta b{font-weight:650}
+@media print{#clue-box,.page-actions{display:none!important}}
+"""
+
+
+# ------------------------------------------------------------------ the files
+
+class Proteins:
+    """proteins.sqlite, opened read-only, once."""
+
+    def __init__(self, con: sqlite3.Connection, path: pathlib.Path):
+        self._con = con
+        self._lock = threading.Lock()
+        self.path = path
+        self.record = dict(self._all("select key, value from build"))
+
+    @classmethod
+    def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Proteins"]:
+        """None when the file is missing, unreadable, or not PP-1's: then no protein page exists."""
+        path = pathlib.Path(path or os.environ.get(FILE_ENV) or DEFAULT_FILE)
+        if not path.is_file():
+            return None
+        try:
+            con = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, check_same_thread=False)
+            con.row_factory = sqlite3.Row
+            con.execute("select id, slug, symbol, name, sentence, level from protein limit 1").fetchall()
+            con.execute("select protein_id, disease_id, rank, wide from protein_disease limit 1").fetchall()
+            con.execute("select protein_id, medicine_id, direction from protein_medicine limit 1").fetchall()
+            con.execute("select protein_id, disease_id, medicines from protein_clue limit 1").fetchall()
+            return cls(con, path)
+        except sqlite3.Error:
+            return None
+
+    def _all(self, sql: str, args: Sequence = ()) -> List[sqlite3.Row]:
+        with self._lock:
+            return self._con.execute(sql, args).fetchall()
+
+    def _row(self, where: str, value: str) -> Optional[dict]:
+        rows = self._all(f"select * from protein where {where} = ?", (value,))
+        if not rows:
+            return None
+        row = dict(rows[0])
+        row["diseases"] = [(r["disease_id"], r["rank"], bool(r["wide"])) for r in self._all(
+            "select disease_id, rank, wide from protein_disease where protein_id = ?", (row["id"],))]
+        row["medicines"] = [(r["medicine_id"], r["direction"]) for r in self._all(
+            "select medicine_id, direction from protein_medicine where protein_id = ?", (row["id"],))]
+        row["has_clues"] = bool(self._all("select 1 from protein_clue where protein_id = ? limit 1", (row["id"],)))
+        return row
+
+    def by_slug(self, slug: str) -> Optional[dict]:
+        return self._row("slug", slug)
+
+    def by_id(self, protein_id: str) -> Optional[dict]:
+        return self._row("id", protein_id.upper())
+
+    def slug_of(self, text: str) -> Optional[str]:
+        """Where an address that is not a page goes for good: an Open Targets id (any capitals), or
+        a slug in other capitals. None for anything else."""
+        rows = (self._all("select slug from protein where id = ?", (text.upper(),)) if TARGET_ID.fullmatch(text)
+                else self._all("select slug from protein where slug = ?", (text.lower(),)))
+        return rows[0]["slug"] if rows else None
+
+    def clash(self, bare: str) -> List[Tuple[str, str, str]]:
+        """(slug, symbol, name) of each page whose slug is this bare symbol plus its own id
+        ("cd99-ensg00000002586", PP-1 answer 6), when two or more share it. Otherwise []."""
+        found = [(r["slug"], r["symbol"], r["name"]) for r in self._all(
+            "select id, slug, symbol, name from protein where slug like ? escape '\\'",
+            (bare.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "-ensg%",))
+            if r["slug"] == f"{bare}-{r['id'].lower()}"]
+        return sorted(found) if len(found) >= 2 else []
+
+    def clue_rows(self, protein_id: str) -> List[Tuple[str, List[str]]]:
+        """(disease id, medicine ids) of each New clue row: one row per disease (PP-1 answer 2a)."""
+        return [(r["disease_id"], json.loads(r["medicines"])) for r in self._all(
+            "select disease_id, medicines from protein_clue where protein_id = ?", (protein_id,))]
+
+
+def shape_ids(path: Optional[pathlib.Path] = None) -> Dict[str, str]:
+    """Open Targets id -> UniProt accession of its AlphaFold file. {} when the file is missing."""
+    path = pathlib.Path(path or os.environ.get(SHAPE_IDS_ENV) or SHAPE_IDS_FILE)
+    try:
+        return dict(json.loads(path.read_text(encoding="utf-8")).get("ids") or {})
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def diseases_named(pages: Optional[disease_page.Pages], ids: Sequence[str]) -> Dict[str, Tuple[str, str]]:
+    """disease id -> (slug, name) from pages.sqlite, for the ids that have an address."""
+    found: Dict[str, Tuple[str, str]] = {}
+    if pages is None:
+        return found
+    wanted = sorted(set(ids))
+    for start in range(0, len(wanted), 500):
+        part = wanted[start:start + 500]
+        marks = ",".join("?" * len(part))
+        for r in pages._all(f"select id, slug, name from page where slug is not null and id in ({marks})", part):
+            found[r["id"]] = (r["slug"], r["name"])
+    return found
+
+
+# ------------------------------------------------------------- what it holds
+
+def disease_rows(row: dict, named: Dict[str, Tuple[str, str]]) -> Tuple[List[dict], List[dict]]:
+    """(diseases most linked, wide groups): each {"id", "slug", "name"}. Ordered by rank (its place
+    on that disease's own list), then A to Z. The rank is never shown (PP-1 answer 1)."""
+    main, wide = [], []
+    for disease_id, rank, is_wide in row["diseases"]:
+        if disease_id not in named:
+            continue
+        slug, name = named[disease_id]
+        entry = {"id": disease_id, "slug": slug, "name": name, "rank": rank}
+        (wide if is_wide else main).append(entry)
+    order = (lambda e: (e["rank"], e["name"].casefold(), e["id"]))
+    return sorted(main, key=order), sorted(wide, key=order)
+
+
+def medicine_entries(row: dict, medicines: Optional[medicine_page.Medicines]) -> List[dict]:
+    """Each medicine that acts on it, A to Z: its medicines.sqlite row and the direction."""
+    out = []
+    for medicine_id, direction in row["medicines"]:
+        found = medicines.by_id(medicine_id) if medicines is not None else None
+        if found is None or found.get("page") != medicine_page.FULL:
+            continue
+        out.append({"row": found, "direction": direction})
+    return sorted(out, key=lambda e: (e["row"]["name"].casefold(), e["row"]["id"]))
+
+
+def is_listed(row: dict) -> bool:
+    return row.get("level") == LISTED
+
+
+# ----------------------------------------------------------------- the parts
+
+def _direction(direction) -> str:
+    parts = disease_page.live_parts()
+    return parts.get("direction-" + str(direction), parts["direction-unknown"])
+
+
+def _disease_link(entry: dict) -> str:
+    return f'<a href="/disease/{esc(entry["disease_slug"])}">{esc(capital(entry["disease_name"]))}</a>'
+
+
+def _disease_list(entries: List[dict]) -> str:
+    """A medicine's Approved diseases as links: the first few, then the rest behind "Show more"."""
+    first, rest = entries[:DISEASES_PER_MEDICINE], entries[DISEASES_PER_MEDICINE:]
+    out = ", ".join(_disease_link(e) for e in first)
+    if rest:
+        out += (f'<details class="mfor-rest"><summary>{SHOW_MORE}</summary>'
+                + ", ".join(_disease_link(e) for e in rest) + "</details>")
+    return out
+
+
+def _medicine_row(entry: dict, linked: bool) -> str:
+    row = entry["row"]
+    name = esc(row["name"])
+    name = (f'<a href="/medicine/{esc(row["slug"])}">{CAPSULE_GLYPH}<span>{name}</span></a>' if linked
+            else f'<span class="plain">{CAPSULE_GLYPH}<span>{name}</span></span>')
+    main, wide = medicine_page.split_approved(row["diseases"], row["extra"].get("wide_groups"))
+    out = (f'<li class="mrow" data-medicine="{esc(row["id"])}"><p class="mname">{name}'
+           f'{_direction(entry["direction"])}</p>{medicine_page.forms_line(row).replace(" id=" + chr(34) + "forms" + chr(34), "")}')
+    if main:
+        out += f'<p class="mfor" data-part="approved"><span class="lab">{P1}</span> {_disease_list(main)}</p>'
+    if wide:
+        out += f'<p class="mfor" data-part="wider"><span class="lab">{WIDER_TITLE}:</span> {_disease_list(wide)}</p>'
+    return out + "</li>"
+
+
+def _show_more(box_id: str, inside: str) -> str:
+    """The rows past the cap, in the HTML, behind a handle with no number that opens with scripts off."""
+    return f'<details class="show-rest" id="{box_id}"><summary>{SHOW_MORE}</summary>{inside}</details>'
+
+
+def medicines_section(row: dict, entries: List[dict], linked: bool) -> str:
+    head = (f'<section class="section" id="medicines" aria-labelledby="medicines-title">'
+            f'<h2 id="medicines-title">{W81}</h2>')
+    if not entries:
+        return head + f'<p class="section-desc" id="no-medicines">{esc(P2.format(symbol=row["symbol"]))}</p></section>'
+    first, rest = entries[:MEDICINES_SHOWN], entries[MEDICINES_SHOWN:]
+    out = (head + f'<p class="section-desc">{W99}</p><p class="doctor-line">{DOCTOR_LINE}</p>'
+           f'<ul class="mrows" id="medicine-rows">{"".join(_medicine_row(e, linked) for e in first)}</ul>')
+    if rest:
+        out += _show_more("medicines-rest", f'<ul class="mrows">{"".join(_medicine_row(e, linked) for e in rest)}</ul>')
+    return out + "</section>"
+
+
+def _disease_row(entry: dict) -> str:
+    return (f'<li class="trow" data-disease="{esc(entry["id"])}"><a href="/disease/{esc(entry["slug"])}">'
+            f'{DISEASE_GLYPH}<span>{esc(capital(entry["name"]))}</span></a></li>')
+
+
+def diseases_section(row: dict, main: List[dict], wide: List[dict]) -> str:
+    out = (f'<section class="section" id="diseases" aria-labelledby="diseases-title"><h2 id="diseases-title">{W80}</h2>'
+           f'<p class="section-desc">{esc(P3.format(symbol=row["symbol"]))}</p>')
+    if main:
+        first, rest = main[:DISEASES_SHOWN], main[DISEASES_SHOWN:]
+        out += f'<ul class="trows" id="disease-rows">{"".join(_disease_row(e) for e in first)}</ul>'
+        if rest:
+            out += _show_more("diseases-rest", f'<ul class="trows">{"".join(_disease_row(e) for e in rest)}</ul>')
+    if wide:
+        out += (f'<details class="wider-box" id="wide-box"><summary>{P4} <span data-part="tap">{TAP_OPEN}</span>'
+                f'</summary><ul class="trows" id="wide-rows">{"".join(_disease_row(e) for e in wide)}</ul></details>')
+    return out + "</section>"
+
+
+def clue_box(row: dict) -> str:
+    """Folded and empty: the browser fills it from /api/protein-clues. Scripts off: W206."""
+    return (f'<details class="wider-box" id="clue-box" data-nosnippet><summary>{STAR}'
+            f'{esc(W102.format(symbol=row["symbol"]))} <span data-part="tap">{TAP_OPEN}</span></summary>'
+            f'<div class="clue-body" id="clue-panel"><noscript><div class="state-box empty-box"><p>{W206}</p></div>'
+            f'</noscript></div></details>')
+
+
+def shape_figure(row: dict) -> str:
+    """PV-1's shape, or "" (no AlphaFold file for this protein, or the switch is off)."""
+    acc = shape_ids().get(row["id"])
+    return protein_shape.shape_html(acc, row["symbol"]) if acc else ""
+
+
+def _how_we_know(record: dict) -> str:
+    """W208, with the copy's release and the day it was read: pages.sqlite's record (proteins.sqlite
+    keeps no day of its own), so it says what the disease pages say."""
+    start, rest = disease_page.W208
+    words = rest.format(release=esc(record.get("release", "")),
+                        read=disease_page.short_day(record.get("copy_built", "")))
+    return f'<div class="how" id="how-we-know">{disease_page.HOW_GLYPH}<div><p><b>{start}</b>{words}</p></div></div>'
+
+
+def _crumbs(symbol: str) -> str:
+    # No /proteins index yet (PP-3): "Proteins" is not a link.
+    return (f'<nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a>'
+            f'<span class="sep" aria-hidden="true">›</span></li><li><span>{W78}</span>'
+            f'<span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(symbol)}</span>'
+            f'</li></ol></nav>')
+
+
+def _top(row: dict) -> str:
+    name = (f'<p class="full-name" id="full-name"><span class="lab">{W84}</span> {esc(row["name"])}</p>'
+            if row.get("name") else "")
+    return (f'{_crumbs(row["symbol"])}<div class="prot-head"><p class="kind" id="kind">{PROTEIN_GLYPH}'
+            f'<span>{W83}</span></p><h1 id="protein-title">{esc(row["symbol"])}</h1>{name}</div>')
+
+
+def _actions() -> str:
+    """Print and New search, under the title (the ticket). Print shows only with scripts on."""
+    return (f'<div class="page-actions top" id="page-actions"><p class="print-line"><button class="ghost-btn" '
+            f'type="button" id="print-page" hidden>{PRINT}</button></p>'
+            f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
+
+
+def _uniprot(row: dict) -> str:
+    if not row.get("sentence"):
+        return ""
+    return (f'<p class="uniprot" id="uniprot"><span class="lab">{W91}</span> {esc(row["sentence"])}</p>'
+            f'<p class="uniprot-credit">{UNIPROT_CREDIT}</p>')
+
+
+def title_of(row: dict) -> str:
+    """Listed: W135. Unlisted: the symbol only. No description either way: one would need a number."""
+    if is_listed(row):
+        return f"{W135.format(symbol=row['symbol'])} | {BRAND}"
+    return f"{row['symbol']} | {BRAND}"
+
+
+# ------------------------------------------------------------------ the script
+
+def page_script(row: dict) -> str:
+    """With scripts on: Print works, the folded boxes say Tap to close, and opening the New clues
+    box draws its link rows from /api/protein-clues. No clue is in this script or in the HTML."""
+    parts = disease_page.live_parts()
+    words = {"id": row["id"], "p5": P5.format(symbol=row["symbol"]), "p7": P7.format(symbol=row["symbol"]),
+             "doctor": DOCTOR_LINE, "with": P6, "read": W161, "showAll": SHOW_ALL, "cap": CLUES_SHOWN,
+             "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
+             "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
+             "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}
+    blob = json.dumps(words, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+    return "<script>\n(function(){\n\"use strict\";\nvar W=" + blob + ";\n" + _SCRIPT + "})();\n</script>\n"
+
+
+_SCRIPT = r"""
+function byId(id){return document.getElementById(id)}
+function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
+var print=byId("print-page");
+if(print){print.hidden=false;print.addEventListener("click",function(){window.print()})}
+["wide-box","clue-box"].forEach(function(id){var box=byId(id);
+  if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen})});
+function clueRow(row){
+  var li=make("li","trow crow"),name=make("span","cname");
+  name.innerHTML=W.glyph;name.appendChild(make("span","",row.disease));li.appendChild(name);
+  var meta=make("span","tmeta");
+  meta.appendChild(document.createTextNode(W["with"].replace("{medicines}","").replace(/\s+$/,"")));
+  row.medicines.forEach(function(m){meta.appendChild(make("b","",m.name));
+    var badge=make("span");badge.innerHTML=W.badges[m.direction]||W.badges.unknown;meta.appendChild(badge.firstChild)});
+  li.appendChild(meta);
+  var link=make("a","",W.read);link.href="/disease/"+encodeURIComponent(row.slug)+"?tab=clues";li.appendChild(link);
+  return li}
+function drawClues(data){
+  var panel=byId("clue-panel");panel.textContent="";
+  panel.appendChild(make("p","tab-words",W.p5));panel.appendChild(make("p","doctor-line",W.doctor));
+  if(!data.rows.length){var none=make("div","state-box empty-box");none.appendChild(make("h3","",W.p7));panel.appendChild(none);return}
+  var list=make("ul","trows");list.id="clue-rows";panel.appendChild(list);
+  data.rows.slice(0,W.cap).forEach(function(r){list.appendChild(clueRow(r))});
+  if(data.rows.length>W.cap){
+    var more=make("details","show-rest");more.id="clues-rest";
+    more.appendChild(make("summary","",W.showAll.replace("{n}",data.rows.length.toLocaleString("en-US"))));
+    var rest=make("ul","trows");data.rows.slice(W.cap).forEach(function(r){rest.appendChild(clueRow(r))});
+    more.appendChild(rest);panel.appendChild(more)}
+  panel.appendChild(make("p","ending",data.ending));
+}
+var asked=false,box=byId("clue-box");
+function clues(){
+  if(asked||!box.open)return;asked=true;
+  fetch("/api/protein-clues?id="+encodeURIComponent(W.id)).then(function(r){if(!r.ok)throw new Error();return r.json()})
+   .then(drawClues).catch(function(){asked=false;var panel=byId("clue-panel");panel.textContent="";
+     var boxEl=make("div","state-box empty-box");boxEl.setAttribute("role","alert");
+     boxEl.appendChild(make("h3","",W.problem));boxEl.appendChild(make("p","",W.problemText));panel.appendChild(boxEl)});
+}
+if(box){box.addEventListener("toggle",clues);clues()}
+"""
+
+
+# ------------------------------------------------------------------- the page
+
+def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicines],
+           pages: Optional[disease_page.Pages], medicine_links: bool = True,
+           fingerprint: str = "", paper_url: str = "") -> str:
+    """The whole page for one proteins.sqlite row. medicine_links False (MEDICINE_PAGES_ENABLED
+    off): the medicines are named without links, as there is no page to go to."""
+    entries = medicine_entries(row, medicines)
+    named = diseases_named(pages, [d for d, _rank, _wide in row["diseases"]])
+    main, wide = disease_rows(row, named)
+    figure = shape_figure(row)
+    body = f"""<section id="results" class="results">
+    <div id="found">
+      {_top(row)}
+      {_actions()}
+      {figure}
+      {_uniprot(row)}
+      {_how_we_know({**record, **(pages.record if pages is not None else {})})}
+      {medicines_section(row, entries, medicine_links)}
+      {diseases_section(row, main, wide)}
+      {clue_box(row)}
+    </div>
+  </section>"""
+    canonical = f"{SITE}/protein/{row['slug']}"
+    head = disease_page._head(title_of(row), None, canonical, "index" if is_listed(row) else "noindex",
+                              extra_css=medicine_page.MED_CSS + PROTEIN_CSS + (protein_shape.CSS if figure else ""))
+    footer = disease_page._footer(fingerprint, paper_url, "", record.get("release", ""))
+    tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n" if figure else "")
+            + disease_page._umami_only())
+    return disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
+
+
+def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_page.Medicines],
+                 pages: Optional[disease_page.Pages], medicine_links: bool = True) -> dict:
+    """/api/protein-clues: one link row per disease, A to Z, with the medicines inside (A to Z) and
+    each medicine's direction on this protein. No points. The catch ending is said once."""
+    from moonlight import explain
+    clue_rows = proteins.clue_rows(row["id"])
+    named = diseases_named(pages, [d for d, _m in clue_rows])
+    direction = dict(row["medicines"])
+    names: Dict[str, Tuple[str, str]] = {}
+    out = []
+    for disease_id, medicine_ids in clue_rows:
+        if disease_id not in named:
+            continue
+        inside = []
+        for medicine_id in medicine_ids:
+            if medicine_id not in names:
+                found = medicines.by_id(medicine_id) if medicines is not None else None
+                names[medicine_id] = (found["name"], found["slug"]) if found else ("", "")
+            name, slug = names[medicine_id]
+            if name:
+                inside.append({"name": name, "slug": slug if medicine_links else None,
+                               "direction": direction.get(medicine_id) or "unknown"})
+        if not inside:
+            continue
+        slug, disease_name = named[disease_id]
+        out.append({"disease": capital(disease_name), "slug": slug,
+                    "medicines": sorted(inside, key=lambda m: m["name"].casefold())})
+    out.sort(key=lambda r: (r["disease"].casefold(), r["slug"]))
+    many = len(out) > 1 or any(len(r["medicines"]) > 1 for r in out)
+    return {"rows": out, "ending": explain.ENDING_MANY if many else explain.ENDING}
+
+
+def not_found_page(fingerprint: str = "", paper_url: str = "") -> str:
+    """No protein page at this address (P8)."""
+    return disease_page._small_page(f"{P8} | {BRAND}", esc(P8), "", fingerprint, paper_url)
+
+
+def clash_page(choices: Sequence[Tuple[str, str, str]], fingerprint: str = "", paper_url: str = "") -> str:
+    """The bare symbol two proteins share lists both, as the medicine clash page does."""
+    items = "".join(f'<li><a href="/protein/{esc(slug)}">{esc(symbol)}</a> <span class="fine muted">'
+                    f'{esc(name)}</span></li>' for slug, symbol, name in choices)
+    return disease_page._small_page(f"{disease_page.DID_YOU_MEAN} | {BRAND}", disease_page.DID_YOU_MEAN,
+                                    f'<ul class="dym">{items}</ul>', fingerprint, paper_url)

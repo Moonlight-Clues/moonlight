@@ -1211,5 +1211,28 @@
     {"disease_id": "MP_0001845", "nct_id": "NCT07803068"},
     {"disease_id": "MP_0001845", "nct_id": "NCT07872683"},
     {"disease_id": "MP_0001914", "nct_id": "NCT07441382"}
+  ],
+  "protein_symbols": [
+    {"ensembl_id": "ENSG00000111291"},
+    {"ensembl_id": "ENSG00000136942"},
+    {"ensembl_id": "ENSG00000147873"},
+    {"ensembl_id": "ENSG00000147885"},
+    {"ensembl_id": "ENSG00000148303"},
+    {"ensembl_id": "ENSG00000161016"},
+    {"ensembl_id": "ENSG00000162244"},
+    {"ensembl_id": "ENSG00000164587"},
+    {"ensembl_id": "ENSG00000168653"},
+    {"ensembl_id": "ENSG00000170906"},
+    {"ensembl_id": "ENSG00000171509"},
+    {"ensembl_id": "ENSG00000175166"},
+    {"ensembl_id": "ENSG00000183648"},
+    {"ensembl_id": "ENSG00000186803"},
+    {"ensembl_id": "ENSG00000197958"},
+    {"ensembl_id": "ENSG00000198034"},
+    {"ensembl_id": "ENSG00000198918"},
+    {"ensembl_id": "ENSG00000214042"},
+    {"ensembl_id": "ENSG00000228083"},
+    {"ensembl_id": "ENSG00000231500"},
+    {"ensembl_id": "ENSG00000233816"}
   ]
 }
