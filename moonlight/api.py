@@ -187,6 +187,7 @@ from moonlight import ot_copy  # ticket P3
 from moonlight import fetch  # ticket SR1 (fetch.Match)
 from moonlight import disease_page  # ticket P6
 from moonlight import medicine_page  # ticket MED3
+from moonlight import one_search  # ticket HP-3
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -426,6 +427,12 @@ async def _check_hand_lists(_app: FastAPI):
     if _medicine_pages_on():
         _medicines = medicine_page.Medicines.open()
         _medicine_index = medicine_page.index_of(_medicines) if _medicines is not None else None
+    # Ticket HP-3. Every name the one search reads, held in memory. Only with ONE_SEARCH_ENABLED on.
+    global _one_search
+    if _one_search_on():
+        known = _addresses()
+        _one_search = one_search.Names.build(_pages, ot_copy.current(), _medicines,
+                                             known[1] if known is not None else ())
     try:
         yield
     finally:
@@ -557,6 +564,8 @@ _index: Optional[disease_index.Index] = None
 # unless MEDICINE_PAGES_ENABLED is on when the app starts.
 _medicines: Optional[medicine_page.Medicines] = None
 _medicine_index: Optional[disease_index.Index] = None
+# Ticket HP-3. The one search's names. None unless ONE_SEARCH_ENABLED is on when the app starts.
+_one_search: Optional[one_search.Names] = None
 # Ticket 2.66. The corrections page, built when the app starts.
 _corrections_page: Optional[str] = None
 # Ticket T7. moonlight/disease_search.sqlite, opened once at the same time.
@@ -1519,6 +1528,58 @@ def medicines_letter(letter: str):
     key = low.upper() if low != "0-9" else disease_index.DIGITS
     return _disease_answer(disease_index.letter_page(_medicine_index, key, kind=medicine_page.INDEX_KIND,
                                                      **_index_extras()))
+
+
+# Ticket HP-3. One search for every kind of page (HP1 study, step 2). OFF unless ONE_SEARCH_ENABLED
+# is 1, true, on or yes. Off: /search and /search/did-you-mean answer the plain 404 of an address
+# the site never had, and nothing else changes. On: /search?q= is drawn here from Moonlight's own
+# files (one_search.py). No Open Targets call. Never indexed, in no sitemap.
+ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
+
+
+def _one_search_on() -> bool:
+    return os.environ.get(ONE_SEARCH_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _one_search_or_404() -> Optional[one_search.Names]:
+    if not _one_search_on():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _one_search
+
+
+@app.get("/search", response_class=HTMLResponse)
+def one_search_page(q: str = "", all: str = ""):
+    """Server-drawn, so it works with scripts off. It never waits for "Did you mean"."""
+    names = _one_search_or_404()
+    if names is None:
+        return _no_index_page()
+    found = names.search(q)
+    if found.only is not None:  # rule 4: one page, matched whole
+        answer = RedirectResponse(found.only.href, status_code=303)
+        answer.headers["X-Robots-Tag"] = "noindex"
+        return answer
+    release = _pages.record.get("release", "") if _pages is not None else ""
+    return _disease_answer(one_search.answer_page(names, q, all_of=all, found=found, release=release,
+                                                  **_index_extras()), noindex=True)
+
+
+@app.get(one_search.DID_YOU_MEAN_PATH)
+def one_search_did_you_mean(request: Request, q: str = "") -> JSONResponse:
+    """The side lane, asked by the answer page's script after the page is drawn. Gemini's names
+    are looked up in Moonlight's own files; only pages found there are offered, of any kind.
+    Slow, busy or broken: no suggestions, no error. The same cost guard and time limit as
+    /api/search."""
+    names = _one_search_or_404()
+    if names is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    _count_visit("search", request)
+    if len(q) > MAX_SEARCH_LETTERS:
+        raise HTTPException(status_code=400, detail=TOO_LONG)
+    try:
+        offered = _side_lane.submit(one_search.did_you_mean, names, q).result(timeout=DID_YOU_MEAN_SECONDS)
+    except Exception:  # slow, busy, unreachable or broken
+        offered = []
+    return JSONResponse({"did_you_mean": offered}, headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
 
 
 @app.get("/api/medicine-clues")
