@@ -738,8 +738,9 @@ var tiles=document.querySelectorAll("[data-tab-link]");
 for(var j=0;j<tiles.length;j++)tiles[j].addEventListener("click",onTab);
 ["wider-box","no-regulator-box"].forEach(function(id){var box=byId(id);
   if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen})});
-var print=byId("print-page");
-if(print){print.hidden=false;print.addEventListener("click",function(){window.print()})}
+var prints=document.querySelectorAll("#print-page,#print-page-top");
+function printPage(){window.print()}
+for(var pb=0;pb<prints.length;pb++){prints[pb].hidden=false;prints[pb].addEventListener("click",printPage)}
 function clueRow(row){
   var li=make("li","trow crow"),name=make("span","cname");
   name.innerHTML=W.glyph;name.appendChild(make("span","",row.disease));li.appendChild(name);
@@ -832,6 +833,7 @@ def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", pap
     <div id="found">
       {_top(row, True)}
       {lines}
+      {disease_page.top_actions(True)}
       {_tiles(numbers)}
       <nav class="tabs" data-slot="tabs" id="tabs" aria-labelledby="medicine-title">
         {"".join(tabs)}

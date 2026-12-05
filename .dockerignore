@@ -13,6 +13,8 @@
 # Ticket MED3: the medicine pages' build step, and the slug rule it imports.
 !scripts/build_medicines.py
 !scripts/build_addresses.py
+# Ticket PP-1: the protein pages' build step.
+!scripts/build_proteins.py
 # Ticket CL2. The fingerprint (moonlight/version.py) reads these two as well.
 !Dockerfile
 !.dockerignore
