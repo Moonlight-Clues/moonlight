@@ -191,6 +191,7 @@ from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
 from moonlight import guide_page  # ticket HP-6
+from moonlight import moon  # ticket HP-8
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -1404,7 +1405,8 @@ def page(request: Request, disease: str = ""):
             return moved
     text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
     if _home_v2_on():
-        text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled())  # ticket HP-4
+        sky = moon.svg(_now_utc()) if _home_sky_on() else None  # ticket HP-8: the moon at this request
+        text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled(), moon_svg=sky)  # ticket HP-4
     elif _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     if guide_page.enabled():
@@ -1423,6 +1425,20 @@ HOME_V2_SETTING = home_page.SETTING
 
 def _home_v2_on() -> bool:
     return home_page.enabled_value(os.environ.get(HOME_V2_SETTING))
+
+
+# Ticket HP-8. "Night sky" (HP2 study): OFF unless HOME_SKY_ENABLED is 1, true, on or yes, and only with
+# HOME_V2_ENABLED on. Off, the home page is exactly HP-4's. The moon is drawn for the moment of each request
+# (UTC); the page's caching is unchanged (shared caches keep it 10 minutes).
+HOME_SKY_SETTING = home_page.SKY_SETTING
+
+
+def _home_sky_on() -> bool:
+    return home_page.enabled_value(os.environ.get(HOME_SKY_SETTING))
+
+
+def _now_utc() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc)
 
 
 def _home_rows() -> list:
