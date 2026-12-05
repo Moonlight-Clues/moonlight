@@ -185,7 +185,7 @@ MED_CSS = """
 .crow .cname{font-weight:650;display:inline-flex;align-items:center;gap:8px;flex-basis:100%;padding-top:8px}
 .crow a{font-weight:650;font-size:13.5px}
 details.show-rest{margin:12px 0 0}
-details.show-rest>summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #A9CACB;border-radius:9px;background:var(--paper);color:var(--teal-text);font-size:14px;font-weight:700;cursor:pointer}
+details.show-rest>summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #287D7C;border-radius:9px;background:var(--paper);color:var(--teal-text);font-size:14px;font-weight:700;cursor:pointer}
 details.show-rest>summary::-webkit-details-marker{display:none}
 details.show-rest[open]>summary{display:none}
 details.show-rest[open]{margin-top:17px}
@@ -205,7 +205,14 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
 #panel-approved .card .card-foot{margin-top:6px}
 /* Item 8: 44 px tap areas around the card title link and the year link; the text keeps its size. */
 .card h3[data-slot="disease-name"] a{position:relative}
-.card h3[data-slot="disease-name"] a::after,#first-year a::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+/* DS1b: the area is made from top and bottom edges, not a height and a transform, so that Firefox, Chrome and Safari
+   all give at least 44 px (Firefox gave 43 with the transform). 46 px, centred on the link, or the link's own height. */
+#first-year a::after{content:"";position:absolute;left:0;right:0;top:calc(50% - max(50%,23px));bottom:calc(50% - max(50%,23px))}
+/* DA14b: the card's name link grows its area upward only: the Source record link sits 6 px below it. */
+.card h3[data-slot="disease-name"] a::after{content:"";position:absolute;left:calc(50% - max(50%,23px));right:calc(50% - max(50%,23px));top:min(0px,calc(100% - 46px));bottom:0}
+#first-year a::after{left:calc(50% - max(50%,23px));right:calc(50% - max(50%,23px))}  /* DA14b: 46 px wide too */
+/* DA14b: the "Phase . trials" line sits 7 px up into the link's padding; taps on it go to the link below. */
+.trow:not(.crow) .tmeta{pointer-events:none}
 #first-year a{position:relative;display:inline-block}
 /* Item 6: the credit line on one line from 768 px, under the drawing's right edge. */
 .med-drawing .mol{width:auto}
@@ -497,14 +504,14 @@ def approved_panel(row: dict, shown: bool) -> str:
         parts.append(_show_rest("approved-rest", len(main),
                                 f'<div class="cards">{"".join(disease_card(e) for e in rest)}</div>'))
     if wide:
-        parts.append(f'<details class="wider-box" id="wider-box"><summary>{WIDER_TITLE} '
+        parts.append(f'<details class="wider-box" id="wider-box"><summary>{disease_page.TRIANGLE_SVG}{WIDER_TITLE} '
                      f'<span id="wider-count">({len(wide)})</span> <span data-part="tap">{TAP_OPEN}</span></summary>'
                      f'<p class="wider-first">{WIDER_FIRST_LINE}</p>'
                      f'<div class="cards" id="wider-cards">{"".join(disease_card(e) for e in wide)}</div></details>')
     no_regulator = no_regulator_rows(row["diseases"])
     if no_regulator:  # ticket EMP1: not in the tab's count. EMP1b: open when the main list is empty
         opened = not main
-        parts.append(f'<details class="wider-box" id="no-regulator-box"{" open" if opened else ""}><summary>'
+        parts.append(f'<details class="wider-box" id="no-regulator-box"{" open" if opened else ""}><summary>{disease_page.TRIANGLE_SVG}'
                      f'{NO_REGULATOR_TITLE} <span id="no-regulator-count">({len(no_regulator)})</span> '
                      f'<span data-part="tap">{TAP_CLOSE if opened else TAP_OPEN}</span></summary>'
                      f'<div class="cards" id="no-regulator-cards">'

@@ -41,6 +41,7 @@ Saved files only: fixtures/more_in_trials/ (copied from the probe of 21
 Nov) and, for breast cancer, fixtures/narrower_box/. No network.
 """
 
+import re
 import copy
 import json
 import pathlib
@@ -619,7 +620,7 @@ def test_the_page_holds_the_box_under_the_list_with_the_exact_label():
     assert panel.index('id="studied-cards"') < panel.index('id="more-trials-box"')
     assert PAGE.count(LABEL) == 1 and LABEL in panel
     assert (f"<summary>{LABEL} (<span id=\"more-trials-count\"></span>) "
-            "<span data-part=\"tap\">Tap to open</span></summary>") in panel
+            "<span data-part=\"tap\">Tap to open</span></summary>") in re.sub(r'<svg class="tri".*?</svg>', "", panel)
     assert '<details class="wider-box" id="more-trials-box" hidden>' in panel  # folded, like the others
     assert 'id="more-trials-cards"' in panel
 

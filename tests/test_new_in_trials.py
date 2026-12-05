@@ -36,6 +36,7 @@ Saved files only: fixtures/new_in_trials/ (see its README) and
 fixtures/more_in_trials/. No network.
 """
 
+import re
 import copy
 import json
 import pathlib
@@ -596,7 +597,7 @@ def test_the_page_holds_the_new_box_under_the_2_21_box_with_the_exact_label():
             < panel.index('id="new-trials-box"'))
     assert PAGE.count(LABEL) == 1 and LABEL in panel
     assert (f"<summary>{LABEL} (<span id=\"new-trials-count\"></span>) "
-            "<span data-part=\"tap\">Tap to open</span></summary>") in panel
+            "<span data-part=\"tap\">Tap to open</span></summary>") in re.sub(r'<svg class="tri".*?</svg>', "", panel)
     assert '<details class="wider-box" id="new-trials-box" hidden>' in panel  # folded, like the others
     assert 'id="new-trials-cards"' in panel
 
@@ -604,7 +605,7 @@ def test_the_page_holds_the_new_box_under_the_2_21_box_with_the_exact_label():
 def test_the_2_21_box_is_still_on_the_page_word_for_word():
     assert PAGE.count(OLD_BOX_LABEL) == 1
     assert (f"<summary>{OLD_BOX_LABEL} (<span id=\"more-trials-count\"></span>) "
-            "<span data-part=\"tap\">Tap to open</span></summary>") in PAGE
+            "<span data-part=\"tap\">Tap to open</span></summary>") in re.sub(r'<svg class="tri".*?</svg>', "", PAGE)
 
 
 def test_the_line_above_the_list_has_the_new_first_sentence_only():

@@ -33,6 +33,7 @@ directly above the red box. "approved" is unchanged.
 Saved files only. No network.
 """
 
+import re
 import copy
 import json
 import pathlib
@@ -444,6 +445,7 @@ def test_the_page_title_matches_the_engines_copy():
     assert PAGE.count(engine.NO_REGULATOR_BOX_LABEL) == 1
     start = PAGE.index('<details class="wider-box" id="no-regulator-box" hidden>')
     summary = PAGE[PAGE.index("<summary>", start):PAGE.index("</summary>", start)]
+    summary = re.sub(r'<svg class="tri".*?</svg>', "", summary)  # DS1b (MAIN 8)
     assert summary == (f'<summary>{engine.NO_REGULATOR_BOX_LABEL} '
                        '(<span id="no-regulator-count"></span>) '
                        '<span data-part="tap">Tap to open</span>')

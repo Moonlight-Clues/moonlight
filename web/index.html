@@ -26,11 +26,13 @@
 /* Ticket DS1. The warning colour, one name for every page (the red warning lines and the boxed-warning bar). Its own
    block: the red stays outside the page's palette, on purpose (test_approval_proof). */
 :root{--warn:#D40000}
+/* Ticket DS1b (DA14b). The day focus ring: the buttons' own #287D7C (4.2 to 4.9 : 1 on cream, white and mist; the old teal was 2.84). At night it is the gold. */
+:root{--focus:#287D7C}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit}button{cursor:pointer}a{color:var(--teal-text);text-underline-offset:3px}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .wordmark,h1,h2,h3,.display{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.035em}
 .wrap{width:min(100% - 32px,1060px);margin-inline:auto}
 [hidden]{display:none!important}.hide{display:none!important}
@@ -79,7 +81,7 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .search-box{border:1px solid #C4D4D1;background:var(--paper);border-radius:var(--radius);padding:7px 8px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 22px #101F3108}
 .search-box svg{flex:none;color:var(--teal);margin-left:6px}
 .search-box input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--navy);padding:9px 0;font-size:15px;min-height:44px;box-sizing:border-box}
-.search-box input:focus-visible{outline:none}.search-box:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+.search-box input:focus-visible{outline:none}.search-box:focus-within{outline:2px solid var(--focus);outline-offset:2px}
 .btn{border:0;border-radius:9px;background:#287D7C;color:#fff;padding:11px 14px;font-weight:650;font-size:13px;min-height:44px}
 .btn:hover{background:#2C7977}
 .match-list{margin:8px 0 0;padding:5px;list-style:none;border:1px solid var(--line);background:var(--paper);border-radius:12px;max-width:720px}
@@ -118,6 +120,9 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .panel>.section-desc,.tab-words{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
 .trials-count{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 12px}
 .doctor-line{background:var(--paper);border:1px solid #EADFC8;border-left:4px solid var(--gold);border-radius:0 11px 11px 0;padding:12px 15px;font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
+/* Ticket DS1b. At 390 px and below the doctor line has 10 px at each side (was 15), so its one sentence fits with
+   slack in Firefox too and does not wrap and push the page down. The words, size and weight do not change. */
+@media(max-width:390px){.doctor-line{padding-left:10px;padding-right:10px}}
 .no-path{margin:16px 0 4px}
 .machine-note.no-path{background:none;border-radius:0;padding:0;font-size:12px;line-height:1.5;color:var(--muted)}
 .where-label{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:12px 0 0}
@@ -131,11 +136,18 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
 .wider-box summary{cursor:pointer;font-weight:700;color:var(--navy);padding:14px 0}
 .wider-box[open]{padding-bottom:14px}
+/* Ticket DS1b. The folded boxes' triangle: the browser's own marker is a different size in Chrome, Firefox and Safari.
+   It is an inline SVG instead (a flat 16 px polygon in the summary), the same size in all three, and it turns down when the box is open. */
+.wider-box summary{list-style:none}
+.wider-box summary::-webkit-details-marker{display:none}
+.wider-box summary::marker{content:""}
+.wider-box summary .tri{display:inline-block;flex:none;width:16px;height:16px;margin-right:8px;vertical-align:-2px}
+.wider-box[open]>summary .tri{transform:rotate(90deg)}
 /* "Tap to open" always sits on a line of its own under the label, on every
    folded box, with nothing drawn in front of it (ticket 2.37). */
 .wider-box summary [data-part="tap"]{display:block;font-weight:500;color:var(--muted);white-space:nowrap}
 /* Ticket 2.T14. Under the first 20 cards of "More medicines in trials". */
-.show-all{display:block;width:100%;box-sizing:border-box;margin-top:15px;min-height:44px;padding:9px 12px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
+.show-all{display:block;width:100%;box-sizing:border-box;margin-top:15px;min-height:44px;padding:9px 12px;border:1px solid #287D7C;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
 .show-all:hover{background:var(--mist)}
 .more-line{font-size:13px;line-height:1.5;font-weight:650;color:var(--navy);margin:0 0 17px}
 .section{margin-top:46px}.section-head{display:flex;align-items:center;gap:12px}
@@ -167,9 +179,13 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 @media print{[data-diagnostic]::after{background:#fff!important;color:#000!important;border:1px solid #000!important}}
 .forms{font-size:12px;color:var(--muted);margin:8px 0 0}
 .first-year{font-size:12px;color:var(--muted);margin:4px 0 0}
+/* Ticket DS1b (DA14b). The year link is 25 to 31 px wide: a 46 x 46 px tap area, centred on it, made from edges so that
+   all three browsers agree. The text keeps its size. */
+.first-year a.source-link{position:relative}
+.first-year a.source-link::after{content:"";position:absolute;top:calc(50% - max(50%,23px));bottom:calc(50% - max(50%,23px));left:calc(50% - max(50%,23px));right:calc(50% - max(50%,23px))}
 .order-note{font-size:12px;color:var(--muted);margin:0 0 8px}
 .order-switch{display:flex;gap:8px;margin:0 0 14px}
-.order-switch button{border:1px solid #C7D7D9;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:44px;cursor:pointer}
+.order-switch button{border:1px solid #287D7C;border-radius:999px;padding:8px 12px;background:var(--paper);font-size:12px;color:var(--navy);min-height:44px;cursor:pointer}
 .order-switch button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
 @media print{.order-switch{display:none!important}}
 .reports{font-size:11px;color:var(--muted);white-space:nowrap;text-align:right;flex:none}
@@ -200,7 +216,7 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 /* Ticket 2.18. One plain line under the New clues cards. */
 .wrong-way-line{font-size:13px;line-height:1.5;color:var(--muted);margin:14px 0 0}
 
-.ghost-btn{display:inline-block;text-decoration:none;color:#287D7C;border:1px solid #A9CACB;background:white;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700}
+.ghost-btn{display:inline-block;text-decoration:none;color:#287D7C;border:1px solid #287D7C;background:white;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700}
 .ghost-btn:hover{background:var(--mist)}
 .ending{background:var(--cream);padding:12px;border-radius:9px;font-size:12px;line-height:1.6;margin:13px 0;border:1px solid #EAE4D8}
 .card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -225,7 +241,7 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .report-buttons button{min-height:44px;padding:0 16px;border-radius:9px;font-size:13px;font-weight:700}
 .report-send{border:1px solid var(--teal);background:var(--teal);color:#fff}
 .report-send:disabled{opacity:.5;cursor:default}
-.report-cancel{border:1px solid #A9CACB;background:#fff;color:#287D7C}
+.report-cancel{border:1px solid #287D7C;background:#fff;color:#287D7C}
 .report-problem,.report-thanks{margin:8px 0 0}
 @media print{.report-row{display:none!important}}
 
@@ -301,7 +317,7 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .guide h3{font-size:16px;font-weight:700;line-height:1.25;letter-spacing:-.02em}
 .guide .intro{margin-bottom:0}.guide .intro p{max-width:62ch}.guide .intro .ghost-btn{margin-top:18px}
 /* Ticket 3.33. Both "Back to search" buttons: 44 tall, easy to hit with a thumb. */
-.guide .ghost-btn{display:inline-flex;align-items:center;height:44px;padding:0 14px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:13px;font-weight:700}
+.guide .ghost-btn{display:inline-flex;align-items:center;height:44px;padding:0 14px;border:1px solid #287D7C;border-radius:9px;background:#fff;color:#287D7C;font-size:13px;font-weight:700}
 .guide>.ghost-btn{justify-self:start}
 .guide-sub{color:var(--muted);font-size:14px;max-width:62ch;margin-bottom:18px}
 
@@ -482,7 +498,7 @@ body.registering>:not(.register){display:none!important}
   --cream:#101F31;--navy:#E6DFD3;--paper:#1B2A45;--teal:#4FAFAB;--teal-text:#79C7C2;--gold:#E9B45B;
   --mist:#1D3443;--slate:#202E44;--line:#33476A;--muted:#A7B3C1;--neutral:#B3BDC8;--neutral-bg:#222F42;
   --night-band:#0D1626;--night-fill:#2C7273;--night-fill-text:#F3EDE3;--night-inset:#17253D;
-  --warn:#F0675E;
+  --warn:#F0675E;--focus:#E9B45B;
   /* Ticket DS1: the molecule's large view at night. Dots and key swatches mixed 50% with #E6DFD3, letters on them #101F31. */
   --mol-mix:#E6DFD3;--mol-share:50%;--mol-letter:#101F31;
   /* Ticket AF1: the protein shape's gold share stays 60% at night (by day it is 50%). */
@@ -511,8 +527,9 @@ body.registering>:not(.register){display:none!important}
 .tab.clue[aria-selected="true"],.tab.clue.on{background:#34496B;color:#F3EDE3}
 .star,.tab .star,.toc a.clue .star{stroke:#0D1626}
 .tab.clue[aria-selected="true"] .star,.tab.clue.on .star{stroke:var(--gold)}
-.show-all,.ghost-btn,.guide .ghost-btn,.report-cancel,details.more-proteins summary{background:transparent;border-color:#3F6E72;color:var(--teal-text)}
-.chip,.order-switch button,.ix-jump a{border-color:#3A5070}
+.show-all,.ghost-btn,.guide .ghost-btn,.report-cancel,details.more-proteins summary,details.show-rest>summary{background:transparent;border-color:var(--teal);color:var(--teal-text)}
+.chip,.ix-jump a{border-color:#3A5070}
+.order-switch button{border-color:var(--teal)}
 .search-box{border-color:#3A5070;box-shadow:none}
 .direction{border-color:#3A4A60}
 .phase{border-color:#3A4A60}
@@ -661,13 +678,13 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
         </div>
         <!-- Approved only for a narrower disease. Folded, above the wider-group box. -->
         <details class="wider-box" id="narrower-box" hidden>
-          <summary>Approved for a narrower disease (<span id="narrower-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <summary><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>Approved for a narrower disease (<span id="narrower-count"></span>) <span data-part="tap">Tap to open</span></summary>
           <p class="doctor-line">Talk to your doctor before changing any medicine.</p>
           <div class="cards" id="narrower-cards"></div>
         </details>
         <!-- Approved only for a wider group. Folded, at the bottom of the tab. -->
         <details class="wider-box" id="wider-box" hidden>
-          <summary>Approved for a wider group (<span id="wider-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <summary><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>Approved for a wider group (<span id="wider-count"></span>) <span data-part="tap">Tap to open</span></summary>
           <p class="doctor-line">Talk to your doctor before changing any medicine.</p>
           <div class="cards" id="wider-cards"></div>
         </details>
@@ -675,13 +692,13 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
              Folded, directly above the red-warning box. The API names its cards. Each card is as it
              was, grey line included. The box never opens by itself. -->
         <details class="wider-box" id="no-regulator-box" hidden>
-          <summary>The database lists these as approved, but gives no regulator record for them. (<span id="no-regulator-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <summary><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>The database lists these as approved, but gives no regulator record for them. (<span id="no-regulator-count"></span>) <span data-part="tap">Tap to open</span></summary>
           <div class="cards" id="no-regulator-cards"></div>
         </details>
         <!-- Approved cards with a red warning (ticket 2.27). Folded, at the very bottom of the tab.
              The API names its cards. Each card is as it was. The box never opens by itself. -->
         <details class="wider-box" id="wrong-box" hidden>
-          <summary>The database lists these as approved for this disease. They look like mistakes. (<span id="wrong-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <summary><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>The database lists these as approved for this disease. They look like mistakes. (<span id="wrong-count"></span>) <span data-part="tap">Tap to open</span></summary>
           <div class="cards" id="wrong-cards"></div>
         </details>
       </section>
@@ -697,19 +714,19 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
         <div class="cards" id="studied-cards"></div>
         <!-- More medicines in trials, on none of the 25 proteins (ticket 2.21). Folded, under the list. -->
         <details class="wider-box" id="more-trials-box" hidden>
-          <summary>More medicines in trials for this disease. They do not act on one of the 25 proteins. (<span id="more-trials-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <summary><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>More medicines in trials for this disease. They do not act on one of the 25 proteins. (<span id="more-trials-count"></span>) <span data-part="tap">Tap to open</span></summary>
           <p class="doctor-line" data-part="caution">Never start, stop or change any medicine without a doctor.</p>
           <div class="cards" id="more-trials-cards"></div>
         </details>
         <!-- New medicines in trials, approved for nothing (ticket 2.24). Folded, under that box. -->
         <details class="wider-box" id="new-trials-box" hidden>
-          <summary>New medicines being tested for this disease. The database records no approval for them for any disease. (<span id="new-trials-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <summary><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>New medicines being tested for this disease. The database records no approval for them for any disease. (<span id="new-trials-count"></span>) <span data-part="tap">Tap to open</span></summary>
           <p class="doctor-line" data-part="caution">Never start, stop or change any medicine without a doctor.</p>
           <div class="cards" id="new-trials-cards"></div>
         </details>
         <!-- Ticket T8. Names listed on ClinicalTrials.gov that matched no medicine. Open, under the two boxes. -->
         <details class="wider-box" id="ctgov-only-box" hidden>
-          <summary>Medicines found only on ClinicalTrials.gov (<span id="ctgov-only-trials"></span>)</summary>
+          <summary><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>Medicines found only on ClinicalTrials.gov (<span id="ctgov-only-trials"></span>)</summary>
           <p class="trials-count" id="ctgov-only-note"></p>
           <div class="cards" id="ctgov-only-cards"></div>
         </details>
@@ -731,7 +748,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
         <!-- New clues that carry the opposite-way line (ticket 2.28). Folded, at the bottom of the tab.
              The API names its cards. Each card is as it was, with its place on the whole list. -->
         <details class="wider-box" id="opposite-box" hidden>
-          <summary>These push the opposite way to the approved medicines for this disease. (<span id="opposite-count"></span>) <span data-part="tap">Tap to open</span></summary>
+          <summary><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>These push the opposite way to the approved medicines for this disease. (<span id="opposite-count"></span>) <span data-part="tap">Tap to open</span></summary>
           <div class="cards" id="opposite-cards"></div>
         </details>
         <!-- Ticket 2.18. How many clues were left out by hand. The words come from the API. -->
@@ -893,7 +910,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     <!-- One folded part, closed at first. The same pattern as the wider-group box. -->
     <div class="folds">
       <details class="wider-box">
-        <summary id="guide-facts-title">Where the facts come from</summary>
+        <summary id="guide-facts-title"><svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>Where the facts come from</summary>
         <ul class="limits">
           <li><div><b>Facts.</b> <span>Open Targets Platform, an open research database.</span></div></li>
           <li><div><b>Trials.</b> <span>ClinicalTrials.gov, the US public register of clinical studies.</span></div></li>
