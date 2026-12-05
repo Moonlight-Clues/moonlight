@@ -49,7 +49,7 @@ def _write(tmp_path, entries):
 
 def test_the_file_loads_and_is_well_formed():
     entries = bt.read_link_drops()
-    assert [entry["id"] for entry in entries] == [f"L-{number:03d}" for number in range(1, 550)]
+    assert [entry["id"] for entry in entries] == [f"L-{number:03d}" for number in range(1, 651)]
     pairs = [(entry["disease_id"], entry["nct_id"]) for entry in entries]
     assert len(pairs) == len(set(pairs))
 
@@ -214,7 +214,7 @@ def test_the_list_is_under_the_append_only_guard():
     from hand_ids import IDENTITY, hand_list_entries
     assert IDENTITY["trial_link_drops"] == ("disease_id", "nct_id")
     entries = hand_list_entries("trial_link_drops")
-    assert len(entries) == 549
+    assert len(entries) == 650
     snapshot = json.loads((ROOT / "fixtures" / "hand_lists_snapshot.json").read_text(encoding="utf-8"))
     assert snapshot["trial_link_drops"] == [
         {"disease_id": entry["disease_id"], "nct_id": entry["nct_id"]} for entry in entries]
