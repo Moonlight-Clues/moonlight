@@ -435,7 +435,7 @@ def did_you_mean(names: Names, text: str) -> List[dict]:
         for entry in names.whole_matches(name):
             if entry not in found:
                 found.append(entry)
-    return [{"kind": KIND[e.kind].tag, "name": e.name, "href": e.href} for e in found]
+    return [{"kind": KIND[e.kind].tag, "name": e.name, "href": e.href} for e in found if (e.name or "").strip()]
 
 
 # ------------------------------------------------------------------ the page
@@ -470,6 +470,7 @@ _SCRIPT = """<script>
       var list = box.querySelector('ul');
       found.forEach(function (one) {
         if (typeof one.href !== 'string' || one.href.charAt(0) !== '/' || one.href.charAt(1) === '/') { return; }
+        if (typeof one.name !== 'string' || !one.name.trim()) { return; }  // a link is only ever drawn with its text
         var li = document.createElement('li'), a = document.createElement('a');
         var name = document.createElement('span'), tag = document.createElement('span');
         a.className = 'os-row'; a.setAttribute('href', one.href);
