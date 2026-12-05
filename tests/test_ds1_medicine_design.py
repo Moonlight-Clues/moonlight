@@ -131,7 +131,8 @@ def test_12_no_words_change_on_a_medicine_page():
     saved = json.loads((ROOT / "tests" / "ds1" / "words_before.json").read_text(encoding="utf-8"))
     for name, page in _pages().items():
         if name in saved:
-            assert _visible_words(page) == saved[name], name
+            # UI2: the top pair says the same two button words once more; nothing else is new.
+            assert _visible_words(page).replace(" Print this page New search", "", 1) == saved[name], name
 
 
 # ------------------------------------------------------------ in a real browser

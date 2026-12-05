@@ -2974,7 +2974,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     reg("direction").textContent = pageWords(".direction-note", byId("card-template").content);
   }
 
-  /* One handler for every Print this page button: the one at the foot, and on a drawn page the one under the title (UI2). */
+  /* One handler for every print button: the one at the foot, and on a drawn page the one under the title (UI2). */
   function setPrintShown(on) {
     document.querySelectorAll("#print-page, #print-page-top").forEach(button => { button.hidden = !on; });
   }
