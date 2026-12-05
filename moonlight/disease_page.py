@@ -179,6 +179,14 @@ def _one(pattern: str, text: str) -> str:
 
 
 @functools.lru_cache(maxsize=1)
+def top_actions(print_hidden: bool = False) -> str:
+    """UI2: Print this page and New search, directly under the title block. The pair at the foot stays.
+    Its Print button has its own id (ids are never repeated); the page's one print handler serves both."""
+    hide = " hidden" if print_hidden else ""
+    return (f'<div class="page-actions top-actions"><p class="print-line"><button class="ghost-btn" type="button" '
+            f'id="print-page-top"{hide}>{PRINT}</button></p><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
+
+
 def live_parts() -> Dict[str, str]:
     """The pieces of web/index.html this page reuses, read once."""
     page = PAGE_FILE.read_text(encoding="utf-8")
@@ -296,6 +304,19 @@ body[data-page="disease"] .section{margin-top:40px}
 /* Print waits at the page's foot, beside New search. */
 .page-actions .print-line{margin:0;display:flex}
 .page-actions .print-line .ghost-btn{flex:1}
+/* UI2: the same pair again, right under the title block: bordered buttons from 541 px, the same as the foot's. */
+.page-actions.top-actions{margin:16px 0 0}
+.page-actions.top-actions .ghost-btn{box-sizing:border-box;min-height:44px}
+/* UI2, MAIN 8: on a phone (540 px and below) the pair is two small text links on the crumb line's own right
+   side: no box, no height of their own (the page keeps its room, so the tiles do not move). Each link has a
+   44 px tap area made of padding (18 px line + 13 px above and below), not of height. */
+@media(max-width:540px){
+  .page-actions.top-actions{position:absolute;top:4px;right:0;margin:0;gap:14px;flex-direction:row;flex-wrap:nowrap;z-index:1}
+  .page-actions.top-actions .print-line{display:block}
+  .page-actions.top-actions .ghost-btn{display:block;min-height:0;height:auto;padding:13px 2px;border:0;border-radius:0;background:none;
+    font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;cursor:pointer}
+}
+@media print{.page-actions{display:none!important}}
 /* 2.4 Proteins on a wide screen: the name on the left, "Linked to this disease by" on the right. */
 @media(min-width:760px){
   .prow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4px 24px;align-items:start}
@@ -1248,6 +1269,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
       <h1 id="disease-title">{esc(shown_name)}</h1>
       <p class="muted under-name">{DISEASE_LINE}</p>
       {_about(without_hidden_description(facts["disease"]["id"], facts.get("about_disease") or {}))}{unlisted}
+      {top_actions()}
       {_tiles(row, order)}
       {_toc(row, order)}
       <nav class="tabs" data-slot="tabs" id="tabs" aria-label="{TABS_LABEL}">

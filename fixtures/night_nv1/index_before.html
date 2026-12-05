@@ -1187,7 +1187,7 @@ body.registering>:not(.register){display:none!important}
     if (newShowAll) newShowAll.remove();  // ticket T14b
     byId("filters").replaceChildren();
     shown = null;
-    byId("print-page").hidden = true;
+    setPrintShown(false);
     recruiting = null;  // ticket R3
     showRecruiting();
   }
@@ -1905,7 +1905,7 @@ body.registering>:not(.register){display:none!important}
       [byId("wider-box"), (data.wider_group || []).filter(medicine => !wrongIds.has(medicine.id))],
       [byId("no-regulator-box"), notWrong.filter(medicine => noRegulatorIds.has(medicine.id))],
       [byId("wrong-box"), wrongIdsShown.map(id => medicineOf.get(id))]]};
-    byId("print-page").hidden = false;
+    setPrintShown(true);
   }
 
   /* Ticket 3.3. The Report link at the bottom of one card. Tapping it opens a small
@@ -2909,14 +2909,19 @@ body.registering>:not(.register){display:none!important}
     reg("direction").textContent = pageWords(".direction-note", byId("card-template").content);
   }
 
-  byId("print-page").addEventListener("click", () => {
+  /* One handler for every print button: the one at the foot, and on a drawn page the one under the title (UI2). */
+  function setPrintShown(on) {
+    document.querySelectorAll("#print-page, #print-page-top").forEach(button => { button.hidden = !on; });
+  }
+  function printThisPage() {
     if (!shown) return;
     drawRegister(shown);
     register.hidden = false;
     document.body.classList.add("registering");
     window.scrollTo(0, 0);
     window.print();
-  });
+  }
+  document.querySelectorAll("#print-page, #print-page-top").forEach(button => button.addEventListener("click", printThisPage));
 
   /* Back to results: the page comes back just as it was. Nothing was changed in it. */
   byId("register-back").addEventListener("click", () => {
