@@ -63,8 +63,9 @@ def _row(no_regulator=(), approved=(), trials=(), wide=(), clues=()):
 def test_alprenolol_from_hypertensive_disorder_shows_the_disease():
     """The real case. tests/fixtures/emp1/hypertensive_disorder_page.json.gz is hypertensive
     disorder's row of the full build's pages.sqlite (release 26.09): alprenolol is in its folded
-    no-regulator box and nowhere else on any disease page. Turned inside out by the medicines
-    build's own invert(), then drawn."""
+    no-regulator box. Elsewhere it is only in other pages' narrower and wider-group boxes, which the
+    medicine page does not draw, so on main its page showed nothing. Turned inside out by the
+    medicines build's own invert(), then drawn."""
     page_row = json.loads(gzip.decompress((FIX / "hypertensive_disorder_page.json.gz").read_bytes()))
     assert page_row["id"] == "MONDO_0005044" and "CHEMBL266195" in page_row["facts"]["no_regulator_box"]
     found = MP2.invert([(page_row["id"], page_row["slug"], page_row["name"], page_row["level"], page_row["facts"])])
