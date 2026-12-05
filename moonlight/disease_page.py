@@ -179,6 +179,14 @@ def _one(pattern: str, text: str) -> str:
 
 
 @functools.lru_cache(maxsize=1)
+def top_actions(print_hidden: bool = False) -> str:
+    """UI2: Print this page and New search, directly under the title block. The pair at the foot stays.
+    Its Print button has its own id (ids are never repeated); the page's one print handler serves both."""
+    hide = " hidden" if print_hidden else ""
+    return (f'<div class="page-actions top-actions"><p class="print-line"><button class="ghost-btn" type="button" '
+            f'id="print-page-top"{hide}>{PRINT}</button></p><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
+
+
 def live_parts() -> Dict[str, str]:
     """The pieces of web/index.html this page reuses, read once."""
     page = PAGE_FILE.read_text(encoding="utf-8")
@@ -296,6 +304,11 @@ body[data-page="disease"] .section{margin-top:40px}
 /* Print waits at the page's foot, beside New search. */
 .page-actions .print-line{margin:0;display:flex}
 .page-actions .print-line .ghost-btn{flex:1}
+/* UI2: the same pair again, right under the title block. Side by side at every width; neither pair is printed. */
+.page-actions.top-actions{margin:18px 0 0;flex-direction:row;flex-wrap:nowrap}
+.page-actions.top-actions>*{flex:1 1 0;min-width:0}
+.page-actions.top-actions .ghost-btn{justify-content:center;text-align:center;box-sizing:border-box;min-height:44px}
+@media print{.page-actions{display:none!important}}
 /* 2.4 Proteins on a wide screen: the name on the left, "Linked to this disease by" on the right. */
 @media(min-width:760px){
   .prow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4px 24px;align-items:start}
@@ -1230,6 +1243,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
       <h1 id="disease-title">{esc(shown_name)}</h1>
       <p class="muted under-name">{DISEASE_LINE}</p>
       {_about(without_hidden_description(facts["disease"]["id"], facts.get("about_disease") or {}))}{unlisted}
+      {top_actions()}
       {_tiles(row, order)}
       {_toc(row, order)}
       <nav class="tabs" data-slot="tabs" id="tabs" aria-label="{TABS_LABEL}">
