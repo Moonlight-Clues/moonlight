@@ -118,11 +118,17 @@ def test_the_footer_keeps_the_contact_line_and_the_last_line_in_that_order(page)
     footer = footer_of(page)
     # Ticket 2.66 (MAIN 5's named OK, 27 Nov): the last line ends with
     # " · Corrections", a link to the corrections page.
-    assert plain(footer) == CONTACT + " " + FOOTER_NOTE + " · Corrections"
+    # HP-1 (MAIN 8): the note's data words end in a "Sources" link, and the server writes the footer's facts on
+    # the home page too (Paper, the build line, the data line), so the home footer is the one every page has.
+    extras = api._index_extras()
+    facts = (" · Paper" if extras["paper_url"] else "") + (" Build " + extras["fingerprint"]
+                                                          if re.fullmatch(r"[0-9a-f]{12}", extras["fingerprint"] or "") else "")
+    facts += " Data: Open Targets release " + extras["release"] if extras["release"] else ""
+    assert plain(footer) == CONTACT + " " + FOOTER_NOTE + "Sources · Corrections" + facts
     assert ("Found something wrong or have any feedback? Contact "
             '<a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a>') in footer
-    assert re.search(r'<div class="footer-note">[^<]* · <a href="/corrections">Corrections</a></div>',
-                     footer)  # ticket 2.66
+    assert re.search(r'<div class="footer-note">[^<]*<a href="[^"]*">Sources</a> · <a href="/corrections">Corrections</a>'
+                     r'( · <a id="paper-link"[^>]*>Paper</a>)?</div>', footer)  # ticket 2.66; HP-1 Sources and Paper
 
 
 # ---- Example 3: no medicine is named before a search ----

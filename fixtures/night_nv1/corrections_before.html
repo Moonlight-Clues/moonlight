@@ -41,12 +41,18 @@ td.date{white-space:nowrap}
   td.ident{padding-top:8px}
   td.ident:empty{display:none}
 }
-</style>
+
+/* Ticket HP-1: the shared header. Drawn on every page by moonlight/site_chrome.py: the wordmark links home, then "Guide", the search button (ONE_SEARCH_ENABLED) and the sun/moon button. Every target 44 px. */a.wordmark{color:#F5F0E8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.site-nav{margin-left:auto;display:flex;align-items:center;gap:6px}.site-nav+.theme-btn{margin-left:0}.nav-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:9px;color:#F5F0E8;font-size:15px;font-weight:650;text-decoration:none}.nav-link:hover{text-decoration:underline;text-underline-offset:3px}.search-btn{display:inline-flex;width:44px;height:44px;flex:none;align-items:center;justify-content:center;color:#F5F0E8;border:1px solid rgba(245,240,232,.45);border-radius:50%}.nav-link:focus-visible,.search-btn:focus-visible{outline:3px solid #E9B45B;outline-offset:2px}@media print{.site-nav{display:none!important}}@media (max-width:380px){.site-header .brandline{gap:4px}.site-nav{gap:4px}.nav-link{padding:0 4px}.wordmark,a.wordmark{font-size:26px}}/* MAIN 8: at 380 px and under, tighter gaps and one wordmark size down, so the header stays one line to 320 px with every 44 x 44 target */@media (max-width:340px){.site-header .brandline{gap:2px}.site-nav{gap:2px}.wordmark,a.wordmark{font-size:24px}}/* MAIN 8: at 340 px and under, 2 px gaps and the wordmark one more size down: 16 px or more to spare at 320, as CI draws fonts a little wider */ /* HP-1 end */
+.footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+.contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
+.footer-note{margin-top:12px;color:var(--muted);font-size:11px}
+#paper-link{display:inline-block;min-width:44px;text-align:center}  /* MAIN 8 (HP-1): a 44 px wide tap area */
+.build-line{margin-top:4px;color:var(--muted);font-size:11px;min-height:0}
+.trials-checked-line{margin-top:2px;color:var(--muted);font-size:11px}</style>
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-  <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span></div>
-  <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
+  <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span><nav class="site-nav" aria-label="Site"><a class="nav-link" href="/?guide=1">Guide</a></nav></div>
 </div></header>
 <aside class="safety-band"><div class="safety" role="note"><div class="wrap safety-inner"><span>For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.</span></div></div></aside>
 <main class="main"><div class="wrap">
@@ -369,8 +375,10 @@ td.date{white-space:nowrap}
 </table>
 </div></main>
 <footer class="site-footer"><div class="wrap">
-<p>Found something wrong or have any feedback? Contact <a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a></p>
-<p>Moonlight · Research exploration only · Not clinical findings · Data from Open Targets and ClinicalTrials.gov</p>
+  <div class="footer-row"><span class="contact">Found something wrong or have any feedback? Contact <a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a></span></div>
+  <div class="footer-note">Moonlight · Research exploration only · Not clinical findings · Data from Open Targets, ClinicalTrials.gov and other public sources: <a href="/?guide=1">Sources</a> · <a href="/corrections">Corrections</a></div>
+  <div class="build-line" id="build-line"></div>
+  <div class="build-line" id="release-line" hidden></div>
 </div></footer>
 </body>
 </html>

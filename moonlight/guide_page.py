@@ -335,7 +335,7 @@ def _contact() -> str:
 
 
 def render(medicines_on: bool = False, proteins_on: bool = False, fingerprint: str = "",
-           paper_url: str = "") -> str:
+           paper_url: str = "", release: str = "") -> str:
     """The whole /guide page. medicines_on and proteins_on are the two page switches: a part
     for pages the site does not have is not drawn."""
     intro = _kept(r'<section class="intro">\s*(<div class="eyebrow">.*?</h1>)')
@@ -351,7 +351,7 @@ def render(medicines_on: bool = False, proteins_on: bool = False, fingerprint: s
             f'<section class="intro">{intro}</section>{sep}{sep.join(parts)}\n  </div>')
     css = GP_CSS + (drawings.CSS + medicine_page.MED_CSS if medicines_on else "")
     head = disease_page._head(f"{TITLE} | {BRAND}", None, f"{SITE}{PATH}", "index", extra_css=css)
-    footer = disease_page._footer(fingerprint, paper_url, "", "")
+    footer = disease_page._footer(fingerprint, paper_url, release)  # HP-1: the one footer
     return disease_page._shell(head, main, footer, ' data-page="guide"', disease_page._umami_only())
 
 
@@ -383,7 +383,7 @@ _SHORT_END = '</div><div class="page-actions"><a class="ghost-btn new-search"'
 def with_medicine_link(page: str) -> str:
     """A drawn medicine page: H21 under the tabs, as on a disease page, landing on part 6. The short
     page of a withdrawn medicine has no tabs: H21 goes under its withdrawal lines."""
-    if "/guide#" in page:
+    if f"{PATH}#{MEDICINE_PART}" in page:  # HP-1: only its own link; the footer's Sources link is /guide#sources
         return page
     tabs = _TABS_NAV.findall(page)
     if len(tabs) == 1:

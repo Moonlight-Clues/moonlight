@@ -45,6 +45,7 @@ import sqlite3
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
+from moonlight import site_chrome
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -117,7 +118,7 @@ TABS_LABEL = "Kinds of medicine for this disease"
 PROBLEM = "Moonlight could not get the data."
 PROBLEM_TEXT = "Please try again in a moment. Nothing is wrong with what you typed."
 DID_YOU_MEAN = "Did you mean:"
-RELEASE_LINE = "Data: Open Targets release {release}"  # W35
+RELEASE_LINE = site_chrome.RELEASE_LINE  # W35, ticket HP-1: the footer is drawn in site_chrome.py
 TRIALS_CHECKED = "Trial details checked {date}."
 RECRUITING_CAUTION = "Not every trial is listed. This is not advice to join one."
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
@@ -194,10 +195,7 @@ def live_parts() -> Dict[str, str]:
         "style": _one(r"<style>(.*?)</style>", page),
         "night": _one(r"(<!-- night:start -->.*?<!-- night:end -->)", page),  # NV1
         "font": _one(r'(<link rel="preload" href="/fonts/[^"]+"[^>]*>)', page),
-        "header": _one(r'(<header class="site-header">.*?</header>)', page),
         "safety": _one(r'(<aside class="safety-band"><div class="safety" data-slot="safety-line".*?</span></div></div></aside>)', page),
-        "footer_row": _one(r'(<div class="footer-row">.*?</div>)', page),
-        "footer_note": _one(r'<div class="footer-note">(.*?)</div>', page),
         "clue_panel": _one(r'<section class="panel" data-slot="new-clues" id="panel-clues"[^>]*>(.*?)</section>', page),
         "loading": _one(r'<div id="loading"[^>]*>(.*?)\n    </div>', page),
         "register": _one(r'(<section id="register".*?</section>)', page),
@@ -208,8 +206,6 @@ def live_parts() -> Dict[str, str]:
     }
     for kind in ("up", "down", "mixed", "unknown"):
         parts["direction-" + kind] = _one(rf'<template id="direction-{kind}">(.*?)</template>', page)
-    parts["header"] = parts["header"].replace('<span class="wordmark">Moonlight</span>',
-                                              '<a class="wordmark" href="/">Moonlight</a>', 1)
     return parts
 
 
@@ -217,7 +213,6 @@ def live_parts() -> Dict[str, str]:
 # is the live page's own CSS.
 NEW_CSS = """
 /* ---- Ticket P6: the server-drawn disease page (D-1). Only the new parts. ---- */
-a.wordmark{color:#F5F0E8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 body[data-page="disease"] .main{padding-top:0}
 body[data-page="disease"] .results{margin-top:0}
 #found{position:relative}
@@ -917,7 +912,8 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
 
 
 def trials_checked_line(facts: dict) -> str:
-    """drawTrialNotes(): the footer line, from the trial cards' own date."""
+    """drawTrialNotes(): the "Trial details checked" line, from the trial cards' own date. Page content, at the
+    foot of the results, above the footer (MAIN 8, HP-1)."""
     cards = (facts.get("being_studied") or []) + (facts.get("more_in_trials") or []) + (facts.get("new_in_trials") or [])
     checked = next((c["trials_checked"] for c in cards if isinstance(c.get("trials_checked"), str)), None)
     words = day_words(checked) if checked else ""
@@ -1088,23 +1084,20 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
     return "\n".join(lines)
 
 
-def _footer(fingerprint: str, paper_url: str, trials_line: str, release: str) -> str:
-    parts = live_parts()
-    paper = (f' · <a id="paper-link" href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">Paper</a>'
-             if paper_url else "")
-    build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
-    release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
-    return (f'<footer class="site-footer"><div class="wrap">\n  {parts["footer_row"]}\n'
-            f'  <div class="footer-note">{parts["footer_note"]}{paper}</div>\n'
-            f'  <div class="build-line" id="build-line">{build}</div>\n'
-            f'  <div class="trials-checked-line" id="trials-checked-line"{_hidden(not trials_line)}>{trials_line}</div>\n'
-            f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
-            f"</div></footer>")
+def _footer(fingerprint: str, paper_url: str, release: str) -> str:
+    """Ticket HP-1: the one footer, drawn in site_chrome.py: the same bytes on every page."""
+    return site_chrome.footer(fingerprint, paper_url, release)
+
+
+def _trials_checked(line: str) -> str:
+    """MAIN 8 (HP-1): the "Trial details checked" line, as page content at the foot of the results."""
+    return f'\n    <div class="trials-checked-line" id="trials-checked-line"{_hidden(not line)}>{line}</div>'
+
 
 
 def _shell(head: str, main: str, footer: str, body_attrs: str = "", tail: str = "") -> str:
     parts = live_parts()
-    return (f"{head}\n<body{body_attrs}>\n\n{parts['header']}\n\n{parts['safety']}\n\n"
+    return (f"{head}\n<body{body_attrs}>\n\n{site_chrome.header()}\n\n{parts['safety']}\n\n"
             f'<main class="wrap main">\n{main}\n</main>\n\n{footer}\n{tail}</body>\n</html>\n')
 
 
@@ -1222,7 +1215,7 @@ def _clue_parts() -> str:
 def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruiting: Optional[dict] = None,
            fingerprint: str = "", paper_url: str = "", with_structured_data: bool = False,
            medicine_links: Optional[Dict[str, str]] = None,
-           protein_links: Optional[Dict[str, str]] = None) -> str:
+           protein_links: Optional[Dict[str, str]] = None, release: str = "") -> str:
     """The whole page for one pages.sqlite row. Ticket G13: with_structured_data
     (default off) adds the JSON-LD block to the head of a listed page; off, the
     page is byte for byte what it was. Ticket MED3: medicine_links (medicine id ->
@@ -1234,14 +1227,14 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
     protein_token = _PROTEIN_LINKS.set(protein_links)
     try:
         return _render(row, record, tab, order, recruiting, fingerprint, paper_url, with_structured_data,
-                       medicine_links is not None)
+                       medicine_links is not None, release)
     finally:
         _PROTEIN_LINKS.reset(protein_token)
         _MEDICINE_LINKS.reset(token)
 
 
 def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[dict], fingerprint: str,
-            paper_url: str, with_structured_data: bool, linked: bool) -> str:
+            paper_url: str, with_structured_data: bool, linked: bool, release: str = "") -> str:
     tab = tab if tab in TABS else FIRST_TAB
     order = "az" if order == "az" else ""
     facts = row["facts"]
@@ -1295,13 +1288,13 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
         </div>
       </section>
     </div>
-    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>
+    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>{_trials_checked(trials_checked_line(facts))}
   </section>"""
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else ""),
                  structured=structured_data(row, canonical) if with_structured_data else "")
-    footer = _footer(fingerprint, paper_url, trials_checked_line(facts), row["release"])
+    footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs, _clue_parts() + live_parts()["tail"] + (link_script() if linked else ""))
 
@@ -1314,11 +1307,11 @@ def _letter_href(name: str) -> str:
     return disease_index.letter_path(key) if key else "/diseases"
 
 
-def _small_page(title: str, h1: str, body: str, fingerprint: str = "", paper_url: str = "") -> str:
+def _small_page(title: str, h1: str, body: str, fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     main = (f'<section id="results" class="results"><div id="found"><h1 id="disease-title">{h1}</h1>{body}</div>'
             f'<div class="page-actions"><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div></section>')
     head = _head(title, None, None, "noindex")
-    return _shell(head, main, _footer(fingerprint, paper_url, "", ""), ' data-page="small"', _umami_only())
+    return _shell(head, main, _footer(fingerprint, paper_url, release), ' data-page="small"', _umami_only())
 
 
 def _umami_only() -> str:
@@ -1328,14 +1321,15 @@ def _umami_only() -> str:
     return tail[start:]
 
 
-def not_found_page(fingerprint: str = "", paper_url: str = "") -> str:
-    return _small_page(f"{W201} | {BRAND}", esc(W201), "", fingerprint, paper_url)
+def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    return _small_page(f"{W201} | {BRAND}", esc(W201), "", fingerprint, paper_url, release)
 
 
-def did_you_mean_page(choices: Sequence[Tuple[str, str]], fingerprint: str = "", paper_url: str = "") -> str:
+def did_you_mean_page(choices: Sequence[Tuple[str, str]], fingerprint: str = "", paper_url: str = "",
+                      release: str = "") -> str:
     items = "".join(f'<li><a href="/disease/{esc(slug)}">{esc(capital(name))}</a></li>' for slug, name in choices)
     return _small_page(f"{DID_YOU_MEAN} | {BRAND}", DID_YOU_MEAN, f'<ul class="dym">{items}</ul>',
-                       fingerprint, paper_url)
+                       fingerprint, paper_url, release)
 
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
