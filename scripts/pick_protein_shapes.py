@@ -7,7 +7,7 @@
 A developer's tool, run once by hand. The image build never runs it: it ships the files and
 the pinned ids it wrote.
 
-proteins.sqlite names proteins by Open Targets id (ENSG...). NB-1's files (branch data-pv1)
+proteins.sqlite names proteins by Open Targets id (ENSG...). NB-1's files (branch data-pv1 at 2c70f335, checked with its SHA256SUMS)
 are named by UniProt accession. Open Targets is the one place the two meet: a target's
 proteinIds, source "uniprot_swissprot". So this asks Open Targets' GraphQL API, the same
 release as Moonlight's copy (it stops if the release differs from ot_pin.json), for every
@@ -41,7 +41,7 @@ DEFAULT_OUT = ROOT / "moonlight" / "protein_shapes"
 DEFAULT_IDS = ROOT / "moonlight" / "protein_shape_ids.json"
 SWISSPROT = "uniprot_swissprot"
 BATCH = 100
-DATA_PV1 = "326580b6ccbe7e739bcd9eb0a5a5469ba8d908a4"
+DATA_PV1 = "2c70f33505fbca71af06bbc55a28bf09575d56fc"
 COUNT_LINE = re.compile(r"^This folder holds [0-9,]+ files named .*$", re.M)
 
 QUERY = "query($ids:[String!]!){targets(ensemblIds:$ids){id proteinIds{id source}}}"

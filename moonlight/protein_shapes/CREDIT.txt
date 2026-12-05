@@ -1,6 +1,6 @@
 Protein shape data: AlphaFold Protein Structure Database (AlphaFold DB), EMBL-EBI and Google DeepMind.
 
-This folder holds 983 files named {UniProt accession}.csv.gz, one per listed protein page's protein (ticket PP-2), copied unchanged from branch data-pv1 at 326580b6ccbe7e739bcd9eb0a5a5469ba8d908a4.
+This folder holds 983 files named {UniProt accession}.csv.gz, one per listed protein page's protein (ticket PP-2), copied unchanged from branch data-pv1 at 2c70f33505fbca71af06bbc55a28bf09575d56fc.
 Each file holds one alpha-carbon point per residue (residue, x, y, z in angstroms, pLDDT confidence), taken from the AlphaFold DB canonical model AF-{accession}-F1 (version 6), fetched 5 December 2026. Other atoms were removed; nothing else was changed.
 
 Licence (AlphaFold DB): "Data is available for academic and commercial use, under a CC-BY-4.0 licence."
