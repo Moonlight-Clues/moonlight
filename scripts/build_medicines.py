@@ -661,6 +661,11 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
     _aliases, lost = aliases_of(rows)
     no_address = sorted(i for i, r in rows.items() if r["approved_anywhere"] and pinned is not None
                         and i not in pinned)
+    if no_address:
+        # ADDR1: a medicine approved for something but with no pinned address would get no page and
+        # no redirect from its old address, and the count in the log line was easy to miss. Fail loudly.
+        raise BuildError(f"{len(no_address)} approved with no pinned address: {', '.join(no_address)} "
+                         f"(run: python scripts/build_medicines.py addresses)")
     record = {
         "release": copy.release, "pages_sha256": P4.sha256_of(pathlib.Path(pages)),
         "copy_sha256": copy_sha, "hand_lists_sha256": pages_record["hand_lists_sha256"],
