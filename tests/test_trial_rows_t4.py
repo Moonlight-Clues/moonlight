@@ -56,7 +56,7 @@ CSS_LINES = [
     ".study-row{display:block;min-height:44px;padding:8px 0;text-decoration:none;color:inherit}",
     ".study-row .sr1{display:flex;justify-content:space-between;gap:8px;font-size:13px}",
     ".study-row .nct{color:var(--teal-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}",
-    ".study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}",
+    ".study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);text-align:right}",
     ".study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}",
     ".all-studies{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:650}",
     ".finished-note{font-size:13px;color:var(--muted);margin:0 0 12px}",

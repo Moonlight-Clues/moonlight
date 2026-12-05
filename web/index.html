@@ -407,7 +407,7 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .study-row{display:block;min-height:44px;padding:8px 0;text-decoration:none;color:inherit}
 .study-row .sr1{display:flex;justify-content:space-between;gap:8px;font-size:13px}
 .study-row .nct{color:var(--teal-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}
+.study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);text-align:right}  /* AF1: wraps at 320 instead of pushing the tab wider than the screen */
 .study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}
 .all-studies{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:650}
 .finished-note{font-size:13px;color:var(--muted);margin:0 0 12px}
@@ -485,6 +485,8 @@ body.registering>:not(.register){display:none!important}
   --warn:#F0675E;
   /* Ticket DS1: the molecule's large view at night. Dots and key swatches mixed 50% with #E6DFD3, letters on them #101F31. */
   --mol-mix:#E6DFD3;--mol-share:50%;--mol-letter:#101F31;
+  /* Ticket AF1: the protein shape's gold share stays 60% at night (by day it is 50%). */
+  --ps-gold-share:60%;
 }
 .site-header{background:var(--night-band);color:#E6DFD3;border-bottom:1px solid var(--line)}
 .wordmark,a.wordmark,.nav-link,.search-btn{color:#E6DFD3}
@@ -522,6 +524,8 @@ body.registering>:not(.register){display:none!important}
 .ending{background:var(--night-inset);border-color:var(--line)}
 .wrong-warning{color:#FF9C94;background:#3B1A20;border-color:var(--warn)}
 .proof-note{background:#222D3D;border-color:var(--line);color:#C9D0D8}
+/* Ticket AF1: "See the shape larger" at night: the site's teal fill and light border (3 to 1 or more on the navy), the navy icon on the fill. */
+.ps .ps-open{background:var(--teal);border-color:var(--navy);color:var(--cream)}
 .wider-box{background:var(--night-inset);border-style:dashed;border-color:#41557A}
 .wider-box[open]{border-style:solid}
 .studied{background:#17253B;border-color:var(--line)}
