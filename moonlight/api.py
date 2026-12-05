@@ -2311,6 +2311,8 @@ async def report(request: Request):
         "revision": os.environ.get("K_REVISION") or None,
         "status": "new",
     }
+    if _preview_on():
+        return {"ok": True}  # Ticket PRV1b: a preview revision writes nothing to Firestore
     try:
         reports.save_report(doc)
     except reports.StoreUnavailable:
