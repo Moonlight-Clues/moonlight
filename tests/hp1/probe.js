@@ -1,0 +1,64 @@
+"use strict";
+// Ticket HP-1. Opens saved pages in a real browser and measures the shared header and footer. No network:
+// every request but the saved page itself is refused. Prints one JSON object: page -> width -> mode -> facts.
+const fs = require("fs");
+const { chromium } = require("playwright");
+const SITE = "http://moonlight.test";
+const cfg = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
+
+const measure = () => {
+  const box = el => { if (!el) return null; const r = el.getBoundingClientRect();
+    return { left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), height: Math.round(r.height),
+             shown: r.width > 0 && r.height > 0 }; };
+  const header = document.querySelector(".site-header .wrap");
+  const footer = document.querySelector(".site-footer .wrap");
+  const safety = document.querySelector(".safety-inner");
+  const main = document.querySelector("main.wrap, main > .wrap");
+  // The content's left edge: a toc rail, when shown, sits left of the column inside the same grid.
+  const targets = {};
+  for (const [name, sel] of [["wordmark", ".site-header a.wordmark"], ["guide", ".site-header .nav-link"],
+                             ["search", ".site-header .search-btn"], ["theme", ".site-header .theme-btn"]]) {
+    targets[name] = box(document.querySelector(sel));
+  }
+  const brand = document.querySelector(".site-header .brandline");
+  return {
+    header: box(header), footer: box(footer), safety: box(safety), main: box(main), targets,
+    headerCount: document.querySelectorAll("header.site-header").length,
+    footerCount: document.querySelectorAll("footer.site-footer").length,
+    brandFits: brand ? brand.scrollWidth <= brand.clientWidth + 1 : false,
+    pageFits: document.documentElement.scrollWidth <= window.innerWidth + 1,
+    tagline: !!document.querySelector(".site-header .tagline"),
+    // The words' left edge: the leftmost visible text inside main (a toc rail counts: it is the grid's left side).
+    textLeft: (() => { let left = Infinity; const walk = document.createTreeWalker(main || document.body, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) { const n = walk.currentNode; if (!n.textContent.trim()) continue;
+        const range = document.createRange(); range.selectNodeContents(n);
+        for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) left = Math.min(left, r.left); }
+      return Math.round(left); })(),
+  };
+};
+
+(async () => {
+  const browser = await chromium.launch();
+  const out = {};
+  for (const [name, file] of Object.entries(cfg.pages)) {
+    out[name] = {};
+    for (const width of cfg.widths) {
+      out[name][width] = {};
+      for (const mode of ["light", "dark"]) {
+        const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: mode });
+        await context.route("**/*", route => {
+          const u = new URL(route.request().url());
+          if (u.origin === SITE && u.pathname === "/") return route.fulfill({ contentType: "text/html; charset=utf-8",
+            body: fs.readFileSync(file, "utf-8") });
+          return route.abort();
+        });
+        const page = await context.newPage();
+        await page.goto(SITE + "/", { waitUntil: "load" });
+        out[name][width][mode] = await page.evaluate(measure);
+        await context.close();
+      }
+    }
+  }
+  await browser.close();
+  process.stdout.write(JSON.stringify(out));
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,124 @@
+"""Ticket HP-1. One header and one footer for every page.
+
+Like one rubber stamp used on every sheet: every page (home, disease, medicine, the protein page when it
+exists, both indexes and their letter and search pages, /search, /corrections and the small pages) prints
+its header and footer from here, so they can never drift apart.
+
+Where the pieces live
+    web/index.html  holds the one copy of the header and footer markup and their CSS (its
+                    <header class="site-header">, <footer class="site-footer"> and the line of CSS marked
+                    "Ticket HP-1"). That file is the home page, so the home page needs no second copy; it
+                    is the header with every switch off.
+    this file       reads those pieces once and draws them for a page: the header with or without the
+                    tagline (home only), the Guide link's address, and the search button when
+                    ONE_SEARCH_ENABLED is on; the footer with the build, Paper, trials and release lines.
+
+The header: the wordmark (a link home), the "Guide" link (H7), the search button (only with
+ONE_SEARCH_ENABLED on; it opens /search) and the sun/moon button. Every target is 44 px.
+"Guide" goes to /guide when GUIDE_PAGE_ENABLED is on, otherwise to /?guide=1 (today's guide).
+
+Nothing here asks the network.
+"""
+
+import functools
+import html
+import os
+import pathlib
+import re
+from typing import Dict
+
+PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html"
+
+ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
+GUIDE_PAGE_SETTING = "GUIDE_PAGE_ENABLED"
+OLD_GUIDE = "/?guide=1"   # today's guide, opened on the home page
+GUIDE_PAGE = "/guide"     # the guide's own page, once GUIDE_PAGE_ENABLED is on
+SEARCH_PAGE = "/search"
+SEARCH_WORD = "Search"    # the search box's own button word (IX1), as the search button's name
+GUIDE_LINK = f'<a class="nav-link" href="{OLD_GUIDE}">Guide</a>'
+SEARCH_GLYPH = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                'stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/>'
+                '</svg>')
+SEARCH_BUTTON = f'<a class="search-btn" href="{SEARCH_PAGE}" aria-label="{SEARCH_WORD}">{SEARCH_GLYPH}</a>'
+RELEASE_LINE = "Data: Open Targets release {release}"  # W35
+
+
+def _switch(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def one_search_on() -> bool:
+    return _switch(ONE_SEARCH_SETTING)
+
+
+def guide_page_on() -> bool:
+    return _switch(GUIDE_PAGE_SETTING)
+
+
+def guide_href() -> str:
+    return GUIDE_PAGE if guide_page_on() else OLD_GUIDE
+
+
+def _one(pattern: str, text: str) -> str:
+    found = re.search(pattern, text, re.S)
+    if not found:
+        raise RuntimeError(f"web/index.html has no part matching {pattern[:50]!r}")
+    return found.group(1)
+
+
+@functools.lru_cache(maxsize=1)
+def parts() -> Dict[str, str]:
+    """The header, footer and their CSS, read once from web/index.html."""
+    page = PAGE_FILE.read_text(encoding="utf-8")
+    found = {
+        "header": _one(r'(<header class="site-header">.*?</header>)', page),
+        "tagline": _one(r'(\n  <p class="tagline">.*?</p>)', page),
+        "footer_row": _one(r'(<div class="footer-row">.*?</div>)', page),
+        "footer_note": _one(r'<div class="footer-note">(.*?)</div>', page),
+        "button": _one(r'(<button type="button" class="theme-btn".*?</button>)', page),
+        # The header's CSS beyond the wordmark, dot and tagline: the sun/moon button's rules, then HP-1's links.
+        "header_css": _one(r"(\.theme-btn\{display:none.*?@media print\{\.theme-btn\{display:none!important\}\})", page)
+        + "\n" + _one(r"(/\* Ticket HP-1: the shared header\..*?/\* HP-1 end \*/)", page),
+        "footer_css": _one(r"(\.footer-row\{.*?\n\.trials-checked-line\{[^}]*\})", page),
+    }
+    if GUIDE_LINK not in found["header"]:
+        raise RuntimeError("web/index.html's header has no Guide link")
+    return found
+
+
+def header(home: bool = False) -> str:
+    """The header for one page. The tagline is on the home page only."""
+    text = parts()["header"]
+    if not home:
+        text = text.replace(parts()["tagline"], "", 1)
+    link = GUIDE_LINK.replace(f'href="{OLD_GUIDE}"', f'href="{guide_href()}"', 1)
+    if one_search_on():
+        link += SEARCH_BUTTON
+    return text.replace(GUIDE_LINK, link, 1)
+
+
+def with_home_header(page: str) -> str:
+    """The home page (web/index.html as text) with its header drawn for today's switches. With every
+    switch off it is the file's own header, so the page is byte for byte the file."""
+    return page.replace(parts()["header"], header(home=True), 1)
+
+
+def _hidden(hide: bool) -> str:
+    return " hidden" if hide else ""
+
+
+def footer(fingerprint: str = "", paper_url: str = "", trials_line: str = "", release: str = "") -> str:
+    """The footer: the contact line, the note (with Paper when there is a paper), the build line, and the
+    trials and release lines when the page has them. trials_line is HTML made by the caller."""
+    found = parts()
+    esc = html.escape
+    paper = (f' · <a id="paper-link" href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">Paper</a>'
+             if paper_url else "")
+    build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
+    release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
+    return (f'<footer class="site-footer"><div class="wrap">\n  {found["footer_row"]}\n'
+            f'  <div class="footer-note">{found["footer_note"]}{paper}</div>\n'
+            f'  <div class="build-line" id="build-line">{build}</div>\n'
+            f'  <div class="trials-checked-line" id="trials-checked-line"{_hidden(not trials_line)}>{trials_line}</div>\n'
+            f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
+            f"</div></footer>")

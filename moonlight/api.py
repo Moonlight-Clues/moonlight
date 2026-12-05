@@ -164,6 +164,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
+from moonlight import site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -409,7 +410,7 @@ async def _check_hand_lists(_app: FastAPI):
     # An entry with no name in names.json, or no link, stops the app here:
     # the page never shows an ID or an empty link.
     global _corrections_page
-    _corrections_page = corrections_page.page_html()
+    _corrections_page = corrections_page.page_html(**_index_extras())  # HP-1: the one footer's build and Paper
     # Ticket T3. The trials file, opened once. Missing or unreadable: the
     # page is served without trial details, as before, and the log says so.
     global _trials, _search
@@ -1360,6 +1361,7 @@ def page(request: Request, disease: str = ""):
         if moved is not None:
             return moved
     text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
+    text = site_chrome.with_home_header(text)  # ticket HP-1: every switch off, the page is byte for byte the file
     if _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     answer = HTMLResponse(_with_canonical(text, _origin(request), disease))
@@ -1478,7 +1480,7 @@ def to_the_index() -> RedirectResponse:
 def diseases():
     if _index is None:
         return _no_index_page()
-    return _disease_answer(disease_index.landing(_index, **_index_extras()))
+    return _disease_answer(disease_index.landing(_index, other=_medicine_pages_on(), **_index_extras()))
 
 
 @app.get("/diseases/search", response_class=HTMLResponse)
@@ -1523,8 +1525,8 @@ def _medicines_or_404() -> medicine_page.Medicines:
 
 # Ticket UI1 (UNSIGNED: Kashish signs the words for the record). Under "Browse diseases, A to Z" on the
 # landing page, in the same style; only with MEDICINE_PAGES_ENABLED on. web/index.html itself never changes.
-BROWSE_DISEASES_LINE = '<p class="browse-line"><a href="/diseases">Browse diseases, A to Z</a></p>'
-BROWSE_MEDICINES_LINE = '<p class="browse-line"><a href="/medicines">Browse medicines, A to Z</a></p>'
+BROWSE_DISEASES_LINE = f'<p class="browse-line"><a href="/diseases">{disease_index.BROWSE_DISEASES}</a></p>'
+BROWSE_MEDICINES_LINE = f'<p class="browse-line"><a href="/medicines">{disease_index.BROWSE_MEDICINES}</a></p>'
 
 
 def _with_medicine_link(text: str) -> str:
@@ -1575,7 +1577,8 @@ def medicines_index():
     _medicines_or_404()
     if _medicine_index is None:
         return _no_medicine_page()
-    return _disease_answer(disease_index.landing(_medicine_index, kind=medicine_page.INDEX_KIND, **_index_extras()))
+    return _disease_answer(disease_index.landing(_medicine_index, kind=medicine_page.INDEX_KIND, other=True,
+                                                 **_index_extras()))
 
 
 @app.get("/medicines/search", response_class=HTMLResponse)
@@ -1607,11 +1610,11 @@ def medicines_letter(letter: str):
 # is 1, true, on or yes. Off: /search and /search/did-you-mean answer the plain 404 of an address
 # the site never had, and nothing else changes. On: /search?q= is drawn here from Moonlight's own
 # files (one_search.py). No Open Targets call. Never indexed, in no sitemap.
-ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
+ONE_SEARCH_SETTING = site_chrome.ONE_SEARCH_SETTING  # "ONE_SEARCH_ENABLED"
 
 
 def _one_search_on() -> bool:
-    return os.environ.get(ONE_SEARCH_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+    return site_chrome.one_search_on()  # ticket HP-1: the header's search button reads the same switch
 
 
 def _one_search_or_404() -> Optional[one_search.Names]:
@@ -1729,7 +1732,7 @@ def corrections() -> str:
     first. Built from the lists at start-up; no network at request time. If
     the app was started without its start-up step (some tests), it is built
     here from the same files, still with no network."""
-    return _corrections_page if _corrections_page is not None else corrections_page.page_html()
+    return _corrections_page if _corrections_page is not None else corrections_page.page_html(**_index_extras())
 
 
 @app.get("/api/version")

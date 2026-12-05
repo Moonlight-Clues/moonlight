@@ -42,7 +42,8 @@ Where things really live today (the six steps above are the idea; this is the co
   server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set),
   one_search.py (/search, one search for diseases and medicines, drawn on the server; off unless ONE_SEARCH_ENABLED is set),
   ot_copy.py and ot_fetch.py (Moonlight's own Open
-  Targets copy and fetching it), protein.py (UniProt's sentence), reports.py
+  Targets copy and fetching it), protein.py (UniProt's sentence), site_chrome.py
+  (every page's one header and footer, ticket HP-1), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), version.py (which build is live).
 - Molecule drawings (ticket DR1, not shown on any page yet): drawings.py draws

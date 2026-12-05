@@ -343,7 +343,8 @@ INDEX_KIND = disease_index.Kind(
     count_digits_one=IX_COUNT_DIGITS_ONE, landing_title=M14, landing_description=IX_LANDING_DESCRIPTION,
     letter_title=IX_LETTER_H1, letter_title_digits=IX_LETTER_H1.format(letter="0–9"), letter_description=None,
     search_label=IX_SEARCH_LABEL, search_h1=IX_SEARCH_H1, search_found=IX_SEARCH_FOUND,
-    search_none=IX_SEARCH_NONE, search_back=IX_SEARCH_BACK, search_title=IX_SEARCH_TITLE)
+    search_none=IX_SEARCH_NONE, search_back=IX_SEARCH_BACK, search_title=IX_SEARCH_TITLE,
+    other_href="/diseases", other_words=disease_index.BROWSE_DISEASES)  # HP-2
 
 
 def index_of(medicines: Medicines) -> Optional[disease_index.Index]:

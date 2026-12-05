@@ -85,6 +85,11 @@ S_ALSO = "also called {name}"
 S_NONE = "No disease found"
 S_BACK = "Back to " + X1
 S_TITLE = "Search diseases"
+# Ticket HP-2. The landing pages link to each other and to the guide, in words the site already shows:
+# the home page's browse lines (web/index.html; UI1's, api.py) and its guide line.
+BROWSE_DISEASES = "Browse diseases, A to Z"
+BROWSE_MEDICINES = "Browse medicines, A to Z"
+GUIDE_LEAD, GUIDE_WORDS = "New here?", "How to use Moonlight."
 
 SEARCH_GLYPH = ('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/>'
@@ -103,7 +108,7 @@ IX_CSS = """
 .ix-grid b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:650;line-height:1.15}
 .ix-grid small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ix-grid a[aria-current]{background:#287D7C;border-color:#287D7C;color:#fff}.ix-grid a[aria-current] small{color:#fff}
-.ix-search{margin:18px 0 0}.ix-search a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.ix-search{margin:18px 0 0;font-size:14px}.ix-search a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
 .ix-jump{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .ix-jump a{display:flex;align-items:center;justify-content:center;gap:5px;min-width:56px;min-height:44px;padding:0 10px;background:var(--paper);border:1px solid #C7D7D9;border-radius:999px;text-decoration:none;color:var(--teal-text);font-weight:650;font-size:14px}
 .ix-jump small{font-weight:400;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -168,6 +173,8 @@ class Kind:
     search_none: str = S_NONE
     search_back: str = S_BACK
     search_title: str = S_TITLE
+    other_href: str = "/medicines"          # HP-2: the other list's landing page
+    other_words: str = BROWSE_MEDICINES
 
 
 DISEASES = Kind()
@@ -414,8 +421,17 @@ def landing_title_and_description(index: Index, kind: Kind = DISEASES) -> Tuple[
     return f"{kind.landing_title} | {BRAND}", description
 
 
-def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind = DISEASES) -> str:
-    """/diseases: the letter grid (DW3 section 3 A)."""
+def _other_links(other: bool, kind: Kind) -> str:
+    """HP-2: the other list (only when its pages exist) and the guide, at the landing's foot."""
+    from moonlight import site_chrome  # here, as disease_page does
+    out = f'<p class="ix-search"><a href="{kind.other_href}">{esc(kind.other_words)}</a></p>' if other else ""
+    return out + (f'<p class="ix-search">{GUIDE_LEAD} <a href="{esc(site_chrome.guide_href())}">{GUIDE_WORDS}</a></p>')
+
+
+def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind = DISEASES,
+            other: bool = False) -> str:
+    """/diseases: the letter grid (DW3 section 3 A). other: link to the other list (HP-2); api.py says
+    whether its pages exist (/medicines only with MEDICINE_PAGES_ENABLED on)."""
     definition = f'<p class="ix-def">{esc(kind.definition)}</p>' if kind.definition else ""
     more = f" {kind.scope_more}" if kind.scope_more else ""
     main = (f'<section class="results"><div id="found">'
@@ -425,6 +441,7 @@ def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind
             f'<p class="ix-scope">{kind.scope.format(n=num(len(index)))}{more}</p>'
             f'<p class="ix-label" id="pick">{kind.pick}</p><div id="list" tabindex="-1">{grid(index, kind=kind)}</div>'
             f'<p class="ix-search"><a href="{kind.search_link_href}">{kind.search_link}</a></p>'
+            f'{_other_links(other, kind)}'
             f'</div></section>')
     title, description = landing_title_and_description(index, kind)
     return _page(title, description, f"{SITE}{kind.base}", "index", main, fingerprint, paper_url, index.release)

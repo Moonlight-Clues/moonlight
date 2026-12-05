@@ -38,6 +38,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .site-header{background:var(--navy);color:#F5F0E8;padding:20px 0}
 .brandline{display:flex;align-items:center;gap:10px}
 .wordmark{font-size:clamp(27px,5.5vw,35px);line-height:1.12;font-weight:700;color:#F5F0E8}
+/* Ticket HP-1: the shared header. Drawn on every page by moonlight/site_chrome.py: the wordmark links home, then "Guide", the search button (ONE_SEARCH_ENABLED) and the sun/moon button. Every target 44 px. */a.wordmark{color:#F5F0E8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.site-nav{margin-left:auto;display:flex;align-items:center;gap:6px}.site-nav+.theme-btn{margin-left:0}.nav-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:9px;color:#F5F0E8;font-size:15px;font-weight:650;text-decoration:none}.nav-link:hover{text-decoration:underline;text-underline-offset:3px}.search-btn{display:inline-flex;width:44px;height:44px;flex:none;align-items:center;justify-content:center;color:#F5F0E8;border:1px solid rgba(245,240,232,.45);border-radius:50%}.nav-link:focus-visible,.search-btn:focus-visible{outline:3px solid #E9B45B;outline-offset:2px}@media print{.site-nav{display:none!important}} /* HP-1 end */
 .brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}
 .tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
 /* Ticket DS1: the safety line sits in a landmark (<aside>). The aside sticks (its child alone could not, inside it). */
@@ -475,7 +476,7 @@ body.registering>:not(.register){display:none!important}
 <body>
 
 <header class="site-header"><div class="wrap">
-  <div class="brandline"><span class="wordmark">Moonlight</span><span class="brand-dot" aria-hidden="true"></span></div>
+  <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span><nav class="site-nav" aria-label="Site"><a class="nav-link" href="/?guide=1">Guide</a></nav></div>
   <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
 </div></header>
 

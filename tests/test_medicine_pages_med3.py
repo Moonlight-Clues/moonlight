@@ -539,7 +539,10 @@ def test_the_index_is_the_disease_index_with_medicines(site, built):
             f"Each has a page.") in words
     assert "Or search every medicine by name" in words and "Pick a letter" in words
     inside = text_of(strip_inert(re.search(r"(?s)<main\b.*?</main>", page).group(0)))
-    assert "disease" not in inside.replace("at least one disease in the database", "").lower()
+    # HP-2 (MAIN 8): the landing links to the disease list, in the home page's words.
+    assert "Browse diseases, A to Z" in inside
+    assert "disease" not in inside.replace("at least one disease in the database", "").replace(
+        "Browse diseases, A to Z", "").lower()
     s = site.get("/medicines/s").text
     assert '<li><a href="/medicine/sildenafil">Sildenafil</a></li>' in s
     assert "Medicines: S" in text_of(s)

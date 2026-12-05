@@ -14,6 +14,10 @@ DS1 (MAIN 8, 5 Dec) re-recorded all 72 addresses after merging main 81aefbd (DR3
 main only by DS1's style lines and the safety line's <aside> landmark, and its visible words are the
 same (docs/ds1/README.md, tests/ds1/page_diffs.py).
 
+HP-1 (MAIN 8, 5 Dec) re-recorded all 72 addresses on main b6f1109 (CX1): each differs from main only by the
+shared header (Guide link, no tagline), its CSS lines and nothing else; the words outside the header and
+footer are the same (tests/hp1/dump_pages.py, tests/hp1/page_diffs.py).
+
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
 to one value on both sides (it changes with every commit).

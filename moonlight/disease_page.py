@@ -45,6 +45,7 @@ import sqlite3
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
+from moonlight import site_chrome
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -117,7 +118,7 @@ TABS_LABEL = "Kinds of medicine for this disease"
 PROBLEM = "Moonlight could not get the data."
 PROBLEM_TEXT = "Please try again in a moment. Nothing is wrong with what you typed."
 DID_YOU_MEAN = "Did you mean:"
-RELEASE_LINE = "Data: Open Targets release {release}"  # W35
+RELEASE_LINE = site_chrome.RELEASE_LINE  # W35, ticket HP-1: the footer is drawn in site_chrome.py
 TRIALS_CHECKED = "Trial details checked {date}."
 RECRUITING_CAUTION = "Not every trial is listed. This is not advice to join one."
 MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September",
@@ -186,10 +187,7 @@ def live_parts() -> Dict[str, str]:
         "style": _one(r"<style>(.*?)</style>", page),
         "night": _one(r"(<!-- night:start -->.*?<!-- night:end -->)", page),  # NV1
         "font": _one(r'(<link rel="preload" href="/fonts/[^"]+"[^>]*>)', page),
-        "header": _one(r'(<header class="site-header">.*?</header>)', page),
         "safety": _one(r'(<aside class="safety-band"><div class="safety" data-slot="safety-line".*?</span></div></div></aside>)', page),
-        "footer_row": _one(r'(<div class="footer-row">.*?</div>)', page),
-        "footer_note": _one(r'<div class="footer-note">(.*?)</div>', page),
         "clue_panel": _one(r'<section class="panel" data-slot="new-clues" id="panel-clues"[^>]*>(.*?)</section>', page),
         "loading": _one(r'<div id="loading"[^>]*>(.*?)\n    </div>', page),
         "register": _one(r'(<section id="register".*?</section>)', page),
@@ -200,8 +198,6 @@ def live_parts() -> Dict[str, str]:
     }
     for kind in ("up", "down", "mixed", "unknown"):
         parts["direction-" + kind] = _one(rf'<template id="direction-{kind}">(.*?)</template>', page)
-    parts["header"] = parts["header"].replace('<span class="wordmark">Moonlight</span>',
-                                              '<a class="wordmark" href="/">Moonlight</a>', 1)
     return parts
 
 
@@ -209,7 +205,6 @@ def live_parts() -> Dict[str, str]:
 # is the live page's own CSS.
 NEW_CSS = """
 /* ---- Ticket P6: the server-drawn disease page (D-1). Only the new parts. ---- */
-a.wordmark{color:#F5F0E8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 body[data-page="disease"] .main{padding-top:0}
 body[data-page="disease"] .results{margin-top:0}
 #found{position:relative}
@@ -1051,22 +1046,13 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
 
 
 def _footer(fingerprint: str, paper_url: str, trials_line: str, release: str) -> str:
-    parts = live_parts()
-    paper = (f' · <a id="paper-link" href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">Paper</a>'
-             if paper_url else "")
-    build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
-    release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
-    return (f'<footer class="site-footer"><div class="wrap">\n  {parts["footer_row"]}\n'
-            f'  <div class="footer-note">{parts["footer_note"]}{paper}</div>\n'
-            f'  <div class="build-line" id="build-line">{build}</div>\n'
-            f'  <div class="trials-checked-line" id="trials-checked-line"{_hidden(not trials_line)}>{trials_line}</div>\n'
-            f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
-            f"</div></footer>")
+    """Ticket HP-1: the one footer, drawn in site_chrome.py."""
+    return site_chrome.footer(fingerprint, paper_url, trials_line, release)
 
 
 def _shell(head: str, main: str, footer: str, body_attrs: str = "", tail: str = "") -> str:
     parts = live_parts()
-    return (f"{head}\n<body{body_attrs}>\n\n{parts['header']}\n\n{parts['safety']}\n\n"
+    return (f"{head}\n<body{body_attrs}>\n\n{site_chrome.header()}\n\n{parts['safety']}\n\n"
             f'<main class="wrap main">\n{main}\n</main>\n\n{footer}\n{tail}</body>\n</html>\n')
 
 
