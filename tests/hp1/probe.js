@@ -55,6 +55,12 @@ const measure = () => {
         const page = await context.newPage();
         await page.goto(SITE + "/", { waitUntil: "load" });
         out[name][width][mode] = await page.evaluate(measure);
+        // MAIN 8: a crowded header (a wider fallback font, a longer wordmark) must squeeze the words, never
+        // the sun/moon button: the same page with the header's words spaced out, measured again.
+        await page.addStyleTag({ content: ".site-header .wordmark,.site-header .nav-link{letter-spacing:.35em}" });
+        out[name][width][mode].crowdedTheme = await page.evaluate(() => {
+          const r = document.querySelector(".site-header .theme-btn").getBoundingClientRect();
+          return { width: Math.round(r.width), height: Math.round(r.height) }; });
         await context.close();
       }
     }

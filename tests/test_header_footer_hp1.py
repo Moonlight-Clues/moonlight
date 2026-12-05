@@ -27,7 +27,7 @@ import sys
 import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import (api, corrections_page, disease_index, disease_page, fetch, medicine_page, one_search,
+from moonlight import (api, corrections_page, disease_index, disease_page, fetch, home_page, medicine_page, one_search,
                        ot_copy, site_chrome, trials, version)
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -93,7 +93,7 @@ def with_disease_pages(built, monkeypatch):
 @pytest.fixture
 def switches(monkeypatch):
     def set_to(*on):
-        for name in SWITCHES:
+        for name in SWITCHES + (home_page.SETTING,):
             if name in on:
                 monkeypatch.setenv(name, "1")
             else:
@@ -265,7 +265,7 @@ def _node():
 def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, monkeypatch, with_disease_pages,
                                                                    tmp_path):
     node = _node()
-    switches(*SWITCHES)
+    switches(*SWITCHES, home_page.SETTING)  # MAIN 8: HP-4's home on too, with the shared header
     files = {}
     pages = every_page(monkeypatch)
     assert "disease" in pages
@@ -288,6 +288,8 @@ def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, mo
                 for target, box in m["targets"].items():
                     assert box and box["shown"], (where, target)
                     assert box["height"] >= 44 and box["width"] >= 44, (where, target, box)
+                crowded = m["crowdedTheme"]  # MAIN 8: the theme button keeps its 44 x 44 when the row is full
+                assert crowded["width"] >= 44 and crowded["height"] >= 44, (where, "crowded theme", crowded)
                 # The words of the page start where the header, the safety line and the footer start.
                 lefts = {m["header"]["left"], m["safety"]["left"], m["footer"]["left"], m["textLeft"]}
                 assert len(lefts) == 1, (where, m["header"], m["safety"], m["footer"], m["textLeft"])
