@@ -5,7 +5,7 @@ words below are unsigned until Kashish signs them.
 
 One file per medicine, moonlight/drawings/<ChEMBL id>.svg, made at build time
 by scripts/build_drawings.py (RDKit lays the atoms out; RDKit is a build tool
-only). This module needs the standard library only. It does four things:
+only). This module needs the standard library only. It does five things:
 
 1. render(drawing): the one way a drawing becomes SVG. Our own style, from
    DW1.1: one line weight, round joins, no background, no fixed size, and the
@@ -23,6 +23,12 @@ only). This module needs the standard library only. It does four things:
    fade in, then the key. CSS does the moving (stroke-dasharray); the server
    writes the timing on the <dialog>, and JS only splits the copied drawing into
    one path per piece of line and starts or stops it. The small drawing never moves.
+5. mark_spots(drawing) (ticket DR4): in the large view a reader taps an atom's
+   letter or dot, or its row in the key, and every atom of that element is
+   ringed, with one line under the drawing: the element's name and one fact
+   (element_facts.json, unsigned). The server writes where each ring goes on
+   the <dialog>; the JS turns the key's rows into buttons and adds the line, so
+   with scripts off the large view is exactly as before.
 
 The record, inside data-mol: atoms, then "|", then bonds, each list joined by ";".
     atom   "N 61.2 40.5 h1 q1 i15"  letter, x, y, then only when not zero:
@@ -44,6 +50,7 @@ import re
 HERE = pathlib.Path(__file__).resolve().parent
 DIR = HERE / "drawings"
 WORDS_FILE = HERE / "drawing_words.json"
+FACTS_FILE = HERE / "element_facts.json"
 
 BOND = 24.0            # one bond, in drawing units
 FONT = 14.0            # letter size
@@ -420,6 +427,57 @@ def title_for(name: str) -> str:
     return WORDS["title"]["text"].format(name=name)
 
 
+# ---- tap an atom (DR4) ------------------------------------------------------------------
+
+def _load_facts() -> dict:
+    if not FACTS_FILE.is_file():
+        return {}
+    return {f["element"]: f for f in json.loads(FACTS_FILE.read_text(encoding="utf-8"))["facts"]}
+
+
+FACTS = _load_facts()
+RING = DOT + 2.4         # a ring around a dotted atom, just outside its dot
+RING_SMALL = 0.3 * BOND  # around a corner or a written H: well short of the next corner
+
+
+def element_name(element: str) -> str:
+    """DR1's word for the element; carbon, which DR1 never names, from element_facts.json."""
+    word = WORDS.get("element-" + element)
+    return word["text"] if word else FACTS[element]["name"]
+
+
+def mark_spots(drawing: Drawing) -> "collections.OrderedDict":
+    """Where the rings go, by element, in the key's order with carbon last.
+
+    {element: [(x, y, r, tapped)]}. Every atom of the element, at its own place;
+    the H written beside an atom (OH, NH) at that H's letters. tapped is False only
+    for a bare corner: carbon is reached from the key.
+    """
+    g = geometry(drawing)
+    degree = _degrees(drawing)
+    found = collections.defaultdict(list)
+    for i, a in enumerate(drawing.atoms):
+        lettered = is_lettered(a, degree[i])
+        found[letter(a)].append((a.x, a.y, RING if has_dot(a) else RING_SMALL, lettered))
+        if a.h and lettered:
+            x0, y0, x1, y1 = g.labels[i].rects[1]
+            found["H"].append(((x0 + x1) / 2, (y0 + y1) / 2, RING_SMALL, True))
+    order = [e for e in key_elements(drawing) if e in found] + sorted(set(found) - set(key_elements(drawing)) - {"C"})
+    if "C" in found:
+        order.append("C")
+    return collections.OrderedDict((e, found[e]) for e in order)
+
+
+def _marks_attr(spots) -> str:
+    return ";".join(e + ":" + ",".join(f"{_n(x)} {_n(y)} {_n(r)}" + (" t" if tapped else "") for x, y, r, tapped in where)
+                    for e, where in spots.items())
+
+
+def _facts_attr(spots) -> str:
+    facts = {e: [element_name(e).capitalize(), FACTS[e]["fact"]] for e in spots if e in FACTS}
+    return json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
+
+
 # ---- drawing itself in (DR3) ------------------------------------------------------------
 
 DRAW_MIN, DRAW_MAX = 1500, 2500     # ms, the whole drawing-in, smallest to largest molecule
@@ -523,11 +581,13 @@ def drawing_html(chembl_id: str, name: str) -> str:
     plan = draw_plan(drawing)
     steps = " ".join(map(str, plan["lines"])) + "|" + " ".join(map(str, plan["wedges"]))
     timing = ";".join(f"--mol-{k}:{plan[k]}ms" for k in ("gap", "stroke", "letters", "key", "fade"))
+    spots = mark_spots(drawing)
     return (f'<figure class="mol" data-phone="{phone_px(drawing)}"><div class="mol-pic">' + svg
             + f'<button type="button" class="mol-open" aria-label="{html.escape(WORDS["open"]["text"])}" hidden>{_MAGNIFIER}</button></div>'
             + f'<figcaption class="mol-credit">{html.escape(WORDS["credit"]["text"])}</figcaption>'
             + f'<dialog class="mol-large" aria-label="{html.escape(title_for(name))}" data-draw-total="{plan["total"]}" '
-            + f'data-draw-steps="{steps}" style="{timing}"><div class="mol-stage"></div>'
+            + f'data-draw-steps="{steps}" style="{timing}" data-marks="{html.escape(_marks_attr(spots))}" '
+            + f'data-facts="{html.escape(_facts_attr(spots))}"><div class="mol-stage"></div>'
             + (f'<p class="mol-key">{key}</p>' if key else "")
             + (f'<p class="mol-corner">{html.escape(WORDS["corner"]["text"])}</p>' if corners else "")
             + f'<button type="button" class="mol-close">{html.escape(WORDS["close"]["text"])}</button>'
@@ -607,6 +667,17 @@ CSS = (
     ".mol-anim .mol-key,.mol-anim .mol-corner{animation:mol-show var(--mol-fade) ease-out var(--mol-key) both}}"
     "@keyframes mol-trace{from{stroke-dashoffset:calc(var(--l) + 3px)}to{stroke-dashoffset:0}}"
     "@keyframes mol-show{from{opacity:0}to{opacity:1}}"
+    # DR4. Only the script adds these (the line, the key's buttons, the rings), so with scripts off
+    # nothing here applies. The line keeps room for two lines from the start: no jump when it fills.
+    ".mol-fact{min-height:2.8em;margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--navy)}"
+    ".mol-fact b{font-weight:650}"
+    ".mol-key.mol-tap{display:flex;flex-wrap:wrap;gap:6px;line-height:1.2}"
+    # Not flex inside the button: that would drop the space between the letter and its name.
+    ".mol-tap .mol-k{display:inline-block;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 12px;line-height:42px;"
+    "border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--navy);font:inherit;cursor:pointer;white-space:nowrap}"
+    ".mol-tap .mol-k[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}"
+    ".mol-tap .mol-k:focus-visible{outline:3px solid var(--teal);outline-offset:2px}"
+    ".mol-marks circle{fill:none;stroke:var(--navy);stroke-width:2.5px;pointer-events:none}"
 )
 
 JS = (
@@ -621,7 +692,8 @@ JS = (
     "for(var i=0;i<figs.length;i++)(function(fig){"
     'var open=fig.querySelector(".mol-open"),box=fig.querySelector("dialog.mol-large"),pic=fig.querySelector(".mol-pic svg.mol-svg");'
     "if(!open||!box||!pic||!box.showModal)return;"
-    'var stage=box.querySelector(".mol-stage"),again=box.querySelector(".mol-again"),played=false,timer=0,svg;'
+    'var stage=box.querySelector(".mol-stage"),again=box.querySelector(".mol-again"),played=false,timer=0,svg,'
+    'clear=function(){};'
     'var steps=(box.getAttribute("data-draw-steps")||"|").split("|").map(function(t){return t?t.split(" "):[]});'
     "open.hidden=false;"
     # DR3: the copy in the large view gets one path per piece of line (and per wedge), each with its bond's step.
@@ -639,12 +711,48 @@ JS = (
     'for(var j=0;j<lines.length;j++)lines[j].style.setProperty("--l",(lines[j].len*k+4).toFixed(1)+"px");'
     'finish();void box.offsetWidth;box.classList.add("mol-anim");'
     'timer=setTimeout(finish,(+box.getAttribute("data-draw-total")||0)+100)}'
-    'open.addEventListener("click",function(){if(!stage.firstChild){svg=stage.appendChild(pic.cloneNode(true));offDot(svg);split()}'
+    # DR4: tap an atom. The rings' places and the facts come on the <dialog>; the key's rows become buttons
+    # (carbon's row added, for the corners) and the line goes under the drawing, all before the view first shows.
+    "function tap(){var marks={},order=[],facts={},chosen=null,buttons={},NS=svg.namespaceURI;"
+    'try{facts=JSON.parse(box.getAttribute("data-facts")||"{}")}catch(e){}'
+    '(box.getAttribute("data-marks")||"").split(";").forEach(function(part){var i=part.indexOf(":"),e=part.slice(0,i);'
+    "if(i<1||!facts[e])return;order.push(e);"
+    'marks[e]=part.slice(i+1).split(",").map(function(t){var b=t.split(" ");return{x:+b[0],y:+b[1],r:+b[2],t:b[3]==="t"}})});'
+    "if(!order.length)return;"
+    'var layer=svg.appendChild(document.createElementNS(NS,"g")),line=document.createElement("p"),'
+    'key=box.querySelector(".mol-key");layer.setAttribute("class","mol-marks");'
+    'line.className="mol-fact";line.setAttribute("aria-live","polite");stage.parentNode.insertBefore(line,stage.nextSibling);'
+    'if(!key){key=document.createElement("p");key.className="mol-key";line.parentNode.insertBefore(key,line.nextSibling)}'
+    "var rows={},old=key.querySelectorAll(\".mol-k\");"
+    "for(var j=0;j<old.length;j++){var b=old[j].querySelector(\"b\");if(b)rows[b.textContent]=old[j]}"
+    'key.textContent="";key.classList.add("mol-tap");'
+    'order.forEach(function(e){var b=document.createElement("button"),from=rows[e];b.type="button";b.className="mol-k";'
+    'b.setAttribute("data-el",e);b.setAttribute("aria-pressed","false");'
+    "if(from)while(from.firstChild)b.appendChild(from.firstChild);"
+    'else{var l=b.appendChild(document.createElement("b"));l.textContent=e;b.appendChild(document.createTextNode(" "+facts[e][0].toLowerCase()))}'
+    'b.addEventListener("click",function(){pick(e)});buttons[e]=key.appendChild(b)});'
+    'box.querySelector(".mol-close").autofocus=true;'
+    "clear=function(){chosen=null;while(layer.firstChild)layer.removeChild(layer.firstChild);"
+    'for(var e in buttons)buttons[e].setAttribute("aria-pressed","false");line.textContent=""};'
+    # While the drawing-in runs a tap only finishes it.
+    'function pick(e){if(box.classList.contains("mol-anim")){finish();return}'
+    "var same=e===chosen;clear();if(same)return;chosen=e;"
+    'marks[e].forEach(function(m){var c=layer.appendChild(document.createElementNS(NS,"circle"));'
+    'c.setAttribute("cx",m.x);c.setAttribute("cy",m.y);c.setAttribute("r",m.r);c.setAttribute("vector-effect","non-scaling-stroke")});'
+    'buttons[e].setAttribute("aria-pressed","true");'
+    'line.appendChild(document.createElement("b")).textContent=facts[e][0];line.appendChild(document.createTextNode(": "+facts[e][1]))}'
+    # A tap on the drawing picks the nearest letter or dot within 22 px (a 44 px tap area); corners are never tapped.
+    'svg.addEventListener("click",function(ev){if(box.classList.contains("mol-anim")){finish();return}'
+    "var m=svg.getScreenCTM();if(!m)return;var p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;p=p.matrixTransform(m.inverse());"
+    "var best=null,room=22/m.a;"
+    "order.forEach(function(e){marks[e].forEach(function(s){var d=Math.hypot(s.x-p.x,s.y-p.y);if(s.t&&d<=room){room=d;best=e}})});"
+    "if(best)pick(best)})}"
+    'open.addEventListener("click",function(){if(!stage.firstChild){svg=stage.appendChild(pic.cloneNode(true));offDot(svg);split();tap()}'
     "box.showModal();if(!played){played=true;if(!calm()){again.hidden=false;play()}}});"
-    'again.addEventListener("click",function(){if(!calm())play()});'
+    'again.addEventListener("click",function(){clear();if(!calm())play()});'
     'box.querySelector(".mol-close").addEventListener("click",function(){box.close()});'
     'box.addEventListener("click",function(e){if(e.target===box)box.close()});'
-    'box.addEventListener("close",function(){finish();open.focus()});'
+    'box.addEventListener("close",function(){finish();clear();open.focus()});'
     "})(figs[i])})();"
 )
 

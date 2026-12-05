@@ -1,0 +1,205 @@
+{
+ "ticket": "DR4",
+ "note": "One fact for each element a molecule drawing shows, for the large view's tap-an-atom line. The set is DR1's element names in drawing_words.json, and carbon, which the key reaches for the corners; carbon's name is here because drawing_words.json has none. Drafted by Claude for Kashish to edit. All unsigned: they go live only with MED3's switch, after Kashish signs.",
+ "facts": [
+  {
+   "element": "O",
+   "fact": "About one fifth of the air is oxygen.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/8/oxygen"
+   },
+   "signed": false
+  },
+  {
+   "element": "N",
+   "fact": "Nitrogen makes up most of the air.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/7/nitrogen"
+   },
+   "signed": false
+  },
+  {
+   "element": "S",
+   "fact": "Sulfur is most often found as yellow crystals or powder.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/16/sulfur"
+   },
+   "signed": false
+  },
+  {
+   "element": "F",
+   "fact": "Fluorine is the most reactive of all the elements.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/9/fluorine"
+   },
+   "signed": false
+  },
+  {
+   "element": "Cl",
+   "fact": "Chlorine's name comes from the Greek word for greenish yellow.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/17/chlorine"
+   },
+   "signed": false
+  },
+  {
+   "element": "Br",
+   "fact": "Bromine is a deep red liquid at room temperature.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/35/bromine"
+   },
+   "signed": false
+  },
+  {
+   "element": "I",
+   "fact": "When warmed, black iodine crystals turn into a purple gas.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/53/iodine"
+   },
+   "signed": false
+  },
+  {
+   "element": "P",
+   "fact": "One form of phosphorus glows in the dark.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/15/phosphorus"
+   },
+   "signed": false
+  },
+  {
+   "element": "Ag",
+   "fact": "Silver reflects light better than anything else known.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/47/silver"
+   },
+   "signed": false
+  },
+  {
+   "element": "Al",
+   "fact": "Aluminium is the most common metal in the Earth's crust.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/13/aluminium"
+   },
+   "signed": false
+  },
+  {
+   "element": "As",
+   "fact": "When heated, arsenic turns straight from a solid into a gas.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/33/arsenic"
+   },
+   "signed": false
+  },
+  {
+   "element": "B",
+   "fact": "Boron helps make glass that is tough and stands up to heat.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/5/boron"
+   },
+   "signed": false
+  },
+  {
+   "element": "Ca",
+   "fact": "Calcium is found in chalk and limestone.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/20/calcium"
+   },
+   "signed": false
+  },
+  {
+   "element": "D",
+   "fact": "Heavy hydrogen weighs about twice as much as ordinary hydrogen.",
+   "source": {
+    "name": "NIST",
+    "url": "https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ele=H"
+   },
+   "signed": false
+  },
+  {
+   "element": "H",
+   "fact": "Hydrogen is the most common element in the whole universe.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/1/hydrogen"
+   },
+   "signed": false
+  },
+  {
+   "element": "K",
+   "fact": "Potassium is a soft metal that burns with a lavender flame.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/19/potassium"
+   },
+   "signed": false
+  },
+  {
+   "element": "Mg",
+   "fact": "Magnesium is a silvery-white metal that burns with a bright light.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/12/magnesium"
+   },
+   "signed": false
+  },
+  {
+   "element": "Na",
+   "fact": "In a flame, sodium glows bright orange, like some street lamps.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/11/sodium"
+   },
+   "signed": false
+  },
+  {
+   "element": "Se",
+   "fact": "Selenium's name comes from Selene, the Greek name for the Moon.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/34/selenium"
+   },
+   "signed": false
+  },
+  {
+   "element": "Si",
+   "fact": "Silicon is used to make the chips inside computers.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/14/silicon"
+   },
+   "signed": false
+  },
+  {
+   "element": "Zn",
+   "fact": "Zinc coats iron and steel to stop them rusting.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/30/zinc"
+   },
+   "signed": false
+  },
+  {
+   "element": "C",
+   "name": "carbon",
+   "fact": "Diamond and the graphite in pencils are both carbon.",
+   "source": {
+    "name": "RSC periodic table",
+    "url": "https://periodic-table.rsc.org/element/6/carbon"
+   },
+   "signed": false
+  }
+ ]
+}

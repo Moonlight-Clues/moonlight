@@ -124,6 +124,10 @@ BOXED_WARNING_LINE = "The US label carries a boxed warning, its strongest safety
 PROTEIN_MEDICINE = "Protein medicine"  # signed, 4 Dec sheet, Part 2
 WIDER_FIRST_LINE = "Not listed as approved for one exact disease."  # signed, 4 Dec sheet
 WIDER_TITLE = disease_page.WIDER_TITLE
+# Ticket EMP1. The disease page's own signed title for its no-regulator box (ticket 2.42, Kashish
+# chose option A on 24 Nov), used as it is. That box has no first line of its own: each card in it
+# carries its own grey line (NO_REGULATOR_LINE or Japan's), drawn by disease_card as on the disease page.
+NO_REGULATOR_TITLE = disease_page.NO_REGULATOR_TITLE
 WITHDRAWAL_LINE = "The database records a withdrawal for this medicine in some country or region."  # 23 Nov
 TRIALS_LIVE_LINE = disease_page.TRIALS_WORDS.split(". ", 1)[1]  # "A separate research category, ..."
 SHOW_ALL = "Show all {n}"
@@ -378,6 +382,25 @@ def split_approved(diseases: dict, wide_groups: Sequence[str]) -> Tuple[List[dic
             [e for e in entries if e["disease_id"] in wide])
 
 
+def no_regulator_rows(diseases: dict) -> List[dict]:
+    """Ticket EMP1. The diseases whose own page shows this medicine in its folded "no regulator
+    record" box, A to Z as the build stored them. Never counted on the Approved tab or its tile.
+    A disease with no address cannot be linked, so it is not drawn."""
+    return [e for e in diseases.get("no_regulator") or [] if e.get("disease_slug")]
+
+
+def shows_something(row: dict) -> bool:
+    """Ticket EMP1. False for a full page that would have nothing at all to show: no disease on
+    its Approved tab, in either of its folded boxes or on its In trials tab, and no New clue row.
+    Such a medicine gets no page (scripts/build_medicines.py), so no disease page links to it."""
+    if row.get("page") != FULL:
+        return bool(row.get("page"))
+    numbers = numbers_of(row)
+    return bool(numbers["approved"] or numbers["wide"] or numbers["trials"]
+                or no_regulator_rows(row["diseases"])
+                or any(c.get("disease_slug") for c in row.get("clues") or []))
+
+
 def _phase_rank(words) -> float:
     """"Phase 2/3" -> 3, "Early Phase 1" -> 0.5, no phase -> -1."""
     numbers = [int(n) for n in re.findall(r"\d", str(words or ""))]
@@ -475,6 +498,13 @@ def approved_panel(row: dict, shown: bool) -> str:
                      f'<span id="wider-count">({len(wide)})</span> <span data-part="tap">{TAP_OPEN}</span></summary>'
                      f'<p class="wider-first">{WIDER_FIRST_LINE}</p>'
                      f'<div class="cards" id="wider-cards">{"".join(disease_card(e) for e in wide)}</div></details>')
+    no_regulator = no_regulator_rows(row["diseases"])
+    if no_regulator:  # ticket EMP1: always folded, as on the disease page; not in the tab's count
+        parts.append(f'<details class="wider-box" id="no-regulator-box"><summary>{NO_REGULATOR_TITLE} '
+                     f'<span id="no-regulator-count">({len(no_regulator)})</span> '
+                     f'<span data-part="tap">{TAP_OPEN}</span></summary>'
+                     f'<div class="cards" id="no-regulator-cards">'
+                     f'{"".join(disease_card(e) for e in no_regulator)}</div></details>')
     parts.append("</section>")
     return "".join(parts)
 
@@ -694,8 +724,8 @@ function onTab(ev){var name=this.getAttribute("data-tab")||this.getAttribute("da
 for(var i=0;i<tabs.length;i++)tabs[i].addEventListener("click",onTab);
 var tiles=document.querySelectorAll("[data-tab-link]");
 for(var j=0;j<tiles.length;j++)tiles[j].addEventListener("click",onTab);
-var box=byId("wider-box");
-if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen});
+["wider-box","no-regulator-box"].forEach(function(id){var box=byId(id);
+  if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen})});
 var print=byId("print-page");
 if(print){print.hidden=false;print.addEventListener("click",function(){window.print()})}
 function clueRow(row){

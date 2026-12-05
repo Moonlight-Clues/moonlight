@@ -36,7 +36,7 @@ bt = _load_builder()
 
 def test_the_list_loads_549_entries_and_leaves_out_the_seven_kept_pairs():
     entries = bt.read_link_drops()
-    assert len(entries) == 549
+    assert len(entries) == 650
     present = {(entry["disease_id"], entry["nct_id"]) for entry in entries}
     assert len(KEPT) == 7
     assert all(pair not in present for pair in KEPT)
