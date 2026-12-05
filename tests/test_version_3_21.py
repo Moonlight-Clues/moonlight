@@ -235,8 +235,9 @@ def test_the_footer_line_shows_the_build(seen):
 def test_the_footer_note_is_unchanged_and_does_not_wrap_at_390(seen):
     ok = seen["ok"]
     # ticket T4 (MAIN 5's named OK): "and ClinicalTrials.gov" added
+    # HP-1 (MAIN 8): the data words end in a "Sources" link to the guide.
     assert ok["noteText"] == ("Moonlight · Research exploration only · Not clinical findings"
-                              " · Data from Open Targets and ClinicalTrials.gov"
+                              " · Data from Open Targets, ClinicalTrials.gov and other public sources: Sources"
                               " · Corrections")  # ticket 2.66
     assert ok["noteBox"]["h"] == seen["failed"]["noteBox"]["h"]  # the new line does not change it
     assert ok["lineBox"]["top"] >= ok["noteBox"]["bottom"]

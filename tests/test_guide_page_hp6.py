@@ -20,7 +20,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
-from moonlight import api, disease_page, fetch, guide_page, medicine_page, ot_copy, trials, version  # noqa: E402
+from moonlight import api, disease_page, fetch, guide_page, medicine_page, ot_copy, site_chrome, trials, version  # noqa: E402
 
 from test_api import guide_of, plain  # noqa: E402
 
@@ -332,11 +332,19 @@ def _a_medicine(built, page):
     return next(r["slug"] for r in medicines._all("select slug, page from medicine") if r["page"] == page)
 
 
+def _with_old_guide_chrome(page):
+    """HP-1 (MAIN 8): with GUIDE_PAGE_ENABLED on, the one header's "Guide" goes to /guide and the one footer's
+    "Sources" to /guide#sources, on every page. Those two links are put back as they are with the switch off."""
+    page = page.replace(site_chrome.header(), site_chrome.header().replace('href="/guide"', 'href="/?guide=1"'), 1)
+    return page.replace('<a href="/guide#sources">Sources</a>', '<a href="/?guide=1">Sources</a>', 1)
+
+
 def test_disease_page_off_is_byte_for_byte_and_on_says_h21(site, monkeypatch):
     before = site.get("/disease/pulmonary-arterial-hypertension").text
     assert '<a href="/?guide=1">How to read a card</a>' in before
     monkeypatch.setenv(ON, "1")
     after = site.get("/disease/pulmonary-arterial-hypertension").text
+    after = _with_old_guide_chrome(after)  # HP-1 (MAIN 8)
     assert after == before.replace('<a href="/?guide=1">How to read a card</a>',
                                    f'<a href="/guide#disease-page">{H21}</a>')
 
@@ -346,7 +354,7 @@ def test_medicine_page_off_is_byte_for_byte_and_on_has_h21(site, built, monkeypa
     before = site.get(f"/medicine/{slug}").text
     assert "/guide" not in before
     monkeypatch.setenv(ON, "1")
-    after = site.get(f"/medicine/{slug}").text
+    after = _with_old_guide_chrome(site.get(f"/medicine/{slug}").text)  # HP-1 (MAIN 8)
     link = f'<p class="card-help" id="card-help"><a href="/guide#medicine-page">{H21}</a></p>'
     assert after.count(link) == 1
     assert after.replace(link, "") == before

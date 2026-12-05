@@ -170,8 +170,9 @@ def test_the_words_are_in_the_page_exactly():
     assert SUBHEAD in PAGE
     assert FINISHED_NOTE in PAGE
     assert "Trial details checked " in PAGE
-    assert ("Not clinical findings · Data from Open Targets and ClinicalTrials.gov"
-            ' · <a href="/corrections">Corrections</a></div>') in PAGE  # ticket 2.66
+    # HP-1 (MAIN 8): the data words end in a "Sources" link to the guide.
+    assert ("Not clinical findings · Data from Open Targets, ClinicalTrials.gov and other public sources: "
+            '<a href="/?guide=1">Sources</a> · <a href="/corrections">Corrections</a></div>') in PAGE  # ticket 2.66
 
 
 def test_the_new_code_writes_with_textcontent_only():
@@ -230,7 +231,10 @@ function read() {
     afterDesc: desc.nextElementSibling === n, beforeCards: !!(n.compareDocumentPosition(document.getElementById("studied-cards")) & Node.DOCUMENT_POSITION_FOLLOWING)}));
   const line = document.getElementById("trials-checked-line");
   const build = document.getElementById("build-line");
+  const footer = document.querySelector("footer.site-footer");
   out.checked = line ? {text: text(line), shown: shownEl(line), afterBuild: build.nextElementSibling === line,
+    inResults: document.getElementById("results").contains(line), inFooter: footer.contains(line),
+    aboveFooter: !!(line.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING),
     color: getComputedStyle(line).color, buildColor: getComputedStyle(build).color} : null;
   out.sideways = document.documentElement.scrollWidth > document.documentElement.clientWidth;
   out.tab = text(document.getElementById("tab-trials"));
@@ -449,7 +453,8 @@ def test_t4b_nothing_else_in_the_box_cards_changes(seen):
 def test_footer_line_gives_the_date_under_the_build_line(seen):
     line = seen["six"]["checked"]
     assert line["text"] == "Trial details checked 26 November 2026."
-    assert line["afterBuild"]
+    # HP-1 (MAIN 8): page content at the foot of the results, above the footer, so every footer is the same.
+    assert line["inResults"] and line["aboveFooter"] and not line["inFooter"] and not line["afterBuild"]
     assert line["color"] == line["buildColor"]  # grey, like the Build line
 
 

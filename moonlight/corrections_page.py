@@ -16,8 +16,8 @@ one sequence across corrections, approvals, limits, confirmed, withdrawals,
 pmda_summaries and salt_parents. See moonlight/correction_ids.py. Ticket 3.30:
 each card starts with "Correction C-014", and under it "From report E36" when
 the entry has a report number. An entry with no id (discontinued has none yet)
-has no such line; nothing is made up. The header is the home page's: the
-wordmark with its gold dot, then the tagline, and the wordmark links home.
+has no such line; nothing is made up. The header and footer are every page's
+(ticket HP-1, moonlight/site_chrome.py): the tagline is on the home page only.
 
 What each list's row says it shows (Kashish, 27 Nov, decision C):
     corrections     the card's red sentence, exactly as shown (engine.RED_WORDS)
@@ -40,7 +40,7 @@ import re
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Set, Tuple
 
-from moonlight import correction_ids, engine, explain
+from moonlight import correction_ids, engine, explain, site_chrome
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -66,7 +66,7 @@ SOURCE_LINK = "Source record"
 # Ticket 3.30. New words, for Kashish's sheet (approved by Claude, 27 Nov).
 CORRECTION_LABEL = "Correction"   # "Correction C-014"
 REPORT_LABEL = "From report"      # "From report E36"
-# The home page's tagline (web/index.html), word for word.
+# The home page's tagline (web/index.html), word for word. Not shown here since HP-1 (home only).
 TAGLINE = ("An open-source explorer of medicines and trials for any disease, "
            "built from public research data.")
 COLUMNS = ("Date", "Disease", "Medicine", "Card", "Source")
@@ -270,9 +270,11 @@ def _ident_cell(row: Row) -> str:
     return f'<td class="ident">{line}</td>'
 
 
-def page_html() -> str:
-    """The whole page, as one string. Built at start-up by api.py."""
+def page_html(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    """The whole page, as one string. Built at start-up by api.py. Ticket HP-1: the header and footer are
+    every page's own (site_chrome.py); the build line, Paper link and data line come from api.py."""
     e = html.escape
+    chrome = site_chrome.parts()
     body = []
     for row in rows():
         cells = (("date", e(row.shown_date)), ("disease", e(row.disease)),
@@ -293,14 +295,12 @@ def page_html() -> str:
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1626">
 <title>Moonlight</title>
 <meta name="description" content="{e(DESCRIPTION)}">
-<style>{_STYLE}{_live(r"(\.theme-btn\{display:none.*?@media print\{\.theme-btn\{display:none!important\}\})")}</style>
+<style>{_STYLE}{chrome["header_css"]}
+{chrome["footer_css"]}</style>
 {_live(r"(<!-- night:start -->.*?<!-- night:end -->)")}
 </head>
 <body>
-<header class="site-header"><div class="wrap">
-  <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span>{_live(r"(<button type=.button. class=.theme-btn.*?</button>)")}</div>
-  <p class="tagline">{e(TAGLINE)}</p>
-</div></header>
+{site_chrome.header()}
 <aside class="safety-band"><div class="safety" role="note"><div class="wrap safety-inner"><span>{e(SAFETY_LINE)}</span></div></div></aside>
 <main class="main"><div class="wrap">
 <h1>{e(HEADING)}</h1>
@@ -311,10 +311,7 @@ def page_html() -> str:
 </tbody>
 </table>
 </div></main>
-<footer class="site-footer"><div class="wrap">
-<p>Found something wrong or have any feedback? Contact <a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a></p>
-<p>Moonlight · Research exploration only · Not clinical findings · Data from Open Targets and ClinicalTrials.gov</p>
-</div></footer>
+{site_chrome.footer(fingerprint, paper_url, release)}
 </body>
 </html>
 """

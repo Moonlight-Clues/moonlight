@@ -527,7 +527,7 @@ if(box){box.addEventListener("toggle",clues);clues()}
 
 def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicines],
            pages: Optional[disease_page.Pages], medicine_links: bool = True,
-           fingerprint: str = "", paper_url: str = "") -> str:
+           fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """The whole page for one proteins.sqlite row. medicine_links False (MEDICINE_PAGES_ENABLED
     off): the medicines are named without links, as there is no page to go to."""
     entries = medicine_entries(row, medicines)
@@ -549,7 +549,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     canonical = f"{SITE}/protein/{row['slug']}"
     head = disease_page._head(title_of(row), None, canonical, "index" if is_listed(row) else "noindex",
                               extra_css=medicine_page.MED_CSS + PROTEIN_CSS + (protein_shape.CSS if figure else ""))
-    footer = disease_page._footer(fingerprint, paper_url, "", record.get("release", ""))
+    footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
     tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n" if figure else "")
             + disease_page._umami_only())
     return disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
@@ -587,14 +587,15 @@ def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_pag
     return {"rows": out, "ending": explain.ENDING_MANY if many else explain.ENDING}
 
 
-def not_found_page(fingerprint: str = "", paper_url: str = "") -> str:
+def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """No protein page at this address (P8)."""
-    return disease_page._small_page(f"{P8} | {BRAND}", esc(P8), "", fingerprint, paper_url)
+    return disease_page._small_page(f"{P8} | {BRAND}", esc(P8), "", fingerprint, paper_url, release)
 
 
-def clash_page(choices: Sequence[Tuple[str, str, str]], fingerprint: str = "", paper_url: str = "") -> str:
+def clash_page(choices: Sequence[Tuple[str, str, str]], fingerprint: str = "", paper_url: str = "",
+               release: str = "") -> str:
     """The bare symbol two proteins share lists both, as the medicine clash page does."""
     items = "".join(f'<li><a href="/protein/{esc(slug)}">{esc(symbol)}</a> <span class="fine muted">'
                     f'{esc(name)}</span></li>' for slug, symbol, name in choices)
     return disease_page._small_page(f"{disease_page.DID_YOU_MEAN} | {BRAND}", disease_page.DID_YOU_MEAN,
-                                    f'<ul class="dym">{items}</ul>', fingerprint, paper_url)
+                                    f'<ul class="dym">{items}</ul>', fingerprint, paper_url, release)

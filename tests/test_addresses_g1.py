@@ -13,7 +13,7 @@ import pathlib
 import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import api
+from moonlight import api, site_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "build_addresses.py"
@@ -401,7 +401,9 @@ def test_setting_off_page_is_byte_for_byte_the_old_page(addresses, client, monke
     monkeypatch.delenv(SETTING, raising=False)
     r = client.get("/?disease=MONDO_0015924&tab=trials")
     expected = api._with_canonical(
-        api._with_og_title(api.PAGE.read_text(encoding="utf-8"), api._og_title("MONDO_0015924")),
+        site_chrome.with_home_chrome(  # HP-1 (MAIN 8): the one header and footer, with the footer's facts
+            api._with_og_title(api.PAGE.read_text(encoding="utf-8"), api._og_title("MONDO_0015924")),
+            **api._index_extras()),
         "http://testserver", "MONDO_0015924")
     assert r.text == expected
 
