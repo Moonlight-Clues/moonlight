@@ -8,7 +8,7 @@
   {"typed": "ITP", "kind": "disease", "page_id": "MONDO_0008558", "source": "NB-2: MONDO exact synonym MONDO:0008558"},
   {"typed": "fatty liver disease with inflammation", "kind": "disease", "page_id": "MONDO_0007027", "source": "NB-2: NHS page https://www.nhs.uk/conditions/non-alcoholic-fatty-liver-disease/"},
   {"typed": "MASH", "kind": "disease", "page_id": "MONDO_0007027", "source": "NB-2: MONDO exact synonym MONDO:0007027"},
-  {"typed": "high cholesterol", "kind": "disease", "page_id": "HP_0003124", "source": "NB-2: NHS page https://www.nhs.uk/conditions/high-cholesterol/"},
+  {"typed": "high cholesterol", "kind": "disease", "page_id": "HP_0003124", "source": "NB-2: NHS page https://www.nhs.uk/conditions/high-cholesterol/; NB-11: MedlinePlus also called https://medlineplus.gov/cholesterol.html"},
   {"typed": "protein in the urine", "kind": "disease", "page_id": "HP_0000093", "source": "NB-2: HPO exact synonym HP:0000093"},
   {"typed": "tooth decay", "kind": "disease", "page_id": "MONDO_0005276", "source": "NB-2: NHS page https://www.nhs.uk/conditions/tooth-decay/"},
   {"typed": "acid reflux", "kind": "disease", "page_id": "MONDO_0007186", "source": "NB-2: MONDO exact synonym MONDO:0007186"},
@@ -161,5 +161,10 @@
   {"typed": "type 2 diabetes", "kind": "disease", "page_id": "MONDO_0005148", "source": "NB-11: MedlinePlus also called https://medlineplus.gov/diabetestype2.html"},
   {"typed": "skin cancer", "kind": "disease", "page_id": "MONDO_0002898", "source": "NB-11: MedlinePlus title https://medlineplus.gov/skincancer.html"},
   {"typed": "kidney disease", "kind": "disease", "page_id": "MONDO_0005240", "source": "NB-11: MedlinePlus title https://medlineplus.gov/kidneydiseases.html"},
-  {"typed": "emphysema", "kind": "disease", "page_id": "MONDO_0004849", "source": "NB-11: MedlinePlus also called https://medlineplus.gov/emphysema.html"}
+  {"typed": "emphysema", "kind": "disease", "page_id": "MONDO_0004849", "source": "NB-11: MedlinePlus also called https://medlineplus.gov/emphysema.html"},
+  {"typed": "heart attack", "kind": "disease", "page_id": "MONDO_0005068", "source": "NB-11 (hand-added, MAIN 8, 5 Dec): MedlinePlus also called https://medlineplus.gov/heartattack.html"},
+  {"typed": "cancer", "kind": "disease", "page_id": "MONDO_0004992", "source": "NB-11 (hand-added, MAIN 8, 5 Dec): MedlinePlus title https://medlineplus.gov/cancer.html"},
+  {"typed": "asthma", "kind": "disease", "page_id": "MONDO_0004979", "source": "NB-11 (hand-added, MAIN 8, 5 Dec): MedlinePlus title https://medlineplus.gov/asthma.html"},
+  {"typed": "arthritis", "kind": "disease", "page_id": "MONDO_0005578", "source": "NB-11 (hand-added, MAIN 8, 5 Dec): MedlinePlus also called https://medlineplus.gov/arthritis.html"},
+  {"typed": "kidney stones", "kind": "disease", "page_id": "MONDO_0008171", "source": "NB-11 (hand-added, MAIN 8, 5 Dec): MedlinePlus also called https://medlineplus.gov/kidneystones.html"}
 ]

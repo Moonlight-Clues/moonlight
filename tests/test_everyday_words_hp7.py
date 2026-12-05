@@ -235,6 +235,7 @@ FILE_ROWS = {fold(r.typed): r for r in everyday_words.rows(proteins_on=True)}
     ("MS", "disease", MS),
     ("multiple sclerosis", "disease", MS),
     ("stroke", "disease", "MONDO_0005098"),
+    ("heart attack", "disease", "MONDO_0005068"),
 ])
 def test_the_named_words_are_in_the_file_and_open_their_page_first(typed, kind, page_id):
     row = FILE_ROWS[fold(typed)]
@@ -301,3 +302,21 @@ def test_every_row_points_at_a_page_that_is_in_the_build():
     assert [(r.typed, r.kind, r.page_id) for r in everyday_words.rows(proteins_on=False)
             if (r.kind, r.page_id) in {(m.kind, m.page_id) for m in built.missing_everyday()}] == []
     assert built.missing_everyday() == []
+
+
+def test_heart_attack_opens_myocardial_infarction_first_on_the_saved_cut():
+    """MAIN 8's named word, on DA8's saved cut of the real pages (it holds MONDO_0005068)."""
+    data = json.loads(lzma.decompress((SAVED / "names_cut.json.xz").read_bytes()))
+    entries = [Entry(e[0], e[1], e[2], e[3], listed=bool(e[4]), parents=tuple(e[5]), measurement=bool(e[6]))
+               for e in data["entries"]]
+    names = Names(entries, other_names={(k, i): n for k, i, n in data["other_names"]},
+                  hidden_names={(k, i): n for k, i, n in data["hidden_names"]},
+                  everyday=everyday_words.rows(proteins_on=True))
+    first = names.search("heart attack").first
+    assert (first.entry.id, first.entry.name) == ("MONDO_0005068", "Myocardial infarction") and first.everyday
+
+
+def test_depression_is_left_out_until_main_picks_a_page_and_high_cholesterol_has_both_sources():
+    assert fold("depression") not in FILE_ROWS
+    row = FILE_ROWS[fold("high cholesterol")]
+    assert row.page_id == "HP_0003124" and "NHS" in row.source and "MedlinePlus" in row.source
