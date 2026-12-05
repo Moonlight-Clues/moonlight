@@ -15,7 +15,8 @@ each kind of page, in this order:
      7 protein-page   Reading a protein page         new; only with PROTEIN_PAGES_ENABLED on
      8 limits         What Moonlight can and cannot tell you   kept
      9 missing        Why a name may be missing      new, replaces "Missing a medicine?"
-    10 facts          Where the facts come from      kept, with ChEMBL added
+    10 facts          Where the facts come from      kept
+       sources        Sources                        new (MAIN 8): one row per source, its licence and credit
     11 corrections    Changes made by hand           new, short
     12 contact        Contact                        kept
 
@@ -111,7 +112,39 @@ MISSING_LINES = (
     ("Not in the A to Z.", "Some pages exist but are not listed. The search still finds them."),
 )
 
-FACTS_DRAWINGS = ("Drawings.", "Molecule drawings are made by Moonlight from ChEMBL data, CC BY-SA 3.0.")
+# Ticket HP-6, MAIN 8's change: the Sources part. One row per source: its name, MAIN 8's descriptor
+# (exact), then the licence and the credit that licence asks for, in small type. No sentence, no logo,
+# nothing that suggests a source endorses, checks or partners with Moonlight.
+# Where each licence and credit line comes from:
+#   Open Targets   CC0 1.0: platform-docs.opentargets.org/licence (read 5 Dec). CC0 asks for no credit.
+#   ClinicalTrials.gov  its terms page draws only with a script and could not be read: the row names the
+#                  page, and no licence is claimed until a person reads it.
+#   ChEMBL         DR1's own credit line (drawing_words.json); CC BY-SA 3.0 confirmed on ChEMBL's About page.
+#   UniProt        the guide's kept line "Written by UniProt, read through Open Targets. CC BY 4.0."
+#   AlphaFold      PV-1's W156 credit (protein_shape_words.json), as it stands; PV-1 still checks it.
+#   FDA            openFDA: CC0 1.0 (open.fda.gov/license, read 5 Dec), the approval years' US source.
+#                  Labels and boxed warnings are read on DailyMed; NLM asks for "Source: National Library
+#                  of Medicine." (nlm.nih.gov/web_policies.html, read 5 Dec).
+#   EMA            "provided that EMA is always acknowledged as the source" (ema.europa.eu legal notice).
+#   PMDA           Public Data License 1.0; "Source: Pharmaceuticals and Medical Devices Agency (PMDA)
+#                  website (relevant page URL)" (pmda.go.jp/english/0013.html). Each card links its page.
+# The regulators named are the three the hand lists and approval_years.json cite for approvals and
+# boxed warnings. HGNC has no row: PP-1b's list has not shipped.
+SOURCES_TITLE = "Sources"
+SOURCES = (
+    ("Open Targets", "Diseases, medicines, proteins, links", "CC0 1.0."),
+    ("ClinicalTrials.gov", "Trials and recruiting status",
+     'Terms: <a href="https://clinicaltrials.gov/about-site/terms-conditions">ClinicalTrials.gov terms and conditions</a>.'),
+    ("ChEMBL", "Molecule structures for drawings", "CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."),
+    ("UniProt", "What each protein does", "CC BY 4.0. Written by UniProt, read through Open Targets."),
+    ("AlphaFold", "Predicted protein shapes",
+     "CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."),
+    ("FDA, EMA, PMDA", "Approvals and boxed warnings",
+     "FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. "
+     "EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and "
+     "Medical Devices Agency (PMDA) website, linked on each card."),
+)
+PROTEIN_ONLY_SOURCES = ("AlphaFold",)
 
 CORRECTIONS_TITLE = "Changes made by hand"
 CORRECTIONS_LINES = (
@@ -141,6 +174,12 @@ body[data-page="guide"] .main{padding-top:24px}
 .gp-med .mol,.gp-med .mol-pic svg.mol-svg{width:160px;max-width:100%}
 .gp-med .mol-pic>.k{position:absolute;top:0;left:-6px}
 .gp-med .med-drawing .mol-credit{white-space:normal;text-align:left}
+.gp-sources{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.gp-sources li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.gp-sources b{font-weight:700;color:var(--navy)}
+.gp-sources .gp-what{color:var(--muted)}
+.gp-sources small{flex-basis:100%;font-size:12px;line-height:1.45;color:var(--muted)}
+.gp-sources small a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
 """
 
 
@@ -273,11 +312,16 @@ def _missing() -> str:
 
 
 def _facts() -> str:
-    """Kept, unfolded so its part can be linked to, with one line added for the drawings."""
+    """Kept, unfolded so its part can be linked to. Its words are today's, unchanged."""
     title = _kept(r'<summary id="guide-facts-title">(.*?)</summary>')
     items = _kept(r'<ul class="limits">(.*?)</ul>')
-    added = f'<li><div><b>{FACTS_DRAWINGS[0]}</b> <span>{FACTS_DRAWINGS[1]}</span></div></li>'
-    return _part("facts", title, f'<ul class="limits">{items}{added}</ul>')
+    return _part("facts", title, f'<ul class="limits">{items}</ul>')
+
+
+def _sources(proteins_on: bool) -> str:
+    rows = "".join(f'<li><b>{name}</b> <span class="gp-what">{what}</span><small>{credit}</small></li>'
+                   for name, what, credit in SOURCES if proteins_on or name not in PROTEIN_ONLY_SOURCES)
+    return _part("sources", SOURCES_TITLE, f'<ul class="gp-sources">{rows}</ul>')
 
 
 def _corrections() -> str:
@@ -301,7 +345,7 @@ def render(medicines_on: bool = False, proteins_on: bool = False, fingerprint: s
         parts.append(_medicine())
     if proteins_on:
         parts.append(_protein())
-    parts += [_limits(), _missing(), _facts(), _corrections(), _contact()]
+    parts += [_limits(), _missing(), _facts(), _sources(proteins_on), _corrections(), _contact()]
     sep = "\n    "
     main = (f'<div id="guide" class="guide gp" data-slot="guide" aria-label="{TITLE}">\n    '
             f'<section class="intro">{intro}</section>{sep}{sep.join(parts)}\n  </div>')

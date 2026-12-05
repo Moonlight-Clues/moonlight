@@ -111,13 +111,13 @@ def test_the_page_has_the_frame_of_every_server_page(client, monkeypatch):
 def test_parts_in_the_outline_order_without_medicine_or_protein_pages():
     page = guide_page.render()
     assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "limits", "missing", "facts",
-                           "corrections", "contact"]
+                           "sources", "corrections", "contact"]
 
 
 def test_parts_with_medicine_pages_on():
     page = guide_page.render(medicines_on=True)
     assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "medicine-page", "limits",
-                           "missing", "facts", "corrections", "contact"]
+                           "missing", "facts", "sources", "corrections", "contact"]
 
 
 def test_protein_part_only_with_protein_pages_on(client, monkeypatch):
@@ -127,7 +127,7 @@ def test_protein_part_only_with_protein_pages_on(client, monkeypatch):
     monkeypatch.setenv(MEDICINES_ON, "1")
     page = client.get("/guide").text
     assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "medicine-page", "protein-page",
-                           "limits", "missing", "facts", "corrections", "contact"]
+                           "limits", "missing", "facts", "sources", "corrections", "contact"]
     words = plain(page)
     assert "Up or down is not good or bad." in words
     assert "The picture is a computer prediction." in words
@@ -142,7 +142,7 @@ def test_each_part_has_one_heading_named_by_the_outline():
         "The three tabs",  # kept
         "Reading a disease page", "Reading a medicine page", "Reading a protein page",
         "What Moonlight can and cannot tell you",  # kept
-        "Why a name may be missing", "Where the facts come from", "Changes made by hand",
+        "Why a name may be missing", "Where the facts come from", "Sources", "Changes made by hand",
         "Doctor, pharmacist or researcher?",  # kept
     ]
 
@@ -195,12 +195,67 @@ def test_the_card_still_names_why_the_gene_is_linked_without_a_script():
                                   "research papers.")
 
 
-def test_facts_fold_is_kept_with_chembl_added():
+def test_facts_fold_is_kept_word_for_word():
     page = guide_page.render()
     fold = re.search(r'<section id="facts".*?</section>', page, re.S).group(0)
     today = re.search(r'<ul class="limits">(.*?)</ul>', TODAY_GUIDE, re.S).group(1)
-    assert today in fold
-    assert "ChEMBL" in plain(fold)
+    assert f'<ul class="limits">{today}</ul>' in fold  # nothing added: ChEMBL is in Sources (MAIN 8)
+
+
+# ------------------------------------------------------------ Sources (MAIN 8)
+
+def source_rows(page):
+    part = re.search(r'<section id="sources".*?</section>', page, re.S).group(0)
+    return re.findall(r'<li><b>(.*?)</b> <span class="gp-what">(.*?)</span><small>(.*?)</small></li>', part)
+
+
+def test_sources_rows_are_name_descriptor_and_small_type_with_main_8s_descriptors():
+    rows = source_rows(guide_page.render(medicines_on=True, proteins_on=True))
+    assert [(name, what) for name, what, _ in rows] == [
+        ("Open Targets", "Diseases, medicines, proteins, links"),
+        ("ClinicalTrials.gov", "Trials and recruiting status"),
+        ("ChEMBL", "Molecule structures for drawings"),
+        ("UniProt", "What each protein does"),
+        ("AlphaFold", "Predicted protein shapes"),
+        ("FDA, EMA, PMDA", "Approvals and boxed warnings"),
+    ]
+
+
+def test_alphafold_only_with_protein_pages_on_and_no_hgnc_row():
+    names = [name for name, _, _ in source_rows(guide_page.render())]
+    assert "AlphaFold" not in names
+    assert "HGNC" not in plain(guide_page.render(proteins_on=True))  # PP-1b's list has not shipped
+
+
+def test_sources_credits_are_the_existing_credit_lines():
+    rows = {name: plain(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
+    assert rows["Open Targets"] == "CC0 1.0."
+    assert drawings_credit() in rows["ChEMBL"]
+    assert "Written by UniProt, read through Open Targets." in rows["UniProt"] and "CC BY 4.0" in rows["UniProt"]
+    assert alphafold_credit() in rows["AlphaFold"]
+    assert "Source: European Medicines Agency." in rows["FDA, EMA, PMDA"]
+    assert "Public Data License 1.0" in rows["FDA, EMA, PMDA"]
+    assert "Source: National Library of Medicine." in rows["FDA, EMA, PMDA"]
+    assert "licen" not in rows["ClinicalTrials.gov"].lower()  # not read yet: no licence is claimed
+
+
+def test_sources_never_suggest_endorsement_and_carry_no_logo():
+    part = re.search(r'<section id="sources".*?</section>', guide_page.render(proteins_on=True), re.S).group(0)
+    words = plain(part).lower()
+    for word in ("partner", "endorse", "approved by", "checked by", "verified", "with the support", "in collaboration"):
+        assert word not in words
+    assert "<img" not in part and "<svg" not in part
+
+
+def drawings_credit():
+    from moonlight import drawings
+    return drawings.WORDS["credit"]["text"]
+
+
+def alphafold_credit():
+    import json
+    words = json.loads((ROOT / "moonlight" / "protein_shape_words.json").read_text(encoding="utf-8"))["words"]
+    return next(w["text"] for w in words if w["key"] == "credit")
 
 
 def test_the_disease_part_names_the_three_folded_boxes_by_their_own_titles():
