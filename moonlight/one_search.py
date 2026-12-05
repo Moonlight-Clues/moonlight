@@ -18,6 +18,9 @@ The rules (HP1 study, step 2; MAIN 8, 5 Dec):
    typed whole counts the same way. So do two names typed together, the
    second in brackets, "acid reflux (GERD)": each is looked up whole (added
    5 Dec to reach MAIN 8's 86 of DA8's 100; it never goes straight to a page).
+   HP-7: a row of moonlight/everyday_words.json (the words as a person types
+   them -> one page) is an exact match too, and its page goes first, except
+   that a page whose own name is exactly what was typed comes before a row.
 2. Then the groups, always in the order Diseases, Medicines, Proteins. An
    empty group is not shown.
 3. Each group shows three rows, then "All N diseases.".
@@ -31,8 +34,9 @@ The rules (HP1 study, step 2; MAIN 8, 5 Dec):
 Inside a group, SR1's order: starts with, then holds; listed before unlisted;
 a parent before its subtype; a measurement never first.
 
-Proteins: KINDS has their place and their words, but no protein row is read
-yet. Protein pages are not in the repo, so a protein row would link nowhere.
+Proteins: with PROTEIN_PAGES_ENABLED on, every protein page (proteins.sqlite) is an entry named by its
+symbol, so HP-7's protein rows (HER2 -> /protein/erbb2) have a page to open. With it off no protein
+entry is read, and no protein row is used.
 
 "Did you mean" keeps its side lane (api.py): the page never waits for it. On
 the nothing-found page only (rule 7), a small script asks
@@ -56,7 +60,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import requests
 
-from moonlight import abbreviations, disease_index, disease_page, medicine_page, translate
+from moonlight import abbreviations, disease_index, disease_page, everyday_words, medicine_page, translate
 from moonlight.disease_index import fold, natural_key
 from moonlight.disease_page import BRAND, esc, num
 
@@ -123,6 +127,7 @@ class Entry:
 class Hit:
     entry: Entry
     also: Optional[str] = None  # the page's own other name it was found by
+    everyday: bool = False  # found by an everyday-words row (HP-7): a person chose this page for these words
 
 
 @dataclasses.dataclass(frozen=True)
@@ -144,8 +149,11 @@ class Found:
     @property
     def only(self) -> Optional[Entry]:
         """Rule 4: the one page, when one page matches and all that was typed is its whole name."""
-        if len(self.exact) != 1 or self.groups or self.by_part or self.exact[0].entry.measurement:
-            return None  # a measurement is never where a search lands by itself (SR1: never first)
+        if len(self.exact) != 1 or self.groups or self.by_part:
+            return None
+        if self.exact[0].entry.measurement and not self.exact[0].everyday:
+            return None  # a measurement is never where a search lands by itself (SR1: never first),
+            # unless a person put it in the everyday-words list for these words (HP-7)
         return self.exact[0].entry
 
 
@@ -170,10 +178,12 @@ class Names:
     def __init__(self, entries: Iterable[Entry], other_names: Optional[Dict[Tuple[str, str], Sequence[str]]] = None,
                  hidden_names: Optional[Dict[Tuple[str, str], Sequence[str]]] = None,
                  ids: Optional[Dict[str, Tuple[str, str]]] = None,
-                 short_forms: Optional[Dict[str, Tuple[str, str]]] = None):
+                 short_forms: Optional[Dict[str, Tuple[str, str]]] = None,
+                 everyday: Iterable["everyday_words.Row"] = ()):
         """other_names: (kind, id) -> names the page itself shows ("Also called", a medicine's forms).
         hidden_names: (kind, id) -> the copy's other exact synonyms: found by, never shown.
-        ids: an extra id (a form's ChEMBL id) -> (kind, id). short_forms: SHORT -> (kind, id)."""
+        ids: an extra id (a form's ChEMBL id) -> (kind, id). short_forms: SHORT -> (kind, id).
+        everyday: HP-7's rows. A row whose page is not here is ignored."""
         self.entries: List[Entry] = sorted(entries, key=lambda e: (natural_key(e.name), e.kind, e.slug))
         self._at: Dict[Tuple[str, str], int] = {(e.kind, e.id): at for at, e in enumerate(self.entries)}
         self._folded: List[str] = [fold(e.name) for e in self.entries]
@@ -181,6 +191,8 @@ class Names:
         self._whole: Dict[str, List[Tuple[int, Optional[str], int]]] = {}
         self._ids: Dict[str, int] = {}
         self._short: Dict[str, int] = {}
+        self._everyday: Dict[str, List[int]] = {}  # folded typed words -> places, in the list's order
+        self._everyday_rows: List["everyday_words.Row"] = []
         for at, entry in enumerate(self.entries):
             self._whole.setdefault(self._folded[at], []).append((at, None, 0))
             self._ids[id_key(entry.id)] = at
@@ -200,6 +212,19 @@ class Names:
         for short, key in (short_forms or {}).items():
             if key in self._at:
                 self._short[short.strip().upper()] = self._at[key]
+
+        for row in everyday:
+            self._everyday_rows.append(row)
+            at = self._at.get((row.kind, row.page_id))
+            if at is not None and fold(row.typed):
+                self._everyday.setdefault(fold(row.typed), []).append(at)
+
+    def missing_everyday(self) -> List["everyday_words.Row"]:
+        """HP-7's rows whose page is not in these files (protein rows are left out when no protein
+        entries were read: protein pages off). The search ignores such a row; a release change must not leave one."""
+        return [row for row in self._everyday_rows
+                if (row.kind, row.page_id) not in self._at
+                and (row.kind != "protein" or any(e.kind == "protein" for e in self.entries))]
 
     def __len__(self) -> int:
         return len(self.entries)
@@ -252,6 +277,13 @@ class Names:
         # Two names typed together, "acid reflux (GERD)": a page whose whole name, other name or
         # short form is either one is a whole match too, after any match of all that was typed.
         by_part = False
+        # HP-7: a person's own row for exactly these words. A page whose own name is exactly what was
+        # typed is never outranked by a row (MAIN 8, 5 Dec), so such a page keeps its own place.
+        chosen = [at for at in self._everyday.get(q, []) if self._folded[at] != q]
+        for at in chosen:
+            whole[at] = (-1, None)
+        for at in self._everyday.get(q, []):
+            whole.setdefault(at, (0, None))
         two = _TWO_NAMES.fullmatch(text)
         if two and all(two.groups()):
             for step, part in enumerate(two.groups(), start=3):
@@ -266,7 +298,13 @@ class Names:
         for kind in KINDS:  # rule 1: whatever its kind; SR1's order inside the diseases
             exact += self._order([(step, at, also) for at, (step, also) in whole.items()
                                   if self.entries[at].kind == kind.key])
-        if exact and exact[0].entry.measurement:
+        if chosen:  # own-name pages, then the everyday-words rows (whatever their kind), then the rest
+            first = [dataclasses.replace(hit, everyday=True) for at in chosen for hit in exact
+                     if hit.entry is self.entries[at]]
+            taken = {h.entry for h in first}
+            own = [hit for hit in exact if hit.entry not in taken and self._folded[self._at[(hit.entry.kind, hit.entry.id)]] == q]
+            exact = own + first + [hit for hit in exact if hit.entry not in taken and hit not in own]
+        if exact and not exact[0].everyday and exact[0].entry.measurement:
             other = next((i for i, hit in enumerate(exact) if not hit.entry.measurement), None)
             if other is not None:
                 exact.insert(0, exact.pop(other))
@@ -290,7 +328,7 @@ class Names:
     @classmethod
     def build(cls, pages: Optional[disease_page.Pages], copy=None,
               medicines: Optional[medicine_page.Medicines] = None,
-              measurements: Iterable[str] = ()) -> Optional["Names"]:
+              measurements: Iterable[str] = (), proteins=None) -> Optional["Names"]:
         """Read every name once, when the app starts. None with no pages file."""
         if pages is None:
             return None
@@ -327,10 +365,14 @@ class Names:
                 for row in medicines._all("select f.id, f.medicine_id from form f join medicine m "
                                           "on m.id = f.medicine_id where m.page != ''"):
                     ids[row["id"]] = ("medicine", row["medicine_id"])
+            if proteins is not None:
+                for row in proteins._all("select id, slug, symbol, level from protein"):
+                    entries.append(Entry("protein", row["id"], row["slug"], row["symbol"],
+                                         listed=row["level"] == "listed"))
         except (sqlite3.Error, ValueError, TypeError):
             return None
         short = {a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()}
-        return cls(entries, other, hidden, ids, short)
+        return cls(entries, other, hidden, ids, short, everyday_words.rows(proteins_on=proteins is not None))
 
 
 # ---------------------------------------------------------------- "Did you mean"
