@@ -28,7 +28,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from moonlight import (api, corrections_page, disease_index, disease_page, fetch, home_page, medicine_page, one_search,
-                       ot_copy, site_chrome, trials, version)
+                       ot_copy, protein_page, protein_shape, site_chrome, trials, version)
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and RECORD)
@@ -54,6 +54,7 @@ MEDICINE_INDEX = disease_index.Index([{"slug": "sildenafil", "name": "Sildenafil
 
 
 MP2 = med3_site.load_script("build_medicines")
+PP1 = med3_site.load_script("build_proteins")  # MAIN 8: the protein page (PP-2) carries the one header and footer too
 PAPER = "https://doi.org/10.5281/zenodo.24549100"
 
 
@@ -72,6 +73,7 @@ def medicines_file(built, tmp_path_factory):
     rebuilt = med3_site.build_pages(folder, clue_links=links)[1]
     MP2.build(rebuilt, cut, out, log=lambda line: None, clue_links=links,
               facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+    PP1.build(rebuilt, out, cut, folder / "proteins.sqlite", log=lambda line: None)  # as the image builds it
     return out
 
 
@@ -303,6 +305,12 @@ def _every_page_from_the_app(monkeypatch, medicines_file):
     medicines = medicine_page.Medicines.open(medicines_file)
     monkeypatch.setattr(api, "_medicines", medicines)
     monkeypatch.setattr(api, "_medicine_index", medicine_page.index_of(medicines))
+    proteins = protein_page.Proteins.open(medicines_file.parent / "proteins.sqlite")
+    monkeypatch.setattr(api, "_proteins", proteins)
+    monkeypatch.setattr(api, "_protein_medicines", medicines)
+    monkeypatch.setenv(protein_page.SHAPE_IDS_ENV, str(medicines_file.parent / "no_shape_ids.json"))
+    monkeypatch.setenv(protein_shape.SETTING, "1")
+    protein = sorted(r["slug"] for r in proteins._all("select slug from protein"))[0]
     monkeypatch.setattr(api, "_index", disease_index.Index(
         [{"slug": slug, "name": slug.replace("-", " ").capitalize(), "also_called": []}
          for _id, slug in med3_site.proof_slugs()], release="26.09"))
@@ -312,7 +320,9 @@ def _every_page_from_the_app(monkeypatch, medicines_file):
     one_search.forget_everything()
     client = TestClient(api.app, follow_redirects=False)
     medicine = sorted(row["slug"] for row in medicines.listed())[0]
-    addresses = {"home": "/", "guide": "/?guide=1", "disease": "/disease/asthma",
+    # GUIDE_PAGE_ENABLED is on (every switch on): the guide is its own page, /guide (HP-6).
+    addresses = {"home": "/", "guide": "/guide", "disease": "/disease/asthma",
+                 "protein": "/protein/" + protein, "protein-not-found": "/protein/no-such-page",
                  "disease-trials": "/disease/asthma?tab=trials", "disease-not-found": "/disease/no-such-page",
                  "diseases": "/diseases", "diseases-letter": "/diseases/a", "diseases-search": "/diseases/search?q=as",
                  "medicines": "/medicines", "medicines-letter": "/medicines/" + medicine[0],
