@@ -270,4 +270,21 @@ three files back:
 A test (`test_the_check_finds_a_missing_disease_a_missing_medicine_and_a_wrong_clue`)
 breaks one row of each kind and shows that the check reports all three.
 
-DOCKER_RESULTS_HERE
+**Dockerfile steps in a clean copy.** A fresh `git clone` at the pushed head,
+built with `docker build`. The repo's own Dockerfile cannot reach the internet
+from inside this session's sandbox. So the clean copy also gets a second file,
+`Dockerfile.ccr`: the same Dockerfile with two lines after `FROM` that add this
+session's network proxy certificate. Every other step is the repo's, unchanged,
+and the image copies in the repo's own Dockerfile.
+
+| Step | Result |
+|---|---|
+| pip install, pinned set check | passed |
+| `trials_fetch`, `ot_fetch` | passed (sha256 as pinned) |
+| `build_pages.py` | 951 s, 160.6 MB |
+| `build_medicines.py` | 4,021 full pages (1,808 listed), 18 s |
+| `build_proteins.py build` | 13,267 proteins: 838 listed, 12,429 unlisted; no page: 21 no symbol, 0 no address, 3,623 on no page; 8 s |
+| `build_proteins.py check` | 13,267 proteins both ways, 0 problems, 7 s |
+| sitemap, disease index | passed |
+| whole build | 16 min 43 s; rebuilt at the final head in 22 s (cached up to the protein step) |
+| the image, run | the home page and `/disease/pulmonary-arterial-hypertension` answer 200; `moonlight/proteins.sqlite` is 33.3 MiB; the build fingerprint `de9a6b450666` is the checkout's |
