@@ -94,10 +94,10 @@ def test_protein_rows_follow_the_protein_switch_by_default(monkeypatch):
 
 # ----------------------------------------------------------------- the search
 
-def names_with(*extra_rows, entries=()):
+def names_with(*extra_rows, entries=(), with_ms=False):
     base = [
         Entry("disease", GUM, "periodontal-disorder", "Periodontal disorder"),
-        Entry("disease", "MONDO_0005301", "multiple-sclerosis", "Multiple sclerosis"),
+        *([Entry("disease", "MONDO_0005301", "multiple-sclerosis", "Multiple sclerosis")] if with_ms else []),
         Entry("disease", MS, "multiple-sclerosis-symptom-measurement", "Multiple sclerosis symptom measurement",
               listed=False, measurement=True),
         Entry("disease", "MONDO_0001134", "mitral-stenosis", "Mitral stenosis"),
@@ -138,13 +138,46 @@ def test_a_row_goes_first_even_when_other_pages_match_whole():
 def test_a_row_may_name_a_measurement_page_and_it_is_still_first_and_alone_goes_straight():
     found = names_with(good(typed="multiple sclerosis", page_id=MS, source="MS1")).search("multiple sclerosis")
     assert found.first.entry.id == MS
-    assert [h.entry.id for h in found.exact][0] == MS
+    assert found.only is not None and found.only.id == MS and found.first.everyday
+
+
+def test_a_row_never_outranks_a_page_whose_own_name_is_what_was_typed():
+    """MAIN 8, 5 Dec. In 26.12 MONDO_0005301 "Multiple sclerosis" returns: it comes first, the row second."""
+    names = names_with(good(typed="multiple sclerosis", page_id=MS, source="MS1"), with_ms=True)
+    found = names.search("multiple sclerosis")
+    assert [h.entry.id for h in found.exact] == ["MONDO_0005301", MS]
+    assert [h.everyday for h in found.exact] == [False, True]
+    assert found.only is None
+
+
+def test_stroke_the_page_with_that_name_comes_first_and_the_row_follows():
+    entries = [Entry("disease", "MONDO_0005098", "stroke-disorder", "Stroke disorder"),
+               Entry("disease", "MONDO_5", "stroke", "Stroke")]
+    row = dict(typed="stroke", kind="disease", page_id="MONDO_0005098", source="x")
+    found = names_with(row, entries=entries).search("stroke")
+    assert [h.entry.id for h in found.exact] == ["MONDO_5", "MONDO_0005098"]
+    # with no page of that name the row's page is first, as before
+    assert names_with(row, entries=entries[:1]).search("stroke").first.entry.id == "MONDO_0005098"
+
+
+def test_a_row_for_a_page_that_is_also_the_own_name_match_is_just_that_page():
+    entries = [Entry("disease", "MONDO_5", "stroke", "Stroke")]
+    found = names_with(dict(typed="stroke", kind="disease", page_id="MONDO_5", source="x"), entries=entries).search("stroke")
+    assert [h.entry.id for h in found.exact] == ["MONDO_5"] and found.only is not None
+
+
+def test_a_short_form_or_other_name_is_not_an_own_name_so_the_row_still_goes_first():
+    found = names_with(good(typed="MS", page_id=MS, source="x")).search("MS")
+    assert found.first.entry.id == MS  # Mitral stenosis holds "MS" only as a hidden other name
 
 
 def test_a_medicine_row_goes_first_whatever_the_kinds_order():
-    names = names_with(
-        good(typed="paracetamol", kind="medicine", page_id="CHEMBL112", source="x"),
-        entries=[Entry("disease", "MONDO_9", "paracetamol", "Paracetamol")])
+    """A disease page that only has the word as another name does not outrank the medicine row
+    (changed 5 Dec to follow MAIN 8's rule: a page whose OWN name is the word would come first)."""
+    names = Names([Entry("medicine", "CHEMBL112", "acetaminophen", "Acetaminophen"),
+                   Entry("disease", "MONDO_9", "response-to-paracetamol", "Paracetamol response")],
+                  other_names={("disease", "MONDO_9"): ["paracetamol"]},
+                  everyday=[everyday_words.Row("paracetamol", "medicine", "CHEMBL112", "x")])
     assert names.search("paracetamol").first.entry.id == "CHEMBL112"
 
 
@@ -206,7 +239,9 @@ FILE_ROWS = {fold(r.typed): r for r in everyday_words.rows(proteins_on=True)}
 def test_the_named_words_are_in_the_file_and_open_their_page_first(typed, kind, page_id):
     row = FILE_ROWS[fold(typed)]
     assert (row.kind, row.page_id) == (kind, page_id)
-    names = Names([Entry(kind, page_id, "x", "Some page"), Entry("disease", "MONDO_9", "m", typed)],
+    # another page that only holds the typed word as an other name never outranks the row
+    names = Names([Entry(kind, page_id, "x", "Some page"), Entry("disease", "MONDO_9", "m", "Other page")],
+                  other_names={("disease", "MONDO_9"): [typed]},
                   everyday=everyday_words.rows(proteins_on=True))
     assert names.search(typed).first.entry.id == page_id
 
@@ -218,3 +253,51 @@ def test_former_bans_are_flagged_in_their_source_and_the_held_out_are_not_shippe
     for held in ("Beclomethasone", "Cefalexin", "Colaspase", "Zuberitamab", "Fluocinolone"):
         assert fold(held) not in FILE_ROWS
     assert not any(r.kind == "protein" for r in FILE_ROWS.values())  # NB-8 not in yet
+
+
+# ----------------------------------------------- review_at_release (MAIN 8, 5 Dec)
+
+def test_the_two_ms_rows_say_when_to_look_again_and_why():
+    for typed in ("MS", "multiple sclerosis"):
+        row = FILE_ROWS[fold(typed)]
+        assert (row.page_id, row.review_at_release) == (MS, "26.12")
+        assert "MONDO_0005301" in row.review_reason and "\n" not in row.review_reason
+    assert [r.typed for r in FILE_ROWS.values() if r.review_at_release] == ["multiple sclerosis", "MS"]
+
+
+def test_a_review_has_both_fields_a_release_and_a_one_line_reason():
+    both = dict(review_at_release="26.12", review_reason="Looks again when 26.12 is built.")
+    assert read_as([good(**both)])[0].review_at_release == "26.12"
+    for bad in ({"review_at_release": "26.12"}, {"review_reason": "why"},
+                {**both, "review_at_release": "next year"}, {**both, "review_reason": " "},
+                {**both, "review_reason": "two\nlines"}, {**both, "review_at_release": 2612}):
+        with pytest.raises(ValueError):
+            read_as([good(**bad)])
+
+
+# ----------------------------- every row's page must be in the build (MAIN 8, 5 Dec)
+
+def test_missing_everyday_names_the_rows_whose_page_is_not_there():
+    names = names_with(good(), good(typed="gone", page_id="MONDO_0000000"),
+                       good(typed="no med", kind="medicine", page_id="CHEMBL0"),
+                       good(typed="HER2", kind="protein", page_id="ENSG00000141736"))
+    assert [r.typed for r in names.missing_everyday()] == ["gone", "no med"]  # protein rows are not read yet
+    assert names_with(good()).missing_everyday() == []
+
+
+BUILT_PAGES = ROOT / "moonlight" / "pages.sqlite"
+BUILT_MEDICINES = ROOT / "moonlight" / "medicines.sqlite"
+
+
+@pytest.mark.skipif(not (BUILT_PAGES.is_file() and BUILT_MEDICINES.is_file()),
+                    reason="needs the build files (pages.sqlite, medicines.sqlite) as the Dockerfile makes them")
+def test_every_row_points_at_a_page_that_is_in_the_build():
+    """Fails when a release change leaves a row pointing nowhere. The search would ignore such a row."""
+    from moonlight import disease_page, medicine_page
+    pages, medicines = disease_page.Pages.open(BUILT_PAGES), medicine_page.Medicines.open(BUILT_MEDICINES)
+    assert pages is not None and medicines is not None
+    built = Names.build(pages, None, medicines)
+    assert built is not None
+    assert [(r.typed, r.kind, r.page_id) for r in everyday_words.rows(proteins_on=False)
+            if (r.kind, r.page_id) in {(m.kind, m.page_id) for m in built.missing_everyday()}] == []
+    assert built.missing_everyday() == []

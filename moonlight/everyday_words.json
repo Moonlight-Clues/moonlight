@@ -1,6 +1,6 @@
 [
-  {"typed": "multiple sclerosis", "kind": "disease", "page_id": "EFO_0803536", "source": "MAIN 8, 5 Dec 2026; MS1's report (docs/MS1_report.md, PR 295)"},
-  {"typed": "MS", "kind": "disease", "page_id": "EFO_0803536", "source": "MAIN 8, 5 Dec 2026; MS1's report (docs/MS1_report.md, PR 295)"},
+  {"typed": "multiple sclerosis", "kind": "disease", "page_id": "EFO_0803536", "source": "MAIN 8, 5 Dec 2026; MS1's report (docs/MS1_report.md, PR 295)", "review_at_release": "26.12", "review_reason": "26.12 brings back MONDO_0005301 (multiple sclerosis) and turns EFO_0803536 into a measurement: re-point this row to MONDO_0005301 (docs/MS1_report.md)"},
+  {"typed": "MS", "kind": "disease", "page_id": "EFO_0803536", "source": "MAIN 8, 5 Dec 2026; MS1's report (docs/MS1_report.md, PR 295)", "review_at_release": "26.12", "review_reason": "26.12 brings back MONDO_0005301 (multiple sclerosis) and turns EFO_0803536 into a measurement: re-point this row to MONDO_0005301 (docs/MS1_report.md)"},
   {"typed": "gum disease", "kind": "disease", "page_id": "MONDO_0002635", "source": "NB-10; MedlinePlus Gum Disease, \"Also called: Periodontal disease\" (periodontal disorder)"},
   {"typed": "pancreatic cancer", "kind": "disease", "page_id": "MONDO_0009831", "source": "NB-2: MONDO exact synonym MONDO:0009831"},
   {"typed": "heart and blood vessel disease", "kind": "disease", "page_id": "MONDO_0004995", "source": "NB-2: NHS page https://www.nhs.uk/conditions/cardiovascular-disease/"},

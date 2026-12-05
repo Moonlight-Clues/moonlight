@@ -19,7 +19,8 @@ The rules (HP1 study, step 2; MAIN 8, 5 Dec):
    second in brackets, "acid reflux (GERD)": each is looked up whole (added
    5 Dec to reach MAIN 8's 86 of DA8's 100; it never goes straight to a page).
    HP-7: a row of moonlight/everyday_words.json (the words as a person types
-   them -> one page) is an exact match too, and its page goes first.
+   them -> one page) is an exact match too, and its page goes first, except
+   that a page whose own name is exactly what was typed comes before a row.
 2. Then the groups, always in the order Diseases, Medicines, Proteins. An
    empty group is not shown.
 3. Each group shows three rows, then "All N diseases.".
@@ -190,6 +191,7 @@ class Names:
         self._ids: Dict[str, int] = {}
         self._short: Dict[str, int] = {}
         self._everyday: Dict[str, List[int]] = {}  # folded typed words -> places, in the list's order
+        self._everyday_rows: List["everyday_words.Row"] = []
         for at, entry in enumerate(self.entries):
             self._whole.setdefault(self._folded[at], []).append((at, None, 0))
             self._ids[id_key(entry.id)] = at
@@ -211,9 +213,16 @@ class Names:
                 self._short[short.strip().upper()] = self._at[key]
 
         for row in everyday:
+            self._everyday_rows.append(row)
             at = self._at.get((row.kind, row.page_id))
             if at is not None and fold(row.typed):
                 self._everyday.setdefault(fold(row.typed), []).append(at)
+
+    def missing_everyday(self) -> List["everyday_words.Row"]:
+        """HP-7's rows whose page is not in these files (protein rows are left out: no protein
+        entries are read yet). The search ignores such a row; a release change must not leave one."""
+        return [row for row in self._everyday_rows
+                if row.kind != "protein" and (row.kind, row.page_id) not in self._at]
 
     def __len__(self) -> int:
         return len(self.entries)
@@ -266,9 +275,13 @@ class Names:
         # Two names typed together, "acid reflux (GERD)": a page whose whole name, other name or
         # short form is either one is a whole match too, after any match of all that was typed.
         by_part = False
-        chosen = self._everyday.get(q, [])  # HP-7: a person's own row for exactly these words
+        # HP-7: a person's own row for exactly these words. A page whose own name is exactly what was
+        # typed is never outranked by a row (MAIN 8, 5 Dec), so such a page keeps its own place.
+        chosen = [at for at in self._everyday.get(q, []) if self._folded[at] != q]
         for at in chosen:
             whole[at] = (-1, None)
+        for at in self._everyday.get(q, []):
+            whole.setdefault(at, (0, None))
         two = _TWO_NAMES.fullmatch(text)
         if two and all(two.groups()):
             for step, part in enumerate(two.groups(), start=3):
@@ -283,11 +296,13 @@ class Names:
         for kind in KINDS:  # rule 1: whatever its kind; SR1's order inside the diseases
             exact += self._order([(step, at, also) for at, (step, also) in whole.items()
                                   if self.entries[at].kind == kind.key])
-        if chosen:  # an everyday-words row goes first, whatever its kind, then the rest as they were
+        if chosen:  # own-name pages, then the everyday-words rows (whatever their kind), then the rest
             first = [dataclasses.replace(hit, everyday=True) for at in chosen for hit in exact
                      if hit.entry is self.entries[at]]
-            exact = first + [hit for hit in exact if hit.entry not in {h.entry for h in first}]
-        elif exact and exact[0].entry.measurement:
+            taken = {h.entry for h in first}
+            own = [hit for hit in exact if hit.entry not in taken and self._folded[self._at[(hit.entry.kind, hit.entry.id)]] == q]
+            exact = own + first + [hit for hit in exact if hit.entry not in taken and hit not in own]
+        if exact and not exact[0].everyday and exact[0].entry.measurement:
             other = next((i for i, hit in enumerate(exact) if not hit.entry.measurement), None)
             if other is not None:
                 exact.insert(0, exact.pop(other))
