@@ -30,6 +30,7 @@ hand to show all six. No network.
 import copy
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -97,6 +98,8 @@ def test_the_markup_of_each_box_title_is_unchanged():
     for box_id, _, label in BOXES:
         start = PAGE.index(f'<details class="wider-box" id="{box_id}"')
         summary = PAGE[PAGE.index("<summary>", start):PAGE.index("</summary>", start)]
+        # DS1b (MAIN 8): each summary now starts with the one inline SVG triangle; the title's own markup is the same.
+        summary = re.sub(r'<svg class="tri".*?</svg>', "", summary)
         assert summary == (f'<summary>{label} (<span id="{COUNT_IDS[box_id]}"></span>) '
                            f'<span data-part="tap">{TAP_OPEN}</span>')
 
@@ -130,7 +133,8 @@ function readBox(boxId) {
   const tapLines = [...range.getClientRects()], countRect = count.getBoundingClientRect();
   // The label's words: every text piece of the summary that is not the tap words.
   const labelRange = document.createRange();
-  labelRange.setStartBefore(summary.firstChild);
+  const tri = summary.querySelector("svg.tri");  // DS1b (MAIN 8): the triangle is not part of the label's words
+  if (tri) labelRange.setStartAfter(tri); else labelRange.setStartBefore(summary.firstChild);
   labelRange.setEndBefore(tap);
   const labelLines = [...labelRange.getClientRects()].filter(rect => rect.width > 0);
   const labelBottom = Math.max(...labelLines.map(rect => rect.bottom));

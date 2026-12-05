@@ -720,7 +720,7 @@ def ctgov_only_card(item: dict, line: str, hidden: bool = False) -> str:
 def _box(box_id: str, title: str, count: int, cards: str, opened: bool, caution: str = "",
          count_id: str = "", tap: bool = True, after: str = "") -> str:
     tap_words = f' <span data-part="tap">{TAP_CLOSE if opened else TAP_OPEN}</span>' if tap else ""
-    return (f'<details class="wider-box" id="{box_id}"{" open" if opened else ""}><summary>{title} '
+    return (f'<details class="wider-box" id="{box_id}"{" open" if opened else ""}><summary>{TRIANGLE_SVG}{title} '
             f'(<span id="{count_id}">{count}</span>){tap_words}</summary>{caution}'
             f'<div class="cards" id="{box_id.replace("-box", "-cards")}">{cards}</div>{after}</details>')
 
@@ -807,7 +807,7 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
                                              ("no-regulator-box", NO_REGULATOR_TITLE, "no-regulator-count", ""),
                                              ("wrong-box", WRONG_TITLE, "wrong-count", "")):
         if f'id="{box_id}"' not in "".join(parts):
-            parts.append(f'<details class="wider-box" id="{box_id}" hidden><summary>{title} (<span id="{count_id}">'
+            parts.append(f'<details class="wider-box" id="{box_id}" hidden><summary>{TRIANGLE_SVG}{title} (<span id="{count_id}">'
                          f'</span>) <span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
                          f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
     parts.append("</section>")
@@ -822,7 +822,7 @@ def _trial_box(box_id: str, title: str, cards: List[str], count_id: str) -> str:
                  f'{len(cards)}</button>')
     caution = f'<p class="doctor-line" data-part="caution">{CAUTION_LINE}</p>'
     if not cards:
-        return (f'<details class="wider-box" id="{box_id}" hidden><summary>{title} (<span id="{count_id}"></span>) '
+        return (f'<details class="wider-box" id="{box_id}" hidden><summary>{TRIANGLE_SVG}{title} (<span id="{count_id}"></span>) '
                 f'<span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
                 f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
     box = _box(box_id, title, len(cards), "".join(cards), True, caution, count_id)
@@ -858,12 +858,12 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
         if only.get("more_url"):
             after += (f'<a id="ctgov-only-more" class="all-studies" href="{esc(only["more_url"])}">All '
                       f'{esc(only.get("trials"))} trials on ClinicalTrials.gov</a>')
-        only_box = (f'<details class="wider-box" id="ctgov-only-box" open><summary>{CTGOV_ONLY_TITLE} '
+        only_box = (f'<details class="wider-box" id="ctgov-only-box" open><summary>{TRIANGLE_SVG}{CTGOV_ONLY_TITLE} '
                     f'(<span id="ctgov-only-trials">{trials_words}</span>)</summary>'
                     f'<p class="trials-count" id="ctgov-only-note">{esc(only.get("note") or "")}</p>'
                     f'<div class="cards" id="ctgov-only-cards">{"".join(only_cards)}</div>{after}</details>')
     else:
-        only_box = (f'<details class="wider-box" id="ctgov-only-box" hidden><summary>{CTGOV_ONLY_TITLE} '
+        only_box = (f'<details class="wider-box" id="ctgov-only-box" hidden><summary>{TRIANGLE_SVG}{CTGOV_ONLY_TITLE} '
                     f'(<span id="ctgov-only-trials"></span>)</summary><p class="trials-count" id="ctgov-only-note">'
                     f'</p><div class="cards" id="ctgov-only-cards"></div></details>')
     panel = (
@@ -1072,6 +1072,10 @@ def _shell(head: str, main: str, footer: str, body_attrs: str = "", tail: str = 
     parts = live_parts()
     return (f"{head}\n<body{body_attrs}>\n\n{parts['header']}\n\n{parts['safety']}\n\n"
             f'<main class="wrap main">\n{main}\n</main>\n\n{footer}\n{tail}</body>\n</html>\n')
+
+
+# Ticket DS1b. The folded boxes' triangle: one flat inline SVG polygon, 16 px, drawn in every summary.
+TRIANGLE_SVG = '<svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>'
 
 
 # Ticket DS1b. "Show more" used to appear only after the page script ran, which made the row 44 px taller after

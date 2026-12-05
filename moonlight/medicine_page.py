@@ -498,14 +498,14 @@ def approved_panel(row: dict, shown: bool) -> str:
         parts.append(_show_rest("approved-rest", len(main),
                                 f'<div class="cards">{"".join(disease_card(e) for e in rest)}</div>'))
     if wide:
-        parts.append(f'<details class="wider-box" id="wider-box"><summary>{WIDER_TITLE} '
+        parts.append(f'<details class="wider-box" id="wider-box"><summary>{disease_page.TRIANGLE_SVG}{WIDER_TITLE} '
                      f'<span id="wider-count">({len(wide)})</span> <span data-part="tap">{TAP_OPEN}</span></summary>'
                      f'<p class="wider-first">{WIDER_FIRST_LINE}</p>'
                      f'<div class="cards" id="wider-cards">{"".join(disease_card(e) for e in wide)}</div></details>')
     no_regulator = no_regulator_rows(row["diseases"])
     if no_regulator:  # ticket EMP1: not in the tab's count. EMP1b: open when the main list is empty
         opened = not main
-        parts.append(f'<details class="wider-box" id="no-regulator-box"{" open" if opened else ""}><summary>'
+        parts.append(f'<details class="wider-box" id="no-regulator-box"{" open" if opened else ""}><summary>{disease_page.TRIANGLE_SVG}'
                      f'{NO_REGULATOR_TITLE} <span id="no-regulator-count">({len(no_regulator)})</span> '
                      f'<span data-part="tap">{TAP_CLOSE if opened else TAP_OPEN}</span></summary>'
                      f'<div class="cards" id="no-regulator-cards">'

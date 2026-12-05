@@ -27,7 +27,12 @@ def test_3_the_doctor_line_has_10_px_sides_at_390_and_below_and_keeps_its_size()
     assert "font-size:13px;line-height:1.5;font-weight:650" in PAGE
 
 
-def test_4_the_folded_box_triangle_is_drawn_16_px_in_every_browser():
-    assert re.search(r"\.wider-box summary::before\{[^}]*width:16px;height:16px", PAGE)
-    assert ".wider-box summary::-webkit-details-marker{display:none}" in PAGE
-    assert "conic-gradient" in PAGE and "clip-path" not in PAGE, "older tests forbid clip-path (tickets 2.37, 4.1)"
+def test_4_the_folded_box_triangle_is_one_inline_svg_polygon_16_px_in_every_summary():
+    svg = disease_page.TRIANGLE_SVG
+    assert 'aria-hidden="true"' in svg and 'width="16" height="16"' in svg and 'fill="currentColor"' in svg
+    assert svg.count("<polygon") == 1 and len(svg.split("points=")[1].split('"')[1].split()) == 3
+    assert ".wider-box summary .tri{" in PAGE and ".wider-box[open]>summary .tri{transform:rotate(90deg)}" in PAGE
+    assert re.search(r"\.wider-box summary \.tri\{[^}]*width:16px;height:16px", PAGE)
+    assert "conic-gradient" not in PAGE and "clip-path" not in PAGE, "flat fills only; older tests forbid clip-path"
+    for box in re.findall(r'<details class="wider-box"[^>]*>\s*<summary[^>]*>.{0,40}', PAGE):
+        assert "<svg" in box, box
