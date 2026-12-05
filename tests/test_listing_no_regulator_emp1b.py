@@ -208,3 +208,83 @@ def test_a_page_with_a_main_list_card_keeps_its_title_description_and_code():
     assert title == "Testamab: approvals, trials and proteins | Moonlight"
     assert description.startswith("Testamab is approved for asthma, and in trials for 0")
     assert '"codeValue": "CHEMBL1"' in medicine_page.structured_data(row, "https://example.org/m")
+
+
+# --------------------------------- filing odd names (MAIN 8, 5 Dec: B + C)
+
+@pytest.mark.parametrize("name,key,section", [
+    ("(+)-PENTAZOCINE", "P", "Pe"), ("(+/-)NICOTINE", "N", "Ni"), ("(+)-TRANYLCYPROMINE", "T", "Tr"),
+    (".ALPHA.1-PROTEINASE Inhibitor Human", "P", "Pr"),
+])
+def test_a_name_with_leading_punctuation_is_filed_under_its_first_letter(name, key, section):
+    assert disease_index.letter_of(name) == key
+    assert disease_index.two_letter_key(name) == section
+
+
+@pytest.mark.parametrize("name,key", [
+    ("beta-thalassemia", "B"), ("alpha 1-antitrypsin deficiency", "A"), ("3-methylglutaconic aciduria", "0-9"),
+    ("Éclampsia", "E"), ("C3 glomerulonephritis", "C"),
+])
+def test_a_name_that_starts_with_a_letter_or_digit_is_filed_as_before(name, key):
+    assert disease_index.letter_of(name) == key
+
+
+def test_nothing_left_after_the_prefixes_is_still_refused():
+    assert disease_index.letter_of("(+)-") is None and disease_index.letter_of("") is None
+
+
+def test_an_odd_name_sorts_by_its_filing_name_inside_its_letter():
+    index = disease_index.Index([{"slug": "pa", "name": "Paracetamol"}, {"slug": "pe", "name": "(+)-PENTAZOCINE"},
+                                 {"slug": "pi", "name": "Pindolol"}], "26.09")
+    assert [r["slug"] for r in index.groups["P"]] == ["pa", "pe", "pi"]
+
+
+def test_a_name_that_starts_with_a_letter_or_digit_is_never_changed_by_the_filing_rule():
+    """So the disease index stays byte for byte as it was: every disease name starts with one.
+    (The full build's diseases.json is compared before and after in the PR's report.)"""
+    for name in ("beta-thalassemia", "Alpha-mannosidosis", "1-alpha hydroxylase deficiency", "C3 glomerulopathy",
+                 "Ödema", "gamma heavy chain disease", "Delta-storage pool disease"):
+        assert disease_index.filing_name(name) == name
+
+
+# ------------------------------------------------------------- the build guard
+
+LISTED = [{"slug": "alpha", "name": "Alpha"}, {"slug": "beta", "name": "Beta"}]
+SITEMAP = ["/medicines", "/medicines/a", "/medicines/b", "/medicine/alpha", "/medicine/beta"]
+
+
+def test_the_build_guard_passes_a_whole_index_and_sitemap():
+    MP2.check_listing(LISTED, SITEMAP, full_pages=2)
+
+
+def test_the_build_guard_fails_when_the_index_cannot_be_built():
+    with pytest.raises(MP2.BuildError, match="index"):
+        MP2.check_listing(LISTED + [{"slug": "odd", "name": "(+)-"}], SITEMAP + ["/medicine/odd"], full_pages=3)
+
+
+def test_the_build_guard_fails_when_the_sitemap_is_empty_or_shorter_than_the_listed_pages():
+    with pytest.raises(MP2.BuildError, match="sitemap"):
+        MP2.check_listing(LISTED, [], full_pages=2)
+    with pytest.raises(MP2.BuildError, match="sitemap"):
+        MP2.check_listing(LISTED, SITEMAP[:-1], full_pages=2)
+
+
+def test_the_build_guard_fails_when_nothing_is_listed_but_full_pages_exist():
+    with pytest.raises(MP2.BuildError, match="nothing is listed"):
+        MP2.check_listing([], [], full_pages=5)
+    MP2.check_listing([], [], full_pages=0)  # an empty build of nothing is not a shrunk index
+
+
+def test_the_build_runs_the_guard(medicines, tmp_path, monkeypatch):
+    """build() calls check_listing on the file it wrote, and leaves no file when it fails."""
+    called = []
+    monkeypatch.setattr(MP2, "check_listing", lambda rows, paths, full_pages: called.append(
+        (len(rows), len(paths), full_pages)))
+    MP2.guard_file(medicines.path)
+    assert called and called[0][0] == len(medicine_page.listed_rows(medicines))
+    bad = tmp_path / "bad.sqlite"
+    bad.write_bytes(medicines.path.read_bytes())
+    monkeypatch.setattr(MP2, "check_listing", lambda *a, **k: (_ for _ in ()).throw(MP2.BuildError("index")))
+    with pytest.raises(MP2.BuildError):
+        MP2.guard_file(bad)
+    assert not bad.exists()

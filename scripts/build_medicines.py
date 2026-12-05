@@ -114,6 +114,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import sqlite3
 import sys
 import time
@@ -128,7 +129,7 @@ os.environ.setdefault("MOONLIGHT_FIRESTORE_CACHE", "0")
 
 import build_pages as P4  # noqa: E402  (its fingerprints and its copy schema)
 from build_addresses import slugify  # noqa: E402  (the disease slug rule)
-from moonlight import approval_years, engine, explain, fetch, medicine_page, ot_copy  # noqa: E402
+from moonlight import approval_years, disease_index, engine, explain, fetch, medicine_page, ot_copy  # noqa: E402
 from moonlight.records import direction_from_action_types, stronger_stage  # noqa: E402
 
 DEFAULT_PAGES = P4.DEFAULT_OUT
@@ -625,6 +626,51 @@ def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str])
     os.replace(temporary, out)
 
 
+def check_listing(listed: Sequence[dict], sitemap_paths: Sequence[str], full_pages: int) -> None:
+    """Ticket EMP1b (MAIN 8, 5 Dec). The build fails rather than ship a /medicines index or a
+    medicine sitemap that is empty or shorter than the listed pages: one odd name used to empty
+    both without a word (disease_index.Index refuses it, and index_of then gives None).
+
+    listed: medicine_page.listed_rows. sitemap_paths: the paths medicine_page.sitemap_text names.
+    full_pages: how many full medicine pages the build made."""
+    if full_pages and not listed:
+        raise BuildError(f"nothing is listed, though {full_pages} full medicine pages were built")
+    if not listed:
+        return
+    try:
+        index = disease_index.Index(listed)
+    except disease_index.IndexBuildError as problem:
+        raise BuildError(f"the /medicines index cannot be built: {problem}") from None
+    filed = sum(len(rows) for rows in index.groups.values())
+    if filed != len(listed):
+        raise BuildError(f"the /medicines index holds {filed} of the {len(listed)} listed pages")
+    wanted = {f"/medicine/{row['slug']}" for row in listed}
+    named = {path for path in sitemap_paths if path.startswith("/medicine/")}
+    if named != wanted:
+        raise BuildError(f"the medicine sitemap names {len(named)} medicine pages, not the {len(wanted)} listed "
+                         f"({len(wanted - named)} missing, {len(named - wanted)} extra)")
+    letters = {disease_index.letter_path(key, medicine_page.INDEX_KIND) for key in index.keys}
+    if not letters | {"/medicines"} <= set(sitemap_paths):
+        raise BuildError("the medicine sitemap leaves out /medicines or a letter page")
+
+
+def guard_file(out: pathlib.Path) -> None:
+    """check_listing on the medicines.sqlite just written, read as the server reads it. On a
+    failure the file is removed, so the image's build fails and the live site stays as it is."""
+    out = pathlib.Path(out)
+    try:
+        medicines = medicine_page.Medicines.open(out)
+        if medicines is None:
+            raise BuildError(f"{out} cannot be opened as the server opens it")
+        full = medicines._all("select count(*) from medicine where page = 'full'")[0][0]
+        paths = [loc[len(medicine_page.SITE):] for loc in re.findall(r"<loc>([^<]+)</loc>",
+                                                                       medicine_page.sitemap_text(medicines))]
+        check_listing(medicine_page.listed_rows(medicines), paths, full_pages=full)
+    except BuildError:
+        out.unlink(missing_ok=True)
+        raise
+
+
 def read_clue_links(path: pathlib.Path, pages_record: Dict[str, str]) -> Dict[str, list]:
     """disease id -> clue link rows, from the file build_pages wrote with these pages."""
     lines = pathlib.Path(path).read_text(encoding="utf-8").splitlines()
@@ -697,6 +743,7 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
         "med3_schema": "med3-1",
     }
     write_rows(out, rows, record)
+    guard_file(out)  # ticket EMP1b
     log(f"medicines {len(rows)}: listed {record['listed']}, withdrawn {record['withdrawn']}; "
         f"{len(problems)} fold problems; pages {record['pages_full']} full ({record['pages_listed']} listed), "
         f"{record['pages_short']} short, {record['pages_empty']} empty (no page), {len(no_address)} approved with no pinned address; "

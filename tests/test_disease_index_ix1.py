@@ -147,7 +147,9 @@ def test_the_build_stops_when_the_sitemap_and_the_index_differ(built, tmp_path):
 
 
 def test_a_name_that_starts_with_neither_a_letter_nor_a_number_stops_the_build(tmp_path):
-    pages = _pages(tmp_path / "pages.sqlite", [("MONDO_1", "odd", "listed", "(odd) disease", [])])
+    # EMP1b (MAIN 8, 5 Dec): leading punctuation is skipped now ("(odd) disease" is filed under O);
+    # a name with nothing left after it still stops the build.
+    pages = _pages(tmp_path / "pages.sqlite", [("MONDO_1", "odd", "listed", "(+)-", [])])
     with pytest.raises(IX1.Stop):
         IX1.build(pages, tmp_path / "out.json", addresses=ADDRESSES)
 
@@ -396,4 +398,5 @@ def test_a_disease_pages_breadcrumb_links_to_its_letter_page():
     assert disease_page._letter_href("Pulmonary arterial hypertension") == "/diseases/p"
     assert disease_page._letter_href("22q11.2 deletion syndrome") == "/diseases/0-9"
     assert disease_page._letter_href("Échinococcose") == "/diseases/e"
-    assert disease_page._letter_href("(odd)") == "/diseases"
+    assert disease_page._letter_href("(+)-") == "/diseases"  # EMP1b: nothing left to file
+    assert disease_page._letter_href("(odd)") == "/diseases/o"  # EMP1b: leading punctuation skipped
