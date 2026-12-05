@@ -5,7 +5,7 @@ words below are unsigned until Kashish signs them.
 
 One file per medicine, moonlight/drawings/<ChEMBL id>.svg, made at build time
 by scripts/build_drawings.py (RDKit lays the atoms out; RDKit is a build tool
-only). This module needs the standard library only. It does three things:
+only). This module needs the standard library only. It does four things:
 
 1. render(drawing): the one way a drawing becomes SVG. Our own style, from
    DW1.1: one line weight, round joins, no background, no fixed size, and the
@@ -18,6 +18,11 @@ only). This module needs the standard library only. It does three things:
 3. drawing_html(id, name), CSS and JS: the markup for the medicine page's
    drawing spot, with the large view (a <dialog>: no new address, keyboard,
    Escape or Close; with scripts off the small drawing simply stays).
+4. draw_plan(drawing) (ticket DR3): the first time the large view opens, the
+   drawing traces itself in, bond by bond like a pen, then the letters and dots
+   fade in, then the key. CSS does the moving (stroke-dasharray); the server
+   writes the timing on the <dialog>, and JS only splits the copied drawing into
+   one path per piece of line and starts or stops it. The small drawing never moves.
 
 The record, inside data-mol: atoms, then "|", then bonds, each list joined by ";".
     atom   "N 61.2 40.5 h1 q1 i15"  letter, x, y, then only when not zero:
@@ -415,6 +420,74 @@ def title_for(name: str) -> str:
     return WORDS["title"]["text"].format(name=name)
 
 
+# ---- drawing itself in (DR3) ------------------------------------------------------------
+
+DRAW_MIN, DRAW_MAX = 1500, 2500     # ms, the whole drawing-in, smallest to largest molecule
+DRAW_PER_BOND = 15                  # ms more for each bond, between those two
+STROKE = 380                        # ms one bond takes to draw
+
+
+def bond_order(drawing: Drawing) -> list:
+    """The bonds in the order a pen would draw them.
+
+    It starts at the leftmost atom and goes as deep as it can (so a ring is drawn
+    round, one side after another); a bond back to an atom already reached is drawn
+    as soon as the pen stands at its end. So every bond touches something already
+    drawn, except the first bond of a second piece (a salt), which starts fresh.
+    """
+    atoms = drawing.atoms
+    touching = [[] for _ in atoms]
+    for k, b in enumerate(drawing.bonds):
+        touching[b.a].append(k)
+        touching[b.b].append(k)
+    order, done, reached = [], set(), set()
+    starts = sorted((i for i in range(len(atoms)) if touching[i]), key=lambda i: (atoms[i].x, atoms[i].y, i))
+    for start in starts:
+        if start in reached:
+            continue
+        reached.add(start)
+        stack = [(start, iter(touching[start]))]
+        while stack:
+            here, bonds = stack[-1]
+            for k in bonds:
+                if k in done:
+                    continue
+                done.add(k)
+                order.append(k)
+                b = drawing.bonds[k]
+                there = b.b if b.a == here else b.a
+                if there not in reached:
+                    reached.add(there)
+                    stack.append((there, iter(touching[there])))
+                break
+            else:
+                stack.pop()
+    return order
+
+
+def draw_plan(drawing: Drawing) -> dict:
+    """The drawing-in's timing, in whole ms.
+
+    total: the whole thing, 1.5 to 2.5 s by the molecule's size. Bond number r in
+    the pen's order starts at r * gap and takes stroke; lines and wedges hold that
+    step for each piece of line and each wedge, in the order the file draws them
+    (both lines of a double bond, and all the hashes of a hashed wedge, share their
+    bond's step). Letters and dots fade in from letters, the key from key; each
+    fade takes fade.
+    """
+    n = len(drawing.bonds)
+    total = max(DRAW_MIN, min(DRAW_MAX, 1350 + DRAW_PER_BOND * n))
+    window = round(0.58 * total)        # all the strokes
+    fade = round(0.2 * total)
+    stroke = min(STROKE, window)
+    gap = round((window - stroke) / (n - 1)) if n > 1 else 0
+    rank = {k: r for r, k in enumerate(bond_order(drawing))}
+    g = geometry(drawing)
+    return {"total": total, "gap": gap, "stroke": stroke, "fade": fade,
+            "letters": round(0.56 * total), "key": total - fade,
+            "lines": [rank[line[0]] for line in g.lines], "wedges": [rank[k] for k, _ in g.wedges]}
+
+
 # ---- the page's drawing spot ------------------------------------------------------------
 
 def load(chembl_id: str):
@@ -447,13 +520,18 @@ def drawing_html(chembl_id: str, name: str) -> str:
                      + f'<b>{e}</b> {html.escape(WORDS["element-" + e]["text"])}</span>' for e in key_elements(drawing))
     degree = _degrees(drawing)
     corners = any(not is_lettered(a, degree[i]) for i, a in enumerate(drawing.atoms))
+    plan = draw_plan(drawing)
+    steps = " ".join(map(str, plan["lines"])) + "|" + " ".join(map(str, plan["wedges"]))
+    timing = ";".join(f"--mol-{k}:{plan[k]}ms" for k in ("gap", "stroke", "letters", "key", "fade"))
     return (f'<figure class="mol" data-phone="{phone_px(drawing)}"><div class="mol-pic">' + svg
             + f'<button type="button" class="mol-open" aria-label="{html.escape(WORDS["open"]["text"])}" hidden>{_MAGNIFIER}</button></div>'
             + f'<figcaption class="mol-credit">{html.escape(WORDS["credit"]["text"])}</figcaption>'
-            + f'<dialog class="mol-large" aria-label="{html.escape(title_for(name))}"><div class="mol-stage"></div>'
+            + f'<dialog class="mol-large" aria-label="{html.escape(title_for(name))}" data-draw-total="{plan["total"]}" '
+            + f'data-draw-steps="{steps}" style="{timing}"><div class="mol-stage"></div>'
             + (f'<p class="mol-key">{key}</p>' if key else "")
             + (f'<p class="mol-corner">{html.escape(WORDS["corner"]["text"])}</p>' if corners else "")
-            + f'<button type="button" class="mol-close">{html.escape(WORDS["close"]["text"])}</button></dialog></figure>')
+            + f'<button type="button" class="mol-close">{html.escape(WORDS["close"]["text"])}</button>'
+            + f'<button type="button" class="mol-again" hidden>{html.escape(WORDS["again"]["text"])}</button></dialog></figure>')
 
 
 # The dots. Each is a hue mixed into the page's own paper colour, so day gives a
@@ -514,6 +592,21 @@ CSS = (
     ".mol-corner{margin:4px 0 12px;font-size:14px;color:var(--muted)}"
     ".mol-close{min-height:44px;min-width:88px;padding:0 18px;border:1px solid var(--line);border-radius:999px;"
     "background:var(--paper);color:var(--navy);font-weight:650}"
+    # DR3. "Draw again" sits beside Close. It is in the layout before the drawing-in starts, and the
+    # drawing-in moves only lines and opacity, so nothing on the page shifts.
+    ".mol-again{min-height:44px;padding:0 18px;margin-left:8px;border:1px solid var(--line);border-radius:999px;"
+    "background:var(--paper);color:var(--navy);font-weight:650}"
+    ".mol-again[hidden]{display:none}.mol-again:focus-visible{outline:3px solid var(--teal);outline-offset:3px}"
+    # Only a large view with the class mol-anim moves, and only when the reader has not asked for less motion.
+    # --l is a piece's length on screen (set by the JS), --s its bond's step in the pen's order.
+    "@media (prefers-reduced-motion:no-preference){"
+    ".mol-anim .mol-s{stroke-dasharray:var(--l) calc(var(--l)*2);"
+    "animation:mol-trace var(--mol-stroke) cubic-bezier(.45,.05,.3,1) calc(var(--s)*var(--mol-gap)) both}"
+    ".mol-anim .mol-w{animation:mol-show var(--mol-stroke) ease-out calc(var(--s)*var(--mol-gap)) both}"
+    ".mol-anim .mol-letters,.mol-anim .mol-dots{animation:mol-show var(--mol-fade) ease-out var(--mol-letters) both}"
+    ".mol-anim .mol-key,.mol-anim .mol-corner{animation:mol-show var(--mol-fade) ease-out var(--mol-key) both}}"
+    "@keyframes mol-trace{from{stroke-dashoffset:calc(var(--l) + 3px)}to{stroke-dashoffset:0}}"
+    "@keyframes mol-show{from{opacity:0}to{opacity:1}}"
 )
 
 JS = (
@@ -524,15 +617,34 @@ JS = (
     'if(dx*dx+dy*dy<=c.getAttribute("r")*c.getAttribute("r")){on=true;break}}'
     'if(!on)t.setAttribute("class","off")}}'
     'var figs=document.querySelectorAll("figure.mol");'
+    'function calm(){return !window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches}'
     "for(var i=0;i<figs.length;i++)(function(fig){"
     'var open=fig.querySelector(".mol-open"),box=fig.querySelector("dialog.mol-large"),pic=fig.querySelector(".mol-pic svg.mol-svg");'
     "if(!open||!box||!pic||!box.showModal)return;"
-    'var stage=box.querySelector(".mol-stage");'
+    'var stage=box.querySelector(".mol-stage"),again=box.querySelector(".mol-again"),played=false,timer=0,svg;'
+    'var steps=(box.getAttribute("data-draw-steps")||"|").split("|").map(function(t){return t?t.split(" "):[]});'
     "open.hidden=false;"
-    'open.addEventListener("click",function(){if(!stage.firstChild){var big=pic.cloneNode(true);offDot(big);stage.appendChild(big)}box.showModal()});'
+    # DR3: the copy in the large view gets one path per piece of line (and per wedge), each with its bond's step.
+    "function split(){var paths=svg.querySelectorAll(\"path\"),n=[0,0];"
+    "for(var j=0;j<paths.length;j++){var p=paths[j],w=p.getAttribute(\"fill\")===\"currentColor\"?1:0,"
+    'parts=p.getAttribute("d").match(/M[^M]*/g)||[];'
+    "for(var m=0;m<parts.length;m++){var q=p.cloneNode(false),c=parts[m].slice(1).split(/[ L]/);"
+    'q.setAttribute("d",parts[m]);q.setAttribute("class",w?"mol-w":"mol-s");'
+    'q.style.setProperty("--s",steps[w][n[w]++]||0);'
+    "if(!w)q.len=Math.hypot(c[2]-c[0],c[3]-c[1]);p.parentNode.insertBefore(q,p)}"
+    "p.parentNode.removeChild(p)}}"
+    "function finish(){clearTimeout(timer);box.classList.remove(\"mol-anim\")}"
+    "function play(){var k=Math.max(1,svg.getBoundingClientRect().width/svg.viewBox.baseVal.width),"
+    'lines=svg.querySelectorAll(".mol-s");'
+    'for(var j=0;j<lines.length;j++)lines[j].style.setProperty("--l",(lines[j].len*k+4).toFixed(1)+"px");'
+    'finish();void box.offsetWidth;box.classList.add("mol-anim");'
+    'timer=setTimeout(finish,(+box.getAttribute("data-draw-total")||0)+100)}'
+    'open.addEventListener("click",function(){if(!stage.firstChild){svg=stage.appendChild(pic.cloneNode(true));offDot(svg);split()}'
+    "box.showModal();if(!played){played=true;if(!calm()){again.hidden=false;play()}}});"
+    'again.addEventListener("click",function(){if(!calm())play()});'
     'box.querySelector(".mol-close").addEventListener("click",function(){box.close()});'
     'box.addEventListener("click",function(e){if(e.target===box)box.close()});'
-    'box.addEventListener("close",function(){open.focus()});'
+    'box.addEventListener("close",function(){finish();open.focus()});'
     "})(figs[i])})();"
 )
 
