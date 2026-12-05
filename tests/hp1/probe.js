@@ -2,7 +2,9 @@
 // Ticket HP-1. Opens saved pages in a real browser and measures the shared header and footer. No network:
 // every request but the saved page itself is refused. Prints one JSON object: page -> width -> mode -> facts.
 const fs = require("fs");
+const path = require("path");
 const { chromium } = require("playwright");
+const FONTS = path.join(__dirname, "..", "..", "web", "fonts");
 const SITE = "http://moonlight.test";
 const cfg = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
 
@@ -39,7 +41,9 @@ const measure = () => {
     const r = e.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && r.right > window.innerWidth + 0.5) past.push(describe(e) + " right=" + Math.round(r.right));
   }
-  const numbers = { viewport: window.innerWidth, pageWidth: document.documentElement.scrollWidth,
+  const numbers = { fontLoaded: document.fonts.check("700 24px 'Space Grotesk'") &&
+      [...document.fonts].some(f => f.family.replace(/"/g, "") === "Space Grotesk" && f.status === "loaded"),
+    viewport: window.innerWidth, pageWidth: document.documentElement.scrollWidth,
     brandScroll: brand ? brand.scrollWidth : null, brandClient: brand ? brand.clientWidth : null,
     wrapLeft: header ? Math.round(header.getBoundingClientRect().left) : null,
     brandGap: css(".site-header .brandline", "gap"), navGap: css(".site-header .site-nav", "gap"),
@@ -73,10 +77,15 @@ const measure = () => {
           const u = new URL(route.request().url());
           if (u.origin === SITE && u.pathname === "/") return route.fulfill({ contentType: "text/html; charset=utf-8",
             body: fs.readFileSync(file, "utf-8") });
+          // MAIN 8: the site's own font, from the repo, so every browser (CI's too) measures what visitors see,
+          // not the machine's fallback font (DejaVu Sans on CI draws the header about 25 px wider than Space Grotesk).
+          const font = u.origin === SITE && /^\/fonts\/[a-z0-9-]+\.woff2$/.test(u.pathname) ? path.join(FONTS, u.pathname.slice(7)) : null;
+          if (font && fs.existsSync(font)) return route.fulfill({ contentType: "font/woff2", body: fs.readFileSync(font) });
           return route.abort();
         });
         const page = await context.newPage();
         await page.goto(SITE + "/", { waitUntil: "load" });
+        await page.evaluate(() => document.fonts.ready);
         out[name][width][mode] = await page.evaluate(measure);
         // MAIN 8: a crowded header (a wider fallback font, a longer wordmark) must squeeze the words, never
         // the sun/moon button: the same page with the header's words spaced out, measured again.

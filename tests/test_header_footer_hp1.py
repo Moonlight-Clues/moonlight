@@ -287,8 +287,10 @@ def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, mo
                 assert m["headerCount"] == 1 and m["footerCount"] == 1, where
                 # MAIN 8: a failing size prints its numbers (page width, the header row's parts, gaps and padding,
                 # and every element past the screen), so CI's browser shows what pushes.
-                assert m["brandFits"], (where, "header row wider than its box", m["numbers"])
-                assert m["pageFits"], (where, "page wider than the screen", m["numbers"])
+                numbers = json.dumps({"where": where, **m["numbers"]})  # a plain string: pytest prints it whole
+                assert m["numbers"]["fontLoaded"], "the site's font did not load: " + numbers
+                assert m["brandFits"], "header row wider than its box: " + numbers
+                assert m["pageFits"], "page wider than the screen: " + numbers
                 assert m["tagline"] == (name == "home"), where
                 for target, box in m["targets"].items():
                     assert box and box["shown"], (where, target)
