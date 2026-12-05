@@ -66,12 +66,24 @@ async function run(page, fig, opener) {
   out.requests = requests;
 
   // Closing midway: the drawing is finished, and it does not start again.
+  // The dialog's "close" event comes after Escape, in its own task: measure from inside a close
+  // listener, one setTimeout 0 later, so the page's own close listener has run first.
   await page.reload();
+  await page.evaluate(() => document.querySelectorAll('.mol-open')[0].addEventListener('click', () => {
+    window.dr3OpenedAt = performance.now();
+  }, { once: true }));
   await openFig(0)();
   await wait(300);
+  const closed = page.evaluate((lookSource) => new Promise((resolve) => {
+    const measure = eval('(' + lookSource + ')');
+    document.querySelectorAll('dialog.mol-large')[0].addEventListener('close', () => {
+      setTimeout(() => resolve({ ...measure(0), sinceOpen: performance.now() - window.dr3OpenedAt }), 0);
+    }, { once: true });
+  }), look.toString());
   await page.keyboard.press('Escape');
-  const mid = await page.evaluate(look, 0);
+  const mid = await closed;
   out.closedMidway = { animating: mid.animating, letters: mid.letters };
+  out.closedMidwayAt = { sinceOpen: mid.sinceOpen, total: mid.total };
 
   // Night view: the same drawing-in, in night colours.
   await page.reload();

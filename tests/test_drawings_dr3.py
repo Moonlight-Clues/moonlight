@@ -209,6 +209,7 @@ def test_the_big_molecule_takes_longer_but_no_more_than_2_5_seconds(probe):
 
 def test_closing_midway_finishes_the_drawing(probe):
     assert probe["closedMidway"] == {"animating": False, "letters": 1}
+    assert probe["closedMidwayAt"]["sinceOpen"] < probe["closedMidwayAt"]["total"], "closed before it could end by itself"
 
 
 def test_no_layout_jumps(probe):
