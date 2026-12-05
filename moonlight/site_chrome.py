@@ -36,6 +36,9 @@ GUIDE_PAGE = "/guide"     # the guide's own page, once GUIDE_PAGE_ENABLED is on
 SEARCH_PAGE = "/search"
 SEARCH_WORD = "Search"    # the search box's own button word (IX1), as the search button's name
 GUIDE_LINK = f'<a class="nav-link" href="{OLD_GUIDE}">Guide</a>'
+# MAIN 8 (HP-1): the footer note's data words end in "Sources", a link to where the guide names them.
+SOURCES_LINK = f'<a href="{OLD_GUIDE}">Sources</a>'
+SOURCES_ON_GUIDE_PAGE = GUIDE_PAGE + "#sources"
 SEARCH_GLYPH = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/>'
                 '</svg>')
@@ -73,6 +76,7 @@ def parts() -> Dict[str, str]:
     found = {
         "header": _one(r'(<header class="site-header">.*?</header>)', page),
         "tagline": _one(r'(\n  <p class="tagline">.*?</p>)', page),
+        "footer": _one(r'(<footer class="site-footer">.*?</footer>)', page),
         "footer_row": _one(r'(<div class="footer-row">.*?</div>)', page),
         "footer_note": _one(r'<div class="footer-note">(.*?)</div>', page),
         "button": _one(r'(<button type="button" class="theme-btn".*?</button>)', page),
@@ -83,6 +87,10 @@ def parts() -> Dict[str, str]:
     }
     if GUIDE_LINK not in found["header"]:
         raise RuntimeError("web/index.html's header has no Guide link")
+    if SOURCES_LINK not in found["footer_note"]:
+        raise RuntimeError("web/index.html's footer note has no Sources link")
+    if found["footer"] != footer_from(found):
+        raise RuntimeError("web/index.html's footer is not the one footer site_chrome.py draws")
     return found
 
 
@@ -97,28 +105,40 @@ def header(home: bool = False) -> str:
     return text.replace(GUIDE_LINK, link, 1)
 
 
-def with_home_header(page: str) -> str:
-    """The home page (web/index.html as text) with its header drawn for today's switches. With every
-    switch off it is the file's own header, so the page is byte for byte the file."""
-    return page.replace(parts()["header"], header(home=True), 1)
+def with_home_chrome(page: str, fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    """The home page (web/index.html as text) with its header drawn for today's switches and its footer drawn
+    with the site's facts, like every other page. With every switch off and no facts it is the file's own
+    header and footer, so the page is byte for byte the file."""
+    page = page.replace(parts()["header"], header(home=True), 1)
+    return page.replace(parts()["footer"], footer(fingerprint, paper_url, release), 1)
 
 
 def _hidden(hide: bool) -> str:
     return " hidden" if hide else ""
 
 
-def footer(fingerprint: str = "", paper_url: str = "", trials_line: str = "", release: str = "") -> str:
-    """The footer: the contact line, the note (with Paper when there is a paper), the build line, and the
-    trials and release lines when the page has them. trials_line is HTML made by the caller."""
-    found = parts()
+def sources_href() -> str:
+    """"Sources": /guide#sources with GUIDE_PAGE_ENABLED on, otherwise today's guide, /?guide=1."""
+    return SOURCES_ON_GUIDE_PAGE if guide_page_on() else OLD_GUIDE
+
+
+def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "", release: str = "",
+                sources: str = OLD_GUIDE) -> str:
     esc = html.escape
+    note = found["footer_note"].replace(SOURCES_LINK, f'<a href="{esc(sources)}">Sources</a>', 1)
     paper = (f' · <a id="paper-link" href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">Paper</a>'
              if paper_url else "")
     build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
     release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
     return (f'<footer class="site-footer"><div class="wrap">\n  {found["footer_row"]}\n'
-            f'  <div class="footer-note">{found["footer_note"]}{paper}</div>\n'
+            f'  <div class="footer-note">{note}{paper}</div>\n'
             f'  <div class="build-line" id="build-line">{build}</div>\n'
-            f'  <div class="trials-checked-line" id="trials-checked-line"{_hidden(not trials_line)}>{trials_line}</div>\n'
             f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
             f"</div></footer>")
+
+
+def footer(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    """The one footer: the contact line, the note (with Paper when there is a paper), the build line and the
+    data line ("Data: Open Targets release ..."). The same three facts on every page make every footer the
+    same bytes. A disease page's "Trial details checked" line is page content, above the footer (MAIN 8)."""
+    return footer_from(parts(), fingerprint, paper_url, release, sources_href())

@@ -244,9 +244,11 @@ def test_the_footer_links_to_it_at_the_end_of_the_last_line():
     order = [footer.index('class="contact"'),
              footer.index('<div class="footer-note">Moonlight · Research exploration only · '),
              footer.index(' · <a href="/corrections">Corrections</a></div>'),
-             footer.index('id="build-line"'),
-             footer.index('id="trials-checked-line"')]
+             footer.index('id="build-line"')]
     assert order == sorted(order)
+    # HP-1 (MAIN 8): "Trial details checked" is page content now, above the footer.
+    assert 'id="trials-checked-line"' not in footer and page.index('id="trials-checked-line"') < page.index(
+        '<footer class="site-footer"')
     assert footer.count('href="/corrections"') == 1
 
 

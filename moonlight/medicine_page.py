@@ -783,7 +783,7 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
 
 
 def _shell(head: str, main: str, row_release: str, fingerprint: str, paper_url: str, tail: str) -> str:
-    footer = disease_page._footer(fingerprint, paper_url, "", row_release)
+    footer = disease_page._footer(fingerprint, paper_url, row_release)
     return disease_page._shell(head, main, footer, ' data-page="disease" data-kind="medicine"', tail)
 
 
@@ -798,7 +798,7 @@ def _top(row: dict, with_drawing: bool) -> str:
 
 
 def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", paper_url: str = "",
-           with_structured_data: bool = False) -> str:
+           with_structured_data: bool = False, release: str = "") -> str:
     """The whole page for one medicines.sqlite row: the full page, or the short page of a
     withdrawn medicine no disease page shows."""
     if row.get("page") == SHORT:
@@ -848,7 +848,7 @@ def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", pap
     canonical = f"{SITE}/medicine/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  structured=structured_data(row, canonical) if with_structured_data else "")
-    return _shell(head, main, record.get("release", ""), fingerprint, paper_url,
+    return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
                   page_script(row) + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")
                   + disease_page._umami_only())
 
@@ -858,7 +858,7 @@ def _host(link: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
-def short_page(row: dict, record: dict, *, fingerprint: str = "", paper_url: str = "") -> str:
+def short_page(row: dict, record: dict, *, fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """A withdrawn medicine that no disease page shows (1 Dec, Q7): its name, its forms, where and
     when it was withdrawn, and the sources. No tiles, tabs, drawing or proteins. Kept but unlisted."""
     seen, lines, sources = set(), "", []
@@ -887,21 +887,23 @@ def short_page(row: dict, record: dict, *, fingerprint: str = "", paper_url: str
             f'<div class="page-actions"><a class="ghost-btn new-search" href="/">{disease_page.NEW_SEARCH}</a>'
             f'</div></section>')
     head = _head(f"{row['name']} | {BRAND}", None, f"{SITE}/medicine/{row['slug']}", "noindex")
-    return _shell(head, main, record.get("release", ""), fingerprint, paper_url, disease_page._umami_only())
+    return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
+                  disease_page._umami_only())
 
 
-def not_found_page(fingerprint: str = "", paper_url: str = "") -> str:
+def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """W131 and W132: a medicine approved for nothing, a brand name, or any name Moonlight does not have."""
     return disease_page._small_page(f"{W131} | {BRAND}", esc(W131), f'<p class="muted under-name">{esc(W132)}</p>',
-                                    fingerprint, paper_url)
+                                    fingerprint, paper_url, release)
 
 
-def clash_page(choices: Sequence[Tuple[str, str]], fingerprint: str = "", paper_url: str = "") -> str:
+def clash_page(choices: Sequence[Tuple[str, str]], fingerprint: str = "", paper_url: str = "",
+               release: str = "") -> str:
     """The bare slug two medicines share lists both, as the disease clash page does."""
     items = "".join(f'<li><a href="/medicine/{esc(slug)}">{esc(name)}</a> <span class="fine muted">'
                     f'{esc(slug.rsplit("-", 1)[-1].upper())}</span></li>' for slug, name in choices)
     return disease_page._small_page(f"{disease_page.DID_YOU_MEAN} | {BRAND}", disease_page.DID_YOU_MEAN,
-                                    f'<ul class="dym">{items}</ul>', fingerprint, paper_url)
+                                    f'<ul class="dym">{items}</ul>', fingerprint, paper_url, release)
 
 
 def clues_answer(row: dict) -> dict:

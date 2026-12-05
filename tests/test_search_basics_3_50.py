@@ -5,7 +5,8 @@
    (no tab, no order), or / with no disease or a malformed id.
 3. A disease page's footer shows "Data: Open Targets release <number>". The
    number comes from /api/version (Kashish chose that over /api/clues, which
-   sends no release). Nothing is written when it is missing, or on the home page.
+   sends no release). Nothing is written when it is missing. HP-1 (MAIN 8): the home
+   page's footer shows it too, as every page's footer does.
 4. The footer has a "Paper" link after "Corrections". Its address comes from
    /api/version as paper_url; the page script sets it as a property.
 
@@ -295,8 +296,10 @@ def test_w35_is_absent_when_the_release_is_missing(seen, name):
 
 
 def test_the_home_page_shows_nothing_new(seen):
+    # HP-1 (MAIN 8): the footer's data line is the same on every page, the home page included, so the
+    # release now shows there too. The note line itself still names no release.
     assert seen["home"]["resultsShown"] is False
-    assert seen["home"]["releaseText"] is None
+    assert seen["home"]["releaseText"] == "Data: Open Targets release 26.09"
     assert "release" not in seen["home"]["noteText"].lower()
 
 

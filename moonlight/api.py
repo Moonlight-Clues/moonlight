@@ -410,7 +410,7 @@ async def _check_hand_lists(_app: FastAPI):
     # An entry with no name in names.json, or no link, stops the app here:
     # the page never shows an ID or an empty link.
     global _corrections_page
-    _corrections_page = corrections_page.page_html(**_index_extras())  # HP-1: the one footer's build and Paper
+    _corrections_page = corrections_page.page_html()  # checked here; drawn again below with the footer's facts
     # Ticket T3. The trials file, opened once. Missing or unreadable: the
     # page is served without trial details, as before, and the log says so.
     global _trials, _search
@@ -423,6 +423,8 @@ async def _check_hand_lists(_app: FastAPI):
     # Ticket IX1. The disease index's rows, read once. Missing: no /diseases page.
     global _index
     _index = disease_index.Index.open()
+    # HP-1 (MAIN 8): /corrections carries the same footer as every page: build, Paper and data line.
+    _corrections_page = corrections_page.page_html(**_index_extras())
     # Ticket MED3. moonlight/medicines.sqlite, opened only when the switch is on.
     global _medicines, _medicine_index
     if _medicine_pages_on():
@@ -1361,7 +1363,9 @@ def page(request: Request, disease: str = ""):
         if moved is not None:
             return moved
     text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
-    text = site_chrome.with_home_header(text)  # ticket HP-1: every switch off, the page is byte for byte the file
+    # Ticket HP-1 (MAIN 8): the one header and the one footer, like every page. Every switch off and no facts:
+    # the page is byte for byte the file.
+    text = site_chrome.with_home_chrome(text, **_index_extras())
     if _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     answer = HTMLResponse(_with_canonical(text, _origin(request), disease))
@@ -1430,7 +1434,7 @@ def disease(slug: str, tab: str = "", order: str = ""):
     anything else is a 404 with the not-found words."""
     tab = tab if tab in disease_page.TABS else ""
     order = "az" if order == "az" else ""
-    extras = {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL}
+    extras = _index_extras()  # HP-1: the footer's facts, the same on every page
     if _DISEASE_ID.fullmatch(slug):
         found = _addresses()
         if found is not None and slug in found[1]:
@@ -1460,8 +1464,16 @@ def disease(slug: str, tab: str = "", order: str = ""):
 _INDEX_KEY = re.compile(r"[a-z]|0-9")
 
 
+def _site_release() -> str:
+    """MAIN 8 (HP-1): the one Open Targets release every footer names: pages.sqlite's, else the index file's."""
+    if _pages is not None:
+        return _pages.record.get("release", "") or ""
+    return _index.release if _index is not None else ""
+
+
 def _index_extras() -> dict:
-    return {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL}
+    """The footer's facts, the same for every page (HP-1): build, Paper and the data line's release."""
+    return {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL, "release": _site_release()}
 
 
 def _no_index_page() -> HTMLResponse:
@@ -1634,9 +1646,8 @@ def one_search_page(q: str = "", all: str = ""):
         answer = RedirectResponse(found.only.href, status_code=303)
         answer.headers["X-Robots-Tag"] = "noindex"
         return answer
-    release = _pages.record.get("release", "") if _pages is not None else ""
-    return _disease_answer(one_search.answer_page(names, q, all_of=all, found=found, release=release,
-                                                  **_index_extras()), noindex=True)
+    return _disease_answer(one_search.answer_page(names, q, all_of=all, found=found, **_index_extras()),
+                           noindex=True)
 
 
 @app.get(one_search.DID_YOU_MEAN_PATH)

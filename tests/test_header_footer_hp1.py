@@ -9,6 +9,10 @@ EXAMPLE (each line below is a test; saved files only, no network):
 - With every switch off the home page is byte for byte web/index.html (as UI1 asks).
 - In a real browser, at 360, 390 and 1280 px, day and night: every header target is at least 44 x 44, the
   header fits on one line, and the header, safety line, content and footer share one left edge.
+- MAIN 8 (DA's check): one page of every type, drawn by the real app with the real facts (build, Paper,
+  release), has the very same header bytes and the very same footer bytes (home's tagline aside). The home
+  page's wordmark links home and its footer carries the data line too. A disease page's "Trial details
+  checked" line is page content above the footer. The note's data words end in "Sources", linking to the guide.
 - HP-2: /diseases links to /medicines (when medicine pages exist) and to the guide; /medicines links to
   /diseases and the guide, in words the site already shows. The disease page's "Diseases" crumb is a link.
 """
@@ -49,10 +53,26 @@ INDEX = disease_index.Index([
 MEDICINE_INDEX = disease_index.Index([{"slug": "sildenafil", "name": "Sildenafil", "also_called": []}])
 
 
+MP2 = med3_site.load_script("build_medicines")
+PAPER = "https://doi.org/10.5281/zenodo.24549100"
+
+
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     """pages.sqlite for MED3's 18 proof diseases, so a real disease page can be drawn."""
     return med3_site.build_pages(tmp_path_factory.mktemp("hp1"))
+
+
+@pytest.fixture(scope="module")
+def medicines_file(built, tmp_path_factory):
+    """medicines.sqlite built from those pages, as the image builds it."""
+    cut, pages = built
+    folder = tmp_path_factory.mktemp("hp1_medicines")
+    links, out = folder / "clue_links.jsonl", folder / "medicines.sqlite"
+    rebuilt = med3_site.build_pages(folder, clue_links=links)[1]
+    MP2.build(rebuilt, cut, out, log=lambda line: None, clue_links=links,
+              facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+    return out
 
 
 @pytest.fixture
@@ -126,7 +146,8 @@ def _the(tag, cls, page):
                                 (site_chrome.ONE_SEARCH_SETTING, site_chrome.GUIDE_PAGE_SETTING)])
 def test_every_page_draws_the_one_header_and_footer(switches, monkeypatch, with_disease_pages, on):
     switches(*on)
-    footer_row, footer_note = site_chrome.parts()["footer_row"], site_chrome.parts()["footer_note"]
+    footer_row = site_chrome.parts()["footer_row"]
+    footer_note = re.search(r'<div class="footer-note">(.*?)</div>', site_chrome.footer()).group(1)
     pages = every_page(monkeypatch)
     assert "disease" in pages and "disease-trials" in pages
     for name, page in pages.items():
@@ -171,11 +192,15 @@ def test_the_tagline_is_on_the_home_page_only(switches, monkeypatch):
             assert page.count(WORDMARK) == 1, name
 
 
-def test_with_every_switch_off_the_home_page_is_the_file(switches):
+def test_with_every_switch_off_the_home_page_is_the_file_with_the_footers_facts(switches, monkeypatch):
+    """MAIN 8: the home footer is every page's footer, so the server writes its build, Paper and data line.
+    Everything else, the header included, is byte for byte the file. With no facts it is the file exactly."""
+    file = PAGE.read_text(encoding="utf-8")
     served = TestClient(api.app, follow_redirects=False).get("/").text
-    assert served == api._with_canonical(api._with_og_title(PAGE.read_text(encoding="utf-8"), api._og_title("")),
-                                         "http://testserver", "")
+    with_facts = site_chrome.with_home_chrome(file, **api._index_extras())
+    assert served == api._with_canonical(api._with_og_title(with_facts, api._og_title("")), "http://testserver", "")
     assert site_chrome.header(home=True) == site_chrome.parts()["header"]
+    assert site_chrome.with_home_chrome(file) == file
 
 
 def test_the_corrections_page_has_the_build_line_and_paper_link_like_every_page(switches, monkeypatch):
@@ -267,3 +292,74 @@ def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, mo
                 lefts = {m["header"]["left"], m["safety"]["left"], m["footer"]["left"], m["textLeft"]}
                 assert len(lefts) == 1, (where, m["header"], m["safety"], m["footer"], m["textLeft"])
                 assert m["targets"]["wordmark"]["left"] == m["header"]["left"], where
+
+
+# ---------------------------------------------------------- MAIN 8: byte-identical across page types
+
+def _every_page_from_the_app(monkeypatch, medicines_file):
+    """One page of every type, each asked of the real app with every switch on and the real footer facts."""
+    medicines = medicine_page.Medicines.open(medicines_file)
+    monkeypatch.setattr(api, "_medicines", medicines)
+    monkeypatch.setattr(api, "_medicine_index", medicine_page.index_of(medicines))
+    monkeypatch.setattr(api, "_index", disease_index.Index(
+        [{"slug": slug, "name": slug.replace("-", " ").capitalize(), "also_called": []}
+         for _id, slug in med3_site.proof_slugs()], release="26.09"))
+    monkeypatch.setattr(api, "_one_search", hp3.small_names())
+    monkeypatch.setattr(api, "_corrections_page", None)
+    monkeypatch.setattr(version, "PAPER_URL", PAPER)
+    one_search.forget_everything()
+    client = TestClient(api.app, follow_redirects=False)
+    medicine = sorted(row["slug"] for row in medicines.listed())[0]
+    addresses = {"home": "/", "guide": "/?guide=1", "disease": "/disease/asthma",
+                 "disease-trials": "/disease/asthma?tab=trials", "disease-not-found": "/disease/no-such-page",
+                 "diseases": "/diseases", "diseases-letter": "/diseases/a", "diseases-search": "/diseases/search?q=as",
+                 "medicines": "/medicines", "medicines-letter": "/medicines/" + medicine[0],
+                 "medicines-search": "/medicines/search?q=" + medicine[:3], "medicine": "/medicine/" + medicine,
+                 "medicine-not-found": "/medicine/no-such-page", "search": "/search?q=insulin",
+                 "search-nothing": "/search?q=zzzz", "corrections": "/corrections"}
+    pages = {}
+    for name, address in addresses.items():
+        answer = client.get(address)
+        assert answer.status_code in (200, 404), (name, answer.status_code)
+        pages[name] = answer.text
+    return pages
+
+
+def test_one_page_of_every_type_has_byte_identical_header_and_footer(switches, monkeypatch, with_disease_pages,
+                                                                     medicines_file):
+    switches(*SWITCHES)
+    pages = _every_page_from_the_app(monkeypatch, medicines_file)
+    tagline = site_chrome.parts()["tagline"]
+    headers = {name: _the("header", "site-header", page).replace(tagline, "", 1 if name in ("home", "guide") else 0)
+               for name, page in pages.items()}
+    footers = {name: _the("footer", "site-footer", page) for name, page in pages.items()}
+    assert len(set(headers.values())) == 1, sorted(set(headers.values()))
+    assert len(set(footers.values())) == 1, {f: [n for n in footers if footers[n] == f] for f in set(footers.values())}
+    footer = footers["home"]
+    assert footer == site_chrome.footer(med3_site.FIXED_FINGERPRINT, PAPER, "26.09")
+    assert "Build 000000000000" in footer and "Data: Open Targets release 26.09" in footer
+    assert '<a href="/corrections">Corrections</a>' in footer and '<a id="paper-link" href="' + PAPER in footer
+    assert 'id="release-line">Data: Open Targets release 26.09</div>' in footer  # shown, not hidden
+    assert ("Data from Open Targets, ClinicalTrials.gov and other public sources: "
+            '<a href="/guide#sources">Sources</a>') in footer
+    assert WORDMARK in headers["home"] and tagline in pages["home"] and tagline not in pages["disease"]
+
+
+def test_the_sources_link_goes_to_todays_guide_while_the_guide_page_is_off(switches):
+    assert ("other public sources: <a href=\"/?guide=1\">Sources</a>") in site_chrome.footer()
+    switches(site_chrome.GUIDE_PAGE_SETTING)
+    assert ("other public sources: <a href=\"/guide#sources\">Sources</a>") in site_chrome.footer()
+
+
+def test_the_trial_details_line_is_page_content_above_the_footer(switches, monkeypatch, with_disease_pages):
+    page = TestClient(api.app).get("/disease/asthma?tab=trials").text
+    line = re.search(r'<div class="trials-checked-line" id="trials-checked-line">Trial details checked [^<]+</div>',
+                     page)
+    assert line, "the disease page names the day its trial details were checked"
+    assert page.count('id="trials-checked-line"') == 1
+    assert line.start() < page.index("</main>") < page.index('<footer class="site-footer">')
+    assert "trials-checked-line" not in _the("footer", "site-footer", page)
+    home = PAGE.read_text(encoding="utf-8")
+    results = home[home.index('<section id="results"'):home.index("</main>")]
+    assert '<div class="trials-checked-line" id="trials-checked-line" hidden></div>' in results
+    assert "trials-checked-line" not in _the("footer", "site-footer", home)

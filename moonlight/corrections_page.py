@@ -270,9 +270,9 @@ def _ident_cell(row: Row) -> str:
     return f'<td class="ident">{line}</td>'
 
 
-def page_html(fingerprint: str = "", paper_url: str = "") -> str:
+def page_html(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """The whole page, as one string. Built at start-up by api.py. Ticket HP-1: the header and footer are
-    every page's own (site_chrome.py); the build line and Paper link come from api.py."""
+    every page's own (site_chrome.py); the build line, Paper link and data line come from api.py."""
     e = html.escape
     chrome = site_chrome.parts()
     body = []
@@ -311,7 +311,7 @@ def page_html(fingerprint: str = "", paper_url: str = "") -> str:
 </tbody>
 </table>
 </div></main>
-{site_chrome.footer(fingerprint, paper_url)}
+{site_chrome.footer(fingerprint, paper_url, release)}
 </body>
 </html>
 """

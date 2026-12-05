@@ -15,13 +15,30 @@ import pathlib
 import re
 import sys
 
+RELEASE_SCRIPT = {
+    '/* Ticket 3.50 (W35). The Open Targets release from /api/version; "" until it is known. The footer line',
+    "shows only while a disease page is showing. */",
+    '/* Ticket 3.50 (W35). The Open Targets release from /api/version; "" until it is known. MAIN 8 (HP-1): the',
+    "footer's data line is the same on every page, so it shows whenever a release is known, and the line the",
+    "server wrote is never taken away. */",
+    'const onDisease = !byId("results").hidden;',
+    'line.textContent = shown && onDisease ? "Data: Open Targets release " + shown : "";',
+    "line.hidden = !line.textContent;",
+    "if (!shown) return;",
+    'line.textContent = "Data: Open Targets release " + shown;',
+    "line.hidden = false;",
+}
+
 KINDS = (
     ("header", lambda line: '<div class="brandline">' in line or '<p class="tagline">' in line
      or line.strip() in ('<header class="site-header"><div class="wrap">', "</div></header>")),
     ("footer", lambda line: line.strip().startswith(('<div class="footer-row">', '<div class="footer-note">',
-                                                     '<div class="build-line"', '<div class="trials-checked-line"',
-                                                     '<footer class="site-footer">', "</div></footer>", "<p>Found something",
+                                                     '<div class="build-line"',
+                                                     '<footer class="site-footer"', "</div></footer>", "<p>Found something",
                                                      "<p>Moonlight · "))),
+    # MAIN 8: the home page script's paintRelease() keeps the data line on every page (web/index.html).
+    ("release-script", lambda line: line.strip() in RELEASE_SCRIPT),
+    ("trials-line", lambda line: 'id="trials-checked-line"' in line),  # MAIN 8: out of the footer, above it
     ("hp2-links", lambda line: "Browse medicines, A to Z" in line or "Browse diseases, A to Z" in line
      or "How to use Moonlight." in line),
 )
@@ -30,10 +47,14 @@ KINDS = (
 HP2 = re.compile(r'<p class="ix-search">(<a href="/(medicines|diseases)">Browse [^<]*</a>|New here\? <a [^>]*>How to use Moonlight\.</a>)</p>')
 
 
+TRIALS = re.compile(r'\n?\s*<div class="trials-checked-line" id="trials-checked-line"[^>]*>[^<]*</div>(  <!--[^>]*-->)?')
+
+
 def _without_chrome(text):
     text = re.sub(r"(?s)<header class=\"site-header\">.*?</header>", " ", text)
-    text = re.sub(r"(?s)<footer class=\"site-footer\">.*?</footer>", " ", text)
+    text = re.sub(r"(?s)<footer class=\"site-footer\"[^>]*>.*?</footer>", " ", text)
     text = HP2.sub(" ", text)
+    text = TRIALS.sub(" ", text)  # the same words, moved from the footer to the foot of the results
     return text
 
 
@@ -62,6 +83,9 @@ def kinds_of(before, after):
     kinds, odd = set(), []
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, b, a, autojunk=False).get_opcodes():
         if tag == "equal":
+            continue
+        if tag == "replace" and [TRIALS.sub("", line) for line in a[j1:j2]] == b[i1:i2]:
+            kinds.add("trials-line")  # the results' last line, with the trials line added at its end
             continue
         if tag == "replace" and [HP2.sub("", line) for line in a[j1:j2]] == b[i1:i2]:
             kinds.add("hp2-links")  # the landing's one long line, with HP-2's links added

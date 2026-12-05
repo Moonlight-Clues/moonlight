@@ -374,7 +374,7 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
 def _page(title: str, description: Optional[str], canonical: Optional[str], robots: str, main: str,
           fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     head = _head(title, description, canonical, robots)
-    footer = disease_page._footer(fingerprint, paper_url, "", release)
+    footer = disease_page._footer(fingerprint, paper_url, release)
     page = disease_page._shell(head, main, footer, ' data-page="disease"', disease_page._umami_only())
     # The skip link is the first thing Tab reaches (DW3, DA2 measure 6).
     return page.replace('<body data-page="disease">\n', f'<body data-page="disease">\n<a class="ix-skip" href="#list">{X14}</a>\n', 1)
@@ -429,7 +429,7 @@ def _other_links(other: bool, kind: Kind) -> str:
 
 
 def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind = DISEASES,
-            other: bool = False) -> str:
+            other: bool = False, release: str = "") -> str:
     """/diseases: the letter grid (DW3 section 3 A). other: link to the other list (HP-2); api.py says
     whether its pages exist (/medicines only with MEDICINE_PAGES_ENABLED on)."""
     definition = f'<p class="ix-def">{esc(kind.definition)}</p>' if kind.definition else ""
@@ -444,7 +444,8 @@ def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind
             f'{_other_links(other, kind)}'
             f'</div></section>')
     title, description = landing_title_and_description(index, kind)
-    return _page(title, description, f"{SITE}{kind.base}", "index", main, fingerprint, paper_url, index.release)
+    return _page(title, description, f"{SITE}{kind.base}", "index", main, fingerprint, paper_url,
+                 release or index.release)
 
 
 def letter_title_and_description(index: Index, key: str, kind: Kind = DISEASES) -> Tuple[str, Optional[str]]:
@@ -475,7 +476,7 @@ def split(rows: Sequence[dict]) -> "collections.OrderedDict[str, List[dict]]":
 
 
 def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = "",
-                kind: Kind = DISEASES) -> str:
+                kind: Kind = DISEASES, release: str = "") -> str:
     """/diseases/<letter> (DW3 section 3 A)."""
     rows = index.groups[key]
     h1 = kind.letter_h1.format(letter=shown_key(key))
@@ -503,11 +504,11 @@ def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = 
     main = f'<section class="results"><div id="found">{body}</div></section>'
     title, description = letter_title_and_description(index, key, kind)
     return _page(title, description, f"{SITE}{letter_path(key, kind)}", "index", main, fingerprint, paper_url,
-                 index.release)
+                 release or index.release)
 
 
 def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str = "",
-                kind: Kind = DISEASES) -> str:
+                kind: Kind = DISEASES, release: str = "") -> str:
     """/diseases/search?q=...: noindex, never in the sitemap."""
     query = (query or "").strip()[:QUERY_LONGEST]
     found = index.search(query)
@@ -533,7 +534,7 @@ def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str 
     body += f'<p class="ix-search"><a href="{kind.base}">{kind.search_back}</a></p>'
     main = f'<section class="results"><div id="found">{body}</div></section>'
     return _page(f"{kind.search_title} | {BRAND}", None, None, "noindex", main, fingerprint, paper_url,
-                 index.release)
+                 release or index.release)
 
 
 # ------------------------------------------------------------------ the build

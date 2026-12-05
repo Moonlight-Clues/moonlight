@@ -347,7 +347,7 @@ def test_safety_line_header_footer_and_noindex_on_every_answer_page(client):
         assert SAFETY in text_of(page), address
         # HP-1 (MAIN 8): the header is every page's one header, drawn by site_chrome.py.
         assert site_chrome.header() in page and parts["safety"] in page, address
-        assert disease_page._footer(trials_line="", release="", **api._index_extras()) in page, address
+        assert site_chrome.footer(**api._index_extras()) in page, address  # HP-1: the one footer
         assert '<meta name="robots" content="noindex">' in page, address
         assert answer.headers["x-robots-tag"] == "noindex", address
         assert 'rel="canonical"' not in page, address
