@@ -48,6 +48,9 @@ Where things really live today (the six steps above are the idea; this is the co
 - Molecule drawings (ticket DR1, not shown on any page yet): drawings.py draws
   and reads the SVG files in moonlight/drawings/, made by scripts/build_drawings.py
   with RDKit (a build-time tool only, requirements-build.txt).
+- Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
+  protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
+  moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy).

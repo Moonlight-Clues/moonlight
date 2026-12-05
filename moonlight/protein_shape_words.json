@@ -1,0 +1,36 @@
+{
+ "ticket": "PV-1",
+ "note": "Words for the protein's shape. All unsigned: nothing here is live, and they go live only with PROTEIN_PAGES_ENABLED, after Kashish signs. caption is D-P's W155 and credit is D-P's W156 (PAGE_DESIGN.md, decision Q2), unchanged; the credit is still to be checked against AlphaFold DB's licence (see the PV-1 report). title is the mockup's picture description (docs/page_design/mockup.html), not on D-P's word list. open is new (like DR1's M17). close is DR1's M18.",
+ "words": [
+  {
+   "n": null,
+   "key": "title",
+   "text": "A line drawing of the whole of {symbol}'s predicted shape",
+   "signed": false
+  },
+  {
+   "n": "W155",
+   "key": "caption",
+   "text": "A computer prediction of the shape of {symbol}, from the AlphaFold database. It was not measured in a lab.",
+   "signed": false
+  },
+  {
+   "n": "W156",
+   "key": "credit",
+   "text": "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.",
+   "signed": false
+  },
+  {
+   "n": null,
+   "key": "open",
+   "text": "See the shape larger",
+   "signed": false
+  },
+  {
+   "n": "M18",
+   "key": "close",
+   "text": "Close",
+   "signed": false
+  }
+ ]
+}
