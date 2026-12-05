@@ -447,20 +447,43 @@ class _FontFiles(StaticFiles):
 
 
 app.mount("/fonts", _FontFiles(directory=FONTS_DIR, check_dir=False), name="fonts")
-# Ticket 3.6. Answers over 1000 bytes are gzipped for a browser that asks.
-@app.middleware("http")
-async def _preview_pages(request: Request, call_next):
+
+
+class _PreviewPages:
     """Ticket PRV1. With PREVIEW_MODE on, every HTML answer goes through _previewed. Off, the
-    answer is returned untouched. Added before the gzip layer, so it sees the page unpressed."""
-    answer = await call_next(request)
-    if not _preview_on() or not answer.headers.get("content-type", "").startswith("text/html"):
-        return answer
-    body = b"".join([chunk async for chunk in answer.body_iterator])
-    text = _previewed(body.decode("utf-8")).encode("utf-8")
-    headers = {k: v for k, v in answer.headers.items() if k.lower() != "content-length"}
-    return Response(text, status_code=answer.status_code, headers=headers)
+    request goes straight through, untouched. Added before the gzip layer, so it sees the page
+    unpressed; plain ASGI, so with the setting off the answer reaches the gzip layer exactly as it did."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not _preview_on():
+            await self.inner(scope, receive, send)
+            return
+        start, chunks = {}, []
+
+        async def hold(message):
+            if message["type"] == "http.response.start":
+                start.update(message)
+                return
+            chunks.append(message.get("body", b""))
+            if message.get("more_body"):
+                return
+            body = b"".join(chunks)
+            kind = dict((n.lower(), v) for n, v in start["headers"]).get(b"content-type", b"")
+            if kind.startswith(b"text/html"):
+                body = _previewed(body.decode("utf-8")).encode("utf-8")
+                kept = [(n, v) for n, v in start["headers"] if n.lower() != b"content-length"]
+                start["headers"] = kept + [(b"content-length", str(len(body)).encode())]
+            await send(start)
+            await send({"type": "http.response.body", "body": body})
+
+        await self.inner(scope, receive, hold)
 
 
+app.add_middleware(_PreviewPages)
+# Ticket 3.6. Answers over 1000 bytes are gzipped for a browser that asks.
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
