@@ -33,8 +33,9 @@ were built from (for the protein's own name and UniProt's sentence):
 
 Levels (PP-1 answer 4):
 
-    listed      at least one of its medicines has page_listed = 1 (a card on the main Approved
-                list of some disease page)
+    listed      at least one of its medicines has a card on the main Approved list of some disease
+                page (medicine_page.split_approved, wide groups apart). Not the medicine's own
+                page_listed: EMP1b also lists a medicine page for its no-regulator box.
     unlisted    otherwise, if it shows anything: a disease, a medicine or a New clue row. The
                 page sends noindex and is left out of the sitemap.
     no page     nothing to show (EMP1), or no symbol in the copy (PP-1 answer 5), or no pinned
@@ -72,7 +73,7 @@ os.environ.setdefault("MOONLIGHT_FIRESTORE_CACHE", "0")
 
 import build_pages as P4  # noqa: E402  (its fingerprints)
 from build_medicines import wide_group_ids  # noqa: E402  (K1 A, the medicine pages' wide groups)
-from moonlight import ot_copy, protein  # noqa: E402
+from moonlight import medicine_page, ot_copy, protein  # noqa: E402
 
 DEFAULT_PAGES = P4.DEFAULT_OUT
 DEFAULT_MEDICINES = ROOT / "moonlight" / "medicines.sqlite"
@@ -190,13 +191,19 @@ def gather(pages: pathlib.Path, medicines: pathlib.Path) -> Gathered:
 
     con = _ro(medicines)
     try:
-        for row in con.execute("select id, page_listed, proteins, clues from medicine where page = 'full' order by id"):
+        for row in con.execute("select id, proteins, clues, diseases, extra from medicine where page = 'full' "
+                               "order by id"):
             found.medicines_full += 1
             mine = json.loads(row["proteins"])
             ids = {p["id"] for p in mine}
+            # Kashish's rule (PP-1 answer 4): a card on the main Approved list of some disease page,
+            # read as the medicine page reads that list (split_approved: wide groups apart). Not the
+            # medicine page's own page_listed, which EMP1b widened to its no-regulator box.
+            main, _wide = medicine_page.split_approved(json.loads(row["diseases"]),
+                                                       json.loads(row["extra"]).get("wide_groups"))
             for p in mine:
                 found.medicines[p["id"]][row["id"]] = p.get("direction")
-                if row["page_listed"]:
+                if main:
                     found.listed_by[p["id"]].add(row["id"])
             for clue in json.loads(row["clues"]):
                 symbols = top_of.get(clue["disease_id"])
