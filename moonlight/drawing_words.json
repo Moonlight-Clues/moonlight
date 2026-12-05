@@ -1,6 +1,6 @@
 {
  "ticket": "DR1",
- "note": "Words for the molecule drawings. All unsigned: they go live only with MED3's switch, after Kashish signs. M11 is MP1's word. M17 onward are numbered after MP1's list (M1 to M16). The element names are the ones some drawing shows. The credit line is DW1.1's proposal.",
+ "note": "Words for the molecule drawings. All unsigned: they go live only with MED3's switch, after Kashish signs. M11 is MP1's word. M17 onward are numbered after MP1's list (M1 to M16). The element names are the ones some drawing shows. The credit line is DW1.1's proposal. M41 (Draw again) is DR3's word, also unsigned.",
  "words": [
   {
    "n": "M11",
@@ -150,6 +150,12 @@
    "n": "M40",
    "key": "element-Zn",
    "text": "zinc",
+   "signed": false
+  },
+  {
+   "n": "M41",
+   "key": "again",
+   "text": "Draw again",
    "signed": false
   },
   {
