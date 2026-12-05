@@ -25,6 +25,7 @@ function readScreen() {
     source: el.querySelector('[data-slot="source"]') ? el.querySelector('[data-slot="source"]').getAttribute("href") : null,
     noStudy: shown(el.querySelector('[data-part="no-study"]')) ? words(el.querySelector('[data-part="no-study"]')) : null,
     onlyLine: words(el.querySelector('[data-slot="ctgov-only-line"]')),
+    phase: shown(el.querySelector('[data-slot="phase"]')) ? words(el.querySelector('[data-slot="phase"]')) : null,  // ticket SNAP2
   });
   const box = id => {
     const el = document.getElementById(id);
