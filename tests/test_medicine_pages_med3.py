@@ -515,9 +515,11 @@ def test_structured_data_names_the_medicine_its_forms_and_its_chembl_code_only(s
     block = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
     assert block == {"@context": "https://schema.org", "@type": "MedicalWebPage",
                      "url": "https://moonlightclues.com/medicine/sildenafil",
-                     "about": {"@type": "Drug", "name": "Sildenafil", "alternateName": ["Sildenafil Citrate"],
+                     "about": {"@type": "MedicalEntity", "name": "Sildenafil", "alternateName": ["Sildenafil Citrate"],
                                "url": "https://moonlightclues.com/medicine/sildenafil",
                                "code": {"@type": "MedicalCode", "codeValue": "CHEMBL192", "codingSystem": "ChEMBL"}}}
+    types = re.findall(r'"@type": ?"([^"]+)"', json.dumps(block))
+    assert "Drug" not in types and "Product" not in types
 
 
 # ------------------------------------------------------------ 5. the index

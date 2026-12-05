@@ -606,7 +606,7 @@ def structured_data(row: dict, canonical: str) -> str:
     (the forms) and its code (the ChEMBL id). Nothing about what it treats."""
     if not is_listed(row):
         return ""
-    drug = {"@type": "Drug", "name": row["name"], "url": canonical,
+    drug = {"@type": "MedicalEntity", "name": row["name"], "url": canonical,
             "code": {"@type": "MedicalCode", "codeValue": row["id"], "codingSystem": "ChEMBL"}}
     also = [f for f in row["forms"] if isinstance(f, str) and f.strip() and f.casefold() != row["name"].casefold()]
     if also:
