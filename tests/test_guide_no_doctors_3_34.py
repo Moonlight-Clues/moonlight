@@ -57,7 +57,7 @@ def test_the_safety_line_is_still_there_word_for_word():
 def test_the_guide_has_one_fold_and_it_is_where_the_facts_come_from():
     assert GUIDE.count("<details") == 1
     assert GUIDE.count("<summary") == 1
-    assert '<summary id="guide-facts-title">%s</summary>' % FACTS_TITLE in GUIDE
+    assert '<summary id="guide-facts-title">%s</summary>' % FACTS_TITLE in re.sub(r'<svg class="tri".*?</svg>', "", GUIDE)
 
 
 def test_where_the_facts_come_from_keeps_its_seven_lines_word_for_word():

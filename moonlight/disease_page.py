@@ -250,7 +250,7 @@ a.tab{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .pname .full{font-size:12px;color:var(--muted);line-height:1.35}
 .prow .protein-evidence{margin:5px 0 0}
 details.more-proteins{margin-top:12px}
-details.more-proteins summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
+details.more-proteins summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #287D7C;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
 details.more-proteins summary::-webkit-details-marker{display:none}
 details.more-proteins[open] summary{margin-bottom:12px}
 a.ghost-btn.new-search{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
@@ -310,6 +310,14 @@ body[data-page="disease"] .section{margin-top:40px}
   .page-actions.top-actions .print-line{display:block}
   .page-actions.top-actions .ghost-btn{display:block;min-height:0;height:auto;padding:13px 2px;border:0;border-radius:0;background:none;
     font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;cursor:pointer}
+}
+/* DA14b item 2: at 340 px and below the pair no longer fits beside the crumbs ("MediciPrint this page" at 320). It wraps
+   onto its own row under the crumb line, at the left edge, and the room it needs is added under the crumbs (12 px on a
+   disease page, 44 px on a medicine page, where the label sits right under the crumbs). Same words, same size, same 44 px tap areas. */
+@media(max-width:340px){
+  .page-actions.top-actions{top:48px;right:auto;left:0}
+  body:has(.top-actions) .crumbs{margin-bottom:12px}
+  body:has(.top-actions .ghost-btn):has(.med-head) .crumbs{margin-bottom:44px}  /* a medicine page's "MEDICINE" label sits right under the crumbs */
 }
 @media print{.page-actions{display:none!important}}
 /* 2.4 Proteins on a wide screen: the name on the left, "Linked to this disease by" on the right. */
@@ -601,7 +609,12 @@ def protein_symbol(protein: dict, or_id: bool = False) -> str:
 
 LINK_CSS = ('.card h3[data-slot="medicine-name"] a{color:inherit;text-decoration:underline;'
             "text-decoration-color:var(--line);text-underline-offset:4px}"
-            '.card h3[data-slot="medicine-name"] a:hover{text-decoration-color:currentColor}')
+            '.card h3[data-slot="medicine-name"] a:hover{text-decoration-color:currentColor}'
+            # DS1b: a 46 px tap area for the name, grown upward into the card's padding (the Source record link sits 3 px
+            # below the name, so the area must not reach down); the text keeps its size.
+            '.card h3[data-slot="medicine-name"] a{position:relative}'
+            '.card h3[data-slot="medicine-name"] a::after{content:"";position:absolute;'
+            "top:min(0px,calc(100% - 46px));bottom:0;left:calc(50% - max(50%,23px));right:calc(50% - max(50%,23px))}")
 _LINK_SCRIPT = r"""<script>
 /* Ticket MED3. The page script redraws cards from data and writes each medicine's name as plain text.
    This puts the link back, and links the New clues' names: only names /api/medicine-links gives. */
@@ -749,7 +762,7 @@ def ctgov_only_card(item: dict, line: str, hidden: bool = False) -> str:
 def _box(box_id: str, title: str, count: int, cards: str, opened: bool, caution: str = "",
          count_id: str = "", tap: bool = True, after: str = "") -> str:
     tap_words = f' <span data-part="tap">{TAP_CLOSE if opened else TAP_OPEN}</span>' if tap else ""
-    return (f'<details class="wider-box" id="{box_id}"{" open" if opened else ""}><summary>{title} '
+    return (f'<details class="wider-box" id="{box_id}"{" open" if opened else ""}><summary>{TRIANGLE_SVG}{title} '
             f'(<span id="{count_id}">{count}</span>){tap_words}</summary>{caution}'
             f'<div class="cards" id="{box_id.replace("-box", "-cards")}">{cards}</div>{after}</details>')
 
@@ -836,7 +849,7 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
                                              ("no-regulator-box", NO_REGULATOR_TITLE, "no-regulator-count", ""),
                                              ("wrong-box", WRONG_TITLE, "wrong-count", "")):
         if f'id="{box_id}"' not in "".join(parts):
-            parts.append(f'<details class="wider-box" id="{box_id}" hidden><summary>{title} (<span id="{count_id}">'
+            parts.append(f'<details class="wider-box" id="{box_id}" hidden><summary>{TRIANGLE_SVG}{title} (<span id="{count_id}">'
                          f'</span>) <span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
                          f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
     parts.append("</section>")
@@ -851,7 +864,7 @@ def _trial_box(box_id: str, title: str, cards: List[str], count_id: str) -> str:
                  f'{len(cards)}</button>')
     caution = f'<p class="doctor-line" data-part="caution">{CAUTION_LINE}</p>'
     if not cards:
-        return (f'<details class="wider-box" id="{box_id}" hidden><summary>{title} (<span id="{count_id}"></span>) '
+        return (f'<details class="wider-box" id="{box_id}" hidden><summary>{TRIANGLE_SVG}{title} (<span id="{count_id}"></span>) '
                 f'<span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
                 f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
     box = _box(box_id, title, len(cards), "".join(cards), True, caution, count_id)
@@ -887,12 +900,12 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
         if only.get("more_url"):
             after += (f'<a id="ctgov-only-more" class="all-studies" href="{esc(only["more_url"])}">All '
                       f'{esc(only.get("trials"))} trials on ClinicalTrials.gov</a>')
-        only_box = (f'<details class="wider-box" id="ctgov-only-box" open><summary>{CTGOV_ONLY_TITLE} '
+        only_box = (f'<details class="wider-box" id="ctgov-only-box" open><summary>{TRIANGLE_SVG}{CTGOV_ONLY_TITLE} '
                     f'(<span id="ctgov-only-trials">{trials_words}</span>)</summary>'
                     f'<p class="trials-count" id="ctgov-only-note">{esc(only.get("note") or "")}</p>'
                     f'<div class="cards" id="ctgov-only-cards">{"".join(only_cards)}</div>{after}</details>')
     else:
-        only_box = (f'<details class="wider-box" id="ctgov-only-box" hidden><summary>{CTGOV_ONLY_TITLE} '
+        only_box = (f'<details class="wider-box" id="ctgov-only-box" hidden><summary>{TRIANGLE_SVG}{CTGOV_ONLY_TITLE} '
                     f'(<span id="ctgov-only-trials"></span>)</summary><p class="trials-count" id="ctgov-only-note">'
                     f'</p><div class="cards" id="ctgov-only-cards"></div></details>')
     panel = (
@@ -1101,6 +1114,20 @@ def _shell(head: str, main: str, footer: str, body_attrs: str = "", tail: str = 
             f'<main class="wrap main">\n{main}\n</main>\n\n{footer}\n{tail}</body>\n</html>\n')
 
 
+# Ticket DS1b. The folded boxes' triangle: one flat inline SVG polygon, 16 px, drawn in every summary.
+TRIANGLE_SVG = '<svg class="tri" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><polygon points="4,2 4,14 14,8" fill="currentColor"/></svg>'
+
+
+# Ticket DS1b. "Show more" used to appear only after the page script ran, which made the row 44 px taller after
+# the first paint and pushed the tiles, tabs and cards down (CLS 0.095 on osteoarthritis). This is web/index.html's
+# own fitAbout() test, run once as the page is read, so the button is right before anything is painted.
+_ABOUT_FIT = ('<script>(function(){var a=document.getElementById("about"),m=document.getElementById("about-more"),'
+              'n=document.getElementById("disease-also-called"),d=document.getElementById("disease-description");'
+              'if(!a||!m||!n||!d||a.classList.contains("open"))return;'
+              'var away=!n.hidden&&!!n.textContent&&getComputedStyle(n).display==="none";'
+              'm.hidden=!(away||[d,n].some(function(e){return e.scrollHeight>e.clientHeight+1}))})()</script>')
+
+
 def _about(about: dict) -> str:
     names = about.get("also_called") or []
     description = about.get("description") or ""
@@ -1114,7 +1141,7 @@ def _about(about: dict) -> str:
             if description else
             f'<div id="disease-about" hidden><p id="disease-description" class="about-text"></p>{foot}</div>')
     described = " described" if description else ""
-    return f'<div class="about{described}" id="about" data-slot="about-disease">{also}{text}</div>'
+    return f'<div class="about{described}" id="about" data-slot="about-disease">{also}{text}</div>{_ABOUT_FIT}'
 
 
 def _how_we_know(row: dict, record: dict) -> str:

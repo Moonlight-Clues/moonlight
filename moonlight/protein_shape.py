@@ -287,7 +287,7 @@ CSS = (
     + _colour_css() +
     # The page's drawing lets a phone scroll up and down (a sideways drag turns it); the large view takes every direction.
     ".ps-live{touch-action:pan-y;cursor:grab;border-radius:12px}"
-    ".ps-live:focus-visible,.ps-big:focus-visible,.ps-open:focus-visible,.ps-close:focus-visible{outline:3px solid var(--teal);outline-offset:3px}"
+    ".ps-live:focus-visible,.ps-big:focus-visible,.ps-open:focus-visible,.ps-close:focus-visible{outline:3px solid var(--focus,#287D7C);outline-offset:3px}"
     ".ps-open{position:absolute;right:0;bottom:0;display:flex;align-items:center;justify-content:center;width:44px;height:44px;"
     "border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--muted);cursor:zoom-in}"
     ".ps-open[hidden]{display:none}"

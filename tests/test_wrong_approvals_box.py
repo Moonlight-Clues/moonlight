@@ -47,6 +47,7 @@ saved. What main sent before the ticket is kept here as fingerprints. No
 network.
 """
 
+import re
 import copy
 import hashlib
 import json
@@ -526,7 +527,7 @@ def test_the_page_holds_the_box_at_the_bottom_of_the_tab_with_the_exact_label():
         'id="wider-box"') < PANEL.index('id="wrong-box"')
     assert PAGE.count(LABEL) == 1 and LABEL in PANEL
     assert (f"<summary>{LABEL} (<span id=\"wrong-count\"></span>) "
-            "<span data-part=\"tap\">Tap to open</span></summary>") in PANEL
+            "<span data-part=\"tap\">Tap to open</span></summary>") in re.sub(r'<svg class="tri".*?</svg>', "", PANEL)
     assert '<details class="wider-box" id="wrong-box" hidden>' in PANEL  # folded, like the others
     assert 'id="wrong-cards"' in PANEL
 
