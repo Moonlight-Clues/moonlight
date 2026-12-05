@@ -445,7 +445,8 @@ async def _check_hand_lists(_app: FastAPI):
     if _one_search_on():
         known = _addresses()
         _one_search = one_search.Names.build(_pages, ot_copy.current(), _medicines,
-                                             known[1] if known is not None else ())
+                                             known[1] if known is not None else (),
+                                             proteins=_proteins if _protein_pages_on() else None)
     try:
         yield
     finally:
