@@ -195,6 +195,9 @@ def test_nr3c1_the_head_of_the_page(site, built):
     assert text_of(element(page, "uniprot")) == f"{protein_page.W91} {row['sentence']}"
     assert protein_page.UNIPROT_CREDIT in page
     assert "For learning and research exploration, not medical advice." in page
+    how = text_of(element(page, "how-we-know"))
+    day = disease_page.short_day(disease_page.Pages.open(built["pages"]).record["copy_built"])
+    assert day and how == f"How we know: from the Open Targets Platform 26.09, read {day}. Each fact below names its source."
 
 
 def test_print_and_new_search_sit_under_the_title(site):
@@ -433,8 +436,11 @@ def test_shipped_shape_files_are_exactly_the_pinned_ones():
     pinned = json.loads((ROOT / "moonlight" / "protein_shape_ids.json").read_text())
     ids = pinned["ids"]
     files = sorted(p.name for p in (ROOT / "moonlight" / "protein_shapes").glob("*.csv.gz"))
-    assert files == sorted(f"{acc}.csv.gz" for acc in ids.values())
-    assert len(set(ids.values())) == len(ids)  # one file is one protein's
+    assert files == sorted({f"{acc}.csv.gz" for acc in ids.values()})
+    # Two genes may make one protein (SMN1 and SMN2, HBA1 and HBA2, the X and Y copies of IL3RA):
+    # Open Targets then gives both the same Swiss-Prot accession, and they share the file.
+    shared = {acc for acc in ids.values() if list(ids.values()).count(acc) > 1}
+    assert shared <= {"Q16637", "P69905", "P26951", "Q92843"}
     addresses = json.loads((ROOT / "moonlight" / "protein_addresses.json").read_text())["slugs"]
     assert set(ids) <= set(addresses)
     assert pinned["release"] == json.loads((ROOT / "moonlight" / "ot_pin.json").read_text())["release"]

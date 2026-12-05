@@ -95,7 +95,8 @@ PROTEIN_CSS = """
 /* ---- Ticket PP-2: the protein page. Only the new parts. ---- */
 .prot-head .full-name{font-size:15px;margin:4px 0 0;color:var(--navy)}
 .prot-head .full-name .lab{color:var(--muted)}
-#found>.page-actions.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+#found>.page-actions.top,#found>.page-actions.top .print-line{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:12px 0 4px}
+#found>.page-actions.top .ghost-btn{flex:none}
 #found>.page-actions.top .print-line{margin:0}
 .uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}
 .uniprot .lab{color:var(--muted)}
@@ -113,6 +114,7 @@ PROTEIN_CSS = """
 .mrow .mfor a{color:var(--teal-text)}
 .mrow details.mfor-rest>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text);font-size:13px;font-weight:650}
 .mrow details.mfor-rest[open]>summary{display:none}
+#clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
 #clue-box .clue-body{padding:4px 0 0}
 #clue-box .crow .tmeta b{font-weight:650}
 @media print{#clue-box,.page-actions{display:none!important}}
@@ -333,6 +335,8 @@ def shape_figure(row: dict) -> str:
 
 
 def _how_we_know(record: dict) -> str:
+    """W208, with the copy's release and the day it was read: pages.sqlite's record (proteins.sqlite
+    keeps no day of its own), so it says what the disease pages say."""
     start, rest = disease_page.W208
     words = rest.format(release=esc(record.get("release", "")),
                         read=disease_page.short_day(record.get("copy_built", "")))
@@ -449,7 +453,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
       {_actions()}
       {figure}
       {_uniprot(row)}
-      {_how_we_know(record)}
+      {_how_we_know({**record, **(pages.record if pages is not None else {})})}
       {medicines_section(row, entries, medicine_links)}
       {diseases_section(row, main, wide)}
       {clue_box(row)}
