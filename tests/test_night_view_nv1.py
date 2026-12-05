@@ -143,9 +143,11 @@ def _strip_new_parts(text):
 
 def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
     before = (FIX / "index_before.html").read_text(encoding="utf-8")
-    # AF1: the recording stays as it was, with its one changed rule (a trial row's phase label wraps) made as it loads.
+    # AF1/AF2: the recording stays as it was, with the trial row's changed rules made as it loads.
+    before = before.replace(".study-row .sr1{display:flex;justify-content:space-between;gap:8px;font-size:13px}",
+                            ".study-row .sr1{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:13px}  /* AF2: the phase label under the name, as on the medicine page (UI1) */")
     before = before.replace(".study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}",
-                            ".study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);text-align:right}  /* AF1: wraps at 320 instead of pushing the tab wider than the screen */")
+                            ".study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}  /* AF2: its own line, left, one line at every width */")
     # "</style>\n</head>" is where the block was added
     assert _strip_new_parts(PAGE) == before
 
