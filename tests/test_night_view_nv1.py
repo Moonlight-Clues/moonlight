@@ -151,6 +151,8 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     now = site["html"]["/corrections"]
     # CL6: the night rules are index.html's own block (with its markers); _strip_new_parts removes it.
     now = re.sub(r'<script>\n\(function\(\)\{var d=document.*?</script>\n', "", now, flags=re.S)
+    # CX1: the meta description is new (cleared under the sprint rule); set aside like the tags.
+    now = re.sub(r'<meta name="description" content="[^"]*">\n', "", now, count=1)
     now = _strip_new_parts(now)
     # FOLD1 (MAIN 8): the hand list gains rows C-312 to C-377 after the recording was
     # made; the page shows each as a row. Those rows are set aside, nothing else.
