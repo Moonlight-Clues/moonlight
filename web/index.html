@@ -23,6 +23,9 @@
   --muted:#566877;--neutral:#53606C;--neutral-bg:#EFF1F3;
   --radius:14px;--space:16px;
 }
+/* Ticket DS1. The warning colour, one name for every page (the red warning lines and the boxed-warning bar). Its own
+   block: the red stays outside the page's palette, on purpose (test_approval_proof). */
+:root{--warn:#D40000}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
@@ -38,6 +41,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .wordmark{font-size:clamp(27px,5.5vw,35px);line-height:1.12;font-weight:700;color:#F5F0E8}
 .brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}
 .tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
+/* Ticket DS1: the safety line sits in a landmark (<aside>). The aside sticks (its child alone could not, inside it). */
+.safety-band{position:sticky;top:0;z-index:10}
 .safety{position:sticky;top:0;z-index:10;background:#203448;color:white;border-bottom:1px solid #5F9E9B}
 .safety-inner{display:flex;align-items:flex-start;gap:10px;padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
 .safety svg{flex:none;margin-top:1px}
@@ -70,11 +75,11 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 
 /* search */
 .search-area{max-width:760px;margin-inline:auto;scroll-margin-top:96px}
-.search-box{border:1px solid #C4D4D1;background:var(--paper);border-radius:var(--radius);padding:8px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 22px #101F3108}
+.search-box{border:1px solid #C4D4D1;background:var(--paper);border-radius:var(--radius);padding:7px 8px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 22px #101F3108}
 .search-box svg{flex:none;color:var(--teal);margin-left:6px}
-.search-box input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--navy);padding:9px 0;font-size:15px}
+.search-box input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--navy);padding:9px 0;font-size:15px;min-height:44px;box-sizing:border-box}
 .search-box input:focus-visible{outline:none}.search-box:focus-within{outline:2px solid var(--teal);outline-offset:2px}
-.btn{border:0;border-radius:9px;background:#287D7C;color:#fff;padding:11px 14px;font-weight:650;font-size:13px;min-height:42px}
+.btn{border:0;border-radius:9px;background:#287D7C;color:#fff;padding:11px 14px;font-weight:650;font-size:13px;min-height:44px}
 .btn:hover{background:#2C7977}
 .match-list{margin:8px 0 0;padding:5px;list-style:none;border:1px solid var(--line);background:var(--paper);border-radius:12px;max-width:720px}
 .match-list li+li{border-top:1px solid var(--line)}
@@ -89,6 +94,9 @@ small,.fine{font-size:12px}.muted{color:var(--muted)}
 .chip:hover,.chip:focus-visible{background:var(--mist);border-color:var(--teal)}
 /* Ticket G15. Tap height 44 px on a phone. The text keeps its size; only the room around it grows. */
 .chip.filter{min-height:44px}
+/* Ticket DS1: the Quick start chip's tap area is 44 px tall; the chip itself and its text keep their size. */
+[data-slot="chips"] .chip{position:relative}
+[data-slot="chips"] .chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
 a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center;min-height:44px}
 .print-line .ghost-btn{display:inline-flex;align-items:center;min-height:44px}
 .browse-line{margin:14px 0 0;font-size:14px}.browse-line a{display:inline-flex;align-items:center;min-height:44px}
@@ -116,7 +124,7 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 .proof-note:not([hidden]) ~ .proof-note:not([hidden]){margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
 .proof-note:not([hidden]):has(~ .proof-note:not([hidden])){border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 /* Bright red on purpose: it is outside the page's palette so it cannot be missed. The sign and the words carry the warning too. */
-.wrong-warning{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45;font-weight:750;color:#D40000;background:#FFF1F1;border:2px solid #D40000;border-radius:9px;padding:10px 12px;margin:12px 0 0}
+.wrong-warning{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45;font-weight:750;color:var(--warn);background:#FFF1F1;border:2px solid var(--warn);border-radius:9px;padding:10px 12px;margin:12px 0 0}
 .wrong-warning[hidden]{display:none}
 .wrong-warning svg{flex:none;margin-top:1px}
 .wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
@@ -378,6 +386,11 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 
 .site-footer{border-top:1px solid var(--line);padding:24px 0 36px}
 .site-footer .wrap{max-width:760px}
+/* Ticket DS1 (MAIN 8, 5 Dec). From 1024 px, a page with no side rail gives its header, safety line, content and footer
+   one left edge and one width (760 px), centred. A page with a rail (a disease page from 1100 px) keeps its grid, and its
+   header, safety line and footer span the grid's outer edges: the 200 px rail, its 56 px gap and the 760 px column. */
+@media(min-width:1024px){.site-header .wrap,.safety-inner,.site-footer .wrap{max-width:760px}}
+@media(min-width:1100px){body:has(.toc-rail) .site-header .wrap,body:has(.toc-rail) .safety-inner,body:has(.toc-rail) .site-footer .wrap{max-width:1016px}}
 .footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
 .contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
 .footer-note{margin-top:12px;color:var(--muted);font-size:11px}
@@ -467,6 +480,9 @@ body.registering>:not(.register){display:none!important}
   --cream:#101F31;--navy:#E6DFD3;--paper:#1B2A45;--teal:#4FAFAB;--teal-text:#79C7C2;--gold:#E9B45B;
   --mist:#1D3443;--slate:#202E44;--line:#33476A;--muted:#A7B3C1;--neutral:#B3BDC8;--neutral-bg:#222F42;
   --night-band:#0D1626;--night-fill:#2C7273;--night-fill-text:#F3EDE3;--night-inset:#17253D;
+  --warn:#F0675E;
+  /* Ticket DS1: the molecule's large view at night. Dots and key swatches mixed 50% with #E6DFD3, letters on them #101F31. */
+  --mol-mix:#E6DFD3;--mol-share:50%;--mol-letter:#101F31;
 }
 .site-header{background:var(--night-band);color:#E6DFD3;border-bottom:1px solid var(--line)}
 .wordmark,a.wordmark{color:#E6DFD3}
@@ -502,7 +518,7 @@ body.registering>:not(.register){display:none!important}
 .report-panel textarea{background:#101B2E;color:var(--navy);border-color:var(--line)}
 .doctor-line{border-color:#3D3A33;border-left-color:var(--gold)}
 .ending{background:var(--night-inset);border-color:var(--line)}
-.wrong-warning{color:#FF9C94;background:#3B1A20;border-color:#F0675E}
+.wrong-warning{color:#FF9C94;background:#3B1A20;border-color:var(--warn)}
 .proof-note{background:#222D3D;border-color:var(--line);color:#C9D0D8}
 .wider-box{background:var(--night-inset);border-style:dashed;border-color:#41557A}
 .wider-box[open]{border-style:solid}
@@ -538,7 +554,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
 </div></header>
 
-<div class="safety" data-slot="safety-line" role="note"><div class="wrap safety-inner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 21 6v6c0 5-3.4 8.2-9 10-5.6-1.8-9-5-9-10V6l9-4Z"/><path d="M12 7v6m0 3h.01"/></svg><span>For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.</span></div></div>
+<aside class="safety-band"><div class="safety" data-slot="safety-line" role="note"><div class="wrap safety-inner"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 21 6v6c0 5-3.4 8.2-9 10-5.6-1.8-9-5-9-10V6l9-4Z"/><path d="M12 7v6m0 3h.01"/></svg><span>For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.</span></div></div></aside>
 
 <main class="wrap main">
 

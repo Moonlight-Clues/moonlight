@@ -63,6 +63,10 @@ MIN_WIDTH = 7 * BOND   # a tiny molecule is not blown up to fill the box
 # count. At 9 px a letter is 5 px tall and a double bond's two lines are 1.7 px apart.
 SMALL_PX = 140
 MIN_BOND_PX = 9
+# DS1 (MAIN 8, 5 Dec, Q1). On a phone (390 px and below) the drawing sits beside the title at PHONE_PX
+# when its usual bond is still MIN_BOND_PX or longer at that size, otherwise at SMALL_PX. Two sizes only,
+# decided per drawing from its own stored record, so the 9 px rule holds on every screen.
+PHONE_PX = 112
 DOUBLE = 0.19 * BOND   # gap between a double bond's two lines
 WEDGE = 0.12 * BOND    # half the wide end of a wedge
 DOT = 0.4 * BOND       # the coloured dot's radius (large view)
@@ -95,6 +99,11 @@ def bond_px(drawing) -> float:
     middle = len(lengths) // 2
     median = lengths[middle] if len(lengths) % 2 else (lengths[middle - 1] + lengths[middle]) / 2
     return median * SMALL_PX / drawing.width
+
+
+def phone_px(drawing) -> int:
+    """The drawing's width on a phone: PHONE_PX if its bonds stay MIN_BOND_PX long there, else SMALL_PX."""
+    return PHONE_PX if bond_px(drawing) * PHONE_PX / SMALL_PX >= MIN_BOND_PX else SMALL_PX
 
 
 # ---- the record ---------------------------------------------------------------------
@@ -573,7 +582,7 @@ def drawing_html(chembl_id: str, name: str) -> str:
     steps = " ".join(map(str, plan["lines"])) + "|" + " ".join(map(str, plan["wedges"]))
     timing = ";".join(f"--mol-{k}:{plan[k]}ms" for k in ("gap", "stroke", "letters", "key", "fade"))
     spots = mark_spots(drawing)
-    return ('<figure class="mol"><div class="mol-pic">' + svg
+    return (f'<figure class="mol" data-phone="{phone_px(drawing)}"><div class="mol-pic">' + svg
             + f'<button type="button" class="mol-open" aria-label="{html.escape(WORDS["open"]["text"])}" hidden>{_MAGNIFIER}</button></div>'
             + f'<figcaption class="mol-credit">{html.escape(WORDS["credit"]["text"])}</figcaption>'
             + f'<dialog class="mol-large" aria-label="{html.escape(title_for(name))}" data-draw-total="{plan["total"]}" '
@@ -599,9 +608,16 @@ MIX = {"O": 53, "N": 44, "S": 35, "halogen": 42, "P": 47, "other": 49}   # perce
 _HALOGENS = ("F", "Cl", "Br", "I")
 
 
+# DS1 (item 7). Night only: every dot and key swatch is its hue mixed 50% with the night text colour
+# (#E6DFD3), and the letters on the dots are the night page colour (#101F31). The night block of
+# web/index.html sets --mol-mix, --mol-share and --mol-letter; by day they are unset, and the
+# fallbacks below are the day colours, unchanged.
+NIGHT_MIX, NIGHT_SHARE, NIGHT_LETTER = "#E6DFD3", 50, "#101F31"
+
+
 def _dot_css() -> str:
     def mix(group):
-        return f"color-mix(in srgb,{HUES[group]} {MIX[group]}%,var(--paper))"
+        return f"color-mix(in srgb,{HUES[group]} var(--mol-share,{MIX[group]}%),var(--mol-mix,var(--paper)))"
     return ("".join(f".mol .d-{e}{{--d:{mix(e)}}}" for e in ("O", "N", "S", "P"))
             + ",".join(f".mol .d-{e}" for e in _HALOGENS) + f"{{--d:{mix('halogen')}}}")
 
@@ -616,16 +632,19 @@ CSS = (
     "border:0;border-radius:10px;background:none;color:var(--muted);cursor:zoom-in}"
     ".mol-open[hidden]{display:none}"
     ".mol-open:focus-visible,.mol-close:focus-visible{outline:3px solid var(--teal);outline-offset:3px}"
-    ".mol-credit{font-size:10.5px;line-height:1.3;color:var(--muted);margin-top:4px}"
+    ".mol-credit{font-size:12px;line-height:1.4;color:var(--muted);margin-top:4px}"
     "dialog.mol-large{width:min(92vw,720px);max-height:92vh;padding:16px;border:1px solid var(--line);border-radius:14px;"
     "background:var(--paper);color:var(--navy)}"
     "dialog.mol-large::backdrop{background:#0D1626B3}"
     ".mol-stage svg.mol-svg{display:block;width:100%;height:auto;max-height:62vh}"
     ".mol .mol-stage svg.mol-svg path{stroke-width:2px}"
     ".mol-stage .mol-dots{display:inline}"
-    ".mol-stage .mol-letters{fill:var(--navy)}"
+    ".mol-stage .mol-letters{fill:var(--mol-letter,var(--navy))}"
+    # A letter not on a dot (the H of NH, a charge, a lettered carbon) stands on the paper: the page's text colour.
+    ".mol-stage .mol-letters .off{fill:var(--navy)}"
     ".mol .mol-dots circle{fill:var(--d)}.mol .mol-sw{background:var(--d)}"
-    f".mol [class^=\"d-\"],.mol [class*=\" d-\"]{{--d:color-mix(in srgb,{HUES['other']} {MIX['other']}%,var(--paper))}}"
+    f".mol [class^=\"d-\"],.mol [class*=\" d-\"]{{--d:color-mix(in srgb,{HUES['other']} var(--mol-share,{MIX['other']}%),"
+    "var(--mol-mix,var(--paper)))}"
     + _dot_css() +
     ".mol-key{margin:12px 0 0;font-size:14px;line-height:1.9}"
     ".mol-k{white-space:nowrap}"
@@ -662,7 +681,13 @@ CSS = (
 )
 
 JS = (
-    '(function(){var figs=document.querySelectorAll("figure.mol");'
+    # DS1: a letter whose middle is not inside a dot gets class "off" (it keeps the page's text colour at night).
+    '(function(){function offDot(svg){var dots=svg.querySelectorAll(".mol-dots circle"),ts=svg.querySelectorAll(".mol-letters text");'
+    "for(var k=0;k<ts.length;k++){var t=ts[k],x=+t.getAttribute(\"x\"),y=+t.getAttribute(\"y\")-5,on=false;"
+    'if(!t.getAttribute("text-anchor"))for(var n=0;n<dots.length;n++){var c=dots[n],dx=x-c.getAttribute("cx"),dy=y-c.getAttribute("cy");'
+    'if(dx*dx+dy*dy<=c.getAttribute("r")*c.getAttribute("r")){on=true;break}}'
+    'if(!on)t.setAttribute("class","off")}}'
+    'var figs=document.querySelectorAll("figure.mol");'
     'function calm(){return !window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches}'
     "for(var i=0;i<figs.length;i++)(function(fig){"
     'var open=fig.querySelector(".mol-open"),box=fig.querySelector("dialog.mol-large"),pic=fig.querySelector(".mol-pic svg.mol-svg");'
@@ -722,7 +747,7 @@ JS = (
     "var best=null,room=22/m.a;"
     "order.forEach(function(e){marks[e].forEach(function(s){var d=Math.hypot(s.x-p.x,s.y-p.y);if(s.t&&d<=room){room=d;best=e}})});"
     "if(best)pick(best)})}"
-    'open.addEventListener("click",function(){if(!stage.firstChild){svg=stage.appendChild(pic.cloneNode(true));split();tap()}'
+    'open.addEventListener("click",function(){if(!stage.firstChild){svg=stage.appendChild(pic.cloneNode(true));offDot(svg);split();tap()}'
     "box.showModal();if(!played){played=true;if(!calm()){again.hidden=false;play()}}});"
     'again.addEventListener("click",function(){clear();if(!calm())play()});'
     'box.querySelector(".mol-close").addEventListener("click",function(){box.close()});'
@@ -749,17 +774,22 @@ def _rgb(colour: str):
 
 
 def palette(page: str) -> dict:
-    """What the browser will paint, worked out by hand: {"day"/"night": {paper, line, letter, dots{group: rgb}}}."""
+    """What the browser will paint, worked out by hand:
+    {"day"/"night": {paper, line, letter, dot_letter, dots{group: rgb}}}. letter stands on the paper;
+    dot_letter is the letter on a dot (DS1: #101F31 at night, the day letter by day)."""
     out = {}
     for view, site in zip(("day", "night"), site_colours(page)):
         paper = _rgb(site["--paper"])
+        base = _rgb(NIGHT_MIX) if view == "night" else paper
         dots = {}
         for group, hue in HUES.items():
             if hue.startswith("var("):
                 hue = site[hue[4:-1]]
-            share = MIX[group] / 100
-            dots[group] = tuple(round(h * share + p * (1 - share)) for h, p in zip(_rgb(hue), paper))
-        out[view] = {"paper": paper, "line": _rgb(site["--teal-text"]), "letter": _rgb(site["--navy"]), "dots": dots}
+            share = (NIGHT_SHARE if view == "night" else MIX[group]) / 100
+            dots[group] = tuple(round(h * share + p * (1 - share)) for h, p in zip(_rgb(hue), base))
+        letter = _rgb(site["--navy"])
+        out[view] = {"paper": paper, "line": _rgb(site["--teal-text"]), "letter": letter,
+                     "dot_letter": _rgb(NIGHT_LETTER) if view == "night" else letter, "dots": dots}
     return out
 
 
