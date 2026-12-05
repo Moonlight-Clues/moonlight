@@ -284,7 +284,7 @@ def test_off_every_medicine_address_is_a_plain_404(site_off):
         assert r.json() == {"detail": "Not Found"}, address  # the same answer as any address the site never had
 
 
-def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site_off):
+def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site_off, no_hidden_trials):
     before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
     assert len(before) == 18 * len(helper.VIEWS)
     for address, wanted in before.items():
