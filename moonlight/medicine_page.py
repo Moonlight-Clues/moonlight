@@ -148,12 +148,28 @@ MED_CSS = """
 .med-drawing.protein{width:auto;max-width:140px;margin-top:8px;border:1px solid var(--line);border-radius:9px;background:var(--slate);padding:8px 11px;font-size:12px;font-weight:650;color:var(--muted);text-align:center}
 #found>.proof-note{margin:16px 0 0}
 #found>.proof-note a{display:inline-flex;align-items:center;min-height:44px;margin-left:4px}
+/* UI1: the boxed-warning box. Tighter and stronger: normal line height, a semibold sentence, a solid left bar in the
+   warning colour (the red of .wrong-warning in index.html; coral at night), a slightly stronger border. The link is a
+   normal line; its 44 px tap area is drawn around it and takes no room. */
+:root{--warn:#D40000;--bw-border:#7B8A94;--bw-link:#1F5C5D}
+@media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]){--warn:#F0675E;--bw-border:#5F7599;--bw-link:#79C7C2}}
+@media screen{html[data-mode="dark"]{--warn:#F0675E;--bw-border:#5F7599;--bw-link:#79C7C2}}
+#found>#boxed-warning.proof-note{line-height:normal;padding:6px 10px;border:2px solid var(--bw-border);border-left:5px solid var(--warn)}
+#found>#boxed-warning .bw-sentence{display:block;font-weight:600;color:var(--navy)}
+#found>#boxed-warning.proof-note a{display:inline-block;position:relative;min-height:0;margin:0;color:var(--bw-link);font-weight:650}
+#found>#boxed-warning.proof-note a::after{content:"";position:absolute;left:-8px;right:-8px;top:-15px;bottom:-15px}
 .card h3[data-slot="disease-name"]{display:flex;align-items:baseline;gap:8px}
 .card h3[data-slot="disease-name"] .g{flex:none;align-self:center}
 .card h3[data-slot="disease-name"] a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .card h3[data-slot="disease-name"] a:hover{text-decoration-color:currentColor}
 .trows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .trow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 14px;padding:4px 16px;border-top:1px solid var(--line);min-height:52px}
+/* UI1: one layout for every trial row, short name or long: the name, then "Phase 3 · 30 trials" under it, on the left
+   (indented past the 14 px glyph and 8 px gap, to the name's first letter). The New clues rows (.crow) keep theirs. */
+.trow:not(.crow){flex-direction:column;flex-wrap:nowrap;align-items:flex-start;justify-content:center;gap:0;padding:0 16px}
+.trow:not(.crow) a{max-width:100%;box-sizing:border-box;align-items:flex-start;padding:11px 0}
+.trow:not(.crow) a .g{margin-top:3px}
+.trow:not(.crow) .tmeta{margin:-7px 0 8px 22px}
 .trow:first-child{border-top:0}
 .trow a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650;color:var(--teal-text);text-decoration:none;overflow-wrap:anywhere}
 .trow a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -738,7 +754,7 @@ def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", pap
     if extra.get("database_withdrawal"):
         lines += f'<p class="proof-note" id="withdrawal-line" data-slot="withdrawal-note">{WITHDRAWAL_LINE}</p>'
     if extra.get("boxed_warning_source"):
-        lines += (f'<p class="proof-note" id="boxed-warning" data-slot="boxed-warning">{BOXED_WARNING_LINE} '
+        lines += (f'<p class="proof-note" id="boxed-warning" data-slot="boxed-warning"><span class="bw-sentence">{BOXED_WARNING_LINE}</span> '
                   f'<a class="source-link" href="{esc(extra["boxed_warning_source"])}">{SOURCE_RECORD}</a></p>')
     main = f"""<section id="results" class="results">
     <div id="found">
