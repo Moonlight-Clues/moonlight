@@ -9,6 +9,10 @@ These notes cover everything that reached the main line from pull request 254 on
 Several new pages arrive switched off, each behind its own switch, until Kashish says go.
 Where that is so, the line says "switched off".
 
+> **PLACEHOLDERS, NOT FINAL. Remove this block before the release is tagged.**
+> - **PR 297 (DS1b):** TO BE FILLED IN by MAIN 8. Say what it changed, then move the line into its section.
+> - **AF1:** TO BE FILLED IN by MAIN 8. Say what it changed, then move the line into its section.
+
 ## Medicines
 
 - **Medicine pages.** Every medicine can now have its own page, built from the disease
@@ -59,6 +63,10 @@ Where that is so, the line says "switched off".
 
 ## Home and guide
 
+- **One header and one footer.** Every page now has the same header and the same footer,
+  drawn from one place. The footer carries the release line, "Data: Open Targets release
+  26.09", and a Sources link. The Sources link goes to the guide when the guide is switched
+  on. The two indexes, `/diseases` and `/medicines`, link to each other.
 - **Night view.** A sun and moon button switches the page between day and night.
 - **New home page.** The home page in design A is built. Switched off (`HOME_V2_ENABLED`).
 - **Night sky.** The new home page can show tonight's moon, worked out from the time of the
@@ -99,12 +107,12 @@ Moonlight reads facts from Open Targets and the trials register. Gemini explains
 handed and is not a source of facts. These are the data sources behind this release, each
 with its licence line.
 
-| Source | Used for | Licence line |
+| Source | Used for | Credit line |
 | --- | --- | --- |
-| Open Targets | Diseases, medicines, proteins and the links between them | CC0 1.0. |
-| ClinicalTrials.gov | Trials and recruiting status | Read the [ClinicalTrials.gov terms and conditions](https://clinicaltrials.gov/about-site/terms-conditions). |
+| Open Targets | Diseases, medicines, proteins, links | CC0 1.0. |
+| ClinicalTrials.gov | Trials and recruiting status | ClinicalTrials.gov (U.S. National Library of Medicine) |
 | ChEMBL | Molecule structures for drawings | CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0). |
 | UniProt | What each protein does | CC BY 4.0. Written by UniProt, read through Open Targets. |
 | AlphaFold DB | Predicted protein shapes | CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. |
 | HGNC | Names for proteins the Open Targets copy leaves unnamed | CC0 (Creative Commons Public Domain). |
-| Regulators' public records | Approvals, withdrawals and boxed warnings | FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website. |
+| Regulators' public records (FDA, EMA, PMDA) | Approvals and boxed warnings | FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card. |
