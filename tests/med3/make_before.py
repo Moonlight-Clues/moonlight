@@ -21,6 +21,14 @@ HP-1 (MAIN 8, 5 Dec) re-recorded all 72 addresses after merging main 43fee7d (UI
 by the shared header (Guide link, no tagline), the one footer (data line, Sources link), the trials line moved
 from the footer to the foot of the results, the home script's release-line lines and CSS lines; the words
 outside the header and footer are the same (tests/hp1/dump_pages.py, tests/hp1/page_diffs.py).
+Then (MAIN 8, 5 Dec) all 72 again for one CSS rule: the sun/moon button keeps a 44 x 44 tap area in a full
+header row (".theme-btn{flex:none;min-width:44px;min-height:44px}"); every one of 115 dumped pages differs
+by that one line only.
+Then (MAIN 8, 5 Dec) all 72 again for two CSS changes: at 380 px and under the header's gaps tighten and the
+wordmark steps down one size (one line to 320 px), and the footer's Paper link gets a 44 px wide tap area; every
+one of 115 dumped pages differs by those two lines only.
+Then (MAIN 8, 5 Dec) all 72 again for one CSS rule: at 340 px and under, 2 px gaps and the wordmark one more
+size down (24 px), for 16 px or more to spare at 320.
 
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
@@ -44,7 +52,7 @@ pytestmark = med3_site.MARKS
 TODAY = datetime.date(2026, 12, 3)
 
 
-def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_trials):  # DS1b: as the check itself runs (TR3b)
+def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_trials):  # TR3b: as the check reads them
     cut, pages = med3_site.build_pages(tmp_path)
     monkeypatch.setenv(ot_copy.FILE_ENV, str(cut))
     ot_copy.forget()

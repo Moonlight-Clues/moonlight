@@ -66,6 +66,15 @@ COPY scripts/build_proteins.py scripts/build_proteins.py
 RUN python scripts/build_proteins.py build --out moonlight/proteins.sqlite \
     && python scripts/build_proteins.py check --proteins moonlight/proteins.sqlite
 
+# Ticket HP-7. Every row in moonlight/everyday_words.json must point at a page in
+# the three files just built (diseases in pages.sqlite, medicines in
+# medicines.sqlite, proteins in proteins.sqlite). A missing page id fails the
+# build, so the live site stays as it is.
+COPY scripts/check_everyday_words.py scripts/check_everyday_words.py
+RUN python scripts/check_everyday_words.py --words moonlight/everyday_words.json \
+        --pages moonlight/pages.sqlite --medicines moonlight/medicines.sqlite \
+        --proteins moonlight/proteins.sqlite
+
 # Ticket G10. The sitemap files, written from the pages.sqlite just built, so
 # they ship in the image (moonlight/sitemap). The sitemap stays OFF until
 # SITEMAP_ENABLED is set on the running service; building the files does not

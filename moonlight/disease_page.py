@@ -590,6 +590,23 @@ def _first_year_line(card: dict) -> str:
 # MEDICINE_PAGES_ENABLED is on) draws every name as plain text, byte for byte as before.
 _MEDICINE_LINKS: "contextvars.ContextVar[Optional[Dict[str, str]]]" = contextvars.ContextVar(
     "medicine_links", default=None)
+# Ticket PP-3. The protein id -> /protein/<slug> links of the page being drawn (proteins.sqlite's own
+# addresses). None (always, unless PROTEIN_PAGES_ENABLED is on) draws every protein name as plain text,
+# byte for byte as before. Shared by the disease page's top-proteins chips and the medicine page.
+_PROTEIN_LINKS: "contextvars.ContextVar[Optional[Dict[str, str]]]" = contextvars.ContextVar(
+    "protein_links", default=None)
+PROTEIN_LINK_CSS = (".pname b a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);"
+                    "text-underline-offset:4px}.pname b a:hover{text-decoration-color:currentColor}")
+
+
+def protein_symbol(protein: dict, or_id: bool = False) -> str:
+    """A protein's symbol (its id when it has none and or_id), a link to its page when this page has an
+    address for its id (PP-3). Without a link, exactly what the page wrote before."""
+    symbol = esc((protein.get("symbol") or protein.get("id")) if or_id else protein.get("symbol"))
+    slug = (_PROTEIN_LINKS.get() or {}).get(protein.get("id"))
+    return f'<a href="/protein/{esc(slug)}">{symbol}</a>' if slug else symbol
+
+
 LINK_CSS = ('.card h3[data-slot="medicine-name"] a{color:inherit;text-decoration:underline;'
             "text-decoration-color:var(--line);text-underline-offset:4px}"
             '.card h3[data-slot="medicine-name"] a:hover{text-decoration-color:currentColor}'
@@ -1183,7 +1200,7 @@ def _proteins(row: dict) -> str:
         evidence = _evidence_line(p)
         line = f'<p class="protein-evidence">{evidence}</p>' if evidence else ""
         full = f'<span class="full">{esc(p.get("name"))}</span>' if p.get("name") else ""
-        return f'<div class="prow"><p class="pname">{PROTEIN_GLYPH}<b>{esc(p.get("symbol"))}</b>{full}</p>{line}</div>'
+        return f'<div class="prow"><p class="pname">{PROTEIN_GLYPH}<b>{protein_symbol(p)}</b>{full}</p>{line}</div>'
 
     first, rest = proteins[:TOP_PROTEINS], proteins[TOP_PROTEINS:]
     more = (f'<details class="more-proteins"><summary>{W111}</summary><div class="plist">'
@@ -1224,17 +1241,22 @@ def _clue_parts() -> str:
 
 def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruiting: Optional[dict] = None,
            fingerprint: str = "", paper_url: str = "", with_structured_data: bool = False,
-           medicine_links: Optional[Dict[str, str]] = None, release: str = "") -> str:
+           medicine_links: Optional[Dict[str, str]] = None,
+           protein_links: Optional[Dict[str, str]] = None, release: str = "") -> str:
     """The whole page for one pages.sqlite row. Ticket G13: with_structured_data
     (default off) adds the JSON-LD block to the head of a listed page; off, the
     page is byte for byte what it was. Ticket MED3: medicine_links (medicine id ->
     slug; None unless MEDICINE_PAGES_ENABLED is on) makes those medicines' names
-    links; None, the page is byte for byte what it was."""
+    links; None, the page is byte for byte what it was. Ticket PP-3: protein_links (protein id -> slug,
+    from proteins.sqlite; None unless PROTEIN_PAGES_ENABLED is on) does the same for the top-proteins
+    chips."""
     token = _MEDICINE_LINKS.set(medicine_links)
+    protein_token = _PROTEIN_LINKS.set(protein_links)
     try:
         return _render(row, record, tab, order, recruiting, fingerprint, paper_url, with_structured_data,
                        medicine_links is not None, release)
     finally:
+        _PROTEIN_LINKS.reset(protein_token)
         _MEDICINE_LINKS.reset(token)
 
 
@@ -1297,7 +1319,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
   </section>"""
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
-                 extra_css=LINK_CSS if linked else "",
+                 extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else ""),
                  structured=structured_data(row, canonical) if with_structured_data else "")
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')

@@ -37,10 +37,14 @@ Where things really live today (the six steps above are the idea; this is the co
   disk, Firestore), correction_ids.py (ids for the hand lists), ctgov.py (reads
   one saved trial), disease_index.py (/diseases), disease_page.py
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
-  search keeps), guide_page.py (/guide, drawn on the server; off unless
+  search keeps), everyday_words.py (ticket HP-7: words people type that open a
+  chosen page first, from everyday_words.json; checked at image build by
+  scripts/check_everyday_words.py), guide_page.py (/guide, drawn on the server; off unless
   GUIDE_PAGE_ENABLED is set), corrections_page.py (/corrections), home_page.py (home as design A,
   off unless HOME_V2_ENABLED is set), match.py (matches a
-  trial's medicine name), medicine_page.py (/medicine/<slug>, drawn on the
+  trial's medicine name), moon.py (tonight's moon for the home page's night sky,
+  by arithmetic from the time of the request; off unless HOME_SKY_ENABLED is set,
+  with HOME_V2_ENABLED), medicine_page.py (/medicine/<slug>, drawn on the
   server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set),
   one_search.py (/search, one search for diseases and medicines, drawn on the server; off unless ONE_SEARCH_ENABLED is set),
   ot_copy.py and ot_fetch.py (Moonlight's own Open
@@ -62,6 +66,10 @@ Where things really live today (the six steps above are the idea; this is the co
   /protein/<slug> on the server from proteins.sqlite, medicines.sqlite and pages.sqlite,
   with PV-1's shape for the listed proteins whose AlphaFold file is pinned in
   moonlight/protein_shape_ids.json (scripts/pick_protein_shapes.py, run by hand).
+- Protein index and links (ticket PP-3, same switch): /proteins and /proteins/<letter> are
+  disease_index.py's code with a protein Kind (protein_page.INDEX_KIND, listed proteins only,
+  filed by symbol), sitemap-proteins.xml is drawn from the same rows, and medicine pages and
+  disease pages link a protein name to its page using proteins.sqlite's own addresses.
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy), medicines.sqlite and proteins.sqlite.

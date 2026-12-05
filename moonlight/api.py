@@ -192,6 +192,7 @@ from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
 from moonlight import guide_page  # ticket HP-6
+from moonlight import moon  # ticket HP-8
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -436,16 +437,18 @@ async def _check_hand_lists(_app: FastAPI):
     # Ticket PP-2. moonlight/proteins.sqlite, opened only when the switch is on. The protein page
     # reads each medicine's row from medicines.sqlite, so it opens that file too when the medicine
     # pages are off (their medicines are then named without links).
-    global _proteins, _protein_medicines
+    global _proteins, _protein_medicines, _protein_index
     if _protein_pages_on():
         _proteins = protein_page.Proteins.open()
         _protein_medicines = _medicines if _medicines is not None else medicine_page.Medicines.open()
+        _protein_index = protein_page.index_of(_proteins) if _proteins is not None else None  # ticket PP-3
     # Ticket HP-3. Every name the one search reads, held in memory. Only with ONE_SEARCH_ENABLED on.
     global _one_search
     if _one_search_on():
         known = _addresses()
         _one_search = one_search.Names.build(_pages, ot_copy.current(), _medicines,
-                                             known[1] if known is not None else ())
+                                             known[1] if known is not None else (),
+                                             proteins=_proteins if _protein_pages_on() else None)
     try:
         yield
     finally:
@@ -1412,7 +1415,8 @@ def page(request: Request, disease: str = ""):
     # the page is byte for byte the file. Drawn first, so HP-4's home (below) keeps them.
     text = site_chrome.with_home_chrome(text, **_index_extras())
     if _home_v2_on():
-        text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled())  # ticket HP-4
+        sky = moon.svg(_now_utc()) if _home_sky_on() else None  # ticket HP-8: the moon at this request
+        text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled(), moon_svg=sky)  # ticket HP-4
     elif _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     if guide_page.enabled():
@@ -1433,11 +1437,27 @@ def _home_v2_on() -> bool:
     return home_page.enabled_value(os.environ.get(HOME_V2_SETTING))
 
 
+# Ticket HP-8. "Night sky" (HP2 study): OFF unless HOME_SKY_ENABLED is 1, true, on or yes, and only with
+# HOME_V2_ENABLED on. Off, the home page is exactly HP-4's. The moon is drawn for the moment of each request
+# (UTC); the page's caching is unchanged (shared caches keep it 10 minutes).
+HOME_SKY_SETTING = home_page.SKY_SETTING
+
+
+def _home_sky_on() -> bool:
+    return home_page.enabled_value(os.environ.get(HOME_SKY_SETTING))
+
+
+def _now_utc() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
 def _home_rows() -> list:
     """The home page's rows, each count read from the list it links to. A list not there: no row.
-    Proteins have no list yet, so no row (H9 adds one when a protein list exists)."""
+    Ticket PP-3: a Proteins row when PROTEIN_PAGES_ENABLED is on and /proteins has a list."""
     medicines = len(_medicine_index) if _medicine_pages_on() and _medicine_index is not None else None
-    return home_page.rows(diseases=len(_index) if _index is not None else None, medicines=medicines)
+    proteins = len(_protein_index) if _protein_pages_on() and _protein_index is not None else None
+    return home_page.rows(diseases=len(_index) if _index is not None else None, medicines=medicines,
+                          proteins=proteins)
 
 
 # Ticket G6. The sitemap and the robots.txt line that names it. OFF unless
@@ -1521,7 +1541,8 @@ def disease(slug: str, tab: str = "", order: str = ""):
         recruiting = {**recruiting, "eu_register_url": trials.EU_REGISTER_URL}
     links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # ticket MED3
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
-                              with_structured_data=_structured_data_on(), medicine_links=links, **extras)
+                              with_structured_data=_structured_data_on(), medicine_links=links,
+                              protein_links=_protein_links(), **extras)
     if guide_page.enabled():
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
@@ -1593,6 +1614,7 @@ def diseases_letter(letter: str):
 # sitemap's medicine part, and medicine names on disease pages become links.
 MEDICINE_PAGES_SETTING = "MEDICINE_PAGES_ENABLED"
 _MEDICINES_SITEMAP = "sitemap-medicines.xml"
+_PROTEINS_SITEMAP = "sitemap-proteins.xml"  # ticket PP-3
 
 
 def _medicine_pages_on() -> bool:
@@ -1650,7 +1672,7 @@ def medicine(slug: str, tab: str = ""):
             return _disease_answer(medicine_page.clash_page(choices, **_index_extras()), noindex=True)
         return _no_medicine_page()
     body = medicine_page.render(row, medicines.record, tab=tab, with_structured_data=_structured_data_on(),
-                                **_index_extras())
+                                protein_links=_protein_links(), **_index_extras())
     if guide_page.enabled():
         body = guide_page.with_medicine_link(body)  # ticket HP-6: H21, to the guide's medicine part
     return _disease_answer(body, noindex=not medicine_page.is_listed(row))
@@ -1694,8 +1716,10 @@ def medicines_letter(letter: str):
 # PROTEIN_PAGES_ENABLED is 1, true, on or yes: off, every address below answers the plain 404 of an
 # address the site never had, and nothing else changes. On: /protein/<slug> drawn from
 # proteins.sqlite, medicines.sqlite and pages.sqlite, and the small API its New clues box asks.
-# Unlisted pages send noindex. No index page (PP-3) and no sitemap part yet.
+# Unlisted pages send noindex. Ticket PP-3, same switch: /proteins and its letter pages (the /diseases code),
+# sitemap-proteins.xml, and links from medicine pages and disease pages to the protein pages that exist.
 _proteins: Optional[protein_page.Proteins] = None
+_protein_index: Optional[disease_index.Index] = None
 _protein_medicines: Optional[medicine_page.Medicines] = None
 
 
@@ -1711,6 +1735,52 @@ def _proteins_or_404() -> Optional[protein_page.Proteins]:
 
 def _no_protein_page() -> HTMLResponse:
     return _disease_answer(protein_page.not_found_page(**_index_extras()), status=404, noindex=True)
+
+
+def _protein_links() -> Optional[Dict[str, str]]:
+    """Ticket PP-3. protein id -> address, from proteins.sqlite, for the medicine and disease pages' protein
+    names. None (off, or no file): every name stays plain text, and the page is as it was."""
+    return _proteins.links() if _protein_pages_on() and _proteins is not None else None
+
+
+@app.get("/proteins/", include_in_schema=False)
+def to_the_protein_index() -> RedirectResponse:
+    _proteins_or_404()
+    return RedirectResponse("/proteins", status_code=301)
+
+
+@app.get("/proteins", response_class=HTMLResponse)
+def proteins_index():
+    _proteins_or_404()
+    if _protein_index is None:
+        return _no_protein_page()
+    return _disease_answer(disease_index.landing(_protein_index, kind=protein_page.INDEX_KIND,
+                                                  own_search=not _home_v2_on(), **_index_extras()))
+
+
+@app.get("/proteins/search", response_class=HTMLResponse)
+def proteins_search(q: str = ""):
+    _proteins_or_404()
+    if _protein_index is None:
+        return _no_protein_page()
+    return _disease_answer(disease_index.search_page(_protein_index, q, kind=protein_page.INDEX_KIND,
+                                                     **_index_extras()), noindex=True)
+
+
+@app.get("/proteins/{letter}", response_class=HTMLResponse)
+def proteins_letter(letter: str):
+    _proteins_or_404()
+    if _protein_index is None:
+        return _no_protein_page()
+    low = letter.lower()
+    if not _INDEX_KEY.fullmatch(low) or (low.upper() if low != "0-9" else low) not in _protein_index.keys:
+        return _no_protein_page()
+    if low != letter:
+        return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low,
+                                                          protein_page.INDEX_KIND), status_code=301)
+    key = low.upper() if low != "0-9" else disease_index.DIGITS
+    return _disease_answer(disease_index.letter_page(_protein_index, key, kind=protein_page.INDEX_KIND,
+                                                     own_search=not _home_v2_on(), **_index_extras()))
 
 
 @app.get("/protein/{slug}", response_class=HTMLResponse)
@@ -1858,12 +1928,18 @@ def robots() -> str:
 @app.get("/sitemap.xml")
 def sitemap_index() -> Response:
     answer = _sitemap_file("sitemap.xml")
+    parts = []
     if _medicine_pages_on() and _medicine_index is not None:
-        # Ticket MED3: one more part, drawn here from the same rows as /medicines.
-        entry = f"<sitemap><loc>{disease_page.SITE}/{_MEDICINES_SITEMAP}</loc></sitemap>\n</sitemapindex>"
-        body = answer.body.decode("utf-8")
-        if "</sitemapindex>" in body and _MEDICINES_SITEMAP not in body:
-            return Response(body.replace("</sitemapindex>", entry, 1).encode("utf-8"), media_type="application/xml")
+        parts.append(_MEDICINES_SITEMAP)  # ticket MED3: drawn here from the same rows as /medicines
+    if _protein_pages_on() and _protein_index is not None:
+        parts.append(_PROTEINS_SITEMAP)  # ticket PP-3: drawn here from the same rows as /proteins
+    body = answer.body.decode("utf-8")
+    if parts and "</sitemapindex>" in body:
+        entries = "".join(f"<sitemap><loc>{disease_page.SITE}/{part}</loc></sitemap>\n"
+                          for part in parts if part not in body)
+        if entries:
+            return Response(body.replace("</sitemapindex>", entries + "</sitemapindex>", 1).encode("utf-8"),
+                            media_type="application/xml")
     return answer
 
 
@@ -1872,6 +1948,13 @@ def sitemap_medicines() -> Response:
     if not (_sitemap_on() and _medicine_pages_on() and _medicines is not None and _medicine_index is not None):
         raise HTTPException(status_code=404, detail="Not Found")
     return Response(medicine_page.sitemap_text(_medicines).encode("utf-8"), media_type="application/xml")
+
+
+@app.get("/" + _PROTEINS_SITEMAP)
+def sitemap_proteins() -> Response:
+    if not (_sitemap_on() and _protein_pages_on() and _proteins is not None and _protein_index is not None):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(protein_page.sitemap_text(_proteins).encode("utf-8"), media_type="application/xml")
 
 
 @app.get("/sitemap-{n}.xml")

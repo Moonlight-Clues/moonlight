@@ -7,7 +7,7 @@ EXAMPLE (each line below is a test; saved files only, no network):
   opens /search), then the sun/moon button. The tagline is on the home page only.
 - "Guide" goes to /guide with GUIDE_PAGE_ENABLED on, otherwise to /?guide=1.
 - With every switch off the home page is byte for byte web/index.html (as UI1 asks).
-- In a real browser, at 360, 390 and 1280 px, day and night: every header target is at least 44 x 44, the
+- In a real browser, at 320 (MAIN 8: DA tests there), 360, 390, 1100 and 1280 px, day and night: every header target is at least 44 x 44, the
   header fits on one line, and the header, safety line, content and footer share one left edge.
 - MAIN 8 (DA's check): one page of every type, drawn by the real app with the real facts (build, Paper,
   release), has the very same header bytes and the very same footer bytes (home's tagline aside). The home
@@ -27,8 +27,8 @@ import sys
 import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import (api, corrections_page, disease_index, disease_page, fetch, medicine_page, one_search,
-                       ot_copy, site_chrome, trials, version)
+from moonlight import (api, corrections_page, disease_index, disease_page, fetch, home_page, medicine_page, one_search,
+                       ot_copy, protein_page, protein_shape, site_chrome, trials, version)
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and RECORD)
@@ -54,6 +54,7 @@ MEDICINE_INDEX = disease_index.Index([{"slug": "sildenafil", "name": "Sildenafil
 
 
 MP2 = med3_site.load_script("build_medicines")
+PP1 = med3_site.load_script("build_proteins")  # MAIN 8: the protein page (PP-2) carries the one header and footer too
 PAPER = "https://doi.org/10.5281/zenodo.24549100"
 
 
@@ -72,6 +73,7 @@ def medicines_file(built, tmp_path_factory):
     rebuilt = med3_site.build_pages(folder, clue_links=links)[1]
     MP2.build(rebuilt, cut, out, log=lambda line: None, clue_links=links,
               facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+    PP1.build(rebuilt, out, cut, folder / "proteins.sqlite", log=lambda line: None)  # as the image builds it
     return out
 
 
@@ -93,7 +95,7 @@ def with_disease_pages(built, monkeypatch):
 @pytest.fixture
 def switches(monkeypatch):
     def set_to(*on):
-        for name in SWITCHES:
+        for name in SWITCHES + (home_page.SETTING,):
             if name in on:
                 monkeypatch.setenv(name, "1")
             else:
@@ -262,32 +264,65 @@ def _node():
     return node
 
 
-def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, monkeypatch, with_disease_pages,
-                                                                   tmp_path):
-    node = _node()
-    switches(*SWITCHES)
+# MAIN 8: the disease page's trials tab at 320 px is wider than the screen on main too, without HP-1: a trial
+# row's phase label (span.phase-t) runs 5 to 14 px past the edge on 13 of the 18 proof diseases' trials tabs
+# (measured on main e237015 and on this branch, the same widths). AF1 fixes it; until then only that case is
+# set aside from the page-width check, and test_af1_... keeps watching it.
+AF1 = ("disease-trials", "320")
+AF1_REASON = "AF1: trials tab 23 px wide at 320, pre-existing"
+
+
+def _probe(node, pages, widths, tmp_path):
     files = {}
-    pages = every_page(monkeypatch)
-    assert "disease" in pages
     for name, page in pages.items():
         f = tmp_path / f"{name}.html"
         f.write_text(page, encoding="utf-8")
         files[name] = str(f)
     cfg = tmp_path / "cfg.json"
-    cfg.write_text(json.dumps({"pages": files, "widths": [360, 390, 1100, 1280]}))
+    cfg.write_text(json.dumps({"pages": files, "widths": widths}))
     run = subprocess.run([node, str(PROBE), str(cfg)], capture_output=True, text=True, timeout=600, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr
-    seen = json.loads(run.stdout)
+    return json.loads(run.stdout)
+
+
+@pytest.mark.xfail(reason=AF1_REASON, strict=False)
+def test_af1_the_disease_pages_trials_tab_fits_at_320(switches, monkeypatch, with_disease_pages, tmp_path):
+    node = _node()
+    switches(*SWITCHES, home_page.SETTING)
+    page = every_page(monkeypatch)["disease-trials"]
+    for mode, m in _probe(node, {"disease-trials": page}, [320], tmp_path)["disease-trials"]["320"].items():
+        assert m["pageFits"], "page wider than the screen: " + json.dumps({"mode": mode, **m["numbers"]})
+
+
+def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, monkeypatch, with_disease_pages,
+                                                                   tmp_path):
+    node = _node()
+    switches(*SWITCHES, home_page.SETTING)  # MAIN 8: HP-4's home on too, with the shared header
+    pages = every_page(monkeypatch)
+    assert "disease" in pages and "disease-trials" in pages
+    seen = _probe(node, pages, [320, 360, 390, 1100, 1280], tmp_path)
     for name, widths in seen.items():
         for width, modes in widths.items():
             for mode, m in modes.items():
                 where = (name, width, mode)
                 assert m["headerCount"] == 1 and m["footerCount"] == 1, where
-                assert m["brandFits"] and m["pageFits"], where
+                # MAIN 8: a failing size prints its numbers (page width, the header row's parts, gaps and padding,
+                # and every element past the screen), so CI's browser shows what pushes.
+                numbers = json.dumps({"where": where, **m["numbers"]})  # a plain string: pytest prints it whole
+                assert m["numbers"]["fontLoaded"], "the site's font did not load: " + numbers
+                assert m["brandFits"], "header row wider than its box: " + numbers
+                if (name, width) != AF1:  # MAIN 8: that one case is test_af1_... below (xfail, pre-existing)
+                    assert m["pageFits"], "page wider than the screen: " + numbers
                 assert m["tagline"] == (name == "home"), where
                 for target, box in m["targets"].items():
                     assert box and box["shown"], (where, target)
                     assert box["height"] >= 44 and box["width"] >= 44, (where, target, box)
+                if name == "home":
+                    assert m["paper"] and m["paper"]["shown"], where  # the real paper_url: the footer has Paper
+                if m["paper"]:
+                    assert m["paper"]["width"] >= 44, (where, "paper", m["paper"])  # MAIN 8: 44 px wide
+                crowded = m["crowdedTheme"]  # MAIN 8: the theme button keeps its 44 x 44 when the row is full
+                assert crowded["width"] >= 44 and crowded["height"] >= 44, (where, "crowded theme", crowded)
                 # The words of the page start where the header, the safety line and the footer start.
                 lefts = {m["header"]["left"], m["safety"]["left"], m["footer"]["left"], m["textLeft"]}
                 assert len(lefts) == 1, (where, m["header"], m["safety"], m["footer"], m["textLeft"])
@@ -301,6 +336,12 @@ def _every_page_from_the_app(monkeypatch, medicines_file):
     medicines = medicine_page.Medicines.open(medicines_file)
     monkeypatch.setattr(api, "_medicines", medicines)
     monkeypatch.setattr(api, "_medicine_index", medicine_page.index_of(medicines))
+    proteins = protein_page.Proteins.open(medicines_file.parent / "proteins.sqlite")
+    monkeypatch.setattr(api, "_proteins", proteins)
+    monkeypatch.setattr(api, "_protein_medicines", medicines)
+    monkeypatch.setenv(protein_page.SHAPE_IDS_ENV, str(medicines_file.parent / "no_shape_ids.json"))
+    monkeypatch.setenv(protein_shape.SETTING, "1")
+    protein = sorted(r["slug"] for r in proteins._all("select slug from protein"))[0]
     monkeypatch.setattr(api, "_index", disease_index.Index(
         [{"slug": slug, "name": slug.replace("-", " ").capitalize(), "also_called": []}
          for _id, slug in med3_site.proof_slugs()], release="26.09"))
@@ -310,7 +351,9 @@ def _every_page_from_the_app(monkeypatch, medicines_file):
     one_search.forget_everything()
     client = TestClient(api.app, follow_redirects=False)
     medicine = sorted(row["slug"] for row in medicines.listed())[0]
-    addresses = {"home": "/", "guide": "/?guide=1", "disease": "/disease/asthma",
+    # GUIDE_PAGE_ENABLED is on (every switch on): the guide is its own page, /guide (HP-6).
+    addresses = {"home": "/", "guide": "/guide", "disease": "/disease/asthma",
+                 "protein": "/protein/" + protein, "protein-not-found": "/protein/no-such-page",
                  "disease-trials": "/disease/asthma?tab=trials", "disease-not-found": "/disease/no-such-page",
                  "diseases": "/diseases", "diseases-letter": "/diseases/a", "diseases-search": "/diseases/search?q=as",
                  "medicines": "/medicines", "medicines-letter": "/medicines/" + medicine[0],

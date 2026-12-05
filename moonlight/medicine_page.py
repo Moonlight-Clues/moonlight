@@ -560,7 +560,7 @@ def _direction(direction) -> str:
 def _protein_name(protein: dict, names: Dict[str, str]) -> str:
     full = names.get(protein.get("id") or "")
     full = f'<span class="full">{esc(full)}</span>' if full else ""
-    return (f'<p class="pname">{PROTEIN_GLYPH}<b>{esc(protein.get("symbol") or protein.get("id"))}</b>{full}</p>'
+    return (f'<p class="pname">{PROTEIN_GLYPH}<b>{disease_page.protein_symbol(protein, or_id=True)}</b>{full}</p>'
             f'<p class="pdir">{_direction(protein.get("direction"))}</p>')
 
 
@@ -787,7 +787,8 @@ if(!byId("panel-clues").hidden)clues();
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
           structured: str = "") -> str:
-    return disease_page._head(title, description, canonical, robots, extra_css=MED_CSS, structured=structured)
+    css = MED_CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
+    return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured)
 
 
 def _shell(head: str, main: str, row_release: str, fingerprint: str, paper_url: str, tail: str) -> str:
@@ -806,11 +807,23 @@ def _top(row: dict, with_drawing: bool) -> str:
 
 
 def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", paper_url: str = "",
-           with_structured_data: bool = False, release: str = "") -> str:
+           with_structured_data: bool = False, protein_links: Optional[Dict[str, str]] = None,
+           release: str = "") -> str:
     """The whole page for one medicines.sqlite row: the full page, or the short page of a
-    withdrawn medicine no disease page shows."""
+    withdrawn medicine no disease page shows. Ticket PP-3: protein_links (protein id -> slug, from
+    proteins.sqlite; None unless PROTEIN_PAGES_ENABLED is on) makes protein names links; None, the
+    page is byte for byte what it was."""
+    token = disease_page._PROTEIN_LINKS.set(protein_links)
+    try:
+        return _render(row, record, tab, fingerprint, paper_url, with_structured_data, release)
+    finally:
+        disease_page._PROTEIN_LINKS.reset(token)
+
+
+def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str, with_structured_data: bool,
+            release: str = "") -> str:
     if row.get("page") == SHORT:
-        return short_page(row, record, fingerprint=fingerprint, paper_url=paper_url)
+        return short_page(row, record, fingerprint=fingerprint, paper_url=paper_url, release=release)
     numbers = numbers_of(row)
     if tab not in TABS:
         # DS1 item 2, as MAIN 8 changed it for EMP1b (5 Dec): open on In trials only when Approved is 0
