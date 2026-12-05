@@ -276,9 +276,10 @@ def _colour_css() -> str:
 
 
 CSS = (
-    # Head: the page's text teal. Tail: the site's gold, deepened with navy so it holds 3 to 1 on day paper;
-    # at night --navy is the light text colour, so the same rule gives a light gold.
-    ".ps,.ps-small{--ps-head:var(--teal-text);--ps-tail:color-mix(in srgb,var(--gold) 60%,var(--navy))}"
+    # Head: the page's text teal. Tail: the site's gold, deepened with navy; at night --navy is the light text
+    # colour, so the same rule gives a light gold. AF1: by day the gold share is 50% (the near layers hold 3 to 1
+    # on the cream); the night view sets --ps-gold-share back to the 60% it always had.
+    ".ps,.ps-small{--ps-head:var(--teal-text);--ps-tail:color-mix(in srgb,var(--gold) var(--ps-gold-share,50%),var(--navy))}"
     ".ps{margin:8px 0 12px;width:100%;max-width:420px}"
     ".ps-pic{position:relative}"
     ".ps-still,.ps canvas.ps-live{display:block;width:100%;height:auto;aspect-ratio:1}"

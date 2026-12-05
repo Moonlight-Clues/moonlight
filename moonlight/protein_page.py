@@ -116,7 +116,7 @@ PROTEIN_CSS = """
 .mrow .forms{font-size:13px;color:var(--muted);margin:0 0 4px 22px}
 .mrow .mfor{font-size:13.5px;line-height:1.5;margin:2px 0 4px 22px}
 .mrow .mfor .lab{color:var(--muted)}
-.mrow .mfor a{color:var(--teal-text)}
+.mrow .mfor a{color:var(--teal-text);padding:14px 8px;margin:0 -8px}  /* AF1: a 44 px tap area by padding; inline, so it follows every wrapped line and takes no room */
 .mrow details.mfor-rest>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text);font-size:13px;font-weight:650}
 .mrow details.mfor-rest[open]>summary{display:none}
 #clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
