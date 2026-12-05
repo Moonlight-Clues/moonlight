@@ -1,0 +1,23 @@
+[
+  {"ensembl_id": "ENSG00000111291", "symbol": "GPRC5D", "name": "G protein-coupled receptor class C group 5 member D", "source": "HGNC:13310"},
+  {"ensembl_id": "ENSG00000136942", "symbol": "RPL35", "name": "ribosomal protein L35", "source": "HGNC:10344"},
+  {"ensembl_id": "ENSG00000147873", "symbol": "IFNA5", "name": "interferon alpha 5", "source": "HGNC:5426"},
+  {"ensembl_id": "ENSG00000147885", "symbol": "IFNA16", "name": "interferon alpha 16", "source": "HGNC:5421"},
+  {"ensembl_id": "ENSG00000148303", "symbol": "RPL7A", "name": "ribosomal protein L7a", "source": "HGNC:10364"},
+  {"ensembl_id": "ENSG00000161016", "symbol": "RPL8", "name": "ribosomal protein L8", "source": "HGNC:10368"},
+  {"ensembl_id": "ENSG00000162244", "symbol": "RPL29", "name": "ribosomal protein L29", "source": "HGNC:10331"},
+  {"ensembl_id": "ENSG00000164587", "symbol": "RPS14", "name": "ribosomal protein S14", "source": "HGNC:10387"},
+  {"ensembl_id": "ENSG00000168653", "symbol": "NDUFS5", "name": "NADH:ubiquinone oxidoreductase subunit S5", "source": "HGNC:7712"},
+  {"ensembl_id": "ENSG00000170906", "symbol": "NDUFA3", "name": "NADH:ubiquinone oxidoreductase subunit A3", "source": "HGNC:7686"},
+  {"ensembl_id": "ENSG00000171509", "symbol": "RXFP1", "name": "relaxin family peptide receptor 1", "source": "HGNC:19718"},
+  {"ensembl_id": "ENSG00000175166", "symbol": "PSMD2", "name": "proteasome 26S subunit ubiquitin receptor, non-ATPase 2", "source": "HGNC:9559"},
+  {"ensembl_id": "ENSG00000183648", "symbol": "NDUFB1", "name": "NADH:ubiquinone oxidoreductase subunit B1", "source": "HGNC:7695"},
+  {"ensembl_id": "ENSG00000186803", "symbol": "IFNA10", "name": "interferon alpha 10", "source": "HGNC:5418"},
+  {"ensembl_id": "ENSG00000197958", "symbol": "RPL12", "name": "ribosomal protein L12", "source": "HGNC:10302"},
+  {"ensembl_id": "ENSG00000198034", "symbol": "RPS4X", "name": "ribosomal protein S4 X-linked", "source": "HGNC:10424"},
+  {"ensembl_id": "ENSG00000198918", "symbol": "RPL39", "name": "ribosomal protein L39", "source": "HGNC:10350"},
+  {"ensembl_id": "ENSG00000214042", "symbol": "IFNA7", "name": "interferon alpha 7", "source": "HGNC:5428"},
+  {"ensembl_id": "ENSG00000228083", "symbol": "IFNA14", "name": "interferon alpha 14", "source": "HGNC:5420"},
+  {"ensembl_id": "ENSG00000231500", "symbol": "RPS18", "name": "ribosomal protein S18", "source": "HGNC:10401"},
+  {"ensembl_id": "ENSG00000233816", "symbol": "IFNA13", "name": "interferon alpha 13", "source": "HGNC:5419"}
+]
