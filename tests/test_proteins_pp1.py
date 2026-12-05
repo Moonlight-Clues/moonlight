@@ -171,8 +171,14 @@ def test_bmpr2_on_pah_is_first_and_pah_is_not_a_wide_group(built):
 def test_name_and_sentence_come_from_the_copy_through_protein_py(built):
     rows, _ = _proteins(built["out"])
     copy = ot_copy.Copy(built["cut"])
+    hand = PP1.load_symbols(PP1.DEFAULT_SYMBOLS)
     for row in rows.values():
-        symbol, name, texts = copy.one("select symbol, name, function_texts from target where id = ?", (row["id"],))
+        found = copy.one("select symbol, name, function_texts from target where id = ?", (row["id"],))
+        if found is None:  # PP-1b: the copy has no row for it; its symbol and name are the hand list's
+            assert row["id"] in hand and row["sentence"] is None, row["symbol"]
+            assert (row["symbol"], row["name"]) == (hand[row["id"]]["symbol"], hand[row["id"]]["name"])
+            continue
+        symbol, name, texts = found
         assert row["symbol"] == symbol
         assert row["name"] == name.strip()
         assert row["sentence"] == protein.sentence(json.loads(texts) if texts else [])
@@ -336,3 +342,146 @@ def test_claude_md_names_the_protein_build():
     text = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
     for name in ("build_proteins.py", "proteins.sqlite", "protein_addresses.json"):
         assert name in text, name
+
+
+# ------------------------------------------- PP-1b: symbols for proteins the copy leaves unnamed
+#
+# moonlight/protein_symbols.json: Ensembl id, symbol, name, source (HGNC id). The build uses an
+# entry only when the copy has no symbol for that id; the copy always wins when it has one.
+
+SYMBOLS = ROOT / "moonlight" / "protein_symbols.json"
+GPRC5D = "ENSG00000111291"
+TALQUETAMAB = "CHEMBL4594503"
+RXFP1 = "ENSG00000171509"
+
+
+def _symbol_list():
+    return json.loads(SYMBOLS.read_text(encoding="utf-8"))
+
+
+class _StubCopy:
+    """What targets_of reads from the Open Targets copy: its target rows."""
+
+    def __init__(self, rows):
+        self._rows = rows
+
+    def rows(self, sql, *args):
+        assert "from target" in sql
+        return list(self._rows)
+
+
+def test_the_symbol_list_is_21_proteins_each_with_all_four_fields_and_an_hgnc_source():
+    entries = _symbol_list()
+    assert len(entries) == 21
+    for entry in entries:
+        assert set(entry) == {"ensembl_id", "symbol", "name", "source"}, entry
+        assert PP1.ENSEMBL.fullmatch(entry["ensembl_id"]), entry
+        assert PP1.HGNC.fullmatch(entry["source"]), entry  # every entry has a source
+        assert entry["symbol"] == entry["symbol"].strip() and entry["name"] == entry["name"].strip()
+        assert PP1.SLUG.fullmatch(entry["symbol"].lower()), entry
+    assert len({e["ensembl_id"] for e in entries}) == 21
+    assert len({e["symbol"] for e in entries}) == 21
+    by_id = {e["ensembl_id"]: e for e in entries}
+    assert by_id[GPRC5D]["symbol"] == "GPRC5D" and by_id[GPRC5D]["source"] == "HGNC:13310"
+    assert by_id[RXFP1]["symbol"] == "RXFP1"  # the one unlisted protein of NB-15's 21
+
+
+def test_the_symbol_list_is_known_to_the_append_only_guard_by_its_ensembl_id():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    from hand_ids import IDENTITY, hand_list_entries
+    assert IDENTITY["protein_symbols"] == ("ensembl_id",)
+    assert hand_list_entries("protein_symbols") == _symbol_list()
+
+
+@pytest.mark.parametrize("bad", [
+    [{"ensembl_id": "ENSG1", "symbol": "A", "name": "a", "source": "HGNC:1"}],              # not an Ensembl id
+    [{"ensembl_id": "ENSG00000000001", "symbol": "A", "name": "a"}],                         # no source
+    [{"ensembl_id": "ENSG00000000001", "symbol": "A", "name": "a", "source": "somewhere"}],  # source is no HGNC id
+    [{"ensembl_id": "ENSG00000000001", "symbol": "", "name": "a", "source": "HGNC:1"}],      # no symbol
+    [{"ensembl_id": "ENSG00000000001", "symbol": "A", "name": "a", "source": "HGNC:1"},
+     {"ensembl_id": "ENSG00000000001", "symbol": "B", "name": "b", "source": "HGNC:2"}],     # one id twice
+    [{"ensembl_id": "ENSG00000000001", "symbol": "A", "name": "a", "source": "HGNC:1"},
+     {"ensembl_id": "ENSG00000000002", "symbol": "a", "name": "b", "source": "HGNC:2"}],     # one symbol twice
+])
+def test_the_build_refuses_a_symbol_list_that_breaks_the_hand_list_rules(bad, tmp_path):
+    path = tmp_path / "protein_symbols.json"
+    path.write_text(json.dumps(bad), encoding="utf-8")
+    with pytest.raises(PP1.BuildError):
+        PP1.load_symbols(path)
+
+
+def test_the_copy_always_wins_and_the_list_fills_only_a_missing_symbol():
+    hand = PP1.load_symbols(SYMBOLS)
+    copy = _StubCopy([("ENSG00000204217", "BMPR2", "bone morphogenetic protein receptor type 2 ", "[]"),
+                      ("ENSG00000000001", None, "", "[]"),               # a row with no symbol
+                      ])
+    wrong = dict(hand, ENSG00000204217={"symbol": "WRONG", "name": "wrong", "source": "HGNC:1"},
+                 ENSG00000000001={"symbol": "NEWSYM", "name": "new name", "source": "HGNC:2"})
+    targets = PP1.targets_of(copy, wrong)
+    assert targets["ENSG00000204217"]["symbol"] == "BMPR2"           # the copy has one: it wins
+    assert targets["ENSG00000204217"]["name"] == "bone morphogenetic protein receptor type 2"
+    assert not targets["ENSG00000204217"].get("from_hand_list")
+    assert targets["ENSG00000000001"]["symbol"] == "NEWSYM"          # a row, no symbol: the list
+    assert targets["ENSG00000000001"]["name"] == "new name" and targets["ENSG00000000001"]["from_hand_list"]
+    assert targets[GPRC5D] == {"symbol": "GPRC5D", "name": "G protein-coupled receptor class C group 5 member D",
+                               "sentence": None, "from_hand_list": True}  # no row at all: the list
+    assert PP1.targets_of(copy, {}) .get(GPRC5D) is None             # no list, no entry (as before)
+
+
+def test_gprc5d_gets_a_page_and_talquetamabs_medicine_page_can_link_to_it():
+    """Talquetamab's full medicine page lists GPRC5D by Ensembl id with no symbol (the copy has none
+    for it). With the list, that id has a protein row and a pinned address, so the page can link."""
+    found = PP1.Gathered()
+    found.medicines[GPRC5D][TALQUETAMAB] = "down"
+    found.listed_by[GPRC5D].add(TALQUETAMAB)  # talquetamab has a card on a disease's Approved list
+    copy = _StubCopy([])  # the copy's target table does not hold GPRC5D
+    pinned = json.loads(PP1.DEFAULT_ADDRESSES.read_text(encoding="utf-8"))["slugs"]
+    # before: no symbol, no page
+    rows, counts = PP1.rows_for(found, PP1.targets_of(copy, {}), set(), pinned)
+    assert rows == {} and counts["no_page_no_symbol"] == 1
+    # after: a listed page at /protein/gprc5d, reached from the medicine
+    rows, counts = PP1.rows_for(found, PP1.targets_of(copy, PP1.load_symbols(SYMBOLS)), set(), pinned)
+    row = rows[GPRC5D]
+    assert (row["symbol"], row["slug"], row["level"]) == ("GPRC5D", "gprc5d", "listed")
+    assert row["medicines"] == [(TALQUETAMAB, "down")]
+    assert counts["no_page_no_symbol"] == 0 and counts["no_page_no_address"] == 0
+
+
+def test_every_symbol_in_the_list_has_its_address_pinned_as_the_bare_symbol():
+    pinned = json.loads(PP1.DEFAULT_ADDRESSES.read_text(encoding="utf-8"))["slugs"]
+    for entry in _symbol_list():
+        assert pinned[entry["ensembl_id"]] == entry["symbol"].lower(), entry
+    assert pinned[GPRC5D] == "gprc5d" and pinned[RXFP1] == "rxfp1"
+    assert len(set(pinned.values())) == len(pinned)
+
+
+def test_the_addresses_command_pins_the_symbols_of_the_list_and_keeps_every_older_address():
+    old = {"slugs": {"ENSG00000204217": "bmpr2"}}
+    targets = PP1.targets_of(_StubCopy([("ENSG00000204217", "BMPR2", "b", "[]")]), PP1.load_symbols(SYMBOLS))
+    wanted = {i: t["symbol"] for i, t in targets.items()}
+    made = PP1.pin_addresses(wanted, {i: t["symbol"] for i, t in targets.items()}, old)
+    assert made["slugs"]["ENSG00000204217"] == "bmpr2" and made["slugs"][GPRC5D] == "gprc5d"
+    assert len(made["slugs"]) == 22
+
+
+def test_the_build_record_counts_the_symbols_it_took_from_the_list_and_the_copy_still_wins(built, tmp_path):
+    rows, record = _proteins(built["out"])
+    hand = PP1.load_symbols(SYMBOLS)
+    from_list = {i for i in rows if i in hand}  # the cut's target table lacks these (see the first test)
+    assert record["symbols_in_hand_list"] == "21" and record["symbols_from_hand_list"] == str(len(from_list))
+    assert len(from_list) > 5 and all(rows[i]["symbol"] == hand[i]["symbol"] for i in from_list)
+    # without the list those proteins have no page, and no other row changes
+    out = tmp_path / "none.sqlite"
+    PP1.build(built["pages"], built["medicines"], built["cut"], out, log=lambda line: None, symbols=None)
+    plain, record = _proteins(out)
+    assert set(plain) == set(rows) - from_list and record["symbols_from_hand_list"] == "0"
+    assert all(plain[i] == rows[i] for i in plain)
+    # a list entry for a protein the copy names is ignored: the copy wins
+    wrong = tmp_path / "protein_symbols.json"
+    wrong.write_text(json.dumps([{"ensembl_id": BMPR2, "symbol": "WRONG", "name": "wrong", "source": "HGNC:1"}]),
+                     encoding="utf-8")
+    out = tmp_path / "wrong.sqlite"
+    PP1.build(built["pages"], built["medicines"], built["cut"], out, log=lambda line: None, symbols=wrong)
+    again, record = _proteins(out)
+    assert again[BMPR2]["symbol"] == "BMPR2" and record["symbols_from_hand_list"] == "0"
+    assert set(again) == set(plain)
