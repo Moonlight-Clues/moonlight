@@ -105,6 +105,8 @@ M14 = "Medicines, A to Z"  # UNSIGNED
 M15 = "{n} medicines are approved for at least one disease in the database. Each has a page."  # UNSIGNED
 M16 = "Or search every medicine by name"  # UNSIGNED
 # UNSIGNED. MP1: "the /diseases lines with medicines for diseases". The same for the search page's own words.
+IX_LANDING_DESCRIPTION = ("Medicines, A to Z, each with the diseases it is approved for, its trials and new clues, "
+                          "from public research data.")  # CX1: cleared under the sprint rule, unsigned
 IX_LETTER_H1 = "Medicines: {letter}"
 IX_COUNT_MANY = "{n} medicines start with {letter}."
 IX_COUNT_ONE = "1 medicine starts with {letter}."
@@ -313,7 +315,7 @@ INDEX_KIND = disease_index.Kind(
     base="/medicines", item="/medicine/", glyph=CAPSULE_GLYPH, crumb=W40, h1=M14, definition="",
     scope=M15, scope_more="", search_link=M16, search_link_href="/medicines/search",
     letter_h1=IX_LETTER_H1, count_many=IX_COUNT_MANY, count_one=IX_COUNT_ONE, count_digits=IX_COUNT_DIGITS,
-    count_digits_one=IX_COUNT_DIGITS_ONE, landing_title=M14, landing_description=None,
+    count_digits_one=IX_COUNT_DIGITS_ONE, landing_title=M14, landing_description=IX_LANDING_DESCRIPTION,
     letter_title=IX_LETTER_H1, letter_title_digits=IX_LETTER_H1.format(letter="0–9"), letter_description=None,
     search_label=IX_SEARCH_LABEL, search_h1=IX_SEARCH_H1, search_found=IX_SEARCH_FOUND,
     search_none=IX_SEARCH_NONE, search_back=IX_SEARCH_BACK, search_title=IX_SEARCH_TITLE)

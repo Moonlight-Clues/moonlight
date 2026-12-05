@@ -245,6 +245,9 @@ td.date{white-space:nowrap}
 """
 
 
+DESCRIPTION = "Every change Moonlight has made by hand to its data, each with its reason and source."  # CX1: cleared under the sprint rule, unsigned
+
+
 # The night rules, the sun/moon script and the button are web/index.html's own,
 # read here so there is one copy of each (ticket NV1, CL6).
 def _live(pattern: str) -> str:
@@ -288,9 +291,9 @@ def page_html() -> str:
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1626">
 <title>Moonlight</title>
+<meta name="description" content="{e(DESCRIPTION)}">
 <style>{_STYLE}{_live(r"(\.theme-btn\{display:none.*?@media print\{\.theme-btn\{display:none!important\}\})")}</style>
 {_live(r"(<!-- night:start -->.*?<!-- night:end -->)")}
-{_live(r"(<script>\n\(function\(\)\{var d=document.*?</script>)")}
 </head>
 <body>
 <header class="site-header"><div class="wrap">
