@@ -288,3 +288,28 @@ and the image copies in the repo's own Dockerfile.
 | sitemap, disease index | passed |
 | whole build | 16 min 43 s; rebuilt at the final head in 22 s (cached up to the protein step) |
 | the image, run | the home page and `/disease/pulmonary-arterial-hypertension` answer 200; `moonlight/proteins.sqlite` is 33.3 MiB; the build fingerprint `de9a6b450666` is the checkout's |
+
+## 9. After merging main: one question for Kashish
+
+Merging `main` brought in EMP1b (MAIN 8, 5 Dec). A **medicine** page is now
+also listed when a disease that is not a wide group sits in its folded "no
+regulator record" box. That raised listed medicine pages from 1,808 to 3,388.
+
+My first build read that medicine flag (`page_listed`), so listed **protein**
+pages went from 838 to 1,005 without anyone deciding it. The build now checks
+your words exactly: listed = a medicine acting on it has a card on the **main
+Approved list** of some disease page, read the way the medicine page reads that
+list, with wide groups kept apart. That gives **838 listed and 12,429
+unlisted**. It no longer moves when the medicine-page rule changes.
+
+**Question:** should protein pages follow EMP1b too, so that a medicine listed
+only through its no-regulator box also lists its proteins? That would give
+1,005 listed. It is a one-line change.
+
+Rechecked on the merged head (`4720f6b`), clean copy, `docker build`:
+- every step passed in 16 min 41 s;
+- the files copied out of that image, built with the rule above: 13,267 proteins (838 listed, 12,429 unlisted);
+- `check`: every protein both ways, 0 problems;
+- the 20 proteins drawn: 7,437 pages, 0 problems.
+
+CI on `4720f6b` (both halves of the full suite): passed.

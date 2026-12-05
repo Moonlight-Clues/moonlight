@@ -202,10 +202,11 @@ def test_no_number_but_rank_is_stored(built):
 # ------------------------------------------------------------------- levels
 
 def test_listed_means_a_medicine_on_it_has_a_main_approved_card(built):
+    """Answer 4: a card on the main Approved list, as the medicine page draws that list (wide
+    groups apart). Not page_listed, which EMP1b also sets for a no-regulator disease."""
     rows, _ = _proteins(built["out"])
-    lite = sqlite3.connect(built["medicines"])
-    listed_medicines = {i for (i,) in lite.execute("select id from medicine where page = 'full' and page_listed = 1")}
-    lite.close()
+    listed_medicines = {i for i, page in _medicine_pages(built["medicines"]).items()
+                        if medicine_page.split_approved(page["diseases"], page["extra"].get("wide_groups"))[0]}
     for row in rows.values():
         expect = "listed" if set(row["medicines"]) & listed_medicines else "unlisted"
         assert row["level"] == expect, row["symbol"]
