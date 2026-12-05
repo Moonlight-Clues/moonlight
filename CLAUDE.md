@@ -40,7 +40,9 @@ Where things really live today (the six steps above are the idea; this is the co
   search keeps), guide_page.py (/guide, drawn on the server; off unless
   GUIDE_PAGE_ENABLED is set), corrections_page.py (/corrections), home_page.py (home as design A,
   off unless HOME_V2_ENABLED is set), match.py (matches a
-  trial's medicine name), medicine_page.py (/medicine/<slug>, drawn on the
+  trial's medicine name), moon.py (tonight's moon for the home page's night sky,
+  by arithmetic from the time of the request; off unless HOME_SKY_ENABLED is set,
+  with HOME_V2_ENABLED), medicine_page.py (/medicine/<slug>, drawn on the
   server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set),
   one_search.py (/search, one search for diseases and medicines, drawn on the server; off unless ONE_SEARCH_ENABLED is set),
   ot_copy.py and ot_fetch.py (Moonlight's own Open
