@@ -39,7 +39,8 @@ Where things really live today (the six steps above are the idea; this is the co
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
   search keeps), everyday_words.py (ticket HP-7: words people type that open a
   chosen page first, from everyday_words.json; checked at image build by
-  scripts/check_everyday_words.py), corrections_page.py (/corrections), match.py (matches a
+  scripts/check_everyday_words.py), corrections_page.py (/corrections),
+  home_page.py (home as design A, off unless HOME_V2_ENABLED is set), match.py (matches a
   trial's medicine name), medicine_page.py (/medicine/<slug>, drawn on the
   server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set),
   one_search.py (/search, one search for diseases and medicines, drawn on the server; off unless ONE_SEARCH_ENABLED is set),
