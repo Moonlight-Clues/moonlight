@@ -107,7 +107,8 @@ def test_9_the_warning_colour_has_one_name_set_once_by_the_live_page():
     day = css[css.index(":root{"):css.index("}", css.index(":root{"))]
     night_at = css.index('<style id="night"')
     night = css[css.index(":root{", night_at):css.index("}", css.index(":root{", night_at))]
-    assert "--warn:#D40000" in day and "--warn:#F0675E" in night
+    assert ":root{--warn:#D40000}" in css and "--warn" not in day, "its own block, outside the palette"
+    assert "--warn:#F0675E" in night
     assert "#D40000" not in css.replace("--warn:#D40000", ""), "every other use of the red reads --warn"
     assert "#F0675E" not in css.replace("--warn:#F0675E", "")
     assert "--warn:" not in medicine_page.MED_CSS, "the medicine page uses the shared name, it does not set its own"

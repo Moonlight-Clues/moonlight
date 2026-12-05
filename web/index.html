@@ -20,11 +20,12 @@
   /* Ticket G3. Darker teal for TEXT only (Shreshth, 3 Dec 2026). --teal stays for arrows, borders, backgrounds, the Send button and the navy guide band. */
   --teal-text:#2F7778;
   --paper:#FFFFFF;--mist:#E7F1EF;--slate:#EAEFF2;--line:#D5E0E2;
-  /* Ticket DS1. The warning colour, one name for every page: the red warning lines and the boxed-warning bar. */
-  --warn:#D40000;
   --muted:#566877;--neutral:#53606C;--neutral-bg:#EFF1F3;
   --radius:14px;--space:16px;
 }
+/* Ticket DS1. The warning colour, one name for every page (the red warning lines and the boxed-warning bar). Its own
+   block: the red stays outside the page's palette, on purpose (test_approval_proof). */
+:root{--warn:#D40000}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--navy);font:400 15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
@@ -40,9 +41,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .wordmark{font-size:clamp(27px,5.5vw,35px);line-height:1.12;font-weight:700;color:#F5F0E8}
 .brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}
 .tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
-/* Ticket DS1: the safety line sits in a landmark (<aside>). The band is what sticks now, so the line still stays on top. */
+/* Ticket DS1: the safety line sits in a landmark (<aside>). The aside sticks (its child alone could not, inside it). */
 .safety-band{position:sticky;top:0;z-index:10}
-.safety{background:#203448;color:white;border-bottom:1px solid #5F9E9B}
+.safety{position:sticky;top:0;z-index:10;background:#203448;color:white;border-bottom:1px solid #5F9E9B}
 .safety-inner{display:flex;align-items:flex-start;gap:10px;padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
 .safety svg{flex:none;margin-top:1px}
 @media(max-width:374px){.safety svg{display:none}}

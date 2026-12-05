@@ -223,7 +223,7 @@ a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .cid{display:block;font-weight:700}
 .from{display:block;font-size:12px;color:var(--muted)}
 .safety-band{position:sticky;top:0;z-index:10}
-.safety{background:#203448;border-bottom:1px solid #5F9E9B}
+.safety{position:sticky;top:0;z-index:10;background:#203448;border-bottom:1px solid #5F9E9B}
 .safety-inner{padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
 .main{padding:28px 0 58px}
 h1{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;font-size:clamp(20px,4.5vw,28px);line-height:1.25;font-weight:650;margin:0 0 20px}
