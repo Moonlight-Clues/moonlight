@@ -194,8 +194,7 @@ def test_browser_the_sample_row_looks_like_a_trial_row_at_390(seen_at_390):
     assert seen["phaseWeight"] in ("700", "bold")
     assert seen["lineColor"] == "rgb(86, 104, 119)"
     nct, phase, line = seen["nctBox"], seen["phaseBox"], seen["lineBox"]
-    assert phase["left"] > nct["right"]
-    assert phase["top"] < nct["bottom"] and nct["top"] < phase["bottom"]
+    assert phase["top"] >= nct["bottom"] - 0.5 and abs(phase["left"] - nct["left"]) <= 1  # AF2: under the name, left edges equal
     assert line["top"] >= nct["bottom"] - 1
     assert seen["rowHeight"] >= 44
     assert seen["sideways"] is False

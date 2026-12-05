@@ -458,3 +458,31 @@ def test_da16_first_row(row, saved_names):
 def test_da16_count_of_right_medicines():
     right = sum(1 for row in DA16_ROWS if row["right"] == "Y")
     assert right == int((SAVED / "da16_right_count.txt").read_text().strip()) == 27
+
+
+def _anchors(html):
+    """Every <a> in the HTML: (opening tag, inside), with scripts left out."""
+    html = re.sub(r"<script\b.*?</script>", "", html, flags=re.S)
+    return re.findall(r"(<a\b[^>]*>)(.*?)</a>", html, flags=re.S)
+
+
+def test_nothing_found_page_has_no_link_without_a_name(client):
+    """AF2: axe link-name. No <a> without text or aria-label, scripts on or off.
+    The page is the same HTML either way; the script only adds links that carry text."""
+    for q in ("p53", "asprin"):
+        page = client.get("/search?q=" + q).text
+        links = _anchors(page)
+        assert links
+        for tag, inside in links:
+            visible = re.sub(r"<svg\b.*?</svg>", "", re.sub(r"<[^>]+>", "", inside), flags=re.S).strip()
+            assert visible or re.search(r'aria-label="[^"]+"', tag), tag
+    script = one_search._SCRIPT
+    assert "textContent = one.name" in script and "textContent = one.kind" in script
+
+
+def test_did_you_mean_never_offers_a_page_with_no_name():
+    names = Names([Entry("disease", "X_1", "blank-one", "  "), Entry("disease", "X_2", "tp53-thing", "TP53 thing")])
+    with patch.object(one_search, "suggest_names", return_value=["  ", "TP53 thing"]):
+        got = one_search.did_you_mean(names, "p53")
+    assert [one_search_row["name"] for one_search_row in got] == ["TP53 thing"]
+    assert "!one.name.trim()" in one_search._SCRIPT  # the script draws no link without its text
