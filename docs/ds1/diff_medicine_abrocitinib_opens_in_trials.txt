@@ -1,5 +1,5 @@
 --- before/medicine__abrocitinib.html	2026-12-05 05:19:40.588991595 +0000
-+++ after/medicine__abrocitinib.html	2026-12-05 05:21:37.109291484 +0000
++++ after/medicine__abrocitinib.html	2026-12-05 05:55:55.305817663 +0000
 @@ -19,6 +19,8 @@
    /* Ticket G3. Darker teal for TEXT only (Shreshth, 3 Dec 2026). --teal stays for arrows, borders, backgrounds, the Send button and the navy guide band. */
    --teal-text:#2F7778;
@@ -54,7 +54,28 @@
  .wrong-warning[hidden]{display:none}
  .wrong-warning svg{flex:none;margin-top:1px}
  .wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
-@@ -566,17 +573,18 @@
+@@ -377,6 +384,11 @@
+ 
+ .site-footer{border-top:1px solid var(--line);padding:24px 0 36px}
+ .site-footer .wrap{max-width:760px}
++/* Ticket DS1 (MAIN 8, 5 Dec). From 1024 px, a page with no side rail gives its header, safety line, content and footer
++   one left edge and one width (760 px), centred. A page with a rail (a disease page from 1100 px) keeps its grid, and its
++   header, safety line and footer span the grid's outer edges: the 200 px rail, its 56 px gap and the 760 px column. */
++@media(min-width:1024px){.site-header .wrap,.safety-inner,.site-footer .wrap{max-width:760px}}
++@media(min-width:1100px){body:has(.toc-rail) .site-header .wrap,body:has(.toc-rail) .safety-inner,body:has(.toc-rail) .site-footer .wrap{max-width:1016px}}
+ .footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+ .contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
+ .footer-note{margin-top:12px;color:var(--muted);font-size:11px}
+@@ -554,7 +566,7 @@
+ /* 2.6 An empty In trials tab looks like an empty Approved tab: the same box, the same type. */
+ #studied-note:not(:empty){border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:17px;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.035em;color:var(--navy)}
+ @media(min-width:1100px){
+-  body[data-page="disease"] .results{position:relative;left:128px}
++  body[data-page="disease"]:has(.toc-rail) .results{position:relative;left:128px}  /* DS1: only a page with a rail */
+   .toc-rail{position:absolute;top:0;bottom:0;left:-256px;width:200px}
+   .toc{display:block;position:sticky;top:64px;padding-top:58px}
+ }
+@@ -566,17 +578,18 @@
  .med-title .first-year{font-size:13px}
  .med-drawing{flex:none;width:140px}
  .med-drawing:empty{display:none}
@@ -78,7 +99,7 @@
  #found>#boxed-warning.proof-note a{display:inline-block;position:relative;min-height:0;margin:0;color:var(--bw-link);font-weight:650}
  #found>#boxed-warning.proof-note a::after{content:"";position:absolute;left:-8px;right:-8px;top:-15px;bottom:-15px}
  .card h3[data-slot="disease-name"]{display:flex;align-items:baseline;gap:8px}
-@@ -612,10 +620,34 @@
+@@ -612,10 +625,34 @@
  .short-sources{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
  .short-sources a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
  .short-label{font-size:13px;font-weight:700;margin:16px 0 0}
@@ -116,7 +137,7 @@
  <!-- night:start -->
  <style id="night" media="screen and (prefers-color-scheme: dark)">
  /* NIGHT VIEW (ticket NV1, from DW5). Screen only: this style element's media never matches print. Navy #101F31 and gold #E9B45B are the site's own. The sun/moon script switches this element's media: "screen" (forced night), "not all" (forced day), or the phone's own setting. */
-@@ -624,6 +656,9 @@
+@@ -624,6 +661,9 @@
    --cream:#101F31;--navy:#E6DFD3;--paper:#1B2A45;--teal:#4FAFAB;--teal-text:#79C7C2;--gold:#E9B45B;
    --mist:#1D3443;--slate:#202E44;--line:#33476A;--muted:#A7B3C1;--neutral:#B3BDC8;--neutral-bg:#222F42;
    --night-band:#0D1626;--night-fill:#2C7273;--night-fill-text:#F3EDE3;--night-inset:#17253D;
@@ -126,7 +147,7 @@
  }
  .site-header{background:var(--night-band);color:#E6DFD3;border-bottom:1px solid var(--line)}
  .wordmark,a.wordmark{color:#E6DFD3}
-@@ -659,7 +694,7 @@
+@@ -659,7 +699,7 @@
  .report-panel textarea{background:#101B2E;color:var(--navy);border-color:var(--line)}
  .doctor-line{border-color:#3D3A33;border-left-color:var(--gold)}
  .ending{background:var(--night-inset);border-color:var(--line)}
@@ -135,7 +156,7 @@
  .proof-note{background:#222D3D;border-color:var(--line);color:#C9D0D8}
  .wider-box{background:var(--night-inset);border-style:dashed;border-color:#41557A}
  .wider-box[open]{border-style:solid}
-@@ -696,12 +731,12 @@
+@@ -696,12 +736,12 @@
    <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
  </div></header>
  
@@ -150,7 +171,7 @@
  <title>Drawing of the Abrocitinib molecule</title>
  <g class="mol-dots" display="none" stroke="none"><circle class="d-S" cx="154.2" cy="55.1" r="9.6"/><circle class="d-O" cx="133.3" cy="66.8" r="9.6"/><circle class="d-O" cx="175.2" cy="43.4" r="9.6"/><circle class="d-N" cx="142.5" cy="34.1" r="9.6"/><circle class="d-N" cx="60.6" cy="33" r="9.6"/><circle class="d-N" cx="24.3" cy="53.2" r="9.6"/><circle class="d-N" cx="23.7" cy="94.8" r="9.6"/><circle class="d-N" cx="63.5" cy="113.2" r="9.6"/></g>
  <path vector-effect="non-scaling-stroke" d="M165.3 117.6L153.6 96.6M153.6 96.6L165.9 76M165.9 76L157.8 61.5M148 55.9L139.5 60.7M148 61.2L139.5 66M160.4 54.3L169 49.4M160.4 49.1L169 44.2M150.6 48.7L146.1 40.5M120.6 34.2L120.6 33.5M124.2 34.8L124.2 32.9M127.8 35.4L127.8 32.4M131.3 36L131.4 31.9M134.9 36.7L134.9 31.4M118.5 33.8L101.8 16.6M101.8 16.6L84.6 33.3M82.5 32.9L82.5 33.6M78.9 32.3L78.9 34.2M75.3 31.7L75.3 34.7M71.8 31.1L71.7 35.2M68.2 30.4L68.2 35.7M57 26.6L48.9 12M56.8 39.4L48.3 53.6M48.3 53.6L30.5 53.3M20.5 59.6L12 73.8M25.8 59.6L17.8 73M12 73.8L20.1 88.4M29.9 94.9L47.7 95.1M29.9 90.3L44.2 90.5M47.7 95.1L57.9 106.8M69.7 110.6L85.6 103.7M85.6 103.7L83.4 79.8M80.7 100.5L79.2 83.8M83.4 79.8L60 74.5M84.6 33.3L101.3 50.5M101.3 50.5L118.5 33.8M60 74.5L48.3 53.6M54.3 73.6L46.1 59M60 74.5L47.7 95.1"/>
-@@ -710,11 +745,11 @@
+@@ -710,11 +750,11 @@
        <p class="proof-note" id="boxed-warning" data-slot="boxed-warning"><span class="bw-sentence">The US label carries a boxed warning, its strongest safety warning.</span> <a class="source-link" href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3f6d6fcd-e9f9-42c8-bfa2-bb2cfc9ed258">Source record</a></p>
        <div class="tiles" id="tiles"><a class="tile" data-tab-link="approved" href="?tab=approved#tabs"><span class="num">0</span><span class="lab">diseases it is approved for</span></a><a class="tile" data-tab-link="trials" href="?tab=trials#tabs"><span class="num">0</span><span class="lab">diseases it is in trials for</span></a><a class="tile" href="#proteins"><span class="num">1</span><span class="lab">protein it acts on</span></a></div>
        <nav class="tabs" data-slot="tabs" id="tabs" aria-labelledby="medicine-title">
@@ -165,7 +186,7 @@
        <section class="section" id="proteins" aria-labelledby="proteins-title"><h2 id="proteins-title">Proteins it acts on</h2><p class="section-desc">Medicines work by acting on proteins. Source: Open Targets.</p><div class="plist" id="protein-rows"><div class="prow"><p class="pname"><svg class="g" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6 13.6 4.8v6.4L8 14.4 2.4 11.2V4.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg><b>JAK1</b><span class="full">Janus kinase 1</span></p><p class="pdir"><span class="direction" data-slot="direction" title="The medicine turns this protein down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>Down</span></p></div></div></section>
        <div class="how" id="how-we-know"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16 16 5 5" stroke="currentColor" stroke-width="2"></path></svg><div><p><b>How we know:</b> from the Open Targets Platform 26.09, read 3 Dec 2026. Each fact below names its source.</p><p>Hand corrections on this page: 0. <a href="/corrections">Corrections</a></p></div></div>
      </div>
-@@ -788,7 +823,7 @@
+@@ -788,7 +828,7 @@
  if(!byId("panel-clues").hidden)clues();
  })();
  </script>

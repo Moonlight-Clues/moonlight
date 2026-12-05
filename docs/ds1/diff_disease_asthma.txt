@@ -1,5 +1,5 @@
 --- off_before/disease__asthma.html	2026-12-05 05:21:02.330935479 +0000
-+++ off_after/disease__asthma.html	2026-12-05 05:22:59.021337768 +0000
++++ off_after/disease__asthma.html	2026-12-05 05:57:07.440799825 +0000
 @@ -21,6 +21,8 @@
    /* Ticket G3. Darker teal for TEXT only (Shreshth, 3 Dec 2026). --teal stays for arrows, borders, backgrounds, the Send button and the navy guide band. */
    --teal-text:#2F7778;
@@ -54,7 +54,28 @@
  .wrong-warning[hidden]{display:none}
  .wrong-warning svg{flex:none;margin-top:1px}
  .wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
-@@ -569,6 +576,9 @@
+@@ -379,6 +386,11 @@
+ 
+ .site-footer{border-top:1px solid var(--line);padding:24px 0 36px}
+ .site-footer .wrap{max-width:760px}
++/* Ticket DS1 (MAIN 8, 5 Dec). From 1024 px, a page with no side rail gives its header, safety line, content and footer
++   one left edge and one width (760 px), centred. A page with a rail (a disease page from 1100 px) keeps its grid, and its
++   header, safety line and footer span the grid's outer edges: the 200 px rail, its 56 px gap and the 760 px column. */
++@media(min-width:1024px){.site-header .wrap,.safety-inner,.site-footer .wrap{max-width:760px}}
++@media(min-width:1100px){body:has(.toc-rail) .site-header .wrap,body:has(.toc-rail) .safety-inner,body:has(.toc-rail) .site-footer .wrap{max-width:1016px}}
+ .footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+ .contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
+ .footer-note{margin-top:12px;color:var(--muted);font-size:11px}
+@@ -556,7 +568,7 @@
+ /* 2.6 An empty In trials tab looks like an empty Approved tab: the same box, the same type. */
+ #studied-note:not(:empty){border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:17px;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.035em;color:var(--navy)}
+ @media(min-width:1100px){
+-  body[data-page="disease"] .results{position:relative;left:128px}
++  body[data-page="disease"]:has(.toc-rail) .results{position:relative;left:128px}  /* DS1: only a page with a rail */
+   .toc-rail{position:absolute;top:0;bottom:0;left:-256px;width:200px}
+   .toc{display:block;position:sticky;top:64px;padding-top:58px}
+ }
+@@ -569,6 +581,9 @@
    --cream:#101F31;--navy:#E6DFD3;--paper:#1B2A45;--teal:#4FAFAB;--teal-text:#79C7C2;--gold:#E9B45B;
    --mist:#1D3443;--slate:#202E44;--line:#33476A;--muted:#A7B3C1;--neutral:#B3BDC8;--neutral-bg:#222F42;
    --night-band:#0D1626;--night-fill:#2C7273;--night-fill-text:#F3EDE3;--night-inset:#17253D;
@@ -64,7 +85,7 @@
  }
  .site-header{background:var(--night-band);color:#E6DFD3;border-bottom:1px solid var(--line)}
  .wordmark,a.wordmark{color:#E6DFD3}
-@@ -604,7 +614,7 @@
+@@ -604,7 +619,7 @@
  .report-panel textarea{background:#101B2E;color:var(--navy);border-color:var(--line)}
  .doctor-line{border-color:#3D3A33;border-left-color:var(--gold)}
  .ending{background:var(--night-inset);border-color:var(--line)}
@@ -73,7 +94,7 @@
  .proof-note{background:#222D3D;border-color:var(--line);color:#C9D0D8}
  .wider-box{background:var(--night-inset);border-style:dashed;border-color:#41557A}
  .wider-box[open]{border-style:solid}
-@@ -641,7 +651,7 @@
+@@ -641,7 +656,7 @@
    <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
  </div></header>
  

@@ -12,6 +12,42 @@ No words change. The medicine pages are still behind `MEDICINE_PAGES_ENABLED` (o
 - **Q2 (item 9).** "No border" meant: don't add DA14's optional extra border. UI1's box stays exactly as it is.
   Item 9 is only the sentence at 14 px and the warning colour under one shared name (`--warn`, set in web/index.html).
 
+- **Item 4, changed (MAIN 8, 5 Dec).** Not the disease-page grid with an empty rail. From 1024 px, a page with no
+  side rail gives its header, content and footer one left edge and one width (760 px), centred in the window: home,
+  medicine pages, /medicines, /diseases and their letter pages. The safety line's text follows the header. A page with
+  a rail (a disease page, from 1100 px, where the rail shows) keeps its grid, and its header, safety line and footer
+  span the grid's outer edges: 1016 px, from the rail's left edge to the column's right edge. CSS only (one
+  `:has(.toc-rail)` test tells the two kinds apart; nothing in the HTML changes for it). /corrections already had one
+  edge for all three, 1060 px wide; it is unchanged.
+
+### Left edges, in px (header's text column / content / footer's text column)
+
+Measured in Chromium on the pages MED3's test site draws (switch on). "Before" is main 81aefbd.
+
+| page | width | rail | before: header / content / footer | after: header / content / footer |
+|---|---|---|---|---|
+| home | 1280 | no | 110 / 260 / 260 | 260 / 260 / 260 |
+| home | 1536 | no | 238 / 388 / 388 | 388 / 388 / 388 |
+| disease | 1280 | yes | 110 / 388 / 260 | 132 / 388 / 132 |
+| disease | 1536 | yes | 238 / 516 / 388 | 260 / 516 / 260 |
+| medicine | 1280 | no | 110 / 260 / 260 | 260 / 260 / 260 |
+| medicine | 1536 | no | 238 / 388 / 388 | 388 / 388 / 388 |
+| medicines | 1280 | no | 110 / 388 / 260 | 260 / 260 / 260 |
+| medicines | 1536 | no | 238 / 516 / 388 | 388 / 388 / 388 |
+| medicines letter | 1280 | no | 110 / 388 / 260 | 260 / 260 / 260 |
+| medicines letter | 1536 | no | 238 / 516 / 388 | 388 / 388 / 388 |
+| diseases | 1280 | no | 110 / 388 / 260 | 260 / 260 / 260 |
+| diseases | 1536 | no | 238 / 516 / 388 | 388 / 388 / 388 |
+| diseases letter | 1280 | no | 110 / 388 / 260 | 260 / 260 / 260 |
+| diseases letter | 1536 | no | 238 / 516 / 388 | 388 / 388 / 388 |
+| corrections | 1280 | no | 110 / 110 / 110 | 110 / 110 / 110 |
+| corrections | 1536 | no | 238 / 238 / 238 | 238 / 238 / 238 |
+
+On the disease page the header and footer start at the rail's left edge, and the content starts at the column after
+the rail. Their right edges are equal too: at 1280 the column ends at 1148, which is 132 + 1016. Screenshots:
+`ds1_edges_medicines_1280.png`, `ds1_edges_medicines_1536.png`, `ds1_edges_diseases_1280.png`, `ds1_edges_diseases_1536.png`
+(and the same for one medicine page and one disease page).
+
 ## Per-page diffs (item 12)
 
 `tests/ds1/page_diffs.py` compares every saved page drawn by main (81aefbd, after DR3) with the same page drawn by
@@ -21,7 +57,7 @@ pages, and no visible words changed.**
 
 | kind | what it is |
 |---|---|
-| css | the style lines: one new style block for each page kind (every disease page has the same one, and every medicine page has the same one) |
+| css | the style lines: one new style block for each page kind (every disease page has the same one, and every medicine page has the same one). This includes item 4's edge rule |
 | safety-landmark | `<aside class="safety-band">` around the safety line (same words, same `role="note"`) |
 | drawing-phone-size | `data-phone="112"` or `"140"` on the drawing's `<figure>` |
 | drawing-script | the large-view script marks the letters that are not on a dot |

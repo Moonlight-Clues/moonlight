@@ -7,8 +7,9 @@ EXAMPLE (each line below is one or more tests; saved answers only, no network):
 2.  With no tab asked for, the page opens on In trials when Approved is 0, and on New clues when both are 0.
 3.  Approved cards: the disease name 17 px, the card's padding 12 px top and bottom and 16 px at the sides, the foot
     6 px under what is above it.
-4.  At 1280 the medicine page sits on the disease page's grid (the content 128 px right of centre, at x = 388), with
-    the rail column on the left empty.
+4.  Changed by MAIN 8 (5 Dec): from 1024 px, a page with no side rail (medicine pages, /medicines, /diseases and
+    their letter pages) gives its header, content and footer one left edge and one width, centred. A page with a
+    rail keeps its grid; its header and footer span the grid's outer edges.
 5.  At 768 and up the drawing is 200 px wide.
 6.  The credit line is 12 px with line height 1.4, and one line at 768 and up.
 7.  Night view, large view: every dot and key swatch is its hue mixed 50% with #E6DFD3, and the letters on the dots
@@ -31,7 +32,7 @@ import sys
 
 import pytest
 
-from moonlight import corrections_page, drawings, medicine_page
+from moonlight import corrections_page, disease_index, drawings, medicine_page
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and RECORD builders)
@@ -148,6 +149,13 @@ def _pages():
             "long": medicine_page.render(_molecule(ABEMACICLIB, "Abemaciclib hydrochloride monohydrate"), med3.RECORD)}
 
 
+def _index_pages():
+    rows = [{"slug": s, "name": s, "also_called": []} for s in ("asthma", "acne", "gout")]
+    index = disease_index.Index(rows, "26.09")
+    return {"diseases": disease_index.landing(index), "diseases_letter": disease_index.letter_page(index, "A"),
+            "medicines": disease_index.landing(index, kind=medicine_page.INDEX_KIND)}
+
+
 WIDTHS = (360, 390, 768, 1280)
 
 
@@ -160,6 +168,10 @@ def probe(tmp_path_factory):
         (folder / f"{name}.html").write_text(page, encoding="utf-8")
         plan += [{"file": str(folder / f"{name}.html"), "name": name, "width": w, "mode": m,
                   "large": name == "small140"} for w in WIDTHS for m in ("light", "dark")]
+    for name, page in _index_pages().items():
+        (folder / f"{name}.html").write_text(page, encoding="utf-8")
+        plan += [{"file": str(folder / f"{name}.html"), "name": name, "width": w, "mode": "light"} for w in (1024, 1280, 1536)]
+    plan += [{"file": str(folder / "small140.html"), "name": "edges", "width": w, "mode": "light"} for w in (1024, 1280, 1536)]
     home = PAGE.read_text(encoding="utf-8")
     (folder / "home.html").write_text(home, encoding="utf-8")
     plan += [{"file": str(folder / "home.html"), "name": "home", "width": w, "mode": "light"} for w in (360, 390, 1280)]
@@ -170,8 +182,11 @@ def probe(tmp_path_factory):
     return json.loads(done.stdout)
 
 
+PAGES = ("small112", "small140", "protein", "long")
+
+
 def _each(probe, name=None, widths=WIDTHS, mode=None):
-    return [p for p in probe if (name is None and p["name"] != "home" or p["name"] == name)
+    return [p for p in probe if (name is None and p["name"] in PAGES or p["name"] == name)
             and p["width"] in widths and (mode is None or p["mode"] == mode)]
 
 
@@ -209,9 +224,17 @@ def test_3_approved_cards_are_tighter(probe):
         assert c["footMargin"] == "6px", p["width"]
 
 
-def test_4_at_1280_the_medicine_page_sits_on_the_disease_page_grid(probe):
-    for p in _each(probe, widths=(1280,)):
-        assert round(p["results"]["l"]) == 388, (p["name"], p["results"]["l"])  # where a disease page's column starts
+def test_4_from_1024_a_page_with_no_rail_shares_one_left_edge_and_width_centred(probe):
+    names = ("edges", "diseases", "diseases_letter", "medicines")
+    seen = set()
+    for name in names:
+        for p in _each(probe, name, (1024, 1280, 1536)):
+            seen.add((name, p["width"]))
+            e = p["edges"]
+            assert e["header"] == e["content"] == e["footer"], (name, p["width"], e)
+            left, width = e["content"]
+            assert abs(left + width / 2 - p["width"] / 2) <= 1, (name, p["width"], "centred")
+    assert len(seen) == len(names) * 3
 
 
 def test_7_night_large_view_dots_mix_50_with_cream_and_letters_are_navy(probe):

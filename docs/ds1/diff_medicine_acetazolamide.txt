@@ -1,5 +1,5 @@
 --- before/medicine__acetazolamide.html	2026-12-05 05:19:40.809899396 +0000
-+++ after/medicine__acetazolamide.html	2026-12-05 05:21:37.302119688 +0000
++++ after/medicine__acetazolamide.html	2026-12-05 05:55:55.521689176 +0000
 @@ -21,6 +21,8 @@
    /* Ticket G3. Darker teal for TEXT only (Shreshth, 3 Dec 2026). --teal stays for arrows, borders, backgrounds, the Send button and the navy guide band. */
    --teal-text:#2F7778;
@@ -54,7 +54,28 @@
  .wrong-warning[hidden]{display:none}
  .wrong-warning svg{flex:none;margin-top:1px}
  .wider-box{border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:17px 0 0;padding:0 14px}
-@@ -568,17 +575,18 @@
+@@ -379,6 +386,11 @@
+ 
+ .site-footer{border-top:1px solid var(--line);padding:24px 0 36px}
+ .site-footer .wrap{max-width:760px}
++/* Ticket DS1 (MAIN 8, 5 Dec). From 1024 px, a page with no side rail gives its header, safety line, content and footer
++   one left edge and one width (760 px), centred. A page with a rail (a disease page from 1100 px) keeps its grid, and its
++   header, safety line and footer span the grid's outer edges: the 200 px rail, its 56 px gap and the 760 px column. */
++@media(min-width:1024px){.site-header .wrap,.safety-inner,.site-footer .wrap{max-width:760px}}
++@media(min-width:1100px){body:has(.toc-rail) .site-header .wrap,body:has(.toc-rail) .safety-inner,body:has(.toc-rail) .site-footer .wrap{max-width:1016px}}
+ .footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+ .contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
+ .footer-note{margin-top:12px;color:var(--muted);font-size:11px}
+@@ -556,7 +568,7 @@
+ /* 2.6 An empty In trials tab looks like an empty Approved tab: the same box, the same type. */
+ #studied-note:not(:empty){border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:17px;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.035em;color:var(--navy)}
+ @media(min-width:1100px){
+-  body[data-page="disease"] .results{position:relative;left:128px}
++  body[data-page="disease"]:has(.toc-rail) .results{position:relative;left:128px}  /* DS1: only a page with a rail */
+   .toc-rail{position:absolute;top:0;bottom:0;left:-256px;width:200px}
+   .toc{display:block;position:sticky;top:64px;padding-top:58px}
+ }
+@@ -568,17 +580,18 @@
  .med-title .first-year{font-size:13px}
  .med-drawing{flex:none;width:140px}
  .med-drawing:empty{display:none}
@@ -78,7 +99,7 @@
  #found>#boxed-warning.proof-note a{display:inline-block;position:relative;min-height:0;margin:0;color:var(--bw-link);font-weight:650}
  #found>#boxed-warning.proof-note a::after{content:"";position:absolute;left:-8px;right:-8px;top:-15px;bottom:-15px}
  .card h3[data-slot="disease-name"]{display:flex;align-items:baseline;gap:8px}
-@@ -614,10 +622,34 @@
+@@ -614,10 +627,34 @@
  .short-sources{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
  .short-sources a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
  .short-label{font-size:13px;font-weight:700;margin:16px 0 0}
@@ -116,7 +137,7 @@
  <!-- night:start -->
  <style id="night" media="screen and (prefers-color-scheme: dark)">
  /* NIGHT VIEW (ticket NV1, from DW5). Screen only: this style element's media never matches print. Navy #101F31 and gold #E9B45B are the site's own. The sun/moon script switches this element's media: "screen" (forced night), "not all" (forced day), or the phone's own setting. */
-@@ -626,6 +658,9 @@
+@@ -626,6 +663,9 @@
    --cream:#101F31;--navy:#E6DFD3;--paper:#1B2A45;--teal:#4FAFAB;--teal-text:#79C7C2;--gold:#E9B45B;
    --mist:#1D3443;--slate:#202E44;--line:#33476A;--muted:#A7B3C1;--neutral:#B3BDC8;--neutral-bg:#222F42;
    --night-band:#0D1626;--night-fill:#2C7273;--night-fill-text:#F3EDE3;--night-inset:#17253D;
@@ -126,7 +147,7 @@
  }
  .site-header{background:var(--night-band);color:#E6DFD3;border-bottom:1px solid var(--line)}
  .wordmark,a.wordmark{color:#E6DFD3}
-@@ -661,7 +696,7 @@
+@@ -661,7 +701,7 @@
  .report-panel textarea{background:#101B2E;color:var(--navy);border-color:var(--line)}
  .doctor-line{border-color:#3D3A33;border-left-color:var(--gold)}
  .ending{background:var(--night-inset);border-color:var(--line)}
@@ -135,7 +156,7 @@
  .proof-note{background:#222D3D;border-color:var(--line);color:#C9D0D8}
  .wider-box{background:var(--night-inset);border-style:dashed;border-color:#41557A}
  .wider-box[open]{border-style:solid}
-@@ -698,12 +733,12 @@
+@@ -698,12 +738,12 @@
    <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
  </div></header>
  
@@ -150,7 +171,7 @@
  <title>Drawing of the Acetazolamide molecule</title>
  <g class="mol-dots" display="none" stroke="none"><circle class="d-O" cx="132" cy="79.7" r="9.6"/><circle class="d-N" cx="133.9" cy="38.2" r="9.6"/><circle class="d-N" cx="96.7" cy="17" r="9.6"/><circle class="d-N" cx="73.6" cy="23.4" r="9.6"/><circle class="d-S" cx="52.4" cy="60.6" r="9.6"/><circle class="d-N" cx="32.4" cy="73.8" r="9.6"/><circle class="d-O" cx="39.2" cy="40.5" r="9.6"/><circle class="d-O" cx="65.6" cy="80.6" r="9.6"/><circle class="d-S" cx="94.9" cy="55.8" r="9.6"/></g>
  <path vector-effect="non-scaling-stroke" d="M168.9 60.6L144.9 59.5M143 58.3L133.4 73.3M146.8 60.7L138.2 74.3M144.9 59.5L137.2 44.6M127.7 37.9L109.9 37.1M109.9 37.1L100.9 23.4M104.1 36.6L95.5 23.4M90.5 18.7L79.8 21.7M73.3 29.8L72.5 47.4M77.9 29.8L77.2 44M72.5 47.4L58.6 56.6M46.2 64.7L38.6 69.7M50.9 54.2L45.4 45.7M46.2 55.4L40.7 46.9M53.9 67L59.4 75.4M58.6 65.8L64.1 74.2M72.5 47.4L88.7 53.5M100.1 49.4L109.9 37.1"/>
-@@ -790,7 +825,7 @@
+@@ -790,7 +830,7 @@
  if(!byId("panel-clues").hidden)clues();
  })();
  </script>

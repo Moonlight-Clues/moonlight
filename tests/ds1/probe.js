@@ -58,6 +58,12 @@ const MEASURE = `(() => {
   const chip = q('[data-slot="chips"] .chip'), input = q('#disease-search'), explore = q('.search-box .btn');
   if (chip) out.home = { chip: hit(chip), input: hit(input), explore: hit(explore), searchBox: box(q('.search-box')) };
   out.tabOpen = (q('a.tab.on') || {}).id || null;
+  // DS1 item 4 (changed by MAIN 8): the left edge and width of the header's text column, the content and the footer's.
+  const inner = el => { const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    return [Math.round(r.left + parseFloat(cs.paddingLeft)), Math.round(r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))]; };
+  const col = q('main #found') || q('main .results');
+  if (col) { const r = col.getBoundingClientRect();
+    out.edges = { header: inner(q('.site-header .wrap')), content: [Math.round(r.left), Math.round(r.width)], footer: inner(q('.site-footer .wrap')) }; }
   return out;
 })()`;
 

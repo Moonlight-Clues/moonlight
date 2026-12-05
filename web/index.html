@@ -385,6 +385,11 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 
 .site-footer{border-top:1px solid var(--line);padding:24px 0 36px}
 .site-footer .wrap{max-width:760px}
+/* Ticket DS1 (MAIN 8, 5 Dec). From 1024 px, a page with no side rail gives its header, safety line, content and footer
+   one left edge and one width (760 px), centred. A page with a rail (a disease page from 1100 px) keeps its grid, and its
+   header, safety line and footer span the grid's outer edges: the 200 px rail, its 56 px gap and the 760 px column. */
+@media(min-width:1024px){.site-header .wrap,.safety-inner,.site-footer .wrap{max-width:760px}}
+@media(min-width:1100px){body:has(.toc-rail) .site-header .wrap,body:has(.toc-rail) .safety-inner,body:has(.toc-rail) .site-footer .wrap{max-width:1016px}}
 .footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
 .contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
 .footer-note{margin-top:12px;color:var(--muted);font-size:11px}
