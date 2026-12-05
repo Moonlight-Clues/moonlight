@@ -188,6 +188,7 @@ from moonlight import fetch  # ticket SR1 (fetch.Match)
 from moonlight import disease_page  # ticket P6
 from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
+from moonlight import home_page, protein_shape  # ticket HP-4
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -1360,11 +1361,31 @@ def page(request: Request, disease: str = ""):
         if moved is not None:
             return moved
     text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
-    if _medicine_pages_on():
+    if _home_v2_on():
+        text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled())  # ticket HP-4
+    elif _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     answer = HTMLResponse(_with_canonical(text, _origin(request), disease))
     answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL  # ticket CL5
     return answer
+
+
+# Ticket HP-4. The home page as design A (HP1 study, step 3 A). OFF unless HOME_V2_ENABLED is 1, true,
+# on or yes: with it off, the home page is web/index.html byte for byte, as before. On: home_page.py
+# draws the new home, its box sends q to /search (ticket HP-3: turn ONE_SEARCH_ENABLED on with it), and
+# ticket HP-5: /diseases and /medicines drop their own search boxes for the header's search (HP-1).
+HOME_V2_SETTING = home_page.SETTING
+
+
+def _home_v2_on() -> bool:
+    return home_page.enabled_value(os.environ.get(HOME_V2_SETTING))
+
+
+def _home_rows() -> list:
+    """The home page's rows, each count read from the list it links to. A list not there: no row.
+    Proteins have no list yet, so no row (H9 adds one when a protein list exists)."""
+    medicines = len(_medicine_index) if _medicine_pages_on() and _medicine_index is not None else None
+    return home_page.rows(diseases=len(_index) if _index is not None else None, medicines=medicines)
 
 
 # Ticket G6. The sitemap and the robots.txt line that names it. OFF unless
@@ -1478,7 +1499,7 @@ def to_the_index() -> RedirectResponse:
 def diseases():
     if _index is None:
         return _no_index_page()
-    return _disease_answer(disease_index.landing(_index, **_index_extras()))
+    return _disease_answer(disease_index.landing(_index, own_search=not _home_v2_on(), **_index_extras()))
 
 
 @app.get("/diseases/search", response_class=HTMLResponse)
@@ -1499,7 +1520,7 @@ def diseases_letter(letter: str):
     if low != letter:
         return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low), status_code=301)
     key = low.upper() if low != "0-9" else disease_index.DIGITS
-    return _disease_answer(disease_index.letter_page(_index, key, **_index_extras()))
+    return _disease_answer(disease_index.letter_page(_index, key, own_search=not _home_v2_on(), **_index_extras()))
 
 
 # Ticket MED3. The medicine pages (spec MP1). OFF unless MEDICINE_PAGES_ENABLED is 1, true, on
@@ -1575,7 +1596,8 @@ def medicines_index():
     _medicines_or_404()
     if _medicine_index is None:
         return _no_medicine_page()
-    return _disease_answer(disease_index.landing(_medicine_index, kind=medicine_page.INDEX_KIND, **_index_extras()))
+    return _disease_answer(disease_index.landing(_medicine_index, kind=medicine_page.INDEX_KIND,
+                                                  own_search=not _home_v2_on(), **_index_extras()))
 
 
 @app.get("/medicines/search", response_class=HTMLResponse)
@@ -1600,7 +1622,7 @@ def medicines_letter(letter: str):
                                                           medicine_page.INDEX_KIND), status_code=301)
     key = low.upper() if low != "0-9" else disease_index.DIGITS
     return _disease_answer(disease_index.letter_page(_medicine_index, key, kind=medicine_page.INDEX_KIND,
-                                                     **_index_extras()))
+                                                     own_search=not _home_v2_on(), **_index_extras()))
 
 
 # Ticket HP-3. One search for every kind of page (HP1 study, step 2). OFF unless ONE_SEARCH_ENABLED
