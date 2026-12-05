@@ -631,7 +631,7 @@ CSS = (
     ".mol-open{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;width:100%;min-height:44px;padding:0 2px 4px;"
     "border:0;border-radius:10px;background:none;color:var(--muted);cursor:zoom-in}"
     ".mol-open[hidden]{display:none}"
-    ".mol-open:focus-visible,.mol-close:focus-visible{outline:3px solid var(--teal);outline-offset:3px}"
+    ".mol-open:focus-visible,.mol-close:focus-visible{outline:3px solid var(--focus,#287D7C);outline-offset:3px}"
     ".mol-credit{font-size:12px;line-height:1.4;color:var(--muted);margin-top:4px}"
     "dialog.mol-large{width:min(92vw,720px);max-height:92vh;padding:16px;border:1px solid var(--line);border-radius:14px;"
     "background:var(--paper);color:var(--navy)}"
@@ -656,7 +656,7 @@ CSS = (
     # drawing-in moves only lines and opacity, so nothing on the page shifts.
     ".mol-again{min-height:44px;padding:0 18px;margin-left:8px;border:1px solid var(--line);border-radius:999px;"
     "background:var(--paper);color:var(--navy);font-weight:650}"
-    ".mol-again[hidden]{display:none}.mol-again:focus-visible{outline:3px solid var(--teal);outline-offset:3px}"
+    ".mol-again[hidden]{display:none}.mol-again:focus-visible{outline:3px solid var(--focus,#287D7C);outline-offset:3px}"
     # Only a large view with the class mol-anim moves, and only when the reader has not asked for less motion.
     # --l is a piece's length on screen (set by the JS), --s its bond's step in the pen's order.
     "@media (prefers-reduced-motion:no-preference){"
@@ -676,7 +676,7 @@ CSS = (
     ".mol-tap .mol-k{display:inline-block;box-sizing:border-box;min-height:44px;min-width:44px;padding:0 12px;line-height:42px;"
     "border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--navy);font:inherit;cursor:pointer;white-space:nowrap}"
     ".mol-tap .mol-k[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}"
-    ".mol-tap .mol-k:focus-visible{outline:3px solid var(--teal);outline-offset:2px}"
+    ".mol-tap .mol-k:focus-visible{outline:3px solid var(--focus,#287D7C);outline-offset:2px}"
     ".mol-marks circle{fill:none;stroke:var(--navy);stroke-width:2.5px;pointer-events:none}"
 )
 

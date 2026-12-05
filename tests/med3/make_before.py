@@ -44,7 +44,7 @@ pytestmark = med3_site.MARKS
 TODAY = datetime.date(2026, 12, 3)
 
 
-def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch):
+def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_trials):  # DS1b: as the check itself runs (TR3b)
     cut, pages = med3_site.build_pages(tmp_path)
     monkeypatch.setenv(ot_copy.FILE_ENV, str(cut))
     ot_copy.forget()

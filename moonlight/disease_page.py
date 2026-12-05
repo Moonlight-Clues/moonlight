@@ -250,7 +250,7 @@ a.tab{text-decoration:none;display:flex;align-items:center;justify-content:cente
 .pname .full{font-size:12px;color:var(--muted);line-height:1.35}
 .prow .protein-evidence{margin:5px 0 0}
 details.more-proteins{margin-top:12px}
-details.more-proteins summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #A9CACB;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
+details.more-proteins summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #287D7C;border-radius:9px;background:#fff;color:#287D7C;font-size:14px;font-weight:700;cursor:pointer}
 details.more-proteins summary::-webkit-details-marker{display:none}
 details.more-proteins[open] summary{margin-bottom:12px}
 a.ghost-btn.new-search{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
@@ -310,6 +310,14 @@ body[data-page="disease"] .section{margin-top:40px}
   .page-actions.top-actions .print-line{display:block}
   .page-actions.top-actions .ghost-btn{display:block;min-height:0;height:auto;padding:13px 2px;border:0;border-radius:0;background:none;
     font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;cursor:pointer}
+}
+/* DA14b item 2: at 340 px and below the pair no longer fits beside the crumbs ("MediciPrint this page" at 320). It wraps
+   onto its own row under the crumb line, at the left edge, and the room it needs is added under the crumbs (12 px on a
+   disease page, 44 px on a medicine page, where the label sits right under the crumbs). Same words, same size, same 44 px tap areas. */
+@media(max-width:340px){
+  .page-actions.top-actions{top:48px;right:auto;left:0}
+  body:has(.top-actions) .crumbs{margin-bottom:12px}
+  body:has(.top-actions .ghost-btn):has(.med-head) .crumbs{margin-bottom:44px}  /* a medicine page's "MEDICINE" label sits right under the crumbs */
 }
 @media print{.page-actions{display:none!important}}
 /* 2.4 Proteins on a wide screen: the name on the left, "Linked to this disease by" on the right. */
@@ -585,10 +593,11 @@ _MEDICINE_LINKS: "contextvars.ContextVar[Optional[Dict[str, str]]]" = contextvar
 LINK_CSS = ('.card h3[data-slot="medicine-name"] a{color:inherit;text-decoration:underline;'
             "text-decoration-color:var(--line);text-underline-offset:4px}"
             '.card h3[data-slot="medicine-name"] a:hover{text-decoration-color:currentColor}'
-            # DS1b: a 44 px tap area (46 px, centred) round the name; the text keeps its size.
+            # DS1b: a 46 px tap area for the name, grown upward into the card's padding (the Source record link sits 3 px
+            # below the name, so the area must not reach down); the text keeps its size.
             '.card h3[data-slot="medicine-name"] a{position:relative}'
-            '.card h3[data-slot="medicine-name"] a::after{content:"";position:absolute;left:0;right:0;'
-            "top:calc(50% - max(50%,23px));bottom:calc(50% - max(50%,23px))}")
+            '.card h3[data-slot="medicine-name"] a::after{content:"";position:absolute;'
+            "top:min(0px,calc(100% - 46px));bottom:0;left:calc(50% - max(50%,23px));right:calc(50% - max(50%,23px))}")
 _LINK_SCRIPT = r"""<script>
 /* Ticket MED3. The page script redraws cards from data and writes each medicine's name as plain text.
    This puts the link back, and links the New clues' names: only names /api/medicine-links gives. */

@@ -295,14 +295,15 @@ def test_the_picker_has_the_buttons_focus_ring(seen):
     assert seen["pickRing"] == seen["buttonRing"]
     style, width, color, offset = seen["pickRing"].split("|")
     assert (style, width, offset) == ("solid", "3px", "3px")
-    assert color == seen["panelTeal"]  # the site's teal, as the panel sets it
+    # DS1b (DA14b, MAIN 8): the day ring is #287D7C, the buttons' own colour (the site's teal gave 2.84 : 1)
+    assert color == "rgb(40, 125, 124)"
 
 
 def test_the_two_css_rules_name_select():
     text = PAGE_FILE.read_text(encoding="utf-8")
     assert "button,input,select{font:inherit}" in text
     assert ("a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,"
-            "summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}") in text
+            "summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}") in text  # DS1b: was var(--teal)
 
 
 # ---- 3. Focus after "Show all" ----
