@@ -17,9 +17,9 @@ def test_citation_file():
     assert "cff-version: 1.2.0" in lines
     assert 'title: "Moonlight"' in lines
     assert "license: MIT" in lines
-    assert 'date-released: "2026-11-26"' in lines
+    assert 'date-released: "2026-12-06"' in lines
     for key in ("message:", "type: software", "authors:", "repository-code:",
-                "url:", 'version: "audit-v1.0"', "keywords:"):
+                "url:", 'version: "1.5.0"', "keywords:"):
         assert any(line.startswith(key) for line in lines), key
 
     given = [line.strip() for line in lines if "given-names:" in line]

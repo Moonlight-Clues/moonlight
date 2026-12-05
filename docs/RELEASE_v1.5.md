@@ -114,5 +114,5 @@ with its licence line.
 | ChEMBL | Molecule structures for drawings | CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0). |
 | UniProt | What each protein does | CC BY 4.0. Written by UniProt, read through Open Targets. |
 | AlphaFold DB | Predicted protein shapes | CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. |
-| HGNC | Names for proteins the Open Targets copy leaves unnamed | CC0 (Creative Commons Public Domain). |
+| HGNC | Names for proteins the Open Targets copy leaves unnamed | HGNC (CC0) |
 | Regulators' public records (FDA, EMA, PMDA) | Approvals and boxed warnings | FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card. |
