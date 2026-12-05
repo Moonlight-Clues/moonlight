@@ -56,6 +56,10 @@ Where things really live today (the six steps above are the idea; this is the co
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
+- Protein pages (ticket PP-2, behind PROTEIN_PAGES_ENABLED): protein_page.py draws
+  /protein/<slug> on the server from proteins.sqlite, medicines.sqlite and pages.sqlite,
+  with PV-1's shape for the listed proteins whose AlphaFold file is pinned in
+  moonlight/protein_shape_ids.json (scripts/pick_protein_shapes.py, run by hand).
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy), medicines.sqlite and proteins.sqlite.
