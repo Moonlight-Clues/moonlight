@@ -85,6 +85,11 @@ S_ALSO = "also called {name}"
 S_NONE = "No disease found"
 S_BACK = "Back to " + X1
 S_TITLE = "Search diseases"
+# Ticket HP-2. The landing pages link to each other and to the guide, in words the site already shows:
+# the home page's browse lines (web/index.html; UI1's, api.py) and its guide line.
+BROWSE_DISEASES = "Browse diseases, A to Z"
+BROWSE_MEDICINES = "Browse medicines, A to Z"
+GUIDE_LEAD, GUIDE_WORDS = "New here?", "How to use Moonlight."
 
 SEARCH_GLYPH = ('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/>'
@@ -103,7 +108,7 @@ IX_CSS = """
 .ix-grid b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:650;line-height:1.15}
 .ix-grid small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ix-grid a[aria-current]{background:#287D7C;border-color:#287D7C;color:#fff}.ix-grid a[aria-current] small{color:#fff}
-.ix-search{margin:18px 0 0}.ix-search a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.ix-search{margin:18px 0 0;font-size:14px}.ix-search a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
 .ix-jump{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
 .ix-jump a{display:flex;align-items:center;justify-content:center;gap:5px;min-width:56px;min-height:44px;padding:0 10px;background:var(--paper);border:1px solid #C7D7D9;border-radius:999px;text-decoration:none;color:var(--teal-text);font-weight:650;font-size:14px}
 .ix-jump small{font-weight:400;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -168,6 +173,8 @@ class Kind:
     search_none: str = S_NONE
     search_back: str = S_BACK
     search_title: str = S_TITLE
+    other_href: str = "/medicines"          # HP-2: the other list's landing page
+    other_words: str = BROWSE_MEDICINES
 
 
 DISEASES = Kind()
@@ -367,7 +374,7 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
 def _page(title: str, description: Optional[str], canonical: Optional[str], robots: str, main: str,
           fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     head = _head(title, description, canonical, robots)
-    footer = disease_page._footer(fingerprint, paper_url, "", release)
+    footer = disease_page._footer(fingerprint, paper_url, release)
     page = disease_page._shell(head, main, footer, ' data-page="disease"', disease_page._umami_only())
     # The skip link is the first thing Tab reaches (DW3, DA2 measure 6).
     return page.replace('<body data-page="disease">\n', f'<body data-page="disease">\n<a class="ix-skip" href="#list">{X14}</a>\n', 1)
@@ -414,11 +421,20 @@ def landing_title_and_description(index: Index, kind: Kind = DISEASES) -> Tuple[
     return f"{kind.landing_title} | {BRAND}", description
 
 
+def _other_links(other: bool, kind: Kind) -> str:
+    """HP-2: the other list (only when its pages exist) and the guide, at the landing's foot."""
+    from moonlight import site_chrome  # here, as disease_page does
+    out = f'<p class="ix-search"><a href="{kind.other_href}">{esc(kind.other_words)}</a></p>' if other else ""
+    return out + (f'<p class="ix-search">{GUIDE_LEAD} <a href="{esc(site_chrome.guide_href())}">{GUIDE_WORDS}</a></p>')
+
+
 def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind = DISEASES,
-            own_search: bool = True) -> str:
+            own_search: bool = True, other: bool = False, release: str = "") -> str:
     """/diseases: the letter grid (DW3 section 3 A). Ticket HP-5: own_search False (HOME_V2_ENABLED on)
     leaves out the page's own box, and the link under the grid when it goes to the list's own search
-    (/medicines/search); the header's search (HP-1) takes over. /diseases' link goes home and stays."""
+    (/medicines/search); the header's search (HP-1) takes over. /diseases' link goes home and stays.
+    other: link to the other list (HP-2); api.py says whether its pages exist (/medicines only with
+    MEDICINE_PAGES_ENABLED on)."""
     search_link = f'<p class="ix-search"><a href="{kind.search_link_href}">{kind.search_link}</a></p>'
     if not own_search and kind.search_link_href == f"{kind.base}/search":
         search_link = ""
@@ -431,9 +447,11 @@ def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind
             f'<p class="ix-scope">{kind.scope.format(n=num(len(index)))}{more}</p>'
             f'<p class="ix-label" id="pick">{kind.pick}</p><div id="list" tabindex="-1">{grid(index, kind=kind)}</div>'
             f'{search_link}'
+            f'{_other_links(other, kind)}'
             f'</div></section>')
     title, description = landing_title_and_description(index, kind)
-    return _page(title, description, f"{SITE}{kind.base}", "index", main, fingerprint, paper_url, index.release)
+    return _page(title, description, f"{SITE}{kind.base}", "index", main, fingerprint, paper_url,
+                 release or index.release)
 
 
 def letter_title_and_description(index: Index, key: str, kind: Kind = DISEASES) -> Tuple[str, Optional[str]]:
@@ -464,7 +482,7 @@ def split(rows: Sequence[dict]) -> "collections.OrderedDict[str, List[dict]]":
 
 
 def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = "",
-                kind: Kind = DISEASES, own_search: bool = True) -> str:
+                kind: Kind = DISEASES, own_search: bool = True, release: str = "") -> str:
     """/diseases/<letter> (DW3 section 3 A)."""
     rows = index.groups[key]
     h1 = kind.letter_h1.format(letter=shown_key(key))
@@ -492,11 +510,11 @@ def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = 
     main = f'<section class="results"><div id="found">{body}</div></section>'
     title, description = letter_title_and_description(index, key, kind)
     return _page(title, description, f"{SITE}{letter_path(key, kind)}", "index", main, fingerprint, paper_url,
-                 index.release)
+                 release or index.release)
 
 
 def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str = "",
-                kind: Kind = DISEASES) -> str:
+                kind: Kind = DISEASES, release: str = "") -> str:
     """/diseases/search?q=...: noindex, never in the sitemap."""
     query = (query or "").strip()[:QUERY_LONGEST]
     found = index.search(query)
@@ -522,7 +540,7 @@ def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str 
     body += f'<p class="ix-search"><a href="{kind.base}">{kind.search_back}</a></p>'
     main = f'<section class="results"><div id="found">{body}</div></section>'
     return _page(f"{kind.search_title} | {BRAND}", None, None, "noindex", main, fingerprint, paper_url,
-                 index.release)
+                 release or index.release)
 
 
 # ------------------------------------------------------------------ the build

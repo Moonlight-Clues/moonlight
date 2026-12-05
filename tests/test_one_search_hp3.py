@@ -19,7 +19,7 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import api, disease_page, one_search
+from moonlight import api, disease_page, one_search, site_chrome
 from moonlight.one_search import Entry, Names
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -345,8 +345,9 @@ def test_safety_line_header_footer_and_noindex_on_every_answer_page(client):
         assert answer.status_code == 200, address
         page = answer.text
         assert SAFETY in text_of(page), address
-        assert parts["header"] in page and parts["safety"] in page, address
-        assert disease_page._footer(trials_line="", release="", **api._index_extras()) in page, address
+        # HP-1 (MAIN 8): the header is every page's one header, drawn by site_chrome.py.
+        assert site_chrome.header() in page and parts["safety"] in page, address
+        assert site_chrome.footer(**api._index_extras()) in page, address  # HP-1: the one footer
         assert '<meta name="robots" content="noindex">' in page, address
         assert answer.headers["x-robots-tag"] == "noindex", address
         assert 'rel="canonical"' not in page, address

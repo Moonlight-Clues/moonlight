@@ -164,6 +164,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
+from moonlight import site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -410,7 +411,7 @@ async def _check_hand_lists(_app: FastAPI):
     # An entry with no name in names.json, or no link, stops the app here:
     # the page never shows an ID or an empty link.
     global _corrections_page
-    _corrections_page = corrections_page.page_html()
+    _corrections_page = corrections_page.page_html()  # checked here; drawn again below with the footer's facts
     # Ticket T3. The trials file, opened once. Missing or unreadable: the
     # page is served without trial details, as before, and the log says so.
     global _trials, _search
@@ -423,6 +424,8 @@ async def _check_hand_lists(_app: FastAPI):
     # Ticket IX1. The disease index's rows, read once. Missing: no /diseases page.
     global _index
     _index = disease_index.Index.open()
+    # HP-1 (MAIN 8): /corrections carries the same footer as every page: build, Paper and data line.
+    _corrections_page = corrections_page.page_html(**_index_extras())
     # Ticket MED3. moonlight/medicines.sqlite, opened only when the switch is on.
     global _medicines, _medicine_index
     if _medicine_pages_on():
@@ -560,7 +563,11 @@ def _preview_on() -> bool:
 def _previewed(text: str) -> str:
     """A page as a preview revision sends it: no Umami script, " · preview" on the build line."""
     text = _UMAMI_TAG.sub("", text)
-    if _BUILD_LINE.search(text):
+    if '<p class="tagline">' in text and 'id="build-line"' in text and "</body>" in text:
+        # HP-1: the home page (the one page with the tagline) now carries the server's build line too, but its
+        # script writes the line again from /api/version, so there the word is still added by the watch.
+        text = text.replace("</body>", _PREVIEW_WATCH + "</body>", 1)
+    elif _BUILD_LINE.search(text):
         text = _BUILD_LINE.sub(lambda m: m.group(1) + m.group(2) + PREVIEW_WORD + m.group(3), text, count=1)
     elif 'id="build-line"' in text and "</body>" in text:
         text = text.replace("</body>", _PREVIEW_WATCH + "</body>", 1)
@@ -1390,6 +1397,9 @@ def page(request: Request, disease: str = ""):
         if moved is not None:
             return moved
     text = _with_og_title(PAGE.read_text(encoding="utf-8"), _og_title(disease))
+    # Ticket HP-1 (MAIN 8): the one header and the one footer, like every page. Every switch off and no facts:
+    # the page is byte for byte the file. Drawn first, so HP-4's home (below) keeps them.
+    text = site_chrome.with_home_chrome(text, **_index_extras())
     if _home_v2_on():
         text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled())  # ticket HP-4
     elif _medicine_pages_on():
@@ -1478,7 +1488,7 @@ def disease(slug: str, tab: str = "", order: str = ""):
     anything else is a 404 with the not-found words."""
     tab = tab if tab in disease_page.TABS else ""
     order = "az" if order == "az" else ""
-    extras = {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL}
+    extras = _index_extras()  # HP-1: the footer's facts, the same on every page
     if _DISEASE_ID.fullmatch(slug):
         found = _addresses()
         if found is not None and slug in found[1]:
@@ -1508,8 +1518,16 @@ def disease(slug: str, tab: str = "", order: str = ""):
 _INDEX_KEY = re.compile(r"[a-z]|0-9")
 
 
+def _site_release() -> str:
+    """MAIN 8 (HP-1): the one Open Targets release every footer names: pages.sqlite's, else the index file's."""
+    if _pages is not None:
+        return _pages.record.get("release", "") or ""
+    return _index.release if _index is not None else ""
+
+
 def _index_extras() -> dict:
-    return {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL}
+    """The footer's facts, the same for every page (HP-1): build, Paper and the data line's release."""
+    return {"fingerprint": version.FINGERPRINT, "paper_url": version.PAPER_URL, "release": _site_release()}
 
 
 def _no_index_page() -> HTMLResponse:
@@ -1528,7 +1546,8 @@ def to_the_index() -> RedirectResponse:
 def diseases():
     if _index is None:
         return _no_index_page()
-    return _disease_answer(disease_index.landing(_index, own_search=not _home_v2_on(), **_index_extras()))
+    return _disease_answer(disease_index.landing(_index, own_search=not _home_v2_on(), other=_medicine_pages_on(),
+                                                 **_index_extras()))
 
 
 @app.get("/diseases/search", response_class=HTMLResponse)
@@ -1573,8 +1592,8 @@ def _medicines_or_404() -> medicine_page.Medicines:
 
 # Ticket UI1 (UNSIGNED: Kashish signs the words for the record). Under "Browse diseases, A to Z" on the
 # landing page, in the same style; only with MEDICINE_PAGES_ENABLED on. web/index.html itself never changes.
-BROWSE_DISEASES_LINE = '<p class="browse-line"><a href="/diseases">Browse diseases, A to Z</a></p>'
-BROWSE_MEDICINES_LINE = '<p class="browse-line"><a href="/medicines">Browse medicines, A to Z</a></p>'
+BROWSE_DISEASES_LINE = f'<p class="browse-line"><a href="/diseases">{disease_index.BROWSE_DISEASES}</a></p>'
+BROWSE_MEDICINES_LINE = f'<p class="browse-line"><a href="/medicines">{disease_index.BROWSE_MEDICINES}</a></p>'
 
 
 def _with_medicine_link(text: str) -> str:
@@ -1626,7 +1645,7 @@ def medicines_index():
     if _medicine_index is None:
         return _no_medicine_page()
     return _disease_answer(disease_index.landing(_medicine_index, kind=medicine_page.INDEX_KIND,
-                                                  own_search=not _home_v2_on(), **_index_extras()))
+                                                  own_search=not _home_v2_on(), other=True, **_index_extras()))
 
 
 @app.get("/medicines/search", response_class=HTMLResponse)
@@ -1658,11 +1677,11 @@ def medicines_letter(letter: str):
 # is 1, true, on or yes. Off: /search and /search/did-you-mean answer the plain 404 of an address
 # the site never had, and nothing else changes. On: /search?q= is drawn here from Moonlight's own
 # files (one_search.py). No Open Targets call. Never indexed, in no sitemap.
-ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
+ONE_SEARCH_SETTING = site_chrome.ONE_SEARCH_SETTING  # "ONE_SEARCH_ENABLED"
 
 
 def _one_search_on() -> bool:
-    return os.environ.get(ONE_SEARCH_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+    return site_chrome.one_search_on()  # ticket HP-1: the header's search button reads the same switch
 
 
 def _one_search_or_404() -> Optional[one_search.Names]:
@@ -1682,9 +1701,8 @@ def one_search_page(q: str = "", all: str = ""):
         answer = RedirectResponse(found.only.href, status_code=303)
         answer.headers["X-Robots-Tag"] = "noindex"
         return answer
-    release = _pages.record.get("release", "") if _pages is not None else ""
-    return _disease_answer(one_search.answer_page(names, q, all_of=all, found=found, release=release,
-                                                  **_index_extras()), noindex=True)
+    return _disease_answer(one_search.answer_page(names, q, all_of=all, found=found, **_index_extras()),
+                           noindex=True)
 
 
 @app.get(one_search.DID_YOU_MEAN_PATH)
@@ -1780,7 +1798,7 @@ def corrections() -> str:
     first. Built from the lists at start-up; no network at request time. If
     the app was started without its start-up step (some tests), it is built
     here from the same files, still with no network."""
-    return _corrections_page if _corrections_page is not None else corrections_page.page_html()
+    return _corrections_page if _corrections_page is not None else corrections_page.page_html(**_index_extras())
 
 
 @app.get("/api/version")

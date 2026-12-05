@@ -17,6 +17,11 @@ same (docs/ds1/README.md, tests/ds1/page_diffs.py).
 UI2 (MAIN 8, 5 Dec) re-recorded all 72 addresses: each differs only by UI2's style lines, the Print this page /
 New search row under the title, and the print handler's lines (the same words, repeated once).
 
+HP-1 (MAIN 8, 5 Dec) re-recorded all 72 addresses after merging main 43fee7d (UI2): each differs from main only
+by the shared header (Guide link, no tagline), the one footer (data line, Sources link), the trials line moved
+from the footer to the foot of the results, the home script's release-line lines and CSS lines; the words
+outside the header and footer are the same (tests/hp1/dump_pages.py, tests/hp1/page_diffs.py).
+
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
 to one value on both sides (it changes with every commit).

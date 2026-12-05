@@ -511,7 +511,7 @@ def answer_page(names: Names, query: str, all_of: str = "", found: Optional[Foun
         body += '<div id="list" tabindex="-1"></div>'
     main = f'<section class="results os-page"><div id="found">{body}</div></section>'
     head = disease_page._head(f"{title} | {BRAND}", None, None, "noindex", extra_css=disease_index.IX_CSS + OS_CSS)
-    footer = disease_page._footer(fingerprint, paper_url, "", release)
+    footer = disease_page._footer(fingerprint, paper_url, release)
     page = disease_page._shell(head, main, footer, ' data-page="disease"', disease_page._umami_only() + tail)
     return page.replace('<body data-page="disease">\n',
                         f'<body data-page="disease">\n<a class="ix-skip" href="#list">{disease_index.X14}</a>\n', 1)

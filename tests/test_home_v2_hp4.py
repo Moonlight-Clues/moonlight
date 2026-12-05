@@ -20,7 +20,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import api, disease_index, home_page, medicine_page, protein_shape
+from moonlight import api, disease_index, home_page, medicine_page, protein_shape, site_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "web" / "index.html"
@@ -62,7 +62,10 @@ def site(monkeypatch):
 
 
 def _today(origin: str = "http://testserver") -> str:
-    return api._with_canonical(api._with_og_title(PAGE.read_text(encoding="utf-8"), api._og_title("")), origin, "")
+    # HP-1 (MAIN 8): today's home carries the one header and the one footer, with the footer's facts.
+    page = site_chrome.with_home_chrome(api._with_og_title(PAGE.read_text(encoding="utf-8"), api._og_title("")),
+                                        **api._index_extras())
+    return api._with_canonical(page, origin, "")
 
 
 def _text(html: str) -> str:

@@ -244,9 +244,11 @@ def test_the_footer_links_to_it_at_the_end_of_the_last_line():
     order = [footer.index('class="contact"'),
              footer.index('<div class="footer-note">Moonlight · Research exploration only · '),
              footer.index(' · <a href="/corrections">Corrections</a></div>'),
-             footer.index('id="build-line"'),
-             footer.index('id="trials-checked-line"')]
+             footer.index('id="build-line"')]
     assert order == sorted(order)
+    # HP-1 (MAIN 8): "Trial details checked" is page content now, above the footer.
+    assert 'id="trials-checked-line"' not in footer and page.index('id="trials-checked-line"') < page.index(
+        '<footer class="site-footer"')
     assert footer.count('href="/corrections"') == 1
 
 
@@ -355,10 +357,11 @@ def test_the_header_is_the_home_pages_with_the_wordmark_linking_home(lists):
     home = PAGE_FILE.read_text(encoding="utf-8")
     assert f'<p class="tagline">{TAGLINE}</p>' in home  # the words we copy
     header = page[page.index('<header class="site-header">'):page.index("</header>")]
-    assert f'<p class="tagline">{TAGLINE}</p>' in header
+    # HP-1 (MAIN 8): the header is every page's own (site_chrome.py); the tagline is on the home page only.
+    assert f'<p class="tagline">{TAGLINE}</p>' not in header
     assert '<a class="wordmark" href="/">Moonlight</a>' in header
     assert '<span class="brand-dot" aria-hidden="true"></span>' in header
-    assert header.index("wordmark") < header.index("brand-dot") < header.index("tagline")
+    assert header.index("wordmark") < header.index("brand-dot")
     for rule in (".brandline{display:flex;align-items:center;gap:10px}",
                  ".brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}",
                  ".tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}"):
@@ -422,11 +425,9 @@ const { chromium } = require("playwright");
       const tag = document.querySelector(".site-header .tagline");
       return {
         scroll: document.documentElement.scrollWidth,
-        header: { word: box(word), dot: box(dot), tag: box(tag), href: word.getAttribute("href"),
-                  tagClipped: tag.scrollWidth > tag.clientWidth,
+        header: { word: box(word), dot: box(dot), tag: tag && box(tag), href: word.getAttribute("href"),
                   dotColor: getComputedStyle(dot).backgroundColor,
                   wordColor: getComputedStyle(word).color,
-                  tagSize: getComputedStyle(tag).fontSize,
                   headerBottom: box(document.querySelector(".site-header")).bottom },
         cards: [...document.querySelectorAll("tr.row")].map(row => {
           const ident = row.querySelector("td.ident");
@@ -457,17 +458,16 @@ def test_at_390px_the_header_and_one_card_of_each_kind(numbered, tmp_path):
     seen = json.loads(run.stdout)
     assert seen["scroll"] <= 390
     head = seen["header"]
-    # wordmark, then its gold dot on the same line, then the tagline under both
+    # wordmark, then its gold dot on the same line. HP-1 (MAIN 8): the tagline is on the home page only.
     assert head["href"] == "/"
     assert head["wordColor"] == "rgb(245, 240, 232)" and head["dotColor"] == "rgb(233, 180, 91)"
-    assert head["tagSize"] == "13px" and not head["tagClipped"]
+    assert head["tag"] is None
     assert head["dot"]["left"] >= head["word"]["right"] and head["dot"]["w"] == 7
     assert abs((head["dot"]["top"] + head["dot"]["bottom"]) / 2
                - (head["word"]["top"] + head["word"]["bottom"]) / 2) < 3
-    assert head["tag"]["top"] >= head["word"]["bottom"]
-    for part in ("word", "dot", "tag"):
+    for part in ("word", "dot"):
         assert 0 <= head[part]["left"] and head[part]["right"] <= 390
-    assert head["tag"]["bottom"] <= head["headerBottom"]
+    assert head["word"]["bottom"] <= head["headerBottom"]
     # one card of each kind: ten cards, nine with an id, none wider than the screen
     cards = seen["cards"]
     assert len(cards) == 10

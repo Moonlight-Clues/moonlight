@@ -38,6 +38,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .site-header{background:var(--navy);color:#F5F0E8;padding:20px 0}
 .brandline{display:flex;align-items:center;gap:10px}
 .wordmark{font-size:clamp(27px,5.5vw,35px);line-height:1.12;font-weight:700;color:#F5F0E8}
+/* Ticket HP-1: the shared header. Drawn on every page by moonlight/site_chrome.py: the wordmark links home, then "Guide", the search button (ONE_SEARCH_ENABLED) and the sun/moon button. Every target 44 px. */a.wordmark{color:#F5F0E8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.site-nav{margin-left:auto;display:flex;align-items:center;gap:6px}.site-nav+.theme-btn{margin-left:0}.nav-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:9px;color:#F5F0E8;font-size:15px;font-weight:650;text-decoration:none}.nav-link:hover{text-decoration:underline;text-underline-offset:3px}.search-btn{display:inline-flex;width:44px;height:44px;flex:none;align-items:center;justify-content:center;color:#F5F0E8;border:1px solid rgba(245,240,232,.45);border-radius:50%}.nav-link:focus-visible,.search-btn:focus-visible{outline:3px solid #E9B45B;outline-offset:2px}@media print{.site-nav{display:none!important}} /* HP-1 end */
 .brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}
 .tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
 /* Ticket DS1: the safety line sits in a landmark (<aside>). The aside sticks (its child alone could not, inside it). */
@@ -485,7 +486,7 @@ body.registering>:not(.register){display:none!important}
 <body>
 
 <header class="site-header"><div class="wrap">
-  <div class="brandline"><span class="wordmark">Moonlight</span><span class="brand-dot" aria-hidden="true"></span></div>
+  <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span><nav class="site-nav" aria-label="Site"><a class="nav-link" href="/?guide=1">Guide</a></nav></div>
   <p class="tagline">An open-source explorer of medicines and trials for any disease, built from public research data.</p>
 </div></header>
 
@@ -678,6 +679,7 @@ body.registering>:not(.register){display:none!important}
     </div>
 
     <div class="page-actions"><button class="ghost-btn" type="button" id="new-search">New search</button></div>
+    <div class="trials-checked-line" id="trials-checked-line" hidden></div>  <!-- MAIN 8 (HP-1): page content, above the footer -->
   </section>
 
   <!-- The guide, "How to use Moonlight". It takes the place of the search until "Back to search". -->
@@ -847,12 +849,11 @@ body.registering>:not(.register){display:none!important}
 
 </main>
 
-<footer class="site-footer" id="about"><div class="wrap">
+<footer class="site-footer"><div class="wrap">
   <div class="footer-row"><span class="contact">Found something wrong or have any feedback? Contact <a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a></span></div>
-  <div class="footer-note">Moonlight · Research exploration only · Not clinical findings · Data from Open Targets and ClinicalTrials.gov · <a href="/corrections">Corrections</a></div>
+  <div class="footer-note">Moonlight · Research exploration only · Not clinical findings · Data from Open Targets, ClinicalTrials.gov and other public sources: <a href="/?guide=1">Sources</a> · <a href="/corrections">Corrections</a></div>
   <div class="build-line" id="build-line"></div>
-  <div class="trials-checked-line" id="trials-checked-line" hidden></div>
-  <div class="build-line" id="release-line" hidden></div>  <!-- ticket 3.50 (W35): shown on a disease page, when /api/version sends the release -->
+  <div class="build-line" id="release-line" hidden></div>
 </div></footer>
 
 <!-- The register: a plain view of the same results, for paper (ticket 5.1).
@@ -1143,18 +1144,19 @@ body.registering>:not(.register){display:none!important}
 
   const didYouMean = byId("did-you-mean"), suggestions = byId("suggestions");
 
-  /* Ticket 3.50 (W35). The Open Targets release from /api/version; "" until it is known. The footer line
-     shows only while a disease page is showing. */
+  /* Ticket 3.50 (W35). The Open Targets release from /api/version; "" until it is known. MAIN 8 (HP-1): the
+     footer's data line is the same on every page, so it shows whenever a release is known, and the line the
+     server wrote is never taken away. */
   let openTargetsRelease = "";
   /* Ticket P3. The release this disease page was drawn from, when /api/clues sends one (only while Moonlight's
      own Open Targets copy is in use). It takes the place of /api/version's in the same line, same words. */
   let pageRelease = "";
   function paintRelease() {
     const line = byId("release-line");
-    const onDisease = !byId("results").hidden;
     const shown = pageRelease || openTargetsRelease;
-    line.textContent = shown && onDisease ? "Data: Open Targets release " + shown : "";
-    line.hidden = !line.textContent;
+    if (!shown) return;
+    line.textContent = "Data: Open Targets release " + shown;
+    line.hidden = false;
   }
 
   /* Take away the last disease's results, so they can never sit under

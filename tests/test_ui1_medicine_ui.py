@@ -20,7 +20,7 @@ import sys
 import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import api, medicine_page
+from moonlight import api, medicine_page, site_chrome
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and RECORD builders)
@@ -59,8 +59,9 @@ def test_the_landing_page_links_to_the_medicines_only_with_the_switch_on(home):
 
 def test_with_the_switch_off_the_landing_page_is_byte_for_byte_the_file(home):
     off = home(False)
-    assert off == api._with_canonical(api._with_og_title(PAGE.read_text(encoding="utf-8"), api._og_title("")),
-                                      "http://testserver", "")
+    # HP-1 (MAIN 8): the server writes the one footer's facts (build, Paper, data line), as on every page.
+    page = site_chrome.with_home_chrome(PAGE.read_text(encoding="utf-8"), **api._index_extras())
+    assert off == api._with_canonical(api._with_og_title(page, api._og_title("")), "http://testserver", "")
     assert "Browse medicines" not in off and 'href="/medicines"' not in off
 
 

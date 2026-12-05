@@ -5,6 +5,7 @@ fetch._post_json and explain._gemini_request are swapped for fakes, and any
 real HTTP call is an error.
 """
 
+import html
 import json
 import pathlib
 import re
@@ -14,7 +15,7 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
-from moonlight import api, engine, explain, fetch
+from moonlight import api, engine, explain, fetch, version
 from moonlight.rank import RULE_TEXT
 from moonlight.records import Disease
 
@@ -441,6 +442,17 @@ def words_people_can_see(page):
     return re.sub(r"<[^>]+>", " ", page)
 
 
+def without_the_paper_link(page):
+    """HP-1 (MAIN 8): every footer is the same bytes, so the server writes the footer's Paper link on the home
+    page too (the script used to add it). Only that exact link, with the build's own paper_url, is taken out;
+    any other outside address or new tab still fails the checks below."""
+    exact = (' · <a id="paper-link" href="%s" target="_blank" rel="noopener noreferrer">Paper</a>'
+             % html.escape(version.PAPER_URL))
+    if version.PAPER_URL:
+        assert page.count(exact) == 1
+    return page.replace(exact, "", 1)
+
+
 def without_the_canonical(page, path="/"):
     """Ticket 3.50: the server writes one <link rel="canonical"> with this request's own address.
     Only that exact tag (the test client's host and the expected path) is taken out; any other
@@ -451,7 +463,7 @@ def without_the_canonical(page, path="/"):
 
 
 def test_the_page_has_no_outside_link(client):
-    page = without_the_umami_script(without_the_canonical(client.get("/").text))  # ticket 3.50
+    page = without_the_paper_link(without_the_umami_script(without_the_canonical(client.get("/").text)))  # 3.50, HP-1
     assert "http" not in page.lower()  # no font, script, stylesheet or any other outside address
     assert "//" not in re.sub(r"(?s)<script>.*?</script>", "", page)  # no "//host" address either
     assert "@import" not in page
@@ -1418,8 +1430,9 @@ GUIDE_HEADINGS = [
 FOOTER_LINE = "Made with care by a family in Kochi"
 FOOTER_NOTE = (
     # ticket T4 (MAIN 5's named OK): "and ClinicalTrials.gov" added
+    # HP-1 (MAIN 8): "..., ClinicalTrials.gov and other public sources: Sources" (Sources links to the guide)
     "Moonlight · Research exploration only · Not clinical findings · "
-    "Data from Open Targets and ClinicalTrials.gov"
+    "Data from Open Targets, ClinicalTrials.gov and other public sources: "
 )
 
 
@@ -1479,7 +1492,7 @@ def test_54_the_sentence_about_the_data_release_is_not_copied(client):
 # ---- Example 2 ----
 
 def test_54_example_2_no_http_link_to_any_outside_font_script_or_stylesheet(client):
-    page = without_the_umami_script(without_the_canonical(client.get("/").text))  # ticket 3.50
+    page = without_the_paper_link(without_the_umami_script(without_the_canonical(client.get("/").text)))  # 3.50, HP-1
     assert "http" not in page.lower()
     # Ticket R5 (asked for by Shreshth): only the preload of the site's own font.
     own_font = '<link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
