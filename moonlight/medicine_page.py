@@ -105,6 +105,8 @@ M14 = "Medicines, A to Z"  # UNSIGNED
 M15 = "{n} medicines are approved for at least one disease in the database. Each has a page."  # UNSIGNED
 M16 = "Or search every medicine by name"  # UNSIGNED
 # UNSIGNED. MP1: "the /diseases lines with medicines for diseases". The same for the search page's own words.
+IX_LANDING_DESCRIPTION = ("Medicines, A to Z, each with the diseases it is approved for, its trials and new clues, "
+                          "from public research data.")  # CX1: cleared under the sprint rule, unsigned
 IX_LETTER_H1 = "Medicines: {letter}"
 IX_COUNT_MANY = "{n} medicines start with {letter}."
 IX_COUNT_ONE = "1 medicine starts with {letter}."
@@ -149,17 +151,18 @@ MED_CSS = """
 .med-title .first-year{font-size:13px}
 .med-drawing{flex:none;width:140px}
 .med-drawing:empty{display:none}
-.med-drawing.protein{width:auto;max-width:140px;margin-top:8px;border:1px solid var(--line);border-radius:9px;background:var(--slate);padding:8px 11px;font-size:12px;font-weight:650;color:var(--muted);text-align:center}
+/* DS1 item 10: the badge is plain muted text: no border, fill or padding. */
+.med-drawing.protein{width:auto;max-width:140px;margin-top:8px;font-size:13px;font-weight:400;color:var(--muted);text-align:right}
 #found>.proof-note{margin:16px 0 0}
 #found>.proof-note a{display:inline-flex;align-items:center;min-height:44px;margin-left:4px}
 /* UI1: the boxed-warning box. Tighter and stronger: normal line height, a semibold sentence, a solid left bar in the
    warning colour (the red of .wrong-warning in index.html; coral at night), a slightly stronger border. The link is a
    normal line; its 44 px tap area is drawn around it and takes no room. */
-:root{--warn:#D40000;--bw-border:#7B8A94;--bw-link:#1F5C5D}
-@media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]){--warn:#F0675E;--bw-border:#5F7599;--bw-link:#79C7C2}}
-@media screen{html[data-mode="dark"]{--warn:#F0675E;--bw-border:#5F7599;--bw-link:#79C7C2}}
+:root{--bw-border:#7B8A94;--bw-link:#1F5C5D}
+@media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]){--bw-border:#5F7599;--bw-link:#79C7C2}}
+@media screen{html[data-mode="dark"]{--bw-border:#5F7599;--bw-link:#79C7C2}}
 #found>#boxed-warning.proof-note{line-height:normal;padding:6px 10px;border:2px solid var(--bw-border);border-left:5px solid var(--warn)}
-#found>#boxed-warning .bw-sentence{display:block;font-weight:600;color:var(--navy)}
+#found>#boxed-warning .bw-sentence{display:block;font-weight:600;color:var(--navy);font-size:14px}
 #found>#boxed-warning.proof-note a{display:inline-block;position:relative;min-height:0;margin:0;color:var(--bw-link);font-weight:650}
 #found>#boxed-warning.proof-note a::after{content:"";position:absolute;left:-8px;right:-8px;top:-15px;bottom:-15px}
 .card h3[data-slot="disease-name"]{display:flex;align-items:baseline;gap:8px}
@@ -195,8 +198,32 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
 .short-sources{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
 .short-sources a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .short-label{font-size:13px;font-weight:700;margin:16px 0 0}
-@media(min-width:1100px){body[data-kind="medicine"] .results{left:0}}
-@media(max-width:540px){.med-head{flex-direction:column;gap:0}.med-drawing.protein{margin-top:10px}}
+/* ---- Ticket DS1 (DA14's top 10). The warning colour is web/index.html's --warn (item 9). ---- */
+/* Item 3: Approved cards are tighter. */
+#panel-approved .card{padding:12px 16px}
+#panel-approved .card h3[data-slot="disease-name"]{font-size:17px}
+#panel-approved .card .card-foot{margin-top:6px}
+/* Item 8: 44 px tap areas around the card title link and the year link; the text keeps its size. */
+.card h3[data-slot="disease-name"] a{position:relative}
+.card h3[data-slot="disease-name"] a::after,#first-year a::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+#first-year a{position:relative;display:inline-block}
+/* Item 6: the credit line on one line from 768 px, under the drawing's right edge. */
+.med-drawing .mol{width:auto}
+/* Items 1 and 5: 140 px from 541 to 767 px; 200 px from 768 px; on a phone 112 or 140 px (DR1's bonds, MAIN 8 Q1),
+   beside the title. The tap area and magnifier follow the drawing's own width. */
+@media(min-width:768px){
+  .med-drawing{width:auto;max-width:50%}
+  .med-drawing .mol-pic{width:200px;margin-left:auto}
+  .med-drawing .mol-pic svg.mol-svg{width:200px}
+  .med-drawing .mol-credit{white-space:nowrap;text-align:right}
+}
+@media(max-width:540px){
+  .med-head{gap:12px}
+  .med-drawing,.med-drawing .mol,.med-drawing .mol-pic svg.mol-svg{width:140px}
+  .med-drawing:has(.mol[data-phone="112"]),.med-drawing .mol[data-phone="112"],.med-drawing .mol[data-phone="112"] .mol-pic svg.mol-svg{width:112px}
+  .med-drawing.protein{width:auto;max-width:112px}
+  .med-title h1{overflow-wrap:anywhere}
+}
 @media print{details.show-rest>summary,.page-actions{display:none!important}}
 """ + drawings.CSS
 
@@ -313,7 +340,7 @@ INDEX_KIND = disease_index.Kind(
     base="/medicines", item="/medicine/", glyph=CAPSULE_GLYPH, crumb=W40, h1=M14, definition="",
     scope=M15, scope_more="", search_link=M16, search_link_href="/medicines/search",
     letter_h1=IX_LETTER_H1, count_many=IX_COUNT_MANY, count_one=IX_COUNT_ONE, count_digits=IX_COUNT_DIGITS,
-    count_digits_one=IX_COUNT_DIGITS_ONE, landing_title=M14, landing_description=None,
+    count_digits_one=IX_COUNT_DIGITS_ONE, landing_title=M14, landing_description=IX_LANDING_DESCRIPTION,
     letter_title=IX_LETTER_H1, letter_title_digits=IX_LETTER_H1.format(letter="0–9"), letter_description=None,
     search_label=IX_SEARCH_LABEL, search_h1=IX_SEARCH_H1, search_found=IX_SEARCH_FOUND,
     search_none=IX_SEARCH_NONE, search_back=IX_SEARCH_BACK, search_title=IX_SEARCH_TITLE)
@@ -474,10 +501,11 @@ def approved_panel(row: dict, shown: bool) -> str:
                      f'<p class="wider-first">{WIDER_FIRST_LINE}</p>'
                      f'<div class="cards" id="wider-cards">{"".join(disease_card(e) for e in wide)}</div></details>')
     no_regulator = no_regulator_rows(row["diseases"])
-    if no_regulator:  # ticket EMP1: always folded, as on the disease page; not in the tab's count
-        parts.append(f'<details class="wider-box" id="no-regulator-box"><summary>{NO_REGULATOR_TITLE} '
-                     f'<span id="no-regulator-count">({len(no_regulator)})</span> '
-                     f'<span data-part="tap">{TAP_OPEN}</span></summary>'
+    if no_regulator:  # ticket EMP1: not in the tab's count. EMP1b: open when the main list is empty
+        opened = not main
+        parts.append(f'<details class="wider-box" id="no-regulator-box"{" open" if opened else ""}><summary>'
+                     f'{NO_REGULATOR_TITLE} <span id="no-regulator-count">({len(no_regulator)})</span> '
+                     f'<span data-part="tap">{TAP_CLOSE if opened else TAP_OPEN}</span></summary>'
                      f'<div class="cards" id="no-regulator-cards">'
                      f'{"".join(disease_card(e) for e in no_regulator)}</div></details>')
     parts.append("</section>")
@@ -630,15 +658,22 @@ def _kind_label() -> str:
 # -------------------------------------------------------------- title, data
 
 def is_listed(row: dict) -> bool:
-    return row.get("page") == FULL and numbers_of(row)["approved"] >= 1
+    """K7 A, and ticket EMP1b (MAIN 8, 5 Dec): a full page with at least one card on its main
+    Approved list, or at least one disease in its no-regulator box that is not a wide group (K1 A:
+    a wide group never counts toward listing)."""
+    if row.get("page") != FULL:
+        return False
+    wide = set(row["extra"].get("wide_groups") or ())
+    return (numbers_of(row)["approved"] >= 1
+            or any(e["disease_id"] not in wide for e in no_regulator_rows(row["diseases"])))
 
 
 def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     """MP1 section 5. Built only from numbers the server drew; never a New clue."""
     name = row["name"]
-    if not is_listed(row):
-        return f"{name} | {BRAND}", None
     main, _wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
+    if not is_listed(row) or not main:  # EMP1b: no main-list disease, listed or not: no new words
+        return f"{name} | {BRAND}", None
     trials = num(len(trial_rows(row["diseases"], main)))
     first, more = main[0]["disease_name"], len(main) - 1
     if more == 0:
@@ -649,11 +684,13 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
 
 def structured_data(row: dict, canonical: str) -> str:
     """The JSON-LD block of a LISTED page (the 4 Dec rule for diseases): the name, its other names
-    (the forms) and its code (the ChEMBL id). Nothing about what it treats."""
+    (the forms) and its code (the ChEMBL id). Nothing about what it treats. EMP1b (MAIN 8): a
+    listed page with no main-list disease gets the name, the other names and the address only."""
     if not is_listed(row):
         return ""
-    drug = {"@type": "MedicalEntity", "name": row["name"], "url": canonical,
-            "code": {"@type": "MedicalCode", "codeValue": row["id"], "codingSystem": "ChEMBL"}}
+    drug = {"@type": "MedicalEntity", "name": row["name"], "url": canonical}
+    if split_approved(row["diseases"], row["extra"].get("wide_groups"))[0]:
+        drug["code"] = {"@type": "MedicalCode", "codeValue": row["id"], "codingSystem": "ChEMBL"}
     also = [f for f in row["forms"] if isinstance(f, str) and f.strip() and f.casefold() != row["name"].casefold()]
     if also:
         drug["alternateName"] = also
@@ -765,8 +802,13 @@ def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", pap
     withdrawn medicine no disease page shows."""
     if row.get("page") == SHORT:
         return short_page(row, record, fingerprint=fingerprint, paper_url=paper_url)
-    tab = tab if tab in TABS else FIRST_TAB
     numbers = numbers_of(row)
+    if tab not in TABS:
+        # DS1 item 2, as MAIN 8 changed it for EMP1b (5 Dec): open on In trials only when Approved is 0
+        # AND the no-regulator box is empty (that box starts open on the Approved tab), then on New
+        # clues when In trials is 0 too.
+        on_approved = numbers["approved"] or no_regulator_rows(row["diseases"])
+        tab = FIRST_TAB if on_approved else "trials" if numbers["trials"] else "clues"
     title, description = title_and_description(row)
     listed_page = is_listed(row)
     tabs = []

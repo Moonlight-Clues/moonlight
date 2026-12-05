@@ -221,7 +221,8 @@ def test_letters_on_dots_pass_contrast(view):
     palette = drawings.palette(PAGE)[view]
     assert set(palette["dots"]) == {"O", "N", "S", "halogen", "P", "other"}
     for group, dot in palette["dots"].items():
-        assert _contrast(palette["letter"], dot) >= 4.5, (view, group)
+        # DS1 (MAIN 8, 5 Dec): the letter on a dot is dot_letter (#101F31 at night, the day letter by day)
+        assert _contrast(palette["dot_letter"], dot) >= 4.5, (view, group)
     assert _contrast(palette["line"], palette["paper"]) >= 4.5, "the teal lines on the page"
     assert _contrast(palette["letter"], palette["paper"]) >= 4.5
 

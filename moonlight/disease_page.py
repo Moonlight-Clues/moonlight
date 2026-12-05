@@ -187,7 +187,7 @@ def live_parts() -> Dict[str, str]:
         "night": _one(r"(<!-- night:start -->.*?<!-- night:end -->)", page),  # NV1
         "font": _one(r'(<link rel="preload" href="/fonts/[^"]+"[^>]*>)', page),
         "header": _one(r'(<header class="site-header">.*?</header>)', page),
-        "safety": _one(r'(<div class="safety" data-slot="safety-line".*?</span></div></div>)', page),
+        "safety": _one(r'(<aside class="safety-band"><div class="safety" data-slot="safety-line".*?</span></div></div></aside>)', page),
         "footer_row": _one(r'(<div class="footer-row">.*?</div>)', page),
         "footer_note": _one(r'<div class="footer-note">(.*?)</div>', page),
         "clue_panel": _one(r'<section class="panel" data-slot="new-clues" id="panel-clues"[^>]*>(.*?)</section>', page),
@@ -304,7 +304,7 @@ body[data-page="disease"] .section{margin-top:40px}
 /* 2.6 An empty In trials tab looks like an empty Approved tab: the same box, the same type. */
 #studied-note:not(:empty){border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:17px;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.035em;color:var(--navy)}
 @media(min-width:1100px){
-  body[data-page="disease"] .results{position:relative;left:128px}
+  body[data-page="disease"]:has(.toc-rail) .results{position:relative;left:128px}  /* DS1: only a page with a rail */
   .toc-rail{position:absolute;top:0;bottom:0;left:-256px;width:200px}
   .toc{display:block;position:sticky;top:64px;padding-top:58px}
 }
