@@ -9,7 +9,7 @@ Measured on 5 Dec 2026 from the files the image builds: the Open Targets copy
 Dockerfile builds them. To run it again:
 
 ```bash
-python scripts/protein_study.py --out-dir /some/scratch/folder > study.json
+python docs/pp1/protein_study.py --out-dir /some/scratch/folder > study.json
 ```
 
 ## In plain words (for Kashish)
@@ -128,8 +128,18 @@ are on disease pages, for example CD99, SHOX and IL3RA. That is 38 proteins:
 4 listed, 32 unlisted, 2 no page. I propose the medicines' rule: neither gets
 the bare symbol, and each gets the symbol plus its id
 (`cd99-ensg00000002586`). A disease page's protein chip names only a symbol.
-It is matched through that page's own top 25, which is always one protein. 0
-chips could not be matched.
+It is matched through that page's own top 25.
+
+*Correction found while building (5 Dec):* the line here said this always
+gives one protein. It does not. The study script quietly kept the last match.
+On a few pages the top 25 holds both copies of one gene (the X and Y
+chromosome copies):
+- CSF2RA on MONDO_0001437: the medicine acts on one copy only, so the chip is one protein.
+- IL3RA on MONDO_0019467: tagraxofusp acts on both copies, so its chip and its New clue mean both.
+
+The build counts these and does not guess: a clue row goes on every copy the
+medicine acts on. It stops only if a chip or clue matches no protein at all.
+Which protein page a chip links to is for PP-2.
 
 **No symbol.** 21 proteins that medicines act on are not in the copy's
 `target` table, so they have no symbol. 5 of them would be listed. They cannot

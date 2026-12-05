@@ -1,6 +1,6 @@
 """Ticket PP-1, report part. Study the proteins a protein page could show, before any build.
 
-    python scripts/protein_study.py [--pages moonlight/pages.sqlite]
+    python docs/pp1/protein_study.py [--pages moonlight/pages.sqlite]
                                     [--medicines moonlight/medicines.sqlite]
                                     [--copy moonlight/moonlight_ot.sqlite]
                                     [--out-dir DIR]
@@ -37,7 +37,7 @@ import sqlite3
 import sys
 import time
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent  # docs/pp1/ -> the repo
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
