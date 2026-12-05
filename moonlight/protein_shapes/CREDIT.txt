@@ -1,14 +1,21 @@
 Protein shape data: AlphaFold Protein Structure Database (AlphaFold DB), EMBL-EBI and Google DeepMind.
 
-Files: P13569.csv.gz (CFTR), P04150.csv.gz (NR3C1), P62942.csv.gz (FKBP1A).
+This folder holds 1,489 files named {UniProt accession}.csv.gz, one per human protein that a medicine in Moonlight acts on.
 Each file holds one alpha-carbon point per residue (residue, x, y, z in angstroms, pLDDT confidence), taken from the AlphaFold DB canonical model AF-{accession}-F1 (version 6), fetched 5 December 2026. Other atoms were removed; nothing else was changed.
 
-Licence: Data is available for academic and commercial use, under a CC-BY-4.0 licence.
+Licence (AlphaFold DB): "Data is available for academic and commercial use, under a CC-BY-4.0 licence."
 https://creativecommons.org/licenses/by/4.0/
 
-AlphaFold Data provided by Google DeepMind: AlphaFold Data Copyright (2022) DeepMind Technologies Limited.
+"AlphaFold Data provided by Google DeepMind: AlphaFold Data Copyright (2022) DeepMind Technologies Limited."
+
+"EMBL-EBI expects attribution (e.g., in publications, services, or products) for any of its online services, databases, or software in accordance with good scientific practice."
 
 Please cite:
 Jumper, J et al. Highly accurate protein structure prediction with AlphaFold. Nature (2021).
 Fleming J. et al. AlphaFold Protein Structure Database and 3D-Beacons: New Data and Capabilities. Journal of Molecular Biology, (2025).
+Bertoni D. et al. AlphaFold Protein Structure Database 2025: a redesigned interface and updated structural coverage, Nucleic Acids Research, (2025).
 (Earlier AlphaFold DB paper: Varadi, M et al. AlphaFold Protein Structure Database. Nucleic Acids Research.)
+
+Disclaimer (AlphaFold DB): "All AlphaFold and AlphaMissense Data and other information provided on this site contain predictions with varying levels of confidence, is for theoretical modelling only and caution should be exercised in its use. It is provided 'as-is' without any warranty of any kind, whether expressed or implied. ... The information is not intended to be a substitute for professional medical advice, diagnosis, or treatment, and does not constitute medical or other professional advice. The AlphaFold and AlphaMissense Data have not been validated for, and are not approved for, any clinical use."
+
+Use of the AlphaFold Protein Structure Database is subject to EMBL-EBI Terms of Use.
