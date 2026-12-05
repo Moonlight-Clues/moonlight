@@ -450,6 +450,9 @@ body.registering>:not(.register){display:none!important}
 .register-table td:nth-child(4) .register-level{width:min(calc((100% + var(--reg-edge)) * var(--reg-points) - var(--reg-edge)),5em)}
 @media(max-width:540px){.register-table{font-size:11px}.register-table th,.register-table td{padding:3px 4px}.register-table th:nth-child(2){width:16%}.register-table th:nth-child(3){width:15%}.register-table th:nth-child(4){width:14%}.register-table{--reg-edge:9px;--reg-protein:calc(15 / 16);--reg-points:calc(15 / 14)}}
 @media print{.register{padding:0;font-size:10.5pt}.register-bar{display:none}.register-table{font-size:9.5pt}.register-foot{font-size:8.5pt}}
+/* Ticket SNAP2. On paper a long link or word wraps, so nothing widens the sheet past the page.
+   The NEW CLUES heading and its count line stay with the table under them. */
+@media print{.register,.register *{overflow-wrap:anywhere}.register-table th{overflow-wrap:normal}.register [data-reg="clues-count"]{break-after:avoid;page-break-after:avoid}.register h2{page-break-after:avoid}}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes shimmer{to{background-position-x:-200%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.spinner,.skeleton{animation:none}}
 @media(min-width:760px){.main{padding-top:44px;padding-bottom:74px}.intro{margin-bottom:28px}.card{padding:21px 22px}.studied{padding:23px}.tabs{gap:6px;padding:5px}.tab{font-size:14px;padding:10px 8px}.left-out{gap:13px}.safety-inner{font-size:13px;padding:12px 0}.rule{padding:15px 18px}.guide{padding-inline:16px;margin-block:-8px -18px}.guide h1{font-size:43px}.steps,.tab-notes{grid-template-columns:repeat(3,1fr)}.steps li,.tab-note{border-top:0;padding:13px 16px}.steps li:first-child,.tab-note:first-child{padding-left:0}.steps li:last-child,.tab-note:last-child{padding-right:0}.steps li+li,.tab-note+.tab-note{border-left:1px solid var(--line)}.card-key{grid-template-columns:minmax(0,1fr) 280px;gap:20px}.pair{grid-template-columns:1fr 1fr}}
@@ -916,6 +919,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
 
       <h2 data-reg="approved-head">APPROVED</h2>
       <p data-reg="approved-top"></p>
+      <p data-reg="approved-order" hidden></p>  <!-- Ticket SNAP2: the screen's order note, when it shows -->
       <!-- Ticket 3.68. No points on Approved, on paper as on screen. -->
       <table class="register-table no-points" id="register-approved">
         <thead><tr><th scope="col">Medicine</th><th scope="col">Protein</th><th scope="col">Turns it</th><th scope="col">Source</th></tr></thead>
@@ -932,6 +936,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
       <p data-reg="trials-none" hidden></p>
       <div data-reg="recruiting" hidden>
         <h3 data-reg="recruiting-head"></h3>
+        <p data-reg="recruiting-country"></p>  <!-- Ticket SNAP2: the panel's own words, "Country: All countries (N)" -->
         <p data-reg="recruiting-fact"></p>
         <p data-reg="recruiting-caution"></p>
         <table class="register-table register-recruiting" id="register-recruiting"></table>
@@ -2159,22 +2164,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
      heading and the switch are exactly as before this ticket. */
   function drawMainApproved(cards, medicines) {
     const items = cards.map((card, place) => ({medicine: medicines[place], card}));
-    items.forEach(({medicine, card}) => {
-      const year = yearOf(medicine), line = slot(card, "first-year");
-      if (year === null) return;
-      // The year is a link to the entry's source, when the list has one. Words around it are the block's.
-      const [before, after] = APPROVAL_WORDS.card.replace("{region}", () => medicine.first_approved.region.trim()).split("{year}");
-      const source = medicine.first_approved.source;
-      let yearPart = document.createTextNode(String(year));
-      if (typeof source === "string" && source) {  // the API only sends a checked secure link (approval_years.load)
-        yearPart = document.createElement("a");
-        yearPart.href = source;
-        yearPart.className = "source-link";
-        yearPart.textContent = String(year);
-      }
-      line.replaceChildren(before, yearPart, after);
-      line.hidden = false;
-    });
+    items.forEach(({medicine, card}) => drawFirstYear(card, medicine));
     const words = byId("approved-list").querySelector(".tab-words");
     if (words.dataset.original === undefined) words.dataset.original = words.textContent;
     words.textContent = words.dataset.original;
@@ -2182,6 +2172,24 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     byId("order-note").hidden = byId("order-switch").hidden = !mainApproved;
     if (mainApproved) paintOrder(readOrder());
     else byId("approved-cards").replaceChildren(...cards);
+  }
+
+  /* The year line of one main-list card. The printed page uses it too (ticket SNAP2). */
+  function drawFirstYear(card, medicine) {
+    const year = yearOf(medicine), line = slot(card, "first-year");
+    if (year === null) return;
+    // The year is a link to the entry's source, when the list has one. Words around it are the block's.
+    const [before, after] = APPROVAL_WORDS.card.replace("{region}", () => medicine.first_approved.region.trim()).split("{year}");
+    const source = medicine.first_approved.source;
+    let yearPart = document.createTextNode(String(year));
+    if (typeof source === "string" && source) {  // the API only sends a checked secure link (approval_years.load)
+      yearPart = document.createElement("a");
+      yearPart.href = source;
+      yearPart.className = "source-link";
+      yearPart.textContent = String(year);
+    }
+    line.replaceChildren(before, yearPart, after);
+    line.hidden = false;
   }
 
   function paintOrder(order) {
@@ -2732,8 +2740,13 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
      grey lines and the red warning. (The no-source sentence is in the Source
      cell of the row.) On the card the red line starts with a warning sign,
      which reads "Warning". On paper that is the word itself. */
-  function cardLines(approved) {
+  /* Ticket SNAP2: for the main list (withYear) the first-approved year line comes first, as on its card. */
+  function cardLines(approved, withYear = false) {
     const el = approvedCard(approved, shownBoxes.diseaseName), under = [];
+    if (withYear) {
+      drawFirstYear(el, approved);
+      if (!slot(el, "first-year").hidden) under.push([slot(el, "first-year").textContent, ""]);
+    }
     for (const name of ["label", "proof-note", "limit-note", "withdrawal-note"])
       if (!slot(el, name).hidden) under.push([slot(el, name).textContent, ""]);
     if (!slot(el, "warning").hidden) under.push(["Warning: " + part(slot(el, "warning"), "warning-words").textContent, "loud"]);
@@ -2759,11 +2772,13 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   }
 
   /* Every line an In trials card shows under its name, read off the card the screen's own function
-     built, in the card's order: the highest phase (the card's phase words), each trial row the card
-     shows with its address written out, the "All N trials" link written out, the grey lines. */
+     built, in the card's order: each trial row the card shows with its address written out, the
+     "All N trials" link written out, the grey lines. Ticket SNAP2: the highest phase only when the card
+     itself shows its phase pill (a card with no trial row); over trial rows the card has no such line. */
   function trialLines(item, el) {
     const under = [];
-    if (item.trial_phase) under.push([item.trial_phase, ""]);
+    const pill = el.querySelector('[data-slot="phase"]');
+    if (pill && !pill.hidden && pill.textContent.trim()) under.push([pill.textContent.trim(), ""]);
     const words = node => node ? node.textContent.replace(/\s+/g, " ").trim() : "";
     for (const row of el.querySelectorAll(".study-row")) {
       under.push([[".nct", ".phase-t", ".sr2"].map(name => words(row.querySelector(name))).filter(Boolean).join(" · "), ""]);
@@ -2794,13 +2809,16 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   }
 
   /* Recruiting now on paper: every trial of "All countries", in the panel's order, no cap. Each row is
-     the panel's row: number, phase, title, status, and the address written out. */
+     the panel's row: number, phase, title, status, its countries (ticket SNAP2) and the address written out. */
   function recruitingRegister() {
     const holder = reg("recruiting"), table = byId("register-recruiting");
     table.replaceChildren();
     holder.hidden = !recruiting;
     if (!recruiting) return;
     reg("recruiting-head").textContent = byId("recruiting-heading").textContent;
+    // Ticket SNAP2. The list on paper is "All countries": said in the picker's own label and option.
+    reg("recruiting-country").textContent = pageWords('label[for="recruiting-country"]') + ": "
+      + pageWords('#recruiting-country option[value=""]');
     reg("recruiting-fact").textContent = recruitingFact("");
     reg("recruiting-caution").textContent = byId("recruiting-caution").textContent;
     for (const item of recruitingTrials("")) {
@@ -2809,7 +2827,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
       const status = byInvitation(item) ? words(".r-invite") : byId("recruiting-heading").textContent;
       const body = document.createElement("tbody"), row = body.insertRow();
       for (const lines of [[words(".r-nct")], [words(".r-phase") || DASH],
-                           [words(".r-title"), status, item.url || DASH].filter(Boolean)]) {
+                           [words(".r-title"), status, words(".r-countries"), item.url || DASH].filter(Boolean)]) {
         const cell = row.insertCell();
         for (const text of lines) {
           const line = document.createElement("div");
@@ -2884,7 +2902,15 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     reg("footer-safety").textContent = safety;
 
     reg("approved-top").textContent = pageWords("#approved-list .tab-words");
-    registerRows(byId("register-approved"), shownBoxes.main, cardLines, false, false, false);
+    // Ticket SNAP2. The main list in the screen's order (newest first, or A to Z when chosen), with the
+    // screen's order note when it shows.
+    const orderNote = byId("order-note");
+    reg("approved-order").textContent = orderNote.hidden ? "" : orderNote.textContent.trim();
+    reg("approved-order").hidden = !reg("approved-order").textContent;
+    const mainShown = mainApproved
+      ? [...byId("approved-cards").children].map(el => mainApproved.find(item => item.card === el).medicine)
+      : shownBoxes.main;
+    registerRows(byId("register-approved"), mainShown, item => cardLines(item, true), false, false, false);
     // Each Approved box the screen shows, in its order, under its own title.
     const holder = reg("approved-boxes"), head = byId("register-approved").tHead;
     holder.replaceChildren();
@@ -2920,8 +2946,10 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     drawTrialsRegister(data);  // ticket SNAP1
 
     // The page's own order, from the list above the opposite-way box (ticket 2.28).
-    const first = aboveAndBox(data.new_clues, data.opposite_way_box, data.new_clues)[0].slice(0, REGISTER_CLUES);
-    reg("clues-count").textContent = newClueWords(first.length, data.new_clues.length);
+    // Ticket SNAP2: the count is the tab's, the list above the box (G16), not every clue.
+    const above = aboveAndBox(data.new_clues, data.opposite_way_box, data.new_clues)[0];
+    const first = above.slice(0, REGISTER_CLUES);
+    reg("clues-count").textContent = newClueWords(first.length, above.length);
     registerRows(byId("register-clues"), first, null, true, true);
     reg("wrong-way").textContent = data.wrong_way_line || "";  // the API's words (ticket 2.18), as the page shows them
     reg("wrong-way").hidden = !data.wrong_way_line;
