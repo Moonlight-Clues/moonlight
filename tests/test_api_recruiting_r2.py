@@ -100,7 +100,7 @@ def test_the_answer_uses_todays_date_each_time_not_the_date_it_was_kept():
 
 @pytest.mark.skipif(not REAL_FILE.is_file(), reason="no trials file")
 @pytest.mark.parametrize("disease_id", [PAH, PSC])
-def test_real_file_counts_add_up(disease_id):
+def test_real_file_counts_add_up(disease_id, no_hidden_trials):
     file = trials.Trials.open()
     try:
         got = api._recruiting(disease_id, file, today=TODAY)

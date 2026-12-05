@@ -414,17 +414,23 @@ def landing_title_and_description(index: Index, kind: Kind = DISEASES) -> Tuple[
     return f"{kind.landing_title} | {BRAND}", description
 
 
-def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind = DISEASES) -> str:
-    """/diseases: the letter grid (DW3 section 3 A)."""
+def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind = DISEASES,
+            own_search: bool = True) -> str:
+    """/diseases: the letter grid (DW3 section 3 A). Ticket HP-5: own_search False (HOME_V2_ENABLED on)
+    leaves out the page's own box, and the link under the grid when it goes to the list's own search
+    (/medicines/search); the header's search (HP-1) takes over. /diseases' link goes home and stays."""
+    search_link = f'<p class="ix-search"><a href="{kind.search_link_href}">{kind.search_link}</a></p>'
+    if not own_search and kind.search_link_href == f"{kind.base}/search":
+        search_link = ""
     definition = f'<p class="ix-def">{esc(kind.definition)}</p>' if kind.definition else ""
     more = f" {kind.scope_more}" if kind.scope_more else ""
     main = (f'<section class="results"><div id="found">'
             f'{_crumbs((kind.h1, None))}{_kind(kind)}<h1>{kind.h1}</h1>'
-            f'{search_form(kind=kind)}'
+            f'{search_form(kind=kind) if own_search else ""}'
             f'{definition}'
             f'<p class="ix-scope">{kind.scope.format(n=num(len(index)))}{more}</p>'
             f'<p class="ix-label" id="pick">{kind.pick}</p><div id="list" tabindex="-1">{grid(index, kind=kind)}</div>'
-            f'<p class="ix-search"><a href="{kind.search_link_href}">{kind.search_link}</a></p>'
+            f'{search_link}'
             f'</div></section>')
     title, description = landing_title_and_description(index, kind)
     return _page(title, description, f"{SITE}{kind.base}", "index", main, fingerprint, paper_url, index.release)
@@ -458,12 +464,12 @@ def split(rows: Sequence[dict]) -> "collections.OrderedDict[str, List[dict]]":
 
 
 def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = "",
-                kind: Kind = DISEASES) -> str:
+                kind: Kind = DISEASES, own_search: bool = True) -> str:
     """/diseases/<letter> (DW3 section 3 A)."""
     rows = index.groups[key]
     h1 = kind.letter_h1.format(letter=shown_key(key))
     body = (f'{_crumbs((kind.crumb, kind.base), (h1, None))}{_kind(kind)}<h1 id="top">{esc(h1)}</h1>'
-            f'{search_form(kind=kind)}<p class="ix-scope">{_count_line(key, len(rows), kind)}</p>')
+            f'{search_form(kind=kind) if own_search else ""}<p class="ix-scope">{_count_line(key, len(rows), kind)}</p>')
     if len(rows) > SPLIT_OVER:
         parts = split(rows)
         chips = "".join(f'<li><a href="#{_section_id(k)}">{esc(k)}<small>{num(len(v))}</small></a></li>'
