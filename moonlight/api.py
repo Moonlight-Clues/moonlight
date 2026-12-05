@@ -188,6 +188,7 @@ from moonlight import fetch  # ticket SR1 (fetch.Match)
 from moonlight import disease_page  # ticket P6
 from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
+from moonlight import protein_page  # ticket PP-2
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -427,6 +428,13 @@ async def _check_hand_lists(_app: FastAPI):
     if _medicine_pages_on():
         _medicines = medicine_page.Medicines.open()
         _medicine_index = medicine_page.index_of(_medicines) if _medicines is not None else None
+    # Ticket PP-2. moonlight/proteins.sqlite, opened only when the switch is on. The protein page
+    # reads each medicine's row from medicines.sqlite, so it opens that file too when the medicine
+    # pages are off (their medicines are then named without links).
+    global _proteins, _protein_medicines
+    if _protein_pages_on():
+        _proteins = protein_page.Proteins.open()
+        _protein_medicines = _medicines if _medicines is not None else medicine_page.Medicines.open()
     # Ticket HP-3. Every name the one search reads, held in memory. Only with ONE_SEARCH_ENABLED on.
     global _one_search
     if _one_search_on():
@@ -1601,6 +1609,63 @@ def medicines_letter(letter: str):
     key = low.upper() if low != "0-9" else disease_index.DIGITS
     return _disease_answer(disease_index.letter_page(_medicine_index, key, kind=medicine_page.INDEX_KIND,
                                                      **_index_extras()))
+
+
+# Ticket PP-2. The protein pages (PP-1's contract, Kashish's answers of 5 Dec). OFF unless
+# PROTEIN_PAGES_ENABLED is 1, true, on or yes: off, every address below answers the plain 404 of an
+# address the site never had, and nothing else changes. On: /protein/<slug> drawn from
+# proteins.sqlite, medicines.sqlite and pages.sqlite, and the small API its New clues box asks.
+# Unlisted pages send noindex. No index page (PP-3) and no sitemap part yet.
+_proteins: Optional[protein_page.Proteins] = None
+_protein_medicines: Optional[medicine_page.Medicines] = None
+
+
+def _protein_pages_on() -> bool:
+    return protein_page.protein_shape.enabled()
+
+
+def _proteins_or_404() -> Optional[protein_page.Proteins]:
+    if not _protein_pages_on():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _proteins
+
+
+def _no_protein_page() -> HTMLResponse:
+    return _disease_answer(protein_page.not_found_page(**_index_extras()), status=404, noindex=True)
+
+
+@app.get("/protein/{slug}", response_class=HTMLResponse)
+def protein_page_route(slug: str):
+    """One protein's page. Its Open Targets id, or its slug in other capitals, goes to the page for
+    good; the bare symbol two proteins share lists both; anything else is not found (P8)."""
+    proteins = _proteins_or_404()
+    if proteins is None:
+        return _no_protein_page()
+    row = proteins.by_slug(slug) if protein_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        moved = proteins.slug_of(slug) if (protein_page.SLUG.fullmatch(slug.lower())
+                                           or protein_page.TARGET_ID.fullmatch(slug)) else None
+        if moved and moved != slug:
+            return RedirectResponse("/protein/" + urllib.parse.quote(moved, safe="-"), status_code=301)
+        choices = proteins.clash(slug) if protein_page.SLUG.fullmatch(slug) else []
+        if choices:
+            return _disease_answer(protein_page.clash_page(choices, **_index_extras()), noindex=True)
+        return _no_protein_page()
+    body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
+                               medicine_links=_medicine_pages_on(), **_index_extras())
+    return _disease_answer(body, noindex=not protein_page.is_listed(row))
+
+
+@app.get("/api/protein-clues")
+def protein_clues(id: str = "") -> dict:
+    """The New clues box of a protein page: one link row per disease whose own page lists a medicine
+    that acts on this protein as a New clue through it. No points."""
+    proteins = _proteins_or_404()
+    row = proteins.by_id(id) if proteins is not None and protein_page.TARGET_ID.fullmatch(id) else None
+    if row is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return protein_page.clues_answer(row, proteins, _protein_medicines, _pages,
+                                     medicine_links=_medicine_pages_on())
 
 
 # Ticket HP-3. One search for every kind of page (HP1 study, step 2). OFF unless ONE_SEARCH_ENABLED
