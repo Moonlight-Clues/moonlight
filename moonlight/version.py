@@ -34,12 +34,13 @@ PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"
 
 # Ticket CL2. Built into the image from the files above, never in git.
 BUILT_IN_IMAGE = ("moonlight/medicines.sqlite", "moonlight/moonlight_ot.sqlite", "moonlight/pages.sqlite",
-                  "moonlight/trials.sqlite")
+                  "moonlight/proteins.sqlite", "moonlight/trials.sqlite")  # proteins: ticket PP-1
 # Ticket CL2. What the image is built from, besides moonlight/ and web/.
 BUILD_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "constraints.txt",
                "scripts/build_pages.py",
                "scripts/build_sitemap.py", "scripts/build_disease_index.py",
-               "scripts/build_medicines.py", "scripts/build_addresses.py")  # the last two: ticket MED3
+               "scripts/build_medicines.py", "scripts/build_addresses.py",  # these two: ticket MED3
+               "scripts/build_proteins.py")  # ticket PP-1
 _CACHES = ("__pycache__", ".pytest_cache", ".moonlight-cache")
 
 
