@@ -132,6 +132,14 @@ def seen(built, answers):
     return json.loads(run.stdout)
 
 
+def countries_words(countries):
+    """The panel's country words for a row (countriesWords with no country chosen), for checking only."""
+    names = sorted(countries or [])
+    if len(names) > 3:
+        return ", ".join(names[:3]) + f" and {len(names) - 3} more"
+    return "".join(names) if len(names) < 2 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def phase_words(tokens, year):
     """The panel's own phase text (studyPhaseWords + phaseAndStarted), for checking only."""
     found = [re.match(r"^(EARLY_)?PHASE_?(\d)$", token) for token in tokens or []]
@@ -180,7 +188,10 @@ def test_every_recruiting_trial_is_printed_in_the_panels_order(seen, answers, na
         assert phase == ([phase_words(trial["phases"], trial.get("start_year"))]
                          if phase_words(trial["phases"], trial.get("start_year")) else [DASH])
         status = INVITED if trial["status"] == "ENROLLING_BY_INVITATION" else "Recruiting now"
-        assert rest == [part for part in (trial.get("title") or "", status, trial.get("url") or DASH) if part]
+        # Ticket SNAP2 (MAIN 8, 5 Dec 2026) changed this line: the row also names its countries, in the
+        # panel's words, before the address. Before SNAP2: title, status, address.
+        where = countries_words(trial.get("countries"))
+        assert rest == [part for part in (trial.get("title") or "", status, where, trial.get("url") or DASH) if part]
 
 
 def test_pah_prints_more_recruiting_trials_than_the_panel_shows_at_first(seen, answers):
@@ -212,8 +223,13 @@ def _check_rows(printed_rows, screen_cards, answer_cards):
         else:
             assert source == [on_screen["noStudy"]]
         notes = row["notes"]
-        if card.get("trial_phase"):
-            assert notes[0] == card["trial_phase"]  # the highest phase, first
+        # Ticket SNAP2 (MAIN 8, 5 Dec 2026) changed this check: no bare phase line over the trial rows (the
+        # screen card has none). Only a card with no trial row shows its phase badge, and the paper prints it
+        # first. Before SNAP2 every card with a phase printed it first.
+        if card.get("trial_phase") and on_screen["rows"]:
+            assert card["trial_phase"] not in notes
+        elif card.get("trial_phase") and on_screen["phase"]:
+            assert notes[0] == on_screen["phase"]
         for trial in on_screen["rows"]:  # every trial row the card shows, its number and its link
             line = " · ".join(part for part in (trial["nct"], trial["phase"], trial["line"]) if part)
             assert line in notes

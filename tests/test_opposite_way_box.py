@@ -688,11 +688,14 @@ def test_print_example_takes_its_first_ten_from_the_list_above_the_box(seen):
     assert LINE not in printed["text"]
 
 
-def test_print_example_the_count_is_the_whole_tab_as_before(seen):
-    sentence = (f"Showing the first 10 of {ADPKD_NEW_CLUES} new clues. Being first on the list "
-                "does not mean best.")
-    assert seen["example"]["print"]["count"] == sentence
-    assert seen["before"]["print"]["count"] == sentence
+def test_print_example_the_count_is_the_tabs_own_count(seen):
+    # Ticket SNAP2 (MAIN 8, 5 Dec 2026) changed this test: the paper uses the tab's own count, the
+    # list above the box (Kashish's signed decision 12 A of 4 Dec). Before SNAP2 it said the paper
+    # counted every clue, the box's four too ("the count is the whole tab as before": 42 for both).
+    assert seen["example"]["print"]["count"] == (f"Showing the first 10 of {ADPKD_NEW_CLUES - 4} new clues. "
+                                                 "Being first on the list does not mean best.")
+    assert seen["before"]["print"]["count"] == (f"Showing the first 10 of {ADPKD_NEW_CLUES} new clues. "
+                                                "Being first on the list does not mean best.")
 
 
 def test_print_before_the_ticket_the_first_ten_held_the_four(seen):
@@ -706,7 +709,8 @@ def test_print_before_the_ticket_the_first_ten_held_the_four(seen):
 def test_print_with_fewer_than_ten_above_prints_only_those(seen):
     printed = seen["few_above"]["print"]
     assert printed["rows"] == ["Terlipressin", "Conivaptan", "Mozavaptan"]
-    assert printed["count"] == ("Showing the first 3 of 7 new clues. Being first on the list "
+    # Ticket SNAP2 (MAIN 8, 5 Dec 2026): the tab's own count, 3 above the box (was "3 of 7", every clue).
+    assert printed["count"] == ("Showing the first 3 of 3 new clues. Being first on the list "
                                 "does not mean best.")
 
 
