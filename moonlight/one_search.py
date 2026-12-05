@@ -1,0 +1,517 @@
+"""Ticket HP-3. One search for every kind of page: /search?q=...
+
+Behind ONE_SEARCH_ENABLED (api.py). The answer page is drawn on the server
+from Moonlight's own files, so it works with scripts off and asks Open
+Targets nothing:
+
+    pages.sqlite            every disease page: id, slug, the name the page shows,
+                            its own "Also called" names, listed or not
+    moonlight_ot.sqlite     the copy: each disease's exact synonyms, its direct
+                            parents and whether it is filed under "measurement"
+    medicines.sqlite        every medicine with a page: name, forms' names, ids
+    abbreviations.json      the short-form hand list (kept)
+
+The rules (HP1 study, step 2; MAIN 8, 5 Dec):
+
+1. A page whose whole name, other name or short form equals what was typed
+   goes on top under "Exact match", whatever its kind. An id (MONDO, ChEMBL)
+   typed whole counts the same way. So do two names typed together, the
+   second in brackets, "acid reflux (GERD)": each is looked up whole (added
+   5 Dec to reach MAIN 8's 86 of DA8's 100; it never goes straight to a page).
+2. Then the groups, always in the order Diseases, Medicines, Proteins. An
+   empty group is not shown.
+3. Each group shows three rows, then "All N diseases.".
+4. If only one page matches, and it matches whole: 303, straight to it.
+5. Moonlight never picks between meanings: every whole match is shown.
+6. Typed text shorter than four letters matches whole names and short forms
+   only, never the inside of another name.
+7. When nothing matches: H18 (and H19 for a question), "Did you mean:" if
+   any, the A to Z links and the guide link.
+
+Inside a group, SR1's order: starts with, then holds; listed before unlisted;
+a parent before its subtype; a measurement never first.
+
+Proteins: KINDS has their place and their words, but no protein row is read
+yet. Protein pages are not in the repo, so a protein row would link nowhere.
+
+"Did you mean" keeps its side lane (api.py): the page never waits for it. On
+the nothing-found page only (rule 7), a small script asks
+/search/did-you-mean after the page is drawn. Gemini gives
+names only; each is looked up here, in the same files, and only a page whose
+whole name it is gets offered. Gemini is called through translate's one
+function, with translate's time limit.
+
+The words H14 to H19 were cleared by MAIN 8 on 5 Dec. They are UNSIGNED:
+Kashish signs them before the switch goes on.
+"""
+
+import dataclasses
+import json
+import re
+import sqlite3
+import threading
+import time
+import urllib.parse
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+import requests
+
+from moonlight import abbreviations, disease_index, disease_page, medicine_page, translate
+from moonlight.disease_index import fold, natural_key
+from moonlight.disease_page import BRAND, esc, num
+
+# ---------------------------------------------------------------- the words
+H14 = "Pages matching “{q}”."
+H15 = "Exact match"
+H17 = "All {n} {kinds}."
+H18 = "No page has the name “{q}”."
+H19 = "Moonlight looks up names. It does not answer questions."
+# Kept words, already on the site.
+SEARCH = disease_index.S_BUTTON  # "Search": the heading, the box's label and the button
+ALSO = disease_index.S_ALSO  # "also called {name}"
+DID_YOU_MEAN = disease_page.DID_YOU_MEAN  # "Did you mean:"
+GUIDE_LINE = 'New here? <a href="/?guide=1">How to use Moonlight.</a>'
+
+
+@dataclasses.dataclass(frozen=True)
+class Kind:
+    key: str  # "disease"
+    tag: str  # H16, on each row: "Disease"
+    heading: str  # H16, over the group: "Diseases"
+    plural: str  # H17: "diseases"
+    item: str  # "/disease/"
+    a_to_z: str  # the A to Z page
+    a_to_z_words: str  # that page's own heading
+
+
+DISEASE = Kind("disease", "Disease", "Diseases", "diseases", "/disease/", "/diseases", disease_index.X1)
+MEDICINE = Kind("medicine", "Medicine", "Medicines", "medicines", "/medicine/", "/medicines", medicine_page.M14)
+PROTEIN = Kind("protein", "Protein", "Proteins", "proteins", "/protein/", "/proteins", "")
+KINDS = (DISEASE, MEDICINE, PROTEIN)  # rule 2: always this order
+KIND = {kind.key: kind for kind in KINDS}
+
+ROWS_SHOWN = 3  # rule 3
+WHOLE_ONLY_UNDER = 4  # rule 6
+QUERY_LONGEST = disease_index.QUERY_LONGEST
+MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as api.py)
+DID_YOU_MEAN_PATH = "/search/did-you-mean"
+
+# "acid reflux (GERD)": a name with a second name in brackets after it.
+_TWO_NAMES = re.compile(r"\s*([^()]*?)\s*\(\s*([^()]*?)\s*\)\s*")
+_ID = re.compile(r"[A-Za-z]+[_:]?[0-9]+")
+_QUESTION_WORDS = frozenset(("what", "what's", "whats", "which", "why", "how", "who", "when", "where", "can",
+                             "could", "does", "do", "is", "are", "should", "will", "would"))
+
+
+@dataclasses.dataclass(frozen=True)
+class Entry:
+    """One page the search can find."""
+    kind: str
+    id: str
+    slug: str
+    name: str
+    listed: bool = True
+    parents: Tuple[str, ...] = ()
+    measurement: bool = False
+
+    @property
+    def href(self) -> str:
+        return KIND[self.kind].item + urllib.parse.quote(self.slug, safe="-")
+
+
+@dataclasses.dataclass(frozen=True)
+class Hit:
+    entry: Entry
+    also: Optional[str] = None  # the page's own other name it was found by
+
+
+@dataclasses.dataclass(frozen=True)
+class Found:
+    exact: Tuple[Hit, ...] = ()
+    groups: Tuple[Tuple[Kind, Tuple[Hit, ...]], ...] = ()  # only groups with a row, in KINDS order
+
+    @property
+    def rows(self) -> List[Hit]:
+        return list(self.exact) + [hit for _kind, hits in self.groups for hit in hits]
+
+    @property
+    def first(self) -> Optional[Hit]:
+        rows = self.rows
+        return rows[0] if rows else None
+
+    by_part: bool = False  # found by one of two names typed together, "acid reflux (GERD)"
+
+    @property
+    def only(self) -> Optional[Entry]:
+        """Rule 4: the one page, when one page matches and all that was typed is its whole name."""
+        if len(self.exact) != 1 or self.groups or self.by_part or self.exact[0].entry.measurement:
+            return None  # a measurement is never where a search lands by itself (SR1: never first)
+        return self.exact[0].entry
+
+
+def id_key(text: str) -> str:
+    """An id as it is looked up: "mondo:0005148" and "MONDO_0005148" are one id."""
+    return text.strip().upper().replace(":", "_")
+
+
+def letters(text: str) -> int:
+    return sum(1 for char in text if char.isalnum())
+
+
+def is_question(text: str) -> bool:
+    """A question mark, or a question word followed by at least two more words."""
+    words = fold(text).split()
+    return "?" in text or (len(words) >= 3 and words[0] in _QUESTION_WORDS)
+
+
+class Names:
+    """Every name the one search reads, held in memory."""
+
+    def __init__(self, entries: Iterable[Entry], other_names: Optional[Dict[Tuple[str, str], Sequence[str]]] = None,
+                 hidden_names: Optional[Dict[Tuple[str, str], Sequence[str]]] = None,
+                 ids: Optional[Dict[str, Tuple[str, str]]] = None,
+                 short_forms: Optional[Dict[str, Tuple[str, str]]] = None):
+        """other_names: (kind, id) -> names the page itself shows ("Also called", a medicine's forms).
+        hidden_names: (kind, id) -> the copy's other exact synonyms: found by, never shown.
+        ids: an extra id (a form's ChEMBL id) -> (kind, id). short_forms: SHORT -> (kind, id)."""
+        self.entries: List[Entry] = sorted(entries, key=lambda e: (natural_key(e.name), e.kind, e.slug))
+        self._at: Dict[Tuple[str, str], int] = {(e.kind, e.id): at for at, e in enumerate(self.entries)}
+        self._folded: List[str] = [fold(e.name) for e in self.entries]
+        # folded name -> (place, the shown other name or None, step: 0 its name, 1 a shown other name, 2 a hidden one)
+        self._whole: Dict[str, List[Tuple[int, Optional[str], int]]] = {}
+        self._ids: Dict[str, int] = {}
+        self._short: Dict[str, int] = {}
+        for at, entry in enumerate(self.entries):
+            self._whole.setdefault(self._folded[at], []).append((at, None, 0))
+            self._ids[id_key(entry.id)] = at
+        for names, shown in ((other_names or {}, True), (hidden_names or {}, False)):
+            for key, others in names.items():
+                at = self._at.get(key)
+                if at is None:
+                    continue
+                for other in others:
+                    folded = fold(other)
+                    found = self._whole.setdefault(folded, []) if folded else None
+                    if found is not None and all(seen[0] != at for seen in found):
+                        found.append((at, other if shown else None, 1 if shown else 2))
+        for extra, key in (ids or {}).items():
+            if key in self._at:
+                self._ids.setdefault(id_key(extra), self._at[key])
+        for short, key in (short_forms or {}).items():
+            if key in self._at:
+                self._short[short.strip().upper()] = self._at[key]
+
+    def __len__(self) -> int:
+        return len(self.entries)
+
+    def count(self, kind: str) -> int:
+        return sum(1 for entry in self.entries if entry.kind == kind)
+
+    # ------------------------------------------------------------ the search
+    def _order(self, hits: List[Tuple[int, int, Optional[str]]]) -> List[Hit]:
+        """SR1's order for (step, place, also) rows: the step first (its own name before another
+        name; starts with before holds), listed before unlisted, natural order; then a parent
+        before its subtype; then a measurement is never first."""
+        hits = sorted(hits, key=lambda hit: (hit[0], not self.entries[hit[1]].listed, hit[1]))
+        here = {(self.entries[at].kind, self.entries[at].id): (step, at, also) for step, at, also in hits}
+        ordered: List[Hit] = []
+        placed = set()
+
+        def place(step: int, at: int, also: Optional[str], above: frozenset) -> None:
+            if at in placed:
+                return
+            entry = self.entries[at]
+            for parent in entry.parents:  # a parent that also matched goes just above
+                found = here.get((entry.kind, parent))
+                if found is not None and found[1] not in above:  # a loop in the data cannot hang
+                    place(*found, above | {at})
+            if at not in placed:
+                placed.add(at)
+                ordered.append(Hit(entry, also))
+
+        for step, at, also in hits:
+            place(step, at, also, frozenset())
+        if ordered and ordered[0].entry.measurement:
+            other = next((i for i, hit in enumerate(ordered) if not hit.entry.measurement), None)
+            if other is not None:
+                ordered.insert(0, ordered.pop(other))
+        return ordered
+
+    def search(self, text: str) -> Found:
+        text = (text or "").strip()[:QUERY_LONGEST]
+        q = fold(text)
+        if not q:
+            return Found()
+        whole: Dict[int, Tuple[int, Optional[str]]] = {}  # place -> (step, shown other name)
+        for at, also, step in self._whole.get(q, []):
+            whole.setdefault(at, (step, also))
+        if text.upper() in self._short:  # the short-form hand list
+            whole.setdefault(self._short[text.upper()], (0, None))
+        if _ID.fullmatch(text) and id_key(text) in self._ids:
+            whole.setdefault(self._ids[id_key(text)], (0, None))
+        # Two names typed together, "acid reflux (GERD)": a page whose whole name, other name or
+        # short form is either one is a whole match too, after any match of all that was typed.
+        by_part = False
+        two = _TWO_NAMES.fullmatch(text)
+        if two and all(two.groups()):
+            for step, part in enumerate(two.groups(), start=3):
+                found = [(at, also) for at, also, _step in self._whole.get(fold(part), [])]
+                if part.upper() in self._short:
+                    found.append((self._short[part.upper()], None))
+                for at, also in found:
+                    if at not in whole:
+                        whole[at] = (step, also)
+                        by_part = True
+        exact: List[Hit] = []
+        for kind in KINDS:  # rule 1: whatever its kind; SR1's order inside the diseases
+            exact += self._order([(step, at, also) for at, (step, also) in whole.items()
+                                  if self.entries[at].kind == kind.key])
+        if exact and exact[0].entry.measurement:
+            other = next((i for i, hit in enumerate(exact) if not hit.entry.measurement), None)
+            if other is not None:
+                exact.insert(0, exact.pop(other))
+        groups = []
+        if letters(q) >= WHOLE_ONLY_UNDER:  # rule 6
+            inside: Dict[str, List[Tuple[int, int, Optional[str]]]] = {}
+            for at, name in enumerate(self._folded):
+                if q in name and at not in whole:
+                    if disease_index._starts(name, q):
+                        inside.setdefault(self.entries[at].kind, []).append((0, at, None))
+                    elif disease_index._holds(name, q):
+                        inside.setdefault(self.entries[at].kind, []).append((1, at, None))
+            groups = [(kind, tuple(self._order(inside[kind.key]))) for kind in KINDS if inside.get(kind.key)]
+        return Found(tuple(exact), tuple(groups), by_part)
+
+    def whole_matches(self, name: str) -> List[Entry]:
+        """Every page whose whole name, other name or short form is this. For "Did you mean"."""
+        return [hit.entry for hit in self.search(name).exact]
+
+    # ------------------------------------------------------------- the files
+    @classmethod
+    def build(cls, pages: Optional[disease_page.Pages], copy=None,
+              medicines: Optional[medicine_page.Medicines] = None,
+              measurements: Iterable[str] = ()) -> Optional["Names"]:
+        """Read every name once, when the app starts. None with no pages file."""
+        if pages is None:
+            return None
+        measurements = set(measurements)
+        entries: List[Entry] = []
+        other: Dict[Tuple[str, str], Sequence[str]] = {}
+        hidden: Dict[Tuple[str, str], Sequence[str]] = {}
+        ids: Dict[str, Tuple[str, str]] = {}
+        try:
+            rows = pages._all("select id, slug, name, level, json_extract(facts, '$.about_disease.also_called') "
+                              "from page where slug is not null")
+            links = {}
+            if copy is not None:
+                links = {row[0]: row[1:] for row in copy.rows(
+                    "select id, exact, parents, therapeutic_areas from disease")}
+            for disease_id, slug, name, level, also in rows:
+                exact, parents, areas = links.get(disease_id) or (None, None, None)
+                measurement = disease_id in measurements or MEASUREMENT_AREA in json.loads(areas or "[]")
+                entries.append(Entry("disease", disease_id, slug, disease_page.capital(name),
+                                     listed=level == "listed" and not measurement,
+                                     parents=tuple(json.loads(parents or "[]")), measurement=measurement))
+                shown = [n for n in json.loads(also or "[]") if isinstance(n, str) and n.strip()]
+                if shown:
+                    other[("disease", disease_id)] = shown
+                if exact:
+                    hidden[("disease", disease_id)] = json.loads(exact)
+            if medicines is not None:
+                for row in medicines._all("select id, slug, name, page, page_listed, forms from medicine "
+                                          "where page != ''"):
+                    key = ("medicine", row["id"])
+                    entries.append(Entry("medicine", row["id"], row["slug"], row["name"],
+                                         listed=row["page"] == medicine_page.FULL and bool(row["page_listed"])))
+                    other[key] = [f for f in json.loads(row["forms"] or "[]") if isinstance(f, str)]
+                for row in medicines._all("select f.id, f.medicine_id from form f join medicine m "
+                                          "on m.id = f.medicine_id where m.page != ''"):
+                    ids[row["id"]] = ("medicine", row["medicine_id"])
+        except (sqlite3.Error, ValueError, TypeError):
+            return None
+        short = {a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()}
+        return cls(entries, other, hidden, ids, short)
+
+
+# ---------------------------------------------------------------- "Did you mean"
+
+PROMPT = """A person typed these words into a search box for diseases and medicines:
+{words}
+
+Which disease names or medicine names might they mean? Give at most 3, most likely first.
+Use the plain medical name of each disease, or the generic name of each medicine, with the spelling corrected.
+Only correct spelling or wording. Never turn a brand name into a generic name.
+If the words are a question, a brand name, or not about a disease or a medicine, give an empty list.
+Answer with a JSON list of strings and nothing else.
+"""
+
+REMEMBERED = translate.REMEMBERED
+_lock = threading.Lock()
+_guesses: Dict[str, List[str]] = {}
+
+
+def forget_everything() -> None:
+    with _lock:
+        _guesses.clear()
+
+
+def suggest_names(text: str) -> List[str]:
+    """Up to three names the words might mean, from Gemini. Only ever used as
+    search words for Moonlight's own files; never shown. [] if Gemini cannot
+    be asked or gives no list."""
+    key = fold(text)
+    if not key:
+        return []
+    with _lock:
+        if key in _guesses:
+            return list(_guesses[key])
+    deadline = time.monotonic() + translate.GEMINI_SECONDS
+    try:
+        # The words go in as quoted data, so they cannot pose as instructions.
+        answer = translate._ask_gemini(PROMPT.format(words=json.dumps(text)), deadline)
+    except (translate._NoAnswer, requests.RequestException):
+        return []
+    names = translate._names_in(answer)
+    if names is None:
+        return []
+    with _lock:
+        if len(_guesses) >= REMEMBERED:
+            _guesses.clear()
+        _guesses[key] = names
+    return list(names)
+
+
+def did_you_mean(names: Names, text: str) -> List[dict]:
+    """Pages the words might mean, of any kind. Each is a page in Moonlight's
+    own files whose whole name is one of Gemini's names; a name with two
+    meanings offers both. Nothing for a question."""
+    text = (text or "").strip()[:QUERY_LONGEST]
+    if not text or is_question(text):
+        return []
+    found: List[Entry] = []
+    for name in suggest_names(text):
+        for entry in names.whole_matches(name):
+            if entry not in found:
+                found.append(entry)
+    return [{"kind": KIND[e.kind].tag, "name": e.name, "href": e.href} for e in found]
+
+
+# ------------------------------------------------------------------ the page
+
+OS_CSS = """
+/* ---- Ticket HP-3: the one search's answer page. Only the new parts. ---- */
+.os-said{font-size:14px;line-height:1.5;color:var(--muted);margin:14px 0 0}
+.os-group{margin:26px 0 0;font-size:20px}
+.os-group+.ix-list.plain{margin-top:8px}
+.ix-list a.os-row{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.os-row .os-name{min-width:0}
+.os-tag{flex:none;font-size:12px;font-weight:650;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.os-all{margin:0}.os-all a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+.os-ways{list-style:none;margin:14px 0 0;padding:0}
+.os-ways a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:650}
+.os-dym{margin:18px 0 0}.os-dym .chip-label{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--navy)}
+.os-dym .ix-list.plain{margin-top:6px}
+.os-page .guide-line{font-size:14px;margin:18px 0 0}.os-page .guide-line a{display:inline-flex;align-items:center;min-height:44px}
+"""
+
+# Asks the side lane once the page is drawn, and lists what comes back. Names
+# are written as text, never as HTML. With scripts off the page is complete without it.
+_SCRIPT = """<script>
+(function () {
+  var box = document.getElementById('os-dym');
+  if (!box || !window.fetch) { return; }
+  fetch(box.getAttribute('data-ask'), {headers: {'Accept': 'application/json'}})
+    .then(function (answer) { return answer.ok ? answer.json() : {did_you_mean: []}; })
+    .then(function (data) {
+      var found = (data && data.did_you_mean) || [];
+      if (!found.length) { return; }
+      var list = box.querySelector('ul');
+      found.forEach(function (one) {
+        if (typeof one.href !== 'string' || one.href.charAt(0) !== '/' || one.href.charAt(1) === '/') { return; }
+        var li = document.createElement('li'), a = document.createElement('a');
+        var name = document.createElement('span'), tag = document.createElement('span');
+        a.className = 'os-row'; a.setAttribute('href', one.href);
+        name.className = 'os-name'; name.textContent = one.name;
+        tag.className = 'os-tag'; tag.textContent = one.kind;
+        a.appendChild(name); a.appendChild(tag); li.appendChild(a); list.appendChild(li);
+      });
+      if (list.children.length) { box.hidden = false; }
+    })
+    .catch(function () {});
+})();
+</script>"""
+
+
+def path(query: str, all_of: str = "") -> str:
+    kept = [("q", query)] + ([("all", all_of)] if all_of else [])
+    return "/search?" + urllib.parse.urlencode(kept, quote_via=urllib.parse.quote)
+
+
+def search_form(value: str = "") -> str:
+    """A plain form: it works with scripts off."""
+    filled = f' value="{esc(value)}"' if value else ""
+    return (f'<form class="ix-form" method="get" action="/search" role="search">'
+            f'<label for="ix-q" class="fine muted">{SEARCH}</label>'
+            f'<div class="search-box">{disease_index.SEARCH_GLYPH}'
+            f'<input id="ix-q" name="q" type="search" maxlength="{QUERY_LONGEST}"{filled}>'
+            f'<button class="btn" type="submit">{SEARCH}</button></div></form>')
+
+
+def _row(hit: Hit) -> str:
+    also = f'<span class="ix-also">{esc(ALSO.format(name=hit.also))}</span>' if hit.also else ""
+    return (f'<li><a class="os-row" href="{esc(hit.entry.href)}"><span class="os-name">{esc(hit.entry.name)}{also}'
+            f'</span><span class="os-tag">{KIND[hit.entry.kind].tag}</span></a></li>')
+
+
+def _list(hits: Sequence[Hit]) -> str:
+    return f'<ul class="ix-list plain">{"".join(_row(hit) for hit in hits)}</ul>'
+
+
+def _did_you_mean_spot(query: str) -> str:
+    ask = DID_YOU_MEAN_PATH + "?" + urllib.parse.urlencode([("q", query)], quote_via=urllib.parse.quote)
+    return (f'<div class="os-dym" id="os-dym" data-ask="{esc(ask)}" hidden><p class="chip-label">{DID_YOU_MEAN}</p>'
+            f'<ul class="ix-list plain"></ul></div>')
+
+
+def answer_page(names: Names, query: str, all_of: str = "", found: Optional[Found] = None,
+                fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    """/search?q=...: noindex, never in a sitemap. all_of names the one group shown whole."""
+    query = (query or "").strip()[:QUERY_LONGEST]
+    found = names.search(query) if found is None else found
+    kinds_here = [kind for kind in KINDS if names.count(kind.key)]
+    body = (f'{disease_index._crumbs((SEARCH, None))}<h1>{SEARCH}</h1>{search_form(query)}')
+    tail = ""
+    title = SEARCH
+    if query and found.rows:
+        title = H14.format(q=query).rstrip(".")
+        body += f'<p class="os-said" role="status">{esc(H14.format(q=query))}</p>'
+        body += '<div id="list" tabindex="-1">'
+        if found.exact:
+            body += f'<h2 class="os-group">{H15}</h2>{_list(found.exact)}'
+        for kind, hits in found.groups:
+            whole = all_of == kind.plural
+            body += f'<h2 class="os-group" id="{kind.plural}">{kind.heading}</h2>'
+            body += _list(hits if whole else hits[:ROWS_SHOWN])
+            if len(hits) > ROWS_SHOWN and not whole:
+                body += (f'<p class="os-all"><a href="{esc(path(query, kind.plural))}#{kind.plural}">'
+                         f'{H17.format(n=num(len(hits)), kinds=kind.plural)}</a></p>')
+        body += '</div>'
+    elif query:
+        title = H18.format(q=query).rstrip(".")
+        body += f'<p class="ix-none" role="status">{esc(H18.format(q=query))}</p>'
+        if is_question(query):
+            body += f'<p class="os-said">{H19}</p>'
+        else:
+            body += _did_you_mean_spot(query)
+            tail = _SCRIPT
+        ways = "".join(f'<li><a href="{kind.a_to_z}">{kind.a_to_z_words}</a></li>' for kind in kinds_here)
+        body += f'<div id="list" tabindex="-1"><ul class="os-ways">{ways}</ul></div>'
+        body += f'<p class="guide-line">{GUIDE_LINE}</p>'
+    else:
+        body += '<div id="list" tabindex="-1"></div>'
+    main = f'<section class="results os-page"><div id="found">{body}</div></section>'
+    head = disease_page._head(f"{title} | {BRAND}", None, None, "noindex", extra_css=disease_index.IX_CSS + OS_CSS)
+    footer = disease_page._footer(fingerprint, paper_url, "", release)
+    page = disease_page._shell(head, main, footer, ' data-page="disease"', disease_page._umami_only() + tail)
+    return page.replace('<body data-page="disease">\n',
+                        f'<body data-page="disease">\n<a class="ix-skip" href="#list">{disease_index.X14}</a>\n', 1)

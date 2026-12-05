@@ -13,3 +13,4 @@ moonlight/medicines.sqlite.part
 moonlight/proteins.sqlite
 moonlight/proteins.sqlite.part
 moonlight/disease_index/
+moonlight/protein_shapes/*.csv.gz

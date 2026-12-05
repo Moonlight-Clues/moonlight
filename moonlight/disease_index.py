@@ -190,10 +190,33 @@ def _base_letter(char: str) -> str:
     return unicodedata.normalize("NFKD", char)[:1].upper()
 
 
+# Ticket EMP1b (MAIN 8, 5 Dec). What is skipped at the front of a name that does not start with a
+# letter or a number, before it is filed: punctuation and brackets ("(+)-", "(+/-)"), a Greek-letter
+# prefix ("ALPHA" in ChEMBL's ".ALPHA.1-..."), and a number that only marks a place ("1-").
+_FILING_PREFIX = re.compile(r"(?i)^(?:[^0-9a-z\u00c0-\u024f]+|(?:alpha|beta|gamma|delta|epsilon|kappa|lambda|omega)(?=[^a-z])"
+                            r"|[0-9]+(?:,[0-9]+)*(?=-))")
+
+
+def filing_name(name: str) -> str:
+    """The name as it is filed and sorted. A name that starts with a letter or a number is filed as
+    it is (every disease name does: the disease index never changes). Any other name loses the
+    prefixes above, one after another: "(+)-PENTAZOCINE" -> "PENTAZOCINE",
+    ".ALPHA.1-PROTEINASE Inhibitor Human" -> "PROTEINASE Inhibitor Human". "" if nothing is left."""
+    text = (name or "").strip()
+    if text[:1].isalnum():
+        return name
+    while text:
+        found = _FILING_PREFIX.match(text)
+        if not found or not found.group(0):
+            break
+        text = text[found.end():]
+    return text
+
+
 def letter_of(name: str) -> Optional[str]:
-    """The group a name sits in: "A" to "Z", or "0-9". None if it starts with
-    anything else (the build stops on that rather than guess)."""
-    first = _base_letter((name or "").strip()[:1])
+    """The group a name sits in: "A" to "Z", or "0-9", after filing_name. None if nothing is left
+    (the build stops on that rather than guess)."""
+    first = _base_letter(filing_name(name).strip()[:1])
     if "A" <= first <= "Z":
         return first
     if first.isdigit():
@@ -210,7 +233,8 @@ def letter_path(key: str, kind: "Kind" = None) -> str:
 
 
 def two_letter_key(name: str) -> str:
-    """"Cachexia" -> "Ca", "C3 glomerulonephritis" -> "C3" (DW3)."""
+    """"Cachexia" -> "Ca", "C3 glomerulonephritis" -> "C3" (DW3). EMP1b: of the filing name."""
+    name = filing_name(name)
     return _base_letter(name[:1]) + name[1:2].lower()
 
 
@@ -237,7 +261,7 @@ class Index:
 
     def __init__(self, rows: Sequence[dict], release: str = ""):
         self.release = release
-        self.rows = sorted((_index_row(r) for r in rows), key=lambda r: (natural_key(r["name"]), r["slug"]))
+        self.rows = sorted((_index_row(r) for r in rows), key=lambda r: (natural_key(filing_name(r["name"])), r["slug"]))
         self.groups: "collections.OrderedDict[str, List[dict]]" = collections.OrderedDict((k, []) for k in KEYS)
         for row in self.rows:
             key = letter_of(row["name"])

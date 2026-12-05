@@ -39,7 +39,9 @@ Where things really live today (the six steps above are the idea; this is the co
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
   search keeps), corrections_page.py (/corrections), match.py (matches a
   trial's medicine name), medicine_page.py (/medicine/<slug>, drawn on the
-  server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set), ot_copy.py and ot_fetch.py (Moonlight's own Open
+  server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set),
+  one_search.py (/search, one search for diseases and medicines, drawn on the server; off unless ONE_SEARCH_ENABLED is set),
+  ot_copy.py and ot_fetch.py (Moonlight's own Open
   Targets copy and fetching it), protein.py (UniProt's sentence), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), version.py (which build is live).
@@ -50,6 +52,9 @@ Where things really live today (the six steps above are the idea; this is the co
   builds proteins.sqlite in the image from pages.sqlite and medicines.sqlite
   just built, so a protein page can never disagree with them. Its addresses
   are pinned in moonlight/protein_addresses.json.
+- Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
+  protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
+  moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy), medicines.sqlite and proteins.sqlite.

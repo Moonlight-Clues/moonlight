@@ -187,6 +187,7 @@ from moonlight import ot_copy  # ticket P3
 from moonlight import fetch  # ticket SR1 (fetch.Match)
 from moonlight import disease_page  # ticket P6
 from moonlight import medicine_page  # ticket MED3
+from moonlight import one_search  # ticket HP-3
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -426,6 +427,12 @@ async def _check_hand_lists(_app: FastAPI):
     if _medicine_pages_on():
         _medicines = medicine_page.Medicines.open()
         _medicine_index = medicine_page.index_of(_medicines) if _medicines is not None else None
+    # Ticket HP-3. Every name the one search reads, held in memory. Only with ONE_SEARCH_ENABLED on.
+    global _one_search
+    if _one_search_on():
+        known = _addresses()
+        _one_search = one_search.Names.build(_pages, ot_copy.current(), _medicines,
+                                             known[1] if known is not None else ())
     try:
         yield
     finally:
@@ -447,6 +454,42 @@ class _FontFiles(StaticFiles):
 
 
 app.mount("/fonts", _FontFiles(directory=FONTS_DIR, check_dir=False), name="fonts")
+
+
+class _PreviewPages:
+    """Ticket PRV1. With PREVIEW_MODE on, every HTML answer goes through _previewed. Off, the
+    request goes straight through, untouched. Added before the gzip layer, so it sees the page
+    unpressed; plain ASGI, so with the setting off the answer reaches the gzip layer exactly as it did."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or not _preview_on():
+            await self.inner(scope, receive, send)
+            return
+        start, chunks = {}, []
+
+        async def hold(message):
+            if message["type"] == "http.response.start":
+                start.update(message)
+                return
+            chunks.append(message.get("body", b""))
+            if message.get("more_body"):
+                return
+            body = b"".join(chunks)
+            kind = dict((n.lower(), v) for n, v in start["headers"]).get(b"content-type", b"")
+            if kind.startswith(b"text/html"):
+                body = _previewed(body.decode("utf-8")).encode("utf-8")
+                kept = [(n, v) for n, v in start["headers"] if n.lower() != b"content-length"]
+                start["headers"] = kept + [(b"content-length", str(len(body)).encode())]
+            await send(start)
+            await send({"type": "http.response.body", "body": body})
+
+        await self.inner(scope, receive, hold)
+
+
+app.add_middleware(_PreviewPages)
 # Ticket 3.6. Answers over 1000 bytes are gzipped for a browser that asks.
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
@@ -489,6 +532,40 @@ _SAFETY_HEADERS = (
 )
 
 
+# Ticket PRV1. A preview switch. OFF unless PREVIEW_MODE is 1, true, on or yes: with it off every
+# answer is byte for byte what it was. On, a revision cannot be indexed or counted: every answer
+# carries X-Robots-Tag: noindex, nofollow (over a page's own value), robots.txt disallows everything
+# and names no sitemap, the Umami script is left out of every page, and the footer's build line
+# adds " · preview". Nothing else changes. (The _one_front_door redirect is not touched: a preview
+# revision is reached on its run.app address only if CANONICAL_HOST is removed from it.)
+PREVIEW_SETTING = "PREVIEW_MODE"
+PREVIEW_ROBOTS_TAG = b"noindex, nofollow"
+PREVIEW_WORD = " \u00b7 preview"
+_UMAMI_TAG = re.compile(r'<script\b[^>]*cloud\.umami\.is[^>]*>\s*</script>\n?', re.I)
+_BUILD_LINE = re.compile(r'(<div class="build-line" id="build-line">)([^<]+)(</div>)')
+# The home page's build line is empty in the file and filled by its script from /api/version, so on
+# the home page a tiny script adds the word after that fill.
+_PREVIEW_WATCH = (
+    '<script>(function(){var l=document.getElementById("build-line");if(!l)return;'
+    'function m(){var t=l.textContent;if(t&&t.slice(-10)!==" \u00b7 preview")l.textContent=t+" \u00b7 preview";}'
+    'new MutationObserver(m).observe(l,{childList:true,characterData:true,subtree:true});m();})();</script>\n'
+)
+
+
+def _preview_on() -> bool:
+    return os.environ.get(PREVIEW_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _previewed(text: str) -> str:
+    """A page as a preview revision sends it: no Umami script, " · preview" on the build line."""
+    text = _UMAMI_TAG.sub("", text)
+    if _BUILD_LINE.search(text):
+        text = _BUILD_LINE.sub(lambda m: m.group(1) + m.group(2) + PREVIEW_WORD + m.group(3), text, count=1)
+    elif 'id="build-line"' in text and "</body>" in text:
+        text = text.replace("</body>", _PREVIEW_WATCH + "</body>", 1)
+    return text
+
+
 class _SafetyHeaders:
     def __init__(self, inner):
         self.inner = inner
@@ -500,9 +577,12 @@ class _SafetyHeaders:
 
         async def with_headers(message):
             if message["type"] == "http.response.start":
-                ours = {name for name, _ in _SAFETY_HEADERS}
+                extra = list(_SAFETY_HEADERS)
+                if _preview_on():
+                    extra.append((b"x-robots-tag", PREVIEW_ROBOTS_TAG))  # PRV1: beats a page's own value
+                ours = {name for name, _ in extra}
                 kept = [(n, v) for n, v in message.get("headers", ()) if n.lower() not in ours]
-                message = {**message, "headers": kept + list(_SAFETY_HEADERS)}
+                message = {**message, "headers": kept + extra}
             await send(message)
 
         await self.inner(scope, receive, with_headers)
@@ -557,6 +637,8 @@ _index: Optional[disease_index.Index] = None
 # unless MEDICINE_PAGES_ENABLED is on when the app starts.
 _medicines: Optional[medicine_page.Medicines] = None
 _medicine_index: Optional[disease_index.Index] = None
+# Ticket HP-3. The one search's names. None unless ONE_SEARCH_ENABLED is on when the app starts.
+_one_search: Optional[one_search.Names] = None
 # Ticket 2.66. The corrections page, built when the app starts.
 _corrections_page: Optional[str] = None
 # Ticket T7. moonlight/disease_search.sqlite, opened once at the same time.
@@ -1521,6 +1603,58 @@ def medicines_letter(letter: str):
                                                      **_index_extras()))
 
 
+# Ticket HP-3. One search for every kind of page (HP1 study, step 2). OFF unless ONE_SEARCH_ENABLED
+# is 1, true, on or yes. Off: /search and /search/did-you-mean answer the plain 404 of an address
+# the site never had, and nothing else changes. On: /search?q= is drawn here from Moonlight's own
+# files (one_search.py). No Open Targets call. Never indexed, in no sitemap.
+ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
+
+
+def _one_search_on() -> bool:
+    return os.environ.get(ONE_SEARCH_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _one_search_or_404() -> Optional[one_search.Names]:
+    if not _one_search_on():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _one_search
+
+
+@app.get("/search", response_class=HTMLResponse)
+def one_search_page(q: str = "", all: str = ""):
+    """Server-drawn, so it works with scripts off. It never waits for "Did you mean"."""
+    names = _one_search_or_404()
+    if names is None:
+        return _no_index_page()
+    found = names.search(q)
+    if found.only is not None:  # rule 4: one page, matched whole
+        answer = RedirectResponse(found.only.href, status_code=303)
+        answer.headers["X-Robots-Tag"] = "noindex"
+        return answer
+    release = _pages.record.get("release", "") if _pages is not None else ""
+    return _disease_answer(one_search.answer_page(names, q, all_of=all, found=found, release=release,
+                                                  **_index_extras()), noindex=True)
+
+
+@app.get(one_search.DID_YOU_MEAN_PATH)
+def one_search_did_you_mean(request: Request, q: str = "") -> JSONResponse:
+    """The side lane, asked by the answer page's script after the page is drawn. Gemini's names
+    are looked up in Moonlight's own files; only pages found there are offered, of any kind.
+    Slow, busy or broken: no suggestions, no error. The same cost guard and time limit as
+    /api/search."""
+    names = _one_search_or_404()
+    if names is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    _count_visit("search", request)
+    if len(q) > MAX_SEARCH_LETTERS:
+        raise HTTPException(status_code=400, detail=TOO_LONG)
+    try:
+        offered = _side_lane.submit(one_search.did_you_mean, names, q).result(timeout=DID_YOU_MEAN_SECONDS)
+    except Exception:  # slow, busy, unreachable or broken
+        offered = []
+    return JSONResponse({"did_you_mean": offered}, headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
+
+
 @app.get("/api/medicine-clues")
 def medicine_clues(id: str = "") -> dict:
     """The New clues tab of a medicine page: link rows to the disease pages that list this
@@ -1556,7 +1690,10 @@ def favicon() -> Response:
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots() -> str:
     """Ticket 3.50. Search engines may read everything except the API.
-    Ticket G6: with SITEMAP_ENABLED on, it also says so and names the sitemap."""
+    Ticket G6: with SITEMAP_ENABLED on, it also says so and names the sitemap.
+    Ticket PRV1: with PREVIEW_MODE on, nothing may be read and no sitemap is named."""
+    if _preview_on():
+        return "User-agent: *\nDisallow: /\n"
     if _sitemap_on():
         return f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITEMAP_INDEX_URL}\n"
     return "User-agent: *\nDisallow: /api/\n"

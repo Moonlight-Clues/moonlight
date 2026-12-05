@@ -222,6 +222,7 @@ a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}
 .cid{display:block;font-weight:700}
 .from{display:block;font-size:12px;color:var(--muted)}
+.safety-band{position:sticky;top:0;z-index:10}
 .safety{position:sticky;top:0;z-index:10;background:#203448;border-bottom:1px solid #5F9E9B}
 .safety-inner{padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
 .main{padding:28px 0 58px}
@@ -297,7 +298,7 @@ def page_html() -> str:
   <div class="brandline"><a class="wordmark" href="/">Moonlight</a><span class="brand-dot" aria-hidden="true"></span>{_live(r"(<button type=.button. class=.theme-btn.*?</button>)")}</div>
   <p class="tagline">{e(TAGLINE)}</p>
 </div></header>
-<div class="safety" role="note"><div class="wrap safety-inner"><span>{e(SAFETY_LINE)}</span></div></div>
+<aside class="safety-band"><div class="safety" role="note"><div class="wrap safety-inner"><span>{e(SAFETY_LINE)}</span></div></div></aside>
 <main class="main"><div class="wrap">
 <h1>{e(HEADING)}</h1>
 <table>
