@@ -188,3 +188,33 @@ def test_da8_stays_at_86_or_better_with_the_list_added():
         first = names.search(row["term"]).first
         right += (first.entry.id if first else "") in set(filter(None, row["accepted_ids"].split(" ")))
     assert right >= 86
+
+
+# ------------------------------------------- MAIN 8's named words, on the real file
+
+FILE_ROWS = {fold(r.typed): r for r in everyday_words.rows(proteins_on=True)}
+
+
+@pytest.mark.parametrize("typed,kind,page_id", [
+    ("paracetamol", "medicine", "CHEMBL112"),
+    ("salbutamol", "medicine", "CHEMBL714"),
+    ("gum disease", "disease", GUM),
+    ("MS", "disease", MS),
+    ("multiple sclerosis", "disease", MS),
+    ("stroke", "disease", "MONDO_0005098"),
+])
+def test_the_named_words_are_in_the_file_and_open_their_page_first(typed, kind, page_id):
+    row = FILE_ROWS[fold(typed)]
+    assert (row.kind, row.page_id) == (kind, page_id)
+    names = Names([Entry(kind, page_id, "x", "Some page"), Entry("disease", "MONDO_9", "m", typed)],
+                  everyday=everyday_words.rows(proteins_on=True))
+    assert names.search(typed).first.entry.id == page_id
+
+
+def test_former_bans_are_flagged_in_their_source_and_the_held_out_are_not_shipped():
+    flagged = [r for r in FILE_ROWS.values() if "FORMER BAN" in r.source]
+    assert {r.typed for r in flagged} >= {"Amoxycillin", "Frusemide", "Lignocaine", "Phenobarbitone"}
+    assert all(r.kind == "medicine" for r in flagged)
+    for held in ("Beclomethasone", "Cefalexin", "Colaspase", "Zuberitamab", "Fluocinolone"):
+        assert fold(held) not in FILE_ROWS
+    assert not any(r.kind == "protein" for r in FILE_ROWS.values())  # NB-8 not in yet
