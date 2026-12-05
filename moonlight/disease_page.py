@@ -305,7 +305,7 @@ body[data-page="disease"] .section{margin-top:40px}
 .page-actions .print-line{margin:0;display:flex}
 .page-actions .print-line .ghost-btn{flex:1}
 /* UI2: the same pair again, right under the title block. Side by side at every width; neither pair is printed. */
-.page-actions.top-actions{margin:18px 0 0;flex-direction:row;flex-wrap:nowrap}
+.page-actions.top-actions{margin:16px 0 0;flex-direction:row;flex-wrap:nowrap}
 .page-actions.top-actions>*{flex:1 1 0;min-width:0}
 .page-actions.top-actions .ghost-btn{justify-content:center;text-align:center;box-sizing:border-box;min-height:44px}
 @media print{.page-actions{display:none!important}}

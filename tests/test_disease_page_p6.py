@@ -952,7 +952,7 @@ def test_d2b_an_unlisted_page_says_so_under_the_description_and_above_the_tiles(
 def test_d2b_print_and_how_we_know_come_after_the_last_panel(site, slug):
     _, page = get(site, "/disease/" + slug)
     order = [_at(page, 'id="panel-clues"'), _at(page, 'id="proteins"'), _at(page, 'id="how-we-know"'),
-             _at(page, 'data-slot="left-out"'), _at(page, 'id="print-page"'), _at(page, NEW_SEARCH_LINK)]
+             _at(page, 'data-slot="left-out"'), _at(page, 'id="print-page"'), page.rindex(NEW_SEARCH_LINK)]  # UI2: the last one is the foot's
     assert order == sorted(order), order
     # Print sits in the page's foot, beside New search.
     assert 'id="print-page"' in element(page, "page-actions")
@@ -1033,7 +1033,7 @@ const READ = `(() => {
   const out = {};
   const line = [...$("#found").children].find(e => e.matches("p.muted"));
   out.blocks = { h1: box($("h1")), line: box(line), about: box($("#about")), unlisted: box($(".unlisted")),
-    tiles: box($("#tiles")), tabs: box($("#tabs")), how: box($("#how-we-know")), proteins: box($("#proteins")),
+    tiles: box($("#tiles")), topActions: box($(".top-actions")), tabs: box($("#tabs")), how: box($("#how-we-know")), proteins: box($("#proteins")),
     leftOut: box($('[data-slot="left-out"]')), print: box($("#print-page")), newSearch: box($(".new-search")),
     lastPanel: Math.max(...["panel-approved", "panel-trials", "panel-clues"].map(id => box($("#" + id)).bottom)) };
   out.margins = { how: css($("#how-we-know"), "marginTop"), proteins: $("#proteins") && css($("#proteins"), "marginTop"),
@@ -1161,7 +1161,9 @@ def test_d2b_one_16_px_step_in_the_top_part_and_40_px_before_each_section(laid_o
     above = b["unlisted"] or b["about"]
     if not above["h"]:  # no description and no names: the line under the name is the block above
         above = b["line"]
-    assert round(b["tiles"]["top"] - above["bottom"]) == 16, (above, b["tiles"])
+    # UI2: Print / New search sit in this gap, so the 16 px step is kept on both sides of that row.
+    assert round(b["topActions"]["top"] - above["bottom"]) == 16, (above, b["topActions"])
+    assert round(b["tiles"]["top"] - b["topActions"]["bottom"]) == 16, (b["topActions"], b["tiles"])
     assert round(b["tabs"]["top"] - b["tiles"]["bottom"]) == 16, (b["tiles"], b["tabs"])
     for key, margin in shown["margins"].items():
         if margin is not None:
