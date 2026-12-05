@@ -144,6 +144,7 @@ def test_bepridil_only_in_a_wide_group_s_box_stays_unlisted(medicines, client):
     assert "bepridil" not in [x["slug"] for x in medicine_page.listed_rows(medicines)]
     box = element(r.text, "no-regulator-box")  # still shown, open, on the Approved tab
     assert " open" in opening_tag(r.text, "no-regulator-box") and "cardiovascular-disorder" in box
+    assert "hidden" not in opening_tag(r.text, "panel-approved")  # not New clues (DS1 item 2, as changed)
     assert medicine_page.title_and_description(row) == ("Bepridil | Moonlight", None)
     assert medicine_page.structured_data(row, "https://example.org/medicine/bepridil") == ""
 
@@ -288,3 +289,24 @@ def test_the_build_runs_the_guard(medicines, tmp_path, monkeypatch):
     with pytest.raises(MP2.BuildError):
         MP2.guard_file(bad)
     assert not bad.exists()
+
+
+# ------------------------------------- DS1 item 2, changed by MAIN 8 (5 Dec)
+
+def _opened(page):
+    return re.search(r'<a class="tab[^"]* on" id="tab-(\w+)"', page).group(1)
+
+
+@pytest.mark.parametrize("given,wanted", [
+    ({"no_regulator": [_entry("MONDO_1", "one", "asthma")]}, "approved"),  # box only: Approved, box open
+    ({"no_regulator": [_entry("MONDO_1", "one", "asthma")], "trials": [_entry("MONDO_2", "two", "gout")]},
+     "approved"),
+    ({"trials": [_entry("MONDO_2", "two", "gout")]}, "trials"),  # DS1's trial-only page, unchanged
+    ({}, "clues"),  # nothing on Approved, in the box or on In trials: New clues, unchanged
+])
+def test_the_page_opens_on_in_trials_only_when_approved_is_0_and_the_box_is_empty(given, wanted):
+    page = medicine_page.render(_row(**given), RECORD)
+    assert _opened(page) == wanted
+    assert "hidden" not in opening_tag(page, f"panel-{wanted}")
+    if "no_regulator" in given:
+        assert " open" in opening_tag(page, "no-regulator-box")

@@ -802,8 +802,11 @@ def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", pap
         return short_page(row, record, fingerprint=fingerprint, paper_url=paper_url)
     numbers = numbers_of(row)
     if tab not in TABS:
-        # DS1 item 2: open on In trials when Approved is 0, then on New clues when both are 0.
-        tab = FIRST_TAB if numbers["approved"] else "trials" if numbers["trials"] else "clues"
+        # DS1 item 2, as MAIN 8 changed it for EMP1b (5 Dec): open on In trials only when Approved is 0
+        # AND the no-regulator box is empty (that box starts open on the Approved tab), then on New
+        # clues when In trials is 0 too.
+        on_approved = numbers["approved"] or no_regulator_rows(row["diseases"])
+        tab = FIRST_TAB if on_approved else "trials" if numbers["trials"] else "clues"
     title, description = title_and_description(row)
     listed_page = is_listed(row)
     tabs = []
