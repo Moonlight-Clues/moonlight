@@ -423,6 +423,9 @@ body.registering>:not(.register){display:none!important}
 .register-table th{font-weight:700;overflow-wrap:normal}
 .register-table th:nth-child(1){width:22%}.register-table th:nth-child(2){width:13%}.register-table th:nth-child(3){width:11%}.register-table th:nth-child(4){width:11%}
 .register-table td:first-child{font-weight:700}
+/* Ticket SNAP1. Recruiting now on paper: no head row, so the first row sets the widths. */
+.register-recruiting td:nth-child(1){width:22%}.register-recruiting td:nth-child(2){width:20%}
+.register-recruiting td:nth-child(3) div:first-child{font-weight:700}
 .register-table.no-points th:nth-child(4){width:auto}
 /* a medicine and the lines under it stay together on one printed page */
 .register-table tbody,.register-table tr{break-inside:avoid;page-break-inside:avoid}
@@ -850,6 +853,21 @@ body.registering>:not(.register){display:none!important}
 
       <h2 data-reg="trials-head">IN TRIALS</h2>
       <p data-reg="trials"></p>
+      <!-- Ticket SNAP1. The rest of the In trials tab, for paper: filled by drawRegister from the
+           screen's own functions and words. Nothing here is typed a second time. -->
+      <p data-reg="trials-checked" hidden></p>
+      <p data-reg="trials-finished" hidden></p>
+      <p data-reg="trials-none" hidden></p>
+      <div data-reg="recruiting" hidden>
+        <h3 data-reg="recruiting-head"></h3>
+        <p data-reg="recruiting-fact"></p>
+        <p data-reg="recruiting-caution"></p>
+        <table class="register-table register-recruiting" id="register-recruiting"></table>
+      </div>
+      <h3 data-reg="trials-list-head" hidden></h3>
+      <p data-reg="trials-count" hidden></p>
+      <table class="register-table no-points" id="register-trials" hidden></table>
+      <div data-reg="trials-boxes"></div>
 
       <h2 data-reg="clues-head">NEW CLUES</h2>
       <p data-reg="clues-count"></p>
@@ -2653,8 +2671,137 @@ body.registering>:not(.register){display:none!important}
   /* A box's title as the screen writes it, without "Tap to open". */
   function boxTitle(box) {
     const summary = box.querySelector("summary").cloneNode(true);
-    summary.querySelector('[data-part="tap"]').remove();
+    const tap = summary.querySelector('[data-part="tap"]');
+    if (tap) tap.remove();  // the ClinicalTrials.gov-only box has none (ticket SNAP1)
     return summary.textContent.replace(/\s+/g, " ").trim();
+  }
+
+  /* ---- Ticket SNAP1. The In trials tab on paper ---- */
+
+  const REGISTER_TRIALS = 20;  // medicines printed per list, as the screen shows before "Show all"
+
+  /* UNSIGNED: new words (SNAP1, 4 Dec 2026). Cleared by Shreshth so the work could ship; on Kashish's
+     weekly sheet, not yet signed by her. Only printed when a list holds more than REGISTER_TRIALS. */
+  function trialCapWords(shown, total) {
+    return "Showing the first " + shown + " of " + total + " medicines in trials.";
+  }
+
+  /* Every line an In trials card shows under its name, read off the card the screen's own function
+     built, in the card's order: the highest phase (the card's phase words), each trial row the card
+     shows with its address written out, the "All N trials" link written out, the grey lines. */
+  function trialLines(item, el) {
+    const under = [];
+    if (item.trial_phase) under.push([item.trial_phase, ""]);
+    const words = node => node ? node.textContent.replace(/\s+/g, " ").trim() : "";
+    for (const row of el.querySelectorAll(".study-row")) {
+      under.push([[".nct", ".phase-t", ".sr2"].map(name => words(row.querySelector(name))).filter(Boolean).join(" · "), ""]);
+      if (row.getAttribute("href")) under.push([row.getAttribute("href"), ""]);
+    }
+    const all = el.querySelector(".all-studies");
+    if (all) under.push([words(all), ""], [all.getAttribute("href"), ""]);
+    for (const line of el.querySelectorAll('[data-slot="ctgov-note"], .no-details')) under.push([words(line), ""]);
+    return under;
+  }
+
+  /* One list of the In trials tab into a table: its first REGISTER_TRIALS medicines, each drawn by the
+     screen's function (makeCard) so the lines are the card's. The Source cell is the source link written
+     out, or the words the card shows in its place. */
+  function trialRows(table, countLine, items, makeCard) {
+    const cards = new Map(items.map(item => [item, makeCard(item)]));
+    const first = items.slice(0, REGISTER_TRIALS).map(item => {
+      const el = cards.get(item);
+      const stand = [part(el, "no-study"), part(el, "no-source"), slot(el, "ctgov-only-line")]
+        .find(node => node && !node.hidden);
+      return Object.assign({}, item, {medicine: item.medicine || item.name, proteins: item.proteins || [],
+                                      source: item.source || (stand ? stand.textContent.trim() : "")});
+    });
+    const lines = new Map(first.map((row, place) => [row, trialLines(items[place], cards.get(items[place]))]));
+    registerRows(table, first, row => lines.get(row), false, false, false);
+    countLine.textContent = items.length > REGISTER_TRIALS ? trialCapWords(REGISTER_TRIALS, items.length) : "";
+    countLine.hidden = !countLine.textContent;
+  }
+
+  /* Recruiting now on paper: every trial of "All countries", in the panel's order, no cap. Each row is
+     the panel's row: number, phase, title, status, and the address written out. */
+  function recruitingRegister() {
+    const holder = reg("recruiting"), table = byId("register-recruiting");
+    table.replaceChildren();
+    holder.hidden = !recruiting;
+    if (!recruiting) return;
+    reg("recruiting-head").textContent = byId("recruiting-heading").textContent;
+    reg("recruiting-fact").textContent = recruitingFact("");
+    reg("recruiting-caution").textContent = byId("recruiting-caution").textContent;
+    for (const item of recruitingTrials("")) {
+      const shownRow = recruitingRow(item, "");
+      const words = name => { const node = shownRow.querySelector(name); return node ? node.textContent : ""; };
+      const status = byInvitation(item) ? words(".r-invite") : byId("recruiting-heading").textContent;
+      const body = document.createElement("tbody"), row = body.insertRow();
+      for (const lines of [[words(".r-nct")], [words(".r-phase") || DASH],
+                           [words(".r-title"), status, item.url || DASH].filter(Boolean)]) {
+        const cell = row.insertCell();
+        for (const text of lines) {
+          const line = document.createElement("div");
+          line.textContent = text;
+          cell.append(line);
+        }
+      }
+      table.append(body);
+    }
+  }
+
+  function drawTrialsRegister(data) {
+    const copyShown = (name, el) => {
+      const on = !!el && !el.hidden && !!el.textContent.trim();
+      reg(name).textContent = on ? el.textContent.trim() : "";
+      reg(name).hidden = !on;
+    };
+    copyShown("trials-checked", byId("trials-checked-line"));
+    copyShown("trials-finished", byId("finished-note"));
+    copyShown("trials-none", byId("studied-note"));
+    recruitingRegister();
+    const name = byId("disease-title").textContent;
+    const studied = byId("register-trials"), head = byId("register-approved").tHead;
+    studied.replaceChildren(head.cloneNode(true));
+    trialRows(studied, reg("trials-count"), data.being_studied, item => {
+      const el = card(item, name, null);
+      slot(el, "reports").hidden = true;
+      return el;
+    });
+    // The list's own heading on the screen, above its table (only when the list holds a medicine).
+    reg("trials-list-head").textContent = pageWords("#panel-trials > h2");
+    reg("trials-list-head").hidden = studied.hidden;
+    // Each In trials box the screen shows, in its order, under its own title.
+    const holder = reg("trials-boxes");
+    holder.replaceChildren();
+    const only = data.ctgov_only && Array.isArray(data.ctgov_only.cards) ? data.ctgov_only : null;
+    for (const [id, items, makeCard, note] of [
+      ["more-trials-box", data.more_in_trials || [], trialBoxCard, null],
+      ["new-trials-box", data.new_in_trials || [], trialBoxCard, null],
+      ["ctgov-only-box", only ? only.cards : [], item => ctgovOnlyCard(item, only.line), byId("ctgov-only-note")]]) {
+      if (byId(id).hidden || !items.length) continue;
+      const title = document.createElement("h3"), table = document.createElement("table");
+      const count = document.createElement("p");
+      title.textContent = boxTitle(byId(id));
+      table.className = "register-table no-points";
+      table.append(head.cloneNode(true));
+      holder.append(title);
+      if (note && note.textContent.trim()) {
+        const line = document.createElement("p");
+        line.textContent = note.textContent.trim();
+        holder.append(line);
+      }
+      trialRows(table, count, items, makeCard);
+      if (!count.hidden) holder.append(count);
+      holder.append(table);
+      const more = byId("ctgov-only-more");
+      if (id === "ctgov-only-box" && more) {
+        for (const text of [more.textContent.trim(), more.getAttribute("href")]) {
+          const line = document.createElement("p");
+          line.textContent = text;
+          holder.append(line);
+        }
+      }
+    }
   }
 
   function drawRegister(data) {
@@ -2698,6 +2845,7 @@ body.registering>:not(.register){display:none!important}
       if (onlyNote) trialsWords += " " + onlyNote;
     }
     reg("trials").textContent = trialsWords;
+    drawTrialsRegister(data);  // ticket SNAP1
 
     // The page's own order, from the list above the opposite-way box (ticket 2.28).
     const first = aboveAndBox(data.new_clues, data.opposite_way_box, data.new_clues)[0].slice(0, REGISTER_CLUES);
