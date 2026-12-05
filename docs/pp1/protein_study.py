@@ -27,11 +27,9 @@ This is a study, not the build. Nothing here is served.
 
 import argparse
 import collections
-import gc
 import json
 import os
 import pathlib
-import random
 import resource
 import sqlite3
 import sys

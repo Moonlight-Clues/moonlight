@@ -236,7 +236,8 @@ Names, forms and Approved diseases are not copied. The page reads them from
 | New clue rows, one per disease | 94,977 |
 | Chips or clues whose symbol two copies share | 4 and 4 |
 | File size | 33.3 MiB (section 2's 19.2 MiB had no medicine ids inside the clue rows) |
-| Build time | 7 s |
+| Build time | 7 s (the check adds about 5 s) |
+| Memory serving it | a fresh process grows 6.3 MiB (peak 19.6 MiB, Python alone 13.4) serving SCN8A, EGFR, FGFR3, NR3C1 and 3,000 random proteins |
 
 **The CHECK.** `python scripts/build_proteins.py check --render 20` reads the
 three files back:
