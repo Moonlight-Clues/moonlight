@@ -59,9 +59,9 @@ KINDS_TITLE = "Three kinds of page"
 KINDS_THREE = ("Moonlight has pages for diseases, medicines and proteins. "
                "They hold the same facts, seen from three ends.")
 # Without protein pages the outline's sentence would not be true; this is the same sentence for two.
-KINDS_TWO = ("Moonlight has a page for each disease and each approved medicine. "
-             "They hold the same facts, seen from two ends.")
-KINDS_ONE = "Moonlight has a page for each disease."
+KINDS_TWO = ("Moonlight has pages for diseases and medicines. "
+             "They hold the same facts, seen from two ends.")  # AF3 (MAIN 8): protein pages off
+# Medicine pages off too: one kind is no "kinds of page". The part is not drawn.
 NAMES = {"medicine": "Medicines", "protein": "Proteins", "disease": "Diseases"}  # H16, cleared 5 Dec
 
 DOT = '<span class="gp-dot" aria-hidden="true">·</span>'
@@ -149,15 +149,13 @@ SOURCES = (
 )
 PROTEIN_ONLY_SOURCES = ("HGNC", "AlphaFold")
 
-# AF3 F, G. Sources is the one part that names data sources. The rows of "Where the facts come from" that
-# named one (Facts, Trials, Protein descriptions) are gone, "Recruiting now" moved into "On the In trials tab",
-# and Words, Visits and Reports are a part of their own. UNSIGNED: the part's heading, the Words row, and
-# "Recruiting now" standing as a line of its own. G (MAIN 8): "may be sent", because /search sends typed text to
-# Gemini only from its nothing-found page, while the older /api/search sends it to Gemini and Open Targets on every search.
+# AF3 F, G. Sources is the one LIST of sources. The rows of "Where the facts come from" that named one
+# (Facts, Trials, Protein descriptions) are gone, and "Recruiting now" is not moved anywhere: what it said is on
+# the tab. Words, Visits and Reports are a part of their own. UNSIGNED: the part's heading and the Words row.
+# G (MAIN 8): "may be sent", because /search sends typed text to Gemini only from its nothing-found page,
+# while the older /api/search sends it to Gemini and Open Targets on every search.
 TYPED_TITLE = "What Moonlight does with what you type"
 TYPED_WORDS = "What you type may be sent to Gemini and to Open Targets to find names. So type no names or private details."
-RECRUITING_ROW = ("Trials the registry lists as recruiting or by invitation only. Not every trial is listed, "
-                  "and this is not advice to join one.")
 
 CORRECTIONS_TITLE = "Changes made by hand"
 CORRECTIONS_LINES = (
@@ -244,7 +242,9 @@ def _idea() -> str:
 
 
 def _kinds(medicines_on: bool, proteins_on: bool) -> str:
-    sentence = KINDS_THREE if (medicines_on and proteins_on) else KINDS_TWO if medicines_on else KINDS_ONE
+    if not medicines_on:
+        return ""
+    sentence = KINDS_THREE if proteins_on else KINDS_TWO
     links = {"medicine": "/medicines" if medicines_on else None, "protein": "/proteins" if proteins_on else None,
              "disease": "/diseases"}
     shown = [k for k in ("medicine", "protein", "disease")
@@ -281,10 +281,6 @@ def _disease() -> str:
     card = _kept(r'<h2 id="guide-card-title">How to read a card</h2>\s*(.*?)\s*</section>\s*<section '
                  r'aria-labelledby="guide-limits-title">')
     card = _with_evidence(card)
-    recruiting = re.search(r'<p class="guide-trial-line">Being listed is not advice to join a trial\..*?</p>', card, re.S)
-    assert recruiting, "web/index.html's guide lost its last In trials line"
-    card = card.replace(recruiting.group(0), recruiting.group(0) +
-                        f'<p class="guide-trial-line"><b>Recruiting now.</b> {RECRUITING_ROW}</p>', 1)
     boxes = _lines([f"<b>{disease_page.WIDER_TITLE}.</b> {BOX_WIDER}",
                     f"<b>{disease_page.NO_REGULATOR_TITLE}</b> {BOX_NO_REGULATOR}",
                     f"<b>{disease_page.WRONG_TITLE}</b> {BOX_WRONG}"])
@@ -380,6 +376,7 @@ def render(medicines_on: bool = False, proteins_on: bool = False, fingerprint: s
     if proteins_on:
         parts.append(_protein())
     parts += [_limits(), _missing(), _sources(proteins_on), _typed(), _corrections(), _contact()]
+    parts = [part for part in parts if part]
     sep = "\n    "
     main = (f'<div id="guide" class="guide gp" data-slot="guide" aria-label="{TITLE}">\n    '
             f'<section class="intro">{intro}</section>{sep}{sep.join(parts)}\n  </div>')

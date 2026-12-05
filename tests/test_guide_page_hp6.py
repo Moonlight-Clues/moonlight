@@ -110,7 +110,7 @@ def test_the_page_has_the_frame_of_every_server_page(client, monkeypatch):
 
 def test_parts_in_the_outline_order_without_medicine_or_protein_pages():
     page = guide_page.render()
-    assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "limits", "missing",
+    assert parts(page) == ["idea", "finding", "tabs", "disease-page", "limits", "missing",
                            "sources", "typed", "corrections", "contact"]
 
 
@@ -186,7 +186,9 @@ def test_every_kept_sentence_of_todays_guide_is_on_the_page_except_what_the_outl
         "ClinicalTrials.gov, the US public register of clinical studies.", "Words.",
         "What you type is sent to Gemini, so type no names or private details.", "Protein descriptions.",
         "Written by UniProt, read through Open Targets. CC BY 4.0.",
-        "Recruiting now.",  # moved, same words, into On the In trials tab (it stays on the page: see AF3 F's test)
+        "Recruiting now.",  # AF3 (MAIN 8): its row is not moved anywhere; the tab says it
+        "Trials the registry lists as recruiting or by invitation only. Not every trial is listed, and this is "
+        "not advice to join one.",
         # Part 5's heading is the outline's; today's becomes the heading of the card inside it, kept.
     }
     sentences = [plain(s) for s in re.findall(r">([^<>]+)<", TODAY_GUIDE) if plain(s)]
@@ -474,12 +476,10 @@ def test_af3_f_the_facts_rows_are_gone_recruiting_now_moved_and_a_new_part_follo
     for gone in ("Facts.", "Trials.", "Protein descriptions."):
         assert f"<b>{gone}</b>" not in page
     assert "the US public register of clinical studies" not in words
-    trials = re.search(r'id="guide-trials-title">On the In trials tab</h3>.*?(?=<h3 class="guide-part-title"|'
-                       r'</section>)', page, re.S).group(0)
-    assert plain(f"<p>{guide_page.RECRUITING_ROW}</p>") == ("Trials the registry lists as recruiting or by "
-        "invitation only. Not every trial is listed, and this is not advice to join one.")
-    assert "<b>Recruiting now.</b> Trials the registry lists as recruiting or by invitation only. " \
-           "Not every trial is listed, and this is not advice to join one." in trials
+    assert "Trials the registry lists as recruiting or by invitation only" not in words  # not moved: removed
+    assert "<b>Recruiting now.</b>" not in page
+    trials = re.search(r'id="guide-trials-title">On the In trials tab</h3>.*?</section>', page, re.S).group(0)
+    assert "Recruiting now lists trials looking for people today, newest first." in plain(trials)  # the kept line stays
     typed = _part(page, "typed")
     assert plain(re.search(r"<h2[^>]*>(.*?)</h2>", typed).group(1)) == "What Moonlight does with what you type"
     assert re.findall(r"<b>(.*?)</b>", typed) == ["Words.", "Visits.", "Reports."]
@@ -531,3 +531,12 @@ def test_af3_no_sentence_on_the_guide_appears_twice():
 def test_af3_the_old_facts_descriptor_appears_nowhere():
     for page in (guide_page.render(), guide_page.render(medicines_on=True, proteins_on=True)):
         assert "Open Targets Platform, an open research database." not in plain(page)
+
+
+def test_af3_the_kinds_sentence_follows_the_pages_the_site_has():
+    two = guide_page.render(medicines_on=True)
+    assert "Moonlight has pages for diseases and medicines. They hold the same facts, seen from two ends." \
+        in plain(_part(two, "kinds"))
+    assert "Proteins" not in plain(_part(two, "kinds"))
+    for page in (guide_page.render(), guide_page.render(proteins_on=True)):  # no medicine pages: one kind, no section
+        assert 'id="kinds"' not in page and "Three kinds of page" not in page
