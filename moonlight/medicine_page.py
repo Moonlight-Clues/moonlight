@@ -499,10 +499,11 @@ def approved_panel(row: dict, shown: bool) -> str:
                      f'<p class="wider-first">{WIDER_FIRST_LINE}</p>'
                      f'<div class="cards" id="wider-cards">{"".join(disease_card(e) for e in wide)}</div></details>')
     no_regulator = no_regulator_rows(row["diseases"])
-    if no_regulator:  # ticket EMP1: always folded, as on the disease page; not in the tab's count
-        parts.append(f'<details class="wider-box" id="no-regulator-box"><summary>{NO_REGULATOR_TITLE} '
-                     f'<span id="no-regulator-count">({len(no_regulator)})</span> '
-                     f'<span data-part="tap">{TAP_OPEN}</span></summary>'
+    if no_regulator:  # ticket EMP1: not in the tab's count. EMP1b: open when the main list is empty
+        opened = not main
+        parts.append(f'<details class="wider-box" id="no-regulator-box"{" open" if opened else ""}><summary>'
+                     f'{NO_REGULATOR_TITLE} <span id="no-regulator-count">({len(no_regulator)})</span> '
+                     f'<span data-part="tap">{TAP_CLOSE if opened else TAP_OPEN}</span></summary>'
                      f'<div class="cards" id="no-regulator-cards">'
                      f'{"".join(disease_card(e) for e in no_regulator)}</div></details>')
     parts.append("</section>")
@@ -655,15 +656,22 @@ def _kind_label() -> str:
 # -------------------------------------------------------------- title, data
 
 def is_listed(row: dict) -> bool:
-    return row.get("page") == FULL and numbers_of(row)["approved"] >= 1
+    """K7 A, and ticket EMP1b (MAIN 8, 5 Dec): a full page with at least one card on its main
+    Approved list, or at least one disease in its no-regulator box that is not a wide group (K1 A:
+    a wide group never counts toward listing)."""
+    if row.get("page") != FULL:
+        return False
+    wide = set(row["extra"].get("wide_groups") or ())
+    return (numbers_of(row)["approved"] >= 1
+            or any(e["disease_id"] not in wide for e in no_regulator_rows(row["diseases"])))
 
 
 def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     """MP1 section 5. Built only from numbers the server drew; never a New clue."""
     name = row["name"]
-    if not is_listed(row):
-        return f"{name} | {BRAND}", None
     main, _wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
+    if not is_listed(row) or not main:  # EMP1b: no main-list disease, listed or not: no new words
+        return f"{name} | {BRAND}", None
     trials = num(len(trial_rows(row["diseases"], main)))
     first, more = main[0]["disease_name"], len(main) - 1
     if more == 0:
@@ -674,11 +682,13 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
 
 def structured_data(row: dict, canonical: str) -> str:
     """The JSON-LD block of a LISTED page (the 4 Dec rule for diseases): the name, its other names
-    (the forms) and its code (the ChEMBL id). Nothing about what it treats."""
+    (the forms) and its code (the ChEMBL id). Nothing about what it treats. EMP1b (MAIN 8): a
+    listed page with no main-list disease gets the name, the other names and the address only."""
     if not is_listed(row):
         return ""
-    drug = {"@type": "MedicalEntity", "name": row["name"], "url": canonical,
-            "code": {"@type": "MedicalCode", "codeValue": row["id"], "codingSystem": "ChEMBL"}}
+    drug = {"@type": "MedicalEntity", "name": row["name"], "url": canonical}
+    if split_approved(row["diseases"], row["extra"].get("wide_groups"))[0]:
+        drug["code"] = {"@type": "MedicalCode", "codeValue": row["id"], "codingSystem": "ChEMBL"}
     also = [f for f in row["forms"] if isinstance(f, str) and f.strip() and f.casefold() != row["name"].casefold()]
     if also:
         drug["alternateName"] = also
@@ -792,8 +802,11 @@ def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", pap
         return short_page(row, record, fingerprint=fingerprint, paper_url=paper_url)
     numbers = numbers_of(row)
     if tab not in TABS:
-        # DS1 item 2: open on In trials when Approved is 0, then on New clues when both are 0.
-        tab = FIRST_TAB if numbers["approved"] else "trials" if numbers["trials"] else "clues"
+        # DS1 item 2, as MAIN 8 changed it for EMP1b (5 Dec): open on In trials only when Approved is 0
+        # AND the no-regulator box is empty (that box starts open on the Approved tab), then on New
+        # clues when In trials is 0 too.
+        on_approved = numbers["approved"] or no_regulator_rows(row["diseases"])
+        tab = FIRST_TAB if on_approved else "trials" if numbers["trials"] else "clues"
     title, description = title_and_description(row)
     listed_page = is_listed(row)
     tabs = []
