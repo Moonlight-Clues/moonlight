@@ -46,7 +46,7 @@ Where things really live today (the six steps above are the idea; this is the co
   off unless HOME_V2_ENABLED is set), mcp_service.py (ticket AG4: the front door of the MCP's own
   Cloud Run service moonlight-mcp, /version and 60 calls a minute per client; deploy/mcp-service.yaml,
   docs/MCP_SERVICE.md), match.py (matches a
-  trial's medicine name), medicine_names.py (ticket NAME1: a medicine's plain name without a
+  trial's medicine name), mcp_counts.py (ticket AG6: one counting line for each MCP call, with the tool name, the country a front door already worked out the way Umami does, the status and the duration, and never the words of the call; scripts/mcp_counts.py adds those lines up by day and tool), medicine_names.py (ticket NAME1: a medicine's plain name without a
   water-form word, read by id from medicine_names.json, made by scripts/build_medicine_names.py), moon.py (tonight's moon for the home page's night sky,
   by arithmetic from the time of the request; off unless HOME_SKY_ENABLED is set,
   with HOME_V2_ENABLED), medicine_page.py (/medicine/<slug>, drawn on the

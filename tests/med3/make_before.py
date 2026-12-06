@@ -48,6 +48,9 @@ handler. tests/test_clean_print_is_the_only_change_prt3.py takes exactly those o
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
 to one value on both sides (it changes with every commit).
+Then (PRT3b, 6 Dec) all 72 again for one print-only CSS block (the plain sheet's headings and words stay with the
+first row under them). tests/test_clean_print_is_the_only_change_prt3.py takes it out with PRT3's pieces and gets
+the old hashes back.
 """
 
 import datetime

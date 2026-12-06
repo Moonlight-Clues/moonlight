@@ -26,6 +26,10 @@ PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html
 # 1. The added CSS block, exactly as web/index.html has it.
 CSS = "/* Ticket PRT3. Clean paper on every page kind, by every way of printing (the Print button, Ctrl+P, a phone's share-to-print):\n   a white page, the wordmark in black, no navy bar, no tabs, buttons, breadcrumbs or zoom icons, and no card cut across a page. Print only. */\n@media print{html,body{background:#fff!important}.site-header,.safety-band,.safety{background:#fff!important}.safety-band,.safety,.toc{position:static!important}.site-header a.wordmark{color:#000!important}.site-header .brand-dot{background:#000!important}.tabs,#breadcrumb,.crumbs,button{display:none!important}.register-safety,.card,.studied,.tile,.count,.how,.mrow,.prow,.trow,.state-box,.left-out,figure,.med-head,.prot-head{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}}\n"
 
+# 1b. PRT3b (6 Dec) added one more CSS block, just before it: on the plain sheet a heading and its words stay with
+# the first row under them. It is taken out and put back with the first block, so the proof still reaches the old pins.
+CSS_B = "/* Ticket PRT3b. Each section's heading and its words stay with the first row under them. Print only. */\n@media print{.register h3,.register p:not(.register-foot){break-after:avoid;page-break-after:avoid}}\n"
+
 # 2. The print handler before PRT3 ...
 OLD_SCRIPT = '  function printThisPage() {\n    if (!shown) return;\n    drawRegister(shown);\n    register.hidden = false;\n    document.body.classList.add("registering");\n    window.scrollTo(0, 0);\n    window.print();\n  }\n  document.querySelectorAll("#print-page, #print-page-top").forEach(button => button.addEventListener("click", printThisPage));\n\n  /* Back to results: the page comes back just as it was. Nothing was changed in it. */\n  byId("register-back").addEventListener("click", () => {\n'
 # ... and after.
@@ -34,8 +38,8 @@ NEW_SCRIPT = '  /* Ticket PRT3. Every way of printing gives the plain sheet: the
 
 def without_clean_print(page):
     """The page with PRT3's pieces taken out: as it was drawn before PRT3."""
-    assert page.count(CSS) == 1 and page.count(NEW_SCRIPT) == 1
-    return page.replace(CSS, "", 1).replace(NEW_SCRIPT, OLD_SCRIPT, 1)
+    assert page.count(CSS) == 1 and page.count(NEW_SCRIPT) == 1 and page.count(CSS_B) == 1
+    return page.replace(CSS_B + CSS, "", 1).replace(NEW_SCRIPT, OLD_SCRIPT, 1)
 
 
 def with_clean_print(page):
@@ -43,7 +47,7 @@ def with_clean_print(page):
     assert page.count(CSS) == 0 and page.count(OLD_SCRIPT) == 1
     anchor = page.index("/* Ticket SNAP2. On paper a long link or word wraps")
     anchor = page.index("\n", page.index("@media print{", anchor)) + 1
-    return (page[:anchor] + CSS + page[anchor:]).replace(OLD_SCRIPT, NEW_SCRIPT, 1)
+    return (page[:anchor] + CSS_B + CSS + page[anchor:]).replace(OLD_SCRIPT, NEW_SCRIPT, 1)
 
 
 def test_taking_out_clean_print_gives_back_the_old_hash_of_every_page(site_off, no_hidden_trials):
@@ -57,7 +61,7 @@ def test_taking_out_clean_print_gives_back_the_old_hash_of_every_page(site_off, 
 
 def test_the_pieces_are_in_the_live_page_file_once_each_and_the_old_handler_is_gone():
     file = PAGE_FILE.read_text(encoding="utf-8")
-    assert file.count(CSS) == 1 and file.count(NEW_SCRIPT) == 1
+    assert file.count(CSS) == 1 and file.count(NEW_SCRIPT) == 1 and file.count(CSS_B) == 1
     assert file.count(OLD_SCRIPT) == 0
     # Putting them back the other way round gives the page file as it was, and back again gives today's.
     assert with_clean_print(without_clean_print(file)) == file
