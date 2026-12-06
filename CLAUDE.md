@@ -33,7 +33,9 @@ Where things really live today (the six steps above are the idea; this is the co
 - engine.py holds most of Kashish's medicine rules (sorting into the tabs, the
   hand lists, withdrawals, warnings). filter.py is only the small first sort.
 - Other modules in moonlight/: abbreviations.py (search abbreviations),
-  approval_years.py (first-approved year), cache.py (saved answers: memory,
+  approval_years.py (first-approved year), data_json.py (ticket DATA1: /disease/<slug>.json,
+  /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
+  DATA_JSON_ENABLED is set), cache.py (saved answers: memory,
   disk, Firestore), correction_ids.py (ids for the hand lists), ctgov.py (reads
   one saved trial), disease_index.py (/diseases), disease_page.py
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
