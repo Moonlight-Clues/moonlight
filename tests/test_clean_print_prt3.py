@@ -83,6 +83,30 @@ function readPaper([cardSelector, notOnPaper]) {
   const name = el => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
     (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "");
   const css = (el, p) => getComputedStyle(el)[p];
+  function _clear(colour) { return colour === "transparent" || /rgba\(.*,\s*0\)$/.test(colour); }
+  function readHeads(cardSelector, shows) {
+  const all = [...document.body.querySelectorAll("h2, h3, " + cardSelector)].filter(shows);
+  const heads = [];
+  all.forEach((el, i) => {
+    if (!el.matches("h2, h3") || el.closest(cardSelector) || el.getBoundingClientRect().height < 4) return;  // not a title inside a card; sr-only headings are 1 px
+    const first = all.slice(i + 1).find(other => !other.matches("h2, h3") && !el.contains(other));  // a sub-heading is read through
+    if (!first) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const words = [];
+    let on = false;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (!on && el.contains(node)) on = true;
+      if (on && first.contains(node) && !shows(parent)) continue;
+      if (on && parent && shows(parent) && node.textContent.trim()) words.push(node.textContent.trim());
+      if (on && first.contains(node)) {  // the card's first line only
+        break;
+      }
+    }
+    heads.push({ heading: el.innerText.trim(), card: first.innerText.trim().split("\n")[0], text: words.join(" ") });
+  });
+  return heads;
+}
   const shown = [...document.body.querySelectorAll("*")].filter(el => !(el instanceof SVGElement) && shows(el));
   return {
     sheet: document.body.classList.contains("registering"),
@@ -97,6 +121,25 @@ function readPaper([cardSelector, notOnPaper]) {
       .map(el => el.innerText.replace(/\s+/g, " ").trim()),
     cards: [...document.querySelectorAll(cardSelector)].filter(shows)
       .map(el => ({ name: name(el), text: el.innerText, avoid: css(el, "breakInside") })),
+    // PRT3b. Small links drawn as buttons (a bordered or filled link or summary that is not itself a card).
+    buttonLinks: [...document.querySelectorAll("a, summary, [role=button]")].filter(shows)
+      .filter(el => !el.matches(cardSelector) && !el.closest(cardSelector))
+      .filter(el => ["Top", "Right", "Bottom", "Left"].some(side => css(el, "border" + side + "Style") !== "none" && parseFloat(css(el, "border" + side + "Width")) > 0)
+                    || !_clear(css(el, "backgroundColor")))
+      .map(name),
+    // PRT3b. A "Show more" / "Show all" link, and "Showing k of n." words, still on the paper.
+    moreLinks: [...document.body.querySelectorAll("a, summary, button, span, p")].filter(shows)
+      .filter(el => /^\s*Show (more|all)\b/i.test(el.innerText || "")).map(name),
+    showing: [...document.body.querySelectorAll(".order-note, .showing")].filter(shows)
+      .filter(el => /Showing [\d,]+ of [\d,]+/.test(el.innerText)).map(name),
+    // PRT3b. Folded boxes (closed on the screen): is what they hold on the paper?
+    folded: [...document.querySelectorAll("details:not([open])")].filter(el => el.getClientRects().length > 0)
+      .map(el => [name(el), [...el.children].filter(child => child.tagName !== "SUMMARY").every(shows)]),
+    // PRT3b. Each heading that sits over a card: the words from the heading down to the card's first line.
+    heads: readHeads(cardSelector, shows),
+    // PRT3b. On the plain sheet each heading and each line of words keeps with what follows it.
+    keepsWithNext: [...document.querySelectorAll(".register h2, .register h3, .register p:not(.register-foot)")].filter(shows)
+      .filter(el => css(el, "breakAfter") !== "avoid").map(name),
   };
 }
 
@@ -200,10 +243,33 @@ def _whole_on(text, page):
     return _squeeze(lines[0])[:30] in page and all(word in page for word in words if len(word) <= 30)
 
 
-def _pdf_pages(pdf):
+def _in_order_on(text, page):
+    """True if every word of the text (a word over 30 letters is left out: a long link may wrap anywhere) is on this
+    page of the PDF, one after the other. Stricter than _whole_on: a card cut in two, whose halves' words are found
+    one by one elsewhere on a page, is not found whole."""
+    at = 0
+    for word in text.split():
+        word = _squeeze(word)
+        if not word or len(word) > 30:
+            continue
+        found = page.find(word, at)
+        if found < 0:
+            return False
+        at = found + len(word)
+    return True
+
+
+def _held_on_one_page(text, result):
+    """The text sits on one page, read in the reading order or in the order the page painted it."""
+    layouts = [_squeeze(page) for page in result["pages"]]
+    paints = [_squeeze(page) for page in result["raw_pages"]]
+    return any(_in_order_on(text, page) for page in layouts + paints)
+
+
+def _pdf_pages(pdf, mode=None):
     info = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True, check=True).stdout
     count = int(re.search(r"^Pages:\s+(\d+)", info, re.M).group(1))
-    return [subprocess.run(["pdftotext", "-f", str(n), "-l", str(n), pdf, "-"],
+    return [subprocess.run(["pdftotext", *([mode] if mode else []), "-f", str(n), "-l", str(n), pdf, "-"],
                            capture_output=True, text=True, check=True).stdout for n in range(1, count + 1)]
 
 
@@ -255,6 +321,7 @@ def seen(built, tmp_path_factory):
     for kind in out.values():
         for result in kind.values():
             result["pages"] = _pdf_pages(result["pdf"])
+            result["raw_pages"] = _pdf_pages(result["pdf"], "-raw")
     return out
 
 
@@ -344,3 +411,104 @@ def test_after_printing_the_screen_is_as_it_was(seen, kind, route):
     for after in (result["afterRead"], result["afterPdf"]):
         assert after["screen"] == before["screen"]
         assert base64.b64decode(after["shot"]) == base64.b64decode(before["shot"])
+
+
+# ---- Ticket PRT3b: print leftovers --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_no_card_is_cut_even_when_its_words_are_found_one_by_one_elsewhere(seen, kind, route):
+    # PRT3's check above finds a card's words anywhere on a page, so a card cut in two could pass when its common
+    # words ("Up", "Approved for") were on the page. Here the card's words must follow each other on one page.
+    result = seen[kind][route]
+    cut = [card["text"][:60] for card in result["paper"]["cards"]
+           if card["text"].strip() and not _held_on_one_page(card["text"], result)]
+    assert not cut, cut[:5]
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_a_section_heading_and_its_words_stay_with_the_first_row_under_them(seen, kind, route):
+    result = seen[kind][route]
+    heads = result["paper"]["heads"]
+    assert heads, "each page kind has a heading over a card"
+    apart = [(head["heading"], head["card"]) for head in heads if not _held_on_one_page(head["text"], result)]
+    assert not apart, apart
+
+
+def test_the_headings_checked_include_the_ones_that_were_stranded(seen):
+    names = {kind: {head["heading"].upper() for head in seen[kind]["ctrl-p"]["paper"]["heads"]} for kind in KINDS}
+    assert {"APPROVED", "IN TRIALS", "NEW CLUES"} <= names["disease"], names["disease"]
+    assert "PROTEINS IT ACTS ON" in names["medicine"], names["medicine"]
+    assert "MEDICINES THAT ACT ON IT" in names["protein"], names["protein"]
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_no_small_link_is_drawn_as_a_button_on_paper(seen, kind, route):
+    # Up and Down are labels, not links; a "Show more", a "Back to top" or any other link or summary drawn as a
+    # button (a border or a fill) is not on the paper.
+    paper = seen[kind][route]["paper"]
+    assert paper["buttonLinks"] == [], paper["buttonLinks"]
+    assert paper["moreLinks"] == [], paper["moreLinks"]
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_every_folded_box_prints_in_full_and_no_showing_line_is_left(seen, kind, route):
+    paper = seen[kind][route]["paper"]
+    closed = [name for name, held in paper["folded"] if not held]
+    assert not closed, closed
+    assert paper["showing"] == [], paper["showing"]
+
+
+def test_on_the_plain_sheet_every_heading_and_line_of_words_keeps_with_what_follows(seen):
+    # The sheet's headings, and the words under them, stay with the first row of the table under them (asthma's
+    # IN TRIALS heading was left alone at the foot of a page). Read as styles, so it holds whatever the data.
+    for route in ROUTES:
+        assert seen["disease"][route]["paper"]["keepsWithNext"] == [], route
+
+
+def _long_medicine_page():
+    """A medicine page for a medicine approved for 69 diseases (dexamethasone's count), as the server draws it."""
+    import test_medicine_pages_med3 as med3
+    approved = [med3._entry(f"MONDO_{n}", f"d{n:03d}", f"disease {n:03d}") for n in range(69)]
+    return med3.medicine_page.render(med3._row(approved=approved), med3.RECORD)
+
+
+def test_a_medicine_approved_for_69_diseases_prints_all_69_cards_with_no_show_all_and_no_showing_line(tmp_path):
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    if not (shutil.which("pdftotext") and shutil.which("pdfinfo")):
+        pytest.skip("needs pdftotext and pdfinfo to read the printed pages")
+    page = tmp_path / "long.html"
+    page.write_text(_long_medicine_page(), encoding="utf-8")
+    pdf = tmp_path / "long.pdf"
+    script = r"""
+    const { chromium } = require("playwright"); const fs = require("fs");
+    (async () => {
+      const browser = await chromium.launch(); const tab = await browser.newPage();
+      await tab.setContent(fs.readFileSync(process.argv[1], "utf-8"), { waitUntil: "domcontentloaded" });
+      const screenCards = await tab.evaluate(() => [...document.querySelectorAll("#panel-approved article.card")].filter(el => el.getClientRects().length && el.checkVisibility()).length);
+      const screenNote = await tab.evaluate(() => document.getElementById("approved-order").innerText);
+      await tab.emulateMedia({ media: "print" });
+      const paper = await tab.evaluate(() => ({
+        cards: [...document.querySelectorAll("#panel-approved article.card")].filter(el => el.getClientRects().length > 0 && el.checkVisibility()).length,
+        note: document.getElementById("approved-order").innerText,
+        more: [...document.querySelectorAll("summary")].filter(el => el.getClientRects().length).length }));
+      await tab.pdf({ path: process.argv[2], format: "A4", printBackground: true, margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } });
+      await tab.emulateMedia({ media: null });
+      const screenAfter = await tab.evaluate(() => document.getElementById("approved-order").innerText);
+      console.log(JSON.stringify({ screenCards, screenNote, paper, screenAfter }));
+      await browser.close();
+    })();"""
+    run = subprocess.run([node, "-e", script, str(page), str(pdf)], capture_output=True, text=True, timeout=300, cwd=str(pp2.ROOT))
+    assert run.returncode == 0, run.stderr[-2000:]
+    seen_here = json.loads(run.stdout)
+    # On the screen: 20 cards, and the line that says so (unchanged).
+    assert seen_here["screenCards"] == 20 and "Showing 20 of 69." in seen_here["screenNote"]
+    assert seen_here["screenAfter"] == seen_here["screenNote"]
+    # On paper: all 69, no "Show all", and the order words without the "Showing" part.
+    assert seen_here["paper"]["cards"] == 69 and seen_here["paper"]["more"] == 0
+    assert "Showing" not in seen_here["paper"]["note"] and seen_here["paper"]["note"].strip() == "A to Z."
+    printed = "\n".join(_pdf_pages(str(pdf)))
+    names = re.findall(r"[Dd]isease \d{3}", printed)
+    assert sorted(set(n.lower() for n in names)) == [f"disease {n:03d}" for n in range(69)]
+    assert "Show all" not in printed and "Showing" not in printed
