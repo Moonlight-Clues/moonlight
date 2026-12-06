@@ -234,7 +234,7 @@ async function scene(browser, path, versionReply) {
       paperHref: paper ? paper.getAttribute("href") : null,
       paperTarget: paper ? paper.getAttribute("target") : null,
       paperRel: paper ? paper.getAttribute("rel") : null,
-      paperAfterCorrections: paper ? links.findIndex(a => a.textContent === "Corrections") + 1 === links.indexOf(paper) : false,
+      paperAfterCorrections: paper ? links.findIndex(a => a.textContent === "Privacy") + 1 === links.indexOf(paper) : false,
       resultsShown: shown(document.getElementById("results")),
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
       footerRight: Math.max(...[...document.querySelectorAll(".site-footer *")].map(e => e.getBoundingClientRect().right)),
@@ -306,7 +306,7 @@ def test_the_home_page_shows_nothing_new(seen):
 def test_the_paper_link_comes_from_api_version_and_follows_corrections(seen):
     one = seen["disease"]
     assert one["paperHref"] == PAPER_URL
-    assert one["linkWords"][-2:] == ["Corrections", "Paper"]
+    assert one["linkWords"][-2:] == ["Privacy", "Paper"]  # AG7b: Privacy is the last footer link
     assert one["paperAfterCorrections"] is True
     assert one["paperTarget"] == "_blank"
     assert one["paperRel"] == "noopener noreferrer"
@@ -317,7 +317,7 @@ def test_no_paper_link_when_version_has_no_address(seen):
     for name in ("diseaseNoKey", "diseaseFail"):
         assert seen[name]["paperHref"] is None
         assert "Paper" not in seen[name]["linkWords"]
-        assert seen[name]["noteText"].rstrip().endswith("Corrections")
+        assert seen[name]["noteText"].rstrip().endswith("Privacy")
 
 
 @pytest.mark.parametrize("name", ["disease", "diseaseNoRelease", "home"])

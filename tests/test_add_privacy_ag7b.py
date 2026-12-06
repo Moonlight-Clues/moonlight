@@ -302,7 +302,8 @@ def test_a_ci_step_runs_mcp_publisher_validate_and_nothing_publishes():
 
 
 def test_the_runbook_has_the_dns_proof_and_the_exact_publish_command():
-    text = (ROOT / "docs" / "ROLLBACK.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "REGISTRY_PUBLISH.md").read_text(encoding="utf-8")
+    assert "docs/REGISTRY_PUBLISH.md" in (ROOT / "docs" / "ROLLBACK.md").read_text(encoding="utf-8")
     assert "mcp-publisher login dns --domain moonlightclues.com --private-key" in text
     assert "mcp-publisher validate" in text
     assert "mcp-publisher publish" in text

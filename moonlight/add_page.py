@@ -18,7 +18,7 @@ by handing the site's own moonlightVisit everything but the name. web/index.html
 server.json (repo root) is the MCP registry file: one remote, streamable-http, under the DNS namespace
 com.moonlightclues/moonlight. Publishing it to the registry is done by Shreshth or Kashish after Kashish signs the
 words below, never by a bot. Nothing in this repository publishes it. A bot does not change DNS. The runbook
-(docs/ROLLBACK.md, section 5) names the TXT record a person adds and the exact publish command.
+(docs/REGISTRY_PUBLISH.md) names the TXT record a person adds and the exact publish command.
 
 Every sentence marked UNSIGNED is new. Kashish signs them before the switch goes on.
 """
@@ -26,6 +26,7 @@ Every sentence marked UNSIGNED is new. Kashish signs them before the switch goes
 import json
 import os
 import pathlib
+import re
 
 from moonlight import disease_page, guide_page, site_chrome
 from moonlight.disease_page import BRAND, SITE, TRIANGLE_SVG, esc
@@ -265,8 +266,8 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
     head = disease_page._head(f"{TITLE} | {BRAND}", DESCRIPTION, f"{SITE}{PATH}", robots, extra_css=EXTRA_CSS)
     footer = disease_page._footer(fingerprint, paper_url, release)
     tail = disease_page._umami_only()
-    mark = '<script defer crossorigin="anonymous" src="https://cloud.umami.is/script.js"'
-    if tail.count(mark) != 1:
+    found = re.findall(r"<script defer[^>]*data-before-send=[^>]*></script>", tail)  # the site's one counter tag
+    if len(found) != 1:
         raise RuntimeError("the page's Umami tag is not where the Add page expects it")
-    tail = tail.replace(mark, SCRIPT + mark, 1)
+    tail = tail.replace(found[0], SCRIPT + found[0], 1)
     return disease_page._shell(head, main, footer, ' data-page="add"', tail)

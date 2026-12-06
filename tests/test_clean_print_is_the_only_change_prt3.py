@@ -12,6 +12,9 @@ the old one), and the page must then hash to what it hashed to before PRT3: test
 else about the pages changed. Saved files only, no network (the same site as MED3's byte-for-byte test).
 """
 
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import ag7b_privacy  # noqa: E402  (ticket AG7b)
 import json
 import pathlib
 
@@ -60,7 +63,7 @@ def test_taking_out_clean_print_gives_back_the_old_hash_of_every_page(site_off, 
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert helper.sha(without_clean_print(page.text)) == wanted, address
+        assert helper.sha(without_clean_print(ag7b_privacy.without_privacy(page.text))) == wanted, address
 
 
 def test_the_pieces_are_in_the_live_page_file_once_each_and_the_old_handler_is_gone():

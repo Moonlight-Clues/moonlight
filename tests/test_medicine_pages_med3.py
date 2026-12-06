@@ -13,6 +13,9 @@ card, both ways. Both sides are read from the HTML the server sends, never
 from the build's own rows.
 """
 
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import ag7b_privacy  # noqa: E402  (ticket AG7b)
 import datetime
 import html as html_lib
 import json
@@ -290,7 +293,7 @@ def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site
     for address, wanted in before.items():
         r = site_off.get(address)
         assert r.status_code == 200
-        assert helper.sha(r.text) == wanted, address
+        assert helper.sha(ag7b_privacy.without_privacy(r.text)) == wanted, address  # AG7b: apart from the footer's Privacy link
         assert "/medicine/" not in r.text
 
 
@@ -348,6 +351,7 @@ def test_on_the_sitemap_names_exactly_the_pages_the_index_lists(site, built, tmp
 def test_on_a_disease_page_differs_from_before_only_by_its_links(site, built):
     before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
     page = site.get("/disease/pulmonary-arterial-hypertension").text
+    page = ag7b_privacy.without_privacy(page)  # AG7b: the footer's Privacy link is the same on every page
     assert helper.sha(page) != before["/disease/pulmonary-arterial-hypertension"]
     assert '<h3 data-slot="medicine-name"><a href="/medicine/sildenafil">Sildenafil</a></h3>' in page
     # Taking the links (and the two parts that go with them) out again gives the page as it was.

@@ -169,12 +169,15 @@ def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
     # (tests/test_clean_print_is_the_only_change_prt3.py proves they are the only change).
     import test_clean_print_is_the_only_change_prt3 as prt3
     before = prt3.with_clean_print(before)
+    import ag7b_privacy  # AG7b: the footer's one new link
+    before = ag7b_privacy.with_privacy(before)
     # "</style>\n</head>" is where the block was added
     assert _strip_new_parts(PAGE) == before
 
 
 def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_script(site):
-    now = site["html"]["/corrections"]
+    import ag7b_privacy  # AG7b: the footer's one new link, taken out first
+    now = ag7b_privacy.without_privacy(site["html"]["/corrections"])
     # CL6: the night rules are index.html's own block (with its markers); _strip_new_parts removes it.
     now = re.sub(r'<script>\n\(function\(\)\{var d=document.*?</script>\n', "", now, flags=re.S)
     # CX1: the meta description is new (cleared under the sprint rule); set aside like the tags.

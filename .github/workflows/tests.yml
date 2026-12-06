@@ -76,7 +76,7 @@ jobs:
 
   # Ticket AG7b (D13). server.json is the MCP registry file. This job only CHECKS it: it runs
   # mcp-publisher validate and fails on any error. It never logs in and never publishes: publishing
-  # is done by a person after Kashish signs (docs/ROLLBACK.md, section 5).
+  # is done by a person after Kashish signs (docs/REGISTRY_PUBLISH.md).
   registry-check:
     name: registry check (mcp-publisher validate)
     runs-on: ubuntu-latest
