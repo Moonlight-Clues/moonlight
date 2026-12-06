@@ -41,6 +41,8 @@ from fastapi.testclient import TestClient
 
 from moonlight import api, fetch, translate
 
+import old1_pages  # ticket OLD1
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "ms_lookalike"
 OLDER_SEARCHES = ROOT / "fixtures" / "probe_p2" / "search"
@@ -131,7 +133,8 @@ def client():
 
 
 def search_json(client, words, gemini="[]"):
-    with patch("moonlight.translate._gemini_request", side_effect=gemini_says(gemini)):
+    with patch("moonlight.translate._gemini_request", side_effect=gemini_says(gemini)), \
+            old1_pages.old_box():  # ticket OLD1: the old box reads a saved pages file
         response = client.get("/api/search", params={"q": words})
     assert response.status_code == 200
     return response.json()
@@ -188,12 +191,14 @@ def test_api_look_alike_searches_put_the_disease_first_with_no_swap(client, word
     assert data["matches"][0]["name"] != LOOK_ALIKES[words]
 
 
-def test_api_asthma_matches_are_the_same_as_on_16_november(client):
+def test_api_asthma_first_match_is_the_same_as_on_16_november(client):
+    # Ticket OLD1 (MAIN 9, 6 Dec): the old box answers from Moonlight's own files, so only the disease
+    # that opens first is compared with the saved Open Targets answer, not the whole list.
     data = search_json(client, "asthma")
     before = load(OLDER_SEARCHES / "asthma.response.json")["data"]["search"]["hits"]
-    assert data["matches"] == [
-        {"id": hit["id"], "name": hit["name"]} for hit in before
-        if hit["category"] != ["measurement"]]
+    first = [hit for hit in before if hit["category"] != ["measurement"]][0]
+    assert data["matches"][0] == {"id": first["id"], "name": first["name"]}
+    assert not [m for m in data["matches"] if "measurement" in m["name"]]
 
 
 # ---- decision C: old ids and the not-found message are not touched ----
@@ -299,7 +304,6 @@ async function open(page, step) {
 SCENARIOS = {
     "ms": [{"words": "multiple sclerosis", "expectId": MS}],
     "ms_capitals": [{"words": "  MULTIPLE Sclerosis ", "expectId": MS}],
-    "ms_did_you_mean": [{"words": MISSPELT, "chip": True, "expectId": MS}],
     "ms_link": [{"link": MS, "expectId": MS}],
     "asd": [{"words": "autism spectrum disorder", "expectId": ASD}],
     "schizophrenia": [{"words": "schizophrenia", "expectId": SCHIZOPHRENIA}],
@@ -362,7 +366,9 @@ def the_page(seen, name, place=0):
 
 # EXAMPLE: "multiple sclerosis" leads to the disease page, named as typed.
 
-@pytest.mark.parametrize("name", ["ms", "ms_capitals", "ms_did_you_mean"])
+# Ticket OLD1: "ms_did_you_mean" (the misspelling, then Gemini's "did you mean" chip) is removed: the old
+# box asks Gemini nothing, so it offers no chip.
+@pytest.mark.parametrize("name", ["ms", "ms_capitals"])
 def test_browser_multiple_sclerosis_heading_is_the_typed_name(seen, name):
     page = the_page(seen, name)
     assert page["picked"].rstrip("?") == "Multiple sclerosis"

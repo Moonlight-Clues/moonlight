@@ -320,6 +320,14 @@ class Names:
             groups = [(kind, tuple(self._order(inside[kind.key]))) for kind in KINDS if inside.get(kind.key)]
         return Found(tuple(exact), tuple(groups), by_part)
 
+    def shown_other_name(self, text: str, entry: Entry) -> Optional[str]:
+        """Ticket OLD1. The page's own shown other name ("Also called", a form's name) that is exactly
+        what was typed, or None. Only reads: /search's answer is not changed by it."""
+        for at, also, _step in self._whole.get(fold(text), []):
+            if also and self.entries[at] is entry:
+                return also
+        return None
+
     def whole_matches(self, name: str) -> List[Entry]:
         """Every page whose whole name, other name or short form is this. For "Did you mean"."""
         return [hit.entry for hit in self.search(name).exact]
