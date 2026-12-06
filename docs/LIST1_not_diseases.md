@@ -5,10 +5,10 @@
 
 Shreshth chose option A: these pages keep their address, but are **unlisted** (noindex, out of every sitemap
 and the Diseases A to Z). In search their row says **Process**, **Trait** or **Label** instead of "Disease",
-and a real disease found by the same words ranks above them. The list is `moonlight/not_diseases.json`,
+and, like a measurement, they are never first and never opened on their own (MAIN 9). The list is `moonlight/not_diseases.json`,
 written by hand; each row was judged one by one (MAIN 9), never by a word in the name.
 
-**The three new tags ("Process", "Trait", "Label") are new words on the site: UNSIGNED until Kashish signs them.**
+**New words, all UNSIGNED until Kashish signs them: the three search tags ("Process", "Trait", "Label") and the unlisted line (section 9).**
 
 ## 1. Counts
 
@@ -205,23 +205,26 @@ Not checked, on purpose: HP ids (the clinical signs ontology: 380 listed on live
 `HP_0000708`) and MONDO groups below Open Targets' top areas ("heart disorder", "eye disorder"). Both are
 outside the ticket's three kinds; say if you want them read the same way.
 
-## 9. Questions for Shreshth (nothing here is decided by this PR)
+## 9. MAIN 9's rulings (6 Dec), applied in this PR
 
-1. **Sections 4 and 5:** unlist any of them? Each would be one row added to `moonlight/not_diseases.json`
-   (and an entry with a main Approved card would still need the code's guard changed).
-2. **Search, how strong is "ranks above"?** I put every real disease above these entries in the same list,
-   even above an entry whose own name is exactly what was typed. On `/search` that is inside "Exact match"
-   and inside each group (an exact match still sits in "Exact match" above the groups). On the home search
-   (`/api/search`, one list) they go below every real disease found. Say if you want "same step only"
-   (an exact match of a process above a real disease that only holds the words).
-3. **Landing straight on one:** `/search` still goes straight to a page when it is the only whole match
-   (rule 4), so typing "memory" alone opens `/disease/memory` if nothing else has that whole name. A
-   measurement never lands that way. Should these not land either?
-4. **The unlisted line:** an unlisted page shows the existing line W202, "Moonlight has little of its own to
-   say about {name}, so this page is not listed on search engines." For these pages the real reason is that
-   they are not diseases. New words would need Kashish's signature; not changed here.
-5. **Live today:** this branch is on OT2's 26.12 move, and the image builds 26.12 pages. Before OT2 goes live
-   the site stays on 26.09, where 40 of the 41 are listed today; LIST1 takes them off when it ships with OT2.
+1. **Sections 4 and 5:** none of them is unlisted. Any entry with a main Approved card, and anything
+   borderline, stays listed and goes to Shreshth (the PR body has both tables). That includes Menopause,
+   Hypersensitivity and Memory impairment.
+2. **Search order: exactly as a measurement.** These entries are never first, even when the typed words are
+   the entry's whole name, unless an everyday-words row chooses them (SR1 step 4, one rule for all
+   non-disease entries). They stay in the results. On `/search`, if the entry is the *only* whole match it
+   still heads the "Exact match" box, exactly as a lone measurement does today; with any real whole match,
+   the real one goes first. On the home search (one list) the first real disease moves above it.
+3. **Never opened on their own,** the same as measurements: "memory" shows the results list with Memory in it.
+4. **The unlisted line,** for these entries only: "{Name} is a {kind} in the research data, not a disease, so
+   Moonlight does not list it with the diseases." ({kind}: process, trait or label, lower case.) Every other
+   unlisted page keeps W202 unchanged.
+
+**Words for Kashish's sheet (all UNSIGNED):** the search tags "Process", "Trait", "Label", and the line above
+(`disease_page.W_LIST1`).
+
+Not changed, noticed: the small kind line above an unlisted page's name still says "Disease" (W106), on these
+pages too. Changing it would be new words; say if you want it.
 
 ## 10. Proof: only listing and search order change
 
