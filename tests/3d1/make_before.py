@@ -1,4 +1,4 @@
-"""Ticket 3D1. Run once on main, before 3D1, to pin today's protein pages:
+"""Ticket 3D1. Run on main (without 3D1) to pin main's protein pages:
 
     python tests/3d1/make_before.py
 
@@ -6,6 +6,10 @@ It draws four protein pages of the small test site (tests/med3/helper.py) exactl
 tests/test_shape3d_3d1.py draws them, and writes their SHA-256 to protein_pages_before.json:
 NR3C1 with its real AlphaFold drawing (moonlight/protein_shapes/P04150.csv.gz), and BMPR2, TP53 and INS,
 which have no drawing. Saved files only, no network.
+
+Pins: first made on main 36ab811 (6 Dec). Re-made on main 7dc7475 (6 Dec) after main's own PRT3b/PRT3c
+print changes altered all four protein pages; the 3D1 branch with its three pieces taken out hashes to
+exactly main's NR3C1 page (6b9081c1...), so the difference was main's, not 3D1's.
 """
 
 import json
