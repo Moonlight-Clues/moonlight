@@ -238,7 +238,7 @@ def test_the_footer_note_is_unchanged_and_does_not_wrap_at_390(seen):
     # HP-1 (MAIN 8): the data words end in a "Sources" link to the guide.
     assert ok["noteText"] == ("Moonlight · Research exploration only · Not clinical findings"
                               " · Data from Open Targets, ClinicalTrials.gov and other public sources: Sources"
-                              " · Corrections")  # ticket 2.66
+                              " · Corrections · Privacy")  # ticket 2.66; AG7b
     assert ok["noteBox"]["h"] == seen["failed"]["noteBox"]["h"]  # the new line does not change it
     assert ok["lineBox"]["top"] >= ok["noteBox"]["bottom"]
     assert ok["lineBox"]["h"] < 20  # one line
