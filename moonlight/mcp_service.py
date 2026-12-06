@@ -92,7 +92,7 @@ PAGE_TOOLS = {
     "moonlight_get_protein": "one protein page, as data.",
     "moonlight_list_corrections": "every change made to the data by hand.",
 }
-PAGE_MORE = "How to point an assistant here:"
+PAGE_MORE = "How to point an assistant here, with a link to the setup page:"
 # ---- end of the page's words ----
 
 FORWARDING_HEADER = b"x-forwarded-for"

@@ -8,7 +8,8 @@ EXAMPLE (from the ticket, and MAIN 9's amendment):
   built from the same commit (the main site's image), no Firestore access.
 - 60 calls a minute per client; the 61st gets 429.
 - Its own /version with the fingerprint.
-- The main site's image and service settings are unchanged.
+- The main service settings are unchanged. (The image's fingerprint changes on every merge, by
+  design; the main site's Dockerfile CMD, requirements and service snapshot do not.)
 - The public address is https://mcp.moonlightclues.com/mcp. The server answers on that
   host name and on the run.app name.
 - / on that host is a short plain page: what this is, the five tools, the safety line and a
@@ -425,7 +426,7 @@ def test_runbook_has_the_domain_steps_and_the_exact_dns_record():
     assert re.search(r"\|\s*`mcp\.moonlightclues\.com\.`\s*\|\s*A\s*\|\s*300\s*\|\s*`136\.81\.21\.226`\s*\|", text)
 
 
-# ---------- the main site is unchanged ----------
+# ---------- the main service settings are unchanged ----------
 
 # sha256 of deploy/service.yaml on main at 2a94778 (the snapshot of the live service).
 MAIN_SERVICE_SHA256 = "4106dec7d2c5a260ee515c741a9f91f24ba18e0d4bc7d1679a806c4af7e3d5b5"
@@ -445,7 +446,7 @@ def test_main_service_settings_are_unchanged():
     assert "moonlight-mcp" not in text and "mcp_service" not in text
 
 
-def test_main_image_is_unchanged():
+def test_main_service_settings_unchanged_in_the_dockerfile_and_requirements():
     text = DOCKERFILE.read_text(encoding="utf-8")
     cmds = [line for line in text.splitlines() if line.startswith("CMD ")]
     assert cmds == ['CMD ["sh", "-c", "exec uvicorn moonlight.api:app --no-access-log '
@@ -525,3 +526,14 @@ def test_the_page_promises_no_example_prompts_it_does_not_show():
     assert "example prompts" not in text
     assert "UNSIGNED" in (ROOT / "moonlight" / "mcp_service.py").read_text(encoding="utf-8").split(
         "PAGE_MORE = ", 1)[0].rsplit("# ---- the page's words", 1)[1].splitlines()[0]
+
+
+def test_the_page_points_to_the_setup_page_by_a_link():
+    assert mcp_service.PAGE_MORE == "How to point an assistant here, with a link to the setup page:"
+
+
+def test_the_startup_probe_stays_a_tcp_socket_and_the_runbook_says_why():
+    assert re.search(r"startupProbe:\n(?:\s+\w+: \d+\n)*\s+tcpSocket:\n\s+port: 8080", _yaml())
+    assert "httpGet" not in _yaml()
+    text = RUNBOOK.read_text(encoding="utf-8")
+    assert "not an httpGet probe" in text and "421" in text

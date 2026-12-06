@@ -124,6 +124,12 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Authorization: Bearer $(gcl
 The main site's trigger does not deploy this service. To move it to the commit
 main now has, repeat steps 2 to 4. Each apply makes a new revision.
 
+**Why the startup probe is a TCP check, not an httpGet probe.** `deploy/mcp-service.yaml`
+keeps the same `tcpSocket` startup probe as the main site. An httpGet probe is sent from
+inside Cloud Run, not to `mcp.moonlightclues.com` or a run.app name, and the front door answers
+any other Host with 421, so the probe could fail and the revision would never start. A TCP
+check only opens the port and sends no Host at all.
+
 ## 2. The name mcp.moonlightclues.com (at AG7, with Shreshth's go)
 
 **Why not Cloud Run domain mappings.** The ticket asked for Cloud Run's own domain
