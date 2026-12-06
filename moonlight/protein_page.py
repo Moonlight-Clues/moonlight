@@ -103,6 +103,18 @@ PROTEIN_CSS = """
 #found>.page-actions.top,#found>.page-actions.top .print-line{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:12px 0 4px}
 #found>.page-actions.top .ghost-btn{flex:none}
 #found>.page-actions.top .print-line{margin:0}
+/* BTN1: on a phone (540 px and below) the pair is the medicine page's own phone rule
+   (disease_page.NEW_CSS, UI2/MAIN 8) copied for this page's pair: two small text links
+   on the crumb line's own right side, no box, a 44 px tap area made of padding, not of
+   height. From 541 px the boxed buttons above are as they were. Screen only: printing
+   is out of scope, and the print rule at the foot of this sheet still hides the pair. */
+@media(max-width:540px){
+  #found>.page-actions.top{position:absolute;top:4px;right:0;margin:0;gap:14px;flex-direction:row;flex-wrap:nowrap;z-index:1}
+  #found>.page-actions.top .print-line{display:block}
+  #found>.page-actions.top .ghost-btn{display:block;min-height:0;height:auto;padding:13px 2px;border:0;border-radius:0;background:none;
+    font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;
+    text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+}
 .uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}
 .uniprot .lab{color:var(--muted)}
 .uniprot-credit{font-size:12px;color:var(--muted);margin:4px 0 0}
