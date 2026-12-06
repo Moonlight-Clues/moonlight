@@ -2246,9 +2246,8 @@ def forwarded(request: Request) -> dict:
 # 4. A measurement entry (the copy files it under "measurement") is never
 #    first: the first match that is not one moves to the top.
 # A hand-list abbreviation's entry (ticket 3.47) stays first.
-# Ticket LIST1 (Shreshth, option A, 6 Dec): an unlisted process, trait or broad
-# label (moonlight/not_diseases.json) goes below every real disease, whatever
-# the steps above say; among themselves they keep their order.
+# Ticket LIST1 (MAIN 9, 6 Dec): an unlisted process, trait or broad label
+# (moonlight/not_diseases.json) is treated exactly as a measurement in step 4.
 MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as build_addresses.py)
 
 
@@ -2313,12 +2312,13 @@ def search_order(text: str, found: Sequence[fetch.Match]) -> List[fetch.Match]:
                 break
         if not moved:
             break
-    if ordered and fact(ordered[0]).measurement:
-        other = next((i for i, match in enumerate(ordered) if not fact(match).measurement), None)
+    def not_a_disease(match):  # LIST1: one rule for measurements and processes, traits, labels
+        return fact(match).measurement or fact(match).not_disease
+
+    if ordered and not_a_disease(ordered[0]):
+        other = next((i for i, match in enumerate(ordered) if not not_a_disease(match)), None)
         if other is not None:
             ordered.insert(0, ordered.pop(other))
-    ordered = ([m for m in ordered if not fact(m).not_disease]  # LIST1: real diseases first
-               + [m for m in ordered if fact(m).not_disease])
     return head + ordered
 
 

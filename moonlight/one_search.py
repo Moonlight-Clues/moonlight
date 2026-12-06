@@ -36,7 +36,8 @@ a parent before its subtype; a measurement never first.
 
 Ticket LIST1: an unlisted process, trait or broad label (moonlight/not_diseases.json)
 says its kind on its row ("Process", "Trait", "Label"; UNSIGNED words) in place of
-"Disease", and goes below every real disease in the same list (Exact match, or its group).
+"Disease". MAIN 9 (6 Dec): otherwise it is treated exactly as a measurement is: never
+first (unless an everyday-words row chooses it), and never opened straight away (rule 4).
 
 Proteins: with PROTEIN_PAGES_ENABLED on, every protein page (proteins.sqlite) is an entry named by its
 symbol, so HP-7's protein rows (HER2 -> /protein/erbb2) have a page to open. With it off no protein
@@ -124,6 +125,11 @@ class Entry:
     tag: str = ""  # LIST1: "Process", "Trait" or "Label" for an unlisted entry of not_diseases.json
 
     @property
+    def not_disease(self) -> bool:
+        """A measurement, or (LIST1) an unlisted process, trait or broad label: one rule for both."""
+        return self.measurement or bool(self.tag)
+
+    @property
     def shown_tag(self) -> str:
         return self.tag or KIND[self.kind].tag
 
@@ -160,15 +166,10 @@ class Found:
         """Rule 4: the one page, when one page matches and all that was typed is its whole name."""
         if len(self.exact) != 1 or self.groups or self.by_part:
             return None
-        if self.exact[0].entry.measurement and not self.exact[0].everyday:
-            return None  # a measurement is never where a search lands by itself (SR1: never first),
+        if self.exact[0].entry.not_disease and not self.exact[0].everyday:
+            return None  # a measurement (LIST1: or a process, trait or label) is never where a search lands by itself (SR1: never first),
             # unless a person put it in the everyday-words list for these words (HP-7)
         return self.exact[0].entry
-
-
-def real_first(hits: List[Hit]) -> List[Hit]:
-    """LIST1: every real disease before any process, trait or broad label; otherwise the order is kept."""
-    return [hit for hit in hits if not hit.entry.tag] + [hit for hit in hits if hit.entry.tag]
 
 
 def id_key(text: str) -> str:
@@ -270,9 +271,8 @@ class Names:
 
         for step, at, also in hits:
             place(step, at, also, frozenset())
-        ordered = real_first(ordered)
-        if ordered and ordered[0].entry.measurement:
-            other = next((i for i, hit in enumerate(ordered) if not hit.entry.measurement and not hit.entry.tag), None)
+        if ordered and ordered[0].entry.not_disease:
+            other = next((i for i, hit in enumerate(ordered) if not hit.entry.not_disease), None)
             if other is not None:
                 ordered.insert(0, ordered.pop(other))
         return ordered
@@ -318,10 +318,9 @@ class Names:
                      if hit.entry is self.entries[at]]
             taken = {h.entry for h in first}
             own = [hit for hit in exact if hit.entry not in taken and self._folded[self._at[(hit.entry.kind, hit.entry.id)]] == q]
-            own = real_first(own)  # LIST1
             exact = own + first + [hit for hit in exact if hit.entry not in taken and hit not in own]
-        if exact and not exact[0].everyday and exact[0].entry.measurement:
-            other = next((i for i, hit in enumerate(exact) if not hit.entry.measurement and not hit.entry.tag), None)
+        if exact and not exact[0].everyday and exact[0].entry.not_disease:
+            other = next((i for i, hit in enumerate(exact) if not hit.entry.not_disease), None)
             if other is not None:
                 exact.insert(0, exact.pop(other))
         groups = []

@@ -18,7 +18,7 @@ from unittest.mock import patch
 
 import pytest
 
-from moonlight import api, disease_index, fetch, not_diseases, one_search
+from moonlight import api, disease_index, everyday_words, fetch, not_diseases, one_search
 from moonlight.one_search import Entry, Names
 from moonlight.records import Disease
 
@@ -163,18 +163,41 @@ def _names():
     return Names(entries, other_names={("disease", "MONDO_0002429"): ["complication"]})
 
 
-def test_search_a_real_disease_ranks_above_a_process_for_the_same_words():
+def test_search_point_2_memory_is_never_first_like_a_measurement():
+    """MAIN 9: treated exactly as a measurement: never first, even when the typed words are its whole name."""
     found = _names().search("memory")
-    # "Memory" is the whole name typed, but it is a process: the real diseases go first.
+    # The only whole match: it heads "Exact match", as a lone measurement does (and never opens: point 3).
     assert [hit.entry.id for hit in found.exact] == [MEMORY]
     group = [hit.entry.id for kind, hits in found.groups for hit in hits if kind.key == "disease"]
     assert group == ["EFO_0001072", "HP_0002354", SHORT_TERM]
+    # With a real disease of the same whole name, the real one goes first.
+    names = Names(list(_names().entries) + [Entry("disease", "MONDO_9", "memory-x", "Memory", listed=False)])
+    assert [hit.entry.id for hit in names.search("memory").exact] == ["MONDO_9", MEMORY]
 
 
-def test_search_a_real_disease_ranks_above_a_label_among_whole_matches():
+def test_search_point_2_complication_is_never_first_among_whole_matches():
     found = _names().search("complication")
     assert [hit.entry.id for hit in found.exact] == ["MONDO_0002429", COMPLICATION]
+
+
+def test_search_point_2_an_everyday_words_row_may_choose_one():
+    """As for a measurement (HP-7): a person's own row for these words puts the entry first, and may open it."""
+    row = everyday_words.Row(typed="remembering", kind="disease", page_id=MEMORY, source="test")
+    found = Names(list(_names().entries), everyday=[row]).search("remembering")
+    assert found.exact[0].entry.id == MEMORY and found.exact[0].everyday
+    assert found.only is not None and found.only.id == MEMORY
+
+
+@pytest.mark.parametrize("words", ["memory", "complication"])
+def test_search_point_3_never_opens_on_its_own(words):
+    """MAIN 9: like a measurement, never where a search lands by itself: the results list shows it."""
+    alone = Names([Entry("disease", MEMORY, "memory", "Memory", listed=False, tag="Process"),
+                   Entry("disease", COMPLICATION, "complication", "Complication", listed=False, tag="Label")])
+    found = alone.search(words)
+    assert len(found.exact) == 1 and not found.groups
     assert found.only is None
+    html = one_search.answer_page(alone, words)
+    assert f'href="/disease/{words}"' in html
 
 
 def test_search_rows_say_process_trait_or_label():
@@ -209,7 +232,7 @@ def _match(disease_id, name, also=()):
     return fetch.Match(disease=Disease(id=disease_id, name=name), also_called=tuple(also))
 
 
-def test_home_search_a_real_disease_ranks_above_these_entries(monkeypatch):
+def test_home_search_point_2_memory_is_never_first(monkeypatch):
     found = [_match(MEMORY, "memory"), _match(SHORT_TERM, "short-term memory"),
              _match("EFO_0001072", "memory impairment"), _match("HP_0002354", "memory loss")]
     monkeypatch.setattr(api, "_search_facts", lambda ids: {
@@ -218,7 +241,16 @@ def test_home_search_a_real_disease_ranks_above_these_entries(monkeypatch):
         "EFO_0001072": api.SearchFacts(listed=True),
         "HP_0002354": api.SearchFacts(listed=False)})
     ordered = [m.disease.id for m in api.search_order("memory", found)]
-    assert ordered == ["EFO_0001072", "HP_0002354", MEMORY, SHORT_TERM]
+    # MAIN 9: as a measurement (SR1 step 4): "memory" is exact, but the first real disease moves above it.
+    assert ordered == ["EFO_0001072", MEMORY, SHORT_TERM, "HP_0002354"]
+
+
+def test_home_search_complication_is_never_first(monkeypatch):
+    found = [_match(COMPLICATION, "complication"), _match("MONDO_0002429", "postoperative complication")]
+    monkeypatch.setattr(api, "_search_facts", lambda ids: {
+        COMPLICATION: api.SearchFacts(listed=False, not_disease=True),
+        "MONDO_0002429": api.SearchFacts(listed=True)})
+    assert [m.disease.id for m in api.search_order("complication", found)] == ["MONDO_0002429", COMPLICATION]
 
 
 def test_home_search_facts_mark_an_unlisted_entry_of_the_list(monkeypatch):
