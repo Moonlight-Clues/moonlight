@@ -1,7 +1,7 @@
 """Ticket AG7. Discovery for the agent connection, prepared and switched off.
 
-The page at /agents is absent (404) unless AGENTS_PAGE_ENABLED is on. On, it
-shows the safety line, the address placeholder and four example prompts.
+The page at /add (moved from /agents by AG7b) is absent (404) unless AGENTS_PAGE_ENABLED is on. On, it
+shows the safety line, the address and six example prompts.
 server.json is the MCP registry file (a remote server). Tests validate it
 against the registry schema saved in fixtures (no network: CI blocks the
 outside network). Nothing here publishes the file.
@@ -22,7 +22,7 @@ from moonlight import api, disease_page
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SERVER = ROOT / "server.json"
 SCHEMA = ROOT / "fixtures" / "mcp_registry" / "server.schema.json"
-PAGE = ROOT / "moonlight" / "agents_page.py"
+PAGE = ROOT / "moonlight" / "add_page.py"
 # The schema file fetched 6 Dec 2026 from the registry's current schema URL.
 # Last-Modified on that response: 30 Nov 2026.
 SCHEMA_URL = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
@@ -172,16 +172,20 @@ def _banned(text):
 
 
 # ---------------------------------------------------------------- the switch
+# AG7b (MAIN 9, D10): the page moved from /agents to /add. /agents answers 302 to /add when the switch is on.
+# The page's own tests (six steps, tools and prompts read from mcp_words.json, no outside load) are in
+# tests/test_add_privacy_ag7b.py.
 
-def test_off_agents_is_404_and_home_does_not_link_to_it(monkeypatch):
+def test_off_add_is_404_and_home_does_not_link_to_it(monkeypatch):
     monkeypatch.delenv(ON, raising=False)
     client = _client()
+    assert client.get("/add").status_code == 404
     assert client.get("/agents").status_code == 404
     home = client.get("/")
     assert home.status_code == 200
-    assert 'href="/agents"' not in home.text
+    assert 'href="/add"' not in home.text and 'href="/agents"' not in home.text
     llms = client.get("/llms.txt").text
-    assert "/agents" not in llms
+    assert "/add" not in llms and "/agents" not in llms
     # The address line for llms.txt is a separate branch, not this pull request.
     assert "mcp.moonlightclues.com" not in llms
 
@@ -189,93 +193,72 @@ def test_off_agents_is_404_and_home_does_not_link_to_it(monkeypatch):
 @pytest.mark.parametrize("value", ["0", "false", "no", "off", "yes please"])
 def test_other_values_stay_off(monkeypatch, value):
     monkeypatch.setenv(ON, value)
+    assert _client().get("/add").status_code == 404
     assert _client().get("/agents").status_code == 404
 
 
 @pytest.mark.parametrize("value", ["1", "true", "on", "yes", " ON "])
 def test_on_values_render_the_page(monkeypatch, value):
     monkeypatch.setenv(ON, value)
-    assert _client().get("/agents").status_code == 200
+    assert _client().get("/add").status_code == 200
+    assert _client().get("/agents").status_code == 302
 
 
-def test_on_renders_the_safety_line_the_address_and_four_prompts(monkeypatch):
+def test_on_renders_the_safety_line_and_the_address(monkeypatch):
     monkeypatch.setenv(ON, "1")
-    from moonlight import agents_page
+    from moonlight import add_page
 
-    answer = _client().get("/agents")
+    answer = _client().get("/add")
     assert answer.status_code == 200
     page = answer.text
-    assert _plain(page).count(SAFETY) == 1
+    # The band every page has, and the line in full at the foot of the page (D10).
+    assert _plain(page).count(SAFETY) == 2
     assert answer.headers["Cache-Control"] == disease_page.CACHE_CONTROL
     assert '<header class="site-header">' in page and '<footer class="site-footer">' in page
-    assert '<link rel="canonical" href="https://moonlightclues.com/agents">' in page
+    assert '<link rel="canonical" href="https://moonlightclues.com/add">' in page
     assert page.count("<h1") == 1
-    assert "<title>Moonlight for agents | Moonlight</title>" in page
+    assert "<title>Add Moonlight to your AI assistant | Moonlight</title>" in page
     assert 'name="robots" content="index"' in page
     assert answer.headers.get("x-robots-tag") in (None, "")
     main = page[page.index("<main"):page.index("</main>")]
     words = _plain(main)
-    assert words.count(SAFETY) == 0  # the line is the band every page already has
-    assert agents_page.address() == ADDRESS
+    assert words.count(SAFETY) == 1
+    assert add_page.address() == ADDRESS
     assert ADDRESS in words
-    assert agents_page.ADDRESS_READY in words
-    assert agents_page.ADDRESS_NOTE not in words
+    assert add_page.ADDRESS_NOTE not in words
     assert 'href="' + ADDRESS not in page  # the address is text to copy, not a link
-    prompts = re.findall(r'<ol class="agents-prompts"[^>]*>(.*?)</ol>', main, re.S)
-    assert len(prompts) == 1
-    items = re.findall(r"<li>(.*?)</li>", prompts[0], re.S)
-    assert [_plain(item) for item in items] == list(agents_page.PROMPTS)
-    assert len(agents_page.PROMPTS) == 4
-    heads = re.findall(r"<h3>(.*?)</h3>", main)
-    assert heads == ["Claude", "Claude Code", "Cursor", "ChatGPT"]
-    blocks = re.findall(r'<pre class="agents-setup">(.*?)</pre>', main, re.S)
-    assert len(blocks) == 4
-    assert all(ADDRESS in _plain(block) for block in blocks)
-    cursor = json.loads(html.unescape(_plain(blocks[2])))
-    assert cursor["mcpServers"]["moonlight"]["url"] == ADDRESS
-    assert "claude mcp add --transport http moonlight " + ADDRESS in _plain(blocks[1])
-    names = [name for name, _ in agents_page.TOOLS]
+    prompts = re.findall(r'<ol class="add-prompts"[^>]*>(.*?)</ol>', main, re.S)
+    assert len(prompts) == 1 and len(add_page.PROMPTS) == 6
+    names = [name for name, _ in add_page.TOOLS]
     assert names == ["search", "disease", "medicine", "protein", "corrections"]
-    for name, line in agents_page.TOOLS:
+    for name, line in add_page.TOOLS:
         assert f"{name}. {line}" in words  # one line each: the name, then its sentence
-    assert agents_page.DATA_SOURCE in words
-    for line in (agents_page.TITLE, agents_page.INTRO, agents_page.ADDRESS_HEADING,
-                 agents_page.ADDRESS_READY, agents_page.PROMPTS_HEADING, agents_page.DATA_SOURCE,
-                 *agents_page.PROMPTS, *(line for _, line in agents_page.TOOLS)):
-        assert line in words
-    _banned(words + " " + agents_page.DESCRIPTION)
+    _banned(words + " " + add_page.DESCRIPTION)
     home = _client().get("/").text
-    assert 'href="/agents"' not in home  # the switch does not add a link on other pages
+    assert 'href="/add"' not in home  # the switch does not add a link on other pages
 
 
-def test_a_real_address_drops_the_placeholder_note(monkeypatch):
-    """The placeholder sentence is for the stand-in address. A real address gets the other line."""
-    from moonlight import agents_page
+def test_a_placeholder_address_gets_the_note_and_noindex(monkeypatch):
+    """The placeholder sentence is for the stand-in address. A real address drops it."""
+    from moonlight import add_page
 
-    monkeypatch.setattr(agents_page, "address", lambda: "https://moonlightclues.com/mcp")
-    page = agents_page.render()
-    assert agents_page.ADDRESS_READY in page
-    assert agents_page.ADDRESS_NOTE not in page
+    monkeypatch.setattr(add_page, "address", lambda: PLACEHOLDER)
+    page = add_page.render()
+    assert add_page.ADDRESS_NOTE in page
+    assert 'name="robots" content="noindex"' in page
+    monkeypatch.setattr(add_page, "address", lambda: "https://moonlightclues.com/mcp")
+    page = add_page.render()
+    assert add_page.ADDRESS_NOTE not in page
     assert 'name="robots" content="index"' in page
     assert "https://moonlightclues.com/mcp" in page
     assert SAFETY in page
 
 
-def test_new_words_are_marked_unsigned_and_publishing_is_not_this_code():
+def test_publishing_is_not_this_code():
     source = PAGE.read_text(encoding="utf-8")
-    from moonlight import agents_page
-
-    shown = [agents_page.TITLE, agents_page.DESCRIPTION, agents_page.INTRO, agents_page.ADDRESS_HEADING,
-             agents_page.ADDRESS_NOTE, agents_page.ADDRESS_READY, agents_page.PROMPTS_HEADING,
-             agents_page.SETUP_HEADING, agents_page.TOOLS_HEADING, agents_page.DATA_SOURCE,
-             *agents_page.PROMPTS, *(line for _, line in agents_page.TOOLS),
-             *(text for _, text in agents_page.SETUPS)]
-    for line in shown:
-        hits = [row for row in source.splitlines() if line in row]
-        assert hits and all("UNSIGNED" in row for row in hits), line
     assert "never by a bot" in source
     assert "Shreshth" in source and "Kashish" in source
-    assert "mcp-publisher" not in source
+    assert "mcp-publisher publish" not in source and "mcp-publisher login" not in source
 
 
 def test_the_switch_ships_off_and_no_workflow_publishes():
@@ -284,7 +267,9 @@ def test_the_switch_ships_off_and_no_workflow_publishes():
     for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
         text = path.read_text(encoding="utf-8")
         assert "AGENTS_PAGE_ENABLED" not in text
-        assert "mcp-publisher" not in text
+        # AG7b (D13): CI may run mcp-publisher validate. It never logs in and never publishes.
+        assert "mcp-publisher publish" not in text, path.name
+        assert "mcp-publisher login" not in text, path.name
         assert "registry.modelcontextprotocol.io" not in text, path.name
 
 

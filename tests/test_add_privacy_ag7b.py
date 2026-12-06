@@ -1,0 +1,310 @@
+"""Ticket AG7b (MAIN 9, D9, D10, D11, D13). The Add page at /add, the privacy page at /privacy, the README and the
+registry check. Saved files only; nothing here touches the network.
+
+EXAMPLE (each line below is a test):
+- /privacy is live with no switch. It says what the agent service records (calls counted by tool and country,
+  whether each call worked; no question text, no addresses, no accounts), the website's Umami counting in one
+  line, and hello@moonlightclues.com. It is linked from the site footer on every page and from the Add page.
+- /add is the old /agents page moved. Behind AGENTS_PAGE_ENABLED (off: 404). On, /agents answers 302 to /add.
+- The Add page top to bottom: the heading and one sentence; the address with a copy button and the registry name;
+  six folded setup steps, one open at a time; the five tools and six example prompts read from
+  moonlight/mcp_words.json; what Moonlight does not do; what we count (with the privacy link); the sources with
+  the release and the independence sentence; how to cite; how to report a mistake; the safety line in full.
+- The page loads nothing from outside (the site's one Umami counter excepted), has the night view and shows no
+  other organisation's logo. Umami counts a click on each copy button by its name, never text.
+- Neither new page says "only", "broadest", "free", "official" or "partner".
+- The README's sources list is the site's; it has an MCP section and a privacy line.
+- A CI step runs mcp-publisher validate on server.json. Nothing publishes.
+"""
+
+import html as html_
+import json
+import pathlib
+import re
+
+import pytest
+from fastapi.testclient import TestClient
+
+from moonlight import add_page, api, guide_page, privacy_page, site_chrome
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+ON = "AGENTS_PAGE_ENABLED"
+ADDRESS = "https://mcp.moonlightclues.com/mcp"
+NAME = "com.moonlightclues/moonlight"
+SAFETY = ("For learning and research exploration, not medical advice. "
+          "Never start, stop or change any medicine without a doctor.")
+BANNED = ("only", "broadest", "free", "official", "partner")
+CONTACT = "hello@moonlightclues.com"
+CLIENTS = ["Claude", "Claude Code", "ChatGPT", "VS Code", "Cursor", "Any other assistant"]
+
+
+def _client():
+    return TestClient(api.app, follow_redirects=False)
+
+
+def _plain(text):
+    return re.sub(r"\s+", " ", html_.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
+
+
+def _main(page):
+    return page[page.index("<main"):page.index("</main>")]
+
+
+def _add(monkeypatch):
+    monkeypatch.setenv(ON, "1")
+    answer = _client().get("/add")
+    assert answer.status_code == 200
+    return answer.text
+
+
+def _banned(text):
+    for word in BANNED:
+        assert not re.search(rf"\b{re.escape(word)}\b", text, re.I), word
+
+
+# ------------------------------------------------------------------- D9 /privacy
+
+def test_privacy_is_live_with_no_switch(monkeypatch):
+    monkeypatch.delenv(ON, raising=False)
+    answer = _client().get("/privacy")
+    assert answer.status_code == 200
+    page = answer.text
+    assert page.count("<h1") == 1
+    assert '<link rel="canonical" href="https://moonlightclues.com/privacy">' in page
+    assert 'name="robots" content="index"' in page
+    assert _plain(page).count(SAFETY) == 1
+    assert "<!-- night:start -->" in page
+
+
+def test_privacy_says_what_the_agent_service_records_and_what_it_does_not():
+    words = _plain(_main(privacy_page.render()))
+    for sentence in (privacy_page.AGENT_HEADING, privacy_page.AGENT_RECORDS, privacy_page.AGENT_NOT_STORED):
+        assert sentence in words
+    text = privacy_page.AGENT_RECORDS + " " + privacy_page.AGENT_NOT_STORED
+    for must in ("tool", "country", "succeeded", "No question text", "no addresses", "no accounts"):
+        assert must in text, must
+
+
+def test_privacy_has_the_umami_line_as_it_is_today_and_the_contact():
+    words = _plain(_main(privacy_page.render()))
+    assert privacy_page.UMAMI_LINE in words
+    # DECISIONS 4 Dec: what Umami really receives, and what it never does.
+    for must in ("Umami", "no cookies", "screen size", "language", "country", "never"):
+        assert must in privacy_page.UMAMI_LINE, must
+    assert CONTACT in words
+    assert f'href="mailto:{CONTACT}"' in privacy_page.render()
+    assert privacy_page.UMAMI_LINE.count(".") == 1  # one line, one sentence
+
+
+def test_every_new_privacy_sentence_is_unsigned_and_clean():
+    source = (ROOT / "moonlight" / "privacy_page.py").read_text(encoding="utf-8")
+    shown = [privacy_page.TITLE, privacy_page.DESCRIPTION, privacy_page.AGENT_HEADING, privacy_page.AGENT_RECORDS,
+             privacy_page.AGENT_NOT_STORED, privacy_page.SITE_HEADING, privacy_page.UMAMI_LINE,
+             privacy_page.ADD_PAGE_LINE, privacy_page.CONTACT_HEADING, privacy_page.CONTACT_LINE]
+    for line in shown:
+        hits = [row for row in source.splitlines() if line in row]
+        assert hits and all("UNSIGNED" in row for row in hits), line
+    _banned(_plain(_main(privacy_page.render())) + " " + privacy_page.DESCRIPTION)
+
+
+def test_footer_links_privacy_on_every_kind_of_page():
+    assert '<a href="/privacy">Privacy</a>' in site_chrome.footer()
+    client = _client()
+    for path in ("/", "/corrections", "/privacy"):
+        page = client.get(path).text
+        assert page.count('<a href="/privacy">Privacy</a>') == 1, path
+
+
+def test_the_add_page_links_privacy(monkeypatch):
+    assert 'href="/privacy"' in _main(_add(monkeypatch))
+
+
+def test_privacy_does_not_link_an_add_page_that_is_off(monkeypatch):
+    monkeypatch.delenv(ON, raising=False)
+    assert 'href="/add"' not in _client().get("/privacy").text
+
+
+# --------------------------------------------------------------------- D10 /add
+
+def test_off_add_and_agents_are_404(monkeypatch):
+    monkeypatch.delenv(ON, raising=False)
+    client = _client()
+    assert client.get("/add").status_code == 404
+    assert client.get("/agents").status_code == 404
+    assert 'href="/add"' not in client.get("/").text
+
+
+def test_on_agents_redirects_302_to_add(monkeypatch):
+    monkeypatch.setenv(ON, "1")
+    answer = _client().get("/agents")
+    assert answer.status_code == 302
+    assert answer.headers["location"] == "/add"
+
+
+def test_the_add_page_top_to_bottom(monkeypatch):
+    page = _add(monkeypatch)
+    main = _main(page)
+    words = _plain(main)
+    assert page.count("<h1") == 1
+    assert "<h1>Add Moonlight to your AI assistant.</h1>" in main
+    assert '<link rel="canonical" href="https://moonlightclues.com/add">' in page
+    order = [add_page.INTRO, ADDRESS, NAME, "Set up", "The five tools", "Six things to ask",
+             add_page.NOT_HEADING, add_page.COUNT_HEADING, add_page.SOURCES_HEADING,
+             add_page.INDEPENDENCE, add_page.CITE_HEADING, add_page.MISTAKE_HEADING, SAFETY]
+    at = [words.index(item) for item in order]
+    assert at == sorted(at), dict(zip(order, at))
+    assert words.endswith(SAFETY)
+
+
+def test_the_address_has_a_copy_button_and_the_registry_name_is_the_one_real_listing(monkeypatch):
+    main = _main(_add(monkeypatch))
+    address = re.search(r'<p class="add-address" id="agent-address">(.*?)</p>', main, re.S)
+    assert address and _plain(address.group(1)) == ADDRESS
+    button = re.search(r'<button[^>]*data-copy="' + re.escape(ADDRESS) + r'"[^>]*>', main)
+    assert button and 'data-umami-event="copy-address"' in button.group(0)
+    assert f'<code class="add-name">{NAME}</code>' in main
+    assert add_page.LISTING in _plain(main)
+    assert 'href="' + ADDRESS not in main  # text to copy, not a link
+
+
+def test_six_folded_steps_one_open_at_a_time(monkeypatch):
+    main = _main(_add(monkeypatch))
+    steps = re.findall(r"<details\b([^>]*)>\s*<summary>(.*?)</summary>", main, re.S)
+    assert [_plain(summary) for _, summary in steps] == CLIENTS
+    assert all('name="add-setup"' in attrs for attrs, _ in steps)  # one name: the browser keeps one open
+    assert all(" open" not in attrs for attrs, _ in steps)
+    body = main[main.index("Set up"):main.index("The five tools")]
+    assert body.count(ADDRESS) >= 5
+    assert "claude mcp add --transport http moonlight " + ADDRESS in _plain(body)
+    body = html_.unescape(body)
+    assert '"mcpServers"' in body and '"servers"' in body  # Cursor's file, VS Code's file
+
+
+def test_tools_and_prompts_are_read_from_mcp_words_json(monkeypatch):
+    words_file = json.loads((ROOT / "moonlight" / "mcp_words.json").read_text(encoding="utf-8"))
+    assert [t["name"] for t in words_file["tools"]] == ["search", "disease", "medicine", "protein", "corrections"]
+    assert len(words_file["prompts"]) == 6
+    words = _plain(_main(_add(monkeypatch)))
+    for tool in words_file["tools"]:
+        assert f"{tool['name']}. {tool['line']}" in words
+    main = _main(_add(monkeypatch))
+    for number, prompt in enumerate(words_file["prompts"], 1):
+        assert prompt in words
+        button = re.search(r'<button[^>]*data-umami-event="copy-prompt-%d"[^>]*>' % number, main)
+        assert button and 'data-copy="' in button.group(0)
+    assert add_page.TOOLS == tuple((t["name"], t["line"]) for t in words_file["tools"])
+    assert add_page.PROMPTS == tuple(words_file["prompts"])
+
+
+def test_sources_are_the_sites_with_the_release_and_the_independence_sentence(monkeypatch):
+    monkeypatch.setenv(ON, "1")
+    page = add_page.render(release="26.09", proteins_on=True)
+    words = _plain(_main(page))
+    for name, what, _ in guide_page.SOURCES:
+        assert name in words and what in words, name
+    assert site_chrome.RELEASE_LINE.format(release="26.09") in words
+    assert add_page.INDEPENDENCE in words
+
+
+def test_cite_report_and_not_do_are_there(monkeypatch):
+    words = _plain(_main(_add(monkeypatch)))
+    assert CONTACT in words
+    for line in (add_page.NOT_LINES + add_page.CITE_LINES + add_page.MISTAKE_LINES + (add_page.COUNT_LINE,)):
+        assert line in words, line
+
+
+def test_every_new_add_sentence_is_unsigned_and_clean(monkeypatch):
+    source = (ROOT / "moonlight" / "add_page.py").read_text(encoding="utf-8")
+    names = [name for name, value in vars(add_page).items()
+             if name.isupper() and isinstance(value, str) and name not in add_page.NOT_WORDS]
+    assert len(names) > 20
+    for name in names:
+        rows = [row for row in source.splitlines() if row.startswith(name + " = ")]
+        assert len(rows) == 1 and "UNSIGNED" in rows[0], name
+    shown = [line for name in ("NOT_LINES", "CITE_LINES", "MISTAKE_LINES") for line in getattr(add_page, name)]
+    shown += [text for _, text in add_page.STEPS_WORDS.values()]
+    for line in shown:
+        hits = [row for row in source.splitlines() if line in row]
+        assert hits and all("UNSIGNED" in row for row in hits), line
+    _banned(_plain(_main(_add(monkeypatch))) + " " + add_page.DESCRIPTION)
+
+
+def test_the_add_page_has_the_night_view_and_no_logo(monkeypatch):
+    page = _add(monkeypatch)
+    assert "<!-- night:start -->" in page and "<!-- night:end -->" in page
+    assert 'class="theme-btn"' in page
+    for tag in ("<img", "<picture", "<svg", "<object", "<embed", "<canvas", "background-image", "image-set"):
+        assert tag not in _main(page).replace(add_page.TRIANGLE_SVG, ""), tag
+
+
+def test_the_add_page_loads_nothing_from_outside(monkeypatch):
+    """Every address the browser would fetch is on the site itself, except the site's one Umami counter
+    (DECISIONS, 16 Nov; the same tag every page has)."""
+    page = _add(monkeypatch)
+    loads = re.findall(r'<(?:script|img|iframe|source|video|audio|embed|object|input)\b[^>]*?\b(?:src|data)="([^"]+)"', page)
+    loads += re.findall(r'<link\b(?=[^>]*\brel="(?:stylesheet|preload|prefetch|preconnect|dns-prefetch|icon|modulepreload)")[^>]*\bhref="([^"]+)"', page)
+    loads += re.findall(r"url\(\s*['\"]?([^)'\"]+)", page)
+    loads += re.findall(r"@import\s+(?:url\()?['\"]?([^'\")\s;]+)", page)
+    assert loads, "the page loads its font at least"
+    outside = [u for u in loads if re.match(r"(?:https?:)?//", u) and not u.startswith("https://moonlightclues.com/")]
+    assert outside == ["https://cloud.umami.is/script.js"], outside
+    assert 'src="https://cloud.umami.is/script.js"' in page
+    assert len(re.findall(r"<script\b[^>]*\bsrc=", page)) == 1
+    own = re.findall(r"<script>(.*?)</script>", page, re.S)
+    assert not any(re.search(r"\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|import\()", s)
+                   for s in own if "data-copy" in s or "clipboard" in s)
+
+
+def test_umami_counts_each_copy_button_by_name_never_text(monkeypatch):
+    page = _add(monkeypatch)
+    names = re.findall(r'data-umami-event="([^"]+)"', page)
+    assert names == ["copy-address"] + [f"copy-prompt-{n}" for n in range(1, 7)]
+    assert not re.search(r"data-umami-event-", page)  # no data attached to an event
+    buttons = re.findall(r"<button\b[^>]*data-copy=[^>]*>", page)
+    assert len(buttons) == len(names) == 7
+    assert all("data-umami-event=" in b for b in buttons)
+    # The page's own before-send lets exactly these names through, with nothing attached, and throws the rest away.
+    assert "moonlightAdd" in page or "moonlightVisit" in page
+    allowed = re.search(r"var COPY_EVENTS = (\[.*?\]);", page, re.S)
+    assert allowed and json.loads(allowed.group(1)) == names
+
+
+def test_other_pages_are_untouched_by_the_copy_counting():
+    page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    assert "data-umami-event" not in page and "COPY_EVENTS" not in page
+
+
+# ---------------------------------------------------------- D11 README, D13 CI
+
+def test_readme_sources_match_the_site_and_has_mcp_and_privacy():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "## Data" in text
+    data = text[text.index("## Data"):]
+    for name, what, _ in guide_page.SOURCES:
+        assert f"**{name}**" in data and what in data, name
+    assert "## Connect an AI assistant (MCP)" in text
+    mcp = text[text.index("## Connect an AI assistant (MCP)"):]
+    for needle in (ADDRESS, NAME, "search", "disease", "medicine", "protein", "corrections", "/add"):
+        assert needle in mcp, needle
+    assert "/privacy" in text
+    assert CONTACT in text
+    assert "mcp-publisher publish" not in text
+
+
+def test_a_ci_step_runs_mcp_publisher_validate_and_nothing_publishes():
+    ci = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    assert "mcp-publisher validate" in ci
+    assert "mcp-publisher publish" not in ci and "mcp-publisher login" not in ci
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        assert "mcp-publisher publish" not in text, path.name
+        assert "mcp-publisher login" not in text, path.name
+
+
+def test_the_runbook_has_the_dns_proof_and_the_exact_publish_command():
+    text = (ROOT / "docs" / "ROLLBACK.md").read_text(encoding="utf-8")
+    assert "mcp-publisher login dns --domain moonlightclues.com --private-key" in text
+    assert "mcp-publisher validate" in text
+    assert "mcp-publisher publish" in text
+    assert "A bot never runs" in text
+    assert "dig +short TXT moonlightclues.com" in text
