@@ -26,17 +26,22 @@
 #   name (the load balancer), as on the main site. On run.app names the app uses 1.
 # - 60 calls a minute per client is in the app (moonlight/mcp_service.py), counted in
 #   each instance: with 3 instances, up to 180 calls a minute per client.
+# - the label moonlight-service=mcp, on the service and its revisions, so a billing
+#   budget can watch this service's cost alone (docs/MCP_SERVICE.md, section 5).
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
   name: moonlight-mcp
   labels:
     cloud.googleapis.com/location: asia-south1
+    moonlight-service: mcp
   annotations:
     run.googleapis.com/ingress: all
 spec:
   template:
     metadata:
+      labels:
+        moonlight-service: mcp
       annotations:
         autoscaling.knative.dev/minScale: "0"
         autoscaling.knative.dev/maxScale: "3"

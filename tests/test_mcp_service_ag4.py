@@ -443,3 +443,25 @@ def test_main_image_is_unchanged():
     # The main site's seven, untouched; AG3 may add the MCP SDK (mcp). Nothing else.
     assert requirements - {"mcp"} == {"fastapi", "google-cloud-firestore", "httpx", "pytest",
                                       "pytest-timeout", "requests", "uvicorn"}
+
+
+# ---------- D6: a spending alert, written down only ----------
+
+def test_runbook_has_the_budget_alert_step_for_a_person_to_run():
+    text = RUNBOOK.read_text(encoding="utf-8")
+    section = text.split("## 5. Spending alert", 1)[1].split("\n## ", 1)[0]
+    for needle in ("gcloud billing budgets create", "--billing-account=BILLING_ACCOUNT_ID",
+                   "--filter-projects=projects/PROJECT_ID", "--filter-labels=moonlight-service=mcp",
+                   "--budget-amount=AMOUNT", "--calendar-period=month",
+                   "--threshold-rule=percent=0.5", "--threshold-rule=percent=0.9",
+                   "--threshold-rule=percent=1.0", "basis=forecasted-spend",
+                   "Shreshth", "does not stop", "Turn off"):
+        assert needle in section, needle
+    # No amount is chosen here, and no billing account number is written down.
+    assert not re.search(r"--budget-amount=[0-9]", section)
+    assert not re.search(r"[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}", section)
+
+
+def test_the_budget_label_is_on_the_service_and_its_revisions():
+    text = _yaml()
+    assert text.count("moonlight-service: mcp") == 2
