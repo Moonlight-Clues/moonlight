@@ -139,7 +139,7 @@
     "Canagliflozin"
    ],
    "id": "CHEMBL2048484",
-   "medicine": "Canagliflozin Anhydrous",
+   "medicine": "Canagliflozin",
    "proteins": [],
    "reports": 66,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b9057d3b-b104-4f09-8a61-c61ef9d4a3f3"
@@ -780,7 +780,7 @@
     "Saxagliptin Hydrochloride"
    ],
    "id": "CHEMBL385517",
-   "medicine": "Saxagliptin Anhydrous",
+   "medicine": "Saxagliptin",
    "proteins": [],
    "reports": 87,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/onglyza",
@@ -881,7 +881,7 @@
     "Tofogliflozin"
    ],
    "id": "CHEMBL2110731",
-   "medicine": "Tofogliflozin Anhydrous",
+   "medicine": "Tofogliflozin",
    "proteins": [],
    "reports": 10,
    "source": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/270072_3969021F1032_1_12"
@@ -1409,7 +1409,7 @@
     "Doxycycline"
    ],
    "id": "CHEMBL1433",
-   "medicine": "Doxycycline Anhydrous",
+   "medicine": "Doxycycline",
    "source": "https://clinicaltrials.gov/study/NCT01595594",
    "trial_phase": "Phase 3"
   },
@@ -3108,7 +3108,7 @@
     "Pinacidil"
    ],
    "id": "CHEMBL1159",
-   "medicine": "Pinacidil Anhydrous",
+   "medicine": "Pinacidil",
    "proteins": [
     {
      "direction": "up",
@@ -5765,7 +5765,7 @@
    ],
    "id": "CHEMBL1237",
    "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
-   "medicine": "Lisinopril Anhydrous",
+   "medicine": "Lisinopril",
    "proteins": [],
    "reports": 2,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8",

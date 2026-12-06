@@ -111,7 +111,7 @@
     "Doxycycline"
    ],
    "id": "CHEMBL1433",
-   "medicine": "Doxycycline Anhydrous",
+   "medicine": "Doxycycline",
    "source": "https://clinicaltrials.gov/study/NCT03474458",
    "trial_phase": "Phase 2/3"
   },
@@ -121,7 +121,7 @@
     "Cyclophosphamide"
    ],
    "id": "CHEMBL88",
-   "medicine": "Cyclophosphamide Anhydrous",
+   "medicine": "Cyclophosphamide",
    "source": "https://clinicaltrials.gov/study/NCT00607581",
    "trial_phase": "Phase 2"
   },
@@ -1289,7 +1289,7 @@
     "Hydrocortisone Sodium Succinate"
    ],
    "id": "CHEMBL977",
-   "medicine": "Hydrocortisone Hemisuccinate Anhydrous",
+   "medicine": "Hydrocortisone Hemisuccinate",
    "proteins": [
     {
      "direction": "up",

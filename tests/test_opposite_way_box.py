@@ -75,7 +75,7 @@ ADPKD_BOX_4 = [
 ]
 # The first ten of the list above the box, with their places on the whole list.
 ADPKD_ABOVE_FIRST_10 = [
-    ("Terlipressin", 2), ("Conivaptan", 4), ("Mozavaptan", 7), ("Tacrolimus Anhydrous", 8),
+    ("Terlipressin", 2), ("Conivaptan", 4), ("Mozavaptan", 7), ("Tacrolimus", 8),  # NAME1
     ("Temsirolimus", 9), ("Pimecrolimus", 10), ("Zotarolimus", 11),
     ("Lutetium Oxodotreotide", 12), ("Paltusotine", 13), ("Benazepril", 14),
 ]

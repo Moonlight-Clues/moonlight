@@ -26,6 +26,8 @@ import pathlib
 from unittest.mock import patch
 
 import pytest
+
+from name1_back import names_back_to_before  # ticket NAME1: its names put back
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine
@@ -319,7 +321,7 @@ def test_example_every_other_part_is_what_main_sent(huntington):
     for part, print_ in box_tests.MAIN_SENT[HUNTINGTON].items():
         if part != "approved":
             assert box_tests.fingerprint(
-                tag_back_to_before(trials_back_to_before(huntington))[part]) == print_, part
+                names_back_to_before(tag_back_to_before(trials_back_to_before(huntington)))[part]) == print_, part  # NAME1
 
 
 def test_example_needs_no_more_requests():

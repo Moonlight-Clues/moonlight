@@ -18,6 +18,7 @@ import pytest
 
 import test_medicine_pages_med3 as med3
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
+from test_name1_pages_proof import names_back  # noqa: F401  (fixture: NAME1's names put back, its old pins predate them)
 
 helper = med3.helper
 pytestmark = med3.pytestmark  # the same data switches MED3 pinned the old hashes with
@@ -38,7 +39,7 @@ def without_the_wordmark(page):
     return page
 
 
-def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_off, no_hidden_trials):
+def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_off, no_hidden_trials, names_back):
     old = json.loads(OLD_PINS.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
     for address, wanted in old.items():

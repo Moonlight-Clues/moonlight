@@ -53,7 +53,8 @@ T2D = "MONDO_0005148"
 SIX = {  # ticket 2.58 (25N-16): medicine id -> name on the card
     "CHEMBL24": "Atenolol", "CHEMBL1014": "Candesartan Cilexetil",
     "CHEMBL1055": "Chlorthalidone", "CHEMBL435": "Hydrochlorothiazide",
-    "CHEMBL1237": "Lisinopril Anhydrous", "CHEMBL1200692": "Olmesartan Medoxomil",
+    "CHEMBL1237": "Lisinopril",  # NAME1
+    "CHEMBL1200692": "Olmesartan Medoxomil",
 }
 LISTS = ("approved", "narrower", "wider_group")
 
