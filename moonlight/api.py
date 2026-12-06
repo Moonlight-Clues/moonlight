@@ -2002,6 +2002,10 @@ def _one_search_or_404() -> Optional[one_search.Names]:
 def one_search_page(q: str = "", all: str = ""):
     """Server-drawn, so it works with scripts off. It never waits for "Did you mean"."""
     names = _one_search_or_404()
+    if not (q or "").strip():  # ticket SRCH1: nothing typed is not a page; the home page's box is the search
+        answer = RedirectResponse("/", status_code=302)
+        answer.headers["X-Robots-Tag"] = "noindex"
+        return answer
     if names is None:
         return _no_index_page()
     found = names.search(q)
