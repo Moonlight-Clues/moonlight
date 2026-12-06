@@ -7,8 +7,9 @@
 # The address is the secret MCP_CHECK_URL, or the variable MCP_CHECK_URL
 # when the secret is unset. The script opens one streamable-HTTP session
 # with no sign-in, lists tools, and fails if POST answers 405 or the tool
-# list is empty. On a failure it comments on the open issue titled
-# "MCP check failed (UNSIGNED)", or opens that issue.
+# list is empty. On a failure the script exits non-zero, so the scheduled
+# run fails and GitHub tells the workflow's owner privately. No issue, no
+# comment, nothing public.
 #
 # The address is never printed.
 
@@ -21,7 +22,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: mcp-check
@@ -37,9 +37,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install "requests>=2.31"
+      - run: pip install -r requirements.txt -c constraints.txt
       - name: Check the MCP session
         env:
           MCP_CHECK_URL: ${{ secrets.MCP_CHECK_URL || vars.MCP_CHECK_URL }}
-          GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/mcp_check.py

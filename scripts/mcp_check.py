@@ -4,16 +4,16 @@
 
 Opens one streamable-HTTP session, with no sign-in: JSON-RPC initialize,
 the initialized notification, then tools/list. It fails if any POST answers
-405, or if the tool list is empty. On a failure, when GITHUB_TOKEN and
-GITHUB_REPOSITORY are set, it comments on the open issue titled
-"MCP check failed (UNSIGNED)", or opens that issue.
+405, or if the tool list is empty. On a failure it prints one line and
+exits non-zero, so the scheduled run fails and GitHub tells the workflow's
+owner privately. It opens no issue and writes no comment.
 
-The address, the session id and the token are never printed. The MCP
+The address and the session id are never printed. The MCP
 address is read from MCP_CHECK_URL (the workflow supplies the secret, or
 the variable of the same name when the secret is unset).
 
-The network is touched in two places: http_post (the MCP endpoint) and
-github_request (GitHub, and only after a failure). Tests replace both.
+The network is touched in one place: http_post (the MCP endpoint). Tests
+replace it.
 """
 
 import json
@@ -26,7 +26,6 @@ from urllib.parse import parse_qsl, urlsplit, urlunsplit
 import requests
 
 PROTOCOL_VERSION = "2025-06-18"
-ISSUE_TITLE = "MCP check failed (UNSIGNED)"
 TIMEOUT = 30
 _VISIBLE = re.compile(r"^[\x21-\x7e]+$")
 
@@ -60,22 +59,6 @@ def http_post(url, payload, headers, timeout=TIMEOUT):
         auth=None,
     )
     return answer.status_code, dict(answer.headers.items()), answer.text
-
-
-def github_request(method, url, body, token, timeout=TIMEOUT):
-    """The one GitHub call. (status, body text)."""
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "Authorization": "Bearer " + token,
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "moonlight-mcp-check",
-    }
-    data = None
-    if body is not None:
-        headers["Content-Type"] = "application/json"
-        data = json.dumps(body).encode("utf-8")
-    answer = requests.request(method, url, headers=headers, data=data, timeout=timeout)
-    return answer.status_code, answer.text
 
 
 def _header(headers, name):
@@ -274,8 +257,8 @@ def probe(url):
         req_id += 1
 
 
-def redact(text, url, token=""):
-    """Take the address, its secret parts, and the token out of a sentence."""
+def redact(text, url):
+    """Take the address and its secret parts out of a sentence."""
     if not text:
         return ""
     scraps = []
@@ -291,8 +274,6 @@ def redact(text, url, token=""):
         for _key, value in parse_qsl(parts.query, keep_blank_values=True):
             if value and len(value) >= 4:
                 scraps.append(value)
-    if token and len(token) >= 8:
-        scraps.append(token)
     for scrap in sorted(set(scraps), key=len, reverse=True):
         text = text.replace(scrap, "[redacted]")
     return text
@@ -305,95 +286,6 @@ def _usable(url):
     return parts.scheme in ("http", "https") and bool(parts.netloc)
 
 
-def _run_url(env, repo):
-    server = (env.get("GITHUB_SERVER_URL") or "").rstrip("/")
-    run_id = env.get("GITHUB_RUN_ID") or ""
-    if (server.startswith("https://") and re.fullmatch(r"\d+", run_id)
-            and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo)):
-        return "%s/%s/actions/runs/%s" % (server, repo, run_id)
-    return ""
-
-
-def _issue_body(env, repo, reason):
-    lines = [
-        "UNSIGNED",
-        "",
-        "The MCP uptime check could not open a session and list tools.",
-        "",
-        "Reason: %s" % reason,
-    ]
-    run = _run_url(env, repo)
-    if run:
-        lines.append("Run: %s" % run)
-    lines.append("")
-    lines.append("The address is not written here.")
-    return "\n".join(lines)
-
-
-def _open_issue_numbers(repo, token):
-    found = []
-    for page in range(1, 11):
-        status, text = github_request(
-            "GET",
-            "https://api.github.com/repos/%s/issues?state=open&per_page=100&page=%d" % (repo, page),
-            None,
-            token,
-        )
-        if status != 200:
-            raise RuntimeError("list status %s" % status)
-        try:
-            items = json.loads(text)
-        except ValueError:
-            raise RuntimeError("list was not json")
-        if not isinstance(items, list):
-            raise RuntimeError("list was not a list")
-        for item in items:
-            if not isinstance(item, dict) or "pull_request" in item:
-                continue
-            if item.get("title") == ISSUE_TITLE and isinstance(item.get("number"), int):
-                found.append(item["number"])
-        if len(items) < 100:
-            break
-    return sorted(found)
-
-
-def file_failure(env, reason):
-    """Comment on the open check issue, or open one. A short public note, or ''."""
-    token = (env.get("GITHUB_TOKEN") or "").strip()
-    repo = (env.get("GITHUB_REPOSITORY") or "").strip()
-    if not token or not repo:
-        return ""
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
-        return "could not file the GitHub issue"
-    try:
-        numbers = _open_issue_numbers(repo, token)
-    except Exception:
-        return "could not look for an open issue"
-    body = _issue_body(env, repo, reason)
-    try:
-        if numbers:
-            status, _text = github_request(
-                "POST",
-                "https://api.github.com/repos/%s/issues/%s/comments" % (repo, numbers[0]),
-                {"body": body},
-                token,
-            )
-            if status not in (200, 201):
-                return "could not comment on the open issue"
-            return "commented on issue %s" % numbers[0]
-        status, _text = github_request(
-            "POST",
-            "https://api.github.com/repos/%s/issues" % repo,
-            {"title": ISSUE_TITLE, "body": body},
-            token,
-        )
-        if status != 201:
-            return "could not open the GitHub issue"
-        return "opened an issue"
-    except Exception:
-        return "could not file the GitHub issue"
-
-
 def main(env):
     url = (env.get("MCP_CHECK_URL") or "").strip()
     if not url:
@@ -402,21 +294,16 @@ def main(env):
         result = ProbeResult(False, "MCP_CHECK_URL is not an http address", 0)
     else:
         result = probe(url)
-    token = (env.get("GITHUB_TOKEN") or "").strip()
-    reason = redact(result.reason, url, token)
+    reason = redact(result.reason, url)
     if result.ok:
         line = "PASS: %d tools" % result.tool_count
-        note = ""
     else:
         line = "FAIL: %s" % reason
-        note = file_failure(env, reason)
-    if note:
-        print(note)
     print(line)
     path = env.get("GITHUB_STEP_SUMMARY")
     if path:
         with open(path, "a", encoding="utf-8") as handle:
-            handle.write("UNSIGNED. " + line + "\n")
+            handle.write(line + "\n")
     return 0 if result.ok else 1
 
 

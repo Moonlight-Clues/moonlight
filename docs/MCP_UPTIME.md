@@ -14,9 +14,11 @@ The check stays off until a repository variable is set. Every job looks at that 
 
 Use the exact address that accepts POST. A redirect counts as a failure.
 
-The workflow then runs every 10 minutes. You can also run it from the Actions tab. It opens one session with no sign-in, asks for the tool list, and fails if that list is empty or if POST answers 405. A failure opens a GitHub issue titled `MCP check failed (UNSIGNED)`, or comments on that issue if it is already open.
+The workflow then runs every 10 minutes. You can also run it from the Actions tab. It opens one session with no sign-in, asks for the tool list, and fails if that list is empty or if POST answers 405. A failure makes the script exit non-zero, so the scheduled run fails and GitHub tells the workflow's owner privately. Nothing is posted in the repository: no issue and no comment.
 
-The address is not printed in the log or in the issue.
+The workflow installs its packages with `pip install -r requirements.txt -c constraints.txt`, so `requests` is the exact version pinned there.
+
+The address is not printed in the log.
 
 ## Turn it off
 
