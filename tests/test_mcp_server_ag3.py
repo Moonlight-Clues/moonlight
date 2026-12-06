@@ -121,9 +121,15 @@ def call(calls):
                 assert not result.is_error, (name, arguments, result.content)
                 text = json.loads(result.content[0].text)
                 assert text == result.structured_content  # the text and the structure say the same
-                out.append(result.structured_content)
+                out.append(unversioned(result.structured_content))
         return out
     return anyio.run(go)
+
+
+def unversioned(answer):
+    """The answer without its schema field, which every MCP answer carries and the .json routes do not (yet)."""
+    assert answer.get("schema") == mcp_server.SCHEMA == "1", answer
+    return {key: value for key, value in answer.items() if key != "schema"}
 
 
 def one(name, value=None):
@@ -170,6 +176,46 @@ def test_every_description_says_what_it_returns_not_advice_and_cite_the_sources(
         assert "Returns" in words, tool.name
         assert "For research and learning, not medical advice" in words, tool.name
         assert "Cite the source links" in words, tool.name
+
+
+def sentences(text):
+    return [part for part in re.split(r"(?<=[.!?])\s+", text.strip()) if part]
+
+
+def test_every_description_leads_with_what_it_returns_and_when_to_use_it():
+    for tool in tools_listed():
+        said = sentences(tool.description)
+        assert said[0].startswith("Returns "), tool.name
+        assert said[1].startswith("Use it when "), tool.name
+        rest = " ".join(said[2:])
+        assert rest.startswith(mcp_server.RESEARCH_ONLY + " " + mcp_server.CITE), tool.name
+
+
+def test_the_server_instructions_say_the_same_in_three_sentences():
+    async def go():
+        async with Client(mcp_server.server) as client:
+            return client.instructions
+    said = anyio.run(go)
+    assert said == mcp_server.INSTRUCTIONS
+    assert len(sentences(said)) == 3
+    assert "not medical advice" in said and "Cite the source links" in said
+    assert "unranked research leads" in said
+    assert "UNSIGNED" in pathlib.Path(mcp_server.__file__).read_text().split("INSTRUCTIONS =")[0].rsplit("\n\n", 1)[-1]
+
+
+def test_every_answer_is_versioned_with_schema_1(site, built):
+    slug = rows_of(built, "pages", "select slug from page where slug is not null limit 1")[0][0]
+    async def go():
+        async with Client(mcp_server.server) as client:
+            out = []
+            for name, arguments in (("search", {"q": "arthritis"}), ("disease", {"name_or_id": slug}),
+                                    ("disease", {"name_or_id": "zzqx"}), ("medicine", {"name": "zzqx"}),
+                                    ("protein", {"symbol": "zzqx"}), ("corrections", {})):
+                out.append((await client.call_tool(name, arguments)).structured_content)
+            return out
+    for answer in anyio.run(go):
+        assert answer["schema"] == "1"
+        assert list(answer)[0] == "schema"  # first, so a reader sees the version before anything else
 
 
 def test_the_clue_tools_say_clues_are_unranked_research_leads():
@@ -411,7 +457,7 @@ def test_streamable_http_is_stateless_and_answers_the_same(site, built, monkeypa
                            headers={**headers, "mcp-protocol-version": "2025-06-18"})
         assert answer.status_code == 200, answer.text
         result = answer.json()["result"]
-        assert result["structuredContent"] == want
+        assert unversioned(result["structuredContent"]) == want
 
 
 def test_stdio_answers_corrections_from_a_separate_process():
@@ -422,5 +468,5 @@ def test_stdio_answers_corrections_from_a_separate_process():
             result = await client.call_tool("corrections", {})
             return result.structured_content
     got = anyio.run(go)
-    assert got == json.loads(json.dumps(mcp_server.corrections_answer()))
+    assert unversioned(got) == json.loads(json.dumps(mcp_server.corrections_answer()))
     assert got["safety"] == SAFETY

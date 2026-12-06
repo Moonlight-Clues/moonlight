@@ -11,7 +11,9 @@ read from the same drawers (pages.sqlite, medicines.sqlite, proteins.sqlite, the
 calling the same functions in this process. No HTTP hop, no Open Targets, no Gemini, no other host.
 
 Each tool answers what its .json route answers, under the same switches: off, the same small
-"Not found" answer. Every result carries the safety line, word for word.
+"Not found" answer. Every result carries the safety line, word for word, and starts with
+"schema": "1", the version of its shape (bumped only when a field is renamed, removed or changes
+meaning). The .json routes do not carry it yet: the tests compare each answer without it.
 
 Each tool call writes one counting line (ticket AG6, mcp_counts.counted): the tool, the country a front
 door wrote, ok or error, and how long it took. Never the words asked. Over stdio the SDK points the
@@ -47,6 +49,7 @@ from moonlight import (api, corrections_page, data_json, disease_page, mcp_count
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
+SCHEMA = "1"  # every answer's shape. Bump it when a field is renamed, removed or changes meaning.
 SITE = data_json.SITE
 NAME = "moonlight"
 HTTP_PATH = "/mcp"
@@ -55,40 +58,63 @@ CANDIDATES = 5  # pages offered when a name matches no page, or more than one
 
 # ---------------------------------------------------------------- the words
 # UNSIGNED: Kashish signs these before the server goes live. They are what an AI assistant reads
-# before it calls a tool.
+# before it calls a tool. Each description leads with what the tool returns and when to use it, then
+# the research-only line and the cite-sources line, then the rest (MAIN 9, AG3 amendment).
 
-_EVERY_TOOL = ("For research and learning, not medical advice: never start, stop or change any medicine "
-               "without a doctor. Every result carries this safety line; keep it with the answer. Cite the "
-               "source links in the result (its url and its sources) wherever you use it.")
+RESEARCH_ONLY = ("For research and learning, not medical advice: never start, stop or change any medicine "
+                 "without a doctor. Every result carries this safety line; keep it with the answer.")
+CITE = "Cite the source links in the result (its url and its sources) wherever you use it."
+_EVERY_TOOL = RESEARCH_ONLY + " " + CITE
 _CLUES = ("New clues are unranked research leads: medicines approved for some other disease that act on a "
-          "linked protein. Connections worth reading about, never treatments, and never a sign a medicine "
-          "works.")
+          "linked protein. They are connections worth reading about, never treatments, and never a sign a "
+          "medicine works.")
 _TRIALS = "Medicines in trials are a separate research category, not a prediction of effectiveness."
 
-INSTRUCTIONS = ("Moonlight is an explorer of medicines and trials for any disease, for learning and research. "
-                + _EVERY_TOOL + " " + _CLUES)
+# UNSIGNED. The server's own instructions: the same, in three sentences.
+INSTRUCTIONS = ("Moonlight's tools return its pages on diseases, medicines and proteins, its search, and its "
+                "hand corrections, read from its own files, for research and learning, not medical advice. "
+                "Cite the source links each result carries, and keep its safety line with the answer. "
+                "New clues are unranked research leads, never treatments, and trials are not a prediction "
+                "that a medicine works.")
+
+
+def _described(lead: str, *rest: str) -> str:
+    return " ".join((lead, _EVERY_TOOL) + rest)
+
 
 DESCRIPTIONS = {
-    "search": ("Search Moonlight's own pages of diseases, medicines and proteins by name, other name, short "
-               "form or id. Returns the matching pages, whole-name matches first, then each kind in turn, "
-               "each with its kind, id, name and Moonlight address (url). Use a page's id with the disease, "
-               "medicine or protein tool. " + _EVERY_TOOL),
-    "disease": ("One disease's page in Moonlight, by name or id (an Open Targets id such as MONDO_0005148). "
-                "Returns its name, id, address (url), the Open Targets release, the counts its page shows "
-                "(approved medicines, medicines in trials, New clues, medicines left out), each with what it "
-                "means, and its sources with their licences. " + _CLUES + " " + _TRIALS + " " + _EVERY_TOOL),
-    "medicine": ("One medicine's page in Moonlight, by name or ChEMBL id (such as CHEMBL192). Returns its name, "
-                 "id, address (url), the Open Targets release, the counts its page shows (diseases it is "
-                 "approved for, diseases it is in trials for, proteins it acts on), each with what it means, "
-                 "its withdrawal and boxed-warning lines when it has them, and its sources with their "
-                 "licences. " + _CLUES + " " + _TRIALS + " " + _EVERY_TOOL),
-    "protein": ("One protein's page in Moonlight, by gene symbol (such as PDE5A) or Open Targets id (such as "
-                "ENSG00000138735). Returns its symbol, full name, id, address (url), the Open Targets "
-                "release, the counts its page shows (medicines that act on it, diseases linked to it), each "
-                "with what it means, and its sources with their licences. " + _CLUES + " " + _EVERY_TOOL),
-    "corrections": ("Returns every change Moonlight has made by hand to the database's list, newest first: the date, "
-                    "the disease, the medicine, what the card shows, its correction id or report number, and "
-                    "the source record (an official label or register) each change rests on. " + _EVERY_TOOL),
+    "search": _described(
+        "Returns Moonlight's pages of diseases, medicines and proteins that match a name, other name, short "
+        "form or id, best first, each with its kind, id, name and address (url). Use it when you do not know "
+        "a page's exact name or id, or to see every kind of page a word matches.",
+        "Whole-name matches come first, then each kind in turn. Hand a page's id to the disease, medicine or "
+        "protein tool."),
+    "disease": _described(
+        "Returns one disease's page in Moonlight: its name, id, address (url), the counts its page shows "
+        "(approved medicines, medicines in trials, New clues, medicines left out) each with what it means, "
+        "and its sources with their licences. Use it when you have a disease name or an Open Targets id "
+        "(such as MONDO_0005148) and want what Moonlight shows for it.",
+        "A name that matches no page, or more than one, answers Not found with the pages to choose from.",
+        _CLUES, _TRIALS),
+    "medicine": _described(
+        "Returns one medicine's page in Moonlight: its name, id, address (url), the counts its page shows "
+        "(diseases it is approved for, diseases it is in trials for, proteins it acts on) each with what it "
+        "means, its withdrawal and boxed-warning lines when it has them, and its sources with their "
+        "licences. Use it when you have a medicine name or a ChEMBL id (such as CHEMBL192) and want what "
+        "Moonlight shows for it.",
+        "A name that matches no page, or more than one, answers Not found with the pages to choose from.",
+        _CLUES, _TRIALS),
+    "protein": _described(
+        "Returns one protein's page in Moonlight: its symbol, full name, id, address (url), the counts its "
+        "page shows (medicines that act on it, diseases linked to it) each with what it means, and its "
+        "sources with their licences. Use it when you have a gene symbol (such as PDE5A) or an Open Targets "
+        "id (such as ENSG00000138735) and want what Moonlight shows for it.",
+        _CLUES),
+    "corrections": _described(
+        "Returns every change Moonlight has made by hand to the database's list, newest first, each with its "
+        "date, disease, medicine, what the card shows, its correction id or report number, and the source "
+        "record it rests on. Use it when you want to know why Moonlight differs from the database, or "
+        "which official label or register a hand change came from."),
 }
 
 TOOL_NOTE = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
@@ -241,10 +267,8 @@ def corrections_answer() -> dict:
 
 
 def _safe(answer: dict) -> dict:
-    """The safety line, word for word, in every result."""
-    if answer.get("safety") != SAFETY_LINE:
-        answer = {**answer, "safety": SAFETY_LINE}
-    return answer
+    """Every result: the schema version first, then the answer, with the safety line word for word."""
+    return {"schema": SCHEMA, **answer, "safety": SAFETY_LINE}
 
 
 # ---------------------------------------------------------------- the server
