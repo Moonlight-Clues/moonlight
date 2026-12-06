@@ -1,0 +1,3841 @@
+{
+ "unsigned": true,
+ "note": "UNSIGNED. Kashish has not signed these words. They are on so a class word can be tried. A class word lists the medicines. It never opens one medicine by itself.",
+ "classes": [
+  {
+   "words": "statins",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. C10AA HMG CoA reductase inhibitors (https://atcddd.fhi.no/atc_ddd_index/?code=C10AA&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL1487",
+     "atc": "C10AA05",
+     "atc_name": "atorvastatin"
+    },
+    {
+     "id": "CHEMBL1477",
+     "atc": "C10AA06",
+     "atc_name": "cerivastatin"
+    },
+    {
+     "id": "CHEMBL2220442",
+     "atc": "C10AA04",
+     "atc_name": "fluvastatin"
+    },
+    {
+     "id": "CHEMBL503",
+     "atc": "C10AA02",
+     "atc_name": "lovastatin"
+    },
+    {
+     "id": "CHEMBL1201753",
+     "atc": "C10AA08",
+     "atc_name": "pitavastatin"
+    },
+    {
+     "id": "CHEMBL1144",
+     "atc": "C10AA03",
+     "atc_name": "pravastatin"
+    },
+    {
+     "id": "CHEMBL1496",
+     "atc": "C10AA07",
+     "atc_name": "rosuvastatin"
+    },
+    {
+     "id": "CHEMBL1064",
+     "atc": "C10AA01",
+     "atc_name": "simvastatin"
+    }
+   ]
+  },
+  {
+   "words": "antibiotics",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. J01 ANTIBACTERIALS FOR SYSTEMIC USE (https://atcddd.fhi.no/atc_ddd_index/?code=J01&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL177",
+     "atc": "J01GB06",
+     "atc_name": "amikacin"
+    },
+    {
+     "id": "CHEMBL1082",
+     "atc": "J01CA04",
+     "atc_name": "amoxicillin"
+    },
+    {
+     "id": "CHEMBL174",
+     "atc": "J01CA01",
+     "atc_name": "ampicillin"
+    },
+    {
+     "id": "CHEMBL426926",
+     "atc": "J01GB12",
+     "atc_name": "arbekacin"
+    },
+    {
+     "id": "CHEMBL1318150",
+     "atc": "J01CA19",
+     "atc_name": "aspoxicillin"
+    },
+    {
+     "id": "CHEMBL2105907",
+     "atc": "J01CE04",
+     "atc_name": "azidocillin"
+    },
+    {
+     "id": "CHEMBL529",
+     "atc": "J01FA10",
+     "atc_name": "azithromycin"
+    },
+    {
+     "id": "CHEMBL498847",
+     "atc": "J01RA07",
+     "atc_name": "azithromycin, fluconazole and secnidazole"
+    },
+    {
+     "id": "CHEMBL1537",
+     "atc": "J01CA09",
+     "atc_name": "azlocillin"
+    },
+    {
+     "id": "CHEMBL158",
+     "atc": "J01DF01",
+     "atc_name": "aztreonam"
+    },
+    {
+     "id": "CHEMBL1583",
+     "atc": "J01CA06",
+     "atc_name": "bacampicillin"
+    },
+    {
+     "id": "CHEMBL1200558",
+     "atc": "J01XX10",
+     "atc_name": "bacitracin"
+    },
+    {
+     "id": "CHEMBL176",
+     "atc": "J01GB13",
+     "atc_name": "bekanamycin"
+    },
+    {
+     "id": "CHEMBL29",
+     "atc": "J01CE01",
+     "atc_name": "benzylpenicillin"
+    },
+    {
+     "id": "CHEMBL285347",
+     "atc": "J01DH05",
+     "atc_name": "biapenem"
+    },
+    {
+     "id": "CHEMBL31891",
+     "atc": "J01EA02",
+     "atc_name": "brodimoprim"
+    },
+    {
+     "id": "CHEMBL1214",
+     "atc": "J01CA03",
+     "atc_name": "carbenicillin"
+    },
+    {
+     "id": "CHEMBL1614658",
+     "atc": "J01DF02",
+     "atc_name": "carumonam"
+    },
+    {
+     "id": "CHEMBL680",
+     "atc": "J01DC04",
+     "atc_name": "cefaclor"
+    },
+    {
+     "id": "CHEMBL1644",
+     "atc": "J01DB05",
+     "atc_name": "cefadroxil"
+    },
+    {
+     "id": "CHEMBL1727",
+     "atc": "J01DB01",
+     "atc_name": "cefalexin"
+    },
+    {
+     "id": "CHEMBL1146",
+     "atc": "J01DC03",
+     "atc_name": "cefamandole"
+    },
+    {
+     "id": "CHEMBL1095284",
+     "atc": "J01DB07",
+     "atc_name": "cefatrizine"
+    },
+    {
+     "id": "CHEMBL2107636",
+     "atc": "J01DB06",
+     "atc_name": "cefazedone"
+    },
+    {
+     "id": "CHEMBL1435",
+     "atc": "J01DB04",
+     "atc_name": "cefazolin"
+    },
+    {
+     "id": "CHEMBL1908372",
+     "atc": "J01DC13",
+     "atc_name": "cefbuperazone"
+    },
+    {
+     "id": "CHEMBL582912",
+     "atc": "J01DD17",
+     "atc_name": "cefcapene"
+    },
+    {
+     "id": "CHEMBL927",
+     "atc": "J01DD15",
+     "atc_name": "cefdinir"
+    },
+    {
+     "id": "CHEMBL1743",
+     "atc": "J01DD16",
+     "atc_name": "cefditoren"
+    },
+    {
+     "id": "CHEMBL186",
+     "atc": "J01DE01",
+     "atc_name": "cefepime"
+    },
+    {
+     "id": "CHEMBL2103764",
+     "atc": "J01DD10",
+     "atc_name": "cefetamet"
+    },
+    {
+     "id": "CHEMBL3989974",
+     "atc": "J01DI04",
+     "atc_name": "cefiderocol"
+    },
+    {
+     "id": "CHEMBL1541",
+     "atc": "J01DD08",
+     "atc_name": "cefixime"
+    },
+    {
+     "id": "CHEMBL1201224",
+     "atc": "J01DD05",
+     "atc_name": "cefmenoxime"
+    },
+    {
+     "id": "CHEMBL1201195",
+     "atc": "J01DC09",
+     "atc_name": "cefmetazole"
+    },
+    {
+     "id": "CHEMBL1276342",
+     "atc": "J01DC12",
+     "atc_name": "cefminox"
+    },
+    {
+     "id": "CHEMBL2303613",
+     "atc": "J01DD09",
+     "atc_name": "cefodizime"
+    },
+    {
+     "id": "CHEMBL1601",
+     "atc": "J01DC06",
+     "atc_name": "cefonicid"
+    },
+    {
+     "id": "CHEMBL507674",
+     "atc": "J01DD12",
+     "atc_name": "cefoperazone"
+    },
+    {
+     "id": "CHEMBL1201046",
+     "atc": "J01DC11",
+     "atc_name": "ceforanide"
+    },
+    {
+     "id": "CHEMBL1730",
+     "atc": "J01DD01",
+     "atc_name": "cefotaxime"
+    },
+    {
+     "id": "CHEMBL474579",
+     "atc": "J01DC05",
+     "atc_name": "cefotetan"
+    },
+    {
+     "id": "CHEMBL1296",
+     "atc": "J01DC07",
+     "atc_name": "cefotiam"
+    },
+    {
+     "id": "CHEMBL996",
+     "atc": "J01DC01",
+     "atc_name": "cefoxitin"
+    },
+    {
+     "id": "CHEMBL1276663",
+     "atc": "J01DE03",
+     "atc_name": "cefozopran"
+    },
+    {
+     "id": "CHEMBL1201204",
+     "atc": "J01DD11",
+     "atc_name": "cefpiramide"
+    },
+    {
+     "id": "CHEMBL65794",
+     "atc": "J01DE02",
+     "atc_name": "cefpirome"
+    },
+    {
+     "id": "CHEMBL1672",
+     "atc": "J01DD13",
+     "atc_name": "cefpodoxime"
+    },
+    {
+     "id": "CHEMBL3301800",
+     "atc": "J01DC10",
+     "atc_name": "cefprozil"
+    },
+    {
+     "id": "CHEMBL3186538",
+     "atc": "J01DB11",
+     "atc_name": "cefroxadine"
+    },
+    {
+     "id": "CHEMBL3351077",
+     "atc": "J01DD03",
+     "atc_name": "cefsulodin"
+    },
+    {
+     "id": "CHEMBL501122",
+     "atc": "J01DI02",
+     "atc_name": "ceftaroline fosamil"
+    },
+    {
+     "id": "CHEMBL44354",
+     "atc": "J01DD02",
+     "atc_name": "ceftazidime"
+    },
+    {
+     "id": "CHEMBL2105953",
+     "atc": "J01DD18",
+     "atc_name": "cefteram"
+    },
+    {
+     "id": "CHEMBL1697829",
+     "atc": "J01DB12",
+     "atc_name": "ceftezole"
+    },
+    {
+     "id": "CHEMBL1605",
+     "atc": "J01DD14",
+     "atc_name": "ceftibuten"
+    },
+    {
+     "id": "CHEMBL528",
+     "atc": "J01DD07",
+     "atc_name": "ceftizoxime"
+    },
+    {
+     "id": "CHEMBL1652606",
+     "atc": "J01DI01",
+     "atc_name": "ceftobiprole medocaril"
+    },
+    {
+     "id": "CHEMBL2103872",
+     "atc": "J01DI54",
+     "atc_name": "ceftolozane and beta-lactamase inhibitor"
+    },
+    {
+     "id": "CHEMBL161",
+     "atc": "J01DD04",
+     "atc_name": "ceftriaxone"
+    },
+    {
+     "id": "CHEMBL1436",
+     "atc": "J01DC02",
+     "atc_name": "cefuroxime"
+    },
+    {
+     "id": "CHEMBL137",
+     "atc": "J01RA03",
+     "atc_name": "cefuroxime and metronidazole"
+    },
+    {
+     "id": "CHEMBL130",
+     "atc": "J01BA01",
+     "atc_name": "chloramphenicol"
+    },
+    {
+     "id": "CHEMBL404520",
+     "atc": "J01AA03",
+     "atc_name": "chlortetracycline"
+    },
+    {
+     "id": "CHEMBL1208",
+     "atc": "J01MB06",
+     "atc_name": "cinoxacin"
+    },
+    {
+     "id": "CHEMBL8",
+     "atc": "J01MA02",
+     "atc_name": "ciprofloxacin"
+    },
+    {
+     "id": "CHEMBL1220",
+     "atc": "J01RA11",
+     "atc_name": "ciprofloxacin and tinidazole"
+    },
+    {
+     "id": "CHEMBL1741",
+     "atc": "J01FA09",
+     "atc_name": "clarithromycin"
+    },
+    {
+     "id": "CHEMBL1753",
+     "atc": "J01FF01",
+     "atc_name": "clindamycin"
+    },
+    {
+     "id": "CHEMBL1476605",
+     "atc": "J01XX03",
+     "atc_name": "clofoctol"
+    },
+    {
+     "id": "CHEMBL2106548",
+     "atc": "J01CE07",
+     "atc_name": "clometocillin"
+    },
+    {
+     "id": "CHEMBL2106071",
+     "atc": "J01AA11",
+     "atc_name": "clomocycline"
+    },
+    {
+     "id": "CHEMBL891",
+     "atc": "J01CF02",
+     "atc_name": "cloxacillin"
+    },
+    {
+     "id": "CHEMBL6067481",
+     "atc": "J01XB01",
+     "atc_name": "colistin"
+    },
+    {
+     "id": "CHEMBL3301669",
+     "atc": "J01XA04",
+     "atc_name": "dalbavancin"
+    },
+    {
+     "id": "CHEMBL387675",
+     "atc": "J01XX09",
+     "atc_name": "daptomycin"
+    },
+    {
+     "id": "CHEMBL2105637",
+     "atc": "J01MA23",
+     "atc_name": "delafloxacin"
+    },
+    {
+     "id": "CHEMBL1591",
+     "atc": "J01AA01",
+     "atc_name": "demeclocycline"
+    },
+    {
+     "id": "CHEMBL560976",
+     "atc": "J01GB09",
+     "atc_name": "dibekacin"
+    },
+    {
+     "id": "CHEMBL893",
+     "atc": "J01CF01",
+     "atc_name": "dicloxacillin"
+    },
+    {
+     "id": "CHEMBL1237072",
+     "atc": "J01FA13",
+     "atc_name": "dirithromycin"
+    },
+    {
+     "id": "CHEMBL491571",
+     "atc": "J01DH04",
+     "atc_name": "doripenem"
+    },
+    {
+     "id": "CHEMBL1433",
+     "atc": "J01AA02",
+     "atc_name": "doxycycline"
+    },
+    {
+     "id": "CHEMBL826",
+     "atc": "J01MA04",
+     "atc_name": "enoxacin"
+    },
+    {
+     "id": "CHEMBL2104266",
+     "atc": "J01CA07",
+     "atc_name": "epicillin"
+    },
+    {
+     "id": "CHEMBL1951095",
+     "atc": "J01AA13",
+     "atc_name": "eravacycline"
+    },
+    {
+     "id": "CHEMBL1359",
+     "atc": "J01DH03",
+     "atc_name": "ertapenem"
+    },
+    {
+     "id": "CHEMBL532",
+     "atc": "J01FA01",
+     "atc_name": "erythromycin"
+    },
+    {
+     "id": "CHEMBL556262",
+     "atc": "J01DI03",
+     "atc_name": "faropenem"
+    },
+    {
+     "id": "CHEMBL6273",
+     "atc": "J01MA08",
+     "atc_name": "fleroxacin"
+    },
+    {
+     "id": "CHEMBL15413",
+     "atc": "J01DC14",
+     "atc_name": "flomoxef"
+    },
+    {
+     "id": "CHEMBL370252",
+     "atc": "J01MB07",
+     "atc_name": "flumequine"
+    },
+    {
+     "id": "CHEMBL2106403",
+     "atc": "J01FA14",
+     "atc_name": "flurithromycin"
+    },
+    {
+     "id": "CHEMBL1757",
+     "atc": "J01XX01",
+     "atc_name": "fosfomycin"
+    },
+    {
+     "id": "CHEMBL3707254",
+     "atc": "J01XE03",
+     "atc_name": "furazidin"
+    },
+    {
+     "id": "CHEMBL374975",
+     "atc": "J01XC01",
+     "atc_name": "fusidic acid"
+    },
+    {
+     "id": "CHEMBL215303",
+     "atc": "J01MA19",
+     "atc_name": "garenoxacin"
+    },
+    {
+     "id": "CHEMBL31",
+     "atc": "J01MA16",
+     "atc_name": "gatifloxacin"
+    },
+    {
+     "id": "CHEMBL430",
+     "atc": "J01MA15",
+     "atc_name": "gemifloxacin"
+    },
+    {
+     "id": "CHEMBL6067485",
+     "atc": "J01GB03",
+     "atc_name": "gentamicin"
+    },
+    {
+     "id": "CHEMBL3317856",
+     "atc": "J01XX13",
+     "atc_name": "gepotidacin"
+    },
+    {
+     "id": "CHEMBL583",
+     "atc": "J01MA11",
+     "atc_name": "grepafloxacin"
+    },
+    {
+     "id": "CHEMBL1201116",
+     "atc": "J01CA18",
+     "atc_name": "hetacillin"
+    },
+    {
+     "id": "CHEMBL134561",
+     "atc": "J01EA03",
+     "atc_name": "iclaprim"
+    },
+    {
+     "id": "CHEMBL148",
+     "atc": "J01DH51",
+     "atc_name": "imipenem and cilastatin"
+    },
+    {
+     "id": "CHEMBL766",
+     "atc": "J01DH51",
+     "atc_name": "imipenem and cilastatin"
+    },
+    {
+     "id": "CHEMBL3112741",
+     "atc": "J01DH56",
+     "atc_name": "imipenem, cilastatin and relebactam"
+    },
+    {
+     "id": "CHEMBL272080",
+     "atc": "J01GB11",
+     "atc_name": "isepamicin"
+    },
+    {
+     "id": "CHEMBL224436",
+     "atc": "J01FA07",
+     "atc_name": "josamycin"
+    },
+    {
+     "id": "CHEMBL1384",
+     "atc": "J01GB04",
+     "atc_name": "kanamycin"
+    },
+    {
+     "id": "CHEMBL6068006",
+     "atc": "J01MA25",
+     "atc_name": "lascufloxacin"
+    },
+    {
+     "id": "CHEMBL3291398",
+     "atc": "J01XX12",
+     "atc_name": "lefamulin"
+    },
+    {
+     "id": "CHEMBL33",
+     "atc": "J01MA12",
+     "atc_name": "levofloxacin"
+    },
+    {
+     "id": "CHEMBL1449676",
+     "atc": "J01RA05",
+     "atc_name": "levofloxacin and ornidazole"
+    },
+    {
+     "id": "CHEMBL190561",
+     "atc": "J01MA24",
+     "atc_name": "levonadifloxacin"
+    },
+    {
+     "id": "CHEMBL1447",
+     "atc": "J01FF02",
+     "atc_name": "lincomycin"
+    },
+    {
+     "id": "CHEMBL126",
+     "atc": "J01XX08",
+     "atc_name": "linezolid"
+    },
+    {
+     "id": "CHEMBL561",
+     "atc": "J01MA07",
+     "atc_name": "lomefloxacin"
+    },
+    {
+     "id": "CHEMBL1013",
+     "atc": "J01DC08",
+     "atc_name": "loracarbef"
+    },
+    {
+     "id": "CHEMBL2103929",
+     "atc": "J01AA04",
+     "atc_name": "lymecycline"
+    },
+    {
+     "id": "CHEMBL1609",
+     "atc": "J01XX06",
+     "atc_name": "mandelic acid"
+    },
+    {
+     "id": "CHEMBL127",
+     "atc": "J01DH02",
+     "atc_name": "meropenem"
+    },
+    {
+     "id": "CHEMBL3317857",
+     "atc": "J01DH52",
+     "atc_name": "meropenem and vaborbactam"
+    },
+    {
+     "id": "CHEMBL1908324",
+     "atc": "J01CA14",
+     "atc_name": "metampicillin"
+    },
+    {
+     "id": "CHEMBL1201270",
+     "atc": "J01XX05",
+     "atc_name": "methenamine"
+    },
+    {
+     "id": "CHEMBL1731",
+     "atc": "J01CA10",
+     "atc_name": "mezlocillin"
+    },
+    {
+     "id": "CHEMBL444963",
+     "atc": "J01FA03",
+     "atc_name": "midecamycin"
+    },
+    {
+     "id": "CHEMBL1434",
+     "atc": "J01AA08",
+     "atc_name": "minocycline"
+    },
+    {
+     "id": "CHEMBL1091024",
+     "atc": "J01FA11",
+     "atc_name": "miocamycin"
+    },
+    {
+     "id": "CHEMBL32",
+     "atc": "J01MA14",
+     "atc_name": "moxifloxacin"
+    },
+    {
+     "id": "CHEMBL1443",
+     "atc": "J01CF06",
+     "atc_name": "nafcillin"
+    },
+    {
+     "id": "CHEMBL5",
+     "atc": "J01MB02",
+     "atc_name": "nalidixic acid"
+    },
+    {
+     "id": "CHEMBL1213456",
+     "atc": "J01MB08",
+     "atc_name": "nemonoxacin"
+    },
+    {
+     "id": "CHEMBL3989751",
+     "atc": "J01GB05",
+     "atc_name": "neomycin"
+    },
+    {
+     "id": "CHEMBL1572",
+     "atc": "J01GB07",
+     "atc_name": "netilmicin"
+    },
+    {
+     "id": "CHEMBL1697763",
+     "atc": "J01XE02",
+     "atc_name": "nifurtoinol"
+    },
+    {
+     "id": "CHEMBL572",
+     "atc": "J01XE01",
+     "atc_name": "nitrofurantoin"
+    },
+    {
+     "id": "CHEMBL1454910",
+     "atc": "J01XX07",
+     "atc_name": "nitroxoline"
+    },
+    {
+     "id": "CHEMBL9",
+     "atc": "J01MA06",
+     "atc_name": "norfloxacin"
+    },
+    {
+     "id": "CHEMBL4",
+     "atc": "J01MA01",
+     "atc_name": "ofloxacin"
+    },
+    {
+     "id": "CHEMBL1401",
+     "atc": "J01RA17",
+     "atc_name": "ofloxacin and nitazoxanide"
+    },
+    {
+     "id": "CHEMBL606258",
+     "atc": "J01FA05",
+     "atc_name": "oleandomycin"
+    },
+    {
+     "id": "CHEMBL1689772",
+     "atc": "J01AA15",
+     "atc_name": "omadacycline"
+    },
+    {
+     "id": "CHEMBL1688530",
+     "atc": "J01XA05",
+     "atc_name": "oritavancin"
+    },
+    {
+     "id": "CHEMBL819",
+     "atc": "J01CF04",
+     "atc_name": "oxacillin"
+    },
+    {
+     "id": "CHEMBL416755",
+     "atc": "J01MB05",
+     "atc_name": "oxolinic acid"
+    },
+    {
+     "id": "CHEMBL1517",
+     "atc": "J01AA06",
+     "atc_name": "oxytetracycline"
+    },
+    {
+     "id": "CHEMBL339323",
+     "atc": "J01DH55",
+     "atc_name": "panipenem and betamipron"
+    },
+    {
+     "id": "CHEMBL240163",
+     "atc": "J01MA18",
+     "atc_name": "pazufloxacin"
+    },
+    {
+     "id": "CHEMBL267648",
+     "atc": "J01MA03",
+     "atc_name": "pefloxacin"
+    },
+    {
+     "id": "CHEMBL2106988",
+     "atc": "J01CE06",
+     "atc_name": "penamecillin"
+    },
+    {
+     "id": "CHEMBL3833378",
+     "atc": "J01AA10",
+     "atc_name": "penimepicycline"
+    },
+    {
+     "id": "CHEMBL615",
+     "atc": "J01CE02",
+     "atc_name": "phenoxymethylpenicillin"
+    },
+    {
+     "id": "CHEMBL30116",
+     "atc": "J01MB04",
+     "atc_name": "pipemidic acid"
+    },
+    {
+     "id": "CHEMBL702",
+     "atc": "J01CA12",
+     "atc_name": "piperacillin"
+    },
+    {
+     "id": "CHEMBL311350",
+     "atc": "J01MB03",
+     "atc_name": "piromidic acid"
+    },
+    {
+     "id": "CHEMBL3182343",
+     "atc": "J01CA02",
+     "atc_name": "pivampicillin"
+    },
+    {
+     "id": "CHEMBL1650818",
+     "atc": "J01CA08",
+     "atc_name": "pivmecillinam"
+    },
+    {
+     "id": "CHEMBL1650559",
+     "atc": "J01GB14",
+     "atc_name": "plazomicin"
+    },
+    {
+     "id": "CHEMBL5314354",
+     "atc": "J01XB02",
+     "atc_name": "polymyxin B"
+    },
+    {
+     "id": "CHEMBL1628385",
+     "atc": "J01CE09",
+     "atc_name": "procaine benzylpenicillin"
+    },
+    {
+     "id": "CHEMBL2105612",
+     "atc": "J01CE03",
+     "atc_name": "propicillin"
+    },
+    {
+     "id": "CHEMBL422648",
+     "atc": "J01MA17",
+     "atc_name": "prulifloxacin"
+    },
+    {
+     "id": "CHEMBL221572",
+     "atc": "J01GB10",
+     "atc_name": "ribostamycin"
+    },
+    {
+     "id": "CHEMBL1908350",
+     "atc": "J01FA12",
+     "atc_name": "rokitamycin"
+    },
+    {
+     "id": "CHEMBL1237046",
+     "atc": "J01AA09",
+     "atc_name": "rolitetracycline"
+    },
+    {
+     "id": "CHEMBL291157",
+     "atc": "J01MB01",
+     "atc_name": "rosoxacin"
+    },
+    {
+     "id": "CHEMBL1214185",
+     "atc": "J01FA06",
+     "atc_name": "roxithromycin"
+    },
+    {
+     "id": "CHEMBL295619",
+     "atc": "J01MA10",
+     "atc_name": "rufloxacin"
+    },
+    {
+     "id": "CHEMBL2364632",
+     "atc": "J01AA14",
+     "atc_name": "sarecycline"
+    },
+    {
+     "id": "CHEMBL221886",
+     "atc": "J01GB08",
+     "atc_name": "sisomicin"
+    },
+    {
+     "id": "CHEMBL108821",
+     "atc": "J01MA21",
+     "atc_name": "sitafloxacin"
+    },
+    {
+     "id": "CHEMBL1232510",
+     "atc": "J01FA16",
+     "atc_name": "solithromycin"
+    },
+    {
+     "id": "CHEMBL850",
+     "atc": "J01MA09",
+     "atc_name": "sparfloxacin"
+    },
+    {
+     "id": "CHEMBL1167",
+     "atc": "J01XX04",
+     "atc_name": "spectinomycin"
+    },
+    {
+     "id": "CHEMBL6195749",
+     "atc": "J01FA02",
+     "atc_name": "spiramycin"
+    },
+    {
+     "id": "CHEMBL6067982",
+     "atc": "J01GA02",
+     "atc_name": "streptoduocin"
+    },
+    {
+     "id": "CHEMBL372795",
+     "atc": "J01GA01",
+     "atc_name": "streptomycin"
+    },
+    {
+     "id": "CHEMBL403",
+     "atc": "J01CG01",
+     "atc_name": "sulbactam"
+    },
+    {
+     "id": "CHEMBL1256734",
+     "atc": "J01CA16",
+     "atc_name": "sulbenicillin"
+    },
+    {
+     "id": "CHEMBL439",
+     "atc": "J01EC02",
+     "atc_name": "sulfadiazine"
+    },
+    {
+     "id": "CHEMBL62193",
+     "atc": "J01ED01",
+     "atc_name": "sulfadimethoxine"
+    },
+    {
+     "id": "CHEMBL1525826",
+     "atc": "J01ED02",
+     "atc_name": "sulfalene"
+    },
+    {
+     "id": "CHEMBL2104921",
+     "atc": "J01ED09",
+     "atc_name": "sulfamazone"
+    },
+    {
+     "id": "CHEMBL438",
+     "atc": "J01ED07",
+     "atc_name": "sulfamerazine"
+    },
+    {
+     "id": "CHEMBL1191",
+     "atc": "J01EB02",
+     "atc_name": "sulfamethizole"
+    },
+    {
+     "id": "CHEMBL443",
+     "atc": "J01EC01",
+     "atc_name": "sulfamethoxazole"
+    },
+    {
+     "id": "CHEMBL268869",
+     "atc": "J01ED05",
+     "atc_name": "sulfamethoxypyridazine"
+    },
+    {
+     "id": "CHEMBL485940",
+     "atc": "J01ED03",
+     "atc_name": "sulfametomidine"
+    },
+    {
+     "id": "CHEMBL2105399",
+     "atc": "J01EC03",
+     "atc_name": "sulfamoxole"
+    },
+    {
+     "id": "CHEMBL21",
+     "atc": "J01EB06",
+     "atc_name": "sulfanilamide"
+    },
+    {
+     "id": "CHEMBL2105499",
+     "atc": "J01ED06",
+     "atc_name": "sulfaperin"
+    },
+    {
+     "id": "CHEMBL1109",
+     "atc": "J01ED08",
+     "atc_name": "sulfaphenazole"
+    },
+    {
+     "id": "CHEMBL700",
+     "atc": "J01EB04",
+     "atc_name": "sulfapyridine"
+    },
+    {
+     "id": "CHEMBL437",
+     "atc": "J01EB07",
+     "atc_name": "sulfathiazole"
+    },
+    {
+     "id": "CHEMBL2107489",
+     "atc": "J01EB08",
+     "atc_name": "sulfathiourea"
+    },
+    {
+     "id": "CHEMBL897",
+     "atc": "J01DI55",
+     "atc_name": "sulopenem and probenecid"
+    },
+    {
+     "id": "CHEMBL506110",
+     "atc": "J01CR04",
+     "atc_name": "sultamicillin"
+    },
+    {
+     "id": "CHEMBL1619785",
+     "atc": "J01CA15",
+     "atc_name": "talampicillin"
+    },
+    {
+     "id": "CHEMBL404",
+     "atc": "J01CG02",
+     "atc_name": "tazobactam"
+    },
+    {
+     "id": "CHEMBL2107486",
+     "atc": "J01DH06",
+     "atc_name": "tebipenem pivoxil"
+    },
+    {
+     "id": "CHEMBL1257051",
+     "atc": "J01XX11",
+     "atc_name": "tedizolid"
+    },
+    {
+     "id": "CHEMBL4297166",
+     "atc": "J01XA02",
+     "atc_name": "teicoplanin"
+    },
+    {
+     "id": "CHEMBL507870",
+     "atc": "J01XA03",
+     "atc_name": "telavancin"
+    },
+    {
+     "id": "CHEMBL1136",
+     "atc": "J01FA15",
+     "atc_name": "telithromycin"
+    },
+    {
+     "id": "CHEMBL277100",
+     "atc": "J01MA05",
+     "atc_name": "temafloxacin"
+    },
+    {
+     "id": "CHEMBL1276310",
+     "atc": "J01CA17",
+     "atc_name": "temocillin"
+    },
+    {
+     "id": "CHEMBL1440",
+     "atc": "J01AA07",
+     "atc_name": "tetracycline"
+    },
+    {
+     "id": "CHEMBL5465559",
+     "atc": "J01RA19",
+     "atc_name": "tetracycline and nystatin"
+    },
+    {
+     "id": "CHEMBL1236282",
+     "atc": "J01BA02",
+     "atc_name": "thiamphenicol"
+    },
+    {
+     "id": "CHEMBL1449",
+     "atc": "J01CA13",
+     "atc_name": "ticarcillin"
+    },
+    {
+     "id": "CHEMBL376140",
+     "atc": "J01AA12",
+     "atc_name": "tigecycline"
+    },
+    {
+     "id": "CHEMBL1747",
+     "atc": "J01GB01",
+     "atc_name": "tobramycin"
+    },
+    {
+     "id": "CHEMBL273348",
+     "atc": "J01MA22",
+     "atc_name": "tosufloxacin"
+    },
+    {
+     "id": "CHEMBL22",
+     "atc": "J01EA01",
+     "atc_name": "trimethoprim"
+    },
+    {
+     "id": "CHEMBL564085",
+     "atc": "J01FA08",
+     "atc_name": "troleandomycin"
+    },
+    {
+     "id": "CHEMBL428",
+     "atc": "J01MA13",
+     "atc_name": "trovafloxacin"
+    },
+    {
+     "id": "CHEMBL262777",
+     "atc": "J01XA01",
+     "atc_name": "vancomycin"
+    },
+    {
+     "id": "CHEMBL2104519",
+     "atc": "J01XX02",
+     "atc_name": "xibornol"
+    }
+   ]
+  },
+  {
+   "words": "the pill",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. G03A HORMONAL CONTRACEPTIVES FOR SYSTEMIC USE (https://atcddd.fhi.no/atc_ddd_index/?code=G03A&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL1533",
+     "atc": "G03AA09",
+     "atc_name": "desogestrel and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1201864",
+     "atc": "G03AA16",
+     "atc_name": "dienogest and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1230314",
+     "atc": "G03AA18",
+     "atc_name": "drospirenone and estetrol"
+    },
+    {
+     "id": "CHEMBL1509",
+     "atc": "G03AA12",
+     "atc_name": "drospirenone and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1531",
+     "atc": "G03AC08",
+     "atc_name": "etonogestrel"
+    },
+    {
+     "id": "CHEMBL691",
+     "atc": "G03AA01",
+     "atc_name": "etynodiol and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1213583",
+     "atc": "G03AA10",
+     "atc_name": "gestodene and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1389",
+     "atc": "G03AA07",
+     "atc_name": "levonorgestrel and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL717",
+     "atc": "G03AA08",
+     "atc_name": "medroxyprogesterone and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1201139",
+     "atc": "G03AA04",
+     "atc_name": "megestrol and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL135",
+     "atc": "G03AA14",
+     "atc_name": "nomegestrol and estradiol"
+    },
+    {
+     "id": "CHEMBL1200807",
+     "atc": "G03AA13",
+     "atc_name": "norelgestromin and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1162",
+     "atc": "G03AA05",
+     "atc_name": "norethisterone and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1200934",
+     "atc": "G03AA11",
+     "atc_name": "norgestimate and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL2107797",
+     "atc": "G03AA06",
+     "atc_name": "norgestrel and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL2103846",
+     "atc": "G03AD02",
+     "atc_name": "ulipristal"
+    }
+   ]
+  },
+  {
+   "words": "birth control",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. G03A HORMONAL CONTRACEPTIVES FOR SYSTEMIC USE (https://atcddd.fhi.no/atc_ddd_index/?code=G03A&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL1533",
+     "atc": "G03AA09",
+     "atc_name": "desogestrel and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1201864",
+     "atc": "G03AA16",
+     "atc_name": "dienogest and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1230314",
+     "atc": "G03AA18",
+     "atc_name": "drospirenone and estetrol"
+    },
+    {
+     "id": "CHEMBL1509",
+     "atc": "G03AA12",
+     "atc_name": "drospirenone and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1531",
+     "atc": "G03AC08",
+     "atc_name": "etonogestrel"
+    },
+    {
+     "id": "CHEMBL691",
+     "atc": "G03AA01",
+     "atc_name": "etynodiol and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1213583",
+     "atc": "G03AA10",
+     "atc_name": "gestodene and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1389",
+     "atc": "G03AA07",
+     "atc_name": "levonorgestrel and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL717",
+     "atc": "G03AA08",
+     "atc_name": "medroxyprogesterone and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1201139",
+     "atc": "G03AA04",
+     "atc_name": "megestrol and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL135",
+     "atc": "G03AA14",
+     "atc_name": "nomegestrol and estradiol"
+    },
+    {
+     "id": "CHEMBL1200807",
+     "atc": "G03AA13",
+     "atc_name": "norelgestromin and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1162",
+     "atc": "G03AA05",
+     "atc_name": "norethisterone and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL1200934",
+     "atc": "G03AA11",
+     "atc_name": "norgestimate and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL2107797",
+     "atc": "G03AA06",
+     "atc_name": "norgestrel and ethinylestradiol"
+    },
+    {
+     "id": "CHEMBL2103846",
+     "atc": "G03AD02",
+     "atc_name": "ulipristal"
+    }
+   ]
+  },
+  {
+   "words": "blood thinner",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. B01A ANTITHROMBOTIC AGENTS (https://atcddd.fhi.no/atc_ddd_index/?code=B01A&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL1201584",
+     "atc": "B01AC13",
+     "atc_name": "abciximab"
+    },
+    {
+     "id": "CHEMBL397420",
+     "atc": "B01AA07",
+     "atc_name": "acenocoumarol"
+    },
+    {
+     "id": "CHEMBL25",
+     "atc": "B01AC06",
+     "atc_name": "acetylsalicylic acid"
+    },
+    {
+     "id": "CHEMBL2108222",
+     "atc": "B01AC15",
+     "atc_name": "aloxiprin"
+    },
+    {
+     "id": "CHEMBL1201593",
+     "atc": "B01AD02",
+     "atc_name": "alteplase"
+    },
+    {
+     "id": "CHEMBL2108481",
+     "atc": "B01AD09",
+     "atc_name": "ancrod"
+    },
+    {
+     "id": "CHEMBL2108250",
+     "atc": "B01AD03",
+     "atc_name": "anistreplase"
+    },
+    {
+     "id": "CHEMBL4594607",
+     "atc": "B01AD13",
+     "atc_name": "apadamtase alfa and cinaxadamtase alfa"
+    },
+    {
+     "id": "CHEMBL5095472",
+     "atc": "B01AD13",
+     "atc_name": "apadamtase alfa and cinaxadamtase alfa"
+    },
+    {
+     "id": "CHEMBL231779",
+     "atc": "B01AF02",
+     "atc_name": "apixaban"
+    },
+    {
+     "id": "CHEMBL1166",
+     "atc": "B01AE03",
+     "atc_name": "argatroban"
+    },
+    {
+     "id": "CHEMBL3707365",
+     "atc": "B01AB12",
+     "atc_name": "bemiparin"
+    },
+    {
+     "id": "CHEMBL1207745",
+     "atc": "B01AC19",
+     "atc_name": "beraprost"
+    },
+    {
+     "id": "CHEMBL512351",
+     "atc": "B01AF04",
+     "atc_name": "betrixaban"
+    },
+    {
+     "id": "CHEMBL5314348",
+     "atc": "B01AE06",
+     "atc_name": "bivalirudin"
+    },
+    {
+     "id": "CHEMBL334966",
+     "atc": "B01AC25",
+     "atc_name": "cangrelor"
+    },
+    {
+     "id": "CHEMBL2109624",
+     "atc": "B01AX07",
+     "atc_name": "caplacizumab"
+    },
+    {
+     "id": "CHEMBL799",
+     "atc": "B01AC23",
+     "atc_name": "cilostazol"
+    },
+    {
+     "id": "CHEMBL1771",
+     "atc": "B01AC04",
+     "atc_name": "clopidogrel"
+    },
+    {
+     "id": "CHEMBL255066",
+     "atc": "B01AC02",
+     "atc_name": "cloricromen"
+    },
+    {
+     "id": "CHEMBL278519",
+     "atc": "B01AA09",
+     "atc_name": "clorindione"
+    },
+    {
+     "id": "CHEMBL539697",
+     "atc": "B01AE07",
+     "atc_name": "dabigatran etexilate"
+    },
+    {
+     "id": "CHEMBL2108396",
+     "atc": "B01AX01",
+     "atc_name": "defibrotide"
+    },
+    {
+     "id": "CHEMBL3707304",
+     "atc": "B01AX04",
+     "atc_name": "dermatan sulfate"
+    },
+    {
+     "id": "CHEMBL1201662",
+     "atc": "B01AE01",
+     "atc_name": "desirudin"
+    },
+    {
+     "id": "CHEMBL1413199",
+     "atc": "B01AA10",
+     "atc_name": "diphenadione"
+    },
+    {
+     "id": "CHEMBL932",
+     "atc": "B01AC07",
+     "atc_name": "dipyridamole"
+    },
+    {
+     "id": "CHEMBL2104306",
+     "atc": "B01AC01",
+     "atc_name": "ditazole"
+    },
+    {
+     "id": "CHEMBL1269025",
+     "atc": "B01AF03",
+     "atc_name": "edoxaban"
+    },
+    {
+     "id": "CHEMBL1201685",
+     "atc": "B01AB05",
+     "atc_name": "enoxaparin"
+    },
+    {
+     "id": "CHEMBL1139",
+     "atc": "B01AC09",
+     "atc_name": "epoprostenol"
+    },
+    {
+     "id": "CHEMBL1174",
+     "atc": "B01AC16",
+     "atc_name": "eptifibatide"
+    },
+    {
+     "id": "CHEMBL2106261",
+     "atc": "B01AA08",
+     "atc_name": "ethyl biscoumacetate"
+    },
+    {
+     "id": "CHEMBL24924",
+     "atc": "B01AA12",
+     "atc_name": "fluindione"
+    },
+    {
+     "id": "CHEMBL1201202",
+     "atc": "B01AX05",
+     "atc_name": "fondaparinux"
+    },
+    {
+     "id": "CHEMBL4650299",
+     "atc": "B01AB01",
+     "atc_name": "heparin"
+    },
+    {
+     "id": "CHEMBL494",
+     "atc": "B01AC11",
+     "atc_name": "iloprost"
+    },
+    {
+     "id": "CHEMBL1765292",
+     "atc": "B01AC10",
+     "atc_name": "indobufen"
+    },
+    {
+     "id": "CHEMBL1201666",
+     "atc": "B01AE02",
+     "atc_name": "lepirudin"
+    },
+    {
+     "id": "CHEMBL2107456",
+     "atc": "B01AC28",
+     "atc_name": "limaprost"
+    },
+    {
+     "id": "CHEMBL266349",
+     "atc": "B01AE04",
+     "atc_name": "melagatran"
+    },
+    {
+     "id": "CHEMBL3707207",
+     "atc": "B01AB07",
+     "atc_name": "parnaparin"
+    },
+    {
+     "id": "CHEMBL711",
+     "atc": "B01AA02",
+     "atc_name": "phenindione"
+    },
+    {
+     "id": "CHEMBL1465",
+     "atc": "B01AA04",
+     "atc_name": "phenprocoumon"
+    },
+    {
+     "id": "CHEMBL1257015",
+     "atc": "B01AC03",
+     "atc_name": "picotamide"
+    },
+    {
+     "id": "CHEMBL1201772",
+     "atc": "B01AC22",
+     "atc_name": "prasugrel"
+    },
+    {
+     "id": "CHEMBL2107885",
+     "atc": "B01AD07",
+     "atc_name": "reteplase"
+    },
+    {
+     "id": "CHEMBL198362",
+     "atc": "B01AF01",
+     "atc_name": "rivaroxaban"
+    },
+    {
+     "id": "CHEMBL2108129",
+     "atc": "B01AD08",
+     "atc_name": "saruplase"
+    },
+    {
+     "id": "CHEMBL238804",
+     "atc": "B01AC27",
+     "atc_name": "selexipag"
+    },
+    {
+     "id": "CHEMBL2108147",
+     "atc": "B01AD01",
+     "atc_name": "streptokinase"
+    },
+    {
+     "id": "CHEMBL2108086",
+     "atc": "B01AB11",
+     "atc_name": "sulodexide"
+    },
+    {
+     "id": "CHEMBL2108791",
+     "atc": "B01AD11",
+     "atc_name": "tenecteplase"
+    },
+    {
+     "id": "CHEMBL398435",
+     "atc": "B01AC24",
+     "atc_name": "ticagrelor"
+    },
+    {
+     "id": "CHEMBL833",
+     "atc": "B01AC05",
+     "atc_name": "ticlopidine"
+    },
+    {
+     "id": "CHEMBL6068592",
+     "atc": "B01AB10",
+     "atc_name": "tinzaparin"
+    },
+    {
+     "id": "CHEMBL2105401",
+     "atc": "B01AA11",
+     "atc_name": "tioclomarol"
+    },
+    {
+     "id": "CHEMBL916",
+     "atc": "B01AC17",
+     "atc_name": "tirofiban"
+    },
+    {
+     "id": "CHEMBL1237119",
+     "atc": "B01AC21",
+     "atc_name": "treprostinil"
+    },
+    {
+     "id": "CHEMBL1332032",
+     "atc": "B01AC18",
+     "atc_name": "triflusal"
+    },
+    {
+     "id": "CHEMBL1201420",
+     "atc": "B01AD04",
+     "atc_name": "urokinase"
+    },
+    {
+     "id": "CHEMBL493982",
+     "atc": "B01AC26",
+     "atc_name": "vorapaxar"
+    },
+    {
+     "id": "CHEMBL1464",
+     "atc": "B01AA03",
+     "atc_name": "warfarin"
+    },
+    {
+     "id": "CHEMBL522038",
+     "atc": "B01AE05",
+     "atc_name": "ximelagatran"
+    }
+   ]
+  },
+  {
+   "words": "water pill",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. C03 DIURETICS (https://atcddd.fhi.no/atc_ddd_index/?code=C03&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL945",
+     "atc": "C03DB01",
+     "atc_name": "amiloride"
+    },
+    {
+     "id": "CHEMBL1684",
+     "atc": "C03AA01",
+     "atc_name": "bendroflumethiazide"
+    },
+    {
+     "id": "CHEMBL1201290",
+     "atc": "C03AB01",
+     "atc_name": "bendroflumethiazide and potassium"
+    },
+    {
+     "id": "CHEMBL1072",
+     "atc": "C03CA02",
+     "atc_name": "bumetanide"
+    },
+    {
+     "id": "CHEMBL1463345",
+     "atc": "C03DA03",
+     "atc_name": "canrenone"
+    },
+    {
+     "id": "CHEMBL842",
+     "atc": "C03AA04",
+     "atc_name": "chlorothiazide"
+    },
+    {
+     "id": "CHEMBL1055",
+     "atc": "C03BA04",
+     "atc_name": "chlortalidone"
+    },
+    {
+     "id": "CHEMBL191886",
+     "atc": "C03BX03",
+     "atc_name": "cicletanine"
+    },
+    {
+     "id": "CHEMBL1865258",
+     "atc": "C03BA07",
+     "atc_name": "clofenamide"
+    },
+    {
+     "id": "CHEMBL1605650",
+     "atc": "C03BA03",
+     "atc_name": "clopamide"
+    },
+    {
+     "id": "CHEMBL2106167",
+     "atc": "C03BA12",
+     "atc_name": "clorexolone"
+    },
+    {
+     "id": "CHEMBL1755",
+     "atc": "C03XA02",
+     "atc_name": "conivaptan"
+    },
+    {
+     "id": "CHEMBL1373254",
+     "atc": "C03AA07",
+     "atc_name": "cyclopenthiazide"
+    },
+    {
+     "id": "CHEMBL61593",
+     "atc": "C03AA09",
+     "atc_name": "cyclothiazide"
+    },
+    {
+     "id": "CHEMBL1095097",
+     "atc": "C03DA04",
+     "atc_name": "eplerenone"
+    },
+    {
+     "id": "CHEMBL429910",
+     "atc": "C03DA54",
+     "atc_name": "eplerenone and dapagliflozin"
+    },
+    {
+     "id": "CHEMBL456",
+     "atc": "C03CC01",
+     "atc_name": "etacrynic acid"
+    },
+    {
+     "id": "CHEMBL330829",
+     "atc": "C03CX01",
+     "atc_name": "etozolin"
+    },
+    {
+     "id": "CHEMBL2106186",
+     "atc": "C03BA13",
+     "atc_name": "fenquizone"
+    },
+    {
+     "id": "CHEMBL2181927",
+     "atc": "C03DA05",
+     "atc_name": "finerenone"
+    },
+    {
+     "id": "CHEMBL35",
+     "atc": "C03CA01",
+     "atc_name": "furosemide"
+    },
+    {
+     "id": "CHEMBL435",
+     "atc": "C03AA03",
+     "atc_name": "hydrochlorothiazide"
+    },
+    {
+     "id": "CHEMBL1763",
+     "atc": "C03AA02",
+     "atc_name": "hydroflumethiazide"
+    },
+    {
+     "id": "CHEMBL406",
+     "atc": "C03BA11",
+     "atc_name": "indapamide"
+    },
+    {
+     "id": "CHEMBL2105212",
+     "atc": "C03AA13",
+     "atc_name": "mebutizide"
+    },
+    {
+     "id": "CHEMBL2105131",
+     "atc": "C03BA05",
+     "atc_name": "mefruside"
+    },
+    {
+     "id": "CHEMBL1200943",
+     "atc": "C03BC01",
+     "atc_name": "mersalyl"
+    },
+    {
+     "id": "CHEMBL1577",
+     "atc": "C03AA08",
+     "atc_name": "methyclothiazide"
+    },
+    {
+     "id": "CHEMBL1318341",
+     "atc": "C03BA09",
+     "atc_name": "meticrane"
+    },
+    {
+     "id": "CHEMBL878",
+     "atc": "C03BA08",
+     "atc_name": "metolazone"
+    },
+    {
+     "id": "CHEMBL1697760",
+     "atc": "C03CD01",
+     "atc_name": "muzolimine"
+    },
+    {
+     "id": "CHEMBL349803",
+     "atc": "C03CA03",
+     "atc_name": "piretanide"
+    },
+    {
+     "id": "CHEMBL1587",
+     "atc": "C03AA05",
+     "atc_name": "polythiazide"
+    },
+    {
+     "id": "CHEMBL1532",
+     "atc": "C03BA02",
+     "atc_name": "quinethazone"
+    },
+    {
+     "id": "CHEMBL1393",
+     "atc": "C03DA01",
+     "atc_name": "spironolactone"
+    },
+    {
+     "id": "CHEMBL1114",
+     "atc": "C03BD01",
+     "atc_name": "theobromine"
+    },
+    {
+     "id": "CHEMBL344159",
+     "atc": "C03XA01",
+     "atc_name": "tolvaptan"
+    },
+    {
+     "id": "CHEMBL1148",
+     "atc": "C03CA04",
+     "atc_name": "torasemide"
+    },
+    {
+     "id": "CHEMBL585",
+     "atc": "C03DB02",
+     "atc_name": "triamterene"
+    },
+    {
+     "id": "CHEMBL1054",
+     "atc": "C03AA06",
+     "atc_name": "trichlormethiazide"
+    },
+    {
+     "id": "CHEMBL517199",
+     "atc": "C03BA10",
+     "atc_name": "xipamide"
+    }
+   ]
+  },
+  {
+   "words": "painkiller",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. N02 ANALGESICS (https://atcddd.fhi.no/atc_ddd_index/?code=N02&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL1505",
+     "atc": "N02CC05",
+     "atc_name": "almotriptan"
+    },
+    {
+     "id": "CHEMBL2108222",
+     "atc": "N02BA02",
+     "atc_name": "aloxiprin"
+    },
+    {
+     "id": "CHEMBL3991065",
+     "atc": "N02CD07",
+     "atc_name": "atogepant"
+    },
+    {
+     "id": "CHEMBL162036",
+     "atc": "N02BA10",
+     "atc_name": "benorilate"
+    },
+    {
+     "id": "CHEMBL2104149",
+     "atc": "N02AC05",
+     "atc_name": "bezitramide"
+    },
+    {
+     "id": "CHEMBL1697856",
+     "atc": "N02BE04",
+     "atc_name": "bucetin"
+    },
+    {
+     "id": "CHEMBL511142",
+     "atc": "N02AE01",
+     "atc_name": "buprenorphine"
+    },
+    {
+     "id": "CHEMBL33986",
+     "atc": "N02AF01",
+     "atc_name": "butorphanol"
+    },
+    {
+     "id": "CHEMBL2104095",
+     "atc": "N02BA03",
+     "atc_name": "choline salicylate"
+    },
+    {
+     "id": "CHEMBL134",
+     "atc": "N02CX02",
+     "atc_name": "clonidine"
+    },
+    {
+     "id": "CHEMBL521",
+     "atc": "N02AJ08",
+     "atc_name": "codeine and ibuprofen"
+    },
+    {
+     "id": "CHEMBL485",
+     "atc": "N02AJ06",
+     "atc_name": "codeine and paracetamol"
+    },
+    {
+     "id": "CHEMBL3833389",
+     "atc": "N02AC01",
+     "atc_name": "dextromoramide"
+    },
+    {
+     "id": "CHEMBL1213351",
+     "atc": "N02AC04",
+     "atc_name": "dextropropoxyphene"
+    },
+    {
+     "id": "CHEMBL1685",
+     "atc": "N02AX03",
+     "atc_name": "dezocine"
+    },
+    {
+     "id": "CHEMBL898",
+     "atc": "N02BA11",
+     "atc_name": "diflunisal"
+    },
+    {
+     "id": "CHEMBL1595",
+     "atc": "N02AA08",
+     "atc_name": "dihydrocodeine"
+    },
+    {
+     "id": "CHEMBL25",
+     "atc": "N02AJ02",
+     "atc_name": "dihydrocodeine and acetylsalicylic acid"
+    },
+    {
+     "id": "CHEMBL112",
+     "atc": "N02AJ01",
+     "atc_name": "dihydrocodeine and paracetamol"
+    },
+    {
+     "id": "CHEMBL1732",
+     "atc": "N02CA01",
+     "atc_name": "dihydroergotamine"
+    },
+    {
+     "id": "CHEMBL1451173",
+     "atc": "N02BA09",
+     "atc_name": "dipyrocetyl"
+    },
+    {
+     "id": "CHEMBL1510",
+     "atc": "N02CC06",
+     "atc_name": "eletriptan"
+    },
+    {
+     "id": "CHEMBL3833320",
+     "atc": "N02CD05",
+     "atc_name": "eptinezumab"
+    },
+    {
+     "id": "CHEMBL3833329",
+     "atc": "N02CD01",
+     "atc_name": "erenumab"
+    },
+    {
+     "id": "CHEMBL442",
+     "atc": "N02CA02",
+     "atc_name": "ergotamine"
+    },
+    {
+     "id": "CHEMBL1483877",
+     "atc": "N02BA07",
+     "atc_name": "ethenzamide"
+    },
+    {
+     "id": "CHEMBL596",
+     "atc": "N02AB03",
+     "atc_name": "fentanyl"
+    },
+    {
+     "id": "CHEMBL2105075",
+     "atc": "N02BG04",
+     "atc_name": "floctafenine"
+    },
+    {
+     "id": "CHEMBL2104932",
+     "atc": "N02CB01",
+     "atc_name": "flumedroxone"
+    },
+    {
+     "id": "CHEMBL255044",
+     "atc": "N02BG07",
+     "atc_name": "flupirtine"
+    },
+    {
+     "id": "CHEMBL4297756",
+     "atc": "N02CD03",
+     "atc_name": "fremanezumab"
+    },
+    {
+     "id": "CHEMBL1279",
+     "atc": "N02CC07",
+     "atc_name": "frovatriptan"
+    },
+    {
+     "id": "CHEMBL940",
+     "atc": "N02BF01",
+     "atc_name": "gabapentin"
+    },
+    {
+     "id": "CHEMBL3707328",
+     "atc": "N02CD02",
+     "atc_name": "galcanezumab"
+    },
+    {
+     "id": "CHEMBL146095",
+     "atc": "N02BG03",
+     "atc_name": "glafenine"
+    },
+    {
+     "id": "CHEMBL2105097",
+     "atc": "N02BA14",
+     "atc_name": "guacetisal"
+    },
+    {
+     "id": "CHEMBL1457",
+     "atc": "N02AJ22",
+     "atc_name": "hydrocodone and paracetamol"
+    },
+    {
+     "id": "CHEMBL398707",
+     "atc": "N02AA03",
+     "atc_name": "hydromorphone"
+    },
+    {
+     "id": "CHEMBL80",
+     "atc": "N02AA53",
+     "atc_name": "hydromorphone and naloxone"
+    },
+    {
+     "id": "CHEMBL2104788",
+     "atc": "N02BA16",
+     "atc_name": "imidazole salicylate"
+    },
+    {
+     "id": "CHEMBL4297107",
+     "atc": "N02CX03",
+     "atc_name": "iprazochrome"
+    },
+    {
+     "id": "CHEMBL47072",
+     "atc": "N02AB01",
+     "atc_name": "ketobemidone"
+    },
+    {
+     "id": "CHEMBL3039520",
+     "atc": "N02CC08",
+     "atc_name": "lasmiditan"
+    },
+    {
+     "id": "CHEMBL157138",
+     "atc": "N02CA07",
+     "atc_name": "lisuride"
+    },
+    {
+     "id": "CHEMBL314437",
+     "atc": "N02AX05",
+     "atc_name": "meptazinol"
+    },
+    {
+     "id": "CHEMBL1341",
+     "atc": "N02BG09",
+     "atc_name": "methoxyflurane"
+    },
+    {
+     "id": "CHEMBL1065",
+     "atc": "N02CA04",
+     "atc_name": "methysergide"
+    },
+    {
+     "id": "CHEMBL3545125",
+     "atc": "N02BF03",
+     "atc_name": "mirogabalin"
+    },
+    {
+     "id": "CHEMBL70",
+     "atc": "N02AA01",
+     "atc_name": "morphine"
+    },
+    {
+     "id": "CHEMBL3707214",
+     "atc": "N02BA08",
+     "atc_name": "morpholine salicylate"
+    },
+    {
+     "id": "CHEMBL895",
+     "atc": "N02AF02",
+     "atc_name": "nalbuphine"
+    },
+    {
+     "id": "CHEMBL1278",
+     "atc": "N02CC02",
+     "atc_name": "naratriptan"
+    },
+    {
+     "id": "CHEMBL465026",
+     "atc": "N02BG06",
+     "atc_name": "nefopam"
+    },
+    {
+     "id": "CHEMBL2106851",
+     "atc": "N02AA04",
+     "atc_name": "nicomorphine"
+    },
+    {
+     "id": "CHEMBL1413176",
+     "atc": "N02BB05",
+     "atc_name": "nifenazone"
+    },
+    {
+     "id": "CHEMBL2443262",
+     "atc": "N02AX07",
+     "atc_name": "oliceridine"
+    },
+    {
+     "id": "CHEMBL2107914",
+     "atc": "N02AA02",
+     "atc_name": "opium"
+    },
+    {
+     "id": "CHEMBL3989752",
+     "atc": "N02CX06",
+     "atc_name": "oxetorone"
+    },
+    {
+     "id": "CHEMBL656",
+     "atc": "N02AA05",
+     "atc_name": "oxycodone"
+    },
+    {
+     "id": "CHEMBL19019",
+     "atc": "N02AA56",
+     "atc_name": "oxycodone and naltrexone"
+    },
+    {
+     "id": "CHEMBL963",
+     "atc": "N02AA11",
+     "atc_name": "oxymorphone"
+    },
+    {
+     "id": "CHEMBL6067968",
+     "atc": "N02AA10",
+     "atc_name": "papaveretum"
+    },
+    {
+     "id": "CHEMBL607",
+     "atc": "N02AB02",
+     "atc_name": "pethidine"
+    },
+    {
+     "id": "CHEMBL16073",
+     "atc": "N02BE03",
+     "atc_name": "phenacetin"
+    },
+    {
+     "id": "CHEMBL46399",
+     "atc": "N02AD02",
+     "atc_name": "phenazocine"
+    },
+    {
+     "id": "CHEMBL559288",
+     "atc": "N02AC03",
+     "atc_name": "piritramide"
+    },
+    {
+     "id": "CHEMBL3707342",
+     "atc": "N02BA12",
+     "atc_name": "potassium salicylate"
+    },
+    {
+     "id": "CHEMBL1059",
+     "atc": "N02BF02",
+     "atc_name": "pregabalin"
+    },
+    {
+     "id": "CHEMBL1851805",
+     "atc": "N02BE05",
+     "atc_name": "propacetamol"
+    },
+    {
+     "id": "CHEMBL28318",
+     "atc": "N02BB04",
+     "atc_name": "propyphenazone"
+    },
+    {
+     "id": "CHEMBL1182743",
+     "atc": "N02BG02",
+     "atc_name": "rimazolium"
+    },
+    {
+     "id": "CHEMBL2178422",
+     "atc": "N02CD06",
+     "atc_name": "rimegepant"
+    },
+    {
+     "id": "CHEMBL905",
+     "atc": "N02CC04",
+     "atc_name": "rizatriptan"
+    },
+    {
+     "id": "CHEMBL27577",
+     "atc": "N02BA05",
+     "atc_name": "salicylamide"
+    },
+    {
+     "id": "CHEMBL154111",
+     "atc": "N02BA06",
+     "atc_name": "salsalate"
+    },
+    {
+     "id": "CHEMBL447868",
+     "atc": "N02BA04",
+     "atc_name": "sodium salicylate"
+    },
+    {
+     "id": "CHEMBL128",
+     "atc": "N02CC01",
+     "atc_name": "sumatriptan"
+    },
+    {
+     "id": "CHEMBL154",
+     "atc": "N02CC51",
+     "atc_name": "sumatriptan and naproxen"
+    },
+    {
+     "id": "CHEMBL2108567",
+     "atc": "N02BG12",
+     "atc_name": "tanezumab"
+    },
+    {
+     "id": "CHEMBL1201776",
+     "atc": "N02AX06",
+     "atc_name": "tapentadol"
+    },
+    {
+     "id": "CHEMBL2220384",
+     "atc": "N02AX01",
+     "atc_name": "tilidine"
+    },
+    {
+     "id": "CHEMBL118",
+     "atc": "N02AJ16",
+     "atc_name": "tramadol and celecoxib"
+    },
+    {
+     "id": "CHEMBL75435",
+     "atc": "N02AJ14",
+     "atc_name": "tramadol and dexketoprofen"
+    },
+    {
+     "id": "CHEMBL1237044",
+     "atc": "N02AJ13",
+     "atc_name": "tramadol and paracetamol"
+    },
+    {
+     "id": "CHEMBL2364638",
+     "atc": "N02CD04",
+     "atc_name": "ubrogepant"
+    },
+    {
+     "id": "CHEMBL2104940",
+     "atc": "N02BG05",
+     "atc_name": "viminol"
+    },
+    {
+     "id": "CHEMBL2397415",
+     "atc": "N02CD08",
+     "atc_name": "zavegepant"
+    },
+    {
+     "id": "CHEMBL4594214",
+     "atc": "N02BG08",
+     "atc_name": "ziconotide"
+    },
+    {
+     "id": "CHEMBL1185",
+     "atc": "N02CC03",
+     "atc_name": "zolmitriptan"
+    }
+   ]
+  },
+  {
+   "words": "antacid",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. A02A ANTACIDS (https://atcddd.fhi.no/atc_ddd_index/?code=A02A&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL1200539",
+     "atc": "A02AC01",
+     "atc_name": "calcium carbonate"
+    },
+    {
+     "id": "CHEMBL3833351",
+     "atc": "A02AD04",
+     "atc_name": "hydrotalcite"
+    },
+    {
+     "id": "CHEMBL1200736",
+     "atc": "A02AA01",
+     "atc_name": "magnesium carbonate"
+    },
+    {
+     "id": "CHEMBL1200718",
+     "atc": "A02AA04",
+     "atc_name": "magnesium hydroxide"
+    },
+    {
+     "id": "CHEMBL1200572",
+     "atc": "A02AA02",
+     "atc_name": "magnesium oxide"
+    },
+    {
+     "id": "CHEMBL3707298",
+     "atc": "A02AA03",
+     "atc_name": "magnesium peroxide"
+    }
+   ]
+  },
+  {
+   "words": "iron tablets",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. B03A IRON PREPARATIONS (https://atcddd.fhi.no/atc_ddd_index/?code=B03A&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL3707285",
+     "atc": "B03AB04",
+     "atc_name": "ferric hydroxide"
+    },
+    {
+     "id": "CHEMBL4298110",
+     "atc": "B03AB10",
+     "atc_name": "ferric maltol"
+    },
+    {
+     "id": "CHEMBL3707284",
+     "atc": "B03AB01",
+     "atc_name": "ferric sodium citrate"
+    },
+    {
+     "id": "CHEMBL1622",
+     "atc": "B03AD01",
+     "atc_name": "ferrous amino acid complex and folic acid"
+    },
+    {
+     "id": "CHEMBL3707305",
+     "atc": "B03AA10",
+     "atc_name": "ferrous ascorbate"
+    },
+    {
+     "id": "CHEMBL3707256",
+     "atc": "B03AA09",
+     "atc_name": "ferrous aspartate"
+    },
+    {
+     "id": "CHEMBL3707336",
+     "atc": "B03AA04",
+     "atc_name": "ferrous carbonate"
+    },
+    {
+     "id": "CHEMBL3183704",
+     "atc": "B03AA05",
+     "atc_name": "ferrous chloride"
+    },
+    {
+     "id": "CHEMBL1200640",
+     "atc": "B03AA02",
+     "atc_name": "ferrous fumarate"
+    },
+    {
+     "id": "CHEMBL3833303",
+     "atc": "B03AA03",
+     "atc_name": "ferrous gluconate"
+    },
+    {
+     "id": "CHEMBL3707208",
+     "atc": "B03AA01",
+     "atc_name": "ferrous glycine sulfate"
+    },
+    {
+     "id": "CHEMBL3707337",
+     "atc": "B03AA11",
+     "atc_name": "ferrous iodine"
+    },
+    {
+     "id": "CHEMBL3707232",
+     "atc": "B03AA06",
+     "atc_name": "ferrous succinate"
+    },
+    {
+     "id": "CHEMBL1200830",
+     "atc": "B03AA07",
+     "atc_name": "ferrous sulfate"
+    },
+    {
+     "id": "CHEMBL3707386",
+     "atc": "B03AA08",
+     "atc_name": "ferrous tartrate"
+    },
+    {
+     "id": "CHEMBL1705709",
+     "atc": "B03AB03",
+     "atc_name": "sodium feredetate"
+    }
+   ]
+  },
+  {
+   "words": "inhaler",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. R03 DRUGS FOR OBSTRUCTIVE AIRWAY DISEASES (https://atcddd.fhi.no/atc_ddd_index/?code=R03&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL1096",
+     "atc": "R03DX01",
+     "atc_name": "amlexanox"
+    },
+    {
+     "id": "CHEMBL521589",
+     "atc": "R03CC12",
+     "atc_name": "bambuterol"
+    },
+    {
+     "id": "CHEMBL2110760",
+     "atc": "R03DA08",
+     "atc_name": "bamifylline"
+    },
+    {
+     "id": "CHEMBL1742991",
+     "atc": "R03DX10",
+     "atc_name": "benralizumab"
+    },
+    {
+     "id": "CHEMBL632",
+     "atc": "R03BA04",
+     "atc_name": "betamethasone"
+    },
+    {
+     "id": "CHEMBL1201295",
+     "atc": "R03AC17",
+     "atc_name": "bitolterol"
+    },
+    {
+     "id": "CHEMBL2110780",
+     "atc": "R03AC10",
+     "atc_name": "carbuterol"
+    },
+    {
+     "id": "CHEMBL2040682",
+     "atc": "R03BA08",
+     "atc_name": "ciclesonide"
+    },
+    {
+     "id": "CHEMBL49080",
+     "atc": "R03AC14",
+     "atc_name": "clenbuterol"
+    },
+    {
+     "id": "CHEMBL153479",
+     "atc": "R03CC63",
+     "atc_name": "clenbuterol and ambroxol"
+    },
+    {
+     "id": "CHEMBL428880",
+     "atc": "R03BC01",
+     "atc_name": "cromoglicic acid"
+    },
+    {
+     "id": "CHEMBL4650469",
+     "atc": "R03DX12",
+     "atc_name": "depemokimab"
+    },
+    {
+     "id": "CHEMBL1527608",
+     "atc": "R03DA11",
+     "atc_name": "doxofylline"
+    },
+    {
+     "id": "CHEMBL4594287",
+     "atc": "R03BX02",
+     "atc_name": "ensifentrine"
+    },
+    {
+     "id": "CHEMBL211456",
+     "atc": "R03CA02",
+     "atc_name": "ephedrine"
+    },
+    {
+     "id": "CHEMBL679",
+     "atc": "R03AA01",
+     "atc_name": "epinephrine"
+    },
+    {
+     "id": "CHEMBL2107691",
+     "atc": "R03DX02",
+     "atc_name": "eprozinol"
+    },
+    {
+     "id": "CHEMBL32800",
+     "atc": "R03AC04",
+     "atc_name": "fenoterol"
+    },
+    {
+     "id": "CHEMBL576127",
+     "atc": "R03BX01",
+     "atc_name": "fenspiride"
+    },
+    {
+     "id": "CHEMBL1512",
+     "atc": "R03BA03",
+     "atc_name": "flunisolide"
+    },
+    {
+     "id": "CHEMBL1256786",
+     "atc": "R03AC13",
+     "atc_name": "formoterol"
+    },
+    {
+     "id": "CHEMBL1586",
+     "atc": "R03AK08",
+     "atc_name": "formoterol and beclometasone"
+    },
+    {
+     "id": "CHEMBL1370",
+     "atc": "R03AK07",
+     "atc_name": "formoterol and budesonide"
+    },
+    {
+     "id": "CHEMBL1201404",
+     "atc": "R03AK09",
+     "atc_name": "formoterol and mometasone"
+    },
+    {
+     "id": "CHEMBL1589896",
+     "atc": "R03AC06",
+     "atc_name": "hexoprenaline"
+    },
+    {
+     "id": "CHEMBL19449",
+     "atc": "R03DC04",
+     "atc_name": "ibudilast"
+    },
+    {
+     "id": "CHEMBL1095777",
+     "atc": "R03AC18",
+     "atc_name": "indacaterol"
+    },
+    {
+     "id": "CHEMBL434",
+     "atc": "R03AB02",
+     "atc_name": "isoprenaline"
+    },
+    {
+     "id": "CHEMBL2108429",
+     "atc": "R03DX09",
+     "atc_name": "mepolizumab"
+    },
+    {
+     "id": "CHEMBL2010507",
+     "atc": "R03CB02",
+     "atc_name": "methoxyphenamine"
+    },
+    {
+     "id": "CHEMBL787",
+     "atc": "R03DC03",
+     "atc_name": "montelukast"
+    },
+    {
+     "id": "CHEMBL746",
+     "atc": "R03BC03",
+     "atc_name": "nedocromil"
+    },
+    {
+     "id": "CHEMBL605846",
+     "atc": "R03AC19",
+     "atc_name": "olodaterol"
+    },
+    {
+     "id": "CHEMBL1201589",
+     "atc": "R03DX05",
+     "atc_name": "omalizumab"
+    },
+    {
+     "id": "CHEMBL776",
+     "atc": "R03AB03",
+     "atc_name": "orciprenaline"
+    },
+    {
+     "id": "CHEMBL4297109",
+     "atc": "R03BB02",
+     "atc_name": "oxitropium bromide"
+    },
+    {
+     "id": "CHEMBL1094966",
+     "atc": "R03AC08",
+     "atc_name": "pirbuterol"
+    },
+    {
+     "id": "CHEMBL21333",
+     "atc": "R03DC02",
+     "atc_name": "pranlukast"
+    },
+    {
+     "id": "CHEMBL160519",
+     "atc": "R03AC16",
+     "atc_name": "procaterol"
+    },
+    {
+     "id": "CHEMBL37390",
+     "atc": "R03DA03",
+     "atc_name": "proxyphylline"
+    },
+    {
+     "id": "CHEMBL1095607",
+     "atc": "R03AC15",
+     "atc_name": "reproterol"
+    },
+    {
+     "id": "CHEMBL2107884",
+     "atc": "R03DX08",
+     "atc_name": "reslizumab"
+    },
+    {
+     "id": "CHEMBL3833319",
+     "atc": "R03BB08",
+     "atc_name": "revefenacin"
+    },
+    {
+     "id": "CHEMBL88055",
+     "atc": "R03AC05",
+     "atc_name": "rimiterol"
+    },
+    {
+     "id": "CHEMBL193240",
+     "atc": "R03DX07",
+     "atc_name": "roflumilast"
+    },
+    {
+     "id": "CHEMBL714",
+     "atc": "R03AC02",
+     "atc_name": "salbutamol"
+    },
+    {
+     "id": "CHEMBL1263",
+     "atc": "R03AC12",
+     "atc_name": "salmeterol"
+    },
+    {
+     "id": "CHEMBL1201396",
+     "atc": "R03AK06",
+     "atc_name": "salmeterol and fluticasone"
+    },
+    {
+     "id": "CHEMBL70972",
+     "atc": "R03DX06",
+     "atc_name": "seratrodast"
+    },
+    {
+     "id": "CHEMBL1760",
+     "atc": "R03AC03",
+     "atc_name": "terbutaline"
+    },
+    {
+     "id": "CHEMBL3707229",
+     "atc": "R03DX11",
+     "atc_name": "tezepelumab"
+    },
+    {
+     "id": "CHEMBL1114",
+     "atc": "R03DA07",
+     "atc_name": "theobromine"
+    },
+    {
+     "id": "CHEMBL190",
+     "atc": "R03DA04",
+     "atc_name": "theophylline"
+    },
+    {
+     "id": "CHEMBL174984",
+     "atc": "R03AC09",
+     "atc_name": "tretoquinol"
+    },
+    {
+     "id": "CHEMBL1451",
+     "atc": "R03BA06",
+     "atc_name": "triamcinolone"
+    },
+    {
+     "id": "CHEMBL1159717",
+     "atc": "R03AC11",
+     "atc_name": "tulobuterol"
+    },
+    {
+     "id": "CHEMBL1198857",
+     "atc": "R03AK10",
+     "atc_name": "vilanterol and fluticasone furoate"
+    },
+    {
+     "id": "CHEMBL1676",
+     "atc": "R03AK10",
+     "atc_name": "vilanterol and fluticasone furoate"
+    },
+    {
+     "id": "CHEMBL603",
+     "atc": "R03DC01",
+     "atc_name": "zafirlukast"
+    }
+   ]
+  },
+  {
+   "words": "antidepressant",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. N06A ANTIDEPRESSANTS (https://atcddd.fhi.no/atc_ddd_index/?code=N06A&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL10878",
+     "atc": "N06AX22",
+     "atc_name": "agomelatine"
+    },
+    {
+     "id": "CHEMBL36591",
+     "atc": "N06AB07",
+     "atc_name": "alaproclate"
+    },
+    {
+     "id": "CHEMBL418995",
+     "atc": "N06AA19",
+     "atc_name": "amineptine"
+    },
+    {
+     "id": "CHEMBL629",
+     "atc": "N06AA09",
+     "atc_name": "amitriptyline"
+    },
+    {
+     "id": "CHEMBL1113",
+     "atc": "N06AA17",
+     "atc_name": "amoxapine"
+    },
+    {
+     "id": "CHEMBL1192517",
+     "atc": "N06AX08",
+     "atc_name": "bifemelane"
+    },
+    {
+     "id": "CHEMBL207538",
+     "atc": "N06AX29",
+     "atc_name": "brexanolone"
+    },
+    {
+     "id": "CHEMBL894",
+     "atc": "N06AX12",
+     "atc_name": "bupropion"
+    },
+    {
+     "id": "CHEMBL52440",
+     "atc": "N06AX62",
+     "atc_name": "bupropion and dextromethorphan"
+    },
+    {
+     "id": "CHEMBL2110816",
+     "atc": "N06AA15",
+     "atc_name": "butriptyline"
+    },
+    {
+     "id": "CHEMBL549",
+     "atc": "N06AB04",
+     "atc_name": "citalopram"
+    },
+    {
+     "id": "CHEMBL415",
+     "atc": "N06AA04",
+     "atc_name": "clomipramine"
+    },
+    {
+     "id": "CHEMBL72",
+     "atc": "N06AA01",
+     "atc_name": "desipramine"
+    },
+    {
+     "id": "CHEMBL1118",
+     "atc": "N06AX23",
+     "atc_name": "desvenlafaxine"
+    },
+    {
+     "id": "CHEMBL1442422",
+     "atc": "N06AA08",
+     "atc_name": "dibenzepin"
+    },
+    {
+     "id": "CHEMBL1328913",
+     "atc": "N06AA18",
+     "atc_name": "dimetacrine"
+    },
+    {
+     "id": "CHEMBL1628227",
+     "atc": "N06AA12",
+     "atc_name": "doxepin"
+    },
+    {
+     "id": "CHEMBL1175",
+     "atc": "N06AX21",
+     "atc_name": "duloxetine"
+    },
+    {
+     "id": "CHEMBL1508",
+     "atc": "N06AB10",
+     "atc_name": "escitalopram"
+    },
+    {
+     "id": "CHEMBL395091",
+     "atc": "N06AX27",
+     "atc_name": "esketamine"
+    },
+    {
+     "id": "CHEMBL1743259",
+     "atc": "N06AB09",
+     "atc_name": "etoperidone"
+    },
+    {
+     "id": "CHEMBL41",
+     "atc": "N06AB03",
+     "atc_name": "fluoxetine"
+    },
+    {
+     "id": "CHEMBL814",
+     "atc": "N06AB08",
+     "atc_name": "fluvoxamine"
+    },
+    {
+     "id": "CHEMBL284092",
+     "atc": "N06AX19",
+     "atc_name": "gepirone"
+    },
+    {
+     "id": "CHEMBL11",
+     "atc": "N06AA02",
+     "atc_name": "imipramine"
+    },
+    {
+     "id": "CHEMBL126224",
+     "atc": "N06AA13",
+     "atc_name": "iprindole"
+    },
+    {
+     "id": "CHEMBL91238",
+     "atc": "N06AF06",
+     "atc_name": "iproclozide"
+    },
+    {
+     "id": "CHEMBL1201168",
+     "atc": "N06AF01",
+     "atc_name": "isocarboxazid"
+    },
+    {
+     "id": "CHEMBL99946",
+     "atc": "N06AX28",
+     "atc_name": "levomilnacipran"
+    },
+    {
+     "id": "CHEMBL87708",
+     "atc": "N06AA07",
+     "atc_name": "lofepramine"
+    },
+    {
+     "id": "CHEMBL21731",
+     "atc": "N06AA21",
+     "atc_name": "maprotiline"
+    },
+    {
+     "id": "CHEMBL85231",
+     "atc": "N06AX13",
+     "atc_name": "medifoxamine"
+    },
+    {
+     "id": "CHEMBL110094",
+     "atc": "N06AA14",
+     "atc_name": "melitracen"
+    },
+    {
+     "id": "CHEMBL6437",
+     "atc": "N06AX03",
+     "atc_name": "mianserin"
+    },
+    {
+     "id": "CHEMBL259209",
+     "atc": "N06AX17",
+     "atc_name": "milnacipran"
+    },
+    {
+     "id": "CHEMBL278819",
+     "atc": "N06AX07",
+     "atc_name": "minaprine"
+    },
+    {
+     "id": "CHEMBL654",
+     "atc": "N06AX11",
+     "atc_name": "mirtazapine"
+    },
+    {
+     "id": "CHEMBL86304",
+     "atc": "N06AG02",
+     "atc_name": "moclobemide"
+    },
+    {
+     "id": "CHEMBL623",
+     "atc": "N06AX06",
+     "atc_name": "nefazodone"
+    },
+    {
+     "id": "CHEMBL1256841",
+     "atc": "N06AF02",
+     "atc_name": "nialamide"
+    },
+    {
+     "id": "CHEMBL273575",
+     "atc": "N06AX04",
+     "atc_name": "nomifensine"
+    },
+    {
+     "id": "CHEMBL445",
+     "atc": "N06AA10",
+     "atc_name": "nortriptyline"
+    },
+    {
+     "id": "CHEMBL370753",
+     "atc": "N06AA05",
+     "atc_name": "opipramol"
+    },
+    {
+     "id": "CHEMBL2106996",
+     "atc": "N06AX10",
+     "atc_name": "oxaflozane"
+    },
+    {
+     "id": "CHEMBL350221",
+     "atc": "N06AX01",
+     "atc_name": "oxitriptan"
+    },
+    {
+     "id": "CHEMBL490",
+     "atc": "N06AB05",
+     "atc_name": "paroxetine"
+    },
+    {
+     "id": "CHEMBL1089",
+     "atc": "N06AF03",
+     "atc_name": "phenelzine"
+    },
+    {
+     "id": "CHEMBL1870796",
+     "atc": "N06AX15",
+     "atc_name": "pivagabine"
+    },
+    {
+     "id": "CHEMBL668",
+     "atc": "N06AA11",
+     "atc_name": "protriptyline"
+    },
+    {
+     "id": "CHEMBL107360",
+     "atc": "N06AA23",
+     "atc_name": "quinupramine"
+    },
+    {
+     "id": "CHEMBL14370",
+     "atc": "N06AX18",
+     "atc_name": "reboxetine"
+    },
+    {
+     "id": "CHEMBL809",
+     "atc": "N06AB06",
+     "atc_name": "sertraline"
+    },
+    {
+     "id": "CHEMBL1289110",
+     "atc": "N06AX14",
+     "atc_name": "tianeptine"
+    },
+    {
+     "id": "CHEMBL18116",
+     "atc": "N06AG03",
+     "atc_name": "toloxatone"
+    },
+    {
+     "id": "CHEMBL621",
+     "atc": "N06AX05",
+     "atc_name": "trazodone"
+    },
+    {
+     "id": "CHEMBL644",
+     "atc": "N06AA06",
+     "atc_name": "trimipramine"
+    },
+    {
+     "id": "CHEMBL54976",
+     "atc": "N06AX02",
+     "atc_name": "tryptophan"
+    },
+    {
+     "id": "CHEMBL637",
+     "atc": "N06AX16",
+     "atc_name": "venlafaxine"
+    },
+    {
+     "id": "CHEMBL439849",
+     "atc": "N06AX24",
+     "atc_name": "vilazodone"
+    },
+    {
+     "id": "CHEMBL306700",
+     "atc": "N06AX09",
+     "atc_name": "viloxazine"
+    },
+    {
+     "id": "CHEMBL2104993",
+     "atc": "N06AX26",
+     "atc_name": "vortioxetine"
+    },
+    {
+     "id": "CHEMBL37744",
+     "atc": "N06AB02",
+     "atc_name": "zimeldine"
+    },
+    {
+     "id": "CHEMBL4105630",
+     "atc": "N06AX31",
+     "atc_name": "zuranolone"
+    }
+   ]
+  },
+  {
+   "words": "blood pressure medicine",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. C02 ANTIHYPERTENSIVES (https://atcddd.fhi.no/atc_ddd_index/?code=C02&showdescription=no); C07 BETA BLOCKING AGENTS (https://atcddd.fhi.no/atc_ddd_index/?code=C07&showdescription=no); C08 CALCIUM CHANNEL BLOCKERS (https://atcddd.fhi.no/atc_ddd_index/?code=C08&showdescription=no); C09 AGENTS ACTING ON THE RENIN-ANGIOTENSIN SYSTEM (https://atcddd.fhi.no/atc_ddd_index/?code=C09&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL642",
+     "atc": "C07AB04",
+     "atc_name": "acebutolol"
+    },
+    {
+     "id": "CHEMBL266195",
+     "atc": "C07AA01",
+     "atc_name": "alprenolol"
+    },
+    {
+     "id": "CHEMBL1111",
+     "atc": "C02KX02",
+     "atc_name": "ambrisentan"
+    },
+    {
+     "id": "CHEMBL779",
+     "atc": "C02KX52",
+     "atc_name": "ambrisentan and tadalafil"
+    },
+    {
+     "id": "CHEMBL118",
+     "atc": "C08CA51",
+     "atc_name": "amlodipine and celecoxib"
+    },
+    {
+     "id": "CHEMBL2165326",
+     "atc": "C02KN01",
+     "atc_name": "aprocitentan"
+    },
+    {
+     "id": "CHEMBL24",
+     "atc": "C07AB03",
+     "atc_name": "atenolol"
+    },
+    {
+     "id": "CHEMBL193",
+     "atc": "C07FB03",
+     "atc_name": "atenolol and nifedipine"
+    },
+    {
+     "id": "CHEMBL2028661",
+     "atc": "C09CA09",
+     "atc_name": "azilsartan medoxomil"
+    },
+    {
+     "id": "CHEMBL2103761",
+     "atc": "C08CA12",
+     "atc_name": "barnidipine"
+    },
+    {
+     "id": "CHEMBL838",
+     "atc": "C09AA07",
+     "atc_name": "benazepril"
+    },
+    {
+     "id": "CHEMBL2074972",
+     "atc": "C08CA15",
+     "atc_name": "benidipine"
+    },
+    {
+     "id": "CHEMBL1008",
+     "atc": "C08EA02",
+     "atc_name": "bepridil"
+    },
+    {
+     "id": "CHEMBL423",
+     "atc": "C07AB05",
+     "atc_name": "betaxolol"
+    },
+    {
+     "id": "CHEMBL314010",
+     "atc": "C07AB06",
+     "atc_name": "bevantolol"
+    },
+    {
+     "id": "CHEMBL3989595",
+     "atc": "C02AA07",
+     "atc_name": "bietaserpine"
+    },
+    {
+     "id": "CHEMBL645",
+     "atc": "C07AB07",
+     "atc_name": "bisoprolol"
+    },
+    {
+     "id": "CHEMBL1491",
+     "atc": "C07FB07",
+     "atc_name": "bisoprolol and amlodipine"
+    },
+    {
+     "id": "CHEMBL357995",
+     "atc": "C07AA17",
+     "atc_name": "bopindolol"
+    },
+    {
+     "id": "CHEMBL957",
+     "atc": "C02KX01",
+     "atc_name": "bosentan"
+    },
+    {
+     "id": "CHEMBL305380",
+     "atc": "C07AA19",
+     "atc_name": "bupranolol"
+    },
+    {
+     "id": "CHEMBL2106561",
+     "atc": "C02DB04",
+     "atc_name": "cadralazine"
+    },
+    {
+     "id": "CHEMBL1016",
+     "atc": "C09CA06",
+     "atc_name": "candesartan"
+    },
+    {
+     "id": "CHEMBL1560",
+     "atc": "C09AA01",
+     "atc_name": "captopril"
+    },
+    {
+     "id": "CHEMBL839",
+     "atc": "C07AA15",
+     "atc_name": "carteolol"
+    },
+    {
+     "id": "CHEMBL723",
+     "atc": "C07AG02",
+     "atc_name": "carvedilol"
+    },
+    {
+     "id": "CHEMBL27810",
+     "atc": "C07AB08",
+     "atc_name": "celiprolol"
+    },
+    {
+     "id": "CHEMBL515606",
+     "atc": "C09AA08",
+     "atc_name": "cilazapril"
+    },
+    {
+     "id": "CHEMBL452076",
+     "atc": "C08CA14",
+     "atc_name": "cilnidipine"
+    },
+    {
+     "id": "CHEMBL1237132",
+     "atc": "C08CA16",
+     "atc_name": "clevidipine"
+    },
+    {
+     "id": "CHEMBL134",
+     "atc": "C02AC01",
+     "atc_name": "clonidine"
+    },
+    {
+     "id": "CHEMBL156791",
+     "atc": "C07AA27",
+     "atc_name": "cloranolol"
+    },
+    {
+     "id": "CHEMBL589583",
+     "atc": "C09AA12",
+     "atc_name": "delapril"
+    },
+    {
+     "id": "CHEMBL1200515",
+     "atc": "C02AA05",
+     "atc_name": "deserpidine"
+    },
+    {
+     "id": "CHEMBL181",
+     "atc": "C02DA01",
+     "atc_name": "diazoxide"
+    },
+    {
+     "id": "CHEMBL35505",
+     "atc": "C02DB01",
+     "atc_name": "dihydralazine"
+    },
+    {
+     "id": "CHEMBL23",
+     "atc": "C08DB01",
+     "atc_name": "diltiazem"
+    },
+    {
+     "id": "CHEMBL707",
+     "atc": "C02CA04",
+     "atc_name": "doxazosin"
+    },
+    {
+     "id": "CHEMBL578",
+     "atc": "C09AA02",
+     "atc_name": "enalapril"
+    },
+    {
+     "id": "CHEMBL254193",
+     "atc": "C02DB03",
+     "atc_name": "endralazine"
+    },
+    {
+     "id": "CHEMBL87697",
+     "atc": "C07AB10",
+     "atc_name": "epanolol"
+    },
+    {
+     "id": "CHEMBL813",
+     "atc": "C09CA02",
+     "atc_name": "eprosartan"
+    },
+    {
+     "id": "CHEMBL768",
+     "atc": "C07AB09",
+     "atc_name": "esmolol"
+    },
+    {
+     "id": "CHEMBL3707312",
+     "atc": "C08DA03",
+     "atc_name": "etripamil"
+    },
+    {
+     "id": "CHEMBL254832",
+     "atc": "C08EA01",
+     "atc_name": "fendiline"
+    },
+    {
+     "id": "CHEMBL1951143",
+     "atc": "C09CA10",
+     "atc_name": "fimasartan"
+    },
+    {
+     "id": "CHEMBL3039598",
+     "atc": "C09AA09",
+     "atc_name": "fosinopril"
+    },
+    {
+     "id": "CHEMBL51149",
+     "atc": "C08DA02",
+     "atc_name": "gallopamil"
+    },
+    {
+     "id": "CHEMBL2008565",
+     "atc": "C02CC06",
+     "atc_name": "guanazodine"
+    },
+    {
+     "id": "CHEMBL765",
+     "atc": "C02CC02",
+     "atc_name": "guanethidine"
+    },
+    {
+     "id": "CHEMBL862",
+     "atc": "C02AC02",
+     "atc_name": "guanfacine"
+    },
+    {
+     "id": "CHEMBL2110641",
+     "atc": "C02CC05",
+     "atc_name": "guanoclor"
+    },
+    {
+     "id": "CHEMBL461343",
+     "atc": "C02CC07",
+     "atc_name": "guanoxabenz"
+    },
+    {
+     "id": "CHEMBL76725",
+     "atc": "C02CC03",
+     "atc_name": "guanoxan"
+    },
+    {
+     "id": "CHEMBL276832",
+     "atc": "C02DB02",
+     "atc_name": "hydralazine"
+    },
+    {
+     "id": "CHEMBL317094",
+     "atc": "C09AA16",
+     "atc_name": "imidapril"
+    },
+    {
+     "id": "CHEMBL279516",
+     "atc": "C02CA02",
+     "atc_name": "indoramin"
+    },
+    {
+     "id": "CHEMBL1513",
+     "atc": "C09CA04",
+     "atc_name": "irbesartan"
+    },
+    {
+     "id": "CHEMBL1648",
+     "atc": "C08CA03",
+     "atc_name": "isradipine"
+    },
+    {
+     "id": "CHEMBL51",
+     "atc": "C02KD01",
+     "atc_name": "ketanserin"
+    },
+    {
+     "id": "CHEMBL429",
+     "atc": "C07AG01",
+     "atc_name": "labetalol"
+    },
+    {
+     "id": "CHEMBL460291",
+     "atc": "C08CA09",
+     "atc_name": "lacidipine"
+    },
+    {
+     "id": "CHEMBL1742466",
+     "atc": "C07AB14",
+     "atc_name": "landiolol"
+    },
+    {
+     "id": "CHEMBL250270",
+     "atc": "C08CA13",
+     "atc_name": "lercanidipine"
+    },
+    {
+     "id": "CHEMBL2111097",
+     "atc": "C08CA17",
+     "atc_name": "levamlodipine"
+    },
+    {
+     "id": "CHEMBL92870",
+     "atc": "C08EX01",
+     "atc_name": "lidoflazine"
+    },
+    {
+     "id": "CHEMBL1237",
+     "atc": "C09AA03",
+     "atc_name": "lisinopril"
+    },
+    {
+     "id": "CHEMBL191",
+     "atc": "C09CA01",
+     "atc_name": "losartan"
+    },
+    {
+     "id": "CHEMBL2103873",
+     "atc": "C02KX04",
+     "atc_name": "macitentan"
+    },
+    {
+     "id": "CHEMBL267936",
+     "atc": "C02BB01",
+     "atc_name": "mecamylamine"
+    },
+    {
+     "id": "CHEMBL65717",
+     "atc": "C07AA14",
+     "atc_name": "mepindolol"
+    },
+    {
+     "id": "CHEMBL3989541",
+     "atc": "C02AA06",
+     "atc_name": "methoserpidine"
+    },
+    {
+     "id": "CHEMBL459",
+     "atc": "C02AB01",
+     "atc_name": "methyldopa (levorotatory)"
+    },
+    {
+     "id": "CHEMBL1291",
+     "atc": "C07BA68",
+     "atc_name": "metipranolol and thiazides, combinations"
+    },
+    {
+     "id": "CHEMBL1200862",
+     "atc": "C02KB01",
+     "atc_name": "metirosine"
+    },
+    {
+     "id": "CHEMBL13",
+     "atc": "C07AB02",
+     "atc_name": "metoprolol"
+    },
+    {
+     "id": "CHEMBL1480",
+     "atc": "C07FB02",
+     "atc_name": "metoprolol and felodipine"
+    },
+    {
+     "id": "CHEMBL471737",
+     "atc": "C07FX05",
+     "atc_name": "metoprolol and ivabradine"
+    },
+    {
+     "id": "CHEMBL45816",
+     "atc": "C08CX01",
+     "atc_name": "mibefradil"
+    },
+    {
+     "id": "CHEMBL802",
+     "atc": "C02DC01",
+     "atc_name": "minoxidil"
+    },
+    {
+     "id": "CHEMBL1165",
+     "atc": "C09AA13",
+     "atc_name": "moexipril"
+    },
+    {
+     "id": "CHEMBL19236",
+     "atc": "C02AC05",
+     "atc_name": "moxonidine"
+    },
+    {
+     "id": "CHEMBL521606",
+     "atc": "C07AA12",
+     "atc_name": "nadolol"
+    },
+    {
+     "id": "CHEMBL434394",
+     "atc": "C07AB12",
+     "atc_name": "nebivolol"
+    },
+    {
+     "id": "CHEMBL1484",
+     "atc": "C08CA04",
+     "atc_name": "nicardipine"
+    },
+    {
+     "id": "CHEMBL517427",
+     "atc": "C08CA10",
+     "atc_name": "nilvadipine"
+    },
+    {
+     "id": "CHEMBL1428",
+     "atc": "C08CA06",
+     "atc_name": "nimodipine"
+    },
+    {
+     "id": "CHEMBL1726",
+     "atc": "C08CA07",
+     "atc_name": "nisoldipine"
+    },
+    {
+     "id": "CHEMBL475534",
+     "atc": "C08CA08",
+     "atc_name": "nitrendipine"
+    },
+    {
+     "id": "CHEMBL2097081",
+     "atc": "C02DD01",
+     "atc_name": "nitroprusside"
+    },
+    {
+     "id": "CHEMBL1200692",
+     "atc": "C09CA08",
+     "atc_name": "olmesartan medoxomil"
+    },
+    {
+     "id": "CHEMBL546",
+     "atc": "C07AA02",
+     "atc_name": "oxprenolol"
+    },
+    {
+     "id": "CHEMBL673",
+     "atc": "C02KC01",
+     "atc_name": "pargyline"
+    },
+    {
+     "id": "CHEMBL1290",
+     "atc": "C07AA23",
+     "atc_name": "penbutolol"
+    },
+    {
+     "id": "CHEMBL75880",
+     "atc": "C08EX02",
+     "atc_name": "perhexiline"
+    },
+    {
+     "id": "CHEMBL1581",
+     "atc": "C09AA04",
+     "atc_name": "perindopril"
+    },
+    {
+     "id": "CHEMBL406",
+     "atc": "C09BX01",
+     "atc_name": "perindopril, amlodipine and indapamide"
+    },
+    {
+     "id": "CHEMBL1159",
+     "atc": "C02DG01",
+     "atc_name": "pinacidil"
+    },
+    {
+     "id": "CHEMBL500",
+     "atc": "C07AA03",
+     "atc_name": "pindolol"
+    },
+    {
+     "id": "CHEMBL6995",
+     "atc": "C07AB01",
+     "atc_name": "practolol"
+    },
+    {
+     "id": "CHEMBL2",
+     "atc": "C02CA01",
+     "atc_name": "prazosin"
+    },
+    {
+     "id": "CHEMBL27",
+     "atc": "C07AA05",
+     "atc_name": "propranolol"
+    },
+    {
+     "id": "CHEMBL1592",
+     "atc": "C09AA06",
+     "atc_name": "quinapril"
+    },
+    {
+     "id": "CHEMBL1168",
+     "atc": "C09AA05",
+     "atc_name": "ramipril"
+    },
+    {
+     "id": "CHEMBL435",
+     "atc": "C09BX03",
+     "atc_name": "ramipril, amlodipine and hydrochlorothiazide"
+    },
+    {
+     "id": "CHEMBL31601",
+     "atc": "C09XA01",
+     "atc_name": "remikiren"
+    },
+    {
+     "id": "CHEMBL1668",
+     "atc": "C02AA01",
+     "atc_name": "rescinnamine"
+    },
+    {
+     "id": "CHEMBL772",
+     "atc": "C02AA02",
+     "atc_name": "reserpine"
+    },
+    {
+     "id": "CHEMBL289480",
+     "atc": "C02AC06",
+     "atc_name": "rilmenidine"
+    },
+    {
+     "id": "CHEMBL2107834",
+     "atc": "C02KX05",
+     "atc_name": "riociguat"
+    },
+    {
+     "id": "CHEMBL282724",
+     "atc": "C02KX03",
+     "atc_name": "sitaxentan"
+    },
+    {
+     "id": "CHEMBL471",
+     "atc": "C07AA07",
+     "atc_name": "sotalol"
+    },
+    {
+     "id": "CHEMBL25",
+     "atc": "C07FX02",
+     "atc_name": "sotalol and acetylsalicylic acid"
+    },
+    {
+     "id": "CHEMBL1743073",
+     "atc": "C02KX06",
+     "atc_name": "sotatercept"
+    },
+    {
+     "id": "CHEMBL539423",
+     "atc": "C09XX01",
+     "atc_name": "sparsentan"
+    },
+    {
+     "id": "CHEMBL431",
+     "atc": "C09AA11",
+     "atc_name": "spirapril"
+    },
+    {
+     "id": "CHEMBL152067",
+     "atc": "C07AB13",
+     "atc_name": "talinolol"
+    },
+    {
+     "id": "CHEMBL432162",
+     "atc": "C09CA05",
+     "atc_name": "tasosartan"
+    },
+    {
+     "id": "CHEMBL1017",
+     "atc": "C09CA07",
+     "atc_name": "telmisartan"
+    },
+    {
+     "id": "CHEMBL2110627",
+     "atc": "C09AA14",
+     "atc_name": "temocapril"
+    },
+    {
+     "id": "CHEMBL434200",
+     "atc": "C07AA16",
+     "atc_name": "tertatolol"
+    },
+    {
+     "id": "CHEMBL499",
+     "atc": "C07AA06",
+     "atc_name": "timolol"
+    },
+    {
+     "id": "CHEMBL304253",
+     "atc": "C02AC04",
+     "atc_name": "tolonidine"
+    },
+    {
+     "id": "CHEMBL1519",
+     "atc": "C09AA10",
+     "atc_name": "trandolapril"
+    },
+    {
+     "id": "CHEMBL513301",
+     "atc": "C02CA03",
+     "atc_name": "trimazosin"
+    },
+    {
+     "id": "CHEMBL279229",
+     "atc": "C02CA06",
+     "atc_name": "urapidil"
+    },
+    {
+     "id": "CHEMBL1069",
+     "atc": "C09CA03",
+     "atc_name": "valsartan"
+    },
+    {
+     "id": "CHEMBL1639",
+     "atc": "C09DX02",
+     "atc_name": "valsartan and aliskiren"
+    },
+    {
+     "id": "CHEMBL3137301",
+     "atc": "C09DX04",
+     "atc_name": "valsartan and sacubitril"
+    },
+    {
+     "id": "CHEMBL6966",
+     "atc": "C08DA01",
+     "atc_name": "verapamil"
+    },
+    {
+     "id": "CHEMBL331378",
+     "atc": "C09AA15",
+     "atc_name": "zofenopril"
+    }
+   ]
+  },
+  {
+   "words": "steroid",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. H02AB Glucocorticoids (https://atcddd.fhi.no/atc_ddd_index/?code=H02AB&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL632",
+     "atc": "H02AB01",
+     "atc_name": "betamethasone"
+    },
+    {
+     "id": "CHEMBL1499",
+     "atc": "H02AB10",
+     "atc_name": "cortisone"
+    },
+    {
+     "id": "CHEMBL1201891",
+     "atc": "H02AB13",
+     "atc_name": "deflazacort"
+    },
+    {
+     "id": "CHEMBL384467",
+     "atc": "H02AB02",
+     "atc_name": "dexamethasone"
+    },
+    {
+     "id": "CHEMBL251634",
+     "atc": "H02AB03",
+     "atc_name": "fluocortolone"
+    },
+    {
+     "id": "CHEMBL389621",
+     "atc": "H02AB09",
+     "atc_name": "hydrocortisone"
+    },
+    {
+     "id": "CHEMBL1201148",
+     "atc": "H02AB15",
+     "atc_name": "meprednisone"
+    },
+    {
+     "id": "CHEMBL650",
+     "atc": "H02AB04",
+     "atc_name": "methylprednisolone"
+    },
+    {
+     "id": "CHEMBL1579",
+     "atc": "H02AB05",
+     "atc_name": "paramethasone"
+    },
+    {
+     "id": "CHEMBL131",
+     "atc": "H02AB06",
+     "atc_name": "prednisolone"
+    },
+    {
+     "id": "CHEMBL635",
+     "atc": "H02AB07",
+     "atc_name": "prednisone"
+    },
+    {
+     "id": "CHEMBL1200617",
+     "atc": "H02AB12",
+     "atc_name": "rimexolone"
+    },
+    {
+     "id": "CHEMBL1451",
+     "atc": "H02AB08",
+     "atc_name": "triamcinolone"
+    },
+    {
+     "id": "CHEMBL2348780",
+     "atc": "H02AB18",
+     "atc_name": "vamorolone"
+    }
+   ]
+  },
+  {
+   "words": "vitamin D",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. A11CC Vitamin D and analogues (https://atcddd.fhi.no/atc_ddd_index/?code=A11CC&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL1601669",
+     "atc": "A11CC03",
+     "atc_name": "alfacalcidol"
+    },
+    {
+     "id": "CHEMBL1040",
+     "atc": "A11CC06",
+     "atc_name": "calcifediol"
+    },
+    {
+     "id": "CHEMBL846",
+     "atc": "A11CC04",
+     "atc_name": "calcitriol"
+    },
+    {
+     "id": "CHEMBL1042",
+     "atc": "A11CC05",
+     "atc_name": "colecalciferol"
+    },
+    {
+     "id": "CHEMBL2356023",
+     "atc": "A11CC02",
+     "atc_name": "dihydrotachysterol"
+    },
+    {
+     "id": "CHEMBL1536",
+     "atc": "A11CC01",
+     "atc_name": "ergocalciferol"
+    }
+   ]
+  },
+  {
+   "words": "vitamin C",
+   "source": "UNSIGNED draft. WHO ATC/DDD index, Norwegian Institute of Public Health (WHO Collaborating Centre for Drug Statistics Methodology), read 2026-12-06. A11GA Ascorbic acid (vitamin C), plain (https://atcddd.fhi.no/atc_ddd_index/?code=A11GA&showdescription=no). Each medicine is an ATC name from those pages that matches a Moonlight page by name. A class word lists them. It does not open one.",
+   "medicines": [
+    {
+     "id": "CHEMBL196",
+     "atc": "A11GA01",
+     "atc_name": "ascorbic acid (vit C)"
+    }
+   ]
+  }
+ ]
+}
