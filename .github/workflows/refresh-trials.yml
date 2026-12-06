@@ -46,6 +46,13 @@ on:
         description: "Announced jump only: expected recruiting count (leave empty normally)"
         type: string
         default: ""
+      # Ticket OT2a (MAIN 9): the Open Targets release to build from, e.g. 26.12. Empty means
+      # build_trials' own 26.09, as every scheduled run. A release named here may differ from
+      # moonlight/ot_pin.json's: publishing a file changes nothing live; only a pin does.
+      release:
+        description: "Open Targets release, e.g. 26.12 (leave empty for 26.09, as scheduled runs)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -71,6 +78,8 @@ jobs:
       # A scheduled run publishes; a run by hand publishes only with dry_run false.
       PUBLISH: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
       TRIALS_BUCKET: ${{ vars.TRIALS_BUCKET }}
+      # Ticket OT2a. Only a run by hand can name a release; a scheduled run passes none.
+      OT_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.release || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -87,20 +96,31 @@ jobs:
           mkdir -p "$RUNNER_TEMP/trials"
           echo "RUN_DATE=$(date -u +%F)" >> "$GITHUB_ENV"
 
+      # Ticket OT2a (MAIN 9). Every run, before anything is built. A scheduled run (no release
+      # named) stops when build_trials' release is not the release moonlight/ot_pin.json pins.
+      # A run by hand that names its release is allowed to differ.
+      - name: Refuse a release the pinned copy does not have (scheduled runs)
+        run: |
+          if [ -n "$OT_RELEASE" ]; then
+            python3 scripts/publish_trials.py release-guard --release "$OT_RELEASE" --by-hand
+          else
+            python3 scripts/publish_trials.py release-guard
+          fi
+
       - name: Download the Open Targets clinical_report parquet (OT_SOURCE)
-        run: python3 scripts/publish_trials.py download --out "$WORK/clinical_report.parquet"
+        run: python3 scripts/publish_trials.py download --out "$WORK/clinical_report.parquet" ${OT_RELEASE:+--release "$OT_RELEASE"}
 
       # Ticket 3.61: the build also links trials by the register's condition
       # names, matched to Open Targets disease names; without them it fails.
       - name: Download the Open Targets disease parquet (OT_DISEASE_SOURCE)
-        run: python3 scripts/publish_trials.py download --what diseases --out "$WORK/disease.parquet"
+        run: python3 scripts/publish_trials.py download --what diseases --out "$WORK/disease.parquet" ${OT_RELEASE:+--release "$OT_RELEASE"}
 
       - name: Build the trials file (full fresh read, into a temp folder)
         id: build
         run: |
           started=$(date +%s)
           set +e
-          python3 scripts/build_trials.py \
+          python3 scripts/build_trials.py ${OT_RELEASE:+--release "$OT_RELEASE"} \
             --ot-parquet "$WORK/clinical_report.parquet" \
             --ot-diseases "$WORK/disease.parquet" \
             --cache "$WORK/cache" \

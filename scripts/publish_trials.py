@@ -74,6 +74,7 @@ import build_trials  # noqa: E402
 from moonlight import trials as trials_module  # noqa: E402
 
 REPO_FILE = ROOT / "tests" / "fixtures" / "trials_2026-11-30.sqlite"
+OT_PIN = ROOT / "moonlight" / "ot_pin.json"  # ticket OT2a: the copy the pages are built from
 PUBLIC_URL = "https://storage.googleapis.com/{bucket}/trials/latest.json"
 LATEST_OBJECT = "trials/latest.json"
 DATED_OBJECT = "trials/{run_date}/trials.sqlite"
@@ -380,12 +381,28 @@ def _announced(parser: argparse.ArgumentParser, studies: str,
     return int(studies), int(recruiting)
 
 
+def release_guard(build_release: str, pin: pathlib.Path = OT_PIN) -> Optional[str]:
+    """Ticket OT2a (MAIN 9). None when the release build_trials reads is the release ot_pin.json pins;
+    otherwise the plain message the refresh stops with (nothing is built or published)."""
+    try:
+        pinned = json.loads(pathlib.Path(pin).read_text(encoding="utf-8"))["release"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return f"Not published: could not read the release in {pin}."
+    if str(pinned) == str(build_release):
+        return None
+    return (f"Not published: the trials build reads Open Targets {build_release}, but moonlight/ot_pin.json "
+            f"pins the copy of Open Targets {pinned}. Publish the {build_release} copy and update ot_pin.json "
+            f"first, or build the trials from {pinned}.")
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     get = sub.add_parser("download")
     get.add_argument("--out", type=pathlib.Path, required=True)
     get.add_argument("--what", choices=sorted(DOWNLOADS), default="clinical_report")
+    get.add_argument("--release", default=None, help="ticket OT2a: the Open Targets release "
+                     f"(default build_trials' {build_trials.DEFAULT_OT_RELEASE})")
     chk = sub.add_parser("check")
     chk.add_argument("--file", type=pathlib.Path, required=True)
     chk.add_argument("--build-exit", type=int, required=True)
@@ -398,6 +415,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     # Ticket 3.61: a one-time announced jump; empty (every scheduled run) means none.
     chk.add_argument("--expected-studies", default="")
     chk.add_argument("--expected-recruiting", default="")
+    # Ticket OT2a. A scheduled run: stop when build_trials' release is not ot_pin.json's. A run by
+    # hand that names its release (--by-hand with --release) may differ: publishing a file does not
+    # change the site; only a pin does.
+    guard = sub.add_parser("release-guard", help="stop when build_trials' release is not ot_pin.json's")
+    guard.add_argument("--pin", type=pathlib.Path, default=None)
+    guard.add_argument("--release", default=None)
+    guard.add_argument("--by-hand", action="store_true",
+                       help="a run by hand that named --release: a different release is allowed")
     up = sub.add_parser("upload")
     up.add_argument("--file", type=pathlib.Path, required=True)
     up.add_argument("--latest", type=pathlib.Path, required=True)
@@ -405,9 +430,28 @@ def main(argv: Optional[List[str]] = None) -> int:
     up.add_argument("--summary-out", default="")
     args = parser.parse_args(argv)
 
+    if args.command == "release-guard":
+        if args.by_hand and not args.release:
+            parser.error("--by-hand needs the --release the run by hand named")
+        if args.release and not build_trials._RELEASE_NAME.match(args.release):
+            parser.error(f"an Open Targets release looks like 26.09, not {args.release!r}")
+        release = args.release or build_trials.OT_RELEASE
+        pin = args.pin or OT_PIN
+        message = release_guard(release, pin)
+        if message and args.by_hand and "could not read" not in message:
+            print(f"Run by hand with release {release}: allowed, although {pin.name} pins another release "
+                  f"({message}). The file may be published; the site changes only when a pin does.")
+            return 0
+        print(message or f"Open Targets {release}: the trials build and ot_pin.json agree.")
+        return 1 if message else 0
     if args.command == "download":
-        size = download(args.out, url=DOWNLOADS[args.what])
-        print(f"downloaded {DOWNLOADS[args.what]} ({size} bytes) to {args.out}")
+        url = DOWNLOADS[args.what]
+        if args.release:  # ticket OT2a
+            build_trials.use_release(args.release)
+            url = {"clinical_report": build_trials.OT_SOURCE,
+                   "diseases": build_trials.OT_DISEASE_SOURCE}[args.what]
+        size = download(args.out, url=url)
+        print(f"downloaded {url} ({size} bytes) to {args.out}")
         return 0
     if args.command == "check":
         expected = _announced(parser, args.expected_studies, args.expected_recruiting)
