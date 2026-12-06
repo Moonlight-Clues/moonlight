@@ -16,12 +16,15 @@ import pathlib
 
 import pytest
 
-from moonlight import api, fetch, ot_copy
+from moonlight import api, disease_search, fetch, ot_copy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIX = ROOT / "tests" / "fixtures" / "pages_p4"
 CUT = FIX / "proof_cut_26_09.sqlite.xz"
 CUT_26_12 = FIX / "proof_cut_26_12.sqlite.xz"  # ticket OT2: the same 18 diseases from the 26.12 copy
+# Ticket OT2: moonlight/disease_search.sqlite is 26.12's now. A page built from the 26.09 cut reads the
+# 26.09 search file, as it reads the 26.09 medicine facts.
+SEARCH_26_09 = ROOT / "tests" / "fixtures" / "disease_search_26_09.sqlite"
 LIVE = FIX / "live_answers.json.gz"
 BEFORE = pathlib.Path(__file__).resolve().parent / "disease_pages_before.json"
 FIXED_FINGERPRINT = "000000000000"
@@ -59,6 +62,8 @@ def build_pages(folder, cut_xz=CUT, **more):
         mp.setattr(fetch, "_send", fetch._send)
         mp.setenv(ot_copy.FILE_ENV, str(cut))
         mp.setattr(conftest, "_years_on", True)
+        if pathlib.Path(cut_xz) == CUT:
+            mp.setattr(disease_search, "SEARCH_PATH", SEARCH_26_09)
         try:
             P4.build(cut, out, proof_slugs(), workers=1, log=lambda line: None, **more)
         finally:

@@ -21,7 +21,7 @@ import sqlite3
 
 import pytest
 
-from moonlight import api, fetch, ot_copy
+from moonlight import api, disease_search, fetch, ot_copy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "pages_p4"
@@ -306,6 +306,8 @@ def proof_result(proof_cut):
         # default; the first proof test carries their markers, and the years are switched on here.
         import conftest
         mp.setattr(conftest, "_years_on", True)
+        # Ticket OT2: the 26.09 cut reads the 26.09 disease-search file (moonlight's is 26.12's now).
+        mp.setattr(disease_search, "SEARCH_PATH", ROOT / "tests" / "fixtures" / "disease_search_26_09.sqlite")
         try:
             yield P4.proof(proof_cut, P4.saved_live(LIVE))
         finally:
