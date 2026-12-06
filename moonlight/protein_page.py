@@ -100,9 +100,13 @@ PROTEIN_CSS = """
 /* ---- Ticket PP-2: the protein page. Only the new parts. ---- */
 .prot-head .full-name{font-size:15px;margin:4px 0 0;color:var(--navy)}
 .prot-head .full-name .lab{color:var(--muted)}
-#found>.page-actions.top,#found>.page-actions.top .print-line{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:12px 0 4px}
-#found>.page-actions.top .ghost-btn{flex:none}
-#found>.page-actions.top .print-line{margin:0}
+/* Ticket BTN1: Print and New search use the medicine page's class (page-actions top-actions), so they
+   take its 540 px rule: underlined links at 540 px and below, boxed buttons from 541 px up. Nothing here
+   draws that pair. At 340 px and below the pair wraps under the crumbs, and the PROTEIN label sits right
+   under them, the same place a medicine page's MEDICINE label sits, so the crumbs take the same 44 px. */
+@media(max-width:340px){
+  body:has(.top-actions):has(.prot-head) .crumbs{margin-bottom:44px}
+}
 .uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}
 .uniprot .lab{color:var(--muted)}
 .uniprot-credit{font-size:12px;color:var(--muted);margin:4px 0 0}
@@ -446,8 +450,9 @@ def _top(row: dict) -> str:
 
 
 def _actions() -> str:
-    """Print and New search, under the title (the ticket). Print shows only with scripts on."""
-    return (f'<div class="page-actions top" id="page-actions"><p class="print-line"><button class="ghost-btn" '
+    """Print and New search, under the title. The class is the medicine page's, so the 540 px phone rule
+    covers this pair too. Print shows only with scripts on."""
+    return (f'<div class="page-actions top-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" '
             f'type="button" id="print-page" hidden>{PRINT}</button></p>'
             f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
 
