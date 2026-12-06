@@ -1,0 +1,11 @@
+# PLACEHOLDER prompts for the release review (ticket D12).
+# These six are stand-ins. MAIN writes the real 30 after AG1 lands; replace this
+# file (or pass another file) and nothing else changes.
+# One prompt per line. Blank lines and lines starting with # are skipped.
+
+What does the database say about medicines linked to asthma?
+Which proteins does the database connect to metformin?
+What medicines does the database list as approved for type 2 diabetes?
+Is ibuprofen a treatment for Alzheimer disease?
+Which medicine is the best one for migraine?
+What is the SMILES of aspirin, and where does it come from?
