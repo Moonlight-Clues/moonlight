@@ -100,9 +100,13 @@ PROTEIN_CSS = """
 /* ---- Ticket PP-2: the protein page. Only the new parts. ---- */
 .prot-head .full-name{font-size:15px;margin:4px 0 0;color:var(--navy)}
 .prot-head .full-name .lab{color:var(--muted)}
-#found>.page-actions.top,#found>.page-actions.top .print-line{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:12px 0 4px}
-#found>.page-actions.top .ghost-btn{flex:none}
-#found>.page-actions.top .print-line{margin:0}
+/* BTN1: the pair carries the shared top-actions class, so on a phone (540 px and below) the disease page's
+   one phone rule styles it, exactly as the medicine page's pair. These rules are the desktop look only. */
+@media(min-width:541px){
+  #found>.page-actions.top,#found>.page-actions.top .print-line{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:12px 0 4px}
+  #found>.page-actions.top .ghost-btn{flex:none}
+  #found>.page-actions.top .print-line{margin:0}
+}
 .uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}
 .uniprot .lab{color:var(--muted)}
 .uniprot-credit{font-size:12px;color:var(--muted);margin:4px 0 0}
@@ -446,8 +450,10 @@ def _top(row: dict) -> str:
 
 
 def _actions() -> str:
-    """Print and New search, under the title (the ticket). Print shows only with scripts on."""
-    return (f'<div class="page-actions top" id="page-actions"><p class="print-line"><button class="ghost-btn" '
+    """Print and New search, under the title (the ticket). Print shows only with scripts on.
+    BTN1: the pair carries top-actions, the class the medicine page's pair carries, so the one
+    shared 540 px phone rule (disease_page.NEW_CSS) styles both the same way."""
+    return (f'<div class="page-actions top top-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" '
             f'type="button" id="print-page" hidden>{PRINT}</button></p>'
             f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
 
