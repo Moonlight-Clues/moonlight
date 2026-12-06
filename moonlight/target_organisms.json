@@ -1,0 +1,3019 @@
+{
+ "ticket": "NP1",
+ "source": "ChEMBL API (https://www.ebi.ac.uk/chembl/api/data), read by scripts/build_target_organisms.py",
+ "release": "ChEMBL_37",
+ "release_date": "2026-05-01",
+ "sha256": "f9514f616eea449ebcec728933ef106f653fef7e1af8ca8980f3720d3aba11d0",
+ "targets": [
+  {
+   "medicine_id": "CHEMBL1013",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL104",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1043",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2362993",
+   "organism": "Mycobacterium leprae (strain TN)",
+   "tax_id": 272631
+  },
+  {
+   "medicine_id": "CHEMBL106",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1082",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL108821",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL108821",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1090",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL1095930",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1109",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1136",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL114",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1146",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL115",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL116",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1163",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1167",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1169",
+   "target_name": "Dihydrofolate reductase",
+   "chembl_target_id": "CHEMBL6065",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL1183349",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL3390824",
+   "organism": "Aspergillus",
+   "tax_id": 5052
+  },
+  {
+   "medicine_id": "CHEMBL1183349",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL3390825",
+   "organism": "Mucorales",
+   "tax_id": 4827
+  },
+  {
+   "medicine_id": "CHEMBL119",
+   "target_name": "Dihydrofolate reductase",
+   "chembl_target_id": "CHEMBL1926",
+   "organism": "Pneumocystis carinii",
+   "tax_id": 4754
+  },
+  {
+   "medicine_id": "CHEMBL1200356",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1200359",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1200438",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1200453",
+   "target_name": "Envelope glycoprotein",
+   "chembl_target_id": "CHEMBL2364696",
+   "organism": "Human herpesvirus 1",
+   "tax_id": 10298
+  },
+  {
+   "medicine_id": "CHEMBL1200468",
+   "target_name": "Acetylcholinesterase",
+   "chembl_target_id": "CHEMBL2362988",
+   "organism": "Pediculus humanus capitis",
+   "tax_id": 121226
+  },
+  {
+   "medicine_id": "CHEMBL1200649",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1200688",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1200937",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1200971",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1201016",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1201046",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1201056",
+   "target_name": "Dihydropteroate synthetase",
+   "chembl_target_id": "CHEMBL2013",
+   "organism": "Plasmodium falciparum",
+   "tax_id": 5833
+  },
+  {
+   "medicine_id": "CHEMBL1201116",
+   "target_name": "Penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2362973",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL1201195",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1201196",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1201204",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1201224",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1201281",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1201314",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL1201586",
+   "target_name": "Fusion glycoprotein F0",
+   "chembl_target_id": "CHEMBL2364165",
+   "organism": "human respiratory syncytial virus",
+   "tax_id": 11250
+  },
+  {
+   "medicine_id": "CHEMBL1201760",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1201760",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1208",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1213456",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1213456",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1214",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1214598",
+   "target_name": "Hemagglutinin",
+   "chembl_target_id": "CHEMBL3559640",
+   "organism": "Influenza A virus",
+   "tax_id": 382835
+  },
+  {
+   "medicine_id": "CHEMBL1221",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1229",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL2051",
+   "organism": "Influenza A virus (A/Puerto Rico/8/1934(H1N1))",
+   "tax_id": 211044
+  },
+  {
+   "medicine_id": "CHEMBL1229",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL3377",
+   "organism": "Influenza B virus (strain B/Lee/1940)",
+   "tax_id": 518987
+  },
+  {
+   "medicine_id": "CHEMBL1229211",
+   "target_name": "Human immunodeficiency virus type 1 integrase",
+   "chembl_target_id": "CHEMBL3471",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1237072",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1241348",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL1241951",
+   "target_name": "DNA terminase",
+   "chembl_target_id": "CHEMBL3991482",
+   "organism": "Human cytomegalovirus (strain AD169) (HHV-5) (Human herpesvirus 5)",
+   "tax_id": 10360
+  },
+  {
+   "medicine_id": "CHEMBL1255800",
+   "target_name": "DNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL2363852",
+   "organism": "Clostridium difficile",
+   "tax_id": 1496
+  },
+  {
+   "medicine_id": "CHEMBL1255891",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL1257051",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1257073",
+   "target_name": "Envelope phospholipase OPG057",
+   "chembl_target_id": "CHEMBL5308522",
+   "organism": "Variola virus",
+   "tax_id": 10255
+  },
+  {
+   "medicine_id": "CHEMBL1257073",
+   "target_name": "Envelope phospholipase OPG057",
+   "chembl_target_id": "CHEMBL5308523",
+   "organism": "Monkeypox virus",
+   "tax_id": 10244
+  },
+  {
+   "medicine_id": "CHEMBL1257073",
+   "target_name": "Envelope phospholipase OPG057",
+   "chembl_target_id": "CHEMBL5308524",
+   "organism": "Cowpox virus",
+   "tax_id": 10243
+  },
+  {
+   "medicine_id": "CHEMBL1259059",
+   "target_name": "RNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL4296320",
+   "organism": "Hepacivirus hominis",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL126",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1262",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL127",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1276310",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL129",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1295",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1296",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1323",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL134561",
+   "target_name": "Dihydrofolate reductase",
+   "chembl_target_id": "CHEMBL2364669",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1349",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL1359",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1359",
+   "target_name": "Peptidoglycan D,D-transpeptidase FtsI",
+   "chembl_target_id": "CHEMBL5500282",
+   "organism": "Escherichia coli",
+   "tax_id": 562
+  },
+  {
+   "medicine_id": "CHEMBL1359",
+   "target_name": "Cell shape peptidoglycan synthetase penicillin-binding protein 2",
+   "chembl_target_id": "CHEMBL3309036",
+   "organism": "Escherichia coli",
+   "tax_id": 562
+  },
+  {
+   "medicine_id": "CHEMBL1377",
+   "target_name": "Bifunctional dihydrofolate reductase-thymidylate synthase",
+   "chembl_target_id": "CHEMBL1939",
+   "organism": "Plasmodium falciparum K1",
+   "tax_id": 5839
+  },
+  {
+   "medicine_id": "CHEMBL1380",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1384",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL139367",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL2051",
+   "organism": "Influenza A virus (A/Puerto Rico/8/1934(H1N1))",
+   "tax_id": 211044
+  },
+  {
+   "medicine_id": "CHEMBL139367",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL3377",
+   "organism": "Influenza B virus (strain B/Lee/1940)",
+   "tax_id": 518987
+  },
+  {
+   "medicine_id": "CHEMBL1397",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1401",
+   "target_name": "Pyruvate dehydrogenase [NADP(+)]",
+   "chembl_target_id": "CHEMBL2364026",
+   "organism": "Cryptosporidium parvum",
+   "tax_id": 5807
+  },
+  {
+   "medicine_id": "CHEMBL1401",
+   "target_name": "Pyruvate:ferredoxin oxidoreductase",
+   "chembl_target_id": "CHEMBL2364027",
+   "organism": "Giardia intestinalis",
+   "tax_id": 5741
+  },
+  {
+   "medicine_id": "CHEMBL141",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL141",
+   "target_name": "DNA polymerase/reverse transcriptase",
+   "chembl_target_id": "CHEMBL2362994",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL1434",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1435",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1436",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1440",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1441",
+   "target_name": "Enoyl-[acyl-carrier-protein] reductase [NADH]",
+   "chembl_target_id": "CHEMBL1849",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL1443",
+   "target_name": "Penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2362972",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1447",
+   "target_name": "70S ribosome",
+   "chembl_target_id": "CHEMBL2363853",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL1447",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1449",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1450",
+   "target_name": "Cytochrome b",
+   "chembl_target_id": "CHEMBL1777",
+   "organism": "Plasmodium falciparum",
+   "tax_id": 5833
+  },
+  {
+   "medicine_id": "CHEMBL1460",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1463",
+   "target_name": "Thymidylate synthase",
+   "chembl_target_id": "CHEMBL4665",
+   "organism": "Cryptococcus neoformans var. neoformans B-3501A",
+   "tax_id": 283643
+  },
+  {
+   "medicine_id": "CHEMBL1463",
+   "target_name": "Thymidylate synthase",
+   "chembl_target_id": "CHEMBL2364680",
+   "organism": "Candida albicans",
+   "tax_id": 5476
+  },
+  {
+   "medicine_id": "CHEMBL148",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1483",
+   "target_name": "Tubulin",
+   "chembl_target_id": "CHEMBL2364704",
+   "organism": "Taeniidae",
+   "tax_id": 6208
+  },
+  {
+   "medicine_id": "CHEMBL1483",
+   "target_name": "Tubulin",
+   "chembl_target_id": "CHEMBL2364705",
+   "organism": "Nematoda",
+   "tax_id": 6231
+  },
+  {
+   "medicine_id": "CHEMBL1517",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL152",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL1525826",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1537",
+   "target_name": "Penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2363020",
+   "organism": "Pseudomonas aeruginosa",
+   "tax_id": 287
+  },
+  {
+   "medicine_id": "CHEMBL1538",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1538",
+   "target_name": "DNA polymerase/reverse transcriptase",
+   "chembl_target_id": "CHEMBL2362994",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL1539",
+   "target_name": "Dihydropteroate synthetase",
+   "chembl_target_id": "CHEMBL2013",
+   "organism": "Plasmodium falciparum",
+   "tax_id": 5833
+  },
+  {
+   "medicine_id": "CHEMBL1540",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL1541",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL15413",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1570",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2362993",
+   "organism": "Mycobacterium leprae (strain TN)",
+   "tax_id": 272631
+  },
+  {
+   "medicine_id": "CHEMBL157101",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1572",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL158",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1583",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1591",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1596",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1599",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1601",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1604",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1605",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL161",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1614637",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1617",
+   "target_name": "Bacterial DNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL2364672",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1619785",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1630575",
+   "target_name": "1,3-beta-glucan synthase",
+   "chembl_target_id": "CHEMBL2364673",
+   "organism": "Candida",
+   "tax_id": 5475
+  },
+  {
+   "medicine_id": "CHEMBL1630575",
+   "target_name": "1,3-beta-glucan synthase",
+   "chembl_target_id": "CHEMBL2364674",
+   "organism": "Aspergillus",
+   "tax_id": 5052
+  },
+  {
+   "medicine_id": "CHEMBL1644",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1650559",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1650818",
+   "target_name": "Peptidoglycan D,D-transpeptidase MrdA",
+   "chembl_target_id": "CHEMBL2354313",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1652128",
+   "target_name": "DNA polymerase/reverse transcriptase",
+   "chembl_target_id": "CHEMBL2362994",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL1652606",
+   "target_name": "Penicillin-binding protein 1",
+   "chembl_target_id": "CHEMBL4268",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1652606",
+   "target_name": "Penicillin-binding protein 2",
+   "chembl_target_id": "CHEMBL3825",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1652606",
+   "target_name": "Penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2362973",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL1652606",
+   "target_name": "Penicillin-binding protein 4",
+   "chembl_target_id": "CHEMBL2549",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1652606",
+   "target_name": "Penicillin-binding protein 3",
+   "chembl_target_id": "CHEMBL4269",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1652606",
+   "target_name": "MecA",
+   "chembl_target_id": "CHEMBL6187",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1658",
+   "target_name": "70S ribosome",
+   "chembl_target_id": "CHEMBL2364096",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1658",
+   "target_name": "70S ribosome",
+   "chembl_target_id": "CHEMBL2364103",
+   "organism": "Streptococcus pyogenes",
+   "tax_id": 1314
+  },
+  {
+   "medicine_id": "CHEMBL1660",
+   "target_name": "Bacterial DNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL2364672",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1664",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL167150",
+   "target_name": "Acetylcholinesterase 1",
+   "chembl_target_id": "CHEMBL3341583",
+   "organism": "Caenorhabditis elegans",
+   "tax_id": 6239
+  },
+  {
+   "medicine_id": "CHEMBL1672",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1689063",
+   "target_name": "Beta-lactamase TEM",
+   "chembl_target_id": "CHEMBL2364670",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1689772",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1714574",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL1727",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1730",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1731",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL174",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1741",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1747",
+   "target_name": "70S ribosome",
+   "chembl_target_id": "CHEMBL2364022",
+   "organism": "Pseudomonas aeruginosa",
+   "tax_id": 287
+  },
+  {
+   "medicine_id": "CHEMBL1753",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL175691",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL1757",
+   "target_name": "UDP-N-acetylglucosamine 1-carboxyvinyltransferase",
+   "chembl_target_id": "CHEMBL1984",
+   "organism": "Escherichia coli K-12",
+   "tax_id": 83333
+  },
+  {
+   "medicine_id": "CHEMBL176",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL177",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL182",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL184",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL186",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL1908370",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL3038508",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1908370",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL3390827",
+   "organism": "Pseudomonas aeruginosa",
+   "tax_id": 287
+  },
+  {
+   "medicine_id": "CHEMBL1908370",
+   "target_name": "DNA gyrase",
+   "chembl_target_id": "CHEMBL3038482",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL1908370",
+   "target_name": "DNA gyrase",
+   "chembl_target_id": "CHEMBL3390828",
+   "organism": "Pseudomonas aeruginosa",
+   "tax_id": 287
+  },
+  {
+   "medicine_id": "CHEMBL1951095",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2023898",
+   "target_name": "Nonstructural protein 5A",
+   "chembl_target_id": "CHEMBL3307224",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL203125",
+   "target_name": "1-deoxy-D-xylulose 5-phosphate reductoisomerase, apicoplastic",
+   "chembl_target_id": "CHEMBL4295619",
+   "organism": "Plasmodium falciparum (isolate 3D7)",
+   "tax_id": 36329
+  },
+  {
+   "medicine_id": "CHEMBL203321",
+   "target_name": "DNA polymerase",
+   "chembl_target_id": "CHEMBL3988586",
+   "organism": "Vaccinia virus (strain Western Reserve) (VACV) (Vaccinia virus (strainWR))",
+   "tax_id": 10254
+  },
+  {
+   "medicine_id": "CHEMBL204656",
+   "target_name": "Human immunodeficiency virus type 1 integrase",
+   "chembl_target_id": "CHEMBL3471",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL2063090",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL21",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2103872",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2103877",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL3307221",
+   "organism": "Trichophyton rubrum (strain ATCC MYA-4607 / CBS 118892) (Athlete'sfoot fungus)",
+   "tax_id": 559305
+  },
+  {
+   "medicine_id": "CHEMBL2105637",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2105637",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2105689",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL2105735",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL2106988",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2107486",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2107825",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL2108512",
+   "target_name": "Surface antigen (HBsAg)",
+   "chembl_target_id": "CHEMBL5308521",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL2108638",
+   "target_name": "Protective antigen",
+   "chembl_target_id": "CHEMBL5352",
+   "organism": "Bacillus anthracis",
+   "tax_id": 1392
+  },
+  {
+   "medicine_id": "CHEMBL2108670",
+   "target_name": "Toxin B",
+   "chembl_target_id": "CHEMBL3580505",
+   "organism": "Clostridioides difficile",
+   "tax_id": 1496
+  },
+  {
+   "medicine_id": "CHEMBL2108766",
+   "target_name": "Voltage-sensitive sodium channel alpha-subunit",
+   "chembl_target_id": "CHEMBL2362984",
+   "organism": "Pediculus humanus",
+   "tax_id": 121225
+  },
+  {
+   "medicine_id": "CHEMBL215303",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL215303",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL218394",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL22",
+   "target_name": "Dihydrofolate reductase",
+   "chembl_target_id": "CHEMBL2364669",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL221722",
+   "target_name": "RNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL4523676",
+   "organism": "Influenza A virus (strain A/Puerto Rico/8/1934 H1N1)",
+   "tax_id": 211044
+  },
+  {
+   "medicine_id": "CHEMBL221886",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2221250",
+   "target_name": "70S ribosome",
+   "chembl_target_id": "CHEMBL2363965",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL222559",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL222645",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL222813",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL2051",
+   "organism": "Influenza A virus (A/Puerto Rico/8/1934(H1N1))",
+   "tax_id": 211044
+  },
+  {
+   "medicine_id": "CHEMBL222813",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL3377",
+   "organism": "Influenza B virus (strain B/Lee/1940)",
+   "tax_id": 518987
+  },
+  {
+   "medicine_id": "CHEMBL222813",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL6135",
+   "organism": "Influenza A virus",
+   "tax_id": 382835
+  },
+  {
+   "medicine_id": "CHEMBL222813",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL4295840",
+   "organism": "Influenza B virus",
+   "tax_id": 343983
+  },
+  {
+   "medicine_id": "CHEMBL222913",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL223228",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL224436",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL2303613",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL231813",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL2364608",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL2365665",
+   "target_name": "Gonadotropin-releasing hormone receptor",
+   "chembl_target_id": "CHEMBL5303550",
+   "organism": "Canis lupus familiaris",
+   "tax_id": 9615
+  },
+  {
+   "medicine_id": "CHEMBL2374220",
+   "target_name": "Nonstructural protein 5A",
+   "chembl_target_id": "CHEMBL3307224",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL2403238",
+   "target_name": "Human immunodeficiency virus type 1 integrase",
+   "chembl_target_id": "CHEMBL3471",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL249837",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL254316",
+   "target_name": "Human immunodeficiency virus type 1 integrase",
+   "chembl_target_id": "CHEMBL3471",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL258734",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL264241",
+   "target_name": "1,3-beta-glucan synthase",
+   "chembl_target_id": "CHEMBL2364673",
+   "organism": "Candida",
+   "tax_id": 5475
+  },
+  {
+   "medicine_id": "CHEMBL267648",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL267648",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL276568",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL277535",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL4662933",
+   "organism": "Fungi",
+   "tax_id": 4751
+  },
+  {
+   "medicine_id": "CHEMBL277535",
+   "target_name": "3-hydroxy-3-methylglutaryl-coenzyme A reductase",
+   "chembl_target_id": "CHEMBL4804261",
+   "organism": "Dermatophytes",
+   "tax_id": 34384
+  },
+  {
+   "medicine_id": "CHEMBL29",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL29609",
+   "target_name": "VP1 capsid protein",
+   "chembl_target_id": "CHEMBL3833484",
+   "organism": "Human rhinovirus sp.",
+   "tax_id": 169066
+  },
+  {
+   "medicine_id": "CHEMBL3039514",
+   "target_name": "Nonstructural protein 5A",
+   "chembl_target_id": "CHEMBL3307224",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL3085436",
+   "target_name": "70S ribosome",
+   "chembl_target_id": "CHEMBL2363965",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL308954",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL31",
+   "target_name": "DNA gyrase",
+   "chembl_target_id": "CHEMBL2311225",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL31",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363033",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL3112741",
+   "target_name": "Beta-lactamase SHV-1",
+   "chembl_target_id": "CHEMBL5094",
+   "organism": "Klebsiella pneumoniae",
+   "tax_id": 573
+  },
+  {
+   "medicine_id": "CHEMBL3112741",
+   "target_name": "Beta-lactamase TEM",
+   "chembl_target_id": "CHEMBL2364670",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3112741",
+   "target_name": "Beta-lactamase",
+   "chembl_target_id": "CHEMBL2725",
+   "organism": "Enterobacter cloacae",
+   "tax_id": 550
+  },
+  {
+   "medicine_id": "CHEMBL3112741",
+   "target_name": "Beta-lactamase",
+   "chembl_target_id": "CHEMBL5031",
+   "organism": "Pseudomonas aeruginosa (strain ATCC 15692 / PAO1 / 1C / PRS 101 / LMG12228)",
+   "tax_id": 208964
+  },
+  {
+   "medicine_id": "CHEMBL3112741",
+   "target_name": "Carbapenem-hydrolyzing beta-lactamase KPC",
+   "chembl_target_id": "CHEMBL3562180",
+   "organism": "Klebsiella oxytoca",
+   "tax_id": 571
+  },
+  {
+   "medicine_id": "CHEMBL3112741",
+   "target_name": "Beta-lactamase CTX-M",
+   "chembl_target_id": "CHEMBL6131",
+   "organism": "Escherichia coli",
+   "tax_id": 562
+  },
+  {
+   "medicine_id": "CHEMBL3121849",
+   "target_name": "Nonstructural protein 5A",
+   "chembl_target_id": "CHEMBL3307224",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL3127326",
+   "target_name": "Nonstructural protein 5A",
+   "chembl_target_id": "CHEMBL3307224",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL3137312",
+   "target_name": "RNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL4296320",
+   "organism": "Hepacivirus hominis",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL3137691",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3182343",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL32",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL32",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3287379",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3291398",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL33",
+   "target_name": "DNA gyrase",
+   "chembl_target_id": "CHEMBL2311225",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL33",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363033",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL3301594",
+   "target_name": "Envelope glycoprotein gp160",
+   "chembl_target_id": "CHEMBL3520",
+   "organism": "Human immunodeficiency virus type 1 group M subtype B (isolate HXB2)(HIV-1)",
+   "tax_id": 11706
+  },
+  {
+   "medicine_id": "CHEMBL3311228",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL4662933",
+   "organism": "Fungi",
+   "tax_id": 4751
+  },
+  {
+   "medicine_id": "CHEMBL3317856",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3317856",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3317857",
+   "target_name": "Carbapenem-hydrolyzing beta-lactamase KPC",
+   "chembl_target_id": "CHEMBL6132",
+   "organism": "Klebsiella pneumoniae",
+   "tax_id": 573
+  },
+  {
+   "medicine_id": "CHEMBL3351077",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3391662",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL3544926",
+   "target_name": "Protective antigen",
+   "chembl_target_id": "CHEMBL5352",
+   "organism": "Bacillus anthracis",
+   "tax_id": 1392
+  },
+  {
+   "medicine_id": "CHEMBL3545062",
+   "target_name": "Nonstructural protein 5A",
+   "chembl_target_id": "CHEMBL3307224",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL3545123",
+   "target_name": "Nonstructural protein 5A",
+   "chembl_target_id": "CHEMBL3307224",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL3545363",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL36",
+   "target_name": "Bifunctional dihydrofolate reductase-thymidylate synthase",
+   "chembl_target_id": "CHEMBL1939",
+   "organism": "Plasmodium falciparum K1",
+   "tax_id": 5839
+  },
+  {
+   "medicine_id": "CHEMBL363449",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL363449",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL370143",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3707372",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL37161",
+   "target_name": "Tubulin beta chain",
+   "chembl_target_id": "CHEMBL5058521",
+   "organism": "Giardia intestinalis",
+   "tax_id": 5741
+  },
+  {
+   "medicine_id": "CHEMBL37161",
+   "target_name": "Tubulin beta chain",
+   "chembl_target_id": "CHEMBL5058522",
+   "organism": "Encephalitozoon intestinalis",
+   "tax_id": 58839
+  },
+  {
+   "medicine_id": "CHEMBL372795",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL374478",
+   "target_name": "Bacterial DNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL2364672",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL374731",
+   "target_name": "DNA polymerase/reverse transcriptase",
+   "chembl_target_id": "CHEMBL2362994",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL374975",
+   "target_name": "Elongation factor G",
+   "chembl_target_id": "CHEMBL4665583",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL376140",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL376488",
+   "target_name": "ATP synthase",
+   "chembl_target_id": "CHEMBL2364166",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL3989751",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3989866",
+   "target_name": "Human immunodeficiency virus type 1 integrase",
+   "chembl_target_id": "CHEMBL3471",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL3989974",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL3990047",
+   "target_name": "DNA gyrase",
+   "chembl_target_id": "CHEMBL3038482",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL3990047",
+   "target_name": "DNA gyrase",
+   "chembl_target_id": "CHEMBL3991502",
+   "organism": "Streptococcus pyogenes serotype M3 (strain ATCC BAA-595 / MGAS315)",
+   "tax_id": 198466
+  },
+  {
+   "medicine_id": "CHEMBL3990047",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL3038508",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL3990047",
+   "target_name": "DNA topoisomerase IV",
+   "chembl_target_id": "CHEMBL3991503",
+   "organism": "Streptococcus pyogenes serotype M3 (strain ATCC BAA-595 / MGAS315)",
+   "tax_id": 198466
+  },
+  {
+   "medicine_id": "CHEMBL4",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL403",
+   "target_name": "Beta-lactamase TEM",
+   "chembl_target_id": "CHEMBL2364670",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL404",
+   "target_name": "Beta-lactamase TEM",
+   "chembl_target_id": "CHEMBL2364670",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL404520",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL4065616",
+   "target_name": "RNA-directed RNA polymerase L",
+   "chembl_target_id": "CHEMBL4303062",
+   "organism": "Zaire ebolavirus (strain Mayinga-76) (ZEBOV) (Zaire Ebola virus)",
+   "tax_id": 128952
+  },
+  {
+   "medicine_id": "CHEMBL4065616",
+   "target_name": "Replicase polyprotein 1ab",
+   "chembl_target_id": "CHEMBL4523582",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4105584",
+   "target_name": "RNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL4296320",
+   "organism": "Hepacivirus hominis",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL419",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL422648",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL422648",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL4297065",
+   "target_name": "Nicotinic acetylcholine receptor",
+   "chembl_target_id": "CHEMBL2364023",
+   "organism": "Pediculus humanus capitis",
+   "tax_id": 121226
+  },
+  {
+   "medicine_id": "CHEMBL4297215",
+   "target_name": "Polymerase acidic protein",
+   "chembl_target_id": "CHEMBL1169598",
+   "organism": "Influenza A virus (A/Puerto Rico/8/1934(H1N1))",
+   "tax_id": 211044
+  },
+  {
+   "medicine_id": "CHEMBL4297215",
+   "target_name": "Polymerase acidic protein",
+   "chembl_target_id": "CHEMBL2028641",
+   "organism": "Influenza B virus (strain B/Lee/1940)",
+   "tax_id": 518987
+  },
+  {
+   "medicine_id": "CHEMBL4297257",
+   "target_name": "GP41",
+   "chembl_target_id": "CHEMBL3559676",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL4297503",
+   "target_name": "Polymerase acidic protein",
+   "chembl_target_id": "CHEMBL1169598",
+   "organism": "Influenza A virus (A/Puerto Rico/8/1934(H1N1))",
+   "tax_id": 211044
+  },
+  {
+   "medicine_id": "CHEMBL4297503",
+   "target_name": "Polymerase acidic protein",
+   "chembl_target_id": "CHEMBL2028641",
+   "organism": "Influenza B virus (strain B/Lee/1940)",
+   "tax_id": 518987
+  },
+  {
+   "medicine_id": "CHEMBL4297513",
+   "target_name": "1,3-beta-glucan synthase",
+   "chembl_target_id": "CHEMBL2364673",
+   "organism": "Candida",
+   "tax_id": 5475
+  },
+  {
+   "medicine_id": "CHEMBL4297513",
+   "target_name": "1,3-beta-glucan synthase",
+   "chembl_target_id": "CHEMBL2364674",
+   "organism": "Aspergillus",
+   "tax_id": 5052
+  },
+  {
+   "medicine_id": "CHEMBL4297575",
+   "target_name": "Fusion glycoprotein F0",
+   "chembl_target_id": "CHEMBL2364165",
+   "organism": "human respiratory syncytial virus",
+   "tax_id": 11250
+  },
+  {
+   "medicine_id": "CHEMBL4297592",
+   "target_name": "Helicase primase complex",
+   "chembl_target_id": "CHEMBL4523677",
+   "organism": "Varicella-zoster virus (strain Oka vaccine) (HHV-3) (Human herpesvirus 3)",
+   "tax_id": 341980
+  },
+  {
+   "medicine_id": "CHEMBL4297783",
+   "target_name": "Fusion glycoprotein F0",
+   "chembl_target_id": "CHEMBL2364165",
+   "organism": "human respiratory syncytial virus",
+   "tax_id": 11250
+  },
+  {
+   "medicine_id": "CHEMBL4297973",
+   "target_name": "Surface antigen (HBsAg)",
+   "chembl_target_id": "CHEMBL5308521",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL4297975",
+   "target_name": "Envelope glycoprotein E",
+   "chembl_target_id": "CHEMBL5500290",
+   "organism": "Varicella-zoster virus (strain Oka vaccine) (HHV-3) (Human herpesvirus 3)",
+   "tax_id": 341980
+  },
+  {
+   "medicine_id": "CHEMBL4298183",
+   "target_name": "Envelope glycoprotein",
+   "chembl_target_id": "CHEMBL4105829",
+   "organism": "Zaire ebolavirus (strain Mayinga-76) (ZEBOV) (Zaire Ebola virus)",
+   "tax_id": 128952
+  },
+  {
+   "medicine_id": "CHEMBL4298184",
+   "target_name": "Envelope glycoprotein",
+   "chembl_target_id": "CHEMBL4105829",
+   "organism": "Zaire ebolavirus (strain Mayinga-76) (ZEBOV) (Zaire Ebola virus)",
+   "tax_id": 128952
+  },
+  {
+   "medicine_id": "CHEMBL4298188",
+   "target_name": "Envelope glycoprotein",
+   "chembl_target_id": "CHEMBL4105829",
+   "organism": "Zaire ebolavirus (strain Mayinga-76) (ZEBOV) (Zaire Ebola virus)",
+   "tax_id": 128952
+  },
+  {
+   "medicine_id": "CHEMBL430",
+   "target_name": "DNA gyrase",
+   "chembl_target_id": "CHEMBL2311225",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL430",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363033",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL437765",
+   "target_name": "DNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL4296169",
+   "organism": "Escherichia coli",
+   "tax_id": 562
+  },
+  {
+   "medicine_id": "CHEMBL439",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL443",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL443052",
+   "target_name": "Leucine-tRNA ligase",
+   "chembl_target_id": "CHEMBL3307222",
+   "organism": "Trichophyton rubrum (strain ATCC MYA-4607 / CBS 118892) (Athlete'sfoot fungus)",
+   "tax_id": 559305
+  },
+  {
+   "medicine_id": "CHEMBL44354",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL444633",
+   "target_name": "Bacterial DNA-directed RNA polymerase",
+   "chembl_target_id": "CHEMBL2364672",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL4458276",
+   "target_name": "Beta-lactamase TEM",
+   "chembl_target_id": "CHEMBL2364670",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL44884",
+   "target_name": "Probable arabinosyltransferase A",
+   "chembl_target_id": "CHEMBL1877",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL4525964",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL453",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL454446",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL455",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL457547",
+   "target_name": "1,3-beta-glucan synthase",
+   "chembl_target_id": "CHEMBL2364673",
+   "organism": "Candida",
+   "tax_id": 5475
+  },
+  {
+   "medicine_id": "CHEMBL458875",
+   "target_name": "Protein P",
+   "chembl_target_id": "CHEMBL3833482",
+   "organism": "Hepatitis B virus genotype A2 subtype adw2 (strain Rutter 1979)(HBV-A)",
+   "tax_id": 480116
+  },
+  {
+   "medicine_id": "CHEMBL4594388",
+   "target_name": "Envelope glycoprotein",
+   "chembl_target_id": "CHEMBL4105829",
+   "organism": "Zaire ebolavirus (strain Mayinga-76) (ZEBOV) (Zaire Ebola virus)",
+   "tax_id": 128952
+  },
+  {
+   "medicine_id": "CHEMBL4594438",
+   "target_name": "Structural capsid protein",
+   "chembl_target_id": "CHEMBL2366504",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL4650248",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650249",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650258",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650265",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650379",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650429",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650462",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650488",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650491",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL4650524",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL474579",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL4802135",
+   "target_name": "Replicase polyprotein 1a",
+   "chembl_target_id": "CHEMBL3927",
+   "organism": "Severe acute respiratory syndrome-related coronavirus",
+   "tax_id": 694009
+  },
+  {
+   "medicine_id": "CHEMBL4802210",
+   "target_name": "Spike glycoprotein",
+   "chembl_target_id": "CHEMBL4662936",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL483",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL483",
+   "target_name": "DNA polymerase/reverse transcriptase",
+   "chembl_target_id": "CHEMBL2362994",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL484",
+   "target_name": "DNA polymerase/reverse transcriptase",
+   "chembl_target_id": "CHEMBL2362994",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL491571",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL5",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL501122",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL501122",
+   "target_name": "Penicillin-binding protein 2a",
+   "chembl_target_id": "CHEMBL3512",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL501122",
+   "target_name": "Penicillin-binding protein 2x",
+   "chembl_target_id": "CHEMBL6188",
+   "organism": "Streptococcus pneumoniae serotype 4 (strain ATCC BAA-334 / TIGR4)",
+   "tax_id": 170187
+  },
+  {
+   "medicine_id": "CHEMBL501849",
+   "target_name": "Hepatitis C virus serine protease, NS3/NS4A",
+   "chembl_target_id": "CHEMBL2095231",
+   "organism": "Hepatitis C virus",
+   "tax_id": 3052230
+  },
+  {
+   "medicine_id": "CHEMBL507674",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL515408",
+   "target_name": "Serine/threonine-protein kinase BGLF4",
+   "chembl_target_id": "CHEMBL3833483",
+   "organism": "Epstein-Barr virus (strain GD1) (HHV-4) (Human herpesvirus 4)",
+   "tax_id": 10376
+  },
+  {
+   "medicine_id": "CHEMBL515408",
+   "target_name": "Serine/threonine protein kinase UL97",
+   "chembl_target_id": "CHEMBL1287608",
+   "organism": "Human herpesvirus 5",
+   "tax_id": 10359
+  },
+  {
+   "medicine_id": "CHEMBL519846",
+   "target_name": "Reverse transcriptase",
+   "chembl_target_id": "CHEMBL1681630",
+   "organism": "Human immunodeficiency virus 2",
+   "tax_id": 11709
+  },
+  {
+   "medicine_id": "CHEMBL519846",
+   "target_name": "Replicase polyprotein 1ab",
+   "chembl_target_id": "CHEMBL4523582",
+   "organism": "Severe acute respiratory syndrome coronavirus 2",
+   "tax_id": 2697049
+  },
+  {
+   "medicine_id": "CHEMBL519846",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL525076",
+   "target_name": "Transmembrane glycoprotein gp41",
+   "chembl_target_id": "CHEMBL2362987",
+   "organism": "Human immunodeficiency virus",
+   "tax_id": 12721
+  },
+  {
+   "medicine_id": "CHEMBL528",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL529",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL530",
+   "target_name": "Peptidoglycan D,D-transpeptidase MrdA",
+   "chembl_target_id": "CHEMBL2354313",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL532",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL556262",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL561",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL562",
+   "target_name": "Tubulin",
+   "chembl_target_id": "CHEMBL2364703",
+   "organism": "Trichophyton",
+   "tax_id": 5550
+  },
+  {
+   "medicine_id": "CHEMBL564085",
+   "target_name": "70S ribosome",
+   "chembl_target_id": "CHEMBL2363853",
+   "organism": "Streptococcus pneumoniae",
+   "tax_id": 1313
+  },
+  {
+   "medicine_id": "CHEMBL57",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL575",
+   "target_name": "Penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2363021",
+   "organism": "Staphylococcus",
+   "tax_id": 1279
+  },
+  {
+   "medicine_id": "CHEMBL58061",
+   "target_name": "Dihydrofolate reductase",
+   "chembl_target_id": "CHEMBL2364669",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL58061",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL584",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL593",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL6067485",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL6067487",
+   "target_name": "Glutamate-gated chloride channel",
+   "chembl_target_id": "CHEMBL2363050",
+   "organism": "Strongyloides stercoralis",
+   "tax_id": 6248
+  },
+  {
+   "medicine_id": "CHEMBL6067487",
+   "target_name": "Glutamate-gated chloride channel",
+   "chembl_target_id": "CHEMBL2363051",
+   "organism": "Onchocerca volvulus",
+   "tax_id": 6282
+  },
+  {
+   "medicine_id": "CHEMBL6068348",
+   "target_name": "Filamentous hemagglutinin",
+   "chembl_target_id": "CHEMBL5500287",
+   "organism": "Bordetella pertussis",
+   "tax_id": 520
+  },
+  {
+   "medicine_id": "CHEMBL6068350",
+   "target_name": "Pertactin autotransporter",
+   "chembl_target_id": "CHEMBL5500288",
+   "organism": "Bordetella pertussis",
+   "tax_id": 520
+  },
+  {
+   "medicine_id": "CHEMBL6068352",
+   "target_name": "Cholera enterotoxin subunit B",
+   "chembl_target_id": "CHEMBL5500284",
+   "organism": "Vibrio cholerae serotype O1 (strain ATCC 39315 / El Tor Inaba N16961)",
+   "tax_id": 243277
+  },
+  {
+   "medicine_id": "CHEMBL6068361",
+   "target_name": "Hemagglutinin",
+   "chembl_target_id": "CHEMBL1932897",
+   "organism": "Influenza A virus (strain A/Aichi/2/1968 H3N2)",
+   "tax_id": 387139
+  },
+  {
+   "medicine_id": "CHEMBL6068362",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL1287607",
+   "organism": "Influenza A virus (A/Aichi/2/1968(H3N2))",
+   "tax_id": 387139
+  },
+  {
+   "medicine_id": "CHEMBL6068371",
+   "target_name": "Neisserial heparin binding antigen",
+   "chembl_target_id": "CHEMBL5500291",
+   "organism": "Neisseria meningitidis",
+   "tax_id": 487
+  },
+  {
+   "medicine_id": "CHEMBL6068372",
+   "target_name": "Neisseria adhesin A",
+   "chembl_target_id": "CHEMBL5500286",
+   "organism": "Neisseria meningitidis",
+   "tax_id": 487
+  },
+  {
+   "medicine_id": "CHEMBL6068384",
+   "target_name": "Hemagglutinin",
+   "chembl_target_id": "CHEMBL5500285",
+   "organism": "Influenza B virus (strain B/Lee/1940)",
+   "tax_id": 518987
+  },
+  {
+   "medicine_id": "CHEMBL6068385",
+   "target_name": "Neuraminidase",
+   "chembl_target_id": "CHEMBL3377",
+   "organism": "Influenza B virus (strain B/Lee/1940)",
+   "tax_id": 518987
+  },
+  {
+   "medicine_id": "CHEMBL6068489",
+   "target_name": "Fusion glycoprotein F0",
+   "chembl_target_id": "CHEMBL2364165",
+   "organism": "human respiratory syncytial virus",
+   "tax_id": 11250
+  },
+  {
+   "medicine_id": "CHEMBL6068494",
+   "target_name": "Protective antigen",
+   "chembl_target_id": "CHEMBL5352",
+   "organism": "Bacillus anthracis",
+   "tax_id": 1392
+  },
+  {
+   "medicine_id": "CHEMBL6068496",
+   "target_name": "Fusion glycoprotein F0",
+   "chembl_target_id": "CHEMBL2364165",
+   "organism": "human respiratory syncytial virus",
+   "tax_id": 11250
+  },
+  {
+   "medicine_id": "CHEMBL6068499",
+   "target_name": "Factor H binding protein",
+   "chembl_target_id": "CHEMBL5498503",
+   "organism": "Neisseria meningitidis",
+   "tax_id": 487
+  },
+  {
+   "medicine_id": "CHEMBL614",
+   "target_name": "Fatty acid synthase",
+   "chembl_target_id": "CHEMBL2011",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL614",
+   "target_name": "70S ribosome",
+   "chembl_target_id": "CHEMBL2363965",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL615",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL617",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL6195749",
+   "target_name": "Bacterial 70S ribosome",
+   "chembl_target_id": "CHEMBL2363135",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL625",
+   "target_name": "Tubulin",
+   "chembl_target_id": "CHEMBL2364704",
+   "organism": "Taeniidae",
+   "tax_id": 6208
+  },
+  {
+   "medicine_id": "CHEMBL625",
+   "target_name": "Tubulin",
+   "chembl_target_id": "CHEMBL2364705",
+   "organism": "Nematoda",
+   "tax_id": 6231
+  },
+  {
+   "medicine_id": "CHEMBL626",
+   "target_name": "Squalene monooxygenase",
+   "chembl_target_id": "CHEMBL2364679",
+   "organism": "Trichophyton",
+   "tax_id": 5550
+  },
+  {
+   "medicine_id": "CHEMBL638",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL64",
+   "target_name": "Enoyl-[acyl-carrier-protein] reductase [NADH]",
+   "chembl_target_id": "CHEMBL1849",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL64391",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL65794",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL666",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL680",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL684",
+   "target_name": "Nematode GABA-A receptor",
+   "chembl_target_id": "CHEMBL2364676",
+   "organism": "Onchocercidae",
+   "tax_id": 6296
+  },
+  {
+   "medicine_id": "CHEMBL685",
+   "target_name": "Tubulin",
+   "chembl_target_id": "CHEMBL2364704",
+   "organism": "Taeniidae",
+   "tax_id": 6208
+  },
+  {
+   "medicine_id": "CHEMBL685",
+   "target_name": "Tubulin",
+   "chembl_target_id": "CHEMBL2364705",
+   "organism": "Nematoda",
+   "tax_id": 6231
+  },
+  {
+   "medicine_id": "CHEMBL700",
+   "target_name": "Dihydropteroate synthase",
+   "chembl_target_id": "CHEMBL2364668",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL702",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL70663",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL713",
+   "target_name": "DNA polymerase/reverse transcriptase",
+   "chembl_target_id": "CHEMBL2362994",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL719",
+   "target_name": "Isoleucine--tRNA ligase",
+   "chembl_target_id": "CHEMBL1982",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL719",
+   "target_name": "Isoleucine--tRNA ligase",
+   "chembl_target_id": "CHEMBL2364671",
+   "organism": "Streptococcus pyogenes",
+   "tax_id": 1314
+  },
+  {
+   "medicine_id": "CHEMBL729",
+   "target_name": "Human immunodeficiency virus type 1 protease",
+   "chembl_target_id": "CHEMBL243",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL734",
+   "target_name": "Bacterial urease",
+   "chembl_target_id": "CHEMBL2364683",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL74632",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL747",
+   "target_name": "Bifunctional dihydrofolate reductase-thymidylate synthase",
+   "chembl_target_id": "CHEMBL1939",
+   "organism": "Plasmodium falciparum K1",
+   "tax_id": 5839
+  },
+  {
+   "medicine_id": "CHEMBL771",
+   "target_name": "D-alanine--D-alanine ligase",
+   "chembl_target_id": "CHEMBL2030",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL771",
+   "target_name": "Alanine racemase",
+   "chembl_target_id": "CHEMBL2031",
+   "organism": "Mycobacterium tuberculosis",
+   "tax_id": 1773
+  },
+  {
+   "medicine_id": "CHEMBL777",
+   "target_name": "Beta-lactamase TEM",
+   "chembl_target_id": "CHEMBL2364670",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL8",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL8",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL808",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL819",
+   "target_name": "Penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2362972",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL822",
+   "target_name": "Squalene monooxygenase",
+   "chembl_target_id": "CHEMBL2364679",
+   "organism": "Trichophyton",
+   "tax_id": 5550
+  },
+  {
+   "medicine_id": "CHEMBL826",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363077",
+   "organism": "Neisseria gonorrhoeae",
+   "tax_id": 485
+  },
+  {
+   "medicine_id": "CHEMBL826",
+   "target_name": "DNA gyrase",
+   "chembl_target_id": "CHEMBL2311244",
+   "organism": "Neisseria gonorrhoeae",
+   "tax_id": 485
+  },
+  {
+   "medicine_id": "CHEMBL849",
+   "target_name": "Enoyl-[acyl-carrier-protein] reductase [NADH] FabI",
+   "chembl_target_id": "CHEMBL2364678",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL850",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL850",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL853",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL880",
+   "target_name": "DNA polymerase catalytic subunit",
+   "chembl_target_id": "CHEMBL1872",
+   "organism": "Herpes simplex virus (type 1 / strain 17)",
+   "tax_id": 10299
+  },
+  {
+   "medicine_id": "CHEMBL885",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL891",
+   "target_name": "Penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2363021",
+   "organism": "Staphylococcus",
+   "tax_id": 1279
+  },
+  {
+   "medicine_id": "CHEMBL893",
+   "target_name": "Penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2362972",
+   "organism": "Staphylococcus aureus",
+   "tax_id": 1280
+  },
+  {
+   "medicine_id": "CHEMBL9",
+   "target_name": "Topoisomerase IV",
+   "chembl_target_id": "CHEMBL2363076",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL9",
+   "target_name": "Bacterial DNA gyrase",
+   "chembl_target_id": "CHEMBL2311224",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL91",
+   "target_name": "Lanosterol 14-alpha demethylase",
+   "chembl_target_id": "CHEMBL1780",
+   "organism": "Candida albicans (strain SC5314 / ATCC MYA-2876) (Yeast)",
+   "tax_id": 237561
+  },
+  {
+   "medicine_id": "CHEMBL922",
+   "target_name": "DNA polymerase/reverse transcriptase",
+   "chembl_target_id": "CHEMBL2362994",
+   "organism": "Hepatitis B virus",
+   "tax_id": 10407
+  },
+  {
+   "medicine_id": "CHEMBL927",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  },
+  {
+   "medicine_id": "CHEMBL959",
+   "target_name": "Matrix protein 2",
+   "chembl_target_id": "CHEMBL2052",
+   "organism": "Influenza A virus (A/Udorn/307/1972(H3N2))",
+   "tax_id": 381517
+  },
+  {
+   "medicine_id": "CHEMBL976",
+   "target_name": "Voltage-activated calcium channel beta 1 subunit",
+   "chembl_target_id": "CHEMBL2363079",
+   "organism": "Schistosoma mansoni",
+   "tax_id": 6183
+  },
+  {
+   "medicine_id": "CHEMBL976",
+   "target_name": "Voltage-activated calcium channel beta 2 subunit",
+   "chembl_target_id": "CHEMBL2363080",
+   "organism": "Schistosoma mansoni",
+   "tax_id": 6183
+  },
+  {
+   "medicine_id": "CHEMBL990",
+   "target_name": "Squalene monooxygenase",
+   "chembl_target_id": "CHEMBL2364679",
+   "organism": "Trichophyton",
+   "tax_id": 5550
+  },
+  {
+   "medicine_id": "CHEMBL991",
+   "target_name": "Human immunodeficiency virus type 1 reverse transcriptase",
+   "chembl_target_id": "CHEMBL247",
+   "organism": "Human immunodeficiency virus 1",
+   "tax_id": 11676
+  },
+  {
+   "medicine_id": "CHEMBL996",
+   "target_name": "Bacterial penicillin-binding protein",
+   "chembl_target_id": "CHEMBL2354204",
+   "organism": "Bacteria",
+   "tax_id": 2
+  }
+ ]
+}

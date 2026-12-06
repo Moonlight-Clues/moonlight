@@ -434,7 +434,7 @@ create table top_target_kind(disease_id text, target_id text, kind text, score r
 create table target(id text primary key, symbol text, name text, function_texts text);
 create table drug(id text primary key, name text, max_stage text, parent_id text, children text);
 create table drug_warning(seq integer primary key, drug_id text, warning_type text);
-create table moa(seq integer primary key, drug_id text, action_type text, targets text);
+create table moa(seq integer primary key, drug_id text, action_type text, targets text, target_name text);
 create table report(seq integer primary key, url text, stage text, source text);
 create table indication(seq integer primary key, drug_id text, disease_id text, stage text);
 create table indication_report(indication_seq integer, pos integer, report_seq integer);
@@ -468,7 +468,8 @@ class Sources:
     targets():      (id, approvedSymbol, approvedName, functionDescriptions)
     drugs():        (id, name, maximumClinicalStage, parentId, childChemblIds)
     warnings():     (chemblIds, warningType), in file order
-    mechanisms():   (chemblIds, actionType, targets), in file order
+    mechanisms():   (chemblIds, actionType, targets, targetName), in file order
+                    (ticket NP1; a row of the older three-column shape has no name)
     indications():  (id, drugId, diseaseId, maxClinicalStage, clinicalReportIds)
     clinical_targets(): (id, drugId, targetId, clinicalReportIds)
     reports():      (id, url, clinicalStage, source)
@@ -546,12 +547,14 @@ def fill_database(path: pathlib.Path, release: str, sources, top_rows: Iterable,
                 rows.append((seq, drug_id, warning_type))
     lite.executemany("insert into drug_warning values (?, ?, ?)", rows)
     seq, rows = 0, []
-    for chembl_ids, action, targets in sources.mechanisms():
+    for mechanism in sources.mechanisms():
+        chembl_ids, action, targets = mechanism[:3]
+        name = mechanism[3] if len(mechanism) > 3 else None
         for drug_id in chembl_ids or ():
             if drug_id in keep:
                 seq += 1
-                rows.append((seq, drug_id, action, _j(targets)))
-    lite.executemany("insert into moa values (?, ?, ?, ?)", rows)
+                rows.append((seq, drug_id, action, _j(targets), name))
+    lite.executemany("insert into moa values (?, ?, ?, ?, ?)", rows)
 
     wanted_reports = set()
     for row in indications:
@@ -796,7 +799,7 @@ class DuckSources:
         return self.rows(f"select chemblIds, warningType from {self.p('output/drug_warning')}")
 
     def mechanisms(self):
-        return self.rows("select chemblIds, actionType, targets "
+        return self.rows("select chemblIds, actionType, targets, targetName "
                          f"from {self.p('output/drug_mechanism_of_action')}")
 
     def indications(self):
