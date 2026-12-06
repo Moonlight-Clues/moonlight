@@ -181,9 +181,11 @@ def _changed(old, new, why):
     return f"OLD1 changes the first disease: SR1 opened {old or 'nothing'}, now {new or 'nothing'} ({why})"
 
 
-# High cholesterol, tooth decay, UTI and Crohn's open SR1's disease through HP-7's everyday-words rows
-# (UTI's row re-pointed to MONDO_0005247 for OLD1, UNSIGNED, for Kashish's sheet), so they pass.
+# High cholesterol, tooth decay and Crohn's open SR1's disease through HP-7's signed everyday-words rows, so
+# they pass. UTI opens the page HP-7's signed row chooses, the same page /search opens (MAIN 9, 6 Dec).
 FIRST_CHANGED = {
+    # SR1 opened DA8's right page, OLD1 opens HP-7's chosen page (1)
+    "UTI": _changed("MONDO_0005247", "MONDO_0100338", "right before; now HP-7's signed row, as /search opens it"),
     # OLD1 opens DA8's right page, SR1 did not (8)
     "pancreatic cancer": _changed("MONDO_0021040", "MONDO_0009831", "right now, by HP-7's row"),
     "heart and blood vessel disease": _changed("MONDO_0024644", "MONDO_0004995", "right now, by HP-7's row"),
@@ -229,6 +231,40 @@ def first_now(client, words):
     assert response.status_code == 200, response.text
     matches = response.json()["matches"]
     return matches[0]["id"] if matches else ""
+
+
+# MAIN 9 (6 Dec): SR1's two rule-4 tests are restored word for word, run against the own-file search.
+# home_ids is now the old box's whole list from Moonlight's own files (first_now's search).
+CUT = _load(SAVED / "copy_cut.json")
+NOT_LISTED_AT_ALL = ("OLD1: the own-file search lists only pages whose name or other name holds the words. "
+                     "Inflammatory bowel disease (MONDO_0005265) holds no \"Crohn's\", so for \"Crohn's\" it is not "
+                     "in the list at all and has no place to stay in (Open Targets' 10 hits held it)")
+
+
+def home_ids(client, words):
+    api.forget_visitors()
+    with patch.object(api, "_old_search", OLD_BOX_NAMES), \
+            patch("moonlight.fetch._post_json", side_effect=_refuse), \
+            patch("moonlight.translate._gemini_request", side_effect=_refuse):
+        response = client.get("/api/search", params={"q": words})
+    assert response.status_code == 200, response.text
+    return [match["id"] for match in response.json()["matches"]]
+
+
+def test_4_a_subtype_is_never_above_its_plain_parent_when_both_match(client):
+    ids = home_ids(client, "Crohn's")
+    assert "MONDO_0005011" in CUT["MONDO_0005532"]["parents"]  # Crohn's colitis is under Crohn disease
+    assert ids.index("MONDO_0005011") < ids.index("MONDO_0005532")
+    ids = home_ids(client, "thyroid")
+    assert ids.index("MONDO_0003240") < ids.index("MONDO_0015074")  # thyroid gland disorder, thyroid tumor
+
+
+@pytest.mark.xfail(reason=NOT_LISTED_AT_ALL, raises=ValueError, strict=True)
+def test_4_a_parent_that_does_not_hold_the_words_stays_where_it_was(client):
+    # Inflammatory bowel disease is Crohn disease's parent, but holds no "Crohn's".
+    ids = home_ids(client, "Crohn's")
+    assert ids[0] == "MONDO_0005011"
+    assert ids.index("MONDO_0005265") > ids.index("MONDO_0005011")
 
 
 # ------------------------------------------------------------- the index: /diseases/search
@@ -324,11 +360,11 @@ def test_sr1s_frozen_first_diseases_are_the_88_right_it_scored():
     assert 100 - len(wrong) == 88
 
 
-def test_after_old1_88_words_open_the_same_disease_and_the_index_still_gets_80(client):
+def test_after_old1_87_words_open_the_same_disease_and_the_index_still_gets_80(client):
     same = sum(1 for row in ROWS if first_now(client, row["term"]) == SR1_FIRST[row["term"]]["first_id"])
     index_right = sum(1 for row in ROWS if (index_hits(row["term"]) or [(None,)])[0][0] in accepted(row))
-    assert (same, index_right) == (88, 80)
-    assert (len(FIRST_CHANGED), len(INDEX_OUT_OF_REACH)) == (12, 20)
+    assert (same, index_right) == (87, 80)
+    assert (len(FIRST_CHANGED), len(INDEX_OUT_OF_REACH)) == (13, 20)
 
 
 @pytest.mark.parametrize("row", _cases(FIRST_CHANGED))

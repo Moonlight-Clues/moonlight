@@ -35,6 +35,7 @@ WORDS = (
     "pulmonary arterial hypertension", "flu", "Diabaties", "high blood pressure", "diabetes",
     "asthma", "multiple sclerosis", "multipel sclerosys", "autism spectrum disorder", "schizophrenia",
     "breast cancer", "epilepsy", "lupus", "DCMP", "dilated cardiomyopathy",
+    "high cholesterol", "tooth decay", "UTI", "Crohn's",  # MAIN 9: HP-7's rows, as /search opens them
 )
 
 COUNTS = ("corrections", "approved_rows", "approved_main", "approved_red_main", "approved_narrower",

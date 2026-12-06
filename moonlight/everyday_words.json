@@ -17,7 +17,7 @@
   {"typed": "BPH", "kind": "disease", "page_id": "MONDO_0010811", "source": "NB-2: MONDO related synonym MONDO:0010811"},
   {"typed": "uterine fibroids", "kind": "disease", "page_id": "MONDO_0007886", "source": "NB-2: NHS page https://www.nhs.uk/conditions/fibroids/"},
   {"typed": "tumor", "kind": "disease", "page_id": "MONDO_0005070", "source": "NB-2: MONDO exact synonym MONDO:0005070"},
-  {"typed": "UTI", "kind": "disease", "page_id": "MONDO_0005247", "source": "UNSIGNED, for Kashish's sheet: OLD1, MAIN 9 6 Dec 2026, the disease SR1 opened on the old route (DA8's right page). Was MONDO_0100338 (NB-2: NHS page https://www.nhs.uk/conditions/urinary-tract-infections-utis/)"},
+  {"typed": "UTI", "kind": "disease", "page_id": "MONDO_0100338", "source": "NB-2: NHS page https://www.nhs.uk/conditions/urinary-tract-infections-utis/"},
   {"typed": "Crohn's", "kind": "disease", "page_id": "MONDO_0005011", "source": "NB-2: MONDO exact synonym MONDO:0005011"},
   {"typed": "ear infection", "kind": "disease", "page_id": "MONDO_0021666", "source": "NB-2: MONDO exact synonym MONDO:0021666"},
   {"typed": "sinus infection", "kind": "disease", "page_id": "MONDO_0005961", "source": "NB-2: NHS page https://www.nhs.uk/conditions/sinusitis-sinus-infection/"},

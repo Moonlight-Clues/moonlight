@@ -122,6 +122,31 @@ def test_the_old_box_keeps_its_words_stored_names_and_the_typed_also_called_name
     assert dcmp["short_names"] == {"MONDO_0005021": "DCMP is a short name for dilated cardiomyopathy."}
 
 
+FOUR_ROWS = {  # MAIN 9: HP-7's everyday-words rows, signed and unchanged
+    "high cholesterol": "HP_0003124", "tooth decay": "MONDO_0005276", "UTI": "MONDO_0100338",
+    "Crohn's": "MONDO_0005011"}
+
+
+@pytest.mark.parametrize("words", list(FOUR_ROWS))
+def test_the_old_box_opens_the_page_search_opens_for_hp7s_rows(client, sealed, monkeypatch, words):
+    """MAIN 9: /api/search honours the everyday-words rows exactly as /search does. Both routes read the
+    same small saved pages file (a real 26.09 cut holding the rows' pages), each built as api.py builds it."""
+    monkeypatch.setenv(api.ONE_SEARCH_SETTING, "1")
+    measurements = json.loads((ROOT / "moonlight" / "addresses.json").read_text(encoding="utf-8"))["measurements"]
+    search_names = one_search.Names.build(old1_pages.pages(), None, None, measurements)
+    missing = {(row.typed, row.page_id) for row in search_names.missing_everyday()}
+    assert (words, FOUR_ROWS[words]) not in missing  # this row is not dropped for want of its page
+    with old1_pages.old_box(), patch.object(api, "_one_search", search_names):
+        old_box = client.get("/api/search", params={"q": words}).json()["matches"]
+        page = TestClient(api.app, follow_redirects=False).get("/search", params={"q": words})
+    found = search_names.search(words)
+    assert old_box[0]["id"] == found.first.entry.id == FOUR_ROWS[words]
+    if page.status_code == 303:  # rule 4: /search goes straight to the one page
+        assert page.headers["location"] == found.first.entry.href
+    else:
+        assert page.status_code == 200 and found.first.entry.href in page.text
+
+
 def test_the_cost_guard_length_limit_and_sixty_a_visitor_are_kept(client, sealed):
     visitor = {"X-Forwarded-For": "203.0.113.9"}
     with patch("moonlight.api._now", return_value=1000.0):
