@@ -2173,17 +2173,22 @@ def search(request: Request, q: str = "") -> dict:
     names = _old_search
     found = names.search(text) if names is not None else one_search.Found()
     rows = [hit for hit in found.rows if hit.entry.kind == one_search.DISEASE.key][:OLD_SEARCH_ROWS]
+    # The page's own stored name, as the old box has always shown it ("Database name: ...", W34);
+    # the capital first letter is the box's own job.
+    stored = _pages.names_of(hit.entry.id for hit in rows) if _pages is not None else {}
+    named = {hit.entry.id: stored.get(hit.entry.id, hit.entry.name) for hit in rows}
     short = abbreviations.entry_for(text)
     answer = {
-        "matches": [{"id": hit.entry.id, "name": hit.entry.name} for hit in rows],
+        "matches": [{"id": hit.entry.id, "name": named[hit.entry.id]} for hit in rows],
         "did_you_mean": [],
         # id -> the page's own "also called" name it was found by, only where there is one.
-        "also_called": {hit.entry.id: hit.also for hit in rows if hit.also},
+        "also_called": {hit.entry.id: also for hit in rows
+                        for also in [hit.also or names.shown_other_name(text, hit.entry)] if also},
     }
     # Ticket 3.47 (W34). The line under a result found by a hand-list abbreviation.
     if short is not None and any(hit.entry.id == short.disease_id for hit in rows):
-        name = next(hit.entry.name for hit in rows if hit.entry.id == short.disease_id)
-        answer["short_names"] = {short.disease_id: abbreviations.short_name_line(short.abbreviation, name)}
+        answer["short_names"] = {short.disease_id: abbreviations.short_name_line(short.abbreviation,
+                                                                                named[short.disease_id])}
     return answer
 
 

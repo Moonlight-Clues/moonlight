@@ -20,6 +20,8 @@ from fastapi.testclient import TestClient
 
 from moonlight import abbreviations, api, fetch, translate
 
+import old1_pages  # ticket OLD1
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "abbreviations_3_47"
 
@@ -90,7 +92,8 @@ def client():
 
 
 def search_json(client, words):
-    with patch("moonlight.translate._gemini_request", side_effect=gemini_says_nothing):
+    with patch("moonlight.translate._gemini_request", side_effect=gemini_says_nothing), \
+            old1_pages.old_box():  # ticket OLD1: the old box reads a saved pages file
         response = client.get("/api/search", params={"q": words})
     assert response.status_code == 200
     return response.json()
