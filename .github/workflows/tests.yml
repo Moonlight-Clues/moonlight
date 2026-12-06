@@ -3,8 +3,10 @@
 # - Tests the PR merged onto main (the default merge ref), full history.
 # - Also runs on every push to main (ticket CL3), so a bad merge shows up at once.
 #   A push never skips the suite.
-# - The suite runs as two parallel jobs: the two halves of the sorted
-#   tests/test_*.py files.
+# - The suite runs as four parallel jobs (ticket CI1): every fourth file of the
+#   sorted tests/test_*.py files, so the four parts are about the same size.
+# - Each test has a 5-minute limit (pytest-timeout), so a hung test fails fast;
+#   the job limit stays at 60 minutes.
 # - The outside network is blocked for the tests (dead proxy), so a test
 #   that secretly needs the internet fails here.
 # - A PR that changes only *.md files or docs/ skips the suite and says so.
@@ -73,7 +75,7 @@ jobs:
         run: ./actionlint -color -shellcheck= .github/workflows/*.yml
 
   suite:
-    name: suite (half ${{ matrix.half }} of 2)
+    name: suite (part ${{ matrix.part }} of 4)
     needs: changes
     if: needs.changes.outputs.skip != 'true'
     runs-on: ubuntu-latest
@@ -81,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        half: [1, 2]
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -132,13 +134,8 @@ jobs:
         run: |
           ls tests/test_*.py | LC_ALL=C sort > all_tests.txt
           total=$(wc -l < all_tests.txt)
-          first=$(( (total + 1) / 2 ))
-          if [ "${{ matrix.half }}" = 1 ]; then
-            head -n "$first" all_tests.txt > half.txt
-          else
-            tail -n +"$((first + 1))" all_tests.txt > half.txt
-          fi
-          echo "$total test files in all; this half has $(wc -l < half.txt):"
+          awk -v part="${{ matrix.part }}" '(NR - 1) % 4 == part - 1' all_tests.txt > half.txt
+          echo "$total test files in all; this part (${{ matrix.part }} of 4) has $(wc -l < half.txt):"
           cat half.txt
 
       - name: Run the tests (outside network blocked)
@@ -146,7 +143,7 @@ jobs:
           HTTPS_PROXY: http://127.0.0.1:9
           HTTP_PROXY: http://127.0.0.1:9
           NO_PROXY: localhost,127.0.0.1
-        run: python3 -m pytest $(cat half.txt) -q -rfEs --durations=10
+        run: python3 -m pytest $(cat half.txt) -q -rfEs --durations=10 --timeout=300
 
       - name: Build fingerprint
         if: always()
