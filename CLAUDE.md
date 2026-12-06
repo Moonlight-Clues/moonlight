@@ -65,6 +65,10 @@ Where things really live today (the six steps above are the idea; this is the co
   (every page's one header and footer, ticket HP-1), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), version.py (which build is live).
+- Chemical codes (ticket CHEM1, behind MEDICINE_PAGES_ENABLED, words unsigned): chem_block.py draws SMILES and
+  InChIKey in their own block under the molecule drawing, only where a drawing is shown; the SMILES is
+  medicine_facts.json's, the InChIKey is medicine_inchikeys.json's (scripts/build_inchikeys.py, same Open
+  Targets row).
 - Molecule drawings (ticket DR1, not shown on any page yet): drawings.py draws
   and reads the SVG files in moonlight/drawings/, made by scripts/build_drawings.py
   with RDKit (a build-time tool only, requirements-build.txt).
