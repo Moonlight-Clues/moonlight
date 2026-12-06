@@ -51,6 +51,8 @@ to one value on both sides (it changes with every commit).
 Then (PRT3b, 6 Dec) all 72 again for one print-only CSS block (the plain sheet's headings and words stay with the
 first row under them). tests/test_clean_print_is_the_only_change_prt3.py takes it out with PRT3's pieces and gets
 the old hashes back.
+Then (PRT3c, 6 Dec) all 72 again for one print-only CSS block ("Tap to open" and "Tap to close" do not print).
+The same proof takes it out with the other print pieces and gets the old hashes back.
 """
 
 import datetime

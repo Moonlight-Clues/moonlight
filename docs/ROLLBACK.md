@@ -115,3 +115,6 @@ delete `PREVIEW_MODE` (or set it to `0`), then deploy. Check with section 1: a
 page no longer has the " · preview" word in its footer. Never set it on the
 live service; if it was set there by mistake, remove it the same way, or use
 Path A.
+
+## 5. Agents registry (AG7). Not a rollback step.
+Shreshth or Sidha adds this TXT record on the apex `moonlightclues.com` (the registry does not read a name under the apex): `moonlightclues.com. IN TXT "v=MCPv1; k=ed25519; p=<public key>"`. On their computer, OpenSSL 3: `openssl genpkey -algorithm Ed25519 -out key.pem`, then `openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64`. That printout is written after `p=`. `key.pem` stays on that computer. A bot does not add this record. A bot does not change DNS. `/agents` stays off until `AGENTS_PAGE_ENABLED` is set. Nothing here publishes `com.moonlightclues/moonlight` at `https://mcp.moonlightclues.com/mcp`.

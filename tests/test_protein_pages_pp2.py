@@ -264,11 +264,16 @@ def test_diseases_are_exactly_the_pages_whose_top_proteins_hold_it_ordered_by_ra
 def test_no_rank_points_or_count_is_printed(site, built):
     page = site.get("/protein/nr3c1").text
     visible = strip_inert(page)
+    # PRT3c: "Showing k of n." is in the disease list for paper only (the element is hidden).
+    # The screen still shows no count. Take that line out, then the old check holds.
+    screen = re.sub(r'(?is)<p class="showing-print"[^>]*>.*?</p>', " ", visible)
     for words in ("points", "rank", "Showing", "Show all", "score"):
-        assert words not in text_of(element(visible, "found")), words
-    # with every name taken out, the lists hold no number at all
+        assert words not in text_of(element(screen, "found")), words
+    line = re.search(r'<p class="showing-print" hidden>([^<]+)</p>', element(page, "diseases"))
+    assert line and line.group(1) == "Showing 5 of 5."
+    # with every name taken out, the lists hold no number at all (the print-only line is already out)
     for section_id in ("medicines", "diseases"):
-        part = element(visible, section_id)
+        part = element(screen, section_id)
         part = re.sub(r"(?s)<a\b[^>]*>.*?</a>", " ", part)
         part = re.sub(r'(?s)<p class="forms"[^>]*>.*?</p>', " ", part)
         words = text_of(part).replace("NR3C1", "")

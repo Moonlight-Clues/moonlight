@@ -96,6 +96,11 @@ RUN python scripts/build_disease_index.py --pages moonlight/pages.sqlite --sitem
 # does not throw away the cached pip and data layers above.
 COPY Dockerfile .dockerignore ./
 
+# Ticket AG7. server.json is the MCP registry file. The agents page reads the
+# address from it. Copying the file does not turn the page on, and nothing
+# here publishes it.
+COPY server.json server.json
+
 # Run as an ordinary user, not root.
 RUN useradd --no-create-home --uid 10001 moonlight
 USER moonlight

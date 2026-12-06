@@ -12,6 +12,7 @@ Ticket CL2 (AUD1 1.3). The files are:
 - everything under web/ (fonts included);
 - everything under moonlight/drawings/ (ticket DR1: the molecule drawings and
   the skipped list, which the image ships with the rest of moonlight/);
+- server.json at the repo root (ticket AG7: the MCP registry file the agents page reads);
 - BUILD_FILES: the Dockerfile, .dockerignore, requirements.txt, constraints.txt and the three
   build steps the Dockerfile runs. The Dockerfile copies all of them into the
   image at the same paths, so the image and a checkout give the same value.
@@ -41,6 +42,9 @@ BUILD_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "constraints.t
                "scripts/build_sitemap.py", "scripts/build_disease_index.py",
                "scripts/build_medicines.py", "scripts/build_addresses.py",  # these two: ticket MED3
                "scripts/build_proteins.py")  # ticket PP-1
+# Ticket AG7. The MCP registry file at the repo root. The image copies it and the agents page
+# reads the address from it. It is not a hand list (those are moonlight/*.json).
+REGISTRY_FILE = "server.json"
 _CACHES = ("__pycache__", ".pytest_cache", ".moonlight-cache")
 
 
@@ -54,7 +58,7 @@ def served_files(root: pathlib.Path) -> list:
     found = [*root.glob("moonlight/*.json"), *root.glob("moonlight/*.py"),
              *root.glob("moonlight/*.sqlite"), *(root / "web").rglob("*"),
              *(root / "moonlight" / "drawings").rglob("*"),
-             *(root / name for name in BUILD_FILES)]
+             *(root / name for name in (*BUILD_FILES, REGISTRY_FILE))]
     names = {path.relative_to(root).as_posix() for path in found if path.is_file()}
     return sorted(rel for rel in names if rel not in BUILT_IN_IMAGE and _not_cache(rel))
 

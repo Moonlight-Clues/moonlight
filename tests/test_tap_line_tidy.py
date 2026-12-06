@@ -89,7 +89,9 @@ def test_the_cut_that_hid_the_dot_is_gone_with_the_dot():
 def test_one_rule_puts_the_tap_words_on_their_own_line_for_every_box():
     assert ('.wider-box summary [data-part="tap"]{display:block;font-weight:500;'
             'color:var(--muted);white-space:nowrap}') in STYLES
-    assert STYLES.count('[data-part="tap"]') == 1  # one rule, the same for all six
+    # The screen rule is still the one rule for every box. PRT3c adds a second, print only, that hides the hint.
+    assert STYLES.count('[data-part="tap"]') == 2
+    assert '@media print{[data-part="tap"]{display:none!important}}' in STYLES
     for box_id in BOX_IDS:
         assert f'<details class="wider-box" id="{box_id}" hidden>' in PAGE
 

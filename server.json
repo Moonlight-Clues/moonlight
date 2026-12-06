@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.moonlightclues/moonlight",
+  "title": "Moonlight",
+  "description": "Read Moonlight pages on diseases, medicines, proteins and corrections.",
+  "repository": {
+    "url": "https://github.com/Moonlight-Clues/moonlight",
+    "source": "github",
+    "id": "1452190982"
+  },
+  "version": "0.0.0",
+  "websiteUrl": "https://moonlightclues.com",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.moonlightclues.com/mcp"
+    }
+  ]
+}
