@@ -74,7 +74,8 @@ W81 = "Medicines that act on it"  # UNSIGNED
 W83 = "Protein"  # UNSIGNED
 W84 = "Full name:"  # UNSIGNED
 W91 = "In UniProt's words:"  # UNSIGNED
-W99 = "Approved for at least one disease, according to the database. A to Z. Source: Open Targets."  # UNSIGNED
+W99 = ("Approved for at least one disease, according to the database. "
+       '<span class="az-screen">A to Z. </span>Source: Open Targets.')  # UNSIGNED. PRT3d: "A to Z." does not print
 W102 = "New clues that go through {symbol}"  # UNSIGNED
 W135 = "{symbol} protein: linked diseases and medicines"  # UNSIGNED
 W161 = medicine_page.W161  # "Read this clue on its page →", UNSIGNED (MP1)
@@ -153,6 +154,13 @@ PROTEIN_CSS = """
 #diseases-rest,#wide-rows,#clues-rest{display:none!important}
 [data-part="tap"]{display:none!important}
 #clue-box>summary{break-after:avoid;page-break-after:avoid}}
+/* Ticket PRT3d. Honest partial lists on paper. "A to Z." does not print here. A heading whose box prints no
+   rows does not print ("Wide groups of diseases linked to it" while it is closed). The New clues intro box
+   is whole, and its heading stays with it. The footer is whole on one page, its contact line with it. */
+@media print{.az-screen,#wide-box{display:none!important}
+.clue-intro{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+.site-footer,.site-footer .wrap,.site-footer .footer-row{break-inside:avoid;page-break-inside:avoid}
+.site-footer .footer-row{break-after:avoid;page-break-after:avoid}}
 """
 
 
@@ -401,8 +409,9 @@ def _medicine_row(entry: dict, linked: bool) -> str:
 
 
 def _print_showing(k: int, n: int) -> str:
-    """Ticket PRT3c. "Showing k of n." for the linked-disease list. Hidden on the screen."""
-    if n <= 0 or k <= 0:
+    """Ticket PRT3c/PRT3d. "Showing k of n." for the linked-disease list, only when rows are left out.
+    Hidden on the screen."""
+    if n <= 0 or k <= 0 or k >= n:  # PRT3d: no line when every row prints ("Showing 5 of 5." is never printed)
         return ""
     return f'<p class="showing-print" hidden>{esc(P9.format(k=num(k), n=num(n)))}</p>'
 
@@ -514,7 +523,7 @@ def page_script(row: dict) -> str:
     parts = disease_page.live_parts()
     words = {"id": row["id"], "p5": P5.format(symbol=row["symbol"]), "p7": P7.format(symbol=row["symbol"]),
              "doctor": DOCTOR_LINE, "with": P6, "read": W161, "showAll": SHOW_ALL, "cap": CLUES_SHOWN,
-             "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
+             "p9": P9, "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
              "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
              "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}
     blob = json.dumps(words, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
@@ -540,11 +549,15 @@ function clueRow(row){
   return li}
 function drawClues(data){
   var panel=byId("clue-panel");panel.textContent="";
-  panel.appendChild(make("p","tab-words",W.p5));panel.appendChild(make("p","doctor-line",W.doctor));
+  var intro=make("div","clue-intro");intro.appendChild(make("p","tab-words",W.p5));intro.appendChild(make("p","doctor-line",W.doctor));
+  panel.appendChild(intro);
   if(!data.rows.length){var none=make("div","state-box empty-box");none.appendChild(make("h3","",W.p7));panel.appendChild(none);return}
   var list=make("ul","trows");list.id="clue-rows";panel.appendChild(list);
   data.rows.slice(0,W.cap).forEach(function(r){list.appendChild(clueRow(r))});
   if(data.rows.length>W.cap){
+    // Ticket PRT3d. Paper prints the first rows only: say so. Hidden on the screen, shown in print.
+    var line=make("p","showing-print",W.p9.replace("{k}",W.cap.toLocaleString("en-US")).replace("{n}",data.rows.length.toLocaleString("en-US")));
+    line.hidden=true;panel.appendChild(line);
     var more=make("details","show-rest");more.id="clues-rest";
     more.appendChild(make("summary","",W.showAll.replace("{n}",data.rows.length.toLocaleString("en-US"))));
     var rest=make("ul","trows");data.rows.slice(W.cap).forEach(function(r){rest.appendChild(clueRow(r))});

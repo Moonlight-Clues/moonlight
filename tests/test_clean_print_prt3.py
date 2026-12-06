@@ -136,6 +136,23 @@ function readPaper([cardSelector, notOnPaper]) {
     diseaseShowing: [...document.querySelectorAll(".showing-print")].filter(shows)
       .map(el => el.innerText.replace(/\s+/g, " ").trim()),
     tapHints: [...document.querySelectorAll("[data-part=tap]")].filter(shows).map(el => el.innerText.trim()),
+    // PRT3d. Each "Show more" / "Show all" fold that is left out of the paper: how many rows it holds, and
+    // whether the section it sits in prints a "Showing k of n." line.
+    leftOut: [...document.querySelectorAll("details.show-rest")].filter(el => !shows(el.querySelector("ul") || el)).map(el => {
+      const section = el.closest("section, #clue-panel");
+      return { name: name(el), rows: el.querySelectorAll("li").length,
+               line: [...section.querySelectorAll(".showing-print")].filter(shows).map(x => x.innerText.replace(/\s+/g, " ").trim()) };
+    }),
+    // PRT3d. A heading that prints with nothing under it: a folded box shown with none of its content, or a
+    // section whose only shown words are its own heading.
+    emptyHeads: [
+      ...[...document.querySelectorAll("details")].filter(shows)
+        .filter(el => ![...el.children].filter(c => c.tagName !== "SUMMARY").some(shows)).map(name),
+      ...[...document.querySelectorAll("section.section")].filter(shows)
+        .filter(el => ![...el.children].filter(c => !/^H[1-6]$/.test(c.tagName)).some(shows)).map(name)],
+    // PRT3d. Boxes that must not be split by a page break: the New clues intro and the footer.
+    boxes: [...document.querySelectorAll(".clue-intro, .site-footer")].filter(shows)
+      .map(el => ({ name: name(el), text: el.innerText, avoid: css(el, "breakInside") })),
     // PRT3b. Folded boxes (closed on the screen): is what they hold on the paper?
     folded: [...document.querySelectorAll("details:not([open])")].filter(el => el.getClientRects().length > 0)
       .map(el => [name(el), [...el.children].filter(child => child.tagName !== "SUMMARY").every(shows)]),
@@ -623,17 +640,84 @@ def test_new_clues_were_missing_on_paper_because_the_box_was_hidden_and_filled_o
     assert "Drawn when the page opens" in protein_page._SCRIPT
 
 
-def test_nr3c1_prints_its_medicines_its_new_clues_and_the_showing_line_in_at_most_12_pages(seen):
+def test_nr3c1_prints_its_medicines_and_its_new_clues_with_honest_partial_lists(seen):
+    # PRT3d. No page cap. Instead: every list printed short says so, no heading prints over nothing, and no
+    # box is split across a page break.
     words = " ".join(protein_page.P5.format(symbol="NR3C1").split())
     for route in ROUTES:
         result = seen["protein"][route]
-        mrows = [card for card in result["paper"]["cards"] if card["name"].startswith("li.mrow")]
-        clues = [card for card in result["paper"]["cards"] if card["name"].startswith("li.trow.crow")]
+        paper = result["paper"]
+        mrows = [card for card in paper["cards"] if card["name"].startswith("li.mrow")]
+        clues = [card for card in paper["cards"] if card["name"].startswith("li.trow.crow")]
         assert len(mrows) == 41, (route, len(mrows))
         assert len(clues) >= 1, route  # the rows the screen shows by default, drawn without a tap
-        assert result["paper"]["diseaseShowing"] == ["Showing 5 of 5."], route
         printed = " ".join(" ".join(result["pages"]).split())
         assert "New clues that go through NR3C1" in printed, route
         assert words in printed, route
         assert "Tap to open" not in printed and "Tap to close" not in printed, route
-        assert len(result["pages"]) <= 12, (route, len(result["pages"]))
+        # every list printed short has its "Showing" line; a list printed whole has none
+        for fold in paper["leftOut"]:
+            assert fold["rows"] > 0, (route, fold)
+            assert len(fold["line"]) == 1 and re.fullmatch(r"Showing [\d,]+ of [\d,]+\.", fold["line"][0]), (route, fold)
+        assert len(paper["leftOut"]) == len(paper["diseaseShowing"]), (route, paper["diseaseShowing"])
+        assert "Showing 5 of 5" not in printed, route
+        # "A to Z." is not printed on a protein page
+        assert "A to Z" not in printed, route
+        # no heading over nothing ("Wide groups of diseases linked to it" while its box is closed)
+        assert paper["emptyHeads"] == [], (route, paper["emptyHeads"])
+        assert "Wide groups of diseases linked to it" not in printed, route
+        # no box is split across a page break: the New clues intro (heading with it) and the footer, contact line too
+        assert {b["name"].split(".")[0] for b in paper["boxes"]} == {"div", "footer"}, (route, paper["boxes"])
+        for box in paper["boxes"]:
+            assert box["avoid"] == "avoid", (route, box["name"])
+            assert _held_on_one_page(box["text"], result), (route, box["name"])
+        footer = next(b for b in paper["boxes"] if b["name"].startswith("footer"))
+        assert "Contact hello@moonlightclues.com" in " ".join(footer["text"].split()), route
+
+
+def test_a_list_that_prints_every_row_has_no_showing_line_and_a_short_one_does():
+    five = [{"id": f"D{n}", "slug": f"d{n}", "name": f"disease {n}"} for n in range(5)]
+    ten = five + [{"id": f"E{n}", "slug": f"e{n}", "name": f"disease e{n}"} for n in range(5)]
+    twelve = ten + [{"id": "X1", "slug": "x1", "name": "x1"}, {"id": "X2", "slug": "x2", "name": "x2"}]
+    for rows in (five, ten):
+        assert "showing-print" not in protein_page.diseases_section({"symbol": "NR3C1"}, rows, [])
+    assert "Showing 10 of 12." in protein_page.diseases_section({"symbol": "NR3C1"}, twelve, [])
+
+
+def _clue_page():
+    row = {"id": "ENSG1", "symbol": "NR3C1"}
+    css = protein_page.medicine_page.MED_CSS + protein_page.PROTEIN_CSS
+    return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head><body>'
+            f'{protein_page.clue_box(row)}{protein_page.page_script(row)}</body></html>')
+
+
+@pytest.mark.parametrize("count,line", [(25, ["Showing 10 of 25."]), (10, []), (3, [])])
+def test_new_clues_print_a_showing_line_only_when_rows_are_left_out(tmp_path, count, line):
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    page = tmp_path / "clues.html"
+    page.write_text(_clue_page(), encoding="utf-8")
+    script = r"""
+    const { chromium } = require("playwright"); const fs = require("fs");
+    (async () => {
+      const browser = await chromium.launch(); const tab = await browser.newPage();
+      const rows = Array.from({length: %d}, (_, n) => ({ disease: "Disease " + n, slug: "d" + n,
+        medicines: [{ name: "Med", slug: "m", direction: "up" }] }));
+      await tab.route("**/*", r => { const u = new URL(r.request().url());
+        if (u.pathname === "/api/protein-clues") return r.fulfill({ contentType: "application/json", body: JSON.stringify({ rows, ending: "end" }) });
+        if (u.pathname === "/p") return r.fulfill({ contentType: "text/html", body: fs.readFileSync(process.argv[1], "utf-8") });
+        return r.abort(); });
+      await tab.goto("http://moonlight.test/p");
+      await tab.waitForFunction(() => document.querySelector("#clue-panel li.trow"));
+      const read = () => tab.evaluate(() => [...document.querySelectorAll(".showing-print")]
+        .filter(el => el.getClientRects().length > 0 && el.checkVisibility()).map(el => el.innerText.replace(/\s+/g, " ").trim()));
+      const screen = await read();
+      await tab.emulateMedia({ media: "print" });
+      console.log(JSON.stringify({ screen, paper: await read() }));
+      await browser.close(); })();""" % count
+    run = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=120, cwd=str(pp2.ROOT))
+    assert run.returncode == 0, run.stderr[-2000:]
+    seen_here = json.loads(run.stdout)
+    assert seen_here["screen"] == []  # hidden on the screen
+    assert seen_here["paper"] == line, seen_here
