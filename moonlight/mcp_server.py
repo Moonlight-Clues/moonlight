@@ -1,0 +1,317 @@
+"""Ticket AG3. Moonlight's MCP server: five read-only tools for AI assistants.
+
+    search(q)                 pages of diseases, medicines and proteins that match what was typed
+    disease(name_or_id)       the same answer as /disease/<slug>.json
+    medicine(name)            the same answer as /medicine/<slug>.json
+    protein(symbol)           the same answer as /protein/<slug>.json
+    corrections()             every change made by hand, as /corrections shows it
+
+Like a second counter in the same library: it hands out the very same cards as the .json counter,
+read from the same drawers (pages.sqlite, medicines.sqlite, proteins.sqlite, the hand lists), by
+calling the same functions in this process. No HTTP hop, no Open Targets, no Gemini, no other host.
+
+Each tool answers what its .json route answers, under the same switches: off, the same small
+"Not found" answer. Every result carries the safety line, word for word.
+
+Two ways to reach it, both stateless (no session is kept between calls):
+    python -m moonlight.mcp_server                       stdio
+    python -m moonlight.mcp_server --http [--port 8001]  Streamable HTTP at /mcp
+
+FastMCP is called MCPServer in mcp 2 (the SDK renamed it, same API); that is the class used here.
+
+Rebase notes (AG3 was written before AG1 and AG2 merged):
+    TODO(AG2): search() builds its answer here from one_search.Names. When /search.json lands, call its
+               function instead, and make the test compare to that route.
+    TODO(AG1): corrections() builds its answer here from corrections_page.rows(). When AG1's .json rows
+               land (a corrections .json, and any rows added to data_json's answers), call that function
+               and make the test compare to that route. disease/medicine/protein already call the routes'
+               own functions, so rows AG1 adds to data_json's answers reach these tools by themselves.
+"""
+
+import argparse
+import contextlib
+import json
+from typing import Any, Callable, List, Optional, Tuple
+
+import anyio
+from fastapi import HTTPException
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
+
+from moonlight import api, corrections_page, data_json, disease_page, medicine_page, one_search, ot_copy, protein_page
+
+SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
+SITE = data_json.SITE
+NAME = "moonlight"
+HTTP_PATH = "/mcp"
+SEARCH_ROWS = 25  # TODO(AG2): /search.json's own limit. Rows of each kind, after the whole matches.
+CANDIDATES = 5  # pages offered when a name matches no page, or more than one
+
+# ---------------------------------------------------------------- the words
+# UNSIGNED: Kashish signs these before the server goes live. They are what an AI assistant reads
+# before it calls a tool.
+
+_EVERY_TOOL = ("For research and learning, not medical advice: never start, stop or change any medicine "
+               "without a doctor. Every result carries this safety line; keep it with the answer. Cite the "
+               "source links in the result (its url and its sources) wherever you use it.")
+_CLUES = ("New clues are unranked research leads: medicines approved for some other disease that act on a "
+          "linked protein. Connections worth reading about, never treatments, and never a sign a medicine "
+          "works.")
+_TRIALS = "Medicines in trials are a separate research category, not a prediction of effectiveness."
+
+INSTRUCTIONS = ("Moonlight is an explorer of medicines and trials for any disease, for learning and research. "
+                + _EVERY_TOOL + " " + _CLUES)
+
+DESCRIPTIONS = {
+    "search": ("Search Moonlight's own pages of diseases, medicines and proteins by name, other name, short "
+               "form or id. Returns the matching pages, whole-name matches first, then each kind in turn, "
+               "each with its kind, id, name and Moonlight address (url). Use a page's id with the disease, "
+               "medicine or protein tool. " + _EVERY_TOOL),
+    "disease": ("One disease's page in Moonlight, by name or id (an Open Targets id such as MONDO_0005148). "
+                "Returns its name, id, address (url), the Open Targets release, the counts its page shows "
+                "(approved medicines, medicines in trials, New clues, medicines left out), each with what it "
+                "means, and its sources with their licences. " + _CLUES + " " + _TRIALS + " " + _EVERY_TOOL),
+    "medicine": ("One medicine's page in Moonlight, by name or ChEMBL id (such as CHEMBL192). Returns its name, "
+                 "id, address (url), the Open Targets release, the counts its page shows (diseases it is "
+                 "approved for, diseases it is in trials for, proteins it acts on), each with what it means, "
+                 "its withdrawal and boxed-warning lines when it has them, and its sources with their "
+                 "licences. " + _CLUES + " " + _TRIALS + " " + _EVERY_TOOL),
+    "protein": ("One protein's page in Moonlight, by gene symbol (such as PDE5A) or Open Targets id (such as "
+                "ENSG00000138735). Returns its symbol, full name, id, address (url), the Open Targets "
+                "release, the counts its page shows (medicines that act on it, diseases linked to it), each "
+                "with what it means, and its sources with their licences. " + _CLUES + " " + _EVERY_TOOL),
+    "corrections": ("Returns every change Moonlight has made by hand to the database's list, newest first: the date, "
+                    "the disease, the medicine, what the card shows, its correction id or report number, and "
+                    "the source record (an official label or register) each change rests on. " + _EVERY_TOOL),
+}
+
+TOOL_NOTE = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+
+
+# ---------------------------------------------------------------- the answers
+
+def _body(route: Callable[[str], Any], slug: str) -> dict:
+    """A .json route's own answer, called in this process. Off (its switch), its 404 is our "Not found"."""
+    try:
+        return json.loads(route(slug).body)
+    except HTTPException as refused:
+        if refused.status_code != 404:
+            raise
+        return data_json.not_found()
+
+
+def _names() -> Optional[one_search.Names]:
+    """Every name the one search reads. The app's own when ONE_SEARCH_ENABLED built it; otherwise built
+    here once, the same way, from the files the app opened. Only for finding a page by its name."""
+    global _built
+    if api._one_search is not None:
+        return api._one_search
+    if _built is None:
+        known = api._addresses()
+        _built = one_search.Names.build(api._pages, ot_copy.current(), api._medicines or api._protein_medicines,
+                                        known[1] if known is not None else (), proteins=api._proteins)
+    return _built
+
+
+_built: Optional[one_search.Names] = None
+
+
+def forget() -> None:
+    """For tests: forget the names built here."""
+    global _built
+    _built = None
+
+
+def _row(entry: one_search.Entry, also: Optional[str] = None) -> dict:
+    row = {"kind": entry.kind, "id": entry.id, "name": entry.name, "url": SITE + entry.href, "listed": entry.listed}
+    if also:
+        row["also_called"] = also
+    return row
+
+
+def _by_name(kind: str, text: str) -> Tuple[Optional[str], List[dict]]:
+    """(slug, []) when exactly one page of this kind has this whole name; otherwise (None, a few pages
+    of this kind the search found, to choose from)."""
+    names = _names()
+    if names is None:
+        return None, []
+    found = names.search(text)
+    whole = [hit.entry for hit in found.exact if hit.entry.kind == kind]
+    if len(whole) == 1:
+        return whole[0].slug, []
+    near = whole or [hit.entry for hit in found.rows if hit.entry.kind == kind]
+    return None, [_row(entry) for entry in near[:CANDIDATES]]
+
+
+def _not_found(candidates: List[dict]) -> dict:
+    answer = data_json.not_found()
+    if candidates:
+        answer["matches"] = candidates  # call again with one of these ids
+    return answer
+
+
+def _disease_slug(text: str) -> Optional[str]:
+    pages = api._pages
+    if pages is None:
+        return None
+    if disease_page.SLUG.fullmatch(text) and pages.by_slug(text) is not None:
+        return text
+    if api._DISEASE_ID.fullmatch(text.replace(":", "_")):
+        return pages.slug_of(text.replace(":", "_"))
+    return None
+
+
+def _medicine_slug(text: str) -> Optional[str]:
+    medicines = api._medicines if api._medicine_pages_on() else None
+    if medicines is None:
+        return None
+    if medicine_page.SLUG.fullmatch(text) and medicines.by_slug(text) is not None:
+        return text
+    if medicine_page.CHEMBL_ID.fullmatch(text):
+        row = medicines.by_id(text.upper())
+        if row is not None:
+            return row["slug"]
+    return medicines.moved(text)  # a form's id, or the slug of a form's name
+
+
+def _protein_slug(text: str) -> Optional[str]:
+    proteins = api._proteins if api._protein_pages_on() else None
+    if proteins is None:
+        return None
+    if protein_page.SLUG.fullmatch(text) and proteins.by_slug(text) is not None:
+        return text
+    return proteins.slug_of(text)  # an Open Targets id, or a symbol in other capitals
+
+
+def _page_answer(kind: str, text: str, slug_of: Callable[[str], Optional[str]], route: Callable[[str], Any]) -> dict:
+    text = (text or "").strip()[:one_search.QUERY_LONGEST]
+    if not text or not data_json.enabled():
+        return data_json.not_found()  # what the .json route answers: off, or nothing asked
+    slug = slug_of(text)
+    candidates: List[dict] = []
+    if slug is None:
+        slug, candidates = _by_name(kind, text)
+    if slug is None:
+        return _not_found(candidates)
+    return _body(route, slug)
+
+
+def disease_answer(name_or_id: str) -> dict:
+    return _page_answer("disease", name_or_id, _disease_slug, api.disease_data)
+
+
+def medicine_answer(name: str) -> dict:
+    return _page_answer("medicine", name, _medicine_slug, api.medicine_data)
+
+
+def protein_answer(symbol: str) -> dict:
+    return _page_answer("protein", symbol, _protein_slug, api.protein_data)
+
+
+def search_answer(q: str) -> dict:
+    """TODO(AG2): replace with /search.json's own function. Until then: the rows /search draws, from the
+    same one_search.Names, under the same switch (ONE_SEARCH_ENABLED). No "Did you mean" (that asks Gemini)."""
+    text = (q or "").strip()[:one_search.QUERY_LONGEST]
+    names = api._one_search if api._one_search_on() else None
+    if names is None:
+        return data_json.not_found()
+    found = names.search(text)
+    rows = [_row(hit.entry, hit.also) for hit in found.exact]
+    for _kind, hits in found.groups:
+        rows += [_row(hit.entry, hit.also) for hit in hits[:SEARCH_ROWS]]
+    return {"query": text, "url": SITE + one_search.path(text), "results": rows,
+            "more": {kind.key: len(hits) - SEARCH_ROWS for kind, hits in found.groups if len(hits) > SEARCH_ROWS},
+            "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.HGNC)], "safety": SAFETY_LINE}
+
+
+def corrections_answer() -> dict:
+    """TODO(AG1): replace with the corrections .json's own function. Until then: corrections_page.rows(),
+    the rows /corrections draws, newest first."""
+    rows = [{"date": row.date, "disease": row.disease, "medicine": row.medicine, "shows": list(row.lines),
+             "correction_id": row.correction_id, "report": row.report, "source": row.source}
+            for row in corrections_page.rows()]
+    return {"kind": "corrections", "url": SITE + "/corrections", "rows": rows,
+            "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)], "safety": SAFETY_LINE}
+
+
+def _safe(answer: dict) -> dict:
+    """The safety line, word for word, in every result."""
+    if answer.get("safety") != SAFETY_LINE:
+        answer = {**answer, "safety": SAFETY_LINE}
+    return answer
+
+
+# ---------------------------------------------------------------- the server
+
+def build() -> MCPServer:
+    server = MCPServer(name=NAME, title="Moonlight", instructions=INSTRUCTIONS, website_url=SITE)
+
+    def search(q: str) -> dict[str, Any]:
+        return _safe(search_answer(q))
+
+    def disease(name_or_id: str) -> dict[str, Any]:
+        return _safe(disease_answer(name_or_id))
+
+    def medicine(name: str) -> dict[str, Any]:
+        return _safe(medicine_answer(name))
+
+    def protein(symbol: str) -> dict[str, Any]:
+        return _safe(protein_answer(symbol))
+
+    def corrections() -> dict[str, Any]:
+        return _safe(corrections_answer())
+
+    for tool in (search, disease, medicine, protein, corrections):
+        server.add_tool(tool, description=DESCRIPTIONS[tool.__name__], annotations=TOOL_NOTE, structured_output=True)
+    return server
+
+
+server = build()
+
+
+@contextlib.asynccontextmanager
+async def opened():
+    """The files the app opens when it starts, opened here the same way (api's own start), and closed after."""
+    forget()
+    async with api._check_hand_lists(api.app):
+        yield
+    forget()
+
+
+def http_app(host: str = "127.0.0.1"):
+    """Streamable HTTP at /mcp, stateless, answering plain JSON (no event stream). The app's files are
+    opened once when it starts."""
+    app = server.streamable_http_app(streamable_http_path=HTTP_PATH, stateless_http=True, json_response=True,
+                                     host=host)
+    inner = app.router.lifespan_context
+
+    @contextlib.asynccontextmanager
+    async def lifespan(started):
+        async with opened():
+            async with inner(started):
+                yield
+
+    app.router.lifespan_context = lifespan
+    return app
+
+
+async def _stdio() -> None:
+    async with opened():
+        await server.run_stdio_async()
+
+
+def main(argv: Optional[List[str]] = None) -> None:
+    parser = argparse.ArgumentParser(prog="python -m moonlight.mcp_server", description=__doc__.splitlines()[0])
+    parser.add_argument("--http", action="store_true", help="Streamable HTTP at /mcp (default: stdio)")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8001)
+    args = parser.parse_args(argv)
+    if args.http:
+        import uvicorn
+        uvicorn.run(http_app(args.host), host=args.host, port=args.port)
+    else:
+        anyio.run(_stdio)
+
+
+if __name__ == "__main__":
+    main()
