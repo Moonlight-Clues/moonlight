@@ -44,6 +44,10 @@ puts them back too.
 Then (PRT3, MAIN 9, 6 Dec) all 72 again, on top of NAME1's, for clean printing: one CSS block and the print
 handler. tests/test_clean_print_is_the_only_change_prt3.py takes exactly those out and gets NAME1's hashes back
 (kept in disease_pages_before_prt3.json).
+Then (SRCH1, 6 Dec) all 72 again, on top of OT2's (26.12), for the header's search box rules: one CSS block, ",.hs
+:focus-visible" on the gold focus ring and ",.hs" on the print rule (all in the header CSS; the header markup is
+the same with the switch off). tests/test_search_is_the_only_change_srch1.py takes exactly those out and gets
+PRT3's hashes back (kept in disease_pages_before_srch1.json).
 
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
@@ -65,6 +69,8 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import helper as med3_site  # noqa: E402  (tests/med3/helper.py)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+import ag7b_privacy  # noqa: E402  (tests/ag7b_privacy.py)
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
 
@@ -87,7 +93,8 @@ def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_tria
         for view in med3_site.VIEWS:
             answer = site.get(f"/disease/{slug}{view}")
             assert answer.status_code == 200
-            found[f"/disease/{slug}{view}"] = med3_site.sha(answer.text)
+            # AG7b: the pins are of the page without the footer's Privacy link; the tests take it out too.
+            found[f"/disease/{slug}{view}"] = med3_site.sha(ag7b_privacy.without_privacy(answer.text))
     med3_site.BEFORE.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     ot_copy.forget()
     api.forget_answers()

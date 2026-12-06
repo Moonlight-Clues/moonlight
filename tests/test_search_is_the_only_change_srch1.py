@@ -16,6 +16,7 @@ changed. The header with the switch on is covered by tests/test_search_srch1.py.
 import json
 import pathlib
 
+import ag7b_privacy
 import test_medicine_pages_med3 as med3
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 
@@ -57,7 +58,7 @@ def test_taking_out_the_search_box_rules_gives_back_the_old_hash_of_every_page(s
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert helper.sha(without_search(page.text)) == wanted, address
+        assert helper.sha(ag7b_privacy.without_privacy(without_search(page.text))) == wanted, address  # AG7b: its link too
 
 
 def test_the_pieces_are_in_the_live_page_file_once_each():
