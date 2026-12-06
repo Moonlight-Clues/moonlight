@@ -168,7 +168,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
-from moonlight import hand_list_moves, medicine_names, site_chrome
+from moonlight import hand_list_moves, medicine_names, not_diseases, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -2246,6 +2246,9 @@ def forwarded(request: Request) -> dict:
 # 4. A measurement entry (the copy files it under "measurement") is never
 #    first: the first match that is not one moves to the top.
 # A hand-list abbreviation's entry (ticket 3.47) stays first.
+# Ticket LIST1 (Shreshth, option A, 6 Dec): an unlisted process, trait or broad
+# label (moonlight/not_diseases.json) goes below every real disease, whatever
+# the steps above say; among themselves they keep their order.
 MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as build_addresses.py)
 
 
@@ -2254,6 +2257,7 @@ class SearchFacts:
     listed: bool = False
     parents: Tuple[str, ...] = ()
     measurement: bool = False
+    not_disease: bool = False  # LIST1: an unlisted entry of not_diseases.json
 
 
 def _search_facts(ids: Sequence[str]) -> Dict[str, SearchFacts]:
@@ -2271,7 +2275,8 @@ def _search_facts(ids: Sequence[str]) -> Dict[str, SearchFacts]:
     for disease_id in ids:
         parents, areas = links.get(disease_id, ((), ()))
         found[disease_id] = SearchFacts(listed=disease_id in listed, parents=parents,
-                                        measurement=MEASUREMENT_AREA in areas)
+                                        measurement=MEASUREMENT_AREA in areas,
+                                        not_disease=bool(not_diseases.tag(disease_id, disease_id in listed)))
     return found
 
 
@@ -2312,6 +2317,8 @@ def search_order(text: str, found: Sequence[fetch.Match]) -> List[fetch.Match]:
         other = next((i for i, match in enumerate(ordered) if not fact(match).measurement), None)
         if other is not None:
             ordered.insert(0, ordered.pop(other))
+    ordered = ([m for m in ordered if not fact(m).not_disease]  # LIST1: real diseases first
+               + [m for m in ordered if fact(m).not_disease])
     return head + ordered
 
 
