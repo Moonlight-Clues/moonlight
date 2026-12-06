@@ -22,6 +22,7 @@ process's stdout at stderr while it serves, so a counting line can never land in
 Two ways to reach it, both stateless (no session is kept between calls):
     python -m moonlight.mcp_server                       stdio
     python -m moonlight.mcp_server --http [--port 8001]  Streamable HTTP at /mcp
+    uvicorn moonlight.mcp_server:app                     the same, as an ASGI app (AG4's service)
 
 FastMCP is called MCPServer in mcp 2 (the SDK renamed it, same API); that is the class used here.
 
@@ -37,6 +38,8 @@ Rebase notes (AG3 was written before AG1 and AG2 merged):
 import argparse
 import contextlib
 import json
+import logging
+import os
 from typing import Any, Callable, List, Optional, Tuple
 
 import anyio
@@ -274,7 +277,16 @@ def _safe(answer: dict) -> dict:
 # ---------------------------------------------------------------- the server
 
 def build() -> MCPServer:
-    server = MCPServer(name=NAME, title="Moonlight", instructions=INSTRUCTIONS, website_url=SITE)
+    # The SDK calls logging.basicConfig here, which would add a stderr handler and an INFO level to the root
+    # logger: every AG6 count line would then be written twice (stdout, then stderr), and the app's other
+    # INFO logs would start showing. The root logger is put back exactly as it was.
+    root = logging.getLogger()
+    handlers, level = list(root.handlers), root.level
+    try:
+        server = MCPServer(name=NAME, title="Moonlight", instructions=INSTRUCTIONS, website_url=SITE)
+    finally:
+        root.handlers[:] = handlers
+        root.setLevel(level)
 
     @counted
     def search(q: str) -> dict[str, Any]:
@@ -342,6 +354,13 @@ def _with_country(app):
             return await app(scope, receive, send)
 
     return counted_app
+
+
+# AG4's service imports moonlight.mcp_server:app (uvicorn moonlight.mcp_server:app). The host it is built
+# for decides the SDK's DNS-rebinding guard: 127.0.0.1 (the default) accepts only local Host headers; set
+# MCP_HTTP_HOST to the host the service listens on (0.0.0.0 behind Cloud Run) to serve other names.
+HOST_SETTING = "MCP_HTTP_HOST"
+app = http_app(os.environ.get(HOST_SETTING, "").strip() or "127.0.0.1")
 
 
 async def _stdio() -> None:

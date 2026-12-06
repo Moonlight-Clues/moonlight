@@ -412,6 +412,21 @@ def test_a_tool_call_emits_one_count_line_and_never_its_words(site, capsys, monk
         assert value not in out and value.lower() not in out
 
 
+def test_building_the_server_leaves_the_apps_logging_as_it_was(capfd, monkeypatch):
+    """The SDK's MCPServer() calls logging.basicConfig. Without the guard every count line was written twice
+    (AG6's stdout line, then again on stderr through the root logger), and the root level changed."""
+    import logging
+    root = logging.getLogger()
+    monkeypatch.setattr(root, "handlers", [])
+    monkeypatch.setattr(root, "level", logging.WARNING)
+    mcp_server.build()
+    assert root.handlers == [] and root.level == logging.WARNING
+    capfd.readouterr()
+    one("corrections")
+    out, err = capfd.readouterr()
+    assert len(count_lines(out)) == 1 and count_lines(err) == []
+
+
 def test_an_http_call_is_counted_with_the_country_the_front_door_wrote(site, capsys, monkeypatch):
     import contextlib
 
@@ -458,6 +473,28 @@ def test_streamable_http_is_stateless_and_answers_the_same(site, built, monkeypa
         assert answer.status_code == 200, answer.text
         result = answer.json()["result"]
         assert unversioned(result["structuredContent"]) == want
+
+
+def test_the_module_exposes_an_asgi_app_that_answers(site, built, monkeypatch):
+    """AG4's service imports moonlight.mcp_server:app. It is the same stateless Streamable HTTP app."""
+    import contextlib
+    import importlib
+
+    @contextlib.asynccontextmanager
+    async def already_opened():
+        yield
+
+    monkeypatch.setattr(mcp_server, "opened", already_opened)
+    app = getattr(importlib.import_module("moonlight.mcp_server"), "app")
+    assert callable(app)
+    headers = {"accept": "application/json, text/event-stream", "content-type": "application/json",
+               "mcp-protocol-version": "2025-06-18"}
+    ask = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+    with TestClient(app, base_url="http://127.0.0.1:8001") as http:
+        answer = http.post(mcp_server.HTTP_PATH, json=ask, headers=headers)
+        assert answer.status_code == 200, answer.text
+        assert "mcp-session-id" not in answer.headers
+        assert {tool["name"] for tool in answer.json()["result"]["tools"]} == set(TOOLS)
 
 
 def test_stdio_answers_corrections_from_a_separate_process():
