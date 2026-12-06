@@ -1066,7 +1066,7 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
     item = {
         "id": medicine.id,
         "medicine": medicine_names.shown(medicine.id, display(medicine.name)),  # NAME1: the plain name
-        "forms": [display(name) for name in medicine.forms],
+        "forms": medicine_names.shown_forms(medicine.id, [display(name) for name in medicine.forms]),  # MAIN 9
         "proteins": _proteins_json(medicine.clue) if medicine.clue else [],
         "reports": medicine.reports,
         "source": medicine.source_record,
@@ -1103,7 +1103,7 @@ def _more_in_trials_json(medicine: TrialMedicine) -> dict:
     return {
         "id": medicine.id,
         "medicine": medicine_names.shown(medicine.id, display(medicine.name)),  # NAME1: the plain name
-        "forms": [display(name) for name in medicine.forms],
+        "forms": medicine_names.shown_forms(medicine.id, [display(name) for name in medicine.forms]),  # MAIN 9
         "trial_phase": explain._phase_words(medicine.stage) if (
             medicine.stage.startswith("PHASE_") or medicine.stage.startswith("EARLY_PHASE_")
         ) else "",
@@ -1133,7 +1133,8 @@ def _add_trials(cards: Iterable[dict], links: Dict[str, Set[str]], disease_name:
     if _trials is None:
         return
     cards = list(cards)
-    # NAME1: the register is searched and matched by the database name, as before the plain names.
+    # NAME1: a trial is matched to the card by the database name, as before the plain names, so the
+    # trial rows do not change. The register's search link names what the card shows (MAIN 9).
     found = _trials.for_cards([(links.get(card["id"], ()),
                                 [medicine_names.database_name(card.get("id")) or card["medicine"], *card["forms"]])
                                for card in cards], disease_name=disease_name)
@@ -1143,6 +1144,8 @@ def _add_trials(cards: Iterable[dict], links: Dict[str, Set[str]], disease_name:
     for card, new in zip(cards, found):
         new = dict(new)
         newest[id(card)] = new.pop("newest_start", None)
+        if "studies_url" in new:
+            new["studies_url"] = trials.studies_url(disease_name, card["medicine"])
         card.update(new)
     for box in boxes:
         box.sort(key=lambda card: (newest.get(id(card)) is None,

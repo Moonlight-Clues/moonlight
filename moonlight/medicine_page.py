@@ -38,7 +38,7 @@ import urllib.parse
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, drawings
+from moonlight import disease_index, disease_page, drawings, medicine_names
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, PROTEIN_GLYPH, SITE, STAR,
                                     TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, capital, esc, listed, num)
 
@@ -596,7 +596,8 @@ def proteins_section(row: dict) -> str:
 def forms_line(row: dict) -> str:
     """Only when there is more than one named form: the medicine's own name first, then A to Z (as
     the build stored them); six names, then "and {n} more"."""
-    forms = [f for f in row["forms"] if isinstance(f, str) and f.strip()]
+    # MAIN 9: a renamed medicine's database name shows only in its "Database name" line
+    forms = [f for f in medicine_names.shown_forms(row["id"], row["forms"]) if isinstance(f, str) and f.strip()]
     if len(forms) < 2:
         return ""
     shown, more = forms[:FORMS_SHOWN], len(forms) - FORMS_SHOWN
@@ -715,7 +716,8 @@ def structured_data(row: dict, canonical: str) -> str:
     drug = {"@type": "MedicalEntity", "name": row["name"], "url": canonical}
     if split_approved(row["diseases"], row["extra"].get("wide_groups"))[0]:
         drug["code"] = {"@type": "MedicalCode", "codeValue": row["id"], "codingSystem": "ChEMBL"}
-    also = [f for f in row["forms"] if isinstance(f, str) and f.strip() and f.casefold() != row["name"].casefold()]
+    also = [f for f in medicine_names.shown_forms(row["id"], row["forms"])  # MAIN 9: not the database name
+            if isinstance(f, str) and f.strip() and f.casefold() != row["name"].casefold()]
     if also:
         drug["alternateName"] = also
     page = {"@context": "https://schema.org", "@type": "MedicalWebPage", "url": canonical, "about": drug}

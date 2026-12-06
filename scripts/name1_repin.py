@@ -29,6 +29,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RENAMED = json.loads((ROOT / "moonlight" / "medicine_names.json").read_text(encoding="utf-8"))["renamed"]
@@ -145,7 +146,13 @@ def put_back(value):
         out = {k: put_back(v) for k, v in value.items()}
         change = RENAMED.get(out.get("id"))
         if change and isinstance(out.get("medicine"), str) and out["medicine"].casefold() == change["name"].casefold():
-            out["medicine"] = _same_case(out["medicine"], change["database_name"])
+            shown = out["medicine"]
+            out["medicine"] = _same_case(shown, change["database_name"])
+            # The register's search link names what the card shows (api._add_trials, MAIN 9).
+            tail = "&intr=" + urllib.parse.quote(shown, safe="")
+            if isinstance(out.get("studies_url"), str) and out["studies_url"].endswith(tail):
+                out["studies_url"] = (out["studies_url"][:-len(tail)] + "&intr="
+                                      + urllib.parse.quote(out["medicine"], safe=""))
         return out
     if isinstance(value, list):
         return [put_back(v) for v in value]

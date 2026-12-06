@@ -166,7 +166,9 @@ def facts_for(clue: Clue, disease) -> dict:
             # NAME1: the plain name, by the family's id (the id rank.py and the cards use)
             "name": medicine_names.shown(medicine.forms[0].parent_id or medicine.forms[0].id,
                                          _display(medicine.name)),
-            "forms": [_display(form.name) for form in medicine.forms],
+            # MAIN 9: without a renamed medicine's database name (it shows only on its own page)
+            "forms": medicine_names.shown_forms(medicine.forms[0].parent_id or medicine.forms[0].id,
+                                                [_display(form.name) for form in medicine.forms]),
             # group_of already made sure of this.
             "approved_for_another_disease": "yes",
         },

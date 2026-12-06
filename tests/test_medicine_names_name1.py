@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests" / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
-from moonlight import api, explain, medicine_names, medicine_page, one_search, ot_copy  # noqa: E402
+from moonlight import api, disease_page, explain, medicine_names, medicine_page, one_search, ot_copy  # noqa: E402
 from moonlight.engine import ApprovedMedicine, TrialMedicine  # noqa: E402
 from moonlight.rank import Clue  # noqa: E402
 from moonlight.records import Disease, Medicine, MedicineForm, Path, Target  # noqa: E402
@@ -188,12 +188,12 @@ def _form(drug_id, name, parent=None):
     return MedicineForm(id=drug_id, name=name, best_stage="APPROVAL", parent_id=parent)
 
 
-def test_cards_show_the_plain_name_and_keep_the_forms():
+def test_cards_show_the_plain_name_and_the_other_forms():
     approved = api._approved_json(ApprovedMedicine(
         id=TACROLIMUS, name="TACROLIMUS ANHYDROUS", forms=("TACROLIMUS ANHYDROUS", "TACROLIMUS"),
         clue=None, listed_sources=()))
     assert approved["medicine"] == "Tacrolimus"
-    assert approved["forms"] == ["Tacrolimus Anhydrous", "Tacrolimus"]
+    assert approved["forms"] == ["Tacrolimus"]  # MAIN 9: the database name shows only on its own page
     box = api._more_in_trials_json(TrialMedicine(id=TACROLIMUS, name="TACROLIMUS ANHYDROUS",
                                                  forms=("TACROLIMUS ANHYDROUS",), stage="PHASE_2", sources=()))
     assert box["medicine"] == "Tacrolimus"
@@ -206,7 +206,7 @@ def test_cards_show_the_plain_name_and_keep_the_forms():
                                                 action_types=("INHIBITOR",), score=0.5, sources=()),))
     facts = explain.facts_for(clue, disease)
     assert facts["medicine"]["name"] == "Tacrolimus"  # the card and what Gemini is handed
-    assert "Tacrolimus Anhydrous" in facts["medicine"]["forms"]
+    assert facts["medicine"]["forms"] == ["Tacrolimus"]  # MAIN 9: Gemini is not handed the database name
 
 
 # ------------------------------------- the medicine page: build, address, sitemap, search
@@ -275,7 +275,7 @@ def test_the_page_shows_the_plain_name_and_one_unsigned_database_name_line(tiny)
     row = tiny["medicines"].by_slug("tacrolimus")
     data = medicine_page.structured_data(row, "https://moonlightclues.com/medicine/tacrolimus")
     about = json.loads(re.search(r">(.*)</script>", data).group(1))["about"]
-    assert about["name"] == "Tacrolimus" and about["alternateName"] == ["Tacrolimus Anhydrous"]
+    assert about["name"] == "Tacrolimus" and "alternateName" not in about  # MAIN 9: its only other form
     assert "UNSIGNED" in (ROOT / "moonlight" / "medicine_page.py").read_text().split(
         "NAME1_DATABASE_NAME =")[1].splitlines()[0]
     other = tiny["site"].get("/medicine/chloral-hydrate").text
@@ -324,15 +324,69 @@ def test_the_script_gives_the_same_answer_when_run_again(tmp_path):
     assert (addresses.read_text(), out.read_text(), doc.read_text()) == first
 
 
-def test_the_trials_register_is_still_searched_and_matched_by_the_database_name(monkeypatch):
+def test_trials_are_matched_by_the_database_name_and_the_search_link_names_the_shown_name(monkeypatch):
     asked = []
 
     class Register:
         def for_cards(self, cards, disease_name=None):
             asked.extend(cards)
-            return None  # the page is served as it was
+            return [{"studies": [], "study_total": 9, "trials_checked": "2026-12-01", "newest_start": None,
+                     "studies_url": "https://clinicaltrials.gov/search?cond=x&intr=whatever"} for _ in cards]
     monkeypatch.setattr(api, "_trials", Register())
     card = {"id": TACROLIMUS, "medicine": "Tacrolimus", "forms": ["Tacrolimus Anhydrous", "Tacrolimus"]}
     api._add_trials([card], {TACROLIMUS: {"https://clinicaltrials.gov/study/NCT01"}}, "atopic eczema")
+    # matched as before NAME1, so the trial rows do not change
     assert asked == [({"https://clinicaltrials.gov/study/NCT01"}, ["Tacrolimus Anhydrous", "Tacrolimus Anhydrous",
                                                                   "Tacrolimus"])]
+    # MAIN 9: the register's search names what the card shows
+    assert card["studies_url"] == "https://clinicaltrials.gov/search?cond=atopic%20eczema&intr=Tacrolimus"
+
+
+def test_a_renamed_medicine_s_database_name_shows_only_in_its_database_name_line_and_in_search(tiny, monkeypatch):
+    """MAIN 9: after a rename the database name leaks nowhere: not the medicine page (its forms line,
+    its title, its picture's words, the structured data, the printed page, which is the same page),
+    not the .json answer, not the A to Z, not a card on a disease page or in the API, not what
+    Gemini is handed, not llms.txt. It shows in the "Database name:" line, and search finds it."""
+    monkeypatch.setenv("STRUCTURED_DATA_ENABLED", "1")
+    monkeypatch.setenv("DATA_JSON_ENABLED", "1")
+    site, gone = tiny["site"], "anhydrous"
+
+    page = site.get("/medicine/tacrolimus").text
+    assert '<script type="application/ld+json">' in page  # the structured data is on the page
+    line = re.search(r'<p class="database-name" id="database-name"[^>]*>Database name: Tacrolimus Anhydrous</p>',
+                     page).group(0)
+    assert page.lower().count(gone) == 1 and gone in line.lower()  # the line, and nothing else
+
+    for address in ("/medicine/tacrolimus.json", "/medicines", "/medicines/t", "/llms.txt"):
+        r = site.get(address)
+        assert r.status_code == 200 and gone not in r.text.lower(), address
+
+    card = api._approved_json(ApprovedMedicine(
+        id=TACROLIMUS, name="TACROLIMUS ANHYDROUS", forms=("TACROLIMUS ANHYDROUS", "TACROLIMUS"),
+        clue=None, listed_sources=()))
+    box = api._more_in_trials_json(TrialMedicine(id=TACROLIMUS, name="TACROLIMUS ANHYDROUS",
+                                                 forms=("TACROLIMUS ANHYDROUS", "TACROLIMUS"),
+                                                 stage="PHASE_2", sources=()))
+    saved = _card(TACROLIMUS, "Tacrolimus", ["Tacrolimus Anhydrous", "Tacrolimus"])  # a page saved before
+    drawn = disease_page._top(saved)
+    medicine = Medicine(name="TACROLIMUS ANHYDROUS",
+                        forms=[_form(TACROLIMUS, "TACROLIMUS ANHYDROUS"),
+                               _form(TACROLIMUS_FORM, "TACROLIMUS", TACROLIMUS)])
+    target = Target(id="ENSG00000088832", symbol="FKBP1A", name="FKBP prolyl isomerase 1A", score=0.5)
+    disease = Disease(id="MONDO_0004980", name="atopic eczema")
+    facts = explain.facts_for(Clue(paths=(Path(medicine=medicine, target=target, disease=disease,
+                                                action_types=("INHIBITOR",), score=0.5, sources=()),)), disease)
+    for where, text in (("card", json.dumps(card)), ("in trials card", json.dumps(box)),
+                        ("disease page card", drawn), ("Gemini's facts", json.dumps(facts)),
+                        ("the template text", explain.template_text(facts))):
+        assert gone not in text.lower(), where
+
+    r = site.get("/medicines/search", params={"q": "Tacrolimus Anhydrous"})
+    assert r.status_code in (200, 301, 302, 303, 307)
+    found = r.text if r.status_code == 200 else r.headers["location"]
+    assert "/medicine/tacrolimus" in found and "/medicine/tacrolimus-anhydrous" not in found
+    names = one_search.Names([one_search.Entry("medicine", row["id"], row["slug"], row["name"])
+                              for row in tiny["medicines"]._all("select id, slug, name from medicine")],
+                             {("medicine", row["id"]): json.loads(row["forms"])
+                              for row in tiny["medicines"]._all("select id, forms from medicine")})
+    assert names.search("tacrolimus anhydrous").exact[0].entry.slug == "tacrolimus"

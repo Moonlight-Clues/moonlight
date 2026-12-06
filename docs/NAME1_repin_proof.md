@@ -68,9 +68,13 @@ cards (`tests/name1_back.py`) and gets every old hash back, all 72. It also chec
 a renamed medicine is on the page. `test_wordmark_is_the_only_change_prt1.py` (whose old pins predate NAME1)
 puts the names back the same way.
 
-Found while doing this, and fixed in the code (not in a pin): the "All N trials on ClinicalTrials.gov" link and the
-trial matching read the card's name. They now keep the database name, so trial links and trial rows are exactly as
-before (`api._add_trials`, tested in tests/test_medicine_names_name1.py).
+Found while doing this, and fixed in the code (not in a pin): the trial matching read the card's name. It still
+matches by the database name, so trial rows are exactly as before (`api._add_trials`, tested in
+tests/test_medicine_names_name1.py). The "All N trials on ClinicalTrials.gov" link, by MAIN 9's ruling, names the
+shown (plain) name, so on a page with a renamed medicine's trial card that link changes too; the pins above were
+re-recorded after that change, and `tests/name1_back.py` puts the link's old name back with the card's name.
+By the same ruling, a renamed medicine's database name is no longer in a card's forms (API and drawn page) or in
+the forms Gemini is handed; it shows only on the medicine page's "Database name" line and in search.
 
 ## 3. Names written in test code
 

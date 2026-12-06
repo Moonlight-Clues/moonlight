@@ -158,6 +158,17 @@ def database_name(medicine_id: Optional[str]) -> Optional[str]:
     return change["database_name"] if change else None
 
 
+def shown_forms(medicine_id: Optional[str], forms):
+    """A medicine's forms' names as the site shows them (MAIN 9): a renamed medicine's database
+    name is left out (any capitals), so it shows only in the medicine page's "Database name" line
+    and in search, which reads the forms from medicines.sqlite. Every other form stays, in order."""
+    gone = database_name(medicine_id)
+    forms = list(forms or [])
+    if not gone:
+        return forms
+    return [f for f in forms if not (isinstance(f, str) and f.strip().casefold() == gone.casefold())]
+
+
 def old_slugs() -> Dict[str, str]:
     """old address -> medicine id, for the 301 from a renamed medicine's old address."""
     return {change["old_slug"]: medicine_id for medicine_id, change in renamed().items()}

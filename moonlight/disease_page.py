@@ -45,7 +45,7 @@ import sqlite3
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import site_chrome
+from moonlight import medicine_names, site_chrome
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -674,6 +674,8 @@ def _only_the_name(card: dict) -> bool:
 
 
 def _top(card: dict, first_year: str = "", forms: bool = True) -> str:
+    # MAIN 9: a renamed medicine's database name shows only on its own page ("Database name")
+    card = dict(card, forms=medicine_names.shown_forms(card.get("id"), card.get("forms")))
     forms_line = f'<p class="forms" data-slot="forms">Forms: {esc(", ".join(card.get("forms") or []))}</p>' \
         if forms and card.get("forms") and not _only_the_name(card) else ""
     return (f'<div class="card-top"><div class="card-title"><div>{_name(card)}{forms_line}{first_year}</div></div>'
