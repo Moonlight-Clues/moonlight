@@ -118,7 +118,7 @@ def test_one_row_per_disease_with_an_address_plus_the_skip_list_and_none_for_mea
     addresses = json.loads(P4.ADDRESSES.read_text())
     wanted = P4.pages_wanted(addresses)
     ids = [i for i, _ in wanted]
-    assert len(ids) == len(addresses["slugs"]) + 3 == 20562
+    assert len(ids) == len(addresses["slugs"]) + 3 == 20905  # OT2: 26.12 (26.09: 20562)
     assert not set(ids) & set(addresses["measurements"])  # Q4 A: a measurement has no row
     assert {i: s for i, s in wanted if s is None} == dict.fromkeys(P4.SKIPPED)
     assert ids == sorted(ids)

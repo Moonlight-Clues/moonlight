@@ -203,6 +203,8 @@ def measured(built, tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(api, "_index", index)
         mp.setattr(api, "_pages", None)
+        # OT2: this list is 26.09's, so none of 26.12's moved addresses redirect here.
+        mp.setattr(api, "_moves", lambda: ({}, {}))
         mp.delenv("CANONICAL_HOST", raising=False)
         port = _free_port()
         server = uvicorn.Server(uvicorn.Config(api.app, host="127.0.0.1", port=port, log_level="error",

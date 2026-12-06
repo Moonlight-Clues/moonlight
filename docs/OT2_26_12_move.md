@@ -170,7 +170,9 @@ Not touched. The 119 redundant entries, and C-195, C-296 and L-479, are listed i
 | `moonlight/everyday_words.json` | Four rows pointed at pages 26.12 moves: MS and multiple sclerosis → MONDO_0005301 (their own `review_at_release` said so), vaginitis → MONDO_0002234, peripheral neuropathy → MONDO_0005244 (successors). Own commit. |
 | `tests/test_everyday_words_hp7.py` | Its MS-row checks follow that re-pointing. |
 | `tests/test_build_trials_t2.py` | Two lines pinned the release name 26.09. |
-| `tests/test_disease_index_ix1_real.py` | Reads a 26.09 page list with today's measurements; it undoes the one 26.12 measurement move. |
+| `tests/test_disease_index_ix1_real.py` | Reads a 26.09 page list with today's measurements; it undoes the one 26.12 measurement move, and its browser server answers no 26.12 redirects (the list's addresses are 26.09's). |
+| `tests/test_search_order_sr1.py` | Its saved pages and DA8 rows are 26.09's: it maps their slugs with 26.09's addresses (today's plus `moved_addresses.json`) and 26.09's measurements. Scores unchanged (88, 80). |
+| `tests/test_pages_p4.py` | One count pinned 26.09's 20,562 rows; 26.12 has 20,905 (20,902 addresses + 3 skipped). |
 | `tests/test_medicine_facts_mp2b.py` | One test said dexamethasone phosphoric acid keeps its own entry "until FOLD1". FOLD1 and salt row C-312 (Kashish, 4 Dec) have landed, so the rebuilt file folds it into dexamethasone; the test now checks that. |
 | 9 test files + `tests/hp1/dump_pages.py` | Read the 26.09 medicine facts fixture instead of `moonlight/medicine_facts.json` (they build from the 26.09 cut). |
 
