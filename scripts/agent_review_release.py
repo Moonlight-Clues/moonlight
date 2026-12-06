@@ -19,8 +19,10 @@ Settings (from the environment or arguments; none is ever printed or saved):
                                       sent only when the variable is set.
   MOONLIGHT_MCP_TOKEN                 bearer token for the private server, if any.
   MOONLIGHT_MCP_URL                   the private server's address (or --mcp-url).
-  MOONLIGHT_TEAM_HEADER               "Name: value" (or --team-header). The
-                                      value is treated as a secret.
+
+The team-traffic header is x-moonlight-team: 1 (MAIN 9). Any other value, or no
+header, counts as outside traffic. It is a counting flag only: it grants nothing
+and skips no limit. It is one constant (TEAM_HEADER below), not an option.
 
 Prompts: scripts/agent_review_release_prompts.txt, six PLACEHOLDERS until MAIN
 writes the real 30 (EXPECTED_PROMPTS). Any file shape agent_review.py reads works.
@@ -46,8 +48,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_PROMPTS = ROOT / "scripts" / "agent_review_release_prompts.txt"
 EXPECTED_PROMPTS = 30
 ASSISTANTS = ("claude", "gemini")
-# Not named anywhere in the repo. Change it with --team-header; see the PR.
-DEFAULT_TEAM_HEADER = "X-Team-Traffic: 1"
+# TODO(D8): import this from moonlight/mcp_counts.py once D8 lands, and delete
+# this copy. Until then it is defined here the same way: one constant, name and value.
+TEAM_HEADER = ("x-moonlight-team", "1")
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
 SECRET_ENV = ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "MOONLIGHT_MCP_TOKEN")
 TWO = "Run at least two assistants (claude and gemini). Nothing was sent."
@@ -60,12 +63,8 @@ class Header:
         self.name, self.value = name, value
 
 
-def parse_team_header(text: str) -> Header:
-    name, sep, value = (text or "").partition(":")
-    name, value = name.strip(), value.strip()
-    if not sep or not name or not value:
-        raise agent_review.AgentReviewError('The team header must look like "Name: value".')
-    return Header(name, value)
+def team_header() -> Header:
+    return Header(*TEAM_HEADER)
 
 
 def _secrets() -> list:
@@ -277,7 +276,7 @@ def run(args) -> Tuple[int, str]:
     assistants = [a.strip() for a in args.assistants.split(",") if a.strip()]
     if len(set(assistants)) < 2 or any(a not in ASSISTANTS for a in assistants):
         raise err(TWO)
-    team = parse_team_header(args.team_header)
+    team = team_header()
     _ACTIVE[:] = [team.value] if len(team.value) >= 8 else []
     real = args.real
     if real and not args.shreshth_go:
@@ -374,7 +373,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=pathlib.Path, required=True)
     p.add_argument("--assistants", default=",".join(ASSISTANTS))
     p.add_argument("--mcp-url", default=os.environ.get("MOONLIGHT_MCP_URL"))
-    p.add_argument("--team-header", default=os.environ.get("MOONLIGHT_TEAM_HEADER") or DEFAULT_TEAM_HEADER)
     p.add_argument("--real", action="store_true", help="Call the models and the private server. Needs --shreshth-go.")
     p.add_argument("--shreshth-go", action="store_true", help="Say only after Shreshth gives the go.")
     p.add_argument("--max-spend-usd", type=float, default=agent_review.DEFAULT_MAX_SPEND_USD,
