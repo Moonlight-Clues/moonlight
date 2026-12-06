@@ -107,7 +107,14 @@ def _load(path):
 
 ROWS = list(csv.DictReader(DA8.open(encoding="utf-8")))
 ADDRESSES = _load(ROOT / "moonlight" / "addresses.json")
+# OT2: the saved pages and DA8's rows are 26.09's, so the slugs they hold are 26.09's addresses.
+# Give back the ones 26.12 moved (moved_addresses.json), and its one new measurement.
+_MOVED = _load(ROOT / "moonlight" / "moved_addresses.json")
 ID_OF_SLUG = {slug: disease_id for disease_id, slug in ADDRESSES["slugs"].items()}
+ID_OF_SLUG.update({entry["slug"]: disease_id for disease_id, entry in _MOVED["retired"].items()})
+ID_OF_SLUG.update(_MOVED["renamed"])
+MEASUREMENTS_26_09 = set(ADDRESSES["measurements"]) - {
+    disease_id for disease_id, entry in _MOVED["retired"].items() if entry["why"].startswith("a measurement")}
 
 
 def _id_of(url):
@@ -272,7 +279,7 @@ def test_4_a_parent_that_does_not_hold_the_words_stays_where_it_was(client):
 def _index():
     data = json.loads(lzma.decompress(PAGES.read_bytes()))
     exact = json.loads(lzma.decompress((SAVED / "index_exact.json.xz").read_bytes()))["exact"]
-    measurements = set(ADDRESSES["measurements"])
+    measurements = MEASUREMENTS_26_09
     rows = [(i, slug, name, also) for i, slug, level, name, also in data["pages"]
             if level == "listed" and i not in measurements]
     return disease_index.Index(disease_index.rows_for_file(rows, exact))
