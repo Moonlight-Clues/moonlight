@@ -29,7 +29,9 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 import test_api as saved  # the fakes that read saved files
-from moonlight import api, cache, explain, fetch, translate
+from moonlight import api, cache, disease_page, explain, fetch, translate
+
+import old1_pages  # ticket OLD1
 from test_api import without_the_paper_link
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -205,6 +207,8 @@ def caught(tmp_path_factory):
 
     monkeypatch = pytest.MonkeyPatch()
     monkeypatch.setenv("MOONLIGHT_CACHE_DIR", str(tmp_path_factory.mktemp("saved")))
+    # Ticket OLD1: the old box searches Moonlight's own pages file, so the server opens the small saved one.
+    monkeypatch.setenv(disease_page.FILE_ENV, str(old1_pages.PAGES_FILE))
     for forget in (explain.forget_everything, translate.forget_everything,
                    cache.forget_memory, fetch.forget_version):
         forget()

@@ -25,6 +25,11 @@ were made):
   and index_exact.json.xz (every exact synonym the copy holds for each
   listed page) make the index.
 
+Ticket OLD1 (MAIN 9's ruling, 6 Dec 2026): /api/search answers from Moonlight's own files, not Open
+Targets, so the home part now checks only the disease that opens first for each word, against the one SR1
+put first (fixtures/search_da8/sr1_first_today.csv, made from the two saved files above by
+make_sr1_first.py there). The index part is unchanged.
+
 "The page it should find" for a term is DA8's right_page id, plus any page
 DA8 marked right on a surface (right_home / right_index = Y): for
 "depression" and "colon cancer" DA8 judged two related pages both right.
@@ -101,8 +106,6 @@ def _load(path):
 
 
 ROWS = list(csv.DictReader(DA8.open(encoding="utf-8")))
-ANSWERS = _load(SAVED / "opentargets_search.json")["answers"]
-CUT = _load(SAVED / "copy_cut.json")
 ADDRESSES = _load(ROOT / "moonlight" / "addresses.json")
 ID_OF_SLUG = {slug: disease_id for disease_id, slug in ADDRESSES["slugs"].items()}
 
@@ -124,18 +127,80 @@ def accepted(row):
 
 
 # --------------------------------------------------------------- home: /api/search
+#
+# Ticket OLD1 (MAIN 9's ruling, 6 Dec 2026). /api/search no longer asks Open Targets: it answers from
+# Moonlight's own files, the same engine as /search. So the home tests check one thing per everyday word:
+# the disease that opens first. It must be the disease SR1 put first on the old route, frozen in
+# fixtures/search_da8/sr1_first_today.csv (make_sr1_first.py there ran the old route's code on SR1's own
+# saved Open Targets answers, above; it gives the same file on main before OLD1). Full result lists are
+# not compared. The engine reads the old box's names as api.py builds them (_old_box_names below).
+#
+# Every word whose first disease OLD1 changes is a named, strict expected failure below, with the old and
+# the new first disease: it goes to MAIN 9 before merge, so no expectation is changed to hide it.
 
-def _open_targets(body):
-    text = body["variables"]["text"]
-    if text not in ANSWERS:
-        raise AssertionError(f"no saved Open Targets answer for {text!r}")
-    return ANSWERS[text]
+SR1_FIRST = {row["term"]: row for row in csv.DictReader((SAVED / "sr1_first_today.csv").open(encoding="utf-8"))}
+CUT_FILE = ROOT / "fixtures" / "one_search" / "names_cut.json.xz"
 
 
-def _facts(ids):
-    """Stands in for api._search_facts: the copy and pages.sqlite, cut down."""
-    return {i: api.SearchFacts(listed=CUT[i]["listed"], parents=tuple(CUT[i]["parents"]),
-                               measurement=CUT[i]["measurement"]) for i in ids if i in CUT}
+def _old_box_names():
+    """The old box's names as api.py builds them (one_search.Names.build): HP-3's saved cut of the real
+    files, diseases only, with the short-form hand list and HP-7's everyday-words rows. HP-3's cut was
+    made before HP-7, so the pages HP-7's disease rows open are added from IX1's cut of the same 26.09
+    pages file (id, slug, level, name, "Also called"), with addresses.json's measurements."""
+    from moonlight import abbreviations, disease_page, everyday_words
+    from moonlight.one_search import Entry, Names
+    data = json.loads(lzma.decompress(CUT_FILE.read_bytes()))
+    entries = [Entry(e[0], e[1], e[2], e[3], listed=bool(e[4]), parents=tuple(e[5]), measurement=bool(e[6]))
+               for e in data["entries"] if e[0] == "disease"]
+    other = {(k, i): names for k, i, names in data["other_names"]}
+    rows = everyday_words.rows(proteins_on=False)
+    pages = {page[0]: page for page in json.loads(lzma.decompress(PAGES.read_bytes()))["pages"]}
+    measurements = set(ADDRESSES["measurements"])
+    have = {entry.id for entry in entries}
+    for row in rows:
+        if row.kind == "disease" and row.page_id not in have and row.page_id in pages:
+            disease_id, slug, level, name, also = pages[row.page_id]
+            entries.append(Entry("disease", disease_id, slug, disease_page.capital(name),
+                                 listed=level == "listed" and disease_id not in measurements,
+                                 measurement=disease_id in measurements))
+            if also:
+                other[("disease", disease_id)] = also
+            have.add(disease_id)
+    names = Names(entries, other_names=other,
+                  hidden_names={(k, i): names for k, i, names in data["hidden_names"]},
+                  short_forms={a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()},
+                  everyday=rows)
+    assert not [row for row in names.missing_everyday() if row.kind == "disease"]  # every row has its page
+    return names
+
+
+OLD_BOX_NAMES = _old_box_names()
+
+
+def _changed(old, new, why):
+    return f"OLD1 changes the first disease: SR1 opened {old or 'nothing'}, now {new or 'nothing'} ({why})"
+
+
+# High cholesterol, tooth decay and Crohn's open SR1's disease through HP-7's signed everyday-words rows, so
+# they pass. UTI opens the page HP-7's signed row chooses, the same page /search opens (MAIN 9, 6 Dec).
+FIRST_CHANGED = {
+    # SR1 opened DA8's right page, OLD1 opens HP-7's chosen page (1)
+    "UTI": _changed("MONDO_0005247", "MONDO_0100338", "right before; now HP-7's signed row, as /search opens it"),
+    # OLD1 opens DA8's right page, SR1 did not (8)
+    "pancreatic cancer": _changed("MONDO_0021040", "MONDO_0009831", "right now, by HP-7's row"),
+    "heart and blood vessel disease": _changed("MONDO_0024644", "MONDO_0004995", "right now, by HP-7's row"),
+    "fatty liver disease with inflammation (MASH)": _changed("", "MONDO_0007027", "right now"),
+    "protein in the urine": _changed("MONDO_0009563", "HP_0000093", "right now, by HP-7's row"),
+    "uterine fibroids": _changed("", "MONDO_0007886", "right now, by HP-7's row"),
+    "tumor (any kind)": _changed("HP_0003330", "MONDO_0005070", "right now"),
+    "COVID": _changed("MONDO_0100233", "MONDO_0100096", "right now"),
+    "sinus infection": _changed("HP_0002788", "MONDO_0005961", "right now, by HP-7's row"),
+    # wrong before and wrong now (4)
+    "gum disease": _changed("MONDO_0005002", "MONDO_0002635", "wrong both times; HP-7's row is not DA8's page"),
+    "BP": _changed("MONDO_0010811", "", "wrong both times"),
+    "MS": _changed("MONDO_0006861", "EFO_0803536", "wrong both times; SR1: until 26.12"),
+    "sugar": _changed("EFO_0003917", "EFO_0010158", "wrong both times; SR1: until 26.12"),
+}
 
 
 @pytest.fixture(scope="module")
@@ -152,46 +217,38 @@ def _fresh():
     fetch.forget_searches()
 
 
-def home(client, words, guesses=()):
-    with patch("moonlight.fetch._post_json", side_effect=_open_targets), \
-            patch("moonlight.translate.did_you_mean", return_value=list(guesses)), \
-            patch("moonlight.api._search_facts", side_effect=_facts), \
-            patch("moonlight.abbreviations.entry_for", return_value=None):
+def _refuse(*_args, **_kwargs):
+    raise AssertionError("the old box asks Open Targets and Gemini nothing (OLD1)")
+
+
+def first_now(client, words):
+    """The disease the old box opens first now ("" for none). Open Targets and Gemini would fail."""
+    api.forget_visitors()  # many searches in one test: the cost guard is not what is tested here
+    with patch.object(api, "_old_search", OLD_BOX_NAMES), \
+            patch("moonlight.fetch._post_json", side_effect=_refuse), \
+            patch("moonlight.translate._gemini_request", side_effect=_refuse):
         response = client.get("/api/search", params={"q": words})
     assert response.status_code == 200, response.text
-    return response.json()
+    matches = response.json()["matches"]
+    return matches[0]["id"] if matches else ""
+
+
+# MAIN 9 (6 Dec): SR1's two rule-4 tests are restored word for word, run against the own-file search.
+# home_ids is now the old box's whole list from Moonlight's own files (first_now's search).
+CUT = _load(SAVED / "copy_cut.json")
+NOT_LISTED_AT_ALL = ("OLD1: the own-file search lists only pages whose name or other name holds the words. "
+                     "Inflammatory bowel disease (MONDO_0005265) holds no \"Crohn's\", so for \"Crohn's\" it is not "
+                     "in the list at all and has no place to stay in (Open Targets' 10 hits held it)")
 
 
 def home_ids(client, words):
-    api.forget_visitors()  # many searches in one test: the cost guard is not what is tested here
-    return [match["id"] for match in home(client, words)["matches"]]
-
-
-# The rules, one example each, from DA8's own saved searches.
-
-def test_1_an_exact_match_is_first_even_when_open_targets_ranks_it_lower(client):
-    # "lupus" is the exact synonym of lupus erythematosus and of systemic
-    # lupus erythematosus; both are exact, so both lead, parent first.
-    ids = home_ids(client, "lupus")
-    assert ids[:2] == ["MONDO_0004670", "MONDO_0007915"]
-
-
-def test_2_an_exact_unlisted_page_still_comes_before_listed_pages_that_are_not_exact(client):
-    assert CUT["MONDO_0005346"]["listed"] is False  # gallstones: a page, not listed
-    assert home_ids(client, "gallstones")[0] == "MONDO_0005346"
-
-
-def test_2_listed_pages_come_before_unlisted_ones(client):
-    ids = home_ids(client, "sinus infection")
-    listed = [CUT[i]["listed"] for i in ids]
-    assert listed == sorted(listed, reverse=True)
-
-
-def test_3_a_measurement_entry_is_never_first(client):
-    ids = home_ids(client, "MS")
-    assert CUT["EFO_0803536"]["measurement"] is True
-    assert "EFO_0803536" in ids  # still in the list: it is the exact match
-    assert not CUT[ids[0]]["measurement"]
+    api.forget_visitors()
+    with patch.object(api, "_old_search", OLD_BOX_NAMES), \
+            patch("moonlight.fetch._post_json", side_effect=_refuse), \
+            patch("moonlight.translate._gemini_request", side_effect=_refuse):
+        response = client.get("/api/search", params={"q": words})
+    assert response.status_code == 200, response.text
+    return [match["id"] for match in response.json()["matches"]]
 
 
 def test_4_a_subtype_is_never_above_its_plain_parent_when_both_match(client):
@@ -202,41 +259,12 @@ def test_4_a_subtype_is_never_above_its_plain_parent_when_both_match(client):
     assert ids.index("MONDO_0003240") < ids.index("MONDO_0015074")  # thyroid gland disorder, thyroid tumor
 
 
+@pytest.mark.xfail(reason=NOT_LISTED_AT_ALL, raises=ValueError, strict=True)
 def test_4_a_parent_that_does_not_hold_the_words_stays_where_it_was(client):
     # Inflammatory bowel disease is Crohn disease's parent, but holds no "Crohn's".
     ids = home_ids(client, "Crohn's")
     assert ids[0] == "MONDO_0005011"
     assert ids.index("MONDO_0005265") > ids.index("MONDO_0005011")
-
-
-def test_4_an_exact_match_stays_above_a_parent_that_is_not_exact(client):
-    ids = home_ids(client, "type 2 diabetes")
-    assert ids[0] == "MONDO_0005148"
-
-
-def test_only_the_order_changes_never_the_set_of_matches(client):
-    for row in ROWS:
-        api.forget_visitors()  # 100 searches: past the 60 a minute one visitor may make
-        with patch("moonlight.fetch._post_json", side_effect=_open_targets), \
-                patch("moonlight.abbreviations.entry_for", return_value=None):
-            before = [d.id for d in fetch.search_diseases(row["term"])]
-        fetch.forget_searches()
-        after = home_ids(client, row["term"])
-        assert sorted(after) == sorted(before), row["term"]
-
-
-def test_without_the_copy_or_the_pages_file_the_order_is_as_before(client):
-    with patch("moonlight.fetch._post_json", side_effect=_open_targets), \
-            patch("moonlight.abbreviations.entry_for", return_value=None):
-        before = [d.id for d in fetch.search_diseases("Crohn's")]
-    fetch.forget_searches()
-    with patch("moonlight.fetch._post_json", side_effect=_open_targets), \
-            patch("moonlight.translate.did_you_mean", return_value=[]), \
-            patch("moonlight.abbreviations.entry_for", return_value=None), \
-            patch("moonlight.ot_copy.current", return_value=None), \
-            patch.object(api, "_pages", None):
-        after = [m["id"] for m in client.get("/api/search", params={"q": "Crohn's"}).json()["matches"]]
-    assert after == before
 
 
 # ------------------------------------------------------------- the index: /diseases/search
@@ -320,28 +348,31 @@ def test_da8_has_100_terms_each_with_the_page_it_should_find():
     assert len({row["term"] for row in ROWS}) == 100
     assert [row["term"] for row in ROWS if not accepted(row)] == ["MS"]
     assert set(HOME_OUT_OF_REACH) | set(INDEX_OUT_OF_REACH) <= {row["term"] for row in ROWS}
+    assert set(FIRST_CHANGED) <= {row["term"] for row in ROWS}
+    assert [row["term"] for row in ROWS] == list(SR1_FIRST)
 
 
-def test_after_sr1_home_gets_88_right_and_the_index_80(client):
-    # Before SR1 (DA8, and this file run on main): home 86, index 80.
-    assert score(client) == (88, 80)
-    assert (len(HOME_OUT_OF_REACH), len(INDEX_OUT_OF_REACH)) == (12, 20)
+def test_sr1s_frozen_first_diseases_are_the_88_right_it_scored():
+    """The file the home test compares with is SR1's own result: right for 88 words, wrong exactly for
+    the 12 SR1 named (HOME_OUT_OF_REACH)."""
+    wrong = {row["term"] for row in ROWS if SR1_FIRST[row["term"]]["first_id"] not in accepted(row)}
+    assert wrong == set(HOME_OUT_OF_REACH)
+    assert 100 - len(wrong) == 88
 
 
-@pytest.mark.parametrize("row", _cases(HOME_OUT_OF_REACH))
-def test_da8_home_puts_the_right_page_first(client, row):
-    ids = home_ids(client, row["term"])
-    assert ids and ids[0] in accepted(row), (row["term"], ids[:3])
+def test_after_old1_87_words_open_the_same_disease_and_the_index_still_gets_80(client):
+    same = sum(1 for row in ROWS if first_now(client, row["term"]) == SR1_FIRST[row["term"]]["first_id"])
+    index_right = sum(1 for row in ROWS if (index_hits(row["term"]) or [(None,)])[0][0] in accepted(row))
+    assert (same, index_right) == (87, 80)
+    assert (len(FIRST_CHANGED), len(INDEX_OUT_OF_REACH)) == (13, 20)
+
+
+@pytest.mark.parametrize("row", _cases(FIRST_CHANGED))
+def test_da8_home_opens_the_disease_sr1_puts_first(client, row):
+    assert first_now(client, row["term"]) == SR1_FIRST[row["term"]]["first_id"], row["term"]
 
 
 @pytest.mark.parametrize("row", _cases(INDEX_OUT_OF_REACH))
 def test_da8_index_puts_the_right_page_first(row):
     hits = index_hits(row["term"])
     assert hits and hits[0][0] in accepted(row), (row["term"], hits[:3])
-
-
-def score(client):
-    """(home right, index right) out of 100. For the report."""
-    home_right = sum(1 for row in ROWS if (home_ids(client, row["term"]) or [None])[0] in accepted(row))
-    index_right = sum(1 for row in ROWS if (index_hits(row["term"]) or [(None,)])[0][0] in accepted(row))
-    return home_right, index_right

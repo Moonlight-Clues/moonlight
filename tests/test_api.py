@@ -517,14 +517,14 @@ def test_the_page_names_no_medicine_before_a_search(client):
 # ---- /api/search ----
 
 def test_search_gives_matches_best_first(client):
-    response = client.get("/api/search", params={"q": "pulmonary arterial hypertension"})
+    # Ticket OLD1: from Moonlight's own pages file (old1_pages), never Open Targets.
+    with old1_pages.old_box(), patch("moonlight.api.search_diseases") as open_targets:
+        response = client.get("/api/search", params={"q": "pulmonary arterial hypertension"})
     assert response.status_code == 200
     matches = response.json()["matches"]
     assert matches[0] == {"id": PAH_ID, "name": "pulmonary arterial hypertension"}
     assert all(set(match) == {"id", "name"} for match in matches)
-    assert [m["id"] for m in matches] == [
-        d.id for d in fetch.search_diseases("pulmonary arterial hypertension")
-    ]
+    open_targets.assert_not_called()
 
 
 def test_search_with_nothing_typed_asks_nothing_and_matches_nothing(client):
@@ -748,6 +748,8 @@ import time
 
 from moonlight import translate
 
+import old1_pages  # ticket OLD1: the old box reads a small saved pages file, never Open Targets
+
 SEARCHES = ROOT / "fixtures" / "search"
 FLU_ENTRY = {"id": "EFO_0007411", "name": "Orthomyxoviridae infectious disease"}
 AVIAN = {"id": "MONDO_0018695", "name": "avian influenza"}
@@ -812,7 +814,8 @@ def gemini_names(words=None, text=None):
 def search_world(gemini, open_targets=saved_search):
     translate.forget_everything()
     with patch("moonlight.fetch._post_json", side_effect=open_targets), \
-            patch("moonlight.translate._gemini_request", side_effect=gemini):
+            patch("moonlight.translate._gemini_request", side_effect=gemini), \
+            old1_pages.old_box():  # ticket OLD1
         yield
     translate.forget_everything()
 
@@ -836,10 +839,12 @@ def test_flu_first_match_is_the_influenza_entry_with_its_small_print(client):
     assert data["also_called"][FLU_ENTRY["id"]] == "flu"
 
 
-def test_flu_did_you_mean_holds_open_targets_entries_and_no_repeat(client):
-    data = search_json(client, "flu", gemini_names("flu"))
-    assert data["did_you_mean"] == [AVIAN, SWINE]
-    assert FLU_ENTRY not in data["did_you_mean"]  # already the first match
+def test_flu_did_you_mean_is_empty_and_gemini_is_not_asked(client):
+    # Ticket OLD1: the old box asks Gemini nothing, so it has no "did you mean".
+    with patch("moonlight.translate.did_you_mean") as gemini:
+        data = search_json(client, "flu", gemini_names("flu"))
+    assert data["did_you_mean"] == []
+    gemini.assert_not_called()
 
 
 def test_the_answer_has_three_parts_and_entries_are_id_and_name_only(client):
@@ -853,11 +858,11 @@ def test_the_answer_has_three_parts_and_entries_are_id_and_name_only(client):
 
 # ---- Example 2 ----
 
-def test_diabaties_did_you_mean_holds_open_targets_entry_for_diabetes(client):
+def test_diabaties_finds_nothing_and_offers_no_did_you_mean(client):
+    # Ticket OLD1: a misspelling finds no page, and Gemini is not asked to guess one.
     data = search_json(client, "Diabaties", gemini_names("Diabaties"))
     assert data["matches"] == []
-    assert data["did_you_mean"][0] == {"id": "MONDO_0005015", "name": "diabetes mellitus"}
-    assert data["did_you_mean"][1] == {"id": "MONDO_0004782", "name": "diabetes insipidus"}
+    assert data["did_you_mean"] == []
 
 
 # ---- Example 3 ----
@@ -874,9 +879,7 @@ def test_high_blood_pressure_matches_hold_the_disease_and_no_measurement(client)
 
 def test_did_you_mean_never_holds_a_measurement(client):
     data = search_json(client, "high blood pressure", gemini_names("high blood pressure"))
-    for entry in data["did_you_mean"]:
-        assert entry["name"] not in MEASUREMENT_NAMES
-    assert [entry["id"] for entry in data["did_you_mean"]] == ["MONDO_0001134", "MONDO_0001200"]
+    assert data["did_you_mean"] == []  # ticket OLD1: no "did you mean" at all
 
 
 # ---- Example 4 ----
@@ -886,7 +889,7 @@ def test_a_disease_gemini_made_up_is_not_in_the_answer(client):
     with search_world(made_up):
         response = client.get("/api/search", params={"q": "flu"})
     assert response.status_code == 200
-    assert response.json()["did_you_mean"] == [SWINE]
+    assert response.json()["did_you_mean"] == []  # ticket OLD1: Gemini is not asked
     assert "zorblax" not in response.text.lower()
 
 
@@ -896,7 +899,7 @@ def test_gemini_unreachable_matches_still_come_back(client):
     def unreachable(method, path, body=None, timeout=None):
         raise requests.ConnectionError("no network")
     data = search_json(client, "flu", unreachable)
-    assert data["matches"][0] == FLU_ENTRY and len(data["matches"]) == 10
+    assert data["matches"][0] == FLU_ENTRY  # OLD1: the saved pages file has 1 match for "flu", not 10
     assert data["did_you_mean"] == []
 
 
@@ -939,37 +942,19 @@ def test_the_wait_is_three_seconds_for_gemini_and_a_little_for_looking_up():
     assert translate.GEMINI_SECONDS < api.DID_YOU_MEAN_SECONDS <= 6
 
 
-def test_open_targets_down_is_still_a_502_for_search(client):
+def test_open_targets_down_does_not_stop_the_search(client):
+    # Ticket OLD1: the search asks Open Targets nothing, so Open Targets being down changes nothing.
     def down(body):
         raise requests.ConnectionError("down")
     with search_world(gemini_names("flu"), open_targets=down):
         response = client.get("/api/search", params={"q": "flu"})
-    assert response.status_code == 502
+    assert response.status_code == 200
+    assert response.json()["matches"][0] == FLU_ENTRY
 
 
 # ---- Gemini and Open Targets run at the same time ----
-
-def test_gemini_and_the_search_run_at_the_same_time(client):
-    # Two runners who must both be on the track before either may go.
-    # One after the other, the first would wait for ever and the gate breaks.
-    gate = threading.Barrier(2, timeout=5)
-    passed = []
-
-    def gemini(method, path, body=None, timeout=None):
-        if method == "POST":
-            gate.wait()
-            passed.append("gemini")
-        return gemini_names("flu")(method, path, body, timeout)
-
-    def open_targets(body):
-        if body["variables"]["text"] == "flu" and "search" not in passed:
-            gate.wait()
-            passed.append("search")
-        return saved_search(body)
-
-    data = search_json(client, "flu", gemini, open_targets=open_targets)
-    assert sorted(passed) == ["gemini", "search"]
-    assert data["did_you_mean"] == [AVIAN, SWINE]
+# Ticket OLD1: test_gemini_and_the_search_run_at_the_same_time is removed. The old box asks neither,
+# so there are no two lanes to run together (tests/test_old_search_old1.py proves neither is reached).
 
 
 # ---- Example 6 ----
@@ -1928,11 +1913,12 @@ def test_82_example_4_a_search_of_100_characters_is_answered(client, clock):
     words = "a" * 100
     with patch("moonlight.api.search_diseases", return_value=[]) as asked, \
             patch("moonlight.api.search_matches", return_value=[]), \
-            patch("moonlight.api.translate.did_you_mean", return_value=[]):
+            patch("moonlight.api.translate.did_you_mean", return_value=[]), \
+            old1_pages.old_box():
         answer = client.get("/api/search", params={"q": words}, headers=VISITOR_A)
     assert answer.status_code == 200
     assert answer.json() == {"matches": [], "did_you_mean": [], "also_called": {}}
-    asked.assert_called_once_with(words)
+    asked.assert_not_called()  # ticket OLD1: answered from Moonlight's own files
 
 
 def test_82_example_4_a_search_of_101_characters_is_refused_and_nothing_is_called(client, clock):
