@@ -8,7 +8,7 @@ web/index.html in exactly two places:
      after-print handling (with the phone's matchMedia), and Back to results forgets a print in progress.
 Here each newly drawn page has exactly those pieces taken out (the CSS removed, the new script block put back to
 the old one), and the page must then hash to what it hashed to before PRT3: tests/med3/disease_pages_before_prt3.json
-(the old pins, kept as they were). So tests/med3/disease_pages_before.json may be re-pinned for PRT3, and nothing
+(the old pins, kept as they were: NAME1's, the pins on main when PRT3 was re-pinned on top of them). So tests/med3/disease_pages_before.json may be re-pinned for PRT3, and nothing
 else about the pages changed. Saved files only, no network (the same site as MED3's byte-for-byte test).
 """
 

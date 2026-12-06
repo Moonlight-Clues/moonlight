@@ -18,6 +18,7 @@ import pathlib
 import pytest
 
 import test_medicine_pages_med3 as med3
+import test_clean_print_is_the_only_change_prt3 as prt3
 from name1_back import names_back_to_before
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 from moonlight import api, disease_page, medicine_names, ot_copy
@@ -68,12 +69,15 @@ def test_with_the_names_put_back_every_page_hashes_as_before_name1(site_before, 
     for address, wanted in old.items():
         page = site_before.get(address)
         assert page.status_code == 200
-        assert helper.sha(page.text) == wanted, address
+        # PRT3 (6 Dec) re-pinned the same pages on top of NAME1: its pieces are taken out first
+        # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change).
+        assert helper.sha(prt3.without_clean_print(page.text)) == wanted, address
 
 
 def test_the_re_recorded_pins_differ_where_a_renamed_medicine_is_on_the_page(site_off, no_hidden_trials):
     old = json.loads(OLD_PINS.read_text(encoding="utf-8"))
-    new = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
+    # NAME1's re-recorded pins: since PRT3 re-pinned on top of them, kept in disease_pages_before_prt3.json.
+    new = json.loads((OLD_PINS.parent / "disease_pages_before_prt3.json").read_text(encoding="utf-8"))
     assert set(old) == set(new)
     for address in old:
         page = site_off.get(address).text

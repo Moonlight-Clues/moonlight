@@ -165,6 +165,10 @@ def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
     before = before.replace(draw, draw
         + "    // Ticket PRT1: the site header's own wordmark, copied (never typed again), above the disease name. No tagline (MAIN 8).\n"
         + '    const mark = document.querySelector(".site-header .wordmark"); if (mark) reg("brand").replaceChildren(mark.cloneNode(true));\n')
+    # PRT3 (6 Dec): clean printing, exactly two pieces, one CSS block and the print handler
+    # (tests/test_clean_print_is_the_only_change_prt3.py proves they are the only change).
+    import test_clean_print_is_the_only_change_prt3 as prt3
+    before = prt3.with_clean_print(before)
     # "</style>\n</head>" is where the block was added
     assert _strip_new_parts(PAGE) == before
 

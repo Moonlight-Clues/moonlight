@@ -41,6 +41,9 @@ Then (NAME1, MAIN 9, 6 Dec) 48 of the 72 again, on 12 of the 18 pages, for the p
 Anhydrous is shown as Tacrolimus). tests/test_name1_pages_proof.py puts NAME1's names back into each page's saved
 cards and gets the old hashes back (kept in disease_pages_before_name1.json); test_wordmark_is_the_only_change_prt1.py
 puts them back too.
+Then (PRT3, MAIN 9, 6 Dec) all 72 again, on top of NAME1's, for clean printing: one CSS block and the print
+handler. tests/test_clean_print_is_the_only_change_prt3.py takes exactly those out and gets NAME1's hashes back
+(kept in disease_pages_before_prt3.json).
 
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
