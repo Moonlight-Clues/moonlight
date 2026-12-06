@@ -23,7 +23,8 @@ from moonlight.one_search import Entry, Names
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "one_search"
-MS = "EFO_0803536"  # MAIN 8's two MS rows (MS1's report, PR 295)
+MS = "EFO_0803536"  # MAIN 8's two MS rows (MS1's report, PR 295), as made-up rows below
+FILE_MS = "MONDO_0005301"  # OT2: the file's two MS rows, re-pointed at 26.12 as their review said
 GUM = "MONDO_0002635"  # NB-10's row: periodontal disorder
 
 
@@ -43,7 +44,7 @@ def read_as(rows):
 def test_the_file_is_read_and_has_the_three_rows_given_so_far():
     found = {row.typed: row for row in everyday_words.rows()}
     assert {t: (r.kind, r.page_id) for t, r in found.items() if t in ("multiple sclerosis", "MS", "gum disease")} == {
-        "multiple sclerosis": ("disease", MS), "MS": ("disease", MS), "gum disease": ("disease", GUM)}
+        "multiple sclerosis": ("disease", FILE_MS), "MS": ("disease", FILE_MS), "gum disease": ("disease", GUM)}
     assert all(row.source.strip() for row in found.values())
 
 
@@ -232,8 +233,8 @@ FILE_ROWS = {fold(r.typed): r for r in everyday_words.rows(proteins_on=True)}
     ("paracetamol", "medicine", "CHEMBL112"),
     ("salbutamol", "medicine", "CHEMBL714"),
     ("gum disease", "disease", GUM),
-    ("MS", "disease", MS),
-    ("multiple sclerosis", "disease", MS),
+    ("MS", "disease", FILE_MS),
+    ("multiple sclerosis", "disease", FILE_MS),
     ("stroke", "disease", "MONDO_0005098"),
     ("heart attack", "disease", "MONDO_0005068"),
 ])
@@ -261,12 +262,12 @@ def test_former_bans_are_flagged_in_their_source_and_the_held_out_are_not_shippe
 
 # ----------------------------------------------- review_at_release (MAIN 8, 5 Dec)
 
-def test_the_two_ms_rows_say_when_to_look_again_and_why():
+def test_the_two_ms_rows_were_re_pointed_at_26_12_as_their_review_said():
+    # OT2: the review MAIN 8 wrote ("re-point this row to MONDO_0005301" at 26.12) is done.
     for typed in ("MS", "multiple sclerosis"):
         row = FILE_ROWS[fold(typed)]
-        assert (row.page_id, row.review_at_release) == (MS, "26.12")
-        assert "MONDO_0005301" in row.review_reason and "\n" not in row.review_reason
-    assert [r.typed for r in FILE_ROWS.values() if r.review_at_release] == ["multiple sclerosis", "MS"]
+        assert (row.page_id, row.review_at_release) == (FILE_MS, "")
+    assert [r.typed for r in FILE_ROWS.values() if r.review_at_release] == []
 
 
 def test_a_review_has_both_fields_a_release_and_a_one_line_reason():
