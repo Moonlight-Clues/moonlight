@@ -450,6 +450,10 @@ async def _check_hand_lists(_app: FastAPI):
         _one_search = one_search.Names.build(_pages, ot_copy.current(), _medicines,
                                              known[1] if known is not None else (),
                                              proteins=_proteins if _protein_pages_on() else None)
+    # Ticket OLD1. Diseases only: the old box opens a disease and nothing else.
+    global _old_search
+    known = _addresses()
+    _old_search = one_search.Names.build(_pages, ot_copy.current(), None, known[1] if known is not None else ())
     try:
         yield
     finally:
@@ -660,6 +664,10 @@ _medicines: Optional[medicine_page.Medicines] = None
 _medicine_index: Optional[disease_index.Index] = None
 # Ticket HP-3. The one search's names. None unless ONE_SEARCH_ENABLED is on when the app starts.
 _one_search: Optional[one_search.Names] = None
+# Ticket OLD1. The diseases the old box's /api/search reads, built the same way, whatever the
+# switches say. None with no pages.sqlite: the old box then finds nothing.
+_old_search: Optional[one_search.Names] = None
+OLD_SEARCH_ROWS = 10  # as many rows as the old box got from Open Targets
 # Ticket 2.66. The corrections page, built when the app starts.
 _corrections_page: Optional[str] = None
 # Ticket T7. moonlight/disease_search.sqlite, opened once at the same time.
@@ -2144,12 +2152,14 @@ def search_order(text: str, found: Sequence[fetch.Match]) -> List[fetch.Match]:
 
 @app.get("/api/search")
 def search(request: Request, q: str = "") -> dict:
-    """The matches, as before, plus "did_you_mean" and "also_called".
+    """Ticket OLD1. The old search box's answer, from Moonlight's own files only.
 
-    Two swimmers, two lanes. Gemini's guesses set off in the side lane
-    while the normal Open Targets search swims here. If the side lane is
-    slow or goes wrong, the matches still come back, with no suggestions
-    and no error. Moonlight never picks a disease: it only offers them.
+    Like a librarian who only looks in the library's own card drawer: the
+    words are looked up in the diseases one search reads (one_search.Names,
+    built from pages.sqlite, the Open Targets copy and the short-form hand
+    list), the same way /search finds diseases. Nothing typed here is sent
+    to Gemini or to Open Targets. "did_you_mean" stays in the answer, so the
+    old box still works, and is always empty.
 
     Before any of that, the cost guard: the visitor's count, then the
     length of what they typed.
@@ -2160,45 +2170,20 @@ def search(request: Request, q: str = "") -> dict:
     text = q.strip()
     if not text:
         return {"matches": []}
-    give_up_at = time.monotonic() + DID_YOU_MEAN_SECONDS
-    guessing = _side_lane.submit(translate.did_you_mean, text)
-    try:
-        matches = search_diseases(text)
-        # The same question once more, answered from the saved results:
-        # is what the person typed one of an entry's "also called" names?
-        found = search_matches(text)
-        # Ticket SR1. Only the order changes: never which diseases are listed.
-        rank = {match.disease.id: at for at, match in enumerate(search_order(text, found))}
-        matches = sorted(matches, key=lambda disease: rank.get(disease.id, len(rank)))
-        also_called = {match.disease.id: translate.small_print(text, match) for match in found}
-        # Ticket 3.47 (W34). The line under a result found by a hand-list abbreviation.
-        short_names = {
-            match.disease.id: abbreviations.short_name_line(match.abbreviation, match.disease.name)
-            for match in found if match.abbreviation
-        }
-    except (FetchError, requests.RequestException):
-        raise HTTPException(
-            status_code=502, detail="Could not get the data from Open Targets."
-        ) from None
-    try:
-        guesses = guessing.result(timeout=max(0.0, give_up_at - time.monotonic()))
-    except Exception:  # slow, busy, unreachable or broken: no suggestions, no error
-        guesses = []
-
-    did_you_mean = []
-    for guess in guesses:
-        if matches and guess.disease.id == matches[0].id:
-            continue  # already the first match: not repeated
-        did_you_mean.append({"id": guess.disease.id, "name": guess.disease.name})
-        also_called.setdefault(guess.disease.id, guess.also_called)
+    names = _old_search
+    found = names.search(text) if names is not None else one_search.Found()
+    rows = [hit for hit in found.rows if hit.entry.kind == one_search.DISEASE.key][:OLD_SEARCH_ROWS]
+    short = abbreviations.entry_for(text)
     answer = {
-        "matches": [{"id": disease.id, "name": disease.name} for disease in matches],
-        "did_you_mean": did_you_mean,
-        # id -> Open Targets' own "also called" word, only where there is one.
-        "also_called": {key: word for key, word in also_called.items() if word},
+        "matches": [{"id": hit.entry.id, "name": hit.entry.name} for hit in rows],
+        "did_you_mean": [],
+        # id -> the page's own "also called" name it was found by, only where there is one.
+        "also_called": {hit.entry.id: hit.also for hit in rows if hit.also},
     }
-    if short_names:  # only for a hand-list abbreviation: other searches are as before
-        answer["short_names"] = short_names
+    # Ticket 3.47 (W34). The line under a result found by a hand-list abbreviation.
+    if short is not None and any(hit.entry.id == short.disease_id for hit in rows):
+        name = next(hit.entry.name for hit in rows if hit.entry.id == short.disease_id)
+        answer["short_names"] = {short.disease_id: abbreviations.short_name_line(short.abbreviation, name)}
     return answer
 
 
