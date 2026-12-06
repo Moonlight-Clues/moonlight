@@ -247,6 +247,13 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
 @media print{.site-header a.wordmark,.safety-inner,.safety-inner *{color:#000!important}}
 /* Ticket PRT2b: on paper the header bar and the safety band have a white background (#fff), no dark fill. The safety icon stays, in black (it follows the text colour). Print only. */
 @media print{.site-header,.safety-band,.safety{background:#fff!important}}
+/* Ticket PRT3b. On paper every folded list prints in full (what a "Show more" holds, and each medicine's folded
+   diseases), with no "Show more" link and no "Showing k of n." words, and a section's heading and its words stay with
+   the first row under them. Print only; the screen, day and night, is as it was. */
+@media print{details:not([open])::details-content{content-visibility:visible!important;display:block!important;height:auto!important}
+details.show-rest>summary,.mrow details.mfor-rest>summary{display:none!important}
+.order-note .showing{display:none}
+.tab-words,.doctor-line,.order-note,.section-desc,.wider-first{break-after:avoid;page-break-after:avoid}}
 """ + drawings.CSS
 
 
@@ -504,12 +511,17 @@ def disease_card(entry: dict) -> str:
             f'{disease_page._ctgov_note(card)}{lines}<div class="card-foot">{foot}</div></article>')
 
 
+def showing_words(words: str) -> str:
+    """Ticket PRT3b: "Showing k of n." in its own span (the words are the same), so paper can leave it out."""
+    return re.sub(r"Showing [\d,]+ of [\d,]+\.", lambda found: f'<span class="showing">{found.group(0)}</span>', words)
+
+
 def approved_panel(row: dict, shown: bool) -> str:
     main, wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
     first, rest = main[:APPROVED_SHOWN], main[APPROVED_SHOWN:]
     order = ""
     if main:
-        order = M5.format(k=len(first), n=num(len(main))) if rest else M4
+        order = showing_words(M5.format(k=len(first), n=num(len(main)))) if rest else M4
         order = f'<p class="order-note" id="approved-order">{order}</p>'
     parts = [f'<section class="panel" data-slot="approved" id="panel-approved" aria-labelledby="tab-approved"'
              f'{_hidden(not shown)}><h2 class="sr-only">{TAB_NAMES["approved"]}</h2>'
@@ -553,7 +565,7 @@ def trials_panel(row: dict, shown: bool) -> str:
     first, rest = rows[:TRIALS_SHOWN], rows[TRIALS_SHOWN:]
     order = ""
     if rows:
-        order = M9.format(k=len(first), n=num(len(rows))) if rest else M8
+        order = showing_words(M9.format(k=len(first), n=num(len(rows)))) if rest else M8
         order = f'<p class="order-note" id="trials-order">{order}</p>'
     out = (f'<section class="panel" data-slot="studied" id="panel-trials" aria-labelledby="tab-trials"'
            f'{_hidden(not shown)}><h2 class="sr-only">{TAB_NAMES["trials"]}</h2>'
