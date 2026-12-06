@@ -306,3 +306,54 @@ def test_a_missing_moves_file_moves_nothing(tmp_path, monkeypatch):
     site = TestClient(api.app, follow_redirects=False)
     assert site.get("/disease/aphasia").status_code == 404
     api._moves.cache_clear()
+
+
+# ------------------------------- 5. the copy's gates on 26.12 (OT1's C1, C2)
+
+def test_tied_scores_count_as_one_place():
+    live = [("A", 0.9), ("B", 0.5), ("C", 0.5), ("D", 0.1)]
+    assert ot.same_order_with_ties(live, ["A", "C", "B", "D"])      # a tie, broken another way
+    assert ot.same_order_with_ties(live, ["A", "B", "C", "D"])
+    assert not ot.same_order_with_ties(live, ["B", "A", "C", "D"])  # a real swap
+    assert not ot.same_order_with_ties(live, ["A", "B", "C", "E"])  # another set
+
+
+def test_26_12_has_its_own_reference_and_26_09_keeps_its_own():
+    assert ot.reference_dir("26.12") == ot.REFERENCE_DIR / "26.12"
+    assert ot.reference_dir("26.09") == ot.REFERENCE_DIR
+    assert ot.medicine_order(ot.REFERENCE_DIR / "26.12") == ot.BY_DRUG_ID
+    assert ot.medicine_order(ot.REFERENCE_DIR) == ""
+    top, drugs = ot.load_reference(ot.REFERENCE_DIR / "26.12")
+    assert sorted(top) == sorted(ot.load_reference()[0])  # the same 11 diseases
+    assert sum(len(v["rows"]) for v in top.values()) == 275
+    for rows in drugs.values():
+        assert rows == ot.by_drug_id(rows)
+
+
+def test_cut_reference_live_pages_the_list_and_keeps_it_by_drug_id(tmp_path):
+    def row(drug_id):
+        w = {"count": 1, "rows": [{"warningType": "Black Box Warning"}]}
+        return {"maxClinicalStage": "APPROVAL",
+                "drug": {"id": drug_id, "name": drug_id, "maximumClinicalStage": "APPROVAL",
+                         "drugWarnings": w, "parentMolecule": None, "childMolecules": []},
+                "clinicalReports": [{"url": "u", "clinicalStage": "APPROVAL", "source": "FDA"}]}
+    pages = [[row("CHEMBL9")] * 1 + [row("CHEMBL2")], [row("CHEMBL5")]]
+    asked = []
+
+    def post(url, body):
+        asked.append(body["variables"])
+        if "dataVersion" in body["query"]:
+            return {"data": {"meta": {"dataVersion": {"year": "26", "month": "12"}}}}
+        if "associatedTargets" in body["query"]:
+            return {"data": {"disease": {"name": "x", "associatedTargets": {"rows": [
+                {"score": 0.5, "target": {"id": "ENSG_A"}, "datatypeScores": [{"id": "clinical", "score": 1}]}]}}}}
+        index = body["variables"]["page"]["index"]
+        return {"data": {"disease": {"drugAndClinicalCandidates": {"count": 3, "rows": pages[index]}}}}
+
+    ot.cut_reference_live("26.12", tmp_path, {"MONDO_1": "x"}, post=post)
+    top, drugs = ot.load_reference(tmp_path)
+    assert top["MONDO_1"]["rows"] == [["ENSG_A", 0.5, {"clinical": 1}]]
+    assert [r["drug"]["id"] for r in drugs["MONDO_1"]] == ["CHEMBL2", "CHEMBL5", "CHEMBL9"]
+    assert drugs["MONDO_1"][0]["drug"]["drugWarnings"] == [{"warningType": "Black Box Warning"}]
+    with pytest.raises(RuntimeError, match="not 27.03"):
+        ot.cut_reference_live("27.03", tmp_path, {"MONDO_1": "x"}, post=post)
