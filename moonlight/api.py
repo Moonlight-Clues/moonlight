@@ -1925,6 +1925,17 @@ def robots() -> str:
     return "User-agent: *\nDisallow: /api/\n"
 
 
+# Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,
+# the sitemaps, the sources with licences, how to cite release v1.5.0, and the safety line.
+# The words are moonlight/llms.txt; Kashish signs them before they go live.
+LLMS_TXT = pathlib.Path(__file__).resolve().parent / "llms.txt"
+
+
+@app.get("/llms.txt", response_class=PlainTextResponse)
+def llms_txt() -> str:
+    return LLMS_TXT.read_text(encoding="utf-8")
+
+
 @app.get("/sitemap.xml")
 def sitemap_index() -> Response:
     answer = _sitemap_file("sitemap.xml")
