@@ -1133,7 +1133,9 @@ def _add_trials(cards: Iterable[dict], links: Dict[str, Set[str]], disease_name:
     if _trials is None:
         return
     cards = list(cards)
-    found = _trials.for_cards([(links.get(card["id"], ()), [card["medicine"], *card["forms"]])
+    # NAME1: the register is searched and matched by the database name, as before the plain names.
+    found = _trials.for_cards([(links.get(card["id"], ()),
+                                [medicine_names.database_name(card.get("id")) or card["medicine"], *card["forms"]])
                                for card in cards], disease_name=disease_name)
     if found is None:
         return

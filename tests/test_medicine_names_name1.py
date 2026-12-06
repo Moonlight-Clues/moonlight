@@ -322,3 +322,17 @@ def test_the_script_gives_the_same_answer_when_run_again(tmp_path):
     assert list(json.loads(first[1])["renamed"]) == [TACROLIMUS]
     assert NAMES.main(args) == 0
     assert (addresses.read_text(), out.read_text(), doc.read_text()) == first
+
+
+def test_the_trials_register_is_still_searched_and_matched_by_the_database_name(monkeypatch):
+    asked = []
+
+    class Register:
+        def for_cards(self, cards, disease_name=None):
+            asked.extend(cards)
+            return None  # the page is served as it was
+    monkeypatch.setattr(api, "_trials", Register())
+    card = {"id": TACROLIMUS, "medicine": "Tacrolimus", "forms": ["Tacrolimus Anhydrous", "Tacrolimus"]}
+    api._add_trials([card], {TACROLIMUS: {"https://clinicaltrials.gov/study/NCT01"}}, "atopic eczema")
+    assert asked == [({"https://clinicaltrials.gov/study/NCT01"}, ["Tacrolimus Anhydrous", "Tacrolimus Anhydrous",
+                                                                  "Tacrolimus"])]
