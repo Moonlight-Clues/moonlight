@@ -64,18 +64,19 @@ TOO_MANY = "Too many requests. Please wait a minute."
 HOME_PATH = "/"
 VERSION_PATH = "/version"
 
-# Ticket AG3's MCP app, in moonlight/mcp_server.py. AG3 (at 4756f493) builds it with
-# http_app(host); with its default host the SDK accepts localhost names alone, so it is built
-# here with INNER_HOST, which turns that guard off (the host check here replaces it). If AG3
-# ever exposes a ready-made `app` and no http_app, that `app` is used as it is.
+# Ticket AG3's MCP app: moonlight/mcp_server.py exposes `app` (AG3 at 6cb51f0a, review item 4).
+# AG3 builds it, when the module is imported, for the host in MCP_HTTP_HOST; with its default
+# (127.0.0.1) the SDK accepts localhost names alone. So INNER_HOST is set first, which turns that
+# guard off (the host check here replaces it). deploy/mcp-service.yaml sets it too.
 # Until AG3 is merged the module is not there, and every counted call gets 503 with NOT_BUILT.
-INNER_MODULE = "moonlight.mcp_server"
-INNER_BUILDER = "http_app"
-INNER_READY = "app"
+INNER_APP = "moonlight.mcp_server:app"
+INNER_HOST_SETTING = "MCP_HTTP_HOST"
 INNER_HOST = "0.0.0.0"
 NOT_BUILT = "The MCP tools are not in this build."  # UNSIGNED: new visitor-readable words
 
-TOOLS = ("search", "disease", "medicine", "protein", "corrections")  # ticket AG3's five, in its order
+# Ticket AG3's five, in its order (its TOOL_NAMES, from mcp_words.json; D1).
+TOOLS = ("moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
+         "moonlight_list_corrections")
 
 # ---- the page's words (UNSIGNED: new words, Kashish signs them before AG7 opens the address) ----
 PAGE_TITLE = "Moonlight's MCP server"
@@ -85,11 +86,11 @@ PAGE_WHAT = ("This address lets an AI assistant read Moonlight through MCP, the 
 PAGE_ADDRESS = "Address for an assistant:"
 PAGE_TOOLS_HEADING = "The five tools"
 PAGE_TOOLS = {
-    "search": "finds pages of diseases, medicines and proteins that match the words typed.",
-    "disease": "one disease page, as data.",
-    "medicine": "one medicine page, as data.",
-    "protein": "one protein page, as data.",
-    "corrections": "every change made to the data by hand.",
+    "moonlight_search": "finds pages of diseases, medicines and proteins that match the words typed.",
+    "moonlight_get_disease": "one disease page, as data.",
+    "moonlight_get_medicine": "one medicine page, as data.",
+    "moonlight_get_protein": "one protein page, as data.",
+    "moonlight_list_corrections": "every change made to the data by hand.",
 }
 PAGE_MORE = "How to point an assistant here, with example prompts:"
 # ---- end of the page's words ----
@@ -229,16 +230,16 @@ async def _not_built(scope, receive, send) -> None:
         await _send_json(send, 503, {"error": NOT_BUILT})
 
 
-def _load_inner(module_name: str = INNER_MODULE):
+def _load_inner(name: str = INNER_APP):
+    module_name, _, attribute = name.partition(":")
+    os.environ[INNER_HOST_SETTING] = INNER_HOST  # before AG3 builds its app on import
     try:
         module = importlib.import_module(module_name)
     except ModuleNotFoundError as missing:
         if missing.name != module_name:
             raise  # the MCP module is there but something it needs is not: fail loudly
         return _not_built
-    if hasattr(module, INNER_BUILDER):
-        return getattr(module, INNER_BUILDER)(host=INNER_HOST)
-    return getattr(module, INNER_READY)  # neither there: fail loudly at start
+    return getattr(module, attribute)  # not there: fail loudly at start
 
 
 class McpService:

@@ -153,19 +153,26 @@ def test_it_refuses_other_host_names():
 def test_the_mcp_app_is_built_for_every_host():
     # AG3's http_app guards against DNS rebinding with localhost names unless told otherwise; the
     # host check above replaces that guard, so the app is built with a host that turns it off.
-    assert mcp_service.INNER_MODULE == "moonlight.mcp_server"
-    assert (mcp_service.INNER_BUILDER, mcp_service.INNER_READY) == ("http_app", "app")
-    assert mcp_service.INNER_HOST == "0.0.0.0"
+    # Review item 4: AG3's module is moonlight/mcp_server.py and it exposes `app` (AG3 at 6cb51f0a).
+    assert mcp_service.INNER_APP == "moonlight.mcp_server:app"
+    # AG3 builds `app` for the host in MCP_HTTP_HOST; 0.0.0.0 turns the SDK's localhost-only guard off.
+    assert (mcp_service.INNER_HOST_SETTING, mcp_service.INNER_HOST) == ("MCP_HTTP_HOST", "0.0.0.0")
+    assert re.search(r'- name: MCP_HTTP_HOST\n\s+value: "0.0.0.0"', _yaml())
 
 
-def test_the_mcp_app_is_taken_from_http_app_and_else_from_app(monkeypatch):
+def test_the_mcp_app_is_mcp_servers_app(monkeypatch):
     import types
-    built = []
-    module = types.SimpleNamespace(http_app=lambda host: built.append(host) or "built", app="ready")
-    monkeypatch.setattr(mcp_service.importlib, "import_module", lambda name: module)
-    assert mcp_service._load_inner() == "built" and built == ["0.0.0.0"]
-    monkeypatch.setattr(mcp_service.importlib, "import_module", lambda name: types.SimpleNamespace(app="ready"))
+    seen = []
+    module = types.SimpleNamespace(app="ready")
+    monkeypatch.delenv("MCP_HTTP_HOST", raising=False)
+
+    def load(name):
+        seen.append((name, mcp_service.os.environ.get("MCP_HTTP_HOST")))
+        return module
+
+    monkeypatch.setattr(mcp_service.importlib, "import_module", load)
     assert mcp_service._load_inner() == "ready"
+    assert seen == [("moonlight.mcp_server", "0.0.0.0")]  # the host is set before AG3 builds its app
 
 
 def test_new_visitor_readable_json_words_are_marked_unsigned():
@@ -202,9 +209,11 @@ def _page() -> str:
 def test_home_page_says_what_this_is_names_the_five_tools_and_links_the_agents_page():
     page = _page()
     assert html.escape(mcp_service.PAGE_TITLE) in page
-    for tool in ("search", "disease", "medicine", "protein", "corrections"):
+    five = ("moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
+            "moonlight_list_corrections")  # AG3's names (D1)
+    for tool in five:
         assert f"<code>{tool}</code>" in page, tool
-    assert mcp_service.TOOLS == ("search", "disease", "medicine", "protein", "corrections")
+    assert mcp_service.TOOLS == five
     assert '<a href="https://moonlightclues.com/add">' in page  # AG7b's address
     assert "/agents" not in page
     assert "https://mcp.moonlightclues.com/mcp" in page
@@ -233,7 +242,7 @@ def test_home_page_tools_match_the_mcp_server_when_it_is_built():
     except ModuleNotFoundError as missing:
         assert missing.name in ("moonlight.mcp_server", "mcp"), missing
         return  # AG3 is not in this build yet
-    assert tuple(mcp_server.DESCRIPTIONS) == mcp_service.TOOLS
+    assert tuple(mcp_server.TOOL_NAMES) == mcp_service.TOOLS
 
 
 def test_home_page_and_version_are_not_counted(monkeypatch):
@@ -367,6 +376,8 @@ def test_the_real_mcp_app_answers_on_both_names_and_lists_the_five_tools():
         return  # AG3 is not in this build yet: the test above covers it
     code = textwrap.dedent("""
         import json
+        import os
+        os.environ.pop("MCP_HTTP_HOST", None)  # the front door sets it itself
         from fastapi.testclient import TestClient
         import moonlight.mcp_service as m
         ask = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
