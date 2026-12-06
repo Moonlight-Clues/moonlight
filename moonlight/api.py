@@ -7,6 +7,9 @@
     GET /corrections                        every change made by hand to the
                                             database's list (ticket 2.66),
                                             built from the lists at start-up
+    GET /agents                             the address, four example prompts
+                                            and the safety line (ticket AG7).
+                                            Off unless AGENTS_PAGE_ENABLED is set.
     GET /api/search?q=                      matching diseases, best first, and "did you mean"
     GET /api/clues?disease_id=              the three tabs: approved, being studied
                                             and new clues. No explanations. Also
@@ -192,6 +195,7 @@ from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
 from moonlight import guide_page  # ticket HP-6
+from moonlight import agents_page  # ticket AG7
 from moonlight import moon  # ticket HP-8
 from moonlight import data_json  # ticket DATA1
 from moonlight.fetch import COPY, page as one_page  # ticket P3
@@ -1938,6 +1942,18 @@ def guide():
         raise HTTPException(status_code=404, detail="Not Found")
     return _disease_answer(guide_page.render(medicines_on=_medicine_pages_on(), proteins_on=protein_shape.enabled(),
                                              **_index_extras()))
+
+
+# Ticket AG7. Discovery for the agent connection, prepared and switched off.
+# OFF unless AGENTS_PAGE_ENABLED is 1, true, on or yes. Off: /agents answers the plain 404
+# of an address the site never had, and every other page is what it was. On: agents_page.py
+# draws the page from server.json's address. The words are UNSIGNED. Publishing server.json
+# is done by Shreshth or Kashish after Kashish signs, never by a bot. This route does not publish.
+@app.get(agents_page.PATH, response_class=HTMLResponse)
+def agents():
+    if not agents_page.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _disease_answer(agents_page.render(**_index_extras()), noindex=agents_page.is_placeholder())
 
 
 @app.get("/api/medicine-clues")

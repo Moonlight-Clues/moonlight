@@ -20,6 +20,8 @@
 # Ticket CL2. The fingerprint (moonlight/version.py) reads these two as well.
 !Dockerfile
 !.dockerignore
+# Ticket AG7. The registry file the agents page reads. Not a hand list.
+!server.json
 
 # This leaves out tests/, fixtures/, docs/, .git, tickets/, any .env file
 # and scripts/ (except those three build steps). Caches are left out even
