@@ -734,12 +734,22 @@ LINK_DROP_KEYS = {"id", "disease_id", "nct_id", "reason", "source", "date"}
 _NCT = re.compile(r"^NCT\d{8}$")
 
 
+def _hand_list_moves():
+    """moonlight/hand_list_moves.py, read by its path: refresh-trials runs this file as a script,
+    where the moonlight package is not importable. It uses the standard library only."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("hand_list_moves", ROOT / "moonlight" / "hand_list_moves.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def drops_for_this_release(drops: Sequence[dict]) -> List[dict]:
     """Ticket OT2 (MAIN 9, hand lists follow their disease). The drops as they apply now: every
     entry, and for one on a disease id the release retired, a copy on its successor
     (moonlight/moved_addresses.json) unless the successor has its own entry for that trial. One on
     an id that is now a measurement, or has no successor, gains none. The file is never edited."""
-    from moonlight import hand_list_moves
+    hand_list_moves = _hand_list_moves()
     found = [dict(entry) for entry in drops]
     pairs = {(entry["disease_id"], entry["nct_id"]) for entry in drops}
     for entry in drops:

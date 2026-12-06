@@ -143,3 +143,18 @@ def test_the_report_lists_every_entry_on_a_moved_id_and_whether_it_applies():
     hidden = [r for r in rows if r["list"] == "trials_hidden.json"]
     assert len(hidden) == 3 and not any(r["applied"] for r in hidden)  # all three on EFO_0803536
     assert len(rows) == 1 + 1 + 3 + 6
+
+
+def test_the_trials_build_finds_the_moves_when_run_as_a_script(tmp_path):
+    """refresh-trials runs `python3 scripts/build_trials.py`, where the moonlight package is not on
+    the path. The drops must still follow their disease there."""
+    import subprocess
+    import sys
+    code = ("import importlib.util, sys\n"
+            f"spec = importlib.util.spec_from_file_location('bt', {str(ROOT / 'scripts' / 'build_trials.py')!r})\n"
+            "bt = importlib.util.module_from_spec(spec); spec.loader.exec_module(bt)\n"
+            "drops = bt.drops_for_this_release(bt.read_link_drops())\n"
+            "print(len(drops) - len(bt.read_link_drops()))\n")
+    done = subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-400:]
+    assert done.stdout.strip() == "6"
