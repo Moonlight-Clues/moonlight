@@ -171,6 +171,7 @@ Not touched. The 119 redundant entries, and C-195, C-296 and L-479, are listed i
 | `tests/test_everyday_words_hp7.py` | Its MS-row checks follow that re-pointing. |
 | `tests/test_build_trials_t2.py` | Two lines pinned the release name 26.09. |
 | `tests/test_disease_index_ix1_real.py` | Reads a 26.09 page list with today's measurements; it undoes the one 26.12 measurement move. |
+| `tests/test_medicine_facts_mp2b.py` | One test said dexamethasone phosphoric acid keeps its own entry "until FOLD1". FOLD1 and salt row C-312 (Kashish, 4 Dec) have landed, so the rebuilt file folds it into dexamethasone; the test now checks that. |
 | 9 test files + `tests/hp1/dump_pages.py` | Read the 26.09 medicine facts fixture instead of `moonlight/medicine_facts.json` (they build from the 26.09 cut). |
 
 ## 8. Still blocking the move going live (not done here)
