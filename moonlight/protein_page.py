@@ -16,8 +16,10 @@ Where everything comes from, and nothing else:
     Swiss-Prot accession, as Open Targets 26.09 gives it; scripts/pick_protein_shapes.py).
 So a protein page can never show a link the disease and medicine pages do not show.
 
-What the page never prints (Kashish, PP-1 answers 1 and 2): a rank, points, a score or a count
-of diseases or medicines. The one count is the signed "Show all {n}" of the New clue rows.
+What the page never shows on the screen (Kashish, PP-1 answers 1 and 2): a rank, points, a score
+or a count of diseases or medicines. The one count on the screen is the signed "Show all {n}"
+of the New clue rows. Ticket PRT3c adds one print-only line, "Showing {k} of {n}.", on the
+linked-disease list (hidden on the screen, UNSIGNED).
 Long lists of diseases and medicines fold behind the live "Show more", with no number.
 
 What the server never writes here: a New clue. The New clues box is empty in the HTML and
@@ -44,7 +46,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from moonlight import disease_index, disease_page, medicine_page, protein_shape
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, STAR, TAP_CLOSE,
-                                    TAP_OPEN, W206, W207, capital, esc)
+                                    TAP_OPEN, W206, W207, capital, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH, SHOW_ALL
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -81,6 +83,10 @@ P2 = "No medicine with a page on Moonlight acts on {symbol}."  # UNSIGNED (W119,
 # UNSIGNED. Replaces W96 ("Strongest link first. Showing {k} of {n}."): no number (PP-1 answer 1).
 P3 = "Diseases whose own page lists {symbol} among its most linked proteins. Strongest link first. Source: Open Targets."
 P4 = "Wide groups of diseases linked to it"  # UNSIGNED (O2: their own box)
+# UNSIGNED. Ticket PRT3c. The same words as W96's count ("Showing {k} of {n}."). Hidden on the screen
+# (PP-1). On paper the linked-disease list keeps this line, because paper prints only the rows the
+# screen shows by default.
+P9 = "Showing {k} of {n}."
 P5 = ("Diseases whose own page lists a medicine that acts on {symbol} as a new clue, through {symbol}. "
       "Connections worth reading about, never treatments.")  # UNSIGNED (W77's pattern)
 P6 = "with {medicines}"  # UNSIGNED (W160's pattern)
@@ -136,7 +142,17 @@ PROTEIN_CSS = """
 #clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
 #clue-box .clue-body{padding:4px 0 0}
 #clue-box .crow .tmeta b{font-weight:650}
-@media print{#clue-box,.page-actions{display:none!important}}
+@media print{.page-actions{display:none!important}}
+/* Ticket PRT3c. On paper the linked-disease lists print the rows the screen shows by default:
+   the first rows of "Diseases whose own page lists it", not the "Show more" rest, and not the rows
+   inside "Wide groups of diseases" (that box stays closed until a tap). "Showing k of n." stays,
+   for that list only (it is hidden on the screen). The New clues section prints: its heading, its
+   words and the rows the screen shows by default, not the "Show all" rest. The box used to be
+   hidden here, and its rows were drawn only when it was opened. Print only. */
+@media print{.showing-print[hidden]{display:block!important}
+#diseases-rest,#wide-rows,#clues-rest{display:none!important}
+[data-part="tap"]{display:none!important}
+#clue-box>summary{break-after:avoid;page-break-after:avoid}}
 """
 
 
@@ -384,6 +400,13 @@ def _medicine_row(entry: dict, linked: bool) -> str:
     return out + "</li>"
 
 
+def _print_showing(k: int, n: int) -> str:
+    """Ticket PRT3c. "Showing k of n." for the linked-disease list. Hidden on the screen."""
+    if n <= 0 or k <= 0:
+        return ""
+    return f'<p class="showing-print" hidden>{esc(P9.format(k=num(k), n=num(n)))}</p>'
+
+
 def _show_more(box_id: str, inside: str) -> str:
     """The rows past the cap, in the HTML, behind a handle with no number that opens with scripts off."""
     return f'<details class="show-rest" id="{box_id}"><summary>{SHOW_MORE}</summary>{inside}</details>'
@@ -413,6 +436,7 @@ def diseases_section(row: dict, main: List[dict], wide: List[dict]) -> str:
     if main:
         first, rest = main[:DISEASES_SHOWN], main[DISEASES_SHOWN:]
         out += f'<ul class="trows" id="disease-rows">{"".join(_disease_row(e) for e in first)}</ul>'
+        out += _print_showing(len(first), len(main))
         if rest:
             out += _show_more("diseases-rest", f'<ul class="trows">{"".join(_disease_row(e) for e in rest)}</ul>')
     if wide:
@@ -483,8 +507,10 @@ def title_of(row: dict) -> str:
 # ------------------------------------------------------------------ the script
 
 def page_script(row: dict) -> str:
-    """With scripts on: Print works, the folded boxes say Tap to close, and opening the New clues
-    box draws its link rows from /api/protein-clues. No clue is in this script or in the HTML."""
+    """With scripts on: Print works, the folded boxes say Tap to close, and the New clues
+    link rows are drawn from /api/protein-clues when the page opens (ticket PRT3c: a print
+    can show them without a tap; the box stays closed on the screen until one). No clue is
+    in this script or in the HTML."""
     parts = disease_page.live_parts()
     words = {"id": row["id"], "p5": P5.format(symbol=row["symbol"]), "p7": P7.format(symbol=row["symbol"]),
              "doctor": DOCTOR_LINE, "with": P6, "read": W161, "showAll": SHOW_ALL, "cap": CLUES_SHOWN,
@@ -527,9 +553,11 @@ function drawClues(data){
 }
 var asked=false,box=byId("clue-box");
 function clues(){
-  if(asked||!box.open)return;asked=true;
+  // Ticket PRT3c. Drawn when the page opens, not only when the box is tapped, so paper can show
+  // the heading, the words and the default rows. The box stays closed on the screen until a tap.
+  if(asked)return;asked=true;
   fetch("/api/protein-clues?id="+encodeURIComponent(W.id)).then(function(r){if(!r.ok)throw new Error();return r.json()})
-   .then(drawClues).catch(function(){asked=false;var panel=byId("clue-panel");panel.textContent="";
+   .then(drawClues).catch(function(){asked=false;if(!box.open)return;var panel=byId("clue-panel");panel.textContent="";
      var boxEl=make("div","state-box empty-box");boxEl.setAttribute("role","alert");
      boxEl.appendChild(make("h3","",W.problem));boxEl.appendChild(make("p","",W.problemText));panel.appendChild(boxEl)});
 }
