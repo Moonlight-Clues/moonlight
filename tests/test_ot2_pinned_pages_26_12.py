@@ -1,0 +1,72 @@
+"""Ticket OT2. The pinned disease pages, drawn from Open Targets 26.12.
+
+tests/med3/disease_pages_before.json pins the 72 addresses of the 18 proof
+diseases drawn from the 26.09 proof cut; every test of the code's behaviour
+keeps using that cut, unchanged. tests/ot2/disease_pages_26_12.json pins the
+same 72 addresses drawn the same way from the 26.12 proof cut
+(tests/fixtures/pages_p4/proof_cut_26_12.sqlite.xz, made by
+scripts/build_pages.py cut from the 26.12 copy). docs/OT2_26_12_move.md gives
+the difference between the two, page by page, by reason.
+
+Re-record (after a change that is meant to move these pages):
+
+    OT2_RECORD=1 python -m pytest tests/test_ot2_pinned_pages_26_12.py -q -p no:cacheprovider
+
+No network.
+"""
+
+import json
+import os
+import pathlib
+import sys
+
+import pytest
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
+import helper  # noqa: E402  (tests/med3/helper.py)
+
+from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
+
+pytestmark = helper.MARKS
+PINS = pathlib.Path(__file__).resolve().parent / "ot2" / "disease_pages_26_12.json"
+TODAY = __import__("datetime").date(2026, 12, 3)  # the same day the 26.09 pins are drawn on
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    return helper.build_pages(tmp_path_factory.mktemp("ot2"), cut_xz=helper.CUT_26_12)
+
+
+def draw(built, monkeypatch):
+    cut, pages = built
+    monkeypatch.setenv(ot_copy.FILE_ENV, str(cut))
+    ot_copy.forget()
+    monkeypatch.setattr(fetch, "_send", helper.P4.refuse_http)
+    monkeypatch.setattr(api, "_pages", disease_page.Pages.open(pages))
+    monkeypatch.setattr(api, "_trials", trials.Trials.open())
+    monkeypatch.setattr(api, "_today", lambda: TODAY)
+    monkeypatch.setattr(version, "FINGERPRINT", helper.FIXED_FINGERPRINT)
+    site = TestClient(api.app, follow_redirects=False)
+    found = {}
+    try:
+        for _disease_id, slug in helper.proof_slugs():
+            for view in helper.VIEWS:
+                answer = site.get(f"/disease/{slug}{view}")
+                assert answer.status_code == 200, slug
+                found[f"/disease/{slug}{view}"] = helper.sha(answer.text)
+    finally:
+        ot_copy.forget()
+        api.forget_answers()
+    return found
+
+
+def test_every_pinned_page_on_26_12_is_drawn_as_pinned(built, monkeypatch, no_hidden_trials):
+    found = draw(built, monkeypatch)
+    if os.environ.get("OT2_RECORD") == "1":
+        PINS.parent.mkdir(parents=True, exist_ok=True)
+        PINS.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    pins = json.loads(PINS.read_text(encoding="utf-8"))
+    assert len(pins) == 18 * len(helper.VIEWS)
+    assert sorted(pins) == sorted(json.loads(helper.BEFORE.read_text(encoding="utf-8")))  # the same 72 addresses
+    assert found == pins
