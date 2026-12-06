@@ -400,7 +400,7 @@ def test_build_check_reads_the_real_file_shape(tmp_path):
     rows = json.loads((ROOT / "moonlight" / "everyday_words.json").read_text(encoding="utf-8"))
     args = ["--words", str(ROOT / "moonlight" / "everyday_words.json")] + _built(tmp_path)
     assert _script().main(args) == 1  # empty build: every row missing, and it still reads all of them
-    assert len(rows) == 4749
+    assert len(rows) == 4748  # OT2 (MAIN 9): the Tocophersolan row is out; 26.12 has no CHEMBL2108106
 
 
 # --------------- HER2 end to end: Names.build + /search, protein pages on and off (MAIN 8, 5 Dec)
