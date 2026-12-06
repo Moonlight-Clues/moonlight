@@ -102,24 +102,28 @@ Both built with the Dockerfile's steps: before = `main` with the published 26.09
 | Medicine pages | 26.09 | 26.12 |
 |---|---:|---:|
 | Medicines (rows) | 9,170 | 8,751 |
-| Full pages (listed) | 4,021 (3,388) | 3,057 (2,768) |
+| Full pages (listed) | 4,021 (3,388) | 3,166 (2,822) |
 | Short pages (withdrawn) | 195 | 195 |
-| Approved with no pinned address (so no page) | 0 | **138** |
+| Approved with no pinned address (so no page) | 0 | 0 (109 pinned in this PR; 29 more approved medicines have nothing to show, EMP1) |
+| Lost pages kept at their address (MAIN 9) | – | 1,040: 955 short pages, 85 redirect to the medicine they are now a form of |
 
-Of the 659 listed medicine pages that go: 373 medicines are approved nowhere in 26.12, 212 are on no 26.12 disease page (23 of them not in 26.12 at all), 60 keep a page but have no main Approved card (unlisted), 13 other, 1 withdrawn. OT1 gave no medicine figure, so the 5% rule has nothing to compare with; it is a big change and worth reading. **The 138 new medicines need addresses pinned** (`build_medicines.py addresses`, MED3) before they get pages; not done here.
+Of the 659 listed medicine pages that go: 373 medicines are approved nowhere in 26.12, 212 are on no 26.12 disease page (23 of them not in 26.12 at all), 60 keep a page but have no main Approved card (unlisted), 13 other, 1 withdrawn. OT1 gave no medicine figure, so the 5% rule has nothing to compare with; it is a big change and worth reading. The new medicines' addresses are pinned in this PR (109; the earlier 138 was counted before NAME1 and NP1 merged).
+
+**Two counts, one change (for NB).** NB's 4,021 → 3,057 counted full medicine pages, listed and unlisted, on the first 26.12 build; this report's 3,388 → 2,768 counted listed full pages only. The 289 between them are unlisted full pages. On the final build (after NAME1, NP1 and the 109 new addresses) the same two counts are 3,166 and 2,822.
 
 | Protein pages | 26.09 | 26.12 |
 |---|---:|---:|
 | Proteins | 13,288 | 12,578 |
-| Listed | 1,025 | 996 |
+| Listed | 1,025 | 998 |
+| Lost pages kept at their address (MAIN 9) | – | 710 short pages |
 
-**Every changed sitemap** (every address in `docs/ot2/sitemap_changes.csv`):
+**Every changed sitemap** (every address in `docs/ot2/sitemap_changes.csv`; the totals are the final build's, the left and joined lists are the first 26.12 build's, made before the 109 new medicine addresses):
 
 | Sitemap | 26.09 | 26.12 | Left | Joined |
 |---|---:|---:|---:|---:|
 | `sitemap-1.xml` (`/disease/` pages, `/diseases` and its letters) | 3,301 | 3,147 | 571 (570 diseases and `/diseases/q`) | 417 |
-| `sitemap-medicines.xml` (drawn by the server) | 3,416 | 2,796 | 659 | 39 |
-| `sitemap-proteins.xml` (drawn by the server) | 1,049 | 1,020 | 44 | 15 |
+| `sitemap-medicines.xml` (drawn by the server) | 3,416 | 2,850 | 659 | 39 |
+| `sitemap-proteins.xml` (drawn by the server) | 1,049 | 1,022 | 44 | 15 |
 | `sitemap.xml` (the index) | same | same | – | – |
 
 `/diseases/q` goes because quadriplegia, the only listed Q page, loses its trial cards (as OT1 found).
@@ -199,8 +203,12 @@ None of the three hidden trials on EFO_0803536 links to multiple sclerosis (MOND
 
 ## 8. Still blocking the move going live (not done here)
 
-1. **Publish the copy:** run `ot-copy` by hand with release 26.12 and `dry_run` false; then set `moonlight/ot_pin.json` to the manifest it uploads (the sha256 of my local build, `1a1ae96a...`, will differ: the file holds its build time).
-2. **Publish the trials file:** run `refresh-trials` by hand with `expected_studies` set (section 4), then update `moonlight/trials_pin.json`.
-3. **Everyday words:** the row "Tocophersolan" → CHEMBL2108106 points at a medicine 26.12 does not hold at all, so the HP-7 image check fails. Removing or holding that row is a words decision.
-4. **138 medicine addresses** to pin (section 5), or those medicines have no page.
-5. `names.json` and `disease_search.sqlite` are still 26.09's (not checked against 26.12, as in OT1).
+1. **Publish the copy first:** `ot-copy` by hand, release 26.12, `dry_run` false. Then this branch sets `moonlight/ot_pin.json` to the manifest it uploads (the sha256 of the local build, `1a1ae96a...`, will differ: the file holds its build time).
+2. **Then the trials file:** `refresh-trials` by hand with `expected_studies` (168,814 on 6 Dec; the count moves daily). The new guard refuses while `ot_pin.json` still pins 26.09, so step 1's pin must be pushed first. Then `moonlight/trials_pin.json` is set to its manifest.
+3. Done in this PR since the first report: the Tocophersolan row is removed, the 109 new medicine addresses are pinned, `names.json` and `disease_search.sqlite` are rebuilt from 26.12, lost medicine and protein pages keep their addresses, and moved addresses answer 302.
+
+## 9. The search files on 26.12 (MAIN 9)
+
+- `disease_search.sqlite` (T6) is rebuilt from the 26.12 files (6 Dec). Its four diseases (MONDO_0018646, MONDO_0100339, MONDO_0007254, MONDO_0009061) are all kept in 26.12; none is retired. Matched 245 → 243, only on ClinicalTrials.gov 465 → 467; breast cancer's own search count 7,765 → 7,774 (ClinicalTrials.gov moved, not 26.12). One medicine id it names, CHEMBL6068547 (a cystic fibrosis trial match), is not in the 26.12 copy; it was in the 26.09 file too.
+- `names.json` (for /corrections) is rebuilt from 26.12. One name changes: EFO_0700065 (retired, C-296's id) is named through its successor, "familial amyloid neuropathy".
+- No file a search reads holds a retired id (test: `tests/test_ot2_search_no_retired_ids.py`), and every retired id answers a redirect. `/api/search` asks Open Targets 26.12 itself, whose index holds no retired id.
