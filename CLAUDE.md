@@ -42,7 +42,10 @@ Where things really live today (the six steps above are the idea; this is the co
   search keeps), everyday_words.py (ticket HP-7: words people type that open a
   chosen page first, from everyday_words.json; checked at image build by
   scripts/check_everyday_words.py), guide_page.py (/guide, drawn on the server; off unless
-  GUIDE_PAGE_ENABLED is set), corrections_page.py (/corrections), home_page.py (home as design A,
+  GUIDE_PAGE_ENABLED is set), agents_page.py (/agents, ticket AG7: the registry address,
+  four example prompts and the safety line, drawn on the server; off unless AGENTS_PAGE_ENABLED
+  is set; server.json at the repo root is the MCP registry file, remote, address a placeholder,
+  and a bot does not publish it), corrections_page.py (/corrections), home_page.py (home as design A,
   off unless HOME_V2_ENABLED is set), match.py (matches a
   trial's medicine name), medicine_names.py (ticket NAME1: a medicine's plain name without a
   water-form word, read by id from medicine_names.json, made by scripts/build_medicine_names.py), moon.py (tonight's moon for the home page's night sky,
