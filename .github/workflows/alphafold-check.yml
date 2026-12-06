@@ -1,0 +1,38 @@
+# Ticket 3D1 follow-up (MAIN 9). Is AlphaFold DB still where the 3D view looks for it?
+#
+# Once a day, and on demand from the Actions tab. Runs the strict check:
+# python scripts/check_alphafold.py --strict. It fails on everything the image
+# build fails on (AlphaFold DB moved past the pinned v6, a file address moved or
+# answers 404, the pinned 3Dmol.js file differs) and also when AlphaFold DB does
+# not answer after two retries (timeout, connection error, 403, 429, 5xx).
+# The image build itself only warns on those, so an outage never blocks a deploy.
+#
+# On a failure the script exits non-zero, so the run fails and GitHub tells the
+# workflow's owner privately. No issue, no comment, nothing public.
+
+name: alphafold-check
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alphafold-check
+  cancel-in-progress: false
+
+jobs:
+  alphafold-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt -c constraints.txt
+      - name: Check AlphaFold DB (strict)
+        run: python scripts/check_alphafold.py --strict

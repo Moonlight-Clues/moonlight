@@ -80,7 +80,9 @@ RUN python scripts/check_everyday_words.py --words moonlight/everyday_words.json
 # For a sample of proteins this asks AlphaFold DB's API: the latest version must
 # still be the pinned one, and both file addresses must answer. It also checks the
 # pinned 3Dmol.js file. If AlphaFold DB moves past v6, or any address moved, the
-# build fails loudly instead of shipping broken links.
+# build fails loudly instead of shipping broken links. If AlphaFold DB does not
+# answer (timeout, 403, 5xx after two retries) it only warns, so an outage never
+# blocks a deploy; .github/workflows/alphafold-check.yml runs the strict check daily.
 COPY scripts/check_alphafold.py scripts/check_alphafold.py
 RUN python scripts/check_alphafold.py
 
