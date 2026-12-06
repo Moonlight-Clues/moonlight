@@ -269,8 +269,8 @@ def test_no_rank_points_or_count_is_printed(site, built):
     screen = re.sub(r'(?is)<p class="showing-print"[^>]*>.*?</p>', " ", visible)
     for words in ("points", "rank", "Showing", "Show all", "score"):
         assert words not in text_of(element(screen, "found")), words
-    line = re.search(r'<p class="showing-print" hidden>([^<]+)</p>', element(page, "diseases"))
-    assert line and line.group(1) == "Showing 5 of 5."
+    # PRT3d (ticket MAIN 9): NR3C1's 5 linked diseases all print, so there is no "Showing 5 of 5." line at all.
+    assert 'class="showing-print"' not in element(page, "diseases")
     # with every name taken out, the lists hold no number at all (the print-only line is already out)
     for section_id in ("medicines", "diseases"):
         part = element(screen, section_id)
