@@ -140,6 +140,12 @@ def rows_in(page, list_id, rest_id, row_class):
     return total
 
 
+def section_rows(page, section_id, row_class):
+    """Rows in a whole <section id=...> (sections do not nest; a row may hold its own <details>)."""
+    m = re.search(rf'<section [^>]*id="{section_id}".*?</section>', page, re.S)
+    return len(re.findall(rf'<li class="{row_class}"', m.group(0))) if m else 0
+
+
 def disease_slugs(built):
     lite = sqlite3.connect(built["pages"])
     found = [s for (s,) in lite.execute("select slug from page where slug is not null order by slug")]
@@ -402,7 +408,7 @@ def test_every_protein_counts_match_its_page(site, built):
         _, data = get_json(site, f"/protein/{slug}.json")
         n = {key: c["n"] for key, c in data["counts"].items()}
         assert set(n) == set(data_json.PROTEIN_COUNTS), slug
-        assert n["medicines"] == rows_in(page, "medicine-rows", "medicines-rest", "mrow"), slug
+        assert n["medicines"] == section_rows(page, "medicines", "mrow"), slug
         assert n["diseases"] == rows_in(page, "disease-rows", "diseases-rest", "trow"), slug
         assert n["wide_groups"] == rows_in(page, "wide-rows", "no-such-id", "trow"), slug
         assert data["listed"] is ('<meta name="robots" content="index">' in page), slug
