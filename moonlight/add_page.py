@@ -74,7 +74,6 @@ STEPS_WORDS = {
     "Any other assistant": ("steps", "Look for the option to add a remote MCP server of the kind called streamable HTTP. Name it Moonlight."),  # UNSIGNED
 }
 TOOLS_HEADING = "The five tools"  # UNSIGNED
-DATA_SOURCE = "Data source: Open Targets."  # UNSIGNED
 PROMPTS_HEADING = "Six things to ask"  # UNSIGNED
 NOT_HEADING = "What Moonlight does not do"  # UNSIGNED
 NOT_LINES = (
@@ -88,8 +87,8 @@ COUNT_LINE = "The agent service counts each call by tool and country, and whethe
 COUNT_COPY = "On this page, a tap on a copy button is counted by the button's name, with no words."  # UNSIGNED
 PRIVACY_LINK = "Privacy"  # UNSIGNED
 SOURCES_HEADING = "Sources"  # UNSIGNED
-SOURCES_LEAD = "Moonlight reads its facts from these, and nothing else."  # UNSIGNED
-INDEPENDENCE = "Moonlight is made by The SMAKS Project. It is independent of every source above and of every AI company named on this page."  # UNSIGNED
+SOURCES_LEAD = "Moonlight's facts come from these sources."  # UNSIGNED
+INDEPENDENCE = "Moonlight is an independent project. It is not affiliated with or endorsed by the sources it uses."  # UNSIGNED
 CITE_HEADING = "How to cite"  # UNSIGNED
 CITE_LINES = (
     "To cite Moonlight, use the citation details kept with the open-source code.",  # UNSIGNED
@@ -250,8 +249,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
         f'<p class="add-note">{esc(REGISTRY_LABEL)}: <code class="add-name">{esc(REGISTRY_NAME)}</code></p>\n'
         f'<p class="add-note">{esc(LISTING)}</p></section>\n'
         f'<section class="add-block"><h2>{esc(SETUP_HEADING)}</h2>\n<p class="add-note">{esc(SETUP_NOTE)}</p>\n{steps}</section>\n'
-        f'<section class="add-block"><h2>{esc(TOOLS_HEADING)}</h2>\n<ul class="add-tools">{tools}</ul>\n'
-        f'<p class="add-note">{esc(DATA_SOURCE)}</p></section>\n'
+        f'<section class="add-block"><h2>{esc(TOOLS_HEADING)}</h2>\n<ul class="add-tools">{tools}</ul></section>\n'
         f'<section class="add-block"><h2>{esc(PROMPTS_HEADING)}</h2>\n<ol class="add-prompts">{prompts}</ol></section>\n'
         f'<section class="add-block"><h2>{esc(NOT_HEADING)}</h2>\n<ul class="add-not">{nots}</ul></section>\n'
         f'<section class="add-block"><h2>{esc(COUNT_HEADING)}</h2>\n<p>{esc(COUNT_LINE)}</p>\n'

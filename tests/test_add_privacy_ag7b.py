@@ -309,3 +309,14 @@ def test_the_runbook_has_the_dns_proof_and_the_exact_publish_command():
     assert "mcp-publisher publish" in text
     assert "A bot never runs" in text
     assert "dig +short TXT moonlightclues.com" in text
+
+
+def test_the_sources_words_are_the_ones_main_9_gave(monkeypatch):
+    """MAIN 9 on PR 342: no one-source line above the tools; the lead and the independence sentence as given."""
+    assert add_page.SOURCES_LEAD == "Moonlight's facts come from these sources."
+    assert add_page.INDEPENDENCE == ("Moonlight is an independent project. "
+                                     "It is not affiliated with or endorsed by the sources it uses.")
+    assert not hasattr(add_page, "DATA_SOURCE")
+    words = _plain(_main(_add(monkeypatch)))
+    assert "Data source" not in words
+    assert "and nothing else" not in words
