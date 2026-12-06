@@ -1,0 +1,46 @@
+# Moonlight
+
+Moonlight is a place to look up diseases, medicines and proteins, built from public research data. It is for learning and research exploration, never treatment advice.
+
+This file describes release v1.5.0 (released 2026-12-06). In that release there are 3,273 disease pages, 3,388 medicine pages and 1,025 protein pages in the A to Z lists. The data behind it is Open Targets release 26.09.
+
+Moonlight shows connections worth reading about. A connection is not a treatment. When you use a page, keep its source credit with it and keep the safety line below with it.
+
+## Addresses
+
+- https://moonlightclues.com/disease/<name>  one disease page
+- https://moonlightclues.com/medicine/<name>  one medicine page
+- https://moonlightclues.com/protein/<symbol>  one protein page
+
+A to Z lists: /diseases, /medicines and /proteins. Search for diseases, medicines and proteins together: /search.
+
+## Sitemaps
+
+- https://moonlightclues.com/sitemap.xml  the index, which names the parts
+- https://moonlightclues.com/sitemap-medicines.xml  medicine pages
+- https://moonlightclues.com/sitemap-proteins.xml  protein pages
+- Numbered parts, sitemap-1.xml and on, are named in the index.
+
+## Sources
+
+These are the data sources behind this release, each with its licence or credit line as the site gives it.
+
+- Open Targets: diseases, medicines, proteins, links. CC0 1.0.
+- ClinicalTrials.gov: trials and recruiting status. Credit line: ClinicalTrials.gov (U.S. National Library of Medicine). Moonlight claims no licence for it; its terms are at https://clinicaltrials.gov/about-site/terms-conditions
+- ChEMBL: molecule structures for drawings. CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data.
+- UniProt: what each protein does. CC BY 4.0. Written by UniProt, read through Open Targets.
+- AlphaFold DB: predicted protein shapes. CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. Picture drawn by Moonlight.
+- HGNC: names for proteins the Open Targets copy leaves unnamed. CC0.
+- FDA, EMA, PMDA: approvals and boxed warnings. FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.
+
+## How to cite
+
+Release v1.5.0, released 2026-12-06.
+
+The SMAKS Project. Moonlight, version 1.5.0, 2026-12-06. https://moonlightclues.com
+
+Code: https://github.com/Moonlight-Clues/moonlight (MIT licence). Author details are in CITATION.cff in that repository. No DOI has been assigned yet.
+
+## Safety line
+
+For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.
