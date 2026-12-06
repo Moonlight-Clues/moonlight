@@ -35,14 +35,14 @@ def test_every_line_is_pinned_with_double_equals():
 
 def test_the_six_packages_are_in_the_constraints_with_the_same_version():
     req = _lines("requirements.txt")
-    assert len(req) == 6
+    assert len(req) == 7
     assert set(req) <= set(_lines("constraints.txt"))
 
 
 def test_constraints_hold_all_39_packages_once():
     lines = _lines("constraints.txt")
-    assert len(lines) == 39
-    assert len(_names("constraints.txt")) == 39
+    assert len(lines) == 40
+    assert len(_names("constraints.txt")) == 40
     assert "opentelemetry-api" in _names("constraints.txt")
 
 
