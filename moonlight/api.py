@@ -1938,6 +1938,17 @@ def protein_page_route(slug: str):
         choices = proteins.clash(slug) if protein_page.SLUG.fullmatch(slug) else []
         if choices:
             return _disease_answer(protein_page.clash_page(choices, **_index_extras()), noindex=True)
+        gone = proteins.gone(slug) if (protein_page.SLUG.fullmatch(slug)
+                                       or protein_page.TARGET_ID.fullmatch(slug)) else None
+        if gone:  # ticket OT2: a pinned address keeps answering after its protein lost its page
+            if gone["slug"] != slug:
+                return RedirectResponse("/protein/" + urllib.parse.quote(gone["slug"], safe="-"),
+                                        status_code=_moved_status())
+            extras = _index_extras()
+            return _disease_answer(protein_page.gone_page(gone["symbol"], gone["name"],
+                                                          proteins.record.get("release", ""),
+                                                          extras.get("fingerprint", ""), extras.get("paper_url", "")),
+                                   noindex=True)
         return _no_protein_page()
     body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
                                medicine_links=_medicine_pages_on(), **_index_extras())

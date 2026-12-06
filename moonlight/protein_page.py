@@ -78,6 +78,8 @@ W99 = ("Approved for at least one disease, according to the database. "
        '<span class="az-screen">A to Z. </span>Source: Open Targets.')  # UNSIGNED. PRT3d: "A to Z." does not print
 W102 = "New clues that go through {symbol}"  # UNSIGNED
 W135 = "{symbol} protein: linked diseases and medicines"  # UNSIGNED
+# UNSIGNED (ticket OT2, MAIN 9): a protein that had a page and has none in this release keeps its address.
+W_OT2_GONE = "The {release} data links this protein to no page on Moonlight."  # UNSIGNED
 W161 = medicine_page.W161  # "Read this clue on its page →", UNSIGNED (MP1)
 P1 = "Approved for:"  # UNSIGNED
 P2 = "No medicine with a page on Moonlight acts on {symbol}."  # UNSIGNED (W119, made exact)
@@ -175,6 +177,11 @@ class Proteins:
         self.path = path
         self._links: Optional[Dict[str, str]] = None
         self.record = dict(self._all("select key, value from build"))
+        try:  # ticket OT2: a file built before OT2 has no gone table, and nothing is gone
+            self._all("select slug from gone limit 1")
+            self._has_gone = True
+        except sqlite3.Error:
+            self._has_gone = False
 
     @classmethod
     def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Proteins"]:
@@ -211,6 +218,17 @@ class Proteins:
 
     def by_slug(self, slug: str) -> Optional[dict]:
         return self._row("slug", slug)
+
+    def gone(self, text: str) -> Optional[dict]:
+        """Ticket OT2. A pinned address (or its protein's Open Targets id, any capitals) whose protein has
+        no page in this release: {"slug", "protein_id", "symbol", "name"}. None for anything else."""
+        if not self._has_gone:
+            return None
+        rows = self._all("select slug, protein_id, symbol, name from gone where slug = ?", (text,))
+        if not rows and TARGET_ID.fullmatch(text):
+            rows = self._all("select slug, protein_id, symbol, name from gone where protein_id = ? "
+                             "order by slug limit 1", (text.upper(),))
+        return dict(rows[0]) if rows else None
 
     def links(self) -> Dict[str, str]:
         """Ticket PP-3. protein id -> slug, for every protein that has a page (listed, or unlisted
@@ -648,6 +666,16 @@ def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_pag
 def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """No protein page at this address (P8)."""
     return disease_page._small_page(f"{P8} | {BRAND}", esc(P8), "", fingerprint, paper_url, release)
+
+
+def gone_page(symbol: str, name: str, release: str, fingerprint: str = "", paper_url: str = "") -> str:
+    """Ticket OT2 (MAIN 9). A protein that had a page and has none in this release: its symbol, its
+    name and one line (W_OT2_GONE, UNSIGNED). A small page: noindex, and in no sitemap or index."""
+    line = W_OT2_GONE.format(release=release or "current")
+    heading = esc(symbol) if symbol else esc(line)
+    body = (f'<p class="muted under-name">{esc(name)}</p>' if symbol and name else "")
+    body += f'<p class="muted under-name" data-slot="no-page">{esc(line)}</p>' if symbol else ""
+    return disease_page._small_page(f"{symbol or line} | {BRAND}", heading, body, fingerprint, paper_url, release)
 
 
 def clash_page(choices: Sequence[Tuple[str, str, str]], fingerprint: str = "", paper_url: str = "",
