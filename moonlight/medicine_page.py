@@ -232,6 +232,8 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
   .med-title h1{overflow-wrap:anywhere}
 }
 @media print{details.show-rest>summary,.page-actions{display:none!important}}
+/* Ticket PRT2: on paper the wordmark and the safety line are black (#000). Print only; screen, day and night, are as they were. */
+@media print{.site-header a.wordmark,.safety-inner,.safety-inner *{color:#000!important}}
 """ + drawings.CSS
 
 
