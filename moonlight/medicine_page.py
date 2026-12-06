@@ -105,6 +105,8 @@ W162 = "Withdrawn: {where}, {year}, according to the database."  # UNSIGNED
 W162_NO_YEAR = "Withdrawn: {where}, according to the database."
 W163 = "Sources:"  # UNSIGNED
 W131 = "Moonlight has no page for this medicine."  # UNSIGNED
+# UNSIGNED (ticket OT2, MAIN 9): a medicine that had a page and has none in this release keeps its address.
+W_OT2_GONE = "The {release} data lists no approval for this medicine."  # UNSIGNED
 W132 = "Moonlight shows medicines that are approved for at least one disease."  # UNSIGNED
 W133 = "{name}: approvals, trials and proteins"  # UNSIGNED
 # UNSIGNED. MP1 writes "and {n} more disease"; {s} is "s" when n is 2 or more.
@@ -278,6 +280,11 @@ class Medicines:
         self._links: Optional[Dict[str, str]] = None
         self.path = path
         self.record = dict(self._all("select key, value from build"))
+        try:  # ticket OT2: a file built before OT2 has no gone table, and nothing is gone
+            self._all("select slug from gone limit 1")
+            self._has_gone = True
+        except sqlite3.Error:
+            self._has_gone = False
 
     @classmethod
     def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Medicines"]:
@@ -318,6 +325,17 @@ class Medicines:
             rows = self._all("select m.slug from alias a join medicine m on m.id = a.medicine_id "
                              "where a.slug = ? and m.page != ''", (text,))
         return rows[0]["slug"] if rows else None
+
+    def gone(self, text: str) -> Optional[dict]:
+        """Ticket OT2. A pinned address (or its medicine's ChEMBL id, any capitals) whose medicine has no
+        page in this release: {"slug", "medicine_id", "name", "to_slug"}. None for anything else."""
+        if not self._has_gone:
+            return None
+        rows = self._all("select slug, medicine_id, name, to_slug from gone where slug = ?", (text,))
+        if not rows and CHEMBL_ID.fullmatch(text):
+            rows = self._all("select slug, medicine_id, name, to_slug from gone where medicine_id = ? "
+                             "order by slug limit 1", (text.upper(),))
+        return dict(rows[0]) if rows else None
 
     def clash(self, bare: str) -> List[Tuple[str, str]]:
         """(slug, name) of each page whose slug is this bare slug plus its own id as a tail
@@ -998,6 +1016,15 @@ def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = ""
     """W131 and W132: a medicine approved for nothing, a brand name, or any name Moonlight does not have."""
     return disease_page._small_page(f"{W131} | {BRAND}", esc(W131), f'<p class="muted under-name">{esc(W132)}</p>',
                                     fingerprint, paper_url, release)
+
+
+def gone_page(name: str, release: str, fingerprint: str = "", paper_url: str = "") -> str:
+    """Ticket OT2 (MAIN 9). A medicine that had a page and has none in this release: its name and one
+    line (W_OT2_GONE, UNSIGNED). A small page: noindex, and in no sitemap or index."""
+    line = W_OT2_GONE.format(release=release or "current")
+    heading = esc(name) if name else esc(line)
+    body = f'<p class="muted under-name" data-slot="no-approval">{esc(line)}</p>' if name else ""
+    return disease_page._small_page(f"{name or line} | {BRAND}", heading, body, fingerprint, paper_url, release)
 
 
 def clash_page(choices: Sequence[Tuple[str, str]], fingerprint: str = "", paper_url: str = "",

@@ -1786,6 +1786,16 @@ def medicine(slug: str, tab: str = ""):
         choices = medicines.clash(slug) if medicine_page.SLUG.fullmatch(slug) else []
         if choices:
             return _disease_answer(medicine_page.clash_page(choices, **_index_extras()), noindex=True)
+        gone = medicines.gone(slug) if (medicine_page.SLUG.fullmatch(slug)
+                                        or medicine_page.CHEMBL_ID.fullmatch(slug)) else None
+        if gone:  # ticket OT2: a pinned address keeps answering after its medicine lost its page
+            if gone["to_slug"] or gone["slug"] != slug:
+                return RedirectResponse("/medicine/" + urllib.parse.quote(gone["to_slug"] or gone["slug"], safe="-")
+                                        + _kept_query(tab, ""), status_code=301)
+            extras = _index_extras()
+            return _disease_answer(medicine_page.gone_page(gone["name"], medicines.record.get("release", ""),
+                                                           extras.get("fingerprint", ""), extras.get("paper_url", "")),
+                                   noindex=True)
         return _no_medicine_page()
     body = medicine_page.render(row, medicines.record, tab=tab, with_structured_data=_structured_data_on(),
                                 protein_links=_protein_links(), **_index_extras())
