@@ -39,7 +39,8 @@ TODAY = "2026-12-05"
 SAFETY = ("For learning and research exploration, not medical advice. "
           "Never start, stop or change any medicine without a doctor.")
 KEYS = {"kind", "id", "name", "url", "listed", "release", "counts", "sources", "safety",
-        "build", "tabs"}  # ticket AG1 adds the build fingerprint and the tabs' rows
+        "build", "tabs",  # ticket AG1 adds the build fingerprint and the tabs' rows
+        "release_read_on", "tokens", "token_method"}  # ticket D3: the release's date, the token count
 OPTIONAL = {"research"}  # ticket AG1: only in an answer that holds a New clue row
 
 
@@ -418,6 +419,11 @@ def test_every_protein_counts_match_its_page(site, built):
 
 # ------------------------------------------------------------------ not found
 
+def not_found_part(data):
+    """A 404 answer without what ticket D3 added to every answer (the release, its date, the tokens)."""
+    return {k: v for k, v in data.items() if k not in ("release", "release_read_on", "tokens", "token_method")}
+
+
 @pytest.mark.parametrize("path", ["/disease/no-such-disease.json", "/disease/MONDO_0008383.json",
                                   "/disease/Rheumatoid-Arthritis.json", "/medicine/no-such-medicine.json",
                                   "/protein/no-such-protein.json", "/protein/ENSG00000113580.json",
@@ -426,7 +432,7 @@ def test_not_found_is_a_small_404_with_the_safety_line(site, path):
     answer = site.get(path)
     assert answer.status_code == 404, path
     if answer.headers["content-type"].startswith("application/json") and "safety" in answer.json():
-        assert answer.json() == {"error": "Not found", "safety": SAFETY}
+        assert not_found_part(answer.json()) == {"error": "Not found", "safety": SAFETY}
         assert answer.headers["x-robots-tag"] == "noindex"
 
 
@@ -434,7 +440,7 @@ def test_a_404_for_each_kind_says_not_found(site):
     for path in ("/disease/no-such-disease.json", "/medicine/no-such-medicine.json", "/protein/no-such-protein.json"):
         answer = site.get(path)
         assert answer.status_code == 404
-        assert answer.json() == {"error": "Not found", "safety": SAFETY}
+        assert not_found_part(answer.json()) == {"error": "Not found", "safety": SAFETY}
 
 
 def test_the_html_page_is_still_served_at_its_own_address(site):

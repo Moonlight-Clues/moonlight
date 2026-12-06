@@ -71,6 +71,27 @@ def card_names(fragment, slot="medicine-name"):
     return [text_of(m) for m in re.findall(rf'<h3 data-slot="{slot}"[^>]*>(.*?)</h3>', fragment, re.S)]
 
 
+def whole(site, path):
+    """The answer with every row of every tab, full detail: each tab read on its own (?section=) and
+    paged through with its cursor until next_cursor is null (ticket D3)."""
+    _, data = get_json(site, path)
+    for name, tab in (data.get("tabs") or {}).items():
+        if tab is None:
+            continue
+        rows, cursor = [], "0"
+        while cursor is not None:
+            _, part = get_json(site, f"{path}?section={name}&detail=full&cursor={cursor}")
+            assert list(part["tabs"]) == [name], path
+            got = part["tabs"][name]
+            assert got["cursor"] == cursor and got["rows_total"] == tab["rows_total"], (path, name)
+            assert part["tokens"] <= data_json.TOKEN_CAP, (path, name)
+            rows += got["rows"]
+            cursor = got["next_cursor"]
+        assert len(rows) == tab["rows_total"], (path, name)
+        data["tabs"][name] = dict(tab, rows=rows)
+    return data
+
+
 def rows_of(data, tab, box=None):
     rows = data["tabs"][tab]["rows"]
     return [r for r in rows if box is None or r["box"] == box]
@@ -103,16 +124,12 @@ TRIAL_PARTS = {"studied-cards": "main", "more-trials-box": "more_in_trials", "ne
 
 
 def same_rows(data, tab, drawn, parts, slug):
-    """The tab's rows equal the page's cards, part by part in the page's order: all of them, or the
-    first MAX_ROWS with the full count and the page's address for the rest."""
+    """The tab's rows (every page of them, read with the cursor) equal the page's cards, part by part
+    in the page's order."""
     page_rows = [(box, name) for marker, box in parts.items() for name in card_names(drawn.get(marker, ""))]
     held = data["tabs"][tab]
     assert held["rows_total"] == len(page_rows), (slug, tab)
-    assert [(r["box"], r["name"]) for r in held["rows"]] == page_rows[:data_json.MAX_ROWS], (slug, tab)
-    if len(page_rows) > data_json.MAX_ROWS:
-        assert held["rest"] and held["rest"].startswith(data["url"]), (slug, tab)
-    else:
-        assert held["rest"] is None, (slug, tab)
+    assert [(r["box"], r["name"]) for r in held["rows"]] == page_rows, (slug, tab)
 
 
 def test_the_18_proof_diseases_rows_equal_their_pages(site, built):  # noqa: F811
@@ -121,7 +138,7 @@ def test_the_18_proof_diseases_rows_equal_their_pages(site, built):  # noqa: F81
     with_clues = 0
     for slug in slugs:
         page = site.get(f"/disease/{slug}").text
-        _, data = get_json(site, f"/disease/{slug}.json")
+        data = whole(site, f"/disease/{slug}.json")
         # Approved: the main list in the page's own first order, then each folded box.
         drawn = parts_of(page, 'id="panel-approved"', APPROVED_PARTS, 'id="panel-trials"')
         same_rows(data, "approved", drawn, APPROVED_PARTS, slug)
@@ -150,7 +167,7 @@ def test_every_disease_row_has_its_fields_and_the_pages_words(site, built):  # n
     red_seen = grey_seen = 0
     for slug in disease_slugs(built):
         page = html.unescape(site.get(f"/disease/{slug}").text)
-        _, data = get_json(site, f"/disease/{slug}.json")
+        data = whole(site, f"/disease/{slug}.json")
         for tab in ("approved", "in_trials", "new_clues"):
             for row in data["tabs"][tab]["rows"]:
                 assert ROW_KEYS <= set(row), (slug, tab, row)
@@ -172,7 +189,7 @@ def test_every_disease_row_has_its_fields_and_the_pages_words(site, built):  # n
 def test_a_red_line_comes_with_its_hand_correction_id(site, built):  # noqa: F811
     seen = 0
     for slug in disease_slugs(built):
-        _, data = get_json(site, f"/disease/{slug}.json")
+        data = whole(site, f"/disease/{slug}.json")
         for row in data["tabs"]["approved"]["rows"]:
             for entry in row["hand_corrections"]:
                 assert set(entry) == {"id", "list", "status"}
@@ -204,7 +221,7 @@ def test_medicine_rows_equal_their_pages(site, built):  # noqa: F811
     busy = 0
     for slug in full:
         page = site.get(f"/medicine/{slug}").text
-        _, data = get_json(site, f"/medicine/{slug}.json")
+        data = whole(site, f"/medicine/{slug}.json")
         approved = page[page.index('id="panel-approved"'):page.index('id="panel-trials"')]
         cut = {m: approved.find(f'id="{m}"') for m in ("approved-cards", "wider-box", "no-regulator-box")}
         ends = sorted(v for v in cut.values() if v >= 0) + [len(approved)]
@@ -231,7 +248,7 @@ def test_medicine_rows_equal_their_pages(site, built):  # noqa: F811
 
 def test_a_medicine_answer_has_no_chemistry_block_until_chem1(site, built):  # noqa: F811
     for slug, _page in medicine_slugs(built):
-        _, data = get_json(site, f"/medicine/{slug}.json")
+        data = whole(site, f"/medicine/{slug}.json")
         assert "chemistry" not in data, slug
 
 
@@ -243,7 +260,7 @@ def test_protein_rows_equal_their_pages(site, built):  # noqa: F811
     busy = 0
     for slug in slugs:
         page = site.get(f"/protein/{slug}").text
-        _, data = get_json(site, f"/protein/{slug}.json")
+        data = whole(site, f"/protein/{slug}.json")
         medicines = re.findall(r'<li class="mrow" data-medicine="([^"]+)"', page)
         assert [r["id"] for r in rows_of(data, "medicines")] == medicines, slug
         section = page[page.index('id="diseases"'):]
@@ -269,7 +286,7 @@ def test_protein_rows_equal_their_pages(site, built):  # noqa: F811
 def test_a_protein_answer_names_its_uniprot_id_and_no_alphafold_link_until_3d1(site, built):  # noqa: F811
     ids = protein_page.shape_ids(pathlib.Path(protein_page.SHAPE_IDS_FILE))
     for slug in protein_slugs(built):
-        _, data = get_json(site, f"/protein/{slug}.json")
+        data = whole(site, f"/protein/{slug}.json")
         assert data["uniprot_id"] is None  # the test site pins no shapes (no_shape_ids.json)
         assert "alphafold_file" not in data
     assert ids  # the real file pins some
@@ -279,11 +296,11 @@ def test_a_protein_answer_names_its_uniprot_id_and_no_alphafold_link_until_3d1(s
 
 def every_answer(site, built):  # noqa: F811
     for slug in disease_slugs(built):
-        yield get_json(site, f"/disease/{slug}.json")[1]
+        yield whole(site, f"/disease/{slug}.json")
     for slug, _page in medicine_slugs(built):
-        yield get_json(site, f"/medicine/{slug}.json")[1]
+        yield whole(site, f"/medicine/{slug}.json")
     for slug in protein_slugs(built):
-        yield get_json(site, f"/protein/{slug}.json")[1]
+        yield whole(site, f"/protein/{slug}.json")
 
 
 def test_clues_are_a_to_z_with_no_rank_and_the_research_line_whenever_clues_are(site, built):  # noqa: F811
@@ -311,21 +328,36 @@ def test_the_research_line_is_the_tickets_words():
 
 # ------------------------------------------------------------------ size
 
+def made_up(n):
+    rows = [{"name": f"m{i:03d}", "id": f"CHEMBL{i}", "url": None, "sources": [], "hand_corrections": [],
+             "box": "main", "red": None, "grey": []} for i in range(n)]
+    return {"safety": SAFETY, "url": "https://moonlightclues.com/disease/x",
+            "tabs": {"approved": data_json._tab(rows[:3], "/disease/x"),
+                     "in_trials": data_json._tab(rows, "/disease/x", "trials"), "new_clues": None}}
+
+
 def test_a_tab_holds_at_most_200_rows_with_the_count_and_the_address_for_the_rest():
-    tab = data_json._tab([{"name": str(n)} for n in range(250)], "/disease/x", "trials")
+    tab = data_json.shaped(made_up(250))["tabs"]["in_trials"]
     assert len(tab["rows"]) == 200 and tab["rows_total"] == 250
+    assert tab["cursor"] == "0" and tab["next_cursor"] == "200"
     assert tab["rest"] == "https://moonlightclues.com/disease/x?tab=trials"
-    small = data_json._tab([{"name": "a"}], "/disease/x")
-    assert small == {"rows_total": 1, "rows": [{"name": "a"}], "rest": None}
+    small = data_json.shaped(made_up(250))["tabs"]["approved"]
+    assert small["rows_total"] == 3 and small["next_cursor"] is None and small["rest"] is None
 
 
 def test_every_answer_keeps_each_tab_to_200_rows(site, built):  # noqa: F811
-    for data in every_answer(site, built):
-        for name, tab in (data.get("tabs") or {}).items():
-            if tab is None:
-                continue
-            assert len(tab["rows"]) <= data_json.MAX_ROWS, (data["url"], name)
-            assert (tab["rest"] is not None) == (tab["rows_total"] > data_json.MAX_ROWS), (data["url"], name)
+    for path in ([f"/disease/{s}.json" for s in disease_slugs(built)]
+                 + [f"/medicine/{s}.json" for s, _ in medicine_slugs(built)]
+                 + [f"/protein/{s}.json" for s in protein_slugs(built)]):
+        for query in ("", "?detail=full"):
+            _, data = get_json(site, path + query)
+            for name, tab in (data.get("tabs") or {}).items():
+                if tab is None:
+                    continue
+                assert len(tab["rows"]) <= data_json.MAX_ROWS, (path, name)
+                more = tab["rows_total"] > len(tab["rows"])
+                assert (tab["next_cursor"] is not None) == more, (path, name)
+                assert (tab["rest"] is not None) == more, (path, name)
 
 
 # ------------------------------------------------------------------ never live

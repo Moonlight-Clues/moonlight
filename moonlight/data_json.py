@@ -41,6 +41,7 @@ Left for other tickets (fields absent until they merge, never made up here): a m
 """
 
 import json
+import math
 import os
 import pathlib
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -58,6 +59,21 @@ RESEARCH_LINE = ("New clues are research leads drawn from public data. They are 
                  "ranked.")
 # Ticket AG1. Every hand-list entry in the shipped files is in force. The files hold no other status yet.
 IN_FORCE = "in force"
+
+# Ticket D3 (Distribution Desk). A section argument gives one tab; detail=full gives the full rows; a
+# cursor pages through one tab's rows; every answer says its own token count and none is over TOKEN_CAP.
+TOKEN_CAP = 20000
+FULL = "full"
+# The fields of a row without detail=full (D4: name, standard identifier, source link, correction
+# status, Moonlight page address; and which part of the tab it sits in).
+BRIEF_KEYS = ("name", "id", "url", "sources", "hand_corrections", "box")
+# UNSIGNED: how the count is made. There is no tokenizer in Moonlight, so the count is a cautious
+# estimate from the answer's own bytes, made to count high rather than low.
+TOKEN_METHOD = "Estimated: the answer's UTF-8 bytes divided by 3, rounded up."
+# UNSIGNED: the words of a refused argument.
+BAD_SECTION = "Unknown section. Use one of: {names}."
+BAD_CURSOR = "A cursor needs a section, and is a whole number from 0."
+BAD_DETAIL = "detail takes one value: full."
 
 # ---------------------------------------------------------------- the words
 # UNSIGNED: Kashish signs these before DATA_JSON_ENABLED goes on. Where a line is already on a page,
@@ -124,8 +140,20 @@ def enabled() -> bool:
     return os.environ.get(SETTING, "").strip().lower() in ("1", "true", "on", "yes")
 
 
-def not_found() -> dict:
-    return {"error": NOT_FOUND, "safety": SAFETY_LINE}
+def not_found(release: str = "", read_on: str = "") -> dict:
+    return refused(NOT_FOUND, release, read_on)
+
+
+def refused(words: str, release: str = "", read_on: str = "") -> dict:
+    """A 404 or a refused argument: the safety line first, the words, the release and its date."""
+    return {"safety": SAFETY_LINE, "error": words, **_release(release, read_on)}
+
+
+def _release(release: str, read_on: str) -> dict:
+    """D3: the data release and its date: the day Moonlight read the release into its copy (the date the
+    page's "How we know" line shows; the build files keep no other date for a release)."""
+    return {"release": RELEASE.format(release=release) if release else None,
+            "release_read_on": (read_on or "")[:10] or None}
 
 
 def _counts(words: Dict[str, str], numbers: Dict[str, Optional[int]]) -> Dict[str, dict]:
@@ -133,11 +161,11 @@ def _counts(words: Dict[str, str], numbers: Dict[str, Optional[int]]) -> Dict[st
 
 
 def _answer(kind: str, item_id: str, name: str, path: str, listed: bool, release: str,
-            counts: Dict[str, dict], **more) -> dict:
-    return {"kind": kind, "id": item_id, "name": name, **more, "url": SITE + path, "listed": listed,
-            "release": RELEASE.format(release=release) if release else None,
+            counts: Dict[str, dict], read_on: str = "", **more) -> dict:
+    return {"safety": SAFETY_LINE, "kind": kind, "id": item_id, "name": name, **more, "url": SITE + path,
+            "listed": listed, **_release(release, read_on),
             "build": version.FINGERPRINT, "counts": counts,
-            "sources": [dict(s) for s in SOURCES[kind]], "safety": SAFETY_LINE}
+            "sources": [dict(s) for s in SOURCES[kind]]}
 
 
 # ---------------------------------------------------------------- rows (ticket AG1)
@@ -190,18 +218,85 @@ def hand_entries(medicine_id: Optional[str], disease_id: Optional[str]) -> List[
 
 
 def _tab(rows: List[dict], page: str, tab: Optional[str] = None) -> dict:
-    """At most MAX_ROWS rows, the full count, and where the rest are."""
-    rest = None
-    if len(rows) > MAX_ROWS:
-        rest = SITE + page + (f"?tab={tab}" if tab else "")
-    return {"rows_total": len(rows), "rows": rows[:MAX_ROWS], "rest": rest}
+    """Every row of a tab, and the page address that shows it. shaped() cuts it to what one answer holds."""
+    return {"rows": rows, "page": SITE + page + (f"?tab={tab}" if tab else "")}
 
 
-def _with_research_line(answer: dict) -> dict:
-    tabs = answer.get("tabs") or {}
-    if any((tab or {}).get("rows_total") for name, tab in tabs.items() if name == "new_clues"):
-        answer["research"] = RESEARCH_LINE
+# ---------------------------------------------------------------- one answer (D3)
+
+def body_of(answer: dict) -> str:
+    """The answer as sent: JSON whose first line of text is its safety line ({"safety":"...",), then the
+    rest on the second line."""
+    rest = json.dumps({k: v for k, v in answer.items() if k != "safety"}, ensure_ascii=False,
+                      separators=(",", ":"))
+    head = '{"safety":' + json.dumps(answer["safety"], ensure_ascii=False)
+    return head + "}" if rest == "{}" else head + ",\n" + rest[1:]
+
+
+def token_count(text: str) -> int:
+    """TOKEN_METHOD."""
+    return math.ceil(len(text.encode("utf-8")) / 3)
+
+
+def with_tokens(answer: dict) -> dict:
+    """The answer with "tokens" (its own count, itself included) and how the count is made."""
+    answer = dict(answer, tokens=0, token_method=TOKEN_METHOD)
+    for _ in range(5):
+        n = token_count(body_of(answer))
+        if n == answer["tokens"]:
+            break
+        answer["tokens"] = n
     return answer
+
+
+class Refused(ValueError):
+    """An argument the address does not take: answered 400 with refused(...)."""
+
+
+def shaped(answer: dict, section: str = "", detail: str = "", cursor: str = "") -> dict:
+    """One answer as sent (D3). section: one tab only; detail=full: every field of a row, else BRIEF_KEYS;
+    cursor (with a section): the row to start at. At most MAX_ROWS rows a tab, fewer when the answer
+    would pass TOKEN_CAP; each tab says rows_total, its cursor, next_cursor and the page address."""
+    tabs = answer.get("tabs")
+    if detail not in ("", FULL):
+        raise Refused(BAD_DETAIL)
+    if section and (not tabs or section not in tabs):
+        raise Refused(BAD_SECTION.format(names=", ".join(tabs or ()) or "none"))
+    if cursor and (not section or not cursor.isdigit()):
+        raise Refused(BAD_CURSOR)
+    start = int(cursor) if cursor else 0
+    if tabs is None:
+        return with_tokens(answer)
+    shown = {section: tabs[section]} if section else tabs
+    limit = MAX_ROWS
+    while True:
+        out = {k: v for k, v in answer.items() if k != "tabs"}
+        out["tabs"] = {name: _one_tab(tab, start, limit, detail == FULL) for name, tab in shown.items()}
+        clues = out["tabs"].get("new_clues")
+        if clues and clues["rows"]:
+            out["research"] = RESEARCH_LINE
+        out = with_tokens(out)
+        if out["tokens"] <= TOKEN_CAP or limit == 1:
+            break
+        limit = max(1, min(limit - 1, int(limit * TOKEN_CAP / out["tokens"] * 0.9)))
+    if out["tokens"] > TOKEN_CAP:
+        raise RuntimeError(f"one row passes {TOKEN_CAP} tokens: {answer.get('url')}")
+    return out
+
+
+def _one_tab(tab: Optional[dict], start: int, limit: int, full: bool) -> Optional[dict]:
+    if tab is None:
+        return None
+    rows = tab["rows"][start:start + limit]
+    if not full:
+        rows = [{k: r.get(k) for k in BRIEF_KEYS} for r in rows]
+    after = start + len(rows)
+    more = after < len(tab["rows"])
+    out = {"rows_total": len(tab["rows"]), "cursor": str(start), "rows": rows,
+           "next_cursor": str(after) if more else None, "rest": tab["page"] if more or start else None}
+    if "ending" in tab:
+        out["ending"] = tab["ending"]
+    return out
 
 
 def _directions(proteins: Iterable[dict]) -> List[dict]:
@@ -363,12 +458,14 @@ def disease_clue_rows(clues: dict, disease_id: str, links: Optional[Dict[str, st
             for r in sorted(out[part], key=lambda r: (str(r["name"]).casefold(), r["id"]))]
 
 
-def disease_answer(row: dict, clues: Optional[dict] = None, links: Optional[Dict[str, str]] = None) -> dict:
+def disease_answer(row: dict, clues: Optional[dict] = None, links: Optional[Dict[str, str]] = None,
+                   read_on: str = "") -> dict:
+    """Every row of every tab; shaped() makes the answer that is sent. read_on: pages.sqlite's copy_built."""
     answer = _answer("disease", row["id"], disease_page.capital(row["facts"]["disease"]["name"]),
                      f"/disease/{row['slug']}", row["level"] == disease_page.LISTED, row.get("release") or "",
-                     _counts(DISEASE_COUNTS, disease_numbers(row)))
+                     _counts(DISEASE_COUNTS, disease_numbers(row)), read_on)
     answer["tabs"] = disease_tabs(row, clues, links)
-    return _with_research_line(answer)
+    return answer
 
 
 # ---------------------------------------------------------------- medicine
@@ -390,13 +487,13 @@ def medicine_answer(row: dict, record: dict) -> dict:
         withdrawal = medicine_page.WITHDRAWAL_LINE if extra.get("database_withdrawal") else None
         warning = medicine_page.BOXED_WARNING_LINE if extra.get("boxed_warning_source") else None
     answer = _answer("medicine", row["id"], row["name"], f"/medicine/{row['slug']}", medicine_page.is_listed(row),
-                     record.get("release", ""), counts)
+                     record.get("release", ""), counts, record.get("copy_built", ""))
     answer["withdrawal"] = withdrawal
     answer["boxed_warning"] = warning
     # CHEM1 adds "chemistry" (SMILES, InChIKey, its ChEMBL credit) once it merges. Absent until then.
     if row.get("page") != medicine_page.SHORT:
         answer["tabs"] = medicine_tabs(row)
-    return _with_research_line(answer)
+    return answer
 
 
 def _disease_url(slug: str, tab: str = "") -> str:
@@ -449,12 +546,14 @@ def protein_answer(row: dict, record: dict, medicines: Optional[medicine_page.Me
     main, wide = protein_page.disease_rows(row, named)
     counts = _counts(PROTEIN_COUNTS, {"medicines": len(entries), "diseases": len(main), "wide_groups": len(wide)})
     answer = _answer("protein", row["id"], row["symbol"], f"/protein/{row['slug']}", protein_page.is_listed(row),
-                     record.get("release", ""), counts, full_name=row.get("name") or None)
+                     record.get("release", ""), counts,
+                     record.get("copy_built") or (pages.record.get("copy_built", "") if pages is not None else ""),
+                     full_name=row.get("name") or None)
     # The UniProt id of the AlphaFold file the page draws (protein_shape_ids.json), or None. 3D1 adds
     # "alphafold_file" (the v6 file link, checked by its build step) once it merges. Absent until then.
     answer["uniprot_id"] = protein_page.shape_ids().get(row["id"])
     answer["tabs"] = protein_tabs(row, entries, main, wide, medicines, pages, proteins, linked)
-    return _with_research_line(answer)
+    return answer
 
 
 def protein_tabs(row: dict, entries: List[dict], main: List[dict], wide: List[dict],
