@@ -152,6 +152,19 @@ def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
                             ".study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}  /* AF2: its own line, left, one line at every width */")
     before = before.replace(".study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}",
                             ".study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:0}")
+    # PRT1 (MAIN 8, 6 Dec): the print sheet's wordmark, exactly three pieces: one CSS rule, the container in the
+    # register, and two script lines (tests/test_wordmark_is_the_only_change_prt1.py proves they are the only change).
+    foot_rule = ".register-sheet>tfoot{display:table-footer-group}\n"
+    assert before.count(foot_rule) == 1
+    before = before.replace(foot_rule, foot_rule + '.register-brand{margin:0 0 12px}.register-brand .wordmark{color:#000}\n')
+    heading = '    <tbody><tr><td>\n      <h1 data-reg="disease"></h1>'
+    assert before.count(heading) == 1
+    before = before.replace(heading, '    <tbody><tr><td>\n      <div class="register-brand" data-reg="brand"></div>\n      <h1 data-reg="disease"></h1>')
+    draw = "  function drawRegister(data) {\n"
+    assert before.count(draw) == 1
+    before = before.replace(draw, draw
+        + "    // Ticket PRT1: the site header's own wordmark, copied (never typed again), above the disease name. No tagline (MAIN 8).\n"
+        + '    const mark = document.querySelector(".site-header .wordmark"); if (mark) reg("brand").replaceChildren(mark.cloneNode(true));\n')
     # "</style>\n</head>" is where the block was added
     assert _strip_new_parts(PAGE) == before
 

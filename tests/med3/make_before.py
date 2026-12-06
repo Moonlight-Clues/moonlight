@@ -34,6 +34,9 @@ trial row's phase label wraps at 320), plus the night view's two AF1 lines (the 
 Then (AF3, 5 Dec) all 72 again for one CSS rule, ".page-actions .ghost-btn{text-decoration-thickness:1px;
 text-underline-offset:3px}", and the same two properties on the phone's top-row pair, so Print this page and New search
 draw one underline.
+Then (PRT1, MAIN 8, 6 Dec) all 72 again for the print sheet's wordmark: one container in the register, one CSS
+rule and two script lines. tests/test_wordmark_is_the_only_change_prt1.py takes exactly those out and gets the old
+hashes back (kept in disease_pages_before_prt1.json).
 
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
