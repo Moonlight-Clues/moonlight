@@ -164,7 +164,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
-from moonlight import site_chrome
+from moonlight import medicine_names, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -1065,7 +1065,7 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
     display = explain._display
     item = {
         "id": medicine.id,
-        "medicine": display(medicine.name),
+        "medicine": medicine_names.shown(medicine.id, display(medicine.name)),  # NAME1: the plain name
         "forms": [display(name) for name in medicine.forms],
         "proteins": _proteins_json(medicine.clue) if medicine.clue else [],
         "reports": medicine.reports,
@@ -1102,7 +1102,7 @@ def _more_in_trials_json(medicine: TrialMedicine) -> dict:
     display = explain._display
     return {
         "id": medicine.id,
-        "medicine": display(medicine.name),
+        "medicine": medicine_names.shown(medicine.id, display(medicine.name)),  # NAME1: the plain name
         "forms": [display(name) for name in medicine.forms],
         "trial_phase": explain._phase_words(medicine.stage) if (
             medicine.stage.startswith("PHASE_") or medicine.stage.startswith("EARLY_PHASE_")

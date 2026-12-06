@@ -40,7 +40,7 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 import requests
 
-from moonlight import cache
+from moonlight import cache, medicine_names
 from moonlight.filter import BEING_STUDIED, NEW_CLUE, group_of
 from moonlight.rank import Clue
 
@@ -163,7 +163,9 @@ def facts_for(clue: Clue, disease) -> dict:
 
     facts = {
         "medicine": {
-            "name": _display(medicine.name),
+            # NAME1: the plain name, by the family's id (the id rank.py and the cards use)
+            "name": medicine_names.shown(medicine.forms[0].parent_id or medicine.forms[0].id,
+                                         _display(medicine.name)),
             "forms": [_display(form.name) for form in medicine.forms],
             # group_of already made sure of this.
             "approved_for_another_disease": "yes",

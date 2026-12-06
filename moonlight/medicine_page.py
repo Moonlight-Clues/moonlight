@@ -90,6 +90,7 @@ W69 = "A machine of {n} proteins. It counts once."  # UNSIGNED
 W70 = "Show the {n} proteins"  # UNSIGNED
 W114 = "The database names no protein for this medicine."  # UNSIGNED
 M12 = "and {n} more"  # UNSIGNED (the end of a long Forms line)
+NAME1_DATABASE_NAME = "Database name: {name}"  # UNSIGNED (ticket NAME1: under a renamed medicine's heading)
 W162 = "Withdrawn: {where}, {year}, according to the database."  # UNSIGNED
 # UNSIGNED, and not in MP1: W162 with the year left out, for a withdrawal the database gives no year for.
 W162_NO_YEAR = "Withdrawn: {where}, according to the database."
@@ -149,6 +150,7 @@ MED_CSS = """
 .med-title{min-width:0;flex:1}
 .med-title .forms{font-size:13px;margin:6px 0 0}
 .med-title .first-year{font-size:13px}
+.med-title .database-name{font-size:12px;margin:4px 0 0;color:var(--muted)}
 .med-drawing{flex:none;width:140px}
 .med-drawing:empty{display:none}
 /* DS1 item 10: the badge is plain muted text: no border, fill or padding. */
@@ -602,6 +604,16 @@ def forms_line(row: dict) -> str:
     return f'<p class="forms" id="forms" data-slot="forms">{FORMS}{esc(words)}</p>'
 
 
+def database_name_line(row: dict) -> str:
+    """Ticket NAME1. One small line under the heading of a medicine shown by its plain name: the name
+    the database gives it ("Database name: Tacrolimus Anhydrous"). "" for every other medicine."""
+    database = row["extra"].get("database_name")
+    if not isinstance(database, str) or not database.strip() or database == row["name"]:
+        return ""
+    return (f'<p class="database-name" id="database-name" data-slot="database-name">'
+            f'{esc(NAME1_DATABASE_NAME.format(name=database))}</p>')
+
+
 def first_year_line(row: dict) -> str:
     first = row["extra"].get("first_approved")
     line = disease_page._first_year_line({"first_approved": first}) if isinstance(first, dict) else ""
@@ -806,7 +818,7 @@ def tab_href(tab: str) -> str:
 
 def _top(row: dict, with_drawing: bool) -> str:
     return (f'{_crumbs(row["name"])}<div class="med-head"><div class="med-title">{_kind_label()}'
-            f'<h1 id="medicine-title">{esc(row["name"])}</h1>{forms_line(row)}'
+            f'<h1 id="medicine-title">{esc(row["name"])}</h1>{database_name_line(row)}{forms_line(row)}'
             f'{first_year_line(row) if with_drawing else ""}</div>{drawing_spot(row) if with_drawing else ""}</div>')
 
 

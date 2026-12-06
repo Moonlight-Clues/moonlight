@@ -1,0 +1,317 @@
+{
+ "note": "Ticket NAME1. Made by scripts/build_medicine_names.py; do not edit by hand. Only 'renamed' is read by the site (moonlight/medicine_names.py). 'kept' and 'collisions' are the record.",
+ "release": "26.09",
+ "words": [
+  "Anhydrous",
+  "Hydrate",
+  "Hemihydrate",
+  "Sesquihydrate",
+  "Monohydrate",
+  "Dihydrate",
+  "Trihydrate",
+  "Tetrahydrate",
+  "Pentahydrate",
+  "Hexahydrate",
+  "Heptahydrate",
+  "Octahydrate"
+ ],
+ "renamed": {
+  "CHEMBL1013": {
+   "database_name": "Loracarbef Anhydrous",
+   "name": "Loracarbef",
+   "old_slug": "loracarbef-anhydrous",
+   "slug": "loracarbef"
+  },
+  "CHEMBL1040": {
+   "database_name": "Calcifediol Anhydrous",
+   "name": "Calcifediol",
+   "old_slug": "calcifediol-anhydrous",
+   "slug": "calcifediol"
+  },
+  "CHEMBL108821": {
+   "database_name": "Sitafloxacin Anhydrous",
+   "name": "Sitafloxacin",
+   "old_slug": "sitafloxacin-anhydrous",
+   "slug": "sitafloxacin"
+  },
+  "CHEMBL115": {
+   "database_name": "Indinavir Anhydrous",
+   "name": "Indinavir",
+   "old_slug": "indinavir-anhydrous",
+   "slug": "indinavir"
+  },
+  "CHEMBL1159": {
+   "database_name": "Pinacidil Anhydrous",
+   "name": "Pinacidil",
+   "old_slug": "pinacidil-anhydrous",
+   "slug": "pinacidil"
+  },
+  "CHEMBL1200458": {
+   "database_name": "Potassium Citrate Anhydrous",
+   "name": "Potassium Citrate",
+   "old_slug": "potassium-citrate-anhydrous",
+   "slug": "potassium-citrate"
+  },
+  "CHEMBL1200928": {
+   "database_name": "Zinc Acetate Anhydrous",
+   "name": "Zinc Acetate",
+   "old_slug": "zinc-acetate-anhydrous",
+   "slug": "zinc-acetate"
+  },
+  "CHEMBL1201170": {
+   "database_name": "Lithium Citrate Anhydrous",
+   "name": "Lithium Citrate",
+   "old_slug": "lithium-citrate-anhydrous",
+   "slug": "lithium-citrate"
+  },
+  "CHEMBL1201236": {
+   "database_name": "Carbidopa Anhydrous",
+   "name": "Carbidopa",
+   "old_slug": "carbidopa-anhydrous",
+   "slug": "carbidopa"
+  },
+  "CHEMBL1228": {
+   "database_name": "Oxyphenbutazone Anhydrous",
+   "name": "Oxyphenbutazone",
+   "old_slug": "oxyphenbutazone-anhydrous",
+   "slug": "oxyphenbutazone"
+  },
+  "CHEMBL1230314": {
+   "database_name": "Estetrol Anhydrous",
+   "name": "Estetrol",
+   "old_slug": "estetrol-anhydrous",
+   "slug": "estetrol"
+  },
+  "CHEMBL1237": {
+   "database_name": "Lisinopril Anhydrous",
+   "name": "Lisinopril",
+   "old_slug": "lisinopril-anhydrous",
+   "slug": "lisinopril"
+  },
+  "CHEMBL139367": {
+   "database_name": "Peramivir Anhydrous",
+   "name": "Peramivir",
+   "old_slug": "peramivir-anhydrous",
+   "slug": "peramivir"
+  },
+  "CHEMBL1421": {
+   "database_name": "Dasatinib Anhydrous",
+   "name": "Dasatinib",
+   "old_slug": "dasatinib-anhydrous",
+   "slug": "dasatinib"
+  },
+  "CHEMBL1425": {
+   "database_name": "Mercaptopurine Anhydrous",
+   "name": "Mercaptopurine",
+   "old_slug": "mercaptopurine-anhydrous",
+   "slug": "mercaptopurine"
+  },
+  "CHEMBL1433": {
+   "database_name": "Doxycycline Anhydrous",
+   "name": "Doxycycline",
+   "old_slug": "doxycycline-anhydrous",
+   "slug": "doxycycline"
+  },
+  "CHEMBL148": {
+   "database_name": "Imipenem Anhydrous",
+   "name": "Imipenem",
+   "old_slug": "imipenem-anhydrous",
+   "slug": "imipenem"
+  },
+  "CHEMBL152": {
+   "database_name": "Cidofovir Anhydrous",
+   "name": "Cidofovir",
+   "old_slug": "cidofovir-anhydrous",
+   "slug": "cidofovir"
+  },
+  "CHEMBL1727": {
+   "database_name": "Cephalexin Anhydrous",
+   "name": "Cephalexin",
+   "old_slug": "cephalexin-anhydrous",
+   "slug": "cephalexin"
+  },
+  "CHEMBL1749": {
+   "database_name": "Edetate Disodium Anhydrous",
+   "name": "Edetate Disodium",
+   "old_slug": "edetate-disodium-anhydrous",
+   "slug": "edetate-disodium"
+  },
+  "CHEMBL190": {
+   "database_name": "Theophylline Anhydrous",
+   "name": "Theophylline",
+   "old_slug": "theophylline-anhydrous",
+   "slug": "theophylline"
+  },
+  "CHEMBL2021423": {
+   "database_name": "Magnesium Sulfate Anhydrous",
+   "name": "Magnesium Sulfate",
+   "old_slug": "magnesium-sulfate-anhydrous",
+   "slug": "magnesium-sulfate"
+  },
+  "CHEMBL2048484": {
+   "database_name": "Canagliflozin Anhydrous",
+   "name": "Canagliflozin",
+   "old_slug": "canagliflozin-anhydrous",
+   "slug": "canagliflozin"
+  },
+  "CHEMBL2063090": {
+   "database_name": "Grazoprevir Anhydrous",
+   "name": "Grazoprevir",
+   "old_slug": "grazoprevir-anhydrous",
+   "slug": "grazoprevir"
+  },
+  "CHEMBL2110731": {
+   "database_name": "Tofogliflozin Anhydrous",
+   "name": "Tofogliflozin",
+   "old_slug": "tofogliflozin-anhydrous",
+   "slug": "tofogliflozin"
+  },
+  "CHEMBL2110732": {
+   "database_name": "Dacomitinib Anhydrous",
+   "name": "Dacomitinib",
+   "old_slug": "dacomitinib-anhydrous",
+   "slug": "dacomitinib"
+  },
+  "CHEMBL2219642": {
+   "database_name": "Magnesium Chloride Anhydrous",
+   "name": "Magnesium Chloride",
+   "old_slug": "magnesium-chloride-anhydrous",
+   "slug": "magnesium-chloride"
+  },
+  "CHEMBL233406": {
+   "database_name": "Sodium Sulfate Anhydrous",
+   "name": "Sodium Sulfate",
+   "old_slug": "sodium-sulfate-anhydrous",
+   "slug": "sodium-sulfate"
+  },
+  "CHEMBL269732": {
+   "database_name": "Tacrolimus Anhydrous",
+   "name": "Tacrolimus",
+   "old_slug": "tacrolimus-anhydrous",
+   "slug": "tacrolimus"
+  },
+  "CHEMBL3112741": {
+   "database_name": "Relebactam Anhydrous",
+   "name": "Relebactam",
+   "old_slug": "relebactam-anhydrous",
+   "slug": "relebactam"
+  },
+  "CHEMBL317052": {
+   "database_name": "Regadenoson Anhydrous",
+   "name": "Regadenoson",
+   "old_slug": "regadenoson-anhydrous",
+   "slug": "regadenoson"
+  },
+  "CHEMBL33": {
+   "database_name": "Levofloxacin Anhydrous",
+   "name": "Levofloxacin",
+   "old_slug": "levofloxacin-anhydrous",
+   "slug": "levofloxacin"
+  },
+  "CHEMBL3833401": {
+   "database_name": "Aluminum Chloride Anhydrous",
+   "name": "Aluminum Chloride",
+   "old_slug": "aluminum-chloride-anhydrous",
+   "slug": "aluminum-chloride"
+  },
+  "CHEMBL385517": {
+   "database_name": "Saxagliptin Anhydrous",
+   "name": "Saxagliptin",
+   "old_slug": "saxagliptin-anhydrous",
+   "slug": "saxagliptin"
+  },
+  "CHEMBL483": {
+   "database_name": "Tenofovir Anhydrous",
+   "name": "Tenofovir",
+   "old_slug": "tenofovir-anhydrous",
+   "slug": "tenofovir"
+  },
+  "CHEMBL577": {
+   "database_name": "Enalaprilat Anhydrous",
+   "name": "Enalaprilat",
+   "old_slug": "enalaprilat-anhydrous",
+   "slug": "enalaprilat"
+  },
+  "CHEMBL680": {
+   "database_name": "Cefaclor Anhydrous",
+   "name": "Cefaclor",
+   "old_slug": "cefaclor-anhydrous",
+   "slug": "cefaclor"
+  },
+  "CHEMBL713": {
+   "database_name": "Entecavir Anhydrous",
+   "name": "Entecavir",
+   "old_slug": "entecavir-anhydrous",
+   "slug": "entecavir"
+  },
+  "CHEMBL82202": {
+   "database_name": "Pyridoxal Phosphate Anhydrous",
+   "name": "Pyridoxal Phosphate",
+   "old_slug": "pyridoxal-phosphate-anhydrous",
+   "slug": "pyridoxal-phosphate"
+  },
+  "CHEMBL88": {
+   "database_name": "Cyclophosphamide Anhydrous",
+   "name": "Cyclophosphamide",
+   "old_slug": "cyclophosphamide-anhydrous",
+   "slug": "cyclophosphamide"
+  },
+  "CHEMBL92": {
+   "database_name": "Docetaxel Anhydrous",
+   "name": "Docetaxel",
+   "old_slug": "docetaxel-anhydrous",
+   "slug": "docetaxel"
+  },
+  "CHEMBL924": {
+   "database_name": "Zoledronic Acid Anhydrous",
+   "name": "Zoledronic Acid",
+   "old_slug": "zoledronic-acid-anhydrous",
+   "slug": "zoledronic-acid"
+  },
+  "CHEMBL977": {
+   "database_name": "Hydrocortisone Hemisuccinate Anhydrous",
+   "name": "Hydrocortisone Hemisuccinate",
+   "old_slug": "hydrocortisone-hemisuccinate-anhydrous",
+   "slug": "hydrocortisone-hemisuccinate"
+  }
+ },
+ "kept": [
+  {
+   "id": "CHEMBL1060",
+   "database_name": "Sodium PHOSPHATE, DIBASIC, Anhydrous",
+   "plain_name": "Sodium PHOSPHATE, DIBASIC,",
+   "reason": "a comma before the form word (MAIN 9: stays as it is)"
+  },
+  {
+   "id": "CHEMBL1200375",
+   "database_name": "Edetate Calcium Disodium Anhydrous",
+   "plain_name": "Edetate Calcium Disodium",
+   "reason": "guard one: no folded form in the Open Targets copy already has the plain name"
+  },
+  {
+   "id": "CHEMBL3989705",
+   "database_name": "Sodium Propionate Monohydrate",
+   "plain_name": "Sodium Propionate",
+   "reason": "guard one: no folded form in the Open Targets copy already has the plain name"
+  },
+  {
+   "id": "CHEMBL455917",
+   "database_name": "Chloral Hydrate",
+   "plain_name": "Chloral",
+   "reason": "on the keep list: Chloral hydrate is the medicine; chloral on its own is a different chemical."
+  },
+  {
+   "id": "CHEMBL4650466",
+   "database_name": "Ferric Gluconate Trihydrate",
+   "plain_name": "Ferric Gluconate",
+   "reason": "guard one: no folded form in the Open Targets copy already has the plain name"
+  },
+  {
+   "id": "CHEMBL5314358",
+   "database_name": "LACTOSE, Anhydrous",
+   "plain_name": "LACTOSE,",
+   "reason": "a comma before the form word (MAIN 9: stays as it is)"
+  }
+ ],
+ "collisions": []
+}

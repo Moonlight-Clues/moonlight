@@ -15,6 +15,7 @@ import math
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Tuple
 
+from moonlight import medicine_names
 from moonlight.records import Medicine, Path
 
 RULE_TEXT = (
@@ -102,7 +103,7 @@ class Clue:
 
 
 def _sort_key(clue: Clue):
-    name = clue.medicine.name
+    name = medicine_names.shown(_family_id(clue.medicine), clue.medicine.name)  # NAME1: the name shown
     return (
         -clue.total_score,  # rule 1: highest score first
         -clue.reports,  # rule 2: more reports first
