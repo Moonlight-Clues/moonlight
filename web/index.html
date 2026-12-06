@@ -443,6 +443,7 @@ body.registering>:not(.register){display:none!important}
 .register-sheet>tbody>tr>td,.register-sheet>tfoot>tr>td{padding:0}
 /* A table's foot is printed again at the bottom of every page the table runs over. */
 .register-sheet>tfoot{display:table-footer-group}
+.register-brand{margin:0 0 12px}.register-brand .wordmark,.register-brand .tagline{color:#000}.register-brand .tagline{margin:0;max-width:none}
 .register-foot{border-top:1px solid #000;margin:14px 0 0;padding:6px 0 0;font-size:11px;line-height:1.4}
 .register h1{font:700 24px/1.2 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;margin:0 0 4px}
 .register h2{font:700 15px/1.3 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;margin:22px 0 6px;border-bottom:2px solid #000;padding-bottom:3px;break-after:avoid}
@@ -952,6 +953,9 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   <table class="register-sheet">
     <tfoot><tr><td><p class="register-foot" data-reg="footer">moonlightclues.com<br><span data-reg="footer-safety"></span></p></td></tr></tfoot>
     <tbody><tr><td>
+      <!-- Ticket PRT1. The header's own wordmark and tagline, copied here by drawRegister; no word typed. In the
+           first cell, so it prints on the first page only (the foot is the one part that repeats). -->
+      <div class="register-brand" data-reg="brand"></div>
       <h1 data-reg="disease"></h1>
       <p data-reg="date"></p>
       <p class="register-safety" data-reg="safety"></p>
@@ -2935,6 +2939,10 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   }
 
   function drawRegister(data) {
+    // Ticket PRT1: the site header's own wordmark and tagline, copied (never typed again), above the disease name.
+    // Only what the header shows is copied: the tagline is on the home page's header only (HP-1).
+    reg("brand").replaceChildren(...[".wordmark", ".tagline"]
+      .map(part => document.querySelector(".site-header " + part)).filter(Boolean).map(part => part.cloneNode(true)));
     const safety = pageWords('[data-slot="safety-line"] span');
     reg("disease").textContent = byId("disease-title").textContent;
     reg("date").textContent = new Date().toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
