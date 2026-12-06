@@ -241,17 +241,17 @@ the three ticket ids (all three already unlisted by 26.12's own data, so this eq
 | Listed pages | 3120 -> 3109 |
 | `sitemap-1.xml` | 3120 -> 3109 lines: 11 left, 0 joined |
 | Diseases A to Z | 3120 -> 3109 pages; the same letters |
-| One search (`/search`) | 90 searches (every word of every name on the list): the same pages found every time; order or tag differs in 86 |
-| The 72 pinned 26.12 pages (`tests/ot2/disease_pages_26_12.json`) | re-recorded with `OT2_RECORD=1`: the file comes out byte for byte the same (sha256 `03d0b152...`), so the re-pin commit holds no pin change. None of the 18 proof diseases is on the list. |
+| One search (`/search`) | 90 searches (every word of every name on the list): the same pages found every time; order, tag or both differ in 86 |
+| The 72 pinned 26.12 pages (`tests/ot2/disease_pages_26_12.json`) | re-recorded with `OT2_RECORD=1` after MAIN 9's rulings: the file comes out byte for byte the same (sha256 `03d0b152...`), so the re-pin commit holds no pin change. None of the 18 proof diseases is on the list. |
 
 Pages that leave the sitemap and the A to Z on 26.12: `/disease/aging`, `/disease/alcohol-drinking`, `/disease/body-weight-gain`, `/disease/gambling-behaviour`, `/disease/hypertrophy`, `/disease/neurobehavioral-manifestations`, `/disease/post-operative-sign-or-symptom`, `/disease/response-to-stress`, `/disease/smoking-cessation`, `/disease/stricture`, `/disease/wound-healing`.
 
-The pages themselves: an unlisted page already says `noindex`, drops its description and shows the existing
-line W202 ("Moonlight has little of its own to say about ..., so this page is not listed on search engines."). That
-comes from the level alone; no other part of a page changes. No new words besides the three tags.
+The pages themselves: an unlisted page already says `noindex` and drops its description; that comes from the
+level alone. On these pages LIST1's line takes W202's place ("{Name} is a {kind} in the research data, not a
+disease, so Moonlight does not list it with the diseases."; UNSIGNED). No other part of a page changes.
 
 Search examples (first rows, before -> after):
 
 - **aging**: Aging (Disease), Hippocampal sclerosis of aging (Disease), Skin aging (Disease), Acroosteolysis-keloid-like lesions-premature aging syndrome (Disease), Brain imaging abnormality (Disease) -> Aging (Trait), Hippocampal sclerosis of aging (Disease), Skin aging (Disease), Acroosteolysis-keloid-like lesions-premature aging syndrome (Disease), Brain imaging abnormality (Disease)
-- **smoking**: Nicotine dependence (Disease), Smoking behavior (Disease), Smoking cessation (Disease), Smoking initiation (Disease), Response to smoking cessation agent (Disease) -> Nicotine dependence (Disease), Smoking behavior (Trait), Smoking initiation (Disease), Response to smoking cessation agent (Disease), Smoking cessation (Trait)
+- **smoking**: Nicotine dependence (Disease), Smoking behavior (Disease), Smoking cessation (Disease), Smoking initiation (Disease), Response to smoking cessation agent (Disease) -> Nicotine dependence (Disease), Smoking behavior (Trait), Smoking initiation (Disease), Smoking cessation (Trait), Response to smoking cessation agent (Disease)
 - **wound healing**: Wound healing (Disease), Abnormal vascular wound healing (Disease), Negative regulation of wound healing (Disease), Poor wound healing (Disease), Regulation of wound healing (Disease) -> Wound healing (Process), Abnormal vascular wound healing (Disease), Negative regulation of wound healing (Disease), Poor wound healing (Disease), Regulation of wound healing (Disease)
