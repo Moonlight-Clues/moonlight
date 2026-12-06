@@ -25,7 +25,13 @@ const read = () => {
   const rgb = el => getComputedStyle(el).color;
   const mark = document.querySelector(".site-header a.wordmark");
   const words = [...document.querySelectorAll(".safety-inner, .safety-inner *")].filter(e => !(e instanceof SVGElement));
-  return { mark: rgb(mark), safety: [...new Set(words.map(rgb))], safetyText: document.querySelector(".safety-inner").textContent.trim() };
+  const icon = document.querySelector(".safety-inner svg");
+  // The fill behind an element: its own background colour, then each parent's, up to the page body and the page.
+  const chain = el => { const out = []; for (let e = el; e; e = e.parentElement) out.push([e.tagName.toLowerCase() + (e.className && typeof e.className === "string" ? "." + e.className.split(" ")[0] : ""), getComputedStyle(e).backgroundColor, getComputedStyle(e).backgroundImage]); return out; };
+  const bg = el => getComputedStyle(el).backgroundColor;
+  return { mark: rgb(mark), safety: [...new Set(words.map(rgb))], safetyText: document.querySelector(".safety-inner").textContent.trim(),
+           icon: icon ? rgb(icon) : null, headerBg: bg(document.querySelector(".site-header")), bandBg: bg(document.querySelector(".safety")),
+           markChain: chain(mark), safetyChain: chain(document.querySelector(".safety-inner")) };
 };
 (async () => {
   const browser = await chromium.launch();
@@ -51,6 +57,20 @@ const read = () => {
 """
 
 BLACK = "rgb(0, 0, 0)"
+WHITE = "rgb(255, 255, 255)"
+CLEAR = "rgba(0, 0, 0, 0)"
+
+
+def _light(colour):
+    """True for white, transparent, or any light colour (no dark fill)."""
+    if colour == CLEAR:
+        return True
+    r, g, b = (int(x) for x in colour[colour.index("(") + 1:colour.index(")")].split(",")[:3])
+    return min(r, g, b) >= 200
+
+
+def _page_body(chain):
+    return next(i for i, link in enumerate(chain) if link[0].startswith("body"))
 
 
 def test_on_paper_the_wordmark_and_the_safety_line_are_black_and_the_screen_is_as_it_was(site, built, tmp_path):
@@ -70,7 +90,21 @@ def test_on_paper_the_wordmark_and_the_safety_line_are_black_and_the_screen_is_a
         for mode in ("print", "printNight"):  # on paper the night choice does not matter
             assert modes[mode]["mark"] == BLACK, (name, mode)
             assert modes[mode]["safety"] == [BLACK], (name, mode)
+            assert modes[mode]["icon"] == BLACK, (name, mode)  # the safety icon stays, in black
+            # The header bar and the safety band: white (or clear over white).
+            assert modes[mode]["headerBg"] in (WHITE, CLEAR), (name, mode)
+            assert modes[mode]["bandBg"] in (WHITE, CLEAR), (name, mode)
+            # Every element from the wordmark and the safety line up to the page body: no dark fill, no picture.
+            for chain in (modes[mode]["markChain"], modes[mode]["safetyChain"]):
+                for tag, colour, image in chain[:_page_body(chain) + 1]:
+                    assert _light(colour), (name, mode, tag, colour)
+                    assert image == "none", (name, mode, tag, image)
         assert modes["day"]["mark"] == "rgb(245, 240, 232)", name      # #F5F0E8
         assert modes["day"]["safety"] == ["rgb(244, 240, 233)"], name  # #F4F0E9
         assert modes["night"]["mark"] == "rgb(230, 223, 211)", name    # #E6DFD3
         assert modes["night"]["safety"] == ["rgb(230, 223, 211)"], name
+        # Screen backgrounds are as they were: the header navy by day, the night band at night; the safety band too.
+        assert modes["day"]["headerBg"] == "rgb(16, 31, 49)", name       # --navy #101F31
+        assert modes["day"]["bandBg"] == "rgb(32, 52, 72)", name         # #203448
+        assert modes["night"]["bandBg"] == "rgb(26, 43, 64)", name       # #1A2B40
+        assert modes["night"]["headerBg"] != WHITE, name

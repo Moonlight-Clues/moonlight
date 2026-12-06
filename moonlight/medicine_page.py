@@ -234,6 +234,8 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
 @media print{details.show-rest>summary,.page-actions{display:none!important}}
 /* Ticket PRT2: on paper the wordmark and the safety line are black (#000). Print only; screen, day and night, are as they were. */
 @media print{.site-header a.wordmark,.safety-inner,.safety-inner *{color:#000!important}}
+/* Ticket PRT2b: on paper the header bar and the safety band have a white background (#fff), no dark fill. The safety icon stays, in black (it follows the text colour). Print only. */
+@media print{.site-header,.safety-band,.safety{background:#fff!important}}
 """ + drawings.CSS
 
 
