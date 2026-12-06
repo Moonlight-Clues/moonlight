@@ -6,6 +6,7 @@
    26.09 reference exactly as before: rows in live order, every place exact.
 2. scripts/build_trials.py reads the Open Targets release from a release input (--release),
    26.09 when none is given, so Monday's scheduled run builds exactly what it builds today.
+   (Ticket OT2 moves the default to 26.12 with ot_pin.json, so the scheduled run still passes the guard.)
 3. scripts/publish_trials.py release-guard: a scheduled run refuses a release that is not
    moonlight/ot_pin.json's; a run by hand that names its release is allowed.
 4. .github/workflows/refresh-trials.yml takes the release input and runs the guard first.
@@ -170,12 +171,12 @@ def release_restored(monkeypatch):
         monkeypatch.setattr(bt, name, getattr(bt, name))
 
 
-def test_build_trials_defaults_to_26_09_exactly_as_today():
-    assert bt.DEFAULT_OT_RELEASE == "26.09"
-    assert bt.OT_RELEASE == "26.09"
-    assert bt.OT_SOURCE == ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
+def test_build_trials_defaults_to_the_pinned_release():  # ticket OT2: 26.12, as ot_pin.json pins
+    assert bt.DEFAULT_OT_RELEASE == "26.12"
+    assert bt.OT_RELEASE == "26.12"
+    assert bt.OT_SOURCE == ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/"
                             "output/clinical_report/00000000.parquet")
-    assert bt.OT_DISEASE_SOURCE == ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
+    assert bt.OT_DISEASE_SOURCE == ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/"
                                     "output/disease/00000000.parquet")
 
 
@@ -192,7 +193,7 @@ def test_the_release_input_names_the_files_read(release_restored):
     assert bt.OT_RELEASE == "26.12"
 
 
-def test_build_trials_main_takes_release_and_defaults_to_26_09(release_restored, tmp_path):
+def test_build_trials_main_takes_release_and_defaults_to_26_12(release_restored, tmp_path):  # OT2
     seen = []
 
     def stop(cache, parquet):
@@ -202,8 +203,8 @@ def test_build_trials_main_takes_release_and_defaults_to_26_09(release_restored,
         with pytest.raises(SystemExit):
             bt.main(["--cache", str(tmp_path)])
         with pytest.raises(SystemExit):
-            bt.main(["--cache", str(tmp_path), "--release", "26.12"])
-    assert seen == ["26.09", "26.12"]
+            bt.main(["--cache", str(tmp_path), "--release", "26.09"])
+    assert seen == ["26.12", "26.09"]  # ticket OT2: the default is 26.12
 
 
 def test_download_reads_the_release_asked_for(release_restored, tmp_path):
@@ -214,11 +215,12 @@ def test_download_reads_the_release_asked_for(release_restored, tmp_path):
         return 1
     with mock.patch.object(pub, "download", fake_download):
         assert pub.main(["download", "--out", str(tmp_path / "a")]) == 0
-        assert pub.main(["download", "--what", "diseases", "--release", "26.12",
+        assert pub.main(["download", "--what", "diseases", "--release", "26.09",
                          "--out", str(tmp_path / "b")]) == 0
-    assert asked == ["https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
+    # Ticket OT2: the default is 26.12; a release named by hand is read.
+    assert asked == ["https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/"
                      "output/clinical_report/00000000.parquet",
-                     "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/"
+                     "https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
                      "output/disease/00000000.parquet"]
 
 
@@ -256,9 +258,9 @@ def test_the_scheduled_path_refuses_a_mismatched_release(tmp_path, capsys):
 
 
 def test_the_scheduled_path_reads_build_trials_default_and_the_repo_pin(monkeypatch, tmp_path):
-    monkeypatch.setattr(pub, "OT_PIN", _pin(tmp_path, "26.09"))
-    assert pub.main(["release-guard"]) == 0  # Monday: 26.09 and the pin agree
     monkeypatch.setattr(pub, "OT_PIN", _pin(tmp_path, "26.12"))
+    assert pub.main(["release-guard"]) == 0  # ticket OT2: the default 26.12 and the pin agree
+    monkeypatch.setattr(pub, "OT_PIN", _pin(tmp_path, "26.09"))
     assert pub.main(["release-guard"]) == 1
 
 
@@ -311,15 +313,15 @@ def test_the_scripts_read_the_job_s_release_when_none_is_passed(release_restored
     def fake_download(out, url=None, **kwargs):
         asked.append(url)
         return 1
-    for value, expected in (("", "26.09"), ("26.12", "26.12")):
+    for value, expected in (("", "26.12"), ("26.09", "26.09")):  # ticket OT2: the default is 26.12
         monkeypatch.setenv("OT_RELEASE", value)
         with mock.patch.object(bt, "ot_ids", stop), pytest.raises(SystemExit):
             bt.main(["--cache", str(tmp_path)])
         with mock.patch.object(pub, "download", fake_download):
             assert pub.main(["download", "--what", "diseases", "--out", str(tmp_path / "d")]) == 0
-        bt.use_release("26.09")
-    assert seen == ["26.09", "26.12"]
-    assert [u.split("/platform/")[1][:5] for u in asked] == ["26.09", "26.12"]
+        bt.use_release("26.12")
+    assert seen == ["26.12", "26.09"]
+    assert [u.split("/platform/")[1][:5] for u in asked] == ["26.12", "26.09"]
 
 
 def test_ot_copy_already_takes_its_release_by_hand_only():

@@ -1,14 +1,14 @@
 """Ticket T2 (fuller trials). Build moonlight/trials.sqlite.
 
-One row for every ClinicalTrials.gov study that Open Targets 26.09 links to a
+One row for every ClinicalTrials.gov study that Open Targets 26.12 links to a
 disease, interventional studies only (studyType INTERVENTIONAL; expanded-access
 and observational records are left out). Each row holds a small copy of the
 study's ClinicalTrials.gov API v2 JSON, with only the fields ticket T1 needs.
 
 Where the NCT numbers come from
-    Open Targets Platform 26.09 (ticket OT2a: or the release --release names),
-    dataset "clinical_report"
-    (https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/clinical_report/00000000.parquet).
+    Open Targets Platform 26.12 (ticket OT2; 26.09 before. Ticket OT2a: or the release --release
+    names), dataset "clinical_report"
+    (https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/output/clinical_report/00000000.parquet).
     A row counts when its "source" is "ClinicalTrials.gov" and at least one of
     its "diseases" has a "diseaseId". Its "id" ("nct00785291") is upper-cased
     to the NCT number. This is the same report the API hands Moonlight as
@@ -118,9 +118,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "moonlight" / "trials.sqlite"
 LINK_DROPS_FILE = ROOT / "moonlight" / "trial_link_drops.json"
 
-# Ticket OT2a. The release is an input (--release); without one it is 26.09, so the
-# scheduled run builds exactly what it built before. use_release() sets all three.
-DEFAULT_OT_RELEASE = "26.09"
+# Ticket OT2a. The release is an input (--release); without one it is the default.
+# Ticket OT2: the default is 26.12, the release moonlight/ot_pin.json pins, so the scheduled run
+# (which names no release) passes the release guard. use_release() sets all three.
+DEFAULT_OT_RELEASE = "26.12"
 OT_PARQUET = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/{release}/"
               "output/{dataset}/00000000.parquet")
 _RELEASE_NAME = re.compile(r"^\d\d\.\d\d$")
