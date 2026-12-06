@@ -28,6 +28,7 @@ Not built in this ticket, on purpose:
 """
 
 import collections
+import functools
 import json
 import os
 import pathlib
@@ -44,6 +45,9 @@ from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "medicines.sqlite"
+TARGET_ORGANISMS_FILE = HERE / "target_organisms.json"  # ticket NP1, made by scripts/build_target_organisms.py
+ORGANISM_WORDS_FILE = HERE / "organism_words.json"  # ticket NP1, UNSIGNED
+HUMAN_TAX_ID = 9606
 FILE_ENV = "MOONLIGHT_MEDICINES_FILE"
 
 TABS = ("approved", "trials", "clues")
@@ -89,6 +93,11 @@ W68 = "Medicines work by acting on proteins. Source: Open Targets."  # UNSIGNED
 W69 = "A machine of {n} proteins. It counts once."  # UNSIGNED
 W70 = "Show the {n} proteins"  # UNSIGNED
 W114 = "The database names no protein for this medicine."  # UNSIGNED
+# Ticket NP1 (Shreshth chose option A): a medicine with no protein row whose mechanism names a protein of
+# another living thing. The organism comes from ChEMBL_37 (target_organisms.json), its plain word from
+# organism_words.json (an UNSIGNED draft); an organism with no word is shown by its scientific name.
+W_NP1 = "It acts on {targets}. It is not a human protein, so no protein page is shown."  # UNSIGNED
+W_NP1_PART = "{name} in {organisms}"  # UNSIGNED
 M12 = "and {n} more"  # UNSIGNED (the end of a long Forms line)
 W162 = "Withdrawn: {where}, {year}, according to the database."  # UNSIGNED
 # UNSIGNED, and not in MP1: W162 with the year left out, for a withdrawal the database gives no year for.
@@ -576,13 +585,55 @@ def _protein_row(pieces: List[dict], names: Dict[str, str]) -> str:
             f'<details class="machine"><summary>{W70.format(n=len(pieces))}</summary>{inside}</details></div>')
 
 
+@functools.lru_cache(maxsize=1)
+def target_organisms() -> List[dict]:
+    """Ticket NP1. Every row of target_organisms.json (ChEMBL_37, pinned; nothing is fetched)."""
+    if not TARGET_ORGANISMS_FILE.exists():
+        return []
+    return json.loads(TARGET_ORGANISMS_FILE.read_text(encoding="utf-8"))["targets"]
+
+
+@functools.lru_cache(maxsize=1)
+def organism_words() -> Dict[str, str]:
+    """Ticket NP1. Scientific name -> plain word (UNSIGNED draft)."""
+    if not ORGANISM_WORDS_FILE.exists():
+        return {}
+    return json.loads(ORGANISM_WORDS_FILE.read_text(encoding="utf-8"))["words"]
+
+
+def _joined(words: Sequence[str]) -> str:
+    """"a", "a and b", "a, b and c"."""
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def non_human_line(medicine_id: str) -> str:
+    """NP1's line for a medicine with no protein row, or "" (then W114 stays). Each target name once, in
+    the file's order, with its organisms' plain words. A medicine is left out when any of its targets is
+    a Homo sapiens protein or has no organism: those are for review, never for the page."""
+    mine = [t for t in target_organisms() if t.get("medicine_id") == medicine_id and t.get("target_name")]
+    if not mine or any(not t.get("organism") or t.get("tax_id") == HUMAN_TAX_ID
+                       or t.get("organism") == "Homo sapiens" for t in mine):
+        return ""
+    words = organism_words()
+    by_name: "collections.OrderedDict[str, List[str]]" = collections.OrderedDict()
+    for target in mine:
+        plain = words.get(target["organism"]) or target["organism"]
+        found = by_name.setdefault(target["target_name"], [])
+        if plain not in found:
+            found.append(plain)
+    parts = [W_NP1_PART.format(name=esc(name), organisms=esc(_joined(organisms)))
+             for name, organisms in by_name.items()]
+    return W_NP1.format(targets=" and ".join(parts))
+
+
 def proteins_section(row: dict) -> str:
     rows = protein_rows(row["proteins"])
     names = row["extra"].get("protein_names") or {}
     head = (f'<section class="section" id="proteins" aria-labelledby="proteins-title">'
             f'<h2 id="proteins-title">{W44}</h2><p class="section-desc">{W68}</p>')
     if not rows:
-        return head + f'<p class="section-desc" id="no-proteins">{W114}</p></section>'
+        words = non_human_line(row["id"]) or W114
+        return head + f'<p class="section-desc" id="no-proteins">{words}</p></section>'
     first, rest = rows[:PROTEINS_SHOWN], rows[PROTEINS_SHOWN:]
     out = head + f'<div class="plist" id="protein-rows">{"".join(_protein_row(r, names) for r in first)}</div>'
     if rest:
