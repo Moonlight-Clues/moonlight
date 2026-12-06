@@ -42,7 +42,7 @@ def built_before(tmp_path_factory):
         cut, pages = helper.build_pages(folder, clue_links=links)
         out = folder / "medicines.sqlite"
         med3.MP2.build(pages, cut, out, log=lambda line: None, clue_links=links,
-                       facts=med3.MP2.DEFAULT_FACTS, addresses=med3.MP2.DEFAULT_ADDRESSES)
+                       facts=med3.FACTS_26_09, addresses=med3.MP2.DEFAULT_ADDRESSES)  # OT2: the 26.09 cut's facts
     return {"cut": cut, "pages": pages, "medicines": out, "links": links}
 
 

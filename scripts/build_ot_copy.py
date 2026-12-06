@@ -15,6 +15,9 @@ bucket. The site does not change: nothing here touches moonlight/ or web/.
     python scripts/build_ot_copy.py check    --release 26.09 --file FILE \
         [--commit SHA] [--manifest-out manifest.json] [--summary-out PATH]
         Every gate. Exit 0 only when every gate passed.
+    python scripts/build_ot_copy.py cut-reference-live --release 26.12
+        (OT2, by hand) the gates' reference for a new-API release, from its
+        live answers, into fixtures/ot_copy_p2/<release>/.
     python scripts/build_ot_copy.py upload   --release 26.09 --file FILE \
         --manifest manifest.json --bucket NAME
         ot/<release>/moonlight_ot.sqlite, then ot/<release>/manifest.json
@@ -323,6 +326,154 @@ def cut_reference(source: pathlib.Path, out_dir: pathlib.Path) -> Tuple[pathlib.
     with gzip.GzipFile(drugs_path, "wb", mtime=0) as file:
         file.write(json.dumps(drugs, separators=(",", ":"), sort_keys=True).encode("utf-8"))
     return top_path, drugs_path
+
+
+# Ticket OT2. A release on the new API (26.12 on) has its own reference, cut
+# from the live answers of that release (cut-reference-live), in
+# fixtures/ot_copy_p2/<release>/. 26.09's stays in fixtures/ot_copy_p2/.
+LIVE_API = "https://api.2612.platform.opentargets.org/graphql"
+REFERENCE_TOP_TEXT = """
+query AssociatedTargets($diseaseId: String!, $size: Int!) {
+  disease(efoId: $diseaseId) {
+    id
+    name
+    associatedTargets(page: {index: 0, size: $size}) {
+      rows { score target { id } datatypeScores { id score } }
+    }
+  }
+}
+"""
+REFERENCE_DRUGS_TEXT = """
+query DiseaseDrugs($diseaseId: String!, $page: Page!) {
+  disease(efoId: $diseaseId) {
+    id
+    drugAndClinicalCandidates(page: $page) {
+      count
+      rows {
+        maxClinicalStage
+        drug {
+          id
+          name
+          maximumClinicalStage
+          drugWarnings(page: {index: 0, size: 100}) { count rows { warningType } }
+          parentMolecule { id name drugWarnings(page: {index: 0, size: 100}) { count rows { warningType } } }
+          childMolecules { id name drugWarnings(page: {index: 0, size: 100}) { count rows { warningType } } }
+        }
+        clinicalReports { url clinicalStage source }
+      }
+    }
+  }
+}
+"""
+# The order of a disease's medicine rows on the new API is the sort asked for,
+# not the copy's (ascending clinical_indication id, which the new API does not
+# show). So a new-API reference is kept by drug id, and the gate compares both
+# sides by drug id; every row's own fields and report order are still exact.
+BY_DRUG_ID = "by drug id"
+
+
+def reference_dir(release: str) -> pathlib.Path:
+    """fixtures/ot_copy_p2/<release>/ when it is there, else 26.09's."""
+    own = REFERENCE_DIR / release
+    return own if (own / "live_top25.json").exists() else REFERENCE_DIR
+
+
+def http_post(url: str, body: dict) -> dict:
+    """One POST to the live API (cut-reference-live only, by hand)."""
+    answer = requests.post(url, json=body, timeout=TIMEOUT_SECONDS, headers={"User-Agent": USER_AGENT})
+    answer.raise_for_status()
+    return answer.json()
+
+
+def _warning_list(page) -> list:
+    if not isinstance(page, dict) or page.get("count", 0) != len(page.get("rows") or []):
+        raise RuntimeError(f"a drug's warnings did not fit one page: {page!r}")
+    return [{"warningType": w["warningType"]} for w in page["rows"]]
+
+
+def _old_shape(row: dict) -> dict:
+    """A new-API medicine row in the shape disease_drug_rows gives (warnings as lists)."""
+    drug = row["drug"]
+    parent = drug.get("parentMolecule")
+    return {"maxClinicalStage": row["maxClinicalStage"],
+            "drug": {"id": drug["id"], "name": drug["name"],
+                     "maximumClinicalStage": drug["maximumClinicalStage"],
+                     "drugWarnings": _warning_list(drug["drugWarnings"]),
+                     "parentMolecule": ({"id": parent["id"], "name": parent["name"],
+                                         "drugWarnings": _warning_list(parent["drugWarnings"])}
+                                        if parent else None),
+                     "childMolecules": [{"id": c["id"], "name": c["name"],
+                                         "drugWarnings": _warning_list(c["drugWarnings"])}
+                                        for c in drug.get("childMolecules") or []]},
+            "clinicalReports": row["clinicalReports"]}
+
+
+def by_drug_id(rows: list) -> list:
+    return sorted(rows, key=lambda row: row["drug"]["id"])
+
+
+def cut_reference_live(release: str, out_dir: pathlib.Path, diseases: Dict[str, str],
+                       post: Callable[[str, dict], dict] = None, url: str = LIVE_API) -> pathlib.Path:
+    """Ticket OT2 (OT1's C1). The gates' reference for a new-API release, from
+    the live answers of that release, for the same 11 diseases: each one's top
+    25 with scores and evidence kinds, and its own medicine list (every page,
+    100 rows a page), kept by drug id. Run once by hand; the result is committed."""
+    post = post or http_post
+    version = post(url, {"query": "query { meta { dataVersion { year month } } }", "variables": {}})
+    found = version["data"]["meta"]["dataVersion"]
+    if f"{found['year']}.{found['month']}" != release:
+        raise RuntimeError(f"{url} serves {found['year']}.{found['month']}, not {release}: stop")
+    top, drugs = {}, {}
+    for disease_id in sorted(diseases):
+        answer = post(url, {"query": REFERENCE_TOP_TEXT, "variables": {"diseaseId": disease_id, "size": TOP}})
+        disease = answer["data"]["disease"]
+        top[disease_id] = {"name": disease["name"], "rows": [
+            [r["target"]["id"], r["score"], {k["id"]: k["score"] for k in r["datatypeScores"]}]
+            for r in disease["associatedTargets"]["rows"]]}
+        rows, index, count = [], 0, None
+        while count is None or len(rows) < count:
+            page = post(url, {"query": REFERENCE_DRUGS_TEXT, "variables": {
+                "diseaseId": disease_id, "page": {"index": index, "size": 100}}})
+            if page.get("errors"):
+                raise RuntimeError(f"{disease_id}: {page['errors']}")
+            block = page["data"]["disease"]["drugAndClinicalCandidates"]
+            count = block["count"] if count is None else count
+            if block["count"] != count or (not block["rows"] and len(rows) < count):
+                raise RuntimeError(f"{disease_id}: page {index} did not continue the list")
+            rows += [_old_shape(r) for r in block["rows"]]
+            index += 1
+        if len({r["drug"]["id"] for r in rows}) != len(rows):
+            raise RuntimeError(f"{disease_id}: a medicine twice in the live list")
+        drugs[disease_id] = by_drug_id(rows)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "live_top25.json").write_text(json.dumps(top, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    with gzip.GzipFile(out_dir / "live_disease_drugs.json.gz", "wb", mtime=0) as file:
+        file.write(json.dumps(drugs, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+    (out_dir / "reference.json").write_text(json.dumps(
+        {"release": release, "url": url, "medicine_order": BY_DRUG_ID,
+         "cut": datetime.date.today().isoformat()}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return out_dir
+
+
+def medicine_order(ref_dir: pathlib.Path) -> str:
+    """BY_DRUG_ID for a new-API reference, "" for 26.09's (rows in live order)."""
+    meta = ref_dir / "reference.json"
+    return json.loads(meta.read_text(encoding="utf-8")).get("medicine_order", "") if meta.exists() else ""
+
+
+def same_order_with_ties(live: List[Tuple[str, float]], local_ids: List[str]) -> bool:
+    """Ticket OT2 (OT1's C2). The same order as live, where proteins with the
+    same live score (exactly equal) count as one place: the copy breaks a tie by
+    protein id, the new API another way. Different sets are never the same order."""
+    place, last, n = {}, None, -1
+    for target, score in live:
+        if score != last:
+            n, last = n + 1, score
+        place[target] = n
+    if sorted(place) != sorted(local_ids):
+        return False
+    seen = [place[t] for t in local_ids]
+    return seen == sorted(seen)
 
 
 def load_reference(ref_dir: pathlib.Path = REFERENCE_DIR) -> Tuple[dict, dict]:
@@ -640,20 +791,23 @@ def top_rows(con, disease_id: str) -> List[Tuple[str, float]]:
 
 # --------------------------------------------------------------- gates
 
-def gates(path: pathlib.Path, release: str, reference: Tuple[dict, dict] = None
+def gates(path: pathlib.Path, release: str, reference: Tuple[dict, dict] = None, order: str = ""
           ) -> Tuple[List[Tuple[str, bool, str]], dict]:
     """Every gate as (name, passed, what it read), and the numbers behind them.
 
     opens      the file opens read-only, passes SQLite's integrity check, and
                its meta row names the release asked for
     top25_set  the 11 diseases give the same top-25 set as live: 11 of 11
-    top25_order  ... and the same order for at least 10 of 11
+    top25_order  ... and the same order for at least 10 of 11 (OT2: proteins
+               with the same live score count as one place)
     scores     at least 270 of 275 scores within 0.0001 of live
     medicines  each disease's medicine list identical to live: 11 of 11
     size       the file is under 500 MB
     """
     path = pathlib.Path(path)
-    top_ref, drugs_ref = reference or load_reference()
+    ref_dir = reference_dir(release)
+    top_ref, drugs_ref = reference or load_reference(ref_dir)
+    keyed = (order or ("" if reference else medicine_order(ref_dir))) == BY_DRUG_ID
     size = path.stat().st_size if path.is_file() else 0
     found: List[Tuple[str, bool, str]] = []
     numbers: dict = {"bytes": size, "diseases": {}}
@@ -679,12 +833,15 @@ def gates(path: pathlib.Path, release: str, reference: Tuple[dict, dict] = None
         disease_close = sum(1 for d in diffs if d < SCORE_TOLERANCE)
         meds_live = drugs_ref.get(disease_id, [])
         meds_local = disease_drug_rows(con, disease_id)
+        if keyed:  # OT2: a new-API reference is kept by drug id
+            meds_local = by_drug_id(meds_local)
         first_diff = next((n for n, (a, b) in enumerate(zip(meds_live, meds_local)) if a != b), None)
         if first_diff is None and len(meds_live) != len(meds_local):
             first_diff = min(len(meds_live), len(meds_local))
         entry = {"name": top_ref[disease_id]["name"],
                  "top25_same_set": sorted(live_ids) == sorted(local_ids),
-                 "top25_same_order": live_ids == local_ids,
+                 "top25_same_order": same_order_with_ties(live, local_ids),
+                 "top25_exactly_same_order": live_ids == local_ids,
                  "scores_within_1e-4": disease_close, "scores_compared": len(live),
                  "max_score_difference": max(diffs) if diffs else None,
                  "medicine_rows_live": len(meds_live), "medicine_rows_file": len(meds_local),
@@ -943,6 +1100,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ref = sub.add_parser("cut-reference")
     ref.add_argument("--from", dest="source", type=pathlib.Path, required=True)
     ref.add_argument("--out", type=pathlib.Path, default=REFERENCE_DIR)
+    live = sub.add_parser("cut-reference-live")  # ticket OT2
+    live.add_argument("--release", required=True)
+    live.add_argument("--out", type=pathlib.Path)
     args = parser.parse_args(argv)
 
     if args.command == "version":
@@ -961,6 +1121,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             args.numbers_out.write_text(json.dumps(numbers, indent=1) + "\n", encoding="utf-8")
         _summary(args.summary_out, line)
         return 0 if passed else 1
+    if args.command == "cut-reference-live":
+        names = {d: v["name"] for d, v in load_reference()[0].items()}  # the same 11 diseases
+        print(cut_reference_live(args.release, args.out or REFERENCE_DIR / args.release, names))
+        return 0
     if args.command == "cut-reference":
         print(cut_reference(args.source, args.out))
         return 0

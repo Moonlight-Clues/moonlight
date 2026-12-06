@@ -21,6 +21,7 @@ from moonlight import api, fetch, ot_copy
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIX = ROOT / "tests" / "fixtures" / "pages_p4"
 CUT = FIX / "proof_cut_26_09.sqlite.xz"
+CUT_26_12 = FIX / "proof_cut_26_12.sqlite.xz"  # ticket OT2: the same 18 diseases from the 26.12 copy
 LIVE = FIX / "live_answers.json.gz"
 BEFORE = pathlib.Path(__file__).resolve().parent / "disease_pages_before.json"
 FIXED_FINGERPRINT = "000000000000"
@@ -46,11 +47,12 @@ def proof_slugs():
     return [(d, slugs[d]) for d in sorted(P4.PROOF_DISEASES)]
 
 
-def build_pages(folder, **more):
-    """pages.sqlite for the 18 proof diseases. Returns (cut, pages)."""
+def build_pages(folder, cut_xz=CUT, **more):
+    """pages.sqlite for the 18 proof diseases. Returns (cut, pages).
+    cut_xz (OT2): which proof cut, 26.09's (CUT, the default) or 26.12's (CUT_26_12)."""
     import conftest
     cut = folder / "proof_cut.sqlite"
-    cut.write_bytes(lzma.decompress(CUT.read_bytes()))
+    cut.write_bytes(lzma.decompress(pathlib.Path(cut_xz).read_bytes()))
     out = folder / "pages.sqlite"
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(fetch, "_post_json", fetch._post_json)

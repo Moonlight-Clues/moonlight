@@ -1,13 +1,13 @@
 """Ticket T2 (fuller trials). Build moonlight/trials.sqlite.
 
-One row for every ClinicalTrials.gov study that Open Targets 26.09 links to a
+One row for every ClinicalTrials.gov study that Open Targets 26.12 links to a
 disease, interventional studies only (studyType INTERVENTIONAL; expanded-access
 and observational records are left out). Each row holds a small copy of the
 study's ClinicalTrials.gov API v2 JSON, with only the fields ticket T1 needs.
 
 Where the NCT numbers come from
-    Open Targets Platform 26.09, dataset "clinical_report"
-    (https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/clinical_report/00000000.parquet).
+    Open Targets Platform 26.12 (ticket OT2; 26.09 before), dataset "clinical_report"
+    (https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/output/clinical_report/00000000.parquet).
     A row counts when its "source" is "ClinicalTrials.gov" and at least one of
     its "diseases" has a "diseaseId". Its "id" ("nct00785291") is upper-cased
     to the NCT number. This is the same report the API hands Moonlight as
@@ -117,10 +117,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "moonlight" / "trials.sqlite"
 LINK_DROPS_FILE = ROOT / "moonlight" / "trial_link_drops.json"
 
-OT_RELEASE = "26.09"
-OT_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
+OT_RELEASE = "26.12"  # ticket OT2: the move to Open Targets 26.12
+OT_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/"
              "output/clinical_report/00000000.parquet")
-OT_DISEASE_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
+OT_DISEASE_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/"
                      "output/disease/00000000.parquet")
 CTGOV_SOURCE = "ClinicalTrials.gov"
 
@@ -900,10 +900,10 @@ MAX_BYTES = 150 * 1024 * 1024
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--ot-parquet", type=pathlib.Path,
-                        help="Open Targets 26.09 clinical_report parquet. Without it, "
+                        help="Open Targets 26.12 clinical_report parquet. Without it, "
                              "the ids saved in the cache are used.")
     parser.add_argument("--ot-diseases", type=pathlib.Path,
-                        help="Open Targets 26.09 disease parquet (ticket 3.61). Without it, "
+                        help="Open Targets 26.12 disease parquet (ticket 3.61). Without it, "
                              "the names saved in the cache are used.")
     parser.add_argument("--register-only", action="store_true",
                         help="ticket 3.61: read the register's condition names, report how "
