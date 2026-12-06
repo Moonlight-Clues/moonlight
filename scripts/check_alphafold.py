@@ -22,7 +22,8 @@ Two modes (MAIN 9, 3D1 follow-up):
     a WARNING and the build goes on, so an AlphaFold DB outage never blocks a deploy or a hotfix.
   - --strict (run daily by .github/workflows/alphafold-check.yml): anything it could not confirm fails too.
 Any failure prints every problem and exits 1, so the build (or the daily run) fails and the live site stays as it is.
-Every request says User-Agent: moonlight-build-check (EBI answers 403 to curl's default agent).
+Every request says User-Agent: moonlight-build-check (EBI answers 403 to curl's default agent); with any other
+agent the check refuses to run (exit 2) before asking anything.
 Field names are AlphaFold DB's, as saved in fixtures/3d1/ (6 Dec 2026).
 """
 
@@ -39,6 +40,7 @@ import requests
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_PIN = ROOT / "moonlight" / "shape3d" / "pin.json"
 TIMEOUT = 30
+USER_AGENT = "moonlight-build-check"   # EBI answers 403 to curl's default agent; the check runs with this one only
 RETRIES = 2                      # after the first try; then an unclear answer is a warning (build) or a failure (--strict)
 WAIT = 5                         # seconds before the first retry, doubled before the second
 UNCLEAR = {403, 429}             # with every 5xx and any request error: AlphaFold DB did not give a real answer
@@ -48,7 +50,7 @@ _sleep = time.sleep              # tests replace it
 def _get(url: str, method: str = "GET") -> Tuple[int, Optional[object]]:
     """The one network call: (status, parsed JSON for a GET that answered 200, else None). Tests replace it."""
     answer = requests.request(method, url, timeout=TIMEOUT, allow_redirects=True,
-                              headers={"User-Agent": "moonlight-build-check"})
+                              headers={"User-Agent": USER_AGENT})
     if method == "GET" and answer.status_code == 200:
         return answer.status_code, answer.json()
     return answer.status_code, None
@@ -141,6 +143,10 @@ def main(argv=None) -> int:
     parser.add_argument("--strict", action="store_true",
                         help="also fail when AlphaFold DB does not answer (the daily check, not the image build)")
     args = parser.parse_args(argv)
+    if USER_AGENT != "moonlight-build-check":
+        print(f"check_alphafold: REFUSED to run: requests must say User-Agent moonlight-build-check, "
+              f"not {USER_AGENT!r}. Nothing was asked.", file=sys.stderr)
+        return 2
     pin = json.loads(args.pin.read_text(encoding="utf-8"))
     warnings = []
 

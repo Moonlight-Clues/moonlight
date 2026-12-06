@@ -209,3 +209,13 @@ def test_the_daily_workflow_runs_strict_mode_privately():
     assert "gh issue" not in text and "gh api" not in text and "github-script" not in text
     assert "pip install -r requirements.txt -c constraints.txt" in text
     assert "python scripts/check_alphafold.py --strict" in text
+
+
+@pytest.mark.parametrize("agent", ["", "curl/8.5.0", "python-requests/2.34.2"], ids=["none", "curl", "requests"])
+@pytest.mark.parametrize("strict", [[], ["--strict"]], ids=["build", "strict"])
+def test_the_check_refuses_to_run_without_its_own_agent(monkeypatch, capsys, agent, strict):
+    asked = stub(monkeypatch)
+    monkeypatch.setattr(CHECK, "USER_AGENT", agent)
+    assert CHECK.main(strict) == 2
+    assert asked == []  # not one request
+    assert "moonlight-build-check" in capsys.readouterr().err
