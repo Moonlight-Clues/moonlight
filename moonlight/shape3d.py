@@ -9,7 +9,7 @@ button, the line and a small script are all in the page, and no address in them 
 On the tap, the page's small script loads view_js() from Moonlight (/shape3d/view-<hash>.js), which loads
 3Dmol.js from Moonlight too (/shape3d/3Dmol-<version>-min.js, pinned in shape3d/pin.json, BSD-3-Clause,
 its licence files beside it) and AlphaFold DB's model file for the protein's UniProt accession
-(.bcif, or .cif if the .bcif fails), then shows the cartoon shape coloured by AlphaFold's confidence in its
+(the .cif only: MAIN 9's 3D1 ruling, as 3Dmol.js 2.5.5 misreads AlphaFold DB's .bcif), then shows the cartoon shape coloured by AlphaFold's confidence in its
 four standard bands, with a key. See shape3d/view.js.
 
 Where the button shows: only where PV-1's drawing shows, that is a listed protein whose AlphaFold file is
@@ -60,7 +60,7 @@ LIBRARY_FILE = FOLDER / LIBRARY["file"]
 
 
 def model_base(acc: str) -> str:
-    """AlphaFold DB's address for the model, without its ending (.bcif or .cif)."""
+    """AlphaFold DB's address for the model, without its ending (the view adds .cif)."""
     return ALPHAFOLD["model"].format(acc=acc, version=ALPHAFOLD["version"])
 
 

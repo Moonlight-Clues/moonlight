@@ -10,7 +10,7 @@ AlphaFold DB at alphafold.ebi.ac.uk (EMBL-EBI) for the shape file. Before the ta
 from outside is loaded, and the page is exactly as it was.
 
 - What EBI receives: the visitor's internet address and browser, and which protein file was
-  asked for (for example AF-P05067-F1-model_v6.bcif). No Moonlight address is sent with it
+  asked for (for example AF-P05067-F1-model_v6.cif). No Moonlight address is sent with it
   (the request is sent with "no-referrer"), and no cookies.
 - What Moonlight sends to EBI from its own code: nothing. The image build asks AlphaFold DB's
   API about 6 sample proteins to check the version (section 3); no visitor is involved.
@@ -52,10 +52,12 @@ for its four standard bands (pLDDT above 90, 70 to 90, 50 to 70, below 50).
    new ticket (ids and drawings for unlisted proteins).
 2. The ticket says 23 proteins have no AlphaFold model. The repo's own count (NB-14's list,
    tests/test_protein_pages_pp2.py) is 18. The rule works either way: no drawing, no button.
-3. 3Dmol.js cannot read AlphaFold's .bcif files as they come (it stops on a missing part
-   that AlphaFold's files never have; the newest 3Dmol.js, 3.0.0, has the same problem).
-   The view adds that empty part before reading, so the .bcif works and nothing in the shape
-   changes. If that ever fails, the .cif is used, as the ticket says. Simpler choice, if
-   preferred: ask for the .cif first. It is bigger (APP: 704 KB against 266 KB).
+3. Decided (MAIN 9, 3D1 ruling): the view asks for the .cif only. 3Dmol.js 2.5.5 (and
+   3.0.0) misreads AlphaFold's .bcif three ways: it stops on a missing part, reads the
+   coordinates as text so nothing is drawn, and marks helices wrongly. The .cif is bigger
+   but drawn correctly, and AlphaFold DB sends it compressed: APP 152 KB over the wire
+   (704 KB unpacked), TP53 79 KB (363 KB), INS 25 KB (109 KB). The helices and strands drawn
+   are the file's own records: right-handed helices as helices, strands as strands, and
+   everything else (including left-handed "polyproline" helices) as a plain loop.
 4. The image build now needs AlphaFold DB to answer. If EBI is down during a build, the
    build fails (the ticket's "fail loudly"), and the live site stays as it is.

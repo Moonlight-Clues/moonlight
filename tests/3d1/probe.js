@@ -1,7 +1,7 @@
 // Ticket 3D1. Opens protein pages in Chromium with the whole network stubbed, and taps "See the shape in 3D".
 //   node tests/3d1/probe.js <plan.json>
-// plan: {files: {"/shape3d/...": "<path>"}, model: {bcif: "<path>", cif: "<path>"}, items: [item]}
-// item: {name, html: "<path>", width, height, mode: "light"|"dark", tap: bool, stub: "ok"|"bcif-fails"|"all-fail"|"lib-fails",
+// plan: {files: {"/shape3d/...": "<path>"}, model: {cif: "<path>"}, items: [item]}
+// item: {name, html: "<path>", width, height, mode: "light"|"dark", tap: bool, stub: "ok"|"all-fail"|"lib-fails",
 //        print: bool, escape: bool, shot: "<path>" (optional), shotPrint: "<path>" (optional), scale (optional)}
 // Every request is answered here: the page itself at http://moonlight.test/protein/x, Moonlight's own files from
 // plan.files, alphafold.ebi.ac.uk from plan.model (or refused, by stub). Anything else is refused. Every request is
@@ -20,8 +20,8 @@ function answer(route, url, item) {
     return route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: fs.readFileSync(PLAN.files[u.pathname]) });
   }
   if (u.host === 'alphafold.ebi.ac.uk') {
-    const ext = u.pathname.endsWith('.bcif') ? 'bcif' : u.pathname.endsWith('.cif') ? 'cif' : null;
-    const refuse = item.stub === 'all-fail' || (item.stub === 'bcif-fails' && ext === 'bcif') || !ext;
+    const ext = u.pathname.endsWith('.cif') ? 'cif' : null;   // only the .cif is ever answered (MAIN 9)
+    const refuse = item.stub === 'all-fail' || !ext;
     if (refuse) return route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: 'no' });
     return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/octet-stream' },
                            body: fs.readFileSync(PLAN.model[ext]) });
@@ -46,6 +46,14 @@ const STATE = `(() => {
                   keyTitle: (d.querySelector('.s3d-key-title') || {}).textContent, credit: (d.querySelector('.s3d-credit') || {}).textContent,
                   close: (d.querySelector('.s3d-close') || {}).textContent } : null,
     stage: s ? { atoms: +s.getAttribute('data-atoms') || 0, bands: s.getAttribute('data-bands'), canvas: !!s.querySelector('canvas'),
+                 helices: s.getAttribute('data-helices'), inked: (() => {
+                   // Pixels that are not the background: the shape was really drawn, not only read.
+                   const c = s.querySelector('canvas'); if (!c || !c.width || !c.height) return 0;
+                   const g = document.createElement('canvas'); g.width = c.width; g.height = c.height;
+                   const x = g.getContext('2d'); x.drawImage(c, 0, 0);
+                   const d = x.getImageData(0, 0, g.width, g.height).data; let k = 0;
+                   for (let i = 0; i < d.length; i += 4) if (d[i] !== d[0] || d[i + 1] !== d[1] || d[i + 2] !== d[2]) k++;
+                   return k; })(),
                  focused: document.activeElement === s, label: s.getAttribute('aria-label') } : null,
     figure: fig ? fig.outerHTML.length : 0, still: vis(document.querySelector('.ps-still')) || vis(document.querySelector('canvas.ps-live')),
     active: document.activeElement ? document.activeElement.id : null,

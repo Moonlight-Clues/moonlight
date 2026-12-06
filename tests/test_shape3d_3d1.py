@@ -9,7 +9,8 @@ No network. The small test site MED3's tests build (tests/med3/helper.py), with 
    no address in them is loaded before the tap. In a real browser (node with playwright), the old page and the
    new page make exactly the same requests and the same layout shift, and print to the same picture.
 2. On the tap (browser, network stubbed): Moonlight's view script and its pinned 3Dmol.js, then AlphaFold DB's
-   .bcif (or the .cif if the .bcif fails); the view opens with the cartoon in AlphaFold's four colours, the key
+   .cif, and only the .cif (MAIN 9, 3D1 ruling); the shape is really drawn, its helices are the file's own helix
+   records (insulin), and the view opens with the cartoon in AlphaFold's four colours, the key
    and the credit; Escape closes it and gives focus back to the button. If anything fails: one plain line, no
    view, and the drawing exactly as it was.
 3. No button without a model. Print shows the still drawing only.
@@ -168,8 +169,9 @@ def test_the_model_address_is_alphafold_db_v6_for_the_protein_s_uniprot_id():
     assert shape3d.model_base("P05067") == "https://alphafold.ebi.ac.uk/files/AF-P05067-F1-model_v6"
     assert 'data-model="https://alphafold.ebi.ac.uk/files/AF-P04150-F1-model_v6"' in shape3d.block_html("P04150", "NR3C1")
     js = shape3d.VIEW_JS
-    assert 'base+".bcif"' in js and 'base+".cif"' in js
-    assert js.index('base+".bcif"') < js.index("function(){return cif(base)}")   # .cif only if the .bcif fails
+    assert 'get(base+".cif")' in js
+    # MAIN 9, 3D1 ruling: the .cif only, and no code to repair 3Dmol.js's .bcif reading.
+    assert '.bcif"' not in js and '"bcif"' not in js and "arrayBuffer" not in js and "OPER" not in js
 
 
 def test_the_four_standard_bands_and_their_colours():
@@ -260,7 +262,6 @@ def test_the_saved_answers_use_the_field_names_the_check_reads():
     for acc in shape3d.ALPHAFOLD["sample"]:
         entry = next(e for e in json.loads((FIXTURES / f"prediction_{acc}.json").read_text()) if e["entryId"] == f"AF-{acc}-F1")
         assert entry["latestVersion"] == 6
-        assert entry["bcifUrl"] == shape3d.model_base(acc) + ".bcif"
         assert entry["cifUrl"] == shape3d.model_base(acc) + ".cif"
 
 
@@ -272,9 +273,9 @@ def test_alphafold_moving_past_v6_fails_the_build_loudly(monkeypatch, capsys):
 
 
 def test_a_moved_file_address_fails_the_build(monkeypatch, capsys):
-    monkeypatch.setattr(CHECK, "_get", _saved(lambda acc: {"bcifUrl": f"https://alphafold.ebi.ac.uk/files/new/AF-{acc}-F1.bcif"}))
+    monkeypatch.setattr(CHECK, "_get", _saved(lambda acc: {"cifUrl": f"https://alphafold.ebi.ac.uk/files/new/AF-{acc}-F1.cif"}))
     assert CHECK.main([]) == 1
-    assert "bcifUrl is" in capsys.readouterr().err
+    assert "cifUrl is" in capsys.readouterr().err
 
 
 def test_a_file_that_does_not_answer_fails_the_build(monkeypatch, capsys):
@@ -320,11 +321,10 @@ def seen(pages):
     view.write_text(shape3d.VIEW_JS, encoding="utf-8")
     plan = {"files": {shape3d.ROUTE + shape3d.VIEW_NAME: str(view),
                       shape3d.ROUTE + shape3d.LIBRARY["file"]: str(shape3d.LIBRARY_FILE)},
-            "model": {"bcif": str(FIXTURES / "AF-P01308-F1-model_v6.bcif"), "cif": str(FIXTURES / "AF-P01308-F1-model_v6.cif")},
+            "model": {"cif": str(FIXTURES / "AF-P01308-F1-model_v6.cif")},
             "items": []}
     for name, html, extra in (("old", "old.html", {"print": True}), ("new", "new.html", {"print": True}),
                               ("tap", "new.html", {"tap": True, "stub": "ok", "escape": True, "keys": True}),
-                              ("bcif-fails", "new.html", {"tap": True, "stub": "bcif-fails"}),
                               ("all-fail", "new.html", {"tap": True, "stub": "all-fail"}),
                               ("lib-fails", "new.html", {"tap": True, "stub": "lib-fails"}),
                               ("night", "new.html", {"tap": True, "stub": "ok", "mode": "dark"})):
@@ -357,17 +357,18 @@ def test_print_is_unchanged(seen):
     assert seen["new"]["printState"]["still"]                       # the still drawing prints
 
 
-def test_the_tap_loads_moonlight_s_files_then_the_bcif_and_opens_the_view(seen):
+def test_the_tap_loads_moonlight_s_files_then_the_cif_and_opens_the_view(seen):
     tap = seen["tap"]
     after = _urls(tap, "after")
-    # First the view script, then the library and the .bcif side by side. Not the .cif: the .bcif was read.
+    # First the view script, then the library and the .cif side by side. Never a .bcif (MAIN 9, 3D1 ruling).
     assert after[0] == "http://moonlight.test" + shape3d.ROUTE + shape3d.VIEW_NAME
     assert sorted(after[1:]) == sorted(["http://moonlight.test" + shape3d.ROUTE + shape3d.LIBRARY["file"],
-                                        shape3d.model_base(NR3C1_ACC) + ".bcif"])
+                                        shape3d.model_base(NR3C1_ACC) + ".cif"])
     state = tap["after"]
     assert tap["errors"] == []
     assert state["dialog"]["open"] and state["dialog"]["label"] == "NR3C1's predicted shape in 3D"
     assert state["stage"]["canvas"] and state["stage"]["focused"] and state["stage"]["atoms"] > 800
+    assert state["stage"]["inked"] > 5000   # the shape is really drawn on the canvas, not only read
     bands = [int(n) for n in state["stage"]["bands"].split(",")]
     assert sum(bands) == state["stage"]["atoms"] and len(bands) == 4
     assert [k["text"] for k in state["dialog"]["key"]] == [shape3d.WORDS[b["key"]]["text"] for b in shape3d.BANDS]
@@ -379,11 +380,34 @@ def test_the_tap_loads_moonlight_s_files_then_the_bcif_and_opens_the_view(seen):
     assert not tap["afterEscape"]["dialog"]["open"] and tap["afterEscape"]["active"] == "shape-3d-open"
 
 
-def test_the_cif_is_used_when_the_bcif_fails(seen):
-    result = seen["bcif-fails"]
-    after = [u for u in _urls(result, "after") if "alphafold" in u]
-    assert after == [shape3d.model_base(NR3C1_ACC) + ".bcif", shape3d.model_base(NR3C1_ACC) + ".cif"]
-    assert result["after"]["dialog"]["open"] and result["after"]["stage"]["atoms"] == seen["tap"]["after"]["stage"]["atoms"]
+def _helix_records(path):
+    """Residue numbers inside the file's right-handed helix records (_struct_conf, conf_type_id HELX_RH_...)."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("_struct_conf."))
+    cols = []
+    while lines[start + len(cols)].startswith("_struct_conf."):
+        cols.append(lines[start + len(cols)][len("_struct_conf."):].strip())
+    found = set()
+    for line in lines[start + len(cols):]:
+        if line.startswith("#"):
+            break
+        row = dict(zip(cols, line.split()))
+        if row["conf_type_id"].startswith("HELX_RH_"):
+            found |= set(range(int(row["beg_auth_seq_id"]), int(row["end_auth_seq_id"]) + 1))
+    return found
+
+
+def test_insulin_s_helices_as_drawn_match_the_helix_records_in_its_cif(seen):
+    # MAIN 9: the cartoon's helices are the file's own records, not 3Dmol.js's guess.
+    wanted = _helix_records(FIXTURES / "AF-P01308-F1-model_v6.cif")
+    assert wanted == set(range(2, 18)) | set(range(36, 43)) | set(range(103, 107))   # the file, read by hand
+    drawn = {int(n) for n in seen["tap"]["after"]["stage"]["helices"].split(",") if n}
+    assert drawn == wanted
+
+
+def test_no_bcif_is_ever_asked_for(seen):
+    for result in seen.values():
+        assert not [r for r in result["requests"] if r["url"].endswith(".bcif")]
 
 
 @pytest.mark.parametrize("name", ["all-fail", "lib-fails"])

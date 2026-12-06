@@ -10,8 +10,8 @@ protein in the pin's sample this asks AlphaFold DB's own API (/api/prediction/<a
   2. its latestVersion is exactly the pinned version: a newer one means AlphaFold DB has moved past it,
      and the old files may go (v4 files already answer 403), so the build fails rather than ship links
      that will break;
-  3. its bcifUrl and cifUrl are exactly the pinned address with .bcif and .cif;
-  4. both files answer 200 to a HEAD request.
+  3. its cifUrl is exactly the pinned address with .cif (the view asks for the .cif only: MAIN 9, 3D1 ruling);
+  4. that .cif answers 200 to a HEAD request.
 
 It also checks the pinned 3Dmol.js file in the image is byte for byte the pinned one (size and sha256).
 Any failure prints every problem and exits 1, so the build fails and the live site stays as it is.
@@ -78,7 +78,7 @@ def check_protein(acc: str, alphafold: dict) -> List[str]:
                             f"Update moonlight/shape3d/pin.json (and check the files) before building.")
         else:
             problems.append(f"{acc}: AlphaFold DB's latest version is {latest!r}, pinned v{version}")
-    for field, ending in (("bcifUrl", ".bcif"), ("cifUrl", ".cif")):
+    for field, ending in (("cifUrl", ".cif"),):
         if entry.get(field) != base + ending:
             problems.append(f"{acc}: {field} is {entry.get(field)!r}, pinned {base + ending}")
         try:
@@ -110,7 +110,7 @@ def main(argv=None) -> int:
         for line in problems:
             print("  - " + line, file=sys.stderr)
         return 1
-    print(f"check_alphafold: AlphaFold DB is at v{pin['alphafold']['version']} and every file address answers, "
+    print(f"check_alphafold: AlphaFold DB is at v{pin['alphafold']['version']} and every .cif address answers, "
           f"for {len(pin['alphafold']['sample'])} sample proteins; 3Dmol.js {pin['library']['version']} is the pinned file.")
     return 0
 

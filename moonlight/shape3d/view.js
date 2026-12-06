@@ -2,8 +2,9 @@
    Served by Moonlight at /shape3d/view-<hash>.js, made from this file (shape3d.view_js() puts in the words, the library's
    address and the colours). Nothing here runs before the tap: the page's own small script loads this file
    on the tap, then calls window.Moonlight3D(button).
-   1. The library (3Dmol.js, pinned, from Moonlight itself) and AlphaFold DB's model file (.bcif, or .cif if
-      the .bcif fails) load side by side, with a spinner and a status line.
+   1. The library (3Dmol.js, pinned, from Moonlight itself) and AlphaFold DB's model file (.cif) load side by
+      side, with a spinner and a status line. Only the .cif (MAIN 9, 3D1 ruling): 3Dmol.js 2.5.5 misreads
+      AlphaFold DB's .bcif (it stops on a missing part, reads the coordinates as text, and marks helices wrongly).
    2. The view opens in a <dialog>: the cartoon shape coloured by AlphaFold's confidence in its four standard
       bands, a key in plain words, PV-1's credit line, Close. Drag or touch to turn, pinch or scroll to zoom,
       arrow keys and + and - too. Escape closes it (the dialog's own way), and focus goes back to the button.
@@ -25,40 +26,35 @@ function loadLib(){
     document.head.appendChild(s)});
   lib.catch(function(){lib=null});
   return lib}
-function get(url,binary){
+function get(url){
   var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},TIMEOUT);
   return fetch(url,{signal:c?c.signal:undefined,credentials:"omit",referrerPolicy:"no-referrer"}).then(function(r){
-    if(!r.ok)throw new Error("HTTP "+r.status);return binary?r.arrayBuffer():r.text()}).then(function(v){clearTimeout(t);return v},
+    if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}).then(function(v){clearTimeout(t);return v},
     function(e){clearTimeout(t);throw e})}
-/* 3Dmol.js 2.5.5 (and 3.0.0) stops reading a .bcif file that has no _pdbx_struct_oper_list part, and AlphaFold DB's
-   files have none. So an empty one is added at the end, the one way this file's layout allows: AlphaFold DB's .bcif is
-   {version, encoder, dataBlocks:[{header, categories:[...]}]} in that order, so the categories list runs to the file's
-   end; the list's count goes up by one and the empty part goes after the last one. Anything not laid out exactly like
-   that is handed over unchanged (and if 3Dmol.js cannot read it, the .cif is used). Nothing in the shape changes. */
-var OPER="_pdbx_struct_oper_list";
-function ascii(s){var a=[];for(var i=0;i<s.length;i++)a.push(s.charCodeAt(i));return a}
-function find(bytes,pattern,from){outer:for(var i=from||0;i<=bytes.length-pattern.length;i++){
-  for(var j=0;j<pattern.length;j++)if(bytes[i+j]!==pattern[j])continue outer;return i}return -1}
-function withOperList(bytes){
-  var key=function(s){return[0xa0+s.length].concat(ascii(s))};
-  if(bytes[0]!==0x83||find(bytes,ascii(OPER))>=0)return bytes;
-  var v=find(bytes,key("version")),e=find(bytes,key("encoder")),d=find(bytes,key("dataBlocks"));
-  if(v!==1||e<v||d<e||find(bytes,key("dataBlocks"),d+1)>=0)return bytes;
-  var i=d+11;if(bytes[i]!==0x91||bytes[i+1]!==0x82)return bytes;i+=2;
-  if(find(bytes,key("header"),i)!==i)return bytes;i+=7;
-  if(bytes[i]>=0xa0&&bytes[i]<=0xbf)i+=1+(bytes[i]-0xa0);else if(bytes[i]===0xd9)i+=2+bytes[i+1];else return bytes;
-  if(find(bytes,key("categories"),i)!==i)return bytes;i+=11;
-  var head;   // the list's count, in the same number of bytes as before
-  if(bytes[i]===0xdc){var n=bytes[i+1]*256+bytes[i+2]+1;if(n>65535)return bytes;head=[0xdc,n>>8,n&255]}
-  else if(bytes[i]>=0x90&&bytes[i]<0x9f)head=[bytes[i]+1];else return bytes;
-  var part=[0x83].concat(key("name"),key(OPER),key("columns"),[0x90],key("rowCount"),[0x00]);
-  var out=new Uint8Array(bytes.length+part.length);
-  out.set(bytes);out.set(head,i);out.set(part,bytes.length);
+/* The file's own helices and strands (MAIN 9: insulin's helices, as drawn, must match its helix records).
+   3Dmol.js 2.5.5's .cif reader ignores _struct_conf and guesses the shape's parts itself, so the guess is
+   replaced by the records: a right-handed helix (HELX_RH_...) is drawn as a helix, a strand (STRN) as a strand,
+   and everything else (left-handed polyproline, turns, bends, no record) as a plain loop. */
+function records(text){
+  var at=text.indexOf("\n_struct_conf."),out=[];if(at<0)return out;
+  var lines=text.slice(at+1).split("\n"),cols=[],i=0;
+  for(;i<lines.length&&lines[i].indexOf("_struct_conf.")===0;i++)cols.push(lines[i].slice(13).trim());
+  var c=function(n){return cols.indexOf(n)},type=c("conf_type_id"),ch=c("beg_auth_asym_id"),b=c("beg_auth_seq_id"),
+      e=c("end_auth_seq_id");
+  if(type<0||ch<0||b<0||e<0)return out;
+  for(;i<lines.length&&lines[i].charAt(0)!=="#";i++){
+    var v=lines[i].trim().split(/\s+/);if(v.length<cols.length)continue;
+    var kind=v[type].indexOf("HELX_RH_")===0?"h":v[type]==="STRN"?"s":null;
+    if(kind)out.push({kind:kind,chain:v[ch],from:+v[b],to:+v[e]})}
   return out}
-function cif(base){return get(base+".cif",false).then(function(text){return{data:text,format:"cif"}})}
+function useRecords(atoms,text){
+  var marks={};records(text).forEach(function(r){for(var k=r.from;k<=r.to;k++)marks[r.chain+":"+k]=r.kind});
+  atoms.forEach(function(a){var m=marks[a.chain+":"+a.resi]||"c",before=marks[a.chain+":"+(a.resi-1)]||"c",
+    after=marks[a.chain+":"+(a.resi+1)]||"c";a.ss=m;a.ssbegin=m!=="c"&&before!==m;a.ssend=m!=="c"&&after!==m})}
+function cif(base){return get(base+".cif").then(function(text){return{data:text,format:"cif"}})}
 function model(base){
   if(cache[base])return Promise.resolve(cache[base]);
-  return get(base+".bcif",true).then(function(buf){return{data:withOperList(new Uint8Array(buf)),format:"bcif"}},function(){return cif(base)})}
+  return cif(base)}
 function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
 function build(symbol){
   if(!document.getElementById("s3d-css")){var st=make("style");st.id="s3d-css";st.textContent=CSS;document.head.appendChild(st)}
@@ -88,9 +84,9 @@ function draw($3D,v,m,base){
   v.viewer=viewer;
   var add=function(mm){viewer.clear();var got=viewer.addModel(mm.data,mm.format);
     if(!got||!got.selectedAtoms({}).length)throw new Error("empty model");return mm};
-  return Promise.resolve().then(function(){return add(m)}).catch(function(e){
-    if(m.format!=="bcif")throw e;return cif(base).then(add)}).then(function(mm){
+  return Promise.resolve().then(function(){return add(m)}).then(function(mm){
     cache[base]=mm;
+    useRecords(viewer.getModel().selectedAtoms({}),mm.data);
     viewer.setStyle({},{cartoon:{colorfunc:function(atom){return band(atom.b)}}});
     // How many atoms in each band, on the stage: a plain count the tests read, never shown.
     var atoms=viewer.getModel().selectedAtoms({}),count={};BANDS.forEach(function(b){count[b.colour]=0});
@@ -98,6 +94,9 @@ function draw($3D,v,m,base){
     v.stage.setAttribute("data-atoms",String(atoms.length));
     v.stage.setAttribute("data-bands",BANDS.map(function(b){return count[b.colour]}).join(","));
     viewer.zoomTo();viewer.render();keys(v);
+    // The residues the cartoon has just drawn as a helix, read after drawing, for the same tests.
+    v.stage.setAttribute("data-helices",atoms.filter(function(a){return a.atom==="CA"&&a.ss==="h"})
+      .map(function(a){return a.resi}).join(","));
     if(window.MutationObserver)new MutationObserver(function(){viewer.setBackgroundColor(paper());viewer.render()})
       .observe(document.documentElement,{attributes:true,attributeFilter:["data-mode"]})})}
 window.Moonlight3D=function(button){
