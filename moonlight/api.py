@@ -1927,7 +1927,7 @@ def robots() -> str:
 
 # Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,
 # the sitemaps, the sources with licences, how to cite release v1.5.0, and the safety line.
-# The words are moonlight/llms.txt; Kashish signs them before they go live.
+# The words are moonlight/llms.txt; Shreshth clears them; Kashish signs for the record.
 LLMS_TXT = pathlib.Path(__file__).resolve().parent / "llms.txt"
 
 

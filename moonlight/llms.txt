@@ -2,7 +2,7 @@
 
 Moonlight is a place to look up diseases, medicines and proteins, built from public research data. It is for learning and research exploration, never treatment advice.
 
-This file describes release v1.5.0 (released 2026-12-06). In that release there are 3,273 listed disease pages, 3,388 listed medicine pages and 1,025 listed protein pages. The data behind it is Open Targets release 26.09.
+This file describes release v1.5.0 (released 2026-12-06). In that release there are 3,273 disease pages, 3,388 medicine pages and 1,025 protein pages in the A to Z lists. The data behind it is Open Targets release 26.09.
 
 Moonlight shows connections worth reading about. A connection is not a treatment. When you use a page, keep its source credit with it and keep the safety line below with it.
 
@@ -10,7 +10,7 @@ Moonlight shows connections worth reading about. A connection is not a treatment
 
 - https://moonlightclues.com/disease/<name>  one disease page
 - https://moonlightclues.com/medicine/<name>  one medicine page
-- https://moonlightclues.com/protein/<name>  one protein page
+- https://moonlightclues.com/protein/<symbol>  one protein page
 
 A to Z lists: /diseases, /medicines and /proteins. Search for diseases, medicines and proteins together: /search.
 
@@ -23,10 +23,10 @@ A to Z lists: /diseases, /medicines and /proteins. Search for diseases, medicine
 
 ## Sources
 
-Moonlight reads facts from Open Targets and the trials register. These are the data sources behind this release, each with its licence or credit line as the site gives it.
+These are the data sources behind this release, each with its licence or credit line as the site gives it.
 
 - Open Targets: diseases, medicines, proteins, links. CC0 1.0.
-- ClinicalTrials.gov: trials and recruiting status. Credit line: ClinicalTrials.gov (U.S. National Library of Medicine). The site does not state a licence for it; its terms are at https://clinicaltrials.gov/about-site/terms-conditions
+- ClinicalTrials.gov: trials and recruiting status. Credit line: ClinicalTrials.gov (U.S. National Library of Medicine). Moonlight claims no licence for it; its terms are at https://clinicaltrials.gov/about-site/terms-conditions
 - ChEMBL: molecule structures for drawings. CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data.
 - UniProt: what each protein does. CC BY 4.0. Written by UniProt, read through Open Targets.
 - AlphaFold DB: predicted protein shapes. CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. Picture drawn by Moonlight.
