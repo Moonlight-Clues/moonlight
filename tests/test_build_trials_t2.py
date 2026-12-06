@@ -70,7 +70,7 @@ def test_ot_ids_saved_in_cache_are_reused_without_parquet(tmp_path, monkeypatch)
     monkeypatch.setattr(bt, "read_ot_parquet", lambda path: pytest.fail("parquet read again"))
     assert bt.ot_ids(tmp_path, None) == first
     saved = json.loads((tmp_path / "ot_nct_ids.json").read_text(encoding="utf-8"))
-    assert saved["release"] == "26.09"
+    assert saved["release"] == "26.12"  # OT2: the move to 26.12
 
 
 # --------------------------------------------------------------- the request
@@ -201,7 +201,7 @@ def test_meta_row(tmp_path):
     assert len(rows) == 1
     row = rows[0]
     assert row["run_date"] == "2026-11-26"
-    assert row["ot_release"] == "26.09"
+    assert row["ot_release"] == "26.12"  # OT2: the move to 26.12
     assert row["ctgov_api_version"] == "2.0.5"
     assert row["compression"] == bt.COMPRESSION
     counts = json.loads(row["counts"])
