@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.Moonlight-Clues/moonlight",
+  "name": "com.moonlightclues/moonlight",
   "title": "Moonlight",
   "description": "Read Moonlight pages on diseases, medicines, proteins and corrections.",
   "repository": {
@@ -13,7 +13,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://example.invalid/mcp"
+      "url": "https://mcp.moonlightclues.com/mcp"
     }
   ]
 }

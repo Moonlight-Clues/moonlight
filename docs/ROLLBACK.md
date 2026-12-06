@@ -62,7 +62,8 @@ in the console, not in git. Pausing removes the doubt.
 
 - **Settings.** A revision keeps the env switches it was made with
   (`SITEMAP_ENABLED`, `STRUCTURED_DATA_ENABLED`, `DISEASE_ADDRESS_REDIRECTS`,
-  `CANONICAL_HOST`, `PROXIES_IN_FRONT`, `FIRESTORE_DB`). Rolling back also rolls
+  `CANONICAL_HOST`, `PROXIES_IN_FRONT`, `FIRESTORE_DB`, `AGENTS_PAGE_ENABLED`).
+  `AGENTS_PAGE_ENABLED` ships unset, so `/agents` is a 404. Rolling back also rolls
   those back. Compare with `deploy/service.yaml`.
 - **Data outside the image.** Firestore and bucket files are not rolled back.
 - **Git.** `main` still holds the bad commit. A rollback is only a pause.
@@ -115,3 +116,51 @@ delete `PREVIEW_MODE` (or set it to `0`), then deploy. Check with section 1: a
 page no longer has the " · preview" word in its footer. Never set it on the
 live service; if it was set there by mistake, remove it the same way, or use
 Path A.
+
+## 5. The agents registry (ticket AG7)
+
+Not a rollback step. Nothing in this repository publishes the registry
+listing, and a bot does not run the publish command. The page `/agents` stays
+off until `AGENTS_PAGE_ENABLED` is set on the service, after Kashish signs
+the new words.
+
+`server.json` names the server `com.moonlightclues/moonlight`. That namespace
+is the domain `moonlightclues.com` written backwards, with `moonlight` after
+the slash. The registry checks it by DNS. Shreshth or Sidha adds the record.
+A bot does not add this record. A bot does not change DNS.
+
+The record is a TXT record on the apex. The registry does not read a name
+under the apex, so these are the wrong records and must not be added:
+`_mcp.moonlightclues.com` and `_mcp-registry.moonlightclues.com`.
+
+The record Shreshth or Sidha adds:
+
+```
+moonlightclues.com. IN TXT "v=MCPv1; k=ed25519; p=<public key>"
+```
+
+- Name: `moonlightclues.com` (the apex of the domain).
+- Type: TXT.
+- Value: `v=MCPv1; k=ed25519; p=` and then the public key.
+
+The public key is made on that person's own computer, with OpenSSL 3:
+
+```
+openssl genpkey -algorithm Ed25519 -out key.pem
+openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64
+```
+
+The second command prints the public key. It is written after `p=`, inside
+the quotes. `key.pem` is the private key. It stays on that computer. It is
+not committed, not pasted into a chat, and not given to a bot.
+
+Add this TXT record beside TXT records already on the apex, such as a mail
+record. Do not delete those. If an older `v=MCPv1` value is still there
+after the key has changed, remove that old value once the new one answers,
+because the registry tries a stale key first.
+
+After DNS has caught up, the same person logs in with the private key and,
+later, publishes. That publish waits until Kashish has signed and the
+listing is meant to go out. This repository does not do it.
+
+The address in `server.json` is `https://mcp.moonlightclues.com/mcp`.

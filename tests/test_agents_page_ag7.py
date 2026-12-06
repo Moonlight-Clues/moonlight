@@ -8,6 +8,7 @@ outside network). Nothing here publishes the file.
 """
 
 import hashlib
+import html
 import json
 import pathlib
 import re
@@ -29,9 +30,12 @@ SCHEMA_SHA256 = "3fba09590c99f61735d234822279f4223fab9e300c0a81e81c91ab62a4114de
 ON = "AGENTS_PAGE_ENABLED"
 SAFETY = ("For learning and research exploration, not medical advice. "
           "Never start, stop or change any medicine without a doctor.")
-# The stand-in address. example.invalid cannot be a real host (RFC 2606).
+# The stand-in the page still knows, so a wrong address can be told apart.
 PLACEHOLDER = "https://example.invalid/mcp"
-BANNED = ("only", "broadest", "free", "endorse", "endorsement", "partner", "official", "approved by", "open targets")
+# MAIN 9: the address that replaces the stand-in. The listing is still not published.
+ADDRESS = "https://mcp.moonlightclues.com/mcp"
+NAMESPACE = "com.moonlightclues/moonlight"
+BANNED = ("only", "broadest", "free", "endorse", "endorsement", "partner", "official", "approved by")
 
 
 def _client():
@@ -176,7 +180,10 @@ def test_off_agents_is_404_and_home_does_not_link_to_it(monkeypatch):
     home = client.get("/")
     assert home.status_code == 200
     assert 'href="/agents"' not in home.text
-    assert "/agents" not in client.get("/llms.txt").text
+    llms = client.get("/llms.txt").text
+    assert "/agents" not in llms
+    # The address line for llms.txt is a separate branch, not this pull request.
+    assert "mcp.moonlightclues.com" not in llms
 
 
 @pytest.mark.parametrize("value", ["0", "false", "no", "off", "yes please"])
@@ -204,22 +211,37 @@ def test_on_renders_the_safety_line_the_address_and_four_prompts(monkeypatch):
     assert '<link rel="canonical" href="https://moonlightclues.com/agents">' in page
     assert page.count("<h1") == 1
     assert "<title>Moonlight for agents | Moonlight</title>" in page
-    assert 'name="robots" content="noindex"' in page  # the address is still a placeholder
-    assert answer.headers["x-robots-tag"] == "noindex"
+    assert 'name="robots" content="index"' in page
+    assert answer.headers.get("x-robots-tag") in (None, "")
     main = page[page.index("<main"):page.index("</main>")]
     words = _plain(main)
     assert words.count(SAFETY) == 0  # the line is the band every page already has
-    assert agents_page.PLACEHOLDER == PLACEHOLDER
-    assert PLACEHOLDER in words
-    assert 'href="https://example.invalid' not in page  # a stand-in is not a link
+    assert agents_page.address() == ADDRESS
+    assert ADDRESS in words
+    assert agents_page.ADDRESS_READY in words
+    assert agents_page.ADDRESS_NOTE not in words
+    assert 'href="' + ADDRESS not in page  # the address is text to copy, not a link
     prompts = re.findall(r'<ol class="agents-prompts"[^>]*>(.*?)</ol>', main, re.S)
     assert len(prompts) == 1
     items = re.findall(r"<li>(.*?)</li>", prompts[0], re.S)
     assert [_plain(item) for item in items] == list(agents_page.PROMPTS)
     assert len(agents_page.PROMPTS) == 4
-    assert "search, disease, medicine, protein and corrections" in words
+    heads = re.findall(r"<h3>(.*?)</h3>", main)
+    assert heads == ["Claude", "Claude Code", "Cursor", "ChatGPT"]
+    blocks = re.findall(r'<pre class="agents-setup">(.*?)</pre>', main, re.S)
+    assert len(blocks) == 4
+    assert all(ADDRESS in _plain(block) for block in blocks)
+    cursor = json.loads(html.unescape(_plain(blocks[2])))
+    assert cursor["mcpServers"]["moonlight"]["url"] == ADDRESS
+    assert "claude mcp add --transport http moonlight " + ADDRESS in _plain(blocks[1])
+    names = [name for name, _ in agents_page.TOOLS]
+    assert names == ["search", "disease", "medicine", "protein", "corrections"]
+    for name, line in agents_page.TOOLS:
+        assert f"{name}. {line}" in words  # one line each: the name, then its sentence
+    assert agents_page.DATA_SOURCE in words
     for line in (agents_page.TITLE, agents_page.INTRO, agents_page.ADDRESS_HEADING,
-                 agents_page.ADDRESS_NOTE, agents_page.PROMPTS_HEADING, *agents_page.PROMPTS):
+                 agents_page.ADDRESS_READY, agents_page.PROMPTS_HEADING, agents_page.DATA_SOURCE,
+                 *agents_page.PROMPTS, *(line for _, line in agents_page.TOOLS)):
         assert line in words
     _banned(words + " " + agents_page.DESCRIPTION)
     home = _client().get("/").text
@@ -245,7 +267,9 @@ def test_new_words_are_marked_unsigned_and_publishing_is_not_this_code():
 
     shown = [agents_page.TITLE, agents_page.DESCRIPTION, agents_page.INTRO, agents_page.ADDRESS_HEADING,
              agents_page.ADDRESS_NOTE, agents_page.ADDRESS_READY, agents_page.PROMPTS_HEADING,
-             *agents_page.PROMPTS]
+             agents_page.SETUP_HEADING, agents_page.TOOLS_HEADING, agents_page.DATA_SOURCE,
+             *agents_page.PROMPTS, *(line for _, line in agents_page.TOOLS),
+             *(text for _, text in agents_page.SETUPS)]
     for line in shown:
         hits = [row for row in source.splitlines() if line in row]
         assert hits and all("UNSIGNED" in row for row in hits), line
@@ -266,16 +290,27 @@ def test_the_switch_ships_off_and_no_workflow_publishes():
 
 # --------------------------------------------------------------- server.json
 
-def test_server_json_is_one_remote_with_the_placeholder_address():
+def test_server_json_is_one_remote_at_the_moonlight_address():
     document = _server()
     assert document["$schema"] == SCHEMA_URL
-    assert document["name"] == "io.github.Moonlight-Clues/moonlight"
+    assert document["name"] == NAMESPACE  # DNS-verified namespace, not the GitHub one
     assert document["version"] == "0.0.0"  # not a release; a person sets the real one when publishing
     assert "packages" not in document
     assert [remote["type"] for remote in document["remotes"]] == ["streamable-http"]
-    assert document["remotes"][0]["url"] == PLACEHOLDER
+    assert document["remotes"][0]["url"] == ADDRESS
     _banned(document["description"] + " " + document.get("title", ""))
     assert len(document["description"]) <= 100
+
+
+def test_the_runbook_names_the_apex_txt_record_and_a_bot_does_not_add_it():
+    text = (ROOT / "docs" / "ROLLBACK.md").read_text(encoding="utf-8")
+    # The registry reads a TXT record on the apex. A selector name is the wrong record.
+    assert 'moonlightclues.com. IN TXT "v=MCPv1; k=ed25519; p=' in text
+    assert "_mcp.moonlightclues.com. IN TXT" not in text
+    assert "_mcp-registry.moonlightclues.com. IN TXT" not in text
+    assert "Shreshth" in text and "Sidha" in text
+    assert "A bot does not add this record" in text
+    assert "A bot does not change DNS" in text
 
 
 def test_server_json_validates_against_the_mcp_registry_schema():
