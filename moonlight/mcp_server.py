@@ -13,6 +13,10 @@ calling the same functions in this process. No HTTP hop, no Open Targets, no Gem
 Each tool answers what its .json route answers, under the same switches: off, the same small
 "Not found" answer. Every result carries the safety line, word for word.
 
+Each tool call writes one counting line (ticket AG6, mcp_counts.counted): the tool, the country a front
+door wrote, ok or error, and how long it took. Never the words asked. Over stdio the SDK points the
+process's stdout at stderr while it serves, so a counting line can never land in the protocol stream.
+
 Two ways to reach it, both stateless (no session is kept between calls):
     python -m moonlight.mcp_server                       stdio
     python -m moonlight.mcp_server --http [--port 8001]  Streamable HTTP at /mcp
@@ -38,7 +42,9 @@ from fastapi import HTTPException
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
-from moonlight import api, corrections_page, data_json, disease_page, medicine_page, one_search, ot_copy, protein_page
+from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, medicine_page, one_search, ot_copy,
+                       protein_page)
+from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
 SITE = data_json.SITE
@@ -246,18 +252,23 @@ def _safe(answer: dict) -> dict:
 def build() -> MCPServer:
     server = MCPServer(name=NAME, title="Moonlight", instructions=INSTRUCTIONS, website_url=SITE)
 
+    @counted
     def search(q: str) -> dict[str, Any]:
         return _safe(search_answer(q))
 
+    @counted
     def disease(name_or_id: str) -> dict[str, Any]:
         return _safe(disease_answer(name_or_id))
 
+    @counted
     def medicine(name: str) -> dict[str, Any]:
         return _safe(medicine_answer(name))
 
+    @counted
     def protein(symbol: str) -> dict[str, Any]:
         return _safe(protein_answer(symbol))
 
+    @counted
     def corrections() -> dict[str, Any]:
         return _safe(corrections_answer())
 
@@ -292,7 +303,21 @@ def http_app(host: str = "127.0.0.1"):
                 yield
 
     app.router.lifespan_context = lifespan
-    return app
+    return _with_country(app)
+
+
+def _with_country(app):
+    """Ticket AG6. Each HTTP call's country, as a front door already wrote it, for its counting line only
+    (mcp_counts.from_request keeps the two-letter code and nothing else of the request)."""
+    from starlette.datastructures import Headers
+
+    async def counted_app(scope, receive, send):
+        if scope["type"] != "http":
+            return await app(scope, receive, send)
+        with mcp_counts.from_request(Headers(scope=scope)):
+            return await app(scope, receive, send)
+
+    return counted_app
 
 
 async def _stdio() -> None:

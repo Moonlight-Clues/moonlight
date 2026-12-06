@@ -28,7 +28,8 @@ from mcp import Client, StdioServerParameters
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
-from moonlight import (api, corrections_page, data_json, disease_page, explain, fetch, mcp_server,  # noqa: E402
+from moonlight import (api, corrections_page, data_json, disease_page, explain, fetch, mcp_counts,  # noqa: E402
+                       mcp_server,
                        medicine_page, one_search, ot_copy, protein_page, protein_shape, trials, version)
 
 pytestmark = helper.MARKS
@@ -333,6 +334,55 @@ def test_every_page_result_has_its_address_and_sources_to_cite(site, built):
     for result in call([("disease", {"name_or_id": slug}), ("corrections", {}), ("search", {"q": "arthritis"})]):
         assert result["url"].startswith(data_json.SITE + "/")
         assert result["sources"] and all(s["licence"] for s in result["sources"])
+
+
+# ------------------------------------------------------------------ counting (ticket AG6)
+
+def count_lines(text):
+    return [json.loads(line) for line in text.splitlines() if '"kind":"mcp_call"' in line]
+
+
+def test_each_tool_is_counted():
+    tools = {tool.name: tool for tool in tools_listed()}
+    for name in TOOLS:
+        handler = mcp_server.server._tool_manager.get_tool(name).fn
+        assert getattr(handler, "__wrapped__", None) is not None, name  # @counted's wrapper
+    assert set(tools) == set(TOOLS)
+
+
+@pytest.mark.parametrize("name,value", [("search", "rheumatoid arthritis"), ("disease", "rheumatoid arthritis"),
+                                        ("medicine", "zzqx secret words"), ("protein", "PDE5A"),
+                                        ("corrections", None)])
+def test_a_tool_call_emits_one_count_line_and_never_its_words(site, capsys, monkeypatch, name, value):
+    monkeypatch.setattr(mcp_counts, "_today", lambda: TODAY)
+    capsys.readouterr()
+    one(name, value)
+    out = capsys.readouterr().out
+    lines = count_lines(out)
+    assert len(lines) == 1, out
+    assert lines[0] == {"kind": "mcp_call", "tool": name, "country": "", "status": "ok",
+                        "duration_ms": lines[0]["duration_ms"], "day": TODAY}
+    if value:
+        assert value not in out and value.lower() not in out
+
+
+def test_an_http_call_is_counted_with_the_country_the_front_door_wrote(site, capsys, monkeypatch):
+    import contextlib
+
+    @contextlib.asynccontextmanager
+    async def already_opened():
+        yield
+
+    monkeypatch.setattr(mcp_server, "opened", already_opened)
+    headers = {"accept": "application/json, text/event-stream", "content-type": "application/json",
+               "mcp-protocol-version": "2025-06-18", "x-client-region": "FR"}
+    ask = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "corrections", "arguments": {}}}
+    with TestClient(mcp_server.http_app(), base_url="http://127.0.0.1:8001") as http:
+        capsys.readouterr()
+        answer = http.post(mcp_server.HTTP_PATH, json=ask, headers=headers)
+        assert answer.status_code == 200, answer.text
+    lines = count_lines(capsys.readouterr().out)
+    assert [(line["tool"], line["country"], line["status"]) for line in lines] == [("corrections", "FR", "ok")]
 
 
 # ------------------------------------------------------------------ the two ways in, stateless
