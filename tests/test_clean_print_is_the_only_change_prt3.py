@@ -1,0 +1,63 @@
+"""Ticket PRT3. Proof that clean printing is the only change to the disease pages (the re-pin's proof).
+
+Every disease page the server draws holds web/index.html's CSS, its register and its script. PRT3 changed
+web/index.html in exactly two places:
+  1. one CSS block, added (the print rules: white page, black wordmark, no bar, tabs, buttons, breadcrumbs or
+     zoom icons, nothing stuck to the screen, no card cut across a page);
+  2. one script block, the print handler: the old Print-button handler is replaced by the before-print and
+     after-print handling (with the phone's matchMedia), and Back to results forgets a print in progress.
+Here each newly drawn page has exactly those pieces taken out (the CSS removed, the new script block put back to
+the old one), and the page must then hash to what it hashed to before PRT3: tests/med3/disease_pages_before_prt3.json
+(the old pins, kept as they were: NAME1's, the pins on main when PRT3 was re-pinned on top of them). So tests/med3/disease_pages_before.json may be re-pinned for PRT3, and nothing
+else about the pages changed. Saved files only, no network (the same site as MED3's byte-for-byte test).
+"""
+
+import json
+import pathlib
+
+import test_medicine_pages_med3 as med3
+from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
+
+helper = med3.helper
+pytestmark = med3.pytestmark  # the same data switches MED3 pinned the old hashes with
+OLD_PINS = pathlib.Path(__file__).resolve().parent / "med3" / "disease_pages_before_prt3.json"
+PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html"
+
+# 1. The added CSS block, exactly as web/index.html has it.
+CSS = "/* Ticket PRT3. Clean paper on every page kind, by every way of printing (the Print button, Ctrl+P, a phone's share-to-print):\n   a white page, the wordmark in black, no navy bar, no tabs, buttons, breadcrumbs or zoom icons, and no card cut across a page. Print only. */\n@media print{html,body{background:#fff!important}.site-header,.safety-band,.safety{background:#fff!important}.safety-band,.safety,.toc{position:static!important}.site-header a.wordmark{color:#000!important}.site-header .brand-dot{background:#000!important}.tabs,#breadcrumb,.crumbs,button{display:none!important}.register-safety,.card,.studied,.tile,.count,.how,.mrow,.prow,.trow,.state-box,.left-out,figure,.med-head,.prot-head{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}}\n"
+
+# 2. The print handler before PRT3 ...
+OLD_SCRIPT = '  function printThisPage() {\n    if (!shown) return;\n    drawRegister(shown);\n    register.hidden = false;\n    document.body.classList.add("registering");\n    window.scrollTo(0, 0);\n    window.print();\n  }\n  document.querySelectorAll("#print-page, #print-page-top").forEach(button => button.addEventListener("click", printThisPage));\n\n  /* Back to results: the page comes back just as it was. Nothing was changed in it. */\n  byId("register-back").addEventListener("click", () => {\n'
+# ... and after.
+NEW_SCRIPT = '  /* Ticket PRT3. Every way of printing gives the plain sheet: the Print button, Ctrl+P and a phone\'s share-to-print.\n     The browser says "before print" and "after print"; a phone that only switches to paper is heard through matchMedia.\n     Before: the sheet is drawn and shown. After: the screen is put back just as it was, scroll place and all. */\n  let beforePrinting = null;\n  const paper = window.matchMedia ? window.matchMedia("print") : null;\n  // The last place the page was scrolled to on screen. A phone may lay the page out on paper before it says so,\n  // and by then the place has moved.\n  let screenPlace = {x: window.scrollX, y: window.scrollY};\n  window.addEventListener("scroll", () => {\n    if (!beforePrinting && !(paper && paper.matches)) screenPlace = {x: window.scrollX, y: window.scrollY};\n  }, {passive: true});\n  function startPrinting(byPaper) {\n    if (beforePrinting || !shown) return;\n    const place = paper && paper.matches ? screenPlace : {x: window.scrollX, y: window.scrollY};\n    beforePrinting = {sheet: document.body.classList.contains("registering"), x: place.x, y: place.y, byPaper: byPaper === true};\n    if (beforePrinting.sheet) return;\n    drawRegister(shown);\n    register.hidden = false;\n    document.body.classList.add("registering");\n  }\n  function stopPrinting() {\n    if (!beforePrinting) return;\n    const was = beforePrinting;\n    beforePrinting = null;\n    if (was.sheet) return;\n    document.body.classList.remove("registering");\n    register.hidden = true;\n    window.scrollTo({left: was.x, top: was.y, behavior: "instant"});  // at once, not the page\'s smooth scroll\n  }\n  window.addEventListener("beforeprint", () => startPrinting(false));\n  window.addEventListener("afterprint", stopPrinting);\n  if (paper) {\n    // The switch back to the screen only ends a print the switch to paper began; the others end on "after print".\n    const follow = change => (change.matches ? startPrinting(true) : beforePrinting && beforePrinting.byPaper && stopPrinting());\n    if (paper.addEventListener) paper.addEventListener("change", follow); else if (paper.addListener) paper.addListener(follow);\n  }\n  function printThisPage() {\n    if (!shown) return;\n    startPrinting(false);\n    window.scrollTo({left: 0, top: 0, behavior: "instant"});\n    window.print();\n  }\n  document.querySelectorAll("#print-page, #print-page-top").forEach(button => button.addEventListener("click", printThisPage));\n\n  /* Back to results: the page comes back just as it was. Nothing was changed in it. */\n  byId("register-back").addEventListener("click", () => {\n    beforePrinting = null;  // ticket PRT3\n'
+
+
+def without_clean_print(page):
+    """The page with PRT3's pieces taken out: as it was drawn before PRT3."""
+    assert page.count(CSS) == 1 and page.count(NEW_SCRIPT) == 1
+    return page.replace(CSS, "", 1).replace(NEW_SCRIPT, OLD_SCRIPT, 1)
+
+
+def with_clean_print(page):
+    """A recording made before PRT3, with PRT3's pieces put in (for tests that compare with an old recording)."""
+    assert page.count(CSS) == 0 and page.count(OLD_SCRIPT) == 1
+    anchor = page.index("/* Ticket SNAP2. On paper a long link or word wraps")
+    anchor = page.index("\n", page.index("@media print{", anchor)) + 1
+    return (page[:anchor] + CSS + page[anchor:]).replace(OLD_SCRIPT, NEW_SCRIPT, 1)
+
+
+def test_taking_out_clean_print_gives_back_the_old_hash_of_every_page(site_off, no_hidden_trials):
+    old = json.loads(OLD_PINS.read_text(encoding="utf-8"))
+    assert len(old) == 18 * len(helper.VIEWS)
+    for address, wanted in old.items():
+        page = site_off.get(address)
+        assert page.status_code == 200
+        assert helper.sha(without_clean_print(page.text)) == wanted, address
+
+
+def test_the_pieces_are_in_the_live_page_file_once_each_and_the_old_handler_is_gone():
+    file = PAGE_FILE.read_text(encoding="utf-8")
+    assert file.count(CSS) == 1 and file.count(NEW_SCRIPT) == 1
+    assert file.count(OLD_SCRIPT) == 0
+    # Putting them back the other way round gives the page file as it was, and back again gives today's.
+    assert with_clean_print(without_clean_print(file)) == file

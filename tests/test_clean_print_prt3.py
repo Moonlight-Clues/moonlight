@@ -1,0 +1,346 @@
+"""Ticket PRT3 (option A). Clean printing everywhere.
+
+EXAMPLE (each line below is a test; saved files only, no network):
+- Every page kind (a disease page, a medicine page, a protein page) prints clean through every route:
+  the Print button, Ctrl+P, and a phone's share-to-print.
+- Clean means: a white page, a black wordmark, no navy bar, no tabs, buttons, breadcrumbs or zoom icons,
+  and no card cut across a page break. The safety line is still on the paper.
+- The routes use the browser's own before-print and after-print events (a phone that only switches to
+  paper is heard through matchMedia("print")), and after printing the screen is exactly as it was:
+  the same picture, the same scroll place, the same words.
+
+How these tests work. The small site PP-2's tests build (tests/med3/helper.py) draws asthma's disease page,
+dexamethasone's medicine page (it has a molecule drawing, so a zoom icon) and NR3C1's protein page (with a
+made-up shape file, so its zoom icon too), as a visitor gets them. A real browser (Chromium) opens each page;
+it never reaches the network: the pages and the answers to /api/clues and /api/medicine-clues are handed to it
+and every other request is stopped. Each route is run on its own, so each proves its own way works:
+- "button": the page's Print button is pressed. window.print is replaced by a counter (a headless browser has
+  no print dialog), the page is laid out on paper, then the browser's after-print event is sent, as Chrome
+  sends it when the dialog closes. matchMedia("print") is made deaf, so only the button and the events count.
+- "ctrl-p": no button. The browser's before-print event, the page on paper, the after-print event: what Chrome
+  does for Ctrl+P. matchMedia("print") is made deaf here too.
+- "share": a phone (390 x 844, touch, night colours), the way a share-to-print sheet works: the page only
+  switches to paper and back. The before-print and after-print events are swallowed, so only
+  matchMedia("print") can be heard.
+For every route the page is read on paper (styles, what shows), and printed to a PDF (A4, with background
+graphics on, the worst case) whose pages are read with pdftotext: every card's words must sit on one page.
+"""
+
+import base64
+import json
+import re
+import shutil
+import subprocess
+import unicodedata
+
+import pytest
+
+import test_protein_pages_pp2 as pp2
+from test_protein_pages_pp2 import built  # noqa: F401  (fixture)
+from moonlight import protein_page
+
+pytestmark = pp2.pytestmark
+
+KINDS = ("disease", "medicine", "protein")
+ROUTES = ("button", "ctrl-p", "share")
+DISEASE, MEDICINE, PROTEIN = "asthma", "dexamethasone", "nr3c1"
+SAFETY = "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor."
+
+# What a card is on each page kind, as it shows on paper. On the disease page the paper is the plain sheet
+# (#register), where each medicine and its lines are one <tbody>.
+CARDS = {
+    "disease": ".register-table > tbody, .register-safety",
+    "medicine": ".tile, .card, .mrow, .prow, .trow, .how, .state-box",
+    "protein": ".mrow, .prow, .trow, .how, figure.ps",
+}
+NOT_ON_PAPER = (".tabs, a.tab, [role=tab], button, #breadcrumb, .crumbs, .mol-open, .ps-open, .theme-btn, "
+                ".site-nav, .page-actions, .show-all, .order-switch")
+
+BROWSER_SCRIPT = r"""
+"use strict";
+const fs = require("fs");
+const { chromium } = require("playwright");
+const IN = JSON.parse(fs.readFileSync(process.argv[1], "utf-8"));
+const SITE = "http://moonlight.test";
+
+// The page's hooks for one route, set before any of the page's own script runs.
+function hooks(route) {
+  window.__printCalls = 0;
+  if (route === "share") {
+    for (const kind of ["beforeprint", "afterprint"]) window.addEventListener(kind, e => e.stopImmediatePropagation(), true);
+  } else {
+    const real = window.matchMedia.bind(window);
+    const deaf = q => ({ matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {},
+                         addListener() {}, removeListener() {}, dispatchEvent() { return false; } });
+    window.matchMedia = q => (/^\s*print\s*$/i.test(q) ? deaf(q) : real(q));
+  }
+  if (route === "button") window.print = () => { window.__printCalls += 1; };
+}
+
+function readPaper([cardSelector, notOnPaper]) {
+  // checkVisibility also says no for what is inside a closed folded box.
+  const shows = el => el.getClientRects().length > 0 && el.checkVisibility({ visibilityProperty: true });
+  const name = el => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+    (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "");
+  const css = (el, p) => getComputedStyle(el)[p];
+  const shown = [...document.body.querySelectorAll("*")].filter(el => !(el instanceof SVGElement) && shows(el));
+  return {
+    sheet: document.body.classList.contains("registering"),
+    htmlBg: css(document.documentElement, "backgroundColor"), bodyBg: css(document.body, "backgroundColor"),
+    stuck: shown.filter(el => ["sticky", "fixed"].includes(css(el, "position"))).map(name),
+    fills: shown.map(el => [name(el), css(el, "backgroundColor"), css(el, "backgroundImage")]),
+    marks: [...document.querySelectorAll(".wordmark")].filter(shows).map(el => [el.textContent.trim(), css(el, "color")]),
+    dots: [...document.querySelectorAll(".brand-dot")].filter(shows).map(el => css(el, "backgroundColor")),
+    headers: [...document.querySelectorAll(".site-header")].filter(shows).map(el => css(el, "backgroundColor")),
+    forbidden: [...document.querySelectorAll(notOnPaper)].filter(shows).map(name),
+    safety: [...document.querySelectorAll(".register-safety, .safety-inner")].filter(shows)
+      .map(el => el.innerText.replace(/\s+/g, " ").trim()),
+    cards: [...document.querySelectorAll(cardSelector)].filter(shows)
+      .map(el => ({ name: name(el), text: el.innerText, avoid: css(el, "breakInside") })),
+  };
+}
+
+function readScreen() {
+  return { x: window.scrollX, y: window.scrollY, cls: document.body.className,
+           sheetHidden: document.getElementById("register") ? document.getElementById("register").hidden : null,
+           text: document.body.innerText };
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const out = {};
+  for (const [kind, page] of Object.entries(IN.pages)) {
+    out[kind] = {};
+    for (const route of IN.routes) {
+      const phone = route === "share";
+      const context = await browser.newContext(phone
+        ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: "dark" }
+        : { viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, colorScheme: "light" });
+      await context.addInitScript(hooks, route);
+      await context.route("**/*", r => {
+        const url = new URL(r.request().url());
+        if (url.origin === SITE && url.pathname === page.path)
+          return r.fulfill({ contentType: "text/html; charset=utf-8", body: page.html });
+        if (url.origin === SITE && IN.answers[url.pathname])
+          return r.fulfill({ contentType: "application/json", body: IN.answers[url.pathname] });
+        return r.abort();
+      });
+      const tab = await context.newPage();
+      tab.on("pageerror", e => console.error("pageerror:", e.message));
+      await tab.goto(SITE + page.path);
+      if (kind === "disease") await tab.waitForFunction(() => !document.getElementById("clues-drawn").hidden);  // the answer is drawn
+      await tab.evaluate(() => document.fonts.ready);
+      await tab.evaluate(() => window.scrollTo(0, Math.min(700, document.documentElement.scrollHeight - window.innerHeight)));
+      await tab.waitForTimeout(150);
+      const shot = () => tab.screenshot({ animations: "disabled", caret: "hide", mask: [tab.locator("canvas")] });
+      const before = { screen: await tab.evaluate(readScreen), shot: (await shot()).toString("base64") };
+
+      const result = { route };
+      // 1. Read the page as it is on paper, by this route alone.
+      if (route === "button") {
+        await tab.evaluate(() => document.getElementById("print-page").click());
+        result.printCalls = await tab.evaluate(() => window.__printCalls);
+      } else if (route === "ctrl-p") {
+        await tab.keyboard.press("Control+P");  // nothing happens in a headless browser; the events below are what Chrome sends
+        await tab.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+      }
+      result.sheetBeforePaper = await tab.evaluate(() => document.body.classList.contains("registering"));
+      await tab.emulateMedia({ media: "print" });
+      await tab.waitForTimeout(50);
+      result.paper = await tab.evaluate(readPaper, [IN.cards[kind], IN.notOnPaper]);
+      await tab.emulateMedia({ media: null });  // back to the browser's own media (page.pdf below prints on paper)
+      await tab.waitForTimeout(50);
+      if (route !== "share") await tab.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+      await tab.waitForTimeout(150);
+      result.afterRead = { screen: await tab.evaluate(readScreen), shot: (await shot()).toString("base64") };
+
+      // 2. Print it to a PDF. The browser's own print sends before-print and after-print (swallowed on the phone,
+      //    which hears matchMedia instead). For the button, it is pressed first, as a visitor would.
+      if (route === "button") await tab.evaluate(() => document.getElementById("print-page").click());
+      const pdf = IN.folder + "/" + kind + "-" + route + ".pdf";
+      await tab.pdf({ path: pdf, format: "A4", printBackground: true,
+                      margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } });
+      result.pdf = pdf;
+      await tab.waitForTimeout(150);
+      result.afterPdf = { screen: await tab.evaluate(readScreen), shot: (await shot()).toString("base64") };
+      result.before = before;
+      out[kind][route] = result;
+      await context.close();
+    }
+  }
+  await browser.close();
+  console.log(JSON.stringify(out));
+})().catch(problem => { console.error(problem); process.exit(1); });
+"""
+
+
+def _rgb(colour):
+    parts = re.findall(r"[\d.]+", colour)
+    return tuple(float(x) for x in parts[:4]) if parts else (0, 0, 0)
+
+
+def _no_fill_or_light(colour):
+    """True for a clear background, white, or a light colour (no dark fill on the paper)."""
+    values = _rgb(colour)
+    if len(values) == 4 and values[3] == 0:
+        return True
+    return min(values[:3]) >= 200
+
+
+def _squeeze(text):
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
+
+
+def _whole_on(text, page):
+    """True if this page of the PDF holds the card's first line and every word of it. (The PDF's text does not
+    keep the page's order, so the words are looked for one by one. A word over 30 letters, such as a long link,
+    may be wrapped at any letter on paper, and is left out.)"""
+    lines = [line for line in text.splitlines() if line.strip()]
+    words = [_squeeze(word) for word in text.split()]
+    return _squeeze(lines[0])[:30] in page and all(word in page for word in words if len(word) <= 30)
+
+
+def _pdf_pages(pdf):
+    info = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True, check=True).stdout
+    count = int(re.search(r"^Pages:\s+(\d+)", info, re.M).group(1))
+    return [subprocess.run(["pdftotext", "-f", str(n), "-l", str(n), pdf, "-"],
+                           capture_output=True, text=True, check=True).stdout for n in range(1, count + 1)]
+
+
+@pytest.fixture(scope="module")
+def seen(built, tmp_path_factory):
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    if not (shutil.which("pdftotext") and shutil.which("pdfinfo")):
+        pytest.skip("needs pdftotext and pdfinfo to read the printed pages")
+    folder = tmp_path_factory.mktemp("prt3")
+    shapes = folder / "shapes"
+    shapes.mkdir()
+    pp2._coil_file(shapes, "P04150")
+    ids = folder / "ids.json"
+    ids.write_text(json.dumps({"ids": {pp2.NR3C1: "P04150"}}))
+    with pytest.MonkeyPatch.context() as mp:
+        client = pp2._client(built, mp)
+        mp.setenv("MOONLIGHT_SHAPES_DIR", str(shapes))
+        mp.setenv(protein_page.SHAPE_IDS_ENV, str(ids))
+        paths = {"disease": f"/disease/{DISEASE}", "medicine": f"/medicine/{MEDICINE}", "protein": f"/protein/{PROTEIN}"}
+        pages = {}
+        for kind, path in paths.items():
+            got = client.get(path)
+            assert got.status_code == 200, path
+            pages[kind] = {"path": path, "html": got.text}
+        disease_id = re.search(r'data-drawn-id="([^"]+)"', pages["disease"]["html"]).group(1)
+        medicine_id = json.loads(re.search(r"var W=(\{.*?\});\n", pages["medicine"]["html"]).group(1))["id"]
+        # /api/clues as the site answers it from the copy: the copy's questions from the cut, the rest from the
+        # live answers saved on 3 Dec 2026 (tests/fixtures/pages_p4/live_answers.json.gz), as P4's proof does.
+        live = pp2.P4.saved_live(pp2.helper.LIVE)
+        mp.setattr(pp2.fetch, "_post_json",
+                   lambda body: live(body) if pp2.P4._is_live_question(body) else pp2.P4.answer_from_copy(body))
+        answers = {"/api/clues": client.get("/api/clues", params={"disease_id": disease_id}).text,
+                   "/api/medicine-clues": client.get("/api/medicine-clues", params={"id": medicine_id}).text}
+        pp2.ot_copy.forget()
+        pp2.api.forget_answers()
+    # Each page holds what the tests need: a zoom icon, tabs, breadcrumbs and a Print button.
+    assert 'class="mol-open"' in pages["medicine"]["html"] and 'class="ps-open"' in pages["protein"]["html"]
+    for page in pages.values():
+        assert 'id="print-page"' in page["html"] and 'id="breadcrumb"' in page["html"]
+    source = folder / "in.json"
+    source.write_text(json.dumps({"pages": pages, "answers": answers, "routes": ROUTES, "cards": CARDS,
+                                  "notOnPaper": NOT_ON_PAPER, "folder": str(folder)}), encoding="utf-8")
+    run = subprocess.run([node, "-e", BROWSER_SCRIPT, str(source)], capture_output=True, text=True, timeout=600,
+                         cwd=str(pp2.ROOT))
+    assert run.returncode == 0, run.stderr[-3000:]
+    out = json.loads(run.stdout)
+    for kind in out.values():
+        for result in kind.values():
+            result["pages"] = _pdf_pages(result["pdf"])
+    return out
+
+
+CASES = [(kind, route) for kind in KINDS for route in ROUTES]
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_each_route_reaches_the_page_on_its_own(seen, kind, route):
+    result = seen[kind][route]
+    if route == "button":
+        assert result["printCalls"] == 1  # the button asks the browser to print, once
+    if kind == "disease":
+        # The paper is the plain sheet, by every route: the button and the before-print event draw it at once;
+        # the phone draws it as the page switches to paper.
+        assert result["paper"]["sheet"] is True
+        assert result["sheetBeforePaper"] is (route != "share")
+    else:
+        assert result["paper"]["sheet"] is False
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_a_white_page_with_no_dark_fill_anywhere(seen, kind, route):
+    paper = seen[kind][route]["paper"]
+    assert paper["htmlBg"] in ("rgb(255, 255, 255)", "rgba(0, 0, 0, 0)"), paper["htmlBg"]
+    assert paper["bodyBg"] == "rgb(255, 255, 255)", paper["bodyBg"]
+    # The wordmark's dot is part of the wordmark: black, like its letters (test below). Every other fill is light.
+    dark = [(name, colour) for name, colour, _ in paper["fills"]
+            if not _no_fill_or_light(colour) and not name.startswith("span.brand-dot")]
+    assert not dark, dark[:10]
+    pictures = [(name, image) for name, _, image in paper["fills"] if image != "none"]
+    assert not pictures, pictures[:10]
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_a_black_wordmark_and_no_navy_bar(seen, kind, route):
+    paper = seen[kind][route]["paper"]
+    assert paper["marks"], "the wordmark is on the paper"
+    assert all(colour == "rgb(0, 0, 0)" and text == "Moonlight" for text, colour in paper["marks"]), paper["marks"]
+    assert all(_no_fill_or_light(colour) for colour in paper["headers"]), paper["headers"]
+    assert all(colour == "rgb(0, 0, 0)" for colour in paper["dots"]), paper["dots"]  # the dot beside it, black too
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_no_tabs_buttons_breadcrumbs_or_zoom_icons(seen, kind, route):
+    assert seen[kind][route]["paper"]["forbidden"] == []
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_nothing_is_stuck_to_the_screen_so_nothing_lands_on_top_of_the_words(seen, kind, route):
+    # A part that sticks to the top of the screen (the safety band) would be printed where the page was
+    # scrolled to, on top of other words. On paper every part sits in its own place.
+    assert seen[kind][route]["paper"]["stuck"] == []
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_the_safety_line_is_still_on_the_paper(seen, kind, route):
+    result = seen[kind][route]
+    assert any(SAFETY in line for line in result["paper"]["safety"]), result["paper"]["safety"]
+    assert _whole_on(SAFETY, _squeeze(result["pages"][0]))  # on the first page
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_no_card_is_cut_across_a_page_break(seen, kind, route):
+    result = seen[kind][route]
+    cards = result["paper"]["cards"]
+    assert len(cards) >= 3, cards
+    assert all(card["text"].strip() for card in cards), [c["name"] for c in cards if not c["text"].strip()]
+    assert all(card["avoid"] == "avoid" for card in cards), [c["name"] for c in cards if c["avoid"] != "avoid"][:5]
+    pages = [_squeeze(page) for page in result["pages"]]
+    cut = [card["text"][:80] for card in cards
+           if card["text"].strip() and not any(_whole_on(card["text"], page) for page in pages)]
+    assert not cut, cut[:5]
+
+
+def test_the_papers_run_over_more_than_one_page(seen):
+    # So a page break really is crossed: each page kind prints more than one A4 page.
+    for kind in KINDS:
+        for route in ROUTES:
+            assert len(seen[kind][route]["pages"]) >= 2, (kind, route)
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_after_printing_the_screen_is_as_it_was(seen, kind, route):
+    result = seen[kind][route]
+    before = result["before"]
+    assert before["screen"]["y"] > 0  # the page was scrolled, so a lost scroll place would show
+    for after in (result["afterRead"], result["afterPdf"]):
+        assert after["screen"] == before["screen"]
+        assert base64.b64decode(after["shot"]) == base64.b64decode(before["shot"])
