@@ -1,0 +1,45 @@
+# Ticket D7. Is the MCP service answering?
+#
+# Every 10 minutes, and on demand from the Actions tab. Every job runs only
+# when the repository variable MCP_CHECK_ENABLED is exactly "1", so with
+# that variable unset this file does nothing.
+#
+# The address is the secret MCP_CHECK_URL, or the variable MCP_CHECK_URL
+# when the secret is unset. The script opens one streamable-HTTP session
+# with no sign-in, lists tools, and fails if POST answers 405 or the tool
+# list is empty. On a failure it comments on the open issue titled
+# "MCP check failed (UNSIGNED)", or opens that issue.
+#
+# The address is never printed.
+
+name: mcp-check
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mcp-check
+  cancel-in-progress: false
+
+jobs:
+  mcp-check:
+    if: vars.MCP_CHECK_ENABLED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "requests>=2.31"
+      - name: Check the MCP session
+        env:
+          MCP_CHECK_URL: ${{ secrets.MCP_CHECK_URL || vars.MCP_CHECK_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/mcp_check.py
