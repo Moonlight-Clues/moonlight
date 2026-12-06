@@ -35,15 +35,16 @@ Every live Open Targets call now goes to the pinned 26.12 address, `https://api.
 
 `scripts/build_addresses.py --moves moonlight/moved_addresses.json --release 26.12` (source: the 26.12 `output/disease` parquet) finds the moves and writes them to a new file, `moonlight/moved_addresses.json`. `addresses.json` keeps its own rules (and its tests are unchanged); a move happens only with `--moves`.
 
-| Move | Number | Where the old address goes (301) |
+| Move | Number | Where the old address goes (302; 301 once `MOVED_ADDRESSES_PERMANENT` is on) |
 |---|---:|---|
 | Retired id, merged into a successor (26.12 `obsoleteTerms`) | 114 | the successor's page |
 | Retired id, no successor | 3 | `/diseases` (A to Z): `anhidrotic-ectodermal-dysplasia` (HP_0007476), `rigid-spine-muscular-dystrophy-1` (MONDO_0011271), `autosomal-dominant-optic-atrophy` (MONDO_0020250) |
 | Became a measurement: EFO_0803536 `multiple-sclerosis-symptom-measurement` | 1 | `/disease/multiple-sclerosis` (MONDO_0005301). A hand rule (`MEASUREMENT_MOVES`), as OT1 recommended. |
 | Renamed: the id keeps its page under its new name's address | 29 | the new address |
 
+- **302 for now (MAIN 9, 6 Dec).** Every OT2 moved address (disease, medicine and protein) answers 302 unless the setting `MOVED_ADDRESSES_PERMANENT` is on; then 301. It is off at merge; a later ticket turns it on once 26.12 has been live a week.
 - Both the old address (`/disease/<old slug>`) and the old id (`/disease/<ID>`, `/?disease=<ID>`) redirect; `tab` and `order` are kept. A successor with no page sends the visitor to `/diseases`.
-- Checked on the full 26.12 `pages.sqlite`: 118 retired slugs and 118 retired ids, and 29 renamed slugs, all answer 301; every target page answers 200.
+- Checked on the full 26.12 `pages.sqlite`: 118 retired slugs and 118 retired ids, and 29 renamed slugs, all answer a redirect; every target page answers 200.
 - `addresses.json`: 20,559 → 20,902 slugs (−118 moved out, +461 new ids, as OT1 counted). An old address is never given to another id. **For Kashish:** when a new id's name gives an address another id holds or held, it gets that id's clash tail instead of the build stopping. So `aphasia` (retired HP_0002381) now redirects to `aphasia-mondo` (MONDO_0000598), and the 3 live same-name pairs (e.g. `pure-red-cell-aplasia-hp`) get tails. The other way, handing a retired id's address to its successor, would avoid 15 of these redirects but breaks the rule that an address belongs to one id for good; say if you want it.
 
 ## 4. Trials on 26.12 (item 4)
@@ -159,9 +160,29 @@ Page by page (cards named by Open Targets' name; "..." = more than six):
 | `friedreich-ataxia` | release name 26.09 -> 26.12; trials tab 48 -> 47; proteins total 2674 -> 1204; being studied: out (Darbepoetin alfa, Epoetin beta) in (Leriglitazone); proteins: out (BRCA1, CD34, FANCA, FANCD2, IGHE) in (BDNF, CD28, DAO, FOXH1, IFNG) |
 
 
-## 6. The hand list (item 6)
+## 6. The hand lists (item 6, and MAIN 9's ruling of 6 Dec)
 
-Not touched. The 119 redundant entries, and C-195, C-296 and L-479, are listed in the PR body for Kashish, from OT1 section 6. On 26.12 data, C-195 (lincomycin) sits on EFO_0803536, which is now a measurement with no page; C-296 (tafamidis) and L-479 (aphasia trial drop) name retired ids. The trial drop list has four more retired ids (EFO_0004251, EFO_0008572, EFO_1001474, EFO_1001904); OT1 found their drops redundant on 26.12.
+**The files are not edited.** The 119 redundant entries, and C-195, C-296 and L-479, are listed in the PR body for Kashish, from OT1 section 6.
+
+**Hand lists follow their disease (MAIN 9, a safety ruling).** `moonlight/hand_list_moves.py`: when `confirmed.json`, `corrections.json`, `trials_hidden.json` or `trial_link_drops.json` is read, an entry keyed by a disease id 26.12 retired applies to that id's successor too (from `moved_addresses.json`). It keeps applying to its own id, which has no page in 26.12, so a page drawn from 26.09 is unchanged. A successor's own entry for the same medicine or trial wins. An entry on an id that is now a measurement, or that was retired with no successor, gains no successor: it applies nowhere in 26.12. Readers: `engine._corrections_with_notes`, `engine.confirmed_by_label`, `api.read_hidden_trials`, `build_pages._corrections_by_disease`, `build_trials.drops_for_this_release`.
+
+Every entry keyed by a moved id (`hand_list_moves.report()`):
+
+| List | Entry | Medicine or trial | Old disease | Successor | Applied |
+|---|---|---|---|---|---|
+| confirmed.json | C-296 | tafamidis (CHEMBL2103837) | EFO_0700065 | MONDO_0007100 | yes |
+| corrections.json | C-195 | lincomycin (CHEMBL1447) | EFO_0803536 | none: a measurement in 26.12 | no |
+| trials_hidden.json | — | NCT05545384 | EFO_0803536 | none: a measurement | no |
+| trials_hidden.json | — | NCT06888973 | EFO_0803536 | none: a measurement | no |
+| trials_hidden.json | — | NCT07022197 | EFO_0803536 | none: a measurement | no |
+| trial_link_drops.json | L-206 | NCT05413096 | EFO_1001904 | MONDO_0004842 | yes |
+| trial_link_drops.json | L-321 | NCT00588666 | EFO_0004251 | MONDO_0020076 | yes |
+| trial_link_drops.json | L-453 | NCT06699433 | EFO_1001474 | MONDO_0005972 | yes |
+| trial_link_drops.json | L-479 | NCT06140940 | HP_0002381 | MONDO_0000598 | yes |
+| trial_link_drops.json | L-554 | NCT07125196 | EFO_0008572 | MONDO_0006873 | yes |
+| trial_link_drops.json | L-555 | NCT07702916 | EFO_0008572 | MONDO_0006873 | yes |
+
+None of the three hidden trials on EFO_0803536 links to multiple sclerosis (MONDO_0005301) in 26.12, so no hidden trial moves to a successor page in the real data.
 
 ## 7. Other files the move touched
 
