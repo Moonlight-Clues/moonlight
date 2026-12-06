@@ -1,0 +1,18 @@
+{
+  "_note": "STUB for ticket AG7b. AG3 (the MCP server) has not merged. When it does, its file replaces this one with the same keys: tools (name, line) and prompts. Every line is UNSIGNED until Kashish signs.",
+  "tools": [
+    {"name": "search", "line": "Find a disease, medicine or protein from the words you type."},
+    {"name": "disease", "line": "Read one disease page: the medicines, the trials and the proteins."},
+    {"name": "medicine", "line": "Read one medicine page: the diseases, the trials and the proteins."},
+    {"name": "protein", "line": "Read one protein page: the medicines and the diseases."},
+    {"name": "corrections", "line": "Read the hand-written changes, each with its source."}
+  ],
+  "prompts": [
+    "Search Moonlight for fragile X syndrome.",
+    "Read the fragile X syndrome page and list the medicines, the trials and the proteins it shows.",
+    "Read the sildenafil page and list the diseases, the trials and the proteins it shows.",
+    "Read the FMR1 page and list the medicines and the diseases it shows.",
+    "Read Moonlight's corrections and list each change made by hand, with its source.",
+    "Search Moonlight for asthma, then read the dexamethasone page and the NR3C1 page."
+  ]
+}

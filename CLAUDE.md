@@ -42,11 +42,13 @@ Where things really live today (the six steps above are the idea; this is the co
   search keeps), everyday_words.py (ticket HP-7: words people type that open a
   chosen page first, from everyday_words.json; checked at image build by
   scripts/check_everyday_words.py), guide_page.py (/guide, drawn on the server; off unless
-  GUIDE_PAGE_ENABLED is set), agents_page.py (/agents, ticket AG7: the registry address,
-  four example prompts and the safety line, drawn on the server; off unless AGENTS_PAGE_ENABLED
-  is set; server.json at the repo root is the MCP registry file, remote,
-  namespace com.moonlightclues/moonlight, address https://mcp.moonlightclues.com/mcp,
-  and a bot does not publish it or change DNS), corrections_page.py (/corrections), home_page.py (home as design A,
+  GUIDE_PAGE_ENABLED is set), add_page.py (/add, tickets AG7 and AG7b: the registry address,
+  setup steps, the tools and six example prompts read from mcp_words.json, the sources and the safety line,
+  drawn on the server; off unless AGENTS_PAGE_ENABLED is set; /agents answers 302 to it; server.json at the
+  repo root is the MCP registry file, remote, namespace com.moonlightclues/moonlight, address
+  https://mcp.moonlightclues.com/mcp, checked in CI by mcp-publisher validate, and a bot does not publish it or
+  change DNS), privacy_page.py (/privacy, ticket AG7b, live with no switch: what the agent service records and
+  what the website counts, linked from every footer), corrections_page.py (/corrections), home_page.py (home as design A,
   off unless HOME_V2_ENABLED is set), mcp_service.py (ticket AG4: the front door of the MCP's own
   Cloud Run service moonlight-mcp, /version and 60 calls a minute per client; deploy/mcp-service.yaml,
   docs/MCP_SERVICE.md), match.py (matches a

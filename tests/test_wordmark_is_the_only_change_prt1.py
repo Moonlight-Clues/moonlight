@@ -11,6 +11,9 @@ tests/med3/disease_pages_before.json may be re-pinned for the wordmark, and noth
 changed. Saved files only, no network (the same site as MED3's byte-for-byte test).
 """
 
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import ag7b_privacy  # noqa: E402  (ticket AG7b)
 import json
 import pathlib
 
@@ -48,7 +51,7 @@ def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_befo
         assert page.status_code == 200
         # PRT3 (6 Dec) changed the same pages after PRT1: its pieces are taken out first
         # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change).
-        assert helper.sha(without_the_wordmark(prt3.without_clean_print(page.text))) == wanted, address
+        assert helper.sha(without_the_wordmark(prt3.without_clean_print(ag7b_privacy.without_privacy(page.text)))) == wanted, address
 
 
 def test_the_three_pieces_are_in_the_live_page_file_once_each():
