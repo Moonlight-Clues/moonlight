@@ -129,6 +129,12 @@ OT_SOURCE = OT_PARQUET.format(release=OT_RELEASE, dataset="clinical_report")
 OT_DISEASE_SOURCE = OT_PARQUET.format(release=OT_RELEASE, dataset="disease")
 
 
+def release_from_environment() -> str:
+    """Ticket OT2a. The release refresh-trials.yml names in OT_RELEASE (a run by hand only),
+    else DEFAULT_OT_RELEASE. An empty value, as on every scheduled run, means the default."""
+    return os.environ.get("OT_RELEASE", "").strip() or DEFAULT_OT_RELEASE
+
+
 def use_release(release: str) -> None:
     """Ticket OT2a. Read Open Targets `release` (e.g. "26.12"): its clinical_report and
     disease parquet files, and that release name in the cache and the meta row."""
@@ -916,9 +922,9 @@ MAX_BYTES = 150 * 1024 * 1024
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--release", default=DEFAULT_OT_RELEASE,
+    parser.add_argument("--release", default=None,
                         help="ticket OT2a: the Open Targets release the parquet files are from "
-                             f"(default {DEFAULT_OT_RELEASE})")
+                             f"(default: OT_RELEASE in the environment, else {DEFAULT_OT_RELEASE})")
     parser.add_argument("--ot-parquet", type=pathlib.Path,
                         help="Open Targets clinical_report parquet of --release. Without it, "
                              "the ids saved in the cache are used.")
@@ -938,7 +944,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                              "byte for byte; only countries and study_diseases are added")
     args = parser.parse_args(argv)
     try:
-        use_release(args.release)  # ticket OT2a
+        use_release(args.release or release_from_environment())  # ticket OT2a
     except ValueError as error:
         parser.error(str(error))
 

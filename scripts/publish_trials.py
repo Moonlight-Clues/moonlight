@@ -56,6 +56,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 import pathlib
 import sqlite3
 import subprocess
@@ -402,7 +403,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     get.add_argument("--out", type=pathlib.Path, required=True)
     get.add_argument("--what", choices=sorted(DOWNLOADS), default="clinical_report")
     get.add_argument("--release", default=None, help="ticket OT2a: the Open Targets release "
-                     f"(default build_trials' {build_trials.DEFAULT_OT_RELEASE})")
+                     f"(default: OT_RELEASE in the environment, else {build_trials.DEFAULT_OT_RELEASE})")
     chk = sub.add_parser("check")
     chk.add_argument("--file", type=pathlib.Path, required=True)
     chk.add_argument("--build-exit", type=int, required=True)
@@ -446,8 +447,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1 if message else 0
     if args.command == "download":
         url = DOWNLOADS[args.what]
-        if args.release:  # ticket OT2a
-            build_trials.use_release(args.release)
+        release = args.release or os.environ.get("OT_RELEASE", "").strip()  # ticket OT2a
+        if release:
+            build_trials.use_release(release)
             url = {"clinical_report": build_trials.OT_SOURCE,
                    "diseases": build_trials.OT_DISEASE_SOURCE}[args.what]
         size = download(args.out, url=url)

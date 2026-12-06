@@ -294,11 +294,32 @@ def test_refresh_trials_takes_a_release_and_runs_the_guard_before_downloading():
     step = text[text.rindex("- name:", 0, guard):text.index("- name:", guard)]
     assert "if:" not in step  # every run, scheduled or by hand
     assert '--by-hand' in step and '[ -n "$OT_RELEASE" ]' in step
-    # Every step that reads Open Targets gets the same release.
-    for command in ("publish_trials.py download --out", "publish_trials.py download --what diseases",
-                    "scripts/build_trials.py"):
-        at = text.index(command)
-        assert '${OT_RELEASE:+--release "$OT_RELEASE"}' in text[at:text.index("\n\n", at)]
+    # The download and build lines are main's, unchanged: they read OT_RELEASE from the job's env.
+    for line in ('run: python3 scripts/publish_trials.py download --out "$WORK/clinical_report.parquet"\n',
+                 'run: python3 scripts/publish_trials.py download --what diseases --out "$WORK/disease.parquet"\n',
+                 "python3 scripts/build_trials.py \\\n"):
+        assert line in text
+
+
+def test_the_scripts_read_the_job_s_release_when_none_is_passed(release_restored, monkeypatch, tmp_path):
+    seen, asked = [], []
+
+    def stop(cache, parquet):
+        seen.append(bt.OT_RELEASE)
+        raise SystemExit(0)
+
+    def fake_download(out, url=None, **kwargs):
+        asked.append(url)
+        return 1
+    for value, expected in (("", "26.09"), ("26.12", "26.12")):
+        monkeypatch.setenv("OT_RELEASE", value)
+        with mock.patch.object(bt, "ot_ids", stop), pytest.raises(SystemExit):
+            bt.main(["--cache", str(tmp_path)])
+        with mock.patch.object(pub, "download", fake_download):
+            assert pub.main(["download", "--what", "diseases", "--out", str(tmp_path / "d")]) == 0
+        bt.use_release("26.09")
+    assert seen == ["26.09", "26.12"]
+    assert [u.split("/platform/")[1][:5] for u in asked] == ["26.09", "26.12"]
 
 
 def test_ot_copy_already_takes_its_release_by_hand_only():
