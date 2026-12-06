@@ -133,8 +133,7 @@ def accepted(row):
 # the disease that opens first. It must be the disease SR1 put first on the old route, frozen in
 # fixtures/search_da8/sr1_first_today.csv (make_sr1_first.py there ran the old route's code on SR1's own
 # saved Open Targets answers, above; it gives the same file on main before OLD1). Full result lists are
-# not compared. The engine reads HP-3's saved cut of the real files (fixtures/one_search/, diseases only,
-# with the short-form hand list), as api.py builds the old box's names.
+# not compared. The engine reads the old box's names as api.py builds them (_old_box_names below).
 #
 # Every word whose first disease OLD1 changes is a named, strict expected failure below, with the old and
 # the new first disease: it goes to MAIN 9 before merge, so no expectation is changed to hide it.
@@ -144,15 +143,35 @@ CUT_FILE = ROOT / "fixtures" / "one_search" / "names_cut.json.xz"
 
 
 def _old_box_names():
-    from moonlight import abbreviations
+    """The old box's names as api.py builds them (one_search.Names.build): HP-3's saved cut of the real
+    files, diseases only, with the short-form hand list and HP-7's everyday-words rows. HP-3's cut was
+    made before HP-7, so the pages HP-7's disease rows open are added from IX1's cut of the same 26.09
+    pages file (id, slug, level, name, "Also called"), with addresses.json's measurements."""
+    from moonlight import abbreviations, disease_page, everyday_words
     from moonlight.one_search import Entry, Names
     data = json.loads(lzma.decompress(CUT_FILE.read_bytes()))
     entries = [Entry(e[0], e[1], e[2], e[3], listed=bool(e[4]), parents=tuple(e[5]), measurement=bool(e[6]))
                for e in data["entries"] if e[0] == "disease"]
-    return Names(entries,
-                 other_names={(k, i): names for k, i, names in data["other_names"]},
-                 hidden_names={(k, i): names for k, i, names in data["hidden_names"]},
-                 short_forms={a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()})
+    other = {(k, i): names for k, i, names in data["other_names"]}
+    rows = everyday_words.rows(proteins_on=False)
+    pages = {page[0]: page for page in json.loads(lzma.decompress(PAGES.read_bytes()))["pages"]}
+    measurements = set(ADDRESSES["measurements"])
+    have = {entry.id for entry in entries}
+    for row in rows:
+        if row.kind == "disease" and row.page_id not in have and row.page_id in pages:
+            disease_id, slug, level, name, also = pages[row.page_id]
+            entries.append(Entry("disease", disease_id, slug, disease_page.capital(name),
+                                 listed=level == "listed" and disease_id not in measurements,
+                                 measurement=disease_id in measurements))
+            if also:
+                other[("disease", disease_id)] = also
+            have.add(disease_id)
+    names = Names(entries, other_names=other,
+                  hidden_names={(k, i): names for k, i, names in data["hidden_names"]},
+                  short_forms={a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()},
+                  everyday=rows)
+    assert not [row for row in names.missing_everyday() if row.kind == "disease"]  # every row has its page
+    return names
 
 
 OLD_BOX_NAMES = _old_box_names()
@@ -162,23 +181,21 @@ def _changed(old, new, why):
     return f"OLD1 changes the first disease: SR1 opened {old or 'nothing'}, now {new or 'nothing'} ({why})"
 
 
-SEARCH_TOO = "the same as /search's first row"
+# High cholesterol, tooth decay, UTI and Crohn's open SR1's disease through HP-7's everyday-words rows
+# (UTI's row re-pointed to MONDO_0005247 for OLD1, UNSIGNED, for Kashish's sheet), so they pass.
 FIRST_CHANGED = {
-    # SR1 opened a right page, OLD1 does not (4): suggested for Kashish's everyday-words sheet
-    "high cholesterol": _changed("HP_0003124", "", "right before; " + SEARCH_TOO),
-    "tooth decay": _changed("MONDO_0005276", "", "right before; " + SEARCH_TOO),
-    "UTI": _changed("MONDO_0005247", "", "right before; under four letters, " + SEARCH_TOO),
-    "Crohn's": _changed("MONDO_0005011", "MONDO_0005532", "right before; Crohn's colitis now, " + SEARCH_TOO),
-    # OLD1 opens a right page, SR1 did not (3)
+    # OLD1 opens DA8's right page, SR1 did not (8)
+    "pancreatic cancer": _changed("MONDO_0021040", "MONDO_0009831", "right now, by HP-7's row"),
+    "heart and blood vessel disease": _changed("MONDO_0024644", "MONDO_0004995", "right now, by HP-7's row"),
     "fatty liver disease with inflammation (MASH)": _changed("", "MONDO_0007027", "right now"),
+    "protein in the urine": _changed("MONDO_0009563", "HP_0000093", "right now, by HP-7's row"),
+    "uterine fibroids": _changed("", "MONDO_0007886", "right now, by HP-7's row"),
     "tumor (any kind)": _changed("HP_0003330", "MONDO_0005070", "right now"),
     "COVID": _changed("MONDO_0100233", "MONDO_0100096", "right now"),
-    # wrong before and wrong now (7)
-    "heart and blood vessel disease": _changed("MONDO_0024644", "", "wrong both times"),
-    "protein in the urine": _changed("MONDO_0009563", "", "wrong both times"),
-    "gum disease": _changed("MONDO_0005002", "", "wrong both times"),
+    "sinus infection": _changed("HP_0002788", "MONDO_0005961", "right now, by HP-7's row"),
+    # wrong before and wrong now (4)
+    "gum disease": _changed("MONDO_0005002", "MONDO_0002635", "wrong both times; HP-7's row is not DA8's page"),
     "BP": _changed("MONDO_0010811", "", "wrong both times"),
-    "sinus infection": _changed("HP_0002788", "", "wrong both times"),
     "MS": _changed("MONDO_0006861", "EFO_0803536", "wrong both times; SR1: until 26.12"),
     "sugar": _changed("EFO_0003917", "EFO_0010158", "wrong both times; SR1: until 26.12"),
 }
@@ -307,11 +324,11 @@ def test_sr1s_frozen_first_diseases_are_the_88_right_it_scored():
     assert 100 - len(wrong) == 88
 
 
-def test_after_old1_86_words_open_the_same_disease_and_the_index_still_gets_80(client):
+def test_after_old1_88_words_open_the_same_disease_and_the_index_still_gets_80(client):
     same = sum(1 for row in ROWS if first_now(client, row["term"]) == SR1_FIRST[row["term"]]["first_id"])
     index_right = sum(1 for row in ROWS if (index_hits(row["term"]) or [(None,)])[0][0] in accepted(row))
-    assert (same, index_right) == (86, 80)
-    assert (len(FIRST_CHANGED), len(INDEX_OUT_OF_REACH)) == (14, 20)
+    assert (same, index_right) == (88, 80)
+    assert (len(FIRST_CHANGED), len(INDEX_OUT_OF_REACH)) == (12, 20)
 
 
 @pytest.mark.parametrize("row", _cases(FIRST_CHANGED))
