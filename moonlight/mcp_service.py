@@ -31,8 +31,8 @@ instances, so one client spread across all three could in the worst case get
 3 x 60 = 180 calls a minute. That is the true ceiling per client.
 
 No Firestore: this file imports nothing that talks to Firestore, and the MCP app reads
-the files in the image. The service account has no roles, and MOONLIGHT_FIRESTORE_CACHE
-is "0" on the service. The test checks that the Firestore library is never loaded.
+the files in the image. The service account has one role only, roles/artifactregistry.reader
+on the image repository, and no project role; MOONLIGHT_FIRESTORE_CACHE is "0" on the service. The test checks that the Firestore library is never loaded.
 """
 
 import collections
@@ -92,7 +92,7 @@ PAGE_TOOLS = {
     "moonlight_get_protein": "one protein page, as data.",
     "moonlight_list_corrections": "every change made to the data by hand.",
 }
-PAGE_MORE = "How to point an assistant here, with example prompts:"
+PAGE_MORE = "How to point an assistant here:"
 # ---- end of the page's words ----
 
 FORWARDING_HEADER = b"x-forwarded-for"

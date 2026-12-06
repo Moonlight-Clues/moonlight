@@ -15,8 +15,10 @@ on that host name and on its own run.app names, and gives 421 to any other name.
 
 **Private until AG7 (the launch).** Do not add `allUsers` (or anyone else) as invoker, do not
 post the run.app address anywhere, and do not add the DNS record before AG7's go. The page
-at `/` links to `https://moonlightclues.com/add` (AG7b's address); that link goes live with
-the launch, when `AGENTS_PAGE_ENABLED` turns on, and the service is not public before then either.
+at `/` links to `https://moonlightclues.com/add` (AG7b's address). That link works
+once AG7b is merged (it is: main at 535e22d6) and `AGENTS_PAGE_ENABLED` is on for the main site; until then
+`/add` answers Not found. That switch goes on with the launch, and the service is not public
+before then either.
 
 **Who counts as one client: `PROXIES_IN_FRONT` is 1.** MAIN 9's ruling: `mcp.*` is DNS only
 (no proxy of ours in front), so Google's front end alone sits in front of the service, and
@@ -98,7 +100,22 @@ curl -s http://localhost:8091/version
    row to `/mcp`; the 61st must answer 429. Without the tunnel, `curl` to the
    run.app address must answer 403 (private).
 
-5. Firestore check: the service account has no project role (step 1), and the
+5. Two clients, two counts. From two different networks (for example a laptop on home
+   Wi-Fi and a phone hotspot or a second computer elsewhere), each with a Google login that
+   may call the service, call the run.app address straight, not through the tunnel (the
+   tunnel sends both from one computer):
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Authorization: Bearer $(gcloud auth print-identity-token)" "$RUN_APP_URL/mcp"
+```
+
+   (`RUN_APP_URL` is the service's run.app address from the console; keep it private.) On
+   network A, send it 61 times in a row: the 61st answers 429. Straight after, on network B,
+   send it once: it must not answer 429.
+   This shows the first client reaching 429 does not limit the second. If B gets 429, every caller is sharing one count: check
+   `PROXIES_IN_FRONT`, then Turn off (section 4) and ask.
+
+6. Firestore check: the service account has no project role (step 1), and the
    service sets `MOONLIGHT_FIRESTORE_CACHE` to `0`. In Firestore's usage page
    nothing new should appear after the checks above.
 

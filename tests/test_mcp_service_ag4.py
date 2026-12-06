@@ -12,7 +12,8 @@ EXAMPLE (from the ticket, and MAIN 9's amendment):
 - The public address is https://mcp.moonlightclues.com/mcp. The server answers on that
   host name and on the run.app name.
 - / on that host is a short plain page: what this is, the five tools, the safety line and a
-  link to moonlightclues.com/agents. No "only", "broadest" or "free".
+  link to moonlightclues.com/add (AG7b's page; MAIN 9 moved it from /agents). No "only",
+  "broadest" or "free".
 - The runbook names the exact DNS record a person adds. No bot changes DNS.
 """
 import hashlib
@@ -61,8 +62,8 @@ def test_mcp_service_scale_memory_and_timeout():
 
 
 def test_mcp_service_runs_the_main_sites_image_from_the_same_commit():
-    # Same repository path as the live site's image; only the tag differs, and the
-    # tag is the commit, filled in by the runbook from what the live site runs.
+    # Same repository path as the live site's image; only the tag differs, and the tag is
+    # the commit, filled in by the runbook: main after the AG4 merge, never the live image.
     main_image = re.search(r"image: (\S+):[0-9a-f]{40}", MAIN_YAML.read_text(encoding="utf-8")).group(1)
     assert f"image: {main_image}:COMMIT_SHA" in _yaml()
     assert "moonlight.mcp_service:app" in _yaml()
@@ -504,3 +505,23 @@ def test_runbook_grants_the_artifact_registry_reader_role_on_the_image_repositor
             '--member="serviceAccount:moonlight-mcp@$PROJECT_ID.iam.gserviceaccount.com" '
             "--role=roles/artifactregistry.reader") in text
     assert "roles/artifactregistry.reader" in _yaml()
+
+
+# ---------- MAIN 9's ruling on 3d2c562 (items 2 and 3, review text fixes) ----------
+
+def test_runbook_checks_from_two_networks_that_one_clients_429_does_not_limit_another():
+    text = RUNBOOK.read_text(encoding="utf-8")
+    assert "two different networks" in text
+    assert "the first client reaching 429 does not limit the second" in text
+
+
+def test_runbook_says_when_the_add_link_works():
+    text = RUNBOOK.read_text(encoding="utf-8")
+    assert "AG7b is merged" in text and "535e22d6" in text and "AGENTS_PAGE_ENABLED" in text
+
+
+def test_the_page_promises_no_example_prompts_it_does_not_show():
+    text = re.sub(r"<[^>]+>", " ", mcp_service.home_page()).lower()
+    assert "example prompts" not in text
+    assert "UNSIGNED" in (ROOT / "moonlight" / "mcp_service.py").read_text(encoding="utf-8").split(
+        "PAGE_MORE = ", 1)[0].rsplit("# ---- the page's words", 1)[1].splitlines()[0]

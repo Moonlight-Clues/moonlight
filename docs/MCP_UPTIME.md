@@ -2,7 +2,7 @@
 
 UNSIGNED. Kashish signs these words before they are treated as final.
 
-`docs/MCP_SERVICE.md` is not in the repo, so this file is the runbook for the check.
+The service's runbook is `docs/MCP_SERVICE.md`; its section "The uptime check (ticket D7)" repeats these steps.
 
 The check stays off until a repository variable is set. Every job looks at that variable first, so nothing runs while it is unset.
 
