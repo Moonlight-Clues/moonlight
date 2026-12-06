@@ -193,6 +193,7 @@ from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
 from moonlight import guide_page  # ticket HP-6
 from moonlight import moon  # ticket HP-8
+from moonlight import data_json  # ticket DATA1
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -1507,6 +1508,51 @@ def _disease_answer(body: str, status: int = 200, noindex: bool = False) -> HTML
 def _kept_query(tab: str, order: str) -> str:
     kept = [(key, value) for key, value in (("tab", tab), ("order", order)) if value]
     return "?" + urllib.parse.urlencode(kept, quote_via=urllib.parse.quote) if kept else ""
+
+
+# Ticket DATA1. A read-only data address per page (data_json.py), from the prebuilt files only: no live
+# Open Targets, no Gemini. OFF unless DATA_JSON_ENABLED is 1, true, on or yes: off, each address answers
+# the plain 404 of an address the site never had. A medicine's or protein's also needs its page's own
+# switch, as the page does. Only a page's exact slug answers; anything else is a small 404. Never indexed,
+# in no sitemap, linked from no page, not under /api/. Registered before the pages' own routes, which
+# would otherwise take "<slug>.json" as a slug.
+def _data_answer(body: dict, status: int = 200) -> JSONResponse:
+    return JSONResponse(body, status_code=status, headers={"X-Robots-Tag": "noindex",
+                                                           "Cache-Control": disease_page.CACHE_CONTROL})
+
+
+def _data_or_404() -> None:
+    if not data_json.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
+@app.get("/disease/{slug}.json", include_in_schema=False)
+def disease_data(slug: str) -> JSONResponse:
+    _data_or_404()
+    row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        return _data_answer(data_json.not_found(), 404)
+    return _data_answer(data_json.disease_answer(row))
+
+
+@app.get("/medicine/{slug}.json", include_in_schema=False)
+def medicine_data(slug: str) -> JSONResponse:
+    _data_or_404()
+    medicines = _medicines_or_404()
+    row = medicines.by_slug(slug) if medicines is not None and medicine_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        return _data_answer(data_json.not_found(), 404)
+    return _data_answer(data_json.medicine_answer(row, medicines.record))
+
+
+@app.get("/protein/{slug}.json", include_in_schema=False)
+def protein_data(slug: str) -> JSONResponse:
+    _data_or_404()
+    proteins = _proteins_or_404()
+    row = proteins.by_slug(slug) if proteins is not None and protein_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        return _data_answer(data_json.not_found(), 404)
+    return _data_answer(data_json.protein_answer(row, proteins.record, _protein_medicines, _pages))
 
 
 @app.get("/disease/{slug}", response_class=HTMLResponse)
