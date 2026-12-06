@@ -56,9 +56,15 @@ def built(tmp_path_factory):
     lite.commit()
     lite.close()
     sitemap = folder / "sitemap"
-    G6.build(pages, sitemap, with_index=True)  # the real addresses.json (measurements) is read
+    # The real addresses.json, with its measurements as they were for this 26.09 list:
+    # OT2's one 26.12 measurement move (EFO_0803536) is undone here.
+    addresses = json.loads((ROOT / "moonlight" / "addresses.json").read_text(encoding="utf-8"))
+    moved = json.loads((ROOT / "moonlight" / "moved_addresses.json").read_text(encoding="utf-8"))
+    now_measurements = {i for i, e in moved["retired"].items() if e["why"].startswith("a measurement")}
+    addresses["measurements"] = sorted(set(addresses["measurements"]) - now_measurements)
+    G6.build(pages, sitemap, addresses=addresses, with_index=True)
     out = folder / "diseases.json"
-    result = IX1.build(pages, out, sitemap=sitemap)
+    result = IX1.build(pages, out, sitemap=sitemap, addresses=addresses)
     return {"pages": pages, "sitemap": sitemap, "index_file": out, "result": result,
             "index": disease_index.Index.open(out), "all": data["pages"]}
 
