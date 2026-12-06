@@ -334,7 +334,10 @@ def test_names_json_has_every_new_name():
         "CHEMBL1594": "PANTOTHENIC ACID", "CHEMBL1534": "RIBOFLAVIN",
         "CHEMBL1547": "THIAMINE ION",
         "MONDO_0100313": "focal segmental glomerulosclerosis",
-        "MONDO_0005556": "lupus nephritis", "EFO_0700065": "hereditary ATTR amyloidosis",
+        "MONDO_0005556": "lupus nephritis",
+        # OT2 (MAIN 9): 26.12 retired EFO_0700065; names.json names it through its successor
+        # (moved_addresses.json), MONDO_0007100. Was "hereditary ATTR amyloidosis" (26.09).
+        "EFO_0700065": "familial amyloid neuropathy",
     }
     for one, name in wanted.items():
         assert names.get(one) == name, one

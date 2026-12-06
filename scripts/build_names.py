@@ -1,4 +1,4 @@
-"""Build moonlight/names.json from the hand lists and Open Targets 26.09.
+"""Build moonlight/names.json from the hand lists and Open Targets 26.12 (ticket OT2; was 26.09).
 
 Every medicine id (ChEMBL) and disease id (MONDO, Orphanet, EFO, and the
 other Open Targets disease prefixes) written in the hand lists is mapped to
@@ -33,6 +33,9 @@ ID_RE = re.compile(
 ENDPOINT = "https://api.2612.platform.opentargets.org/graphql"  # ticket OT2
 RELEASE = "26.12"
 BATCH = 40
+# Kept as written by hand: FOLD1 (MAIN 8, 4 Dec) spelt Factor VIII with roman numerals, because
+# explain._display turns Open Targets' "HUMAN COAGULATION FACTOR VIII" into "... Viii".
+KEPT = {"CHEMBL2108175": "Human Coagulation Factor VIII"}
 
 
 def hand_list_dir():
@@ -92,6 +95,26 @@ def fetch_names(ids):
     return names
 
 
+def names_with_moves(ids):
+    """Ticket OT2 (MAIN 9). (names, mapped, missing). An id 26.12 retired has no name of its own any
+    more: it is named through its successor in moonlight/moved_addresses.json (mapped: old id ->
+    successor). An id still without a name (retired with no successor, or unknown) is missing."""
+    names = fetch_names(ids)
+    retired = json.loads((hand_list_dir() / "moved_addresses.json").read_text(encoding="utf-8"))["retired"]
+    successors = {old: retired[old]["to"] for old in sorted(set(ids) - set(names))
+                  if old in retired and retired[old].get("to")}
+    if successors:
+        found = fetch_names(set(successors.values()))
+        for old, new in successors.items():
+            if new in found:
+                names[old] = found[new]
+    mapped = {old: new for old, new in successors.items() if old in names}
+    for one, name in KEPT.items():
+        if one in names:
+            names[one] = name
+    return names, mapped, sorted(set(ids) - set(names))
+
+
 def dumps(names):
     return json.dumps(names, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
@@ -100,14 +123,15 @@ def main():
     by_list = ids_by_list()
     every = set().union(*by_list.values())
     release = require_release()
-    names = fetch_names(every)
-    missing = sorted(every - set(names))
+    names, mapped, missing = names_with_moves(every)
     folder = hand_list_dir()
     (folder / "names.json").write_text(dumps(names), encoding="utf-8")
     print(f"release {release}")
     print(f"ids {len(every)} named {len(names)} missing {len(missing)}")
     for name in ROOT_LISTS:
         print(f"  {name}: {len(by_list[name])}")
+    for old, new in mapped.items():
+        print(f"  named through moved_addresses.json: {old} -> {new} ({names[old]})")
     if missing:
         print("no Open Targets name:")
         for one in missing:

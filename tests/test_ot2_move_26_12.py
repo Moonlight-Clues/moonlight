@@ -377,3 +377,27 @@ def test_cut_reference_live_pages_the_list_and_keeps_it_by_drug_id(tmp_path):
     assert drugs["MONDO_1"][0]["drug"]["drugWarnings"] == [{"warningType": "Black Box Warning"}]
     with pytest.raises(RuntimeError, match="not 27.03"):
         ot.cut_reference_live("27.03", tmp_path, {"MONDO_1": "x"}, post=post)
+
+
+# ------------------------------------------------ names.json: a retired id is named through its successor (MAIN 9)
+
+def test_build_names_names_a_retired_id_through_its_successor(monkeypatch):
+    names_script = _script("build_names")
+    asked = []
+
+    def fake_fetch(ids):
+        asked.append(sorted(ids))
+        known = {"CHEMBL1": "ASPIRIN", "MONDO_0007100": "familial amyloid neuropathy"}
+        return {i: known[i] for i in ids if i in known}
+
+    monkeypatch.setattr(names_script, "fetch_names", fake_fetch)
+    names, mapped, missing = names_script.names_with_moves({"CHEMBL1", "EFO_0700065", "HP_0007476"})
+    assert names == {"CHEMBL1": "ASPIRIN", "EFO_0700065": "familial amyloid neuropathy"}
+    assert mapped == {"EFO_0700065": "MONDO_0007100"}
+    assert missing == ["HP_0007476"]  # retired with no successor: still missing, and the build stops
+    assert asked[-1] == ["MONDO_0007100"]
+
+
+def test_the_committed_names_file_names_c_296s_old_id_as_its_successor():
+    names = json.loads((ROOT / "moonlight" / "names.json").read_text(encoding="utf-8"))
+    assert names["EFO_0700065"] == names.get("MONDO_0007100", "familial amyloid neuropathy")
