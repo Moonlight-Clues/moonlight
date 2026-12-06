@@ -735,16 +735,18 @@ _NCT = re.compile(r"^NCT\d{8}$")
 
 
 def drops_for_this_release(drops: Sequence[dict]) -> List[dict]:
-    """Ticket OT2 (MAIN 9, hand lists follow their disease). The drops as they apply now: an entry
-    on a disease id the release retired applies to its successor (moonlight/moved_addresses.json);
-    one on an id that is now a measurement, or has no successor, applies nowhere. The file is
-    never edited; entries come back as copies."""
+    """Ticket OT2 (MAIN 9, hand lists follow their disease). The drops as they apply now: every
+    entry, and for one on a disease id the release retired, a copy on its successor
+    (moonlight/moved_addresses.json) unless the successor has its own entry for that trial. One on
+    an id that is now a measurement, or has no successor, gains none. The file is never edited."""
     from moonlight import hand_list_moves
-    found = []
+    found = [dict(entry) for entry in drops]
+    pairs = {(entry["disease_id"], entry["nct_id"]) for entry in drops}
     for entry in drops:
-        disease_now = hand_list_moves.disease_for_hand_lists(entry["disease_id"])
-        if disease_now is not None:
-            found.append({**entry, "disease_id": disease_now})
+        successor = hand_list_moves.successor_for_hand_lists(entry["disease_id"])
+        if successor is not None and (successor, entry["nct_id"]) not in pairs:
+            pairs.add((successor, entry["nct_id"]))
+            found.append({**entry, "disease_id": successor})
     return found
 
 

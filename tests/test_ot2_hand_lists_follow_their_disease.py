@@ -1,9 +1,11 @@
 """Ticket OT2 (MAIN 9, 6 Dec: hand lists follow their disease, a safety ruling).
 
 The hand-list files are not edited. When they are read, an entry keyed by a disease id 26.12 retired
-applies to that id's successor (moonlight/moved_addresses.json). An entry whose id is now a
-measurement, or was retired with no successor, applies nowhere. This covers confirmed.json,
-corrections.json, trials_hidden.json and trial_link_drops.json. No network.
+applies to that id's successor too (moonlight/moved_addresses.json). It keeps its own id, which has
+no page in 26.12 (the old address redirects), so a page drawn from 26.09 is unchanged. An entry
+whose id is now a measurement, or was retired with no successor, gains no successor: it applies
+nowhere in 26.12. This covers confirmed.json, corrections.json, trials_hidden.json and
+trial_link_drops.json. No network.
 """
 
 import importlib.util
@@ -28,19 +30,26 @@ def _load(name):
 
 # ------------------------------------------------------------------ the rule
 
-def test_a_merged_id_reads_as_its_successor():
-    assert hand_list_moves.disease_for_hand_lists(OLD_HATTR) == NEW_HATTR
-    assert hand_list_moves.disease_for_hand_lists("HP_0002381") == "MONDO_0000598"  # aphasia
+def test_a_merged_id_also_applies_to_its_successor():
+    assert hand_list_moves.successor_for_hand_lists(OLD_HATTR) == NEW_HATTR
+    assert hand_list_moves.applies_to(OLD_HATTR) == (OLD_HATTR, NEW_HATTR)
+    assert hand_list_moves.applies_to("HP_0002381") == ("HP_0002381", "MONDO_0000598")  # aphasia
 
 
-def test_a_measurement_or_an_id_with_no_successor_applies_nowhere():
-    assert hand_list_moves.disease_for_hand_lists("EFO_0803536") is None   # now a measurement
-    assert hand_list_moves.disease_for_hand_lists("HP_0007476") is None    # no successor
+def test_a_measurement_or_an_id_with_no_successor_gains_none():
+    assert hand_list_moves.successor_for_hand_lists("EFO_0803536") is None   # now a measurement
+    assert hand_list_moves.successor_for_hand_lists("HP_0007476") is None    # no successor
+    assert hand_list_moves.applies_to("EFO_0803536") == ("EFO_0803536",)
+
+
+def test_the_old_ids_have_no_page_in_26_12_so_their_entries_show_only_on_successors():
+    addresses = json.loads((HERE / "addresses.json").read_text(encoding="utf-8"))
+    for row in hand_list_moves.report():
+        assert row["old_disease"] not in addresses["slugs"], row
 
 
 def test_any_other_id_is_itself():
-    assert hand_list_moves.disease_for_hand_lists("MONDO_0005301") == "MONDO_0005301"
-    assert hand_list_moves.disease_for_hand_lists("not-an-id-at-all") == "not-an-id-at-all"
+    assert hand_list_moves.applies_to("MONDO_0005301") == ("MONDO_0005301",)
 
 
 def test_the_hand_list_files_are_not_edited():
@@ -53,10 +62,17 @@ def test_the_hand_list_files_are_not_edited():
 
 # ------------------------------------------------------------------ confirmed.json (C-296)
 
-def test_c_296_tafamidis_is_confirmed_on_its_successor_and_not_on_the_old_id():
+def test_c_296_tafamidis_is_confirmed_on_its_successor():
     labels = engine.confirmed_by_label()
-    assert (TAFAMIDIS, NEW_HATTR) in labels
-    assert (TAFAMIDIS, OLD_HATTR) not in labels
+    assert labels[(TAFAMIDIS, NEW_HATTR)] == labels[(TAFAMIDIS, OLD_HATTR)]
+    assert labels[(TAFAMIDIS, NEW_HATTR)].startswith("https://dailymed")
+
+
+def test_a_successor_s_own_entry_wins_over_a_moved_one(monkeypatch):
+    own = {"medicine_id": "CHEMBL9", "disease_id": NEW_HATTR, "date": "2026-12-06", "label": "https://own"}
+    old = {"medicine_id": "CHEMBL9", "disease_id": OLD_HATTR, "date": "2026-12-01", "label": "https://old"}
+    monkeypatch.setattr(engine, "_read_confirmed", lambda: [old, own])
+    assert engine.confirmed_by_label()[("CHEMBL9", NEW_HATTR)] == "https://own"
 
 
 def test_c_296_marks_a_main_approved_tafamidis_card_on_the_successor_page_as_confirmed():
@@ -70,15 +86,16 @@ def test_c_296_marks_a_main_approved_tafamidis_card_on_the_successor_page_as_con
 
 def test_c_195_on_the_measurement_applies_nowhere():
     notes = engine._corrections_with_notes()
-    assert ("CHEMBL1447", "EFO_0803536") not in notes
     assert ("CHEMBL1447", "MONDO_0005301") not in notes  # a measurement's entry does not follow its address
+    addresses = json.loads((HERE / "addresses.json").read_text(encoding="utf-8"))
+    assert "EFO_0803536" in addresses["measurements"]  # and its own id has no page in 26.12
 
 
 def test_a_correction_on_a_merged_id_follows_it(monkeypatch):
     entry = {"medicine_id": "CHEMBL9", "disease_id": OLD_HATTR, "date": "2026-12-06",
              "note": engine.CORRECTION_NOTES[0]}
     monkeypatch.setattr(engine, "_read_corrections", lambda: [entry])
-    assert set(engine._corrections_with_notes()) == {("CHEMBL9", NEW_HATTR)}
+    assert set(engine._corrections_with_notes()) == {("CHEMBL9", OLD_HATTR), ("CHEMBL9", NEW_HATTR)}
 
 
 # ------------------------------------------------------------------ trials_hidden.json
@@ -90,13 +107,14 @@ def test_a_hidden_trial_on_a_merged_id_is_hidden_on_the_successor_page(tmp_path)
         {"disease_id": "EFO_0803536", "nct_id": "NCT00000002", "source": "test"}]), encoding="utf-8")
     found = api.read_hidden_trials(hidden)
     assert "NCT00000001" in found[NEW_HATTR]
-    assert OLD_HATTR not in found
-    assert not any("NCT00000002" in ncts for ncts in found.values())  # the measurement's entry applies nowhere
+    assert "NCT00000001" in found[OLD_HATTR]
+    assert [d for d, ncts in found.items() if "NCT00000002" in ncts] == ["EFO_0803536"]  # gains no successor
 
 
-def test_the_real_hidden_list_has_no_entry_left_on_a_moved_id():
+def test_the_real_hidden_list_puts_nothing_on_multiple_sclerosis():
+    """The three entries on EFO_0803536 (now a measurement) do not follow its address to MS."""
     found = api.read_hidden_trials()
-    assert not set(found) & {"EFO_0803536", OLD_HATTR}
+    assert not {"NCT05545384", "NCT06888973", "NCT07022197"} & set(found.get("MONDO_0005301", ()))
 
 
 # ------------------------------------------------------------------ trial_link_drops.json
@@ -110,8 +128,7 @@ def test_every_link_drop_on_a_merged_id_drops_the_link_on_the_successor():
                 "L-554": ("MONDO_0006873", "NCT07125196"), "L-555": ("MONDO_0006873", "NCT07702916")}
     for entry_id, pair in on_moved.items():
         assert pair in keys, entry_id
-    assert not any(d["disease_id"] in ("HP_0002381", "EFO_1001904", "EFO_0004251", "EFO_1001474", "EFO_0008572")
-                   for d in drops)
+    assert len(drops) == len(t2.read_link_drops()) + 6
 
 
 # ------------------------------------------------------------------ the list for Kashish

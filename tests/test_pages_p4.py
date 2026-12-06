@@ -21,7 +21,7 @@ import sqlite3
 
 import pytest
 
-from moonlight import api, fetch, hand_list_moves, ot_copy
+from moonlight import api, fetch, ot_copy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "pages_p4"
@@ -153,11 +153,7 @@ def test_the_correction_count_is_the_diseases_rows_in_corrections_json():
     counted = P4._corrections_by_disease()
     rows = json.loads((ROOT / "moonlight" / "corrections.json").read_text())
     assert counted[PAH] == sum(1 for r in rows if r["disease_id"] == PAH) == 1
-    # OT2 (MAIN 9, hand lists follow their disease): an entry on a measurement or an id with no
-    # successor (C-195, on EFO_0803536) applies nowhere, so it is on no page's count.
-    nowhere = [r for r in rows if hand_list_moves.disease_for_hand_lists(r["disease_id"]) is None]
-    assert [r["id"] for r in nowhere] == ["C-195"]
-    assert sum(counted.values()) == len(rows) - len(nowhere)
+    assert sum(counted.values()) == len(rows)
 
 
 # --------------------------------------------- never stored (Q1 A), no today

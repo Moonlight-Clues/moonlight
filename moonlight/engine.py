@@ -2188,19 +2188,20 @@ def _corrections_with_notes() -> Dict[Tuple[str, str], str]:
     if not isinstance(entries, list):
         raise ValueError("corrections.json must hold a list.")
     notes: Dict[Tuple[str, str], str] = {}
+    moved: Dict[Tuple[str, str], str] = {}
     for entry in entries:
         pair = _checked_pair(entry, _correction_keys(entry), "A correction")
         note = entry["note"]
         if not isinstance(note, str) or note not in CORRECTION_NOTES:
             raise ValueError(
                 f"A correction's note must be exactly one of {CORRECTION_NOTES!r}: {entry!r}")
-        # Ticket OT2 (MAIN 9): the entry follows its disease when the release moved it.
-        disease_now = hand_list_moves.disease_for_hand_lists(pair[1])
-        if disease_now is None:
-            continue
-        pair = (pair[0], disease_now)
         if notes.setdefault(pair, note) != note:
             raise ValueError(f"A correction is listed with two different notes: {entry!r}")
+        successor = hand_list_moves.successor_for_hand_lists(pair[1])  # ticket OT2 (MAIN 9)
+        if successor is not None:
+            moved.setdefault((pair[0], successor), note)
+    for pair, note in moved.items():  # the successor's own entry wins
+        notes.setdefault(pair, note)
     return notes
 
 
@@ -2332,18 +2333,19 @@ def confirmed_by_label() -> Dict[Tuple[str, str], str]:
     if not isinstance(entries, list):
         raise ValueError("confirmed.json must hold a list.")
     found: Dict[Tuple[str, str], str] = {}
+    moved: Dict[Tuple[str, str], str] = {}
     for entry in entries:
         pair = _checked_pair(entry, CONFIRMED_KEYS, "A confirmed approval")
         label = entry["label"]
         if not isinstance(label, str) or not label.startswith("https://"):
             raise ValueError(f"A confirmed approval needs an https link to its label: {entry!r}")
-        # Ticket OT2 (MAIN 9): the entry follows its disease when the release moved it.
-        disease_now = hand_list_moves.disease_for_hand_lists(pair[1])
-        if disease_now is None:
-            continue
-        pair = (pair[0], disease_now)
         if found.setdefault(pair, label) != label:
             raise ValueError(f"A confirmed approval is written twice in two ways: {entry!r}")
+        successor = hand_list_moves.successor_for_hand_lists(pair[1])  # ticket OT2 (MAIN 9)
+        if successor is not None:
+            moved.setdefault((pair[0], successor), label)
+    for pair, label in moved.items():  # the successor's own entry wins
+        found.setdefault(pair, label)
     return found
 
 

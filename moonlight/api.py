@@ -1187,10 +1187,8 @@ def read_hidden_trials(path: pathlib.Path = TRIALS_HIDDEN_FILE) -> Dict[str, fro
         if not (isinstance(entry, dict) and set(entry) == {"disease_id", "nct_id", "source"}
                 and all(isinstance(entry[key], str) and entry[key] for key in entry)):
             raise ValueError(f"trials_hidden.json: bad entry {entry!r}")
-        disease_now = hand_list_moves.disease_for_hand_lists(entry["disease_id"])  # ticket OT2 (MAIN 9)
-        if disease_now is None:
-            continue  # a measurement now, or retired with no successor: applies nowhere
-        hidden.setdefault(disease_now, set()).add(entry["nct_id"].upper())
+        for disease_id in hand_list_moves.applies_to(entry["disease_id"]):  # ticket OT2 (MAIN 9)
+            hidden.setdefault(disease_id, set()).add(entry["nct_id"].upper())
     return {disease_id: frozenset(ncts) for disease_id, ncts in hidden.items()}
 
 

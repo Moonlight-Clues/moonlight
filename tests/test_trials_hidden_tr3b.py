@@ -25,7 +25,7 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import api, hand_list_moves, trials
+from moonlight import api, trials
 from test_api import PAH_ID, offline, with_saved_targets  # noqa: F401  (offline is autouse there; used here too)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -83,12 +83,8 @@ def test_no_keep_pair_and_no_register_pair_is_on_the_list():
 
 
 def test_the_app_reads_the_whole_list():
-    # OT2 (MAIN 9, hand lists follow their disease): the 3 entries on EFO_0803536, a measurement in
-    # 26.12, apply nowhere; every other entry applies to its disease (or a retired id's successor).
-    applied = {(hand_list_moves.disease_for_hand_lists(d), n) for d, n in HIDDEN}
-    applied = {(d, n) for d, n in applied if d is not None}
-    assert sum(len(ncts) for ncts in api._HIDDEN_TRIALS.values()) == 632 == len(applied)
-    assert {(d, n) for d, ncts in api._HIDDEN_TRIALS.items() for n in ncts} == applied
+    assert sum(len(ncts) for ncts in api._HIDDEN_TRIALS.values()) == 635
+    assert {(d, n) for d, ncts in api._HIDDEN_TRIALS.items() for n in ncts} == set(HIDDEN)
 
 
 # ------------------------------------------------------ Recruiting now
@@ -96,9 +92,7 @@ def test_the_app_reads_the_whole_list():
 def test_no_hidden_pair_is_on_its_pages_recruiting_now(frozen):
     by_disease = {}
     for disease_id, nct in HIDDEN:
-        disease_id = hand_list_moves.disease_for_hand_lists(disease_id)  # OT2 (MAIN 9)
-        if disease_id is not None:
-            by_disease.setdefault(disease_id, set()).add(nct)
+        by_disease.setdefault(disease_id, set()).add(nct)
     for disease_id, ncts in by_disease.items():
         assert not _panel_ncts(disease_id, frozen) & ncts, disease_id
 

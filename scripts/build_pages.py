@@ -271,8 +271,7 @@ def proteins_of(disease: Disease) -> Tuple[List[dict], int]:
 def _corrections_by_disease() -> Dict[str, int]:
     counted: Dict[str, int] = {}
     for row in json.loads(CORRECTIONS.read_text(encoding="utf-8")):
-        disease_id = hand_list_moves.disease_for_hand_lists(row["disease_id"])  # ticket OT2 (MAIN 9)
-        if disease_id is not None:
+        for disease_id in hand_list_moves.applies_to(row["disease_id"]):  # ticket OT2 (MAIN 9)
             counted[disease_id] = counted.get(disease_id, 0) + 1
     return counted
 
