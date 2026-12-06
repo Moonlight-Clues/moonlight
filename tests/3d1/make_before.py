@@ -10,6 +10,9 @@ which have no drawing. Saved files only, no network.
 Pins: first made on main 36ab811 (6 Dec). Re-made on main 7dc7475 (6 Dec) after main's own PRT3b/PRT3c
 print changes altered all four protein pages; the 3D1 branch with its three pieces taken out hashes to
 exactly main's NR3C1 page (6b9081c1...), so the difference was main's, not 3D1's.
+Re-made on main 6e9b10d (7 Dec) after AG7b's Privacy footer link (merged in 535e22d) altered all four
+protein pages: main 7dc7475 still draws NR3C1 as 6b9081c1..., main 535e22d draws it as b7578c10..., the same
+hash the 3D1 branch merged onto main gives with its three pieces taken out (MAIN 9's ruling, 7 Dec).
 """
 
 import json
