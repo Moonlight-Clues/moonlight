@@ -1,6 +1,6 @@
 # NAME1: stopped at guard one (question for the PR)
 
-*Ticket NAME1, 6 Dec 2026. Report only: no code, data or test changes yet.*
+*Ticket NAME1, 6 Dec 2026. Kept for the record. **Answered by MAIN 9:** option A (folded-form check only; synonyms wait for after the 26.12 move), OCTAHYDRATE added, the two comma names stay. What was built is in docs/NAME1_renames.md.*
 
 ## Why I stopped
 
