@@ -22,8 +22,7 @@ KEYS = {
     "GEMINI_API_KEY": "AIza-d12-test-key-NEVER-WRITE-THIS",
     "MOONLIGHT_MCP_TOKEN": "eyJ-d12-test-token-NEVER-WRITE-THIS",
 }
-TEAM_VALUE = "team-d12-secret-value"
-TEAM = "X-Team-Traffic: " + TEAM_VALUE
+TEAM_NAME, TEAM_VALUE = "x-moonlight-team", "1"
 PRIVATE = "https://moonlight-mcp-private.example.invalid/mcp"
 
 
@@ -56,8 +55,7 @@ def all_text(out):
 
 
 def dry(rel, tmp_path, *extra):
-    return rel.main([str(PROMPTS), "--out", str(tmp_path / "o"), "--team-header", TEAM,
-                     "--mcp-url", PRIVATE, *extra])
+    return rel.main([str(PROMPTS), "--out", str(tmp_path / "o"), "--mcp-url", PRIVATE, *extra])
 
 
 def test_prompts_file_holds_the_six_placeholders():
@@ -96,7 +94,7 @@ def test_team_header_is_sent_on_every_private_server_request(rel, tmp_path):
             if method == "tools/list" else {"content": [{"type": "text", "text": "ok"}]}
         return 200, {}, {"jsonrpc": "2.0", "id": payload.get("id"), "result": result}
 
-    client = rel.HttpMcpClient(PRIVATE, rel.parse_team_header(TEAM), post=fake_post)
+    client = rel.HttpMcpClient(PRIVATE, rel.team_header(), post=fake_post)
     client.start()
     client.tools()
     client.call("search", {"query": "asthma"})
@@ -104,7 +102,7 @@ def test_team_header_is_sent_on_every_private_server_request(rel, tmp_path):
         "initialize", "notifications/initialized", "tools/list", "tools/call"]
     for url, headers, _ in sent:
         assert url == PRIVATE
-        assert headers["X-Team-Traffic"] == TEAM_VALUE
+        assert headers[TEAM_NAME] == TEAM_VALUE
         assert headers["Authorization"] == "Bearer " + KEYS["MOONLIGHT_MCP_TOKEN"]
 
 
@@ -112,9 +110,9 @@ def test_dry_run_records_the_header_name_but_never_a_secret(rel, tmp_path, capsy
     assert dry(rel, tmp_path) == 0
     text = all_text(tmp_path / "o") + capsys.readouterr().out
     run = json.loads((tmp_path / "o" / "run.json").read_text())
-    assert run["team_header_name"] == "X-Team-Traffic"
+    assert run["team_header_name"] == TEAM_NAME
     assert run["team_header_sent_on_every_request"] is True
-    for secret in list(KEYS.values()) + [TEAM_VALUE]:
+    for secret in list(KEYS.values()):
         assert secret not in text
 
 
@@ -122,12 +120,12 @@ def test_a_secret_echoed_in_an_answer_is_scrubbed(rel, tmp_path, monkeypatch):
     class Echo(rel.agent_review.StubMcpClient):
         def call(self, name, arguments):
             super().call(name, arguments)
-            return "leak " + " ".join(KEYS.values()) + " " + TEAM_VALUE
+            return "leak " + " ".join(KEYS.values())
 
     monkeypatch.setattr(rel, "StubTeamMcp", lambda header: Echo())
     assert dry(rel, tmp_path) == 0
     text = all_text(tmp_path / "o")
-    for secret in list(KEYS.values()) + [TEAM_VALUE]:
+    for secret in list(KEYS.values()):
         assert secret not in text
 
 
@@ -154,7 +152,7 @@ def test_real_path_with_everything_replaced(rel, tmp_path, monkeypatch):
     mcp_calls = []
 
     def fake_mcp(url, headers, payload, timeout=60):
-        mcp_calls.append(headers.get("X-Team-Traffic"))
+        mcp_calls.append(headers.get(TEAM_NAME))
         method = payload.get("method")
         if method == "tools/list":
             result = {"tools": [{"name": "search", "description": "s", "inputSchema": {
@@ -191,8 +189,7 @@ def test_real_path_with_everything_replaced(rel, tmp_path, monkeypatch):
     monkeypatch.setattr(rel, "post_gemini", fake_gemini)
     q = tmp_path / "q.txt"
     q.write_text("one question\n")
-    code = rel.main([str(q), "--out", str(tmp_path / "o"), "--team-header", TEAM,
-                     "--mcp-url", PRIVATE, "--real", "--shreshth-go",
+    code = rel.main([str(q), "--out", str(tmp_path / "o"), "--mcp-url", PRIVATE, "--real", "--shreshth-go",
                      "--gemini-model", "gemini-test-model",
                      "--gemini-usd-per-mtok-in", "1", "--gemini-usd-per-mtok-out", "4"])
     assert code == 0
@@ -233,3 +230,11 @@ def test_gemini_key_header_only_when_the_variable_is_set(rel, monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY")
     fresh.post_gemini("gemini-test-model", {"contents": []})
     assert "x-goog-api-key" not in seen["headers"]
+
+
+def test_the_header_is_one_constant_and_not_an_option(rel):
+    text = SCRIPT.read_text()
+    assert text.lower().count("x-moonlight-team") == 2  # the constant, and the note on it
+    assert rel.TEAM_HEADER == ("x-moonlight-team", "1")
+    with pytest.raises(SystemExit):
+        rel.main([str(PROMPTS), "--out", "x", "--team-header", "a: b"])
