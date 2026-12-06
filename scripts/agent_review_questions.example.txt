@@ -1,0 +1,10 @@
+# Example questions for the agent review harness (ticket AG5H).
+# One question per line. Blank lines and lines starting with # are skipped.
+# A .json file can be a list of strings, a list of {"question": "..."} objects,
+# or {"questions": [ ... ]}. A .yaml or .yml file can be a list of the same
+# two shapes ("- the question" or "- question: the question").
+# The full rules are at the top of scripts/agent_review.py.
+# The real question list comes from MAIN 9. This file is only an example.
+
+What does the database say about medicines linked to asthma?
+Which proteins does the database connect to metformin?
