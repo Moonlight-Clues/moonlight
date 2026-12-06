@@ -1545,7 +1545,21 @@ def disease_data(slug: str) -> JSONResponse:
     row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
     if row is None:
         return _data_answer(data_json.not_found(), 404)
-    return _data_answer(data_json.disease_answer(row))
+    links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # as the page
+    return _data_answer(data_json.disease_answer(row, _copy_clues(row["id"]), links))
+
+
+def _copy_clues(disease_id: str) -> Optional[dict]:
+    """Ticket AG1. The answer a disease page's script draws its New clues from (/api/clues), only when
+    Moonlight's own Open Targets copy holds the disease. Like /api/clues itself, it still asks live Open
+    Targets for the disease's record and family (an open question for Kashish, see data_json.py).
+    None otherwise, or when it cannot be worked out (a failed live call included)."""
+    if not ot_copy.holds(disease_id):
+        return None
+    try:
+        return clues(disease_id)
+    except Exception:  # noqa: BLE001 - the data address still answers, without its New clues
+        return None
 
 
 @app.get("/medicine/{slug}.json", include_in_schema=False)
@@ -1565,7 +1579,8 @@ def protein_data(slug: str) -> JSONResponse:
     row = proteins.by_slug(slug) if proteins is not None and protein_page.SLUG.fullmatch(slug) else None
     if row is None:
         return _data_answer(data_json.not_found(), 404)
-    return _data_answer(data_json.protein_answer(row, proteins.record, _protein_medicines, _pages))
+    return _data_answer(data_json.protein_answer(row, proteins.record, _protein_medicines, _pages, proteins,
+                                                 _medicine_pages_on()))
 
 
 @app.get("/disease/{slug}", response_class=HTMLResponse)
