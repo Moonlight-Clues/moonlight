@@ -1,0 +1,7 @@
+{
+"note": "Ticket NAME1, guard two. Medicines whose names never change, whatever the rule says. Each with a one-line reason. Read by scripts/build_medicine_names.py.",
+"kept": [
+{"id": "CHEMBL455917", "name": "Chloral Hydrate", "reason": "Chloral hydrate is the medicine; chloral on its own is a different chemical."},
+{"id": "CHEMBL2105614", "name": "Terpin Hydrate", "reason": "Terpin hydrate is the name the medicine is known and sold by."}
+]
+}

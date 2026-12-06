@@ -28,6 +28,8 @@ import pathlib
 from unittest.mock import patch
 
 import pytest
+
+from name1_back import names_back_to_before  # ticket NAME1: its names put back
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine, explain, fetch
@@ -386,8 +388,8 @@ def clues_json(client, disease):
 
 def test_api_all_sends_the_three_parts_of_the_approved_tab(client):
     data = clues_json(client, ALL)
-    assert [item["medicine"].upper() for item in data["approved"]] == ALL_MAIN_15
-    assert [item["medicine"].upper() for item in data["narrower"]] == ALL_NARROWER_13
+    assert [item["medicine"].upper() for item in names_back_to_before(data["approved"])] == ALL_MAIN_15  # NAME1
+    assert [item["medicine"].upper() for item in names_back_to_before(data["narrower"])] == ALL_NARROWER_13
     assert len(data["wider_group"]) == 12
     assert all("label" not in item for item in data["approved"])
     assert all(item["label"].endswith(CHILD_WORDS) for item in data["narrower"])

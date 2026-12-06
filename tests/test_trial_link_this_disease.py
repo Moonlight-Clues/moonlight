@@ -60,7 +60,8 @@ ADPKD_MOVED = (
     ("CHEMBL1908360", "Everolimus", STUDY + "NCT00154297", STUDY + "NCT02134899"),
     ("CHEMBL413", "Sirolimus", STUDY + "NCT00044720", STUDY + "NCT00346918"),
     ("CHEMBL1823872", "Somatostatin", STUDY + "NCT00863837", STUDY + "NCT00309283"),
-    ("CHEMBL1237", "Lisinopril Anhydrous", STUDY + "NCT00000542", STUDY + "NCT00283686"),
+    ("CHEMBL1237", "Lisinopril",  # NAME1
+     STUDY + "NCT00000542", STUDY + "NCT00283686"),
     ("CHEMBL1201185", "Lanreotide",
      "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
      STUDY + "NCT01616927"),

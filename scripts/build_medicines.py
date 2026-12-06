@@ -129,7 +129,8 @@ os.environ.setdefault("MOONLIGHT_FIRESTORE_CACHE", "0")
 
 import build_pages as P4  # noqa: E402  (its fingerprints and its copy schema)
 from build_addresses import slugify  # noqa: E402  (the disease slug rule)
-from moonlight import approval_years, disease_index, engine, explain, fetch, medicine_page, ot_copy  # noqa: E402
+from moonlight import (approval_years, disease_index, engine, explain, fetch, medicine_names,  # noqa: E402
+                       medicine_page, ot_copy)
 from moonlight.records import direction_from_action_types, stronger_stage  # noqa: E402
 
 DEFAULT_PAGES = P4.DEFAULT_OUT
@@ -304,7 +305,8 @@ def families_from_copy(copy: ot_copy.Copy) -> Dict[str, dict]:
         for form in ids:
             best = stronger_stage(best, drugs[form][1])
         families[root] = {
-            "name": explain._display(name),
+            "name": medicine_names.shown(root, explain._display(name)),  # NAME1: the plain name, when pinned
+            "database_name": explain._display(name),
             "form_ids": ids,
             "forms": [explain._display(drugs[i][0]) for i in ids if has_name(i, drugs[i][0])],
             "best_stage": best,
@@ -515,6 +517,8 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             "protein_names": names_of, "wide_groups": wide_here,
             "corrections": sum(1 for c in corrections if c.get("medicine_id") in set(form_ids)),
         }
+        if family and family["database_name"] != name:  # NAME1: the page's "Database name" line
+            extra["database_name"] = family["database_name"]
         clues_here = clues.get(medicine_id, []) if page == "full" else []
         empty = page == "full" and not medicine_page.shows_something(
             {"page": page, "diseases": diseases, "extra": extra, "proteins": [], "clues": clues_here})
@@ -552,7 +556,8 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
 
 def aliases_of(rows: Dict[str, dict]) -> Tuple[Dict[str, str], Dict[str, int]]:
     """slug of a form's name -> the medicine it redirects to, for medicines with a page.
-    A medicine's own address wins over a form's name; a name two medicines share goes nowhere."""
+    A medicine's own address wins over a form's name; a name two medicines share goes nowhere.
+    NAME1: a renamed medicine's old address always goes to it (medicine_names.old_slugs)."""
     own = {row["slug"] for row in rows.values()}
     claims: Dict[str, set] = {}
     for medicine_id, row in rows.items():
@@ -563,6 +568,9 @@ def aliases_of(rows: Dict[str, dict]) -> Tuple[Dict[str, str], Dict[str, int]]:
             if slug and slug != row["slug"]:
                 claims.setdefault(slug, set()).add(medicine_id)
     aliases = {slug: next(iter(ids)) for slug, ids in claims.items() if len(ids) == 1 and slug not in own}
+    for slug, medicine_id in medicine_names.old_slugs().items():
+        if medicine_id in rows and rows[medicine_id]["page"] and slug not in own:
+            aliases[slug] = medicine_id
     return aliases, {"lost_to_a_medicine": sum(1 for s in claims if s in own),
                      "shared": sum(1 for s, ids in claims.items() if len(ids) > 1 and s not in own)}
 

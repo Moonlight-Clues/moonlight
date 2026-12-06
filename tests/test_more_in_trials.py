@@ -112,7 +112,7 @@ PBC_BOX_26 = [
     ("CHEMBL1201576", "Rituximab", "Phase 2"),
     ("CHEMBL1538", "Tenofovir Disoproxil", "Phase 2"),
     ("CHEMBL1201587", "Alemtuzumab", "Phase 1"),
-    ("CHEMBL88", "Cyclophosphamide Anhydrous", "Phase 1"),
+    ("CHEMBL88", "Cyclophosphamide", "Phase 1"),  # NAME1: the plain name
     ("CHEMBL1568", "Fludarabine", "Phase 1"),
 ]
 # In a trial for the disease, approved for nothing: her rule stands, hidden.

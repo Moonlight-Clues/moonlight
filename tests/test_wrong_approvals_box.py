@@ -57,6 +57,8 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
+
+from name1_back import names_back_to_before  # ticket NAME1: its names put back
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine
@@ -105,7 +107,7 @@ HUNTINGTON_BOX_4 = [
     ("CHEMBL796", "Methylphenidate"),
 ]
 HUNTINGTON_MAIN_2 = [("CHEMBL117785", "Tetrabenazine"), ("CHEMBL2364639", "Valbenazine")]
-HUNTINGTON_WIDER_4 = ["Ioflupane", "Penicillamine", "Trientine", "Zinc Acetate Anhydrous"]
+HUNTINGTON_WIDER_4 = ["Ioflupane", "Penicillamine", "Trientine", "Zinc Acetate"]  # NAME1: the plain name
 # The tab's number, worked out from the saved answers. Ticket G16: the main list only,
 # 2 (the narrower box's 0 and the wider-group box's 4 are not added in).
 HUNTINGTON_TAB = "Approved (2)"
@@ -404,9 +406,9 @@ def test_example_in_trials_and_new_clues_are_letter_for_letter_what_main_gives(h
 @pytest.mark.parametrize("disease_id", [HUNTINGTON, AL_AMYLOIDOSIS])
 def test_example_every_old_key_answers_what_main_answered_and_one_key_is_new(
         disease_id, huntington, amyloidosis):
-    answer = tag_back_to_before(trials_back_to_before(
+    answer = names_back_to_before(tag_back_to_before(trials_back_to_before(  # NAME1: its names put back
         {HUNTINGTON: before_2_39(huntington),
-         AL_AMYLOIDOSIS: without_row8_line(amyloidosis)}[disease_id]))  # ticket 2.62 row 8
+         AL_AMYLOIDOSIS: without_row8_line(amyloidosis)}[disease_id])))  # ticket 2.62 row 8
     old = MAIN_SENT[disease_id]
     assert [key for key in answer if key != KEY] == list(old)  # in the same order
     assert {key: fingerprint(answer[key]) for key in old} == old

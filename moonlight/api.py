@@ -164,7 +164,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
-from moonlight import site_chrome
+from moonlight import medicine_names, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -1065,8 +1065,8 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
     display = explain._display
     item = {
         "id": medicine.id,
-        "medicine": display(medicine.name),
-        "forms": [display(name) for name in medicine.forms],
+        "medicine": medicine_names.shown(medicine.id, display(medicine.name)),  # NAME1: the plain name
+        "forms": medicine_names.shown_forms(medicine.id, [display(name) for name in medicine.forms]),  # MAIN 9
         "proteins": _proteins_json(medicine.clue) if medicine.clue else [],
         "reports": medicine.reports,
         "source": medicine.source_record,
@@ -1102,8 +1102,8 @@ def _more_in_trials_json(medicine: TrialMedicine) -> dict:
     display = explain._display
     return {
         "id": medicine.id,
-        "medicine": display(medicine.name),
-        "forms": [display(name) for name in medicine.forms],
+        "medicine": medicine_names.shown(medicine.id, display(medicine.name)),  # NAME1: the plain name
+        "forms": medicine_names.shown_forms(medicine.id, [display(name) for name in medicine.forms]),  # MAIN 9
         "trial_phase": explain._phase_words(medicine.stage) if (
             medicine.stage.startswith("PHASE_") or medicine.stage.startswith("EARLY_PHASE_")
         ) else "",
@@ -1133,7 +1133,10 @@ def _add_trials(cards: Iterable[dict], links: Dict[str, Set[str]], disease_name:
     if _trials is None:
         return
     cards = list(cards)
-    found = _trials.for_cards([(links.get(card["id"], ()), [card["medicine"], *card["forms"]])
+    # NAME1: a trial is matched to the card by the database name, as before the plain names, so the
+    # trial rows do not change. The register's search link names what the card shows (MAIN 9).
+    found = _trials.for_cards([(links.get(card["id"], ()),
+                                [medicine_names.database_name(card.get("id")) or card["medicine"], *card["forms"]])
                                for card in cards], disease_name=disease_name)
     if found is None:
         return
@@ -1141,6 +1144,8 @@ def _add_trials(cards: Iterable[dict], links: Dict[str, Set[str]], disease_name:
     for card, new in zip(cards, found):
         new = dict(new)
         newest[id(card)] = new.pop("newest_start", None)
+        if "studies_url" in new:
+            new["studies_url"] = trials.studies_url(disease_name, card["medicine"])
         card.update(new)
     for box in boxes:
         box.sort(key=lambda card: (newest.get(id(card)) is None,

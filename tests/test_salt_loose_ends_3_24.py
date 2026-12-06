@@ -235,10 +235,12 @@ def test_when_the_parent_has_a_row_its_own_name_and_form_are_used():
     assert [name for _, name in found[GIVOSIRAN].forms] == ["GIVOSIRAN", "GIVOSIRAN SODIUM"]
 
 
-def test_tofogliflozin_anhydrous_is_left_as_open_targets_names_it(pages):
+def test_tofogliflozin_anhydrous_shows_its_plain_name_since_name1(pages):
+    # Ticket 3.24 left Tofogliflozin Anhydrous as Open Targets names it (out of scope there).
+    # Ticket NAME1 (MAIN 9) shows the plain name; its form keeps the database name.
     titles = [card["medicine"] for (part, medicine_id), card in cards(pages[T2D]).items()
               if medicine_id == TOFOGLIFLOZIN_ANHYDROUS]
-    assert titles and set(titles) == {"Tofogliflozin Anhydrous"}
+    assert titles and set(titles) == {"Tofogliflozin"}
 
 
 # ---- Source record: Approved-tab cards only ----

@@ -15,6 +15,8 @@ import pathlib
 from unittest.mock import patch
 
 import pytest
+
+from name1_back import names_back_to_before  # ticket NAME1: its names put back
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine, explain, fetch
@@ -676,7 +678,7 @@ def test_api_pre_b_all_main_list_empty_box_of_15_each_with_the_parent_label(clie
     data = clues_json(client, PRE_B_ALL)
     assert [item["id"] for item in data["approved"]] == ["CHEMBL941"]  # ticket 2.64: imatinib (limited label) was []
     box = data["wider_group"]
-    assert [item["medicine"].upper() for item in box] == ALL_15
+    assert [item["medicine"].upper() for item in names_back_to_before(box)] == ALL_15  # NAME1
     assert all(item["label"] == ALL_LABEL for item in box)
     assert len(data["being_studied"]) == 22  # ticket 2.64: 23 until imatinib moved to Approved
 

@@ -554,10 +554,8 @@
   },
   {
    "id": "CHEMBL1421",
-   "medicine": "Dasatinib Anhydrous",
-   "forms": [
-    "Dasatinib Anhydrous"
-   ],
+   "medicine": "Dasatinib",
+   "forms": [],
    "proteins": [
     {
      "symbol": "KIT",
@@ -1602,7 +1600,7 @@
   },
   {
    "id": "CHEMBL88",
-   "medicine": "Cyclophosphamide Anhydrous",
+   "medicine": "Cyclophosphamide",
    "forms": [
     "Cyclophosphamide"
    ],
@@ -1934,9 +1932,8 @@
   },
   {
    "id": "CHEMBL269732",
-   "medicine": "Tacrolimus Anhydrous",
+   "medicine": "Tacrolimus",
    "forms": [
-    "Tacrolimus Anhydrous",
     "Tacrolimus"
    ],
    "trial_phase": "Phase 3",
@@ -2266,7 +2263,7 @@
   },
   {
    "id": "CHEMBL92",
-   "medicine": "Docetaxel Anhydrous",
+   "medicine": "Docetaxel",
    "forms": [
     "Docetaxel"
    ],
@@ -2399,7 +2396,7 @@
   },
   {
    "id": "CHEMBL977",
-   "medicine": "Hydrocortisone Hemisuccinate Anhydrous",
+   "medicine": "Hydrocortisone Hemisuccinate",
    "forms": [
     "Hydrocortisone Sodium Succinate"
    ],
@@ -3013,7 +3010,7 @@
   },
   {
    "id": "CHEMBL1425",
-   "medicine": "Mercaptopurine Anhydrous",
+   "medicine": "Mercaptopurine",
    "forms": [
     "Mercaptopurine"
    ],

@@ -225,7 +225,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple, TypeVar
 
-from moonlight import correction_ids, fetch
+from moonlight import correction_ids, fetch, medicine_names
 from moonlight.fetch import fetch_approved, fetch_disease, fetch_family, fetch_paths
 from moonlight.fetch import fetch_targets, fetch_withdrawn
 from moonlight.fetch import Listed, OnList
@@ -1067,7 +1067,8 @@ def _family_id(medicine: Medicine) -> str:
 def _a_to_z(medicine: "ApprovedMedicine"):
     """The Approved tab's order: A to Z, ignoring capitals. The last two
     only make the order the same every time."""
-    return (medicine.name.casefold(), medicine.name, medicine.id)
+    name = medicine_names.shown(medicine.id, medicine.name)  # NAME1: sorted by the name shown
+    return (name.casefold(), name, medicine.id)
 
 
 def sort_into_tabs(
@@ -1303,8 +1304,7 @@ def sort_into_tabs(
     ]
     # Furthest trial stage first, then A to Z, ignoring capitals. The last
     # two only make the order the same every time.
-    more_in_trials.sort(key=lambda medicine: (
-        STAGE_ORDER.index(medicine.stage), medicine.name.casefold(), medicine.name, medicine.id))
+    more_in_trials.sort(key=_trial_sort)  # NAME1: the same key, by the name shown
 
     # Ticket 2.24. Approved for something, as far as a path can see.
     approved_on_a_path = {
@@ -1325,8 +1325,7 @@ def sort_into_tabs(
         and _family_id(entry.medicine) not in own_ids
         and _family_id(entry.medicine) not in nearby
     ]
-    new_in_trials.sort(key=lambda medicine: (
-        STAGE_ORDER.index(medicine.stage), medicine.name.casefold(), medicine.name, medicine.id))
+    new_in_trials.sort(key=_trial_sort)  # NAME1: the same key, by the name shown
 
     return Tabs(
         approved=approved,
@@ -1487,7 +1486,8 @@ def _trial_card(family_id: str, entry: Optional[OnList], fact, paths) -> TrialMe
 
 
 def _trial_sort(medicine: TrialMedicine):
-    return (STAGE_ORDER.index(medicine.stage), medicine.name.casefold(), medicine.name, medicine.id)
+    name = medicine_names.shown(medicine.id, medicine.name)  # NAME1: sorted by the name shown
+    return (STAGE_ORDER.index(medicine.stage), name.casefold(), name, medicine.id)
 
 
 def place_matched(tabs: Tabs, on_list, tray, matched, facts, blocked) -> Placed:
