@@ -222,3 +222,33 @@ outside the ticket's three kinds; say if you want them read the same way.
    they are not diseases. New words would need Kashish's signature; not changed here.
 5. **Live today:** this branch is on OT2's 26.12 move, and the image builds 26.12 pages. Before OT2 goes live
    the site stays on 26.09, where 40 of the 41 are listed today; LIST1 takes them off when it ships with OT2.
+
+## 10. Proof: only listing and search order change
+
+Full 26.12 build, both times with this branch's code, the 26.12 copy built here (175,321,088 bytes, as OT2)
+and the 26.12 trials file built here (168,814 studies, 52,789,248 bytes, as OT2). *Before* used a list of only
+the three ticket ids (all three already unlisted by 26.12's own data, so this equals the build without LIST1);
+*after* used the final list. Script: `proof.py` in the session (not committed); numbers below are its output.
+
+| Check | Result |
+|---|---|
+| Rows | 20905 before, 20905 after, same ids |
+| Columns that differ in any row | `level` (11 rows) |
+| Rows whose level moved | 11, all listed -> unlisted, exactly the list's ids that were listed |
+| Listed pages | 3120 -> 3109 |
+| `sitemap-1.xml` | 3120 -> 3109 lines: 11 left, 0 joined |
+| Diseases A to Z | 3120 -> 3109 pages; the same letters |
+| One search (`/search`) | 90 searches (every word of every name on the list): the same pages found every time; order or tag differs in 86 |
+| The 72 pinned 26.12 pages (`tests/ot2/disease_pages_26_12.json`) | re-recorded with `OT2_RECORD=1`: the file comes out byte for byte the same (sha256 `03d0b152...`), so the re-pin commit holds no pin change. None of the 18 proof diseases is on the list. |
+
+Pages that leave the sitemap and the A to Z on 26.12: `/disease/aging`, `/disease/alcohol-drinking`, `/disease/body-weight-gain`, `/disease/gambling-behaviour`, `/disease/hypertrophy`, `/disease/neurobehavioral-manifestations`, `/disease/post-operative-sign-or-symptom`, `/disease/response-to-stress`, `/disease/smoking-cessation`, `/disease/stricture`, `/disease/wound-healing`.
+
+The pages themselves: an unlisted page already says `noindex`, drops its description and shows the existing
+line W202 ("Moonlight has little of its own to say about ..., so this page is not listed on search engines."). That
+comes from the level alone; no other part of a page changes. No new words besides the three tags.
+
+Search examples (first rows, before -> after):
+
+- **aging**: Aging (Disease), Hippocampal sclerosis of aging (Disease), Skin aging (Disease), Acroosteolysis-keloid-like lesions-premature aging syndrome (Disease), Brain imaging abnormality (Disease) -> Aging (Trait), Hippocampal sclerosis of aging (Disease), Skin aging (Disease), Acroosteolysis-keloid-like lesions-premature aging syndrome (Disease), Brain imaging abnormality (Disease)
+- **smoking**: Nicotine dependence (Disease), Smoking behavior (Disease), Smoking cessation (Disease), Smoking initiation (Disease), Response to smoking cessation agent (Disease) -> Nicotine dependence (Disease), Smoking behavior (Trait), Smoking initiation (Disease), Response to smoking cessation agent (Disease), Smoking cessation (Trait)
+- **wound healing**: Wound healing (Disease), Abnormal vascular wound healing (Disease), Negative regulation of wound healing (Disease), Poor wound healing (Disease), Regulation of wound healing (Disease) -> Wound healing (Process), Abnormal vascular wound healing (Disease), Negative regulation of wound healing (Disease), Poor wound healing (Disease), Regulation of wound healing (Disease)
