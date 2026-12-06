@@ -8,22 +8,24 @@
 # Two words are filled in by the runbook before applying, and must never be
 # committed filled in:
 #   PROJECT_ID  the Google Cloud project that holds the main site.
-#   COMMIT_SHA  the full commit the LIVE main site's image was built from, so
-#               both services run the same image (same /version fingerprint).
+#   COMMIT_SHA  a full commit on main that contains AG4 (main after the AG4 merge),
+#               whose image the main site's trigger has built. Never read from the
+#               live site's image (docs/MCP_SERVICE.md, section 1).
 #
 # What it is:
 # - the main site's image, started with a different command (moonlight.mcp_service:app);
 # - 0 to 3 instances, 1 GiB, 30 seconds a request;
-# - its own service account, moonlight-mcp@, given NO roles: no Firestore, no
-#   Secret Manager, no buckets. MOONLIGHT_FIRESTORE_CACHE is "0" as well;
+# - its own service account, moonlight-mcp@, with one role and no other:
+#   roles/artifactregistry.reader on the image repository (cloud-run-source-deploy) alone.
+#   No project role: no Firestore, no Secret Manager, no buckets.
+#   MOONLIGHT_FIRESTORE_CACHE is "0" as well;
 # - no Gemini key, and no canonical-host redirect (it answers on its own address);
 # - private: IAM is checked on every call and nobody is given the invoker role
 #   until ticket AG7. The run.app address is not published until AG7.
-# - public name (from AG7): https://mcp.moonlightclues.com/mcp, through the main site's
-#   load balancer (Cloud Run domain mappings are not offered in asia-south1). It also
-#   answers on its own run.app names; any other host name gets 421.
-# - PROXIES_IN_FRONT "2": the X-Forwarded-For entries written at the end on the public
-#   name (the load balancer), as on the main site. On run.app names the app uses 1.
+# - public name (from the launch): https://mcp.moonlightclues.com/mcp. It also answers
+#   on its own run.app names; any other host name gets 421.
+# - PROXIES_IN_FRONT "1" (MAIN 9): mcp.* is DNS only, so Google's front end alone sits in
+#   front and writes the caller's address last. On run.app names the app uses 1 always.
 # - 60 calls a minute per client is in the app (moonlight/mcp_service.py), counted in
 #   each instance: with 3 instances, up to 180 calls a minute per client.
 # - the label moonlight-service=mcp, on the service and its revisions, so a billing
@@ -63,7 +65,7 @@ spec:
         - name: MOONLIGHT_FIRESTORE_CACHE
           value: "0"
         - name: PROXIES_IN_FRONT
-          value: "2"
+          value: "1"
         resources:
           limits:
             cpu: "1"

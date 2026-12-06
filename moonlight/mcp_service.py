@@ -4,13 +4,13 @@ The same image as the main site (built from the same commit), started with a
 different command: uvicorn moonlight.mcp_service:app. See deploy/mcp-service.yaml
 and docs/MCP_SERVICE.md. The main site (moonlight.api:app) is not touched.
 
-The public address is PUBLIC_ADDRESS (https://mcp.moonlightclues.com/mcp, MAIN 9),
-reached through the main site's load balancer. The service also answers on its own
-run.app names. Any other host name gets 421 and the words in WRONG_HOST.
+The public address is PUBLIC_ADDRESS (https://mcp.moonlightclues.com/mcp, MAIN 9). The
+service also answers on its own run.app names. Any other host name gets 421 and the
+words in WRONG_HOST.
 
 In this order:
 - GET / answers a short plain page: what this is, the five tools, the safety line
-  and a link to moonlightclues.com/agents. Never counted.
+  and a link to moonlightclues.com/add (AG7b's page, live with the launch). Never counted.
 - GET /version answers the build fingerprint, the same 12 characters as the main
   site's /api/version for the same commit (moonlight/version.py). Never counted.
 - Every other call is counted: at most MAX_CALLS in WINDOW_SECONDS per client.
@@ -20,9 +20,9 @@ In this order:
 
 Who is "one client"? As on the main site (api.py, tickets 3.4 and 3.71): one entry of
 X-Forwarded-For counted from the END, the one written by a front door we trust. Earlier
-entries are whatever the caller sent and are never trusted. Which entry depends on the
-way in: on the public name the call came through the load balancer, so PROXIES_IN_FRONT
-(2, as on the main site); on a run.app name, straight through Google's front door, so 1.
+entries are whatever the caller sent and are never trusted. On a run.app name that is the
+last entry. On the public name it is PROXIES_IN_FRONT from the end: 1 (MAIN 9: mcp.* is
+DNS only, so Google's front end alone sits in front); docs/MCP_SERVICE.md says when to change it.
 No header (a laptop, a test): the direct caller. The address is only a key in memory,
 never logged or stored.
 
@@ -50,13 +50,13 @@ from moonlight import corrections_page, version
 SERVICE_NAME = "moonlight-mcp"  # UNSIGNED: /version shows it (new visitor-readable words)
 PUBLIC_HOST = "mcp.moonlightclues.com"
 PUBLIC_ADDRESS = f"https://{PUBLIC_HOST}/mcp"
-AGENTS_PAGE = "https://moonlightclues.com/agents"
+AGENTS_PAGE = "https://moonlightclues.com/add"  # AG7b's address; live with the launch (AGENTS_PAGE_ENABLED)
 # The service's own run.app names: moonlight-mcp-<project number>.asia-south1.run.app
 # and moonlight-mcp-<hash>-el.a.run.app.
 RUN_APP_HOST = re.compile(r"moonlight-mcp-[a-z0-9-]+\.(?:asia-south1\.run\.app|a\.run\.app)")
 # A local run (uvicorn on a laptop, gcloud run services proxy). Cloud Run never routes these names here.
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]", "testserver")
-WRONG_HOST = "This address does not serve Moonlight's MCP."
+WRONG_HOST = "This address does not serve Moonlight's MCP."  # UNSIGNED: new visitor-readable words
 
 MAX_CALLS = 60
 WINDOW_SECONDS = 60
@@ -106,8 +106,9 @@ def _proxies_in_front(value: Optional[str]) -> int:
     return 1
 
 
-# Entries written at the END of X-Forwarded-For on the public name (through the load balancer).
-PROXIES_IN_FRONT = _proxies_in_front(os.environ.get("PROXIES_IN_FRONT", "2"))
+# Entries written at the END of X-Forwarded-For on the public name. 1 (MAIN 9): mcp.* is DNS only,
+# so Google's front end alone sits in front, and it writes the caller's address last.
+PROXIES_IN_FRONT = _proxies_in_front(os.environ.get("PROXIES_IN_FRONT"))
 
 # The client -> the times of its counted calls in the last minute, oldest first.
 _calls: Dict[str, Deque[float]] = {}

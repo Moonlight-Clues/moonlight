@@ -13,8 +13,19 @@ host check, 60 calls a minute per client, then the MCP app from ticket AG3).
 **The public address is `https://mcp.moonlightclues.com/mcp`.** The service answers
 on that host name and on its own run.app names, and gives 421 to any other name.
 
-**Private until AG7.** Do not add `allUsers` (or anyone else) as invoker, do not post
-the run.app address anywhere, and do not add the DNS record before AG7's go.
+**Private until AG7 (the launch).** Do not add `allUsers` (or anyone else) as invoker, do not
+post the run.app address anywhere, and do not add the DNS record before AG7's go. The page
+at `/` links to `https://moonlightclues.com/add` (AG7b's address); that link goes live with
+the launch, when `AGENTS_PAGE_ENABLED` turns on, and the service is not public before then either.
+
+**Who counts as one client: `PROXIES_IN_FRONT` is 1.** MAIN 9's ruling: `mcp.*` is DNS only
+(no proxy of ours in front), so Google's front end alone sits in front of the service, and
+it writes the caller's address as the last `X-Forwarded-For` entry. The service reads that
+one entry and never trusts earlier ones, which the caller can write. On run.app names it is
+always 1. If a load balancer is ever put in front of `mcp.*` (section 2 below is one), that
+front door writes a second entry after the caller's; then set `PROXIES_IN_FRONT` to 2 on the
+service (check the count with the main site's `/api/forwarded`, which sits behind the same
+load balancer), or every caller would share one count.
 
 ## 1. Create (once)
 
@@ -22,27 +33,43 @@ the run.app address anywhere, and do not add the DNS record before AG7's go.
 export PROJECT_ID=$(gcloud config get-value project)
 ```
 
-1. A service account with **no roles**, so it cannot reach Firestore, secrets or buckets:
+1. A service account with **one role only**: read the image repository. No project
+   role, so it cannot reach Firestore, secrets or buckets:
 
 ```bash
-gcloud iam service-accounts create moonlight-mcp --display-name="moonlight-mcp (no roles)"
+gcloud iam service-accounts create moonlight-mcp --display-name="moonlight-mcp (image reader only)"
 ```
 
-   Do not grant it any role. Check: this must print nothing.
+```bash
+gcloud artifacts repositories add-iam-policy-binding cloud-run-source-deploy --location=asia-south1 --member="serviceAccount:moonlight-mcp@$PROJECT_ID.iam.gserviceaccount.com" --role=roles/artifactregistry.reader
+```
+
+   That role is on the repository `cloud-run-source-deploy` alone (where the main
+   site's trigger puts the image), never on the project. Grant nothing else. Check:
+   this must print nothing (no project role):
 
 ```bash
 gcloud projects get-iam-policy "$PROJECT_ID" --flatten=bindings[].members --filter="bindings.members:moonlight-mcp@" --format="value(bindings.role)"
 ```
 
-2. The commit the live main site runs (so both run the same image):
+2. The commit: **main after the AG4 merge, never the live site's image.** The live site
+   can run an older commit without this service's code. In a checkout of the repo:
 
 ```bash
-export COMMIT_SHA=$(gcloud run services describe moonlight --region asia-south1 --format="value(spec.template.spec.containers[0].image)" | sed 's/.*://')
-echo "$COMMIT_SHA"
+git fetch origin main
+export COMMIT_SHA=$(git rev-parse origin/main)
+git merge-base --is-ancestor AG4_MERGE_COMMIT "$COMMIT_SHA" && echo "contains AG4"
 ```
 
-   It must be 40 hex characters. The image must already exist (the main site's
-   trigger built it); this service builds nothing.
+   Put AG4's merge commit (PR 329's merge, from GitHub) in place of `AG4_MERGE_COMMIT`.
+   It must print `contains AG4`, and `COMMIT_SHA` must be 40 hex characters. The image
+   must already exist (the main site's trigger builds every push to main; this service
+   builds nothing). Check it is there, and note the fingerprint that commit gives:
+
+```bash
+gcloud artifacts docker images describe "asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA" --format="value(image_summary.digest)"
+git checkout "$COMMIT_SHA" && python3 scripts/fingerprint.py && git checkout -
+```
 
 3. Fill in the two words in a copy (never commit the filled copy) and apply:
 
@@ -63,22 +90,22 @@ gcloud run services proxy moonlight-mcp --region asia-south1 --port 8091
 
 ```bash
 curl -s http://localhost:8091/version
-curl -s "https://moonlightclues.com/api/version?fresh=$(date +%s)"
 ```
 
-   `fingerprint` must be the same in both. `service` must be `moonlight-mcp`.
+   `fingerprint` must equal what `python3 scripts/fingerprint.py` printed in step 2.
+   `service` must be `moonlight-mcp`.
    `curl -s http://localhost:8091/` shows the short page. Then send 61 calls in a
    row to `/mcp`; the 61st must answer 429. Without the tunnel, `curl` to the
    run.app address must answer 403 (private).
 
-5. Firestore check: the service account has no roles (step 1), and the
+5. Firestore check: the service account has no project role (step 1), and the
    service sets `MOONLIGHT_FIRESTORE_CACHE` to `0`. In Firestore's usage page
    nothing new should appear after the checks above.
 
 ### Updating it to a newer commit
 
 The main site's trigger does not deploy this service. To move it to the commit
-the main site now runs, repeat steps 2 to 4. Each apply makes a new revision.
+main now has, repeat steps 2 to 4. Each apply makes a new revision.
 
 ## 2. The name mcp.moonlightclues.com (at AG7, with Shreshth's go)
 
@@ -166,10 +193,12 @@ curl -s https://mcp.moonlightclues.com/version
 curl -s https://mcp.moonlightclues.com/ | head -20
 ```
 
-`fingerprint` equals the main site's. Through the load balancer the service counts
-the second `X-Forwarded-For` entry from the end, as the main site does
-(`PROXIES_IN_FRONT` = 2). The main site's `/api/forwarded` shows the count on the
-same load balancer.
+`fingerprint` equals the one noted in section 1, step 2. **This load balancer is a
+second front door in front of `mcp.*`,** so it does not match MAIN 9's "DNS only" ruling
+(`PROXIES_IN_FRONT` 1, see the top). If this section is used, check the count with the
+main site's `/api/forwarded` (same load balancer); if it says 2, set `PROXIES_IN_FRONT`
+to 2 on `moonlight-mcp` (`gcloud run services update moonlight-mcp --region asia-south1
+--update-env-vars PROXIES_IN_FRONT=2`), or every caller would share one count.
 
 **Undo section 2** (the main site keeps working throughout):
 
