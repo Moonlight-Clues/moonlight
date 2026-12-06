@@ -274,7 +274,7 @@ def test_the_others_the_flag_hides_stay_in_no_tab(pages, disease_id, medicine_id
 UNION_FORMS_FOLD1 = {
     "MONDO_0018874": {  # acute myeloid leukemia
         "CHEMBL1336": {"forms": ["Sorafenib", "Sorafenib Tosylate", "CM-4307"]},
-        "CHEMBL1421": {"forms": ["Dasatinib Anhydrous", "Dasatinib"]},
+        "CHEMBL1421": {"forms": ["Dasatinib"]},  # MAIN 9: no database name among the forms
         "CHEMBL491473": {"forms": ["Cediranib", "Cediranib Maleate"], "trial_phase": "Phase 2"},
     },
 }

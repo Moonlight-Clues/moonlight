@@ -6,7 +6,7 @@
 
 Re-pinned by `scripts/name1_repin.py`. In each card whose id NAME1 renamed and whose `"medicine"` is that
 medicine's database name, the value becomes the plain name, in the same capitals. Forms keep the database
-name. A raw Open Targets answer (key `"name"`) is never touched.
+name here (MAIN 9 later takes it out: section 4). A raw Open Targets answer (key `"name"`) is never touched.
 
 **One card moves, and only one.** The two In trials boxes are A to Z inside each trial phase. "Tenofovir
 Anhydrous" sorted after "Tenofovir Alafenamide"; "Tenofovir" sorts before it. In the whole 26.09 copy no other
@@ -93,3 +93,62 @@ Where a list is shared with a test of the engine's own names (which NAME1 does n
 as a hash, the test puts NAME1's names back first, as earlier tickets' "back to before" helpers do, and the old pin
 holds: test_family.py and test_narrower_box.py (ALL_15), test_wrong_approvals_box.py and
 test_huntington_limit_line.py (MAIN_SENT hashes).
+
+## 4. MAIN 9: the database name taken out of forms (second re-pin commit)
+
+MAIN 9 ruled that a renamed medicine's database name shows only in its "Database name" line and in
+search, so it is no longer among a card's forms (`medicine_names.shown_forms`). The same 30 saved
+answers are re-pinned again by `scripts/name1_repin.py`, which now also takes the database name out
+of those cards' "forms" (any capitals, every other form kept in order). 17 of the 30 hold it there;
+the other 13 do not change in this commit. A file whose forms change is written back with the
+json.dumps settings that give its old bytes exactly (every such file has them). No other fixture file
+changes: 30 more files hold renamed cards, and no test needs them, so they keep the database names,
+as they did after the first re-pin.
+
+The proof covers both re-pins at once, against the commit before them (`29e7223`). Parsed as JSON,
+each new file with NAME1's card names put back equals the old file with the database name taken out of
+those cards' forms, and its bytes are exactly what the script makes of the old bytes:
+
+```
+$ python scripts/name1_repin.py --prove --base 29e7223 <the 30 files>
+ok  fixtures/approvals_by_hand/clues_before_2.26_MONDO_0003233.json: 1 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/broad_groups/removed_3_18.json: 1 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/no_regulator/approved_tab_before_2.17.json: 1 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0002050.json: 4 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0004979.json: 7 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0005027.json: 1 card names changed, 0 cards moved , 1 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0005148.json: 6 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0005180.json: 2 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0008383.json: 5 card names changed, 0 cards moved , 1 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0011996.json: 4 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0018874.json: 6 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/old_withdrawn_flag/clues_before_2.40_MONDO_0018912.json: 1 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/opposite_way_box/clues_before_2.28_MONDO_0004691.json: 3 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/red_warnings_2_62/before/EFO_0803536.clues.json: 6 card names changed, 1 cards moved [('more_in_trials', 'Tenofovir', 102, 101)], 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/red_warnings_2_62/before/MONDO_0004979.clues.json: 7 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/red_warnings_2_62/before/MONDO_0005002.clues.json: 8 card names changed, 0 cards moved , 1 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/red_warnings_2_62/before/MONDO_0005083.clues.json: 3 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/red_warnings_2_62/before/MONDO_0005277.clues.json: 3 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/red_warnings_2_62/before/MONDO_0008383.clues.json: 5 card names changed, 0 cards moved , 1 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/red_warnings_2_62/before/MONDO_0010200.clues.json: 1 card names changed, 0 cards moved , 1 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/red_warnings_2_62/before/MONDO_0019438.clues.json: 3 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/salt_3_24/before/MONDO_0003233.json: 1 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/salt_3_24/before/MONDO_0005148.json: 6 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/salt_3_24/before/MONDO_0007739.json: 1 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/salt_3_24/before/MONDO_0019438.json: 3 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/sickle_cell/clues_MONDO_0011382.json: 7 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/tafamidis_warning/clues_before_2.25.json: 3 card names changed, 0 cards moved , 0 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/wider_labels_2_63/clues_before_2.63_MONDO_0005148.json: 6 card names changed, 0 cards moved , 2 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/wider_labels_2_63/clues_before_2.63_MONDO_0008294.json: 1 card names changed, 0 cards moved , 1 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+ok  fixtures/wider_labels_2_63/clues_before_2.63_MONDO_0008294_salt.json: 1 card names changed, 0 cards moved , 1 database names taken out of forms, JSON equal with names put back: True, bytes as expected: True
+```
+(exit 0: 30 ok, 0 BAD)
+
+The 18 proof disease pages are re-recorded again (48 of 72 addresses still differ from the pins before
+NAME1, on the same 12 pages). `tests/test_name1_pages_proof.py` and
+`test_wordmark_is_the_only_change_prt1.py` now build and draw their site with `shown_forms` giving
+every form back (`site_before`), because which forms a saved card held cannot be read back from the
+card. With the names put back as well, all 72 old hashes come back.
+
+One older test's literal follows the ruling: `test_old_withdrawn_flag.py`, `UNION_FORMS_FOLD1`, where
+Dasatinib's FOLD1 forms `["Dasatinib Anhydrous", "Dasatinib"]` become `["Dasatinib"]`.

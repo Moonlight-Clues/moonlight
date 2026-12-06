@@ -12,13 +12,17 @@ One move follows from a name: the two In trials boxes are A to Z inside each tri
 renamed card whose new name sorts elsewhere in its phase moves there, and no other card moves
 (in the 26.09 copy only Tenofovir can: it now comes before Tenofovir Alafenamide). This is done
 only in a file written as compact JSON, which is read and written back byte for byte.
-Nothing else in the file is touched: not the forms (they keep the database name), not a raw
-Open Targets answer (its key is "name"), not the spacing.
+MAIN 9: in the same cards, the database name is taken out of "forms" (any capitals; every other form
+stays, in order), as medicine_names.shown_forms does on the site. A file whose forms change is
+written back with the very json.dumps settings that give its old bytes (every such file has them).
+Nothing else in the file is touched: not a raw Open Targets answer (its key is "name"), not the
+spacing.
 
---prove checks every file against the version in git at REF (default HEAD): parsed as JSON, the
-two are equal once every card "medicine" value NAME1 changed is put back (and, in the two In
-trials boxes, once each box is read as a set of cards); and the bytes are the old bytes with only
-those values replaced and those cards moved. It prints one line per file and exits 1 on any other
+--prove checks every file against the version in git at REF (default HEAD; use the commit before
+NAME1's re-pin for the whole change): parsed as JSON, the new file with every card "medicine" value
+NAME1 changed put back equals the old file with the database name taken out of those cards' forms
+(and, in the two In trials boxes, once each box is read as a set of cards); and the bytes are what
+this script makes of the old bytes. It prints one line per file and exits 1 on any other
 difference.
 """
 
@@ -118,16 +122,50 @@ def _compact(value) -> str:
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False)
 
 
+def drop_forms(value, dropped=None):
+    """MAIN 9: each NAME1 card's forms without the database name (any capitals). Changes value in
+    place and returns it; dropped (a list) gets one entry per form taken out."""
+    if isinstance(value, dict):
+        change = RENAMED.get(value.get("id"))
+        if change and "medicine" in value and isinstance(value.get("forms"), list):
+            keep = [f for f in value["forms"]
+                    if not (isinstance(f, str) and f.strip().casefold() == change["database_name"].casefold())]
+            if dropped is not None:
+                dropped.extend([value["id"]] * (len(value["forms"]) - len(keep)))
+            value["forms"] = keep
+        for item in value.values():
+            drop_forms(item, dropped)
+    elif isinstance(value, list):
+        for item in value:
+            drop_forms(item, dropped)
+    return value
+
+
+_DUMPS = [dict(indent=i, separators=s, ensure_ascii=a, sort_keys=k)
+          for i in (None, 1, 2, 4) for s in ((",", ":"), (", ", ": "), (",", ": "))
+          for a in (False, True) for k in (False, True)]
+
+
+def _settings(text: str):
+    """The json.dumps settings that give text's bytes back, or None."""
+    value, body = json.loads(text), text.rstrip("\n")
+    return next((s for s in _DUMPS if json.dumps(value, **s) == body), None)
+
+
 def repin(text: str) -> tuple:
-    """(new text, names changed, cards moved)."""
+    """(new text, names changed, cards moved, forms taken out)."""
     new, count = repin_text(text)
-    moved = []
+    moved, dropped = [], []
     parsed = json.loads(new)
     if _compact(json.loads(text)) == text.rstrip("\n"):
         moved = reorder(parsed, [])
-        if moved:
-            new = _compact(parsed) + text[len(text.rstrip("\n")):]
-    return new, count, moved
+    drop_forms(parsed, dropped)
+    if moved or dropped:
+        settings = _settings(text)
+        if settings is None:
+            raise ValueError("no json.dumps settings give this file's bytes back")
+        new = json.dumps(parsed, **settings) + text[len(text.rstrip("\n")):]
+    return new, count, moved, len(dropped)
 
 
 def _as_sets(value):
@@ -172,21 +210,22 @@ def main(argv=None) -> int:
             old = _read(path, subprocess.run(["git", "show", f"{args.base}:{rel}"], cwd=ROOT, check=True,
                                              capture_output=True).stdout)
             new = _read(path)
-            expected, count, moved = repin(old)
-            same_json = _as_sets(put_back(json.loads(new))) == _as_sets(json.loads(old))
+            expected, count, moved, dropped = repin(old)
+            same_json = _as_sets(put_back(json.loads(new))) == _as_sets(drop_forms(json.loads(old)))
             ok = same_json and new == expected
             bad += not ok
             print(f"{'ok ' if ok else 'BAD'} {rel}: {count} card names changed, {len(moved)} cards moved "
-                  f"{moved or ''}, JSON equal with them put back: {same_json}, bytes as expected: {new == expected}")
+                  f"{moved or ''}, {dropped} database names taken out of forms, "
+                  f"JSON equal with names put back: {same_json}, bytes as expected: {new == expected}")
             continue
         text = _read(path)
-        new, count, moved = repin(text)
+        new, count, moved, dropped = repin(text)
         wanted = len(_cards(json.loads(text), []))
         if count != wanted:
             raise SystemExit(f"{path}: {count} names found in the bytes, {wanted} in the JSON")
         if new != text:
             _write(path, new)
-        print(f"{path}: {count} card names, {len(moved)} moved {moved or ''}")
+        print(f"{path}: {count} card names, {len(moved)} moved {moved or ''}, {dropped} forms taken out")
     return 1 if bad else 0
 
 

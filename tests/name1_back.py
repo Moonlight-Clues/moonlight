@@ -4,7 +4,8 @@ page it pinned before NAME1 only by those names (the same way tag_back_to_before
 
 names_back_to_before(value): a copy of an API answer (any part of it) in which every card whose
 "id" NAME1 renamed and whose "medicine" is the plain name gets its database name back, in the same
-capitals. Nothing else changes: forms already hold the database name.
+capitals, and a trials link naming the plain name names the database name again. Forms are not put
+back (MAIN 9 takes the database name out of them; a page proof builds its site with every form kept).
 """
 
 import importlib.util
