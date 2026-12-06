@@ -112,7 +112,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
-from typing import Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "moonlight" / "trials.sqlite"
@@ -734,6 +734,20 @@ LINK_DROP_KEYS = {"id", "disease_id", "nct_id", "reason", "source", "date"}
 _NCT = re.compile(r"^NCT\d{8}$")
 
 
+def drops_for_this_release(drops: Sequence[dict]) -> List[dict]:
+    """Ticket OT2 (MAIN 9, hand lists follow their disease). The drops as they apply now: an entry
+    on a disease id the release retired applies to its successor (moonlight/moved_addresses.json);
+    one on an id that is now a measurement, or has no successor, applies nowhere. The file is
+    never edited; entries come back as copies."""
+    from moonlight import hand_list_moves
+    found = []
+    for entry in drops:
+        disease_now = hand_list_moves.disease_for_hand_lists(entry["disease_id"])
+        if disease_now is not None:
+            found.append({**entry, "disease_id": disease_now})
+    return found
+
+
 def read_link_drops(path: pathlib.Path = LINK_DROPS_FILE) -> List[dict]:
     """Ticket G19. The hand-written list of register-name links to leave out
     (moonlight/trial_link_drops.json), in the file's order. Each entry holds
@@ -974,7 +988,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     in_ot = set(ids)
     kept, extra = keep_register_links(by_condition, register, in_ot)
     # Ticket G19: register links Kashish's hand list leaves out (none yet).
-    drops = read_link_drops()
+    drops = drops_for_this_release(read_link_drops())  # ticket OT2: they follow their disease
     before = len(kept)
     kept, extra = drop_register_links(kept, extra, drops)
     if drops:

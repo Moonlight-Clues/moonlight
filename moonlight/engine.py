@@ -225,7 +225,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple, TypeVar
 
-from moonlight import correction_ids, fetch, medicine_names
+from moonlight import correction_ids, fetch, hand_list_moves, medicine_names
 from moonlight.fetch import fetch_approved, fetch_disease, fetch_family, fetch_paths
 from moonlight.fetch import fetch_targets, fetch_withdrawn
 from moonlight.fetch import Listed, OnList
@@ -2194,6 +2194,11 @@ def _corrections_with_notes() -> Dict[Tuple[str, str], str]:
         if not isinstance(note, str) or note not in CORRECTION_NOTES:
             raise ValueError(
                 f"A correction's note must be exactly one of {CORRECTION_NOTES!r}: {entry!r}")
+        # Ticket OT2 (MAIN 9): the entry follows its disease when the release moved it.
+        disease_now = hand_list_moves.disease_for_hand_lists(pair[1])
+        if disease_now is None:
+            continue
+        pair = (pair[0], disease_now)
         if notes.setdefault(pair, note) != note:
             raise ValueError(f"A correction is listed with two different notes: {entry!r}")
     return notes
@@ -2332,6 +2337,11 @@ def confirmed_by_label() -> Dict[Tuple[str, str], str]:
         label = entry["label"]
         if not isinstance(label, str) or not label.startswith("https://"):
             raise ValueError(f"A confirmed approval needs an https link to its label: {entry!r}")
+        # Ticket OT2 (MAIN 9): the entry follows its disease when the release moved it.
+        disease_now = hand_list_moves.disease_for_hand_lists(pair[1])
+        if disease_now is None:
+            continue
+        pair = (pair[0], disease_now)
         if found.setdefault(pair, label) != label:
             raise ValueError(f"A confirmed approval is written twice in two ways: {entry!r}")
     return found

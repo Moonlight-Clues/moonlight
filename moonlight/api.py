@@ -168,7 +168,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
-from moonlight import medicine_names, site_chrome
+from moonlight import hand_list_moves, medicine_names, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -1187,7 +1187,10 @@ def read_hidden_trials(path: pathlib.Path = TRIALS_HIDDEN_FILE) -> Dict[str, fro
         if not (isinstance(entry, dict) and set(entry) == {"disease_id", "nct_id", "source"}
                 and all(isinstance(entry[key], str) and entry[key] for key in entry)):
             raise ValueError(f"trials_hidden.json: bad entry {entry!r}")
-        hidden.setdefault(entry["disease_id"], set()).add(entry["nct_id"].upper())
+        disease_now = hand_list_moves.disease_for_hand_lists(entry["disease_id"])  # ticket OT2 (MAIN 9)
+        if disease_now is None:
+            continue  # a measurement now, or retired with no successor: applies nowhere
+        hidden.setdefault(disease_now, set()).add(entry["nct_id"].upper())
     return {disease_id: frozenset(ncts) for disease_id, ncts in hidden.items()}
 
 
