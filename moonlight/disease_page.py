@@ -442,6 +442,15 @@ class Pages:
         return {row["id"] for row in self._all(f"select id from page where level = ? and id in ({marks})",
                                                (LISTED, *wanted))}
 
+    def names_of(self, ids: Iterable[str]) -> Dict[str, str]:
+        """Ticket OLD1. id -> the page's own stored name (Open Targets' name, as written), for these ids."""
+        wanted = list(dict.fromkeys(ids))
+        if not wanted:
+            return {}
+        marks = ",".join("?" * len(wanted))
+        return {row["id"]: row["name"] for row in self._all(f"select id, name from page where id in ({marks})",
+                                                            tuple(wanted))}
+
     def slug_of(self, disease_id: str) -> Optional[str]:
         rows = self._all("select slug from page where id = ?", (disease_id,))
         return rows[0]["slug"] if rows else None

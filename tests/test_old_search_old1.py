@@ -6,11 +6,10 @@ Gemini call and no Open Targets call. The answer keeps its shape (matches,
 did_you_mean, also_called, short_names); did_you_mean is always empty.
 
 No network and no built file: the names are the saved cut of the real files
-that HP-3's tests use (fixtures/one_search/names_cut.json.xz), diseases only,
-and DA8's 100 everyday words are SR1's own list (fixtures/search_da8.csv).
+that HP-3's tests use (fixtures/one_search/names_cut.json.xz), diseases only.
+The first disease for DA8's 100 everyday words is checked in test_search_order_sr1.py (MAIN 9, 6 Dec).
 """
 
-import csv
 import json
 import lzma
 import pathlib
@@ -21,12 +20,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from moonlight import abbreviations, api, one_search
+
+import old1_pages  # the small saved pages file
 from moonlight.one_search import Entry, Names
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "one_search"
-DA8_TERMS = [row["term"] for row in csv.DictReader((ROOT / "fixtures" / "search_da8.csv").open(encoding="utf-8"))]
-DA8_FIRST = {row["term"]: row for row in csv.DictReader((SAVED / "da8_first_rows.csv").open(encoding="utf-8"))}
 
 TEN = ["asthma", "flu", "lupus", "high blood pressure", "multiple myeloma",
        "heart attack", "Crohn's", "MS", "type 2 diabetes", "migraine"]
@@ -95,76 +94,6 @@ def test_neither_gemini_nor_open_targets_is_reached(client, sealed):
         caller.assert_not_called()
 
 
-@pytest.mark.parametrize("words", DA8_TERMS)
-def test_sr1_order_for_the_everyday_words_is_the_order_search_shows(client, sealed, names, words):
-    """The old box lists the diseases in exactly the order /search shows them (SR1's order:
-    whole names first, listed before unlisted, a parent before its subtype, a measurement
-    never first), and its first row is the disease /search's saved first row is for DA8."""
-    api.forget_visitors()  # a hundred searches: the cost guard is not what is tested here
-    got = [match["id"] for match in client.get("/api/search", params={"q": words}).json()["matches"]]
-    wanted = [hit.entry.id for hit in names.search(words).rows][:api.OLD_SEARCH_ROWS]
-    assert got == wanted
-    saved = DA8_FIRST[words]
-    if saved["first_kind"] == "disease":
-        assert got[0] == saved["first_id"]
-
-
-# The first row the old route gave (Open Targets' 10 hits in SR1's order, worked out below from SR1's
-# own saved answers) and the first row now differ for these 14 of DA8's 100 words, and only these.
-# Each is /search's own first row (fixtures/one_search/da8_first_rows.csv says why for each).
-NOW_LIKE_SEARCH = "now /search's first row"
-FIRST_ROW_CHANGED = {
-    # right before, not now (4)
-    "high cholesterol": "was right (HP_0003124 from Open Targets' hits); " + NOW_LIKE_SEARCH + ": nothing found",
-    "tooth decay": "was right (MONDO_0005276); " + NOW_LIKE_SEARCH + ": nothing found",
-    "UTI": "was right (MONDO_0005247); " + NOW_LIKE_SEARCH + ": nothing found (under four letters)",
-    "Crohn's": "was right (MONDO_0005011); " + NOW_LIKE_SEARCH + ": Crohn's colitis",
-    # right now, not before (3)
-    "fatty liver disease with inflammation (MASH)": "Open Targets found nothing; now MONDO_0007027, right",
-    "tumor (any kind)": "was HP_0003330, wrong; now MONDO_0005070, right",
-    "COVID": "was long COVID-19, wrong; now MONDO_0100096, right",
-    # wrong before and wrong now (7)
-    "heart and blood vessel disease": "was MONDO_0024644, wrong; now nothing found",
-    "protein in the urine": "was MONDO_0009563, wrong; now nothing found",
-    "gum disease": "was MONDO_0005002, wrong; now nothing found",
-    "BP": "was MONDO_0010811, wrong; now nothing found",
-    "sinus infection": "was HP_0002788, wrong; now nothing found",
-    "MS": "was MONDO_0006861, wrong; now the measurement EFO_0803536, wrong (SR1: until 26.12)",
-    "sugar": "was EFO_0003917, wrong; now EFO_0010158, wrong (SR1: until 26.12)",
-}
-SR1_SAVED = json.loads((ROOT / "fixtures" / "search_da8" / "opentargets_search.json").read_text(encoding="utf-8"))["answers"]
-SR1_CUT = json.loads((ROOT / "fixtures" / "search_da8" / "copy_cut.json").read_text(encoding="utf-8"))
-
-
-def _old_route_first(words):
-    """What the old /api/search put first, from SR1's saved Open Targets answers and copy cut."""
-    from moonlight import fetch
-
-    def facts(ids):
-        return {i: api.SearchFacts(listed=SR1_CUT[i]["listed"], parents=tuple(SR1_CUT[i]["parents"]),
-                                   measurement=SR1_CUT[i]["measurement"]) for i in ids if i in SR1_CUT}
-
-    fetch.forget_searches()
-    try:
-        with patch("moonlight.fetch._post_json", side_effect=lambda body: SR1_SAVED[body["variables"]["text"]]), \
-                patch("moonlight.api._search_facts", side_effect=facts), \
-                patch("moonlight.abbreviations.entry_for", return_value=None):
-            order = api.search_order(words, fetch.search_matches(words))
-    finally:
-        fetch.forget_searches()
-    return order[0].disease.id if order else ""
-
-
-def test_the_first_row_for_sr1s_everyday_words_is_unchanged_but_for_fourteen_named(names):
-    changed = {}
-    for words in DA8_TERMS:
-        now = [hit.entry.id for hit in names.search(words).rows][:1]
-        if (now[0] if now else "") != _old_route_first(words):
-            changed[words] = now
-    assert sorted(changed) == sorted(FIRST_ROW_CHANGED)
-    assert len(DA8_TERMS) - len(changed) == 86
-
-
 def test_also_called_and_the_short_name_line_still_come(client, sealed, names):
     data = client.get("/api/search", params={"q": "lupus"}).json()
     found = {hit.entry.id: hit.also for hit in names.search("lupus").rows if hit.also}
@@ -179,6 +108,18 @@ def test_also_called_and_the_short_name_line_still_come(client, sealed, names):
     assert data["matches"] == [{"id": short.disease_id, "name": "Dilated cardiomyopathy"}]
     assert data["short_names"] == {
         short.disease_id: abbreviations.short_name_line("DCMP", "Dilated cardiomyopathy")}
+
+
+def test_the_old_box_keeps_its_words_stored_names_and_the_typed_also_called_name(client, sealed):
+    """The old box writes "Database name: <name>" and W34 with the page's own stored name, as before
+    (not /search's capital first letter). A word on HP-7's everyday list ("diabetes" -> diabetes
+    mellitus) still brings the page's own "Also called" name it is, so the box heads with the typed word."""
+    with old1_pages.old_box():
+        data = client.get("/api/search", params={"q": "diabetes"}).json()
+        dcmp = client.get("/api/search", params={"q": "dcmp"}).json()
+    assert data["matches"][0] == {"id": "MONDO_0005015", "name": "diabetes mellitus"}
+    assert data["also_called"]["MONDO_0005015"] == "diabetes"
+    assert dcmp["short_names"] == {"MONDO_0005021": "DCMP is a short name for dilated cardiomyopathy."}
 
 
 def test_the_cost_guard_length_limit_and_sixty_a_visitor_are_kept(client, sealed):

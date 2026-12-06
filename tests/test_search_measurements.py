@@ -30,6 +30,8 @@ from fastapi.testclient import TestClient
 
 from moonlight import api, fetch, translate
 
+import old1_pages  # ticket OLD1
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROBE = ROOT / "fixtures" / "probe_p2"
 SEARCHES = PROBE / "search"
@@ -156,7 +158,7 @@ def client():
 
 
 def search_json(client, words, gemini):
-    with with_gemini(gemini):
+    with with_gemini(gemini), old1_pages.old_box():  # ticket OLD1: the old box reads a saved pages file
         response = client.get("/api/search", params={"q": words})
     assert response.status_code == 200
     return response.json()
@@ -248,11 +250,12 @@ def test_the_matches_and_their_order_are_the_same_as_before(words):
 
 
 @pytest.mark.parametrize("words", SAME_AS_BEFORE)
-def test_api_matches_are_the_same_as_before(client, words):
+def test_api_first_match_is_the_same_as_before(client, words):
+    # Ticket OLD1 (MAIN 9, 6 Dec): the old box answers from Moonlight's own files, so only the disease
+    # that opens first is compared with Open Targets' saved answer, not the whole list.
     data = search_json(client, words, gemini_saved(words))
-    assert data["matches"] == [
-        {"id": h["id"], "name": h["name"]} for h in saved_hits(words)
-    ]
+    first = saved_hits(words)[0]
+    assert data["matches"][0] == {"id": first["id"], "name": first["name"]}
 
 
 # ---- rule 1: hidden only when "measurement" is the ONLY group ----
@@ -412,7 +415,7 @@ def test_did_you_mean_finds_multiple_sclerosis_from_geminis_name():
     assert found[0].also_called == "multiple sclerosis"
 
 
-def test_api_did_you_mean_carries_the_big_name_for_multiple_sclerosis(client):
+def test_api_a_misspelling_gets_no_did_you_mean_from_the_old_box(client):
     empty = hits_answer()
 
     def open_targets(body):
@@ -424,9 +427,10 @@ def test_api_did_you_mean_carries_the_big_name_for_multiple_sclerosis(client):
 
     with patch("moonlight.fetch._post_json", side_effect=open_targets):
         data = search_json(client, "multipel sclerosys", gemini_says('["Multiple Sclerosis"]'))
+    # Ticket OLD1: the old box asks Gemini nothing, so a misspelling gets no "did you mean".
     assert data["matches"] == []
-    assert data["did_you_mean"] == [{"id": MS, "name": MS_DATABASE_NAME}]
-    assert data["also_called"] == {MS: "multiple sclerosis"}
+    assert data["did_you_mean"] == []
+    assert data["also_called"] == {}
 
 
 def test_did_you_mean_still_never_holds_a_true_measurement():

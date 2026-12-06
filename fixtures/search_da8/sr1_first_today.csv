@@ -1,0 +1,101 @@
+term,first_id,first_name
+multiple myeloma,MONDO_0009693,plasma cell myeloma
+non-small cell lung cancer,MONDO_0005233,non-small cell lung carcinoma
+pancreatic cancer,MONDO_0021040,pancreatic neoplasm
+high blood pressure,MONDO_0005044,hypertensive disorder
+heart and blood vessel disease,MONDO_0024644,myocardial ischemia
+stroke,MONDO_0005098,stroke disorder
+eczema,MONDO_0004980,atopic eczema
+chronic lymphocytic leukemia (CLL),MONDO_0004948,B-cell chronic lymphocytic leukemia
+immune thrombocytopenia (ITP),MONDO_0008558,autoimmune thrombocytopenic purpura
+fatty liver disease with inflammation (MASH),,
+itching,HP_0000989,Pruritus
+high blood sugar,HP_0003074,Hyperglycemia
+low blood sugar,HP_0001943,Hypoglycemia
+high cholesterol,HP_0003124,Hypercholesterolemia
+protein in the urine,MONDO_0009563,maple syrup urine disease
+muscle pain,HP_0003326,Myalgia
+joint pain,HP_0002829,Arthralgia
+low platelet count,HP_0001873,Thrombocytopenia
+low neutrophil count,MONDO_0001475,neutropenia
+gum disease,MONDO_0005002,chronic obstructive pulmonary disease
+tooth decay,MONDO_0005276,dental caries
+acid reflux (GERD),MONDO_0007186,gastroesophageal reflux disease
+bacterial infection,MONDO_0005113,bacterial infectious disease
+viral infection,MONDO_0005108,viral infectious disease
+H. pylori infection,MONDO_0006781,Helicobacter pylori infectious disease
+MRSA infection,MONDO_0100073,methicillin-resistant staphylococcus aureus infectious disease
+enlarged prostate (BPH),MONDO_0010811,benign prostatic hyperplasia
+uterine fibroids,,
+heart attack,MONDO_0005068,myocardial infarction
+tumor (any kind),HP_0003330,Abnormal bone structure
+asthma,MONDO_0004979,asthma
+migraine,MONDO_0005277,migraine disorder
+diabetes,MONDO_0005015,diabetes mellitus
+flu,EFO_0007411,Orthomyxoviridae infectious disease
+chickenpox,MONDO_0005700,chickenpox
+measles,MONDO_0004619,measles
+acne,MONDO_0011438,acne
+autism,MONDO_0005260,autism
+ADHD,MONDO_0007743,attention deficit-hyperactivity disorder
+depression,MONDO_0002050,depressive disorder
+anxiety,MONDO_0011918,anxiety
+arthritis,MONDO_0005578,arthritic joint disease
+gout,MONDO_0005393,gout
+kidney stones,MONDO_0008171,nephrolithiasis
+UTI,MONDO_0005247,bacterial urinary tract infection
+pneumonia,MONDO_0005249,pneumonia
+tuberculosis,MONDO_0018076,tuberculosis
+malaria,MONDO_0005136,malaria
+dengue,MONDO_0005502,dengue disease
+typhoid,MONDO_0005619,typhoid fever
+COVID,MONDO_0100233,long COVID-19
+HIV,MONDO_0005109,HIV infectious disease
+hepatitis B,MONDO_0005344,hepatitis B virus infection
+jaundice,HP_0000952,Jaundice
+anemia,MONDO_0002280,anemia
+thyroid,MONDO_0003240,thyroid gland disorder
+PCOS,MONDO_0008487,polycystic ovary syndrome
+obesity,MONDO_0011122,obesity disorder
+epilepsy,MONDO_0005027,epilepsy
+Alzheimer's,MONDO_0004975,Alzheimer disease
+Parkinson's,MONDO_0005180,Parkinson disease
+MS,MONDO_0006861,myeloid sarcoma
+CF,MONDO_0009061,cystic fibrosis
+sugar,EFO_0003917,premature birth
+BP,MONDO_0010811,benign prostatic hyperplasia
+cancer,MONDO_0004992,cancer
+breast cancer,MONDO_0007254,breast cancer
+lung cancer,MONDO_0008903,lung cancer
+colon cancer,MONDO_0021063,malignant colon neoplasm
+prostate cancer,MONDO_0008315,prostate cancer
+leukemia,MONDO_0005059,leukemia
+lymphoma,MONDO_0005062,lymphoma
+TB,MONDO_0018076,tuberculosis
+GERD,MONDO_0007186,gastroesophageal reflux disease
+type 2 diabetes,MONDO_0005148,type 2 diabetes mellitus
+type 1 diabetes,MONDO_0005147,type 1 diabetes mellitus
+COPD,MONDO_0005002,chronic obstructive pulmonary disease
+IBS,MONDO_0005052,irritable bowel syndrome
+Crohn's,MONDO_0005011,Crohn disease
+psoriasis,MONDO_0005083,psoriasis
+lupus,MONDO_0004670,lupus erythematosus
+endometriosis,MONDO_0005133,endometriosis
+osteoporosis,MONDO_0005298,osteoporosis
+celiac,MONDO_0005130,celiac disease
+bronchitis,MONDO_0003781,bronchitis
+ear infection,MONDO_0021666,ear infection
+pink eye,MONDO_0003799,conjunctivitis
+sinus infection,HP_0002788,Recurrent upper respiratory tract infections
+hay fever,MONDO_0005324,seasonal allergic rhinitis
+allergy,HP_0012393,Allergy
+meningitis,MONDO_0021108,meningitis
+sepsis,HP_0100806,Sepsis
+gallstones,MONDO_0005346,gallstones
+kidney disease,MONDO_0005240,kidney disorder
+dementia,MONDO_0001627,dementia
+Down syndrome,MONDO_0008608,Down syndrome
+sickle cell,MONDO_0011382,sickle cell disease
+rheumatoid arthritis,MONDO_0008383,rheumatoid arthritis
+AIDS,MONDO_0012268,AIDS
+COVID-19,MONDO_0100096,COVID-19

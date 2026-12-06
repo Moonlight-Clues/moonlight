@@ -34,6 +34,8 @@ from fastapi.testclient import TestClient
 import test_api as saved
 from moonlight import api, explain, fetch, translate
 
+import old1_pages  # ticket OLD1
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 PAH_ID = saved.PAH_ID
@@ -273,8 +275,9 @@ def searched(tmp_path_factory):
                   side_effect=AssertionError("network used")):
         with saved.with_targets("BMPR2"):
             client = TestClient(api.app)
-            search = client.get(
-                "/api/search", params={"q": "pulmonary arterial hypertension"}).json()
+            with old1_pages.old_box():  # ticket OLD1: the old box reads a small saved pages file
+                search = client.get(
+                    "/api/search", params={"q": "pulmonary arterial hypertension"}).json()
             clues = client.get("/api/clues", params={"disease_id": PAH_ID}).json()
     assert search["matches"][0]["id"] == PAH_ID
     assert clues["disease"]["name"] == open_targets_name()
