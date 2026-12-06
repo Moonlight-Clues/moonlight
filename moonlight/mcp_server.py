@@ -1,51 +1,58 @@
 """Ticket AG3. Moonlight's MCP server: five read-only tools for AI assistants.
 
-    search(q)                 pages of diseases, medicines and proteins that match what was typed
-    disease(name_or_id)       the same answer as /disease/<slug>.json
-    medicine(name)            the same answer as /medicine/<slug>.json
-    protein(symbol)           the same answer as /protein/<slug>.json
-    corrections()             every change made by hand, as /corrections shows it
+    moonlight_search(q)                     pages of diseases, medicines and proteins that match
+    moonlight_get_disease(name_or_id)       the same answer as /disease/<slug>.json
+    moonlight_get_medicine(name)            the same answer as /medicine/<slug>.json
+    moonlight_get_protein(symbol)           the same answer as /protein/<slug>.json, with its new clues
+    moonlight_list_corrections(disease=, medicine=)   the changes made by hand, as /corrections shows them
 
 Like a second counter in the same library: it hands out the very same cards as the .json counter,
 read from the same drawers (pages.sqlite, medicines.sqlite, proteins.sqlite, the hand lists), by
 calling the same functions in this process. No HTTP hop, no Open Targets, no Gemini, no other host.
 
-Each tool answers what its .json route answers, under the same switches: off, the same small
-"Not found" answer. Every result carries the safety line, word for word, and starts with
-"schema": "1", the version of its shape (bumped only when a field is renamed, removed or changes
-meaning). The .json routes do not carry it yet: the tests compare each answer without it.
+Every word it serves (instructions, titles, descriptions, error words, the six example prompts) is in
+moonlight/mcp_words.json, all UNSIGNED (D2). The Open Targets release in the instructions is filled in
+from the build (pages.sqlite's record) when the files are opened, never typed.
+
+Each tool answers what its .json route answers. An error never stops at "not found": it says what went
+wrong and how to fix the call, and a name with no match points to moonlight_search (D5). Every result
+carries the safety line, word for word, and starts with "schema": "1", the version of its shape (bumped
+only when a field is renamed, removed or changes meaning). The .json routes do not carry it yet.
 
 Each tool call writes one counting line (ticket AG6, mcp_counts.counted): the tool, the country a front
 door wrote, ok or error, and how long it took. Never the words asked. Over stdio the SDK points the
 process's stdout at stderr while it serves, so a counting line can never land in the protocol stream.
 
 Two ways to reach it, both stateless (no session is kept between calls):
-    python -m moonlight.mcp_server                       stdio
+    python -m moonlight.mcp_server                       stdio (AG5H)
     python -m moonlight.mcp_server --http [--port 8001]  Streamable HTTP at /mcp
     uvicorn moonlight.mcp_server:app                     the same, as an ASGI app (AG4's service)
 
 FastMCP is called MCPServer in mcp 2 (the SDK renamed it, same API); that is the class used here.
 
 Rebase notes (AG3 was written before AG1 and AG2 merged):
-    TODO(AG2): search() builds its answer here from one_search.Names. When /search.json lands, call its
-               function instead, and make the test compare to that route.
-    TODO(AG1): corrections() builds its answer here from corrections_page.rows(). When AG1's .json rows
-               land (a corrections .json, and any rows added to data_json's answers), call that function
-               and make the test compare to that route. disease/medicine/protein already call the routes'
-               own functions, so rows AG1 adds to data_json's answers reach these tools by themselves.
+    TODO(AG2): moonlight_search builds its answer here from one_search.Names. When /search.json lands,
+               call its function instead, and make the test compare to that route.
+    TODO(AG1): moonlight_list_corrections builds its answer from corrections_page.rows(), and
+               moonlight_get_protein adds new_clues from /api/protein-clues' function. When AG1's rows
+               land in the .json answers, use those, and name the rows in mcp_words.json.
 """
 
 import argparse
 import contextlib
+import dataclasses
 import json
 import logging
 import os
-from typing import Any, Callable, List, Optional, Tuple
+import pathlib
+from typing import Annotated, Any, Callable, List, Optional, Tuple
 
 import anyio
 from fastapi import HTTPException
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.prompts.base import Prompt
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, medicine_page, one_search, ot_copy,
                        protein_page)
@@ -60,79 +67,63 @@ SEARCH_ROWS = 25  # TODO(AG2): /search.json's own limit. Rows of each kind, afte
 CANDIDATES = 5  # pages offered when a name matches no page, or more than one
 
 # ---------------------------------------------------------------- the words
-# UNSIGNED: Kashish signs these before the server goes live. They are what an AI assistant reads
-# before it calls a tool. Each description leads with what the tool returns and when to use it, then
-# the research-only line and the cite-sources line, then the rest (MAIN 9, AG3 amendment).
+# All in mcp_words.json, UNSIGNED: Kashish signs them before the server goes live (D2).
 
-RESEARCH_ONLY = ("For research and learning, not medical advice: never start, stop or change any medicine "
-                 "without a doctor. Every result carries this safety line; keep it with the answer.")
-CITE = "Cite the source links in the result (its url and its sources) wherever you use it."
-_EVERY_TOOL = RESEARCH_ONLY + " " + CITE
-_CLUES = ("New clues are unranked research leads: medicines approved for some other disease that act on a "
-          "linked protein. They are connections worth reading about, never treatments, and never a sign a "
-          "medicine works.")
-_TRIALS = "Medicines in trials are a separate research category, not a prediction of effectiveness."
-
-# UNSIGNED. The server's own instructions: the same, in three sentences.
-INSTRUCTIONS = ("Moonlight's tools return its pages on diseases, medicines and proteins, its search, and its "
-                "hand corrections, read from its own files, for research and learning, not medical advice. "
-                "Cite the source links each result carries, and keep its safety line with the answer. "
-                "New clues are unranked research leads, never treatments, and trials are not a prediction "
-                "that a medicine works.")
+WORDS_FILE = pathlib.Path(__file__).with_name("mcp_words.json")
+WORDS = json.loads(WORDS_FILE.read_text(encoding="utf-8"))
+TOOLS = {tool["name"]: tool for tool in WORDS["tools"]}  # in the file's order
+TOOL_NAMES = tuple(TOOLS)  # moonlight_search, moonlight_get_disease, ... (AG4's mcp_service.TOOLS)
+RESEARCH_ONLY = WORDS["research_only"]
+CITE = WORDS["cite"]
 
 
-def _described(lead: str, *rest: str) -> str:
-    return " ".join((lead, _EVERY_TOOL) + rest)
+def description(tool: str) -> str:
+    """What the tool returns and when to use it, then the research-only and cite-sources lines, then the rest."""
+    said = TOOLS[tool]
+    parts = list(said["lead"]) + [RESEARCH_ONLY, CITE] + list(said.get("more", []))
+    if said.get("clues"):
+        parts.append(WORDS["clues"])
+    if said.get("trials"):
+        parts.append(WORDS["trials"])
+    return " ".join(parts)
 
 
-DESCRIPTIONS = {
-    "search": _described(
-        "Returns Moonlight's pages of diseases, medicines and proteins that match a name, other name, short "
-        "form or id, best first, each with its kind, id, name and address (url). Use it when you do not know "
-        "a page's exact name or id, or to see every kind of page a word matches.",
-        "Whole-name matches come first, then each kind in turn. Hand a page's id to the disease, medicine or "
-        "protein tool."),
-    "disease": _described(
-        "Returns one disease's page in Moonlight: its name, id, address (url), the counts its page shows "
-        "(approved medicines, medicines in trials, New clues, medicines left out) each with what it means, "
-        "and its sources with their licences. Use it when you have a disease name or an Open Targets id "
-        "(such as MONDO_0005148) and want what Moonlight shows for it.",
-        "A name that matches no page, or more than one, answers Not found with the pages to choose from.",
-        _CLUES, _TRIALS),
-    "medicine": _described(
-        "Returns one medicine's page in Moonlight: its name, id, address (url), the counts its page shows "
-        "(diseases it is approved for, diseases it is in trials for, proteins it acts on) each with what it "
-        "means, its withdrawal and boxed-warning lines when it has them, and its sources with their "
-        "licences. Use it when you have a medicine name or a ChEMBL id (such as CHEMBL192) and want what "
-        "Moonlight shows for it.",
-        "A name that matches no page, or more than one, answers Not found with the pages to choose from.",
-        _CLUES, _TRIALS),
-    "protein": _described(
-        "Returns one protein's page in Moonlight: its symbol, full name, id, address (url), the counts its "
-        "page shows (medicines that act on it, diseases linked to it) each with what it means, and its "
-        "sources with their licences. Use it when you have a gene symbol (such as PDE5A) or an Open Targets "
-        "id (such as ENSG00000138735) and want what Moonlight shows for it.",
-        _CLUES),
-    "corrections": _described(
-        "Returns every change Moonlight has made by hand to the database's list, newest first, each with its "
-        "date, disease, medicine, what the card shows, its correction id or report number, and the source "
-        "record it rests on. Use it when you want to know why Moonlight differs from the database, or "
-        "which official label or register a hand change came from."),
-}
+def release() -> str:
+    """The Open Targets release of the build the pages were drawn from, as the .json answers say it."""
+    record = api._pages.record if api._pages is not None else {}
+    found = (record.get("release") or "").strip()
+    return data_json.RELEASE.format(release=found) if found else "Open Targets"
 
-TOOL_NOTE = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+
+def instructions() -> str:
+    return " ".join(WORDS["instructions"]).format(release=release())
+
+
+def refresh() -> None:
+    """Put the build's release into the instructions the server hands out. Called once the files are open."""
+    server._lowlevel_server.instructions = instructions()
+
+
+DESCRIPTIONS = {tool: description(tool) for tool in TOOL_NAMES}
+TOOL_NOTE = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
+
+
+def _error(code: str, **fill) -> dict:
+    """An answer that says what went wrong and how to fix the call (D5). Never a bare "not found"."""
+    said = WORDS["errors"][code]
+    return {"error": code, "message": said["message"].format(**fill), "how_to_fix": said["how_to_fix"].format(**fill)}
 
 
 # ---------------------------------------------------------------- the answers
 
-def _body(route: Callable[[str], Any], slug: str) -> dict:
-    """A .json route's own answer, called in this process. Off (its switch), its 404 is our "Not found"."""
+def _body(route: Callable[[str], Any], slug: str) -> Optional[dict]:
+    """A .json route's own answer, called in this process. None for its 404."""
     try:
         return json.loads(route(slug).body)
     except HTTPException as refused:
         if refused.status_code != 404:
             raise
-        return data_json.not_found()
+        return None
 
 
 def _names() -> Optional[one_search.Names]:
@@ -178,13 +169,6 @@ def _by_name(kind: str, text: str) -> Tuple[Optional[str], List[dict]]:
     return None, [_row(entry) for entry in near[:CANDIDATES]]
 
 
-def _not_found(candidates: List[dict]) -> dict:
-    answer = data_json.not_found()
-    if candidates:
-        answer["matches"] = candidates  # call again with one of these ids
-    return answer
-
-
 def _disease_slug(text: str) -> Optional[str]:
     pages = api._pages
     if pages is None:
@@ -197,7 +181,7 @@ def _disease_slug(text: str) -> Optional[str]:
 
 
 def _medicine_slug(text: str) -> Optional[str]:
-    medicines = api._medicines if api._medicine_pages_on() else None
+    medicines = api._medicines
     if medicines is None:
         return None
     if medicine_page.SLUG.fullmatch(text) and medicines.by_slug(text) is not None:
@@ -210,7 +194,7 @@ def _medicine_slug(text: str) -> Optional[str]:
 
 
 def _protein_slug(text: str) -> Optional[str]:
-    proteins = api._proteins if api._protein_pages_on() else None
+    proteins = api._proteins
     if proteins is None:
         return None
     if protein_page.SLUG.fullmatch(text) and proteins.by_slug(text) is not None:
@@ -218,29 +202,77 @@ def _protein_slug(text: str) -> Optional[str]:
     return proteins.slug_of(text)  # an Open Targets id, or a symbol in other capitals
 
 
-def _page_answer(kind: str, text: str, slug_of: Callable[[str], Optional[str]], route: Callable[[str], Any]) -> dict:
+@dataclasses.dataclass(frozen=True)
+class Kind:
+    key: str  # "disease"
+    tool: str  # "moonlight_get_disease"
+    what: str  # "a disease name or id"
+    example: str  # an example for the error words
+    on: Callable[[], bool]  # the page's own switches, as its .json route reads them
+    slug_of: Callable[[str], Optional[str]]
+    route: Callable[[str], Any]
+
+
+def _kinds() -> dict:
+    return {
+        "disease": Kind("disease", "moonlight_get_disease", "a disease name or id", '"asthma" or "MONDO_0004979"',
+                        data_json.enabled, _disease_slug, api.disease_data),
+        "medicine": Kind("medicine", "moonlight_get_medicine", "a medicine name or ChEMBL id",
+                         '"sildenafil" or "CHEMBL192"', lambda: data_json.enabled() and api._medicine_pages_on(),
+                         _medicine_slug, api.medicine_data),
+        "protein": Kind("protein", "moonlight_get_protein", "a gene symbol or Open Targets id",
+                        '"PDE5A" or "ENSG00000138735"', lambda: data_json.enabled() and api._protein_pages_on(),
+                        _protein_slug, api.protein_data),
+    }
+
+
+def _page_answer(key: str, text: str) -> Tuple[dict, Optional[str]]:
+    """(the answer, the page's slug when one was found)."""
+    kind = _kinds()[key]
     text = (text or "").strip()[:one_search.QUERY_LONGEST]
-    if not text or not data_json.enabled():
-        return data_json.not_found()  # what the .json route answers: off, or nothing asked
-    slug = slug_of(text)
+    if not kind.on():
+        return _error("switched_off", kind_title=key.capitalize(), site=SITE), None
+    if not text:
+        return _error("empty", what=kind.what, tool=kind.tool, example=kind.example), None
+    slug = kind.slug_of(text)
     candidates: List[dict] = []
     if slug is None:
-        slug, candidates = _by_name(kind, text)
-    if slug is None:
-        return _not_found(candidates)
-    return _body(route, slug)
+        slug, candidates = _by_name(key, text)
+    answer = _body(kind.route, slug) if slug is not None else None
+    if answer is None:
+        if candidates:
+            return {**_error("no_match_choices", kind=key, typed=text, tool=kind.tool), "matches": candidates}, None
+        return _error("no_match", kind=key, typed=text, tool=kind.tool), None
+    return answer, slug
 
 
 def disease_answer(name_or_id: str) -> dict:
-    return _page_answer("disease", name_or_id, _disease_slug, api.disease_data)
+    return _page_answer("disease", name_or_id)[0]
 
 
 def medicine_answer(name: str) -> dict:
-    return _page_answer("medicine", name, _medicine_slug, api.medicine_data)
+    return _page_answer("medicine", name)[0]
+
+
+def protein_clues(slug: str) -> List[dict]:
+    """TODO(AG1): the protein page's New clues box, from /api/protein-clues' own function: one row per
+    disease, A to Z, the medicines inside A to Z, each with whether it turns the protein up or down."""
+    row = api._proteins.by_slug(slug) if api._proteins is not None else None
+    if row is None:
+        return []
+    links = api._medicine_pages_on()
+    found = protein_page.clues_answer(row, api._proteins, api._protein_medicines, api._pages, medicine_links=links)
+    return [{"disease": clue["disease"], "url": f"{SITE}/disease/{clue['slug']}",
+             "medicines": [{"name": m["name"], "url": f"{SITE}/medicine/{m['slug']}" if m["slug"] else None,
+                            "direction": m["direction"]} for m in clue["medicines"]]}
+            for clue in found["rows"]]
 
 
 def protein_answer(symbol: str) -> dict:
-    return _page_answer("protein", symbol, _protein_slug, api.protein_data)
+    answer, slug = _page_answer("protein", symbol)
+    if slug is not None:
+        answer["new_clues"] = protein_clues(slug)
+    return answer
 
 
 def search_answer(q: str) -> dict:
@@ -249,24 +281,47 @@ def search_answer(q: str) -> dict:
     text = (q or "").strip()[:one_search.QUERY_LONGEST]
     names = api._one_search if api._one_search_on() else None
     if names is None:
-        return data_json.not_found()
+        return _error("search_off")
+    if not text:
+        return _error("empty", what="the words to look for", tool="moonlight_search", example='"asthma"')
     found = names.search(text)
     rows = [_row(hit.entry, hit.also) for hit in found.exact]
     for _kind, hits in found.groups:
         rows += [_row(hit.entry, hit.also) for hit in hits[:SEARCH_ROWS]]
-    return {"query": text, "url": SITE + one_search.path(text), "results": rows,
-            "more": {kind.key: len(hits) - SEARCH_ROWS for kind, hits in found.groups if len(hits) > SEARCH_ROWS},
-            "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.HGNC)], "safety": SAFETY_LINE}
+    answer = {"query": text, "url": SITE + one_search.path(text), "results": rows,
+              "more": {kind.key: len(hits) - SEARCH_ROWS for kind, hits in found.groups if len(hits) > SEARCH_ROWS},
+              "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.HGNC)]}
+    if not rows:
+        answer["note"] = WORDS["notes"]["no_results"]
+    return answer
 
 
-def corrections_answer() -> dict:
+def _named(text: str) -> str:
+    """A name or id, as the corrections' rows name it (names.json maps ids to names), folded."""
+    names = corrections_page._read("names") or {}
+    return (names.get(text.upper()) or names.get(text.replace(":", "_")) or text).strip().casefold()
+
+
+def corrections_answer(disease: str = "", medicine: str = "") -> dict:
     """TODO(AG1): replace with the corrections .json's own function. Until then: corrections_page.rows(),
-    the rows /corrections draws, newest first."""
-    rows = [{"date": row.date, "disease": row.disease, "medicine": row.medicine, "shows": list(row.lines),
-             "correction_id": row.correction_id, "report": row.report, "source": row.source}
-            for row in corrections_page.rows()]
-    return {"kind": "corrections", "url": SITE + "/corrections", "rows": rows,
-            "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)], "safety": SAFETY_LINE}
+    the rows /corrections draws, newest first. A disease keeps that disease's rows; a medicine keeps that
+    medicine's rows, the "All pages" ones too (they apply on every disease page)."""
+    disease, medicine = (disease or "").strip(), (medicine or "").strip()
+    if disease and medicine:
+        return _error("both_filters")
+    rows = corrections_page.rows()
+    if disease:
+        rows = [row for row in rows if row.disease.casefold() == _named(disease)]
+    elif medicine:
+        rows = [row for row in rows if row.medicine.casefold() == _named(medicine)]
+    answer = {"kind": "corrections", "url": SITE + "/corrections",
+              "rows": [{"date": row.date, "disease": row.disease, "medicine": row.medicine, "note": " ".join(row.lines),
+                        "correction_id": row.correction_id, "report": row.report, "source": row.source}
+                       for row in rows],
+              "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)]}
+    if (disease or medicine) and not rows:
+        answer["note"] = WORDS["notes"]["no_corrections"].format(typed=disease or medicine)
+    return answer
 
 
 def _safe(answer: dict) -> dict:
@@ -276,6 +331,10 @@ def _safe(answer: dict) -> dict:
 
 # ---------------------------------------------------------------- the server
 
+def _arg(key: str):
+    return Field(description=WORDS["arguments"][key])
+
+
 def build() -> MCPServer:
     # The SDK calls logging.basicConfig here, which would add a stderr handler and an INFO level to the root
     # logger: every AG6 count line would then be written twice (stdout, then stderr), and the app's other
@@ -283,34 +342,43 @@ def build() -> MCPServer:
     root = logging.getLogger()
     handlers, level = list(root.handlers), root.level
     try:
-        server = MCPServer(name=NAME, title="Moonlight", instructions=INSTRUCTIONS, website_url=SITE)
+        made = MCPServer(name=NAME, title="Moonlight", instructions=instructions(), website_url=SITE)
     finally:
         root.handlers[:] = handlers
         root.setLevel(level)
 
+    # The function names are the tool names, and AG6's counting line names the tool by them.
     @counted
-    def search(q: str) -> dict[str, Any]:
+    def moonlight_search(q: Annotated[str, _arg("q")]) -> dict[str, Any]:
         return _safe(search_answer(q))
 
     @counted
-    def disease(name_or_id: str) -> dict[str, Any]:
+    def moonlight_get_disease(name_or_id: Annotated[str, _arg("name_or_id")]) -> dict[str, Any]:
         return _safe(disease_answer(name_or_id))
 
     @counted
-    def medicine(name: str) -> dict[str, Any]:
+    def moonlight_get_medicine(name: Annotated[str, _arg("name")]) -> dict[str, Any]:
         return _safe(medicine_answer(name))
 
     @counted
-    def protein(symbol: str) -> dict[str, Any]:
+    def moonlight_get_protein(symbol: Annotated[str, _arg("symbol")]) -> dict[str, Any]:
         return _safe(protein_answer(symbol))
 
     @counted
-    def corrections() -> dict[str, Any]:
-        return _safe(corrections_answer())
+    def moonlight_list_corrections(disease: Annotated[str, _arg("disease")] = "",
+                                   medicine: Annotated[str, _arg("medicine")] = "") -> dict[str, Any]:
+        return _safe(corrections_answer(disease, medicine))
 
-    for tool in (search, disease, medicine, protein, corrections):
-        server.add_tool(tool, description=DESCRIPTIONS[tool.__name__], annotations=TOOL_NOTE, structured_output=True)
-    return server
+    for tool in (moonlight_search, moonlight_get_disease, moonlight_get_medicine, moonlight_get_protein,
+                 moonlight_list_corrections):
+        name = tool.__name__
+        made.add_tool(tool, title=TOOLS[name]["title"], description=DESCRIPTIONS[name],
+                      annotations=TOOL_NOTE, structured_output=True)
+    # The six example prompts (the Add page shows the same six), served as MCP prompts with no arguments,
+    # word for word from the file: example_1 to example_6.
+    for number, text in enumerate(WORDS["prompts"], 1):
+        made.add_prompt(Prompt.from_function(lambda text=text: text, name=f"example_{number}", description=text))
+    return made
 
 
 server = build()
@@ -321,6 +389,7 @@ async def opened():
     """The files the app opens when it starts, opened here the same way (api's own start), and closed after."""
     forget()
     async with api._check_hand_lists(api.app):
+        refresh()  # the build's release, now that pages.sqlite is open
         yield
     forget()
 

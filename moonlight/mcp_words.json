@@ -1,0 +1,182 @@
+{
+  "_about": "Ticket AG3 (D2). Every word the MCP server serves: the server's instructions, each tool's name, one-line summary (line, shown on the Add page, AG7b), title and description, the argument words, the error words and the six example prompts (served as MCP prompts and shown on the Add page). ALL UNSIGNED: Kashish signs them before the server goes live. The lines and the prompts are AG7b's, as merged; the rest was written in AG3's session from MAIN 9's D1, D2 and D5 with Kashish's six corrections (the Distribution Desk study's drafts were not in the repo). {release} is filled in from the build (pages.sqlite's record), never typed. Each tool's 'fields' maps a phrase of its description to the answer field it names; a test checks both.",
+  "signed": false,
+  "instructions": [
+    "Moonlight's tools return its pages on diseases, medicines and proteins, read from its own copy of {release} and the trials register, for research and learning, not medical advice.",
+    "\"Approved\" means approved for this disease in at least one country, according to the database; new clues are unranked research leads, never treatments, and trials are not a prediction that a medicine works.",
+    "Cite the source links each result carries, keep its safety line with the answer, and when a call finds no match, call moonlight_search."
+  ],
+  "research_only": "For research and learning, not medical advice: never start, stop or change any medicine without a doctor. Every result carries this safety line; keep it with the answer.",
+  "cite": "Cite the source links in the result (its url and its sources) wherever you use it.",
+  "clues": "New clues are unranked research leads: medicines approved for some other disease that act on a linked protein. They are connections worth reading about, never treatments, and never a sign a medicine works.",
+  "trials": "Medicines in trials are a separate research category, not a prediction of effectiveness.",
+  "arguments": {
+    "q": "The words to look for: a name, other name, short form or id.",
+    "name_or_id": "A disease name, or its Open Targets id such as MONDO_0005148.",
+    "name": "A medicine name, or its ChEMBL id such as CHEMBL192.",
+    "symbol": "A gene symbol such as PDE5A, or an Open Targets id such as ENSG00000138735.",
+    "disease": "Optional. A disease name or id, to list the changes for that disease.",
+    "medicine": "Optional. A medicine name or ChEMBL id, to list the changes for that medicine."
+  },
+  "errors": {
+    "empty": {
+      "message": "No {what} was given.",
+      "how_to_fix": "Call {tool} again with {what}, such as {example}."
+    },
+    "no_match": {
+      "message": "No {kind} page in Moonlight matches \"{typed}\".",
+      "how_to_fix": "Call moonlight_search with these words to find the page and its id, then call {tool} with that id."
+    },
+    "no_match_choices": {
+      "message": "No single {kind} page in Moonlight matches \"{typed}\"; the pages in matches come close.",
+      "how_to_fix": "Call {tool} again with the id of one of the pages in matches, or call moonlight_search with other words."
+    },
+    "switched_off": {
+      "message": "{kind_title} pages are switched off on this server.",
+      "how_to_fix": "Call moonlight_search to see which pages answer here, or open {site} in a browser."
+    },
+    "search_off": {
+      "message": "Search is switched off on this server.",
+      "how_to_fix": "Call moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein with a name or id instead."
+    },
+    "both_filters": {
+      "message": "Both a disease and a medicine were given.",
+      "how_to_fix": "Call moonlight_list_corrections again with one of them, or with neither to see every change."
+    }
+  },
+  "notes": {
+    "no_results": "Nothing matched. Try a shorter word, another name, or an id.",
+    "no_corrections": "No hand change names \"{typed}\". Call moonlight_list_corrections with no argument to see every change, or moonlight_search to check the name."
+  },
+  "tools": [
+    {
+      "name": "moonlight_search",
+      "line": "Find a disease, medicine or protein from the words you type.",
+      "title": "Search Moonlight",
+      "lead": [
+        "Returns Moonlight's pages of diseases, medicines and proteins that match a name, other name, short form or id, best first, each with its kind, id, name and address (url).",
+        "Use it when you do not know a page's exact name or id, or when another tool found no match."
+      ],
+      "more": [
+        "Whole-name matches come first, then each kind in turn. Hand a page's id to moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein."
+      ],
+      "fields": {
+        "pages": "results",
+        "its kind": "results[].kind",
+        "id": "results[].id",
+        "name": "results[].name",
+        "address (url)": "results[].url"
+      }
+    },
+    {
+      "name": "moonlight_get_disease",
+      "line": "Read one disease page: the medicines, the trials and the proteins.",
+      "title": "Get a disease page",
+      "lead": [
+        "Returns one disease's page in Moonlight: its name, id and address (url), the counts of its three lists (approved for this disease, in trials, new clues), and the boxes the page shows (narrower, wider group, no regulator record, looks like a mistake), each with what it means, and its sources with their licences.",
+        "Use it when you have a disease name or an Open Targets id (such as MONDO_0005148) and want what Moonlight shows for it."
+      ],
+      "more": [
+        "A name that matches no page, or more than one, answers no_match with the pages to choose from and how to fix the call."
+      ],
+      "clues": true,
+      "trials": true,
+      "fields": {
+        "its name": "name",
+        "id": "id",
+        "address (url)": "url",
+        "approved for this disease": "counts.approved",
+        "in trials": "counts.in_trials",
+        "new clues": "counts.new_clues",
+        "narrower": "counts.approved_narrower",
+        "wider group": "counts.approved_wider_group",
+        "no regulator record": "counts.no_regulator_record",
+        "looks like a mistake": "counts.looks_like_a_mistake",
+        "what it means": "counts.approved.means",
+        "its sources": "sources",
+        "licences": "sources[].licence"
+      }
+    },
+    {
+      "name": "moonlight_get_medicine",
+      "line": "Read one medicine page: the diseases, the trials and the proteins.",
+      "title": "Get a medicine page",
+      "lead": [
+        "Returns one medicine's page in Moonlight: its name, id and address (url), the counts its page shows (diseases it is approved for, diseases it is in trials for, proteins it acts on) each with what it means, its withdrawal and boxed-warning lines when it has them, and its sources with their licences.",
+        "Use it when you have a medicine name or a ChEMBL id (such as CHEMBL192) and want what Moonlight shows for it."
+      ],
+      "more": [
+        "A name that matches no page, or more than one, answers no_match with the pages to choose from and how to fix the call."
+      ],
+      "clues": true,
+      "trials": true,
+      "fields": {
+        "its name": "name",
+        "id": "id",
+        "address (url)": "url",
+        "diseases it is approved for": "counts.approved",
+        "diseases it is in trials for": "counts.in_trials",
+        "proteins it acts on": "counts.proteins",
+        "what it means": "counts.approved.means",
+        "withdrawal": "withdrawal",
+        "boxed-warning": "boxed_warning",
+        "its sources": "sources",
+        "licences": "sources[].licence"
+      }
+    },
+    {
+      "name": "moonlight_get_protein",
+      "line": "Read one protein page: the medicines and the diseases.",
+      "title": "Get a protein page",
+      "lead": [
+        "Returns one protein's page in Moonlight: its symbol, full name, id and address (url), the counts its page shows (medicines that act on it, diseases linked to it) each with what it means, its sources with their licences, and new research clues that go through it, listed A to Z.",
+        "Use it when you have a gene symbol (such as PDE5A) or an Open Targets id (such as ENSG00000138735) and want what Moonlight shows for it."
+      ],
+      "more": [
+        "Each clue names the medicines inside it and whether each turns the protein up or down."
+      ],
+      "clues": true,
+      "fields": {
+        "its symbol": "name",
+        "full name": "full_name",
+        "id": "id",
+        "address (url)": "url",
+        "medicines that act on it": "counts.medicines",
+        "diseases linked to it": "counts.diseases",
+        "what it means": "counts.medicines.means",
+        "its sources": "sources",
+        "licences": "sources[].licence",
+        "new research clues that go through it": "new_clues",
+        "medicines inside it": "new_clues[].medicines",
+        "up or down": "new_clues[].medicines[].direction"
+      }
+    },
+    {
+      "name": "moonlight_list_corrections",
+      "line": "Read the hand-written changes, each with its source.",
+      "title": "List Moonlight's hand corrections",
+      "lead": [
+        "Returns every change Moonlight has made by hand to the database's list, newest first, each with the medicine, the disease, the date, a short note and its source link.",
+        "Use it when you want to know why Moonlight differs from the database for a disease or a medicine, or which label or register a hand change came from."
+      ],
+      "more": [
+        "Give a disease or a medicine (a name or an id) to see the changes for it alone; a change marked All pages applies to every disease page and is kept when you give a medicine."
+      ],
+      "fields": {
+        "the medicine": "rows[].medicine",
+        "the disease": "rows[].disease",
+        "the date": "rows[].date",
+        "a short note": "rows[].note",
+        "source link": "rows[].source"
+      }
+    }
+  ],
+  "prompts": [
+    "Search Moonlight for fragile X syndrome.",
+    "Read the fragile X syndrome page and list the medicines, the trials and the proteins it shows.",
+    "Read the sildenafil page and list the diseases, the trials and the proteins it shows.",
+    "Read the FMR1 page and list the medicines and the diseases it shows.",
+    "Read Moonlight's corrections and list each change made by hand, with its source.",
+    "Search Moonlight for asthma, then read the dexamethasone page and the NR3C1 page."
+  ]
+}
