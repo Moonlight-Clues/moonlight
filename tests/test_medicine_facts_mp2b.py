@@ -231,9 +231,10 @@ def test_the_checked_in_counts_match_the_entries():
         e["boxed_warning"] and not e["boxed_warning_sources"] for e in entries)
 
 
-def test_dexamethasone_and_its_phosphoric_acid_form_each_keep_an_entry_until_fold1():
-    """Not folded in this ticket (no salt row): the engine folds one level only, and CHEMBL2021430 is
-    Open Targets' own child of CHEMBL1201302, so joining the phosphate forms to dexamethasone needs
-    two-level folding (ticket FOLD1)."""
+def test_dexamethasone_phosphoric_acid_folds_into_dexamethasone_after_fold1():
+    """Was: each keeps an entry until FOLD1. FOLD1 (two-level folding) and salt row C-312
+    (Kashish, 4 Dec: CHEMBL1201302 -> CHEMBL384467) have landed, so the file rebuilt in OT2
+    holds dexamethasone and no separate phosphoric acid entry (nor its child CHEMBL2021430)."""
     medicines = _file()["medicines"]
-    assert "CHEMBL384467" in medicines and "CHEMBL1201302" in medicines
+    assert "CHEMBL384467" in medicines
+    assert "CHEMBL1201302" not in medicines and "CHEMBL2021430" not in medicines

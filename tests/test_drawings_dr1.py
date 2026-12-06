@@ -33,7 +33,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from moonlight import drawings  # noqa: E402
 
-FACTS = json.loads((ROOT / "moonlight" / "medicine_facts.json").read_text(encoding="utf-8"))["medicines"]
+# OT2: the drawings were made from the 26.09 facts; they are checked against those.
+FACTS = json.loads((ROOT / "tests" / "fixtures" / "medicine_facts_26_09.json").read_text(encoding="utf-8"))["medicines"]
 DIR = ROOT / "moonlight" / "drawings"
 FILES = sorted(DIR.glob("*.svg"))
 SKIPPED = json.loads((DIR / "skipped.json").read_text(encoding="utf-8"))
