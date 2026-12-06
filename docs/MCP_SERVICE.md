@@ -307,6 +307,31 @@ site's Cloud Run cost too, so pick the amount for both.
 Undo: `gcloud billing budgets delete BUDGET_ID --billing-account=BILLING_ACCOUNT_ID`
 (the ID is in the list above).
 
+## The uptime check (ticket D7)
+
+UNSIGNED (carried over from `docs/MCP_UPTIME.md`; Kashish signs these words before they
+are treated as final). A GitHub Actions check of the MCP address. It stays **off** until a
+repository variable is set: every job looks at that variable first, so nothing runs while
+it is unset. Nothing here turns it on.
+
+**Turn it on**
+
+1. Open the repository on GitHub: Settings, then Secrets and variables, then Actions.
+2. Put the MCP address in the secret `MCP_CHECK_URL`, or in the variable `MCP_CHECK_URL`
+   if you would rather not use a secret. When both are set, the secret is the one used.
+3. Add the variable `MCP_CHECK_ENABLED` and set it to `1`.
+
+Use the exact address that accepts POST. A redirect counts as a failure. The workflow then
+runs every 10 minutes (or from the Actions tab). It asks for the tool list and fails if the
+list is empty or if POST answers 405. A failure makes the scheduled run fail, and GitHub
+tells the workflow's owner privately. Nothing is posted in the repository: no issue and
+no comment. The address is not printed in the log.
+
+**Turn it off**
+
+Set `MCP_CHECK_ENABLED` to anything other than `1`, or delete the variable. Every job
+checks this first, so the check stops. The address can stay in place.
+
 ## What this does not cover
 
 - **The true ceiling:** the 60-a-minute count is kept in each instance's memory, and the
