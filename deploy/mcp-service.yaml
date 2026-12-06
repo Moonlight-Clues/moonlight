@@ -19,7 +19,13 @@
 # - no Gemini key, and no canonical-host redirect (it answers on its own address);
 # - private: IAM is checked on every call and nobody is given the invoker role
 #   until ticket AG7. The run.app address is not published until AG7.
-# - 60 calls a minute per client is in the app (moonlight/mcp_service.py), not here.
+# - public name (from AG7): https://mcp.moonlightclues.com/mcp, through the main site's
+#   load balancer (Cloud Run domain mappings are not offered in asia-south1). It also
+#   answers on its own run.app names; any other host name gets 421.
+# - PROXIES_IN_FRONT "2": the X-Forwarded-For entries written at the end on the public
+#   name (the load balancer), as on the main site. On run.app names the app uses 1.
+# - 60 calls a minute per client is in the app (moonlight/mcp_service.py), counted in
+#   each instance: with 3 instances, up to 180 calls a minute per client.
 apiVersion: serving.knative.dev/v1
 kind: Service
 metadata:
@@ -52,7 +58,7 @@ spec:
         - name: MOONLIGHT_FIRESTORE_CACHE
           value: "0"
         - name: PROXIES_IN_FRONT
-          value: "1"
+          value: "2"
         resources:
           limits:
             cpu: "1"

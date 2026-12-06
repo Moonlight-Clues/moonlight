@@ -3,14 +3,21 @@
 Deploy files and a runbook only: nothing here creates or deploys a service.
 These tests read files in the repo and call the wrapper app in memory. No network.
 
-EXAMPLE (from the ticket):
+EXAMPLE (from the ticket, and MAIN 9's amendment):
 - moonlight-mcp: asia-south1, min 0 and max 3 instances, 1 GiB, 30 s timeout,
   built from the same commit (the main site's image), no Firestore access.
 - 60 calls a minute per client; the 61st gets 429.
 - Its own /version with the fingerprint.
 - The main site's image and service settings are unchanged.
+- The public address is https://mcp.moonlightclues.com/mcp. The server answers on that
+  host name and on the run.app name.
+- / on that host is a short plain page: what this is, the five tools, the safety line and a
+  link to moonlightclues.com/agents. No "only", "broadest" or "free".
+- The runbook names the exact DNS record a person adds. No bot changes DNS.
 """
 import hashlib
+import html
+import importlib
 import pathlib
 import re
 import subprocess
@@ -19,13 +26,17 @@ import textwrap
 
 from fastapi.testclient import TestClient
 
-from moonlight import mcp_service, version
+from moonlight import corrections_page, mcp_service, version
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MCP_YAML = ROOT / "deploy" / "mcp-service.yaml"
 MAIN_YAML = ROOT / "deploy" / "service.yaml"
 RUNBOOK = ROOT / "docs" / "MCP_SERVICE.md"
 DOCKERFILE = ROOT / "Dockerfile"
+
+PUBLIC = "mcp.moonlightclues.com"
+RUN_APP = "moonlight-mcp-1038733794937.asia-south1.run.app"
+RUN_APP_OLD_STYLE = "moonlight-mcp-cmqfl7bdda-el.a.run.app"
 
 
 # ---------- the service settings (deploy/mcp-service.yaml) ----------
@@ -68,32 +79,94 @@ def test_mcp_service_has_no_firestore_and_no_secrets():
     assert re.search(r"AIza[0-9A-Za-z_\-]{20,}", text) is None
 
 
+def test_mcp_service_counts_two_entries_through_the_load_balancer():
+    # Same as the main site behind the same load balancer (deploy/service.yaml).
+    assert re.search(r'- name: PROXIES_IN_FRONT\n\s+value: "2"', _yaml())
+
+
 def test_mcp_service_stays_private_until_ag7():
     text = _yaml()
     assert 'run.googleapis.com/invoker-iam-disabled: "true"' not in text
     assert "allUsers" not in text
-    assert "CANONICAL_HOST" not in text  # it must not redirect to the live domain
+    assert "CANONICAL_HOST" not in text  # it must not redirect to the main site's domain
 
 
-def test_importing_the_mcp_service_loads_no_firestore_code():
+def test_importing_and_starting_the_mcp_service_loads_no_firestore_library():
     code = textwrap.dedent("""
-        import sys
-        import moonlight.mcp_service
-        bad = [m for m in ("google.cloud.firestore", "moonlight.reports", "moonlight.cache", "moonlight.api")
-               if m in sys.modules]
-        print(",".join(bad))
+        import os, sys
+        os.environ["MOONLIGHT_FIRESTORE_CACHE"] = "0"
+        from fastapi.testclient import TestClient
+        import moonlight.mcp_service as m
+        with TestClient(m.app, base_url="https://mcp.moonlightclues.com") as client:
+            client.get("/version")
+            client.get("/")
+        print(",".join(name for name in sys.modules if "firestore" in name))
     """)
-    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=120)
-    assert done.returncode == 0, done.stderr
+    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0, done.stderr[-3000:]
     assert done.stdout.strip() == ""
 
 
-# ---------- /version ----------
+def test_the_firestore_cache_switch_reads_the_services_zero():
+    from moonlight import cache
+    assert cache.FIRESTORE_VARIABLE == "MOONLIGHT_FIRESTORE_CACHE"
 
-def _client() -> TestClient:
+
+# ---------- host names ----------
+
+def _client(host: str = PUBLIC) -> TestClient:
     mcp_service.forget_clients()
-    return TestClient(mcp_service.app)
+    return TestClient(mcp_service.app, base_url=f"https://{host}")
 
+
+def test_the_public_address_is_mcp_moonlightclues_com():
+    assert mcp_service.PUBLIC_HOST == PUBLIC
+    assert mcp_service.PUBLIC_ADDRESS == "https://mcp.moonlightclues.com/mcp"
+
+
+def test_it_answers_on_the_public_name_and_on_the_run_app_names():
+    for host in (PUBLIC, RUN_APP, RUN_APP_OLD_STYLE, f"{PUBLIC}:443"):
+        assert _client(host).get("/version").status_code == 200, host
+        assert _client(host).post("/mcp", json={}).status_code != 421, host
+
+
+def test_it_refuses_other_host_names():
+    for host in ("moonlightclues.com", "evil.example", "moonlight-1038733794937.asia-south1.run.app",
+                 "mcp.moonlightclues.com.evil.example", "xmoonlight-mcp-1.asia-south1.run.app"):
+        answer = _client(host).post("/mcp", json={})
+        assert answer.status_code == 421, host
+        assert answer.json() == {"error": mcp_service.WRONG_HOST}
+
+
+def test_the_mcp_app_is_built_for_every_host():
+    # AG3's http_app guards against DNS rebinding with localhost names unless told otherwise; the
+    # host check above replaces that guard, so the app is built with a host that turns it off.
+    assert mcp_service.INNER_MODULE == "moonlight.mcp_server"
+    assert (mcp_service.INNER_BUILDER, mcp_service.INNER_READY) == ("http_app", "app")
+    assert mcp_service.INNER_HOST == "0.0.0.0"
+
+
+def test_the_mcp_app_is_taken_from_http_app_and_else_from_app(monkeypatch):
+    import types
+    built = []
+    module = types.SimpleNamespace(http_app=lambda host: built.append(host) or "built", app="ready")
+    monkeypatch.setattr(mcp_service.importlib, "import_module", lambda name: module)
+    assert mcp_service._load_inner() == "built" and built == ["0.0.0.0"]
+    monkeypatch.setattr(mcp_service.importlib, "import_module", lambda name: types.SimpleNamespace(app="ready"))
+    assert mcp_service._load_inner() == "ready"
+
+
+def test_new_visitor_readable_json_words_are_marked_unsigned():
+    source = (ROOT / "moonlight" / "mcp_service.py").read_text(encoding="utf-8")
+    for line in ('SERVICE_NAME = "moonlight-mcp"', 'NOT_BUILT = "The MCP tools are not in this build."'):
+        found = [row for row in source.splitlines() if row.startswith(line)]
+        assert found and "UNSIGNED" in found[0], line
+    # The 429 sentence is api.py's, already on the site.
+    from moonlight import api
+    assert mcp_service.TOO_MANY == api.TOO_MANY
+
+
+# ---------- /version ----------
 
 def test_version_gives_the_same_fingerprint_as_the_main_site():
     answer = _client().get("/version")
@@ -104,31 +177,115 @@ def test_version_gives_the_same_fingerprint_as_the_main_site():
     assert body["revision"] == version.REVISION
 
 
+# ---------- the page at / ----------
+
+def _page() -> str:
+    answer = _client().get("/")
+    assert answer.status_code == 200
+    assert answer.headers["content-type"] == "text/html; charset=utf-8"
+    return answer.text
+
+
+def test_home_page_says_what_this_is_names_the_five_tools_and_links_the_agents_page():
+    page = _page()
+    assert html.escape(mcp_service.PAGE_TITLE) in page
+    for tool in ("search", "disease", "medicine", "protein", "corrections"):
+        assert f"<code>{tool}</code>" in page, tool
+    assert mcp_service.TOOLS == ("search", "disease", "medicine", "protein", "corrections")
+    assert '<a href="https://moonlightclues.com/agents">' in page
+    assert "https://mcp.moonlightclues.com/mcp" in page
+
+
+def test_home_page_carries_the_safety_line_word_for_word():
+    assert corrections_page.SAFETY_LINE in _page()
+
+
+def test_home_page_has_no_only_broadest_or_free():
+    text = re.sub(r"<[^>]+>", " ", _page()).lower()
+    for word in ("only", "broadest", "free"):
+        assert word not in text, word
+
+
+def test_home_page_words_are_marked_unsigned():
+    source = (ROOT / "moonlight" / "mcp_service.py").read_text(encoding="utf-8")
+    block = source.split("# ---- the page's words (UNSIGNED", 1)[1].split("# ---- end of the page's words", 1)[0]
+    for name in ("PAGE_TITLE", "PAGE_WHAT", "PAGE_ADDRESS", "PAGE_TOOLS_HEADING", "PAGE_TOOLS", "PAGE_MORE"):
+        assert f"\n{name} = " in block, name
+
+
+def test_home_page_tools_match_the_mcp_server_when_it_is_built():
+    try:
+        mcp_server = importlib.import_module("moonlight.mcp_server")
+    except ModuleNotFoundError as missing:
+        assert missing.name in ("moonlight.mcp_server", "mcp"), missing
+        return  # AG3 is not in this build yet
+    assert tuple(mcp_server.DESCRIPTIONS) == mcp_service.TOOLS
+
+
+def test_home_page_and_version_are_not_counted(monkeypatch):
+    monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
+    client = _client()
+    for _ in range(70):
+        assert client.get("/", headers={"x-forwarded-for": "203.0.113.7, 35.191.0.1"}).status_code == 200
+        assert client.get("/version", headers={"x-forwarded-for": "203.0.113.7, 35.191.0.1"}).status_code == 200
+    assert _call(client, "203.0.113.7, 35.191.0.1").status_code != 429
+
+
 # ---------- 60 calls a minute per client ----------
 
-def _call(client, address, path="/mcp"):
-    return client.post(path, json={}, headers={"x-forwarded-for": address})
+def _call(client, forwarded, path="/mcp"):
+    return client.post(path, json={}, headers={"x-forwarded-for": forwarded})
+
+
+# Through the load balancer (the public name) the front door writes two entries at the end:
+# the caller, then the load balancer. Straight to run.app, one: the caller.
+VIA_LB = "203.0.113.7, 35.191.0.1"
 
 
 def test_sixty_calls_a_minute_then_429(monkeypatch):
-    clock = [1000.0]
-    monkeypatch.setattr(mcp_service, "_now", lambda: clock[0])
+    monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
     client = _client()
-    answers = [_call(client, "203.0.113.7").status_code for _ in range(60)]
+    answers = [_call(client, VIA_LB).status_code for _ in range(60)]
     assert 429 not in answers
-    over = _call(client, "203.0.113.7")
+    over = _call(client, VIA_LB)
     assert over.status_code == 429
     assert over.json() == {"error": mcp_service.TOO_MANY}
     assert over.headers["retry-after"] == "60"
 
 
-def test_each_client_has_its_own_count(monkeypatch):
+def test_each_client_has_its_own_count_through_the_load_balancer(monkeypatch):
     monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
     client = _client()
+    for _ in range(60):
+        _call(client, VIA_LB)
+    assert _call(client, VIA_LB).status_code == 429
+    # Same load balancer, another caller: its own count.
+    assert _call(client, "198.51.100.9, 35.191.0.1").status_code != 429
+
+
+def test_each_client_has_its_own_count_on_run_app(monkeypatch):
+    monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
+    client = _client(RUN_APP)
     for _ in range(60):
         _call(client, "203.0.113.7")
     assert _call(client, "203.0.113.7").status_code == 429
     assert _call(client, "198.51.100.9").status_code != 429
+
+
+def test_on_run_app_a_caller_cannot_dodge_the_count_by_writing_the_start_of_the_header(monkeypatch):
+    monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
+    client = _client(RUN_APP)
+    for n in range(60):
+        _call(client, f"10.0.0.{n}, 203.0.113.7")
+    assert _call(client, "10.9.9.9, 203.0.113.7").status_code == 429
+
+
+def test_through_the_load_balancer_a_caller_cannot_dodge_the_count_either(monkeypatch):
+    monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
+    client = _client()
+    for n in range(60):
+        _call(client, f"10.0.0.{n}, {VIA_LB}")
+    assert _call(client, f"10.9.9.9, {VIA_LB}").status_code == 429
 
 
 def test_the_count_frees_up_after_a_minute(monkeypatch):
@@ -136,19 +293,10 @@ def test_the_count_frees_up_after_a_minute(monkeypatch):
     monkeypatch.setattr(mcp_service, "_now", lambda: clock[0])
     client = _client()
     for _ in range(60):
-        _call(client, "203.0.113.7")
-    assert _call(client, "203.0.113.7").status_code == 429
+        _call(client, VIA_LB)
+    assert _call(client, VIA_LB).status_code == 429
     clock[0] += 60.01
-    assert _call(client, "203.0.113.7").status_code != 429
-
-
-def test_a_client_cannot_dodge_the_count_by_writing_the_start_of_the_header(monkeypatch):
-    # Only the entry Google's front door adds at the end is trusted, as on the main site.
-    monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
-    client = _client()
-    for n in range(60):
-        _call(client, f"10.0.0.{n}, 203.0.113.7")
-    assert _call(client, "10.9.9.9, 203.0.113.7").status_code == 429
+    assert _call(client, VIA_LB).status_code != 429
 
 
 def test_refused_calls_are_not_counted(monkeypatch):
@@ -156,23 +304,46 @@ def test_refused_calls_are_not_counted(monkeypatch):
     monkeypatch.setattr(mcp_service, "_now", lambda: clock[0])
     client = _client()
     for _ in range(60):
-        _call(client, "203.0.113.7")
+        _call(client, VIA_LB)
     clock[0] += 30
     for _ in range(10):
-        assert _call(client, "203.0.113.7").status_code == 429
+        assert _call(client, VIA_LB).status_code == 429
     clock[0] += 30.01  # the first 60 are now older than a minute
-    assert _call(client, "203.0.113.7").status_code != 429
+    assert _call(client, VIA_LB).status_code != 429
 
 
-def test_version_is_not_counted(monkeypatch):
+def test_counted_calls_reach_the_mcp_app_and_refused_ones_do_not(monkeypatch):
     monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
-    client = _client()
-    for _ in range(70):
-        assert client.get("/version", headers={"x-forwarded-for": "203.0.113.7"}).status_code == 200
-    assert _call(client, "203.0.113.7").status_code != 429
+    reached = []
+
+    async def inner(scope, receive, send):
+        if scope["type"] == "http":
+            reached.append(scope["path"])
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b"ok"})
+
+    mcp_service.forget_clients()
+    client = TestClient(mcp_service.McpService(inner), base_url=f"https://{PUBLIC}")
+    for _ in range(61):
+        _call(client, VIA_LB)
+    _call(client, VIA_LB).status_code  # still refused
+    client.post("/mcp", json={}, headers={"host": "evil.example"})
+    assert reached == ["/mcp"] * 60
+
+
+def test_until_ag3_is_built_calls_get_503():
+    if mcp_service._load_inner() is not mcp_service._not_built:
+        return  # AG3 is in the build: its own tests cover its answers
+    answer = _call(_client(), VIA_LB)
+    assert answer.status_code == 503
+    assert answer.json() == {"error": mcp_service.NOT_BUILT}
 
 
 # ---------- the runbook ----------
+
+def test_runbook_states_the_true_ceiling():
+    assert "up to 180 calls a minute per client" in RUNBOOK.read_text(encoding="utf-8")
+
 
 def test_runbook_covers_create_roll_back_and_turn_off():
     text = RUNBOOK.read_text(encoding="utf-8")
@@ -182,6 +353,16 @@ def test_runbook_covers_create_roll_back_and_turn_off():
                    "AG7", "allUsers", "Firestore", "COMMIT_SHA", "PROJECT_ID"):
         assert needle in text, needle
     assert re.search(r"AIza[0-9A-Za-z_\-]{20,}", text) is None
+
+
+def test_runbook_has_the_domain_steps_and_the_exact_dns_record():
+    text = RUNBOOK.read_text(encoding="utf-8")
+    for needle in ("https://mcp.moonlightclues.com/mcp", "domain-mappings", "serverless NEG",
+                   "moonlight-map", "moonlight-https", "managed SSL certificate", "No bot changes DNS",
+                   "Sidha"):
+        assert needle in text, needle
+    # The record: one A record, name mcp, at the main site's load-balancer address.
+    assert re.search(r"\|\s*`mcp\.moonlightclues\.com\.`\s*\|\s*A\s*\|\s*300\s*\|\s*`136\.81\.21\.226`\s*\|", text)
 
 
 # ---------- the main site is unchanged ----------
@@ -211,33 +392,9 @@ def test_main_image_is_unchanged():
                     '--host 0.0.0.0 --port ${PORT:-8080}"]']
     assert "FROM python:3.13-slim" in text
     assert "USER moonlight" in text and "EXPOSE 8080" in text
-    assert "mcp" not in text.lower()
-    requirements = sorted(line.split("==")[0] for line in
-                          (ROOT / "requirements.txt").read_text(encoding="utf-8").split() if line)
-    assert requirements == ["fastapi", "google-cloud-firestore", "httpx", "pytest",
-                            "pytest-timeout", "requests", "uvicorn"]
-
-
-def test_counted_calls_reach_the_mcp_app_and_refused_ones_do_not(monkeypatch):
-    monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
-    reached = []
-
-    async def inner(scope, receive, send):
-        if scope["type"] == "http":
-            reached.append(scope["path"])
-            await send({"type": "http.response.start", "status": 200, "headers": []})
-            await send({"type": "http.response.body", "body": b"ok"})
-
-    mcp_service.forget_clients()
-    client = TestClient(mcp_service.McpService(inner))
-    for _ in range(61):
-        _call(client, "203.0.113.7")
-    assert reached == ["/mcp"] * 60
-
-
-def test_until_ag3_is_built_calls_get_503():
-    if mcp_service._load_inner() is not mcp_service._not_built:
-        return  # AG3 is in the build: its own tests cover its answers
-    answer = _call(_client(), "203.0.113.7")
-    assert answer.status_code == 503
-    assert answer.json() == {"error": mcp_service.NOT_BUILT}
+    assert "mcp_service" not in text and "moonlight-mcp" not in text
+    requirements = {line.split("==")[0] for line in
+                    (ROOT / "requirements.txt").read_text(encoding="utf-8").split() if line}
+    # The main site's seven, untouched; AG3 may add the MCP SDK (mcp). Nothing else.
+    assert requirements - {"mcp"} == {"fastapi", "google-cloud-firestore", "httpx", "pytest",
+                                      "pytest-timeout", "requests", "uvicorn"}

@@ -4,30 +4,39 @@ The same image as the main site (built from the same commit), started with a
 different command: uvicorn moonlight.mcp_service:app. See deploy/mcp-service.yaml
 and docs/MCP_SERVICE.md. The main site (moonlight.api:app) is not touched.
 
-This file does three things and no more:
+The public address is PUBLIC_ADDRESS (https://mcp.moonlightclues.com/mcp, MAIN 9),
+reached through the main site's load balancer. The service also answers on its own
+run.app names. Any other host name gets 421 and the words in WRONG_HOST.
+
+In this order:
+- GET / answers a short plain page: what this is, the five tools, the safety line
+  and a link to moonlightclues.com/agents. Never counted.
 - GET /version answers the build fingerprint, the same 12 characters as the main
   site's /api/version for the same commit (moonlight/version.py). Never counted.
 - Every other call is counted: at most MAX_CALLS in WINDOW_SECONDS per client.
   One more gets HTTP 429, a Retry-After of 60 and the words in TOO_MANY, and
   the MCP is not asked anything.
-- Everything else is handed to the MCP app (ticket AG3), named in INNER_APP.
+- Everything else is handed to the MCP app (ticket AG3), built by INNER_APP.
 
-Who is "one client"? As on the main site (api.py, tickets 3.4 and 3.71): the
-entry PROXIES_IN_FRONT from the END of X-Forwarded-For, the one Google's front
-door wrote. Earlier entries are whatever the caller sent and are never trusted.
-No header (a laptop, a test): the direct caller. The address is only a key in
-memory, never logged or stored.
+Who is "one client"? As on the main site (api.py, tickets 3.4 and 3.71): one entry of
+X-Forwarded-For counted from the END, the one written by a front door we trust. Earlier
+entries are whatever the caller sent and are never trusted. Which entry depends on the
+way in: on the public name the call came through the load balancer, so PROXIES_IN_FRONT
+(2, as on the main site); on a run.app name, straight through Google's front door, so 1.
+No header (a laptop, a test): the direct caller. The address is only a key in memory,
+never logged or stored.
 
 The count lives in each instance's memory. The service runs at most 3
 instances, so one client spread across all three could in the worst case get
-3 x 60 calls a minute. That is the ceiling, not the rule.
+3 x 60 = 180 calls a minute. That is the true ceiling per client.
 
-No Firestore: this file imports nothing that talks to Firestore (not api.py,
-cache.py or reports.py). The test checks the imports, the service account has
-no roles, and MOONLIGHT_FIRESTORE_CACHE is "0" on the service.
+No Firestore: this file imports nothing that talks to Firestore, and the MCP app reads
+the files in the image. The service account has no roles, and MOONLIGHT_FIRESTORE_CACHE
+is "0" on the service. The test checks that the Firestore library is never loaded.
 """
 
 import collections
+import html
 import importlib
 import json
 import os
@@ -36,18 +45,54 @@ import threading
 import time
 from typing import Deque, Dict, List, Optional
 
-from moonlight import version
+from moonlight import corrections_page, version
 
-SERVICE_NAME = "moonlight-mcp"
+SERVICE_NAME = "moonlight-mcp"  # UNSIGNED: /version shows it (new visitor-readable words)
+PUBLIC_HOST = "mcp.moonlightclues.com"
+PUBLIC_ADDRESS = f"https://{PUBLIC_HOST}/mcp"
+AGENTS_PAGE = "https://moonlightclues.com/agents"
+# The service's own run.app names: moonlight-mcp-<project number>.asia-south1.run.app
+# and moonlight-mcp-<hash>-el.a.run.app.
+RUN_APP_HOST = re.compile(r"moonlight-mcp-[a-z0-9-]+\.(?:asia-south1\.run\.app|a\.run\.app)")
+# A local run (uvicorn on a laptop, gcloud run services proxy). Cloud Run never routes these names here.
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]", "testserver")
+WRONG_HOST = "This address does not serve Moonlight's MCP."
+
 MAX_CALLS = 60
 WINDOW_SECONDS = 60
 TOO_MANY = "Too many requests. Please wait a minute."
+HOME_PATH = "/"
 VERSION_PATH = "/version"
 
-# Ticket AG3's MCP app, as "module:attribute". Until AG3 is merged the module is
-# not there, and every call (after the count) gets 503 with NOT_BUILT.
-INNER_APP = "moonlight.mcp_server:app"
-NOT_BUILT = "The MCP tools are not in this build."
+# Ticket AG3's MCP app, in moonlight/mcp_server.py. AG3 (at 4756f493) builds it with
+# http_app(host); with its default host the SDK accepts localhost names alone, so it is built
+# here with INNER_HOST, which turns that guard off (the host check here replaces it). If AG3
+# ever exposes a ready-made `app` and no http_app, that `app` is used as it is.
+# Until AG3 is merged the module is not there, and every counted call gets 503 with NOT_BUILT.
+INNER_MODULE = "moonlight.mcp_server"
+INNER_BUILDER = "http_app"
+INNER_READY = "app"
+INNER_HOST = "0.0.0.0"
+NOT_BUILT = "The MCP tools are not in this build."  # UNSIGNED: new visitor-readable words
+
+TOOLS = ("search", "disease", "medicine", "protein", "corrections")  # ticket AG3's five, in its order
+
+# ---- the page's words (UNSIGNED: new words, Kashish signs them before AG7 opens the address) ----
+PAGE_TITLE = "Moonlight's MCP server"
+PAGE_WHAT = ("This address lets an AI assistant read Moonlight through MCP, the Model Context Protocol. "
+             "The assistant reads the same pages as people do on moonlightclues.com: diseases, medicines, "
+             "proteins and the corrections made by hand.")
+PAGE_ADDRESS = "Address for an assistant:"
+PAGE_TOOLS_HEADING = "The five tools"
+PAGE_TOOLS = {
+    "search": "finds pages of diseases, medicines and proteins that match the words typed.",
+    "disease": "one disease page, as data.",
+    "medicine": "one medicine page, as data.",
+    "protein": "one protein page, as data.",
+    "corrections": "every change made to the data by hand.",
+}
+PAGE_MORE = "How to point an assistant here, with example prompts:"
+# ---- end of the page's words ----
 
 FORWARDING_HEADER = b"x-forwarded-for"
 _PROXIES_ALLOWED = range(1, 6)
@@ -61,7 +106,8 @@ def _proxies_in_front(value: Optional[str]) -> int:
     return 1
 
 
-PROXIES_IN_FRONT = _proxies_in_front(os.environ.get("PROXIES_IN_FRONT"))
+# Entries written at the END of X-Forwarded-For on the public name (through the load balancer).
+PROXIES_IN_FRONT = _proxies_in_front(os.environ.get("PROXIES_IN_FRONT", "2"))
 
 # The client -> the times of its counted calls in the last minute, oldest first.
 _calls: Dict[str, Deque[float]] = {}
@@ -82,16 +128,27 @@ def forget_clients() -> None:
         _swept_at = 0.0
 
 
-def _client(scope) -> str:
-    entries: List[str] = [
-        entry.strip()
-        for name, value in scope.get("headers") or ()
-        if name.lower() == FORWARDING_HEADER
-        for entry in value.decode("latin-1").split(",")
-        if entry.strip()
-    ]
-    if len(entries) >= PROXIES_IN_FRONT:
-        return entries[-PROXIES_IN_FRONT]
+def _header(scope, name: bytes) -> List[str]:
+    return [value.decode("latin-1") for key, value in scope.get("headers") or () if key.lower() == name]
+
+
+def _host(scope) -> str:
+    """The host name the call was sent to, lower case, without its port."""
+    values = _header(scope, b"host")
+    host = values[0].strip().lower() if values else ""
+    return host.rsplit(":", 1)[0] if host and not host.endswith("]") else host
+
+
+def _known_host(host: str) -> bool:
+    return host == PUBLIC_HOST or host in LOCAL_HOSTS or RUN_APP_HOST.fullmatch(host) is not None
+
+
+def _client(scope, host: str) -> str:
+    entries = [entry.strip() for value in _header(scope, FORWARDING_HEADER)
+               for entry in value.split(",") if entry.strip()]
+    trusted = PROXIES_IN_FRONT if host == PUBLIC_HOST else 1
+    if len(entries) >= trusted:
+        return entries[-trusted]
     client = scope.get("client")
     return client[0] if client else "unknown"
 
@@ -114,12 +171,47 @@ def _allowed(client: str) -> bool:
         return True
 
 
-async def _send_json(send, status: int, body: dict, extra=()) -> None:
-    data = json.dumps(body).encode("utf-8")
-    headers = [(b"content-type", b"application/json"), (b"content-length", str(len(data)).encode()),
-               (b"cache-control", b"no-store"), *extra]
+def home_page() -> str:
+    """The plain page at /. No script, no outside file."""
+    e = html.escape
+    tools = "\n".join(f"<li><code>{e(name)}</code>: {e(PAGE_TOOLS[name])}</li>" for name in TOOLS)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(PAGE_TITLE)}</title>
+<style>
+body {{ font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a2e; }}
+.safety {{ border-left: 4px solid #1a1a2e; padding: 0.5rem 1rem; background: #f2f2f7; }}
+code {{ background: #f2f2f7; padding: 0 0.25rem; }}
+</style>
+</head>
+<body>
+<h1>{e(PAGE_TITLE)}</h1>
+<p class="safety">{e(corrections_page.SAFETY_LINE)}</p>
+<p>{e(PAGE_WHAT)}</p>
+<p>{e(PAGE_ADDRESS)} <code>{e(PUBLIC_ADDRESS)}</code></p>
+<h2>{e(PAGE_TOOLS_HEADING)}</h2>
+<ul>
+{tools}
+</ul>
+<p>{e(PAGE_MORE)} <a href="{e(AGENTS_PAGE)}">{e(AGENTS_PAGE.removeprefix("https://"))}</a></p>
+</body>
+</html>
+"""
+
+
+async def _send(send, status: int, data: bytes, content_type: bytes, extra=(), head: bool = False) -> None:
+    headers = [(b"content-type", content_type), (b"content-length", str(len(data)).encode()),
+               (b"x-content-type-options", b"nosniff"), *extra]
     await send({"type": "http.response.start", "status": status, "headers": headers})
-    await send({"type": "http.response.body", "body": data})
+    await send({"type": "http.response.body", "body": b"" if head else data})
+
+
+async def _send_json(send, status: int, body: dict, extra=(), head: bool = False) -> None:
+    await _send(send, status, json.dumps(body).encode("utf-8"), b"application/json",
+                ((b"cache-control", b"no-store"), *extra), head)
 
 
 async def _not_built(scope, receive, send) -> None:
@@ -136,19 +228,20 @@ async def _not_built(scope, receive, send) -> None:
         await _send_json(send, 503, {"error": NOT_BUILT})
 
 
-def _load_inner(name: str = INNER_APP):
-    module_name, _, attribute = name.partition(":")
+def _load_inner(module_name: str = INNER_MODULE):
     try:
         module = importlib.import_module(module_name)
     except ModuleNotFoundError as missing:
         if missing.name != module_name:
             raise  # the MCP module is there but something it needs is not: fail loudly
         return _not_built
-    return getattr(module, attribute)
+    if hasattr(module, INNER_BUILDER):
+        return getattr(module, INNER_BUILDER)(host=INNER_HOST)
+    return getattr(module, INNER_READY)  # neither there: fail loudly at start
 
 
 class McpService:
-    """/version, then the count, then the MCP app."""
+    """The host check, / and /version, then the count, then the MCP app."""
 
     def __init__(self, inner):
         self.inner = inner
@@ -157,12 +250,23 @@ class McpService:
         if scope["type"] != "http":
             await self.inner(scope, receive, send)  # lifespan (and anything else) goes straight through
             return
-        if scope.get("path") == VERSION_PATH and scope.get("method") in ("GET", "HEAD"):
-            await _send_json(send, 200, {"service": SERVICE_NAME, "fingerprint": version.FINGERPRINT,
-                                         "revision": version.REVISION, "paper_url": version.PAPER_URL})
+        host = _host(scope)
+        head = scope.get("method") == "HEAD"
+        if not _known_host(host):
+            await _send_json(send, 421, {"error": WRONG_HOST}, head=head)
             return
-        if not _allowed(_client(scope)):
-            await _send_json(send, 429, {"error": TOO_MANY}, extra=((b"retry-after", str(WINDOW_SECONDS).encode()),))
+        if scope.get("method") in ("GET", "HEAD") and scope.get("path") == HOME_PATH:
+            await _send(send, 200, home_page().encode("utf-8"), b"text/html; charset=utf-8",
+                        ((b"cache-control", b"public, max-age=300"),
+                         (b"content-security-policy", b"default-src 'none'; style-src 'unsafe-inline'")), head)
+            return
+        if scope.get("method") in ("GET", "HEAD") and scope.get("path") == VERSION_PATH:
+            await _send_json(send, 200, {"service": SERVICE_NAME, "fingerprint": version.FINGERPRINT,
+                                         "revision": version.REVISION, "paper_url": version.PAPER_URL}, head=head)
+            return
+        if not _allowed(_client(scope, host)):
+            await _send_json(send, 429, {"error": TOO_MANY},
+                             extra=((b"retry-after", str(WINDOW_SECONDS).encode()),), head=head)
             return
         await self.inner(scope, receive, send)
 
