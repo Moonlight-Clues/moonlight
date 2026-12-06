@@ -1391,6 +1391,14 @@ def _addresses() -> Optional[Tuple[Dict[str, str], frozenset]]:
 # list when it has none; a renamed disease's old address goes to its new one.
 # Always on: an old address in the file has no page of its own any more.
 MOVED_FILE = pathlib.Path(__file__).resolve().parent / "moved_addresses.json"
+# MAIN 9 (6 Dec): OT2's moved addresses (disease, medicine and protein) answer 302 until this is on.
+# Off at merge; a later ticket turns it on a week after 26.12 is live.
+MOVED_PERMANENT_SETTING = "MOVED_ADDRESSES_PERMANENT"
+
+
+def _moved_status() -> int:
+    on = os.environ.get(MOVED_PERMANENT_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+    return 301 if on else 302
 A_TO_Z = "/diseases"
 
 
@@ -1419,7 +1427,8 @@ def _moved_to(disease_id: Optional[str]) -> str:
 
 
 def _moved_redirect(old: str, tab: str = "", order: str = "") -> Optional[RedirectResponse]:
-    """The 301 for an old id or address in moved_addresses.json, or None."""
+    """The redirect (302, or 301 with MOVED_ADDRESSES_PERMANENT) for an old id or address in
+    moved_addresses.json, or None."""
     ids, slugs = _moves()
     if old in ids:
         target = _moved_to(ids[old])
@@ -1427,7 +1436,8 @@ def _moved_redirect(old: str, tab: str = "", order: str = "") -> Optional[Redire
         target = _moved_to(slugs[old])
     else:
         return None
-    return RedirectResponse(target + (_kept_query(tab, order) if target != A_TO_Z else ""), status_code=301)
+    return RedirectResponse(target + (_kept_query(tab, order) if target != A_TO_Z else ""),
+                            status_code=_moved_status())
 
 
 def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectResponse]:
@@ -1791,7 +1801,7 @@ def medicine(slug: str, tab: str = ""):
         if gone:  # ticket OT2: a pinned address keeps answering after its medicine lost its page
             if gone["to_slug"] or gone["slug"] != slug:
                 return RedirectResponse("/medicine/" + urllib.parse.quote(gone["to_slug"] or gone["slug"], safe="-")
-                                        + _kept_query(tab, ""), status_code=301)
+                                        + _kept_query(tab, ""), status_code=_moved_status())
             extras = _index_extras()
             return _disease_answer(medicine_page.gone_page(gone["name"], medicines.record.get("release", ""),
                                                            extras.get("fingerprint", ""), extras.get("paper_url", "")),

@@ -230,7 +230,7 @@ def test_the_committed_moves_file_matches_ot1():
         assert entry["to"] is None or entry["to"] in addresses["slugs"]
 
 
-# ------------------------------------------------ 4. the 301s on the server
+# ------------------------------------------------ 4. the redirects on the server (302, or 301 with MOVED_ADDRESSES_PERMANENT)
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -281,17 +281,37 @@ def moved_site(tmp_path, monkeypatch):
     ("/disease/premature-loss-of-teeth", "/disease/spontaneous-tooth-loss"),  # renamed
     ("/disease/premature-loss-of-teeth?tab=approved", "/disease/spontaneous-tooth-loss?tab=approved"),
 ])
-def test_moved_addresses_answer_301(moved_site, asked, goes):
+def test_moved_addresses_answer_302_while_the_setting_is_off(moved_site, monkeypatch, asked, goes):
+    # MAIN 9 (6 Dec): 302 until MOVED_ADDRESSES_PERMANENT is turned on (off at merge; a later ticket turns it on).
+    monkeypatch.delenv(api.MOVED_PERMANENT_SETTING, raising=False)
+    answer = moved_site.get(asked)
+    assert answer.status_code == 302
+    assert answer.headers["location"] == goes
+
+
+@pytest.mark.parametrize("asked, goes", [
+    ("/disease/aphasia", "/disease/aphasia-mondo"),                       # retired slug
+    ("/disease/HP_0002381", "/disease/aphasia-mondo"),                    # retired id
+    ("/disease/lost-one", "/diseases"),                                   # no successor
+    ("/disease/premature-loss-of-teeth", "/disease/spontaneous-tooth-loss"),  # renamed slug
+])
+def test_moved_addresses_answer_301_with_the_setting_on(moved_site, monkeypatch, asked, goes):
+    monkeypatch.setenv(api.MOVED_PERMANENT_SETTING, "1")
     answer = moved_site.get(asked)
     assert answer.status_code == 301
     assert answer.headers["location"] == goes
 
 
+def test_the_setting_is_named_moved_addresses_permanent():
+    assert api.MOVED_PERMANENT_SETTING == "MOVED_ADDRESSES_PERMANENT"
+
+
 def test_the_old_link_of_a_retired_id_goes_to_its_successor(moved_site, monkeypatch):
     monkeypatch.setenv(api.REDIRECT_SETTING, "1")
+    monkeypatch.delenv(api.MOVED_PERMANENT_SETTING, raising=False)
     monkeypatch.setattr(api, "_og_title", lambda disease_id: api._HOME_TITLE)
     answer = moved_site.get("/?disease=HP_0002381&tab=trials")
-    assert answer.status_code == 301
+    assert answer.status_code == 302
     assert answer.headers["location"] == "/disease/aphasia-mondo?tab=trials"
 
 

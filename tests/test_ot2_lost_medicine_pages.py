@@ -123,7 +123,7 @@ def _emp1_empty(built):
         lite.close()
 
 
-def test_every_26_09_medicine_address_answers_200_or_301(site, built):
+def test_every_26_09_medicine_address_answers_200_or_a_redirect(site, built):
     """Every one, except EMP1's empty medicines (approved, nothing to show), which answer 404 as EMP1 rules.
     On this small site (18 diseases) many approved medicines have nothing to show; the full 26.12 build's
     numbers are in docs/OT2_26_12_move.md."""
@@ -135,11 +135,11 @@ def test_every_26_09_medicine_address_answers_200_or_301(site, built):
     for slug in sorted(set(old.values())):
         answer = client.get(f"/medicine/{slug}")
         answers[slug] = answer.status_code
-        if answer.status_code == 301:
+        if answer.status_code in (301, 302):
             target = answer.headers["location"]
             assert target.startswith("/medicine/"), slug
             assert client.get(target).status_code == 200, (slug, target)
-    assert {s: code for s, code in answers.items() if code not in (200, 301) and s not in emp1} == {}
+    assert {s: code for s, code in answers.items() if code not in (200, 301, 302) and s not in emp1} == {}
     assert all(answers[s] == 404 for s in emp1 if s in answers)
     assert sum(1 for code in answers.values() if code == 200) > len(emp1)  # the short pages are most of them
 
@@ -168,7 +168,7 @@ def test_its_old_chembl_id_goes_to_that_page(site):
     client, medicines = site
     slug, found = _a_gone_address(medicines)
     answer = client.get(f"/medicine/{found['medicine_id'].lower()}")
-    assert answer.status_code == 301
+    assert answer.status_code == 302  # MAIN 9: 302 until MOVED_ADDRESSES_PERMANENT is on
     assert answer.headers["location"] == f"/medicine/{slug}"
 
 
