@@ -1,0 +1,68 @@
+# Ticket AG4. The MCP's own Cloud Run service, moonlight-mcp (asia-south1).
+#
+# This IS a deploy file (unlike deploy/service.yaml, which is only a picture of
+# the live site). Nothing deploys it automatically: no trigger and no workflow
+# reads it. MP applies it by hand, after merge, only with Shreshth's go, by the
+# steps in docs/MCP_SERVICE.md. Never apply it to the service "moonlight".
+#
+# Two words are filled in by the runbook before applying, and must never be
+# committed filled in:
+#   PROJECT_ID  the Google Cloud project that holds the main site.
+#   COMMIT_SHA  the full commit the LIVE main site's image was built from, so
+#               both services run the same image (same /version fingerprint).
+#
+# What it is:
+# - the main site's image, started with a different command (moonlight.mcp_service:app);
+# - 0 to 3 instances, 1 GiB, 30 seconds a request;
+# - its own service account, moonlight-mcp@, given NO roles: no Firestore, no
+#   Secret Manager, no buckets. MOONLIGHT_FIRESTORE_CACHE is "0" as well;
+# - no Gemini key, and no canonical-host redirect (it answers on its own address);
+# - private: IAM is checked on every call and nobody is given the invoker role
+#   until ticket AG7. The run.app address is not published until AG7.
+# - 60 calls a minute per client is in the app (moonlight/mcp_service.py), not here.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: moonlight-mcp
+  labels:
+    cloud.googleapis.com/location: asia-south1
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "3"
+        run.googleapis.com/cpu-throttling: "true"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 30
+      serviceAccountName: moonlight-mcp@PROJECT_ID.iam.gserviceaccount.com
+      containers:
+      - name: moonlight-mcp
+        image: asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:COMMIT_SHA
+        command: ["sh", "-c"]
+        args: ["exec uvicorn moonlight.mcp_service:app --no-access-log --host 0.0.0.0 --port ${PORT:-8080}"]
+        ports:
+        - name: http1
+          containerPort: 8080
+        env:
+        - name: MOONLIGHT_FIRESTORE_CACHE
+          value: "0"
+        - name: PROXIES_IN_FRONT
+          value: "1"
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1Gi
+        startupProbe:
+          timeoutSeconds: 240
+          periodSeconds: 240
+          failureThreshold: 1
+          tcpSocket:
+            port: 8080
+  traffic:
+  - percent: 100
+    latestRevision: true
