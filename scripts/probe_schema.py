@@ -26,7 +26,7 @@ import time
 
 import requests
 
-URL = "https://api.platform.opentargets.org/api/v4/graphql"
+URL = "https://api.2612.platform.opentargets.org/graphql"  # ticket OT2: the pinned 26.12 address (the old address ends 31 Jan 2027)
 GOLDEN_DISEASE = "MONDO_0015924"  # pulmonary arterial hypertension
 ALWAYS_INCLUDE_SYMBOLS = ["PDE5A"]  # probed even when not in the top targets
 TOP_TARGETS = 25
@@ -49,7 +49,7 @@ SCHEMA_TYPES = [
 
 SCHEMA_QUERY = (
     "query SchemaTypes {\n"
-    "  meta { name apiVersion { x y z } dataVersion { year month iteration } }\n"
+    "  meta { name dataVersion { year month revision } }\n"
     + "".join(
         f'  {name}: __type(name: "{name}") {{ ...TypeInfo }}\n' for name in SCHEMA_TYPES
     )
@@ -104,7 +104,6 @@ query AssociatedTargets($diseaseId: String!, $size: Int!) {
       count
       rows {
         score
-        novelty
         datatypeScores { id score }
         datasourceScores { id score }
         target { id approvedSymbol approvedName biotype }
@@ -142,7 +141,6 @@ fragment DrugFields on Drug {
 
 fragment ReportFields on ClinicalReport {
   id
-  type
   source
   provider
   origin

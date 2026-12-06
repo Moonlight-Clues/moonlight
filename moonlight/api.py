@@ -1371,6 +1371,51 @@ def _addresses() -> Optional[Tuple[Dict[str, str], frozenset]]:
         return None
 
 
+# Ticket OT2. Addresses that moved with an Open Targets release
+# (scripts/build_addresses.py --moves): a retired id (or one that became a
+# measurement) and its old address go to its successor's page, or to the A to Z
+# list when it has none; a renamed disease's old address goes to its new one.
+# Always on: an old address in the file has no page of its own any more.
+MOVED_FILE = pathlib.Path(__file__).resolve().parent / "moved_addresses.json"
+A_TO_Z = "/diseases"
+
+
+@functools.lru_cache(maxsize=None)
+def _moves() -> Tuple[Dict[str, Optional[str]], Dict[str, Optional[str]]]:
+    """(old id -> successor id or None, old address -> id or None) from
+    moonlight/moved_addresses.json, read once. A missing or broken file moves nothing."""
+    try:
+        data = json.loads(MOVED_FILE.read_text(encoding="utf-8"))
+        ids: Dict[str, Optional[str]] = {}
+        slugs: Dict[str, Optional[str]] = {}
+        for old_id, entry in data["retired"].items():
+            ids[old_id] = entry["to"]
+            slugs[entry["slug"]] = entry["to"]
+        for old_slug, disease_id in data["renamed"].items():
+            slugs[old_slug] = disease_id
+        return ids, slugs
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}, {}
+
+
+def _moved_to(disease_id: Optional[str]) -> str:
+    """The page an old address goes to: the id's own page, else the A to Z list."""
+    slug = _pages.slug_of(disease_id) if disease_id and _pages is not None else None
+    return "/disease/" + urllib.parse.quote(slug, safe="-") if slug else A_TO_Z
+
+
+def _moved_redirect(old: str, tab: str = "", order: str = "") -> Optional[RedirectResponse]:
+    """The 301 for an old id or address in moved_addresses.json, or None."""
+    ids, slugs = _moves()
+    if old in ids:
+        target = _moved_to(ids[old])
+    elif old in slugs:
+        target = _moved_to(slugs[old])
+    else:
+        return None
+    return RedirectResponse(target + (_kept_query(tab, order) if target != A_TO_Z else ""), status_code=301)
+
+
 def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectResponse]:
     """The 301 for an old /?disease=<id> link, or None to serve the page as
     today. A badly made id and a measurement go to the home page. An id with
@@ -1384,6 +1429,9 @@ def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectRespo
     if found is None:
         return None
     slugs, measurements = found
+    moved = _moved_redirect(disease, request.query_params.get("tab", ""), request.query_params.get("order", ""))
+    if moved is not None:  # ticket OT2: a retired id goes to its successor
+        return moved
     if disease in measurements:
         return RedirectResponse("/", status_code=301)
     slug = slugs.get(disease)
@@ -1573,6 +1621,9 @@ def disease(slug: str, tab: str = "", order: str = ""):
     tab = tab if tab in disease_page.TABS else ""
     order = "az" if order == "az" else ""
     extras = _index_extras()  # HP-1: the footer's facts, the same on every page
+    moved = _moved_redirect(slug, tab, order)  # ticket OT2: an id or address 26.12 moved
+    if moved is not None:
+        return moved
     if _DISEASE_ID.fullmatch(slug):
         found = _addresses()
         if found is not None and slug in found[1]:

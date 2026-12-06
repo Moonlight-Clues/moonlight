@@ -30,8 +30,8 @@ ROOT_LISTS = (
 ID_RE = re.compile(
     r"\b(CHEMBL\d+|MONDO_\d+|Orphanet_\d+|EFO_\d+|DOID_\d+|HP_\d+|GO_\d+|MP_\d+|OTAR_\d+|OBA_\d+)\b"
 )
-ENDPOINT = "https://api.platform.opentargets.org/api/v4/graphql"
-RELEASE = "26.09"
+ENDPOINT = "https://api.2612.platform.opentargets.org/graphql"  # ticket OT2
+RELEASE = "26.12"
 BATCH = 40
 
 

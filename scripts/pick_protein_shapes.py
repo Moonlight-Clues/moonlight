@@ -35,7 +35,7 @@ from typing import Dict, Iterable, List
 import requests
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GRAPHQL = "https://api.platform.opentargets.org/api/v4/graphql"
+GRAPHQL = "https://api.2612.platform.opentargets.org/graphql"  # ticket OT2
 PIN = ROOT / "moonlight" / "ot_pin.json"
 DEFAULT_OUT = ROOT / "moonlight" / "protein_shapes"
 DEFAULT_IDS = ROOT / "moonlight" / "protein_shape_ids.json"
