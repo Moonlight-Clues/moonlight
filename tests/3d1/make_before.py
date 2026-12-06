@@ -13,6 +13,9 @@ exactly main's NR3C1 page (6b9081c1...), so the difference was main's, not 3D1's
 Re-made on main 6e9b10d (7 Dec) after AG7b's Privacy footer link (merged in 535e22d) altered all four
 protein pages: main 7dc7475 still draws NR3C1 as 6b9081c1..., main 535e22d draws it as b7578c10..., the same
 hash the 3D1 branch merged onto main gives with its three pieces taken out (MAIN 9's ruling, 7 Dec).
+Re-made on main 2458aee (7 Dec), after the branch was rebased onto it: PRT3d's protein printout (merged in
+2458aee) altered all four pages again, on top of AG7b's Privacy footer link. Main 9dfc571 (AG4 merged, PRT3d
+not yet) still draws NR3C1 as b7578c10...; main 2458aee draws it as 94ddce90....
 """
 
 import json
