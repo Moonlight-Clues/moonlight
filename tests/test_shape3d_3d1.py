@@ -342,7 +342,9 @@ def _urls(result, moment):
 
 
 def test_before_the_tap_the_browser_asks_for_exactly_what_it_asked_for_before(seen):
-    assert _urls(seen["new"], "before") == _urls(seen["old"], "before")
+    # The same requests, each as many times (the font and the counting script load side by side, so their
+    # order is not fixed from one run to the next).
+    assert sorted(_urls(seen["new"], "before")) == sorted(_urls(seen["old"], "before"))
     assert not [u for u in _urls(seen["new"], "before") if "alphafold" in u or "/shape3d/" in u]
     assert seen["new"]["before"]["cls"] == seen["old"]["before"]["cls"]
     assert seen["new"]["errors"] == [] and seen["old"]["errors"] == []
