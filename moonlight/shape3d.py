@@ -1,0 +1,179 @@
+"""Ticket 3D1. The protein's shape in 3D, on its page, only when the visitor taps.
+
+Nothing changes until the tap. Under PV-1's drawing (protein_shape.shape_html) the page gets one button,
+"See the shape in 3D", with one line under it saying the tap loads the shape from AlphaFold DB (EMBL-EBI):
+the visitor's own browser asks EBI, so they are told. Before the tap the page asks for nothing new: the
+button, the line and a small script are all in the page, and no address in them is loaded until the tap
+(tests/test_shape3d_3d1.py proves the page is otherwise byte for byte what it was).
+
+On the tap, the page's small script loads view_js() from Moonlight (/shape3d/view-<hash>.js), which loads
+3Dmol.js from Moonlight too (/shape3d/3Dmol-<version>-min.js, pinned in shape3d/pin.json, BSD-3-Clause,
+its licence files beside it) and AlphaFold DB's model file for the protein's UniProt accession
+(.bcif, or .cif if the .bcif fails), then shows the cartoon shape coloured by AlphaFold's confidence in its
+four standard bands, with a key. See shape3d/view.js.
+
+Where the button shows: only where PV-1's drawing shows, that is a listed protein whose AlphaFold file is
+pinned in protein_shape_ids.json. A protein with no AlphaFold model has no drawing, so no button.
+No 3D on paper: print shows PV-1's still drawing only.
+
+The AlphaFold version and address are pinned in shape3d/pin.json and checked at image build for a sample of
+proteins (scripts/check_alphafold.py): if AlphaFold DB moves past the pinned version, the build fails.
+
+Words: shape3d_words.json, all UNSIGNED. Behind PROTEIN_PAGES_ENABLED, as the whole protein page is.
+"""
+
+import hashlib
+import html
+import json
+import pathlib
+from typing import Optional
+
+from moonlight import protein_shape
+
+HERE = pathlib.Path(__file__).resolve().parent
+FOLDER = HERE / "shape3d"
+WORDS_FILE = HERE / "shape3d_words.json"
+PIN_FILE = FOLDER / "pin.json"
+VIEW_TEMPLATE = FOLDER / "view.js"
+ROUTE = "/shape3d/"
+_ACC = protein_shape._ACC
+
+# AlphaFold DB's four standard confidence bands (pLDDT), and its own colours for them, highest first.
+BANDS = (
+    {"key": "very_high", "above": 90, "colour": "#0053D6"},
+    {"key": "confident", "above": 70, "colour": "#65CBF3"},
+    {"key": "low", "above": 50, "colour": "#FFDB13"},
+    {"key": "very_low", "above": None, "colour": "#FF7D45"},
+)
+
+
+def _load_words() -> dict:
+    data = json.loads(WORDS_FILE.read_text(encoding="utf-8"))
+    return {w["key"]: w for w in data["words"]}
+
+
+WORDS = _load_words()
+PIN = json.loads(PIN_FILE.read_text(encoding="utf-8"))
+LIBRARY = PIN["library"]
+ALPHAFOLD = PIN["alphafold"]
+LIBRARY_FILE = FOLDER / LIBRARY["file"]
+
+
+def model_base(acc: str) -> str:
+    """AlphaFold DB's address for the model, without its ending (.bcif or .cif)."""
+    return ALPHAFOLD["model"].format(acc=acc, version=ALPHAFOLD["version"])
+
+
+# ---- the view script, made once ------------------------------------------------------------
+
+VIEW_CSS = (
+    "dialog.s3d-view{width:min(94vw,760px);max-height:94vh;padding:16px;border:1px solid var(--line);border-radius:14px;"
+    "background:var(--paper);color:var(--navy);overflow:auto}"
+    "dialog.s3d-view::backdrop{background:#0D1626B3}"
+    ".s3d-title{font-size:18px;margin:0 0 10px}"
+    ".s3d-stage{position:relative;width:100%;height:min(64vh,520px);touch-action:none;border-radius:12px;"
+    "border:1px solid var(--line);overflow:hidden}"
+    ".s3d-stage:focus-visible,.s3d-close:focus-visible{outline:3px solid var(--focus,#287D7C);outline-offset:3px}"
+    ".s3d-hint{font-size:13px;color:var(--muted);margin:8px 0 0}"
+    ".s3d-key{margin:10px 0 0;font-size:14px}"
+    ".s3d-key-title{margin:0 0 4px}"
+    ".s3d-key ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}"
+    ".s3d-key li{display:flex;align-items:center;gap:6px}"
+    ".s3d-sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);flex:none}"
+    ".s3d-credit{font-size:12px;color:var(--muted);margin:10px 0 12px}"
+    ".s3d-close{min-height:44px;min-width:88px;padding:0 18px;border:1px solid var(--line);border-radius:999px;"
+    "background:var(--paper);color:var(--navy);font:inherit;font-weight:650;cursor:pointer}"
+    "@media print{dialog.s3d-view{display:none!important}}"
+)
+
+
+def _js_value(value) -> str:
+    return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
+
+
+def view_js() -> str:
+    """The script the tap loads: shape3d/view.js with the words, the library's address, the bands and
+    the view's CSS put in."""
+    words = {k: w["text"] for k, w in WORDS.items() if k not in ("button", "note")}
+    words["credit"] = protein_shape.WORDS["credit"]["text"]   # as on the drawing
+    words["close"] = protein_shape.WORDS["close"]["text"]
+    text = VIEW_TEMPLATE.read_text(encoding="utf-8")
+    for name, value in (("__WORDS__", words), ("__LIB__", ROUTE + LIBRARY["file"]),
+                        ("__BANDS__", [{"key": b["key"], "above": b["above"], "colour": b["colour"]} for b in BANDS]),
+                        ("__CSS__", VIEW_CSS)):
+        assert text.count(name) == 1, name
+        text = text.replace(name, _js_value(value))
+    return text
+
+
+VIEW_JS = view_js()
+VIEW_NAME = f"view-{hashlib.sha256(VIEW_JS.encode('utf-8')).hexdigest()[:12]}.js"
+
+
+def asset(name: str) -> Optional[tuple]:
+    """(bytes, media type) for a file served under /shape3d/, or None. Only these names, nothing else."""
+    if name == VIEW_NAME:
+        return VIEW_JS.encode("utf-8"), "text/javascript; charset=utf-8"
+    if name == LIBRARY["file"]:
+        return LIBRARY_FILE.read_bytes(), "text/javascript; charset=utf-8"
+    if name in LIBRARY["licence_files"]:
+        return (FOLDER / name).read_bytes(), "text/plain; charset=utf-8"
+    return None
+
+
+# ---- what the page carries before the tap ---------------------------------------------------
+
+def block_html(acc, symbol) -> str:
+    """The button, its line and an empty status line, under PV-1's drawing; or "" for no accession."""
+    if not isinstance(acc, str) or not _ACC.fullmatch(acc):
+        return ""
+    esc = html.escape
+    return (f'<div class="s3d" id="shape-3d" data-nosnippet>'
+            f'<button type="button" class="s3d-open" id="shape-3d-open" aria-haspopup="dialog" '
+            f'aria-describedby="shape-3d-note" data-model="{esc(model_base(acc))}" data-symbol="{esc(symbol)}" '
+            f'data-view="{ROUTE}{VIEW_NAME}" data-error="{esc(WORDS["error"]["text"])}" '
+            f'data-loading="{esc(WORDS["loading"]["text"])}">'
+            f'<span class="s3d-spin" aria-hidden="true"></span>{esc(WORDS["button"]["text"])}</button>'
+            f'<p class="s3d-note" id="shape-3d-note">{esc(WORDS["note"]["text"])}</p>'
+            f'<p class="s3d-msg" role="status"></p></div>'
+            f'<noscript><style>.s3d{{display:none}}</style></noscript>')
+
+
+CSS = (
+    "\n/* ---- Ticket 3D1: the button under the shape drawing. Only it: the view's own CSS comes with the tap. ---- */\n"
+    ".s3d{margin:0 0 14px;max-width:420px}"
+    ".s3d-open{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);"
+    "border-radius:999px;background:var(--paper);color:var(--navy);font:inherit;font-size:15px;font-weight:650;cursor:pointer}"
+    ".s3d-open:focus-visible{outline:3px solid var(--focus,#287D7C);outline-offset:3px}"
+    ".s3d-note{font-size:12px;line-height:1.45;color:var(--muted);margin:6px 0 0}"
+    ".s3d-msg{font-size:14px;line-height:1.45;color:var(--navy);margin:6px 0 0}.s3d-msg:empty{display:none}"
+    ".s3d-spin{display:none;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--teal-text);"
+    "border-radius:50%;animation:s3d-turn .9s linear infinite}"
+    ".s3d-busy .s3d-spin{display:inline-block}"
+    "@keyframes s3d-turn{to{transform:rotate(360deg)}}"
+    "@media (prefers-reduced-motion:reduce){.s3d-spin{animation-duration:4s}}"
+    "@media print{.s3d,dialog.s3d-view{display:none!important}}\n"
+)
+
+# The page's small script: on the tap (never before), load the view script once, then hand it the button.
+JS = (
+    '(function(){var b=document.getElementById("shape-3d-open");if(!b)return;var asked=false;'
+    'b.addEventListener("click",function(){if(window.Moonlight3D)return window.Moonlight3D(b);if(asked)return;asked=true;'
+    'var box=b.parentNode,msg=box.querySelector(".s3d-msg");box.classList.add("s3d-busy");msg.textContent=b.getAttribute("data-loading");'
+    'var s=document.createElement("script");s.src=b.getAttribute("data-view");s.async=true;'
+    's.onload=function(){box.classList.remove("s3d-busy");if(window.Moonlight3D)window.Moonlight3D(b);else s.onerror()};'
+    's.onerror=function(){asked=false;s.remove();box.classList.remove("s3d-busy");msg.textContent=b.getAttribute("data-error")};'
+    'document.head.appendChild(s)})})();'
+)
+
+
+def sizes(acc: str, symbol: str) -> dict:
+    """Bytes, for the report: what the page carries before the tap, and what the tap loads from Moonlight."""
+    import gzip
+    page = (block_html(acc, symbol) + CSS + f"<script>{JS}</script>\n").encode("utf-8")
+    lib = LIBRARY_FILE.read_bytes()
+    view = VIEW_JS.encode("utf-8")
+    return {"page": len(page), "page_gzip": len(gzip.compress(page, 6)),
+            "view": len(view), "view_gzip": len(gzip.compress(view, 6)),
+            "library": len(lib), "library_gzip": len(gzip.compress(lib, 6))}
+

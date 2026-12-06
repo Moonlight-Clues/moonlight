@@ -75,6 +75,15 @@ RUN python scripts/check_everyday_words.py --words moonlight/everyday_words.json
         --pages moonlight/pages.sqlite --medicines moonlight/medicines.sqlite \
         --proteins moonlight/proteins.sqlite
 
+# Ticket 3D1. The protein page's 3D view loads AlphaFold DB's model files from
+# alphafold.ebi.ac.uk at the address pinned in moonlight/shape3d/pin.json (v6).
+# For a sample of proteins this asks AlphaFold DB's API: the latest version must
+# still be the pinned one, and both file addresses must answer. It also checks the
+# pinned 3Dmol.js file. If AlphaFold DB moves past v6, or any address moved, the
+# build fails loudly instead of shipping broken links.
+COPY scripts/check_alphafold.py scripts/check_alphafold.py
+RUN python scripts/check_alphafold.py
+
 # Ticket G10. The sitemap files, written from the pages.sqlite just built, so
 # they ship in the image (moonlight/sitemap). The sitemap stays OFF until
 # SITEMAP_ENABLED is set on the running service; building the files does not

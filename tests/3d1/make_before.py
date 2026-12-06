@@ -1,0 +1,68 @@
+"""Ticket 3D1. Run once on main, before 3D1, to pin today's protein pages:
+
+    python tests/3d1/make_before.py
+
+It draws four protein pages of the small test site (tests/med3/helper.py) exactly as
+tests/test_shape3d_3d1.py draws them, and writes their SHA-256 to protein_pages_before.json:
+NR3C1 with its real AlphaFold drawing (moonlight/protein_shapes/P04150.csv.gz), and BMPR2, TP53 and INS,
+which have no drawing. Saved files only, no network.
+"""
+
+import json
+import pathlib
+import sys
+
+import pytest
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "med3"))
+
+import test_protein_pages_pp2 as pp2  # noqa: E402
+
+OUT = HERE / "protein_pages_before.json"
+PAGES = ("/protein/nr3c1", "/protein/bmpr2", "/protein/tp53", "/protein/ins")
+SHAPE_IDS = {pp2.NR3C1: "P04150"}
+
+
+def draw(built, mp, folder):
+    """{address: page text}, with NR3C1's real drawing and the default shapes folder."""
+    ids = pathlib.Path(folder) / "ids_3d1.json"
+    ids.write_text(json.dumps({"ids": SHAPE_IDS}))
+    client = pp2._client(built, mp)
+    mp.delenv("MOONLIGHT_SHAPES_DIR", raising=False)
+    mp.setenv(pp2.protein_page.SHAPE_IDS_ENV, str(ids))
+    out = {}
+    for address in PAGES:
+        got = client.get(address)
+        assert got.status_code == 200, address
+        out[address] = got.text
+    return out
+
+
+def build(folder):
+    """The small site, as test_protein_pages_pp2.built makes it."""
+    folder = pathlib.Path(folder)
+    links = folder / "clue_links.jsonl"
+    cut, pages = pp2.helper.build_pages(folder, clue_links=links)
+    medicines = folder / "medicines.sqlite"
+    pp2.MP2.build(pages, cut, medicines, log=lambda line: None, clue_links=links,
+                  facts=pp2.MP2.DEFAULT_FACTS, addresses=pp2.MP2.DEFAULT_ADDRESSES)
+    proteins = folder / "proteins.sqlite"
+    pp2.PP1.build(pages, medicines, cut, proteins, log=lambda line: None)
+    return {"cut": cut, "pages": pages, "medicines": medicines, "proteins": proteins, "folder": folder}
+
+
+def main():
+    import tempfile
+    folder = pathlib.Path(tempfile.mkdtemp(prefix="3d1-before-"))
+    built = build(folder)
+    with pytest.MonkeyPatch.context() as mp:
+        pages = draw(built, mp, folder)
+    pins = {address: pp2.helper.sha(text) for address, text in pages.items()}
+    OUT.write_text(json.dumps(pins, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(pins, indent=1))
+
+
+if __name__ == "__main__":
+    main()

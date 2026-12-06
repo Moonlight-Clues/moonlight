@@ -195,6 +195,7 @@ from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
+from moonlight import shape3d  # ticket 3D1
 from moonlight import guide_page  # ticket HP-6
 from moonlight import add_page, privacy_page  # tickets AG7, AG7b
 from moonlight import moon  # ticket HP-8
@@ -1867,6 +1868,19 @@ def protein_page_route(slug: str):
     body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
                                medicine_links=_medicine_pages_on(), **_index_extras())
     return _disease_answer(body, noindex=not protein_page.is_listed(row))
+
+
+# Ticket 3D1. What the tap on "See the shape in 3D" loads from Moonlight itself: the view script
+# (its name holds a hash of its content) and the pinned 3Dmol.js file (its name holds the version), and
+# 3Dmol.js's licence files. Only those names. Behind PROTEIN_PAGES_ENABLED, as the protein pages are.
+# The names never change for other content, so browsers may keep them for a year.
+@app.get("/shape3d/{name}", include_in_schema=False)
+def shape3d_file(name: str):
+    found = shape3d.asset(name) if _protein_pages_on() else None
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    body, media = found
+    return Response(body, media_type=media, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @app.get("/api/protein-clues")

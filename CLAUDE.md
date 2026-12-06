@@ -81,6 +81,11 @@ Where things really live today (the six steps above are the idea; this is the co
   disease_index.py's code with a protein Kind (protein_page.INDEX_KIND, listed proteins only,
   filed by symbol), sitemap-proteins.xml is drawn from the same rows, and medicine pages and
   disease pages link a protein name to its page using proteins.sqlite's own addresses.
+- Protein 3D view (ticket 3D1, same switch): shape3d.py puts a "See the shape in 3D" button
+  under PV-1's drawing. Only the tap loads anything: shape3d/view.js and the pinned 3Dmol.js
+  (moonlight/shape3d/, BSD licence beside it, served at /shape3d/) and AlphaFold DB's model
+  file from alphafold.ebi.ac.uk (a visitor's browser asks EBI, not Moonlight's code).
+  scripts/check_alphafold.py fails the image build if AlphaFold DB moves past the pinned v6.
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy), medicines.sqlite and proteins.sqlite.

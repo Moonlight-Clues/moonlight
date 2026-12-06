@@ -1,0 +1,21 @@
+{
+ "ticket": "3D1",
+ "note": "What the 3D view loads, pinned. The library is served from Moonlight itself (never a CDN): the file below, unchanged from the npm package, with its licence files beside it. The AlphaFold model address is checked at image build by scripts/check_alphafold.py for the sample proteins; the build fails if AlphaFold DB's latest version is not the one pinned here, or if a file address moved.",
+ "library": {
+  "name": "3dmol",
+  "version": "2.5.5",
+  "file": "3Dmol-2.5.5-min.js",
+  "from": "https://registry.npmjs.org/3dmol/-/3dmol-2.5.5.tgz (package/build/3Dmol-min.js)",
+  "npm_integrity": "sha512-kqNHouGqq3YfW58174tdERvm0XYTmP0tavQKOqIw1ouc2OJ7epkXEFrtEkVXV0clBZT2Ze2xHRC/qxX0u0qCdw==",
+  "sha256": "f7cc78921ae72e7623e89cdd111434f58c2efddd2ffda1cd212644b406fb8016",
+  "bytes": 537792,
+  "licence": "BSD-3-Clause",
+  "licence_files": ["LICENSE-3Dmol.txt", "3Dmol-2.5.5-min.js.LICENSE.txt"]
+ },
+ "alphafold": {
+  "version": 6,
+  "model": "https://alphafold.ebi.ac.uk/files/AF-{acc}-F1-model_v{version}",
+  "api": "https://alphafold.ebi.ac.uk/api/prediction/{acc}",
+  "sample": ["P05067", "P04150", "P00533", "P35354", "Q13873", "O14561"]
+ }
+}
