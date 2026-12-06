@@ -18,6 +18,7 @@ EXAMPLE (from the ticket, and MAIN 9's amendment):
 import hashlib
 import html
 import importlib
+import json
 import pathlib
 import re
 import subprocess
@@ -114,9 +115,18 @@ def test_the_firestore_cache_switch_reads_the_services_zero():
 
 # ---------- host names ----------
 
+async def _stub(scope, receive, send):
+    """Stands in for AG3's MCP app, so these tests check the front door alone. (AG3's app needs its
+    start-up step, which the SDK allows once per app; the real app is started once, in a
+    subprocess, by test_the_real_mcp_app_answers_on_both_names_and_lists_the_five_tools.)"""
+    if scope["type"] == "http":
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
+        await send({"type": "http.response.body", "body": b"{}"})
+
+
 def _client(host: str = PUBLIC) -> TestClient:
     mcp_service.forget_clients()
-    return TestClient(mcp_service.app, base_url=f"https://{host}")
+    return TestClient(mcp_service.McpService(_stub), base_url=f"https://{host}")
 
 
 def test_the_public_address_is_mcp_moonlightclues_com():
@@ -331,12 +341,47 @@ def test_counted_calls_reach_the_mcp_app_and_refused_ones_do_not(monkeypatch):
     assert reached == ["/mcp"] * 60
 
 
+def _ag3_is_built() -> bool:
+    try:
+        importlib.import_module("moonlight.mcp_server")
+    except ModuleNotFoundError as missing:
+        assert missing.name in ("moonlight.mcp_server",), missing
+        return False
+    return True
+
+
 def test_until_ag3_is_built_calls_get_503():
-    if mcp_service._load_inner() is not mcp_service._not_built:
-        return  # AG3 is in the build: its own tests cover its answers
-    answer = _call(_client(), VIA_LB)
+    if _ag3_is_built():
+        return  # AG3 is in the build: the next test calls its real app
+    mcp_service.forget_clients()
+    answer = _call(TestClient(mcp_service.app, base_url=f"https://{PUBLIC}"), VIA_LB)
     assert answer.status_code == 503
     assert answer.json() == {"error": mcp_service.NOT_BUILT}
+
+
+def test_the_real_mcp_app_answers_on_both_names_and_lists_the_five_tools():
+    if not _ag3_is_built():
+        return  # AG3 is not in this build yet: the test above covers it
+    code = textwrap.dedent("""
+        import json
+        from fastapi.testclient import TestClient
+        import moonlight.mcp_service as m
+        ask = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+        seen = {}
+        with TestClient(m.app, base_url="https://mcp.moonlightclues.com") as client:
+            for host in ("mcp.moonlightclues.com", "moonlight-mcp-1038733794937.asia-south1.run.app",
+                         "moonlightclues.com"):
+                answer = client.post("/mcp", json=ask, headers={"host": host,
+                                     "accept": "application/json, text/event-stream"})
+                tools = [t["name"] for t in answer.json()["result"]["tools"]] if answer.status_code == 200 else []
+                seen[host] = [answer.status_code, tools]
+        print("RESULT " + json.dumps(seen))
+    """)
+    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0, done.stderr[-3000:]
+    seen = json.loads(done.stdout.split("RESULT ", 1)[1])
+    five = list(mcp_service.TOOLS)
+    assert seen == {PUBLIC: [200, five], RUN_APP: [200, five], "moonlightclues.com": [421, []]}
 
 
 # ---------- the runbook ----------
