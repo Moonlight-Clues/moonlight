@@ -26,6 +26,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
 from moonlight import disease_page, medicine_page, ot_copy, protein  # noqa: E402
+FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 pytestmark = helper.MARKS
 
@@ -43,7 +44,7 @@ def built(tmp_path_factory):
     cut, pages = helper.build_pages(folder, clue_links=links)
     medicines = folder / "medicines.sqlite"
     MP2.build(pages, cut, medicines, log=lambda line: None, clue_links=links,
-              facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+              facts=FACTS_26_09, addresses=MP2.DEFAULT_ADDRESSES)
     out = folder / "proteins.sqlite"
     record = PP1.build(pages, medicines, cut, out, log=lambda line: None)
     return {"cut": cut, "pages": pages, "medicines": medicines, "out": out, "record": record, "folder": folder}

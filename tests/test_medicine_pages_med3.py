@@ -31,6 +31,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
 from moonlight import api, disease_index, disease_page, fetch, medicine_page, ot_copy, trials, version  # noqa: E402
+FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 pytestmark = helper.MARKS
 
@@ -59,7 +60,7 @@ def built(tmp_path_factory):
     cut, pages = helper.build_pages(folder, clue_links=links)
     out = folder / "medicines.sqlite"
     MP2.build(pages, cut, out, log=lambda line: None, clue_links=links,
-              facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+              facts=FACTS_26_09, addresses=MP2.DEFAULT_ADDRESSES)
     return {"cut": cut, "pages": pages, "medicines": out, "links": links}
 
 
@@ -709,7 +710,7 @@ def test_the_boxed_warning_line_needs_a_source_link_and_never_shows_warning_text
 
 
 def test_the_boxed_warning_line_on_the_built_pages_follows_the_facts_file(site, built):
-    facts = json.loads(MP2.DEFAULT_FACTS.read_text(encoding="utf-8"))["medicines"]
+    facts = json.loads(FACTS_26_09.read_text(encoding="utf-8"))["medicines"]
     seen = {True: 0, False: 0}
     for medicine_id, slug in sorted(page_slugs(built, "full").items())[:120]:
         has_link = bool((facts.get(medicine_id) or {}).get("boxed_warning_sources"))
