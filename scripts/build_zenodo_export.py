@@ -606,7 +606,16 @@ def _left_lines(record: dict) -> list:
         for tab, count in tabs.items():
             lines.append(f"  {tab}: {count}")
     if mode == "B":
-        lines.append("This build kept those rows. The counts above are the links removed, and the rows stay.")
+        lines.append("This build kept those rows. The link counts above are the links removed, and the rows stay.")
+        lines.append("The marker value is ttd, atc_ddd or usan.")
+    elif mode == "C":
+        lines.append("The marker value is atc_ddd or usan.")
+    if mode in ("B", "C"):
+        lines.append("Rows kept with source_link_removed, by file and tab:")
+        for file_name, tabs in record["left_out"]["rows_disclosed"].items():
+            lines.append(file_name)
+            for tab, count in tabs.items():
+                lines.append(f"  {tab}: {count}")
     return lines
 
 

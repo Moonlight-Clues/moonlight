@@ -369,24 +369,25 @@ def test_every_id_prefix_has_a_credit():
 
 
 def test_one_build_commit():
-    """The archive names the main commit it was built from, read at build time, once."""
+    """The archive names one pages commit, read at build time, and the script head that packed it."""
     import subprocess
-    from moonlight.version import fingerprint
-    commit = subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=ROOT, text=True).strip()
-    fp = fingerprint()
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     release = json.loads(_text(pathlib.Path(ARCHIVE) / "release.json"))
     readme = _text(pathlib.Path(ARCHIVE) / "README.md")
     meta = _text(pathlib.Path(ARCHIVE) / "zenodo_metadata.json")
-    assert release["commit"] == commit
-    assert release["fingerprint"] == fp
+    commit = release["commit"]
+    fp = release["fingerprint"]
+    assert re.fullmatch(r"[0-9a-f]{40}", commit), commit
+    assert re.fullmatch(r"[0-9a-f]{12}", fp), fp
     assert readme.count(commit) == 1
-    assert f"The fingerprint of that commit is {fp}." in readme
-    assert "2bceea735199888da0ed5ec38faeb321c6afe989" not in readme
+    assert f"Built from commit {commit}. The fingerprint of that commit is {fp}." in readme
+    assert "2bceea735199888da0ed5ec38faeb321c6afe989" not in readme + meta
     assert "0f5ea2770532" not in readme + _text(pathlib.Path(ARCHIVE) / "release.json")
     assert "built_files_sha256" not in release
     assert "built" not in release.get("pages_record", {})
-    assert commit in meta
-    assert "isDerivedFrom" in meta
+    assert release["moonlight_commit"] == head
+    assert commit in meta and "isDerivedFrom" in meta
+    assert head in meta and "isCompiledBy" in meta
 
 
 def test_hpo_credit_stays_under_hpo_terms():
