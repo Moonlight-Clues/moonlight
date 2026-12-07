@@ -12,7 +12,7 @@ This is the complete record. The one-page synopsis and the paper are cut from it
 
 ## 1. Summary
 
-We run fleets of coding agents on a real codebase and wanted to know which models give the most for the money. Nineteen coding models were given the same two jobs on one public Python codebase through Cursor cloud agents: a build and a read-only review. Each output was scored blind from 0 to 10 by the judge (a Claude reasoning model). Average scores ran from 3.5 to 9.5. A second ranking sets score against vendor list price. No cost per run exists, so that ranking is a list-price index. One run per model per job, one AI judge (from the same vendor as one of the models) and two jobs make this a small sample.
+We run fleets of coding agents on a real codebase and wanted to know which models give the most for the money. Nineteen coding models were given the same two jobs on one public Python codebase through Cursor cloud agents: a build and a read-only review. Each output was scored blind from 0 to 10 by the judge (a Claude reasoning model). Quality tied at 9.5: Claude Sonnet 5.5 and Grok 4.7. The value standout is DeepSeek V4.1 Flash, average 9.0, the only 10 on the build, and 17.1 score points per list-price dollar, about 5 times Grok 4.7 and about 7 times Claude Sonnet 5.5, first among the six models averaging 8 or more. GLM 5.3 Flash leads the raw per-dollar ranking (Table 2) at 18.9 and averages only 4.5, so cheap alone is not value. No cost per run exists, so those figures are a list-price index. One run per model per job, one AI judge (from the same vendor as one of the models) and two jobs make this a small sample.
 
 **Table 1. Overall quality** (Average = mean of build and review).
 
@@ -62,6 +62,18 @@ We run fleets of coding agents on a real codebase and wanted to know which model
 | 17 | Gemini 4 Carbon | 9.0 | 8.00 | 1.1 |
 | 18 | Muse Wonder 1.0 | 7.0 | 8.00 | 0.9 |
 | 19 | Gemini 4 Argon | 4.5 | 8.00 | 0.6 |
+
+
+**Table 3. Score points per list-price dollar among models averaging 8+.** Same list-price index as Table 2; not a cost per run.
+
+| Rank | Model | Average | Blended list $/M | Score points per list $ |
+|:--|:--|--:|--:|--:|
+| 1 | DeepSeek V4.1 Flash | 9.0 | 0.52 | 17.1 |
+| 2 | Grok 4.7 | 9.5 | 3.00 | 3.2 |
+| 3 | Gemini 4 Hydrogen | 8.0 | 3.00 | 2.7 |
+| 4 | Claude Sonnet 5.5 | 9.5 | 4.00 | 2.4 |
+| 5 | Gemini 4 Neon | 9.0 | 6.00 | 1.5 |
+| 6 | Gemini 4 Carbon | 9.0 | 8.00 | 1.1 |
 
 
 Sensitivity of Table 2 to the token mix is in section 9.
@@ -249,8 +261,8 @@ Times were recorded by hand at check-ins, as the minutes from launch until we sa
 
 ## 9. Findings
 
-1. **Spread.** Averages run from 3.5 to 9.5. Claude Sonnet 5.5 and Grok 4.7 lead (9 build, 10 review). Gemini 4 Carbon, Gemini 4 Neon and DeepSeek V4.1 Flash follow at 9.0; DeepSeek has the only 10 on the build.
-2. **Value among the strong.** Of the six models averaging 8 or more, score points per list dollar run: DeepSeek V4.1 Flash 17.1, Grok 4.7 3.2, Gemini 4 Hydrogen 2.7, Claude Sonnet 5.5 2.4, Gemini 4 Neon 1.5, Gemini 4 Carbon 1.1. Grok 4.7 and Claude Sonnet 5.5 tie on score; Grok 4.7 lists at 3.00 blended against 4.00 (same input price, 6.00 against 10.00 output).
+1. **Spread.** Averages run from 3.5 to 9.5. The highest average is a tie: Claude Sonnet 5.5 and Grok 4.7 (9 build, 10 review). Gemini 4 Carbon, Gemini 4 Neon and DeepSeek V4.1 Flash follow at 9.0; DeepSeek has the only 10 on the build.
+2. **Value among the strong.** Of the six models averaging 8 or more, DeepSeek V4.1 Flash is first, at 17.1 points per list dollar: about 5 times Grok 4.7 (3.2) and about 7 times Claude Sonnet 5.5 (2.4). The six run DeepSeek V4.1 Flash 17.1, Grok 4.7 3.2, Gemini 4 Hydrogen 2.7, Claude Sonnet 5.5 2.4, Gemini 4 Neon 1.5, Gemini 4 Carbon 1.1 (Table 3). Grok 4.7 and Claude Sonnet 5.5 tie on score; Grok 4.7 lists at 3.00 blended against 4.00 (same input price, 6.00 against 10.00 output).
 3. **Cheap alone is not value.** GLM 5.3 Flash (0.24 blended) tops Table 2 at 18.9 with a 4.5 average; Composer 2.5 (1.00) and Gemini 3.8 Flash (1.50) follow at 6.5 average.
 4. **List price did not line up with score.** Gemini 4 Carbon and Gemini 4 Argon share a list price (4.00 / 20.00) and average 9.0 and 4.5. Kimi K3 (3.00 / 15.00) averages 7.0 against 9.5 for Grok 4.7 (2.00 / 6.00) and Claude Sonnet 5.5 (2.00 / 10.00). Rank correlation between blended list price and average score is about 0.27 across the 19 (derived by us), a weak link at best.
 5. **Reviews separated models more than builds.** Build scores run 5 to 10; review scores 1 to 10. Build and review scores are only moderately related across models (rank correlation about 0.4, derived by us).
