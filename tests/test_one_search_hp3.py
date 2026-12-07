@@ -338,9 +338,14 @@ def test_gemini_is_asked_through_translates_one_function_and_remembered():
     one_search.forget_everything()
 
 
+def test_search_with_nothing_typed_goes_to_the_home_page(client):  # SRCH1: it was an empty page
+    answer = client.get("/search", follow_redirects=False)
+    assert answer.status_code == 302 and answer.headers["location"] == "/"
+
+
 def test_safety_line_header_footer_and_noindex_on_every_answer_page(client):
     parts = disease_page.live_parts()
-    for address in ("/search?q=insulin", "/search?q=asprin", "/search?q=MS", "/search", "/search?q=insulin&all=medicines"):
+    for address in ("/search?q=insulin", "/search?q=asprin", "/search?q=MS", "/search?q=insulin&all=medicines"):
         answer = client.get(address)
         assert answer.status_code == 200, address
         page = answer.text

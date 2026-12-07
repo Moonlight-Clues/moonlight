@@ -171,6 +171,9 @@ def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
     before = prt3.with_clean_print(before)
     import ag7b_privacy  # AG7b: the footer's one new link
     before = ag7b_privacy.with_privacy(before)
+    # SRCH1 (6 Dec): the header search box's rules, three pieces (tests/test_search_is_the_only_change_srch1.py).
+    import test_search_is_the_only_change_srch1 as srch1
+    before = srch1.with_search(before)
     # "</style>\n</head>" is where the block was added
     assert _strip_new_parts(PAGE) == before
 
@@ -183,6 +186,8 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     # CX1: the meta description is new (cleared under the sprint rule); set aside like the tags.
     now = re.sub(r'<meta name="description" content="[^"]*">\n', "", now, count=1)
     now = _strip_new_parts(now)
+    import test_search_is_the_only_change_srch1 as srch1  # SRCH1: the header's box rules, taken out
+    now = srch1.without_search(now)
     # FOLD1 (MAIN 8): the hand list gains rows C-312 to C-377 after the recording was
     # made; the page shows each as a row. Those rows are set aside, nothing else.
     fold1 = "|".join(f"C-{n}" for n in range(312, 378))

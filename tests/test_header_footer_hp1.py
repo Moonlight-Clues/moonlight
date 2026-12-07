@@ -46,7 +46,7 @@ SWITCHES = (site_chrome.ONE_SEARCH_SETTING, site_chrome.GUIDE_PAGE_SETTING, api.
 TAGLINE = ("An open-source explorer of medicines and trials for any disease, "
            "built from public research data.")
 WORDMARK = '<a class="wordmark" href="/">Moonlight</a>'
-SEARCH_BUTTON = '<a class="search-btn" href="/search" aria-label="Search">'
+SEARCH_BUTTON = '<a class="search-btn" href="/" aria-label="Search">'  # SRCH1: a link home without scripts, not /search
 INDEX = disease_index.Index([
     {"slug": "type-2-diabetes", "name": "Type 2 diabetes mellitus", "also_called": ["T2D"]},
     {"slug": "tuberculosis", "name": "Tuberculosis", "also_called": []},
@@ -163,19 +163,19 @@ def test_every_page_draws_the_one_header_and_footer(switches, monkeypatch, with_
 
 def test_the_header_is_wordmark_guide_search_and_theme_in_that_order(switches):
     switches(site_chrome.ONE_SEARCH_SETTING)
-    header = site_chrome.header()
+    header = site_chrome.header()  # SRCH1: not the home page's, which has no search icon
     at = [header.index(part) for part in (WORDMARK, '<a class="nav-link" href="/?guide=1">Guide</a>',
                                           SEARCH_BUTTON, '<button type="button" class="theme-btn"')]
     assert at == sorted(at)
-    assert header.count("<a ") == 3 and header.count("<button") == 1
+    assert header.count("<a ") == 3 and header.count("<button type=") == 1  # SRCH1: the box's own button is in the script
 
 
 def test_the_search_button_is_there_only_with_one_search_on(switches, monkeypatch):
     for name, page in every_page(monkeypatch).items():
-        assert SEARCH_BUTTON not in page and 'href="/search"' not in page, name
+        assert SEARCH_BUTTON not in page and 'class="search-btn"' not in page, name
     switches(site_chrome.ONE_SEARCH_SETTING)
     for name, page in every_page(monkeypatch).items():
-        assert page.count(SEARCH_BUTTON) == 1, name
+        assert page.count(SEARCH_BUTTON) == (0 if name == "home" else 1), name  # SRCH1: the home box is the search
 
 
 def test_guide_goes_to_the_guide_page_only_with_its_switch_on(switches, monkeypatch):
@@ -322,6 +322,9 @@ def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, mo
                 assert m["pageFits"], "page wider than the screen: " + numbers
                 assert m["tagline"] == (name == "home"), where
                 for target, box in m["targets"].items():
+                    if target == "search" and name == "home":
+                        assert box is None, where  # SRCH1: the home page's own box is the search
+                        continue
                     assert box and box["shown"], (where, target)
                     assert box["height"] >= 44 and box["width"] >= 44, (where, target, box)
                 if name == "home":
@@ -382,6 +385,10 @@ def test_one_page_of_every_type_has_byte_identical_header_and_footer(switches, m
     tagline = site_chrome.parts()["tagline"]
     headers = {name: _the("header", "site-header", page).replace(tagline, "", 1 if name in ("home", "guide") else 0)
                for name, page in pages.items()}
+    # SRCH1: the home page's header is the others' without the search icon and its script (its own box is the search).
+    icon = site_chrome.search_button()
+    assert icon in headers["disease"] and "search-btn" not in headers["home"]
+    headers["home"] = headers["home"].replace('</nav>', icon + '</nav>', 1)
     footers = {name: _the("footer", "site-footer", page) for name, page in pages.items()}
     assert len(set(headers.values())) == 1, sorted(set(headers.values()))
     assert len(set(footers.values())) == 1, {f: [n for n in footers if footers[n] == f] for f in set(footers.values())}

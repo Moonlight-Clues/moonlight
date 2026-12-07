@@ -21,6 +21,7 @@ import pytest
 
 import test_medicine_pages_med3 as med3
 import test_clean_print_is_the_only_change_prt3 as prt3
+import test_search_is_the_only_change_srch1 as srch1  # SRCH1 (6 Dec)
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 from test_name1_pages_proof import built_before, names_back, site_before  # noqa: F401  (fixtures: NAME1's names and forms put back, its old pins predate them)
 
@@ -51,7 +52,7 @@ def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_befo
         assert page.status_code == 200
         # PRT3 (6 Dec) changed the same pages after PRT1: its pieces are taken out first
         # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change).
-        assert helper.sha(without_the_wordmark(prt3.without_clean_print(ag7b_privacy.without_privacy(page.text)))) == wanted, address
+        assert helper.sha(without_the_wordmark(prt3.without_clean_print(ag7b_privacy.without_privacy(srch1.without_search(page.text))))) == wanted, address
 
 
 def test_the_three_pieces_are_in_the_live_page_file_once_each():
