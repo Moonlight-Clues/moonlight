@@ -92,7 +92,7 @@ def index_paths(pages: pathlib.Path, addresses: Optional[dict] = None) -> List[s
     """Ticket IX1. /diseases and one /diseases/<letter> per letter that has a
     listed page, 0-9 first, from the same listed rows."""
     from moonlight import disease_index
-    rows = [{"slug": slug, "name": disease_index.disease_page.capital(name)}
+    rows = [{"slug": slug, "name": disease_index.disease_page.display_name(_id, name)}
             for _id, slug, name, _also in listed_rows(pages, addresses)]
     try:
         index = disease_index.Index(rows)

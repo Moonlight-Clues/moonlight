@@ -355,14 +355,19 @@ class Names:
             for disease_id, slug, name, level, also in rows:
                 exact, parents, areas = links.get(disease_id) or (None, None, None)
                 measurement = disease_id in measurements or MEASUREMENT_AREA in json.loads(areas or "[]")
-                entries.append(Entry("disease", disease_id, slug, disease_page.capital(name),
+                shown_name = disease_page.display_name(disease_id, name)
+                entries.append(Entry("disease", disease_id, slug, shown_name,
                                      listed=level == "listed" and not measurement,
                                      parents=tuple(json.loads(parents or "[]")), measurement=measurement))
                 shown = [n for n in json.loads(also or "[]") if isinstance(n, str) and n.strip()]
                 if shown:
                     other[("disease", disease_id)] = shown
-                if exact:
-                    hidden[("disease", disease_id)] = json.loads(exact)
+                kept = list(json.loads(exact)) if exact else []
+                # The database name stays findable when the page shows a different one.
+                if fold(shown_name) != fold(name) and all(fold(other_name) != fold(name) for other_name in kept):
+                    kept.append(name)
+                if kept:
+                    hidden[("disease", disease_id)] = kept
             if medicines is not None:
                 for row in medicines._all("select id, slug, name, page, page_listed, forms from medicine "
                                           "where page != ''"):
