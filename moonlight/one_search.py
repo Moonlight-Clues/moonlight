@@ -117,7 +117,7 @@ KIND = {kind.key: kind for kind in KINDS}
 
 ROWS_SHOWN = 3  # rule 3
 WHOLE_ONLY_UNDER = 4  # rule 6: fewer letters than this never match inside a name
-SHORT_WORD = 6  # MEDS1: a word this short matches a whole word, not part of a longer one
+SHORT_WORD = 6  # MEDS1: a word this short must start a word; under four letters it must be the whole word
 _WORD = re.compile(r"[a-z0-9]+")
 QUERY_LONGEST = disease_index.QUERY_LONGEST
 MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as api.py)
@@ -220,8 +220,10 @@ class Found:
 def _short_word_bounds(name: str, query: str) -> bool:
     """True when some copy of query in name keeps every short word on a whole word.
 
-    A word of SHORT_WORD letters or fewer must not start or end in the middle
-    of a longer word. Longer words may still sit inside a word, as before.
+    A word of SHORT_WORD letters or fewer must start at the start of a word
+    (MEDS1b). A word of four letters or more may run on to the end of that
+    word ("ulcer" finds "ulcerative"); a shorter word must end there too
+    ("d" never finds "deficiency"). Longer words may sit inside a word.
     """
     start = 0
     while True:
@@ -240,7 +242,7 @@ def _bounds_at(name: str, query: str, at: int) -> bool:
         begin, end = at + word.start(), at + word.end()
         if begin > 0 and name[begin - 1].isalnum():
             return False
-        if end < len(name) and name[end].isalnum():
+        if letters(word.group()) < WHOLE_ONLY_UNDER and end < len(name) and name[end].isalnum():
             return False
     return True
 
