@@ -6,6 +6,10 @@ build_medicines, build_proteins), so moonlight/ holds the pinned trials.sqlite a
 
     python scripts/build_zenodo_export.py --out /workspace/zen1/release
 
+The release is variant B, and B is the default, so that command needs no variant flag.
+After this pull request is merged, check out that merge commit on main and run the
+same command. pages_commit and script_commit are then that merge commit.
+
 Writes one folder, outside the repo's tracked files:
     diseases.jsonl.gz    one JSON object per listed disease page, as the page shows it
     medicines.jsonl.gz   one per listed medicine page
@@ -147,21 +151,16 @@ SOURCE_LINES = (
     "(https://obofoundry.org/ontology/uberon.html, read 2026-12-07).",
     "OBA (Ontology of Biological Attributes): CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).",
     "Listed at https://obofoundry.org/ontology/oba.html, read 2026-12-07.",
-    "GSSO ids and names stay under the ontology authors' own terms.",
-    "Their README says the ontology is CC BY-NC-ND 4.0 (https://github.com/Superraptor/GSSO).",
-    "The OBO file header (version 2.0.11) also lists Apache 2.0 and CC BY 4.0.",
-    "These names are not covered by the CC BY-SA 3.0 licence.",
-    "Authors' README, read 2026-12-07: https://github.com/Superraptor/GSSO.",
-    "gsso.owl header, version 2.0.11, read 2026-12-07: "
-    "https://raw.githubusercontent.com/Superraptor/GSSO/master/gsso.owl.",
-    "gsso.obo header, version 2.0.11, read 2026-12-07: "
-    "https://raw.githubusercontent.com/Superraptor/GSSO/master/gsso.obo.",
-    "OBO dashboard, read 2026-12-07: http://dashboard.obofoundry.org/dashboard/gsso/dashboard.html.",
-    "That report is for version 2.0.5, run 2025-12-11, and it names the ontology licence "
-    "https://creativecommons.org/licenses/by-nc-nd/4.0/.",
-    "The deed was read 2026-12-07: https://creativecommons.org/licenses/by-nc-nd/4.0/.",
-    "The OBO Foundry registry page lists Apache 2.0 "
-    "(https://obofoundry.org/ontology/gsso.html, read 2026-12-07).",
+    "GSSO ids and names are included under the ontology authors' own terms "
+    "and are not covered by the CC BY-SA 3.0 licence.",
+    "The authors' README says: The GSSO ontology itself is bound by the CC BY-NC-ND 4.0 license.",
+    "That README is https://github.com/Superraptor/GSSO, read 2026-12-07.",
+    "The deed is https://creativecommons.org/licenses/by-nc-nd/4.0/.",
+    "The gsso.owl and gsso.obo headers, version 2.0.11, list Apache 2.0 and CC BY 4.0.",
+    "Apache 2.0 is http://www.apache.org/licenses/LICENSE-2.0.",
+    "CC BY 4.0 is https://creativecommons.org/licenses/by/4.0/.",
+    "The owl header was read 2026-12-07 at https://raw.githubusercontent.com/Superraptor/GSSO/master/gsso.owl.",
+    "The obo header was read 2026-12-07 at https://raw.githubusercontent.com/Superraptor/GSSO/master/gsso.obo.",
     "OBI (Ontology for Biomedical Investigations): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
     "Listed at https://obofoundry.org/ontology/obi.html, read 2026-12-07.",
     "OGMS (Ontology for General Medical Science): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
@@ -186,6 +185,13 @@ SOURCE_LINES = (
     "EMA: Source: European Medicines Agency.",
     "PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website.",
 )
+GSSO_IDS = ("GSSO_000413", "GSSO_000414", "GSSO_000700", "GSSO_000701")
+GSSO_NAMES = {
+    "GSSO_000413": "Sexual behavior",
+    "GSSO_000414": "Sexuality",
+    "GSSO_000700": "Allosexuality",
+    "GSSO_000701": "Monosexuality",
+}
 CHEMBL_SOURCE = {
     "name": "ChEMBL",
     "used_for": "Medicine identifiers",
@@ -254,17 +260,20 @@ KIND_ORDER = ("ttd", "atc_ddd", "usan")
 class Cleaner:
     """Strips TTD, WHO ATC/DDD and AMA USAN links, and quoted text fragments on any link.
 
-    A (default): a row whose every source link is one of those hosts is left out.
-    B: that row stays, with the links removed, and source_link_removed names the kind.
+    B (the release, and the default): that row stays, with the links removed, and
+    source_link_removed names the kind.
+    A: a row whose every source link is one of those hosts is left out.
     C: a row whose every source link is a TTD link is left out. A row whose every source
     link is a WHO ATC/DDD link or an AMA USAN link stays, links removed, with the marker.
     A row that also has another source always stays, minus the stripped links.
     """
 
-    def __init__(self, mode: str = "A"):
+    def __init__(self, mode: str = "B"):
         self.mode = mode
         self.keep = mode == "B"
         self.links = {"ttd": 0, "atc_ddd": 0, "usan": 0, "text_fragment": 0}
+        self.links_where = {}
+        self.gsso = {}
         self.rows_left = {}
         self.rows_disclosed = {}
         self.rows_seen = {}
@@ -283,13 +292,29 @@ class Cleaner:
         cut = _fragment_at(value)
         if cut is not None:
             self.fragments.append({"file": file_name, "record_id": record_id, "field": path, "url": value})
-            self.links["text_fragment"] += 1
+            self._tally_link("text_fragment", file_name, path)
             value = value[:cut]
         kind = _host_kind(value)
         if kind:
-            self.links[kind] += 1
+            self._tally_link(kind, file_name, path)
             return _DROP
         return value
+
+    def _tally_link(self, kind: str, file_name: str, path: str) -> None:
+        self.links[kind] = self.links.get(kind, 0) + 1
+        tab = "outside a tab"
+        if path.startswith("tabs."):
+            parts = path.split(".")
+            if len(parts) > 1 and parts[1]:
+                tab = parts[1]
+        bucket = self.links_where.setdefault(file_name, {}).setdefault(tab, {})
+        bucket[kind] = bucket.get(kind, 0) + 1
+
+    def note_gsso(self, gsso_id, file_name: str, tab: str) -> None:
+        if gsso_id not in GSSO_IDS:
+            return
+        place = self.gsso.setdefault(gsso_id, {}).setdefault(file_name, {})
+        place[tab] = place.get(tab, 0) + 1
 
     def clean_value(self, value, file_name: str, record_id: str, path: str = ""):
         if isinstance(value, dict):
@@ -363,6 +388,8 @@ class Cleaner:
                 self.lost_approved.setdefault(file_name, set()).add(record_id)
             return None
         cleaned = self.clean_value(row, file_name, record_id, f"tabs.{tab}.rows")
+        if isinstance(cleaned, dict):
+            self.note_gsso(cleaned.get("id"), file_name, tab)
         if kinds is not None and isinstance(cleaned, dict):
             self.rows_disclosed[file_name][tab] += 1
             cleaned["source_link_removed"] = kinds[0] if len(kinds) == 1 else ",".join(kinds)
@@ -582,6 +609,8 @@ def trials(out, cleaner) -> dict:
             "disease_ids": linked.get(nct_id, []),
             "url": f"https://clinicaltrials.gov/study/{nct_id}",
         }, "trials.jsonl.gz", nct_id)
+        for disease_id in study["disease_ids"]:
+            cleaner.note_gsso(disease_id, "trials.jsonl.gz", "disease_ids")
         lines.write(study)
     lines.close()
     return {"studies": lines.n, "recruiting": recruiting, "run_date": run_date, "ctgov_api_version": api_version,
@@ -600,8 +629,11 @@ def hand_lists(out, corrections_page, cleaner) -> dict:
         counts[name] = len(kept)
     hidden = json.loads((ROOT / "moonlight" / "trials_hidden.json").read_text(encoding="utf-8"))
     # The pair a page hides. The file's "source" field names the internal runs that found it.
-    kept = [cleaner.clean_value({"disease_id": e["disease_id"], "nct_id": e["nct_id"]},
-                                "trials_hidden.json", e["nct_id"]) for e in hidden]
+    kept = []
+    for e in hidden:
+        cleaner.note_gsso(e["disease_id"], "trials_hidden.json", "pairs")
+        kept.append(cleaner.clean_value({"disease_id": e["disease_id"], "nct_id": e["nct_id"]},
+                                        "trials_hidden.json", e["nct_id"]))
     write_json(out / "trials_hidden.json", kept)
     counts["trials_hidden"] = len(kept)
     rows = []
@@ -654,8 +686,45 @@ def _check_prose(name: str, text: str, cap: bool) -> None:
         raise SystemExit("prose check failed:\n" + "\n".join(hits))
 
 
+LINK_TERMS = ("Those sources' terms do not allow Moonlight to redistribute their links "
+              "under CC BY-SA 3.0.")
+
+
+def _marked_counts(record: dict) -> list:
+    lines = ["Rows marked source_link_removed, by file and tab:"]
+    for file_name, tabs in record["left_out"]["rows_disclosed"].items():
+        lines.append(file_name)
+        for tab, count in tabs.items():
+            lines.append(f"  {tab}: {count}")
+    return lines
+
+
 def _left_lines(record: dict) -> list:
-    mode = record["left_out"].get("mode", "A")
+    mode = record["left_out"].get("mode", "B")
+    links = record["left_out"]["links"]
+    if mode == "B":
+        lines = [
+            "Every row is kept.",
+            "TTD, ATC/DDD and USAN source links are stripped.",
+            "rows_left_out is 0 by design.",
+            "Some rows, including Approved rows, have had their source link removed.",
+            "Each of those rows is marked source_link_removed.",
+            "The marker value is ttd, atc_ddd, usan, or a comma-joined list of those kinds.",
+            LINK_TERMS,
+        ]
+        for key, words in LINK_WORDS:
+            lines.append(f"{words}: {links.get(key, 0)} stripped.")
+        lines.append("The fragment is removed from the link. The address before the fragment stays, "
+                     "unless the whole link is one of the kinds above.")
+        lines.append("Stripped links, by file and tab:")
+        for file_name, tabs in record["left_out"].get("links_by_file_tab", {}).items():
+            lines.append(file_name)
+            for tab, kinds in tabs.items():
+                bits = ", ".join(f"{words} {kinds.get(key, 0)}" for key, words in LINK_WORDS if kinds.get(key, 0))
+                if bits:
+                    lines.append(f"  {tab}: {bits}.")
+        lines.extend(_marked_counts(record))
+        return lines
     if mode == "C":
         lines = [
             "A row is left out when every source link on it is a TTD link and no further source link remains.",
@@ -663,17 +732,11 @@ def _left_lines(record: dict) -> list:
             "Those links are removed, and the row carries source_link_removed.",
             "A row that has a further source link stays, and the links in the list below are removed from it.",
         ]
-    elif mode == "B":
-        lines = [
-            "Every row stays. A TTD link, a WHO ATC/DDD link or an AMA USAN link is removed.",
-            "A row whose source links were all of those kinds carries source_link_removed.",
-        ]
     else:
         lines = [
             "A row is left out when every source link on it is in the list below and no further source link remains.",
             "A row that has a further source link stays, and the links in the list below are removed from it.",
         ]
-    links = record["left_out"]["links"]
     for key, words in LINK_WORDS:
         lines.append(f"{words}: {links.get(key, 0)} removed.")
     lines.append("The fragment is removed from the link. The address before the fragment stays, "
@@ -683,24 +746,43 @@ def _left_lines(record: dict) -> list:
         lines.append(file_name)
         for tab, count in tabs.items():
             lines.append(f"  {tab}: {count}")
-    if mode == "B":
-        lines.append("This build kept those rows. The link counts above are the links removed, and the rows stay.")
-        lines.append("The marker value is ttd, atc_ddd, usan, or a comma-joined list of those kinds.")
-    elif mode == "C":
+    if mode == "C":
         lines.append("A row whose source links mix those kinds stays, and the marker joins the kinds with a comma.")
         lines.append("The marker value is atc_ddd, usan, or a comma-joined list such as ttd,atc_ddd.")
-    if mode in ("B", "C"):
-        lines.append("Rows kept with source_link_removed, by file and tab:")
-        for file_name, tabs in record["left_out"]["rows_disclosed"].items():
-            lines.append(file_name)
-            for tab, count in tabs.items():
-                lines.append(f"  {tab}: {count}")
+        lines.extend(_marked_counts(record))
     return lines
+
+
+def _archive_line(mode: str) -> str:
+    if mode == "B":
+        return ("The disease, medicine and protein files are what the listed pages show. "
+                "Some source links are removed, as listed under Links removed.")
+    return ARCHIVE_LINE
 
 
 def readme_text(record: dict) -> str:
     alpha = record["alphafold"]
     trials = record["trials"]
+    mode = record["left_out"].get("mode", "B")
+    if mode == "B":
+        link_sentence = ("Some rows, including Approved rows, have had their source link removed, "
+                         "and are marked source_link_removed.")
+        kept_sentence = ("Each page object carries rows_left_out. "
+                         "That number is 0 by design, because every row is kept.")
+        counts_sentence = ("An object's counts are the page's counts. "
+                           "No row is removed, so a tab's rows_total is the full tab.")
+        clue_total = (f"The New clues tab on the {record['counts']['diseases_listed']} listed disease pages "
+                      "holds 155307 rows.")
+        heading = "## Links removed"
+    else:
+        link_sentence = ("A row keeps a source link where the database gives one "
+                         "and the link is not removed under What is left out.")
+        kept_sentence = "Each page object carries rows_left_out, the number of rows removed from that page."
+        counts_sentence = ("An object's counts are the page's counts; where rows are left out, a tab's rows_total "
+                           "is smaller, and rows_left_out gives the difference.")
+        clue_total = (f"The New clues tab on the {record['counts']['diseases_listed']} listed disease pages "
+                      "holds 155307 rows before any row is left out.")
+        heading = "## What is left out"
     parts = [
         f"# {TITLE}",
         "",
@@ -709,7 +791,7 @@ def readme_text(record: dict) -> str:
         "",
         WHAT_LINE,
         "",
-        ARCHIVE_LINE,
+        _archive_line(mode),
         "",
         CLUE_LINE,
         "",
@@ -734,7 +816,7 @@ def readme_text(record: dict) -> str:
         "release.json holds the build basis: pages_commit, script_commit, release, pins and counts.",
         "MANIFEST.sha256 names the sha256 of every other file in this folder.",
         "",
-        "A row keeps a source link where the database gives one and the link is not removed under What is left out.",
+        link_sentence,
         DISPLAY_NAMES,
         DISPLAY_REST,
         "An approval year is not added as its own field. A year stays in a row when the page record already holds that year.",
@@ -748,24 +830,22 @@ def readme_text(record: dict) -> str:
         (f"The study count is {trials['studies']}, the count in the trials file the site served. "
          "It is not a total counted from the site."),
         "",
-        "Each page object carries rows_left_out, the number of rows removed from that page.",
-        ("An object's counts are the page's counts; where rows are left out, a tab's rows_total "
-         "is smaller, and rows_left_out gives the difference."),
+        kept_sentence,
+        counts_sentence,
         "The field box names which list on the page a row comes from.",
         "counts.approved.n counts the main list. A tab's rows_total also counts the folded boxes, "
         "such as no_regulator_record.",
         "A withdrawal flag with an empty links list means the medicine page draws its withdrawal line "
         "and the record gives no source link.",
         "A short page is a withdrawn medicine that no disease page shows, and those pages are not in this archive.",
-        (f"The New clues tab on the {record['counts']['diseases_listed']} listed disease pages "
-         "holds 155307 rows before any row is left out."),
+        clue_total,
         "151235 of those rows have box main, and that is the sum of the pages' own new_clues counts.",
         "4072 have box opposite_way, which the page count leaves out.",
         "A clue table, one row per disease and medicine, holds 147962 pairs whose disease is one of those listed pages.",
         "The tab holds 7345 further rows: 3273 with box main that are not in that table, and the 4072 opposite_way rows.",
         "The Zenodo licence field names CC BY-SA 3.0 for the record. The HPO lines below name HPO's own terms.",
         "",
-        "## What is left out",
+        heading,
         "",
         *_left_lines(record),
         "",
@@ -774,6 +854,7 @@ def readme_text(record: dict) -> str:
         LICENCE,
         "",
         *SOURCE_LINES,
+        *_gsso_place_lines(record),
         "",
         "## Safety",
         "",
@@ -787,7 +868,26 @@ def readme_text(record: dict) -> str:
     return "\n".join(parts)
 
 
-def license_text() -> str:
+def _gsso_place_lines(record: dict) -> list:
+    """Where the four GSSO ids sit in this archive. They ship with the carve-out."""
+    found = record.get("gsso") or {}
+    lines = []
+    for gsso_id in GSSO_IDS:
+        places = found.get(gsso_id) or {}
+        bits = [f"{file_name} {tab} {count}"
+                for file_name, tabs in places.items()
+                for tab, count in tabs.items()]
+        if not bits:
+            lines.append(f"{gsso_id} ({GSSO_NAMES[gsso_id]}) is not in this archive.")
+            continue
+        for file_name, tabs in places.items():
+            tab_bits = ", ".join(f"{tab} {count}" for tab, count in tabs.items())
+            lines.append(f"{gsso_id} ({GSSO_NAMES[gsso_id]}): {file_name} {tab_bits}.")
+    return lines
+
+
+def license_text(record: dict = None) -> str:
+    places = _gsso_place_lines(record) if record else []
     parts = [
         TITLE,
         "",
@@ -797,6 +897,7 @@ def license_text() -> str:
         LICENCE,
         "",
         *SOURCE_LINES,
+        *places,
         "",
         SAFETY,
         "",
@@ -811,10 +912,19 @@ def license_text() -> str:
 def metadata_obj(record: dict) -> dict:
     script_commit = record["script_commit"]
     alpha = record["alphafold"]
+    mode = record["left_out"].get("mode", "B")
+    if mode == "B":
+        link_sentence = ("Every row is kept. TTD, ATC/DDD and USAN source links are stripped. "
+                         "rows_left_out is 0 by design. "
+                         "Some rows, including Approved rows, have had their source link removed, "
+                         "and are marked source_link_removed.")
+    else:
+        link_sentence = ("A row keeps a source link where the database gives one "
+                         "and the link is not removed under What is left out.")
     description = "\n".join([
         f"<p>{TITLE}</p>",
         f"<p>{WHAT_LINE}</p>",
-        f"<p>{ARCHIVE_LINE}</p>",
+        f"<p>{_archive_line(mode)}</p>",
         f"<p>{CLUE_LINE}</p>",
         (f"<p>Built from commit {record['pages_commit']}. "
          f"The fingerprint of that commit is {record['fingerprint']}. "
@@ -822,9 +932,9 @@ def metadata_obj(record: dict) -> dict:
         (f"<p>For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id "
          "and an AlphaFold entry link. The others are absent from the pinned AlphaFold list, "
          "so both fields are null. No AlphaFold file is in this archive.</p>"),
-        "<p>A row keeps a source link where the database gives one and the link is not removed "
-        f"under What is left out. {DISPLAY_NAMES} {DISPLAY_REST} "
-        "An approval year is not added as its own field.</p>",
+        (f"<p>{link_sentence} {LINK_TERMS if mode == 'B' else ''} {DISPLAY_NAMES} {DISPLAY_REST} "
+         "An approval year is not added as its own field.</p>"),
+        "<ul>" + "".join(f"<li>{line}</li>" for line in _gsso_place_lines(record)) + "</ul>",
         "<p>trials.jsonl.gz is Moonlight's whole trials file, wider than the pages, "
         "cut down to the listed fields. "
         f"Records in it may have changed since {record['trials']['ctgov_data_timestamp'][:10]}.</p>",
@@ -870,7 +980,7 @@ def _string_values(value):
 
 def write_hand_files(out: pathlib.Path, record: dict) -> None:
     readme = readme_text(record)
-    licence = license_text()
+    licence = license_text(record)
     meta = metadata_obj(record)
     _check_prose("README.md", readme, True)
     _check_prose("LICENSE", licence, True)
@@ -904,7 +1014,7 @@ def _shares(seen: dict, left: dict) -> dict:
 
 
 def chosen_mode(variant: str, keep_link_only_rows: bool) -> str:
-    """A is the default. --keep-link-only-rows selects B when --variant is still A.
+    """B is the default. --keep-link-only-rows also selects B when --variant is A.
 
     The same flag with --variant C is an error: C's rule is not B's rule.
     """
@@ -953,7 +1063,9 @@ def build_record(script_commit: str, pages_commit: str, fingerprint: str, pins: 
             "approved_pages_with_a_row_left_out": {
                 name: len(ids) for name, ids in sorted(cleaner.lost_approved.items())},
             "links": dict(cleaner.links),
+            "links_by_file_tab": cleaner.links_where,
         },
+        "gsso": cleaner.gsso,
         "licence": LICENCE,
     }
 
@@ -962,8 +1074,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--manifest-only", action="store_true")
-    ap.add_argument("--variant", choices=("A", "B", "C"), default="A",
-                    help="A leaves out every drop-host row. B keeps every row. "
+    ap.add_argument("--variant", choices=("A", "B", "C"), default="B",
+                    help="B is the release and the default: every row is kept, and TTD, ATC/DDD "
+                         "and USAN links are stripped and marked. A leaves those rows out. "
                          "C leaves out a TTD row and keeps an ATC/DDD row or a USAN row")
     ap.add_argument("--keep-link-only-rows", action="store_true",
                     help="option B: keep a row whose sources are all stripped hosts, and disclose the count")

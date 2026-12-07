@@ -406,8 +406,13 @@ def test_one_build_commit():
     assert "built" not in release.get("pages_record", {})
     assert commit in meta and "isDerivedFrom" in meta
     assert "isCompiledBy" in meta and head in meta
-    assert ("An object's counts are the page's counts; where rows are left out, "
-            "a tab's rows_total is smaller, and rows_left_out gives the difference.") in readme
+    assert release["variant"] == "B"
+    assert release["left_out"]["mode"] == "B"
+    assert "Every row is kept." in readme
+    assert "TTD, ATC/DDD and USAN source links are stripped." in readme
+    assert "rows_left_out is 0 by design." in readme
+    assert "A row is left out" not in readme
+    assert "where rows are left out" not in readme
 
 
 @_needs_archive
@@ -481,7 +486,7 @@ def test_every_object_carries_rows_left_out():
             if not line.strip():
                 continue
             obj = json.loads(line)
-            assert isinstance(obj.get("rows_left_out"), int), name
+            assert obj.get("rows_left_out") == 0, name
             seen += 1
         assert seen > 0, name
     raw = gzip.decompress((pathlib.Path(ARCHIVE) / "trials.jsonl.gz").read_bytes()).decode("utf-8")
@@ -505,11 +510,13 @@ def _export():
 
 
 def _sample_record(mod, sha="a" * 40):
-    cleaner = mod.Cleaner(mode="A")
-    cleaner.rows_left = {"diseases.jsonl.gz": {"approved": 2}}
-    cleaner.rows_disclosed = {"diseases.jsonl.gz": {"approved": 0}}
+    cleaner = mod.Cleaner(mode="B")
+    cleaner.rows_left = {"diseases.jsonl.gz": {"approved": 0}}
+    cleaner.rows_disclosed = {"diseases.jsonl.gz": {"approved": 3}}
     cleaner.rows_seen = {"diseases.jsonl.gz": {"approved": 4}}
-    cleaner.links = {"ttd": 1, "atc_ddd": 0, "usan": 0, "text_fragment": 0}
+    cleaner.links = {"ttd": 2, "atc_ddd": 1, "usan": 0, "text_fragment": 0}
+    cleaner.links_where = {"diseases.jsonl.gz": {"approved": {"ttd": 2, "atc_ddd": 1}}}
+    cleaner.gsso = {"GSSO_000413": {"medicines.jsonl.gz": {"new_clues": 2}}}
     return mod.build_record(
         sha, sha, "b" * 12, {}, {"diseases_listed": 3108},
         {"studies": 1, "recruiting": 0, "ctgov_data_timestamp": "2026-12-04T10:00:05"},
@@ -529,15 +536,24 @@ def test_release_keys_name_one_commit():
     assert "commit" not in record
     assert "moonlight_commit" not in record
     assert "rows" not in record["left_out"]
-    assert record["left_out"]["rows_removed"] == {"diseases.jsonl.gz": {"approved": 2}}
+    assert record["variant"] == "B"
+    assert record["left_out"]["rows_removed"] == {"diseases.jsonl.gz": {"approved": 0}}
     assert record["pages_commit"] == record["script_commit"] == sha
     assert record["code"] == "https://github.com/Moonlight-Clues/moonlight/tree/" + sha
     readme = mod.readme_text(record)
     meta = mod.metadata_obj(record)
     mod._check_prose("README.md", readme, True)
-    mod._check_prose("LICENSE", mod.license_text(), True)
-    assert ("An object's counts are the page's counts; where rows are left out, "
-            "a tab's rows_total is smaller, and rows_left_out gives the difference.") in readme
+    mod._check_prose("LICENSE", mod.license_text(record), True)
+    assert "Every row is kept." in readme
+    assert "TTD, ATC/DDD and USAN source links are stripped." in readme
+    assert "rows_left_out is 0 by design." in readme
+    assert "That number is 0 by design, because every row is kept." in readme
+    assert "Some rows, including Approved rows, have had their source link removed." in readme
+    assert "approved: 3" in readme
+    assert "approved: TTD links 2, WHO ATC/DDD links 1." in readme
+    assert "A row is left out" not in readme
+    assert "where rows are left out" not in readme
+    assert "GSSO_000413 (Sexual behavior): medicines.jsonl.gz new_clues 2." in readme
     assert readme.count(sha) == 1
     assert "refresh-commit" not in readme
     assert "<SCRIPT_COMMIT>" not in readme
@@ -547,7 +563,8 @@ def test_release_keys_name_one_commit():
     assert "may have changed since 2026-12-04" in readme
     assert "hello@moonlightclues.com" in readme
     assert "155307" in readme and "147962" in readme and "7345" in readme
-    assert "GSSO ids and names stay under the ontology authors' own terms." in readme
+    assert "GSSO ids and names are included under the ontology authors' own terms " \
+        "and are not covered by the CC BY-SA 3.0 licence." in readme
     assert ("This service/product uses the Human Phenotype Ontology (2026-09-01). "
             "Find out more at http://www.human-phenotype-ontology.org") in readme
     assert "was read on 2026-12-08." in readme
@@ -565,6 +582,7 @@ def test_release_keys_name_one_commit():
     assert "origin/main" not in script
     assert "--refresh-commit" not in script
     assert "checkout_commit()" in inspect.getsource(mod.main)
+    assert 'default="B"' in script
 
 
 def test_dirty_tree_is_refused_and_a_clean_one_returns_head(monkeypatch):
