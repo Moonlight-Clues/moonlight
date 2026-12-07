@@ -33,6 +33,8 @@ Where things really live today (the six steps above are the idea; this is the co
 - engine.py holds most of Kashish's medicine rules (sorting into the tabs, the
   hand lists, withdrawals, warnings). filter.py is only the small first sort.
 - Other modules in moonlight/: abbreviations.py (search abbreviations),
+  brand_names.py (ticket MEDS1: a brand from an openFDA label brand_name field,
+  UNSIGNED, in brand_names.json; a brand shared by two medicines is left out),
   approval_years.py (first-approved year), data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,
@@ -43,7 +45,8 @@ Where things really live today (the six steps above are the idea; this is the co
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
   search keeps), everyday_words.py (ticket HP-7: words people type that open a
   chosen page first, from everyday_words.json; checked at image build by
-  scripts/check_everyday_words.py), guide_page.py (/guide, drawn on the server; off unless
+  scripts/check_everyday_words.py), list_spellings.py (ticket MEDS1: WHO and
+  US/UK spellings as other names of a medicine, from list_spellings.json), guide_page.py (/guide, drawn on the server; off unless
   GUIDE_PAGE_ENABLED is set), add_page.py (/add, tickets AG7 and AG7b: the registry address,
   setup steps, the tools and six example prompts read from mcp_words.json, the sources and the safety line,
   drawn on the server; off unless AGENTS_PAGE_ENABLED is set; /agents answers 302 to it; server.json at the
@@ -56,7 +59,7 @@ Where things really live today (the six steps above are the idea; this is the co
   docs/MCP_SERVICE.md), match.py (matches a
   trial's medicine name), not_diseases.py (ticket LIST1: processes, traits and broad labels
   from not_diseases.json, kept at their address but unlisted, and tagged in search), mcp_counts.py (ticket AG6: one counting line for each MCP call, with the tool name, the country a front door already worked out the way Umami does, the status and the duration, and never the words of the call; scripts/mcp_counts.py adds those lines up by day and tool), medicine_names.py (ticket NAME1: a medicine's plain name without a
-  water-form word, read by id from medicine_names.json, made by scripts/build_medicine_names.py), moon.py (tonight's moon for the home page's night sky,
+  water-form word, read by id from medicine_names.json, made by scripts/build_medicine_names.py), medicine_words.py (ticket MEDS1: a class word lists the medicines in that class and never opens one, UNSIGNED, from medicine_words.json), moon.py (tonight's moon for the home page's night sky,
   by arithmetic from the time of the request; off unless HOME_SKY_ENABLED is set,
   with HOME_V2_ENABLED), medicine_page.py (/medicine/<slug>, drawn on the
   server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set),

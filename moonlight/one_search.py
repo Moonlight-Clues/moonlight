@@ -25,9 +25,16 @@ The rules (HP1 study, step 2; MAIN 8, 5 Dec):
    empty group is not shown.
 3. Each group shows three rows, then "All N diseases.".
 4. If only one page matches, and it matches whole: 303, straight to it.
+   MEDS1: a medicine search with exactly one exact match (its own name or
+   another name) goes straight to that medicine even when other pages only
+   contain the words. Two or more exact matches stay on the list. A class
+   word never goes straight to one medicine.
 5. Moonlight never picks between meanings: every whole match is shown.
 6. Typed text shorter than four letters matches whole names and short forms
-   only, never the inside of another name.
+   only, never the inside of another name. MEDS1: once the inside of a name
+   is allowed, a word of six letters or fewer matches a whole word, not the
+   middle or the front of a longer word. "cipro" does not match
+   "reciprocating". "vitamin d" does not match "vitamin deficiency".
 7. When nothing matches: H18 (and H19 for a question), "Did you mean:" if
    any, the A to Z links and the guide link.
 
@@ -71,7 +78,10 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import requests
 
-from moonlight import abbreviations, disease_index, disease_page, everyday_words, medicine_page, not_diseases, translate
+from moonlight import (
+    abbreviations, brand_names, disease_index, disease_page, everyday_words, list_spellings, medicine_page,
+    medicine_words, not_diseases, translate,
+)
 from moonlight.disease_index import fold, natural_key
 from moonlight.disease_page import BRAND, esc, num
 
@@ -106,7 +116,9 @@ KINDS = (DISEASE, MEDICINE, PROTEIN)  # rule 2: always this order
 KIND = {kind.key: kind for kind in KINDS}
 
 ROWS_SHOWN = 3  # rule 3
-WHOLE_ONLY_UNDER = 4  # rule 6
+WHOLE_ONLY_UNDER = 4  # rule 6: fewer letters than this never match inside a name
+SHORT_WORD = 6  # MEDS1: a word this short matches a whole word, not part of a longer one
+_WORD = re.compile(r"[a-z0-9]+")
 QUERY_LONGEST = disease_index.QUERY_LONGEST
 MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as api.py)
 DID_YOU_MEAN_PATH = "/search/did-you-mean"
@@ -176,6 +188,7 @@ class Found:
 
     by_part: bool = False  # found by one of two names typed together, "acid reflux (GERD)"
     diseases_first: bool = False  # LIST1b: the Diseases group is drawn above the exact-match section
+    class_word: bool = False  # MEDS1: the query is an everyday class word. Never open one medicine.
 
     @property
     def only(self) -> Optional[Entry]:
@@ -186,6 +199,50 @@ class Found:
             return None  # a measurement (LIST1: or a process, trait or label) is never where a search lands by itself (SR1: never first),
             # unless a person put it in the everyday-words list for these words (HP-7)
         return self.exact[0].entry
+
+    @property
+    def straight_to(self) -> Optional[Entry]:
+        """The one page a search opens by itself.
+
+        Rule 4 still opens the single whole match when nothing else matched.
+        MEDS1: when the only exact match is a medicine (its name or another
+        name), open that medicine even if other pages merely contain the
+        words. Two or more exact matches stay on the list. A class word
+        stays on the list too: it shows the medicines, it does not pick one.
+        """
+        if self.class_word:
+            return None
+        if len(self.exact) == 1 and not self.by_part and self.exact[0].entry.kind == "medicine":
+            return self.exact[0].entry
+        return self.only
+
+
+def _short_word_bounds(name: str, query: str) -> bool:
+    """True when some copy of query in name keeps every short word on a whole word.
+
+    A word of SHORT_WORD letters or fewer must not start or end in the middle
+    of a longer word. Longer words may still sit inside a word, as before.
+    """
+    start = 0
+    while True:
+        at = name.find(query, start)
+        if at < 0:
+            return False
+        if _bounds_at(name, query, at):
+            return True
+        start = at + 1
+
+
+def _bounds_at(name: str, query: str, at: int) -> bool:
+    for word in _WORD.finditer(query):
+        if letters(word.group()) > SHORT_WORD:
+            continue
+        begin, end = at + word.start(), at + word.end()
+        if begin > 0 and name[begin - 1].isalnum():
+            return False
+        if end < len(name) and name[end].isalnum():
+            return False
+    return True
 
 
 def id_key(text: str) -> str:
@@ -210,7 +267,8 @@ class Names:
                  hidden_names: Optional[Dict[Tuple[str, str], Sequence[str]]] = None,
                  ids: Optional[Dict[str, Tuple[str, str]]] = None,
                  short_forms: Optional[Dict[str, Tuple[str, str]]] = None,
-                 everyday: Iterable["everyday_words.Row"] = ()):
+                 everyday: Iterable["everyday_words.Row"] = (),
+                 classes: Optional[Dict[str, Sequence[str]]] = None):
         """other_names: (kind, id) -> names the page itself shows ("Also called", a medicine's forms).
         hidden_names: (kind, id) -> the copy's other exact synonyms: found by, never shown.
         ids: an extra id (a form's ChEMBL id) -> (kind, id). short_forms: SHORT -> (kind, id).
@@ -249,6 +307,15 @@ class Names:
             at = self._at.get((row.kind, row.page_id))
             if at is not None and fold(row.typed):
                 self._everyday.setdefault(fold(row.typed), []).append(at)
+        self._classes: Dict[str, List[str]] = {}
+        for words, medicine_ids in (classes or {}).items():
+            key = fold(words)
+            if not key:
+                continue
+            bucket = self._classes.setdefault(key, [])
+            for medicine_id in medicine_ids:
+                if medicine_id not in bucket:
+                    bucket.append(medicine_id)
 
     def missing_everyday(self) -> List["everyday_words.Row"]:
         """HP-7's rows whose page is not in these files (protein rows are left out when no protein
@@ -339,22 +406,30 @@ class Names:
             other = next((i for i, hit in enumerate(exact) if not hit.entry.not_disease), None)
             if other is not None:
                 exact.insert(0, exact.pop(other))
-        groups = []
-        if letters(q) >= WHOLE_ONLY_UNDER:  # rule 6
-            inside: Dict[str, List[Tuple[int, int, Optional[str]]]] = {}
+        inside: Dict[str, List[Tuple[int, int, Optional[str]]]] = {}
+        if letters(q) >= WHOLE_ONLY_UNDER:  # rule 6. Short words must sit on a whole word (MEDS1).
             for at, name in enumerate(self._folded):
-                if q in name and at not in whole:
+                if q in name and at not in whole and _short_word_bounds(name, q):
                     if disease_index._starts(name, q):
                         inside.setdefault(self.entries[at].kind, []).append((0, at, None))
                     elif disease_index._holds(name, q):
                         inside.setdefault(self.entries[at].kind, []).append((1, at, None))
-            groups = [(kind, tuple(self._order(inside[kind.key]))) for kind in KINDS if inside.get(kind.key)]
+        # A class word lists its medicines. They are not exact matches, so the
+        # search cannot walk to just one of them.
+        for medicine_id in self._classes.get(q, ()):
+            at = self._at.get(("medicine", medicine_id))
+            if at is None or at in whole:
+                continue
+            bucket = inside.setdefault("medicine", [])
+            if all(seen[1] != at for seen in bucket):
+                bucket.append((2, at, None))
+        groups = [(kind, tuple(self._order(inside[kind.key]))) for kind in KINDS if inside.get(kind.key)]
         short = self._short.get(text.upper())
         diseases_first = (bool(exact) and all(hit.entry.not_disease and not hit.everyday for hit in exact)
                           and not (short is not None and any(hit.entry is self.entries[short] for hit in exact))
                           and any(hit.entry.listed and not hit.entry.not_disease
                                   for kind, hits in groups if kind.key == DISEASE.key for hit in hits))
-        return Found(tuple(exact), tuple(groups), by_part, diseases_first)
+        return Found(tuple(exact), tuple(groups), by_part, diseases_first, class_word=q in self._classes)
 
     def shown_other_name(self, text: str, entry: Entry) -> Optional[str]:
         """Ticket OLD1. The page's own shown other name ("Also called", a form's name) that is exactly
@@ -422,7 +497,24 @@ class Names:
         except (sqlite3.Error, ValueError, TypeError):
             return None
         short = {a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()}
-        return cls(entries, other, hidden, ids, short, everyday_words.rows(proteins_on=proteins is not None))
+        for other_name, medicine_id in _other_names_on():
+            bucket = hidden.setdefault(("medicine", medicine_id), [])
+            if not isinstance(bucket, list):
+                bucket = hidden[("medicine", medicine_id)] = list(bucket)
+            if other_name not in bucket:
+                bucket.append(other_name)
+        return cls(entries, other, hidden, ids, short, everyday_words.rows(proteins_on=proteins is not None),
+                   medicine_words.classes_for_search())
+
+
+def _other_names_on() -> List[Tuple[str, str]]:
+    """Spellings and brand names search should find. A missing brand file adds none."""
+    found = [(other_name, medicine_id) for other_name, medicine_id, _slug in list_spellings.pairs()]
+    try:
+        found.extend(brand_names.pairs())
+    except FileNotFoundError:
+        pass
+    return found
 
 
 # ---------------------------------------------------------------- "Did you mean"
