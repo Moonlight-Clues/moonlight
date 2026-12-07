@@ -1,7 +1,7 @@
 """Ticket AG6. A turnstile for MCP calls.
 
-AG3's tools (search, disease, medicine, protein, corrections) are not on
-this branch yet. Each tool puts @counted on itself. Every time someone
+AG3's tools (moonlight_search, moonlight_get_disease, moonlight_get_medicine,
+moonlight_get_protein, moonlight_list_corrections). Each tool puts @counted on itself. Every time someone
 walks through, one line is written: which tool, which country, whether
 the call finished, and how long it took. The words they asked with are
 not written down. Not the query, not an address, not an error's sentence.

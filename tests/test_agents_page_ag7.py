@@ -230,7 +230,7 @@ def test_on_renders_the_safety_line_and_the_address(monkeypatch):
     prompts = re.findall(r'<ol class="add-prompts"[^>]*>(.*?)</ol>', main, re.S)
     assert len(prompts) == 1 and len(add_page.PROMPTS) == 6
     names = [name for name, _ in add_page.TOOLS]
-    assert names == ["search", "disease", "medicine", "protein", "corrections"]
+    assert names == ["moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein", "moonlight_list_corrections"]
     for name, line in add_page.TOOLS:
         assert f"{name}. {line}" in words  # one line each: the name, then its sentence
     _banned(words + " " + add_page.DESCRIPTION)
