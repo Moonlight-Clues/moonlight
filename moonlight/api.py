@@ -2118,9 +2118,23 @@ def robots() -> str:
 LLMS_TXT = pathlib.Path(__file__).resolve().parent / "llms.txt"
 
 
+def _llms_a_to_z() -> str:
+    """Ticket OT2 (MAIN 9): llms.txt's page counts, read from the same lists as the home page's A to Z
+    rows (_home_rows), so the two never disagree. A list that is not there is not named."""
+    parts = [f"{disease_page.num(n)} {kind[:-1].lower()} {'page' if n == 1 else 'pages'}"
+             for kind, n, _href in _home_rows()]
+    if not parts:
+        return ""
+    listed = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    return f"In the A to Z lists there are {listed}. "
+
+
 @app.get("/llms.txt", response_class=PlainTextResponse)
 def llms_txt() -> str:
-    return LLMS_TXT.read_text(encoding="utf-8")
+    # The release every footer names (_site_release); with no pages loaded, the copy's pin (ot_fetch.PIN_FILE).
+    release = _site_release() or json.loads((LLMS_TXT.parent / "ot_pin.json").read_text(encoding="utf-8"))["release"]
+    return (LLMS_TXT.read_text(encoding="utf-8").replace("{a_to_z}", _llms_a_to_z())
+            .replace("{ot_release}", release))
 
 
 @app.get("/sitemap.xml")

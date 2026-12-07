@@ -61,3 +61,32 @@ def test_wording_rules():
         assert not re.search(rf"\b{word}\b", t, re.I), word
     assert not re.search(r"\b(Dr|Doctor)\.? [A-Z]", t)
     assert not re.search(r"\bage[ds]?\b|\byears? old\b|<img|logo", t, re.I)
+
+
+# Ticket OT2 (MAIN 9): LLM1's figures were typed in (3,273 / 3,388 / 1,025) and went stale on 26.12.
+# llms.txt now reads them from the same lists as the home page's A to Z rows, so they cannot drift.
+
+def _counts(text, pattern):
+    return [int(n.replace(",", "")) for n in re.findall(pattern, text)]
+
+
+def test_llms_txt_and_the_home_page_give_the_same_three_numbers(monkeypatch):
+    for name in ("HOME_V2_ENABLED", "MEDICINE_PAGES_ENABLED", "PROTEIN_PAGES_ENABLED"):
+        monkeypatch.setenv(name, "1")
+    class Index(list):
+        release = "26.12"
+    monkeypatch.setattr(api, "_index", Index(range(3201)))
+    monkeypatch.setattr(api, "_medicine_index", list(range(3377)))
+    monkeypatch.setattr(api, "_protein_index", list(range(998)))
+    client = TestClient(api.app, follow_redirects=False)
+    home = _counts(client.get("/").text, r'class="home-count">· ([\d,]+) pages?')
+    llms = _counts(client.get("/llms.txt").text, r"([\d,]+) (?:disease|medicine|protein) pages?")
+    assert home == [3201, 3377, 998]
+    assert llms == home
+    assert "Open Targets release 26.12." in client.get("/llms.txt").text  # the release the footers name
+
+
+def test_with_no_pages_llms_txt_names_the_release_of_the_pin():
+    import json, pathlib
+    pin = json.loads((pathlib.Path(api.__file__).parent / "ot_pin.json").read_text(encoding="utf-8"))
+    assert f"Open Targets release {pin['release']}." in _get().text
