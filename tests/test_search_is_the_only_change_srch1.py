@@ -65,3 +65,4 @@ def test_the_pieces_are_in_the_live_page_file_once_each():
     file = PAGE_FILE.read_text(encoding="utf-8")
     assert with_search(without_search(file)) == file
     assert file.count("SRCH1") == 1
+
