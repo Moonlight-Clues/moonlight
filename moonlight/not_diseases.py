@@ -24,6 +24,12 @@ unlisted by this list. It stays listed and keeps "Disease"; Shreshth decides
 those by hand (docs/LIST1_not_diseases.md).
 
 The three tags are new words on the site: UNSIGNED until Kashish signs them.
+
+Ticket LIST2 (7 Dec): every GO id is a process. A GO id is a biological
+process by definition, so this is the one rule by id: a GO_ page that is not
+on the hand list is treated exactly as a "process" row of it (unlisted, tagged
+"Process", LIST1's line). The guard above holds for it too. Traits and broad
+labels are still judged one by one; a hand-list GO row keeps its own words.
 """
 
 import json
@@ -89,13 +95,23 @@ def entries() -> Dict[str, Entry]:
     return parse(_read())
 
 
+# Ticket LIST2: the words an entry made by the GO rule carries (no page shows them).
+GO_PREFIX = "GO_"
+GO_WHY = "A GO id is a biological process by definition."
+GO_SOURCE = "LIST2, 7 Dec 2026: every GO id is a process"
+
+
 def get(disease_id: str) -> Optional[Entry]:
-    return entries().get(disease_id)
+    """The hand list's row, or, for any other GO id, a "process" entry (LIST2)."""
+    entry = entries().get(disease_id)
+    if entry is None and disease_id.startswith(GO_PREFIX) and _ID.fullmatch(disease_id):
+        entry = Entry(id=disease_id, kind="process", name=disease_id, why=GO_WHY, source=GO_SOURCE)
+    return entry
 
 
 def unlists(disease_id: str, approved_main: int) -> bool:
-    """Does this list make the page unlisted? Never when it has a main Approved card."""
-    return disease_id in entries() and not approved_main
+    """Does this list (or LIST2's GO rule) make the page unlisted? Never when it has a main Approved card."""
+    return get(disease_id) is not None and not approved_main
 
 
 def tag(disease_id: str, listed: bool) -> str:
