@@ -23,6 +23,7 @@ import helper  # noqa: E402  (tests/med3/helper.py)
 from moonlight import api, disease_page, fetch, guide_page, medicine_page, ot_copy, site_chrome, trials, version  # noqa: E402
 
 from test_api import guide_of, plain  # noqa: E402
+FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 ROOT = helper.ROOT
 P4 = helper.P4
@@ -316,7 +317,7 @@ def built(tmp_path_factory):
     cut, pages = helper.build_pages(folder, clue_links=links)
     out = folder / "medicines.sqlite"
     MP2.build(pages, cut, out, log=lambda line: None, clue_links=links,
-              facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+              facts=FACTS_26_09, addresses=MP2.DEFAULT_ADDRESSES)
     return {"cut": cut, "pages": pages, "medicines": out}
 
 

@@ -35,6 +35,7 @@ import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and REC
 import test_one_search_hp3 as hp3  # noqa: E402  (its small_names)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper as med3_site  # noqa: E402  (tests/med3/helper.py: the 18 proof diseases)
+FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 pytestmark = med3_site.MARKS  # the hand lists on, as MED3's site is built
 
@@ -72,7 +73,7 @@ def medicines_file(built, tmp_path_factory):
     links, out = folder / "clue_links.jsonl", folder / "medicines.sqlite"
     rebuilt = med3_site.build_pages(folder, clue_links=links)[1]
     MP2.build(rebuilt, cut, out, log=lambda line: None, clue_links=links,
-              facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+              facts=FACTS_26_09, addresses=MP2.DEFAULT_ADDRESSES)
     PP1.build(rebuilt, out, cut, folder / "proteins.sqlite", log=lambda line: None)  # as the image builds it
     return out
 

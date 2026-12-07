@@ -36,7 +36,9 @@ Where things really live today (the six steps above are the idea; this is the co
   approval_years.py (first-approved year), data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,
-  disk, Firestore), correction_ids.py (ids for the hand lists), ctgov.py (reads
+  disk, Firestore), correction_ids.py (ids for the hand lists),
+  hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
+  too, from moved_addresses.json), ctgov.py (reads
   one saved trial), disease_index.py (/diseases), disease_page.py
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
   search keeps), everyday_words.py (ticket HP-7: words people type that open a

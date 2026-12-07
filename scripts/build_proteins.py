@@ -127,6 +127,10 @@ create table protein_clue(
     primary key (protein_id, disease_id)
 ) without rowid;
 """
+# Ticket OT2 (MAIN 9). A pinned address whose protein has no page in this release keeps a short page.
+GONE_SCHEMA = """create table gone(slug text primary key, protein_id text not null, symbol text not null, name text not null);
+"""
+SCHEMA += GONE_SCHEMA
 
 
 class BuildError(RuntimeError):
@@ -347,7 +351,21 @@ def _dumps(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str]) -> None:
+def gone_rows(pinned: Dict[str, str], rows: Dict[str, dict], targets: Dict[str, dict]) -> Dict[str, dict]:
+    """Ticket OT2 (MAIN 9): slug -> {"protein_id", "symbol", "name"} for every pinned address whose
+    protein has no page now. Symbol and name are the copy's (targets_of), "" when it has none."""
+    gone: Dict[str, dict] = {}
+    for protein_id, slug in sorted(pinned.items()):
+        if protein_id in rows:
+            continue
+        target = targets.get(protein_id) or {}
+        gone[slug] = {"protein_id": protein_id, "symbol": target.get("symbol") or "",
+                      "name": target.get("name") or ""}
+    return gone
+
+
+def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str],
+               gone: Optional[Dict[str, dict]] = None) -> None:
     out = pathlib.Path(out)
     temporary = out.with_name(out.name + ".part")
     if temporary.exists():
@@ -363,6 +381,8 @@ def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str])
                          [(row["id"], m, direction) for m, direction in row["medicines"]])
         lite.executemany("insert into protein_clue values (?,?,?)",
                          [(row["id"], d, _dumps(m)) for d, m in row["clues"]])
+    lite.executemany("insert into gone values (?, ?, ?, ?)",  # ticket OT2
+                     [(slug, g["protein_id"], g["symbol"], g["name"]) for slug, g in sorted((gone or {}).items())])
     lite.executemany("insert into build values (?, ?)", sorted(record.items()))
     lite.commit()
     lite.execute("vacuum")
@@ -402,6 +422,7 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path,
     hand = load_symbols(symbols) if symbols is not None else {}
     targets = targets_of(copy, hand)
     rows, counts = rows_for(found, targets, wide_group_ids(copy), pinned)
+    gone = gone_rows(pinned, rows, targets) if pinned is not None else {}  # ticket OT2
     record = {
         "release": copy.release, **inputs,
         "built": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -418,8 +439,9 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path,
         "shared_symbol_clues": str(found.shared_symbol_clues),
         **{k: str(v) for k, v in sorted(counts.items())},
         "schema": "pp1-1",
+        "gone": str(len(gone)),  # ticket OT2: pinned addresses with no page, a short page each
     }
-    write_rows(out, rows, record)
+    write_rows(out, rows, record, gone)
     log(f"proteins {record['proteins']}: listed {record['listed']}, unlisted {record['unlisted']}; no page: "
         f"{counts.get('no_page_no_symbol', 0)} no symbol, {counts.get('no_page_no_address', 0)} no pinned "
         f"address, {counts.get('no_page_on_no_page_in_copy', 0)} in the copy on no page; "

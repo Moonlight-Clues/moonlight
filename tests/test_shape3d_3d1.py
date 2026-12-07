@@ -232,13 +232,28 @@ def test_no_model_no_button():
         assert protein_page.shape_figure({"id": row_id, "symbol": symbol}) == ""
 
 
-def test_the_18_listed_proteins_without_an_alphafold_model_get_no_button():
-    raw = (ROOT / "fixtures" / "pp2" / "nb14_accessions.csv").read_text().splitlines()[1:]
+# Ticket OT2: these changed with 26.12's protein list. NB-14's file (26.09) gave 18 listed proteins with no
+# AlphaFold model; on Open Targets 26.12 there are 998 listed proteins, 970 with a model, and these 28 without.
+NO_MODEL_26_12 = (
+    ("ENSG00000162551", "ALPL"), ("ENSG00000084674", "APOB"), ("ENSG00000163359", "COL6A3"),
+    ("ENSG00000114270", "COL7A1"), ("ENSG00000211452", "DIO1"), ("ENSG00000198947", "DMD"),
+    ("ENSG00000106123", "EPHB6"), ("ENSG00000141012", "GALNS"), ("ENSG00000127415", "IDUA"),
+    ("ENSG00000211896", "IGHG1"), ("ENSG00000211893", "IGHG2"), ("ENSG00000211897", "IGHG3"),
+    ("ENSG00000184611", "KCNH7"), ("ENSG00000118058", "KMT2A"), ("ENSG00000101680", "LAMA1"),
+    ("ENSG00000196569", "LAMA2"), ("ENSG00000053747", "LAMA3"), ("ENSG00000130702", "LAMA5"),
+    ("ENSG00000107798", "LIPA"), ("ENSG00000104774", "MAN2B1"), ("ENSG00000257335", "MGAM"),
+    ("ENSG00000181143", "MUC16"), ("ENSG00000196218", "RYR1"), ("ENSG00000198838", "RYR3"),
+    ("ENSG00000166311", "SMPD1"), ("ENSG00000166340", "TPP1"), ("ENSG00000198431", "TXNRD1"),
+    ("ENSG00000110799", "VWF"),
+)
+
+
+def test_the_28_listed_proteins_without_an_alphafold_model_get_no_button():
     ids = protein_page.shape_ids()
-    missing = [line.split(",")[0] for line in raw if line.split(",")[0] not in ids]
-    assert len(missing) == 18
-    for row_id in missing:
-        assert protein_page.shape_figure({"id": row_id, "symbol": "X"}) == ""
+    assert len(NO_MODEL_26_12) == 28 and len(ids) == 970
+    for row_id, symbol in NO_MODEL_26_12:
+        assert row_id not in ids
+        assert protein_page.shape_figure({"id": row_id, "symbol": symbol}) == ""
 
 
 def test_print_hides_the_button_and_the_view():

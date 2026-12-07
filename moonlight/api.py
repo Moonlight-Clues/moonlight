@@ -168,11 +168,11 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
-from moonlight import medicine_names, site_chrome
+from moonlight import hand_list_moves, medicine_names, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
-from moonlight.engine import confirm_by_label, no_regulator_box, wrong_approvals_box
+from moonlight.engine import confirm_by_label, confirmed_through_moves, no_regulator_box, wrong_approvals_box
 from moonlight.engine import override_sources, source_overrides
 from moonlight.engine import (earliest_first_approved, folded_first_years, join_list_records, link_pmda_summaries,
                               pmda_original_approvals, pmda_summaries, skip_boxed_pmda_summaries)
@@ -734,7 +734,10 @@ class _Found:
         self.release: Optional[str] = None
         # by_hand (ticket 2.26): the hand-written list's entries for this
         # disease. Each is on the main Approved list and nowhere else.
-        tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand)
+        # Ticket OT2 (MAIN 9, 7 Dec): a confirmed entry keyed by a retired id puts its medicine on
+        # this successor's main Approved list (engine.confirmed_through_moves).
+        tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand,
+                              confirmed_moved=confirmed_through_moves(disease.id))
         # A to Z. Not clues: no rank, never explained. Ticket 2.42: a card on
         # the hand-written list of confirmed approvals for this disease shows
         # its label as source and has no grey line. No card moves by it.
@@ -1187,7 +1190,8 @@ def read_hidden_trials(path: pathlib.Path = TRIALS_HIDDEN_FILE) -> Dict[str, fro
         if not (isinstance(entry, dict) and set(entry) == {"disease_id", "nct_id", "source"}
                 and all(isinstance(entry[key], str) and entry[key] for key in entry)):
             raise ValueError(f"trials_hidden.json: bad entry {entry!r}")
-        hidden.setdefault(entry["disease_id"], set()).add(entry["nct_id"].upper())
+        for disease_id in hand_list_moves.applies_to(entry["disease_id"]):  # ticket OT2 (MAIN 9)
+            hidden.setdefault(disease_id, set()).add(entry["nct_id"].upper())
     return {disease_id: frozenset(ncts) for disease_id, ncts in hidden.items()}
 
 
@@ -1385,6 +1389,61 @@ def _addresses() -> Optional[Tuple[Dict[str, str], frozenset]]:
         return None
 
 
+# Ticket OT2. Addresses that moved with an Open Targets release
+# (scripts/build_addresses.py --moves): a retired id (or one that became a
+# measurement) and its old address go to its successor's page, or to the A to Z
+# list when it has none; a renamed disease's old address goes to its new one.
+# Always on: an old address in the file has no page of its own any more.
+MOVED_FILE = pathlib.Path(__file__).resolve().parent / "moved_addresses.json"
+# MAIN 9 (6 Dec): OT2's moved addresses (disease, medicine and protein) answer 302 until this is on.
+# Off at merge; a later ticket turns it on a week after 26.12 is live.
+MOVED_PERMANENT_SETTING = "MOVED_ADDRESSES_PERMANENT"
+
+
+def _moved_status() -> int:
+    on = os.environ.get(MOVED_PERMANENT_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+    return 301 if on else 302
+A_TO_Z = "/diseases"
+
+
+@functools.lru_cache(maxsize=None)
+def _moves() -> Tuple[Dict[str, Optional[str]], Dict[str, Optional[str]]]:
+    """(old id -> successor id or None, old address -> id or None) from
+    moonlight/moved_addresses.json, read once. A missing or broken file moves nothing."""
+    try:
+        data = json.loads(MOVED_FILE.read_text(encoding="utf-8"))
+        ids: Dict[str, Optional[str]] = {}
+        slugs: Dict[str, Optional[str]] = {}
+        for old_id, entry in data["retired"].items():
+            ids[old_id] = entry["to"]
+            slugs[entry["slug"]] = entry["to"]
+        for old_slug, disease_id in data["renamed"].items():
+            slugs[old_slug] = disease_id
+        return ids, slugs
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}, {}
+
+
+def _moved_to(disease_id: Optional[str]) -> str:
+    """The page an old address goes to: the id's own page, else the A to Z list."""
+    slug = _pages.slug_of(disease_id) if disease_id and _pages is not None else None
+    return "/disease/" + urllib.parse.quote(slug, safe="-") if slug else A_TO_Z
+
+
+def _moved_redirect(old: str, tab: str = "", order: str = "") -> Optional[RedirectResponse]:
+    """The redirect (302, or 301 with MOVED_ADDRESSES_PERMANENT) for an old id or address in
+    moved_addresses.json, or None."""
+    ids, slugs = _moves()
+    if old in ids:
+        target = _moved_to(ids[old])
+    elif old in slugs:
+        target = _moved_to(slugs[old])
+    else:
+        return None
+    return RedirectResponse(target + (_kept_query(tab, order) if target != A_TO_Z else ""),
+                            status_code=_moved_status())
+
+
 def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectResponse]:
     """The 301 for an old /?disease=<id> link, or None to serve the page as
     today. A badly made id and a measurement go to the home page. An id with
@@ -1398,6 +1457,9 @@ def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectRespo
     if found is None:
         return None
     slugs, measurements = found
+    moved = _moved_redirect(disease, request.query_params.get("tab", ""), request.query_params.get("order", ""))
+    if moved is not None:  # ticket OT2: a retired id goes to its successor
+        return moved
     if disease in measurements:
         return RedirectResponse("/", status_code=301)
     slug = slugs.get(disease)
@@ -1587,6 +1649,9 @@ def disease(slug: str, tab: str = "", order: str = ""):
     tab = tab if tab in disease_page.TABS else ""
     order = "az" if order == "az" else ""
     extras = _index_extras()  # HP-1: the footer's facts, the same on every page
+    moved = _moved_redirect(slug, tab, order)  # ticket OT2: an id or address 26.12 moved
+    if moved is not None:
+        return moved
     if _DISEASE_ID.fullmatch(slug):
         found = _addresses()
         if found is not None and slug in found[1]:
@@ -1735,6 +1800,16 @@ def medicine(slug: str, tab: str = ""):
         choices = medicines.clash(slug) if medicine_page.SLUG.fullmatch(slug) else []
         if choices:
             return _disease_answer(medicine_page.clash_page(choices, **_index_extras()), noindex=True)
+        gone = medicines.gone(slug) if (medicine_page.SLUG.fullmatch(slug)
+                                        or medicine_page.CHEMBL_ID.fullmatch(slug)) else None
+        if gone:  # ticket OT2: a pinned address keeps answering after its medicine lost its page
+            if gone["to_slug"] or gone["slug"] != slug:
+                return RedirectResponse("/medicine/" + urllib.parse.quote(gone["to_slug"] or gone["slug"], safe="-")
+                                        + _kept_query(tab, ""), status_code=_moved_status())
+            extras = _index_extras()
+            return _disease_answer(medicine_page.gone_page(gone["name"], medicines.record.get("release", ""),
+                                                           extras.get("fingerprint", ""), extras.get("paper_url", "")),
+                                   noindex=True)
         return _no_medicine_page()
     body = medicine_page.render(row, medicines.record, tab=tab, with_structured_data=_structured_data_on(),
                                 protein_links=_protein_links(), **_index_extras())
@@ -1864,6 +1939,17 @@ def protein_page_route(slug: str):
         choices = proteins.clash(slug) if protein_page.SLUG.fullmatch(slug) else []
         if choices:
             return _disease_answer(protein_page.clash_page(choices, **_index_extras()), noindex=True)
+        gone = proteins.gone(slug) if (protein_page.SLUG.fullmatch(slug)
+                                       or protein_page.TARGET_ID.fullmatch(slug)) else None
+        if gone:  # ticket OT2: a pinned address keeps answering after its protein lost its page
+            if gone["slug"] != slug:
+                return RedirectResponse("/protein/" + urllib.parse.quote(gone["slug"], safe="-"),
+                                        status_code=_moved_status())
+            extras = _index_extras()
+            return _disease_answer(protein_page.gone_page(gone["symbol"], gone["name"],
+                                                          proteins.record.get("release", ""),
+                                                          extras.get("fingerprint", ""), extras.get("paper_url", "")),
+                                   noindex=True)
         return _no_protein_page()
     body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
                                medicine_links=_medicine_pages_on(), **_index_extras())
@@ -2055,9 +2141,23 @@ def robots() -> str:
 LLMS_TXT = pathlib.Path(__file__).resolve().parent / "llms.txt"
 
 
+def _llms_a_to_z() -> str:
+    """Ticket OT2 (MAIN 9): llms.txt's page counts, read from the same lists as the home page's A to Z
+    rows (_home_rows), so the two never disagree. A list that is not there is not named."""
+    parts = [f"{disease_page.num(n)} {kind[:-1].lower()} {'page' if n == 1 else 'pages'}"
+             for kind, n, _href in _home_rows()]
+    if not parts:
+        return ""
+    listed = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    return f"In the A to Z lists there are {listed}. "
+
+
 @app.get("/llms.txt", response_class=PlainTextResponse)
 def llms_txt() -> str:
-    return LLMS_TXT.read_text(encoding="utf-8")
+    # The release every footer names (_site_release); with no pages loaded, the copy's pin (ot_fetch.PIN_FILE).
+    release = _site_release() or json.loads((LLMS_TXT.parent / "ot_pin.json").read_text(encoding="utf-8"))["release"]
+    return (LLMS_TXT.read_text(encoding="utf-8").replace("{a_to_z}", _llms_a_to_z())
+            .replace("{ot_release}", release))
 
 
 @app.get("/sitemap.xml")

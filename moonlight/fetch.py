@@ -96,7 +96,7 @@ from moonlight.records import (
     stronger_stage,
 )
 
-URL = "https://api.platform.opentargets.org/api/v4/graphql"
+URL = "https://api.2612.platform.opentargets.org/graphql"  # ticket OT2: the pinned 26.12 address (the old address ends 31 Jan 2027)
 TIMEOUT_SECONDS = 30
 SEARCH_SIZE = 10
 VERSION_CHECK_SECONDS = 3600  # a long-running program reads the version again after this

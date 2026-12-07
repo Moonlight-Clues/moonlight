@@ -47,7 +47,7 @@ def test_dump_every_page_type(tmp_path, monkeypatch):
     cut, pages = helper.build_pages(tmp_path, clue_links=links)
     medicines_file = tmp_path / "medicines.sqlite"
     MP2.build(pages, cut, medicines_file, log=lambda line: None, clue_links=links,
-              facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+              facts=pathlib.Path(__file__).resolve().parent.parent / "fixtures" / "medicine_facts_26_09.json", addresses=MP2.DEFAULT_ADDRESSES)
     monkeypatch.setenv(ot_copy.FILE_ENV, str(cut))
     ot_copy.forget()
     monkeypatch.setattr(fetch, "_send", helper.P4.refuse_http)

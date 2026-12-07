@@ -86,7 +86,7 @@ if str(ROOT) not in sys.path:
 # No Firestore from a build (the saved-answer store is not used at all here).
 os.environ.setdefault("MOONLIGHT_FIRESTORE_CACHE", "0")
 
-from moonlight import api, engine, fetch, ot_copy  # noqa: E402
+from moonlight import api, engine, fetch, hand_list_moves, ot_copy  # noqa: E402
 from moonlight.records import Disease  # noqa: E402
 
 ADDRESSES = ROOT / "moonlight" / "addresses.json"
@@ -271,7 +271,8 @@ def proteins_of(disease: Disease) -> Tuple[List[dict], int]:
 def _corrections_by_disease() -> Dict[str, int]:
     counted: Dict[str, int] = {}
     for row in json.loads(CORRECTIONS.read_text(encoding="utf-8")):
-        counted[row["disease_id"]] = counted.get(row["disease_id"], 0) + 1
+        for disease_id in hand_list_moves.applies_to(row["disease_id"]):  # ticket OT2 (MAIN 9)
+            counted[disease_id] = counted.get(disease_id, 0) + 1
     return counted
 
 

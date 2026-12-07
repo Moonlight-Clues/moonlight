@@ -35,7 +35,7 @@ import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 
-from moonlight import api, disease_page, fetch, ot_copy, trials
+from moonlight import api, disease_page, disease_search, fetch, ot_copy, trials
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "pages_p4"
@@ -151,6 +151,15 @@ def test_outside_a_page_and_on_a_live_page_it_is_asked_live_as_before(copy_on):
 
 
 # -------------------------------- 2. the server's row equals /api/clues
+
+@pytest.fixture(scope="module", autouse=True)
+def search_file_26_09():
+    """Ticket OT2: these pages are built from the 26.09 cut, so they read the 26.09 disease-search file
+    (moonlight/disease_search.sqlite is 26.12's now)."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(disease_search, "SEARCH_PATH", ROOT / "tests" / "fixtures" / "disease_search_26_09.sqlite")
+        yield
+
 
 @pytest.fixture(scope="module")
 def proof_result(cut):
