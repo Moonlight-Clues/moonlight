@@ -7,7 +7,8 @@
       AlphaFold DB's .bcif (it stops on a missing part, reads the coordinates as text, and marks helices wrongly).
    2. The view opens in a <dialog>: the cartoon shape coloured by AlphaFold's confidence in its four standard
       bands, a key in plain words, PV-1's credit line, Close. Drag or touch to turn, pinch or scroll to zoom,
-      arrow keys and + and - too. Escape closes it (the dialog's own way), and focus goes back to the button.
+      arrow keys and + and - too. Focus starts on Close, and Tab stays inside the dialog. Escape closes it
+      (the dialog's own way), and focus goes back to the button.
    3. Anything failing: the view is closed, a plain error line shows under the button, and the drawing on
       the page is never touched. A second tap tries again. */
 (function(){
@@ -56,6 +57,17 @@ function model(base){
   if(cache[base])return Promise.resolve(cache[base]);
   return cif(base)}
 function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
+function focusables(root){
+  var list=root.querySelectorAll("button,a[href],input,select,textarea,[tabindex]"),out=[],i,el;
+  for(i=0;i<list.length;i++){el=list[i];if(el.tabIndex>=0&&!el.disabled)out.push(el)}
+  return out}
+function trap(d){
+  d.addEventListener("keydown",function(e){
+    if(e.key!=="Tab")return;
+    var items=focusables(d);if(!items.length)return;
+    var first=items[0],last=items[items.length-1],cur=document.activeElement;
+    if(e.shiftKey&&(cur===first||!d.contains(cur))){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&(cur===last||!d.contains(cur))){e.preventDefault();first.focus()}})}
 function build(symbol){
   if(!document.getElementById("s3d-css")){var st=make("style");st.id="s3d-css";st.textContent=CSS;document.head.appendChild(st)}
   var d=make("dialog","s3d-view");d.id="shape-3d-view";d.setAttribute("aria-labelledby","shape-3d-title");
@@ -68,10 +80,12 @@ function build(symbol){
     sw.setAttribute("aria-hidden","true");li.appendChild(sw);li.appendChild(document.createTextNode(W[b.key]));list.appendChild(li)});
   key.appendChild(list);d.appendChild(key);
   d.appendChild(make("p","s3d-credit",W.credit));
-  var close=make("button","s3d-close",W.close);close.type="button";close.addEventListener("click",function(){d.close()});d.appendChild(close);
+  var close=make("button","s3d-close",W.close);close.type="button";close.id="shape-3d-close";
+  close.addEventListener("click",function(){d.close()});d.appendChild(close);
   d.addEventListener("click",function(e){if(e.target===d)d.close()});
+  trap(d);
   document.body.appendChild(d);
-  return{dialog:d,stage:stage,viewer:null}}
+  return{dialog:d,stage:stage,close:close,viewer:null}}
 function keys(v){
   v.stage.addEventListener("keydown",function(e){
     var turn={ArrowLeft:[-10,"y"],ArrowRight:[10,"y"],ArrowUp:[-10,"x"],ArrowDown:[10,"x"]}[e.key],
@@ -93,7 +107,8 @@ function draw($3D,v,m,base){
     atoms.forEach(function(a){count[band(a.b)]++});
     v.stage.setAttribute("data-atoms",String(atoms.length));
     v.stage.setAttribute("data-bands",BANDS.map(function(b){return count[b.colour]}).join(","));
-    viewer.zoomTo();viewer.render();keys(v);
+    viewer.resize();viewer.zoomTo();viewer.render();keys(v);
+    var canvas=v.stage.querySelector("canvas");if(canvas)canvas.tabIndex=-1;
     // The residues the cartoon has just drawn as a helix, read after drawing, for the same tests.
     v.stage.setAttribute("data-helices",atoms.filter(function(a){return a.atom==="CA"&&a.ss==="h"})
       .map(function(a){return a.resi}).join(","));
@@ -103,15 +118,16 @@ window.Moonlight3D=function(button){
   var box=button.parentNode,msg=box.querySelector(".s3d-msg"),base=button.getAttribute("data-model"),
       symbol=button.getAttribute("data-symbol")||"";
   if(button.getAttribute("aria-busy")==="true")return;
-  if(view&&view.viewer){view.dialog.showModal();view.viewer.resize();view.viewer.render();view.stage.focus();return}
+  function show(v){v.dialog.showModal();if(v.viewer){v.viewer.resize();v.viewer.render()}v.close.focus()}
+  if(view&&view.viewer){show(view);return}
   function busy(on){if(on){button.setAttribute("aria-busy","true");box.classList.add("s3d-busy");msg.textContent=W.loading}
     else{button.removeAttribute("aria-busy");box.classList.remove("s3d-busy")}}
   busy(true);
   Promise.all([loadLib(),model(base)]).then(function(got){
     if(!view){view=build(symbol);view.dialog.addEventListener("close",function(){button.focus()})}
-    view.dialog.showModal();
+    show(view);
     return draw(got[0],view,got[1],base)}).then(function(){
-    busy(false);msg.textContent="";view.stage.focus()}).catch(function(){
+    busy(false);msg.textContent="";if(view&&view.dialog.open)view.close.focus()}).catch(function(){
     busy(false);
     if(view){if(view.dialog.open)view.dialog.close();view.dialog.remove();view=null}
     msg.textContent=W.error;button.focus()})};

@@ -190,21 +190,37 @@ def test_escape_closes_the_view_and_focus_goes_back():
 def test_the_button_has_a_clear_label_and_says_what_the_tap_does():
     block = shape3d.block_html("P04150", "NR3C1")
     assert '<button type="button" class="s3d-open" id="shape-3d-open"' in block
-    assert f'{shape3d.WORDS["button"]["text"]}</button>' in block
+    # The words are the button's own label, so the accessible name says what the tap does.
+    assert f'{shape3d.WORDS["button"]["text"]}</span></button>' in block
     assert 'aria-describedby="shape-3d-note"' in block
     assert f'<p class="s3d-note" id="shape-3d-note">{shape3d.WORDS["note"]["text"]}</p>' in block
     assert '<p class="s3d-msg" role="status"></p>' in block
+    # Ticket 3D1b: a small rotate icon before the words, in the drawing's line style, hidden from the name.
+    icon = block[block.index("<svg"):block.index("</svg>")]
+    assert 'aria-hidden="true"' in icon and 'focusable="false"' in icon
+    assert 'fill="none"' in icon and 'stroke="currentColor"' in icon and 'stroke-width="2"' in icon
+    assert block.index("<svg") < block.index(shape3d.WORDS["button"]["text"])
 
 
 def test_the_words_are_the_ticket_s_and_all_unsigned():
     data = json.loads(shape3d.WORDS_FILE.read_text(encoding="utf-8"))
     assert data["ticket"] == "3D1" and all(w["signed"] is False for w in data["words"])
     words = {w["key"]: w["text"] for w in data["words"]}
-    assert words["button"] == "See the shape in 3D"
-    assert words["note"] == "Loads the shape from AlphaFold DB (EMBL-EBI) when you tap."
+    assert words["button"] == "View in 3D"
+    assert words["note"] == "Loads from AlphaFold DB (EMBL-EBI)."
     assert {"very_high", "confident", "low", "very_low"} <= set(words)
     # The credit line is the drawing's own, unchanged.
     assert json.loads(shape3d.VIEW_JS.split("var W=", 1)[1].split(",LIB=", 1)[0])["credit"] == protein_shape.WORDS["credit"]["text"]
+
+
+def test_the_phone_rule_adds_padding_and_not_a_border():
+    """Ticket 3D1b. The 44 px tap area on a phone is padding. The 1 px teal line stays on the face."""
+    css = shape3d.CSS
+    start = css.index("@media(max-width:540px){")
+    phone = css[start:css.index("}", start) + 1]
+    assert "padding:" in phone and "border" not in phone
+    assert "border:1px solid var(--teal)" in css
+    assert "background:transparent" in css and "font-weight:400" in css and "color:var(--teal-text)" in css
 
 
 # ---- 3. no button without a model; print -----------------------------------------------------------
@@ -327,7 +343,10 @@ def seen(pages):
                               ("tap", "new.html", {"tap": True, "stub": "ok", "escape": True, "keys": True}),
                               ("all-fail", "new.html", {"tap": True, "stub": "all-fail"}),
                               ("lib-fails", "new.html", {"tap": True, "stub": "lib-fails"}),
-                              ("night", "new.html", {"tap": True, "stub": "ok", "mode": "dark"})):
+                              ("night", "new.html", {"tap": True, "stub": "ok", "mode": "dark"}),
+                              ("size-day", "new.html", {"measure": True, "width": 390, "height": 844}),
+                              ("size-night", "new.html", {"measure": True, "width": 390, "height": 844, "mode": "dark"}),
+                              ("phone", "new.html", {"tap": True, "stub": "ok", "phone": True, "width": 390, "height": 844})):
         plan["items"].append({"name": name, "html": str(folder / html), "width": 1280, "height": 900,
                               "mode": "light", "stub": "ok", **extra})
     (folder / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
@@ -369,7 +388,8 @@ def test_the_tap_loads_moonlight_s_files_then_the_cif_and_opens_the_view(seen):
     state = tap["after"]
     assert tap["errors"] == []
     assert state["dialog"]["open"] and state["dialog"]["label"] == "NR3C1's predicted shape in 3D"
-    assert state["stage"]["canvas"] and state["stage"]["focused"] and state["stage"]["atoms"] > 800
+    # MAIN 9 (3D1b): focus starts on Close, not on the picture. Arrow keys still work once Tab reaches it.
+    assert state["stage"]["canvas"] and state["active"] == "shape-3d-close" and state["stage"]["atoms"] > 800
     assert state["stage"]["inked"] > 5000   # the shape is really drawn on the canvas, not only read
     bands = [int(n) for n in state["stage"]["bands"].split(",")]
     assert sum(bands) == state["stage"]["atoms"] and len(bands) == 4
@@ -423,3 +443,74 @@ def test_if_anything_fails_one_plain_line_and_the_drawing_is_kept(seen, name):
 
 def test_night_view_opens_too(seen):
     assert seen["night"]["after"]["dialog"]["open"] and seen["night"]["errors"] == []
+
+
+def test_at_390_the_button_is_about_two_thirds_tall_and_the_tap_area_is_44(seen):
+    """Ticket 3D1b. At a phone width the outlined face is about two-thirds of the old 44 px pill,
+    and the tap area is 44 px of padding, not of border. Day and night use the page's teal variables."""
+    for name in ("size-day", "size-night"):
+        m = seen[name]["measure"]
+        face, button = m["face"], m["button"]
+        assert 27 <= face["h"] <= 33, (name, face["h"], "about two-thirds of 44")
+        assert button["h"] >= 44, (name, button["h"])
+        assert button["border"] == 0, "the tap area is not made of border"
+        assert face["border"] == 1
+        assert abs((button["pad"] + face["h"]) - button["h"]) <= 1.5, (name, button, face)
+        assert button["bg"][-1] == 0 and face["bg"][-1] == 0, "no fill"
+        assert face["borderColor"] == m["teal"] and face["color"] == m["tealText"]
+        assert face["weight"] == "400" and button["weight"] == "400"
+        assert m["name"] == "View in 3D", "the accessible name still says what the tap does"
+        assert m["note"] == shape3d.WORDS["note"]["text"]
+        icon = m["icon"]
+        assert icon["hidden"] == "true" and icon["focusable"] == "false"
+        assert icon["fill"] == "none" and icon["stroke"] == "currentColor" and icon["before"]
+        assert seen[name]["errors"] == []
+
+
+def test_at_390x844_the_dialog_fits_whole_and_the_canvas_shrinks(seen):
+    """Ticket 3D1b, MAIN 9. On a phone the open 3D dialog fits in the screen: the credit line is not
+    clipped and Close is on screen without scrolling. The canvas gets shorter. The words do not."""
+    fit = seen["phone"]["fit"]
+    assert fit["viewport"] == {"w": 390, "h": 844}
+    dialog = fit["dialog"]
+    assert dialog["scroll"] <= dialog["client"] + 1, "the dialog itself does not scroll"
+    assert dialog["top"] >= -1 and dialog["bottom"] <= fit["viewport"]["h"] + 1
+    assert fit["credit"]["inside"] and fit["credit"]["height"] >= 12
+    assert fit["credit"]["text"] == protein_shape.WORDS["credit"]["text"]
+    assert fit["credit"]["scroll"] <= fit["credit"]["client"] + 2
+    shut = fit["shut"]
+    assert shut["inside"] and shut["height"] >= 44, shut
+    assert shut["text"] == protein_shape.WORDS["close"]["text"]
+    assert 0 <= shut["top"] and shut["bottom"] <= fit["viewport"]["h"]
+    for word in fit["words"]:
+        assert word["inside"], word
+        assert word["flexShrink"] == "0", word
+        assert word["scroll"] <= word["client"] + 2, word
+    stage = fit["stage"]
+    assert float(stage["flexShrink"]) >= 1
+    assert 80 <= stage["height"] < stage["cap"] - 8, (stage["height"], stage["cap"])
+    assert seen["phone"]["errors"] == []
+
+
+def test_at_390x844_focus_stays_in_the_dialog(seen):
+    """Ticket 3D1b, MAIN 9. Focus starts on Close. Tab and Shift-Tab stay inside the dialog.
+    Escape or Close puts focus back on the View in 3D button."""
+    phone = seen["phone"]
+    trap = phone["trap"]
+    assert trap["start"]["id"] == "shape-3d-close" and trap["start"]["inside"]
+    steps = trap["tab"] + trap["shift"]
+    assert steps and all(step["inside"] for step in steps)
+    assert {step["id"] for step in steps} <= {"shape-3d-close", "shape-3d-stage"}
+    assert "shape-3d-stage" in {step["id"] for step in trap["tab"]}
+    assert "shape-3d-close" in {step["id"] for step in trap["tab"]}
+    assert "shape-3d-close" in {step["id"] for step in trap["shift"]}
+    escaped = trap["afterEscape"]
+    assert escaped["dialog"] is None or not escaped["dialog"]["open"]
+    assert escaped["active"] == "shape-3d-open"
+    assert "View in 3D" in escaped["button"]["text"]
+    assert trap["reopen"]["id"] == "shape-3d-close" and trap["reopen"]["inside"]
+    closed = trap["afterClose"]
+    assert closed["dialog"] is None or not closed["dialog"]["open"]
+    assert closed["active"] == "shape-3d-open"
+    assert "View in 3D" in closed["button"]["text"]
+    assert phone["errors"] == []
