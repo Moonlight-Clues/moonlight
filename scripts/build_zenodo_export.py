@@ -15,13 +15,11 @@ Writes one folder, outside the repo's tracked files:
     corrections_page.json  the rows of the public Corrections page, as shown
     release.json         build basis: pages_commit, script_commit, release, pins, counts
 README.md, LICENSE and zenodo_metadata.json are written in the same run.
-A build leaves script_commit and the code link as <SCRIPT_COMMIT>.
+pages_commit and script_commit are both HEAD of a clean checkout. A checkout with
+uncommitted tracked changes is refused. Untracked files are not part of that check.
 MANIFEST.sha256 is written last, over every file in the folder.
 A list of quoted text fragments (the link before the fragment was removed) is written beside the
 folder, not inside it.
-After MAIN merges this pull request, check out that merge commit on main and run
---refresh-commit. That writes the merge commit into script_commit and the code link,
-then rewrites README, LICENSE, zenodo_metadata.json and the manifest.
 
 Never in the archive: label text, TTD links, AlphaFold files (ids and links only), brand_names.json,
 medicine_words.json, batch-run output, the preview address, keys, agent ids. No network is used:
@@ -54,19 +52,32 @@ os.environ.setdefault("MOONLIGHT_CACHE_DIR", "/tmp/zen1-cache")
 
 RELEASE = "26.12"
 TITLE = "Moonlight pages as data, built on Open Targets 26.12"
-ARCHIVE_LINE = ("This archive is what the listed pages show, less the rows and links listed under "
-                "What is left out.")
-LICENCE = ("Moonlight's compilation and the parts drawn from ChEMBL are released under CC BY-SA 3.0. "
+ARCHIVE_LINE = ("The disease, medicine and protein files are what the listed pages show, less the rows "
+                "and links listed under What is left out.")
+LICENCE = ("Moonlight's compilation and the parts drawn from ChEMBL are released under "
+           "CC BY-SA 3.0 Unported (https://creativecommons.org/licenses/by-sa/3.0/). "
            "Material from each other source stays under that source's own terms, listed below.")
 NO_ENDORSEMENT = "No source has reviewed or endorsed Moonlight."
 SAFETY = ("For learning and research exploration, not medical advice. Never start, "
           "stop or change any medicine without a doctor.")
 RESEARCH_ONLY = "Research exploration only."
+# The site's tagline (web/index.html) and the New clues line (moonlight/data_json.py).
+WHAT_LINE = ("An open-source explorer of medicines and trials for any disease, "
+             "built from public research data.")
+CLUE_LINE = ("New clues are research leads drawn from public data. "
+             "They are not treatments and are not ranked.")
+# How to cite, from the /add page, and the footer contact line.
+CITE_LINE = "To cite Moonlight, use the citation details kept with the open-source code."
+CITE_PAGE = ("Name the page you read, the date you read it and the Open Targets release shown above.")
+CONTACT_LINE = "Found something wrong or have any feedback? Contact hello@moonlightclues.com"
 RELATED_DOI = "10.5281/zenodo.24549100"
 TRIALS_RUN_DATE = "2026-12-07"
-# A build leaves this in script_commit and the code link.
-# --refresh-commit, run on the merge commit on main, replaces it with that commit.
-SCRIPT_COMMIT_PENDING = "<SCRIPT_COMMIT>"
+# One hand display name (moonlight/display_names.json). The database name is pages.sqlite's.
+DISPLAY_NAMES = (
+    "One hand display name is in this archive: MONDO_0007100 is shown as Hereditary ATTR amyloidosis, "
+    "in place of the database name familial amyloid neuropathy."
+)
+DISPLAY_REST = "Other display names start with a capital letter and are otherwise unchanged."
 ALPHAFOLD_ENTRY = "https://alphafold.ebi.ac.uk/entry/{}"
 DROP_HAND_FIELDS = ("note", "evidence_file")
 # Hosts stripped like TTD. The readable names go in the archive; these spellings do not,
@@ -90,38 +101,86 @@ HPO_TERMS = (
     "HPO ids and names are included under the HPO Consortium's own terms "
     "(https://hpo.jax.org/license) and are not covered by the CC BY-SA 3.0 licence."
 )
-DISPLAY_NAMES = "Display names start with a capital letter and are otherwise unchanged."
-# MONDO 2026-10-06, EFO 3.95.0 and Uberon 2026-10-01 are the inputs named for the
-# 26.12 run (Open Targets issue opentargets/issues#4648, "Input updates").
+# Licence pages read 2026-12-07. Version dates for MONDO, EFO and Uberon stay the 26.12
+# inputs named in Open Targets issue opentargets/issues#4648. Ensembl's own page does not
+# name CC BY 4.0; HGNC's about page does not name CC0. Those two lines say what was read.
 SOURCE_LINES = (
-    "Open Targets: CC0 1.0.",
-    "EFO 3.95.0: Apache 2.0.",
-    "MONDO Disease Ontology (2026-10-06): CC BY 4.0.",
-    "Ensembl gene ids: CC BY 4.0.",
-    "HGNC symbols and names: CC0.",
+    "Open Targets: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).",
+    "The licence page is https://platform-docs.opentargets.org/licence, read 2026-12-07.",
+    "EFO 3.95.0: Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).",
+    "Open Targets' licence page lists EFO as Apache 2.0, read 2026-12-07.",
+    "MONDO Disease Ontology (2026-10-06): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+    "Listed at https://obofoundry.org/ontology/mondo.html, read 2026-12-07.",
+    "Ensembl gene ids: Open Targets' licence page lists them as CC BY 4.0, read 2026-12-07.",
+    "Ensembl's own disclaimer says project data are available without restriction and does not name CC BY 4.0 "
+    "(https://www.ensembl.org/info/about/legal/disclaimer.html, read 2026-12-07).",
+    "HGNC: its about page says no restrictions are imposed on use of the data "
+    "(https://www.genenames.org/about/, read 2026-12-07).",
+    "The page does not name CC0.",
     HPO_ACK,
     HPO_CITE,
     HPO_TERMS,
-    "Orphanet: an online rare disease and orphan drug data base. (c) INSERM 1999. "
-    "http://www.orpha.net. Accessed through Open Targets 26.12. CC BY 4.0.",
-    "Gene Ontology (GO): CC BY 4.0.",
-    "Mammalian Phenotype (MP): CC BY 4.0.",
-    "NCI Thesaurus (NCIT): CC BY 4.0.",
-    "Uberon (2026-10-01): CC BY 3.0.",
-    "OBA (Ontology of Biological Attributes): CC0 1.0.",
-    "GSSO (Gender, Sex, and Sexual Orientation ontology): Apache 2.0.",
-    "OBI (Ontology for Biomedical Investigations): CC BY 4.0.",
-    "OGMS (Ontology for General Medical Science): CC BY 4.0.",
-    "PATO (Phenotype And Trait Ontology): CC BY 3.0.",
-    "UniProt: written by UniProt, read through Open Targets. CC BY 4.0.",
+    "Orphanet: an online rare disease and orphan drug data base. (c) INSERM 1999.",
+    "Available on http://www.orpha.net. Accessed 2026-12-07.",
+    "The quote form is on https://sciences.orphadata.com/legal-notice/, read 2026-12-07.",
+    "The ids were read through Open Targets 26.12.",
+    "Open Targets' licence page lists Orphanet as CC BY 4.0, and that legal notice applies CC BY 4.0 "
+    "to Orphadata Science datasets.",
+    "Gene Ontology (GO): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+    "Listed at https://obofoundry.org/ontology/go.html, read 2026-12-07.",
+    "Mammalian Phenotype (MP): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+    "Listed at https://obofoundry.org/ontology/mp.html, read 2026-12-07.",
+    "NCI Thesaurus (NCIT): Creative Commons Attribution 4.0 International (CC BY 4.0).",
+    "The OBO Foundry page says so (https://obofoundry.org/ontology/ncit.html, read 2026-12-07).",
+    "Uberon (2026-10-01): Attribution 3.0 Unported (https://creativecommons.org/licenses/by/3.0/).",
+    "The OBO Foundry page lists the licence as CC BY 3.0 "
+    "(https://obofoundry.org/ontology/uberon.html, read 2026-12-07).",
+    "OBA (Ontology of Biological Attributes): CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).",
+    "Listed at https://obofoundry.org/ontology/oba.html, read 2026-12-07.",
+    "GSSO ids and names stay under the ontology authors' own terms.",
+    "Their README says the ontology is CC BY-NC-ND 4.0 (https://github.com/Superraptor/GSSO).",
+    "The OBO file header (version 2.0.11) also lists Apache 2.0 and CC BY 4.0.",
+    "These names are not covered by the CC BY-SA 3.0 licence.",
+    "Authors' README, read 2026-12-07: https://github.com/Superraptor/GSSO.",
+    "gsso.owl header, version 2.0.11, read 2026-12-07: "
+    "https://raw.githubusercontent.com/Superraptor/GSSO/master/gsso.owl.",
+    "gsso.obo header, version 2.0.11, read 2026-12-07: "
+    "https://raw.githubusercontent.com/Superraptor/GSSO/master/gsso.obo.",
+    "OBO dashboard, read 2026-12-07: http://dashboard.obofoundry.org/dashboard/gsso/dashboard.html.",
+    "That report is for version 2.0.5, run 2025-12-11, and it names the ontology licence "
+    "https://creativecommons.org/licenses/by-nc-nd/4.0/.",
+    "The deed was read 2026-12-07: https://creativecommons.org/licenses/by-nc-nd/4.0/.",
+    "The OBO Foundry registry page lists Apache 2.0 "
+    "(https://obofoundry.org/ontology/gsso.html, read 2026-12-07).",
+    "OBI (Ontology for Biomedical Investigations): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+    "Listed at https://obofoundry.org/ontology/obi.html, read 2026-12-07.",
+    "OGMS (Ontology for General Medical Science): CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+    "Listed at https://obofoundry.org/ontology/ogms.html, read 2026-12-07.",
+    "PATO (Phenotype And Trait Ontology): Attribution 3.0 Unported "
+    "(https://creativecommons.org/licenses/by/3.0/).",
+    "The OBO Foundry page lists the licence as CC BY 3.0 "
+    "(https://obofoundry.org/ontology/pato.html, read 2026-12-07).",
+    "UniProt accession ids: Creative Commons Attribution 4.0 International (CC BY 4.0).",
+    "The licence page is https://www.uniprot.org/help/license, read 2026-12-07.",
+    "The ids were read through Open Targets.",
     "ClinicalTrials.gov: ClinicalTrials.gov terms and conditions "
-    "(https://clinicaltrials.gov/about-site/terms-conditions).",
-    "ChEMBL: CC BY-SA 3.0.",
-    "AlphaFold DB: CC BY 4.0. This archive holds entry links, not the model files.",
+    "(https://clinicaltrials.gov/about-site/terms-conditions, read 2026-12-07).",
+    "ChEMBL data is available under Creative Commons Attribution-ShareAlike 3.0 Unported "
+    "(https://creativecommons.org/licenses/by-sa/3.0/).",
+    "The statement is on https://chembl.gitbook.io/chembl-interface-documentation/about, read 2026-12-07.",
+    "AlphaFold DB data is available for academic and commercial use under CC BY 4.0 "
+    "(https://creativecommons.org/licenses/by/4.0/).",
+    "The database page says so (https://alphafold.ebi.ac.uk/, read 2026-12-07).",
+    "This archive holds entry links, not the model files.",
     "FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine.",
     "EMA: Source: European Medicines Agency.",
     "PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website.",
 )
+CHEMBL_SOURCE = {
+    "name": "ChEMBL",
+    "used_for": "Medicine identifiers",
+    "licence": "CC BY-SA 3.0 Unported",
+}
 LINK_WORDS = (
     ("ttd", "TTD links"),
     ("atc_ddd", "WHO ATC/DDD links"),
@@ -335,6 +394,10 @@ def shape_archive(answer: dict, research_line: str, cleaner: Cleaner, file_name:
     clue = shaped.get("new_clues")
     if clue and clue["rows"]:
         out["research"] = research_line
+    sources = out.get("sources")
+    if isinstance(sources, list) and not any(
+            isinstance(item, dict) and item.get("name") == "ChEMBL" for item in sources):
+        sources.append(dict(CHEMBL_SOURCE))
     out["rows_left_out"] = left
     return out
 
@@ -612,9 +675,10 @@ def _left_lines(record: dict) -> list:
             lines.append(f"  {tab}: {count}")
     if mode == "B":
         lines.append("This build kept those rows. The link counts above are the links removed, and the rows stay.")
-        lines.append("The marker value is ttd, atc_ddd or usan.")
+        lines.append("The marker value is ttd, atc_ddd, usan, or a comma-joined list of those kinds.")
     elif mode == "C":
-        lines.append("The marker value is atc_ddd or usan.")
+        lines.append("A row whose source links mix those kinds stays, and the marker joins the kinds with a comma.")
+        lines.append("The marker value is atc_ddd, usan, or a comma-joined list such as ttd,atc_ddd.")
     if mode in ("B", "C"):
         lines.append("Rows kept with source_link_removed, by file and tab:")
         for file_name, tabs in record["left_out"]["rows_disclosed"].items():
@@ -633,26 +697,36 @@ def readme_text(record: dict) -> str:
         "Kashish Dugar, The SMAKS Project, Kochi, India",
         "Shreshth Dugar, The SMAKS Project, Kochi, India",
         "",
+        WHAT_LINE,
+        "",
         ARCHIVE_LINE,
         "",
+        CLUE_LINE,
+        "",
         f"Built from commit {record['pages_commit']}. The fingerprint of that commit is {record['fingerprint']}.",
-        (f"script_commit and the code link are {record['script_commit']}, "
-         "filled by --refresh-commit on the merge commit on main."),
+        "script_commit names that commit.",
         f"Open Targets release {RELEASE}. The trials file run date is {TRIALS_RUN_DATE}.",
+        "",
+        CITE_LINE,
+        CITE_PAGE,
+        CONTACT_LINE,
         "",
         "## Files",
         "",
         "diseases.jsonl.gz holds one JSON object per listed disease page.",
         "medicines.jsonl.gz holds one per listed medicine page.",
         "proteins.jsonl.gz holds one per listed protein page.",
-        "trials.jsonl.gz holds one study per row of the pinned trials file.",
+        "trials.jsonl.gz is Moonlight's whole trials file, wider than the pages, cut down to the listed fields.",
+        "It includes studies that no listed page shows, and the studies named in trials_hidden.json.",
+        (f"Records in it may have changed since {record['trials']['ctgov_data_timestamp'][:10]}."),
         "corrections.json, confirmed.json and trials_hidden.json are the hand lists, with note and evidence_file left out.",
         "corrections_page.json holds the rows of the public Corrections page, as shown.",
         "release.json holds the build basis: pages_commit, script_commit, release, pins and counts.",
         "MANIFEST.sha256 names the sha256 of every other file in this folder.",
         "",
-        "Each row links where the database gives one.",
+        "A row keeps a source link where the database gives one and the link is not removed under What is left out.",
         DISPLAY_NAMES,
+        DISPLAY_REST,
         "An approval year is not added as its own field. A year stays in a row when the page record already holds that year.",
         "",
         (f"For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id and an AlphaFold entry link."),
@@ -667,6 +741,19 @@ def readme_text(record: dict) -> str:
         "Each page object carries rows_left_out, the number of rows removed from that page.",
         ("An object's counts are the page's counts; where rows are left out, a tab's rows_total "
          "is smaller, and rows_left_out gives the difference."),
+        "The field box names which list on the page a row comes from.",
+        "counts.approved.n counts the main list. A tab's rows_total also counts the folded boxes, "
+        "such as no_regulator_record.",
+        "A withdrawal flag with an empty links list means the medicine page draws its withdrawal line "
+        "and the record gives no source link.",
+        "A short page is a withdrawn medicine that no disease page shows, and those pages are not in this archive.",
+        (f"The New clues tab on the {record['counts']['diseases_listed']} listed disease pages "
+         "holds 155307 rows before any row is left out."),
+        "151235 of those rows have box main, and that is the sum of the pages' own new_clues counts.",
+        "4072 have box opposite_way, which the page count leaves out.",
+        "A clue table, one row per disease and medicine, holds 147962 pairs whose disease is one of those listed pages.",
+        "The tab holds 7345 further rows: 3273 with box main that are not in that table, and the 4072 opposite_way rows.",
+        "The Zenodo licence field names CC BY-SA 3.0 for the record. The HPO lines below name HPO's own terms.",
         "",
         "## What is left out",
         "",
@@ -716,20 +803,25 @@ def metadata_obj(record: dict) -> dict:
     alpha = record["alphafold"]
     description = "\n".join([
         f"<p>{TITLE}</p>",
+        f"<p>{WHAT_LINE}</p>",
         f"<p>{ARCHIVE_LINE}</p>",
+        f"<p>{CLUE_LINE}</p>",
         (f"<p>Built from commit {record['pages_commit']}. "
-         f"The fingerprint of that commit is {record['fingerprint']}.</p>"),
-        (f"<p>script_commit and the code link are {script_commit}, "
-         "filled by --refresh-commit on the merge commit on main.</p>"),
+         f"The fingerprint of that commit is {record['fingerprint']}. "
+         "script_commit names that commit.</p>"),
         (f"<p>For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id "
          "and an AlphaFold entry link. The others are absent from the pinned AlphaFold list, "
          "so both fields are null. No AlphaFold file is in this archive.</p>"),
-        "<p>Each row links where the database gives one. "
-        f"{DISPLAY_NAMES} "
+        "<p>A row keeps a source link where the database gives one and the link is not removed "
+        f"under What is left out. {DISPLAY_NAMES} {DISPLAY_REST} "
         "An approval year is not added as its own field.</p>",
+        "<p>trials.jsonl.gz is Moonlight's whole trials file, wider than the pages, "
+        "cut down to the listed fields. "
+        f"Records in it may have changed since {record['trials']['ctgov_data_timestamp'][:10]}.</p>",
         "<p>Trial disease_ids are Open Targets disease ids. Moonlight links those same ids on its pages. "
         "The hidden disease and study pairs are noted in trials_hidden.json. "
         "The study count is the count in the trials file the site served.</p>",
+        f"<p>{CITE_LINE} {CITE_PAGE} {CONTACT_LINE}</p>",
         f"<p>{LICENCE}</p>",
         "<ul>" + "".join(f"<li>{line}</li>" for line in SOURCE_LINES) + "</ul>",
         f"<p>{SAFETY}</p>",
@@ -802,30 +894,29 @@ def _shares(seen: dict, left: dict) -> dict:
 
 
 def chosen_mode(variant: str, keep_link_only_rows: bool) -> str:
-    """A is the default. --keep-link-only-rows selects B when --variant is still A."""
+    """A is the default. --keep-link-only-rows selects B when --variant is still A.
+
+    The same flag with --variant C is an error: C's rule is not B's rule.
+    """
+    if keep_link_only_rows and variant == "C":
+        raise SystemExit("--keep-link-only-rows cannot be combined with --variant C")
     return "B" if keep_link_only_rows and variant == "A" else variant
 
 
-def stamp_script_commit(record: dict, commit: str) -> dict:
-    """Write one checkout commit into script_commit and the code link.
+def checkout_commit() -> str:
+    """HEAD of a checkout with no uncommitted tracked changes.
 
-    Run this on the merge commit on main, after the pull request is merged.
-    pages_commit stays the commit the pages were built from.
+    Untracked files are left out of the check, so a build folder beside the repo does not block it.
     """
-    if "pages_commit" not in record and "commit" in record:
-        record["pages_commit"] = record.pop("commit")
-    else:
-        record.pop("commit", None)
-    record.pop("moonlight_commit", None)
-    left = record.get("left_out")
-    if isinstance(left, dict):
-        if "rows_removed" not in left and "rows" in left:
-            left["rows_removed"] = left.pop("rows")
-        else:
-            left.pop("rows", None)
-    record["script_commit"] = commit
-    record["code"] = "https://github.com/Moonlight-Clues/moonlight/tree/" + commit
-    return record
+    head = commit_of()
+    if not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise SystemExit("refusing to build: HEAD is not a commit")
+    status = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=no"],
+        capture_output=True, text=True, cwd=ROOT)
+    if status.returncode != 0 or status.stdout.strip():
+        raise SystemExit("refusing to build: the checkout has uncommitted changes")
+    return head
 
 
 def build_record(script_commit: str, pages_commit: str, fingerprint: str, pins: dict, counts: dict,
@@ -861,11 +952,6 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--manifest-only", action="store_true")
-    ap.add_argument("--refresh-commit", action="store_true",
-                    help="On the merge commit on main, after this pull request is merged, "
-                         "write that commit into script_commit and the code link, then rewrite "
-                         "README, LICENSE, zenodo_metadata.json and the manifest. "
-                         "A build leaves both as <SCRIPT_COMMIT>.")
     ap.add_argument("--variant", choices=("A", "B", "C"), default="A",
                     help="A leaves out every drop-host row. B keeps every row. "
                          "C leaves out a TTD row and keeps an ATC/DDD row or a USAN row")
@@ -879,17 +965,8 @@ def main(argv=None) -> int:
     if args.manifest_only:
         print("MANIFEST.sha256", manifest(out))
         return 0
-    if args.refresh_commit:
-        record = json.loads((out / "release.json").read_text(encoding="utf-8"))
-        commit = commit_of()
-        stamp_script_commit(record, commit)
-        write_json(out / "release.json", record)
-        write_hand_files(out, record)
-        print("MANIFEST.sha256", manifest(out))
-        print(commit)
-        return 0
     pins = check_pins()
-    pages_commit = subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=ROOT, text=True).strip()
+    pages_commit = checkout_commit()
     build_pages = _load_build_pages()
     build_pages.start_app(ROOT / "moonlight" / "moonlight_ot.sqlite")
     from moonlight import api, corrections_page, data_json, disease_page, medicine_page, ot_copy, protein_page, version
@@ -908,7 +985,7 @@ def main(argv=None) -> int:
         "release": api._pages.record.get("release"),
         "copy_built": api._pages.record.get("copy_built"),
     }
-    record = build_record(SCRIPT_COMMIT_PENDING, pages_commit, version.fingerprint(), pins, counts,
+    record = build_record(pages_commit, pages_commit, version.fingerprint(), pins, counts,
                           trials_record, cleaner, alphafold, pages_record)
     build_pages.stop_app()
     write_json(out / "release.json", record)
