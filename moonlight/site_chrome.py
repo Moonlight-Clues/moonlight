@@ -162,8 +162,11 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
              if paper_url else "")
     build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
     release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
+    if paper:  # FTR1: Paper joins the group of links, inside its span
+        assert note.endswith("</span>"), "the footer note ends in its links' group"
+        note = note[:-len("</span>")] + paper + "</span>"
     return (f'<footer class="site-footer"><div class="wrap">\n  {found["footer_row"]}\n'
-            f'  <div class="footer-note">{note}{paper}</div>\n'
+            f'  <div class="footer-note">{note}</div>\n'
             f'  <div class="build-line" id="build-line">{build}</div>\n'
             f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
             f"</div></footer>")
