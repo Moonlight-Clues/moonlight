@@ -1,7 +1,7 @@
 """Ticket CHEM1. SMILES and InChIKey under the molecule drawing, in their own labelled block.
 
 No network. The codes are the ones in moonlight/medicine_facts.json (the SMILES the drawing is checked
-against) and moonlight/medicine_inchikeys.json (the inchiKey of the same Open Targets 26.09 row, made by
+against) and moonlight/medicine_inchikeys.json (the inchiKey of the same Open Targets row, made by
 scripts/build_inchikeys.py). Every label word is UNSIGNED: it waits for Kashish's signature.
 """
 
@@ -75,18 +75,25 @@ def test_aspirin_s_two_codes():
 
 
 def test_the_key_file_is_from_the_same_release_and_covers_exactly_the_smiles_in_the_facts():
-    assert KEYS["release"] == FACTS["release"] == "26.09"
+    assert KEYS["release"] == FACTS["release"] == "26.12"
     with_smiles = {i for i, e in FACTS["medicines"].items() if e.get("smiles")}
-    assert set(KEYS["keys"]) == with_smiles and len(with_smiles) == 6130
+    assert set(KEYS["keys"]) == with_smiles and len(with_smiles) == 5714
     assert all(re.fullmatch(r"[A-Z]{14}-[A-Z]{10}-[A-Z]", k) for k in KEYS["keys"].values())
 
 
-def test_every_drawing_has_both_codes_and_the_smiles_is_the_one_the_drawing_was_checked_against():
+def test_every_drawing_a_page_can_show_has_both_codes_and_the_smiles_is_the_one_the_drawing_was_checked_against():
+    """A page can show a drawing only for a medicine in the facts file. 26.12 dropped some medicines (their old
+    DR1 drawing files are still in moonlight/drawings, never reached by any page): they are not asked for codes."""
     files = sorted(drawings.DIR.glob("CHEMBL*.svg"))
     assert len(files) > 5000
-    for path in files:
+    reachable = [p for p in files if p.stem in FACTS["medicines"]]
+    unreachable = [p for p in files if p.stem not in FACTS["medicines"]]
+    assert len(reachable) > 4500
+    for path in reachable:
         smiles, key = chem_block.codes(path.stem)
         assert smiles == FACTS["medicines"][path.stem]["smiles"] and key == KEYS["keys"][path.stem], path.stem
+    # an orphaned drawing has no codes at all, so a block could never be drawn for it
+    assert all(chem_block.codes(p.stem) is None for p in unreachable)
 
 
 def test_a_large_biologic_has_no_codes():
