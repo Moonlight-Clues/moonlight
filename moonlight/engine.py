@@ -1083,10 +1083,11 @@ def sort_into_tabs(
     """The tray from find_clues and the disease's own list -> the three tabs.
 
     confirmed_moved (ticket OT2, MAIN 9, 7 Dec): the medicines a confirmed.json entry keyed by a
-    retired id carries to this successor page (confirmed_through_moves). One the database approves
-    only on a neighbour entry goes on the MAIN Approved list, built from those neighbours' entries
-    as a main card, not in a folded box: the approval was confirmed by hand for the retired id,
-    and 26.12 files it under a wider or narrower entry. Nothing else is added by it.
+    retired id carries to this successor page (confirmed_through_moves). One the data shows as
+    approved for something (on a neighbour's list, on a path, or on the disease's own list) goes on
+    the MAIN Approved list as a main card, out of every other box (wider, narrower, In trials, New
+    clues, the two folded trial boxes): the approval was confirmed by hand for the retired id, and
+    26.12 files it elsewhere. Only these medicines move; nothing else is added by it.
 
     Approved has two sources, joined with no medicine twice:
       1. the tray's already_approved group, found through the proteins;
@@ -1218,7 +1219,7 @@ def sort_into_tabs(
     }
     own_ids |= set(hand)  # so it is in no folded box, like any other medicine of this list
     carried_ids = set(confirmed_moved) - withdrawn_ids - own_ids  # ticket OT2 (MAIN 9, 7 Dec)
-    carried: Dict[str, List[Listed]] = {}
+    carried: Dict[str, List[Listed]] = {}  # carried id -> its neighbours' list entries
     # family id -> where else it is approved: [child names, parent names, entries]
     nearby: Dict[str, Tuple[List[str], List[str], List[Listed]]] = {}
     # Ticket 3.18. Family id -> the ids of the parents it is approved on.
@@ -1238,6 +1239,15 @@ def sort_into_tabs(
             if neighbour.role == PARENT:
                 parent_ids.setdefault(entry.id, set()).add(neighbour.disease.id)
 
+    # Ticket OT2 (MAIN 9, 7 Dec). The carried medicines the data shows as approved for something.
+    lifted = set(carried) | {
+        _family_id(path.medicine) for group, paths in tray.items() if group != NOT_APPROVED
+        for path in paths if _family_id(path.medicine) in carried_ids
+    } | {
+        _family_id(entry.medicine) for entry in on_list
+        if _family_id(entry.medicine) in carried_ids and entry.medicine.best_stage == fetch.APPROVAL
+    }
+    own_ids |= lifted  # so it is in neither folded trial box, like any other medicine of this list
     approved_paths: List[Path] = []
     nearby_paths: Dict[str, List[Path]] = {}
     others: Dict[str, List[Path]] = {group: [] for group in GROUPS if group != ALREADY_APPROVED}
@@ -1247,7 +1257,7 @@ def sort_into_tabs(
             if family_id in withdrawn_ids:
                 others[NOT_APPROVED].append(path)  # counted, never named
             elif (group == ALREADY_APPROVED or family_id in listed_by_id or family_id in hand
-                  or family_id in carried):
+                  or family_id in lifted):
                 approved_paths.append(path)
             elif family_id in nearby:
                 nearby_paths.setdefault(family_id, []).append(path)
@@ -1275,9 +1285,11 @@ def sort_into_tabs(
     for family_id, entry in hand.items():
         if family_id not in seen:
             approved.append(_added_medicine(entry, None, on_list))
-    for family_id, entries in carried.items():  # ticket OT2: approved nearby, no path to it here
-        if family_id not in seen:
-            approved.append(_approved_medicine(family_id, None, entries))
+    for family_id in sorted(lifted - seen):  # ticket OT2: lifted, with no path to it here
+        if family_id in carried:
+            approved.append(_approved_medicine(family_id, None, carried[family_id]))
+        else:  # on the disease's own list only (a folded trial box)
+            approved.append(_lifted_from_list(family_id, on_list))
 
     narrower: List[ApprovedMedicine] = []
     wider_group: List[ApprovedMedicine] = []
@@ -1724,6 +1736,24 @@ def _approved_medicine(
         regulator_record=regulator_record,
         regulator_sources=tuple(regulator_sources),
     )
+
+
+def _lifted_from_list(family_id: str, on_list: Iterable[OnList]) -> ApprovedMedicine:
+    """Ticket OT2 (MAIN 9, 7 Dec). The main Approved card of a confirmed medicine carried from a
+    retired id that the page knows only from the disease's own list: its forms and report links
+    there. Not an added card: confirm_by_label gives it its label like any main card."""
+    forms: Dict[str, str] = {}
+    links: List[str] = []
+    name = family_id
+    for listed in on_list:
+        if _family_id(listed.medicine) != family_id:
+            continue
+        name = listed.medicine.name
+        for form in listed.medicine.forms:
+            forms.setdefault(form.id, form.name)
+        links.extend(link for link, _ in listed.reports if link not in links)
+    return ApprovedMedicine(id=family_id, name=name, forms=_parent_first(family_id, forms or {family_id: name}),
+                            clue=None, listed_sources=tuple(links))
 
 
 def _added_medicine(

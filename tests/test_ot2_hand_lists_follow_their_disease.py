@@ -190,8 +190,8 @@ DAILYMED = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b4121ee-a7
 EMA = "https://www.ema.europa.eu/en/medicines/human/EPAR/vyndaqel"
 
 
-@pytest.fixture(scope="module")
-def hattr_page(tmp_path_factory):
+def _draw_hattr(folder):
+    """The 26.12 page for MONDO_0007100, built and drawn from the cut. No network."""
     import lzma
     import sys
     sys.path.insert(0, str(ROOT / "tests" / "med3"))
@@ -199,7 +199,6 @@ def hattr_page(tmp_path_factory):
     import helper
     from fastapi.testclient import TestClient
     from moonlight import disease_page, fetch, ot_copy, trials
-    folder = tmp_path_factory.mktemp("hattr")
     cut, pages = folder / "cut.sqlite", folder / "pages.sqlite"
     cut.write_bytes(lzma.decompress(HATTR_CUT.read_bytes()))
     slug = json.loads((HERE / "addresses.json").read_text(encoding="utf-8"))["slugs"][NEW_HATTR]
@@ -212,15 +211,19 @@ def hattr_page(tmp_path_factory):
             helper.P4.stop_app()
             ot_copy.forget()
             api.forget_answers()
-        ot_copy.forget()
         mp.setattr(fetch, "_send", helper.P4.refuse_http)
         mp.setattr(api, "_pages", disease_page.Pages.open(pages))
         mp.setattr(api, "_trials", trials.Trials.open())
         try:
-            yield TestClient(api.app, follow_redirects=False).get(f"/disease/{slug}").text
+            return TestClient(api.app, follow_redirects=False).get(f"/disease/{slug}").text
         finally:
             ot_copy.forget()
             api.forget_answers()
+
+
+@pytest.fixture(scope="module")
+def hattr_page(tmp_path_factory):
+    return _draw_hattr(tmp_path_factory.mktemp("hattr"))
 
 
 def _is_tafamidis(card):
@@ -249,3 +252,76 @@ def test_c_296_tafamidis_is_not_in_the_wider_group_box(hattr_page):
     wider = _part(hattr_page, 'id="wider-cards"', "</details>")
     assert not [c for c in wider.split("<article")[1:] if _is_tafamidis(c)]
     assert "Tafamidis" in hattr_page  # the page holds it (on the main list)
+
+
+# MAIN 9 addendum (7 Dec, 09:42): the lift is from ANY box, and only for confirmed entries.
+
+def _small():
+    from test_family import listed, made_up_path, parent
+    from moonlight.filter import sort_paths
+    return listed, made_up_path, parent, sort_paths
+
+
+def test_a_confirmed_medicine_leaves_the_wider_box_for_the_main_list():
+    listed, _, parent, sort_paths = _small()
+    tabs = engine.sort_into_tabs(sort_paths([]), [], (), [parent(approved=[listed("TAF"), listed("OTHER")])],
+                                 confirmed_moved={"ID_TAF"})
+    assert [m.id for m in tabs.approved] == ["ID_TAF"] and tabs.approved[0].label is None
+    assert [m.id for m in tabs.wider_group] == ["ID_OTHER"]  # not confirmed: it stays where it is
+
+
+def test_a_wider_card_that_is_not_confirmed_stays_where_it_is():
+    listed, _, parent, sort_paths = _small()
+    neighbours = [parent(approved=[listed("TAF")])]
+    before = engine.sort_into_tabs(sort_paths([]), [], (), neighbours)
+    after = engine.sort_into_tabs(sort_paths([]), [], (), neighbours, confirmed_moved={"ID_SOMETHING_ELSE"})
+    assert [m.id for m in after.wider_group] == [m.id for m in before.wider_group] == ["ID_TAF"]
+    assert after.approved == before.approved == []
+
+
+def test_a_confirmed_medicine_leaves_in_trials_for_the_main_list():
+    _, made_up_path, _, sort_paths = _small()
+    path = made_up_path("TAF", disease_stage="PHASE_3")
+    before = engine.sort_into_tabs(sort_paths([path]), [])
+    assert [c.medicine.name for c in before.being_studied] == ["TAF"]
+    after = engine.sort_into_tabs(sort_paths([path]), [], confirmed_moved={"ID_TAF"})
+    assert [m.id for m in after.approved] == ["ID_TAF"] and after.being_studied == []
+
+
+def test_a_confirmed_medicine_leaves_new_clues_for_the_main_list():
+    _, made_up_path, _, sort_paths = _small()
+    path = made_up_path("TAF")
+    assert [c.medicine.name for c in engine.sort_into_tabs(sort_paths([path]), []).new_clues] == ["TAF"]
+    after = engine.sort_into_tabs(sort_paths([path]), [], confirmed_moved={"ID_TAF"})
+    assert [m.id for m in after.approved] == ["ID_TAF"] and after.new_clues == []
+
+
+@pytest.mark.approval_years
+def test_the_real_26_12_page_without_c_296_keeps_tafamidis_in_the_wider_box(tmp_path, monkeypatch):
+    # The same page, with C-296 taken out of confirmed.json: a wider card that is not confirmed stays.
+    confirmed = [e for e in engine._read_confirmed() if e.get("id") != "C-296"]
+    monkeypatch.setattr(engine, "_read_confirmed", lambda: confirmed)
+    page = _draw_hattr(tmp_path)
+    assert [c for c in _part(page, 'id="wider-cards"', "</details>").split("<article")[1:] if _is_tafamidis(c)]
+    assert not [c for c in _part(page, 'id="approved-cards"', 'id="approved-empty"').split("<article")[1:]
+                if _is_tafamidis(c)]
+
+
+def test_a_confirmed_medicine_leaves_the_more_in_trials_box_for_the_main_list():
+    from test_more_in_trials import on_list
+    from moonlight.filter import sort_paths
+    entries = [on_list("CHEMBL_TAF", "TAF", "PHASE_3"), on_list("CHEMBL_OTHER", "OTHER", "PHASE_3")]
+    before = engine.sort_into_tabs(sort_paths([]), [], on_list=entries)
+    assert [m.id for m in before.more_in_trials] == ["CHEMBL_OTHER", "CHEMBL_TAF"]
+    after = engine.sort_into_tabs(sort_paths([]), [], on_list=entries, confirmed_moved={"CHEMBL_TAF"})
+    assert [(m.id, m.name, m.listed_sources) for m in after.approved] == [
+        ("CHEMBL_TAF", "TAF", ("https://example.org/CHEMBL_TAF",))]
+    assert [m.id for m in after.more_in_trials] == ["CHEMBL_OTHER"]  # not confirmed: it stays
+
+
+def test_a_confirmed_medicine_approved_for_nothing_is_not_lifted():
+    from test_more_in_trials import on_list
+    from moonlight.filter import sort_paths
+    entries = [on_list("CHEMBL_TAF", "TAF", "PHASE_3", best="PHASE_3")]
+    tabs = engine.sort_into_tabs(sort_paths([]), [], on_list=entries, confirmed_moved={"CHEMBL_TAF"})
+    assert tabs.approved == []  # "Approved" means approved for at least one disease
