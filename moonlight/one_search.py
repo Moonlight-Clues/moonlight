@@ -664,10 +664,10 @@ def _result(hit: Hit) -> dict:
 def json_answer(names: Names, query: str, all_of: str = "", found: Optional[Found] = None) -> dict:
     """Ticket AG2. /search.json?q=...: what answer_page draws, as data. The same Found, the same order, the
     same three rows to a group unless all_of names the group. When /search would send the visitor straight
-    to one page (rule 4), "goes_to" is that page's address. The safety line is added by the caller."""
+    to one page (rule 4, and MEDS1's single exact medicine), "goes_to" is that page's address. The safety line is added by the caller."""
     query = (query or "").strip()[:QUERY_LONGEST]
     found = names.search(query) if found is None else found
-    only = found.only
+    only = found.straight_to
     return {
         "query": query,
         "goes_to": only.href if only is not None else None,
