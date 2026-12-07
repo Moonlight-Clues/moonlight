@@ -205,7 +205,9 @@ def test_multiple_sclerosis_shows_all_ten_saved_matches_in_the_database_order():
 def test_api_multiple_sclerosis_big_name_and_database_name(client):
     data = search_json(client, "multiple sclerosis", gemini_saved("multiple sclerosis"))
     # The entry is still Open Targets' own id and own name...
-    assert data["matches"][0] == {"id": MS, "name": MS_DATABASE_NAME}
+    # LIST1b (MAIN 9, 7 Dec): in this 26.09 file the only exact match is the measurement and listed kinds
+    # of multiple sclerosis match too, so a disease comes first and the measurement follows, still shown.
+    assert {"id": MS, "name": MS_DATABASE_NAME} in data["matches"] and data["matches"][0]["id"] != MS
     # ...and the big name is Open Targets' own "also called" word.
     assert data["also_called"][MS] == "multiple sclerosis"
     shown = [match["id"] for match in data["matches"]]
@@ -217,7 +219,7 @@ def test_api_multiple_sclerosis_big_name_and_database_name(client):
 
 def test_typed_capitals_and_spaces_do_not_change_the_big_name(client):
     data = search_json(client, "  MULTIPLE Sclerosis ", gemini_says("[]"))
-    assert data["matches"][0]["id"] == MS
+    assert MS in [match["id"] for match in data["matches"]] and data["matches"][0]["id"] != MS  # LIST1b, as above
     assert data["also_called"][MS] == "multiple sclerosis"  # as the database writes it
 
 
