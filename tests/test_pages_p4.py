@@ -21,7 +21,7 @@ import sqlite3
 
 import pytest
 
-from moonlight import api, fetch, ot_copy
+from moonlight import api, disease_search, fetch, ot_copy
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "pages_p4"
@@ -118,7 +118,7 @@ def test_one_row_per_disease_with_an_address_plus_the_skip_list_and_none_for_mea
     addresses = json.loads(P4.ADDRESSES.read_text())
     wanted = P4.pages_wanted(addresses)
     ids = [i for i, _ in wanted]
-    assert len(ids) == len(addresses["slugs"]) + 3 == 20562
+    assert len(ids) == len(addresses["slugs"]) + 3 == 20905  # OT2: 26.12 (26.09: 20562)
     assert not set(ids) & set(addresses["measurements"])  # Q4 A: a measurement has no row
     assert {i: s for i, s in wanted if s is None} == dict.fromkeys(P4.SKIPPED)
     assert ids == sorted(ids)
@@ -306,6 +306,8 @@ def proof_result(proof_cut):
         # default; the first proof test carries their markers, and the years are switched on here.
         import conftest
         mp.setattr(conftest, "_years_on", True)
+        # Ticket OT2: the 26.09 cut reads the 26.09 disease-search file (moonlight's is 26.12's now).
+        mp.setattr(disease_search, "SEARCH_PATH", ROOT / "tests" / "fixtures" / "disease_search_26_09.sqlite")
         try:
             yield P4.proof(proof_cut, P4.saved_live(LIVE))
         finally:

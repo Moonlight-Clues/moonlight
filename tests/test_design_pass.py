@@ -124,10 +124,10 @@ def test_the_footer_keeps_the_contact_line_and_the_last_line_in_that_order(page)
     facts = (" · Paper" if extras["paper_url"] else "") + (" Build " + extras["fingerprint"]
                                                           if re.fullmatch(r"[0-9a-f]{12}", extras["fingerprint"] or "") else "")
     facts += " Data: Open Targets release " + extras["release"] if extras["release"] else ""
-    assert plain(footer) == CONTACT + " " + FOOTER_NOTE + "Sources · Corrections" + facts
+    assert plain(footer) == CONTACT + " " + FOOTER_NOTE + "Sources · Corrections · Privacy" + facts  # AG7b
     assert ("Found something wrong or have any feedback? Contact "
             '<a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a>') in footer
-    assert re.search(r'<div class="footer-note">[^<]*<a href="[^"]*">Sources</a> · <a href="/corrections">Corrections</a>'
+    assert re.search(r'<div class="footer-note">[^<]*<a href="[^"]*">Sources</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a>'
                      r'( · <a id="paper-link"[^>]*>Paper</a>)?</div>', footer)  # ticket 2.66; HP-1 Sources and Paper
 
 

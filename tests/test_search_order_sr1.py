@@ -107,7 +107,14 @@ def _load(path):
 
 ROWS = list(csv.DictReader(DA8.open(encoding="utf-8")))
 ADDRESSES = _load(ROOT / "moonlight" / "addresses.json")
+# OT2: the saved pages and DA8's rows are 26.09's, so the slugs they hold are 26.09's addresses.
+# Give back the ones 26.12 moved (moved_addresses.json), and its one new measurement.
+_MOVED = _load(ROOT / "moonlight" / "moved_addresses.json")
 ID_OF_SLUG = {slug: disease_id for disease_id, slug in ADDRESSES["slugs"].items()}
+ID_OF_SLUG.update({entry["slug"]: disease_id for disease_id, entry in _MOVED["retired"].items()})
+ID_OF_SLUG.update(_MOVED["renamed"])
+MEASUREMENTS_26_09 = set(ADDRESSES["measurements"]) - {
+    disease_id for disease_id, entry in _MOVED["retired"].items() if entry["why"].startswith("a measurement")}
 
 
 def _id_of(url):
@@ -142,6 +149,17 @@ SR1_FIRST = {row["term"]: row for row in csv.DictReader((SAVED / "sr1_first_toda
 CUT_FILE = ROOT / "fixtures" / "one_search" / "names_cut.json.xz"
 
 
+def _row_on_26_09(row, pages):
+    """An everyday-words row as it opened on 26.09: a row whose page is a 26.12 successor that the 26.09
+    pages lack goes to the 26.09 id 26.12 moved there (moved_addresses.json)."""
+    import dataclasses
+    if row.kind != "disease" or row.page_id in pages:
+        return row
+    old = [disease_id for disease_id, entry in _MOVED["retired"].items()
+           if entry["to"] == row.page_id and disease_id in pages]
+    return dataclasses.replace(row, page_id=old[0]) if len(old) == 1 else row
+
+
 def _old_box_names():
     """The old box's names as api.py builds them (one_search.Names.build): HP-3's saved cut of the real
     files, diseases only, with the short-form hand list and HP-7's everyday-words rows. HP-3's cut was
@@ -155,6 +173,9 @@ def _old_box_names():
     other = {(k, i): names for k, i, names in data["other_names"]}
     rows = everyday_words.rows(proteins_on=False)
     pages = {page[0]: page for page in json.loads(lzma.decompress(PAGES.read_bytes()))["pages"]}
+    # Ticket OT2: four rows open 26.12 pages (moved_addresses.json); on these 26.09 lists they open the
+    # 26.09 page 26.12 moved, as they did then.
+    rows = [_row_on_26_09(row, pages) for row in rows]
     measurements = set(ADDRESSES["measurements"])
     have = {entry.id for entry in entries}
     for row in rows:
@@ -272,7 +293,7 @@ def test_4_a_parent_that_does_not_hold_the_words_stays_where_it_was(client):
 def _index():
     data = json.loads(lzma.decompress(PAGES.read_bytes()))
     exact = json.loads(lzma.decompress((SAVED / "index_exact.json.xz").read_bytes()))["exact"]
-    measurements = set(ADDRESSES["measurements"])
+    measurements = MEASUREMENTS_26_09
     rows = [(i, slug, name, also) for i, slug, level, name, also in data["pages"]
             if level == "listed" and i not in measurements]
     return disease_index.Index(disease_index.rows_for_file(rows, exact))

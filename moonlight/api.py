@@ -7,6 +7,10 @@
     GET /corrections                        every change made by hand to the
                                             database's list (ticket 2.66),
                                             built from the lists at start-up
+    GET /add                                how to add Moonlight to an AI assistant (GET /agents answers 302 to it)
+                                            Off unless AGENTS_PAGE_ENABLED is set (tickets AG7, AG7b).
+    GET /privacy                            what the site and the agent service count
+                                            (ticket AG7b). Live, no switch.
     GET /api/search?q=                      matching diseases, best first, and "did you mean"
     GET /api/clues?disease_id=              the three tabs: approved, being studied
                                             and new clues. No explanations. Also
@@ -164,11 +168,11 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
-from moonlight import medicine_names, site_chrome
+from moonlight import hand_list_moves, medicine_names, not_diseases, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
-from moonlight.engine import confirm_by_label, no_regulator_box, wrong_approvals_box
+from moonlight.engine import confirm_by_label, confirmed_through_moves, no_regulator_box, wrong_approvals_box
 from moonlight.engine import override_sources, source_overrides
 from moonlight.engine import (earliest_first_approved, folded_first_years, join_list_records, link_pmda_summaries,
                               pmda_original_approvals, pmda_summaries, skip_boxed_pmda_summaries)
@@ -191,7 +195,9 @@ from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
+from moonlight import shape3d  # ticket 3D1
 from moonlight import guide_page  # ticket HP-6
+from moonlight import add_page, privacy_page  # tickets AG7, AG7b
 from moonlight import moon  # ticket HP-8
 from moonlight import data_json  # ticket DATA1
 from moonlight.fetch import COPY, page as one_page  # ticket P3
@@ -740,7 +746,10 @@ class _Found:
         self.release: Optional[str] = None
         # by_hand (ticket 2.26): the hand-written list's entries for this
         # disease. Each is on the main Approved list and nowhere else.
-        tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand)
+        # Ticket OT2 (MAIN 9, 7 Dec): a confirmed entry keyed by a retired id puts its medicine on
+        # this successor's main Approved list (engine.confirmed_through_moves).
+        tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand,
+                              confirmed_moved=confirmed_through_moves(disease.id))
         # A to Z. Not clues: no rank, never explained. Ticket 2.42: a card on
         # the hand-written list of confirmed approvals for this disease shows
         # its label as source and has no grey line. No card moves by it.
@@ -1193,7 +1202,8 @@ def read_hidden_trials(path: pathlib.Path = TRIALS_HIDDEN_FILE) -> Dict[str, fro
         if not (isinstance(entry, dict) and set(entry) == {"disease_id", "nct_id", "source"}
                 and all(isinstance(entry[key], str) and entry[key] for key in entry)):
             raise ValueError(f"trials_hidden.json: bad entry {entry!r}")
-        hidden.setdefault(entry["disease_id"], set()).add(entry["nct_id"].upper())
+        for disease_id in hand_list_moves.applies_to(entry["disease_id"]):  # ticket OT2 (MAIN 9)
+            hidden.setdefault(disease_id, set()).add(entry["nct_id"].upper())
     return {disease_id: frozenset(ncts) for disease_id, ncts in hidden.items()}
 
 
@@ -1391,6 +1401,79 @@ def _addresses() -> Optional[Tuple[Dict[str, str], frozenset]]:
         return None
 
 
+# Ticket OT2. Addresses that moved with an Open Targets release
+# (scripts/build_addresses.py --moves): a retired id (or one that became a
+# measurement) and its old address go to its successor's page, or to the A to Z
+# list when it has none; a renamed disease's old address goes to its new one.
+# Always on: an old address in the file has no page of its own any more.
+MOVED_FILE = pathlib.Path(__file__).resolve().parent / "moved_addresses.json"
+# MAIN 9 (6 Dec): OT2's moved addresses (disease, medicine and protein) answer 302 until this is on.
+# Off at merge; a later ticket turns it on a week after 26.12 is live.
+MOVED_PERMANENT_SETTING = "MOVED_ADDRESSES_PERMANENT"
+
+
+def _moved_status() -> int:
+    on = os.environ.get(MOVED_PERMANENT_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+    return 301 if on else 302
+A_TO_Z = "/diseases"
+
+
+@functools.lru_cache(maxsize=None)
+def _moves() -> Tuple[Dict[str, Optional[str]], Dict[str, Optional[str]]]:
+    """(old id -> successor id or None, old address -> id or None) from
+    moonlight/moved_addresses.json, read once. A missing or broken file moves nothing."""
+    try:
+        data = json.loads(MOVED_FILE.read_text(encoding="utf-8"))
+        ids: Dict[str, Optional[str]] = {}
+        slugs: Dict[str, Optional[str]] = {}
+        for old_id, entry in data["retired"].items():
+            ids[old_id] = entry["to"]
+            slugs[entry["slug"]] = entry["to"]
+        for old_slug, disease_id in data["renamed"].items():
+            slugs[old_slug] = disease_id
+        return ids, slugs
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}, {}
+
+
+# Ticket OT2b (MAIN 9, 7 Dec 2026). Old ids a release names in a disease's obsoleteTerms, and the
+# disease each goes to (scripts/build_obsolete_ids.py): answered like a moved id, one hop to the page.
+OBSOLETE_FILE = pathlib.Path(__file__).resolve().parent / "obsolete_ids.json"
+
+
+@functools.lru_cache(maxsize=None)
+def _obsolete() -> Dict[str, str]:
+    """old id -> the id of its page, from moonlight/obsolete_ids.json, read once. A missing or broken
+    file maps nothing."""
+    try:
+        found = json.loads(OBSOLETE_FILE.read_text(encoding="utf-8"))["ids"]
+        return {str(old): str(to) for old, to in found.items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def _moved_to(disease_id: Optional[str]) -> str:
+    """The page an old address goes to: the id's own page, else the A to Z list."""
+    slug = _pages.slug_of(disease_id) if disease_id and _pages is not None else None
+    return "/disease/" + urllib.parse.quote(slug, safe="-") if slug else A_TO_Z
+
+
+def _moved_redirect(old: str, tab: str = "", order: str = "") -> Optional[RedirectResponse]:
+    """The redirect (302, or 301 with MOVED_ADDRESSES_PERMANENT) for an old id or address in
+    moved_addresses.json, or an old id in obsolete_ids.json (ticket OT2b), or None."""
+    ids, slugs = _moves()
+    if old in ids:
+        target = _moved_to(ids[old])
+    elif old in slugs:
+        target = _moved_to(slugs[old])
+    elif old in _obsolete():  # ticket OT2b: an id an earlier release retired
+        target = _moved_to(_obsolete()[old])
+    else:
+        return None
+    return RedirectResponse(target + (_kept_query(tab, order) if target != A_TO_Z else ""),
+                            status_code=_moved_status())
+
+
 def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectResponse]:
     """The 301 for an old /?disease=<id> link, or None to serve the page as
     today. A badly made id and a measurement go to the home page. An id with
@@ -1404,6 +1487,9 @@ def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectRespo
     if found is None:
         return None
     slugs, measurements = found
+    moved = _moved_redirect(disease, request.query_params.get("tab", ""), request.query_params.get("order", ""))
+    if moved is not None:  # ticket OT2: a retired id goes to its successor
+        return moved
     if disease in measurements:
         return RedirectResponse("/", status_code=301)
     slug = slugs.get(disease)
@@ -1649,6 +1735,9 @@ def disease(slug: str, tab: str = "", order: str = ""):
     tab = tab if tab in disease_page.TABS else ""
     order = "az" if order == "az" else ""
     extras = _index_extras()  # HP-1: the footer's facts, the same on every page
+    moved = _moved_redirect(slug, tab, order)  # ticket OT2: an id or address 26.12 moved
+    if moved is not None:
+        return moved
     if _DISEASE_ID.fullmatch(slug):
         found = _addresses()
         if found is not None and slug in found[1]:
@@ -1797,6 +1886,16 @@ def medicine(slug: str, tab: str = ""):
         choices = medicines.clash(slug) if medicine_page.SLUG.fullmatch(slug) else []
         if choices:
             return _disease_answer(medicine_page.clash_page(choices, **_index_extras()), noindex=True)
+        gone = medicines.gone(slug) if (medicine_page.SLUG.fullmatch(slug)
+                                        or medicine_page.CHEMBL_ID.fullmatch(slug)) else None
+        if gone:  # ticket OT2: a pinned address keeps answering after its medicine lost its page
+            if gone["to_slug"] or gone["slug"] != slug:
+                return RedirectResponse("/medicine/" + urllib.parse.quote(gone["to_slug"] or gone["slug"], safe="-")
+                                        + _kept_query(tab, ""), status_code=_moved_status())
+            extras = _index_extras()
+            return _disease_answer(medicine_page.gone_page(gone["name"], medicines.record.get("release", ""),
+                                                           extras.get("fingerprint", ""), extras.get("paper_url", "")),
+                                   noindex=True)
         return _no_medicine_page()
     body = medicine_page.render(row, medicines.record, tab=tab, with_structured_data=_structured_data_on(),
                                 protein_links=_protein_links(), **_index_extras())
@@ -1926,10 +2025,34 @@ def protein_page_route(slug: str):
         choices = proteins.clash(slug) if protein_page.SLUG.fullmatch(slug) else []
         if choices:
             return _disease_answer(protein_page.clash_page(choices, **_index_extras()), noindex=True)
+        gone = proteins.gone(slug) if (protein_page.SLUG.fullmatch(slug)
+                                       or protein_page.TARGET_ID.fullmatch(slug)) else None
+        if gone:  # ticket OT2: a pinned address keeps answering after its protein lost its page
+            if gone["slug"] != slug:
+                return RedirectResponse("/protein/" + urllib.parse.quote(gone["slug"], safe="-"),
+                                        status_code=_moved_status())
+            extras = _index_extras()
+            return _disease_answer(protein_page.gone_page(gone["symbol"], gone["name"],
+                                                          proteins.record.get("release", ""),
+                                                          extras.get("fingerprint", ""), extras.get("paper_url", "")),
+                                   noindex=True)
         return _no_protein_page()
     body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
                                medicine_links=_medicine_pages_on(), **_index_extras())
     return _disease_answer(body, noindex=not protein_page.is_listed(row))
+
+
+# Ticket 3D1. What the tap on "See the shape in 3D" loads from Moonlight itself: the view script
+# (its name holds a hash of its content) and the pinned 3Dmol.js file (its name holds the version), and
+# 3Dmol.js's licence files. Only those names. Behind PROTEIN_PAGES_ENABLED, as the protein pages are.
+# The names never change for other content, so browsers may keep them for a year.
+@app.get("/shape3d/{name}", include_in_schema=False)
+def shape3d_file(name: str):
+    found = shape3d.asset(name) if _protein_pages_on() else None
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    body, media = found
+    return Response(body, media_type=media, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 @app.get("/api/protein-clues")
@@ -1965,11 +2088,15 @@ def _one_search_or_404() -> Optional[one_search.Names]:
 def one_search_page(q: str = "", all: str = ""):
     """Server-drawn, so it works with scripts off. It never waits for "Did you mean"."""
     names = _one_search_or_404()
+    if not (q or "").strip():  # ticket SRCH1: nothing typed is not a page; the home page's box is the search
+        answer = RedirectResponse("/", status_code=302)
+        answer.headers["X-Robots-Tag"] = "noindex"
+        return answer
     if names is None:
         return _no_index_page()
     found = names.search(q)
-    if found.only is not None:  # rule 4: one page, matched whole
-        answer = RedirectResponse(found.only.href, status_code=303)
+    if found.straight_to is not None:  # rule 4, and MEDS1 when the one exact match is a medicine
+        answer = RedirectResponse(found.straight_to.href, status_code=303)
         answer.headers["X-Robots-Tag"] = "noindex"
         return answer
     return _disease_answer(one_search.answer_page(names, q, all_of=all, found=found, **_index_extras()),
@@ -1995,6 +2122,26 @@ def one_search_did_you_mean(request: Request, q: str = "") -> JSONResponse:
     return JSONResponse({"did_you_mean": offered}, headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
 
 
+# Ticket AG2. /search.json?q= gives what /search gives, as data, from Moonlight's own files (one_search.py).
+# OFF unless SEARCH_JSON_ENABLED is 1, true, on or yes, and it needs ONE_SEARCH_ENABLED too (the same names):
+# off, it answers the plain 404 of an address the site never had. No Open Targets call, no Gemini. The cost
+# guard of /api/search: the visitor's count first (the same "search" notepad), then 100 letters at most.
+# A whole-name match is not redirected here: "goes_to" names the page. Never indexed, in no sitemap.
+SEARCH_JSON_SETTING = site_chrome.SEARCH_JSON_SETTING  # "SEARCH_JSON_ENABLED"
+
+
+@app.get("/search.json", include_in_schema=False)
+def search_json(request: Request, q: str = "", all: str = "") -> JSONResponse:
+    if not site_chrome.search_json_on() or _one_search is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    _count_visit("search", request)
+    if len(q) > MAX_SEARCH_LETTERS:
+        raise HTTPException(status_code=400, detail=TOO_LONG)
+    answer = one_search.json_answer(_one_search, q, all_of=all)
+    answer["safety"] = data_json.SAFETY_LINE  # the safety band of every page, word for word
+    return JSONResponse(answer, headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
+
+
 # Ticket HP-6. The guide at its own address (HP1 study, step 4). OFF unless GUIDE_PAGE_ENABLED is 1,
 # true, on or yes. Off: /guide answers the plain 404 of an address the site never had, and every page
 # is byte for byte what it was. On: /guide is drawn by guide_page.py, /?guide=1 is sent to it, and the
@@ -2006,6 +2153,32 @@ def guide():
         raise HTTPException(status_code=404, detail="Not Found")
     return _disease_answer(guide_page.render(medicines_on=_medicine_pages_on(), proteins_on=protein_shape.enabled(),
                                              **_index_extras()))
+
+
+# Tickets AG7 and AG7b. The Add page, prepared and switched off.
+# OFF unless AGENTS_PAGE_ENABLED is 1, true, on or yes. Off: /add and /agents answer the plain 404
+# of an address the site never had, and every other page is what it was. On: add_page.py draws /add
+# from server.json's address, and /agents answers 302 to /add. The words are UNSIGNED. Publishing
+# server.json is done by Shreshth or Kashish after Kashish signs, never by a bot. These routes do not publish.
+@app.get(add_page.PATH, response_class=HTMLResponse)
+def add():
+    if not add_page.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _disease_answer(add_page.render(proteins_on=protein_shape.enabled(), **_index_extras()),
+                           noindex=add_page.is_placeholder())
+
+
+@app.get(add_page.OLD_PATH)
+def agents_moved():
+    if not add_page.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return RedirectResponse(add_page.PATH, status_code=302)
+
+
+# Ticket AG7b (D9). The privacy page. Live with no switch: it describes what the site already does.
+@app.get(privacy_page.PATH, response_class=HTMLResponse)
+def privacy():
+    return _disease_answer(privacy_page.render(**_index_extras()))
 
 
 @app.get("/api/medicine-clues")
@@ -2058,9 +2231,23 @@ def robots() -> str:
 LLMS_TXT = pathlib.Path(__file__).resolve().parent / "llms.txt"
 
 
+def _llms_a_to_z() -> str:
+    """Ticket OT2 (MAIN 9): llms.txt's page counts, read from the same lists as the home page's A to Z
+    rows (_home_rows), so the two never disagree. A list that is not there is not named."""
+    parts = [f"{disease_page.num(n)} {kind[:-1].lower()} {'page' if n == 1 else 'pages'}"
+             for kind, n, _href in _home_rows()]
+    if not parts:
+        return ""
+    listed = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+    return f"In the A to Z lists there are {listed}. "
+
+
 @app.get("/llms.txt", response_class=PlainTextResponse)
 def llms_txt() -> str:
-    return LLMS_TXT.read_text(encoding="utf-8")
+    # The release every footer names (_site_release); with no pages loaded, the copy's pin (ot_fetch.PIN_FILE).
+    release = _site_release() or json.loads((LLMS_TXT.parent / "ot_pin.json").read_text(encoding="utf-8"))["release"]
+    return (LLMS_TXT.read_text(encoding="utf-8").replace("{a_to_z}", _llms_a_to_z())
+            .replace("{ot_release}", release))
 
 
 @app.get("/sitemap.xml")
@@ -2149,6 +2336,12 @@ def forwarded(request: Request) -> dict:
 # 4. A measurement entry (the copy files it under "measurement") is never
 #    first: the first match that is not one moves to the top.
 # A hand-list abbreviation's entry (ticket 3.47) stays first.
+# Ticket LIST1 (MAIN 9, 6 Dec): an unlisted process, trait or broad label
+# (moonlight/not_diseases.json) is treated exactly as a measurement in step 4.
+# Ticket LIST1b (MAIN 9, 7 Dec): when every exact match (step 1) is a measurement or
+# such an entry, and a listed disease is among the other matches, all the other
+# matches come first (step 4 inside them) and the exact ones follow, as /search
+# draws its Diseases group above "Exact match". The abbreviation entry stays first.
 MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as build_addresses.py)
 
 
@@ -2157,6 +2350,7 @@ class SearchFacts:
     listed: bool = False
     parents: Tuple[str, ...] = ()
     measurement: bool = False
+    not_disease: bool = False  # LIST1: an unlisted entry of not_diseases.json
 
 
 def _search_facts(ids: Sequence[str]) -> Dict[str, SearchFacts]:
@@ -2174,7 +2368,8 @@ def _search_facts(ids: Sequence[str]) -> Dict[str, SearchFacts]:
     for disease_id in ids:
         parents, areas = links.get(disease_id, ((), ()))
         found[disease_id] = SearchFacts(listed=disease_id in listed, parents=parents,
-                                        measurement=MEASUREMENT_AREA in areas)
+                                        measurement=MEASUREMENT_AREA in areas,
+                                        not_disease=bool(not_diseases.tag(disease_id, disease_id in listed)))
     return found
 
 
@@ -2211,11 +2406,22 @@ def search_order(text: str, found: Sequence[fetch.Match]) -> List[fetch.Match]:
                 break
         if not moved:
             break
-    if ordered and fact(ordered[0]).measurement:
-        other = next((i for i, match in enumerate(ordered) if not fact(match).measurement), None)
-        if other is not None:
-            ordered.insert(0, ordered.pop(other))
-    return head + ordered
+    def not_a_disease(match):  # LIST1: one rule for measurements and processes, traits, labels
+        return fact(match).measurement or fact(match).not_disease
+
+    def never_first(matches):  # step 4
+        if matches and not_a_disease(matches[0]):
+            other = next((i for i, match in enumerate(matches) if not not_a_disease(match)), None)
+            if other is not None:
+                matches.insert(0, matches.pop(other))
+        return matches
+
+    whole = [match for match in ordered if exact(match)]  # steps 1 to 3 keep these on top, together
+    rest = [match for match in ordered if not exact(match)]
+    if whole and all(not_a_disease(match) for match in whole) and \
+            any(fact(match).listed and not not_a_disease(match) for match in rest):
+        return head + never_first(rest) + whole  # LIST1b
+    return head + never_first(ordered)
 
 
 @app.get("/api/search")
@@ -2242,9 +2448,14 @@ def search(request: Request, q: str = "") -> dict:
     found = names.search(text) if names is not None else one_search.Found()
     rows = [hit for hit in found.rows if hit.entry.kind == one_search.DISEASE.key][:OLD_SEARCH_ROWS]
     # The page's own stored name, as the old box has always shown it ("Database name: ...", W34);
-    # the capital first letter is the box's own job.
+    # the capital first letter is the box's own job. A display-names row replaces that stored
+    # name. With no row the stored letters are unchanged.
     stored = _pages.names_of(hit.entry.id for hit in rows) if _pages is not None else {}
-    named = {hit.entry.id: stored.get(hit.entry.id, hit.entry.name) for hit in rows}
+    named = {}
+    for hit in rows:
+        stored_name = stored.get(hit.entry.id)
+        named[hit.entry.id] = (hit.entry.name if stored_name is None
+                               else disease_page.display_or_stored(hit.entry.id, stored_name))
     short = abbreviations.entry_for(text)
     answer = {
         "matches": [{"id": hit.entry.id, "name": named[hit.entry.id]} for hit in rows],

@@ -463,7 +463,7 @@ def disease_clue_rows(clues: dict, disease_id: str, links: Optional[Dict[str, st
 def disease_answer(row: dict, clues: Optional[dict] = None, links: Optional[Dict[str, str]] = None,
                    read_on: str = "") -> dict:
     """Every row of every tab; shaped() makes the answer that is sent. read_on: pages.sqlite's copy_built."""
-    answer = _answer("disease", row["id"], disease_page.capital(row["facts"]["disease"]["name"]),
+    answer = _answer("disease", row["id"], disease_page.display_name(row["id"], row["facts"]["disease"]["name"]),
                      f"/disease/{row['slug']}", row["level"] == disease_page.LISTED, row.get("release") or "",
                      _counts(DISEASE_COUNTS, disease_numbers(row)), read_on)
     answer["tabs"] = disease_tabs(row, clues, links)
@@ -509,7 +509,7 @@ def medicine_disease_row(entry: dict, medicine_id: str, box: str) -> dict:
     grey += [card[key] for key in NOTE_KEYS if card.get(key)]
     if not card.get("source"):
         grey.append(disease_page.NO_SOURCE)
-    return _row(disease_page.capital(entry["disease_name"]), entry["disease_id"], _disease_url(entry["disease_slug"]),
+    return _row(medicine_page._disease_shown(entry), entry["disease_id"], _disease_url(entry["disease_slug"]),
                 _source_link(card, []), card.get("warning") or None, grey,
                 hand_entries(medicine_id, entry["disease_id"]), box=box)
 
@@ -522,7 +522,7 @@ def medicine_tabs(row: dict) -> dict:
     approved += [medicine_disease_row(e, row["id"], "wider_group") for e in wide]
     approved += [medicine_disease_row(e, row["id"], "no_regulator_record")
                  for e in medicine_page.no_regulator_rows(row["diseases"])]
-    trials = [_row(disease_page.capital(e["disease_name"]), e["disease_id"], _disease_url(e["disease_slug"], "trials"),
+    trials = [_row(medicine_page._disease_shown(e), e["disease_id"], _disease_url(e["disease_slug"], "trials"),
                    [], None, [], hand_entries(row["id"], e["disease_id"]), box="main",
                    phase=e["card"].get("trial_phase") or None)
               for e in medicine_page.trial_rows(row["diseases"], main)]
@@ -570,7 +570,7 @@ def protein_tabs(row: dict, entries: List[dict], main: List[dict], wide: List[di
         medicine_rows.append(_row(found["name"], found["id"], f"{SITE}/medicine/{found['slug']}" if linked else None,
                                   [], None, [], hand_entries(found["id"], None), box="main",
                                   direction=entry["direction"] or "unknown"))
-    disease_rows = [_row(disease_page.capital(e["name"]), e["id"], _disease_url(e["slug"]), [], None, [], [],
+    disease_rows = [_row(disease_page.display_name(e["id"], e["name"]), e["id"], _disease_url(e["slug"]), [], None, [], [],
                          box=box) for box, part in (("main", main), ("wide_groups", wide)) for e in part]
     answer = protein_page.clues_answer(row, proteins, medicines, pages, linked) if proteins is not None else None
     clue_tab = None

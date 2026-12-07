@@ -4,14 +4,16 @@ The spec is MP1 (the medicine page, detailed design), with K1 to K7 all A.
 The medicine page is the disease page turned around: the same header, tiles,
 three tabs and cards, with diseases where the disease page has medicines.
 
-Where everything comes from: medicines.sqlite and nothing else. That file is
+Where everything comes from: medicines.sqlite. That file is
 built in the image by scripts/build_medicines.py, which reads the built
 disease pages (pages.sqlite) backwards. A disease is on this medicine's
 Approved tab exactly when this medicine is on that disease's main Approved
 list, and its card here is the card there: the same grey lines, the same red
 words, the same Source record, the same record count. No medicine rule is
 written in this file, and the medicine's own list in the database is never
-read.
+read. The name printed for a listed disease is the display-names row when
+there is one; otherwise it is the name this file stored. The address does
+not change.
 
 The whole feature sits behind one switch, MEDICINE_PAGES_ENABLED (api.py),
 which is OFF unless it is set. Off, nothing in this file is reached.
@@ -39,9 +41,9 @@ import urllib.parse
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, drawings, medicine_names
+from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, PROTEIN_GLYPH, SITE, STAR,
-                                    TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, capital, esc, listed, num)
+                                    TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, esc, listed, num)
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "medicines.sqlite"
@@ -105,6 +107,8 @@ W162 = "Withdrawn: {where}, {year}, according to the database."  # UNSIGNED
 W162_NO_YEAR = "Withdrawn: {where}, according to the database."
 W163 = "Sources:"  # UNSIGNED
 W131 = "Moonlight has no page for this medicine."  # UNSIGNED
+# UNSIGNED (ticket OT2, MAIN 9): a medicine that had a page and has none in this release keeps its address.
+W_OT2_GONE = "The {release} data lists no approval for this medicine."  # UNSIGNED
 W132 = "Moonlight shows medicines that are approved for at least one disease."  # UNSIGNED
 W133 = "{name}: approvals, trials and proteins"  # UNSIGNED
 # UNSIGNED. MP1 writes "and {n} more disease"; {s} is "s" when n is 2 or more.
@@ -278,6 +282,11 @@ class Medicines:
         self._links: Optional[Dict[str, str]] = None
         self.path = path
         self.record = dict(self._all("select key, value from build"))
+        try:  # ticket OT2: a file built before OT2 has no gone table, and nothing is gone
+            self._all("select slug from gone limit 1")
+            self._has_gone = True
+        except sqlite3.Error:
+            self._has_gone = False
 
     @classmethod
     def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Medicines"]:
@@ -318,6 +327,17 @@ class Medicines:
             rows = self._all("select m.slug from alias a join medicine m on m.id = a.medicine_id "
                              "where a.slug = ? and m.page != ''", (text,))
         return rows[0]["slug"] if rows else None
+
+    def gone(self, text: str) -> Optional[dict]:
+        """Ticket OT2. A pinned address (or its medicine's ChEMBL id, any capitals) whose medicine has no
+        page in this release: {"slug", "medicine_id", "name", "to_slug"}. None for anything else."""
+        if not self._has_gone:
+            return None
+        rows = self._all("select slug, medicine_id, name, to_slug from gone where slug = ?", (text,))
+        if not rows and CHEMBL_ID.fullmatch(text):
+            rows = self._all("select slug, medicine_id, name, to_slug from gone where medicine_id = ? "
+                             "order by slug limit 1", (text.upper(),))
+        return dict(rows[0]) if rows else None
 
     def clash(self, bare: str) -> List[Tuple[str, str]]:
         """(slug, name) of each page whose slug is this bare slug plus its own id as a tail
@@ -488,6 +508,11 @@ def _show_rest(box_id: str, total: int, inside: str) -> str:
             f'{inside}</details>')
 
 
+def _disease_shown(entry: dict) -> str:
+    """The name a medicine page prints for a disease it lists. The address stays the stored slug."""
+    return disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or "")
+
+
 def disease_card(entry: dict) -> str:
     """One Approved card: the disease page's own card for this medicine and disease, with the
     disease's name where the medicine's was. Every line is the card's own, in the disease page's order."""
@@ -505,7 +530,7 @@ def disease_card(entry: dict) -> str:
                                               f'{disease_page.NO_SOURCE}</span>')
     foot += disease_page._records(card)
     name = (f'<h3 data-slot="disease-name">{DISEASE_GLYPH}<a href="/disease/{esc(entry["disease_slug"])}">'
-            f'{esc(capital(entry["disease_name"]))}</a></h3>')
+            f'{esc(_disease_shown(entry))}</a></h3>')
     return (f'<article class="card" data-slot="card" data-disease="{esc(entry["disease_id"])}">'
             f'<div class="card-top"><div class="card-title"><div>{name}</div></div></div>'
             f'{disease_page._ctgov_note(card)}{lines}<div class="card-foot">{foot}</div></article>')
@@ -556,7 +581,7 @@ def _trial_row(entry: dict) -> str:
     meta = f'<span class="tmeta">{esc(" · ".join(bits))}</span>' if bits else ""
     return (f'<li class="trow" data-disease="{esc(entry["disease_id"])}">'
             f'<a href="/disease/{esc(entry["disease_slug"])}?tab=trials">{DISEASE_GLYPH}'
-            f'<span>{esc(capital(entry["disease_name"]))}</span></a>{meta}</li>')
+            f'<span>{esc(_disease_shown(entry))}</span></a>{meta}</li>')
 
 
 def trials_panel(row: dict, shown: bool) -> str:
@@ -708,6 +733,12 @@ def drawing_spot(row: dict) -> str:
     return ""
 
 
+def chem_spot(row: dict) -> str:
+    """Ticket CHEM1 (UNSIGNED words). The block of chemical codes under the drawing: only where the page
+    draws the molecule, so a large biologic, a skipped molecule and a medicine with no SMILES show nothing."""
+    return chem_block.block_html(row["id"]) if _drawing_figure(row) else ""
+
+
 def _how_we_know(row: dict, record: dict, with_trials: bool) -> str:
     read = disease_page.short_day(record.get("copy_built", ""))
     checked = disease_page.short_day(record.get("trials_checked", ""))
@@ -763,7 +794,8 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     if not is_listed(row) or not main:  # EMP1b: no main-list disease, listed or not: no new words
         return f"{name} | {BRAND}", None
     trials = num(len(trial_rows(row["diseases"], main)))
-    first, more = main[0]["disease_name"], len(main) - 1
+    first, more = disease_page.display_or_stored(main[0].get("disease_id") or "",
+                                                 main[0].get("disease_name") or ""), len(main) - 1
     if more == 0:
         return f"{W133.format(name=name)} | {BRAND}", M13.format(name=name, disease=first, t=trials)
     return (f"{W133.format(name=name)} | {BRAND}",
@@ -868,7 +900,7 @@ if(!byId("panel-clues").hidden)clues();
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
           structured: str = "") -> str:
-    css = MED_CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
+    css = MED_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured)
 
 
@@ -884,7 +916,8 @@ def tab_href(tab: str) -> str:
 def _top(row: dict, with_drawing: bool) -> str:
     return (f'{_crumbs(row["name"])}<div class="med-head"><div class="med-title">{_kind_label()}'
             f'<h1 id="medicine-title">{esc(row["name"])}</h1>{database_name_line(row)}{forms_line(row)}'
-            f'{first_year_line(row) if with_drawing else ""}</div>{drawing_spot(row) if with_drawing else ""}</div>')
+            f'{first_year_line(row) if with_drawing else ""}</div>{drawing_spot(row) if with_drawing else ""}</div>'
+            f'{chem_spot(row) if with_drawing else ""}')
 
 
 def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", paper_url: str = "",
@@ -1000,6 +1033,15 @@ def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = ""
                                     fingerprint, paper_url, release)
 
 
+def gone_page(name: str, release: str, fingerprint: str = "", paper_url: str = "") -> str:
+    """Ticket OT2 (MAIN 9). A medicine that had a page and has none in this release: its name and one
+    line (W_OT2_GONE, UNSIGNED). A small page: noindex, and in no sitemap or index."""
+    line = W_OT2_GONE.format(release=release or "current")
+    heading = esc(name) if name else esc(line)
+    body = f'<p class="muted under-name" data-slot="no-approval">{esc(line)}</p>' if name else ""
+    return disease_page._small_page(f"{name or line} | {BRAND}", heading, body, fingerprint, paper_url, release)
+
+
 def clash_page(choices: Sequence[Tuple[str, str]], fingerprint: str = "", paper_url: str = "",
                release: str = "") -> str:
     """The bare slug two medicines share lists both, as the disease clash page does."""
@@ -1013,7 +1055,7 @@ def clues_answer(row: dict) -> dict:
     """/api/medicine-clues: the New clues tab's link rows, A to Z. No points: they belong to one
     disease and stay on its page. The catch ending is the engine's own, said once."""
     from moonlight import explain
-    rows = [{"disease": capital(c["disease_name"]), "slug": c["disease_slug"],
+    rows = [{"disease": _disease_shown(c), "slug": c["disease_slug"],
              "proteins": [{"symbol": p.get("symbol"), "direction": p.get("direction")} for p in c["proteins"]]}
             for c in row.get("clues") or [] if c.get("disease_slug")]
     many = len(rows) > 1 or any(len(r["proteins"]) > 1 for r in rows)

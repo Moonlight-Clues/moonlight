@@ -43,7 +43,7 @@ from moonlight import match
 _log = logging.getLogger("moonlight.disease_search")
 
 TRIAL_LIMIT = 2000
-OT_RELEASE = "26.09"
+OT_RELEASE = "26.12"  # ticket OT2: rebuilt from the 26.12 files
 # The four diseases the ticket's check names, as Open Targets 26.09 ids.
 # PSC has no record of its own: Open Targets files it under sclerosing
 # cholangitis, with "primary sclerosing cholangitis" as an exact synonym.

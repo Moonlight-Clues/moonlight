@@ -178,7 +178,7 @@ def test_the_saved_searches_hold_a_look_alike(words):
 
 def test_api_multiple_sclerosis_search_is_as_before(client):
     data = search_json(client, "multiple sclerosis")
-    assert data["matches"][0] == {"id": MS, "name": MS_DATABASE_NAME}
+    assert data["matches"][0] == {"id": "MONDO_0017837", "name": "multiple sclerosis-ichthyosis-factor VIII deficiency syndrome"} and data["matches"][-1] == {"id": MS, "name": MS_DATABASE_NAME}  # LIST1b (MAIN 9): a disease first, the measurement after
     assert data["also_called"] == {MS: "multiple sclerosis"}
 
 
@@ -250,7 +250,7 @@ async function open(page, step) {
     await page.press("#disease-search", "Enter");
     const where = step.chip ? "#suggestions button" : "#disease-matches button";
     await page.waitForSelector(where, { state: "visible" });
-    const button = page.locator(where).first();
+    const button = (step.pick ? page.locator(where).filter({ hasText: step.pick }) : page.locator(where)).first();  // LIST1b: a row by name
     step.picked = await button.locator("strong").textContent();
     step.small = await button.locator(".secondary").textContent();
     await button.click();
@@ -302,14 +302,14 @@ async function open(page, step) {
 """
 
 SCENARIOS = {
-    "ms": [{"words": "multiple sclerosis", "expectId": MS}],
-    "ms_capitals": [{"words": "  MULTIPLE Sclerosis ", "expectId": MS}],
+    "ms": [{"words": "multiple sclerosis", "expectId": MS, "pick": MS_DATABASE_NAME}],
+    "ms_capitals": [{"words": "  MULTIPLE Sclerosis ", "expectId": MS, "pick": MS_DATABASE_NAME}],
     "ms_link": [{"link": MS, "expectId": MS}],
     "asd": [{"words": "autism spectrum disorder", "expectId": ASD}],
     "schizophrenia": [{"words": "schizophrenia", "expectId": SCHIZOPHRENIA}],
     "asthma": [{"words": "asthma", "expectId": ASTHMA}],
     "diabetes": [{"words": "diabetes", "expectId": DIABETES}],
-    "ms_then_asthma": [{"words": "multiple sclerosis", "expectId": MS},
+    "ms_then_asthma": [{"words": "multiple sclerosis", "expectId": MS, "pick": MS_DATABASE_NAME},
                        {"words": "asthma", "expectId": ASTHMA}],
 }
 

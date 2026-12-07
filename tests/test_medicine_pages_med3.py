@@ -13,6 +13,9 @@ card, both ways. Both sides are read from the HTML the server sends, never
 from the build's own rows.
 """
 
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import ag7b_privacy  # noqa: E402  (ticket AG7b)
 import datetime
 import html as html_lib
 import json
@@ -28,6 +31,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
 from moonlight import api, disease_index, disease_page, fetch, medicine_page, ot_copy, trials, version  # noqa: E402
+FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 pytestmark = helper.MARKS
 
@@ -56,7 +60,7 @@ def built(tmp_path_factory):
     cut, pages = helper.build_pages(folder, clue_links=links)
     out = folder / "medicines.sqlite"
     MP2.build(pages, cut, out, log=lambda line: None, clue_links=links,
-              facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+              facts=FACTS_26_09, addresses=MP2.DEFAULT_ADDRESSES)
     return {"cut": cut, "pages": pages, "medicines": out, "links": links}
 
 
@@ -290,7 +294,7 @@ def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site
     for address, wanted in before.items():
         r = site_off.get(address)
         assert r.status_code == 200
-        assert helper.sha(r.text) == wanted, address
+        assert helper.sha(ag7b_privacy.without_privacy(r.text)) == wanted, address  # AG7b: apart from the footer's Privacy link
         assert "/medicine/" not in r.text
 
 
@@ -348,6 +352,7 @@ def test_on_the_sitemap_names_exactly_the_pages_the_index_lists(site, built, tmp
 def test_on_a_disease_page_differs_from_before_only_by_its_links(site, built):
     before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
     page = site.get("/disease/pulmonary-arterial-hypertension").text
+    page = ag7b_privacy.without_privacy(page)  # AG7b: the footer's Privacy link is the same on every page
     assert helper.sha(page) != before["/disease/pulmonary-arterial-hypertension"]
     assert '<h3 data-slot="medicine-name"><a href="/medicine/sildenafil">Sildenafil</a></h3>' in page
     # Taking the links (and the two parts that go with them) out again gives the page as it was.
@@ -705,7 +710,7 @@ def test_the_boxed_warning_line_needs_a_source_link_and_never_shows_warning_text
 
 
 def test_the_boxed_warning_line_on_the_built_pages_follows_the_facts_file(site, built):
-    facts = json.loads(MP2.DEFAULT_FACTS.read_text(encoding="utf-8"))["medicines"]
+    facts = json.loads(FACTS_26_09.read_text(encoding="utf-8"))["medicines"]
     seen = {True: 0, False: 0}
     for medicine_id, slug in sorted(page_slugs(built, "full").items())[:120]:
         has_link = bool((facts.get(medicine_id) or {}).get("boxed_warning_sources"))

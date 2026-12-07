@@ -1,13 +1,14 @@
 """Ticket T2 (fuller trials). Build moonlight/trials.sqlite.
 
-One row for every ClinicalTrials.gov study that Open Targets 26.09 links to a
+One row for every ClinicalTrials.gov study that Open Targets 26.12 links to a
 disease, interventional studies only (studyType INTERVENTIONAL; expanded-access
 and observational records are left out). Each row holds a small copy of the
 study's ClinicalTrials.gov API v2 JSON, with only the fields ticket T1 needs.
 
 Where the NCT numbers come from
-    Open Targets Platform 26.09, dataset "clinical_report"
-    (https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/output/clinical_report/00000000.parquet).
+    Open Targets Platform 26.12 (ticket OT2; 26.09 before. Ticket OT2a: or the release --release
+    names), dataset "clinical_report"
+    (https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.12/output/clinical_report/00000000.parquet).
     A row counts when its "source" is "ClinicalTrials.gov" and at least one of
     its "diseases" has a "diseaseId". Its "id" ("nct00785291") is upper-cased
     to the NCT number. This is the same report the API hands Moonlight as
@@ -111,17 +112,45 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
-from typing import Callable, Dict, Iterable, List, Optional, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:  # refresh-trials runs `python3 scripts/build_trials.py`
+    sys.path.insert(0, str(ROOT))
+
+from moonlight import hand_list_moves  # noqa: E402  (ticket OT2; the standard library only)
+
 OUT = ROOT / "moonlight" / "trials.sqlite"
 LINK_DROPS_FILE = ROOT / "moonlight" / "trial_link_drops.json"
 
-OT_RELEASE = "26.09"
-OT_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
-             "output/clinical_report/00000000.parquet")
-OT_DISEASE_SOURCE = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/26.09/"
-                     "output/disease/00000000.parquet")
+# Ticket OT2a. The release is an input (--release); without one it is the default.
+# Ticket OT2: the default is 26.12, the release moonlight/ot_pin.json pins, so the scheduled run
+# (which names no release) passes the release guard. use_release() sets all three.
+DEFAULT_OT_RELEASE = "26.12"
+OT_PARQUET = ("https://ftp.ebi.ac.uk/pub/databases/opentargets/platform/{release}/"
+              "output/{dataset}/00000000.parquet")
+_RELEASE_NAME = re.compile(r"^\d\d\.\d\d$")
+OT_RELEASE = DEFAULT_OT_RELEASE
+OT_SOURCE = OT_PARQUET.format(release=OT_RELEASE, dataset="clinical_report")
+OT_DISEASE_SOURCE = OT_PARQUET.format(release=OT_RELEASE, dataset="disease")
+
+
+def release_from_environment() -> str:
+    """Ticket OT2a. The release refresh-trials.yml names in OT_RELEASE (a run by hand only),
+    else DEFAULT_OT_RELEASE. An empty value, as on every scheduled run, means the default."""
+    return os.environ.get("OT_RELEASE", "").strip() or DEFAULT_OT_RELEASE
+
+
+def use_release(release: str) -> None:
+    """Ticket OT2a. Read Open Targets `release` (e.g. "26.12"): its clinical_report and
+    disease parquet files, and that release name in the cache and the meta row."""
+    global OT_RELEASE, OT_SOURCE, OT_DISEASE_SOURCE
+    if not isinstance(release, str) or not _RELEASE_NAME.match(release):
+        raise ValueError(f"an Open Targets release looks like 26.09, not {release!r}")
+    OT_RELEASE = release
+    OT_SOURCE = OT_PARQUET.format(release=release, dataset="clinical_report")
+    OT_DISEASE_SOURCE = OT_PARQUET.format(release=release, dataset="disease")
+
 CTGOV_SOURCE = "ClinicalTrials.gov"
 
 API = "https://clinicaltrials.gov/api/v2/studies"
@@ -710,6 +739,21 @@ LINK_DROP_KEYS = {"id", "disease_id", "nct_id", "reason", "source", "date"}
 _NCT = re.compile(r"^NCT\d{8}$")
 
 
+def drops_for_this_release(drops: Sequence[dict]) -> List[dict]:
+    """Ticket OT2 (MAIN 9, hand lists follow their disease). The drops as they apply now: every
+    entry, and for one on a disease id the release retired, a copy on its successor
+    (moonlight/moved_addresses.json) unless the successor has its own entry for that trial. One on
+    an id that is now a measurement, or has no successor, gains none. The file is never edited."""
+    found = [dict(entry) for entry in drops]
+    pairs = {(entry["disease_id"], entry["nct_id"]) for entry in drops}
+    for entry in drops:
+        successor = hand_list_moves.successor_for_hand_lists(entry["disease_id"])
+        if successor is not None and (successor, entry["nct_id"]) not in pairs:
+            pairs.add((successor, entry["nct_id"]))
+            found.append({**entry, "disease_id": successor})
+    return found
+
+
 def read_link_drops(path: pathlib.Path = LINK_DROPS_FILE) -> List[dict]:
     """Ticket G19. The hand-written list of register-name links to leave out
     (moonlight/trial_link_drops.json), in the file's order. Each entry holds
@@ -899,11 +943,14 @@ MAX_BYTES = 150 * 1024 * 1024
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--release", default=None,
+                        help="ticket OT2a: the Open Targets release the parquet files are from "
+                             f"(default: OT_RELEASE in the environment, else {DEFAULT_OT_RELEASE})")
     parser.add_argument("--ot-parquet", type=pathlib.Path,
-                        help="Open Targets 26.09 clinical_report parquet. Without it, "
+                        help="Open Targets clinical_report parquet of --release. Without it, "
                              "the ids saved in the cache are used.")
     parser.add_argument("--ot-diseases", type=pathlib.Path,
-                        help="Open Targets 26.09 disease parquet (ticket 3.61). Without it, "
+                        help="Open Targets disease parquet of --release (ticket 3.61). Without it, "
                              "the names saved in the cache are used.")
     parser.add_argument("--register-only", action="store_true",
                         help="ticket 3.61: read the register's condition names, report how "
@@ -917,6 +964,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="an earlier trials file whose studies and meta row are kept "
                              "byte for byte; only countries and study_diseases are added")
     args = parser.parse_args(argv)
+    try:
+        use_release(args.release or release_from_environment())  # ticket OT2a
+    except ValueError as error:
+        parser.error(str(error))
 
     def log(text: str) -> None:
         print(f"{datetime.datetime.now().isoformat(timespec='seconds')} {text}", flush=True)
@@ -943,7 +994,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     in_ot = set(ids)
     kept, extra = keep_register_links(by_condition, register, in_ot)
     # Ticket G19: register links Kashish's hand list leaves out (none yet).
-    drops = read_link_drops()
+    drops = drops_for_this_release(read_link_drops())  # ticket OT2: they follow their disease
     before = len(kept)
     kept, extra = drop_register_links(kept, extra, drops)
     if drops:
