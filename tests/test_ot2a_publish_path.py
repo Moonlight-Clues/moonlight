@@ -276,9 +276,9 @@ def test_the_manual_path_with_release_26_12_is_allowed(tmp_path, capsys):
         pub.main(["release-guard", "--pin", str(_pin(tmp_path, "26.09")), "--by-hand"])
 
 
-def test_the_committed_pin_is_still_26_09():
+def test_the_committed_pin_is_the_build_s_default_release():  # ticket OT2: both 26.12
     pin = json.loads((ROOT / "moonlight" / "ot_pin.json").read_text(encoding="utf-8"))
-    assert pin["release"] == "26.09" == bt.OT_RELEASE
+    assert pin["release"] == "26.12" == bt.OT_RELEASE
 
 
 # ------------------------------------------------ 4. the workflows
