@@ -243,7 +243,7 @@ def test_the_footer_links_to_it_at_the_end_of_the_last_line():
     footer = page[page.index('<footer class="site-footer"'):page.index("</footer>")]
     order = [footer.index('class="contact"'),
              footer.index('<div class="footer-note">Moonlight · Research exploration only · '),
-             footer.index(' · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></div>'),  # AG7b
+             footer.index(' · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></span></div>'),  # AG7b
              footer.index('id="build-line"')]
     assert order == sorted(order)
     # HP-1 (MAIN 8): "Trial details checked" is page content now, above the footer.

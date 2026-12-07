@@ -151,6 +151,7 @@ def test_every_page_draws_the_one_header_and_footer(switches, monkeypatch, with_
     switches(*on)
     footer_row = site_chrome.parts()["footer_row"]
     footer_note = re.search(r'<div class="footer-note">(.*?)</div>', site_chrome.footer()).group(1)
+    footer_note = footer_note.removesuffix("</span>")  # FTR1: Paper (when there is one) comes inside the links' span, before its end
     pages = every_page(monkeypatch)
     assert "disease" in pages and "disease-trials" in pages
     for name, page in pages.items():
@@ -398,14 +399,14 @@ def test_one_page_of_every_type_has_byte_identical_header_and_footer(switches, m
     assert '<a href="/corrections">Corrections</a>' in footer and '<a id="paper-link" href="' + PAPER in footer
     assert 'id="release-line">Data: Open Targets release 26.09</div>' in footer  # shown, not hidden
     assert ("Data from Open Targets, ClinicalTrials.gov and other public sources: "
-            '<a href="/guide#sources">Sources</a>') in footer
+            '<span class="footer-links"><a href="/guide#sources">Sources</a>') in footer  # FTR1: the links are one group
     assert WORDMARK in headers["home"] and tagline in pages["home"] and tagline not in pages["disease"]
 
 
 def test_the_sources_link_goes_to_todays_guide_while_the_guide_page_is_off(switches):
-    assert ("other public sources: <a href=\"/?guide=1\">Sources</a>") in site_chrome.footer()
+    assert ("other public sources: <span class=\"footer-links\"><a href=\"/?guide=1\">Sources</a>") in site_chrome.footer()
     switches(site_chrome.GUIDE_PAGE_SETTING)
-    assert ("other public sources: <a href=\"/guide#sources\">Sources</a>") in site_chrome.footer()
+    assert ("other public sources: <span class=\"footer-links\"><a href=\"/guide#sources\">Sources</a>") in site_chrome.footer()
 
 
 def test_the_trial_details_line_is_page_content_above_the_footer(switches, monkeypatch, with_disease_pages):
