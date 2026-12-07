@@ -38,6 +38,7 @@ P4 = _load("build_pages")
 SLEEP = "GO_0030431"                # sleep: a GO process, not on LIST1's hand list
 SLEEP_DISORDER = "MONDO_0100081"    # sleep disorder
 SLEEP_APNEA = "MONDO_0005296"       # sleep apnea syndrome
+SLEEP_WAKE = "MONDO_0003406"        # sleep-wake disorder
 SHORT_SLEEP = "EFO_0004807"         # short sleep (a measurement)
 TRIALS_ONLY = {"approved_main": 0, "trials_tab": 3}
 
@@ -84,13 +85,25 @@ def test_sleep_page_has_list1s_line():
 
 # ------------------------------------------------------------ one search (/search)
 
+# The Open Targets 26.12 copy's own parents and areas for these five (moonlight_ot.sqlite, table disease).
+COPY = {
+    SLEEP: ('["GO_0032501"]', '["GO_0008150"]'),
+    SLEEP_DISORDER: ('["MONDO_0005071"]', '["MONDO_0005071"]'),
+    SLEEP_WAKE: ('["MONDO_0100081"]', '["MONDO_0005071"]'),
+    SLEEP_APNEA: ('["MONDO_0005087","MONDO_0003406","HP_0002360"]',
+                  '["OTAR_0000010","MONDO_0005071","EFO_0000651"]'),
+    SHORT_SLEEP: ("[]", '["EFO_0001444"]'),
+}
+
+
 def _names():
     lite = sqlite3.connect(":memory:")
     lite.executescript(P4.SCHEMA)
     for disease_id, slug, name, counts in (
             (SLEEP, "sleep", "sleep", TRIALS_ONLY),
-            (SLEEP_DISORDER, "sleep-disorder", "sleep disorder", {"approved_main": 2, "trials_tab": 3}),
             (SLEEP_APNEA, "sleep-apnea-syndrome", "sleep apnea syndrome", {"approved_main": 1, "trials_tab": 3}),
+            (SLEEP_DISORDER, "sleep-disorder", "sleep disorder", {"approved_main": 2, "trials_tab": 3}),
+            (SLEEP_WAKE, "sleep-wake-disorder", "sleep-wake disorder", TRIALS_ONLY),
             (SHORT_SLEEP, "short-sleep", "short sleep", TRIALS_ONLY)):
         lite.execute("insert into page values (?,?,?,?,'26.12',0,0,0,0,0,0,0,0,0,0,0,'{}','[]')",
                      (disease_id, slug, P4.level_of(disease_id, counts), name))
@@ -99,7 +112,11 @@ def _names():
         def _all(self, sql, args=()):
             return lite.execute(sql, args).fetchall()
 
-    return Names.build(Pages(), measurements=[SHORT_SLEEP])
+    class Copy:
+        def rows(self, sql):
+            return [(i, None, parents, areas) for i, (parents, areas) in COPY.items()]
+
+    return Names.build(Pages(), copy=Copy())
 
 
 def test_search_sleep_row_says_process():
