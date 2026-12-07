@@ -39,7 +39,7 @@ import urllib.parse
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, drawings, medicine_names
+from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, PROTEIN_GLYPH, SITE, STAR,
                                     TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, capital, esc, listed, num)
 
@@ -726,6 +726,12 @@ def drawing_spot(row: dict) -> str:
     return ""
 
 
+def chem_spot(row: dict) -> str:
+    """Ticket CHEM1 (UNSIGNED words). The block of chemical codes under the drawing: only where the page
+    draws the molecule, so a large biologic, a skipped molecule and a medicine with no SMILES show nothing."""
+    return chem_block.block_html(row["id"]) if _drawing_figure(row) else ""
+
+
 def _how_we_know(row: dict, record: dict, with_trials: bool) -> str:
     read = disease_page.short_day(record.get("copy_built", ""))
     checked = disease_page.short_day(record.get("trials_checked", ""))
@@ -886,7 +892,7 @@ if(!byId("panel-clues").hidden)clues();
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
           structured: str = "") -> str:
-    css = MED_CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
+    css = MED_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured)
 
 
@@ -902,7 +908,8 @@ def tab_href(tab: str) -> str:
 def _top(row: dict, with_drawing: bool) -> str:
     return (f'{_crumbs(row["name"])}<div class="med-head"><div class="med-title">{_kind_label()}'
             f'<h1 id="medicine-title">{esc(row["name"])}</h1>{database_name_line(row)}{forms_line(row)}'
-            f'{first_year_line(row) if with_drawing else ""}</div>{drawing_spot(row) if with_drawing else ""}</div>')
+            f'{first_year_line(row) if with_drawing else ""}</div>{drawing_spot(row) if with_drawing else ""}</div>'
+            f'{chem_spot(row) if with_drawing else ""}')
 
 
 def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", paper_url: str = "",

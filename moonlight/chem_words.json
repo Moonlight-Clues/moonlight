@@ -1,0 +1,30 @@
+{
+ "ticket": "CHEM1",
+ "note": "Words for the chemical codes block under the molecule drawing (CHEM1). All UNSIGNED: they go live only with MED3's switch, after Kashish signs. Numbered after DR3's M41. The credit line is the one the ticket gave.",
+ "words": [
+  {
+   "n": "M42",
+   "key": "title",
+   "text": "Chemical codes",
+   "signed": false
+  },
+  {
+   "n": "M43",
+   "key": "smiles",
+   "text": "SMILES",
+   "signed": false
+  },
+  {
+   "n": "M44",
+   "key": "inchikey",
+   "text": "InChIKey",
+   "signed": false
+  },
+  {
+   "n": "M45",
+   "key": "credit",
+   "text": "From ChEMBL data (CC BY-SA 3.0)",
+   "signed": false
+  }
+ ]
+}
