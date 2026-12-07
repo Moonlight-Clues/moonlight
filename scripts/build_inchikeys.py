@@ -75,7 +75,7 @@ def dumps(release: str, keys: Dict[str, str]) -> str:
     lines = [f"  {json.dumps(i)}: {json.dumps(k)}" for i, k in sorted(keys.items())]
     return ("{\n"
             '"ticket": "CHEM1",\n'
-            '"source": "Open Targets Platform 26.09 output/drug_molecule, the inchiKey of the row whose canonicalSmiles '
+            f'"source": "Open Targets Platform {release} output/drug_molecule, the inchiKey of the row whose canonicalSmiles '
             'is the SMILES in medicine_facts.json (EBI FTP)",\n'
             f'"release": {json.dumps(release)},\n'
             '"keys": {\n' + ",\n".join(lines) + "\n}\n}\n")
