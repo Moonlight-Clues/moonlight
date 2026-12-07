@@ -3,7 +3,7 @@
     moonlight_search(q)                     pages of diseases, medicines and proteins that match
     moonlight_get_disease(name_or_id)       the same answer as /disease/<slug>.json
     moonlight_get_medicine(name)            the same answer as /medicine/<slug>.json
-    moonlight_get_protein(symbol)           the same answer as /protein/<slug>.json, with its new clues
+    moonlight_get_protein(symbol)           the same answer as /protein/<slug>.json
     moonlight_list_corrections(disease=, medicine=)   the changes made by hand, as /corrections shows them
 
 Like a second counter in the same library: it hands out the very same cards as the .json counter,
@@ -16,8 +16,8 @@ from the build (pages.sqlite's record) when the files are opened, never typed.
 
 Each tool answers what its .json route answers. An error never stops at "not found": it says what went
 wrong and how to fix the call, and a name with no match points to moonlight_search (D5). Every result
-carries the safety line, word for word, and starts with "schema": "1", the version of its shape (bumped
-only when a field is renamed, removed or changes meaning). The .json routes do not carry it yet.
+starts with the safety line, word for word, then "schema": "1", the version of its shape (bumped only when
+a field is renamed, removed or changes meaning). The .json routes do not carry schema.
 
 Each tool call writes one counting line (ticket AG6, mcp_counts.counted): the tool, the country a front
 door wrote, ok or error, and how long it took. Never the words asked. Over stdio the SDK points the
@@ -33,9 +33,9 @@ FastMCP is called MCPServer in mcp 2 (the SDK renamed it, same API); that is the
 Rebase notes (AG3 was written before AG1 and AG2 merged):
     TODO(AG2): moonlight_search builds its answer here from one_search.Names. When /search.json lands,
                call its function instead, and make the test compare to that route.
-    TODO(AG1): moonlight_list_corrections builds its answer from corrections_page.rows(), and
-               moonlight_get_protein adds new_clues from /api/protein-clues' function. When AG1's rows
-               land in the .json answers, use those, and name the rows in mcp_words.json.
+    TODO: moonlight_list_corrections builds its answer from corrections_page.rows(); AG1 has no corrections
+               .json. The disease, medicine and protein tools give AG1's answers, rows and all (rebased onto
+               AG1's branch at 63d42ea6, MAIN 9).
 """
 
 import argparse
@@ -119,7 +119,8 @@ def _error(code: str, **fill) -> dict:
 def _body(route: Callable[[str], Any], slug: str) -> Optional[dict]:
     """A .json route's own answer, called in this process. None for its 404."""
     try:
-        return json.loads(route(slug).body)
+        answer = route(slug)
+        return json.loads(answer.body) if answer.status_code == 200 else None  # AG1: its 404 is a response
     except HTTPException as refused:
         if refused.status_code != 404:
             raise
@@ -213,6 +214,12 @@ class Kind:
     route: Callable[[str], Any]
 
 
+def _protein_full(slug: str) -> Any:
+    """The protein's .json answer with detail=full (ticket D3), so each clue keeps its medicines and whether
+    each turns the protein up or down: every result shows the direction (a safety rule)."""
+    return api.protein_data(slug, detail=data_json.FULL)
+
+
 def _kinds() -> dict:
     return {
         "disease": Kind("disease", "moonlight_get_disease", "a disease name or id", '"asthma" or "MONDO_0004979"',
@@ -222,7 +229,7 @@ def _kinds() -> dict:
                          _medicine_slug, api.medicine_data),
         "protein": Kind("protein", "moonlight_get_protein", "a gene symbol or Open Targets id",
                         '"PDE5A" or "ENSG00000138735"', lambda: data_json.enabled() and api._protein_pages_on(),
-                        _protein_slug, api.protein_data),
+                        _protein_slug, _protein_full),
     }
 
 
@@ -254,25 +261,10 @@ def medicine_answer(name: str) -> dict:
     return _page_answer("medicine", name)[0]
 
 
-def protein_clues(slug: str) -> List[dict]:
-    """TODO(AG1): the protein page's New clues box, from /api/protein-clues' own function: one row per
-    disease, A to Z, the medicines inside A to Z, each with whether it turns the protein up or down."""
-    row = api._proteins.by_slug(slug) if api._proteins is not None else None
-    if row is None:
-        return []
-    links = api._medicine_pages_on()
-    found = protein_page.clues_answer(row, api._proteins, api._protein_medicines, api._pages, medicine_links=links)
-    return [{"disease": clue["disease"], "url": f"{SITE}/disease/{clue['slug']}",
-             "medicines": [{"name": m["name"], "url": f"{SITE}/medicine/{m['slug']}" if m["slug"] else None,
-                            "direction": m["direction"]} for m in clue["medicines"]]}
-            for clue in found["rows"]]
-
-
 def protein_answer(symbol: str) -> dict:
-    answer, slug = _page_answer("protein", symbol)
-    if slug is not None:
-        answer["new_clues"] = protein_clues(slug)
-    return answer
+    """AG1's answer carries the protein page's New clues box itself (tabs.new_clues: one row per disease,
+    A to Z, the medicines inside A to Z, each with whether it turns the protein up or down)."""
+    return _page_answer("protein", symbol)[0]
 
 
 def search_answer(q: str) -> dict:
@@ -325,8 +317,10 @@ def corrections_answer(disease: str = "", medicine: str = "") -> dict:
 
 
 def _safe(answer: dict) -> dict:
-    """Every result: the schema version first, then the answer, with the safety line word for word."""
-    return {"schema": SCHEMA, **answer, "safety": SAFETY_LINE}
+    """Every result: the safety line first, word for word (as AG1's answers keep it, D4), then the schema
+    version, then the answer in its own order."""
+    rest = {key: value for key, value in answer.items() if key != "safety"}
+    return {"safety": SAFETY_LINE, "schema": SCHEMA, **rest}
 
 
 # ---------------------------------------------------------------- the server

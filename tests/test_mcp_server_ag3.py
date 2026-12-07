@@ -147,8 +147,8 @@ def unversioned(answer):
 
 
 def as_route(answer):
-    """A protein answer without the new clues the tool adds (TODO(AG1): the .json route will carry them)."""
-    return {key: value for key, value in answer.items() if key != "new_clues"}
+    """Since the rebase onto AG1 a protein answer is the route's own, clues and all."""
+    return answer
 
 
 def one(name, value=None, **arguments):
@@ -332,8 +332,8 @@ def test_every_field_a_description_names_is_in_a_real_answer(site, built):
         for phrase, path in said["fields"].items():
             assert phrase in mcp_server.description(name), (name, phrase)
             at(answers[name], path)
-    clues = answers["moonlight_get_protein"]["new_clues"]
-    assert [c["disease"].casefold() for c in clues] == sorted(c["disease"].casefold() for c in clues)  # A to Z
+    clues = answers["moonlight_get_protein"]["tabs"]["new_clues"]["rows"]
+    assert [c["name"].casefold() for c in clues] == sorted(c["name"].casefold() for c in clues)  # A to Z
 
 
 # ------------------------------------------------------------------ the same answer as the .json route
@@ -377,7 +377,7 @@ def test_a_medicine_by_its_name_is_the_same_answer(site, built):
     assert one("moonlight_get_medicine", name.upper()) == want
 
 
-def test_every_protein_is_the_same_answer_as_its_json_route_with_its_clues(site, built):
+def test_every_protein_is_the_same_answer_as_its_json_route_clues_and_all(site, built):
     proteins = rows_of(built, "proteins", "select slug, id, symbol from protein order by slug")
     assert proteins
     calls = [("moonlight_get_protein", {"symbol": v}) for slug, protein_id, _symbol in proteins
@@ -385,15 +385,15 @@ def test_every_protein_is_the_same_answer_as_its_json_route_with_its_clues(site,
     got = call(calls)
     with_clues = 0
     for (slug, protein_id, _symbol), by_slug, by_id in zip(proteins, got[0::2], got[1::2]):
-        status, want = route(site, f"/protein/{slug}.json")
+        status, want = route(site, f"/protein/{slug}.json?detail=full")
         assert status == 200
         assert as_route(by_slug) == want, slug
         assert by_id == by_slug, slug
         # the clues are /api/protein-clues' own rows, as the page's script draws them
         clues = site.get("/api/protein-clues", params={"id": protein_id}).json()["rows"]
-        assert [(c["disease"], c["url"]) for c in by_slug["new_clues"]] == [
-            (c["disease"], data_json.SITE + "/disease/" + c["slug"]) for c in clues], slug
-        assert [[(m["name"], m["direction"]) for m in c["medicines"]] for c in by_slug["new_clues"]] == [
+        mine = (by_slug["tabs"]["new_clues"] or {}).get("rows") or []
+        assert [c["name"] for c in mine] == [c["disease"] for c in clues], slug
+        assert [[(m["name"], m["direction"]) for m in c["medicines"]] for c in mine] == [
             [(m["name"], m["direction"]) for m in c["medicines"]] for c in clues], slug
         with_clues += bool(clues)
     assert with_clues >= 1
@@ -402,7 +402,7 @@ def test_every_protein_is_the_same_answer_as_its_json_route_with_its_clues(site,
 def test_a_protein_by_its_symbol_is_the_same_answer(site, built):
     slug, symbol = rows_of(built, "proteins", "select slug, symbol from protein where slug = lower(symbol) "
                                                "order by slug")[0]
-    _status, want = route(site, f"/protein/{slug}.json")
+    _status, want = route(site, f"/protein/{slug}.json?detail=full")
     assert as_route(one("moonlight_get_protein", symbol)) == want
     assert as_route(one("moonlight_get_protein", symbol.lower())) == want
 
@@ -542,7 +542,7 @@ def test_the_safety_line_and_schema_1_are_in_every_result(site, built):
                     ("moonlight_get_protein", {"symbol": "zzqx"}), ("moonlight_list_corrections", {}),
                     ("moonlight_list_corrections", {"disease": "a", "medicine": "b"})], raw=True)
     for result in results:
-        assert list(result)[0] == "schema" and result["schema"] == "1"
+        assert list(result)[:2] == ["safety", "schema"] and result["schema"] == "1"  # safety first (AG1, D4)
         assert result["safety"] == SAFETY == data_json.SAFETY_LINE
 
 

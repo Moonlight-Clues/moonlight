@@ -146,9 +146,9 @@
         "what it means": "counts.medicines.means",
         "its sources": "sources",
         "licences": "sources[].licence",
-        "new research clues that go through it": "new_clues",
-        "medicines inside it": "new_clues[].medicines",
-        "up or down": "new_clues[].medicines[].direction"
+        "new research clues that go through it": "tabs.new_clues.rows",
+        "medicines inside it": "tabs.new_clues.rows[].medicines",
+        "up or down": "tabs.new_clues.rows[].medicines[].direction"
       }
     },
     {
