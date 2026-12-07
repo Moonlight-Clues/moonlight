@@ -256,7 +256,7 @@ details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;mi
 details.show-rest>summary,.mrow details.mfor-rest>summary{display:none!important}
 .order-note .showing{display:none}
 .tab-words,.doctor-line,.order-note,.section-desc,.wider-first{break-after:avoid;page-break-after:avoid}}
-""" + drawings.CSS + chem_block.CSS
+""" + drawings.CSS
 
 
 # ------------------------------------------------------------------ the file
@@ -892,7 +892,7 @@ if(!byId("panel-clues").hidden)clues();
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
           structured: str = "") -> str:
-    css = MED_CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
+    css = MED_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured)
 
 

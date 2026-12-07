@@ -208,3 +208,15 @@ def test_the_build_stops_rather_than_guess(tmp_path, row, why):
     with pytest.raises(script.BuildError, match=why):
         script.build(tmp_path, facts, out, read=lambda work: {} if row is None else {"CHEMBL1": row})
     assert not out.exists()
+
+
+# ------------------------------------------------------------------ nothing but medicine pages carries it
+
+def test_the_style_is_not_in_the_shared_medicine_css_so_protein_and_guide_pages_do_not_get_it():
+    """protein_page.py and guide_page.py reuse medicine_page.MED_CSS. The block exists only on medicine pages,
+    so its style must not travel with MED_CSS (CI found a protein page's bytes changed by it)."""
+    from moonlight import guide_page, protein_page
+    assert chem_block.CSS not in medicine_page.MED_CSS and ".chem{" not in medicine_page.MED_CSS
+    assert ".chem{" not in protein_page.PROTEIN_CSS
+    assert ".chem{" not in getattr(guide_page, "GP_CSS", "")
+    assert chem_block.CSS in medicine_page._head("t", None, None, "index")
