@@ -182,7 +182,7 @@ def test_six_folded_steps_one_open_at_a_time(monkeypatch):
 
 def test_tools_and_prompts_are_read_from_mcp_words_json(monkeypatch):
     words_file = json.loads((ROOT / "moonlight" / "mcp_words.json").read_text(encoding="utf-8"))
-    assert [t["name"] for t in words_file["tools"]] == ["search", "disease", "medicine", "protein", "corrections"]
+    assert [t["name"] for t in words_file["tools"]] == ["moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein", "moonlight_list_corrections"]
     assert len(words_file["prompts"]) == 6
     words = _plain(_main(_add(monkeypatch)))
     for tool in words_file["tools"]:

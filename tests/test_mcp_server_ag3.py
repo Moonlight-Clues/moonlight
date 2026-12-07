@@ -56,7 +56,7 @@ FORBIDDEN = re.compile(r"(?i)\b(only|broadest|free|official|partner)\b")
 def built(tmp_path_factory):
     folder = tmp_path_factory.mktemp("ag3")
     links = folder / "clue_links.jsonl"
-    cut, pages = helper.build_pages(folder, clue_links=links)
+    cut, pages = helper.build_pages(folder, cut_xz=helper.CUT_26_12, clue_links=links)  # OT2: main is on 26.12
     medicines = folder / "medicines.sqlite"
     MP2.build(pages, cut, medicines, log=lambda line: None, clue_links=links,
               facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
@@ -244,7 +244,7 @@ def test_five_tools_named_titled_read_only_and_open_world():
 def test_the_served_words_are_the_files_word_for_word(site):
     tools, prompts, instructions = listed()
     served_matches_the_file(tools, prompts, instructions)
-    assert "Open Targets 26.09" in instructions  # filled in from this small site's build, never typed
+    assert "Open Targets 26.12" in instructions  # filled in from this small site's build, never typed
 
 
 def test_the_example_prompts_are_six_and_served_word_for_word():
@@ -643,7 +643,7 @@ def test_d1_and_d2_over_streamable_http(site, monkeypatch):
         prompts = [mcp_types.Prompt.model_validate(p) for p in rpc(http, "prompts/list", {}, 3)["prompts"]]
     read_only_open_world(tools)
     served_matches_the_file(tools, prompts, instructions)
-    assert "Open Targets 26.09" in instructions
+    assert "Open Targets 26.12" in instructions
 
 
 def test_the_module_exposes_an_asgi_app_that_answers(site, monkeypatch):
