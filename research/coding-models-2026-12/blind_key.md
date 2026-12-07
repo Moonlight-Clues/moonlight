@@ -1,6 +1,6 @@
 # Blind key: letter label to model
 
-Labels were all the judge saw. Round 1 (6 Dec 2026): a-1 to a-6 and b-1 to b-6. Round 2 (7 Dec 2026): a-7 to a-19 and b-7 to b-19; `r` marks the relaunch whose result was scored. Scores are out of 10 from Claude Fable 5.2. Round 1 attribution is from the round 1 key; round 2 from the round 2 key.
+Labels were all the judge saw. Round 1 (6 Dec 2026): a-1 to a-6 and b-1 to b-6. Round 2 (7 Dec 2026): a-7 to a-19 and b-7 to b-19; `r` marks the relaunch whose result was scored. The study was designed with Claude Fable 5.2. The judge was a Claude reasoning model: Claude Fable 5.2 in round 1 and Claude Opus 5.5 in round 2, which scored blind from letter labels. Scores are out of 10. Round 1 attribution is from the round 1 key; round 2 from the round 2 key.
 
 | Label (build) | Label (review) | Model | Cursor slug | Build | Review |
 |:--|:--|:--|:--|--:|--:|
