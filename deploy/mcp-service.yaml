@@ -28,6 +28,10 @@
 #   front and writes the caller's address last. On run.app names the app uses 1 always.
 # - MCP_HTTP_HOST "0.0.0.0": AG3 builds its app for this host, which turns off the SDK's
 #   localhost-only guard; the front door's own host check replaces it.
+# - Ticket AG3b: the four switches the tools read (moonlight/mcp_server.py, SWITCHES), each "1" on
+#   this service alone: DATA_JSON_ENABLED, MEDICINE_PAGES_ENABLED, ONE_SEARCH_ENABLED and
+#   PROTEIN_PAGES_ENABLED. Off, every page tool answers switched_off and search answers search_off.
+#   The main site's switches (deploy/service.yaml and the live service "moonlight") do not change.
 # - 60 calls a minute per client is in the app (moonlight/mcp_service.py), counted in
 #   each instance: with 3 instances, up to 180 calls a minute per client.
 # - the label moonlight-service=mcp, on the service and its revisions, so a billing
@@ -70,6 +74,14 @@ spec:
           value: "1"
         - name: MCP_HTTP_HOST
           value: "0.0.0.0"
+        - name: DATA_JSON_ENABLED
+          value: "1"
+        - name: MEDICINE_PAGES_ENABLED
+          value: "1"
+        - name: ONE_SEARCH_ENABLED
+          value: "1"
+        - name: PROTEIN_PAGES_ENABLED
+          value: "1"
         resources:
           limits:
             cpu: "1"

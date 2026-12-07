@@ -5,8 +5,7 @@ tool and compares each result with the answer the app's .json route gives for th
 network: the small site MED3's, PP-2's and DATA1's tests build (tests/med3/helper.py), with Open
 Targets, Gemini and every outside request refused.
 
-TODO(AG2): search is compared with the /search page's rows until /search.json lands; then compare
-           with that route.
+Search is compared with the /search page's rows (AG3b: in /search's own order, tests/test_mcp_server_ag3b.py).
 TODO(AG1): corrections is compared with the /corrections page's rows until its .json lands; then
            compare with that route.
 """
@@ -43,8 +42,11 @@ SAFETY = ("For learning and research exploration, not medical advice. "
 # D1: the tool names, and the argument each takes (corrections: two optional ones).
 TOOLS = {"moonlight_search": "q", "moonlight_get_disease": "name_or_id", "moonlight_get_medicine": "name",
          "moonlight_get_protein": "symbol", "moonlight_list_corrections": None}
-ARGS = {"moonlight_search": ["q"], "moonlight_get_disease": ["name_or_id"], "moonlight_get_medicine": ["name"],
-        "moonlight_get_protein": ["symbol"], "moonlight_list_corrections": ["disease", "medicine"]}
+# AG3b: the three get tools take section, detail and cursor; corrections takes a cursor.
+ARGS = {"moonlight_search": ["q"], "moonlight_get_disease": ["name_or_id", "section", "detail", "cursor"],
+        "moonlight_get_medicine": ["name", "section", "detail", "cursor"],
+        "moonlight_get_protein": ["symbol", "section", "detail", "cursor"],
+        "moonlight_list_corrections": ["disease", "medicine", "cursor"]}
 REQUIRED = {"moonlight_search": ["q"], "moonlight_get_disease": ["name_or_id"], "moonlight_get_medicine": ["name"],
             "moonlight_get_protein": ["symbol"], "moonlight_list_corrections": []}
 WORDS = json.loads((pathlib.Path(__file__).resolve().parent.parent / "moonlight" / "mcp_words.json").read_text())
@@ -278,7 +280,8 @@ def test_every_word_is_unsigned_and_none_says_only_broadest_free_official_or_par
     assert not FORBIDDEN.search(json.dumps({k: v for k, v in WORDS.items() if k != "_about"}))
     assert "{release}" in " ".join(WORDS["instructions"])  # never typed
     assert not re.search(r"\b2[0-9]\.[0-9]{2}\b", json.dumps(WORDS))
-    assert not re.search(r"(?i)\b(page|pages) [0-9]+ of\b|\bcursor\b|\bnext_page\b|\bpaging\b", json.dumps(WORDS))
+    # AG3b (MAIN 9, item 6): the descriptions name section, detail and cursor, so "cursor" is no longer kept out.
+    assert not re.search(r"(?i)\b(page|pages) [0-9]+ of\b|\bnext_page\b|\bpaging\b", json.dumps(WORDS))
 
 
 def test_the_instructions_are_three_sentences_with_the_signed_approved_words(site):
@@ -459,7 +462,7 @@ def test_switched_off_says_so_and_how_to_go_on(site_off, built):
     assert got["error"] == "search_off" and "moonlight_get_disease" in got["how_to_fix"]
 
 
-# ------------------------------------------------------------------ search (TODO(AG2): its .json route)
+# ------------------------------------------------------------------ search
 
 def page_rows(site, q):
     """The /search page's rows, each group shown whole (all=<group>): (whole matches, {group: rows})."""
@@ -505,6 +508,12 @@ def test_corrections_holds_every_row_the_corrections_page_shows(site):
     got = one("moonlight_list_corrections")
     want = corrections_page.rows()
     assert got["url"] == data_json.SITE + "/corrections"
+    # AG3b (MAIN 9, item 3): the list is cut at the token cap; every row is read by following next_cursor.
+    rows = list(got["rows"])
+    while got["next_cursor"] is not None:
+        got = call([("moonlight_list_corrections", {"cursor": got["next_cursor"]})])[0]
+        rows += got["rows"]
+    got = {**got, "rows": rows}
     assert len(got["rows"]) == len(want) > 0
     page = site.get("/corrections").text
     for row, kept in zip(got["rows"], want):
