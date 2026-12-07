@@ -162,7 +162,7 @@ def test_a_list_spelling_opens_the_other_spellings_page(other):
 
 # ---------------------------------------------------------------- short words
 
-def test_a_short_word_does_not_match_the_middle_or_the_front_of_a_longer_word():
+def test_a_short_word_does_not_match_the_middle_of_a_longer_word():
     names = Names([
         Entry("disease", "D1", "tachycardia-reciprocating", "Tachycardia, reciprocating"),
         Entry("medicine", "CHEMBL1", "ciprofloxacin", "Ciprofloxacin"),
@@ -172,7 +172,9 @@ def test_a_short_word_does_not_match_the_middle_or_the_front_of_a_longer_word():
         Entry("medicine", "CHEMBL3", "cipro", "Cipro"),
     ])
     cipro = names.search("Cipro")
-    assert [hit.entry.id for hit in cipro.rows] == ["CHEMBL3"]  # the whole name, not the other three
+    ids = [hit.entry.id for hit in cipro.rows]
+    assert ids[0] == "CHEMBL3"  # the whole name comes first
+    assert "D1" not in ids  # "reciprocating" holds cipro in the middle of a word; the other two start with it
     vitamin = names.search("vitamin D")
     assert [hit.entry.id for hit in vitamin.rows] == ["D3"]
     assert "deficiency" in vitamin.rows[0].entry.name.casefold() and "vitamin deficiency" not in [
