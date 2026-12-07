@@ -162,7 +162,7 @@ def test_a_list_spelling_opens_the_other_spellings_page(other):
 
 # ---------------------------------------------------------------- short words
 
-def test_a_short_word_does_not_match_the_middle_or_the_front_of_a_longer_word():
+def test_a_short_word_does_not_match_the_middle_of_a_longer_word():
     names = Names([
         Entry("disease", "D1", "tachycardia-reciprocating", "Tachycardia, reciprocating"),
         Entry("medicine", "CHEMBL1", "ciprofloxacin", "Ciprofloxacin"),
@@ -172,7 +172,9 @@ def test_a_short_word_does_not_match_the_middle_or_the_front_of_a_longer_word():
         Entry("medicine", "CHEMBL3", "cipro", "Cipro"),
     ])
     cipro = names.search("Cipro")
-    assert [hit.entry.id for hit in cipro.rows] == ["CHEMBL3"]  # the whole name, not the other three
+    ids = [hit.entry.id for hit in cipro.rows]
+    assert ids[0] == "CHEMBL3"  # the whole name comes first
+    assert "D1" not in ids  # "reciprocating" holds cipro in the middle of a word; the other two start with it
     vitamin = names.search("vitamin D")
     assert [hit.entry.id for hit in vitamin.rows] == ["D3"]
     assert "deficiency" in vitamin.rows[0].entry.name.casefold() and "vitamin deficiency" not in [
@@ -182,6 +184,36 @@ def test_a_short_word_does_not_match_the_middle_or_the_front_of_a_longer_word():
 def test_a_word_longer_than_six_letters_can_still_match_inside_a_name():
     names = Names([Entry("medicine", "CHEMBL192", "sildenafil", "Sildenafil")])
     assert [hit.entry.id for hit in names.search("sildenaf").rows] == ["CHEMBL192"]
+
+
+def _every_name(names, query):
+    found = names.search(query)
+    rows = [hit.entry.name for hit in found.rows]
+    return list(dict.fromkeys(rows + [hit.entry.name for _kind, hits in found.groups for hit in hits]))
+
+
+@pytest.mark.parametrize("query, name", [
+    ("ulcer", "Ulcerative colitis"),
+    ("cyst", "Cystic fibrosis"),
+    ("asthma", "Status asthmaticus"),
+    ("acne", "Acneiform dermatitis"),
+    ("hernia", "Lumbar disc herniation"),
+])
+def test_meds1b_a_short_word_may_start_a_word_and_run_on(query, name):
+    names = Names([Entry("disease", "D1", "x", name), Entry("disease", "D2", "y", "Reciprocating tachycardia")])
+    assert name in _every_name(names, query)
+
+
+@pytest.mark.parametrize("query", ["cipro", "utis", "asthma"])
+def test_meds1b_a_short_word_never_starts_in_the_middle_of_a_word(query):
+    names = Names([Entry("disease", "D1", "t", "Tachycardia, Reciprocating"),
+                   Entry("disease", "D2", "a", "Autism"), Entry("disease", "D3", "p", "Pseudoasthma")])
+    assert _every_name(names, query) == []
+
+
+def test_meds1b_a_word_under_four_letters_is_still_a_whole_word():
+    names = Names([Entry("disease", "D2", "v", "Vitamin deficiency"), Entry("disease", "D3", "w", "Vitamin D deficiency")])
+    assert _every_name(names, "vitamin d") == ["Vitamin D deficiency"]
 
 
 # ---------------------------------------------------------------- one exact medicine
