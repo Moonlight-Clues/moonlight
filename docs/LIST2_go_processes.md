@@ -55,3 +55,14 @@ In trials card). The rule makes sure a later release that links trials to them d
    already unlisted on 26.12 and stays so; it is now tagged Process.
 2. **Kept by the guard (yours to decide, as in LIST1 section 4):** menopause (`GO_0042697`) and bone resorption
    (`GO_0045453`).
+
+## Re-pins (last, in their own commit)
+
+Re-recorded after the code change, on this branch:
+
+    OT2_RECORD=1 python -m pytest tests/test_ot2_pinned_pages_26_12.py -q -p no:cacheprovider
+    1 passed
+    sha256 tests/ot2/disease_pages_26_12.json: 52cf64062b151c9a0a3e53f4f6ab5a01d7a0f5d7c75d691783d09fe00882da5c (before and after)
+
+The file comes out byte for byte the same, so this commit holds no pin change: none of the 18 proof diseases
+is a GO page. The 26.09 pins (`tests/med3/disease_pages_before*.json`) are drawn by tests that pass unchanged.
