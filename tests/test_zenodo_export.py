@@ -291,21 +291,21 @@ def _slugs_listed(db):
 
 
 def test_hpo_credit_stays_under_hpo_terms():
-    """The credits name HPO's own terms and the 26.12 input version. They do not relicense it."""
-    needed = "Human Phenotype Ontology (2026-09-01)"
+    """The credits use HPO's acknowledgement, the 26.12 input version, and HPO's own terms."""
+    ack = ("This dataset uses the Human Phenotype Ontology (2026-09-01). "
+           "Find out more at https://hpo.jax.org.")
     cite = "Cite Gargano et al., Nucleic Acids Res 2024, doi:10.1093/nar/gkad1005."
-    terms = "https://hpo.jax.org/license"
+    own = ("HPO ids and names are included under the HPO Consortium's own terms "
+           "(https://hpo.jax.org/license) and are not covered by the CC BY-SA 3.0 licence.")
     for name in PROSE:
         text = _text(pathlib.Path(ARCHIVE) / name)
-        start = text.find("HPO (Human Phenotype Ontology)")
-        assert start >= 0, name
-        end = text.find("gkad1005", start)
-        assert end > start, name
-        credit = text[start:end]
-        assert needed in text, name
+        assert ack in text, name
         assert cite in text, name
-        assert terms in credit, name
-        assert "CC0" not in credit, name
+        assert own in text, name
+        start = text.find("This dataset uses the Human Phenotype Ontology")
+        end = text.find("3.0 licence.", start)
+        assert start >= 0 and end > start, name
+        assert "CC0" not in text[start:end], name
     release = _text(pathlib.Path(ARCHIVE) / "release.json")
     start = release.find("Human Phenotype Ontology")
     if start >= 0:

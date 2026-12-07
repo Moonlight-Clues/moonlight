@@ -75,13 +75,18 @@ LINK_KINDS = (
     ("usan", ("searchusan.ama-assn.org", "ama-assn.org/finder/usan")),
 )
 FRAGMENT = re.compile(r"#:~:text=|%23:~:text=|%23%3[Aa]~%3[Aa]text%3[Dd]|:~:text=", re.I)
-# HPO version 2026-09-01 is the input named for the 26.12 run (Open Targets issue
-# opentargets/issues#4648, "Input updates"). The 26.12 release notes say "HPO (September 2026)".
-HPO_CREDIT = (
-    "HPO (Human Phenotype Ontology) term ids and names: not relicensed here; they stay under the "
-    "HPO Consortium's own terms (https://hpo.jax.org/license). This dataset uses the Human Phenotype "
-    "Ontology (2026-09-01). Find out more at https://hpo.jax.org. Cite Gargano et al., Nucleic Acids "
-    "Res 2024, doi:10.1093/nar/gkad1005."
+# HPO 2026-09-01 is the input named for the 26.12 run (Open Targets issue
+# opentargets/issues#4648, table "Input updates since do/platform-2610-2").
+# croissant.json for 26.12 and moonlight_ot.sqlite's meta table do not store that date.
+# The 26.12 release notes say "HPO (September 2026)".
+HPO_ACK = (
+    "This dataset uses the Human Phenotype Ontology (2026-09-01). "
+    "Find out more at https://hpo.jax.org."
+)
+HPO_CITE = "Cite Gargano et al., Nucleic Acids Res 2024, doi:10.1093/nar/gkad1005."
+HPO_TERMS = (
+    "HPO ids and names are included under the HPO Consortium's own terms "
+    "(https://hpo.jax.org/license) and are not covered by the CC BY-SA 3.0 licence."
 )
 DISPLAY_NAMES = "Display names start with a capital letter and are otherwise unchanged."
 SOURCE_LINES = (
@@ -89,7 +94,9 @@ SOURCE_LINES = (
     "EFO: Apache 2.0.",
     "Ensembl gene ids: CC BY 4.0.",
     "HGNC symbols and names: CC0.",
-    HPO_CREDIT,
+    HPO_ACK,
+    HPO_CITE,
+    HPO_TERMS,
     "UniProt: written by UniProt, read through Open Targets. CC BY 4.0.",
     "ClinicalTrials.gov: ClinicalTrials.gov terms and conditions "
     "(https://clinicaltrials.gov/about-site/terms-conditions).",
