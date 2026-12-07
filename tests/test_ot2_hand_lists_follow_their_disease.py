@@ -203,6 +203,10 @@ def _draw_hattr(folder):
     cut.write_bytes(lzma.decompress(HATTR_CUT.read_bytes()))
     slug = json.loads((HERE / "addresses.json").read_text(encoding="utf-8"))["slugs"][NEW_HATTR]
     with pytest.MonkeyPatch.context() as mp:
+        # The build swaps fetch's two calls for the copy's; these put them back after (as
+        # helper.build_pages does), so a later test's fetch is its own again.
+        mp.setattr(fetch, "_post_json", fetch._post_json)
+        mp.setattr(fetch, "_send", fetch._send)
         mp.setenv(ot_copy.FILE_ENV, str(cut))
         mp.setattr(conftest, "_years_on", True)
         try:
