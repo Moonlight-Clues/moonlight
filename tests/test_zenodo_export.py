@@ -290,6 +290,105 @@ def _slugs_listed(db):
     return [r[0] for r in db._all("select slug from medicine where page != '' order by slug")]
 
 
+# An id prefix in the archive must appear, via this name, in a README credit line.
+PREFIX_CREDIT = {
+    "MONDO": "MONDO",
+    "EFO": "EFO",
+    "HP": "Human Phenotype Ontology",
+    "Orphanet": "Orphanet",
+    "GO": "Gene Ontology (GO)",
+    "MP": "Mammalian Phenotype",
+    "NCIT": "NCIT",
+    "UBERON": "Uberon",
+    "OBA": "OBA",
+    "GSSO": "GSSO",
+    "OBI": "OBI",
+    "OGMS": "OGMS",
+    "OTAR": "Open Targets",
+    "PATO": "PATO",
+    "ENSG": "Ensembl",
+    "CHEMBL": "ChEMBL",
+    "NCT": "ClinicalTrials.gov",
+    "UniProt": "UniProt",
+}
+
+
+def _id_prefix(key: str, value: str):
+    if not isinstance(value, str) or not value or key == "correction_id":
+        return None
+    if key == "uniprot_id":
+        return "UniProt"
+    if not (key == "id" or key.endswith("_id")):
+        return None
+    found = re.match(r"^([A-Za-z]+)_", value)
+    if found:
+        return found.group(1)
+    found = re.match(r"^(ENSG|CHEMBL|NCT)\d", value)
+    if found:
+        return found.group(1)
+    return None
+
+
+def _prefixes(value, key=""):
+    if isinstance(value, dict):
+        for item_key, item in value.items():
+            yield from _prefixes(item, item_key)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _prefixes(item, key)
+    else:
+        prefix = _id_prefix(key, value)
+        if prefix:
+            yield prefix
+
+
+def test_every_id_prefix_has_a_credit():
+    """Every id prefix in the archive maps to a credit line in the README."""
+    readme = _text(pathlib.Path(ARCHIVE) / "README.md")
+    found = set()
+    for path in _files():
+        if path.name == "MANIFEST.sha256":
+            continue
+        text = _text(path)
+        if path.suffix == ".gz" or path.suffix == ".json" or path.name.endswith(".jsonl.gz"):
+            pass
+        try:
+            data = json.loads(text) if not str(path).endswith(".gz") else None
+        except json.JSONDecodeError:
+            data = None
+        if str(path).endswith(".gz"):
+            for line in text.splitlines():
+                if line.startswith("{") or line.startswith("["):
+                    found.update(_prefixes(json.loads(line)))
+        elif data is not None:
+            found.update(_prefixes(data))
+    missing = sorted(prefix for prefix in found if PREFIX_CREDIT.get(prefix, "\0") not in readme)
+    unknown = sorted(prefix for prefix in found if prefix not in PREFIX_CREDIT)
+    assert not unknown, unknown
+    assert not missing, missing
+
+
+def test_one_build_commit():
+    """The archive names the main commit it was built from, read at build time, once."""
+    import subprocess
+    from moonlight.version import fingerprint
+    commit = subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=ROOT, text=True).strip()
+    fp = fingerprint()
+    release = json.loads(_text(pathlib.Path(ARCHIVE) / "release.json"))
+    readme = _text(pathlib.Path(ARCHIVE) / "README.md")
+    meta = _text(pathlib.Path(ARCHIVE) / "zenodo_metadata.json")
+    assert release["commit"] == commit
+    assert release["fingerprint"] == fp
+    assert readme.count(commit) == 1
+    assert f"The fingerprint of that commit is {fp}." in readme
+    assert "2bceea735199888da0ed5ec38faeb321c6afe989" not in readme
+    assert "0f5ea2770532" not in readme + _text(pathlib.Path(ARCHIVE) / "release.json")
+    assert "built_files_sha256" not in release
+    assert "built" not in release.get("pages_record", {})
+    assert commit in meta
+    assert "isDerivedFrom" in meta
+
+
 def test_hpo_credit_stays_under_hpo_terms():
     """The credits use HPO's acknowledgement, the 26.12 input version, and HPO's own terms."""
     ack = ("This dataset uses the Human Phenotype Ontology (2026-09-01). "

@@ -51,10 +51,6 @@ os.environ.setdefault("MOONLIGHT_CACHE_DIR", "/tmp/zen1-cache")
 
 RELEASE = "26.12"
 TITLE = "Moonlight pages as data, built on Open Targets 26.12"
-DATA_COMMIT = "2bceea735199888da0ed5ec38faeb321c6afe989"
-PAGES_FINGERPRINT = "0f5ea2770532"
-FINGERPRINT_SENTENCE = (f"The pages carry build fingerprint {PAGES_FINGERPRINT}, "
-                        "the fingerprint of that commit.")
 ARCHIVE_LINE = ("This archive is what the listed pages show, less the rows and links listed under "
                 "What is left out.")
 LICENCE = ("Moonlight's compilation and the parts drawn from ChEMBL are released under CC BY-SA 3.0. "
@@ -89,14 +85,28 @@ HPO_TERMS = (
     "(https://hpo.jax.org/license) and are not covered by the CC BY-SA 3.0 licence."
 )
 DISPLAY_NAMES = "Display names start with a capital letter and are otherwise unchanged."
+# MONDO 2026-10-06, EFO 3.95.0 and Uberon 2026-10-01 are the inputs named for the
+# 26.12 run (Open Targets issue opentargets/issues#4648, "Input updates").
 SOURCE_LINES = (
     "Open Targets: CC0 1.0.",
-    "EFO: Apache 2.0.",
+    "EFO 3.95.0: Apache 2.0.",
+    "MONDO Disease Ontology (2026-10-06): CC BY 4.0.",
     "Ensembl gene ids: CC BY 4.0.",
     "HGNC symbols and names: CC0.",
     HPO_ACK,
     HPO_CITE,
     HPO_TERMS,
+    "Orphanet: an online rare disease and orphan drug data base. (c) INSERM 1999. "
+    "http://www.orpha.net. Accessed through Open Targets 26.12. CC BY 4.0.",
+    "Gene Ontology (GO): CC BY 4.0.",
+    "Mammalian Phenotype (MP): CC BY 4.0.",
+    "NCI Thesaurus (NCIT): CC BY 4.0.",
+    "Uberon (2026-10-01): CC BY 3.0.",
+    "OBA (Ontology of Biological Attributes): CC0 1.0.",
+    "GSSO (Gender, Sex, and Sexual Orientation ontology): Apache 2.0.",
+    "OBI (Ontology for Biomedical Investigations): CC BY 4.0.",
+    "OGMS (Ontology for General Medical Science): CC BY 4.0.",
+    "PATO (Phenotype And Trait Ontology): CC BY 3.0.",
     "UniProt: written by UniProt, read through Open Targets. CC BY 4.0.",
     "ClinicalTrials.gov: ClinicalTrials.gov terms and conditions "
     "(https://clinicaltrials.gov/about-site/terms-conditions).",
@@ -163,24 +173,33 @@ def _fragment_at(value: str):
     return found.start() if found else None
 
 
+KIND_ORDER = ("ttd", "atc_ddd", "usan")
+
+
 class Cleaner:
     """Strips TTD, WHO ATC/DDD and AMA USAN links, and quoted text fragments on any link.
 
-    Default (option A): a row whose every source link is one of those hosts is left out.
-    --keep-link-only-rows (option B): that row stays, with the links removed, and the count is disclosed.
+    A (default): a row whose every source link is one of those hosts is left out.
+    B: that row stays, with the links removed, and source_link_removed names the kind.
+    C: a row whose every source link is a TTD link is left out. A row whose every source
+    link is a WHO ATC/DDD link or an AMA USAN link stays, links removed, with the marker.
     A row that also has another source always stays, minus the stripped links.
     """
 
-    def __init__(self, keep_link_only_rows: bool = False):
-        self.keep = keep_link_only_rows
+    def __init__(self, mode: str = "A"):
+        self.mode = mode
+        self.keep = mode == "B"
         self.links = {"ttd": 0, "atc_ddd": 0, "usan": 0, "text_fragment": 0}
         self.rows_left = {}
         self.rows_disclosed = {}
+        self.rows_seen = {}
+        self.lost_approved = {}
         self.fragments = []
 
     def note_tab(self, file_name: str, tab: str) -> None:
         self.rows_left.setdefault(file_name, {}).setdefault(tab, 0)
         self.rows_disclosed.setdefault(file_name, {}).setdefault(tab, 0)
+        self.rows_seen.setdefault(file_name, {}).setdefault(tab, 0)
 
     def _path(self, path: str, key: str) -> str:
         return f"{path}.{key}" if path else key
@@ -223,10 +242,14 @@ class Cleaner:
         cleaned = self._string(value, file_name, record_id, path)
         return None if cleaned is _DROP else cleaned
 
-    def _link_row(self, row: dict) -> bool:
+    def _link_kinds(self, row: dict):
+        """The drop-host kinds on a row whose every source link is one of those hosts.
+
+        None when the row has no source link, or when a source link is not one of those hosts.
+        """
         sources = row.get("sources")
         if not isinstance(sources, list) or not sources:
-            return False
+            return None
         strings = []
         others = False
         for item in sources:
@@ -235,19 +258,40 @@ class Cleaner:
             elif item not in (None, ""):
                 others = True
         if not strings or others:
+            return None
+        kinds = []
+        for item in strings:
+            kind = _host_kind(item)
+            if not kind:
+                return None
+            if kind not in kinds:
+                kinds.append(kind)
+        return [kind for kind in KIND_ORDER if kind in kinds]
+
+    def _drops(self, kinds) -> bool:
+        if kinds is None:
             return False
-        return all(_host_kind(item) for item in strings)
+        if self.mode == "B":
+            return False
+        if self.mode == "C":
+            return kinds == ["ttd"]
+        return True
 
     def take_row(self, row: dict, file_name: str, tab: str, record_id: str):
         self.note_tab(file_name, tab)
-        link_row = self._link_row(row)
-        if link_row and not self.keep:
+        self.rows_seen[file_name][tab] += 1
+        kinds = self._link_kinds(row)
+        if self._drops(kinds):
             self.clean_value(row, file_name, record_id, f"tabs.{tab}.rows")
             self.rows_left[file_name][tab] += 1
+            if tab == "approved":
+                self.lost_approved.setdefault(file_name, set()).add(record_id)
             return None
-        if link_row:
+        cleaned = self.clean_value(row, file_name, record_id, f"tabs.{tab}.rows")
+        if kinds is not None and isinstance(cleaned, dict):
             self.rows_disclosed[file_name][tab] += 1
-        return self.clean_value(row, file_name, record_id, f"tabs.{tab}.rows")
+            cleaned["source_link_removed"] = kinds[0] if len(kinds) == 1 else ",".join(kinds)
+        return cleaned
 
 
 def shape_archive(answer: dict, research_line: str, cleaner: Cleaner, file_name: str, record_id: str) -> dict:
@@ -533,10 +577,24 @@ def _check_prose(name: str, text: str, cap: bool) -> None:
 
 
 def _left_lines(record: dict) -> list:
-    lines = [
-        "A row is left out when every source link on it is in the list below and no further source link remains.",
-        "A row that has a further source link stays, and the links in the list below are removed from it.",
-    ]
+    mode = record["left_out"].get("mode", "A")
+    if mode == "C":
+        lines = [
+            "A row is left out when every source link on it is a TTD link and no further source link remains.",
+            "A row whose source links are all WHO ATC/DDD links, or all AMA USAN links, stays.",
+            "Those links are removed, and the row carries source_link_removed.",
+            "A row that has a further source link stays, and the links in the list below are removed from it.",
+        ]
+    elif mode == "B":
+        lines = [
+            "Every row stays. A TTD link, a WHO ATC/DDD link or an AMA USAN link is removed.",
+            "A row whose source links were all of those kinds carries source_link_removed.",
+        ]
+    else:
+        lines = [
+            "A row is left out when every source link on it is in the list below and no further source link remains.",
+            "A row that has a further source link stays, and the links in the list below are removed from it.",
+        ]
     links = record["left_out"]["links"]
     for key, words in LINK_WORDS:
         lines.append(f"{words}: {links.get(key, 0)} removed.")
@@ -547,8 +605,8 @@ def _left_lines(record: dict) -> list:
         lines.append(file_name)
         for tab, count in tabs.items():
             lines.append(f"  {tab}: {count}")
-    if record["left_out"].get("mode") == "keep":
-        lines.append("This build kept those rows. The counts above are the rows that were disclosed, not removed.")
+    if mode == "B":
+        lines.append("This build kept those rows. The counts above are the links removed, and the rows stay.")
     return lines
 
 
@@ -563,9 +621,7 @@ def readme_text(record: dict) -> str:
         "",
         ARCHIVE_LINE,
         "",
-        f"The pages were built from commit {DATA_COMMIT}.",
-        FINGERPRINT_SENTENCE,
-        f"This script's commit is {record['moonlight_commit']}.",
+        f"Built from commit {record['commit']}. The fingerprint of that commit is {record['fingerprint']}.",
         f"Open Targets release {RELEASE}. The trials file run date is {TRIALS_RUN_DATE}.",
         "",
         "## Files",
@@ -643,9 +699,8 @@ def metadata_obj(record: dict) -> dict:
     description = "\n".join([
         f"<p>{TITLE}</p>",
         f"<p>{ARCHIVE_LINE}</p>",
-        f"<p>The pages were built from commit {DATA_COMMIT}.</p>",
-        f"<p>{FINGERPRINT_SENTENCE}</p>",
-        f"<p>This script's commit is {commit}.</p>",
+        (f"<p>Built from commit {record['commit']}. "
+         f"The fingerprint of that commit is {record['fingerprint']}.</p>"),
         (f"<p>For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id "
          "and an AlphaFold entry link. The others are absent from the pinned AlphaFold list, "
          "so both fields are null. No AlphaFold file is in this archive.</p>"),
@@ -671,7 +726,7 @@ def metadata_obj(record: dict) -> dict:
         ],
         "license": "cc-by-sa-3.0",
         "related_identifiers": [
-            {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + DATA_COMMIT,
+            {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + record["commit"],
              "relation": "isDerivedFrom", "scheme": "url", "resource_type": "software"},
             {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + commit,
              "relation": "isCompiledBy", "scheme": "url", "resource_type": "software"},
@@ -715,28 +770,41 @@ def write_fragments(path: pathlib.Path, fragments: list) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def build_record(commit: str, pins: dict, counts: dict, trials_record: dict, cleaner: Cleaner,
-                 alphafold: dict, pages_record: dict, version_fingerprint: str) -> dict:
+def _shares(seen: dict, left: dict) -> dict:
+    out = {}
+    for file_name, tabs in seen.items():
+        out[file_name] = {}
+        for tab, total in tabs.items():
+            n = left.get(file_name, {}).get(tab, 0)
+            share = (100.0 * n / total) if total else 0.0
+            out[file_name][tab] = {"left_out": n, "before": total, "share_pct": round(share, 4)}
+    return out
+
+
+def build_record(script_commit: str, pages_commit: str, fingerprint: str, pins: dict, counts: dict,
+                 trials_record: dict, cleaner: Cleaner, alphafold: dict, pages_record: dict) -> dict:
     return {
         "title": TITLE,
-        "moonlight_commit": commit,
-        "code": "https://github.com/Moonlight-Clues/moonlight/tree/" + commit,
-        "pages_commit": DATA_COMMIT,
-        "pages_fingerprint": PAGES_FINGERPRINT,
+        "commit": pages_commit,
+        "fingerprint": fingerprint,
+        "moonlight_commit": script_commit,
+        "code": "https://github.com/Moonlight-Clues/moonlight/tree/" + script_commit,
         "open_targets_release": RELEASE,
-        "build_fingerprint": version_fingerprint,
+        "variant": cleaner.mode,
         "inputs": pins,
-        "built_files_sha256": {n: sha256(ROOT / "moonlight" / n)
-                               for n in ("pages.sqlite", "medicines.sqlite", "proteins.sqlite")},
         "pages_record": pages_record,
         "trials": trials_record,
         "counts": counts,
         "alphafold": alphafold,
         "left_out": {
-            "mode": "keep" if cleaner.keep else "drop",
-            "rows": cleaner.rows_left if not cleaner.keep else cleaner.rows_disclosed,
+            "mode": cleaner.mode,
+            "rows": cleaner.rows_left,
             "rows_removed": cleaner.rows_left,
             "rows_disclosed": cleaner.rows_disclosed,
+            "rows_before": cleaner.rows_seen,
+            "shares": _shares(cleaner.rows_seen, cleaner.rows_left),
+            "approved_pages_with_a_row_left_out": {
+                name: len(ids) for name, ids in sorted(cleaner.lost_approved.items())},
             "links": dict(cleaner.links),
         },
         "licence": LICENCE,
@@ -749,6 +817,9 @@ def main(argv=None) -> int:
     ap.add_argument("--manifest-only", action="store_true")
     ap.add_argument("--refresh-commit", action="store_true",
                     help="rewrite README, LICENSE, metadata and release.json with the current commit, then the manifest")
+    ap.add_argument("--variant", choices=("A", "B", "C"), default="A",
+                    help="A leaves out every drop-host row. B keeps every row. "
+                         "C leaves out a TTD row and keeps an ATC/DDD row or a USAN row")
     ap.add_argument("--keep-link-only-rows", action="store_true",
                     help="option B: keep a row whose sources are all stripped hosts, and disclose the count")
     ap.add_argument("--fragments", type=pathlib.Path, default=None,
@@ -770,33 +841,40 @@ def main(argv=None) -> int:
         print(commit)
         return 0
     pins = check_pins()
-    commit = commit_of()
+    script_commit = commit_of()
+    pages_commit = subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=ROOT, text=True).strip()
     build_pages = _load_build_pages()
     build_pages.start_app(ROOT / "moonlight" / "moonlight_ot.sqlite")
     from moonlight import api, corrections_page, data_json, disease_page, medicine_page, ot_copy, protein_page, version
     if ot_copy.release() != RELEASE:
         raise SystemExit(f"copy release {ot_copy.release()}")
-    cleaner = Cleaner(keep_link_only_rows=args.keep_link_only_rows)
+    mode = "B" if args.keep_link_only_rows and args.variant == "A" else args.variant
+    cleaner = Cleaner(mode=mode)
     counts = {"diseases_listed": diseases(out, api, data_json, disease_page, ot_copy, cleaner)}
     counts["medicines_listed"] = medicines(out, api, data_json, medicine_page, cleaner)
     alphafold = proteins(out, api, data_json, protein_page, cleaner)
     counts["proteins_listed"] = alphafold["listed"]
     trials_record = trials(out, cleaner)
     counts.update(hand_lists(out, corrections_page, cleaner))
+    # copy_built is the Open Targets copy's own meta date. The page file's clock is not copied.
     pages_record = {
         "release": api._pages.record.get("release"),
         "copy_built": api._pages.record.get("copy_built"),
-        "built": api._pages.record.get("built"),
     }
-    record = build_record(commit, pins, counts, trials_record, cleaner, alphafold, pages_record, version.FINGERPRINT)
+    record = build_record(script_commit, pages_commit, version.fingerprint(), pins, counts,
+                          trials_record, cleaner, alphafold, pages_record)
     build_pages.stop_app()
     write_json(out / "release.json", record)
     write_hand_files(out, record)
     fragment_path = args.fragments or (out.parent / "fragments.txt")
     write_fragments(fragment_path, cleaner.fragments)
     print("MANIFEST.sha256", manifest(out))
-    summary = {"counts": counts, "trials": {"studies": trials_record["studies"], "recruiting": trials_record["recruiting"]},
-               "links": cleaner.links, "rows_left": cleaner.rows_left, "alphafold": {
+    summary = {"variant": cleaner.mode, "counts": counts,
+               "trials": {"studies": trials_record["studies"], "recruiting": trials_record["recruiting"]},
+               "links": cleaner.links, "rows_left": cleaner.rows_left,
+               "shares": record["left_out"]["shares"],
+               "approved_pages_with_a_row_left_out": record["left_out"]["approved_pages_with_a_row_left_out"],
+               "alphafold": {
                    "listed": alphafold["listed"], "with_entry": alphafold["with_entry"],
                    "without_entry": alphafold["without_entry"]}}
     print(json.dumps(summary, indent=1))
