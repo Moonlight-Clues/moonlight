@@ -391,7 +391,7 @@ def _display_names() -> Dict[str, str]:
 
 
 def display_name(disease_id: str, database_name: str) -> str:
-    """The name a disease page, its title and the A to Z list show.
+    """The name a disease page, a medicine or protein list, the title and the A to Z list show.
 
     A row in display_names.json replaces Open Targets' name. With no row, the
     first letter is made a capital: that is how the multiple sclerosis page
@@ -401,6 +401,17 @@ def display_name(disease_id: str, database_name: str) -> str:
     """
     override = _display_names().get(disease_id or "")
     return override if override else capital(database_name)
+
+
+def display_or_stored(disease_id: str, database_name: str) -> str:
+    """The display-names row when this disease has one, otherwise the stored name.
+
+    The stored letters stay as they are: a medicine page's description and
+    /api/search already keep them, and the capital first letter is not added
+    here. A list that already capitalises uses display_name instead.
+    """
+    override = _display_names().get(disease_id or "")
+    return override if override else (database_name or "")
 
 
 def num(n: int) -> str:

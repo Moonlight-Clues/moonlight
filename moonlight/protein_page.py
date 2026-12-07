@@ -11,7 +11,8 @@ Where everything comes from, and nothing else:
     medicines inside).
   - medicines.sqlite: each medicine's name, forms and Approved diseases, read from the very row
     its medicine page is drawn from (split_approved: the main list, and the wide groups apart).
-  - pages.sqlite: each disease's name and address.
+  - pages.sqlite: each disease's name and address. A display-names row replaces
+    the name a list prints. The address stays the one pages.sqlite holds.
   - protein_shape_ids.json: which AlphaFold file in protein_shapes/ is this protein's (UniProt's
     Swiss-Prot accession, as Open Targets 26.09 gives it; scripts/pick_protein_shapes.py).
 So a protein page can never show a link the disease and medicine pages do not show.
@@ -46,7 +47,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from moonlight import disease_index, disease_page, medicine_page, protein_shape, shape3d
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, STAR, TAP_CLOSE,
-                                    TAP_OPEN, W206, W207, capital, esc, num)
+                                    TAP_OPEN, W206, W207, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH, SHOW_ALL
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -398,7 +399,8 @@ def _direction(direction) -> str:
 
 
 def _disease_link(entry: dict) -> str:
-    return f'<a href="/disease/{esc(entry["disease_slug"])}">{esc(capital(entry["disease_name"]))}</a>'
+    shown = disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or "")
+    return f'<a href="/disease/{esc(entry["disease_slug"])}">{esc(shown)}</a>'
 
 
 def _disease_list(entries: List[dict]) -> str:
@@ -453,8 +455,9 @@ def medicines_section(row: dict, entries: List[dict], linked: bool) -> str:
 
 
 def _disease_row(entry: dict) -> str:
+    shown = disease_page.display_name(entry.get("id") or "", entry.get("name") or "")
     return (f'<li class="trow" data-disease="{esc(entry["id"])}"><a href="/disease/{esc(entry["slug"])}">'
-            f'{DISEASE_GLYPH}<span>{esc(capital(entry["name"]))}</span></a></li>')
+            f'{DISEASE_GLYPH}<span>{esc(shown)}</span></a></li>')
 
 
 def diseases_section(row: dict, main: List[dict], wide: List[dict]) -> str:
@@ -656,7 +659,7 @@ def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_pag
         if not inside:
             continue
         slug, disease_name = named[disease_id]
-        out.append({"disease": capital(disease_name), "slug": slug,
+        out.append({"disease": disease_page.display_name(disease_id, disease_name), "slug": slug,
                     "medicines": sorted(inside, key=lambda m: m["name"].casefold())})
     out.sort(key=lambda r: (r["disease"].casefold(), r["slug"]))
     many = len(out) > 1 or any(len(r["medicines"]) > 1 for r in out)

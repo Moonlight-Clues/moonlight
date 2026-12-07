@@ -4,14 +4,16 @@ The spec is MP1 (the medicine page, detailed design), with K1 to K7 all A.
 The medicine page is the disease page turned around: the same header, tiles,
 three tabs and cards, with diseases where the disease page has medicines.
 
-Where everything comes from: medicines.sqlite and nothing else. That file is
+Where everything comes from: medicines.sqlite. That file is
 built in the image by scripts/build_medicines.py, which reads the built
 disease pages (pages.sqlite) backwards. A disease is on this medicine's
 Approved tab exactly when this medicine is on that disease's main Approved
 list, and its card here is the card there: the same grey lines, the same red
 words, the same Source record, the same record count. No medicine rule is
 written in this file, and the medicine's own list in the database is never
-read.
+read. The name printed for a listed disease is the display-names row when
+there is one; otherwise it is the name this file stored. The address does
+not change.
 
 The whole feature sits behind one switch, MEDICINE_PAGES_ENABLED (api.py),
 which is OFF unless it is set. Off, nothing in this file is reached.
@@ -41,7 +43,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, PROTEIN_GLYPH, SITE, STAR,
-                                    TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, capital, esc, listed, num)
+                                    TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, esc, listed, num)
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "medicines.sqlite"
@@ -506,6 +508,11 @@ def _show_rest(box_id: str, total: int, inside: str) -> str:
             f'{inside}</details>')
 
 
+def _disease_shown(entry: dict) -> str:
+    """The name a medicine page prints for a disease it lists. The address stays the stored slug."""
+    return disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or "")
+
+
 def disease_card(entry: dict) -> str:
     """One Approved card: the disease page's own card for this medicine and disease, with the
     disease's name where the medicine's was. Every line is the card's own, in the disease page's order."""
@@ -523,7 +530,7 @@ def disease_card(entry: dict) -> str:
                                               f'{disease_page.NO_SOURCE}</span>')
     foot += disease_page._records(card)
     name = (f'<h3 data-slot="disease-name">{DISEASE_GLYPH}<a href="/disease/{esc(entry["disease_slug"])}">'
-            f'{esc(capital(entry["disease_name"]))}</a></h3>')
+            f'{esc(_disease_shown(entry))}</a></h3>')
     return (f'<article class="card" data-slot="card" data-disease="{esc(entry["disease_id"])}">'
             f'<div class="card-top"><div class="card-title"><div>{name}</div></div></div>'
             f'{disease_page._ctgov_note(card)}{lines}<div class="card-foot">{foot}</div></article>')
@@ -574,7 +581,7 @@ def _trial_row(entry: dict) -> str:
     meta = f'<span class="tmeta">{esc(" · ".join(bits))}</span>' if bits else ""
     return (f'<li class="trow" data-disease="{esc(entry["disease_id"])}">'
             f'<a href="/disease/{esc(entry["disease_slug"])}?tab=trials">{DISEASE_GLYPH}'
-            f'<span>{esc(capital(entry["disease_name"]))}</span></a>{meta}</li>')
+            f'<span>{esc(_disease_shown(entry))}</span></a>{meta}</li>')
 
 
 def trials_panel(row: dict, shown: bool) -> str:
@@ -787,7 +794,8 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     if not is_listed(row) or not main:  # EMP1b: no main-list disease, listed or not: no new words
         return f"{name} | {BRAND}", None
     trials = num(len(trial_rows(row["diseases"], main)))
-    first, more = main[0]["disease_name"], len(main) - 1
+    first, more = disease_page.display_or_stored(main[0].get("disease_id") or "",
+                                                 main[0].get("disease_name") or ""), len(main) - 1
     if more == 0:
         return f"{W133.format(name=name)} | {BRAND}", M13.format(name=name, disease=first, t=trials)
     return (f"{W133.format(name=name)} | {BRAND}",
@@ -1047,7 +1055,7 @@ def clues_answer(row: dict) -> dict:
     """/api/medicine-clues: the New clues tab's link rows, A to Z. No points: they belong to one
     disease and stay on its page. The catch ending is the engine's own, said once."""
     from moonlight import explain
-    rows = [{"disease": capital(c["disease_name"]), "slug": c["disease_slug"],
+    rows = [{"disease": _disease_shown(c), "slug": c["disease_slug"],
              "proteins": [{"symbol": p.get("symbol"), "direction": p.get("direction")} for p in c["proteins"]]}
             for c in row.get("clues") or [] if c.get("disease_slug")]
     many = len(rows) > 1 or any(len(r["proteins"]) > 1 for r in rows)

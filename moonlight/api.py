@@ -2346,9 +2346,14 @@ def search(request: Request, q: str = "") -> dict:
     found = names.search(text) if names is not None else one_search.Found()
     rows = [hit for hit in found.rows if hit.entry.kind == one_search.DISEASE.key][:OLD_SEARCH_ROWS]
     # The page's own stored name, as the old box has always shown it ("Database name: ...", W34);
-    # the capital first letter is the box's own job.
+    # the capital first letter is the box's own job. A display-names row replaces that stored
+    # name. With no row the stored letters are unchanged.
     stored = _pages.names_of(hit.entry.id for hit in rows) if _pages is not None else {}
-    named = {hit.entry.id: stored.get(hit.entry.id, hit.entry.name) for hit in rows}
+    named = {}
+    for hit in rows:
+        stored_name = stored.get(hit.entry.id)
+        named[hit.entry.id] = (hit.entry.name if stored_name is None
+                               else disease_page.display_or_stored(hit.entry.id, stored_name))
     short = abbreviations.entry_for(text)
     answer = {
         "matches": [{"id": hit.entry.id, "name": named[hit.entry.id]} for hit in rows],
