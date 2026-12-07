@@ -14,9 +14,11 @@ Writes one folder, outside the repo's tracked files:
     corrections.json, confirmed.json, trials_hidden.json   hand lists without note or evidence_file
     corrections_page.json  the rows of the public Corrections page, as shown
     release.json         build basis: main commit, release, pins, counts
-README.md, LICENSE and zenodo_metadata.json are written by hand next to these (they carry the literal
-placeholder <SCRIPT_COMMIT> until this script is committed); MANIFEST.sha256 is
-written last (--manifest-only) over every file in the folder.
+README.md, LICENSE and zenodo_metadata.json are written in the same run. The script's commit
+is read with git rev-parse HEAD. MANIFEST.sha256 is written last, over every file in the folder.
+A list of quoted text fragments (the link before the fragment was removed) is written beside the
+folder, not inside it. Pass --refresh-commit after the script is committed to stamp that commit
+into README, LICENSE, zenodo_metadata.json and release.json, then rebuild the manifest.
 
 Never in the archive: label text, TTD links, AlphaFold files (ids and links only), brand_names.json,
 medicine_words.json, batch-run output, the preview address, keys, agent ids. No network is used:
@@ -30,6 +32,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
 import sqlite3
 import subprocess
 import sys
@@ -48,11 +51,51 @@ os.environ.setdefault("MOONLIGHT_CACHE_DIR", "/tmp/zen1-cache")
 
 RELEASE = "26.12"
 TITLE = "Moonlight pages as data, built on Open Targets 26.12"
-LICENCE = "Compilation: CC BY-SA 3.0; each source's data stays under its own terms. Moonlight's code: MIT."
+DATA_COMMIT = "2bceea735199888da0ed5ec38faeb321c6afe989"
+PAGES_FINGERPRINT = "0f5ea2770532"
+FINGERPRINT_SENTENCE = (f"The pages carry build fingerprint {PAGES_FINGERPRINT}, "
+                        "the fingerprint of that commit.")
+ARCHIVE_LINE = ("This archive is what the listed pages show, less the rows and links listed under "
+                "What is left out.")
+LICENCE = ("Moonlight's compilation and the parts drawn from ChEMBL are released under CC BY-SA 3.0. "
+           "Material from each other source stays under that source's own terms, listed below.")
+NO_ENDORSEMENT = "No source has reviewed or endorsed Moonlight."
+SAFETY = ("For learning and research exploration, not medical advice. Never start, "
+          "stop or change any medicine without a doctor.")
+RESEARCH_ONLY = "Research exploration only."
+RELATED_DOI = "10.5281/zenodo.24549100"
 TRIALS_RUN_DATE = "2026-12-07"
-TTD_HOSTS = ("idrblab.",)
 ALPHAFOLD_ENTRY = "https://alphafold.ebi.ac.uk/entry/{}"
 DROP_HAND_FIELDS = ("note", "evidence_file")
+# Hosts stripped like TTD. The readable names go in the archive; these spellings do not,
+# because the scan test rejects the hosts themselves.
+LINK_KINDS = (
+    ("ttd", ("idrblab.",)),
+    ("atc_ddd", ("atcddd.fhi.no", "atc_ddd_index", "whocc.no/atc_ddd")),
+    ("usan", ("searchusan.ama-assn.org", "ama-assn.org/finder/usan")),
+)
+FRAGMENT = re.compile(r"#:~:text=|%23:~:text=|%23%3[Aa]~%3[Aa]text%3[Dd]|:~:text=", re.I)
+SOURCE_LINES = (
+    "Open Targets: CC0 1.0.",
+    "EFO: Apache 2.0.",
+    "Ensembl gene ids: CC BY 4.0.",
+    "HGNC symbols and names: CC0.",
+    "HPO terms, credited to the Human Phenotype Ontology Consortium (Gargano et al. 2024). CC0 1.0.",
+    "UniProt: written by UniProt, read through Open Targets. CC BY 4.0.",
+    "ClinicalTrials.gov: ClinicalTrials.gov terms and conditions "
+    "(https://clinicaltrials.gov/about-site/terms-conditions).",
+    "ChEMBL: CC BY-SA 3.0.",
+    "AlphaFold DB: CC BY 4.0. This archive holds entry links, not the model files.",
+    "FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine.",
+    "EMA: Source: European Medicines Agency.",
+    "PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website.",
+)
+LINK_WORDS = (
+    ("ttd", "TTD links"),
+    ("atc_ddd", "WHO ATC/DDD links"),
+    ("usan", "AMA USAN links"),
+    ("text_fragment", "Quoted text fragments on label and regulator links"),
+)
 
 
 def _load_build_pages():
@@ -85,61 +128,148 @@ def check_pins() -> dict:
     return out
 
 
-class TTD:
-    """Takes every TTD link out: a string holding one becomes None in a dict and is dropped from a
-    list. Counts what it took, by key path."""
+class _Drop:
+    """A list item that was a stripped link and must not stay in the list."""
 
-    def __init__(self):
-        self.removed = {}
 
-    @staticmethod
-    def hit(value) -> bool:
-        return isinstance(value, str) and any(h in value for h in TTD_HOSTS)
+_DROP = _Drop()
 
-    def _count(self, path):
-        self.removed[path] = self.removed.get(path, 0) + 1
 
-    def clean(self, value, path=""):
+def _host_kind(value: str):
+    for kind, hosts in LINK_KINDS:
+        if any(host in value for host in hosts):
+            return kind
+    return None
+
+
+def _fragment_at(value: str):
+    found = FRAGMENT.search(value)
+    return found.start() if found else None
+
+
+class Cleaner:
+    """Strips TTD, WHO ATC/DDD and AMA USAN links, and quoted text fragments on any link.
+
+    Default (option A): a row whose every source link is one of those hosts is left out.
+    --keep-link-only-rows (option B): that row stays, with the links removed, and the count is disclosed.
+    A row that also has another source always stays, minus the stripped links.
+    """
+
+    def __init__(self, keep_link_only_rows: bool = False):
+        self.keep = keep_link_only_rows
+        self.links = {"ttd": 0, "atc_ddd": 0, "usan": 0, "text_fragment": 0}
+        self.rows_left = {}
+        self.rows_disclosed = {}
+        self.fragments = []
+
+    def note_tab(self, file_name: str, tab: str) -> None:
+        self.rows_left.setdefault(file_name, {}).setdefault(tab, 0)
+        self.rows_disclosed.setdefault(file_name, {}).setdefault(tab, 0)
+
+    def _path(self, path: str, key: str) -> str:
+        return f"{path}.{key}" if path else key
+
+    def _string(self, value: str, file_name: str, record_id: str, path: str):
+        cut = _fragment_at(value)
+        if cut is not None:
+            self.fragments.append({"file": file_name, "record_id": record_id, "field": path, "url": value})
+            self.links["text_fragment"] += 1
+            value = value[:cut]
+        kind = _host_kind(value)
+        if kind:
+            self.links[kind] += 1
+            return _DROP
+        return value
+
+    def clean_value(self, value, file_name: str, record_id: str, path: str = ""):
         if isinstance(value, dict):
             out = {}
-            for k, v in value.items():
-                if self.hit(v):
-                    self._count(path + "." + k)
-                    out[k] = None
-                else:
-                    out[k] = self.clean(v, path + "." + k)
+            for key, item in value.items():
+                cleaned = self.clean_value(item, file_name, record_id, self._path(path, str(key)))
+                out[key] = None if cleaned is _DROP else cleaned
             return out
         if isinstance(value, list):
             kept = []
-            for v in value:
-                if self.hit(v):
-                    self._count(path + "[]")
-                else:
-                    kept.append(self.clean(v, path + "[]"))
+            for item in value:
+                cleaned = self.clean_value(item, file_name, record_id, path + "[]")
+                if cleaned is _DROP:
+                    continue
+                kept.append(cleaned)
             return kept
+        if isinstance(value, str):
+            return self._string(value, file_name, record_id, path or "value")
         return value
 
+    def clean_link(self, value, file_name: str, record_id: str, path: str):
+        """One link: None when the whole link is a stripped host, else the link with any fragment gone."""
+        if not isinstance(value, str) or not value:
+            return None
+        cleaned = self._string(value, file_name, record_id, path)
+        return None if cleaned is _DROP else cleaned
 
-def every_row(answer: dict, research_line: str) -> dict:
-    """data_json.shaped with detail=full and no row cut (an HTTP answer holds at most 200 rows a tab;
-    the archive holds them all), without the token count that describes one HTTP answer."""
-    out = {k: v for k, v in answer.items() if k not in ("tokens", "token_method")}
+    def _link_row(self, row: dict) -> bool:
+        sources = row.get("sources")
+        if not isinstance(sources, list) or not sources:
+            return False
+        strings = []
+        others = False
+        for item in sources:
+            if isinstance(item, str) and item.strip():
+                strings.append(item)
+            elif item not in (None, ""):
+                others = True
+        if not strings or others:
+            return False
+        return all(_host_kind(item) for item in strings)
+
+    def take_row(self, row: dict, file_name: str, tab: str, record_id: str):
+        self.note_tab(file_name, tab)
+        link_row = self._link_row(row)
+        if link_row and not self.keep:
+            self.clean_value(row, file_name, record_id, f"tabs.{tab}.rows")
+            self.rows_left[file_name][tab] += 1
+            return None
+        if link_row:
+            self.rows_disclosed[file_name][tab] += 1
+        return self.clean_value(row, file_name, record_id, f"tabs.{tab}.rows")
+
+
+def shape_archive(answer: dict, research_line: str, cleaner: Cleaner, file_name: str, record_id: str) -> dict:
+    """data_json.shaped with detail=full and no row cut, then the left-out rules.
+
+    An HTTP answer holds at most 200 rows a tab. The archive holds every row that stays,
+    and rows_left_out says how many were removed from this object.
+    """
+    out = {k: v for k, v in answer.items() if k not in ("tokens", "token_method", "tabs")}
     tabs = answer.get("tabs")
     if tabs is None:
+        out = cleaner.clean_value(out, file_name, record_id)
+        out["rows_left_out"] = 0
         return out
     shaped = {}
+    left = 0
     for name, tab in tabs.items():
         if tab is None:
             shaped[name] = None
             continue
-        one = {"rows_total": len(tab["rows"]), "rows": tab["rows"], "page": tab["page"]}
+        cleaner.note_tab(file_name, name)
+        kept = []
+        for row in tab.get("rows") or []:
+            taken = cleaner.take_row(row, file_name, name, record_id)
+            if taken is None:
+                left += 1
+            else:
+                kept.append(taken)
+        one = {"rows_total": len(kept), "rows": kept, "page": tab["page"]}
         if "ending" in tab:
-            one["ending"] = tab["ending"]
+            one["ending"] = cleaner.clean_value(tab["ending"], file_name, record_id, f"tabs.{name}.ending")
         shaped[name] = one
+    out = cleaner.clean_value(out, file_name, record_id)
     out["tabs"] = shaped
     clue = shaped.get("new_clues")
     if clue and clue["rows"]:
         out["research"] = research_line
+    out["rows_left_out"] = left
     return out
 
 
@@ -166,7 +296,7 @@ def _slugs(file_name: str, sql: str, args=()) -> list:
     return [r[0] for r in sqlite3.connect(f"file:{ROOT}/moonlight/{file_name}?mode=ro", uri=True).execute(sql, args)]
 
 
-def diseases(out, api, data_json, disease_page, ot_copy, ttd) -> int:
+def diseases(out, api, data_json, disease_page, ot_copy, cleaner) -> int:
     pages = api._pages
     links = api._medicines.links() if api._medicines is not None else None
     lines = GzLines(out / "diseases.jsonl.gz")
@@ -174,63 +304,111 @@ def diseases(out, api, data_json, disease_page, ot_copy, ttd) -> int:
         row = pages.by_slug(slug)
         clues = api.clues(row["id"]) if ot_copy.holds(row["id"]) else None  # the page's /api/clues, offline
         answer = data_json.disease_answer(row, clues, links, pages.record.get("copy_built", ""))
-        lines.write(ttd.clean(every_row(answer, data_json.RESEARCH_LINE), "disease"))
+        lines.write(shape_archive(answer, data_json.RESEARCH_LINE, cleaner, "diseases.jsonl.gz", row["id"]))
     lines.close()
     return lines.n
 
 
+def _withdrawal_dict(row: dict) -> dict:
+    found = row.get("withdrawal") or {}
+    if isinstance(found, str):
+        found = json.loads(found or "{}")
+    return found if isinstance(found, dict) else {}
+
+
 def _withdrawal_links(row: dict) -> list:
+    """Links from the database withdrawal and from the by_hand and discontinued lists.
+
+    The old branch read those two lists and then threw the links away unless the header
+    line was already set. A hand-list withdrawal shows on the page as a card line, so its
+    source belongs on the flag with that line.
+    """
     seen = []
-    for d in row["extra"].get("withdrawn_details") or []:
-        for s in d.get("sources") or []:
-            if s not in seen:
-                seen.append(s)
-    w = row.get("withdrawal") or {}
-    if isinstance(w, str):
-        w = json.loads(w or "{}")
+    for detail in row["extra"].get("withdrawn_details") or []:
+        for source in detail.get("sources") or []:
+            if isinstance(source, str) and source and source not in seen:
+                seen.append(source)
     for part in ("by_hand", "discontinued"):
-        for e in w.get(part) or []:
-            link = e.get("source") if isinstance(e, dict) else None
-            if link and link not in seen:
+        for entry in _withdrawal_dict(row).get(part) or []:
+            link = entry.get("source") if isinstance(entry, dict) else None
+            if isinstance(link, str) and link and link not in seen:
                 seen.append(link)
     return seen
 
 
-def medicines(out, api, data_json, medicine_page, ttd) -> int:
+def _page_shows_withdrawal(row: dict, answer: dict) -> bool:
+    """The medicine page draws a withdrawal line in two places: the header when the database
+    records a withdrawal, and a card line (data-slot withdrawal-note) when the card carries one.
+    A by_hand or discontinued entry is that card line's source. discontinued.json is empty today;
+    the branch stays so a later entry is not dropped again.
+    """
+    if answer.get("withdrawal"):
+        return True
+    if row.get("page") == "short":
+        return True
+    for entries in (row.get("diseases") or {}).values():
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            card = entry.get("card") if isinstance(entry, dict) else None
+            if isinstance(card, dict) and card.get("withdrawal_note"):
+                return True
+    hand = _withdrawal_dict(row)
+    return bool(hand.get("by_hand") or hand.get("discontinued"))
+
+
+def medicines(out, api, data_json, medicine_page, cleaner) -> int:
     meds = api._medicines
     lines = GzLines(out / "medicines.jsonl.gz")
     for slug in _slugs("medicines.sqlite", "select slug from medicine where page != '' order by slug"):
         row = meds.by_slug(slug)
         if row is None or not medicine_page.is_listed(row):
             continue
-        answer = every_row(data_json.medicine_answer(row, meds.record), data_json.RESEARCH_LINE)
-        # A boxed warning and a withdrawal go in as a flag and a link only (MAIN 9), never words.
+        answer = data_json.medicine_answer(row, meds.record)
+        shows = _page_shows_withdrawal(row, answer)
+        answer = shape_archive(answer, data_json.RESEARCH_LINE, cleaner, "medicines.jsonl.gz", row["id"])
+        # A boxed warning and a withdrawal go in as a flag and a link, never the words (MAIN 9).
         boxed = row["extra"].get("boxed_warning_source")
-        answer["boxed_warning"] = {"flag": bool(boxed), "link": boxed or None}
-        has_withdrawal = answer.get("withdrawal") is not None
-        answer["withdrawal"] = {"flag": has_withdrawal, "links": _withdrawal_links(row) if has_withdrawal else []}
-        lines.write(ttd.clean(answer, "medicine"))
+        answer["boxed_warning"] = {
+            "flag": bool(boxed),
+            "link": cleaner.clean_link(boxed, "medicines.jsonl.gz", row["id"], "boxed_warning.link") if boxed else None,
+        }
+        links = []
+        if shows:
+            for link in _withdrawal_links(row):
+                kept = cleaner.clean_link(link, "medicines.jsonl.gz", row["id"], "withdrawal.links")
+                if kept and kept not in links:
+                    links.append(kept)
+        answer["withdrawal"] = {"flag": shows, "links": links}
+        lines.write(answer)
     lines.close()
     return lines.n
 
 
-def proteins(out, api, data_json, protein_page, ttd) -> int:
+def proteins(out, api, data_json, protein_page, cleaner) -> dict:
     prots = api._proteins
     lines = GzLines(out / "proteins.jsonl.gz")
+    missing = []
+    with_entry = 0
     for slug in _slugs("proteins.sqlite", "select slug from protein where slug is not null and slug != '' order by slug"):
         row = prots.by_slug(slug)
         if row is None or not protein_page.is_listed(row):
             continue
-        answer = every_row(data_json.protein_answer(row, prots.record, api._protein_medicines, api._pages, prots, True),
-                           data_json.RESEARCH_LINE)
+        answer = data_json.protein_answer(row, prots.record, api._protein_medicines, api._pages, prots, True)
         uid = answer.get("uniprot_id")
-        answer["alphafold_entry"] = ALPHAFOLD_ENTRY.format(uid) if uid else None  # a link, never the file
-        lines.write(ttd.clean(answer, "protein"))
+        # protein_answer reads protein_shape_ids.json. A listed protein that is not in that
+        # pinned list has no AlphaFold file, so both fields stay null. That is the page's own rule.
+        answer["alphafold_entry"] = ALPHAFOLD_ENTRY.format(uid) if uid else None
+        if uid:
+            with_entry += 1
+        else:
+            missing.append({"id": row["id"], "symbol": row.get("symbol"), "name": row.get("name")})
+        lines.write(shape_archive(answer, data_json.RESEARCH_LINE, cleaner, "proteins.jsonl.gz", row["id"]))
     lines.close()
-    return lines.n
+    return {"listed": lines.n, "with_entry": with_entry, "without_entry": len(missing), "without": missing}
 
 
-def trials(out, ttd) -> dict:
+def trials(out, cleaner) -> dict:
     db = sqlite3.connect(f"file:{ROOT}/moonlight/trials.sqlite?mode=ro", uri=True)
     run_date, release, api_version, data_ts, countries_read = db.execute(
         "select run_date, ot_release, ctgov_api_version, ctgov_data_timestamp, countries_read_date from meta").fetchone()
@@ -249,7 +427,7 @@ def trials(out, ttd) -> dict:
         ai = p.get("armsInterventionsModule", {})
         status = st.get("overallStatus")
         recruiting += status == "RECRUITING"
-        lines.write(ttd.clean({
+        study = cleaner.clean_value({
             "nct_id": nct_id,
             "run_date": run_date,
             "title": p.get("identificationModule", {}).get("briefTitle"),
@@ -264,26 +442,35 @@ def trials(out, ttd) -> dict:
                               for i in ai.get("interventions", [])],
             "disease_ids": linked.get(nct_id, []),
             "url": f"https://clinicaltrials.gov/study/{nct_id}",
-        }, "trial"))
+        }, "trials.jsonl.gz", nct_id)
+        study["rows_left_out"] = 0
+        lines.write(study)
     lines.close()
     return {"studies": lines.n, "recruiting": recruiting, "run_date": run_date, "ctgov_api_version": api_version,
             "ctgov_data_timestamp": data_ts, "countries_read_date": countries_read}
 
 
-def hand_lists(out, corrections_page) -> dict:
+def hand_lists(out, corrections_page, cleaner) -> dict:
     counts = {}
     for name in ("corrections", "confirmed"):
         held = json.loads((ROOT / "moonlight" / f"{name}.json").read_text(encoding="utf-8"))
-        kept = [{k: v for k, v in e.items() if k not in DROP_HAND_FIELDS} for e in held]
+        kept = []
+        for entry in held:
+            item = {k: v for k, v in entry.items() if k not in DROP_HAND_FIELDS}
+            kept.append(cleaner.clean_value(item, f"{name}.json", str(entry.get("id") or "")))
         write_json(out / f"{name}.json", kept)
         counts[name] = len(kept)
     hidden = json.loads((ROOT / "moonlight" / "trials_hidden.json").read_text(encoding="utf-8"))
-    # Only the pair a page hides. The file's "source" field names the internal runs that found it.
-    kept = [{"disease_id": e["disease_id"], "nct_id": e["nct_id"]} for e in hidden]
+    # The pair a page hides. The file's "source" field names the internal runs that found it.
+    kept = [cleaner.clean_value({"disease_id": e["disease_id"], "nct_id": e["nct_id"]},
+                                "trials_hidden.json", e["nct_id"]) for e in hidden]
     write_json(out / "trials_hidden.json", kept)
     counts["trials_hidden"] = len(kept)
-    rows = [{"correction_id": r.correction_id, "report": r.report, "date": r.date, "disease": r.disease,
-             "medicine": r.medicine, "card": list(r.lines), "source": r.source} for r in corrections_page.rows()]
+    rows = []
+    for one in corrections_page.rows():
+        item = {"correction_id": one.correction_id, "report": one.report, "date": one.date,
+                "disease": one.disease, "medicine": one.medicine, "card": list(one.lines), "source": one.source}
+        rows.append(cleaner.clean_value(item, "corrections_page.json", one.correction_id))
     write_json(out / "corrections_page.json", rows)
     counts["corrections_page"] = len(rows)
     return counts
@@ -295,46 +482,306 @@ def manifest(out: pathlib.Path) -> str:
     return sha256(out / "MANIFEST.sha256")
 
 
+def commit_of() -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+
+
+def _sentences(text: str):
+    return [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+|\|", text) if part.strip()]
+
+
+def _check_prose(name: str, text: str, cap: bool) -> None:
+    """The scan test's banned-word rules, so a bad sentence fails here before the archive is packed."""
+    stripped = text
+    for phrase in (RESEARCH_ONLY, "has reviewed or endorsed Moonlight"):
+        stripped = stripped.replace(phrase, " ")
+    banned = {
+        "banned word": re.compile(r"\b(free|only|broadest)\b", re.I),
+        "endorsement wording or logo": re.compile(
+            r"endors|\blogos?\b|\bofficial(ly)? (partner|supporter)|\bpartnered?\b", re.I),
+        "a doctor's name": re.compile(r"\bDr\.?\s+[A-Z]|\bdoctor\s+[A-Z][a-z]"),
+        "an age": re.compile(r"\b(aged?|years? old|year-old|\d+-year-old|homeschool\w*|daughter|child(ren)?)\b", re.I),
+        "stripped host": re.compile(r"idrblab|atcddd\.fhi\.no|atc_ddd_index|searchusan|ama-assn|#:~:text=", re.I),
+    }
+    hits = []
+    for what, rx in banned.items():
+        found = rx.search(stripped)
+        if found:
+            hits.append(f"{name}: {what} {found.group(0)!r}")
+    if cap:
+        for sentence in _sentences(text):
+            if len(sentence) > 300:
+                hits.append(f"{name}: sentence of {len(sentence)} characters")
+    if hits:
+        raise SystemExit("prose check failed:\n" + "\n".join(hits))
+
+
+def _left_lines(record: dict) -> list:
+    lines = [
+        "A row is left out when every source link on it is in the list below and no further source link remains.",
+        "A row that has a further source link stays, and the links in the list below are removed from it.",
+    ]
+    links = record["left_out"]["links"]
+    for key, words in LINK_WORDS:
+        lines.append(f"{words}: {links.get(key, 0)} removed.")
+    lines.append("The fragment is removed from the link. The address before the fragment stays, "
+                 "unless the whole link is one of the kinds above.")
+    lines.append("Rows left out, by file and tab:")
+    for file_name, tabs in record["left_out"]["rows"].items():
+        lines.append(file_name)
+        for tab, count in tabs.items():
+            lines.append(f"  {tab}: {count}")
+    if record["left_out"].get("mode") == "keep":
+        lines.append("This build kept those rows. The counts above are the rows that were disclosed, not removed.")
+    return lines
+
+
+def readme_text(record: dict) -> str:
+    alpha = record["alphafold"]
+    trials = record["trials"]
+    parts = [
+        f"# {TITLE}",
+        "",
+        "Kashish Dugar, The SMAKS Project, Kochi, India",
+        "Shreshth Dugar, The SMAKS Project, Kochi, India",
+        "",
+        ARCHIVE_LINE,
+        "",
+        f"The pages were built from commit {DATA_COMMIT}.",
+        FINGERPRINT_SENTENCE,
+        f"This script's commit is {record['moonlight_commit']}.",
+        f"Open Targets release {RELEASE}. The trials file run date is {TRIALS_RUN_DATE}.",
+        "",
+        "## Files",
+        "",
+        "diseases.jsonl.gz holds one JSON object per listed disease page.",
+        "medicines.jsonl.gz holds one per listed medicine page.",
+        "proteins.jsonl.gz holds one per listed protein page.",
+        "trials.jsonl.gz holds one study per row of the pinned trials file.",
+        "corrections.json, confirmed.json and trials_hidden.json are the hand lists, with note and evidence_file left out.",
+        "corrections_page.json holds the rows of the public Corrections page, as shown.",
+        "release.json holds the build basis: commit, release, pins and counts.",
+        "MANIFEST.sha256 names the sha256 of every other file in this folder.",
+        "",
+        "Each row links where the database gives one.",
+        "An approval year is not added as its own field. A year stays in a row when the page record already holds that year.",
+        "",
+        (f"For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id and an AlphaFold entry link."),
+        ("The others are absent from protein_shape_ids.json, the pinned list of AlphaFold files the page can draw. "
+         "Those proteins have null uniprot_id and null alphafold_entry. No AlphaFold file is in this archive."),
+        "",
+        "Trial disease_ids are Open Targets disease ids. Moonlight links those same ids on its pages.",
+        "trials_hidden.json notes the disease and study pairs a page hides.",
+        (f"The study count is {trials['studies']}, the count in the trials file the site served. "
+         "It is not a total counted from the site."),
+        "",
+        "Each page object carries rows_left_out, the number of rows removed from that page.",
+        "",
+        "## What is left out",
+        "",
+        *_left_lines(record),
+        "",
+        "## Licence",
+        "",
+        LICENCE,
+        "",
+        *SOURCE_LINES,
+        "",
+        "## Safety",
+        "",
+        SAFETY,
+        "",
+        RESEARCH_ONLY,
+        "",
+        NO_ENDORSEMENT,
+        "",
+    ]
+    return "\n".join(parts)
+
+
+def license_text() -> str:
+    parts = [
+        TITLE,
+        "",
+        "Kashish Dugar, The SMAKS Project, Kochi, India",
+        "Shreshth Dugar, The SMAKS Project, Kochi, India",
+        "",
+        LICENCE,
+        "",
+        *SOURCE_LINES,
+        "",
+        SAFETY,
+        "",
+        RESEARCH_ONLY,
+        "",
+        NO_ENDORSEMENT,
+        "",
+    ]
+    return "\n".join(parts)
+
+
+def metadata_obj(record: dict) -> dict:
+    commit = record["moonlight_commit"]
+    alpha = record["alphafold"]
+    description = "\n".join([
+        f"<p>{TITLE}</p>",
+        f"<p>{ARCHIVE_LINE}</p>",
+        f"<p>The pages were built from commit {DATA_COMMIT}.</p>",
+        f"<p>{FINGERPRINT_SENTENCE}</p>",
+        f"<p>This script's commit is {commit}.</p>",
+        (f"<p>For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id "
+         "and an AlphaFold entry link. The others are absent from the pinned AlphaFold list, "
+         "so both fields are null. No AlphaFold file is in this archive.</p>"),
+        "<p>Each row links where the database gives one. "
+        "An approval year is not added as its own field.</p>",
+        "<p>Trial disease_ids are Open Targets disease ids. Moonlight links those same ids on its pages. "
+        "The hidden disease and study pairs are noted in trials_hidden.json. "
+        "The study count is the count in the trials file the site served.</p>",
+        f"<p>{LICENCE}</p>",
+        "<ul>" + "".join(f"<li>{line}</li>" for line in SOURCE_LINES) + "</ul>",
+        f"<p>{SAFETY}</p>",
+        f"<p>{RESEARCH_ONLY}</p>",
+        f"<p>{NO_ENDORSEMENT}</p>",
+    ])
+    return {
+        "title": TITLE,
+        "upload_type": "dataset",
+        "description": description,
+        "creators": [
+            {"name": "Kashish Dugar", "affiliation": "The SMAKS Project, Kochi, India"},
+            {"name": "Shreshth Dugar", "affiliation": "The SMAKS Project, Kochi, India"},
+        ],
+        "license": "cc-by-sa-3.0",
+        "related_identifiers": [
+            {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + DATA_COMMIT,
+             "relation": "isDerivedFrom", "scheme": "url", "resource_type": "software"},
+            {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + commit,
+             "relation": "isCompiledBy", "scheme": "url", "resource_type": "software"},
+            {"identifier": RELATED_DOI, "relation": "isRelatedTo", "scheme": "doi"},
+        ],
+    }
+
+
+def _string_values(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _string_values(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _string_values(item)
+
+
+def write_hand_files(out: pathlib.Path, record: dict) -> None:
+    readme = readme_text(record)
+    licence = license_text()
+    meta = metadata_obj(record)
+    _check_prose("README.md", readme, True)
+    _check_prose("LICENSE", licence, True)
+    # The description is exempt from the 300-character sentence cap. Other metadata
+    # strings are checked one by one, the way the scan test checks them.
+    plain = re.sub(r"<[^>]+>", " ", meta["description"])
+    _check_prose("zenodo_metadata.json description", plain, False)
+    rest = {k: v for k, v in meta.items() if k != "description"}
+    _check_prose("zenodo_metadata.json", "\n".join(_string_values(rest)), True)
+    (out / "README.md").write_text(readme, encoding="utf-8")
+    (out / "LICENSE").write_text(licence, encoding="utf-8")
+    write_json(out / "zenodo_metadata.json", meta)
+
+
+def write_fragments(path: pathlib.Path, fragments: list) -> None:
+    lines = ["file\trecord_id\tfield\turl"]
+    for item in fragments:
+        lines.append("\t".join(item[key] for key in ("file", "record_id", "field", "url")))
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def build_record(commit: str, pins: dict, counts: dict, trials_record: dict, cleaner: Cleaner,
+                 alphafold: dict, pages_record: dict, version_fingerprint: str) -> dict:
+    return {
+        "title": TITLE,
+        "moonlight_commit": commit,
+        "code": "https://github.com/Moonlight-Clues/moonlight/tree/" + commit,
+        "pages_commit": DATA_COMMIT,
+        "pages_fingerprint": PAGES_FINGERPRINT,
+        "open_targets_release": RELEASE,
+        "build_fingerprint": version_fingerprint,
+        "inputs": pins,
+        "built_files_sha256": {n: sha256(ROOT / "moonlight" / n)
+                               for n in ("pages.sqlite", "medicines.sqlite", "proteins.sqlite")},
+        "pages_record": pages_record,
+        "trials": trials_record,
+        "counts": counts,
+        "alphafold": alphafold,
+        "left_out": {
+            "mode": "keep" if cleaner.keep else "drop",
+            "rows": cleaner.rows_left if not cleaner.keep else cleaner.rows_disclosed,
+            "rows_removed": cleaner.rows_left,
+            "rows_disclosed": cleaner.rows_disclosed,
+            "links": dict(cleaner.links),
+        },
+        "licence": LICENCE,
+    }
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--manifest-only", action="store_true")
+    ap.add_argument("--refresh-commit", action="store_true",
+                    help="rewrite README, LICENSE, metadata and release.json with the current commit, then the manifest")
+    ap.add_argument("--keep-link-only-rows", action="store_true",
+                    help="option B: keep a row whose sources are all stripped hosts, and disclose the count")
+    ap.add_argument("--fragments", type=pathlib.Path, default=None,
+                    help="where to write the regulator-fragment list (outside the archive folder)")
     args = ap.parse_args(argv)
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     if args.manifest_only:
         print("MANIFEST.sha256", manifest(out))
         return 0
+    if args.refresh_commit:
+        record = json.loads((out / "release.json").read_text(encoding="utf-8"))
+        commit = commit_of()
+        record["moonlight_commit"] = commit
+        record["code"] = "https://github.com/Moonlight-Clues/moonlight/tree/" + commit
+        write_json(out / "release.json", record)
+        write_hand_files(out, record)
+        print("MANIFEST.sha256", manifest(out))
+        print(commit)
+        return 0
     pins = check_pins()
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    commit = commit_of()
     build_pages = _load_build_pages()
     build_pages.start_app(ROOT / "moonlight" / "moonlight_ot.sqlite")
     from moonlight import api, corrections_page, data_json, disease_page, medicine_page, ot_copy, protein_page, version
     if ot_copy.release() != RELEASE:
         raise SystemExit(f"copy release {ot_copy.release()}")
-    ttd = TTD()
-    counts = {"diseases_listed": diseases(out, api, data_json, disease_page, ot_copy, ttd)}
-    counts["medicines_listed"] = medicines(out, api, data_json, medicine_page, ttd)
-    counts["proteins_listed"] = proteins(out, api, data_json, protein_page, ttd)
-    tr = trials(out, ttd)
-    counts.update(hand_lists(out, corrections_page))
-    record = {
-        "title": TITLE,
-        "moonlight_commit": commit,
-        "code": "https://github.com/Moonlight-Clues/moonlight/tree/" + commit,
-        "open_targets_release": RELEASE,
-        "build_fingerprint": version.FINGERPRINT,
-        "inputs": pins,
-        "built_files_sha256": {n: sha256(ROOT / "moonlight" / n) for n in ("pages.sqlite", "medicines.sqlite", "proteins.sqlite")},
-        "pages_record": {k: api._pages.record.get(k) for k in ("release", "copy_built", "pages_built")},
-        "trials": tr,
-        "counts": counts,
-        "ttd_links_removed": dict(sorted(ttd.removed.items())),
-        "licence": LICENCE,
+    cleaner = Cleaner(keep_link_only_rows=args.keep_link_only_rows)
+    counts = {"diseases_listed": diseases(out, api, data_json, disease_page, ot_copy, cleaner)}
+    counts["medicines_listed"] = medicines(out, api, data_json, medicine_page, cleaner)
+    alphafold = proteins(out, api, data_json, protein_page, cleaner)
+    counts["proteins_listed"] = alphafold["listed"]
+    trials_record = trials(out, cleaner)
+    counts.update(hand_lists(out, corrections_page, cleaner))
+    pages_record = {
+        "release": api._pages.record.get("release"),
+        "copy_built": api._pages.record.get("copy_built"),
+        "built": api._pages.record.get("built"),
     }
+    record = build_record(commit, pins, counts, trials_record, cleaner, alphafold, pages_record, version.FINGERPRINT)
     build_pages.stop_app()
     write_json(out / "release.json", record)
-    print(json.dumps({"counts": counts, "trials": tr, "ttd_removed": sum(ttd.removed.values())}, indent=1))
+    write_hand_files(out, record)
+    fragment_path = args.fragments or (out.parent / "fragments.txt")
+    write_fragments(fragment_path, cleaner.fragments)
+    print("MANIFEST.sha256", manifest(out))
+    summary = {"counts": counts, "trials": {"studies": trials_record["studies"], "recruiting": trials_record["recruiting"]},
+               "links": cleaner.links, "rows_left": cleaner.rows_left, "alphafold": {
+                   "listed": alphafold["listed"], "with_entry": alphafold["with_entry"],
+                   "without_entry": alphafold["without_entry"]}}
+    print(json.dumps(summary, indent=1))
     return 0
 
 

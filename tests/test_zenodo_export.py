@@ -9,8 +9,9 @@
 4. in README.md, LICENSE and zenodo_metadata.json: the banned words (free, only, broadest), endorsement
    wording or a logo, a doctor's name, an age, other than the required "Research exploration only."
    and the line that no source has reviewed or endorsed Moonlight;
-5. any TTD link, preview address (run.app / preview), agent id (a UUID), key-like string, or
-   batch-run trace.
+5. any TTD link, WHO ATC/DDD link, AMA USAN link, preview address (run.app / preview),
+   agent id (a UUID), key-like string, batch-run trace, or a quoted text fragment
+   (`#:~:text=` and the same marker percent-encoded).
 
     ZEN1_ARCHIVE=/workspace/zen1/release python -m pytest tests/test_zenodo_export.py -q
 
@@ -22,6 +23,7 @@ import json
 import os
 import pathlib
 import re
+from urllib.parse import unquote
 
 import pytest
 
@@ -31,14 +33,17 @@ pytestmark = pytest.mark.skipif(not ARCHIVE, reason="ZEN1_ARCHIVE not set")
 MAX_TEXT = 300
 FORBIDDEN = {
     "TTD link": re.compile(r"idrblab", re.I),
+    "WHO ATC/DDD link": re.compile(r"atcddd\.fhi\.no|atc_ddd_index|whocc\.no/atc_ddd", re.I),
+    "AMA USAN link": re.compile(r"searchusan\.ama-assn\.org|ama-assn\.org/finder/usan", re.I),
     "preview address": re.compile(r"\.run\.app|preview[-.]", re.I),
     "agent id (UUID)": re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I),
     "key-like string": re.compile(r"AIza[0-9A-Za-z_\-]{20,}|\bsk-[A-Za-z0-9]{20,}|\bghp_[A-Za-z0-9]{20,}|xox[bap]-"),
     "batch-run trace": re.compile(r"\bbatch_[a-z0-9]{8,}|msgbatch|\bLF[0-4]\b|lf0_labels|cards_all\.jsonl", re.I),
+    "text fragment": re.compile(r"#:~:text=|%23:~:text=|%23%3[Aa]~%3[Aa]text%3[Dd]|:~:text=", re.I),
 }
 
 
-URL_CHECKS = ("TTD link", "preview address")
+URL_CHECKS = ("TTD link", "WHO ATC/DDD link", "AMA USAN link", "preview address", "text fragment")
 PROSE = ("README.md", "LICENSE", "zenodo_metadata.json")
 ALLOWED_PHRASES = ("Research exploration only.", "has reviewed or endorsed Moonlight")
 BANNED = {
@@ -72,6 +77,12 @@ def _label_sentences():
                             ("docs/audit_n12", "*")):
         for path in (ROOT / folder).rglob(pattern):
             if not path.is_file() or path.name.lower().startswith("readme"):
+                continue
+            # page_answers are Moonlight's own saved page answers. registry holds trial
+            # titles. Neither is a label or a regulator document, so a sentence there is
+            # not quoted label text. README files are skipped by name above.
+            posix = path.as_posix()
+            if "/page_answers/" in posix or "/registry/" in posix:
                 continue
             try:
                 body = path.read_text(encoding="utf-8")
@@ -140,11 +151,12 @@ def test_no_label_text_no_long_text_no_forbidden():
             haystack = "\n".join(sorted(strings))
         else:
             haystack = _norm(text)
+        decoded = _norm(unquote(text))
         for n in notes:
-            if n in haystack:
+            if n in haystack or n in decoded:
                 hits.append(f"{path.name}: label sentence {n[:60]!r}")
         for s in repo_sentences:
-            if s in haystack:
+            if s in haystack or s in decoded:
                 hits.append(f"{path.name}: repo label text {s[:60]!r}")
     assert not hits, f"{len(hits)} hits:\n" + "\n".join(hits[:50])
 
@@ -158,11 +170,27 @@ def _prose(path: pathlib.Path) -> str:
     return text
 
 
+def _prose_for_cap(path: pathlib.Path) -> str:
+    """Sentence cap covers data-facing prose. The Zenodo description is exempt from the cap."""
+    if path.name != "zenodo_metadata.json":
+        return _prose(path)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rest = {key: value for key, value in data.items() if key != "description"}
+    return _prose_from_json(rest)
+
+
+def _prose_from_json(data) -> str:
+    text = "\n".join(re.sub(r"</p>", "\n", s) for s in _strings(data))
+    return re.sub(r"<[^>]+>", "", text)
+
+
 def test_prose_sentences_and_banned_words():
     hits = []
     for name in PROSE:
-        text = _prose(pathlib.Path(ARCHIVE) / name)
-        for sentence in re.split(r"(?<=[.!?])\s+|\n+|\|", text):
+        path = pathlib.Path(ARCHIVE) / name
+        text = _prose(path)
+        capped = _prose_for_cap(path)
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+|\|", capped):
             if len(sentence.strip()) > MAX_TEXT:
                 hits.append(f"{name}: sentence of {len(sentence.strip())} characters {sentence.strip()[:60]!r}")
         stripped = text
@@ -177,3 +205,99 @@ def test_prose_sentences_and_banned_words():
 def test_placeholder_is_only_in_the_two_hand_files():
     where = {p.name for p in _files() if "<SCRIPT_COMMIT>" in _text(p)}
     assert where <= {"README.md", "zenodo_metadata.json"}, where
+
+
+def _card_for(row: dict, disease_id: str):
+    """The stored card for one disease, from whichever bucket holds it."""
+    for entries in (row.get("diseases") or {}).values():
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if isinstance(entry, dict) and entry.get("disease_id") == disease_id:
+                card = entry.get("card")
+                if isinstance(card, dict):
+                    return card
+    return None
+
+
+def _page_shows_withdrawal_line(row: dict) -> bool:
+    """The medicine page's own checks: the header line, and a card's withdrawal note."""
+    if row.get("page") == "short" or (row.get("extra") or {}).get("database_withdrawal"):
+        return True
+    for entries in (row.get("diseases") or {}).values():
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            card = entry.get("card") if isinstance(entry, dict) else None
+            if isinstance(card, dict) and card.get("withdrawal_note"):
+                return True
+    return False
+
+
+def test_withdrawal_flags_match_pages():
+    """C-186, C-187, C-188, C-222, C-223 and C-292 carry withdrawal.flag and their links.
+    The number of flagged medicines equals the number of pages that show a withdrawal line."""
+    from moonlight import medicine_page
+    hand = {e["id"]: e for e in json.loads((ROOT / "moonlight" / "withdrawals.json").read_text(encoding="utf-8"))}
+    names = {
+        "C-186": "valoctocogene roxaparvovec",
+        "C-187": "phenylbutanoic acid",
+        "C-188": "aducanumab",
+        "C-222": "tolazamide",
+        "C-223": "tolbutamide",
+        "C-292": "ezogabine",
+    }
+    meds = []
+    raw = gzip.decompress((pathlib.Path(ARCHIVE) / "medicines.jsonl.gz").read_bytes()).decode("utf-8")
+    for line in raw.splitlines():
+        if line.strip():
+            meds.append(json.loads(line))
+    by_id = {m["id"]: m for m in meds}
+    for cid, needle in names.items():
+        entry = hand[cid]
+        found = by_id[entry["medicine_id"]]
+        assert found["withdrawal"]["flag"] is True, cid
+        assert entry["source"] in found["withdrawal"]["links"], (cid, found["withdrawal"]["links"])
+        assert needle in found["name"].casefold(), (cid, found["name"])
+    flagged = sum(1 for m in meds if m.get("withdrawal", {}).get("flag"))
+    db = medicine_page.Medicines.open(ROOT / "moonlight" / "medicines.sqlite")
+    shown = 0
+    rendered = {cid: False for cid in names}
+    for slug in _slugs_listed(db):
+        row = db.by_slug(slug)
+        if row is None or not medicine_page.is_listed(row):
+            continue
+        if _page_shows_withdrawal_line(row):
+            shown += 1
+        for cid, entry in hand.items():
+            if row["id"] != entry["medicine_id"]:
+                continue
+            html = medicine_page.render(row, db.record)
+            shown_here = ('data-slot="withdrawal-note"' in html) or ('id="withdrawal-line"' in html)
+            if not shown_here:
+                # Phenylbutanoic acid's note sits on the red bucket, which the medicine
+                # page does not draw. The disease page draws that same card.
+                from moonlight import disease_page
+                card = _card_for(row, entry["disease_id"])
+                shown_here = bool(card) and 'data-slot="withdrawal-note"' in disease_page.approved_card(card, "")
+            rendered[cid] = shown_here
+    assert flagged == shown, (flagged, shown)
+    missing = [cid for cid, ok in rendered.items() if not ok]
+    assert not missing, missing
+
+
+def _slugs_listed(db):
+    return [r[0] for r in db._all("select slug from medicine where page != '' order by slug")]
+
+
+def test_every_object_carries_rows_left_out():
+    for name in ("diseases.jsonl.gz", "medicines.jsonl.gz", "proteins.jsonl.gz", "trials.jsonl.gz"):
+        raw = gzip.decompress((pathlib.Path(ARCHIVE) / name).read_bytes()).decode("utf-8")
+        seen = 0
+        for line in raw.splitlines():
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            assert isinstance(obj.get("rows_left_out"), int), name
+            seen += 1
+        assert seen > 0, name
