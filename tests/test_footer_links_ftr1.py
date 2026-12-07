@@ -111,12 +111,13 @@ def test_the_four_links_share_one_line_under_the_sentence_and_the_dots_gaps_are_
 @pytest.mark.parametrize("mode", ["light", "dark"])
 def test_the_clinicaltrials_row_is_as_tall_and_spaced_as_the_chembl_row(seen, width, mode):
     rows = seen["guide"][str(width)][mode]["sources"]
-    ct, chembl = rows["ClinicalTrials.gov"], rows["ChEMBL"]
-    if width == 320:
-        # At 320 px "ClinicalTrials.gov" and its descriptor do not fit on one line (nor do Open Targets' two), while
-        # ChEMBL's do, so the rows' shapes differ by design. The row with the same shape is Open Targets: compare with it.
-        assert abs(ct["whatTop"] - chembl["whatTop"]) > 2
-        chembl = rows["Open Targets"]
+    ct = rows["ClinicalTrials.gov"]
+    # Whether a row's name and descriptor share one line depends on the font (CI's fonts are not the same as a
+    # laptop's), so the reference row is chosen at runtime: ChEMBL's when its row has the same shape as the
+    # ClinicalTrials.gov row (descriptor beside the name, or under it), otherwise Open Targets', the other short row.
+    same_shape = [name for name in ("ChEMBL", "Open Targets") if abs(rows[name]["whatTop"] - ct["whatTop"]) <= 2]
+    assert same_shape, ("no licence row has the ClinicalTrials.gov row's shape to compare it with", rows)
+    chembl = rows[same_shape[0]]
     for key in ("height", "whatTop", "smallTop", "smallBottom", "smallHeight"):
         assert abs(ct[key] - chembl[key]) <= 2, (key, ct, chembl)
     assert ct["smallMargin"] == chembl["smallMargin"] == "0px/0px"  # no extra paragraph margin
