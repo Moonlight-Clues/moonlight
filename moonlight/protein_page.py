@@ -44,7 +44,7 @@ import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, medicine_page, protein_shape
+from moonlight import disease_index, disease_page, medicine_page, protein_shape, shape3d
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, STAR, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, capital, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH, SHOW_ALL
@@ -463,9 +463,11 @@ def clue_box(row: dict) -> str:
 
 
 def shape_figure(row: dict) -> str:
-    """PV-1's shape, or "" (no AlphaFold file for this protein, or the switch is off)."""
+    """PV-1's shape, or "" (no AlphaFold file for this protein, or the switch is off).
+    Ticket 3D1: with the drawing, and only with it, the "See the shape in 3D" button under it."""
     acc = shape_ids().get(row["id"])
-    return protein_shape.shape_html(acc, row["symbol"]) if acc else ""
+    figure = protein_shape.shape_html(acc, row["symbol"]) if acc else ""
+    return figure + shape3d.block_html(acc, row["symbol"]) if figure else ""
 
 
 def _how_we_know(record: dict) -> str:
@@ -603,9 +605,10 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
   </section>"""
     canonical = f"{SITE}/protein/{row['slug']}"
     head = disease_page._head(title_of(row), None, canonical, "index" if is_listed(row) else "noindex",
-                              extra_css=medicine_page.MED_CSS + PROTEIN_CSS + (protein_shape.CSS if figure else ""))
+                              extra_css=medicine_page.MED_CSS + PROTEIN_CSS
+                              + (protein_shape.CSS + shape3d.CSS if figure else ""))
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
-    tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n" if figure else "")
+    tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + disease_page._umami_only())
     return disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
 

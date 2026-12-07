@@ -1,0 +1,17 @@
+{
+ "ticket": "3D1",
+ "note": "Words for the 3D view of a protein's shape. All UNSIGNED: they go on Kashish's sheet with the change itself (the tap loads the shape from outside, which changes her 15 Nov rule that the page loads nothing from outside). They are reached only with PROTEIN_PAGES_ENABLED on, and only on a page that already shows PV-1's drawing. credit is not here: the view shows PV-1's credit line (protein_shape_words.json, W156) exactly as the drawing does. close is DR1's M18 (protein_shape_words.json), used as it is. The four band words follow AlphaFold DB's four standard confidence bands (pLDDT above 90, 70 to 90, 50 to 70, below 50), in plain words.",
+ "words": [
+  {"key": "button", "text": "See the shape in 3D", "signed": false},
+  {"key": "note", "text": "Loads the shape from AlphaFold DB (EMBL-EBI) when you tap.", "signed": false},
+  {"key": "loading", "text": "Loading the shape from AlphaFold DB…", "signed": false},
+  {"key": "error", "text": "The 3D shape could not be loaded. The drawing above is still there.", "signed": false},
+  {"key": "title", "text": "{symbol}'s predicted shape in 3D", "signed": false},
+  {"key": "hint", "text": "Drag to turn it. Pinch or scroll to zoom. On a keyboard: arrow keys turn it, + and − zoom.", "signed": false},
+  {"key": "key", "text": "The colours show how sure AlphaFold is about each part:", "signed": false},
+  {"key": "very_high", "text": "Very sure (score above 90)", "signed": false},
+  {"key": "confident", "text": "Fairly sure (70 to 90)", "signed": false},
+  {"key": "low", "text": "Not very sure (50 to 70)", "signed": false},
+  {"key": "very_low", "text": "Unsure: this part may be floppy (below 50)", "signed": false}
+ ]
+}
