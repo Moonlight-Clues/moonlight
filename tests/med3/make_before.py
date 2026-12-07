@@ -47,7 +47,7 @@ handler. tests/test_clean_print_is_the_only_change_prt3.py takes exactly those o
 Then (SRCH1, 6 Dec) all 72 again, on top of OT2's (26.12), for the header's search box rules: one CSS block, ",.hs
 :focus-visible" on the gold focus ring and ",.hs" on the print rule (all in the header CSS; the header markup is
 the same with the switch off). tests/test_search_is_the_only_change_srch1.py takes exactly those out and gets
-PRT3's hashes back (kept in disease_pages_before_srch1.json).
+OT2's hashes back (kept in disease_pages_before_srch1.json).
 
 test_medicine_pages_med3.py then checks that, with MEDICINE_PAGES_ENABLED off,
 today's code draws the same bytes. Only the build line in the footer is fixed
