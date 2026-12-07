@@ -210,6 +210,21 @@ def test_print_and_new_search_sit_under_the_title(site):
     assert page.count('class="ghost-btn new-search"') == 1
 
 
+def test_print_and_new_search_match_the_medicine_page_responsive_rule(site):
+    """Ticket BTN1. On phones the protein page's top Print / New search pair shows as underlined
+    links, like the medicine page; on desktop they show as boxed buttons."""
+    page = site.get("/protein/nr3c1").text
+    block = element(page, "page-actions")
+    assert 'class="page-actions top-actions"' in block
+    css = re.search(r"<style>(.*?)</style>", page, re.S).group(1)
+    rule = re.search(r"@media\(max-width:540px\)\{\s*\.page-actions\.top-actions\{.*?\n\}", css, re.S)
+    assert rule, "no 540 px phone rule for .page-actions.top-actions"
+    phone = rule.group(0)
+    assert "text-decoration:underline" in phone
+    assert "border:0" in phone or "border:none" in phone or "border:0;" in phone
+    assert "border-radius:0" in phone
+
+
 def test_every_medicine_is_a_full_medicine_page_that_names_this_protein_and_back(site, built):
     page = site.get("/protein/nr3c1").text
     section = element(page, "medicines")
