@@ -482,8 +482,12 @@ def test_search_finds_the_rows_the_search_page_shows_in_the_same_order(site, bui
         assert got["query"] == q
         assert got["safety"] == SAFETY
         page = site.get("/search", params={"q": q})
-        if page.status_code == 303:  # rule 4: one page, matched whole
-            assert [row["url"] for row in got["results"]] == [data_json.SITE + page.headers["location"]]
+        if page.status_code == 303:  # the one page /search opens by itself
+            urls = [row["url"] for row in got["results"]]
+            if api._one_search.search(q).only is not None:  # rule 4: one page, matched whole
+                assert urls == [data_json.SITE + page.headers["location"]]
+            else:  # MEDS1 / WORDS2 (main): that page first, the other matches after it
+                assert urls[0] == data_json.SITE + page.headers["location"]
             continue
         whole, groups = page_rows(site, q)
         shown = whole + [href for kind in one_search.KINDS for href in groups.get(kind.plural, [])]
