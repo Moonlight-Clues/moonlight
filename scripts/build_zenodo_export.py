@@ -75,12 +75,21 @@ LINK_KINDS = (
     ("usan", ("searchusan.ama-assn.org", "ama-assn.org/finder/usan")),
 )
 FRAGMENT = re.compile(r"#:~:text=|%23:~:text=|%23%3[Aa]~%3[Aa]text%3[Dd]|:~:text=", re.I)
+# HPO version 2026-09-01 is the input named for the 26.12 run (Open Targets issue
+# opentargets/issues#4648, "Input updates"). The 26.12 release notes say "HPO (September 2026)".
+HPO_CREDIT = (
+    "HPO (Human Phenotype Ontology) term ids and names: not relicensed here; they stay under the "
+    "HPO Consortium's own terms (https://hpo.jax.org/license). This dataset uses the Human Phenotype "
+    "Ontology (2026-09-01). Find out more at https://hpo.jax.org. Cite Gargano et al., Nucleic Acids "
+    "Res 2024, doi:10.1093/nar/gkad1005."
+)
+DISPLAY_NAMES = "Display names start with a capital letter and are otherwise unchanged."
 SOURCE_LINES = (
     "Open Targets: CC0 1.0.",
     "EFO: Apache 2.0.",
     "Ensembl gene ids: CC BY 4.0.",
     "HGNC symbols and names: CC0.",
-    "HPO terms, credited to the Human Phenotype Ontology Consortium (Gargano et al. 2024). CC0 1.0.",
+    HPO_CREDIT,
     "UniProt: written by UniProt, read through Open Targets. CC BY 4.0.",
     "ClinicalTrials.gov: ClinicalTrials.gov terms and conditions "
     "(https://clinicaltrials.gov/about-site/terms-conditions).",
@@ -564,6 +573,7 @@ def readme_text(record: dict) -> str:
         "MANIFEST.sha256 names the sha256 of every other file in this folder.",
         "",
         "Each row links where the database gives one.",
+        DISPLAY_NAMES,
         "An approval year is not added as its own field. A year stays in a row when the page record already holds that year.",
         "",
         (f"For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id and an AlphaFold entry link."),
@@ -633,6 +643,7 @@ def metadata_obj(record: dict) -> dict:
          "and an AlphaFold entry link. The others are absent from the pinned AlphaFold list, "
          "so both fields are null. No AlphaFold file is in this archive.</p>"),
         "<p>Each row links where the database gives one. "
+        f"{DISPLAY_NAMES} "
         "An approval year is not added as its own field.</p>",
         "<p>Trial disease_ids are Open Targets disease ids. Moonlight links those same ids on its pages. "
         "The hidden disease and study pairs are noted in trials_hidden.json. "

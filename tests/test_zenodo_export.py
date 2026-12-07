@@ -290,6 +290,28 @@ def _slugs_listed(db):
     return [r[0] for r in db._all("select slug from medicine where page != '' order by slug")]
 
 
+def test_hpo_credit_stays_under_hpo_terms():
+    """The credits name HPO's own terms and the 26.12 input version. They do not relicense it."""
+    needed = "Human Phenotype Ontology (2026-09-01)"
+    cite = "Cite Gargano et al., Nucleic Acids Res 2024, doi:10.1093/nar/gkad1005."
+    terms = "https://hpo.jax.org/license"
+    for name in PROSE:
+        text = _text(pathlib.Path(ARCHIVE) / name)
+        start = text.find("HPO (Human Phenotype Ontology)")
+        assert start >= 0, name
+        end = text.find("gkad1005", start)
+        assert end > start, name
+        credit = text[start:end]
+        assert needed in text, name
+        assert cite in text, name
+        assert terms in credit, name
+        assert "CC0" not in credit, name
+    release = _text(pathlib.Path(ARCHIVE) / "release.json")
+    start = release.find("Human Phenotype Ontology")
+    if start >= 0:
+        assert "CC0" not in release[start:start + 500]
+
+
 def test_every_object_carries_rows_left_out():
     for name in ("diseases.jsonl.gz", "medicines.jsonl.gz", "proteins.jsonl.gz", "trials.jsonl.gz"):
         raw = gzip.decompress((pathlib.Path(ARCHIVE) / name).read_bytes()).decode("utf-8")
