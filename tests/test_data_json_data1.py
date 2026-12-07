@@ -39,7 +39,10 @@ P4 = helper.load_script("build_pages")
 TODAY = "2026-12-05"
 SAFETY = ("For learning and research exploration, not medical advice. "
           "Never start, stop or change any medicine without a doctor.")
-KEYS = {"kind", "id", "name", "url", "listed", "release", "counts", "sources", "safety"}
+KEYS = {"kind", "id", "name", "url", "listed", "release", "counts", "sources", "safety",
+        "build", "tabs",  # ticket AG1 adds the build fingerprint and the tabs' rows
+        "release_read_on", "tokens", "token_method"}  # ticket D3: the release's date, the token count
+OPTIONAL = {"research"}  # ticket AG1: only in an answer that holds a New clue row
 
 
 @pytest.fixture(scope="module")
@@ -216,7 +219,7 @@ def test_the_switch_is_named_data_json_enabled():
 def test_a_disease_answer_holds_the_contract(site, built):
     answer, data = get_json(site, "/disease/rheumatoid-arthritis.json")
     row = disease_page.Pages.open(built["pages"]).by_slug("rheumatoid-arthritis")
-    assert set(data) == KEYS
+    assert set(data) - OPTIONAL == KEYS
     assert data["kind"] == "disease"
     assert data["id"] == row["id"] == "MONDO_0008383"
     assert data["name"] == "Rheumatoid arthritis"
@@ -232,7 +235,7 @@ def test_a_medicine_answer_holds_the_contract(site, built):
     slug = next(s for s, p in medicine_slugs(built) if p == medicine_page.FULL)
     row = medicines.by_slug(slug)
     answer, data = get_json(site, f"/medicine/{slug}.json")
-    assert set(data) == KEYS | {"withdrawal", "boxed_warning"}
+    assert set(data) - OPTIONAL == KEYS | {"withdrawal", "boxed_warning"}
     assert data["kind"] == "medicine"
     assert data["id"] == row["id"]
     assert data["name"] == row["name"]
@@ -246,7 +249,7 @@ def test_a_medicine_answer_holds_the_contract(site, built):
 def test_a_protein_answer_holds_the_contract(site, built):
     row = protein_page.Proteins.open(built["proteins"]).by_slug("nr3c1")
     answer, data = get_json(site, "/protein/nr3c1.json")
-    assert set(data) == KEYS | {"full_name"}
+    assert set(data) - OPTIONAL == KEYS | {"full_name", "uniprot_id"}
     assert data["kind"] == "protein"
     assert data["id"] == row["id"] == "ENSG00000113580"
     assert data["name"] == "NR3C1"
@@ -417,6 +420,11 @@ def test_every_protein_counts_match_its_page(site, built):
 
 # ------------------------------------------------------------------ not found
 
+def not_found_part(data):
+    """A 404 answer without what ticket D3 added to every answer (the release, its date, the tokens)."""
+    return {k: v for k, v in data.items() if k not in ("release", "release_read_on", "tokens", "token_method")}
+
+
 @pytest.mark.parametrize("path", ["/disease/no-such-disease.json", "/disease/MONDO_0008383.json",
                                   "/disease/Rheumatoid-Arthritis.json", "/medicine/no-such-medicine.json",
                                   "/protein/no-such-protein.json", "/protein/ENSG00000113580.json",
@@ -425,7 +433,7 @@ def test_not_found_is_a_small_404_with_the_safety_line(site, path):
     answer = site.get(path)
     assert answer.status_code == 404, path
     if answer.headers["content-type"].startswith("application/json") and "safety" in answer.json():
-        assert answer.json() == {"error": "Not found", "safety": SAFETY}
+        assert not_found_part(answer.json()) == {"error": "Not found", "safety": SAFETY}
         assert answer.headers["x-robots-tag"] == "noindex"
 
 
@@ -433,7 +441,7 @@ def test_a_404_for_each_kind_says_not_found(site):
     for path in ("/disease/no-such-disease.json", "/medicine/no-such-medicine.json", "/protein/no-such-protein.json"):
         answer = site.get(path)
         assert answer.status_code == 404
-        assert answer.json() == {"error": "Not found", "safety": SAFETY}
+        assert not_found_part(answer.json()) == {"error": "Not found", "safety": SAFETY}
 
 
 def test_the_html_page_is_still_served_at_its_own_address(site):
@@ -443,12 +451,17 @@ def test_the_html_page_is_still_served_at_its_own_address(site):
 # ------------------------------------------------------------------ kept small, not linked, not in the sitemap
 
 def test_answers_are_small(site, built):
-    for slug in disease_slugs(built):
-        assert len(site.get(f"/disease/{slug}.json").content) < 4000, slug
-    for slug, _ in medicine_slugs(built):
-        assert len(site.get(f"/medicine/{slug}.json").content) < 4000, slug
-    for slug in protein_slugs(built):
-        assert len(site.get(f"/protein/{slug}.json").content) < 4000, slug
+    # Ticket AG1 replaced DATA1's "under 4,000 bytes" with its own size rule: at most 200 rows per tab,
+    # with the full count and the page address for the rest (tests/test_data_json_ag1.py). Without its
+    # rows, an answer is still DATA1's small answer.
+    for path in ([f"/disease/{s}.json" for s in disease_slugs(built)]
+                 + [f"/medicine/{s}.json" for s, _ in medicine_slugs(built)]
+                 + [f"/protein/{s}.json" for s in protein_slugs(built)]):
+        data = site.get(path).json()
+        for tab in (data.get("tabs") or {}).values():
+            assert tab is None or len(tab["rows"]) <= data_json.MAX_ROWS == 200, path
+        data.pop("tabs", None)
+        assert len(json.dumps(data, separators=(",", ":"))) < 4000, path
 
 
 def test_no_page_links_to_a_data_address_and_the_sitemap_has_none(site, built, monkeypatch):

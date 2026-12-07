@@ -7,31 +7,75 @@
 
 OFF unless DATA_JSON_ENABLED is 1, true, on or yes: off, every address answers the plain 404 of an
 address the site never had. Not in any sitemap, linked from no page, never under /api/ (robots.txt
-is unchanged). No live Open Targets, no Gemini: only the files the pages are drawn from.
+is unchanged). No Gemini. Only the files the pages are drawn from, except a disease's New clues
+(ticket AG1, below), which come from /api/clues as on the page.
 
 Each answer: name, id, kind, the page's address, the counts the HTML page shows (each with what it
 means), the listed flag, the Open Targets release, the sources with their licences, and the safety
 line, word for word. Every count that claims an approval says "according to the database".
 
-What is left out on purpose: names of medicines, diseases or proteins inside a count (bulk output is
-out of scope); points; any explanation; regulator label text (a medicine's boxed warning is our one
+What is left out on purpose: points; any explanation; regulator label text (a medicine's boxed warning is our one
 line, medicine_page.BOXED_WARNING_LINE, and nothing else); UniProt's sentence; and the molecule
 drawings, the one thing Moonlight takes from ChEMBL (CC BY-SA 3.0), so its share-alike licence
 touches no field here.
 
 The counts are worked out with the pages' own functions, so a count can never differ from the page.
+
+Ticket AG1 adds the rows each tab shows ("tabs"), still behind DATA_JSON_ENABLED. Each tab holds up to
+MAX_ROWS rows, its full row count and the page address for the rest. A row is: its name and page address,
+its source links, its red line and grey lines word for word as the page draws them, and the hand-list
+entries (C-ids) that touch it. New clues are listed A to Z, never in the page's order, and no row has a
+score, rank or strength. Every answer that holds a clue row carries RESEARCH_LINE. Each answer carries the
+release and the build fingerprint. Still no regulator label text.
+
+The rows come from the same functions that draw the pages, so a tab's names and count equal the page's.
+A disease page's New clues are drawn by the browser from /api/clues: their rows here come from that same
+function (api.clues, handed in by api.py), and only when Moonlight's own Open Targets copy holds the
+disease. Otherwise the tab is null. NOTE (open question for Kashish): even for a disease the copy holds,
+api.clues asks live Open Targets for the disease's own record and family (fetch.fetch_disease and the
+family question), exactly as the page's own /api/clues does. api.py keeps a good clue answer in the
+process for 24 hours, per (disease, release), at most 2,000 (MAIN 9), so a disease is asked at most once
+a day per process. If the live call fails, the tab is null, the rest of the answer still comes, and
+nothing is kept. Serving clues wholly from Moonlight's own copy is a later ticket.
+
+Left for other tickets (fields absent until they merge, never made up here): a medicine's chemistry block
+(CHEM1), a protein's AlphaFold file link (3D1's build step checks it) and an unlisted entry's kind (LIST1).
 """
 
+import json
+import math
 import os
-from typing import Dict, Optional
+import pathlib
+from typing import Dict, Iterable, List, Optional, Tuple
 
-from moonlight import corrections_page, disease_page, medicine_page, protein_page
+from moonlight import correction_ids, corrections_page, disease_page, medicine_page, protein_page, version
 
 SETTING = "DATA_JSON_ENABLED"
 SAFETY_LINE = corrections_page.SAFETY_LINE  # the safety band of every page, word for word
 SITE = disease_page.SITE
 RELEASE = "Open Targets {release}"
 NOT_FOUND = "Not found"
+MAX_ROWS = 200  # ticket AG1: rows per tab; the rest are on the page
+# Ticket AG1. UNSIGNED (draft): Kashish signs it before DATA_JSON_ENABLED goes on.
+RESEARCH_LINE = ("New clues are research leads drawn from public data. They are not treatments and are not "
+                 "ranked.")
+# Ticket AG1. Every hand-list entry in the shipped files is in force. The files hold no other status yet.
+IN_FORCE = "in force"
+
+# Ticket D3 (Distribution Desk). A section argument gives one tab; detail=full gives the full rows; a
+# cursor pages through one tab's rows; every answer says its own token count and none is over TOKEN_CAP.
+TOKEN_CAP = 20000
+FULL = "full"
+# The fields of a row without detail=full (D4: name, standard identifier, source link, correction
+# status, Moonlight page address; and which part of the tab it sits in).
+BRIEF_KEYS = ("name", "id", "url", "sources", "hand_corrections", "box")
+# UNSIGNED: how the count is made. There is no tokenizer in Moonlight, so the count is a cautious
+# estimate from the answer's own bytes, made to count high rather than low.
+TOKEN_METHOD = "Estimated: the answer's UTF-8 bytes divided by 3, rounded up."
+# UNSIGNED: the words of a refused argument.
+BAD_SECTION = "Unknown section. Use one of: {names}."
+BAD_CURSOR = "A cursor needs a section, and is a whole number from 0."
+BAD_DETAIL = "detail takes one value: full."
 
 # ---------------------------------------------------------------- the words
 # UNSIGNED: Kashish signs these before DATA_JSON_ENABLED goes on. Where a line is already on a page,
@@ -98,8 +142,20 @@ def enabled() -> bool:
     return os.environ.get(SETTING, "").strip().lower() in ("1", "true", "on", "yes")
 
 
-def not_found() -> dict:
-    return {"error": NOT_FOUND, "safety": SAFETY_LINE}
+def not_found(release: str = "", read_on: str = "") -> dict:
+    return refused(NOT_FOUND, release, read_on)
+
+
+def refused(words: str, release: str = "", read_on: str = "") -> dict:
+    """A 404 or a refused argument: the safety line first, the words, the release and its date."""
+    return {"safety": SAFETY_LINE, "error": words, **_release(release, read_on)}
+
+
+def _release(release: str, read_on: str) -> dict:
+    """D3: the data release and its date: the day Moonlight read the release into its copy (the date the
+    page's "How we know" line shows; the build files keep no other date for a release)."""
+    return {"release": RELEASE.format(release=release) if release else None,
+            "release_read_on": (read_on or "")[:10] or None}
 
 
 def _counts(words: Dict[str, str], numbers: Dict[str, Optional[int]]) -> Dict[str, dict]:
@@ -107,10 +163,146 @@ def _counts(words: Dict[str, str], numbers: Dict[str, Optional[int]]) -> Dict[st
 
 
 def _answer(kind: str, item_id: str, name: str, path: str, listed: bool, release: str,
-            counts: Dict[str, dict], **more) -> dict:
-    return {"kind": kind, "id": item_id, "name": name, **more, "url": SITE + path, "listed": listed,
-            "release": RELEASE.format(release=release) if release else None, "counts": counts,
-            "sources": [dict(s) for s in SOURCES[kind]], "safety": SAFETY_LINE}
+            counts: Dict[str, dict], read_on: str = "", **more) -> dict:
+    return {"safety": SAFETY_LINE, "kind": kind, "id": item_id, "name": name, **more, "url": SITE + path,
+            "listed": listed, **_release(release, read_on),
+            "build": version.FINGERPRINT, "counts": counts,
+            "sources": [dict(s) for s in SOURCES[kind]]}
+
+
+# ---------------------------------------------------------------- rows (ticket AG1)
+
+HERE = pathlib.Path(__file__).resolve().parent
+_HAND: Optional[Tuple[Dict[Tuple[str, str], List[dict]], Dict[str, List[dict]], Dict[str, str]]] = None
+
+
+def _hand_lists() -> Tuple[Dict[Tuple[str, str], List[dict]], Dict[str, List[dict]], Dict[str, str]]:
+    """(medicine id, disease id) -> entries; medicine id -> entries for every page (a withdrawal with a
+    region, a salt row); salt id -> its parent. Read once from the seven hand lists of correction_ids."""
+    global _HAND
+    if _HAND is None:
+        pairs: Dict[Tuple[str, str], List[dict]] = {}
+        everywhere: Dict[str, List[dict]] = {}
+        salts: Dict[str, str] = {}
+        for name in correction_ids.HAND_LISTS:
+            held = json.loads((HERE / f"{name}.json").read_text(encoding="utf-8"))
+            if name == "salt_parents":
+                for salt, entry in held.items():
+                    salts[salt] = entry["parent"]
+                    if entry.get("id"):
+                        everywhere.setdefault(entry["parent"], []).append(
+                            {"id": entry["id"], "list": name, "status": IN_FORCE})
+                continue
+            for entry in held:
+                if not entry.get("id"):
+                    continue
+                one = {"id": entry["id"], "list": name, "status": IN_FORCE}
+                if name == "withdrawals" and entry.get("region"):
+                    everywhere.setdefault(entry["medicine_id"], []).append(one)
+                else:
+                    pairs.setdefault((entry["medicine_id"], entry["disease_id"]), []).append(one)
+        _HAND = (pairs, everywhere, salts)
+    return _HAND
+
+
+def hand_entries(medicine_id: Optional[str], disease_id: Optional[str]) -> List[dict]:
+    """The hand-list entries that touch this medicine on this disease's page, by id order. A salt
+    form's entry counts for its parent, as the pages fold a form into its medicine."""
+    if not medicine_id:
+        return []
+    pairs, everywhere, salts = _hand_lists()
+    ids = {medicine_id} | {salt for salt, parent in salts.items() if parent == medicine_id}
+    found: Dict[str, dict] = {}
+    for one in ids:
+        for entry in pairs.get((one, disease_id), []) + everywhere.get(one, []):
+            found[entry["id"]] = dict(entry)
+    return [found[k] for k in sorted(found, key=lambda c: int(c.split("-", 1)[1]))]
+
+
+def _tab(rows: List[dict], page: str, tab: Optional[str] = None) -> dict:
+    """Every row of a tab, and the page address that shows it. shaped() cuts it to what one answer holds."""
+    return {"rows": rows, "page": SITE + page + (f"?tab={tab}" if tab else "")}
+
+
+# ---------------------------------------------------------------- one answer (D3)
+
+def body_of(answer: dict) -> str:
+    """The answer as sent: JSON whose first line of text is its safety line ({"safety":"...",), then the
+    rest on the second line."""
+    rest = json.dumps({k: v for k, v in answer.items() if k != "safety"}, ensure_ascii=False,
+                      separators=(",", ":"))
+    head = '{"safety":' + json.dumps(answer["safety"], ensure_ascii=False)
+    return head + "}" if rest == "{}" else head + ",\n" + rest[1:]
+
+
+def token_count(text: str) -> int:
+    """TOKEN_METHOD."""
+    return math.ceil(len(text.encode("utf-8")) / 3)
+
+
+def with_tokens(answer: dict) -> dict:
+    """The answer with "tokens" (its own count, itself included) and how the count is made."""
+    answer = dict(answer, tokens=0, token_method=TOKEN_METHOD)
+    for _ in range(5):
+        n = token_count(body_of(answer))
+        if n == answer["tokens"]:
+            break
+        answer["tokens"] = n
+    return answer
+
+
+class Refused(ValueError):
+    """An argument the address does not take: answered 400 with refused(...)."""
+
+
+def shaped(answer: dict, section: str = "", detail: str = "", cursor: str = "") -> dict:
+    """One answer as sent (D3). section: one tab only; detail=full: every field of a row, else BRIEF_KEYS;
+    cursor (with a section): the row to start at. At most MAX_ROWS rows a tab, fewer when the answer
+    would pass TOKEN_CAP; each tab says rows_total, its cursor, next_cursor and the page address."""
+    tabs = answer.get("tabs")
+    if detail not in ("", FULL):
+        raise Refused(BAD_DETAIL)
+    if section and (not tabs or section not in tabs):
+        raise Refused(BAD_SECTION.format(names=", ".join(tabs or ()) or "none"))
+    if cursor and (not section or not cursor.isdigit()):
+        raise Refused(BAD_CURSOR)
+    start = int(cursor) if cursor else 0
+    if tabs is None:
+        return with_tokens(answer)
+    shown = {section: tabs[section]} if section else tabs
+    limit = MAX_ROWS
+    while True:
+        out = {k: v for k, v in answer.items() if k != "tabs"}
+        out["tabs"] = {name: _one_tab(tab, start, limit, detail == FULL) for name, tab in shown.items()}
+        clues = out["tabs"].get("new_clues")
+        if clues and clues["rows"]:
+            out["research"] = RESEARCH_LINE
+        out = with_tokens(out)
+        if out["tokens"] <= TOKEN_CAP or limit == 1:
+            break
+        limit = max(1, min(limit - 1, int(limit * TOKEN_CAP / out["tokens"] * 0.9)))
+    if out["tokens"] > TOKEN_CAP:
+        raise RuntimeError(f"one row passes {TOKEN_CAP} tokens: {answer.get('url')}")
+    return out
+
+
+def _one_tab(tab: Optional[dict], start: int, limit: int, full: bool) -> Optional[dict]:
+    if tab is None:
+        return None
+    rows = tab["rows"][start:start + limit]
+    if not full:
+        rows = [{k: r.get(k) for k in BRIEF_KEYS} for r in rows]
+    after = start + len(rows)
+    more = after < len(tab["rows"])
+    out = {"rows_total": len(tab["rows"]), "cursor": str(start), "rows": rows,
+           "next_cursor": str(after) if more else None, "rest": tab["page"] if more or start else None}
+    if "ending" in tab:
+        out["ending"] = tab["ending"]
+    return out
+
+
+def _directions(proteins: Iterable[dict]) -> List[dict]:
+    return [{"symbol": p.get("symbol"), "direction": p.get("direction") or "unknown"} for p in proteins or []]
 
 
 # ---------------------------------------------------------------- disease
@@ -138,10 +330,144 @@ def disease_numbers(row: dict) -> Dict[str, Optional[int]]:
             "left_out_no_test_in_people": int(left_out.get("unclear_link", 0) or 0)}
 
 
-def disease_answer(row: dict) -> dict:
-    return _answer("disease", row["id"], disease_page.display_name(row["id"], row["facts"]["disease"]["name"]),
-                   f"/disease/{row['slug']}", row["level"] == disease_page.LISTED, row.get("release") or "",
-                   _counts(DISEASE_COUNTS, disease_numbers(row)))
+NOTE_KEYS = ("proof_note", "limit_note", "withdrawal_note", "wider_label_note")  # approved_card's order
+
+
+def _medicine_url(card: dict, links: Optional[Dict[str, str]]) -> Optional[str]:
+    slug = (links or {}).get(card.get("id"))
+    return f"{SITE}/medicine/{slug}" if slug else None
+
+
+def _study_links(card: dict) -> List[str]:
+    """The links of a trial card's study rows, and its "All n trials" link, as _studies_holder draws them."""
+    rows = disease_page._shown_studies(card)
+    links = [t["url"] for t in rows if t.get("url")]
+    if rows and (card.get("study_total") or 0) > 3 and card.get("studies_url"):
+        links.append(card["studies_url"])
+    return links
+
+
+def _source_link(card: dict, rows: list) -> List[str]:
+    """disease_page._source: the card's Source record, unless a study row already links it."""
+    if card.get("source") and not any(t.get("url") == card["source"] for t in rows):
+        return [card["source"]]
+    return []
+
+
+def _opposite_lines(card: dict) -> List[str]:
+    return [p["opposite_way"] for p in card.get("proteins") or [] if p.get("opposite_way")]
+
+
+def _row(name, item_id, url, sources, red, grey, hand, **more) -> dict:
+    return {"name": name, "id": item_id, "url": url, "sources": sources, "red": red, "grey": grey,
+            **more, "hand_corrections": hand}
+
+
+def approved_row(card: dict, disease_id: str, box: str, with_year: bool,
+                 links: Optional[Dict[str, str]]) -> dict:
+    """One card of the Approved tab (approved_card), in the page's words."""
+    sources = _source_link(card, [])
+    if with_year and disease_page._year_of(card) is not None:
+        first = card["first_approved"].get("source")
+        if isinstance(first, str) and first:
+            sources = [first] + sources  # the year's link sits above the foot
+    grey = [card["ctgov_note"]] if card.get("ctgov_note") else []
+    grey += [card[key] for key in NOTE_KEYS if card.get(key)]
+    grey += _opposite_lines(card)
+    if not card.get("proteins"):
+        grey.append(disease_page.NO_PATH)
+    if not card.get("source"):
+        grey.append(disease_page.NO_SOURCE)
+    return _row(card.get("medicine") or card.get("name"), card.get("id"), _medicine_url(card, links), sources,
+                card.get("warning") or None, grey, hand_entries(card.get("id"), disease_id), box=box,
+                where=card.get("label") or None, proteins=_directions(card.get("proteins")))
+
+
+def trial_row(card: dict, disease_id: str, box: str, links: Optional[Dict[str, str]]) -> dict:
+    """One card of the In trials tab: studied_card (box "main") or trial_box_card (a folded box)."""
+    rows = disease_page._shown_studies(card)
+    sources = _study_links(card) + _source_link(card, rows)
+    grey = [card["ctgov_note"]] if card.get("ctgov_note") else []
+    more = {}
+    if box == "main":
+        grey += _opposite_lines(card)
+        if not card.get("source"):
+            no_study = bool(card.get("trial_phase"))
+            grey.append(disease_page.NO_STUDY if no_study else disease_page.NO_SOURCE)
+        more["proteins"] = _directions(card.get("proteins"))
+    elif not card.get("source"):
+        grey.append(disease_page.NO_STUDY)
+    return _row(card.get("medicine") or card.get("name"), card.get("id"), _medicine_url(card, links), sources,
+                None, grey, hand_entries(card.get("id"), disease_id), box=box,
+                phase=card.get("trial_phase") or None, **more)
+
+
+def disease_tabs(row: dict, clues: Optional[dict], links: Optional[Dict[str, str]]) -> dict:
+    """The rows of the three tabs, as /disease/<slug> draws them (approved_panel, trials_panel) and as its
+    script draws New clues from /api/clues (clues: that answer, or None when it was not asked)."""
+    facts = row["facts"]
+    disease_id = row["id"]
+    page = f"/disease/{row['slug']}"
+    approved = facts.get("approved") or []
+    wrong_ids = facts.get("wrong_approvals_box") or []
+    not_wrong, _ = disease_page._above_and_box(approved, wrong_ids)
+    main, no_regulator = disease_page._above_and_box(not_wrong, facts.get("no_regulator_box"))
+    narrower, _ = disease_page._above_and_box(facts.get("narrower") or [], wrong_ids)
+    wider, _ = disease_page._above_and_box(facts.get("wider_group") or [], wrong_ids)
+    card_of: Dict[str, dict] = {}
+    for item in approved + (facts.get("narrower") or []) + (facts.get("wider_group") or []):
+        card_of[item["id"]] = item
+    wrong = [card_of[i] for i in wrong_ids if i in card_of]
+    with_years = any(disease_page._year_of(item) is not None for item in main)
+    shown_main = disease_page._newest_first(main) if with_years else main  # the page's first order
+    approved_rows = [approved_row(c, disease_id, "main", with_years, links) for c in shown_main]
+    for box, cards in (("narrower", narrower), ("wider_group", wider), ("no_regulator_record", no_regulator),
+                       ("looks_like_a_mistake", wrong)):
+        approved_rows += [approved_row(c, disease_id, box, False, links) for c in cards]
+
+    trial_rows = [trial_row(c, disease_id, "main", links) for c in facts.get("being_studied") or []]
+    for box, key in (("more_in_trials", "more_in_trials"), ("new_in_trials", "new_in_trials")):
+        trial_rows += [trial_row(c, disease_id, box, links) for c in facts.get(key) or []]
+    only = facts.get("ctgov_only") or None
+    only_items = only.get("cards") if only and isinstance(only.get("cards"), list) else []
+    for item in only_items:
+        line = only.get("line") or ""
+        trial_rows.append(_row(item.get("name"), item.get("id"), None, [], None, [line] if line else [],
+                               hand_entries(item.get("id"), disease_id), box="ctgov_only", phase=None))
+
+    tabs = {"approved": _tab(approved_rows, page), "in_trials": _tab(trial_rows, page, "trials"),
+            "new_clues": None}
+    if clues is not None:
+        tabs["new_clues"] = _tab(disease_clue_rows(clues, disease_id, links), page, "clues")
+    return tabs
+
+
+def disease_clue_rows(clues: dict, disease_id: str, links: Optional[Dict[str, str]]) -> List[dict]:
+    """The New clues tab: the main clues (the ones its count counts), then the folded opposite-way box,
+    each part A to Z by name. Never the page's order, and no points."""
+    boxed = set(clues.get("opposite_way_box") or [])
+    out = {"main": [], "opposite_way": []}
+    for clue in clues.get("new_clues") or []:
+        grey = _opposite_lines(clue)
+        if not clue.get("source"):
+            grey.append(disease_page.NO_SOURCE)
+        box = "opposite_way" if clue["id"] in boxed else "main"
+        out[box].append(_row(clue.get("medicine"), clue["id"], _medicine_url(clue, links),
+                             [clue["source"]] if clue.get("source") else [], None, grey,
+                             hand_entries(clue["id"], disease_id), box=box,
+                             proteins=_directions(clue.get("proteins")), ending=clue.get("ending") or None))
+    return [r for part in ("main", "opposite_way")
+            for r in sorted(out[part], key=lambda r: (str(r["name"]).casefold(), r["id"]))]
+
+
+def disease_answer(row: dict, clues: Optional[dict] = None, links: Optional[Dict[str, str]] = None,
+                   read_on: str = "") -> dict:
+    """Every row of every tab; shaped() makes the answer that is sent. read_on: pages.sqlite's copy_built."""
+    answer = _answer("disease", row["id"], disease_page.display_name(row["id"], row["facts"]["disease"]["name"]),
+                     f"/disease/{row['slug']}", row["level"] == disease_page.LISTED, row.get("release") or "",
+                     _counts(DISEASE_COUNTS, disease_numbers(row)), read_on)
+    answer["tabs"] = disease_tabs(row, clues, links)
+    return answer
 
 
 # ---------------------------------------------------------------- medicine
@@ -163,19 +489,99 @@ def medicine_answer(row: dict, record: dict) -> dict:
         withdrawal = medicine_page.WITHDRAWAL_LINE if extra.get("database_withdrawal") else None
         warning = medicine_page.BOXED_WARNING_LINE if extra.get("boxed_warning_source") else None
     answer = _answer("medicine", row["id"], row["name"], f"/medicine/{row['slug']}", medicine_page.is_listed(row),
-                     record.get("release", ""), counts)
+                     record.get("release", ""), counts, record.get("copy_built", ""))
     answer["withdrawal"] = withdrawal
     answer["boxed_warning"] = warning
+    # CHEM1 adds "chemistry" (SMILES, InChIKey, its ChEMBL credit) once it merges. Absent until then.
+    if row.get("page") != medicine_page.SHORT:
+        answer["tabs"] = medicine_tabs(row)
     return answer
+
+
+def _disease_url(slug: str, tab: str = "") -> str:
+    return f"{SITE}/disease/{slug}" + (f"?tab={tab}" if tab else "")
+
+
+def medicine_disease_row(entry: dict, medicine_id: str, box: str) -> dict:
+    """One card of a medicine page's Approved tab (medicine_page.disease_card), in the page's words."""
+    card = entry["card"]
+    grey = [card["ctgov_note"]] if card.get("ctgov_note") else []
+    grey += [card[key] for key in NOTE_KEYS if card.get(key)]
+    if not card.get("source"):
+        grey.append(disease_page.NO_SOURCE)
+    return _row(medicine_page._disease_shown(entry), entry["disease_id"], _disease_url(entry["disease_slug"]),
+                _source_link(card, []), card.get("warning") or None, grey,
+                hand_entries(medicine_id, entry["disease_id"]), box=box)
+
+
+def medicine_tabs(row: dict) -> dict:
+    """The rows of /medicine/<slug>'s three tabs, from the page's own functions."""
+    page = f"/medicine/{row['slug']}"
+    main, wide = medicine_page.split_approved(row["diseases"], row["extra"].get("wide_groups"))
+    approved = [medicine_disease_row(e, row["id"], "main") for e in main]
+    approved += [medicine_disease_row(e, row["id"], "wider_group") for e in wide]
+    approved += [medicine_disease_row(e, row["id"], "no_regulator_record")
+                 for e in medicine_page.no_regulator_rows(row["diseases"])]
+    trials = [_row(medicine_page._disease_shown(e), e["disease_id"], _disease_url(e["disease_slug"], "trials"),
+                   [], None, [], hand_entries(row["id"], e["disease_id"]), box="main",
+                   phase=e["card"].get("trial_phase") or None)
+              for e in medicine_page.trial_rows(row["diseases"], main)]
+    answer = medicine_page.clues_answer(row)
+    clues = [_row(r["disease"], c["disease_id"], _disease_url(r["slug"], "clues"), [], None, [],
+                  hand_entries(row["id"], c["disease_id"]), box="main", proteins=_directions(r["proteins"]))
+             for r, c in zip(answer["rows"], [c for c in row.get("clues") or [] if c.get("disease_slug")])]
+    clues.sort(key=lambda r: (r["name"].casefold(), r["id"]))
+    clue_tab = _tab(clues, page, "clues")
+    clue_tab["ending"] = answer["ending"] if clues else None  # the page says the catch once, under the rows
+    return {"approved": _tab(approved, page), "in_trials": _tab(trials, page, "trials"), "new_clues": clue_tab}
 
 
 # ---------------------------------------------------------------- protein
 
 def protein_answer(row: dict, record: dict, medicines: Optional[medicine_page.Medicines],
-                   pages: Optional[disease_page.Pages]) -> dict:
+                   pages: Optional[disease_page.Pages], proteins: Optional[protein_page.Proteins] = None,
+                   linked: bool = True) -> dict:
+    """linked: MEDICINE_PAGES_ENABLED is on, so a medicine's row has its page's address (as on the page).
+    proteins: proteins.sqlite, for the clue box's rows; None leaves that part absent (null)."""
     entries = protein_page.medicine_entries(row, medicines)
     named = protein_page.diseases_named(pages, [d for d, _rank, _wide in row["diseases"]])
     main, wide = protein_page.disease_rows(row, named)
     counts = _counts(PROTEIN_COUNTS, {"medicines": len(entries), "diseases": len(main), "wide_groups": len(wide)})
-    return _answer("protein", row["id"], row["symbol"], f"/protein/{row['slug']}", protein_page.is_listed(row),
-                   record.get("release", ""), counts, full_name=row.get("name") or None)
+    answer = _answer("protein", row["id"], row["symbol"], f"/protein/{row['slug']}", protein_page.is_listed(row),
+                     record.get("release", ""), counts,
+                     record.get("copy_built") or (pages.record.get("copy_built", "") if pages is not None else ""),
+                     full_name=row.get("name") or None)
+    # The UniProt id of the AlphaFold file the page draws (protein_shape_ids.json), or None. 3D1 adds
+    # "alphafold_file" (the v6 file link, checked by its build step) once it merges. Absent until then.
+    answer["uniprot_id"] = protein_page.shape_ids().get(row["id"])
+    answer["tabs"] = protein_tabs(row, entries, main, wide, medicines, pages, proteins, linked)
+    return answer
+
+
+def protein_tabs(row: dict, entries: List[dict], main: List[dict], wide: List[dict],
+                 medicines: Optional[medicine_page.Medicines], pages: Optional[disease_page.Pages],
+                 proteins: Optional[protein_page.Proteins], linked: bool) -> dict:
+    """The rows of /protein/<slug>'s three parts: its medicines (A to Z), its diseases (the page's order,
+    then the wide-groups box) and the clue box (A to Z by disease, the medicines inside A to Z)."""
+    page = f"/protein/{row['slug']}"
+    medicine_rows = []
+    for entry in entries:
+        found = entry["row"]
+        medicine_rows.append(_row(found["name"], found["id"], f"{SITE}/medicine/{found['slug']}" if linked else None,
+                                  [], None, [], hand_entries(found["id"], None), box="main",
+                                  direction=entry["direction"] or "unknown"))
+    disease_rows = [_row(disease_page.display_name(e["id"], e["name"]), e["id"], _disease_url(e["slug"]), [], None, [], [],
+                         box=box) for box, part in (("main", main), ("wide_groups", wide)) for e in part]
+    answer = protein_page.clues_answer(row, proteins, medicines, pages, linked) if proteins is not None else None
+    clue_tab = None
+    if answer is not None:
+        named = protein_page.diseases_named(pages, [d for d, _m in proteins.clue_rows(row["id"])])
+        id_of = {slug: disease_id for disease_id, (slug, _name) in named.items()}
+        clues = [_row(r["disease"], id_of.get(r["slug"]), _disease_url(r["slug"], "clues"), [], None, [], [], box="main",
+                      medicines=[{"name": m["name"], "url": f"{SITE}/medicine/{m['slug']}" if m.get("slug") else None,
+                                  "direction": m["direction"]} for m in r["medicines"]])
+                 for r in answer["rows"]]
+        clues.sort(key=lambda r: (r["name"].casefold(), r["url"]))  # A to Z, as clues_answer gives them
+        clue_tab = _tab(clues, page)
+        clue_tab["ending"] = answer["ending"] if clues else None
+    return {"medicines": _tab(medicine_rows, page), "diseases": _tab(disease_rows, page), "new_clues": clue_tab}

@@ -691,10 +691,22 @@ _answers: "OrderedDict[Tuple[str, str], Tuple[dict, float]]" = OrderedDict()
 _answers_lock = threading.Lock()
 
 
+# MAIN 9 fix on AG1. The data addresses' own keep of the clue answer: (disease id, copy release) ->
+# (answer, when it was kept). api.clues still asks live Open Targets for the disease's record and family,
+# and the tray above only fills when the live data version is known, so without this every data call
+# (every MCP call: that service has no Firestore cache) would be an Open Targets call. Good answers only.
+DATA_CLUES_KEPT = 2000
+DATA_CLUES_SECONDS = 24 * 60 * 60
+_data_clues: "OrderedDict[Tuple[str, str], Tuple[dict, float]]" = OrderedDict()
+_data_clues_lock = threading.Lock()
+
+
 def forget_answers() -> None:
-    """Empty the tray of finished answers. Tests use it."""
+    """Empty the tray of finished answers, and the data addresses' clue keep. Tests use it."""
     with _answers_lock:
         _answers.clear()
+    with _data_clues_lock:
+        _data_clues.clear()
 
 
 def _kept_answer(disease_id: str, version: str) -> Optional[dict]:
@@ -1615,9 +1627,31 @@ def _kept_query(tab: str, order: str) -> str:
 # switch, as the page does. Only a page's exact slug answers; anything else is a small 404. Never indexed,
 # in no sitemap, linked from no page, not under /api/. Registered before the pages' own routes, which
 # would otherwise take "<slug>.json" as a slug.
-def _data_answer(body: dict, status: int = 200) -> JSONResponse:
-    return JSONResponse(body, status_code=status, headers={"X-Robots-Tag": "noindex",
-                                                           "Cache-Control": disease_page.CACHE_CONTROL})
+# Ticket D3: every answer (a 404 and a refused argument too) is sent by data_json.body_of, so its first
+# line of text is the safety line; it carries the release, its date and its own token count. section,
+# detail and cursor are read by data_json.shaped.
+def _data_answer(body: dict, status: int = 200) -> Response:
+    if "tokens" not in body:
+        body = data_json.with_tokens(body)
+    return Response(data_json.body_of(body), status_code=status, media_type="application/json",
+                    headers={"X-Robots-Tag": "noindex", "Cache-Control": disease_page.CACHE_CONTROL})
+
+
+def _data_release() -> Tuple[str, str]:
+    """The release and its read date of the pages in use, for an answer with no row of its own."""
+    record = _pages.record if _pages is not None else {}
+    return record.get("release", "") or (ot_copy.release() or ""), record.get("copy_built", "")
+
+
+def _data_shaped(answer: dict, section: str, detail: str, cursor: str) -> Response:
+    try:
+        return _data_answer(data_json.shaped(answer, section, detail, cursor))
+    except data_json.Refused as refusal:
+        return _data_answer(data_json.refused(str(refusal), *_data_release()), 400)
+
+
+def _data_404() -> Response:
+    return _data_answer(data_json.not_found(*_data_release()), 404)
 
 
 def _data_or_404() -> None:
@@ -1626,32 +1660,66 @@ def _data_or_404() -> None:
 
 
 @app.get("/disease/{slug}.json", include_in_schema=False)
-def disease_data(slug: str) -> JSONResponse:
+def disease_data(slug: str, section: str = "", detail: str = "", cursor: str = "") -> Response:
     _data_or_404()
     row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
     if row is None:
-        return _data_answer(data_json.not_found(), 404)
-    return _data_answer(data_json.disease_answer(row))
+        return _data_404()
+    links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # as the page
+    wanted = section in ("", "new_clues")  # one tab only: /api/clues is asked only when its rows are sent
+    answer = data_json.disease_answer(row, _copy_clues(row["id"]) if wanted else None, links,
+                                      _pages.record.get("copy_built", ""))
+    return _data_shaped(answer, section, detail, cursor)
+
+
+def _copy_clues(disease_id: str) -> Optional[dict]:
+    """Ticket AG1. The answer a disease page's script draws its New clues from (/api/clues), only when
+    Moonlight's own Open Targets copy holds the disease. Like /api/clues itself, it still asks live Open
+    Targets for the disease's record and family (an open question for Kashish, see data_json.py), so a
+    good answer is kept in _data_clues for DATA_CLUES_SECONDS, at most DATA_CLUES_KEPT diseases.
+    None otherwise, or when it cannot be worked out (a failed live call included; that is not kept)."""
+    if not ot_copy.holds(disease_id):
+        return None
+    key = (disease_id, ot_copy.release() or "")
+    with _data_clues_lock:
+        found = _data_clues.get(key)
+        if found is not None:
+            answer, kept_at = found
+            if 0 <= _now() - kept_at < DATA_CLUES_SECONDS:
+                _data_clues.move_to_end(key)
+                return answer
+            del _data_clues[key]
+    try:
+        answer = clues(disease_id)
+    except Exception:  # noqa: BLE001 - the data address still answers, without its New clues
+        return None
+    with _data_clues_lock:
+        _data_clues[key] = (answer, _now())
+        _data_clues.move_to_end(key)
+        while len(_data_clues) > DATA_CLUES_KEPT:
+            _data_clues.popitem(last=False)
+    return answer
 
 
 @app.get("/medicine/{slug}.json", include_in_schema=False)
-def medicine_data(slug: str) -> JSONResponse:
+def medicine_data(slug: str, section: str = "", detail: str = "", cursor: str = "") -> Response:
     _data_or_404()
     medicines = _medicines_or_404()
     row = medicines.by_slug(slug) if medicines is not None and medicine_page.SLUG.fullmatch(slug) else None
     if row is None:
-        return _data_answer(data_json.not_found(), 404)
-    return _data_answer(data_json.medicine_answer(row, medicines.record))
+        return _data_404()
+    return _data_shaped(data_json.medicine_answer(row, medicines.record), section, detail, cursor)
 
 
 @app.get("/protein/{slug}.json", include_in_schema=False)
-def protein_data(slug: str) -> JSONResponse:
+def protein_data(slug: str, section: str = "", detail: str = "", cursor: str = "") -> Response:
     _data_or_404()
     proteins = _proteins_or_404()
     row = proteins.by_slug(slug) if proteins is not None and protein_page.SLUG.fullmatch(slug) else None
     if row is None:
-        return _data_answer(data_json.not_found(), 404)
-    return _data_answer(data_json.protein_answer(row, proteins.record, _protein_medicines, _pages))
+        return _data_404()
+    return _data_shaped(data_json.protein_answer(row, proteins.record, _protein_medicines, _pages, proteins,
+                                                 _medicine_pages_on()), section, detail, cursor)
 
 
 @app.get("/disease/{slug}", response_class=HTMLResponse)
