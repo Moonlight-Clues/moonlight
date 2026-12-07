@@ -6,7 +6,7 @@ title: "19 coding models, two real jobs: best score, and best score per list-pri
 
 ## Abstract
 
-We run fleets of coding agents on a real codebase and wanted to know which models give the most for the money. We gave the same two jobs to 19 models in Cursor cloud agents: a build (replaying a change that had already merged) and a read-only review of a real pull request with known problems. The study was designed with Claude Fable 5.2. The judge was a Claude reasoning model: Claude Fable 5.2 in round 1 and Claude Opus 5.5 in round 2, which scored blind from letter labels. Average scores ran from 3.5 to 9.5. We then set each vendor's list price beside the score and ranked the models by score points per list-price dollar. We cannot say what any run cost, because Cursor showed no token counts per run, so that second ranking is a list-price index, not a cost. Two jobs, one codebase and one run per model make this a small sample, not a ranking of vendors.
+We run fleets of coding agents on a real codebase and wanted to know which models give the most for the money. We gave the same two jobs to 19 models in Cursor cloud agents: a build (replaying a change that had already merged) and a read-only review of a real pull request with known problems. The study was designed with Claude Fable 5.2. The judge was a Claude reasoning model: Claude Fable 5.2 in round 1 and Claude Opus 5.5 in round 2, which scored blind from letter labels. Quality tied at 9.5: Claude Sonnet 5.5 and Grok 4.7. The value standout is DeepSeek V4.1 Flash, average 9.0, the only 10 on the build, and 17.1 score points per list-price dollar, about 5 times Grok 4.7 and about 7 times Claude Sonnet 5.5, first among the six models averaging 8 or more. GLM 5.3 Flash leads the raw per-dollar ranking at 18.9 and averages only 4.5, so cheap alone is not value. We cannot say what any run cost, because Cursor showed no token counts per run, so those figures are a list-price index, not a cost. Two jobs, one codebase and one run per model make this a small sample, not a ranking of vendors.
 
 ## 1. Why, and the testbed
 
@@ -76,6 +76,18 @@ We wanted numbers from our own code, on jobs where we already knew the right ans
 | 17 | Gemini 4 Carbon | 9.0 | 8.00 | 1.1 |
 | 18 | Muse Wonder 1.0 | 7.0 | 8.00 | 0.9 |
 | 19 | Gemini 4 Argon | 4.5 | 8.00 | 0.6 |
+
+
+**Table 3. Score points per list-price dollar among models averaging 8+.** Same list-price index as Table 2; not a cost per run.
+
+| Rank | Model | Average | Blended list $/M | Score points per list $ |
+|:--|:--|--:|--:|--:|
+| 1 | DeepSeek V4.1 Flash | 9.0 | 0.52 | 17.1 |
+| 2 | Grok 4.7 | 9.5 | 3.00 | 3.2 |
+| 3 | Gemini 4 Hydrogen | 8.0 | 3.00 | 2.7 |
+| 4 | Claude Sonnet 5.5 | 9.5 | 4.00 | 2.4 |
+| 5 | Gemini 4 Neon | 9.0 | 6.00 | 1.5 |
+| 6 | Gemini 4 Carbon | 9.0 | 8.00 | 1.1 |
 
 
 <p class="note">DeepSeek V4.1 Flash is at its peak price (off-peak is half, which would raise its figure); Gemini 3.1 Pro is the price up to 200K tokens; Gemini 3.8 Flash is at its promotional price through 31 Dec 2026.</p>

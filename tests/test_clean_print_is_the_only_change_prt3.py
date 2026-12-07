@@ -22,6 +22,7 @@ import test_medicine_pages_med3 as med3
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 
 import test_search_is_the_only_change_srch1 as srch1  # noqa: E402
+import test_footer_links_is_the_only_change_ftr1 as ftr1  # FTR1 (7 Dec): its pieces are the newest, taken out first
 
 helper = med3.helper
 pytestmark = med3.pytestmark  # the same data switches MED3 pinned the old hashes with
@@ -67,7 +68,7 @@ def test_taking_out_clean_print_gives_back_the_old_hash_of_every_page(site_off, 
         assert page.status_code == 200
         # SRCH1 (6 Dec) changed the same pages after PRT3: its pieces are taken out first
         # (tests/test_search_is_the_only_change_srch1.py proves they are its only change).
-        assert helper.sha(without_clean_print(ag7b_privacy.without_privacy(srch1.without_search(page.text)))) == wanted, address
+        assert helper.sha(without_clean_print(ag7b_privacy.without_privacy(srch1.without_search(ftr1.without_ftr1(page.text))))) == wanted, address
 
 
 def test_the_pieces_are_in_the_live_page_file_once_each_and_the_old_handler_is_gone():
