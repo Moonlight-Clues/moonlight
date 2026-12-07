@@ -122,6 +122,16 @@ PROTEIN_CSS = """
 #clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
 #clue-box .clue-body{padding:4px 0 0}
 #clue-box .crow .tmeta b{font-weight:650}
+/* ---- Ticket BTN1: the Print / New search pair matches the medicine page: boxed buttons from
+   541 px, two small underlined links on a phone (540 px and below), the medicine page's 540 px
+   phone rule copied for the protein page's own pair. Screen only. ---- */
+@media(max-width:540px){
+  #found>.page-actions.top{position:absolute;top:4px;right:0;margin:0;gap:14px;flex-direction:row;flex-wrap:nowrap;z-index:1}
+  #found>.page-actions.top .print-line{display:block}
+  #found>.page-actions.top .ghost-btn{display:block;min-height:0;height:auto;padding:13px 2px;border:0;border-radius:0;background:none;
+    font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;
+    text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+}
 @media print{#clue-box,.page-actions{display:none!important}}
 """
 
