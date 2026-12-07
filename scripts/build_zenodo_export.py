@@ -13,12 +13,15 @@ Writes one folder, outside the repo's tracked files:
     trials.jsonl.gz      one per study in the pinned trials file (run date 2026-12-07), readable JSON
     corrections.json, confirmed.json, trials_hidden.json   hand lists without note or evidence_file
     corrections_page.json  the rows of the public Corrections page, as shown
-    release.json         build basis: main commit, release, pins, counts
-README.md, LICENSE and zenodo_metadata.json are written in the same run. The script's commit
-is read with git rev-parse HEAD. MANIFEST.sha256 is written last, over every file in the folder.
+    release.json         build basis: pages_commit, script_commit, release, pins, counts
+README.md, LICENSE and zenodo_metadata.json are written in the same run.
+A build leaves script_commit and the code link as <SCRIPT_COMMIT>.
+MANIFEST.sha256 is written last, over every file in the folder.
 A list of quoted text fragments (the link before the fragment was removed) is written beside the
-folder, not inside it. Pass --refresh-commit after the script is committed to stamp that commit
-into README, LICENSE, zenodo_metadata.json and release.json, then rebuild the manifest.
+folder, not inside it.
+After MAIN merges this pull request, check out that merge commit on main and run
+--refresh-commit. That writes the merge commit into script_commit and the code link,
+then rewrites README, LICENSE, zenodo_metadata.json and the manifest.
 
 Never in the archive: label text, TTD links, AlphaFold files (ids and links only), brand_names.json,
 medicine_words.json, batch-run output, the preview address, keys, agent ids. No network is used:
@@ -61,6 +64,9 @@ SAFETY = ("For learning and research exploration, not medical advice. Never star
 RESEARCH_ONLY = "Research exploration only."
 RELATED_DOI = "10.5281/zenodo.24549100"
 TRIALS_RUN_DATE = "2026-12-07"
+# A build leaves this in script_commit and the code link.
+# --refresh-commit, run on the merge commit on main, replaces it with that commit.
+SCRIPT_COMMIT_PENDING = "<SCRIPT_COMMIT>"
 ALPHAFOLD_ENTRY = "https://alphafold.ebi.ac.uk/entry/{}"
 DROP_HAND_FIELDS = ("note", "evidence_file")
 # Hosts stripped like TTD. The readable names go in the archive; these spellings do not,
@@ -503,7 +509,6 @@ def trials(out, cleaner) -> dict:
             "disease_ids": linked.get(nct_id, []),
             "url": f"https://clinicaltrials.gov/study/{nct_id}",
         }, "trials.jsonl.gz", nct_id)
-        study["rows_left_out"] = 0
         lines.write(study)
     lines.close()
     return {"studies": lines.n, "recruiting": recruiting, "run_date": run_date, "ctgov_api_version": api_version,
@@ -601,7 +606,7 @@ def _left_lines(record: dict) -> list:
     lines.append("The fragment is removed from the link. The address before the fragment stays, "
                  "unless the whole link is one of the kinds above.")
     lines.append("Rows left out, by file and tab:")
-    for file_name, tabs in record["left_out"]["rows"].items():
+    for file_name, tabs in record["left_out"]["rows_removed"].items():
         lines.append(file_name)
         for tab, count in tabs.items():
             lines.append(f"  {tab}: {count}")
@@ -630,7 +635,9 @@ def readme_text(record: dict) -> str:
         "",
         ARCHIVE_LINE,
         "",
-        f"Built from commit {record['commit']}. The fingerprint of that commit is {record['fingerprint']}.",
+        f"Built from commit {record['pages_commit']}. The fingerprint of that commit is {record['fingerprint']}.",
+        (f"script_commit and the code link are {record['script_commit']}, "
+         "filled by --refresh-commit on the merge commit on main."),
         f"Open Targets release {RELEASE}. The trials file run date is {TRIALS_RUN_DATE}.",
         "",
         "## Files",
@@ -641,7 +648,7 @@ def readme_text(record: dict) -> str:
         "trials.jsonl.gz holds one study per row of the pinned trials file.",
         "corrections.json, confirmed.json and trials_hidden.json are the hand lists, with note and evidence_file left out.",
         "corrections_page.json holds the rows of the public Corrections page, as shown.",
-        "release.json holds the build basis: commit, release, pins and counts.",
+        "release.json holds the build basis: pages_commit, script_commit, release, pins and counts.",
         "MANIFEST.sha256 names the sha256 of every other file in this folder.",
         "",
         "Each row links where the database gives one.",
@@ -658,6 +665,8 @@ def readme_text(record: dict) -> str:
          "It is not a total counted from the site."),
         "",
         "Each page object carries rows_left_out, the number of rows removed from that page.",
+        ("An object's counts are the page's counts; where rows are left out, a tab's rows_total "
+         "is smaller, and rows_left_out gives the difference."),
         "",
         "## What is left out",
         "",
@@ -703,13 +712,15 @@ def license_text() -> str:
 
 
 def metadata_obj(record: dict) -> dict:
-    commit = record["moonlight_commit"]
+    script_commit = record["script_commit"]
     alpha = record["alphafold"]
     description = "\n".join([
         f"<p>{TITLE}</p>",
         f"<p>{ARCHIVE_LINE}</p>",
-        (f"<p>Built from commit {record['commit']}. "
+        (f"<p>Built from commit {record['pages_commit']}. "
          f"The fingerprint of that commit is {record['fingerprint']}.</p>"),
+        (f"<p>script_commit and the code link are {script_commit}, "
+         "filled by --refresh-commit on the merge commit on main.</p>"),
         (f"<p>For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id "
          "and an AlphaFold entry link. The others are absent from the pinned AlphaFold list, "
          "so both fields are null. No AlphaFold file is in this archive.</p>"),
@@ -735,9 +746,9 @@ def metadata_obj(record: dict) -> dict:
         ],
         "license": "cc-by-sa-3.0",
         "related_identifiers": [
-            {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + record["commit"],
+            {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + record["pages_commit"],
              "relation": "isDerivedFrom", "scheme": "url", "resource_type": "software"},
-            {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + commit,
+            {"identifier": "https://github.com/Moonlight-Clues/moonlight/tree/" + script_commit,
              "relation": "isCompiledBy", "scheme": "url", "resource_type": "software"},
             {"identifier": RELATED_DOI, "relation": "isRelatedTo", "scheme": "doi"},
         ],
@@ -790,13 +801,40 @@ def _shares(seen: dict, left: dict) -> dict:
     return out
 
 
+def chosen_mode(variant: str, keep_link_only_rows: bool) -> str:
+    """A is the default. --keep-link-only-rows selects B when --variant is still A."""
+    return "B" if keep_link_only_rows and variant == "A" else variant
+
+
+def stamp_script_commit(record: dict, commit: str) -> dict:
+    """Write one checkout commit into script_commit and the code link.
+
+    Run this on the merge commit on main, after the pull request is merged.
+    pages_commit stays the commit the pages were built from.
+    """
+    if "pages_commit" not in record and "commit" in record:
+        record["pages_commit"] = record.pop("commit")
+    else:
+        record.pop("commit", None)
+    record.pop("moonlight_commit", None)
+    left = record.get("left_out")
+    if isinstance(left, dict):
+        if "rows_removed" not in left and "rows" in left:
+            left["rows_removed"] = left.pop("rows")
+        else:
+            left.pop("rows", None)
+    record["script_commit"] = commit
+    record["code"] = "https://github.com/Moonlight-Clues/moonlight/tree/" + commit
+    return record
+
+
 def build_record(script_commit: str, pages_commit: str, fingerprint: str, pins: dict, counts: dict,
                  trials_record: dict, cleaner: Cleaner, alphafold: dict, pages_record: dict) -> dict:
     return {
         "title": TITLE,
-        "commit": pages_commit,
+        "pages_commit": pages_commit,
         "fingerprint": fingerprint,
-        "moonlight_commit": script_commit,
+        "script_commit": script_commit,
         "code": "https://github.com/Moonlight-Clues/moonlight/tree/" + script_commit,
         "open_targets_release": RELEASE,
         "variant": cleaner.mode,
@@ -807,7 +845,6 @@ def build_record(script_commit: str, pages_commit: str, fingerprint: str, pins: 
         "alphafold": alphafold,
         "left_out": {
             "mode": cleaner.mode,
-            "rows": cleaner.rows_left,
             "rows_removed": cleaner.rows_left,
             "rows_disclosed": cleaner.rows_disclosed,
             "rows_before": cleaner.rows_seen,
@@ -825,7 +862,10 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--manifest-only", action="store_true")
     ap.add_argument("--refresh-commit", action="store_true",
-                    help="rewrite README, LICENSE, metadata and release.json with the current commit, then the manifest")
+                    help="On the merge commit on main, after this pull request is merged, "
+                         "write that commit into script_commit and the code link, then rewrite "
+                         "README, LICENSE, zenodo_metadata.json and the manifest. "
+                         "A build leaves both as <SCRIPT_COMMIT>.")
     ap.add_argument("--variant", choices=("A", "B", "C"), default="A",
                     help="A leaves out every drop-host row. B keeps every row. "
                          "C leaves out a TTD row and keeps an ATC/DDD row or a USAN row")
@@ -842,22 +882,20 @@ def main(argv=None) -> int:
     if args.refresh_commit:
         record = json.loads((out / "release.json").read_text(encoding="utf-8"))
         commit = commit_of()
-        record["moonlight_commit"] = commit
-        record["code"] = "https://github.com/Moonlight-Clues/moonlight/tree/" + commit
+        stamp_script_commit(record, commit)
         write_json(out / "release.json", record)
         write_hand_files(out, record)
         print("MANIFEST.sha256", manifest(out))
         print(commit)
         return 0
     pins = check_pins()
-    script_commit = commit_of()
     pages_commit = subprocess.check_output(["git", "rev-parse", "origin/main"], cwd=ROOT, text=True).strip()
     build_pages = _load_build_pages()
     build_pages.start_app(ROOT / "moonlight" / "moonlight_ot.sqlite")
     from moonlight import api, corrections_page, data_json, disease_page, medicine_page, ot_copy, protein_page, version
     if ot_copy.release() != RELEASE:
         raise SystemExit(f"copy release {ot_copy.release()}")
-    mode = "B" if args.keep_link_only_rows and args.variant == "A" else args.variant
+    mode = chosen_mode(args.variant, args.keep_link_only_rows)
     cleaner = Cleaner(mode=mode)
     counts = {"diseases_listed": diseases(out, api, data_json, disease_page, ot_copy, cleaner)}
     counts["medicines_listed"] = medicines(out, api, data_json, medicine_page, cleaner)
@@ -870,7 +908,7 @@ def main(argv=None) -> int:
         "release": api._pages.record.get("release"),
         "copy_built": api._pages.record.get("copy_built"),
     }
-    record = build_record(script_commit, pages_commit, version.fingerprint(), pins, counts,
+    record = build_record(SCRIPT_COMMIT_PENDING, pages_commit, version.fingerprint(), pins, counts,
                           trials_record, cleaner, alphafold, pages_record)
     build_pages.stop_app()
     write_json(out / "release.json", record)

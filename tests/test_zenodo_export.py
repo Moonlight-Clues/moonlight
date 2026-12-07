@@ -29,7 +29,10 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ARCHIVE = os.environ.get("ZEN1_ARCHIVE")
-pytestmark = pytest.mark.skipif(not ARCHIVE, reason="ZEN1_ARCHIVE not set")
+
+
+def _needs_archive(fn):
+    return pytest.mark.skipif(not ARCHIVE, reason="ZEN1_ARCHIVE not set")(fn)
 MAX_TEXT = 300
 FORBIDDEN = {
     "TTD link": re.compile(r"idrblab", re.I),
@@ -117,6 +120,7 @@ def _strings(value):
             yield from _strings(v)
 
 
+@_needs_archive
 def test_archive_has_files():
     names = {p.name for p in _files()}
     for needed in ("diseases.jsonl.gz", "medicines.jsonl.gz", "proteins.jsonl.gz", "trials.jsonl.gz",
@@ -126,6 +130,7 @@ def test_archive_has_files():
         assert never not in names
 
 
+@_needs_archive
 def test_no_label_text_no_long_text_no_forbidden():
     notes, repo_sentences = _label_sentences()
     shortest = min(len(n) for n in notes + repo_sentences)
@@ -184,6 +189,7 @@ def _prose_from_json(data) -> str:
     return re.sub(r"<[^>]+>", "", text)
 
 
+@_needs_archive
 def test_prose_sentences_and_banned_words():
     hits = []
     for name in PROSE:
@@ -202,9 +208,11 @@ def test_prose_sentences_and_banned_words():
     assert not hits, "\n".join(hits)
 
 
-def test_placeholder_is_only_in_the_two_hand_files():
+@_needs_archive
+def test_placeholder_is_only_in_the_stamp_files():
+    """<SCRIPT_COMMIT> stays in the stamp files. The page files do not carry it."""
     where = {p.name for p in _files() if "<SCRIPT_COMMIT>" in _text(p)}
-    assert where <= {"README.md", "zenodo_metadata.json"}, where
+    assert where <= {"README.md", "zenodo_metadata.json", "release.json"}, where
 
 
 def _card_for(row: dict, disease_id: str):
@@ -234,6 +242,7 @@ def _page_shows_withdrawal_line(row: dict) -> bool:
     return False
 
 
+@_needs_archive
 def test_withdrawal_flags_match_pages():
     """C-186, C-187, C-188, C-222, C-223 and C-292 carry withdrawal.flag and their links.
     The number of flagged medicines equals the number of pages that show a withdrawal line."""
@@ -342,6 +351,7 @@ def _prefixes(value, key=""):
             yield prefix
 
 
+@_needs_archive
 def test_every_id_prefix_has_a_credit():
     """Every id prefix in the archive maps to a credit line in the README."""
     readme = _text(pathlib.Path(ARCHIVE) / "README.md")
@@ -368,15 +378,18 @@ def test_every_id_prefix_has_a_credit():
     assert not missing, missing
 
 
+@_needs_archive
 def test_one_build_commit():
-    """The archive names one pages commit, read at build time, and the script head that packed it."""
-    import subprocess
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    """The archive names one pages commit. script_commit stays the placeholder until refresh on main."""
     release = json.loads(_text(pathlib.Path(ARCHIVE) / "release.json"))
     readme = _text(pathlib.Path(ARCHIVE) / "README.md")
     meta = _text(pathlib.Path(ARCHIVE) / "zenodo_metadata.json")
-    commit = release["commit"]
+    commit = release["pages_commit"]
     fp = release["fingerprint"]
+    assert "commit" not in release
+    assert "moonlight_commit" not in release
+    assert "rows" not in release["left_out"]
+    assert "rows_removed" in release["left_out"]
     assert re.fullmatch(r"[0-9a-f]{40}", commit), commit
     assert re.fullmatch(r"[0-9a-f]{12}", fp), fp
     assert readme.count(commit) == 1
@@ -385,11 +398,15 @@ def test_one_build_commit():
     assert "0f5ea2770532" not in readme + _text(pathlib.Path(ARCHIVE) / "release.json")
     assert "built_files_sha256" not in release
     assert "built" not in release.get("pages_record", {})
-    assert release["moonlight_commit"] == head
+    assert release["script_commit"] == "<SCRIPT_COMMIT>"
+    assert release["code"].endswith("/<SCRIPT_COMMIT>")
     assert commit in meta and "isDerivedFrom" in meta
-    assert head in meta and "isCompiledBy" in meta
+    assert "<SCRIPT_COMMIT>" in meta and "isCompiledBy" in meta
+    assert ("An object's counts are the page's counts; where rows are left out, "
+            "a tab's rows_total is smaller, and rows_left_out gives the difference.") in readme
 
 
+@_needs_archive
 def test_hpo_credit_stays_under_hpo_terms():
     """The credits use HPO's acknowledgement, the 26.12 input version, and HPO's own terms."""
     ack = ("This dataset uses the Human Phenotype Ontology (2026-09-01). "
@@ -412,8 +429,9 @@ def test_hpo_credit_stays_under_hpo_terms():
         assert "CC0" not in release[start:start + 500]
 
 
+@_needs_archive
 def test_every_object_carries_rows_left_out():
-    for name in ("diseases.jsonl.gz", "medicines.jsonl.gz", "proteins.jsonl.gz", "trials.jsonl.gz"):
+    for name in ("diseases.jsonl.gz", "medicines.jsonl.gz", "proteins.jsonl.gz"):
         raw = gzip.decompress((pathlib.Path(ARCHIVE) / name).read_bytes()).decode("utf-8")
         seen = 0
         for line in raw.splitlines():
@@ -423,3 +441,119 @@ def test_every_object_carries_rows_left_out():
             assert isinstance(obj.get("rows_left_out"), int), name
             seen += 1
         assert seen > 0, name
+    raw = gzip.decompress((pathlib.Path(ARCHIVE) / "trials.jsonl.gz").read_bytes()).decode("utf-8")
+    seen = 0
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        obj = json.loads(line)
+        assert "rows_left_out" not in obj, obj.get("nct_id")
+        seen += 1
+    assert seen > 0
+
+
+def _export():
+    import importlib.util
+    path = ROOT / "scripts" / "build_zenodo_export.py"
+    spec = importlib.util.spec_from_file_location("build_zenodo_export_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _sample_record(mod):
+    cleaner = mod.Cleaner(mode="A")
+    cleaner.rows_left = {"diseases.jsonl.gz": {"approved": 2}}
+    cleaner.rows_disclosed = {"diseases.jsonl.gz": {"approved": 0}}
+    cleaner.rows_seen = {"diseases.jsonl.gz": {"approved": 4}}
+    cleaner.links = {"ttd": 1, "atc_ddd": 0, "usan": 0, "text_fragment": 0}
+    return mod.build_record(
+        mod.SCRIPT_COMMIT_PENDING, "a" * 40, "b" * 12, {}, {"diseases_listed": 1},
+        {"studies": 1, "recruiting": 0}, cleaner,
+        {"listed": 1, "with_entry": 1, "without_entry": 0},
+        {"release": "26.12", "copy_built": "2026-12-06T23:31:57Z"},
+    )
+
+
+def test_release_keys_leave_script_commit_pending():
+    """A build records pages_commit and leaves script_commit as the placeholder."""
+    import inspect
+    import subprocess
+    mod = _export()
+    record = _sample_record(mod)
+    assert list(record)[:5] == ["title", "pages_commit", "fingerprint", "script_commit", "code"]
+    assert "commit" not in record
+    assert "moonlight_commit" not in record
+    assert "rows" not in record["left_out"]
+    assert record["left_out"]["rows_removed"] == {"diseases.jsonl.gz": {"approved": 2}}
+    assert record["script_commit"] == "<SCRIPT_COMMIT>"
+    assert record["code"] == "https://github.com/Moonlight-Clues/moonlight/tree/<SCRIPT_COMMIT>"
+    readme = mod.readme_text(record)
+    meta = mod.metadata_obj(record)
+    mod._check_prose("README.md", readme, True)
+    assert ("An object's counts are the page's counts; where rows are left out, "
+            "a tab's rows_total is smaller, and rows_left_out gives the difference.") in readme
+    assert readme.count("a" * 40) == 1
+    compiled = [item for item in meta["related_identifiers"] if item["relation"] == "isCompiledBy"]
+    derived = [item for item in meta["related_identifiers"] if item["relation"] == "isDerivedFrom"]
+    assert compiled[0]["identifier"].endswith("/<SCRIPT_COMMIT>")
+    assert derived[0]["identifier"].endswith("/" + "a" * 40)
+    source = inspect.getsource(mod.trials)
+    assert "rows_left_out" not in source
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    script = (ROOT / "scripts" / "build_zenodo_export.py").read_text(encoding="utf-8")
+    assert head not in script
+    assert "build_record(SCRIPT_COMMIT_PENDING," in script
+    assert "commit_of()" in inspect.getsource(mod.main)
+
+
+def test_refresh_commit_writes_the_commit_it_is_given():
+    """--refresh-commit stores the commit it is handed, which on main is the merge commit."""
+    mod = _export()
+    record = _sample_record(mod)
+    merge = "c" * 40
+    mod.stamp_script_commit(record, merge)
+    assert record["pages_commit"] == "a" * 40
+    assert record["script_commit"] == merge
+    assert record["code"].endswith("/" + merge)
+    assert "<SCRIPT_COMMIT>" not in record["code"]
+    old = {
+        "commit": "d" * 40,
+        "moonlight_commit": "e" * 40,
+        "code": "https://github.com/Moonlight-Clues/moonlight/tree/e" + "e" * 39,
+        "left_out": {"rows": {"diseases.jsonl.gz": {"approved": 3}},
+                     "rows_removed": {"diseases.jsonl.gz": {"approved": 3}}},
+    }
+    mod.stamp_script_commit(old, merge)
+    assert old["pages_commit"] == "d" * 40
+    assert "commit" not in old
+    assert "moonlight_commit" not in old
+    assert "rows" not in old["left_out"]
+    assert old["left_out"]["rows_removed"]["diseases.jsonl.gz"]["approved"] == 3
+    assert old["script_commit"] == merge
+
+
+def test_variant_a_is_default_and_b_and_c_still_run():
+    mod = _export()
+    assert mod.chosen_mode("A", False) == "A"
+    assert mod.chosen_mode("A", True) == "B"
+    assert mod.chosen_mode("C", False) == "C"
+    assert mod.chosen_mode("B", False) == "B"
+    dropped = mod.Cleaner("A").take_row(
+        {"sources": ["https://ttd.idrblab.cn/data/drug/details/D0"]},
+        "diseases.jsonl.gz", "approved", "D1")
+    assert dropped is None
+    kept_b = mod.Cleaner("B").take_row(
+        {"sources": ["https://ttd.idrblab.cn/data/drug/details/D0"]},
+        "diseases.jsonl.gz", "approved", "D2")
+    assert kept_b["source_link_removed"] == "ttd"
+    assert kept_b["sources"] == []
+    dropped_c = mod.Cleaner("C").take_row(
+        {"sources": ["https://ttd.idrblab.cn/data/drug/details/D0"]},
+        "diseases.jsonl.gz", "in_trials", "D3")
+    assert dropped_c is None
+    kept_c = mod.Cleaner("C").take_row(
+        {"sources": ["https://atcddd.fhi.no/atc_ddd_index/?code=A01"]},
+        "diseases.jsonl.gz", "approved", "D4")
+    assert kept_c["source_link_removed"] == "atc_ddd"
+    assert kept_c["sources"] == []
