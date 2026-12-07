@@ -1,10 +1,10 @@
 # 19 coding models on two real jobs
 
-**Best score, and best score per list-price dollar.** By Shreshth Dugar and Kashish Dugar, 7 Dec 2026. Kashish (age 9) builds Moonlight with her father; her builder log: https://kashishdugar2017.github.io/moonlight/
+**Best score, and best score per list-price dollar.** By Shreshth Dugar and Kashish Dugar, 7 Dec 2026. Kashish builds Moonlight with her father; her builder log: https://kashishdugar2017.github.io/moonlight/
 
-We run fleets of coding agents on a real codebase and wanted to know which models give the most for the money. We gave the same two jobs (a build and a pull-request review) to 19 models in Cursor cloud agents. Every output was scored blind, out of 10, by Claude Fable 5.2. AI agents did the runs and the scoring.
+We run fleets of coding agents on a real codebase and wanted to know which models give the most for the money. We gave the same two jobs (a build and a pull-request review) to 19 models in Cursor cloud agents. The study was designed with Claude Fable 5.2. The judge was a Claude reasoning model: Claude Fable 5.2 in round 1 and Claude Opus 5.5 in round 2, which scored blind from letter labels. AI agents did the runs and the scoring.
 
-**No per-run cost was measured.** Cursor showed no token counts per run, so the dollar ranking uses vendor list prices (read 7 Dec 2026). The judge is a Claude model and Claude Sonnet 5.5 is one of the 19 models: a same-vendor preference is possible and was not tested.
+**No per-run cost was measured.** Cursor showed no token counts per run, so the dollar ranking uses vendor list prices (read 7 Dec 2026). The judge is a Claude model and Claude Sonnet 5.5 is one of the 19 models: a same-vendor preference is possible and was not tested. The two rounds had different judges from the same vendor, so scores across rounds are less comparable.
 
 ## Overall quality
 
@@ -70,7 +70,7 @@ Average divided by blended list price, where blended = (3 x input + 1 x output) 
 
 ## The testbed
 
-Moonlight ([moonlightclues.com](https://moonlightclues.com)) is a free, open-source (MIT) site that puts public research on diseases, medicines and proteins on one readable page, with the source behind every card. It is for learning, never treatment advice. It has about 7,600 tests that CI runs as four parallel jobs with the network blocked, real-browser tests, and data built into checksum-pinned SQLite files.
+Moonlight ([moonlightclues.com](https://moonlightclues.com)) is an open-source (MIT) site that puts public research on diseases, medicines and proteins on one readable page, with the source behind every card. It is for learning, never treatment advice. It has about 7,600 tests that CI runs as four parallel jobs with the network blocked, real-browser tests, and data built into checksum-pinned SQLite files.
 
 ## Licence and contact
 
