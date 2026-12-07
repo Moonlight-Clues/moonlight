@@ -35,7 +35,11 @@ RELEASE = "26.12"
 BATCH = 40
 # Kept as written by hand: FOLD1 (MAIN 8, 4 Dec) spelt Factor VIII with roman numerals, because
 # explain._display turns Open Targets' "HUMAN COAGULATION FACTOR VIII" into "... Viii".
-KEPT = {"CHEMBL2108175": "Human Coagulation Factor VIII"}
+# MAIN 9 (OT2, 7 Dec): MONDO_0007100 keeps "hereditary ATTR amyloidosis", the name patients, doctors and
+# tafamidis' label use; 26.12 sends "familial amyloid neuropathy", older and narrower. UNSIGNED: on
+# Kashish's sheet as a kept name. A retired id named through it (EFO_0700065, C-296) gets it too.
+KEPT = {"CHEMBL2108175": "Human Coagulation Factor VIII",
+        "MONDO_0007100": "hereditary ATTR amyloidosis"}
 
 
 def hand_list_dir():
@@ -107,7 +111,7 @@ def names_with_moves(ids):
         found = fetch_names(set(successors.values()))
         for old, new in successors.items():
             if new in found:
-                names[old] = found[new]
+                names[old] = KEPT.get(new, found[new])
     mapped = {old: new for old, new in successors.items() if old in names}
     for one, name in KEPT.items():
         if one in names:

@@ -392,7 +392,8 @@ def test_build_names_names_a_retired_id_through_its_successor(monkeypatch):
 
     monkeypatch.setattr(names_script, "fetch_names", fake_fetch)
     names, mapped, missing = names_script.names_with_moves({"CHEMBL1", "EFO_0700065", "HP_0007476"})
-    assert names == {"CHEMBL1": "ASPIRIN", "EFO_0700065": "familial amyloid neuropathy"}
+    # MAIN 9 (7 Dec): MONDO_0007100's KEPT name reaches the retired id named through it.
+    assert names == {"CHEMBL1": "ASPIRIN", "EFO_0700065": "hereditary ATTR amyloidosis"}
     assert mapped == {"EFO_0700065": "MONDO_0007100"}
     assert missing == ["HP_0007476"]  # retired with no successor: still missing, and the build stops
     assert asked[-1] == ["MONDO_0007100"]
@@ -400,4 +401,24 @@ def test_build_names_names_a_retired_id_through_its_successor(monkeypatch):
 
 def test_the_committed_names_file_names_c_296s_old_id_as_its_successor():
     names = json.loads((ROOT / "moonlight" / "names.json").read_text(encoding="utf-8"))
-    assert names["EFO_0700065"] == names.get("MONDO_0007100", "familial amyloid neuropathy")
+    # MAIN 9 (7 Dec): the successor's KEPT name, "hereditary ATTR amyloidosis" (was 26.12's own name).
+    assert names["EFO_0700065"] == names.get("MONDO_0007100", "hereditary ATTR amyloidosis") == "hereditary ATTR amyloidosis"
+
+
+# MAIN 9 (7 Dec): one KEPT row, like Factor VIII's. MONDO_0007100 keeps the name patients, doctors and
+# tafamidis' label use, "hereditary ATTR amyloidosis", not 26.12's older, narrower "familial amyloid
+# neuropathy"; the retired EFO_0700065 (C-296) is named through it. UNSIGNED, on Kashish's sheet.
+
+def test_build_names_keeps_hereditary_attr_amyloidosis(monkeypatch):
+    names_script = _script("build_names")
+    assert names_script.KEPT["MONDO_0007100"] == "hereditary ATTR amyloidosis"
+
+    def fake_fetch(ids):
+        known = {"MONDO_0007100": "familial amyloid neuropathy"}
+        return {i: known[i] for i in ids if i in known}
+
+    monkeypatch.setattr(names_script, "fetch_names", fake_fetch)
+    names, mapped, missing = names_script.names_with_moves({"MONDO_0007100", "EFO_0700065"})
+    assert names == {"MONDO_0007100": "hereditary ATTR amyloidosis", "EFO_0700065": "hereditary ATTR amyloidosis"}
+    assert mapped == {"EFO_0700065": "MONDO_0007100"} and missing == []
+

@@ -198,9 +198,6 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
                             "a{color:var(--teal-text);text-underline-offset:3px}", 1)
     # FOLD1 item 3: names.json writes "Human Coagulation Factor VIII" (the "Viii" slip)
     before = before.replace("Human Coagulation Factor Viii", "Human Coagulation Factor VIII")
-    # OT2 (MAIN 9): names.json names C-296's retired EFO_0700065 through its 26.12 successor.
-    assert before.count('"Disease">hereditary ATTR amyloidosis</td>') == 1
-    before = before.replace('"Disease">hereditary ATTR amyloidosis</td>', '"Disease">familial amyloid neuropathy</td>')
     assert now == before
 
 
