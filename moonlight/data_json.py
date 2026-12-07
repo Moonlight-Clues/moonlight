@@ -33,8 +33,10 @@ A disease page's New clues are drawn by the browser from /api/clues: their rows 
 function (api.clues, handed in by api.py), and only when Moonlight's own Open Targets copy holds the
 disease. Otherwise the tab is null. NOTE (open question for Kashish): even for a disease the copy holds,
 api.clues asks live Open Targets for the disease's own record and family (fetch.fetch_disease and the
-family question), exactly as the page's own /api/clues does. If that fails, the tab is null and the
-rest of the answer still comes.
+family question), exactly as the page's own /api/clues does. api.py keeps a good clue answer in the
+process for 24 hours, per (disease, release), at most 2,000 (MAIN 9), so a disease is asked at most once
+a day per process. If the live call fails, the tab is null, the rest of the answer still comes, and
+nothing is kept. Serving clues wholly from Moonlight's own copy is a later ticket.
 
 Left for other tickets (fields absent until they merge, never made up here): a medicine's chemistry block
 (CHEM1), a protein's AlphaFold file link (3D1's build step checks it) and an unlisted entry's kind (LIST1).

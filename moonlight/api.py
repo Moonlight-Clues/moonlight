@@ -685,10 +685,22 @@ _answers: "OrderedDict[Tuple[str, str], Tuple[dict, float]]" = OrderedDict()
 _answers_lock = threading.Lock()
 
 
+# MAIN 9 fix on AG1. The data addresses' own keep of the clue answer: (disease id, copy release) ->
+# (answer, when it was kept). api.clues still asks live Open Targets for the disease's record and family,
+# and the tray above only fills when the live data version is known, so without this every data call
+# (every MCP call: that service has no Firestore cache) would be an Open Targets call. Good answers only.
+DATA_CLUES_KEPT = 2000
+DATA_CLUES_SECONDS = 24 * 60 * 60
+_data_clues: "OrderedDict[Tuple[str, str], Tuple[dict, float]]" = OrderedDict()
+_data_clues_lock = threading.Lock()
+
+
 def forget_answers() -> None:
-    """Empty the tray of finished answers. Tests use it."""
+    """Empty the tray of finished answers, and the data addresses' clue keep. Tests use it."""
     with _answers_lock:
         _answers.clear()
+    with _data_clues_lock:
+        _data_clues.clear()
 
 
 def _kept_answer(disease_id: str, version: str) -> Optional[dict]:
@@ -1577,14 +1589,30 @@ def disease_data(slug: str, section: str = "", detail: str = "", cursor: str = "
 def _copy_clues(disease_id: str) -> Optional[dict]:
     """Ticket AG1. The answer a disease page's script draws its New clues from (/api/clues), only when
     Moonlight's own Open Targets copy holds the disease. Like /api/clues itself, it still asks live Open
-    Targets for the disease's record and family (an open question for Kashish, see data_json.py).
-    None otherwise, or when it cannot be worked out (a failed live call included)."""
+    Targets for the disease's record and family (an open question for Kashish, see data_json.py), so a
+    good answer is kept in _data_clues for DATA_CLUES_SECONDS, at most DATA_CLUES_KEPT diseases.
+    None otherwise, or when it cannot be worked out (a failed live call included; that is not kept)."""
     if not ot_copy.holds(disease_id):
         return None
+    key = (disease_id, ot_copy.release() or "")
+    with _data_clues_lock:
+        found = _data_clues.get(key)
+        if found is not None:
+            answer, kept_at = found
+            if 0 <= _now() - kept_at < DATA_CLUES_SECONDS:
+                _data_clues.move_to_end(key)
+                return answer
+            del _data_clues[key]
     try:
-        return clues(disease_id)
+        answer = clues(disease_id)
     except Exception:  # noqa: BLE001 - the data address still answers, without its New clues
         return None
+    with _data_clues_lock:
+        _data_clues[key] = (answer, _now())
+        _data_clues.move_to_end(key)
+        while len(_data_clues) > DATA_CLUES_KEPT:
+            _data_clues.popitem(last=False)
+    return answer
 
 
 @app.get("/medicine/{slug}.json", include_in_schema=False)
