@@ -158,3 +158,20 @@ def test_the_trials_build_finds_the_moves_when_run_as_a_script(tmp_path):
     done = subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-400:]
     assert done.stdout.strip() == "6"
+
+
+def test_the_workflow_s_exact_build_command_starts():
+    """MAIN 9: the command refresh-trials.yml runs, as it runs it (from the repo root, nothing else on
+    the path), gets past its imports. --help stops before any download."""
+    import os
+    import re
+    import subprocess
+    import sys
+    workflow = (ROOT / ".github" / "workflows" / "refresh-trials.yml").read_text(encoding="utf-8")
+    commands = re.findall(r"^\s*(python3 scripts/build_trials\.py)\b", workflow, re.M)
+    assert commands == ["python3 scripts/build_trials.py"]
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    done = subprocess.run([sys.executable, "scripts/build_trials.py", "--help"], cwd=ROOT, env=env,
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-400:]
+    assert "--ot-parquet" in done.stdout
