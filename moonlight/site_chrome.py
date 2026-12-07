@@ -30,6 +30,7 @@ from typing import Dict
 PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html"
 
 ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
+SEARCH_JSON_SETTING = "SEARCH_JSON_ENABLED"  # ticket AG2
 GUIDE_PAGE_SETTING = "GUIDE_PAGE_ENABLED"
 OLD_GUIDE = "/?guide=1"   # today's guide, opened on the home page
 GUIDE_PAGE = "/guide"     # the guide's own page, once GUIDE_PAGE_ENABLED is on
@@ -52,6 +53,11 @@ def _switch(name: str) -> bool:
 
 def one_search_on() -> bool:
     return _switch(ONE_SEARCH_SETTING)
+
+
+def search_json_on() -> bool:
+    """Ticket AG2: /search.json also needs the one search itself (the same names)."""
+    return _switch(SEARCH_JSON_SETTING) and one_search_on()
 
 
 def guide_page_on() -> bool:

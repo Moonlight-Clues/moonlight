@@ -518,6 +518,30 @@ def _list(hits: Sequence[Hit]) -> str:
     return f'<ul class="ix-list plain">{"".join(_row(hit) for hit in hits)}</ul>'
 
 
+def _result(hit: Hit) -> dict:
+    row = {"type": hit.entry.kind, "id": hit.entry.id, "name": hit.entry.name, "address": hit.entry.href}
+    if hit.also:
+        row["also"] = hit.also  # the page's own other name it was found by, as /search shows it
+    return row
+
+
+def json_answer(names: Names, query: str, all_of: str = "", found: Optional[Found] = None) -> dict:
+    """Ticket AG2. /search.json?q=...: what answer_page draws, as data. The same Found, the same order, the
+    same three rows to a group unless all_of names the group. When /search would send the visitor straight
+    to one page (rule 4), "goes_to" is that page's address. The safety line is added by the caller."""
+    query = (query or "").strip()[:QUERY_LONGEST]
+    found = names.search(query) if found is None else found
+    only = found.only
+    return {
+        "query": query,
+        "goes_to": only.href if only is not None else None,
+        "exact": [_result(hit) for hit in found.exact],
+        "groups": [{"type": kind.key, "heading": kind.heading, "total": len(hits),
+                    "results": [_result(hit) for hit in (hits if all_of == kind.plural else hits[:ROWS_SHOWN])]}
+                   for kind, hits in found.groups],
+    }
+
+
 def _did_you_mean_spot(query: str) -> str:
     ask = DID_YOU_MEAN_PATH + "?" + urllib.parse.urlencode([("q", query)], quote_via=urllib.parse.quote)
     return (f'<div class="os-dym" id="os-dym" data-ask="{esc(ask)}" hidden><p class="chip-label">{DID_YOU_MEAN}</p>'

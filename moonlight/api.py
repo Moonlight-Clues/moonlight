@@ -1946,6 +1946,26 @@ def one_search_did_you_mean(request: Request, q: str = "") -> JSONResponse:
     return JSONResponse({"did_you_mean": offered}, headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
 
 
+# Ticket AG2. /search.json?q= gives what /search gives, as data, from Moonlight's own files (one_search.py).
+# OFF unless SEARCH_JSON_ENABLED is 1, true, on or yes, and it needs ONE_SEARCH_ENABLED too (the same names):
+# off, it answers the plain 404 of an address the site never had. No Open Targets call, no Gemini. The cost
+# guard of /api/search: the visitor's count first (the same "search" notepad), then 100 letters at most.
+# A whole-name match is not redirected here: "goes_to" names the page. Never indexed, in no sitemap.
+SEARCH_JSON_SETTING = site_chrome.SEARCH_JSON_SETTING  # "SEARCH_JSON_ENABLED"
+
+
+@app.get("/search.json", include_in_schema=False)
+def search_json(request: Request, q: str = "", all: str = "") -> JSONResponse:
+    if not site_chrome.search_json_on() or _one_search is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    _count_visit("search", request)
+    if len(q) > MAX_SEARCH_LETTERS:
+        raise HTTPException(status_code=400, detail=TOO_LONG)
+    answer = one_search.json_answer(_one_search, q, all_of=all)
+    answer["safety"] = data_json.SAFETY_LINE  # the safety band of every page, word for word
+    return JSONResponse(answer, headers={"X-Robots-Tag": "noindex", "Cache-Control": "no-store"})
+
+
 # Ticket HP-6. The guide at its own address (HP1 study, step 4). OFF unless GUIDE_PAGE_ENABLED is 1,
 # true, on or yes. Off: /guide answers the plain 404 of an address the site never had, and every page
 # is byte for byte what it was. On: /guide is drawn by guide_page.py, /?guide=1 is sent to it, and the
