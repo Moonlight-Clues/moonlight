@@ -44,7 +44,9 @@ BATCH = 100
 DATA_PV1 = "2c70f33505fbca71af06bbc55a28bf09575d56fc"
 COUNT_LINE = re.compile(r"^This folder holds [0-9,]+ files named .*$", re.M)
 
-QUERY = "query($ids:[String!]!){targets(ensemblIds:$ids){id proteinIds{id source}}}"
+# Ticket OT2: on 26.12, targets(ensemblIds:) answers a page, {count, rows}, asked by page size.
+QUERY = ("query($ids:[String!]!,$size:Int!){targets(ensemblIds:$ids,page:{index:0,size:$size})"
+         "{count rows{id proteinIds{id source}}}}")
 RELEASE_QUERY = "{meta{dataVersion{year month}}}"
 
 
@@ -70,10 +72,13 @@ def swissprot_of(ids: Iterable[str]) -> Dict[str, List[str]]:
     found: Dict[str, List[str]] = {}
     for start in range(0, len(ids), BATCH):
         part = ids[start:start + BATCH]
-        data = _post({"query": QUERY, "variables": {"ids": part}})
+        data = _post({"query": QUERY, "variables": {"ids": part, "size": len(part)}})
         if data.get("errors"):
             raise PickError(f"Open Targets answered with errors: {data['errors']}")
-        for target in data["data"]["targets"] or []:
+        targets = data["data"]["targets"] or []
+        if isinstance(targets, dict):  # 26.12's page; a saved 26.09 answer is a plain list
+            targets = targets.get("rows") or []
+        for target in targets:
             found[target["id"]] = [p["id"] for p in target.get("proteinIds") or [] if p.get("source") == SWISSPROT]
     return found
 

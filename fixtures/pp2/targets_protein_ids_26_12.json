@@ -1,0 +1,227 @@
+{
+    "data": {
+        "targets": {
+            "count": 2,
+            "rows": [
+                {
+                    "id": "ENSG00000146648",
+                    "proteinIds": [
+                        {
+                            "id": "P00533",
+                            "source": "uniprot_swissprot"
+                        },
+                        {
+                            "id": "A0A8V8TPW8",
+                            "source": "uniprot_trembl"
+                        },
+                        {
+                            "id": "C9JYS6",
+                            "source": "uniprot_trembl"
+                        },
+                        {
+                            "id": "Q504U8",
+                            "source": "uniprot_trembl"
+                        },
+                        {
+                            "id": "ENSP00000275493",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000342376",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000345973",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000413354",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000413843",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000415559",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000514824",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000568258",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000568259",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000568260",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000568261",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000667942",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000780270",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000782441",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000788183",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000794701",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000804243",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "O00688",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "O00732",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "P06268",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q14225",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q68GS5",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q92795",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q9BZS2",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q9GZX1",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q9H2C9",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q9H3C9",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q9UMD7",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q9UMD8",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q9UMG5",
+                            "source": "uniprot_obsolete"
+                        }
+                    ]
+                },
+                {
+                    "id": "ENSG00000204217",
+                    "proteinIds": [
+                        {
+                            "id": "Q13873",
+                            "source": "uniprot_swissprot"
+                        },
+                        {
+                            "id": "ENSP00000363702",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000363708",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000675761",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000675762",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000685559",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000685560",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000780461",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000780462",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000786880",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000786881",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000786882",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "ENSP00000810424",
+                            "source": "ensembl_PRO"
+                        },
+                        {
+                            "id": "Q13161",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q16569",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q4ZG08",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q53SA5",
+                            "source": "uniprot_obsolete"
+                        },
+                        {
+                            "id": "Q585T8",
+                            "source": "uniprot_obsolete"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}
