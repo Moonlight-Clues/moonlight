@@ -1424,6 +1424,22 @@ def _moves() -> Tuple[Dict[str, Optional[str]], Dict[str, Optional[str]]]:
         return {}, {}
 
 
+# Ticket OT2b (MAIN 9, 7 Dec 2026). Old ids a release names in a disease's obsoleteTerms, and the
+# disease each goes to (scripts/build_obsolete_ids.py): answered like a moved id, one hop to the page.
+OBSOLETE_FILE = pathlib.Path(__file__).resolve().parent / "obsolete_ids.json"
+
+
+@functools.lru_cache(maxsize=None)
+def _obsolete() -> Dict[str, str]:
+    """old id -> the id of its page, from moonlight/obsolete_ids.json, read once. A missing or broken
+    file maps nothing."""
+    try:
+        found = json.loads(OBSOLETE_FILE.read_text(encoding="utf-8"))["ids"]
+        return {str(old): str(to) for old, to in found.items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
 def _moved_to(disease_id: Optional[str]) -> str:
     """The page an old address goes to: the id's own page, else the A to Z list."""
     slug = _pages.slug_of(disease_id) if disease_id and _pages is not None else None
@@ -1432,12 +1448,14 @@ def _moved_to(disease_id: Optional[str]) -> str:
 
 def _moved_redirect(old: str, tab: str = "", order: str = "") -> Optional[RedirectResponse]:
     """The redirect (302, or 301 with MOVED_ADDRESSES_PERMANENT) for an old id or address in
-    moved_addresses.json, or None."""
+    moved_addresses.json, or an old id in obsolete_ids.json (ticket OT2b), or None."""
     ids, slugs = _moves()
     if old in ids:
         target = _moved_to(ids[old])
     elif old in slugs:
         target = _moved_to(slugs[old])
+    elif old in _obsolete():  # ticket OT2b: an id an earlier release retired
+        target = _moved_to(_obsolete()[old])
     else:
         return None
     return RedirectResponse(target + (_kept_query(tab, order) if target != A_TO_Z else ""),
