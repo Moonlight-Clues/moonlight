@@ -30,12 +30,18 @@ Two ways to reach it, both stateless (no session is kept between calls):
 
 FastMCP is called MCPServer in mcp 2 (the SDK renamed it, same API); that is the class used here.
 
-Rebase notes (AG3 was written before AG1 and AG2 merged):
-    TODO(AG2): moonlight_search builds its answer here from one_search.Names. When /search.json lands,
-               call its function instead, and make the test compare to that route.
-    TODO: moonlight_list_corrections builds its answer from corrections_page.rows(); AG1 has no corrections
-               .json. The disease, medicine and protein tools give AG1's answers, rows and all (rebased onto
-               AG1's branch at 63d42ea6, MAIN 9).
+Ticket AG3b (MAIN 9) made it fit for its service:
+    - SWITCHES are the four switches the tools read; deploy/mcp-service.yaml sets each to "1".
+    - The three get tools take section, detail and cursor, handed straight to the .json routes (D3), so a
+      long answer cut at data_json.TOKEN_CAP is read to its end by following next_cursor.
+    - moonlight_list_corrections is cut at the same cap, newest first, with a cursor; it and search say their
+      tokens and token_method, counted on the answer as served (schema included).
+    - An old disease id (moved_addresses.json, obsolete_ids.json) goes where /disease/<id> sends it
+      (api._moved_redirect), and the answer says moved_from.
+    - Search shares /search's code: the rows in Found.sections() order (LIST1b's diseases-first rule), goes_to
+      from one_search.json_answer, and each row's tag (Process, Trait or Label for an unlisted entry).
+    moonlight_list_corrections still builds its answer from corrections_page.rows(): there is no corrections
+    .json. The disease, medicine and protein tools give AG1's answers, rows and all.
 """
 
 import argparse
@@ -45,6 +51,7 @@ import json
 import logging
 import os
 import pathlib
+import urllib.parse
 from typing import Annotated, Any, Callable, List, Optional, Tuple
 
 import anyio
@@ -55,7 +62,7 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, medicine_page, one_search, ot_copy,
-                       protein_page)
+                       protein_page, protein_shape)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -63,7 +70,11 @@ SCHEMA = "1"  # every answer's shape. Bump it when a field is renamed, removed o
 SITE = data_json.SITE
 NAME = "moonlight"
 HTTP_PATH = "/mcp"
-SEARCH_ROWS = 25  # TODO(AG2): /search.json's own limit. Rows of each kind, after the whole matches.
+SEARCH_ROWS = 25  # rows of each kind after the whole matches (/search shows 3 and links the rest)
+TOKEN_CAP = data_json.TOKEN_CAP  # no answer passes it (D3)
+# Ticket AG3b. The switches the tools read, each "1" on the MCP's service (deploy/mcp-service.yaml):
+# the .json routes, the medicine pages, the one search and the protein pages.
+SWITCHES = (data_json.SETTING, api.MEDICINE_PAGES_SETTING, api.ONE_SEARCH_SETTING, protein_shape.SETTING)
 CANDIDATES = 5  # pages offered when a name matches no page, or more than one
 
 # ---------------------------------------------------------------- the words
@@ -116,15 +127,17 @@ def _error(code: str, **fill) -> dict:
 
 # ---------------------------------------------------------------- the answers
 
-def _body(route: Callable[[str], Any], slug: str) -> Optional[dict]:
-    """A .json route's own answer, called in this process. None for its 404."""
+def _body(route: Callable[..., Any], slug: str, section: str = "", detail: str = "",
+          cursor: str = "") -> Tuple[int, Optional[dict]]:
+    """A .json route's own answer and status, called in this process with the same arguments (AG3b).
+    (404, None) for its 404; (400, its refusal) for an argument it does not take."""
     try:
-        answer = route(slug)
-        return json.loads(answer.body) if answer.status_code == 200 else None  # AG1: its 404 is a response
+        answer = route(slug, section, detail, cursor)
+        return answer.status_code, json.loads(answer.body)  # AG1: its 404 and 400 are responses
     except HTTPException as refused:
         if refused.status_code != 404:
             raise
-        return None
+        return 404, None
 
 
 def _names() -> Optional[one_search.Names]:
@@ -168,6 +181,21 @@ def _by_name(kind: str, text: str) -> Tuple[Optional[str], List[dict]]:
         return whole[0].slug, []
     near = whole or [hit.entry for hit in found.rows if hit.entry.kind == kind]
     return None, [_row(entry) for entry in near[:CANDIDATES]]
+
+
+def _moved_disease(text: str) -> Optional[Tuple[str, Optional[str]]]:
+    """Ticket AG3b. (the old id or address, the slug of the page it goes to, or None when it goes to the
+    A to Z list) for an id or address in moved_addresses.json or obsolete_ids.json, as /disease/<id>
+    sends it (api._moved_redirect, the same code); None for anything else."""
+    if api._pages is None:
+        return None
+    old = text.replace(":", "_")  # EFO:0000384 is EFO_0000384; a slug never holds ":"
+    redirect = api._moved_redirect(old)
+    if redirect is None:
+        return None
+    where = redirect.headers["location"].split("?", 1)[0]
+    prefix = "/disease/"
+    return old, urllib.parse.unquote(where[len(prefix):]) if where.startswith(prefix) else None
 
 
 def _disease_slug(text: str) -> Optional[str]:
@@ -214,10 +242,11 @@ class Kind:
     route: Callable[[str], Any]
 
 
-def _protein_full(slug: str) -> Any:
+def _protein_full(slug: str, section: str = "", detail: str = "", cursor: str = "") -> Any:
     """The protein's .json answer with detail=full (ticket D3), so each clue keeps its medicines and whether
-    each turns the protein up or down: every result shows the direction (a safety rule)."""
-    return api.protein_data(slug, detail=data_json.FULL)
+    each turns the protein up or down: every result shows the direction (a safety rule). A detail other
+    than full is handed on, so the route refuses it in its own words."""
+    return api.protein_data(slug, section, detail or data_json.FULL, cursor)
 
 
 def _kinds() -> dict:
@@ -233,19 +262,30 @@ def _kinds() -> dict:
     }
 
 
-def _page_answer(key: str, text: str) -> Tuple[dict, Optional[str]]:
-    """(the answer, the page's slug when one was found)."""
+def _page_answer(key: str, text: str, section: str = "", detail: str = "",
+                 cursor: str = "") -> Tuple[dict, Optional[str]]:
+    """(the answer, the page's slug when one was found). section, detail and cursor go to the route as given."""
     kind = _kinds()[key]
     text = (text or "").strip()[:one_search.QUERY_LONGEST]
     if not kind.on():
         return _error("switched_off", kind_title=key.capitalize(), site=SITE), None
     if not text:
         return _error("empty", what=kind.what, tool=kind.tool, example=kind.example), None
-    slug = kind.slug_of(text)
+    moved = _moved_disease(text) if key == "disease" else None  # first, as /disease/<id> does
+    slug = moved[1] if moved is not None else kind.slug_of(text)
+    if moved is not None and slug is None:
+        return {**_error("moved_no_page", typed=text), "moved_from": moved[0]}, None
     candidates: List[dict] = []
     if slug is None:
         slug, candidates = _by_name(key, text)
-    answer = _body(kind.route, slug) if slug is not None else None
+    status, answer = _body(kind.route, slug, section or "", detail or "", cursor or "") if slug else (404, None)
+    if status == 400 and answer is not None:  # an argument the route does not take: its own words
+        return _error("bad_argument", words=answer["error"], tool=kind.tool), None
+    if status != 200:
+        answer = None
+    if answer is not None and moved is not None:  # the page it moved to, saying where from (AG3b)
+        rest = {k: v for k, v in answer.items() if k != "safety"}
+        answer = data_json.with_tokens({"safety": answer["safety"], "moved_from": moved[0], **rest})
     if answer is None:
         if candidates:
             return {**_error("no_match_choices", kind=key, typed=text, tool=kind.tool), "matches": candidates}, None
@@ -253,23 +293,36 @@ def _page_answer(key: str, text: str) -> Tuple[dict, Optional[str]]:
     return answer, slug
 
 
-def disease_answer(name_or_id: str) -> dict:
-    return _page_answer("disease", name_or_id)[0]
+def disease_answer(name_or_id: str, section: str = "", detail: str = "", cursor: str = "") -> dict:
+    return _page_answer("disease", name_or_id, section, detail, cursor)[0]
 
 
-def medicine_answer(name: str) -> dict:
-    return _page_answer("medicine", name)[0]
+def medicine_answer(name: str, section: str = "", detail: str = "", cursor: str = "") -> dict:
+    return _page_answer("medicine", name, section, detail, cursor)[0]
 
 
-def protein_answer(symbol: str) -> dict:
+def protein_answer(symbol: str, section: str = "", detail: str = "", cursor: str = "") -> dict:
     """AG1's answer carries the protein page's New clues box itself (tabs.new_clues: one row per disease,
     A to Z, the medicines inside A to Z, each with whether it turns the protein up or down)."""
-    return _page_answer("protein", symbol)[0]
+    return _page_answer("protein", symbol, section, detail, cursor)[0]
+
+
+def _sized(answer: dict) -> dict:
+    """The answer as the tool serves it (safety, schema, the rest), with its own token count (D3)."""
+    return data_json.with_tokens(_safe(answer))
+
+
+def _search_row(hit: one_search.Hit, exact: bool) -> dict:
+    """A search row: AG3's fields, then the tag /search shows on it (Process, Trait or Label for an unlisted
+    entry of not_diseases.json, LIST1) and whether it matched whole."""
+    return {**_row(hit.entry, hit.also), "tag": hit.entry.shown_tag, "exact": exact}
 
 
 def search_answer(q: str) -> dict:
-    """TODO(AG2): replace with /search.json's own function. Until then: the rows /search draws, from the
-    same one_search.Names, under the same switch (ONE_SEARCH_ENABLED). No "Did you mean" (that asks Gemini)."""
+    """/search's answer, from /search's own code: the same one_search.Names under the same switch
+    (ONE_SEARCH_ENABLED), the rows in Found.sections() order (LIST1b: the diseases may come before the
+    whole-name matches), up to SEARCH_ROWS of each kind, and goes_to from one_search.json_answer (AG2b).
+    No "Did you mean" (that asks Gemini). Cut to fewer rows of each kind if it would pass TOKEN_CAP."""
     text = (q or "").strip()[:one_search.QUERY_LONGEST]
     names = api._one_search if api._one_search_on() else None
     if names is None:
@@ -277,15 +330,27 @@ def search_answer(q: str) -> dict:
     if not text:
         return _error("empty", what="the words to look for", tool="moonlight_search", example='"asthma"')
     found = names.search(text)
-    rows = [_row(hit.entry, hit.also) for hit in found.exact]
-    for _kind, hits in found.groups:
-        rows += [_row(hit.entry, hit.also) for hit in hits[:SEARCH_ROWS]]
-    answer = {"query": text, "url": SITE + one_search.path(text), "results": rows,
-              "more": {kind.key: len(hits) - SEARCH_ROWS for kind, hits in found.groups if len(hits) > SEARCH_ROWS},
-              "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.HGNC)]}
-    if not rows:
-        answer["note"] = WORDS["notes"]["no_results"]
-    return answer
+    shared = one_search.json_answer(names, text, found=found)
+    limit = SEARCH_ROWS
+    while True:
+        rows: List[dict] = []
+        more = {}
+        for kind, hits in found.sections():
+            if kind is None:
+                rows += [_search_row(hit, True) for hit in hits]
+                continue
+            rows += [_search_row(hit, False) for hit in hits[:limit]]
+            if len(hits) > limit:
+                more[kind.key] = len(hits) - limit
+        answer = {"query": shared["query"], "url": SITE + one_search.path(text),
+                  "goes_to": SITE + shared["goes_to"] if shared["goes_to"] else None, "results": rows,
+                  "more": more, "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.HGNC)]}
+        if not rows:
+            answer["note"] = WORDS["notes"]["no_results"]
+        answer = _sized(answer)
+        if answer["tokens"] <= TOKEN_CAP or limit == 0:
+            return answer
+        limit = max(0, min(limit - 1, int(limit * TOKEN_CAP / answer["tokens"] * 0.9)))
 
 
 def _named(text: str) -> str:
@@ -294,25 +359,38 @@ def _named(text: str) -> str:
     return (names.get(text.upper()) or names.get(text.replace(":", "_")) or text).strip().casefold()
 
 
-def corrections_answer(disease: str = "", medicine: str = "") -> dict:
-    """TODO(AG1): replace with the corrections .json's own function. Until then: corrections_page.rows(),
-    the rows /corrections draws, newest first. A disease keeps that disease's rows; a medicine keeps that
-    medicine's rows, the "All pages" ones too (they apply on every disease page)."""
-    disease, medicine = (disease or "").strip(), (medicine or "").strip()
+def corrections_answer(disease: str = "", medicine: str = "", cursor: str = "") -> dict:
+    """corrections_page.rows(), the rows /corrections draws, newest first. A disease keeps that disease's
+    rows; a medicine keeps that medicine's rows, the "All pages" ones too (they apply on every disease
+    page). Ticket AG3b: as many rows from cursor on as fit under TOKEN_CAP, with rows_total and next_cursor."""
+    disease, medicine, cursor = (disease or "").strip(), (medicine or "").strip(), (cursor or "").strip()
     if disease and medicine:
         return _error("both_filters")
+    if cursor and not cursor.isdigit():
+        return _error("bad_cursor", typed=cursor)
     rows = corrections_page.rows()
     if disease:
         rows = [row for row in rows if row.disease.casefold() == _named(disease)]
     elif medicine:
         rows = [row for row in rows if row.medicine.casefold() == _named(medicine)]
-    answer = {"kind": "corrections", "url": SITE + "/corrections",
-              "rows": [{"date": row.date, "disease": row.disease, "medicine": row.medicine, "note": " ".join(row.lines),
-                        "correction_id": row.correction_id, "report": row.report, "source": row.source}
-                       for row in rows],
-              "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)]}
-    if (disease or medicine) and not rows:
-        answer["note"] = WORDS["notes"]["no_corrections"].format(typed=disease or medicine)
+    every = [{"date": row.date, "disease": row.disease, "medicine": row.medicine, "note": " ".join(row.lines),
+              "correction_id": row.correction_id, "report": row.report, "source": row.source} for row in rows]
+    start = int(cursor) if cursor else 0
+    limit = max(1, len(every))
+    while True:
+        part = every[start:start + limit]
+        after = start + len(part)
+        answer = {"kind": "corrections", "url": SITE + "/corrections", "rows_total": len(every),
+                  "cursor": str(start), "rows": part, "next_cursor": str(after) if after < len(every) else None,
+                  "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)]}
+        if (disease or medicine) and not every:
+            answer["note"] = WORDS["notes"]["no_corrections"].format(typed=disease or medicine)
+        answer = _sized(answer)
+        if answer["tokens"] <= TOKEN_CAP or limit == 1:
+            break
+        limit = max(1, min(limit - 1, int(limit * TOKEN_CAP / answer["tokens"] * 0.9)))
+    if answer["tokens"] > TOKEN_CAP:
+        raise RuntimeError(f"one correction passes {TOKEN_CAP} tokens")
     return answer
 
 
@@ -346,22 +424,33 @@ def build() -> MCPServer:
     def moonlight_search(q: Annotated[str, _arg("q")]) -> dict[str, Any]:
         return _safe(search_answer(q))
 
+    # AG3b: section, detail and cursor go straight to the .json route.
     @counted
-    def moonlight_get_disease(name_or_id: Annotated[str, _arg("name_or_id")]) -> dict[str, Any]:
-        return _safe(disease_answer(name_or_id))
+    def moonlight_get_disease(name_or_id: Annotated[str, _arg("name_or_id")],
+                              section: Annotated[str, _arg("section")] = "",
+                              detail: Annotated[str, _arg("detail")] = "",
+                              cursor: Annotated[str, _arg("cursor")] = "") -> dict[str, Any]:
+        return _safe(disease_answer(name_or_id, section, detail, cursor))
 
     @counted
-    def moonlight_get_medicine(name: Annotated[str, _arg("name")]) -> dict[str, Any]:
-        return _safe(medicine_answer(name))
+    def moonlight_get_medicine(name: Annotated[str, _arg("name")],
+                               section: Annotated[str, _arg("section")] = "",
+                               detail: Annotated[str, _arg("detail")] = "",
+                               cursor: Annotated[str, _arg("cursor")] = "") -> dict[str, Any]:
+        return _safe(medicine_answer(name, section, detail, cursor))
 
     @counted
-    def moonlight_get_protein(symbol: Annotated[str, _arg("symbol")]) -> dict[str, Any]:
-        return _safe(protein_answer(symbol))
+    def moonlight_get_protein(symbol: Annotated[str, _arg("symbol")],
+                              section: Annotated[str, _arg("section")] = "",
+                              detail: Annotated[str, _arg("detail")] = "",
+                              cursor: Annotated[str, _arg("cursor")] = "") -> dict[str, Any]:
+        return _safe(protein_answer(symbol, section, detail, cursor))
 
     @counted
     def moonlight_list_corrections(disease: Annotated[str, _arg("disease")] = "",
-                                   medicine: Annotated[str, _arg("medicine")] = "") -> dict[str, Any]:
-        return _safe(corrections_answer(disease, medicine))
+                                   medicine: Annotated[str, _arg("medicine")] = "",
+                                   cursor: Annotated[str, _arg("cursor")] = "") -> dict[str, Any]:
+        return _safe(corrections_answer(disease, medicine, cursor))
 
     for tool in (moonlight_search, moonlight_get_disease, moonlight_get_medicine, moonlight_get_protein,
                  moonlight_list_corrections):
