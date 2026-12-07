@@ -92,14 +92,22 @@ FRAGMENT = re.compile(r"#:~:text=|%23:~:text=|%23%3[Aa]~%3[Aa]text%3[Dd]|:~:text
 # opentargets/issues#4648, table "Input updates since do/platform-2610-2").
 # croissant.json for 26.12 and moonlight_ot.sqlite's meta table do not store that date.
 # The 26.12 release notes say "HPO (September 2026)".
+# The statement the HPO terms page asks a public file to carry. Shreshth read
+# https://hpo.jax.org/license on 2026-12-08. An automated fetch of that address
+# returns 404, so the date is the date of that reading.
 HPO_ACK = (
-    "This dataset uses the Human Phenotype Ontology (2026-09-01). "
-    "Find out more at https://hpo.jax.org."
+    "This service/product uses the Human Phenotype Ontology (2026-09-01). "
+    "Find out more at http://www.human-phenotype-ontology.org"
 )
 HPO_CITE = "Cite Gargano et al., Nucleic Acids Res 2024, doi:10.1093/nar/gkad1005."
 HPO_TERMS = (
     "HPO ids and names are included under the HPO Consortium's own terms "
     "(https://hpo.jax.org/license) and are not covered by the CC BY-SA 3.0 licence."
+)
+HPO_READ = "The terms page https://hpo.jax.org/license was read on 2026-12-08."
+HPO_CONDITIONS = (
+    "It says an HPO file may be used when the consortium is acknowledged and cited, "
+    "the date or version is shown, and the content and the logical relationships are not altered."
 )
 # Licence pages read 2026-12-07. Version dates for MONDO, EFO and Uberon stay the 26.12
 # inputs named in Open Targets issue opentargets/issues#4648. Ensembl's own page does not
@@ -120,6 +128,8 @@ SOURCE_LINES = (
     HPO_ACK,
     HPO_CITE,
     HPO_TERMS,
+    HPO_READ,
+    HPO_CONDITIONS,
     "Orphanet: an online rare disease and orphan drug data base. (c) INSERM 1999.",
     "Available on http://www.orpha.net. Accessed 2026-12-07.",
     "The quote form is on https://sciences.orphadata.com/legal-notice/, read 2026-12-07.",

@@ -413,8 +413,8 @@ def test_one_build_commit():
 @_needs_archive
 def test_hpo_credit_stays_under_hpo_terms():
     """The credits use HPO's acknowledgement, the 26.12 input version, and HPO's own terms."""
-    ack = ("This dataset uses the Human Phenotype Ontology (2026-09-01). "
-           "Find out more at https://hpo.jax.org.")
+    ack = ("This service/product uses the Human Phenotype Ontology (2026-09-01). "
+           "Find out more at http://www.human-phenotype-ontology.org")
     cite = "Cite Gargano et al., Nucleic Acids Res 2024, doi:10.1093/nar/gkad1005."
     own = ("HPO ids and names are included under the HPO Consortium's own terms "
            "(https://hpo.jax.org/license) and are not covered by the CC BY-SA 3.0 licence.")
@@ -423,7 +423,8 @@ def test_hpo_credit_stays_under_hpo_terms():
         assert ack in text, name
         assert cite in text, name
         assert own in text, name
-        start = text.find("This dataset uses the Human Phenotype Ontology")
+        assert "The terms page https://hpo.jax.org/license was read on 2026-12-08." in text, name
+        start = text.find("This service/product uses the Human Phenotype Ontology")
         end = text.find("3.0 licence.", start)
         assert start >= 0 and end > start, name
         assert "CC0" not in text[start:end], name
@@ -547,6 +548,9 @@ def test_release_keys_name_one_commit():
     assert "hello@moonlightclues.com" in readme
     assert "155307" in readme and "147962" in readme and "7345" in readme
     assert "GSSO ids and names stay under the ontology authors' own terms." in readme
+    assert ("This service/product uses the Human Phenotype Ontology (2026-09-01). "
+            "Find out more at http://www.human-phenotype-ontology.org") in readme
+    assert "was read on 2026-12-08." in readme
     assert "CC BY-NC-ND 4.0" in readme
     assert "GSSO (Gender, Sex, and Sexual Orientation ontology): Apache 2.0." not in readme
     assert "no_regulator_record" in readme
