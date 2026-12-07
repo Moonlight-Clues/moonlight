@@ -62,6 +62,93 @@ const STATE = `(() => {
   };
 })()`;
 
+// Ticket 3D1b. The button's face and its tap area, at whatever width the item opened.
+const MEASURE = `(() => {
+  const btn = document.getElementById('shape-3d-open');
+  const face = btn.querySelector('.s3d-face') || btn;
+  const svg = btn.querySelector('svg');
+  const probe = document.createElement('i');
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const rgb = v => {
+    probe.style.color = '';
+    probe.style.color = v;
+    const s = getComputedStyle(probe).color;
+    const m = (s.match(/-?[\\d.]+/g) || []).map(Number);
+    const nums = s.startsWith('color(') ? m.slice(0, 3).map(x => Math.round(x * 255)) : m.slice(0, 4).map(x => Math.round(x));
+    if (nums.length === 3) nums.push(255);
+    return nums;
+  };
+  const box = el => el.getBoundingClientRect();
+  const cs = getComputedStyle(btn), fs = getComputedStyle(face);
+  const px = s => parseFloat(s);
+  let before = false;
+  if (svg) {
+    const text = [...face.childNodes].reverse().find(n => n.nodeType === 3 && n.textContent.trim());
+    if (text) {
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      before = svg.getBoundingClientRect().right <= range.getBoundingClientRect().left + 1;
+    }
+  }
+  return {
+    name: btn.innerText.replace(/\\s+/g, ' ').trim(),
+    note: (document.getElementById('shape-3d-note') || {}).textContent || '',
+    button: { h: box(btn).height, pad: px(cs.paddingTop) + px(cs.paddingBottom), border: px(cs.borderTopWidth),
+              bg: rgb(cs.backgroundColor), weight: cs.fontWeight },
+    face: { h: box(face).height, border: px(fs.borderTopWidth), borderColor: rgb(fs.borderTopColor),
+            color: rgb(fs.color), bg: rgb(fs.backgroundColor), weight: fs.fontWeight },
+    teal: rgb('var(--teal)'),
+    tealText: rgb('var(--teal-text)'),
+    icon: svg ? { hidden: svg.getAttribute('aria-hidden'), focusable: svg.getAttribute('focusable'),
+                  fill: svg.getAttribute('fill'), stroke: svg.getAttribute('stroke'), before } : null,
+  };
+})()`;
+
+// Ticket 3D1b, MAIN 9. At a phone size: does the open dialog fit without scrolling, and did the canvas
+// give up height so the words (credit, Close) stayed whole?
+const FIT = `(() => {
+  const d = document.getElementById('shape-3d-view');
+  const stage = document.getElementById('shape-3d-stage');
+  const credit = d.querySelector('.s3d-credit');
+  const close = d.querySelector('.s3d-close');
+  const box = el => el.getBoundingClientRect();
+  const cs = getComputedStyle(d);
+  const edge = box(d);
+  const top = edge.top + parseFloat(cs.borderTopWidth);
+  const left = edge.left + parseFloat(cs.borderLeftWidth);
+  const view = { top, left, bottom: top + d.clientHeight, right: left + d.clientWidth,
+                 vh: window.innerHeight, vw: window.innerWidth };
+  const place = el => {
+    const b = box(el);
+    const inside = b.height > 0 && b.top >= view.top - 1 && b.bottom <= view.bottom + 1
+      && b.left >= view.left - 1 && b.right <= view.right + 1
+      && b.top >= -1 && b.bottom <= view.vh + 1;
+    return { height: b.height, top: b.top, bottom: b.bottom, inside,
+             scroll: el.scrollHeight, client: el.clientHeight, flexShrink: getComputedStyle(el).flexShrink };
+  };
+  const words = [...d.children].filter(el => el !== stage).map(el => Object.assign({ cls: el.className }, place(el)));
+  const sb = box(stage);
+  return {
+    viewport: { w: window.innerWidth, h: window.innerHeight },
+    dialog: { top: edge.top, bottom: edge.bottom, height: edge.height, scroll: d.scrollHeight,
+              client: d.clientHeight, overflow: cs.overflowY },
+    credit: Object.assign({ text: credit.textContent }, place(credit)),
+    shut: Object.assign({ text: close.textContent, tag: close.tagName }, place(close)),
+    stage: { height: sb.height, flexShrink: getComputedStyle(stage).flexShrink,
+             cap: Math.min(window.innerHeight * 0.64, 520) },
+    words,
+  };
+})()`;
+
+async function focusNow(page) {
+  return page.evaluate(() => {
+    const d = document.getElementById('shape-3d-view');
+    const el = document.activeElement;
+    return { id: el ? el.id : '', inside: !!(d && el && d.contains(el)) };
+  });
+}
+
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const results = [];
@@ -90,6 +177,7 @@ const STATE = `(() => {
       if (item.shotPrint) fs.writeFileSync(item.shotPrint, shot);
       await page.emulateMedia({ media: 'screen' });
     }
+    if (item.measure) out.measure = await page.evaluate(MEASURE);
     if (item.shotBefore) await page.screenshot({ path: item.shotBefore, fullPage: false });
     if (item.tap) {
       moment = 'after';
@@ -103,6 +191,23 @@ const STATE = `(() => {
       await page.waitForTimeout(600);
       out.after = await page.evaluate(STATE);
       if (item.shot) await page.screenshot({ path: item.shot, fullPage: false });
+      if (item.phone && out.after.dialog) {
+        out.fit = await page.evaluate(FIT);
+        const trap = { start: await focusNow(page), tab: [], shift: [] };
+        for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); trap.tab.push(await focusNow(page)); }
+        for (let i = 0; i < 6; i++) { await page.keyboard.press('Shift+Tab'); trap.shift.push(await focusNow(page)); }
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(300);
+        trap.afterEscape = await page.evaluate(STATE);
+        await page.click('#shape-3d-open');
+        await page.waitForFunction(() => { const d = document.getElementById('shape-3d-view'); return d && d.open; });
+        await page.waitForTimeout(300);
+        trap.reopen = await focusNow(page);
+        await page.click('.s3d-close');
+        await page.waitForTimeout(300);
+        trap.afterClose = await page.evaluate(STATE);
+        out.trap = trap;
+      }
       if (item.keys && out.after.dialog) {
         await page.keyboard.press('ArrowRight');
         await page.keyboard.press('+');

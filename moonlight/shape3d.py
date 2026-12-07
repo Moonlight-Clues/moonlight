@@ -1,7 +1,7 @@
 """Ticket 3D1. The protein's shape in 3D, on its page, only when the visitor taps.
 
 Nothing changes until the tap. Under PV-1's drawing (protein_shape.shape_html) the page gets one button,
-"See the shape in 3D", with one line under it saying the tap loads the shape from AlphaFold DB (EMBL-EBI):
+"View in 3D" (ticket 3D1b), with one line under it saying the tap loads the shape from AlphaFold DB (EMBL-EBI):
 the visitor's own browser asks EBI, so they are told. Before the tap the page asks for nothing new: the
 button, the line and a small script are all in the page, and no address in them is loaded until the tap
 (tests/test_shape3d_3d1.py proves the page is otherwise byte for byte what it was).
@@ -67,8 +67,8 @@ def model_base(acc: str) -> str:
 # ---- the view script, made once ------------------------------------------------------------
 
 VIEW_CSS = (
-    "dialog.s3d-view{width:min(94vw,760px);max-height:94vh;padding:16px;border:1px solid var(--line);border-radius:14px;"
-    "background:var(--paper);color:var(--navy);overflow:auto}"
+    "dialog.s3d-view{box-sizing:border-box;width:min(94vw,760px);max-height:94vh;padding:16px;border:1px solid var(--line);"
+    "border-radius:14px;background:var(--paper);color:var(--navy);overflow:auto}"
     "dialog.s3d-view::backdrop{background:#0D1626B3}"
     ".s3d-title{font-size:18px;margin:0 0 10px}"
     ".s3d-stage{position:relative;width:100%;height:min(64vh,520px);touch-action:none;border-radius:12px;"
@@ -83,6 +83,10 @@ VIEW_CSS = (
     ".s3d-credit{font-size:12px;color:var(--muted);margin:10px 0 12px}"
     ".s3d-close{min-height:44px;min-width:88px;padding:0 18px;border:1px solid var(--line);border-radius:999px;"
     "background:var(--paper);color:var(--navy);font:inherit;font-weight:650;cursor:pointer}"
+    "@media(max-height:1000px){dialog.s3d-view[open]{display:flex;flex-direction:column;height:94vh;overflow:hidden}"
+    "dialog.s3d-view[open] .s3d-stage{flex:1 1 auto;height:auto;min-height:0;max-height:min(64vh,520px)}"
+    "dialog.s3d-view[open] .s3d-title,dialog.s3d-view[open] .s3d-hint,dialog.s3d-view[open] .s3d-key,"
+    "dialog.s3d-view[open] .s3d-credit,dialog.s3d-view[open] .s3d-close{flex:none}}"
     "@media print{dialog.s3d-view{display:none!important}}"
 )
 
@@ -123,6 +127,12 @@ def asset(name: str) -> Optional[tuple]:
 
 # ---- what the page carries before the tap ---------------------------------------------------
 
+# Ticket 3D1b. A small rotate mark, in the same line style as the drawing's zoom icon (protein_shape._MAGNIFIER).
+_ROTATE = ('<svg class="s3d-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+           'stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">'
+           '<path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg>')
+
+
 def block_html(acc, symbol) -> str:
     """The button, its line and an empty status line, under PV-1's drawing; or "" for no accession."""
     if not isinstance(acc, str) or not _ACC.fullmatch(acc):
@@ -133,7 +143,8 @@ def block_html(acc, symbol) -> str:
             f'aria-describedby="shape-3d-note" data-model="{esc(model_base(acc))}" data-symbol="{esc(symbol)}" '
             f'data-view="{ROUTE}{VIEW_NAME}" data-error="{esc(WORDS["error"]["text"])}" '
             f'data-loading="{esc(WORDS["loading"]["text"])}">'
-            f'<span class="s3d-spin" aria-hidden="true"></span>{esc(WORDS["button"]["text"])}</button>'
+            f'<span class="s3d-face"><span class="s3d-spin" aria-hidden="true"></span>{_ROTATE}'
+            f'{esc(WORDS["button"]["text"])}</span></button>'
             f'<p class="s3d-note" id="shape-3d-note">{esc(WORDS["note"]["text"])}</p>'
             f'<p class="s3d-msg" role="status"></p></div>'
             f'<noscript><style>.s3d{{display:none}}</style></noscript>')
@@ -141,10 +152,13 @@ def block_html(acc, symbol) -> str:
 
 CSS = (
     "\n/* ---- Ticket 3D1: the button under the shape drawing. Only it: the view's own CSS comes with the tap. ---- */\n"
+    "/* 3D1b: small outlined button. On a phone the 44px tap is padding, not border. */\n"
     ".s3d{margin:0 0 14px;max-width:420px}"
-    ".s3d-open{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);"
-    "border-radius:999px;background:var(--paper);color:var(--navy);font:inherit;font-size:15px;font-weight:650;cursor:pointer}"
+    ".s3d-open{display:inline-flex;border:0;background:transparent;padding:0;color:var(--teal-text);font-weight:400}"
+    ".s3d-face{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--teal);border-radius:9px;"
+    "padding:5px 12px;font-size:12px;font-weight:400;line-height:18px}"
     ".s3d-open:focus-visible{outline:3px solid var(--focus,#287D7C);outline-offset:3px}"
+    ".s3d-ico{flex:none;display:block}"
     ".s3d-note{font-size:12px;line-height:1.45;color:var(--muted);margin:6px 0 0}"
     ".s3d-msg{font-size:14px;line-height:1.45;color:var(--navy);margin:6px 0 0}.s3d-msg:empty{display:none}"
     ".s3d-spin{display:none;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--teal-text);"
@@ -152,6 +166,7 @@ CSS = (
     ".s3d-busy .s3d-spin{display:inline-block}"
     "@keyframes s3d-turn{to{transform:rotate(360deg)}}"
     "@media (prefers-reduced-motion:reduce){.s3d-spin{animation-duration:4s}}"
+    "@media(max-width:540px){.s3d-open{padding:7px 2px}}"
     "@media print{.s3d,dialog.s3d-view{display:none!important}}\n"
 )
 
