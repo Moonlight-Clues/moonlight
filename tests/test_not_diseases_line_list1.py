@@ -56,3 +56,13 @@ def test_the_trait_word_is_lower_case():
     assert disease_page.unlisted_line("EFO_0004335", "short-term memory") == (
         "Short-term memory is a trait in the research data, not a disease, so Moonlight does not list it "
         "with the diseases.")
+
+
+def test_the_line_uses_dn2s_display_name(monkeypatch):
+    """MAIN 9: the line names the page with disease_page.display_name, so it never disagrees with DN2."""
+    monkeypatch.setattr(disease_page, "_display_names", lambda: {"GO_0007613": "Memory (the brain process)"})
+    assert disease_page.unlisted_line("GO_0007613", "memory") == (
+        "Memory (the brain process) is a process in the research data, not a disease, so Moonlight does not "
+        "list it with the diseases.")
+    assert disease_page.unlisted_line("GO_0007613", "memory") == disease_page.W_LIST1.format(
+        name=disease_page.display_name("GO_0007613", "memory"), kind="process")

@@ -1314,7 +1314,7 @@ def unlisted_line(disease_id: str, name: str) -> str:
     """The line on an unlisted page: W202, or LIST1's line for a process, trait or broad label."""
     entry = not_diseases.get(disease_id)
     if entry is not None:
-        return W_LIST1.format(name=capital(name), kind=entry.kind)
+        return W_LIST1.format(name=display_name(disease_id, name), kind=entry.kind)
     return W202.format(name=name)
 
 
