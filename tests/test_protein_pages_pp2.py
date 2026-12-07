@@ -202,11 +202,10 @@ def test_nr3c1_the_head_of_the_page(site, built):
 
 def test_print_and_new_search_sit_under_the_title(site):
     page = site.get("/protein/nr3c1").text
-    title, actions = page.index('id="protein-title"'), page.index('id="page-actions"')
+    title, actions = page.index('id="protein-title"'), page.index('class="page-actions top-actions"')
     assert title < actions < page.index('id="uniprot"') < page.index('id="medicines"')
-    block = element(page, "page-actions")
-    assert f'id="print-page" hidden>{protein_page.PRINT}</button>' in block  # shown by the script
-    assert f'<a class="ghost-btn new-search" href="/">{protein_page.NEW_SEARCH}</a>' in block
+    assert f'id="print-page-top" hidden>{protein_page.PRINT}</button>' in page  # shown by the script
+    assert f'<a class="ghost-btn new-search" href="/">{protein_page.NEW_SEARCH}</a>' in page
     assert page.count('class="ghost-btn new-search"') == 1
 
 
@@ -424,7 +423,7 @@ def test_the_shape_sits_under_the_title_when_the_protein_has_a_file(built, monke
     monkeypatch.setenv(protein_page.SHAPE_IDS_ENV, str(ids))
     page = client.get("/protein/nr3c1").text
     assert page.count('<figure class="ps"') == 1
-    assert page.index('id="page-actions"') < page.index('<figure class="ps"') < page.index('id="uniprot"')
+    assert page.index('class="page-actions top-actions"') < page.index('<figure class="ps"') < page.index('id="uniprot"')
     assert protein_shape.WORDS["caption"]["text"].format(symbol="NR3C1") in page
     assert protein_shape.WORDS["credit"]["text"] in page
     assert protein_shape.JS in page and protein_shape.CSS in page

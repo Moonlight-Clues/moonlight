@@ -100,9 +100,6 @@ PROTEIN_CSS = """
 /* ---- Ticket PP-2: the protein page. Only the new parts. ---- */
 .prot-head .full-name{font-size:15px;margin:4px 0 0;color:var(--navy)}
 .prot-head .full-name .lab{color:var(--muted)}
-#found>.page-actions.top,#found>.page-actions.top .print-line{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:12px 0 4px}
-#found>.page-actions.top .ghost-btn{flex:none}
-#found>.page-actions.top .print-line{margin:0}
 .uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}
 .uniprot .lab{color:var(--muted)}
 .uniprot-credit{font-size:12px;color:var(--muted);margin:4px 0 0}
@@ -447,9 +444,7 @@ def _top(row: dict) -> str:
 
 def _actions() -> str:
     """Print and New search, under the title (the ticket). Print shows only with scripts on."""
-    return (f'<div class="page-actions top" id="page-actions"><p class="print-line"><button class="ghost-btn" '
-            f'type="button" id="print-page" hidden>{PRINT}</button></p>'
-            f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
+    return disease_page.top_actions(True)
 
 
 def _uniprot(row: dict) -> str:
@@ -484,7 +479,7 @@ def page_script(row: dict) -> str:
 _SCRIPT = r"""
 function byId(id){return document.getElementById(id)}
 function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
-var print=byId("print-page");
+var print=byId("print-page")||byId("print-page-top");
 if(print){print.hidden=false;print.addEventListener("click",function(){window.print()})}
 ["wide-box","clue-box"].forEach(function(id){var box=byId(id);
   if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen})});

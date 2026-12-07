@@ -157,3 +157,9 @@ def test_the_phone_rule_names_thickness_and_offset_and_never_a_border_bottom():
     rule = re.search(r"@media\(max-width:540px\)\{\s*\.page-actions\.top-actions\{.*?\n\}", css, re.S).group(0)
     assert "text-decoration-thickness:1px" in rule and "text-underline-offset:3px" in rule
     assert "border-bottom" not in rule
+
+@pytest.mark.parametrize("width,mode", [(w, m) for w in WIDTHS for m in MODES])
+def test_protein_page_top_actions_are_links_on_phone(laid_out, width, mode):
+    pair = _case(laid_out, "protein", width, mode)["top"]
+    button = pair["print"]
+    assert button["deco"] != "none"  # It should be a link (underlined) on phones
