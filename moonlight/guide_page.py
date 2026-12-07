@@ -194,7 +194,7 @@ body[data-page="guide"] .main{padding-top:24px}
 .gp-sources b{font-weight:700;color:var(--navy)}
 .gp-sources .gp-what{color:var(--muted)}
 .gp-sources small{flex-basis:100%;font-size:12px;line-height:1.45;color:var(--muted)}
-.gp-sources small a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
+.gp-sources small a{display:inline-flex;align-items:center;min-height:44px;margin:-13px 0;color:var(--teal-text)}  /* FTR1: the 44 px tap area overlaps the row's padding, so the row is as tall as ChEMBL's */
 """
 
 
