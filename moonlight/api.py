@@ -172,7 +172,7 @@ from moonlight import hand_list_moves, medicine_names, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
-from moonlight.engine import confirm_by_label, no_regulator_box, wrong_approvals_box
+from moonlight.engine import confirm_by_label, confirmed_through_moves, no_regulator_box, wrong_approvals_box
 from moonlight.engine import override_sources, source_overrides
 from moonlight.engine import (earliest_first_approved, folded_first_years, join_list_records, link_pmda_summaries,
                               pmda_original_approvals, pmda_summaries, skip_boxed_pmda_summaries)
@@ -734,7 +734,10 @@ class _Found:
         self.release: Optional[str] = None
         # by_hand (ticket 2.26): the hand-written list's entries for this
         # disease. Each is on the main Approved list and nowhere else.
-        tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand)
+        # Ticket OT2 (MAIN 9, 7 Dec): a confirmed entry keyed by a retired id puts its medicine on
+        # this successor's main Approved list (engine.confirmed_through_moves).
+        tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand,
+                              confirmed_moved=confirmed_through_moves(disease.id))
         # A to Z. Not clues: no rank, never explained. Ticket 2.42: a card on
         # the hand-written list of confirmed approvals for this disease shows
         # its label as source and has no grey line. No card moves by it.

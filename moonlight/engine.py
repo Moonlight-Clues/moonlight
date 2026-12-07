@@ -1078,8 +1078,15 @@ def sort_into_tabs(
     neighbours: Iterable[Neighbour] = (),
     on_list: Iterable[OnList] = (),
     by_hand: Iterable[HandApproval] = (),
+    confirmed_moved: Iterable[str] = (),
 ) -> Tabs:
     """The tray from find_clues and the disease's own list -> the three tabs.
+
+    confirmed_moved (ticket OT2, MAIN 9, 7 Dec): the medicines a confirmed.json entry keyed by a
+    retired id carries to this successor page (confirmed_through_moves). One the database approves
+    only on a neighbour entry goes on the MAIN Approved list, built from those neighbours' entries
+    as a main card, not in a folded box: the approval was confirmed by hand for the retired id,
+    and 26.12 files it under a wider or narrower entry. Nothing else is added by it.
 
     Approved has two sources, joined with no medicine twice:
       1. the tray's already_approved group, found through the proteins;
@@ -1210,6 +1217,8 @@ def sort_into_tabs(
         if entry.medicine_id not in withdrawn_ids and entry.medicine_id not in own_ids
     }
     own_ids |= set(hand)  # so it is in no folded box, like any other medicine of this list
+    carried_ids = set(confirmed_moved) - withdrawn_ids - own_ids  # ticket OT2 (MAIN 9, 7 Dec)
+    carried: Dict[str, List[Listed]] = {}
     # family id -> where else it is approved: [child names, parent names, entries]
     nearby: Dict[str, Tuple[List[str], List[str], List[Listed]]] = {}
     # Ticket 3.18. Family id -> the ids of the parents it is approved on.
@@ -1217,6 +1226,9 @@ def sort_into_tabs(
     for neighbour in neighbours:
         for entry in neighbour.approved:
             if entry.id in withdrawn_ids or entry.id in own_ids:
+                continue
+            if entry.id in carried_ids:  # ticket OT2: to the main list, with these entries
+                carried.setdefault(entry.id, []).append(entry)
                 continue
             found = nearby.setdefault(entry.id, ([], [], []))
             names = found[0] if neighbour.role == CHILD else found[1]
@@ -1234,7 +1246,8 @@ def sort_into_tabs(
             family_id = _family_id(path.medicine)
             if family_id in withdrawn_ids:
                 others[NOT_APPROVED].append(path)  # counted, never named
-            elif group == ALREADY_APPROVED or family_id in listed_by_id or family_id in hand:
+            elif (group == ALREADY_APPROVED or family_id in listed_by_id or family_id in hand
+                  or family_id in carried):
                 approved_paths.append(path)
             elif family_id in nearby:
                 nearby_paths.setdefault(family_id, []).append(path)
@@ -1255,13 +1268,16 @@ def sort_into_tabs(
         if family_id in hand:
             approved.append(_added_medicine(hand[family_id], clue, on_list))
         else:
-            approved.append(_approved_medicine(family_id, clue, [entry] if entry else []))
+            approved.append(_approved_medicine(family_id, clue, [entry] if entry else carried.get(family_id, [])))
     for entry in listed_by_id.values():
         if entry.id not in seen:
             approved.append(_approved_medicine(entry.id, None, [entry]))
     for family_id, entry in hand.items():
         if family_id not in seen:
             approved.append(_added_medicine(entry, None, on_list))
+    for family_id, entries in carried.items():  # ticket OT2: approved nearby, no path to it here
+        if family_id not in seen:
+            approved.append(_approved_medicine(family_id, None, entries))
 
     narrower: List[ApprovedMedicine] = []
     wider_group: List[ApprovedMedicine] = []
@@ -2347,6 +2363,18 @@ def confirmed_by_label() -> Dict[Tuple[str, str], str]:
     for pair, label in moved.items():  # the successor's own entry wins
         found.setdefault(pair, label)
     return found
+
+
+def confirmed_through_moves(disease_id: str) -> Set[str]:
+    """Ticket OT2 (MAIN 9, 7 Dec; DA's check 6.1). The medicine ids (and their folded cards' ids)
+    of the confirmed.json entries keyed by a retired id whose successor is disease_id. sort_into_tabs
+    puts these on the successor's main Approved list (confirmed_moved). confirmed_by_label already
+    gave them the successor's label, but confirm_by_label only marks a card already on the main
+    list, and in 26.12 the database files such an approval under a wider or narrower entry."""
+    entries = _read_confirmed()
+    return _with_folded(entry["medicine_id"] for entry in entries
+                        if isinstance(entry, dict) and entry.get("disease_id") != disease_id
+                        and hand_list_moves.successor_for_hand_lists(entry.get("disease_id", "")) == disease_id)
 
 
 def confirm_by_label(approved: Iterable[ApprovedMedicine],

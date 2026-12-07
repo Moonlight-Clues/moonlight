@@ -175,3 +175,77 @@ def test_the_workflow_s_exact_build_command_starts():
                           capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-400:]
     assert "--ot-parquet" in done.stdout
+
+
+# ------------------------------------------------------------------ C-296 on the real 26.12 page (DA's check 6.1)
+# MAIN 9 (7 Dec): a confirmed entry keyed by a retired id puts its medicine on the successor's MAIN
+# Approved list, its card as a confirmed card shows on live today: the label as its source record and
+# its own first-approved link. In 26.12 the database files tafamidis' approval under the wider groups
+# (amyloidosis, hereditary amyloidosis), so without the rule it sat in the wider-group box.
+# tests/fixtures/ot2/hattr_cut_26_12.sqlite.xz: scripts/build_pages.py's cut of the 26.12 copy for
+# MONDO_0007100 alone.
+
+HATTR_CUT = ROOT / "tests" / "fixtures" / "ot2" / "hattr_cut_26_12.sqlite.xz"
+DAILYMED = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b4121ee-a733-4456-a917-be2603477839"
+EMA = "https://www.ema.europa.eu/en/medicines/human/EPAR/vyndaqel"
+
+
+@pytest.fixture(scope="module")
+def hattr_page(tmp_path_factory):
+    import lzma
+    import sys
+    sys.path.insert(0, str(ROOT / "tests" / "med3"))
+    import conftest
+    import helper
+    from fastapi.testclient import TestClient
+    from moonlight import disease_page, fetch, ot_copy, trials
+    folder = tmp_path_factory.mktemp("hattr")
+    cut, pages = folder / "cut.sqlite", folder / "pages.sqlite"
+    cut.write_bytes(lzma.decompress(HATTR_CUT.read_bytes()))
+    slug = json.loads((HERE / "addresses.json").read_text(encoding="utf-8"))["slugs"][NEW_HATTR]
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv(ot_copy.FILE_ENV, str(cut))
+        mp.setattr(conftest, "_years_on", True)
+        try:
+            helper.P4.build(cut, pages, [(NEW_HATTR, slug)], workers=1, log=lambda line: None)
+        finally:
+            helper.P4.stop_app()
+            ot_copy.forget()
+            api.forget_answers()
+        ot_copy.forget()
+        mp.setattr(fetch, "_send", helper.P4.refuse_http)
+        mp.setattr(api, "_pages", disease_page.Pages.open(pages))
+        mp.setattr(api, "_trials", trials.Trials.open())
+        try:
+            yield TestClient(api.app, follow_redirects=False).get(f"/disease/{slug}").text
+        finally:
+            ot_copy.forget()
+            api.forget_answers()
+
+
+def _is_tafamidis(card):
+    """A card whose name is Tafamidis, linked to its medicine page or not (MEDICINE_PAGES_ENABLED)."""
+    import re
+    return re.search(r'data-slot="medicine-name">(?:<a [^>]*>)?Tafamidis<', card) is not None
+
+
+def _part(page, start, end):
+    return page.split(start, 1)[1].split(end, 1)[0]
+
+
+@pytest.mark.approval_years
+def test_c_296_puts_tafamidis_on_the_successor_s_main_approved_list(hattr_page):
+    main = _part(hattr_page, 'id="approved-cards"', 'id="approved-empty"')
+    cards = [c for c in main.split("<article")[1:] if _is_tafamidis(c)]
+    assert len(cards) == 1
+    card = cards[0]
+    assert f'href="{DAILYMED}"' in card  # C-296's label is its source record, as on live
+    assert f'href="{EMA}"' in card  # its own first-approved link (2011, EU), as on live
+    assert "Not listed as approved for this exact disease" not in card
+
+
+@pytest.mark.approval_years
+def test_c_296_tafamidis_is_not_in_the_wider_group_box(hattr_page):
+    wider = _part(hattr_page, 'id="wider-cards"', "</details>")
+    assert not [c for c in wider.split("<article")[1:] if _is_tafamidis(c)]
+    assert "Tafamidis" in hattr_page  # the page holds it (on the main list)
