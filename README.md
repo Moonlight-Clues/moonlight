@@ -43,7 +43,32 @@ pytest                                  # uses saved answers in fixtures/
 
 ## Data
 
-Moonlight reads one open database, the [Open Targets Platform](https://platform.opentargets.org). If a medicine is missing there, it is missing here.
+These are the sources Moonlight reads, the same list as the site's Sources part of the guide. If a medicine is missing from them, it is missing here.
+
+- **Open Targets**: Diseases, medicines, proteins, links. CC0 1.0.
+- **ClinicalTrials.gov**: Trials and recruiting status. Terms: [ClinicalTrials.gov terms and conditions](https://clinicaltrials.gov/about-site/terms-conditions).
+- **ChEMBL**: Molecule structures for drawings. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0).
+- **UniProt**: What each protein does. Written by UniProt, read through Open Targets. CC BY 4.0.
+- **HGNC**: Protein symbols and names. CC0.
+- **AlphaFold**: Predicted protein shapes. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.
+- **FDA, EMA, PMDA**: Approvals and boxed warnings. FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.
+
+Moonlight is independent of every source above.
+
+## Connect an AI assistant (MCP)
+
+Moonlight has a read-only agent service, so an AI assistant can read its pages.
+
+- **Address:** `https://mcp.moonlightclues.com/mcp` (streamable HTTP).
+- **Registry name:** `com.moonlightclues/moonlight`, the one real listing.
+- **Tools:** `search`, `disease`, `medicine`, `protein` and `corrections`.
+- **The Add page:** [/add](https://moonlightclues.com/add) shows the setup steps for Claude, Claude Code, ChatGPT, VS Code, Cursor and any other assistant, and six example prompts. It is switched off until the registry listing exists.
+
+The registry file is [server.json](server.json). CI checks it with `mcp-publisher validate`. Nothing in this repository publishes it: a person does, after Kashish signs ([docs/REGISTRY_PUBLISH.md](docs/REGISTRY_PUBLISH.md)).
+
+## Privacy
+
+The agent service counts each call by tool and country, and whether it succeeded. It stores no question text, no addresses and no accounts. The website counts visits with Umami and uses no cookies. Details: [moonlightclues.com/privacy](https://www.moonlightclues.com/privacy). Contact: hello@moonlightclues.com.
 
 ## Team and licence
 

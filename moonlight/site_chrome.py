@@ -13,8 +13,9 @@ Where the pieces live
                     tagline (home only), the Guide link's address, and the search button when
                     ONE_SEARCH_ENABLED is on; the footer with the build, Paper, trials and release lines.
 
-The header: the wordmark (a link home), the "Guide" link (H7), the search button (only with
-ONE_SEARCH_ENABLED on; it opens /search) and the sun/moon button. Every target is 44 px.
+The header: the wordmark (a link home), the "Guide" link (H7), the search icon (only with
+ONE_SEARCH_ENABLED on, and never on the home page, whose own box is the search; SRCH1: it opens a search box
+in the header, and without scripts it is a plain link home) and the sun/moon button. Every target is 44 px.
 "Guide" goes to /guide when GUIDE_PAGE_ENABLED is on, otherwise to /?guide=1 (today's guide).
 
 Nothing here asks the network.
@@ -30,6 +31,7 @@ from typing import Dict
 PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html"
 
 ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
+SEARCH_JSON_SETTING = "SEARCH_JSON_ENABLED"  # ticket AG2
 GUIDE_PAGE_SETTING = "GUIDE_PAGE_ENABLED"
 OLD_GUIDE = "/?guide=1"   # today's guide, opened on the home page
 GUIDE_PAGE = "/guide"     # the guide's own page, once GUIDE_PAGE_ENABLED is on
@@ -42,7 +44,21 @@ SOURCES_ON_GUIDE_PAGE = GUIDE_PAGE + "#sources"
 SEARCH_GLYPH = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/>'
                 '</svg>')
-SEARCH_BUTTON = f'<a class="search-btn" href="{SEARCH_PAGE}" aria-label="{SEARCH_WORD}">{SEARCH_GLYPH}</a>'
+# Ticket SRCH1. Without scripts the icon is a plain link to the home page, whose own box is the search. The script
+# turns it into a button that opens a search box in the header itself (made when first opened, so a page that
+# never opens it carries no form). The words are HP-4's signed words (home_page.H4, H4_NO_PROTEINS and H5, H6).
+SEARCH_LINK = f'<a class="search-btn" href="/" aria-label="{SEARCH_WORD}">{SEARCH_GLYPH}</a>'
+PROTEIN_PAGES_SETTING = "PROTEIN_PAGES_ENABLED"  # as HP-4's home: the label names proteins only when they exist
+SEARCH_SCRIPT = (
+    '<script>(function(){var a=document.currentScript.previousSibling,w=a.closest(".wrap"),'
+    'f=document.createElement("form"),i;f.className="hs";f.action="{page}";f.setAttribute("role","search");'
+    "f.innerHTML='<input name=q type=search maxlength={longest} aria-label=\"{label}\" "
+    "placeholder=\"{hint}\"><button>{button}</button>';i=f.firstChild;"
+    'a.setAttribute("role","button");a.setAttribute("aria-expanded",!1);'
+    'function s(x){x?w.appendChild(f):f.remove();a.setAttribute("aria-expanded",x);(x?i:a).focus()}'
+    'function t(e){e.preventDefault();s(!f.isConnected)}'
+    'a.onclick=t;a.onkeydown=function(e){e.key==" "&&t(e)};'
+    'w.onkeydown=function(e){e.key=="Escape"&&f.isConnected&&s(!1)}})()</script>')
 RELEASE_LINE = "Data: Open Targets release {release}"  # W35
 
 
@@ -52,6 +68,21 @@ def _switch(name: str) -> bool:
 
 def one_search_on() -> bool:
     return _switch(ONE_SEARCH_SETTING)
+
+
+def search_json_on() -> bool:
+    """Ticket AG2: /search.json also needs the one search itself (the same names)."""
+    return _switch(SEARCH_JSON_SETTING) and one_search_on()
+
+
+def search_button() -> str:
+    """The header's search icon with its script. The box's label is home_page.H4 (H4_NO_PROTEINS while protein
+    pages are off, as HP-4's home does), the placeholder H5 and the button H6: words already signed."""
+    from moonlight import home_page  # late: home_page needs nothing from here
+    label = home_page.H4 if _switch(PROTEIN_PAGES_SETTING) else home_page.H4_NO_PROTEINS
+    return SEARCH_LINK + (SEARCH_SCRIPT.replace("{page}", SEARCH_PAGE).replace("{longest}", str(home_page.SEARCH_LONGEST))
+                          .replace("{label}", html.escape(label)).replace("{hint}", html.escape(home_page.H5))
+                          .replace("{button}", html.escape(home_page.H6)))
 
 
 def guide_page_on() -> bool:
@@ -95,13 +126,14 @@ def parts() -> Dict[str, str]:
 
 
 def header(home: bool = False) -> str:
-    """The header for one page. The tagline is on the home page only."""
+    """The header for one page. The tagline is on the home page only; so is the lack of a search icon (SRCH1: the
+    home page's own box is the search)."""
     text = parts()["header"]
     if not home:
         text = text.replace(parts()["tagline"], "", 1)
     link = GUIDE_LINK.replace(f'href="{OLD_GUIDE}"', f'href="{guide_href()}"', 1)
-    if one_search_on():
-        link += SEARCH_BUTTON
+    if one_search_on() and not home:
+        link += search_button()
     return text.replace(GUIDE_LINK, link, 1)
 
 
@@ -130,8 +162,11 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
              if paper_url else "")
     build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
     release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
+    if paper:  # FTR1: Paper joins the group of links, inside its span
+        assert note.endswith("</span>"), "the footer note ends in its links' group"
+        note = note[:-len("</span>")] + paper + "</span>"
     return (f'<footer class="site-footer"><div class="wrap">\n  {found["footer_row"]}\n'
-            f'  <div class="footer-note">{note}{paper}</div>\n'
+            f'  <div class="footer-note">{note}</div>\n'
             f'  <div class="build-line" id="build-line">{build}</div>\n'
             f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
             f"</div></footer>")

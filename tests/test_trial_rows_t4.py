@@ -172,7 +172,7 @@ def test_the_words_are_in_the_page_exactly():
     assert "Trial details checked " in PAGE
     # HP-1 (MAIN 8): the data words end in a "Sources" link to the guide.
     assert ("Not clinical findings · Data from Open Targets, ClinicalTrials.gov and other public sources: "
-            '<a href="/?guide=1">Sources</a> · <a href="/corrections">Corrections</a></div>') in PAGE  # ticket 2.66
+            '<span class="footer-links"><a href="/?guide=1">Sources</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></span></div>') in PAGE  # FTR1: the links are one group  # ticket 2.66
 
 
 def test_the_new_code_writes_with_textcontent_only():

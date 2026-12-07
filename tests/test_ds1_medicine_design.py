@@ -132,7 +132,8 @@ def test_12_no_words_change_on_a_medicine_page():
     for name, page in _pages().items():
         if name in saved:
             # UI2: the top pair says the same two button words once more; nothing else is new.
-            assert _visible_words(page).replace(" Print this page New search", "", 1) == saved[name], name
+            # AG7b: and the footer's one new link, "Privacy".
+            assert _visible_words(page).replace(" Print this page New search", "", 1).replace(" · Privacy", "", 1) == saved[name], name
 
 
 # ------------------------------------------------------------ in a real browser

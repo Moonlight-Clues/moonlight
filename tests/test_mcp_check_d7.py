@@ -1,0 +1,382 @@
+"""Ticket D7. The MCP uptime probe, with the network replaced.
+
+scripts/mcp_check.py opens one streamable-HTTP session (JSON-RPC initialize,
+then tools/list) and never signs in. These tests replace http_post. A guard fails the test if a real request is attempted.
+"""
+
+import importlib.util
+import json
+import pathlib
+import re
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts" / "mcp_check.py"
+WORKFLOW = ROOT / ".github" / "workflows" / "mcp-check.yml"
+
+URL = "https://mcpuser-secret:super-secret-token@mcp.example.test/private/mcp?key=query-secret-value"
+TOKEN = "ghp_test_token_value_0123456789"
+REPO = "Moonlight-Clues/moonlight"
+
+spec = importlib.util.spec_from_file_location("mcp_check", SCRIPT)
+mc = importlib.util.module_from_spec(spec)
+sys.modules["mcp_check"] = mc
+spec.loader.exec_module(mc)
+
+
+def json_answer(payload, status=200, headers=None):
+    found = {"Content-Type": "application/json"}
+    if headers:
+        found.update(headers)
+    return status, found, json.dumps(payload)
+
+
+def sse_answer(payload, status=200, headers=None, preamble=None):
+    found = {"Content-Type": "text/event-stream"}
+    if headers:
+        found.update(headers)
+    lines = []
+    if preamble:
+        lines.append("event: message")
+        lines.append("data: %s" % json.dumps(preamble))
+        lines.append("")
+    lines.append(": keep-alive")
+    lines.append("event: message")
+    lines.append("data: %s" % json.dumps(payload))
+    lines.append("")
+    return status, found, "\n".join(lines) + "\n"
+
+
+def init_result(version="2025-06-18"):
+    return {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+            "protocolVersion": version,
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "example", "version": "0"},
+        },
+    }
+
+
+def tools_result(names, req_id=2, cursor=None):
+    result = {"tools": [{"name": name, "inputSchema": {"type": "object"}} for name in names]}
+    if cursor is not None:
+        result["nextCursor"] = cursor
+    return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+
+class FakePost:
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.calls = []
+
+    def __call__(self, url, payload, headers, timeout=30):
+        self.calls.append({
+            "url": url, "payload": payload, "headers": dict(headers), "timeout": timeout,
+        })
+        if not self.responses:
+            raise AssertionError("unexpected post")
+        item = self.responses.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+
+def happy_responses(session="sess-SECRET-value", version="2025-06-18", names=("search", "disease")):
+    return [
+        json_answer(init_result(version), headers={"Mcp-Session-Id": session}),
+        (202, {"Content-Type": "application/json"}, ""),
+        json_answer(tools_result(names)),
+    ]
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    def refuse(*_a, **_k):
+        raise AssertionError("a test tried to use the network")
+    monkeypatch.setattr(mc.requests, "post", refuse)
+    monkeypatch.setattr(mc.requests, "request", refuse)
+    monkeypatch.setattr(mc.requests, "get", refuse)
+
+
+def _bind(monkeypatch, post):
+    monkeypatch.setattr(mc, "http_post", post)
+
+
+def _env(**extra):
+    base = {
+        "MCP_CHECK_URL": URL,
+        "GITHUB_TOKEN": TOKEN,
+        "GITHUB_REPOSITORY": REPO,
+        "GITHUB_SERVER_URL": "https://github.com",
+        "GITHUB_RUN_ID": "4242",
+    }
+    base.update(extra)
+    return base
+
+
+def _secrets_absent(text):
+    for secret in (
+        "super-secret-token", "query-secret-value", "mcpuser-secret",
+        "sess-SECRET-value", TOKEN, URL, "/private/mcp",
+    ):
+        assert secret not in text
+
+
+def _header(headers, name):
+    for key, value in headers.items():
+        if key.lower() == name.lower():
+            return value
+    return None
+
+
+# ---- the session ----
+
+def test_a_session_lists_tools_with_no_sign_in(monkeypatch):
+    post = FakePost(happy_responses())
+    _bind(monkeypatch, post)
+    result = mc.probe(URL)
+    assert result.ok and result.tool_count == 2
+    assert [call["payload"]["method"] for call in post.calls] == [
+        "initialize", "notifications/initialized", "tools/list",
+    ]
+    assert "id" not in post.calls[1]["payload"]
+    first = post.calls[0]["headers"]
+    assert _header(first, "Authorization") is None
+    assert _header(first, "Mcp-Session-Id") is None
+    assert _header(first, "MCP-Protocol-Version") is None
+    assert _header(first, "Accept") == "application/json, text/event-stream"
+    assert "mcpuser-secret" not in post.calls[0]["url"]
+    assert "super-secret-token" not in post.calls[0]["url"]
+    assert post.calls[0]["url"].endswith("/private/mcp?key=query-secret-value")
+    for call in post.calls[1:]:
+        assert _header(call["headers"], "Mcp-Session-Id") == "sess-SECRET-value"
+        assert _header(call["headers"], "MCP-Protocol-Version") == "2025-06-18"
+        assert _header(call["headers"], "Authorization") is None
+        assert TOKEN not in json.dumps(call["headers"])
+
+
+def test_sse_answers_and_a_stateless_server(monkeypatch):
+    post = FakePost([
+        sse_answer(init_result("2025-03-26"), preamble={"jsonrpc": "2.0", "method": "notifications/message"}),
+        (200, {}, ""),
+        sse_answer(tools_result(["protein"]), headers={"Content-Type": "Text/Event-Stream; charset=utf-8"}),
+    ])
+    _bind(monkeypatch, post)
+    result = mc.probe("https://mcp.example.test/mcp")
+    assert result.ok and result.tool_count == 1
+    assert _header(post.calls[1]["headers"], "Mcp-Session-Id") is None
+    assert _header(post.calls[2]["headers"], "MCP-Protocol-Version") == "2025-03-26"
+
+
+def test_an_empty_tool_list_fails(monkeypatch):
+    post = FakePost([
+        json_answer(init_result(), headers={"mcp-session-id": "sess-SECRET-value"}),
+        (202, {}, ""),
+        json_answer(tools_result([])),
+    ])
+    _bind(monkeypatch, post)
+    result = mc.probe(URL)
+    assert not result.ok and result.reason == "tools/list returned no tools"
+
+
+def test_a_blank_tool_name_is_an_empty_list(monkeypatch):
+    post = FakePost([
+        json_answer(init_result()),
+        (202, {}, ""),
+        json_answer({"jsonrpc": "2.0", "id": 2, "result": {"tools": [{"name": "  "}, {}]}}),
+    ])
+    _bind(monkeypatch, post)
+    result = mc.probe("https://mcp.example.test/mcp")
+    assert not result.ok and "no tools" in result.reason
+
+
+def test_a_later_page_can_hold_the_tools(monkeypatch):
+    post = FakePost([
+        json_answer(init_result()),
+        (202, {}, ""),
+        json_answer(tools_result([], cursor="page-2")),
+        json_answer(tools_result(["search"], req_id=3)),
+    ])
+    _bind(monkeypatch, post)
+    result = mc.probe("https://mcp.example.test/mcp")
+    assert result.ok and result.tool_count == 1
+    assert post.calls[3]["payload"]["params"] == {"cursor": "page-2"}
+
+
+def test_post_405_fails_and_stops(monkeypatch):
+    post = FakePost([(405, {"Content-Type": "text/plain"}, "Method Not Allowed")])
+    _bind(monkeypatch, post)
+    result = mc.probe(URL)
+    assert result.reason == "POST answered 405"
+    assert len(post.calls) == 1
+
+
+def test_a_later_post_405_is_the_same_failure(monkeypatch):
+    post = FakePost([
+        json_answer(init_result(), headers={"Mcp-Session-Id": "sess-SECRET-value"}),
+        (405, {}, ""),
+        json_answer(tools_result(["search"])),
+    ])
+    _bind(monkeypatch, post)
+    result = mc.probe(URL)
+    assert result.reason == "POST answered 405"
+    assert len(post.calls) == 2
+
+
+def test_initialize_error_and_a_dead_socket(monkeypatch):
+    post = FakePost([
+        json_answer({
+            "jsonrpc": "2.0", "id": 1,
+            "error": {"code": -32600, "message": "nope %s" % URL},
+        }),
+    ])
+    _bind(monkeypatch, post)
+    result = mc.probe(URL)
+    assert not result.ok and result.reason.startswith("initialize failed:")
+    assert "nope" in result.reason
+
+    post = FakePost([OSError("connection refused " + URL)])
+    _bind(monkeypatch, post)
+    result = mc.probe(URL)
+    assert result.reason == "no answer"
+
+
+def test_http_post_does_not_follow_redirects_or_send_basic_auth(monkeypatch):
+    seen = {}
+
+    class FakeAnswer:
+        status_code = 200
+        headers = {"Content-Type": "application/json"}
+        text = "{}"
+
+    def fake_post(url, data=None, headers=None, timeout=None, allow_redirects=None, auth=None):
+        seen["url"] = url
+        seen["data"] = data
+        seen["headers"] = headers
+        seen["allow_redirects"] = allow_redirects
+        seen["auth"] = auth
+        return FakeAnswer()
+
+    monkeypatch.setattr(mc.requests, "post", fake_post)
+    status, headers, body = mc.http_post(
+        URL, {"jsonrpc": "2.0", "method": "initialize"}, {"Accept": "application/json"},
+    )
+    assert status == 200 and body == "{}"
+    assert headers["Content-Type"] == "application/json"
+    assert seen["allow_redirects"] is False
+    assert seen["auth"] is None
+    assert "super-secret-token" not in seen["url"]
+    assert "mcpuser-secret" not in seen["url"]
+    assert seen["url"].startswith("https://mcp.example.test/private/mcp?")
+    assert json.loads(seen["data"])["method"] == "initialize"
+    assert "Authorization" not in seen["headers"]
+
+
+# ---- the exit code, and nothing secret in the output ----
+
+def test_success_prints_pass_and_exits_zero(monkeypatch, capsys, tmp_path):
+    post = FakePost(happy_responses())
+    _bind(monkeypatch, post)
+    summary = tmp_path / "summary.md"
+    code = mc.main(_env(GITHUB_STEP_SUMMARY=str(summary)))
+    out = capsys.readouterr().out
+    assert code == 0
+    assert out.strip() == "PASS: 2 tools"
+    assert summary.read_text(encoding="utf-8").startswith("PASS: 2 tools")
+    _secrets_absent(out + summary.read_text(encoding="utf-8"))
+
+
+def test_failure_exits_non_zero_without_the_address(monkeypatch, capsys):
+    post = FakePost([(405, {}, "no")])
+    _bind(monkeypatch, post)
+    code = mc.main(_env())
+    out = capsys.readouterr().out
+    assert code == 1
+    assert out.strip() == "FAIL: POST answered 405"
+    _secrets_absent(out)
+
+
+def test_the_script_has_no_github_calls_and_no_issue_code():
+    source = SCRIPT.read_text(encoding="utf-8")
+    for gone in ("github_request", "api.github.com", "GITHUB_TOKEN", "issues", "UNSIGNED"):
+        assert gone not in source
+    assert not hasattr(mc, "file_failure")
+
+
+def test_a_dead_socket_exits_non_zero_and_hides_the_address(monkeypatch, capsys):
+    post = FakePost([OSError("down " + URL)])
+    _bind(monkeypatch, post)
+    assert mc.main(_env()) == 1
+    out = capsys.readouterr().out
+    assert "FAIL: no answer" in out
+    _secrets_absent(out)
+
+
+def test_a_missing_address_fails_without_a_post(monkeypatch, capsys):
+    post = FakePost([])
+    _bind(monkeypatch, post)
+    assert mc.main(_env(MCP_CHECK_URL="  ")) == 1
+    assert post.calls == []
+    assert "MCP_CHECK_URL is not set" in capsys.readouterr().out
+
+
+def test_a_jsonrpc_error_cannot_carry_the_address_into_the_output(monkeypatch, capsys):
+    post = FakePost([
+        json_answer({
+            "jsonrpc": "2.0", "id": 1,
+            "error": {"code": -32000, "message": "bad " + URL},
+        }),
+    ])
+    _bind(monkeypatch, post)
+    assert mc.main(_env()) == 1
+    out = capsys.readouterr().out
+    _secrets_absent(out)
+    assert "initialize failed:" in out
+
+
+# ---- the workflow and the runbook ----
+
+def test_the_source_posts_once_and_never_gets():
+    source = SCRIPT.read_text(encoding="utf-8")
+    assert source.count("requests.post(") == 1
+    assert "requests.request" not in source
+    assert "requests.get" not in source
+
+
+def test_the_workflow_is_off_until_the_variable_is_one():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert re.search(r'cron:\s*"\*/10 \* \* \* \*"', text)
+    assert "workflow_dispatch:" in text
+    assert "secrets.MCP_CHECK_URL || vars.MCP_CHECK_URL" in text
+    assert "issues: write" not in text
+    assert "UNSIGNED" not in text
+    assert re.search(r"permissions:\n  contents: read\n(?!  )", text)
+    assert "pip install -r requirements.txt -c constraints.txt" in text
+    assert "requests>=" not in text
+    assert "GITHUB_TOKEN" not in text
+    assert "python3 scripts/mcp_check.py" in text
+    assert "echo" not in text
+    assert "set -x" not in text
+    body = text.split("jobs:", 1)[1]
+    blocks = [block for block in re.split(r"\n {2}(?=[A-Za-z0-9])", "\n" + body) if block.strip()]
+    assert blocks
+    for block in blocks:
+        assert "vars.MCP_CHECK_ENABLED == '1'" in block
+
+
+def test_the_runbook_says_how_to_turn_the_check_on_and_off():
+    service = ROOT / "docs" / "MCP_SERVICE.md"
+    path = service if service.is_file() else ROOT / "docs" / "MCP_UPTIME.md"
+    text = path.read_text(encoding="utf-8")
+    lowered = text.lower()
+    assert "no issue" in lowered
+    assert "MCP_CHECK_ENABLED" in text
+    assert "MCP_CHECK_URL" in text
+    assert "`1`" in text
+    assert "MCP check failed" not in text
+    assert "turn it on" in lowered
+    assert "turn it off" in lowered

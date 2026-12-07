@@ -46,6 +46,13 @@ on:
         description: "Announced jump only: expected recruiting count (leave empty normally)"
         type: string
         default: ""
+      # Ticket OT2a (MAIN 9): the Open Targets release to build from, e.g. 26.12. Empty means
+      # build_trials' own 26.09, as every scheduled run. A release named here may differ from
+      # moonlight/ot_pin.json's: publishing a file changes nothing live; only a pin does.
+      release:
+        description: "Open Targets release, e.g. 26.12 (leave empty for 26.09, as scheduled runs)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -71,6 +78,10 @@ jobs:
       # A scheduled run publishes; a run by hand publishes only with dry_run false.
       PUBLISH: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
       TRIALS_BUCKET: ${{ vars.TRIALS_BUCKET }}
+      # Ticket OT2a. Only a run by hand can name a release; a scheduled run passes none.
+      # build_trials.py and publish_trials.py download read it when no --release is given
+      # (empty: 26.09), so the existing download and build lines are unchanged.
+      OT_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.release || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -86,6 +97,17 @@ jobs:
           echo "WORK=$RUNNER_TEMP/trials" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/trials"
           echo "RUN_DATE=$(date -u +%F)" >> "$GITHUB_ENV"
+
+      # Ticket OT2a (MAIN 9). Every run, before anything is built. A scheduled run (no release
+      # named) stops when build_trials' release is not the release moonlight/ot_pin.json pins.
+      # A run by hand that names its release is allowed to differ.
+      - name: Refuse a release the pinned copy does not have (scheduled runs)
+        run: |
+          if [ -n "$OT_RELEASE" ]; then
+            python3 scripts/publish_trials.py release-guard --release "$OT_RELEASE" --by-hand
+          else
+            python3 scripts/publish_trials.py release-guard
+          fi
 
       - name: Download the Open Targets clinical_report parquet (OT_SOURCE)
         run: python3 scripts/publish_trials.py download --out "$WORK/clinical_report.parquet"

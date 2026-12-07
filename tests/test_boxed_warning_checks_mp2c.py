@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402
 
 from moonlight import medicine_page, ot_copy  # noqa: E402
+FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 pytestmark = helper.MARKS
 
@@ -49,7 +50,7 @@ def test_chenodiol_is_no_until_a_hand_read():
 
 
 def test_the_checks_are_not_copied_into_the_facts_file():
-    facts = json.loads(MP2.DEFAULT_FACTS.read_text(encoding="utf-8"))["medicines"]
+    facts = json.loads(FACTS_26_09.read_text(encoding="utf-8"))["medicines"]
     assert not any("boxed_warning_checked" in entry for entry in facts.values())
 
 

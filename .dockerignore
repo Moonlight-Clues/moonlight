@@ -17,9 +17,13 @@
 !scripts/build_proteins.py
 # Ticket HP-7: the everyday words' page check.
 !scripts/check_everyday_words.py
+# Ticket 3D1: the AlphaFold version and address check.
+!scripts/check_alphafold.py
 # Ticket CL2. The fingerprint (moonlight/version.py) reads these two as well.
 !Dockerfile
 !.dockerignore
+# Ticket AG7. The registry file the agents page reads. Not a hand list.
+!server.json
 
 # This leaves out tests/, fixtures/, docs/, .git, tickets/, any .env file
 # and scripts/ (except those three build steps). Caches are left out even

@@ -1,0 +1,626 @@
+{
+ "release": "26.12",
+ "renamed": {
+  "b3galt6-congenital-disorder-of-glycosylation": "MONDO_0100586",
+  "bleeding-diathesis-due-to-thromboxane-synthesis-deficiency": "MONDO_0800446",
+  "carasil-syndrome": "MONDO_0010829",
+  "colorectal-cancer-susceptibility-to-10": "MONDO_0012953",
+  "cyclic-hematopoiesis": "MONDO_0008090",
+  "ehlers-danlos-syndrome-spondylocheirodysplastic-type": "MONDO_0012873",
+  "ehlers-danlos-syndrome-type-7a": "MONDO_0020521",
+  "gata1-related-x-linked-cytopenia": "MONDO_0100089",
+  "gata6-related-congenital-heart-disease-with-or-without-pancreatic-agenesis-or-neonatal-diabetes": "MONDO_0100540",
+  "geroderma-osteodysplastica": "MONDO_0009271",
+  "human-hoxa1-syndromes": "MONDO_0011099",
+  "intellectual-disability-autosomal-dominant-13": "MONDO_0013805",
+  "intellectual-disability-autosomal-dominant-30": "MONDO_0014486",
+  "intellectual-disability-autosomal-dominant-45": "MONDO_0030910",
+  "intellectual-disability-autosomal-dominant-53": "MONDO_0030919",
+  "intellectual-disability-autosomal-dominant-55-with-seizures": "MONDO_0030921",
+  "intellectual-disability-autosomal-recessive-58": "MONDO_0014996",
+  "intellectual-disability-autosomal-recessive-63": "MONDO_0054861",
+  "macrothrombocytopenia-lymphedema-developmental-delay-facial-dysmorphism-camptodactyly-syndrome": "MONDO_0014757",
+  "mucocutaneous-ulceration-chronic": "MONDO_0032659",
+  "multiple-benign-circumferential-skin-creases-on-limbs-1": "MONDO_0020738",
+  "neurodegeneration-childhood-onset-with-hypotonia-respiratory-insufficiency-and-brain-imaging-abnormalities": "MONDO_0030947",
+  "oppositional-defiant-disorder": "HP_0010865",
+  "premature-loss-of-teeth": "HP_0006480",
+  "selenon-related-myopathy": "MONDO_0100100",
+  "structural-congenital-heart-disease-multiple-types-gata4": "MONDO_0100009",
+  "tetrahydrobiopterin-responsive-hyperphenylalaninemia-phenylketonuria": "MONDO_0017389",
+  "trait-in-response-to-platinum": "OBA_2040037",
+  "vitamin-d-metabolic-process-quality": "OBA_1000312"
+ },
+ "retired": {
+  "EFO_0000266": {
+   "slug": "aortic-stenosis",
+   "to": "MONDO_0042981",
+   "why": "retired in 26.12, merged into MONDO_0042981 (obsoleteTerms)"
+  },
+  "EFO_0000625": {
+   "slug": "nevus",
+   "to": "MONDO_0005073",
+   "why": "retired in 26.12, merged into MONDO_0005073 (obsoleteTerms)"
+  },
+  "EFO_0003759": {
+   "slug": "pervasive-developmental-disorder-not-otherwise-specified",
+   "to": "MONDO_0016052",
+   "why": "retired in 26.12, merged into MONDO_0016052 (obsoleteTerms)"
+  },
+  "EFO_0003826": {
+   "slug": "salivary-gland-neoplasm",
+   "to": "MONDO_0021357",
+   "why": "retired in 26.12, merged into MONDO_0021357 (obsoleteTerms)"
+  },
+  "EFO_0003837": {
+   "slug": "calcification",
+   "to": "MONDO_0002123",
+   "why": "retired in 26.12, merged into MONDO_0002123 (obsoleteTerms)"
+  },
+  "EFO_0003967": {
+   "slug": "vascular-sarcoma",
+   "to": "MONDO_0002095",
+   "why": "retired in 26.12, merged into MONDO_0002095 (obsoleteTerms)"
+  },
+  "EFO_0004149": {
+   "slug": "neuropathy",
+   "to": "MONDO_0005244",
+   "why": "retired in 26.12, merged into MONDO_0005244 (obsoleteTerms)"
+  },
+  "EFO_0004199": {
+   "slug": "dysplastic-nevus",
+   "to": "MONDO_0007964",
+   "why": "retired in 26.12, merged into MONDO_0007964 (obsoleteTerms)"
+  },
+  "EFO_0004229": {
+   "slug": "dupuytren-contracture",
+   "to": "MONDO_0006345",
+   "why": "retired in 26.12, merged into MONDO_0006345 (obsoleteTerms)"
+  },
+  "EFO_0004230": {
+   "slug": "endometrial-neoplasm",
+   "to": "MONDO_0021251",
+   "why": "retired in 26.12, merged into MONDO_0021251 (obsoleteTerms)"
+  },
+  "EFO_0004251": {
+   "slug": "myeloproliferative-disorder",
+   "to": "MONDO_0020076",
+   "why": "retired in 26.12, merged into MONDO_0020076 (obsoleteTerms)"
+  },
+  "EFO_0004269": {
+   "slug": "cardiac-arrhythmia",
+   "to": "MONDO_0007263",
+   "why": "retired in 26.12, merged into MONDO_0007263 (obsoleteTerms)"
+  },
+  "EFO_0005560": {
+   "slug": "hereditary-multiple-exostoses",
+   "to": "MONDO_0005508",
+   "why": "retired in 26.12, merged into MONDO_0005508 (obsoleteTerms)"
+  },
+  "EFO_0005757": {
+   "slug": "vaginal-inflammation",
+   "to": "MONDO_0002234",
+   "why": "retired in 26.12, merged into MONDO_0002234 (obsoleteTerms)"
+  },
+  "EFO_0005878": {
+   "slug": "vitamin-deficiency",
+   "to": "MONDO_0024298",
+   "why": "retired in 26.12, merged into MONDO_0024298 (obsoleteTerms)"
+  },
+  "EFO_0006461": {
+   "slug": "ovarian-granulosa-tumour",
+   "to": "MONDO_0023283",
+   "why": "retired in 26.12, merged into MONDO_0023283 (obsoleteTerms)"
+  },
+  "EFO_0006835": {
+   "slug": "pyoderma-gangrenosum",
+   "to": "MONDO_0018824",
+   "why": "retired in 26.12, merged into MONDO_0018824 (obsoleteTerms)"
+  },
+  "EFO_0007299": {
+   "slug": "hemorrhagic-fever-with-renal-syndrome",
+   "to": "MONDO_0005784",
+   "why": "retired in 26.12, merged into MONDO_0005784 (obsoleteTerms)"
+  },
+  "EFO_0007373": {
+   "slug": "mixed-cell-type-cancer",
+   "to": "MONDO_0005853",
+   "why": "retired in 26.12, merged into MONDO_0005853 (obsoleteTerms)"
+  },
+  "EFO_0007411": {
+   "slug": "orthomyxoviridae-infectious-disease",
+   "to": "MONDO_0005812",
+   "why": "retired in 26.12, merged into MONDO_0005812 (obsoleteTerms)"
+  },
+  "EFO_0007459": {
+   "slug": "pyruvate-decarboxylase-deficiency",
+   "to": "MONDO_0019169",
+   "why": "retired in 26.12, merged into MONDO_0019169 (obsoleteTerms)"
+  },
+  "EFO_0007540": {
+   "slug": "animal-viral-hepatitis",
+   "to": "MONDO_0006011",
+   "why": "retired in 26.12, merged into MONDO_0006011 (obsoleteTerms)"
+  },
+  "EFO_0008559": {
+   "slug": "american-trypanosomiasis",
+   "to": "MONDO_0001444",
+   "why": "retired in 26.12, merged into MONDO_0001444 (obsoleteTerms)"
+  },
+  "EFO_0008572": {
+   "slug": "malnutrition",
+   "to": "MONDO_0006873",
+   "why": "retired in 26.12, merged into MONDO_0006873 (obsoleteTerms)"
+  },
+  "EFO_0008618": {
+   "slug": "medullary-cystic-kidney-disease-type-ii",
+   "to": "MONDO_0008073",
+   "why": "retired in 26.12, merged into MONDO_0008073 (obsoleteTerms)"
+  },
+  "EFO_0009014": {
+   "slug": "3-methylglutaconic-aciduria-with-cataracts-neurologic-involvement-and-neutropenia",
+   "to": "MONDO_0014561",
+   "why": "retired in 26.12, merged into MONDO_0014561 (obsoleteTerms)"
+  },
+  "EFO_0009017": {
+   "slug": "autosomal-recessive-spastic-paraplegia-type-57",
+   "to": "MONDO_0014295",
+   "why": "retired in 26.12, merged into MONDO_0014295 (obsoleteTerms)"
+  },
+  "EFO_0009060": {
+   "slug": "spinocerebellar-ataxia-type-43",
+   "to": "MONDO_0014867",
+   "why": "retired in 26.12, merged into MONDO_0014867 (obsoleteTerms)"
+  },
+  "EFO_0009074": {
+   "slug": "methylmalonic-aciduria-cblb-type",
+   "to": "MONDO_0009614",
+   "why": "retired in 26.12, merged into MONDO_0009614 (obsoleteTerms)"
+  },
+  "EFO_0009075": {
+   "slug": "neuropathy-hereditary-motor-and-sensory-type-vib",
+   "to": "MONDO_0014671",
+   "why": "retired in 26.12, merged into MONDO_0014671 (obsoleteTerms)"
+  },
+  "EFO_0009079": {
+   "slug": "white-sutton-syndrome",
+   "to": "MONDO_0014606",
+   "why": "retired in 26.12, merged into MONDO_0014606 (obsoleteTerms)"
+  },
+  "EFO_0009081": {
+   "slug": "heterotaxia",
+   "to": "MONDO_0018677",
+   "why": "retired in 26.12, merged into MONDO_0018677 (obsoleteTerms)"
+  },
+  "EFO_0009086": {
+   "slug": "arteriosclerosis",
+   "to": "MONDO_0002277",
+   "why": "retired in 26.12, merged into MONDO_0002277 (obsoleteTerms)"
+  },
+  "EFO_0009118": {
+   "slug": "female-reproductive-endometrioid-cancer",
+   "to": "MONDO_0002480",
+   "why": "retired in 26.12, merged into MONDO_0002480 (obsoleteTerms)"
+  },
+  "EFO_0009136": {
+   "slug": "heterotaxy-visceral-x-linked",
+   "to": "MONDO_0010607",
+   "why": "retired in 26.12, merged into MONDO_0010607 (obsoleteTerms)"
+  },
+  "EFO_0009144": {
+   "slug": "lethal-neonatal-spasticity-epileptic-encephalopathy-syndrome",
+   "to": "MONDO_0013784",
+   "why": "retired in 26.12, merged into MONDO_0013784 (obsoleteTerms)"
+  },
+  "EFO_0009145": {
+   "slug": "limb-girdle-muscular-dystrophy-dystroglycanopathy-type-c1",
+   "to": "MONDO_0012248",
+   "why": "retired in 26.12, merged into MONDO_0012248 (obsoleteTerms)"
+  },
+  "EFO_0009153": {
+   "slug": "lymphedema-hereditary-iii",
+   "to": "MONDO_0014797",
+   "why": "retired in 26.12, merged into MONDO_0014797 (obsoleteTerms)"
+  },
+  "EFO_0009162": {
+   "slug": "charcot-marie-tooth-disease-axonal-type-2t",
+   "to": "MONDO_0044640",
+   "why": "retired in 26.12, merged into MONDO_0044640 (obsoleteTerms)"
+  },
+  "EFO_0009295": {
+   "slug": "polyarteritis-nodosa-childhoood-onset",
+   "to": "MONDO_0014306",
+   "why": "retired in 26.12, merged into MONDO_0014306 (obsoleteTerms)"
+  },
+  "EFO_0009296": {
+   "slug": "mutyh-associated-polyposis",
+   "to": "MONDO_0012041",
+   "why": "retired in 26.12, merged into MONDO_0012041 (obsoleteTerms)"
+  },
+  "EFO_0009316": {
+   "slug": "protein-c-deficiency",
+   "to": "MONDO_0019145",
+   "why": "retired in 26.12, merged into MONDO_0019145 (obsoleteTerms)"
+  },
+  "EFO_0009429": {
+   "slug": "mycobacterium-infection",
+   "to": "MONDO_0020590",
+   "why": "retired in 26.12, merged into MONDO_0020590 (obsoleteTerms)"
+  },
+  "EFO_0010267": {
+   "slug": "autosomal-dominant-intermediate-charcot-marie-tooth-disease-type-g",
+   "to": "MONDO_0036484",
+   "why": "retired in 26.12, merged into MONDO_0036484 (obsoleteTerms)"
+  },
+  "EFO_0010270": {
+   "slug": "menstrual-disorder",
+   "to": "MONDO_1060204",
+   "why": "retired in 26.12, merged into MONDO_1060204 (obsoleteTerms)"
+  },
+  "EFO_0010644": {
+   "slug": "developmental-delay-with-variable-intellectual-impairment-and-behavioural-abnormalities",
+   "to": "MONDO_0032745",
+   "why": "retired in 26.12, merged into MONDO_0032745 (obsoleteTerms)"
+  },
+  "EFO_0010830": {
+   "slug": "lobular-capilliary-hemangioma",
+   "to": "MONDO_0022096",
+   "why": "retired in 26.12, merged into MONDO_0022096 (obsoleteTerms)"
+  },
+  "EFO_0020921": {
+   "slug": "hemorrhagic-stroke",
+   "to": "MONDO_1060199",
+   "why": "retired in 26.12, merged into MONDO_1060199 (obsoleteTerms)"
+  },
+  "EFO_0021431": {
+   "slug": "adult-hypophosphatasia",
+   "to": "MONDO_1010154",
+   "why": "retired in 26.12, merged into MONDO_1010154 (obsoleteTerms)"
+  },
+  "EFO_0021797": {
+   "slug": "infantile-hypophosphatasia",
+   "to": "MONDO_1010169",
+   "why": "retired in 26.12, merged into MONDO_1010169 (obsoleteTerms)"
+  },
+  "EFO_0700065": {
+   "slug": "hereditary-attr-amyloidosis",
+   "to": "MONDO_0007100",
+   "why": "retired in 26.12, merged into MONDO_0007100 (obsoleteTerms)"
+  },
+  "EFO_0700103": {
+   "slug": "trichorhinophalangeal-syndrome-type-i-or-iii",
+   "to": "MONDO_0008596",
+   "why": "retired in 26.12, merged into MONDO_0008596 (obsoleteTerms)"
+  },
+  "EFO_0700104": {
+   "slug": "inborn-disorder-of-gamma-aminobutyric-acid-metabolism",
+   "to": "MONDO_0000698",
+   "why": "retired in 26.12, merged into MONDO_0000698 (obsoleteTerms)"
+  },
+  "EFO_0700105": {
+   "slug": "myoclonic-epilepsy-of-infancy",
+   "to": "MONDO_0100566",
+   "why": "retired in 26.12, merged into MONDO_0100566 (obsoleteTerms)"
+  },
+  "EFO_0700106": {
+   "slug": "hypomyelination-hypogonadotropic-hypogonadism-hypodontia-syndrome",
+   "to": "MONDO_0011897",
+   "why": "retired in 26.12, merged into MONDO_0011897 (obsoleteTerms)"
+  },
+  "EFO_0700133": {
+   "slug": "kyphoscoliotic-ehlers-danlos-syndrome",
+   "to": "MONDO_7770749",
+   "why": "retired in 26.12, merged into MONDO_7770749 (obsoleteTerms)"
+  },
+  "EFO_0801077": {
+   "slug": "cystic-fibrosis-related-diabetes",
+   "to": "MONDO_7770003",
+   "why": "retired in 26.12, merged into MONDO_7770003 (obsoleteTerms)"
+  },
+  "EFO_0803536": {
+   "slug": "multiple-sclerosis-symptom-measurement",
+   "to": "MONDO_0005301",
+   "why": "a measurement in 26.12; its address goes to MONDO_0005301 (hand list)"
+  },
+  "EFO_1000016": {
+   "slug": "anaplastic-lung-carcinoma",
+   "to": "MONDO_0003050",
+   "why": "retired in 26.12, merged into MONDO_0003050 (obsoleteTerms)"
+  },
+  "EFO_1000069": {
+   "slug": "adamantinomatous-craniopharyngioma",
+   "to": "MONDO_0002787",
+   "why": "retired in 26.12, merged into MONDO_0002787 (obsoleteTerms)"
+  },
+  "EFO_1000082": {
+   "slug": "anaplastic-malignant-meningioma",
+   "to": "MONDO_0020635",
+   "why": "retired in 26.12, merged into MONDO_0020635 (obsoleteTerms)"
+  },
+  "EFO_1000090": {
+   "slug": "appendix-goblet-cell-carcinoid",
+   "to": "MONDO_0018017",
+   "why": "retired in 26.12, merged into MONDO_0018017 (obsoleteTerms)"
+  },
+  "EFO_1000111": {
+   "slug": "benign-kidney-neoplasm",
+   "to": "MONDO_0002513",
+   "why": "retired in 26.12, merged into MONDO_0002513 (obsoleteTerms)"
+  },
+  "EFO_1000118": {
+   "slug": "benign-renal-pelvis-neoplasm",
+   "to": "MONDO_0021467",
+   "why": "retired in 26.12, merged into MONDO_0021467 (obsoleteTerms)"
+  },
+  "EFO_1000141": {
+   "slug": "brain-stem-glioblastoma",
+   "to": "MONDO_1060180",
+   "why": "retired in 26.12, merged into MONDO_1060180 (obsoleteTerms)"
+  },
+  "EFO_1000213": {
+   "slug": "cystic-nephroma",
+   "to": "MONDO_0002385",
+   "why": "retired in 26.12, merged into MONDO_0002385 (obsoleteTerms)"
+  },
+  "EFO_1000572": {
+   "slug": "testicular-sertoli-cell-tumor",
+   "to": "MONDO_0020808",
+   "why": "retired in 26.12, merged into MONDO_0020808 (obsoleteTerms)"
+  },
+  "EFO_1000622": {
+   "slug": "vip-producing-neuroendocrine-tumor",
+   "to": "MONDO_0019960",
+   "why": "retired in 26.12, merged into MONDO_0019960 (obsoleteTerms)"
+  },
+  "EFO_1000638": {
+   "slug": "isaacs-syndrome",
+   "to": "MONDO_0016227",
+   "why": "retired in 26.12, merged into MONDO_0016227 (obsoleteTerms)"
+  },
+  "EFO_1000643": {
+   "slug": "infantile-epileptic-encephalopathy",
+   "to": "MONDO_0800491",
+   "why": "retired in 26.12, merged into MONDO_0800491 (obsoleteTerms)"
+  },
+  "EFO_1000806": {
+   "slug": "angiomyoma",
+   "to": "MONDO_0006646",
+   "why": "retired in 26.12, merged into MONDO_0006646 (obsoleteTerms)"
+  },
+  "EFO_1000817": {
+   "slug": "apparent-mineralocorticoid-excess-syndrome",
+   "to": "MONDO_0009025",
+   "why": "retired in 26.12, merged into MONDO_0009025 (obsoleteTerms)"
+  },
+  "EFO_1000822": {
+   "slug": "ascorbic-acid-deficiency",
+   "to": "MONDO_0009412",
+   "why": "retired in 26.12, merged into MONDO_0009412 (obsoleteTerms)"
+  },
+  "EFO_1000869": {
+   "slug": "chronic-interstitial-cystitis",
+   "to": "MONDO_0018301",
+   "why": "retired in 26.12, merged into MONDO_0018301 (obsoleteTerms)"
+  },
+  "EFO_1000947": {
+   "slug": "gastric-outlet-obstruction",
+   "to": "MONDO_0001561",
+   "why": "retired in 26.12, merged into MONDO_0001561 (obsoleteTerms)"
+  },
+  "EFO_1000952": {
+   "slug": "glycogen-storage-disease-viii",
+   "to": "MONDO_0010598",
+   "why": "retired in 26.12, merged into MONDO_0010598 (obsoleteTerms)"
+  },
+  "EFO_1000968": {
+   "slug": "hydrophthalmos",
+   "to": "MONDO_0020366",
+   "why": "retired in 26.12, merged into MONDO_0020366 (obsoleteTerms)"
+  },
+  "EFO_1001002": {
+   "slug": "kernicterus",
+   "to": "MONDO_0018477",
+   "why": "retired in 26.12, merged into MONDO_0018477 (obsoleteTerms)"
+  },
+  "EFO_1001005": {
+   "slug": "klatskins-tumor",
+   "to": "MONDO_0003345",
+   "why": "retired in 26.12, merged into MONDO_0003345 (obsoleteTerms)"
+  },
+  "EFO_1001017": {
+   "slug": "limited-scleroderma",
+   "to": "MONDO_0016358",
+   "why": "retired in 26.12, merged into MONDO_0016358 (obsoleteTerms)"
+  },
+  "EFO_1001106": {
+   "slug": "pigmented-villonodular-synovitis",
+   "to": "MONDO_0024686",
+   "why": "retired in 26.12, merged into MONDO_0024686 (obsoleteTerms)"
+  },
+  "EFO_1001151": {
+   "slug": "renal-glycosuria",
+   "to": "MONDO_0009297",
+   "why": "retired in 26.12, merged into MONDO_0009297 (obsoleteTerms)"
+  },
+  "EFO_1001197": {
+   "slug": "subependymal-glioma",
+   "to": "MONDO_0007667",
+   "why": "retired in 26.12, merged into MONDO_0007667 (obsoleteTerms)"
+  },
+  "EFO_1001248": {
+   "slug": "non-alcoholic-fatty-liver",
+   "to": "MONDO_0013209",
+   "why": "retired in 26.12, merged into MONDO_0013209 (obsoleteTerms)"
+  },
+  "EFO_1001257": {
+   "slug": "acute-erythroblastic-leukemia",
+   "to": "MONDO_0017858",
+   "why": "retired in 26.12, merged into MONDO_0017858 (obsoleteTerms)"
+  },
+  "EFO_1001271": {
+   "slug": "atrophic-vaginitis",
+   "to": "MONDO_0001410",
+   "why": "retired in 26.12, merged into MONDO_0001410 (obsoleteTerms)"
+  },
+  "EFO_1001311": {
+   "slug": "end-stage-liver-disease",
+   "to": "MONDO_0100193",
+   "why": "retired in 26.12, merged into MONDO_0100193 (obsoleteTerms)"
+  },
+  "EFO_1001321": {
+   "slug": "extrinsic-allergic-alveolitis",
+   "to": "MONDO_0017853",
+   "why": "retired in 26.12, merged into MONDO_0017853 (obsoleteTerms)"
+  },
+  "EFO_1001332": {
+   "slug": "giant-lymph-node-hyperplasia",
+   "to": "MONDO_0015564",
+   "why": "retired in 26.12, merged into MONDO_0015564 (obsoleteTerms)"
+  },
+  "EFO_1001350": {
+   "slug": "immunoblastic-lymphadenopathy",
+   "to": "MONDO_0004977",
+   "why": "retired in 26.12, merged into MONDO_0004977 (obsoleteTerms)"
+  },
+  "EFO_1001352": {
+   "slug": "kartagener-syndrome",
+   "to": "MONDO_0016575",
+   "why": "retired in 26.12, merged into MONDO_0016575 (obsoleteTerms)"
+  },
+  "EFO_1001369": {
+   "slug": "meningomyelocele",
+   "to": "MONDO_0017069",
+   "why": "retired in 26.12, merged into MONDO_0017069 (obsoleteTerms)"
+  },
+  "EFO_1001373": {
+   "slug": "multiple-organ-failure",
+   "to": "MONDO_0043726",
+   "why": "retired in 26.12, merged into MONDO_0043726 (obsoleteTerms)"
+  },
+  "EFO_1001474": {
+   "slug": "pneumococcal-pneumonia",
+   "to": "MONDO_0005972",
+   "why": "retired in 26.12, merged into MONDO_0005972 (obsoleteTerms)"
+  },
+  "EFO_1001477": {
+   "slug": "systemic-capillary-leak-syndrome",
+   "to": "MONDO_0001956",
+   "why": "retired in 26.12, merged into MONDO_0001956 (obsoleteTerms)"
+  },
+  "EFO_1001826": {
+   "slug": "poroma",
+   "to": "MONDO_0006738",
+   "why": "retired in 26.12, merged into MONDO_0006738 (obsoleteTerms)"
+  },
+  "EFO_1001904": {
+   "slug": "oral-mucositis",
+   "to": "MONDO_0004842",
+   "why": "retired in 26.12, merged into MONDO_0004842 (obsoleteTerms)"
+  },
+  "EFO_1001941": {
+   "slug": "bronchioloalveolar-carcinoma",
+   "to": "MONDO_0004991",
+   "why": "retired in 26.12, merged into MONDO_0004991 (obsoleteTerms)"
+  },
+  "EFO_1001971": {
+   "slug": "thyroid-gland-sarcoma",
+   "to": "MONDO_0003028",
+   "why": "retired in 26.12, merged into MONDO_0003028 (obsoleteTerms)"
+  },
+  "EFO_1001985": {
+   "slug": "congenital-fibrosis-of-the-extraocular-muscles",
+   "to": "MONDO_0007614",
+   "why": "retired in 26.12, merged into MONDO_0007614 (obsoleteTerms)"
+  },
+  "EFO_1002004": {
+   "slug": "drug-hypersensitivity-syndrome",
+   "to": "MONDO_0015340",
+   "why": "retired in 26.12, merged into MONDO_0015340 (obsoleteTerms)"
+  },
+  "EFO_1002024": {
+   "slug": "streptococcal-pharyngitis",
+   "to": "MONDO_0021783",
+   "why": "retired in 26.12, merged into MONDO_0021783 (obsoleteTerms)"
+  },
+  "HP_0000577": {
+   "slug": "exotropia",
+   "to": "MONDO_0001286",
+   "why": "retired in 26.12, merged into MONDO_0001286 (obsoleteTerms)"
+  },
+  "HP_0000999": {
+   "slug": "pyoderma",
+   "to": "MONDO_0002922",
+   "why": "retired in 26.12, merged into MONDO_0002922 (obsoleteTerms)"
+  },
+  "HP_0002300": {
+   "slug": "mutism",
+   "to": "MONDO_0002905",
+   "why": "retired in 26.12, merged into MONDO_0002905 (obsoleteTerms)"
+  },
+  "HP_0002381": {
+   "slug": "aphasia",
+   "to": "MONDO_0000598",
+   "why": "retired in 26.12, merged into MONDO_0000598 (obsoleteTerms)"
+  },
+  "HP_0007476": {
+   "slug": "anhidrotic-ectodermal-dysplasia",
+   "to": null,
+   "why": "retired in 26.12, no successor"
+  },
+  "HP_0030242": {
+   "slug": "portal-vein-thrombosis",
+   "to": "MONDO_0001339",
+   "why": "retired in 26.12, merged into MONDO_0001339 (obsoleteTerms)"
+  },
+  "MONDO_0008002": {
+   "slug": "mirror-movements-1",
+   "to": "MONDO_0100515",
+   "why": "retired in 26.12, merged into MONDO_0100515 (obsoleteTerms)"
+  },
+  "MONDO_0011271": {
+   "slug": "rigid-spine-muscular-dystrophy-1",
+   "to": null,
+   "why": "retired in 26.12, no successor"
+  },
+  "MONDO_0019398": {
+   "slug": "desmin-related-myopathy-with-mallory-body-like-inclusions",
+   "to": "MONDO_0100100",
+   "why": "retired in 26.12, merged into MONDO_0100100 (obsoleteTerms)"
+  },
+  "MONDO_0020250": {
+   "slug": "autosomal-dominant-optic-atrophy",
+   "to": null,
+   "why": "retired in 26.12, no successor"
+  },
+  "MONDO_0030528": {
+   "slug": "immunodeficiency-93-and-hypertrophic-cardiomyopathy",
+   "to": "MONDO_0100432",
+   "why": "retired in 26.12, merged into MONDO_0100432 (obsoleteTerms)"
+  },
+  "MONDO_0034021": {
+   "slug": "spondylodysplastic-ehlers-danlos-syndrome",
+   "to": "MONDO_0007526",
+   "why": "retired in 26.12, merged into MONDO_0007526 (obsoleteTerms)"
+  },
+  "MONDO_0035551": {
+   "slug": "cathepsin-a-related-arteriopathy-strokes-leukoencephalopathy",
+   "to": "MONDO_0980711",
+   "why": "retired in 26.12, merged into MONDO_0980711 (obsoleteTerms)"
+  },
+  "MONDO_0975834": {
+   "slug": "immunodeficiency-128",
+   "to": "MONDO_0800136",
+   "why": "retired in 26.12, merged into MONDO_0800136 (obsoleteTerms)"
+  },
+  "MONDO_0976228": {
+   "slug": "immunodeficiency-132b",
+   "to": "MONDO_0100513",
+   "why": "retired in 26.12, merged into MONDO_0100513 (obsoleteTerms)"
+  },
+  "Orphanet_251262": {
+   "slug": "familial-osteochondritis-dissecans",
+   "to": "MONDO_0100462",
+   "why": "retired in 26.12, merged into MONDO_0100462 (obsoleteTerms)"
+  }
+ }
+}

@@ -1,0 +1,85 @@
+# Ticket AG4. The MCP's own Cloud Run service, moonlight-mcp (asia-south1).
+#
+# This IS a deploy file (unlike deploy/service.yaml, which is only a picture of
+# the live site). Nothing deploys it automatically: no trigger and no workflow
+# reads it. MP applies it by hand, after merge, only with Shreshth's go, by the
+# steps in docs/MCP_SERVICE.md. Never apply it to the service "moonlight".
+#
+# Two words are filled in by the runbook before applying, and must never be
+# committed filled in:
+#   PROJECT_ID  the Google Cloud project that holds the main site.
+#   COMMIT_SHA  a full commit on main that contains AG4 (main after the AG4 merge),
+#               whose image the main site's trigger has built. Never read from the
+#               live site's image (docs/MCP_SERVICE.md, section 1).
+#
+# What it is:
+# - the main site's image, started with a different command (moonlight.mcp_service:app);
+# - 0 to 3 instances, 1 GiB, 30 seconds a request;
+# - its own service account, moonlight-mcp@, with one role and no other:
+#   roles/artifactregistry.reader on the image repository (cloud-run-source-deploy) alone.
+#   No project role: no Firestore, no Secret Manager, no buckets.
+#   MOONLIGHT_FIRESTORE_CACHE is "0" as well;
+# - no Gemini key, and no canonical-host redirect (it answers on its own address);
+# - private: IAM is checked on every call and nobody is given the invoker role
+#   until ticket AG7. The run.app address is not published until AG7.
+# - public name (from the launch): https://mcp.moonlightclues.com/mcp. It also answers
+#   on its own run.app names; any other host name gets 421.
+# - PROXIES_IN_FRONT "1" (MAIN 9): mcp.* is DNS only, so Google's front end alone sits in
+#   front and writes the caller's address last. On run.app names the app uses 1 always.
+# - MCP_HTTP_HOST "0.0.0.0": AG3 builds its app for this host, which turns off the SDK's
+#   localhost-only guard; the front door's own host check replaces it.
+# - 60 calls a minute per client is in the app (moonlight/mcp_service.py), counted in
+#   each instance: with 3 instances, up to 180 calls a minute per client.
+# - the label moonlight-service=mcp, on the service and its revisions, so a billing
+#   budget can watch this service's cost alone (docs/MCP_SERVICE.md, section 5).
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: moonlight-mcp
+  labels:
+    cloud.googleapis.com/location: asia-south1
+    moonlight-service: mcp
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      labels:
+        moonlight-service: mcp
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "3"
+        run.googleapis.com/cpu-throttling: "true"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      containerConcurrency: 80
+      timeoutSeconds: 30
+      serviceAccountName: moonlight-mcp@PROJECT_ID.iam.gserviceaccount.com
+      containers:
+      - name: moonlight-mcp
+        image: asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:COMMIT_SHA
+        command: ["sh", "-c"]
+        args: ["exec uvicorn moonlight.mcp_service:app --no-access-log --host 0.0.0.0 --port ${PORT:-8080}"]
+        ports:
+        - name: http1
+          containerPort: 8080
+        env:
+        - name: MOONLIGHT_FIRESTORE_CACHE
+          value: "0"
+        - name: PROXIES_IN_FRONT
+          value: "1"
+        - name: MCP_HTTP_HOST
+          value: "0.0.0.0"
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1Gi
+        startupProbe:
+          timeoutSeconds: 240
+          periodSeconds: 240
+          failureThreshold: 1
+          tcpSocket:
+            port: 8080
+  traffic:
+  - percent: 100
+    latestRevision: true

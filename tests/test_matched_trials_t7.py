@@ -271,7 +271,7 @@ def test_breast_cancer_is_skipped_in_the_shipped_file():
     opened = disease_search.SearchFile.open(ROOT / "moonlight" / "disease_search.sqlite")
     row = opened.get("MONDO_0007254")
     assert row is not None and row.stored is False
-    assert row.name_trial_total == 7765
+    assert row.name_trial_total == 7774  # OT2 (MAIN 9): rebuilt 6 Dec; ClinicalTrials.gov's own count for the name moved (7,765 on 26 Nov)
     assert row.matched == ()
 
 

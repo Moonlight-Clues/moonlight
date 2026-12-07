@@ -182,6 +182,11 @@ create table form(id text primary key, medicine_id text not null);
 create table alias(slug text primary key, medicine_id text not null);
 create table clue(disease_id text not null, medicine_id text not null, primary key (disease_id, medicine_id)) without rowid;
 """
+# Ticket OT2 (MAIN 9). A pinned address whose medicine has no page in this release keeps answering:
+# to_slug set, a 301 to the page of the medicine its id is now a form of; else a short page (gone_rows).
+GONE_SCHEMA = """create table gone(slug text primary key, medicine_id text not null, name text not null, to_slug text);
+"""
+SCHEMA += GONE_SCHEMA
 
 
 class BuildError(RuntimeError):
@@ -554,6 +559,25 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
     return rows
 
 
+def gone_rows(pinned: Dict[str, str], rows: Dict[str, dict], names: Dict[str, str]) -> Dict[str, dict]:
+    """Ticket OT2 (MAIN 9): slug -> {"medicine_id", "name", "to_slug"} for every pinned address
+    whose medicine has no page now: no row, or a row approved nowhere. An approved row with no page is
+    EMP1's empty medicine, which answers 404 (EMP1), so it is not here.
+    to_slug: the slug of the medicine with a page whose forms now hold this id (a 301 goes there).
+    name: the row's name, else names (the copy's, for an id that has no row), else ""."""
+    form_of = {form: row["slug"] for row in rows.values() if row.get("page")
+               for form in row.get("form_ids") or [row["id"]]}
+    gone: Dict[str, dict] = {}
+    for medicine_id, slug in sorted(pinned.items()):
+        row = rows.get(medicine_id)
+        if row is not None and (row.get("page") or row.get("approved_anywhere")):
+            continue  # a page, or EMP1's empty medicine (approved, nothing to show): it answers 404, as EMP1 rules
+        to_slug = form_of.get(medicine_id)
+        name = row["name"] if row is not None else names.get(medicine_id, "")
+        gone[slug] = {"medicine_id": medicine_id, "name": name or "", "to_slug": to_slug}
+    return gone
+
+
 def aliases_of(rows: Dict[str, dict]) -> Tuple[Dict[str, str], Dict[str, int]]:
     """slug of a form's name -> the medicine it redirects to, for medicines with a page.
     A medicine's own address wins over a form's name; a name two medicines share goes nowhere.
@@ -605,7 +629,8 @@ def _dumps(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str]) -> None:
+def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str],
+               gone: Optional[Dict[str, dict]] = None) -> None:
     out = pathlib.Path(out)
     temporary = out.with_name(out.name + ".part")
     if temporary.exists():
@@ -627,6 +652,8 @@ def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str])
                              [(clue["disease_id"], row["id"]) for clue in row.get("clues") or []])
     aliases, _lost = aliases_of(rows)
     lite.executemany("insert into alias values (?, ?)", sorted(aliases.items()))
+    lite.executemany("insert into gone values (?, ?, ?, ?)",  # ticket OT2
+                     [(slug, g["medicine_id"], g["name"], g["to_slug"]) for slug, g in sorted((gone or {}).items())])
     lite.executemany("insert into build values (?, ?)", sorted(record.items()))
     lite.commit()
     lite.execute("vacuum")
@@ -727,6 +754,12 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
                     years=approval_years.load(), boxed_checks=boxed_checks,
                     corrections=json.loads(CORRECTIONS.read_text(encoding="utf-8")))
     _aliases, lost = aliases_of(rows)
+    gone: Dict[str, dict] = {}
+    if pinned is not None:  # ticket OT2: every pinned address keeps answering
+        missing = sorted(i for i in pinned if i not in rows)
+        names = {i: medicine_names.shown(i, explain._display(n)) for i, n in copy.rows(
+            f"select id, name from drug where id in ({','.join('?' * len(missing))})", missing) if n} if missing else {}
+        gone = gone_rows(pinned, rows, names)
     no_address = sorted(i for i, r in rows.items() if r["approved_anywhere"] and pinned is not None
                         and i not in pinned)
     record = {
@@ -749,8 +782,11 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
         "approved_without_address": _dumps(no_address),
         "alias_lost_to_a_medicine": str(lost["lost_to_a_medicine"]), "alias_shared": str(lost["shared"]),
         "med3_schema": "med3-1",
+        # Ticket OT2: pinned addresses with no page (a short "no approval" page, or a 301 to a form's medicine).
+        "gone": str(sum(1 for g in gone.values() if not g["to_slug"])),
+        "gone_to_a_form": str(sum(1 for g in gone.values() if g["to_slug"])),
     }
-    write_rows(out, rows, record)
+    write_rows(out, rows, record, gone)
     guard_file(out)  # ticket EMP1b
     log(f"medicines {len(rows)}: listed {record['listed']}, withdrawn {record['withdrawn']}; "
         f"{len(problems)} fold problems; pages {record['pages_full']} full ({record['pages_listed']} listed), "

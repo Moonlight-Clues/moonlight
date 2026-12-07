@@ -54,7 +54,7 @@ def small_names() -> Names:
         Entry("medicine", "CHEMBL25", "aspirin", "Aspirin"),
         Entry("medicine", "CHEMBL1201631", "insulin-glargine", "Insulin glargine"),
         Entry("medicine", "CHEMBL1201497", "insulin-lispro", "Insulin lispro"),
-        Entry("medicine", "CHEMBL9", "autismol", "Autismol"),  # made up: a medicine and a disease share "autism"
+        Entry("medicine", "CHEMBL9", "autism-tablet", "Autism tablet"),  # made up: "autism" is a whole word here
     ]
     return Names(
         entries,
@@ -144,9 +144,11 @@ def test_rule_5_a_short_form_with_two_meanings_shows_both():
 
 def test_rule_6_under_four_letters_never_matches_the_inside_of_a_name():
     names = small_names()
-    found = names.search("uti")  # sits inside "aUTIsm"
+    found = names.search("uti")  # three letters: whole names only, so not inside "autism"
     assert not found.rows
-    assert ids(group(names.search("utis"), "disease")) == ["MONDO_0005260"]  # four letters: the inside counts
+    # MEDS1: four letters still look inside a name, but a word of six or fewer must be a whole word.
+    assert not names.search("utis").rows  # "utis" sits in the middle of "autism", so it does not match
+    assert ids(group(names.search("cystic"), "disease")) == ["MONDO_0009061"]  # "cystic" is a whole word
     assert not names.search("ins").rows
     assert names.search("t 2").rows == []  # spaces are not letters
 
@@ -338,9 +340,14 @@ def test_gemini_is_asked_through_translates_one_function_and_remembered():
     one_search.forget_everything()
 
 
+def test_search_with_nothing_typed_goes_to_the_home_page(client):  # SRCH1: it was an empty page
+    answer = client.get("/search", follow_redirects=False)
+    assert answer.status_code == 302 and answer.headers["location"] == "/"
+
+
 def test_safety_line_header_footer_and_noindex_on_every_answer_page(client):
     parts = disease_page.live_parts()
-    for address in ("/search?q=insulin", "/search?q=asprin", "/search?q=MS", "/search", "/search?q=insulin&all=medicines"):
+    for address in ("/search?q=insulin", "/search?q=asprin", "/search?q=MS", "/search?q=insulin&all=medicines"):
         answer = client.get(address)
         assert answer.status_code == 200, address
         page = answer.text

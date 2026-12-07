@@ -403,7 +403,7 @@ def test_two_writes_of_the_same_result_are_the_same_bytes(tmp_path):
     assert listed == [{"disease_id": PSC, "kind": "ctgov_only", "medicine_id": "",
                        "name": "Omaveloxolone", "nct_ids": ["NCT2"]}]
     assert saved["meta"]["run_date"] == "2026-11-26"
-    assert saved["meta"]["ot_release"] == "26.09"
+    assert saved["meta"]["ot_release"] == "26.12"  # OT2 (MAIN 9): the search file is rebuilt from 26.12
 
 
 def test_a_second_run_reads_the_cache_and_writes_the_same_file(tmp_path):

@@ -1,0 +1,13 @@
+Ticket 3D1. Saved on 6 December 2026 from AlphaFold DB (EMBL-EBI and Google DeepMind), CC BY 4.0.
+
+prediction_<accession>.json  AlphaFold DB's API answer, https://alphafold.ebi.ac.uk/api/prediction/<accession>,
+                             for the six sample proteins in moonlight/shape3d/pin.json, saved as given.
+                             scripts/check_alphafold.py reads these field names: entryId, latestVersion, cifUrl.
+AF-P01308-F1-model_v6.cif    AlphaFold DB's model file for insulin (P01308), saved as given:
+                             https://alphafold.ebi.ac.uk/files/AF-P01308-F1-model_v6.cif.
+                             tests/test_shape3d_3d1.py hands it to the browser in place of the network,
+                             and reads its helix records (_struct_conf).
+
+Licence (AlphaFold DB): "Data is available for academic and commercial use, under a CC-BY-4.0 licence."
+https://creativecommons.org/licenses/by/4.0/
+"AlphaFold Data provided by Google DeepMind: AlphaFold Data Copyright (2022) DeepMind Technologies Limited."

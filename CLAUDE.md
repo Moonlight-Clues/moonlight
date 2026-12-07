@@ -33,19 +33,33 @@ Where things really live today (the six steps above are the idea; this is the co
 - engine.py holds most of Kashish's medicine rules (sorting into the tabs, the
   hand lists, withdrawals, warnings). filter.py is only the small first sort.
 - Other modules in moonlight/: abbreviations.py (search abbreviations),
+  brand_names.py (ticket MEDS1: a brand from an openFDA label brand_name field,
+  UNSIGNED, in brand_names.json; a brand shared by two medicines is left out),
   approval_years.py (first-approved year), data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,
-  disk, Firestore), correction_ids.py (ids for the hand lists), ctgov.py (reads
+  disk, Firestore), correction_ids.py (ids for the hand lists),
+  hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
+  too, from moved_addresses.json), ctgov.py (reads
   one saved trial), disease_index.py (/diseases), disease_page.py
   (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
   search keeps), everyday_words.py (ticket HP-7: words people type that open a
   chosen page first, from everyday_words.json; checked at image build by
-  scripts/check_everyday_words.py), guide_page.py (/guide, drawn on the server; off unless
-  GUIDE_PAGE_ENABLED is set), corrections_page.py (/corrections), home_page.py (home as design A,
-  off unless HOME_V2_ENABLED is set), match.py (matches a
-  trial's medicine name), mcp_counts.py (ticket AG6: one counting line for each MCP call, with the tool name, the country a front door already worked out the way Umami does, the status and the duration, and never the words of the call; scripts/mcp_counts.py adds those lines up by day and tool), mcp_server.py (ticket AG3: the MCP server, five read-only moonlight_* tools that give the .json routes' own answers in-process, over stdio with python -m moonlight.mcp_server and Streamable HTTP as the ASGI app moonlight.mcp_server:app; every word it serves is in mcp_words.json, UNSIGNED), medicine_names.py (ticket NAME1: a medicine's plain name without a
-  water-form word, read by id from medicine_names.json, made by scripts/build_medicine_names.py), moon.py (tonight's moon for the home page's night sky,
+  scripts/check_everyday_words.py), list_spellings.py (ticket MEDS1: WHO and
+  US/UK spellings as other names of a medicine, from list_spellings.json), guide_page.py (/guide, drawn on the server; off unless
+  GUIDE_PAGE_ENABLED is set), add_page.py (/add, tickets AG7 and AG7b: the registry address,
+  setup steps, the tools and six example prompts read from mcp_words.json, the sources and the safety line,
+  drawn on the server; off unless AGENTS_PAGE_ENABLED is set; /agents answers 302 to it; server.json at the
+  repo root is the MCP registry file, remote, namespace com.moonlightclues/moonlight, address
+  https://mcp.moonlightclues.com/mcp, checked in CI by mcp-publisher validate, and a bot does not publish it or
+  change DNS), privacy_page.py (/privacy, ticket AG7b, live with no switch: what the agent service records and
+  what the website counts, linked from every footer), corrections_page.py (/corrections), home_page.py (home as design A,
+  off unless HOME_V2_ENABLED is set), mcp_service.py (ticket AG4: the front door of the MCP's own
+  Cloud Run service moonlight-mcp, /version and 60 calls a minute per client; deploy/mcp-service.yaml,
+  docs/MCP_SERVICE.md), match.py (matches a
+  trial's medicine name), not_diseases.py (ticket LIST1: processes, traits and broad labels
+  from not_diseases.json, kept at their address but unlisted, and tagged in search), mcp_counts.py (ticket AG6: one counting line for each MCP call, with the tool name, the country a front door already worked out the way Umami does, the status and the duration, and never the words of the call; scripts/mcp_counts.py adds those lines up by day and tool), mcp_server.py (ticket AG3: the MCP server, five read-only moonlight_* tools that give the .json routes' own answers in-process, over stdio with python -m moonlight.mcp_server and Streamable HTTP as the ASGI app moonlight.mcp_server:app; every word it serves is in mcp_words.json, UNSIGNED), medicine_names.py (ticket NAME1: a medicine's plain name without a
+  water-form word, read by id from medicine_names.json, made by scripts/build_medicine_names.py), medicine_words.py (ticket MEDS1: a class word lists the medicines in that class and never opens one, UNSIGNED, from medicine_words.json), moon.py (tonight's moon for the home page's night sky,
   by arithmetic from the time of the request; off unless HOME_SKY_ENABLED is set,
   with HOME_V2_ENABLED), medicine_page.py (/medicine/<slug>, drawn on the
   server from medicines.sqlite; off unless MEDICINE_PAGES_ENABLED is set),
@@ -55,6 +69,10 @@ Where things really live today (the six steps above are the idea; this is the co
   (every page's one header and footer, ticket HP-1), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), version.py (which build is live).
+- Chemical codes (ticket CHEM1, behind MEDICINE_PAGES_ENABLED, words unsigned): chem_block.py draws SMILES and
+  InChIKey in their own block under the molecule drawing, only where a drawing is shown; the SMILES is
+  medicine_facts.json's, the InChIKey is medicine_inchikeys.json's (scripts/build_inchikeys.py, same Open
+  Targets row).
 - Molecule drawings (ticket DR1, not shown on any page yet): drawings.py draws
   and reads the SVG files in moonlight/drawings/, made by scripts/build_drawings.py
   with RDKit (a build-time tool only, requirements-build.txt).
@@ -73,6 +91,11 @@ Where things really live today (the six steps above are the idea; this is the co
   disease_index.py's code with a protein Kind (protein_page.INDEX_KIND, listed proteins only,
   filed by symbol), sitemap-proteins.xml is drawn from the same rows, and medicine pages and
   disease pages link a protein name to its page using proteins.sqlite's own addresses.
+- Protein 3D view (ticket 3D1, same switch): shape3d.py puts a "See the shape in 3D" button
+  under PV-1's drawing. Only the tap loads anything: shape3d/view.js and the pinned 3Dmol.js
+  (moonlight/shape3d/, BSD licence beside it, served at /shape3d/) and AlphaFold DB's model
+  file from alphafold.ebi.ac.uk (a visitor's browser asks EBI, not Moonlight's code).
+  scripts/check_alphafold.py fails the image build if AlphaFold DB moves past the pinned v6.
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy), medicines.sqlite and proteins.sqlite.

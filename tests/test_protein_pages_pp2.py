@@ -32,6 +32,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
 from moonlight import api, disease_page, fetch, medicine_page, ot_copy, protein_page, protein_shape, trials, version  # noqa: E402
+FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 pytestmark = helper.MARKS
 
@@ -53,7 +54,7 @@ def built(tmp_path_factory):
     cut, pages = helper.build_pages(folder, clue_links=links)
     medicines = folder / "medicines.sqlite"
     MP2.build(pages, cut, medicines, log=lambda line: None, clue_links=links,
-              facts=MP2.DEFAULT_FACTS, addresses=MP2.DEFAULT_ADDRESSES)
+              facts=FACTS_26_09, addresses=MP2.DEFAULT_ADDRESSES)
     proteins = folder / "proteins.sqlite"
     PP1.build(pages, medicines, cut, proteins, log=lambda line: None)
     return {"cut": cut, "pages": pages, "medicines": medicines, "proteins": proteins, "folder": folder}
@@ -264,11 +265,16 @@ def test_diseases_are_exactly_the_pages_whose_top_proteins_hold_it_ordered_by_ra
 def test_no_rank_points_or_count_is_printed(site, built):
     page = site.get("/protein/nr3c1").text
     visible = strip_inert(page)
+    # PRT3c: "Showing k of n." is in the disease list for paper only (the element is hidden).
+    # The screen still shows no count. Take that line out, then the old check holds.
+    screen = re.sub(r'(?is)<p class="showing-print"[^>]*>.*?</p>', " ", visible)
     for words in ("points", "rank", "Showing", "Show all", "score"):
-        assert words not in text_of(element(visible, "found")), words
-    # with every name taken out, the lists hold no number at all
+        assert words not in text_of(element(screen, "found")), words
+    # PRT3d (ticket MAIN 9): NR3C1's 5 linked diseases all print, so there is no "Showing 5 of 5." line at all.
+    assert 'class="showing-print"' not in element(page, "diseases")
+    # with every name taken out, the lists hold no number at all (the print-only line is already out)
     for section_id in ("medicines", "diseases"):
-        part = element(visible, section_id)
+        part = element(screen, section_id)
         part = re.sub(r"(?s)<a\b[^>]*>.*?</a>", " ", part)
         part = re.sub(r'(?s)<p class="forms"[^>]*>.*?</p>', " ", part)
         words = text_of(part).replace("NR3C1", "")
@@ -470,6 +476,21 @@ def test_swissprot_accessions_come_from_open_targets_protein_ids(monkeypatch):
     assert PICK.release() == "26.09"
 
 
+def test_swissprot_accessions_read_26_12_s_paged_answer(monkeypatch):
+    """Ticket OT2. On 26.12, targets(ensemblIds:) answers a page: {count, rows}. The saved live
+    answer for the same two proteins gives the same accessions."""
+    asked = []
+
+    def post(body):
+        asked.append(body)
+        return json.loads((FIXTURES / "targets_protein_ids_26_12.json").read_text())
+    monkeypatch.setattr(PICK, "_post", post)
+    found = PICK.swissprot_of(["ENSG00000146648", "ENSG00000204217"])
+    assert found == {"ENSG00000146648": ["P00533"], "ENSG00000204217": ["Q13873"]}
+    assert "rows" in asked[0]["query"] and "page" in asked[0]["query"]
+    assert asked[0]["variables"]["size"] >= len(asked[0]["variables"]["ids"])
+
+
 def test_pick_keeps_one_file_and_never_guesses_between_two():
     accessions = {"A": ["P00533"], "B": ["Q13873", "P30613"], "C": ["P30613"], "D": []}
     result = PICK.pick(["A", "B", "C", "D", "E"], accessions, {"P00533", "Q13873", "P30613"})
@@ -480,7 +501,7 @@ def test_pick_keeps_one_file_and_never_guesses_between_two():
 
 def test_a_different_open_targets_release_stops_the_pick(monkeypatch, tmp_path):
     def later(body):
-        return {"data": {"meta": {"dataVersion": {"year": "26", "month": "12"}}}}
+        return {"data": {"meta": {"dataVersion": {"year": "27", "month": "03"}}}}  # OT2: the pin is 26.12 now
     monkeypatch.setattr(PICK, "_post", later)
     with pytest.raises(PICK.PickError):
         PICK.main(["--proteins", str(tmp_path / "x.sqlite"), "--source", str(tmp_path)])
@@ -514,5 +535,8 @@ def test_the_pinned_shape_ids_agree_with_nb14_s_accession_file():
     rows = dict(line.split(",") for line in raw.decode().splitlines()[1:])
     assert len(rows) == 1005
     ids = json.loads((ROOT / "moonlight" / "protein_shape_ids.json").read_text())["ids"]
-    assert all(rows.get(protein_id) == acc for protein_id, acc in ids.items())
-    assert len(ids) == 987 and len(set(rows) - set(ids)) == 18
+    # Ticket OT2: re-picked from Open Targets 26.12 (998 listed proteins). Every pick NB-14 lists has
+    # NB-14's accession; the 20 others are proteins 26.12 newly lists, which NB-14's file does not hold.
+    listed_by_nb14 = {protein_id: acc for protein_id, acc in ids.items() if protein_id in rows}
+    assert all(rows[protein_id] == acc for protein_id, acc in listed_by_nb14.items())
+    assert len(ids) == 970 and len(listed_by_nb14) == 950

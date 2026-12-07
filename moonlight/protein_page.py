@@ -11,13 +11,16 @@ Where everything comes from, and nothing else:
     medicines inside).
   - medicines.sqlite: each medicine's name, forms and Approved diseases, read from the very row
     its medicine page is drawn from (split_approved: the main list, and the wide groups apart).
-  - pages.sqlite: each disease's name and address.
+  - pages.sqlite: each disease's name and address. A display-names row replaces
+    the name a list prints. The address stays the one pages.sqlite holds.
   - protein_shape_ids.json: which AlphaFold file in protein_shapes/ is this protein's (UniProt's
     Swiss-Prot accession, as Open Targets 26.09 gives it; scripts/pick_protein_shapes.py).
 So a protein page can never show a link the disease and medicine pages do not show.
 
-What the page never prints (Kashish, PP-1 answers 1 and 2): a rank, points, a score or a count
-of diseases or medicines. The one count is the signed "Show all {n}" of the New clue rows.
+What the page never shows on the screen (Kashish, PP-1 answers 1 and 2): a rank, points, a score
+or a count of diseases or medicines. The one count on the screen is the signed "Show all {n}"
+of the New clue rows. Ticket PRT3c adds one print-only line, "Showing {k} of {n}.", on the
+linked-disease list (hidden on the screen, UNSIGNED).
 Long lists of diseases and medicines fold behind the live "Show more", with no number.
 
 What the server never writes here: a New clue. The New clues box is empty in the HTML and
@@ -42,9 +45,9 @@ import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, medicine_page, protein_shape
+from moonlight import disease_index, disease_page, medicine_page, protein_shape, shape3d
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, STAR, TAP_CLOSE,
-                                    TAP_OPEN, W206, W207, capital, esc)
+                                    TAP_OPEN, W206, W207, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH, SHOW_ALL
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -72,15 +75,22 @@ W81 = "Medicines that act on it"  # UNSIGNED
 W83 = "Protein"  # UNSIGNED
 W84 = "Full name:"  # UNSIGNED
 W91 = "In UniProt's words:"  # UNSIGNED
-W99 = "Approved for at least one disease, according to the database. A to Z. Source: Open Targets."  # UNSIGNED
+W99 = ("Approved for at least one disease, according to the database. "
+       '<span class="az-screen">A to Z. </span>Source: Open Targets.')  # UNSIGNED. PRT3d: "A to Z." does not print
 W102 = "New clues that go through {symbol}"  # UNSIGNED
 W135 = "{symbol} protein: linked diseases and medicines"  # UNSIGNED
+# UNSIGNED (ticket OT2, MAIN 9): a protein that had a page and has none in this release keeps its address.
+W_OT2_GONE = "The {release} data links this protein to no page on Moonlight."  # UNSIGNED
 W161 = medicine_page.W161  # "Read this clue on its page →", UNSIGNED (MP1)
 P1 = "Approved for:"  # UNSIGNED
 P2 = "No medicine with a page on Moonlight acts on {symbol}."  # UNSIGNED (W119, made exact)
 # UNSIGNED. Replaces W96 ("Strongest link first. Showing {k} of {n}."): no number (PP-1 answer 1).
 P3 = "Diseases whose own page lists {symbol} among its most linked proteins. Strongest link first. Source: Open Targets."
 P4 = "Wide groups of diseases linked to it"  # UNSIGNED (O2: their own box)
+# UNSIGNED. Ticket PRT3c. The same words as W96's count ("Showing {k} of {n}."). Hidden on the screen
+# (PP-1). On paper the linked-disease list keeps this line, because paper prints only the rows the
+# screen shows by default.
+P9 = "Showing {k} of {n}."
 P5 = ("Diseases whose own page lists a medicine that acts on {symbol} as a new clue, through {symbol}. "
       "Connections worth reading about, never treatments.")  # UNSIGNED (W77's pattern)
 P6 = "with {medicines}"  # UNSIGNED (W160's pattern)
@@ -136,7 +146,24 @@ PROTEIN_CSS = """
 #clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
 #clue-box .clue-body{padding:4px 0 0}
 #clue-box .crow .tmeta b{font-weight:650}
-@media print{#clue-box,.page-actions{display:none!important}}
+@media print{.page-actions{display:none!important}}
+/* Ticket PRT3c. On paper the linked-disease lists print the rows the screen shows by default:
+   the first rows of "Diseases whose own page lists it", not the "Show more" rest, and not the rows
+   inside "Wide groups of diseases" (that box stays closed until a tap). "Showing k of n." stays,
+   for that list only (it is hidden on the screen). The New clues section prints: its heading, its
+   words and the rows the screen shows by default, not the "Show all" rest. The box used to be
+   hidden here, and its rows were drawn only when it was opened. Print only. */
+@media print{.showing-print[hidden]{display:block!important}
+#diseases-rest,#wide-rows,#clues-rest{display:none!important}
+[data-part="tap"]{display:none!important}
+#clue-box>summary{break-after:avoid;page-break-after:avoid}}
+/* Ticket PRT3d. Honest partial lists on paper. "A to Z." does not print here. A heading whose box prints no
+   rows does not print ("Wide groups of diseases linked to it" while it is closed). The New clues intro box
+   is whole, and its heading stays with it. The footer is whole on one page, its contact line with it. */
+@media print{.az-screen,#wide-box{display:none!important}
+.clue-intro{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+.site-footer,.site-footer .wrap,.site-footer .footer-row{break-inside:avoid;page-break-inside:avoid}
+.site-footer .footer-row{break-after:avoid;page-break-after:avoid}}
 """
 
 
@@ -151,6 +178,11 @@ class Proteins:
         self.path = path
         self._links: Optional[Dict[str, str]] = None
         self.record = dict(self._all("select key, value from build"))
+        try:  # ticket OT2: a file built before OT2 has no gone table, and nothing is gone
+            self._all("select slug from gone limit 1")
+            self._has_gone = True
+        except sqlite3.Error:
+            self._has_gone = False
 
     @classmethod
     def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Proteins"]:
@@ -187,6 +219,17 @@ class Proteins:
 
     def by_slug(self, slug: str) -> Optional[dict]:
         return self._row("slug", slug)
+
+    def gone(self, text: str) -> Optional[dict]:
+        """Ticket OT2. A pinned address (or its protein's Open Targets id, any capitals) whose protein has
+        no page in this release: {"slug", "protein_id", "symbol", "name"}. None for anything else."""
+        if not self._has_gone:
+            return None
+        rows = self._all("select slug, protein_id, symbol, name from gone where slug = ?", (text,))
+        if not rows and TARGET_ID.fullmatch(text):
+            rows = self._all("select slug, protein_id, symbol, name from gone where protein_id = ? "
+                             "order by slug limit 1", (text.upper(),))
+        return dict(rows[0]) if rows else None
 
     def links(self) -> Dict[str, str]:
         """Ticket PP-3. protein id -> slug, for every protein that has a page (listed, or unlisted
@@ -356,7 +399,8 @@ def _direction(direction) -> str:
 
 
 def _disease_link(entry: dict) -> str:
-    return f'<a href="/disease/{esc(entry["disease_slug"])}">{esc(capital(entry["disease_name"]))}</a>'
+    shown = disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or "")
+    return f'<a href="/disease/{esc(entry["disease_slug"])}">{esc(shown)}</a>'
 
 
 def _disease_list(entries: List[dict]) -> str:
@@ -384,6 +428,14 @@ def _medicine_row(entry: dict, linked: bool) -> str:
     return out + "</li>"
 
 
+def _print_showing(k: int, n: int) -> str:
+    """Ticket PRT3c/PRT3d. "Showing k of n." for the linked-disease list, only when rows are left out.
+    Hidden on the screen."""
+    if n <= 0 or k <= 0 or k >= n:  # PRT3d: no line when every row prints ("Showing 5 of 5." is never printed)
+        return ""
+    return f'<p class="showing-print" hidden>{esc(P9.format(k=num(k), n=num(n)))}</p>'
+
+
 def _show_more(box_id: str, inside: str) -> str:
     """The rows past the cap, in the HTML, behind a handle with no number that opens with scripts off."""
     return f'<details class="show-rest" id="{box_id}"><summary>{SHOW_MORE}</summary>{inside}</details>'
@@ -403,8 +455,9 @@ def medicines_section(row: dict, entries: List[dict], linked: bool) -> str:
 
 
 def _disease_row(entry: dict) -> str:
+    shown = disease_page.display_name(entry.get("id") or "", entry.get("name") or "")
     return (f'<li class="trow" data-disease="{esc(entry["id"])}"><a href="/disease/{esc(entry["slug"])}">'
-            f'{DISEASE_GLYPH}<span>{esc(capital(entry["name"]))}</span></a></li>')
+            f'{DISEASE_GLYPH}<span>{esc(shown)}</span></a></li>')
 
 
 def diseases_section(row: dict, main: List[dict], wide: List[dict]) -> str:
@@ -413,6 +466,7 @@ def diseases_section(row: dict, main: List[dict], wide: List[dict]) -> str:
     if main:
         first, rest = main[:DISEASES_SHOWN], main[DISEASES_SHOWN:]
         out += f'<ul class="trows" id="disease-rows">{"".join(_disease_row(e) for e in first)}</ul>'
+        out += _print_showing(len(first), len(main))
         if rest:
             out += _show_more("diseases-rest", f'<ul class="trows">{"".join(_disease_row(e) for e in rest)}</ul>')
     if wide:
@@ -430,9 +484,11 @@ def clue_box(row: dict) -> str:
 
 
 def shape_figure(row: dict) -> str:
-    """PV-1's shape, or "" (no AlphaFold file for this protein, or the switch is off)."""
+    """PV-1's shape, or "" (no AlphaFold file for this protein, or the switch is off).
+    Ticket 3D1: with the drawing, and only with it, the "See the shape in 3D" button under it."""
     acc = shape_ids().get(row["id"])
-    return protein_shape.shape_html(acc, row["symbol"]) if acc else ""
+    figure = protein_shape.shape_html(acc, row["symbol"]) if acc else ""
+    return figure + shape3d.block_html(acc, row["symbol"]) if figure else ""
 
 
 def _how_we_know(record: dict) -> str:
@@ -483,12 +539,14 @@ def title_of(row: dict) -> str:
 # ------------------------------------------------------------------ the script
 
 def page_script(row: dict) -> str:
-    """With scripts on: Print works, the folded boxes say Tap to close, and opening the New clues
-    box draws its link rows from /api/protein-clues. No clue is in this script or in the HTML."""
+    """With scripts on: Print works, the folded boxes say Tap to close, and the New clues
+    link rows are drawn from /api/protein-clues when the page opens (ticket PRT3c: a print
+    can show them without a tap; the box stays closed on the screen until one). No clue is
+    in this script or in the HTML."""
     parts = disease_page.live_parts()
     words = {"id": row["id"], "p5": P5.format(symbol=row["symbol"]), "p7": P7.format(symbol=row["symbol"]),
              "doctor": DOCTOR_LINE, "with": P6, "read": W161, "showAll": SHOW_ALL, "cap": CLUES_SHOWN,
-             "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
+             "p9": P9, "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
              "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
              "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}
     blob = json.dumps(words, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
@@ -514,11 +572,15 @@ function clueRow(row){
   return li}
 function drawClues(data){
   var panel=byId("clue-panel");panel.textContent="";
-  panel.appendChild(make("p","tab-words",W.p5));panel.appendChild(make("p","doctor-line",W.doctor));
+  var intro=make("div","clue-intro");intro.appendChild(make("p","tab-words",W.p5));intro.appendChild(make("p","doctor-line",W.doctor));
+  panel.appendChild(intro);
   if(!data.rows.length){var none=make("div","state-box empty-box");none.appendChild(make("h3","",W.p7));panel.appendChild(none);return}
   var list=make("ul","trows");list.id="clue-rows";panel.appendChild(list);
   data.rows.slice(0,W.cap).forEach(function(r){list.appendChild(clueRow(r))});
   if(data.rows.length>W.cap){
+    // Ticket PRT3d. Paper prints the first rows only: say so. Hidden on the screen, shown in print.
+    var line=make("p","showing-print",W.p9.replace("{k}",W.cap.toLocaleString("en-US")).replace("{n}",data.rows.length.toLocaleString("en-US")));
+    line.hidden=true;panel.appendChild(line);
     var more=make("details","show-rest");more.id="clues-rest";
     more.appendChild(make("summary","",W.showAll.replace("{n}",data.rows.length.toLocaleString("en-US"))));
     var rest=make("ul","trows");data.rows.slice(W.cap).forEach(function(r){rest.appendChild(clueRow(r))});
@@ -527,9 +589,11 @@ function drawClues(data){
 }
 var asked=false,box=byId("clue-box");
 function clues(){
-  if(asked||!box.open)return;asked=true;
+  // Ticket PRT3c. Drawn when the page opens, not only when the box is tapped, so paper can show
+  // the heading, the words and the default rows. The box stays closed on the screen until a tap.
+  if(asked)return;asked=true;
   fetch("/api/protein-clues?id="+encodeURIComponent(W.id)).then(function(r){if(!r.ok)throw new Error();return r.json()})
-   .then(drawClues).catch(function(){asked=false;var panel=byId("clue-panel");panel.textContent="";
+   .then(drawClues).catch(function(){asked=false;if(!box.open)return;var panel=byId("clue-panel");panel.textContent="";
      var boxEl=make("div","state-box empty-box");boxEl.setAttribute("role","alert");
      boxEl.appendChild(make("h3","",W.problem));boxEl.appendChild(make("p","",W.problemText));panel.appendChild(boxEl)});
 }
@@ -562,9 +626,10 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
   </section>"""
     canonical = f"{SITE}/protein/{row['slug']}"
     head = disease_page._head(title_of(row), None, canonical, "index" if is_listed(row) else "noindex",
-                              extra_css=medicine_page.MED_CSS + PROTEIN_CSS + (protein_shape.CSS if figure else ""))
+                              extra_css=medicine_page.MED_CSS + PROTEIN_CSS
+                              + (protein_shape.CSS + shape3d.CSS if figure else ""))
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
-    tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n" if figure else "")
+    tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + disease_page._umami_only())
     return disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
 
@@ -594,7 +659,7 @@ def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_pag
         if not inside:
             continue
         slug, disease_name = named[disease_id]
-        out.append({"disease": capital(disease_name), "slug": slug,
+        out.append({"disease": disease_page.display_name(disease_id, disease_name), "slug": slug,
                     "medicines": sorted(inside, key=lambda m: m["name"].casefold())})
     out.sort(key=lambda r: (r["disease"].casefold(), r["slug"]))
     many = len(out) > 1 or any(len(r["medicines"]) > 1 for r in out)
@@ -604,6 +669,16 @@ def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_pag
 def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """No protein page at this address (P8)."""
     return disease_page._small_page(f"{P8} | {BRAND}", esc(P8), "", fingerprint, paper_url, release)
+
+
+def gone_page(symbol: str, name: str, release: str, fingerprint: str = "", paper_url: str = "") -> str:
+    """Ticket OT2 (MAIN 9). A protein that had a page and has none in this release: its symbol, its
+    name and one line (W_OT2_GONE, UNSIGNED). A small page: noindex, and in no sitemap or index."""
+    line = W_OT2_GONE.format(release=release or "current")
+    heading = esc(symbol) if symbol else esc(line)
+    body = (f'<p class="muted under-name">{esc(name)}</p>' if symbol and name else "")
+    body += f'<p class="muted under-name" data-slot="no-page">{esc(line)}</p>' if symbol else ""
+    return disease_page._small_page(f"{symbol or line} | {BRAND}", heading, body, fingerprint, paper_url, release)
 
 
 def clash_page(choices: Sequence[Tuple[str, str, str]], fingerprint: str = "", paper_url: str = "",

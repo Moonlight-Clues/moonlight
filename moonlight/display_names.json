@@ -1,0 +1,11 @@
+{
+ "ticket": "DN2",
+ "note": "The name a disease page shows when it is not Open Targets' own name with a capital first letter (that capital is how the multiple sclerosis page shows Multiple sclerosis). The address does not change, and the database name stays searchable. A row with signed false is UNSIGNED: it goes on Kashish's sheet next to any KEPT name for the same id in names.json, which feeds /corrections only.",
+ "names": [
+  {
+   "id": "MONDO_0007100",
+   "name": "Hereditary ATTR amyloidosis",
+   "signed": false
+  }
+ ]
+}
