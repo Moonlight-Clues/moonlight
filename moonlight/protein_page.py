@@ -122,6 +122,12 @@ PROTEIN_CSS = """
 #clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
 #clue-box .clue-body{padding:4px 0 0}
 #clue-box .crow .tmeta b{font-weight:650}
+/* Ticket BTN1: on a phone (540 px and below) the top pair are underlined links, not boxed
+   buttons, copying the medicine page's phone rule (disease_page.NEW_CSS, .page-actions.top-actions).
+   Above 540 px the shared .ghost-btn boxed style stands. Screen only: print still hides the pair. */
+@media(max-width:540px){
+#found>.page-actions.top .ghost-btn{display:block;min-height:0;height:auto;padding:13px 2px;border:0;border-radius:0;background:none;font:inherit;font-size:12px;line-height:18px;font-weight:700;color:var(--teal-text,#287D7C);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+}
 @media print{#clue-box,.page-actions{display:none!important}}
 """
 

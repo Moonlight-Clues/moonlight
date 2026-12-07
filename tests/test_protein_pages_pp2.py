@@ -210,6 +210,22 @@ def test_print_and_new_search_sit_under_the_title(site):
     assert page.count('class="ghost-btn new-search"') == 1
 
 
+def test_on_a_phone_print_and_new_search_are_underlined_links_not_boxed_buttons():
+    # Ticket BTN1: the protein page copies the medicine page's 540 px phone rule
+    # (disease_page.NEW_CSS, .page-actions.top-actions): underlined links on phones,
+    # boxed buttons above 540 px (the shared .ghost-btn style, untouched here).
+    css = protein_page.PROTEIN_CSS
+    phone = re.search(r"@media\(max-width:540px\)\{(.*?)\n\}", css, re.S)
+    assert phone, "no 540 px phone rule on the protein page"
+    rule = re.search(r"#found>\.page-actions\.top \.ghost-btn\{([^}]*)\}", phone.group(1))
+    assert rule, "the phone rule does not reach the top Print / New search pair"
+    for declaration in ("border:0", "background:none", "text-decoration:underline",
+                        "text-decoration-thickness:1px", "text-underline-offset:3px"):
+        assert declaration in rule.group(1), declaration
+    # Screen only: the print sheet still hides the pair, as before.
+    assert "@media print{#clue-box,.page-actions{display:none!important}}" in css
+
+
 def test_every_medicine_is_a_full_medicine_page_that_names_this_protein_and_back(site, built):
     page = site.get("/protein/nr3c1").text
     section = element(page, "medicines")
