@@ -5,7 +5,8 @@ EXAMPLE (each line below is a test; saved files only, no network):
   under the "Moonlight · Research exploration only ..." sentence, at 320, 390, 768 and 1280 px, day and night. The
   four links share one line top. The gap around every "·" is the same (today there is a wider gap before "Paper").
 - The group wraps only as one: it never breaks, so one or two links are never alone on a line.
-- Guide, Sources: the ClinicalTrials.gov row is as tall as the ChEMBL row and its gaps match, within 2 px. Its
+- Guide, Sources: the space above and below the ClinicalTrials.gov row's "Terms:" line matches the ChEMBL licence line's,
+  within 2 px, at every width (wrapping is not compared, MAIN 9). Its
   "Terms:" line is styled like the licence line under ChEMBL (same size, line height, colour), no extra margin.
 - The words of the footer and of the Sources rows are unchanged; the new CSS is screen only (print stays).
 Needs node with playwright for the browser checks (skipped without).
@@ -109,16 +110,14 @@ def test_the_four_links_share_one_line_under_the_sentence_and_the_dots_gaps_are_
 
 @pytest.mark.parametrize("width", WIDTHS)
 @pytest.mark.parametrize("mode", ["light", "dark"])
-def test_the_clinicaltrials_row_is_as_tall_and_spaced_as_the_chembl_row(seen, width, mode):
+def test_the_gaps_around_the_terms_line_match_the_chembl_licence_line(seen, width, mode):
     rows = seen["guide"][str(width)][mode]["sources"]
-    ct = rows["ClinicalTrials.gov"]
-    # Whether a row's name and descriptor share one line depends on the font (CI's fonts are not the same as a
-    # laptop's), so the reference row is chosen at runtime: ChEMBL's when its row has the same shape as the
-    # ClinicalTrials.gov row (descriptor beside the name, or under it), otherwise Open Targets', the other short row.
-    same_shape = [name for name in ("ChEMBL", "Open Targets") if abs(rows[name]["whatTop"] - ct["whatTop"]) <= 2]
-    assert same_shape, ("no licence row has the ClinicalTrials.gov row's shape to compare it with", rows)
-    chembl = rows[same_shape[0]]
-    for key in ("height", "whatTop", "smallTop", "smallBottom", "smallHeight"):
+    ct, chembl = rows["ClinicalTrials.gov"], rows["ChEMBL"]
+    # MAIN 9's ruling: compare the gaps around the licence line ("Terms:" against ChEMBL's), not how any text wraps.
+    # It holds at every width, 320 px included, in day and night. The gaps are measured from the words' own boxes
+    # (a 44 px tap area around a link is not part of them): the space from the line above to the first words, and
+    # from the last words to the row's bottom rule.
+    for key in ("gapAbove", "gapBelow"):
         assert abs(ct[key] - chembl[key]) <= 2, (key, ct, chembl)
     assert ct["smallMargin"] == chembl["smallMargin"] == "0px/0px"  # no extra paragraph margin
     assert ct["smallFont"] == chembl["smallFont"]  # styled like the licence line

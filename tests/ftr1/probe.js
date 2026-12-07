@@ -45,9 +45,13 @@ const sources = () => {
     const name = li.querySelector("b").textContent;
     const box = li.getBoundingClientRect(), what = li.querySelector(".gp-what").getBoundingClientRect(),
           small = li.querySelector("small").getBoundingClientRect();
+    const above = Math.max(li.querySelector("b").getBoundingClientRect().bottom, what.bottom);  // the line above the licence line, wrapped or not
+    const words = document.createRange(); words.selectNodeContents(li.querySelector("small"));
+    const text = [...words.getClientRects()].filter(r => r.height > 0 && r.height < 30);  // the words' own boxes, not a 44 px link's tap area
+    const textTop = Math.min(...text.map(r => r.top)), textBottom = Math.max(...text.map(r => r.bottom));
     const cs = getComputedStyle(li.querySelector("small"));
     rows[name] = { height: r2(box.height), whatTop: r2(what.top - box.top), smallTop: r2(small.top - box.top),
-                   smallBottom: r2(box.bottom - small.bottom), smallHeight: r2(small.height), smallMargin: cs.marginTop + "/" + cs.marginBottom,
+                   gapAbove: r2(textTop - above), smallBottom: r2(box.bottom - small.bottom), gapBelow: r2(box.bottom - textBottom), smallHeight: r2(small.height), smallMargin: cs.marginTop + "/" + cs.marginBottom,
                    smallFont: cs.fontSize + "/" + cs.lineHeight + "/" + cs.color };
   }
   return rows;
