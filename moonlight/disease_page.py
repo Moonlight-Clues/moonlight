@@ -45,7 +45,7 @@ import sqlite3
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import medicine_names, site_chrome
+from moonlight import medicine_names, not_diseases, site_chrome
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -150,6 +150,9 @@ W138 = ("{n} medicines approved for {name} and {t} in trials, according to Open 
 # need Kashish's signature before the redirect switch goes on.
 W201 = "Moonlight has no page for this disease."
 W202 = "Moonlight has little of its own to say about {name}, so this page is not listed on search engines."
+# Ticket LIST1 (MAIN 9, 6 Dec). W202's place on an unlisted page of moonlight/not_diseases.json only;
+# kind is "process", "trait" or "label". UNSIGNED words: on Kashish's sheet with the three search tags.
+W_LIST1 = "{name} is a {kind} in the research data, not a disease, so Moonlight does not list it with the diseases."
 W203 = "No medicine is listed as approved for this exact name in Open Targets."
 W203_WIDER = " {w} approved for a wider group,"
 W203_END = " {t} in trials. Not medical advice."
@@ -1307,6 +1310,14 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
         _MEDICINE_LINKS.reset(token)
 
 
+def unlisted_line(disease_id: str, name: str) -> str:
+    """The line on an unlisted page: W202, or LIST1's line for a process, trait or broad label."""
+    entry = not_diseases.get(disease_id)
+    if entry is not None:
+        return W_LIST1.format(name=display_name(disease_id, name), kind=entry.kind)
+    return W202.format(name=name)
+
+
 def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[dict], fingerprint: str,
             paper_url: str, with_structured_data: bool, linked: bool, release: str = "") -> str:
     tab = tab if tab in TABS else FIRST_TAB
@@ -1334,7 +1345,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
                     f'<span class="tab-name">{STAR if one == "clues" else ""}{TAB_NAMES[one]}</span> '
                     f'<span class="tab-count" data-part="count">{number}</span></a>')
     left_out = facts.get("left_out") or {}
-    unlisted = "" if listed_page else f'<p class="unlisted">{esc(W202.format(name=name))}</p>'
+    unlisted = "" if listed_page else f'<p class="unlisted">{esc(unlisted_line(facts["disease"]["id"], name))}</p>'
     main = f"""<section id="results" class="results">
     <div id="found">
       <nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li><li><a href="{esc(_letter_href(shown_name))}">{W104}</a><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(crumb_name)}</span></li></ol></nav>

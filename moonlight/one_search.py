@@ -34,6 +34,11 @@ The rules (HP1 study, step 2; MAIN 8, 5 Dec):
 Inside a group, SR1's order: starts with, then holds; listed before unlisted;
 a parent before its subtype; a measurement never first.
 
+Ticket LIST1: an unlisted process, trait or broad label (moonlight/not_diseases.json)
+says its kind on its row ("Process", "Trait", "Label"; UNSIGNED words) in place of
+"Disease". MAIN 9 (6 Dec): otherwise it is treated exactly as a measurement is: never
+first (unless an everyday-words row chooses it), and never opened straight away (rule 4).
+
 Proteins: with PROTEIN_PAGES_ENABLED on, every protein page (proteins.sqlite) is an entry named by its
 symbol, so HP-7's protein rows (HER2 -> /protein/erbb2) have a page to open. With it off no protein
 entry is read, and no protein row is used.
@@ -60,7 +65,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import requests
 
-from moonlight import abbreviations, disease_index, disease_page, everyday_words, medicine_page, translate
+from moonlight import abbreviations, disease_index, disease_page, everyday_words, medicine_page, not_diseases, translate
 from moonlight.disease_index import fold, natural_key
 from moonlight.disease_page import BRAND, esc, num
 
@@ -117,6 +122,16 @@ class Entry:
     listed: bool = True
     parents: Tuple[str, ...] = ()
     measurement: bool = False
+    tag: str = ""  # LIST1: "Process", "Trait" or "Label" for an unlisted entry of not_diseases.json
+
+    @property
+    def not_disease(self) -> bool:
+        """A measurement, or (LIST1) an unlisted process, trait or broad label: one rule for both."""
+        return self.measurement or bool(self.tag)
+
+    @property
+    def shown_tag(self) -> str:
+        return self.tag or KIND[self.kind].tag
 
     @property
     def href(self) -> str:
@@ -151,8 +166,8 @@ class Found:
         """Rule 4: the one page, when one page matches and all that was typed is its whole name."""
         if len(self.exact) != 1 or self.groups or self.by_part:
             return None
-        if self.exact[0].entry.measurement and not self.exact[0].everyday:
-            return None  # a measurement is never where a search lands by itself (SR1: never first),
+        if self.exact[0].entry.not_disease and not self.exact[0].everyday:
+            return None  # a measurement (LIST1: or a process, trait or label) is never where a search lands by itself (SR1: never first),
             # unless a person put it in the everyday-words list for these words (HP-7)
         return self.exact[0].entry
 
@@ -256,8 +271,8 @@ class Names:
 
         for step, at, also in hits:
             place(step, at, also, frozenset())
-        if ordered and ordered[0].entry.measurement:
-            other = next((i for i, hit in enumerate(ordered) if not hit.entry.measurement), None)
+        if ordered and ordered[0].entry.not_disease:
+            other = next((i for i, hit in enumerate(ordered) if not hit.entry.not_disease), None)
             if other is not None:
                 ordered.insert(0, ordered.pop(other))
         return ordered
@@ -304,8 +319,8 @@ class Names:
             taken = {h.entry for h in first}
             own = [hit for hit in exact if hit.entry not in taken and self._folded[self._at[(hit.entry.kind, hit.entry.id)]] == q]
             exact = own + first + [hit for hit in exact if hit.entry not in taken and hit not in own]
-        if exact and not exact[0].everyday and exact[0].entry.measurement:
-            other = next((i for i, hit in enumerate(exact) if not hit.entry.measurement), None)
+        if exact and not exact[0].everyday and exact[0].entry.not_disease:
+            other = next((i for i, hit in enumerate(exact) if not hit.entry.not_disease), None)
             if other is not None:
                 exact.insert(0, exact.pop(other))
         groups = []
@@ -356,9 +371,10 @@ class Names:
                 exact, parents, areas = links.get(disease_id) or (None, None, None)
                 measurement = disease_id in measurements or MEASUREMENT_AREA in json.loads(areas or "[]")
                 shown_name = disease_page.display_name(disease_id, name)
-                entries.append(Entry("disease", disease_id, slug, shown_name,
-                                     listed=level == "listed" and not measurement,
-                                     parents=tuple(json.loads(parents or "[]")), measurement=measurement))
+                listed = level == "listed" and not measurement
+                entries.append(Entry("disease", disease_id, slug, shown_name, listed=listed,
+                                     parents=tuple(json.loads(parents or "[]")), measurement=measurement,
+                                     tag=not_diseases.tag(disease_id, listed)))
                 shown = [n for n in json.loads(also or "[]") if isinstance(n, str) and n.strip()]
                 if shown:
                     other[("disease", disease_id)] = shown
@@ -448,7 +464,7 @@ def did_you_mean(names: Names, text: str) -> List[dict]:
         for entry in names.whole_matches(name):
             if entry not in found:
                 found.append(entry)
-    return [{"kind": KIND[e.kind].tag, "name": e.name, "href": e.href} for e in found if (e.name or "").strip()]
+    return [{"kind": e.shown_tag, "name": e.name, "href": e.href} for e in found if (e.name or "").strip()]
 
 
 # ------------------------------------------------------------------ the page
@@ -516,7 +532,7 @@ def search_form(value: str = "") -> str:
 def _row(hit: Hit) -> str:
     also = f'<span class="ix-also">{esc(ALSO.format(name=hit.also))}</span>' if hit.also else ""
     return (f'<li><a class="os-row" href="{esc(hit.entry.href)}"><span class="os-name">{esc(hit.entry.name)}{also}'
-            f'</span><span class="os-tag">{KIND[hit.entry.kind].tag}</span></a></li>')
+            f'</span><span class="os-tag">{hit.entry.shown_tag}</span></a></li>')
 
 
 def _list(hits: Sequence[Hit]) -> str:

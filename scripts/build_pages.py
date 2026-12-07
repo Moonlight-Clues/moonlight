@@ -86,7 +86,7 @@ if str(ROOT) not in sys.path:
 # No Firestore from a build (the saved-answer store is not used at all here).
 os.environ.setdefault("MOONLIGHT_FIRESTORE_CACHE", "0")
 
-from moonlight import api, engine, fetch, hand_list_moves, ot_copy  # noqa: E402
+from moonlight import api, engine, fetch, hand_list_moves, not_diseases, ot_copy  # noqa: E402
 from moonlight.records import Disease  # noqa: E402
 
 ADDRESSES = ROOT / "moonlight" / "addresses.json"
@@ -251,8 +251,9 @@ def clues_main_of(answer: dict) -> int:
 
 
 def level_of(disease_id: str, counts: Dict[str, int]) -> str:
-    """D-1 section 4 (Q2 A)."""
-    if disease_id in SKIPPED:
+    """D-1 section 4 (Q2 A). Ticket LIST1: a process, trait or broad label on
+    moonlight/not_diseases.json is unlisted, unless it has a main Approved card."""
+    if disease_id in SKIPPED or not_diseases.unlists(disease_id, counts["approved_main"]):
         return UNLISTED
     return LISTED if counts["approved_main"] >= 1 or counts["trials_tab"] >= 1 else UNLISTED
 
