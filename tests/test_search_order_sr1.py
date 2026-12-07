@@ -149,6 +149,17 @@ SR1_FIRST = {row["term"]: row for row in csv.DictReader((SAVED / "sr1_first_toda
 CUT_FILE = ROOT / "fixtures" / "one_search" / "names_cut.json.xz"
 
 
+def _row_on_26_09(row, pages):
+    """An everyday-words row as it opened on 26.09: a row whose page is a 26.12 successor that the 26.09
+    pages lack goes to the 26.09 id 26.12 moved there (moved_addresses.json)."""
+    import dataclasses
+    if row.kind != "disease" or row.page_id in pages:
+        return row
+    old = [disease_id for disease_id, entry in _MOVED["retired"].items()
+           if entry["to"] == row.page_id and disease_id in pages]
+    return dataclasses.replace(row, page_id=old[0]) if len(old) == 1 else row
+
+
 def _old_box_names():
     """The old box's names as api.py builds them (one_search.Names.build): HP-3's saved cut of the real
     files, diseases only, with the short-form hand list and HP-7's everyday-words rows. HP-3's cut was
@@ -162,6 +173,9 @@ def _old_box_names():
     other = {(k, i): names for k, i, names in data["other_names"]}
     rows = everyday_words.rows(proteins_on=False)
     pages = {page[0]: page for page in json.loads(lzma.decompress(PAGES.read_bytes()))["pages"]}
+    # Ticket OT2: four rows open 26.12 pages (moved_addresses.json); on these 26.09 lists they open the
+    # 26.09 page 26.12 moved, as they did then.
+    rows = [_row_on_26_09(row, pages) for row in rows]
     measurements = set(ADDRESSES["measurements"])
     have = {entry.id for entry in entries}
     for row in rows:
