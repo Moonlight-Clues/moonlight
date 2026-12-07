@@ -39,6 +39,12 @@ says its kind on its row ("Process", "Trait", "Label"; UNSIGNED words) in place 
 "Disease". MAIN 9 (6 Dec): otherwise it is treated exactly as a measurement is: never
 first (unless an everyday-words row chooses it), and never opened straight away (rule 4).
 
+Ticket LIST1b (MAIN 9, 7 Dec): if every exact match is a measurement or such an entry, and a
+listed disease is in the Diseases group, the Diseases group comes first and the "Exact match"
+section follows it, still tagged; the other groups keep their places after it. Like moving the
+real book to the top of the pile when the one named exactly is only a label. Not when an
+everyday-words row chose the exact match, and not when a hand-list short form found it.
+
 Proteins: with PROTEIN_PAGES_ENABLED on, every protein page (proteins.sqlite) is an entry named by its
 symbol, so HP-7's protein rows (HER2 -> /protein/erbb2) have a page to open. With it off no protein
 entry is read, and no protein row is used.
@@ -152,7 +158,16 @@ class Found:
 
     @property
     def rows(self) -> List[Hit]:
-        return list(self.exact) + [hit for _kind, hits in self.groups for hit in hits]
+        return [hit for _heading, hits in self.sections() for hit in hits]
+
+    def sections(self) -> List[Tuple[Optional[Kind], Tuple[Hit, ...]]]:
+        """The sections in the order they are drawn: (None, exact) for "Exact match", then (kind, hits)
+        for each group. LIST1b: with diseases_first, the Diseases group comes before "Exact match"."""
+        exact = [(None, self.exact)] if self.exact else []
+        groups = list(self.groups)
+        if self.diseases_first and groups and groups[0][0].key == DISEASE.key:
+            return groups[:1] + exact + groups[1:]
+        return exact + groups
 
     @property
     def first(self) -> Optional[Hit]:
@@ -160,6 +175,7 @@ class Found:
         return rows[0] if rows else None
 
     by_part: bool = False  # found by one of two names typed together, "acid reflux (GERD)"
+    diseases_first: bool = False  # LIST1b: the Diseases group is drawn above the exact-match section
 
     @property
     def only(self) -> Optional[Entry]:
@@ -333,7 +349,12 @@ class Names:
                     elif disease_index._holds(name, q):
                         inside.setdefault(self.entries[at].kind, []).append((1, at, None))
             groups = [(kind, tuple(self._order(inside[kind.key]))) for kind in KINDS if inside.get(kind.key)]
-        return Found(tuple(exact), tuple(groups), by_part)
+        short = self._short.get(text.upper())
+        diseases_first = (bool(exact) and all(hit.entry.not_disease and not hit.everyday for hit in exact)
+                          and not (short is not None and any(hit.entry is self.entries[short] for hit in exact))
+                          and any(hit.entry.listed and not hit.entry.not_disease
+                                  for kind, hits in groups if kind.key == DISEASE.key for hit in hits))
+        return Found(tuple(exact), tuple(groups), by_part, diseases_first)
 
     def shown_other_name(self, text: str, entry: Entry) -> Optional[str]:
         """Ticket OLD1. The page's own shown other name ("Also called", a form's name) that is exactly
@@ -582,9 +603,10 @@ def answer_page(names: Names, query: str, all_of: str = "", found: Optional[Foun
         title = H14.format(q=query).rstrip(".")
         body += f'<p class="os-said" role="status">{esc(H14.format(q=query))}</p>'
         body += '<div id="list" tabindex="-1">'
-        if found.exact:
-            body += f'<h2 class="os-group">{H15}</h2>{_list(found.exact)}'
-        for kind, hits in found.groups:
+        for kind, hits in found.sections():  # LIST1b: the Diseases group may come before "Exact match"
+            if kind is None:
+                body += f'<h2 class="os-group">{H15}</h2>{_list(hits)}'
+                continue
             whole = all_of == kind.plural
             body += f'<h2 class="os-group" id="{kind.plural}">{kind.heading}</h2>'
             body += _list(hits if whole else hits[:ROWS_SHOWN])

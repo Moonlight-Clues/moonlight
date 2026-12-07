@@ -1424,6 +1424,22 @@ def _moves() -> Tuple[Dict[str, Optional[str]], Dict[str, Optional[str]]]:
         return {}, {}
 
 
+# Ticket OT2b (MAIN 9, 7 Dec 2026). Old ids a release names in a disease's obsoleteTerms, and the
+# disease each goes to (scripts/build_obsolete_ids.py): answered like a moved id, one hop to the page.
+OBSOLETE_FILE = pathlib.Path(__file__).resolve().parent / "obsolete_ids.json"
+
+
+@functools.lru_cache(maxsize=None)
+def _obsolete() -> Dict[str, str]:
+    """old id -> the id of its page, from moonlight/obsolete_ids.json, read once. A missing or broken
+    file maps nothing."""
+    try:
+        found = json.loads(OBSOLETE_FILE.read_text(encoding="utf-8"))["ids"]
+        return {str(old): str(to) for old, to in found.items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
 def _moved_to(disease_id: Optional[str]) -> str:
     """The page an old address goes to: the id's own page, else the A to Z list."""
     slug = _pages.slug_of(disease_id) if disease_id and _pages is not None else None
@@ -1432,12 +1448,14 @@ def _moved_to(disease_id: Optional[str]) -> str:
 
 def _moved_redirect(old: str, tab: str = "", order: str = "") -> Optional[RedirectResponse]:
     """The redirect (302, or 301 with MOVED_ADDRESSES_PERMANENT) for an old id or address in
-    moved_addresses.json, or None."""
+    moved_addresses.json, or an old id in obsolete_ids.json (ticket OT2b), or None."""
     ids, slugs = _moves()
     if old in ids:
         target = _moved_to(ids[old])
     elif old in slugs:
         target = _moved_to(slugs[old])
+    elif old in _obsolete():  # ticket OT2b: an id an earlier release retired
+        target = _moved_to(_obsolete()[old])
     else:
         return None
     return RedirectResponse(target + (_kept_query(tab, order) if target != A_TO_Z else ""),
@@ -2252,6 +2270,10 @@ def forwarded(request: Request) -> dict:
 # A hand-list abbreviation's entry (ticket 3.47) stays first.
 # Ticket LIST1 (MAIN 9, 6 Dec): an unlisted process, trait or broad label
 # (moonlight/not_diseases.json) is treated exactly as a measurement in step 4.
+# Ticket LIST1b (MAIN 9, 7 Dec): when every exact match (step 1) is a measurement or
+# such an entry, and a listed disease is among the other matches, all the other
+# matches come first (step 4 inside them) and the exact ones follow, as /search
+# draws its Diseases group above "Exact match". The abbreviation entry stays first.
 MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as build_addresses.py)
 
 
@@ -2319,11 +2341,19 @@ def search_order(text: str, found: Sequence[fetch.Match]) -> List[fetch.Match]:
     def not_a_disease(match):  # LIST1: one rule for measurements and processes, traits, labels
         return fact(match).measurement or fact(match).not_disease
 
-    if ordered and not_a_disease(ordered[0]):
-        other = next((i for i, match in enumerate(ordered) if not not_a_disease(match)), None)
-        if other is not None:
-            ordered.insert(0, ordered.pop(other))
-    return head + ordered
+    def never_first(matches):  # step 4
+        if matches and not_a_disease(matches[0]):
+            other = next((i for i, match in enumerate(matches) if not not_a_disease(match)), None)
+            if other is not None:
+                matches.insert(0, matches.pop(other))
+        return matches
+
+    whole = [match for match in ordered if exact(match)]  # steps 1 to 3 keep these on top, together
+    rest = [match for match in ordered if not exact(match)]
+    if whole and all(not_a_disease(match) for match in whole) and \
+            any(fact(match).listed and not not_a_disease(match) for match in rest):
+        return head + never_first(rest) + whole  # LIST1b
+    return head + never_first(ordered)
 
 
 @app.get("/api/search")

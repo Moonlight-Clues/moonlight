@@ -242,7 +242,8 @@ def test_home_search_point_2_memory_is_never_first(monkeypatch):
         "HP_0002354": api.SearchFacts(listed=False)})
     ordered = [m.disease.id for m in api.search_order("memory", found)]
     # MAIN 9: as a measurement (SR1 step 4): "memory" is exact, but the first real disease moves above it.
-    assert ordered == ["EFO_0001072", MEMORY, SHORT_TERM, "HP_0002354"]
+    # LIST1b (MAIN 9, 7 Dec): every exact match is a non-disease and a listed disease matches, so the exact one follows.
+    assert ordered == ["EFO_0001072", SHORT_TERM, "HP_0002354", MEMORY]
 
 
 def test_home_search_complication_is_never_first(monkeypatch):
