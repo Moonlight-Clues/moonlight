@@ -561,9 +561,11 @@ def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str 
 def rows_for_file(rows: Sequence[Tuple[str, str, str, Sequence[str]]],
                   exact: Optional[Dict[str, Sequence[str]]] = None) -> List[dict]:
     """(id, slug, name, also called) -> the file's rows: the name as the page
-    shows it (first letter a capital), in natural order. Ticket SR1: exact is
-    id -> every exact synonym in the Open Targets copy; a row keeps those
-    that are neither its name nor one of its "also called" names."""
+    shows it (a display-names row, else the first letter made a capital), in
+    natural order. Ticket SR1: exact is id -> every exact synonym in the Open
+    Targets copy; a row keeps those that are neither its name nor one of its
+    "also called" names. A display name that differs keeps the database name
+    findable too."""
     out = []
     for disease_id, slug, name, also in rows:
         shown = {fold(name)} | {fold(other) for other in also}
@@ -572,5 +574,9 @@ def rows_for_file(rows: Sequence[Tuple[str, str, str, Sequence[str]]],
             if fold(other) and fold(other) not in shown:
                 shown.add(fold(other))
                 hidden.append(other)
-        out.append({"slug": slug, "name": disease_page.capital(name), "also_called": list(also), "exact": hidden})
+        display = disease_page.display_name(disease_id, name)
+        # The database name stays findable when the page shows a different one.
+        if fold(display) != fold(name) and fold(name) not in {fold(other) for other in hidden}:
+            hidden.append(name)
+        out.append({"slug": slug, "name": display, "also_called": list(also), "exact": hidden})
     return Index(out).rows

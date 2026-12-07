@@ -139,7 +139,7 @@ def disease_numbers(row: dict) -> Dict[str, Optional[int]]:
 
 
 def disease_answer(row: dict) -> dict:
-    return _answer("disease", row["id"], disease_page.capital(row["facts"]["disease"]["name"]),
+    return _answer("disease", row["id"], disease_page.display_name(row["id"], row["facts"]["disease"]["name"]),
                    f"/disease/{row['slug']}", row["level"] == disease_page.LISTED, row.get("release") or "",
                    _counts(DISEASE_COUNTS, disease_numbers(row)))
 

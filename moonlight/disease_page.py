@@ -368,6 +368,38 @@ def capital(text: str) -> str:
     return text[:1].upper() + text[1:] if text else text
 
 
+DISPLAY_NAMES_FILE = pathlib.Path(__file__).resolve().parent / "display_names.json"
+
+
+@functools.lru_cache(maxsize=1)
+def _display_names() -> Dict[str, str]:
+    """id -> the name the page shows, from display_names.json. Missing file: no rows."""
+    if not DISPLAY_NAMES_FILE.is_file():
+        return {}
+    data = json.loads(DISPLAY_NAMES_FILE.read_text(encoding="utf-8"))
+    found = {}
+    for row in data["names"]:
+        if not {"id", "name", "signed"} <= set(row) or not isinstance(row["signed"], bool):
+            raise ValueError(f"{DISPLAY_NAMES_FILE.name}: each row needs id, name and signed")
+        if not str(row["id"]).strip() or not str(row["name"]).strip():
+            raise ValueError(f"{DISPLAY_NAMES_FILE.name}: a row needs an id and a name")
+        found[row["id"]] = row["name"]
+    return found
+
+
+def display_name(disease_id: str, database_name: str) -> str:
+    """The name a disease page, its title and the A to Z list show.
+
+    A row in display_names.json replaces Open Targets' name. With no row, the
+    first letter is made a capital: that is how the multiple sclerosis page
+    shows "Multiple sclerosis". A row with signed false is UNSIGNED (on
+    Kashish's sheet, next to any KEPT name for the same id in names.json) and
+    is still shown. The page address does not change.
+    """
+    override = _display_names().get(disease_id or "")
+    return override if override else capital(database_name)
+
+
 def num(n: int) -> str:
     """toLocaleString("en-US")."""
     return f"{n:,}"
@@ -1035,7 +1067,7 @@ def tab_href(tab: str, order: str) -> str:
 def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     """D-1 section 7. Built only from the row's own numbers; never a clue."""
     name = row["name"]
-    shown = capital(name)
+    shown = display_name(row["id"], name)
     main, trials = row["approved_main"], row["trials_tab"]
     if row["level"] != LISTED:
         return f"{shown} | {BRAND}", None
@@ -1066,7 +1098,8 @@ def structured_data(row: dict, canonical: str) -> str:
     name = (facts.get("disease") or {}).get("name")
     if not isinstance(name, str) or not name.strip():
         return ""
-    condition = {"@type": "MedicalCondition", "name": capital(name), "url": canonical}
+    condition = {"@type": "MedicalCondition", "name": display_name(
+        (facts.get("disease") or {}).get("id"), name), "url": canonical}
     also = [n for n in ((facts.get("about_disease") or {}).get("also_called") or []) if isinstance(n, str) and n]
     if also:
         condition["alternateName"] = also
@@ -1280,7 +1313,9 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     order = "az" if order == "az" else ""
     facts = row["facts"]
     name = facts["disease"]["name"]
-    shown_name = capital(name)
+    shown_name = display_name(facts["disease"]["id"], name)
+    # The crumb repeats the stored name, unless a display-name row replaces it.
+    crumb_name = name if shown_name == capital(name) else shown_name
     title, description = title_and_description(row)
     listed_page = row["level"] == LISTED
     approved, numbers = approved_panel(facts, shown_name, order, tab == "approved")
@@ -1302,7 +1337,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     unlisted = "" if listed_page else f'<p class="unlisted">{esc(W202.format(name=name))}</p>'
     main = f"""<section id="results" class="results">
     <div id="found">
-      <nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li><li><a href="{esc(_letter_href(shown_name))}">{W104}</a><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(name)}</span></li></ol></nav>
+      <nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a><span class="sep" aria-hidden="true">›</span></li><li><a href="{esc(_letter_href(shown_name))}">{W104}</a><span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(crumb_name)}</span></li></ol></nav>
       <p class="kind">{DISEASE_GLYPH}<span>{W106}</span></p>
       <h1 id="disease-title">{esc(shown_name)}</h1>
       <p class="muted under-name">{DISEASE_LINE}</p>
