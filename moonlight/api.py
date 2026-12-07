@@ -2027,8 +2027,8 @@ def one_search_page(q: str = "", all: str = ""):
     if names is None:
         return _no_index_page()
     found = names.search(q)
-    if found.only is not None:  # rule 4: one page, matched whole
-        answer = RedirectResponse(found.only.href, status_code=303)
+    if found.straight_to is not None:  # rule 4, and MEDS1 when the one exact match is a medicine
+        answer = RedirectResponse(found.straight_to.href, status_code=303)
         answer.headers["X-Robots-Tag"] = "noindex"
         return answer
     return _disease_answer(one_search.answer_page(names, q, all_of=all, found=found, **_index_extras()),

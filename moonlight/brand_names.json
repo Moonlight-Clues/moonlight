@@ -1,0 +1,730 @@
+{
+ "brands": [
+  {
+   "brand": "Advil",
+   "medicine_id": "CHEMBL521",
+   "substance": "ibuprofen",
+   "generic_name": "IBUPROFEN"
+  },
+  {
+   "brand": "Advil Liquigel",
+   "medicine_id": "CHEMBL521",
+   "substance": "ibuprofen",
+   "generic_name": "IBUPROFEN"
+  },
+  {
+   "brand": "CHILDRENS ADVIL",
+   "medicine_id": "CHEMBL521",
+   "substance": "ibuprofen",
+   "generic_name": "IBUPROFEN"
+  },
+  {
+   "brand": "Cipro",
+   "medicine_id": "CHEMBL8",
+   "substance": "ciprofloxacin",
+   "generic_name": "CIPROFLOXACIN HYDROCHLORIDE"
+  },
+  {
+   "brand": "Crestor",
+   "medicine_id": "CHEMBL1496",
+   "substance": "rosuvastatin",
+   "generic_name": "ROSUVASTATIN"
+  },
+  {
+   "brand": "ELIQUIS",
+   "medicine_id": "CHEMBL231779",
+   "substance": "apixaban",
+   "generic_name": "APIXABAN"
+  },
+  {
+   "brand": "ELIQUIS 30-Day Starter Pack",
+   "medicine_id": "CHEMBL231779",
+   "substance": "apixaban",
+   "generic_name": "APIXABAN"
+  },
+  {
+   "brand": "ELIQUIS SPRINKLE",
+   "medicine_id": "CHEMBL231779",
+   "substance": "apixaban",
+   "generic_name": "APIXABAN"
+  },
+  {
+   "brand": "EPIPEN",
+   "medicine_id": "CHEMBL679",
+   "substance": "epinephrine",
+   "generic_name": "EPINEPHRINE"
+  },
+  {
+   "brand": "EPIPEN JR",
+   "medicine_id": "CHEMBL679",
+   "substance": "epinephrine",
+   "generic_name": "EPINEPHRINE"
+  },
+  {
+   "brand": "Humira",
+   "medicine_id": "CHEMBL1201580",
+   "substance": "adalimumab",
+   "generic_name": "ADALIMUMAB"
+  },
+  {
+   "brand": "Infants TYLENOL",
+   "medicine_id": "CHEMBL112",
+   "substance": "acetaminophen",
+   "generic_name": "ACETAMINOPHEN"
+  },
+  {
+   "brand": "JUNIOR STRENGTH ADVIL",
+   "medicine_id": "CHEMBL521",
+   "substance": "ibuprofen",
+   "generic_name": "IBUPROFEN"
+  },
+  {
+   "brand": "Lasix",
+   "medicine_id": "CHEMBL35",
+   "substance": "furosemide",
+   "generic_name": "FUROSEMIDE"
+  },
+  {
+   "brand": "LASIX ONYU",
+   "medicine_id": "CHEMBL35",
+   "substance": "furosemide",
+   "generic_name": "FUROSEMIDE"
+  },
+  {
+   "brand": "Lipitor",
+   "medicine_id": "CHEMBL1487",
+   "substance": "atorvastatin",
+   "generic_name": "ATORVASTATIN CALCIUM"
+  },
+  {
+   "brand": "Norvasc",
+   "medicine_id": "CHEMBL1491",
+   "substance": "amlodipine",
+   "generic_name": "AMLODIPINE BESYLATE"
+  },
+  {
+   "brand": "Ozempic",
+   "medicine_id": "CHEMBL2108724",
+   "substance": "semaglutide",
+   "generic_name": "ORAL SEMAGLUTIDE"
+  },
+  {
+   "brand": "PANADOL",
+   "medicine_id": "CHEMBL112",
+   "substance": "acetaminophen",
+   "generic_name": "ACETAMINOPHEN"
+  },
+  {
+   "brand": "PANADOL Extra Strength",
+   "medicine_id": "CHEMBL112",
+   "substance": "acetaminophen",
+   "generic_name": "ACETAMINOPHEN"
+  },
+  {
+   "brand": "Plavix",
+   "medicine_id": "CHEMBL1771",
+   "substance": "clopidogrel",
+   "generic_name": "CLOPIDOGREL"
+  },
+  {
+   "brand": "Prilosec",
+   "medicine_id": "CHEMBL1503",
+   "substance": "omeprazole",
+   "generic_name": "OMEPRAZOLE MAGNESIUM"
+  },
+  {
+   "brand": "Prilosec OTC",
+   "medicine_id": "CHEMBL1503",
+   "substance": "omeprazole",
+   "generic_name": "OMEPRAZOLE MAGNESIUM"
+  },
+  {
+   "brand": "Prozac",
+   "medicine_id": "CHEMBL41",
+   "substance": "fluoxetine",
+   "generic_name": "FLUOXETINE HYDROCHLORIDE"
+  },
+  {
+   "brand": "RYBELSUS",
+   "medicine_id": "CHEMBL2108724",
+   "substance": "semaglutide",
+   "generic_name": "ORAL SEMAGLUTIDE"
+  },
+  {
+   "brand": "Synthroid",
+   "medicine_id": "CHEMBL1624",
+   "substance": "levothyroxine",
+   "generic_name": "LEVOTHYROXINE SODIUM"
+  },
+  {
+   "brand": "Tamiflu",
+   "medicine_id": "CHEMBL1229",
+   "substance": "oseltamivir",
+   "generic_name": "OSELTAMIVIR PHOSPHATE"
+  },
+  {
+   "brand": "TYLENOL",
+   "medicine_id": "CHEMBL112",
+   "substance": "acetaminophen",
+   "generic_name": "TYLENOL Extra Strength",
+   "from_brand_name": "TYLENOL Extra Strength",
+   "also_seen_medicine_ids": [
+    "CHEMBL79"
+   ]
+  },
+  {
+   "brand": "TYLENOL 8 HR ARTHRITIS PAIN",
+   "medicine_id": "CHEMBL112",
+   "substance": "acetaminophen",
+   "generic_name": "ACETAMINOPHEN"
+  },
+  {
+   "brand": "TYLENOL 8 HR MUSCLE ACHES AND PAIN",
+   "medicine_id": "CHEMBL112",
+   "substance": "acetaminophen",
+   "generic_name": "ACETAMINOPHEN"
+  },
+  {
+   "brand": "TYLENOL Extra Strength",
+   "medicine_id": "CHEMBL112",
+   "substance": "acetaminophen",
+   "generic_name": "ACETAMINOPHEN"
+  },
+  {
+   "brand": "Tylenol Precise Warming Pain Relieving",
+   "medicine_id": "CHEMBL79",
+   "substance": "lidocaine",
+   "generic_name": "LIDOCAINE"
+  },
+  {
+   "brand": "TYLENOL Regular Strength",
+   "medicine_id": "CHEMBL112",
+   "substance": "acetaminophen",
+   "generic_name": "ACETAMINOPHEN"
+  },
+  {
+   "brand": "VENTOLIN",
+   "medicine_id": "CHEMBL714",
+   "substance": "albuterol",
+   "generic_name": "VENTOLIN HFA",
+   "from_brand_name": "VENTOLIN HFA"
+  },
+  {
+   "brand": "VENTOLIN HFA",
+   "medicine_id": "CHEMBL714",
+   "substance": "albuterol",
+   "generic_name": "ALBUTEROL SULFATE"
+  },
+  {
+   "brand": "Viagra",
+   "medicine_id": "CHEMBL192",
+   "substance": "sildenafil",
+   "generic_name": "SILDENAFIL CITRATE"
+  },
+  {
+   "brand": "Zithromax",
+   "medicine_id": "CHEMBL529",
+   "substance": "azithromycin",
+   "generic_name": "AZITHROMYCIN DIHYDRATE"
+  },
+  {
+   "brand": "ZOCOR",
+   "medicine_id": "CHEMBL1064",
+   "substance": "simvastatin",
+   "generic_name": "SIMVASTATIN"
+  },
+  {
+   "brand": "Zoloft",
+   "medicine_id": "CHEMBL809",
+   "substance": "sertraline",
+   "generic_name": "SERTRALINE HYDROCHLORIDE"
+  }
+ ],
+ "left_out": [
+  {
+   "brand": "ADVIL COLD AND SINUS",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "ibuprofen",
+    "pseudoephedrine"
+   ],
+   "medicine_ids": [
+    "CHEMBL521",
+    "CHEMBL1590"
+   ],
+   "generic_name": [
+    "IBUPROFEN, PSEUDOEPHEDRINE HYDROCHLORIDE"
+   ]
+  },
+  {
+   "brand": "Advil Dual Action with Acetaminophen",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "ibuprofen",
+    "acetaminophen"
+   ],
+   "medicine_ids": [
+    "CHEMBL521",
+    "CHEMBL112"
+   ],
+   "generic_name": [
+    "IBUPROFEN, ACETAMINOPHEN TABLET, FILM COATED",
+    "IBUPROFEN, ACETAMINOPHEN"
+   ]
+  },
+  {
+   "brand": "Advil Dual Action with Acetaminophen, Travel BASIX",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "ibuprofen",
+    "acetaminophen"
+   ],
+   "medicine_ids": [
+    "CHEMBL521",
+    "CHEMBL112"
+   ],
+   "generic_name": [
+    "IBUPROFEN, ACETAMINOPHEN TABLET, FILM COATED"
+   ]
+  },
+  {
+   "brand": "Advil Multi-Symptom Cold and Flu",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "chlorpheniramine",
+    "ibuprofen",
+    "phenylephrine"
+   ],
+   "medicine_ids": [
+    "CHEMBL505",
+    "CHEMBL521",
+    "CHEMBL1215"
+   ],
+   "generic_name": [
+    "CHLORPHENIRAMINE MALEATE, IBUPROFEN, PHENYLEPHRINE HCL"
+   ]
+  },
+  {
+   "brand": "ADVIL PM",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "diphenhydramine",
+    "ibuprofen"
+   ],
+   "medicine_ids": [
+    "CHEMBL657",
+    "CHEMBL521"
+   ],
+   "generic_name": [
+    "DIPHENHYDRAMINE HCL, IBUPROFEN",
+    "DIPHENHYDRAMINE CITRATE AND IBUPROFEN"
+   ]
+  },
+  {
+   "brand": "Advil Sinus Congestion and Pain Relief",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "ibuprofen",
+    "phenylephrine"
+   ],
+   "medicine_ids": [
+    "CHEMBL521",
+    "CHEMBL1215"
+   ],
+   "generic_name": [
+    "IBUPROFEN, PHENYLEPHRINE HYDROCHLORIDE"
+   ]
+  },
+  {
+   "brand": "Advil Targeted Relief",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "camphor (natural)",
+    "capsaicin",
+    "menthol",
+    "unspecified form",
+    "methyl"
+   ],
+   "medicine_ids": [
+    "CHEMBL294199",
+    "CHEMBL256087"
+   ],
+   "generic_name": [
+    "CAMPHOR, CAPSAICIN, MENTHOL, METHYL SALICYLATE"
+   ]
+  },
+  {
+   "brand": "Augmentin",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "amoxicillin",
+    "clavulanate"
+   ],
+   "medicine_ids": [
+    "CHEMBL1082"
+   ],
+   "generic_name": [
+    "AMOXICILLIN AND CLAVULANATE POTASSIUM"
+   ]
+  },
+  {
+   "brand": "AUGMENTIN ES-600",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "amoxicillin",
+    "clavulanate"
+   ],
+   "medicine_ids": [
+    "CHEMBL1082"
+   ],
+   "generic_name": [
+    "AMOXICILLIN AND CLAVULANATE POTASSIUM"
+   ]
+  },
+  {
+   "brand": "Bactrim",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "sulfamethoxazole",
+    "trimethoprim"
+   ],
+   "medicine_ids": [
+    "CHEMBL443",
+    "CHEMBL22"
+   ],
+   "generic_name": [
+    "SULFAMETHOXAZOLE AND TRIMETHOPRIM"
+   ]
+  },
+  {
+   "brand": "Bactrim DS",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "sulfamethoxazole",
+    "trimethoprim"
+   ],
+   "medicine_ids": [
+    "CHEMBL443",
+    "CHEMBL22"
+   ],
+   "generic_name": [
+    "SULFAMETHOXAZOLE AND TRIMETHOPRIM"
+   ]
+  },
+  {
+   "brand": "CIPRO HC",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "ciprofloxacin",
+    "hydrocortisone"
+   ],
+   "medicine_ids": [
+    "CHEMBL8",
+    "CHEMBL389621"
+   ],
+   "generic_name": [
+    "CIPROFLOXACIN HYDROCHLORIDE AND HYDROCORTISONE"
+   ]
+  },
+  {
+   "brand": "EXTRA STRENGTH TYLENOL SEVERE COUGH PLUS SORE THROAT DAY",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "dextromethorphan",
+    "acetaminophen"
+   ],
+   "medicine_ids": [
+    "CHEMBL52440",
+    "CHEMBL112"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN AND DEXTROMETHORPHAN HYDROBROMIDE"
+   ]
+  },
+  {
+   "brand": "EXTRA STRENGTH TYLENOL SEVERE COUGH PLUS SORE THROAT DAY/NIGHT",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "dextromethorphan",
+    "chlorpheniramine"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL52440",
+    "CHEMBL505"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN, DEXTROMETHORPHAN HYDROBROMIDE, CHLORPHENIRAMINE MALEATE"
+   ]
+  },
+  {
+   "brand": "Panadol Cold and Flu Day",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "dextromethorphan"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL52440"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN, DEXTROMETHORPHAN HBR"
+   ]
+  },
+  {
+   "brand": "Panadol Cold and Flu Night",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "chlorpheniramine",
+    "dextromethorphan"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL505",
+    "CHEMBL52440"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN, CHLORPHENIRAMINE MALEATE, DEXTROMETHORPHAN HBR"
+   ]
+  },
+  {
+   "brand": "Panadol Cold and Flu NonDrowsy",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "phenylephrine"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL1215"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN AND PHENYLEPRINE HCL"
+   ]
+  },
+  {
+   "brand": "PANADOL Extra",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "caffeine"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL113"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN AND CAFFEINE"
+   ]
+  },
+  {
+   "brand": "PANADOL PM",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "diphenhydramine"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL657"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN AND DIPHENHYDRAMINE HCL"
+   ]
+  },
+  {
+   "brand": "TYLENOL COLD PLUS FLU MULTI-SYMPTOM GELS DAY PLUS NIGHT",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "dextromethorphan",
+    "doxylamine"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL52440",
+    "CHEMBL1004"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN,DEXTROMETHORPHAN HYDROBROMIDE, DOXYLAMINE SUCCINATE"
+   ]
+  },
+  {
+   "brand": "TYLENOL COLD PLUS FLU MULTI-SYMPTOM GELS NIGHT",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "dextromethorphan",
+    "doxylamine",
+    "acetaminophen"
+   ],
+   "medicine_ids": [
+    "CHEMBL52440",
+    "CHEMBL1004",
+    "CHEMBL112"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN, DEXTROMETHORPHAN HYDROBROMIDE AND DOXYLAMINE SUCCINATE"
+   ]
+  },
+  {
+   "brand": "TYLENOL Cold plus Flu Multi-Symptom Liquid Gels Day",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "dextromethorphan",
+    "acetaminophen"
+   ],
+   "medicine_ids": [
+    "CHEMBL52440",
+    "CHEMBL112"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN, DEXTROMETHORPHAN HYDROBROMIDE"
+   ]
+  },
+  {
+   "brand": "TYLENOL Cold Plus Mucus Severe",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "dextromethorphan",
+    "guaifenesin",
+    "phenylephrine"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL52440",
+    "CHEMBL980",
+    "CHEMBL1215"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN, DEXTROMETHORPHAN HYDROBROMIDE, GUAIFENESIN, AND PHENYLEPHRINE HYDROCHLORIDE"
+   ]
+  },
+  {
+   "brand": "TYLENOL Extra Strength / TYLENOL Precise Cooling Pain Relief",
+   "reason": "shared by more than one active substance",
+   "substances": [
+    "acetaminophen",
+    "lidocaine",
+    "menthol"
+   ],
+   "medicine_ids": [
+    "CHEMBL112",
+    "CHEMBL79",
+    "CHEMBL256087"
+   ],
+   "generic_name": [
+    "ACETAMINOPHEN, LIDOCAINE, MENTHOL"
+   ]
+  }
+ ],
+ "skipped_generic": [],
+ "unsigned": true,
+ "source": "openFDA drug label API https://api.fda.gov/drug/label.json, field openfda.brand_name (and substance_name / generic_name to see which medicine). No API key. Drafted 2026-12-06. Requests were at least 0.55 s apart. The strings searched are the brand names in PR 332 (docs/MED-NAMES_report.md, branch reports/med-names). The medicine id is a page whose name matches the label's substance, not a brand remembered by hand.",
+ "note": "UNSIGNED. Kashish has not signed these brand names. They are on so search can find them.",
+ "asked": [
+  {
+   "query": "Tylenol",
+   "labels": 20
+  },
+  {
+   "query": "Advil",
+   "labels": 20
+  },
+  {
+   "query": "Panadol",
+   "labels": 11
+  },
+  {
+   "query": "Lipitor",
+   "labels": 1
+  },
+  {
+   "query": "Glucophage",
+   "labels": 0
+  },
+  {
+   "query": "Ventolin",
+   "labels": 8
+  },
+  {
+   "query": "Prozac",
+   "labels": 1
+  },
+  {
+   "query": "Zoloft",
+   "labels": 1
+  },
+  {
+   "query": "Viagra",
+   "labels": 2
+  },
+  {
+   "query": "Lasix",
+   "labels": 2
+  },
+  {
+   "query": "Augmentin",
+   "labels": 2
+  },
+  {
+   "query": "Zocor",
+   "labels": 1
+  },
+  {
+   "query": "Norvasc",
+   "labels": 2
+  },
+  {
+   "query": "Prilosec",
+   "labels": 5
+  },
+  {
+   "query": "Crestor",
+   "labels": 1
+  },
+  {
+   "query": "Ozempic",
+   "labels": 4
+  },
+  {
+   "query": "Humira",
+   "labels": 3
+  },
+  {
+   "query": "Synthroid",
+   "labels": 1
+  },
+  {
+   "query": "Eliquis",
+   "labels": 9
+  },
+  {
+   "query": "Plavix",
+   "labels": 1
+  },
+  {
+   "query": "Zithromax",
+   "labels": 4
+  },
+  {
+   "query": "Cipro",
+   "labels": 5
+  },
+  {
+   "query": "Bactrim",
+   "labels": 1
+  },
+  {
+   "query": "Tamiflu",
+   "labels": 1
+  },
+  {
+   "query": "EpiPen",
+   "labels": 2
+  }
+ ]
+}

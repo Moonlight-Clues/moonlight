@@ -1,0 +1,21 @@
+{
+  "source": "WHO Model List of Essential Medicines, 24th list (2025), https://doi.org/10.2471/B09474. The spellings and the US/UK pairs are the ones recorded in PR 332 (docs/MED-NAMES_report.md on branch reports/med-names). Each other name is a name of that medicine's page. Search finds it. The page does not gain a new sentence.",
+  "rows": [
+    {"other_name": "acetylsalicylic acid", "medicine_id": "CHEMBL25", "page_slug": "aspirin", "source": "PR 332: WHO EML title. The list spelling found nothing; aspirin opens /medicine/aspirin."},
+    {"other_name": "cefalexin", "medicine_id": "CHEMBL1727", "page_slug": "cephalexin", "source": "PR 332: WHO EML spelling. cefalexin found nothing; cephalexin opens /medicine/cephalexin."},
+    {"other_name": "beclometasone", "medicine_id": "CHEMBL1586", "page_slug": "beclomethasone", "source": "PR 332: WHO EML spelling. beclometasone found nothing; beclomethasone finds /medicine/beclomethasone."},
+    {"other_name": "glyceryl trinitrate", "medicine_id": "CHEMBL730", "page_slug": "nitroglycerin", "source": "PR 332: WHO EML spelling. glyceryl trinitrate found nothing; nitroglycerin opens /medicine/nitroglycerin."},
+    {"other_name": "sodium valproate", "medicine_id": "CHEMBL109", "page_slug": "valproic-acid", "source": "PR 332: the other name printed beside valproic acid. sodium valproate found nothing; valproic acid opens /medicine/valproic-acid."},
+    {"other_name": "paracetamol", "medicine_id": "CHEMBL112", "page_slug": "acetaminophen", "source": "PR 332: WHO EML other name beside paracetamol. The page is /medicine/acetaminophen."},
+    {"other_name": "adrenaline", "medicine_id": "CHEMBL679", "page_slug": "epinephrine", "source": "PR 332: WHO EML other name beside epinephrine. The page is /medicine/epinephrine."},
+    {"other_name": "salbutamol", "medicine_id": "CHEMBL714", "page_slug": "albuterol", "source": "PR 332: WHO EML title; US spelling albuterol. The page is /medicine/albuterol."},
+    {"other_name": "aciclovir", "medicine_id": "CHEMBL184", "page_slug": "acyclovir", "source": "PR 332: WHO EML title; US spelling acyclovir. The page is /medicine/acyclovir."},
+    {"other_name": "ciclosporin", "medicine_id": "CHEMBL160", "page_slug": "cyclosporine", "source": "PR 332: WHO EML title; US spelling cyclosporine. The page is /medicine/cyclosporine."},
+    {"other_name": "chlortalidone", "medicine_id": "CHEMBL1055", "page_slug": "chlorthalidone", "source": "PR 332: WHO EML title; US spelling chlorthalidone. The page is /medicine/chlorthalidone."},
+    {"other_name": "colecalciferol", "medicine_id": "CHEMBL1042", "page_slug": "cholecalciferol", "source": "PR 332: WHO EML title; US spelling cholecalciferol. The page is /medicine/cholecalciferol."},
+    {"other_name": "indometacin", "medicine_id": "CHEMBL6", "page_slug": "indomethacin", "source": "PR 332: US spelling indomethacin of the list spelling indometacin. The page is /medicine/indomethacin."},
+    {"other_name": "valaciclovir", "medicine_id": "CHEMBL1349", "page_slug": "valacyclovir", "source": "PR 332: WHO EML title; US spelling valacyclovir. The page is /medicine/valacyclovir."},
+    {"other_name": "rifampicin", "medicine_id": "CHEMBL374478", "page_slug": "rifampin", "source": "PR 332: WHO EML title; US spelling rifampin. The page is /medicine/rifampin."},
+    {"other_name": "mesalazine", "medicine_id": "CHEMBL704", "page_slug": "mesalamine", "source": "PR 332: WHO EML title mesalazine opens /medicine/mesalamine."}
+  ]
+}
