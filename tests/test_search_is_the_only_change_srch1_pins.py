@@ -10,6 +10,7 @@ import pathlib
 
 import chrome
 import test_ot2_pinned_pages_26_12 as ot2
+import test_seo2 as seo2
 import test_shape3d_3d1 as shape3d_test
 import pytest
 from test_protein_pages_pp2 import built  # noqa: F401  (fixture: 3D1's small site)
@@ -29,6 +30,8 @@ def built_26_12(tmp_path_factory):
 
 def test_without_the_chrome_ot2s_26_12_pages_hash_as_before_srch1(built_26_12, monkeypatch, no_hidden_trials):
     """OT2's pin test hashes each page it draws without its chrome (tests/chrome.py's sha())."""
+    sha = chrome.sha
+    monkeypatch.setattr(chrome, "sha", lambda text: sha(seo2.without_seo2(text)))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 
@@ -37,7 +40,7 @@ def test_without_the_chrome_3d1s_protein_pages_hash_as_before_srch1(pages):
     old = json.loads(P3D_OLD.read_text(encoding="utf-8"))
     assert len(old) == 4
     for address, wanted in old.items():
-        page = pages["pages"][address]
+        page = seo2.without_seo2(pages["pages"][address])
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)  # 3D1's own button is a different piece, taken out as 3D1's test does
         assert chrome.sha(page) == wanted, address

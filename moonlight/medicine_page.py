@@ -907,7 +907,8 @@ if(!byId("panel-clues").hidden)clues();
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
           structured: str = "") -> str:
     css = MED_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
-    return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured)
+    return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured,
+                              share=True)
 
 
 def _shell(head: str, main: str, row_release: str, fingerprint: str, paper_url: str, tail: str) -> str:

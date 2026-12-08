@@ -274,6 +274,11 @@ def test_sildenafil_on_pah(site):
     assert '<a href="/medicines">Medicines</a>' in page
     assert text_of(element(page, "kind")) == "Medicine"
     assert "How we know:" in text_of(element(page, "how-we-know"))
+    # SEO2: the share-card tags that were missing. No new sentence on a medicine page.
+    assert '<meta property="og:url" content="https://moonlightclues.com/medicine/sildenafil">' in page
+    assert '<meta property="og:type" content="website">' in page
+    assert '<meta property="og:site_name" content="Moonlight">' in page
+    assert "og:image" not in page and "is a human protein" not in page and "utm_" not in page
 
 
 # --------------------------------------------- 2. the switch: off is today

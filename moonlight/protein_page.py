@@ -511,11 +511,15 @@ def _crumbs(symbol: str) -> str:
             f'</li></ol></nav>')
 
 
-def _top(row: dict) -> str:
+def _top(row: dict, lede: str = "") -> str:
+    # Ticket SEO2. The title block stays together: the symbol, then the full name. The opening
+    # sentence follows that block, in the disease page's lede class (muted under-name).
+    # No new colour, font or size.
+    sentence = (f'<p class="muted under-name" id="protein-lede">{esc(lede)}</p>' if lede else "")
     name = (f'<p class="full-name" id="full-name"><span class="lab">{W84}</span> {esc(row["name"])}</p>'
             if row.get("name") else "")
     return (f'{_crumbs(row["symbol"])}<div class="prot-head"><p class="kind" id="kind">{PROTEIN_GLYPH}'
-            f'<span>{W83}</span></p><h1 id="protein-title">{esc(row["symbol"])}</h1>{name}</div>')
+            f'<span>{W83}</span></p><h1 id="protein-title">{esc(row["symbol"])}</h1>{name}{sentence}</div>')
 
 
 def _actions() -> str:
@@ -533,10 +537,49 @@ def _uniprot(row: dict) -> str:
 
 
 def title_of(row: dict) -> str:
-    """Listed: W135. Unlisted: the symbol only. No description either way: one would need a number."""
+    """Listed: W135. Unlisted: the symbol only."""
     if is_listed(row):
         return f"{W135.format(symbol=row['symbol'])} | {BRAND}"
     return f"{row['symbol']} | {BRAND}"
+
+
+def _disease_count_words(diseases: int) -> str:
+    return "1 disease" if diseases == 1 else f"{num(diseases)} diseases"
+
+
+def description_of(row: dict, diseases: int, medicines: int) -> Optional[str]:
+    """Ticket SEO2. The meta description of a listed page, from the counts the page itself lists.
+    None for an unlisted page, and when the full name is missing: the sentence would then name
+    an empty name. UNSIGNED."""
+    full = (row.get("name") or "").strip()
+    if not is_listed(row) or not full:
+        return None
+    symbol = row["symbol"]
+    linked = _disease_count_words(diseases)
+    if medicines == 0:
+        return (f"{symbol} ({full}): linked to {linked}, according to Open Targets. "
+                "Not medical advice.")
+    acted = ("1 medicine that acts on it" if medicines == 1
+             else f"{num(medicines)} medicines that act on it")
+    return (f"{symbol} ({full}): linked to {linked}, with {acted}, according to Open Targets. "
+            "Not medical advice.")
+
+
+def lede_of(row: dict, diseases: int, medicines: int, release: str) -> Optional[str]:
+    """Ticket SEO2. The opening sentence under the title of a listed page that had none.
+    The same singular and zero rules as description_of. None for an unlisted page, and when
+    the full name is missing. UNSIGNED."""
+    full = (row.get("name") or "").strip()
+    if not is_listed(row) or not full:
+        return None
+    symbol = row["symbol"]
+    linked = _disease_count_words(diseases)
+    opening = (f"{symbol} ({full}) is a human protein. In Open Targets {release} "
+               f"it is linked to {linked}")
+    if medicines == 0:
+        return opening + "."
+    acted = "1 medicine acts on it" if medicines == 1 else f"{num(medicines)} medicines act on it"
+    return opening + f", and {acted}."
 
 
 # ------------------------------------------------------------------ the script
@@ -614,23 +657,30 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     entries = medicine_entries(row, medicines)
     named = diseases_named(pages, [d for d, _rank, _wide in row["diseases"]])
     main, wide = disease_rows(row, named)
+    # Ticket SEO2. The counts are the rows this page lists: diseases (the main list and the wide
+    # groups) and the medicines with a page. The release is the one "How we know" says.
+    how_record = {**record, **(pages.record if pages is not None else {})}
+    disease_count, medicine_count = len(main) + len(wide), len(entries)
+    lede = lede_of(row, disease_count, medicine_count, how_record.get("release", "")) or ""
     figure = shape_figure(row)
     body = f"""<section id="results" class="results">
     <div id="found">
-      {_top(row)}
+      {_top(row, lede)}
       {_actions()}
       {figure}
       {_uniprot(row)}
-      {_how_we_know({**record, **(pages.record if pages is not None else {})})}
+      {_how_we_know(how_record)}
       {medicines_section(row, entries, medicine_links)}
       {diseases_section(row, main, wide)}
       {clue_box(row)}
     </div>
   </section>"""
     canonical = f"{SITE}/protein/{row['slug']}"
-    head = disease_page._head(title_of(row), None, canonical, "index" if is_listed(row) else "noindex",
+    head = disease_page._head(title_of(row), description_of(row, disease_count, medicine_count), canonical,
+                              "index" if is_listed(row) else "noindex",
                               extra_css=medicine_page.MED_CSS + PROTEIN_CSS
-                              + (protein_shape.CSS + shape3d.CSS if figure else ""))
+                              + (protein_shape.CSS + shape3d.CSS if figure else ""),
+                              share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
     tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + disease_page._umami_only())

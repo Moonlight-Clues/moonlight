@@ -20,6 +20,7 @@ import pathlib
 
 import chrome
 import test_medicine_pages_med3 as med3
+import test_seo2 as seo2  # descriptions and share tags sit outside the chrome
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 
 helper = med3.helper
@@ -33,4 +34,4 @@ def test_without_the_chrome_every_page_hashes_as_before_srch1(site_off, no_hidde
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(page.text) == wanted, address
+        assert chrome.sha(seo2.without_seo2(page.text)) == wanted, address

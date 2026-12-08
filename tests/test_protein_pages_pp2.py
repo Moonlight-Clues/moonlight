@@ -337,7 +337,11 @@ def test_an_unlisted_page_sends_noindex(site, built):
     assert answer.headers["x-robots-tag"] == "noindex"
     assert '<meta name="robots" content="noindex">' in answer.text
     assert "<title>BMPR2 | Moonlight</title>" in answer.text
-    assert '<meta name="description"' not in answer.text
+    assert '<meta name="description"' not in answer.text  # SEO2: unlisted pages get no new sentence
+    assert "protein-lede" not in answer.text and "is a human protein" not in answer.text
+    assert '<meta property="og:url" content="https://moonlightclues.com/protein/bmpr2">' in answer.text
+    assert '<meta property="og:type" content="website">' in answer.text
+    assert '<meta property="og:site_name" content="Moonlight">' in answer.text
     assert len(re.findall(r'class="mrow"', answer.text)) == 2  # medicines with a page, none listed
 
 
@@ -346,8 +350,28 @@ def test_a_protein_no_medicine_acts_on_says_so(site):
     assert text_of(element(page, "no-medicines")) == protein_page.P2.format(symbol="SOX17")
 
 
-def test_a_listed_page_has_no_description_either(site):
-    assert '<meta name="description"' not in site.get("/protein/nr3c1").text
+def test_a_listed_page_describes_itself_from_its_own_counts(site, built):
+    """Ticket SEO2. The description and the opening sentence use the rows this page lists."""
+    page = site.get("/protein/nr3c1").text
+    row = protein_of(built, NR3C1)
+    pages = disease_page.Pages.open(built["pages"])
+    medicines = medicine_page.Medicines.open(built["medicines"])
+    entries = protein_page.medicine_entries(row, medicines)
+    named = protein_page.diseases_named(pages, [d for d, _rank, _wide in row["diseases"]])
+    main, wide = protein_page.disease_rows(row, named)
+    diseases, meds = len(main) + len(wide), len(entries)
+    release = pages.record["release"]
+    description = protein_page.description_of(row, diseases, meds)
+    lede = protein_page.lede_of(row, diseases, meds, release)
+    assert description and row["name"] in description and row["symbol"] in description
+    found = re.search(r'<meta name="description" content="([^"]*)">', page)
+    assert found and html.unescape(found.group(1)) == description
+    assert text_of(element(page, "protein-lede")) == lede
+    assert page.index('id="protein-title"') < page.index('id="full-name"') < page.index('id="protein-lede"')
+    assert '<meta property="og:url" content="https://moonlightclues.com/protein/nr3c1">' in page
+    assert '<meta property="og:type" content="website">' in page
+    assert '<meta property="og:site_name" content="Moonlight">' in page
+    assert "og:image" not in page
 
 
 def test_an_id_or_other_capitals_go_to_the_page_for_good(site):
