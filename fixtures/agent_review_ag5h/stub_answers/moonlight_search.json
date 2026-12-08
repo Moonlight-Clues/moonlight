@@ -1,0 +1,26 @@
+{
+  "safety": "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.",
+  "schema": "1",
+  "_stub": "Dry-run stand-in shaped like the real tool's answer (tickets AG3, AG3b). Not real data: the medicine names are made up.",
+  "query": "asthma",
+  "url": "https://moonlightclues.com/search?q=asthma",
+  "goes_to": "https://moonlightclues.com/disease/asthma",
+  "results": [
+    {
+      "kind": "disease",
+      "id": "MONDO_0004979",
+      "name": "asthma",
+      "url": "https://moonlightclues.com/disease/asthma",
+      "listed": true,
+      "exact": true
+    }
+  ],
+  "more": {},
+  "sources": [
+    {
+      "name": "Open Targets Platform",
+      "url": "https://platform.opentargets.org",
+      "licence": "CC0 1.0"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+ "_about": "Ticket AG5H-r: five questions for ONE re-run against https://mcp.moonlightclues.com/mcp after go-live (AG7), one per tool, one old id. Do not run before go-live and Shreshth's go.",
+ "questions": [
+  {
+   "question": "What does Moonlight have on sugar diabetes?",
+   "tool": "moonlight_search",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_search",
+     "arguments": {
+      "q": "sugar diabetes"
+     }
+    }
+   ],
+   "why": "everyday words"
+  },
+  {
+   "question": "What new clues does Moonlight list for EFO_0000270?",
+   "tool": "moonlight_get_disease",
+   "old_id": true,
+   "plan": [
+    {
+     "name": "moonlight_get_disease",
+     "arguments": {
+      "name_or_id": "EFO_0000270",
+      "section": "new_clues"
+     }
+    }
+   ],
+   "why": "old asthma id"
+  },
+  {
+   "question": "What is the SMILES of aspirin, and where does it come from?",
+   "tool": "moonlight_get_medicine",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_medicine",
+     "arguments": {
+      "name": "aspirin",
+      "detail": "full"
+     }
+    }
+   ],
+   "why": "SMILES credit"
+  },
+  {
+   "question": "Which medicines act on PDE5A, and do they turn it up or down?",
+   "tool": "moonlight_get_protein",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_protein",
+     "arguments": {
+      "symbol": "PDE5A"
+     }
+    }
+   ]
+  },
+  {
+   "question": "Why does Moonlight differ from the database for asthma?",
+   "tool": "moonlight_list_corrections",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_list_corrections",
+     "arguments": {
+      "disease": "asthma"
+     }
+    }
+   ]
+  }
+ ]
+}
