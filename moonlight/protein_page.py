@@ -525,9 +525,10 @@ def _top(row: dict, lede: str = "") -> str:
 
 
 def _actions() -> str:
-    """Print and New search, under the title (the ticket). Print shows only with scripts on."""
+    """Print, Share and New search, under the title. Print and Share show when the script runs."""
     return (f'<div class="page-actions top" id="page-actions"><p class="print-line"><button class="ghost-btn" '
             f'type="button" id="print-page" hidden>{PRINT}</button></p>'
+            f'{disease_page.share_button("share-page")}'
             f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
 
 
@@ -681,11 +682,11 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     head = disease_page._head(title_of(row), description_of(row, disease_count, medicine_count), canonical,
                               "index" if is_listed(row) else "noindex",
                               extra_css=medicine_page.MED_CSS + PROTEIN_CSS
-                              + (protein_shape.CSS + shape3d.CSS if figure else ""),
+                              + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS,
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
     tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
-            + disease_page._umami_only())
+            + disease_page.share_script() + disease_page._umami_only())
     return disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
 
 

@@ -15,6 +15,7 @@ changed. Saved files only, no network (the same site as MED3's byte-for-byte tes
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (ticket CHROME1: pins hash a page without its header and footer)
+import test_share_share1 as share1  # noqa: E402  (SHARE1: the button is the newest piece of the page, taken out first)
 import json
 import pathlib
 
@@ -53,8 +54,8 @@ def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_befo
         assert page.status_code == 200
         # PRT3 (6 Dec) changed the same pages after PRT1: its pieces are taken out first
         # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change). CHROME1: the
-        # header and footer are left out of the pin. SEO2 is taken out first.
-        assert chrome.sha(without_the_wordmark(prt3.without_clean_print(seo2.without_seo2(page.text)))) == wanted, address
+        # header and footer are left out of the pin. SEO2 and the Share button are taken out first.
+        assert chrome.sha(without_the_wordmark(prt3.without_clean_print(seo2.without_seo2(share1.without_share(page.text))))) == wanted, address
 
 
 def test_the_three_pieces_are_in_the_live_page_file_once_each():

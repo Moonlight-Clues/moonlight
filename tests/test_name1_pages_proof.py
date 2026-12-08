@@ -16,6 +16,7 @@ MED3's byte-for-byte test).
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (ticket CHROME1: pins hash a page without its header and footer)
+import test_share_share1 as share1  # noqa: E402  (SHARE1: the button is the newest piece of the page, taken out first)
 import json
 import pathlib
 
@@ -76,9 +77,9 @@ def test_with_the_names_put_back_every_page_hashes_as_before_name1(site_before, 
         assert page.status_code == 200
         # PRT3 (6 Dec) re-pinned the same pages on top of NAME1: its pieces are taken out first
         # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change).
-        # CHROME1: the header and footer are left out of the pin. SEO2's description and share tags
+        # CHROME1: the header and footer are left out of the pin. SEO2 and the Share button
         # are taken out first, so the pin stays the page from before NAME1.
-        assert chrome.sha(prt3.without_clean_print(seo2.without_seo2(page.text))) == wanted, address
+        assert chrome.sha(prt3.without_clean_print(seo2.without_seo2(share1.without_share(page.text)))) == wanted, address
 
 
 def test_the_re_recorded_pins_differ_where_a_renamed_medicine_is_on_the_page(site_off, no_hidden_trials):

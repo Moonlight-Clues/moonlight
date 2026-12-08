@@ -905,8 +905,11 @@ if(!byId("panel-clues").hidden)clues();
 # ------------------------------------------------------------------- the page
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
-          structured: str = "") -> str:
+          structured: str = "", share: bool = False) -> str:
     css = MED_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
+    if share:
+        css += disease_page.SHARE_CSS
+    # SEO2's share-card tags go on every medicine head. `share` here is only the Share button's CSS.
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured,
                               share=True)
 
@@ -986,13 +989,14 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
       {proteins_section(row)}
       {_how_we_know(row, record, numbers["trials"] >= 1)}
     </div>
-    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page" hidden>{PRINT}</button></p><a class="ghost-btn new-search" href="/">{disease_page.NEW_SEARCH}</a></div>
+    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page" hidden>{PRINT}</button></p>{disease_page.share_button("share-page")}<a class="ghost-btn new-search" href="/">{disease_page.NEW_SEARCH}</a></div>
   </section>"""
     canonical = f"{SITE}/medicine/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
-                 structured=structured_data(row, canonical) if with_structured_data else "")
+                 structured=structured_data(row, canonical) if with_structured_data else "", share=True)
     return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
-                  page_script(row) + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")
+                  page_script(row) + disease_page.share_script()
+                  + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")
                   + disease_page._umami_only())
 
 
