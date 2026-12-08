@@ -28,7 +28,7 @@ import os
 import pathlib
 import re
 
-from moonlight import disease_page, guide_page, site_chrome
+from moonlight import disease_page, guide_page, privacy_page, site_chrome
 from moonlight.disease_page import BRAND, SITE, TRIANGLE_SVG, esc
 
 SETTING = "AGENTS_PAGE_ENABLED"
@@ -83,7 +83,7 @@ NOT_LINES = (
     "It does not keep what you asked.",  # UNSIGNED
 )
 COUNT_HEADING = "What we count"  # UNSIGNED
-COUNT_LINE = "The agent service counts each call by tool and country, and whether it worked. It keeps no question text, no addresses and no accounts."  # UNSIGNED
+COUNT_LINE = privacy_page.AGENT_RECORDS + " " + privacy_page.AGENT_NOT_STORED  # UNSIGNED (ADD1: /privacy's own words, so they cannot drift)
 COUNT_COPY = "On this page, a tap on a copy button is counted by the button's name, with no words."  # UNSIGNED
 PRIVACY_LINK = "Privacy"  # UNSIGNED
 SOURCES_HEADING = "Sources"  # UNSIGNED
@@ -128,13 +128,15 @@ EXTRA_CSS = """
 .add-prompts{list-style:none;padding-left:0}
 .add-prompts li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px}
 .add-prompts .add-prompt{flex:1 1 260px}
-.add-sources{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.add-sources{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--line)}
 .add-sources li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .add-sources b{font-weight:700;color:var(--navy)}
 .add-sources .add-what{color:var(--muted)}
 .add-sources small{flex-basis:100%;font-size:12px;line-height:1.45;color:var(--muted)}
-.add-sources small a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
-.add-block a{display:inline-flex;align-items:center;min-height:44px}
+.add-sources small a{color:var(--teal-text)}
+/* ADD1: links keep a 44 px tap area as padding cancelled by a negative margin, so a line adds no space. */
+.add-block a{display:inline;min-height:0;padding:16px 0;margin:-16px 0}
+.add-block p.add-link{margin-top:-6px}
 .add-safety{font-weight:700}
 """
 
@@ -253,12 +255,12 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
         f'<section class="add-block"><h2>{esc(PROMPTS_HEADING)}</h2>\n<ol class="add-prompts">{prompts}</ol></section>\n'
         f'<section class="add-block"><h2>{esc(NOT_HEADING)}</h2>\n<ul class="add-not">{nots}</ul></section>\n'
         f'<section class="add-block"><h2>{esc(COUNT_HEADING)}</h2>\n<p>{esc(COUNT_LINE)}</p>\n'
-        f'<p>{esc(COUNT_COPY)}</p>\n<p><a href="{PRIVACY_PATH}">{esc(PRIVACY_LINK)}</a></p></section>\n'
+        f'<p>{esc(COUNT_COPY)}</p>\n<p class="add-link"><a href="{PRIVACY_PATH}">{esc(PRIVACY_LINK)}</a></p></section>\n'
         f'{_sources(proteins_on, release)}'
         f'<section class="add-block"><h2>{esc(CITE_HEADING)}</h2>\n{cite}\n'
-        f'<p><a href="{CITATION_URL}">{esc(CITE_LINK)}</a></p></section>\n'
+        f'<p class="add-link"><a href="{CITATION_URL}">{esc(CITE_LINK)}</a></p></section>\n'
         f'<section class="add-block"><h2>{esc(MISTAKE_HEADING)}</h2>\n{mistake}\n'
-        f'<p><a href="mailto:{CONTACT}">{CONTACT}</a></p></section>\n'
+        f'<p class="add-link"><a href="mailto:{CONTACT}">{CONTACT}</a></p></section>\n'
         f'<p class="add-safety">{esc(SAFETY)}</p>\n'
     )
     head = disease_page._head(f"{TITLE} | {BRAND}", DESCRIPTION, f"{SITE}{PATH}", robots, extra_css=EXTRA_CSS)
