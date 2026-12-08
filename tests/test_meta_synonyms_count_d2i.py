@@ -89,17 +89,24 @@ def test_the_page_writes_both_tags_with_the_same_words(built, pages):
     description = _meta(page, "description")
     assert description and description == _meta(page, "og:description", "property")
     assert page.count('<meta name="description"') == 1 and page.count('<meta property="og:description"') == 1
+    assert '<meta property="og:url" content="https://moonlightclues.com/disease/heritable-pulmonary-arterial-hypertension">' in page
+    assert '<meta property="og:type" content="website">' in page
+    assert '<meta property="og:site_name" content="Moonlight">' in page
+    assert "og:image" not in page and "utm_" not in page
     assert "<title>Heritable pulmonary arterial hypertension: medicines in trials | Moonlight</title>" in page
     assert _meta(page, "robots") == "index"
 
 
 def test_every_other_shape_keeps_its_words_exactly(pages):
     name = "heritable pulmonary arterial hypertension"
+    # SEO2: an empty main list names the disease. Trials lead. The wider-group words end with a period.
     assert title_and_description(shaped(pages, approved_wider=13, trials_tab=1))[1] == (
-        "No medicine is listed as approved for this exact name in Open Targets. 13 approved for a wider "
-        "group, 1 in trials. Not medical advice.")
+        "1 medicine in trials for heritable pulmonary arterial hypertension. "
+        "No medicine is listed as approved for this exact name in Open Targets. "
+        "13 approved for a wider group. Not medical advice.")
     assert title_and_description(shaped(pages))[1] == (
-        "No medicine is listed as approved for this exact name in Open Targets. 57 in trials. Not medical advice.")
+        "57 medicines in trials for heritable pulmonary arterial hypertension. "
+        "No medicine is listed as approved for this exact name in Open Targets. Not medical advice.")
     assert title_and_description(shaped(pages, approved_main=11, trials_tab=79))[1] == (
         f"11 medicines approved for {name} and 79 in trials, according to Open Targets and ClinicalTrials.gov. "
         "Not medical advice.")
@@ -218,7 +225,10 @@ def test_the_clue_cards_and_names_are_still_not_in_the_server_html(site):
     assert "<article" not in panel and "data-nosnippet" in opening_tag(page, "panel-clues")
     assert p6.W206 in panel and p6.text_of(p6.strip_inert(panel)) == ""
     words = re.findall(r'(?s)<title>(.*?)</title>|<meta [^>]*content="([^"]*)"', page[:page.index("</head>")])
-    assert words and not [w for pair in words for w in pair if "clue" in w.lower()]  # title and meta tags say nothing of clues
+    # Title and meta tags say nothing of clues. SEO2's og:url is the canonical address,
+    # and the site name inside that address is not the word "clues".
+    assert words and not [w for pair in words for w in pair
+                          if "clue" in w.lower().replace("moonlightclues", "")]
 
 
 def test_the_server_and_the_browser_say_the_same_number(site, drawn):

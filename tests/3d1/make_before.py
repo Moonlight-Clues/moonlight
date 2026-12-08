@@ -19,6 +19,15 @@ not yet) still draws NR3C1 as b7578c10...; main 2458aee draws it as 94ddce90....
 Re-made (CHROME1, 8 Dec) with tests/chrome.py's sha(): the page without its header and footer, plus the facts they
 were drawn with. Each of the four pages drawn that day was first checked against its old SHA-256 (NR3C1 with 3D1's
 three pieces taken out), so the pages did not change; a header or footer change never re-pins them again.
+SEO2 (8 Dec) re-recorded all four again, still with tests/chrome.py's sha(). NR3C1 is the listed page: its pin is
+chrome.sha() of the page with the new description, the opening sentence (after the full name) and the share-card
+tags, and with 3D1's three pieces taken out. BMPR2, TP53 and INS stay unlisted, so they gain only the share tags,
+and the pin is chrome.sha() of the whole page. The same day the opening sentence was shortened so it names the
+symbol only (the full name stays on the line above and in the meta description) and given the same top margin as
+"In UniProt's words"; that margin is in every protein page's own style, so all four pins were recorded again.
+This file's main() hashes NR3C1 with the 3D button still in the page.
+tests/test_seo2.py takes SEO2 back out and chrome.sha() gives the CHROME1 hashes (kept in
+protein_pages_before_seo2.json).
 """
 
 import json

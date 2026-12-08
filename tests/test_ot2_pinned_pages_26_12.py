@@ -8,6 +8,12 @@ same 72 addresses drawn the same way from the 26.12 proof cut
 scripts/build_pages.py cut from the 26.12 copy). docs/OT2_26_12_move.md gives
 the difference between the two, page by page, by reason.
 
+SEO2 (8 Dec) re-recorded all 72. Every address gains og:url, og:type and og:site_name.
+Two diseases also change the meta description, on all four views (8 addresses): fragile X
+syndrome and sclerosing cholangitis. Heritable pulmonary arterial hypertension is unlisted
+on this cut, so it keeps no description. tests/test_seo2.py takes SEO2 back out and gets
+the old hashes (kept in disease_pages_26_12_before_seo2.json).
+
 Re-record (after a change that is meant to move these pages):
 
     OT2_RECORD=1 python -m pytest tests/test_ot2_pinned_pages_26_12.py -q -p no:cacheprovider

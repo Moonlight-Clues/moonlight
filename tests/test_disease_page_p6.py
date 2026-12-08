@@ -353,8 +353,13 @@ def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
     _, page = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
     assert "<title>Heritable pulmonary arterial hypertension: medicines in trials | Moonlight</title>" in page
     assert _meta(page, "description") == (
-        "No medicine is listed as approved for this exact name in Open Targets. 13 approved for a wider "
-        "group, 1 in trials. Not medical advice.")
+        "1 medicine in trials for heritable pulmonary arterial hypertension. "
+        "No medicine is listed as approved for this exact name in Open Targets. "
+        "13 approved for a wider group. Not medical advice.")
+    assert '<meta property="og:url" content="https://moonlightclues.com/disease/heritable-pulmonary-arterial-hypertension">' in page
+    assert '<meta property="og:type" content="website">' in page
+    assert '<meta property="og:site_name" content="Moonlight">' in page
+    assert "og:image" not in page
 
 
 def test_c3g_and_ra_descriptions(site):
@@ -374,6 +379,11 @@ def test_a_kept_but_unlisted_page_is_noindex_with_no_description(site):
     assert _meta(page, "robots") == "noindex"
     assert _meta(page, "description") is None
     assert 'property="og:description"' not in page
+    # SEO2: the share-card tags that were missing. The description stays absent.
+    assert f'<meta property="og:url" content="https://moonlightclues.com/disease/{KEPT_SLUG}">' in page
+    assert '<meta property="og:type" content="website">' in page
+    assert '<meta property="og:site_name" content="Moonlight">' in page
+    assert "og:image" not in page
     assert ("<title>Pulmonary arterial hypertension associated with connective tissue disease | Moonlight"
             "</title>") in page
     assert f'<link rel="canonical" href="https://moonlightclues.com/disease/{KEPT_SLUG}">' in page

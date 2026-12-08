@@ -62,6 +62,11 @@ with its header and footer (and their CSS and the footer's script) taken out, pl
 with, after the chrome is checked against tests/chrome.py's pieces. Before writing them, each page drawn that day was
 checked against the old pin (its old SHA-256 without the Privacy link), so the page itself did not change. From now on
 a change to the header or footer is made in tests/chrome.py and never re-pins these pages.
+Then (SEO2, 8 Dec) all 72 again, still with tests/chrome.py's sha(). The share-card lines and, on three diseases,
+the meta description sit outside the chrome, so the pin moves. fragile X syndrome, heritable pulmonary arterial
+hypertension and sclerosing cholangitis change the description on all four views (12 addresses). The other 60
+keep their description. tests/test_seo2.py takes SEO2 back out and chrome.sha() gives the CHROME1 hashes
+(kept in disease_pages_before_seo2.json).
 """
 
 import datetime

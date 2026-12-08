@@ -21,7 +21,7 @@ import pathlib
 
 import test_medicine_pages_med3 as med3
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
-
+import test_seo2 as seo2  # SEO2: descriptions and share tags, taken out before the pin
 
 helper = med3.helper
 pytestmark = med3.pytestmark  # the same data switches MED3 pinned the old hashes with
@@ -65,9 +65,8 @@ def test_taking_out_clean_print_gives_back_the_old_hash_of_every_page(site_off, 
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        # CHROME1: every later change to the header and footer (SRCH1, FTR1, AG7b, FTR2 and any to come) is in the
-        # chrome, which the pin leaves out (tests/chrome.py checks it exactly).
-        assert chrome.sha(without_clean_print(page.text)) == wanted, address
+        # CHROME1: the header and footer are left out of the pin. SEO2 is taken out first.
+        assert chrome.sha(without_clean_print(seo2.without_seo2(page.text))) == wanted, address
 
 
 def test_the_pieces_are_in_the_live_page_file_once_each_and_the_old_handler_is_gone():

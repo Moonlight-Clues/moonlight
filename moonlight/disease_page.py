@@ -167,6 +167,13 @@ W_LIST1 = "{name} is a {kind} in the research data, not a disease, so Moonlight 
 W203 = "No medicine is listed as approved for this exact name in Open Targets."
 W203_WIDER = " {w} approved for a wider group,"
 W203_END = " {t} in trials. Not medical advice."
+# Ticket SEO2. A listed page with nothing on the main Approved list. UNSIGNED: Kashish signs
+# before these go live. The red box and the no-regulator box stay on W209.
+W203_TRIALS = "{t} medicines in trials for {name}."  # UNSIGNED
+W203_TRIALS_ONE = "1 medicine in trials for {name}."  # UNSIGNED
+W203_NAMED = "No medicine is listed as approved for {name} in Open Targets."  # UNSIGNED
+W203_WIDER_STOP = " {w} approved for a wider group."  # UNSIGNED
+W203_ADVICE = " Not medical advice."  # UNSIGNED
 W204 = ("1 medicine approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
         "Not medical advice.")
 W205 = "{name}: medicines in trials"
@@ -1089,8 +1096,21 @@ def tab_href(tab: str, order: str) -> str:
     return f"?tab={tab}" + ("&order=az" if order == "az" else "") + "#tabs"
 
 
+def empty_main_description(name: str, trials: int, wider: int) -> str:
+    """Ticket SEO2. The search description when the main Approved list is empty and neither the
+    red box nor the no-regulator box holds a card. Built only from this row's own numbers.
+    UNSIGNED (W203_TRIALS, W203_TRIALS_ONE, W203_NAMED, W203_WIDER_STOP, W203_ADVICE)."""
+    wider_words = W203_WIDER_STOP.format(w=num(wider)) if wider else ""
+    if trials >= 1:
+        opening = (W203_TRIALS_ONE if trials == 1 else W203_TRIALS).format(name=name, t=num(trials))
+        return opening + " " + W203 + wider_words + W203_ADVICE
+    return W203_NAMED.format(name=name) + wider_words + W203_ADVICE
+
+
 def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
-    """D-1 section 7. Built only from the row's own numbers; never a clue."""
+    """D-1 section 7. Built only from the row's own numbers; never a clue.
+    Ticket SEO2: an empty main list names the disease. Titles do not change. The red box and
+    the no-regulator box stay on W209."""
     name = row["name"]
     shown = display_name(row["id"], name)
     main, trials = row["approved_main"], row["trials_tab"]
@@ -1106,8 +1126,7 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
         if trials < 1:
             return title, None  # never "0 medicines in trials": with none, there is nothing true to add
         return title, (W209_ONE if trials == 1 else W209).format(name=name, t=num(trials))
-    wider = W203_WIDER.format(w=num(row["approved_wider"])) if row["approved_wider"] else ""
-    return title, W203 + wider + W203_END.format(t=num(trials))
+    return title, empty_main_description(name, trials, row["approved_wider"])
 
 
 def structured_data(row: dict, canonical: str) -> str:
@@ -1143,7 +1162,7 @@ def structured_data(row: dict, canonical: str) -> str:
 
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str, extra_css: str = "",
-          structured: str = "") -> str:
+          structured: str = "", share: bool = False) -> str:
     parts = live_parts()
     lines = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -1159,6 +1178,12 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
         lines.append(f'<meta property="og:description" content="{esc(description)}">')
     if canonical:
         lines.append(f'<link rel="canonical" href="{esc(canonical)}">')
+        # Ticket SEO2. Share-card tags that were missing. og:title and og:description are already
+        # written above. No og:image. The address is the canonical one: no tracking parameter.
+        if share:
+            lines.append(f'<meta property="og:url" content="{esc(canonical)}">')
+            lines.append('<meta property="og:type" content="website">')
+            lines.append('<meta property="og:site_name" content="Moonlight">')
     lines.append(parts["font"])
     lines.append(f"<style>{parts['style']}{NEW_CSS}{extra_css}</style>")
     lines.append(parts["night"])  # NV1: after every other sheet, so it wins; screen only
@@ -1402,7 +1427,8 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else ""),
-                 structured=structured_data(row, canonical) if with_structured_data else "")
+                 structured=structured_data(row, canonical) if with_structured_data else "",
+                 share=True)
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs, _clue_parts() + live_parts()["tail"] + (link_script() if linked else ""))
