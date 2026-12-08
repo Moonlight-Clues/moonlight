@@ -16,7 +16,10 @@ mapfile -t files < <(python3 -c 'import sys; sys.path.insert(0, "tests"); import
 
 if [ "${1:-}" = "--list" ]; then printf '%s\n' "${files[@]}"; exit 0; fi
 
-parts=${CHROME_CHECK_PARTS:-$(nproc 2>/dev/null || echo 2)}
+# One and a half parts a core: the browser tests wait on Chromium, so a core is
+# rarely idle (on 4 cores, 6 parts took 261 s and 4 parts 283 s, 8 Dec 2026).
+cores=$(nproc 2>/dev/null || echo 2)
+parts=${CHROME_CHECK_PARTS:-$((cores + cores / 2))}
 [ "$parts" -gt "${#files[@]}" ] && parts=${#files[@]}
 logs=$(mktemp -d)
 start=$SECONDS
@@ -32,6 +35,8 @@ weight() {
     tests/test_disease_page_p6.py) echo 71 ;;
     tests/test_chrome.py) echo 70 ;;
     tests/test_name1_pages_proof.py) echo 48 ;;
+    tests/test_leak_cl3b.py) echo 41 ;;
+    tests/test_umami.py) echo 23 ;;
     tests/test_clean_print_prt3.py|tests/test_api.py|tests/test_night_view_nv1.py) echo 40 ;;
     tests/test_search_is_the_only_change_srch1_pins.py|tests/test_shape3d_3d1.py) echo 28 ;;
     tests/test_header_footer_hp1.py|tests/test_wordmark_is_the_only_change_prt1.py) echo 24 ;;

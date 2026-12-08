@@ -344,7 +344,10 @@ def plain(text):
 # ---------------------------------------------------------------- which tests chrome-check runs
 
 TESTS = pathlib.Path(__file__).resolve().parent
-USES_CHROME = re.compile(r"^\s*(?:import|from)\s+chrome\b|site-header|site-footer", re.M)
+# A test that imports this file, picks the header or footer by class, or picks a page's links by one of the chrome's
+# own addresses (ADD1's browser test measures every Privacy and mailto: link on /add, the footer's among them).
+USES_CHROME = re.compile(r"^\s*(?:import|from)\s+chrome\b|site-header|site-footer"
+                         r"""|a\[href\^?=["'](?:/privacy|/corrections|/guide|/\?guide=1|mailto:)""", re.M)
 
 
 def _helpers(tree, source):
@@ -381,8 +384,8 @@ def _borrowed(tree):
 
 def chrome_check_files():
     """The test files scripts/chrome_check.sh runs: tests/test_chrome.py, every test file that imports this file or
-    reaches the chrome by its class names (site-header, site-footer), and every test file that borrows such a file's
-    chrome helper (test_umami.py uses test_api.py's without_the_chrome), or runs a picked file by its name
+    reaches the chrome by its class names (site-header, site-footer) or its links' addresses, and every test file
+    that borrows such a file's chrome helper (test_umami.py uses test_api.py's without_the_chrome), or runs a picked file by its name
     (test_leak_cl3b.py runs test_umami.py). A file that only borrows test_api.py's saved answers is not picked."""
     sources = {path.stem: path.read_text(encoding="utf-8") for path in TESTS.glob("test_*.py")}
     trees = {name: ast.parse(text) for name, text in sources.items()}

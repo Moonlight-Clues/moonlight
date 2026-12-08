@@ -266,7 +266,8 @@ def test_chrome_check_runs_every_test_that_knows_the_chrome():
     files = chrome.chrome_check_files()
     assert {"tests/test_chrome.py", "tests/test_api.py", "tests/test_header_footer_hp1.py",
             "tests/test_umami.py", "tests/test_trial_card_tidy_3_26.py",  # these two borrow a chrome helper
-            "tests/test_leak_cl3b.py"} <= set(files)  # it runs test_umami.py
+            "tests/test_leak_cl3b.py",  # it runs test_umami.py
+            "tests/test_add_links_add1.py"} <= set(files)  # it measures the footer's Privacy and mailto: links on /add
     assert "tests/test_narrower_box.py" not in files  # it borrows only test_api.py's saved answers
     words = (chrome.NOTE_WORDS, chrome.FOOTER_AI_WORDS, chrome.FOOTER_LINKS_WORDS, chrome.TAGLINE, *chrome.OUTSIDE_ANCHORS,
              chrome.CONTACT_WORDS, 'class="footer-', 'class="wordmark"', 'class="theme-btn"')
