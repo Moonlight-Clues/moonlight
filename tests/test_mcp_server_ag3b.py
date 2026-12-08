@@ -139,7 +139,8 @@ def follow(tool, argument, value, section, detail=""):
     """Every row of one tab, following next_cursor from the first answer to the last."""
     rows, answers, cursor = [], [], ""
     while True:
-        answer = ask(tool, **{argument: value, "section": section, "detail": detail, "cursor": cursor})
+        answer = ask(tool, **{argument: value, "section": section, "detail": detail, "cursor": cursor,
+                              "limit": ag3.ROUTE_ROWS})  # AG3e: the route's own 200, to compare with it
         assert "error" not in answer, answer
         assert answer["tokens"] <= data_json.TOKEN_CAP
         tab = answer["tabs"][section]
@@ -276,7 +277,7 @@ def test_an_old_id_goes_to_its_page_as_the_disease_address_does_and_says_where_f
         slug = redirect.headers["location"].split("/disease/", 1)[1].split("?")[0]
         _status, want = route(site, f"/disease/{slug}.json")
         for typed in (old, old.replace("_", ":")):
-            got = one("moonlight_get_disease", typed)
+            got = one("moonlight_get_disease", typed, limit=ag3.ROUTE_ROWS)
             assert got["moved_from"] == old, typed
             assert list(got)[:2] == ["safety", "moved_from"]
             rest = {k: v for k, v in got.items() if k not in ("moved_from", "tokens")}
@@ -295,7 +296,7 @@ def test_a_retired_id_of_moved_addresses_is_followed_as_the_address_does(site, b
     monkeypatch.setattr(api._pages, "slug_of", lambda i: slug if i == to else real(i))  # a cut that has it
     assert site.get(f"/disease/{old}").headers["location"] == f"/disease/{slug}"
     _status, want = route(site, f"/disease/{slug}.json")
-    got = one("moonlight_get_disease", old)
+    got = one("moonlight_get_disease", old, limit=ag3.ROUTE_ROWS)
     assert got["moved_from"] == old and got["id"] == want["id"]
     assert {k: v for k, v in got.items() if k not in ("moved_from", "tokens")} == {
         k: v for k, v in want.items() if k != "tokens"}

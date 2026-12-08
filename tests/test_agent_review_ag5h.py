@@ -79,10 +79,10 @@ def test_saved_tool_list_is_what_the_real_server_lists():
     arguments = {t["name"]: sorted(t["inputSchema"]["properties"]) for t in saved["tools"]}
     assert arguments == {
         "moonlight_search": ["q"],
-        "moonlight_get_disease": ["cursor", "detail", "name_or_id", "section"],
-        "moonlight_get_medicine": ["cursor", "detail", "name", "section"],
-        "moonlight_get_protein": ["cursor", "detail", "section", "symbol"],
-        "moonlight_list_corrections": ["cursor", "disease", "medicine"],
+        "moonlight_get_disease": ["cursor", "detail", "limit", "name_or_id", "section"],  # AG3e: limit
+        "moonlight_get_medicine": ["cursor", "detail", "limit", "name", "section"],
+        "moonlight_get_protein": ["cursor", "detail", "limit", "section", "symbol"],
+        "moonlight_list_corrections": ["cursor", "disease", "limit", "medicine"],
     }
 
 

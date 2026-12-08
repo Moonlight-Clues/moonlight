@@ -1643,9 +1643,9 @@ def _data_release() -> Tuple[str, str]:
     return record.get("release", "") or (ot_copy.release() or ""), record.get("copy_built", "")
 
 
-def _data_shaped(answer: dict, section: str, detail: str, cursor: str) -> Response:
+def _data_shaped(answer: dict, section: str, detail: str, cursor: str, rows: int = data_json.MAX_ROWS) -> Response:
     try:
-        return _data_answer(data_json.shaped(answer, section, detail, cursor))
+        return _data_answer(data_json.shaped(answer, section, detail, cursor, rows))
     except data_json.Refused as refusal:
         return _data_answer(data_json.refused(str(refusal), *_data_release()), 400)
 
@@ -1661,6 +1661,13 @@ def _data_or_404() -> None:
 
 @app.get("/disease/{slug}.json", include_in_schema=False)
 def disease_data(slug: str, section: str = "", detail: str = "", cursor: str = "") -> Response:
+    return disease_json(slug, section, detail, cursor)
+
+
+def disease_json(slug: str, section: str = "", detail: str = "", cursor: str = "",
+                 rows: int = data_json.MAX_ROWS) -> Response:
+    """/disease/<slug>.json's answer, with rows a tab (ticket AG3e: the MCP's limit; the route keeps MAX_ROWS
+    and takes no limit)."""
     _data_or_404()
     row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
     if row is None:
@@ -1669,7 +1676,7 @@ def disease_data(slug: str, section: str = "", detail: str = "", cursor: str = "
     wanted = section in ("", "new_clues")  # one tab only: /api/clues is asked only when its rows are sent
     answer = data_json.disease_answer(row, _copy_clues(row["id"]) if wanted else None, links,
                                       _pages.record.get("copy_built", ""))
-    return _data_shaped(answer, section, detail, cursor)
+    return _data_shaped(answer, section, detail, cursor, rows)
 
 
 def _copy_clues(disease_id: str) -> Optional[dict]:
@@ -1703,23 +1710,35 @@ def _copy_clues(disease_id: str) -> Optional[dict]:
 
 @app.get("/medicine/{slug}.json", include_in_schema=False)
 def medicine_data(slug: str, section: str = "", detail: str = "", cursor: str = "") -> Response:
+    return medicine_json(slug, section, detail, cursor)
+
+
+def medicine_json(slug: str, section: str = "", detail: str = "", cursor: str = "",
+                  rows: int = data_json.MAX_ROWS) -> Response:
+    """/medicine/<slug>.json's answer, with rows a tab (as disease_json)."""
     _data_or_404()
     medicines = _medicines_or_404()
     row = medicines.by_slug(slug) if medicines is not None and medicine_page.SLUG.fullmatch(slug) else None
     if row is None:
         return _data_404()
-    return _data_shaped(data_json.medicine_answer(row, medicines.record), section, detail, cursor)
+    return _data_shaped(data_json.medicine_answer(row, medicines.record), section, detail, cursor, rows)
 
 
 @app.get("/protein/{slug}.json", include_in_schema=False)
 def protein_data(slug: str, section: str = "", detail: str = "", cursor: str = "") -> Response:
+    return protein_json(slug, section, detail, cursor)
+
+
+def protein_json(slug: str, section: str = "", detail: str = "", cursor: str = "",
+                 rows: int = data_json.MAX_ROWS) -> Response:
+    """/protein/<slug>.json's answer, with rows a tab (as disease_json)."""
     _data_or_404()
     proteins = _proteins_or_404()
     row = proteins.by_slug(slug) if proteins is not None and protein_page.SLUG.fullmatch(slug) else None
     if row is None:
         return _data_404()
     return _data_shaped(data_json.protein_answer(row, proteins.record, _protein_medicines, _pages, proteins,
-                                                 _medicine_pages_on()), section, detail, cursor)
+                                                 _medicine_pages_on()), section, detail, cursor, rows)
 
 
 @app.get("/disease/{slug}", response_class=HTMLResponse)

@@ -1,5 +1,5 @@
 {
-  "_about": "Ticket AG3 (D2). Every word the MCP server serves: the server's instructions, each tool's name, one-line summary (line, shown on the Add page, AG7b), title and description, the argument words, the error words and the six example prompts (served as MCP prompts and shown on the Add page). ALL UNSIGNED: Kashish signs them before the server goes live. The lines and the prompts are AG7b's, as merged; the rest was written in AG3's session from MAIN 9's D1, D2 and D5 with Kashish's six corrections (the Distribution Desk study's drafts were not in the repo). {release} is filled in from the build (pages.sqlite's record), never typed. Each tool's 'fields' maps a phrase of its description to the answer field it names; a test checks both. Ticket AG3b added, ALL UNSIGNED as well: the section, detail and cursor argument words, the bad_argument, bad_cursor and moved_no_page error words, and the description sentences on the rows of each list, reading on, tokens, old ids and search's order; 'fields_moved' maps the phrase of the moved-id answer to its field. Ticket AG3d added, ALL UNSIGNED as well and on Kashish's sheet (docs/ag3d/SHEET_AG3D.md): 'reading_on' (the cut-short words of search and corrections; the words of the .json routes' lists are data_json.SHOWN, CUT_SHORT, CUT_SHORT_LAST, CUT_SHORT_PAST and AGAIN_TAB) and, for each tool, 'ag3d': the description sentences it added or changed.",
+  "_about": "Ticket AG3 (D2). Every word the MCP server serves: the server's instructions, each tool's name, one-line summary (line, shown on the Add page, AG7b), title and description, the argument words, the error words and the six example prompts (served as MCP prompts and shown on the Add page). ALL UNSIGNED: Kashish signs them before the server goes live. The lines and the prompts are AG7b's, as merged; the rest was written in AG3's session from MAIN 9's D1, D2 and D5 with Kashish's six corrections (the Distribution Desk study's drafts were not in the repo). {release} is filled in from the build (pages.sqlite's record), never typed. Each tool's 'fields' maps a phrase of its description to the answer field it names; a test checks both. Ticket AG3b added, ALL UNSIGNED as well: the section, detail and cursor argument words, the bad_argument, bad_cursor and moved_no_page error words, and the description sentences on the rows of each list, reading on, tokens, old ids and search's order; 'fields_moved' maps the phrase of the moved-id answer to its field. Ticket AG3d added, ALL UNSIGNED as well and on Kashish's sheet (docs/ag3d/SHEET_AG3D.md): 'reading_on' (the cut-short words of search and corrections; the words of the .json routes' lists are data_json.SHOWN, CUT_SHORT, CUT_SHORT_LAST, CUT_SHORT_PAST and AGAIN_TAB) and, for each tool, 'ag3d': the description sentences it added or changed. Ticket AG3e added, ALL UNSIGNED as well and on Kashish's sheet (docs/ag3e/SHEET_AG3E.md): the limit argument words, the bad_limit error words (served under the code bad_argument), each tool's 'example' (always the last sentence of its description) and, for each tool, 'ag3e': the description sentences it added or changed.",
   "signed": false,
   "instructions": [
     "Moonlight's tools return its pages on diseases, medicines and proteins, read from its own copy of {release} and the trials register, for research and learning, not medical advice.",
@@ -19,7 +19,8 @@
     "medicine": "Optional. A medicine name or ChEMBL id, to list the changes for that medicine.",
     "section": "Optional. One list of the page, by its name in tabs, such as in_trials. Give it with cursor to read on.",
     "detail": "Optional. \"full\" gives every field of each row.",
-    "cursor": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it."
+    "cursor": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+    "limit": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out."
   },
   "errors": {
     "empty": {
@@ -57,6 +58,10 @@
     "moved_no_page": {
       "message": "The id \"{typed}\" was retired by Open Targets, and the disease it moved to has no page in Moonlight.",
       "how_to_fix": "Call moonlight_search with the disease's name to find the page nearest it."
+    },
+    "bad_limit": {
+      "message": "The limit {typed} is not a whole number from 1 to 200.",
+      "how_to_fix": "Call {tool} again with limit set to a whole number from 1 to 200, or with no limit for 25 rows of each list."
     }
   },
   "notes": {
@@ -99,6 +104,10 @@
       },
       "ag3d": [
         "sections says, for each kind, rows_total and shown (such as \"shown 25 of 40\"), and cut_short when more pages of that kind match than are listed: the rest are on the search page at url, so never state the rows listed as a total."
+      ],
+      "example": "Example: moonlight_search with q \"asthma\".",
+      "ag3e": [
+        "Example: moonlight_search with q \"asthma\"."
       ]
     },
     {
@@ -112,11 +121,12 @@
       "more": [
         "A name that matches no page, or more than one, answers no_match with the pages to choose from and how to fix the call.",
         "An old id that Open Targets retired is followed to the disease it moved to, as the page's address is, and moved_from names the id that was asked.",
-        "Each list in tabs holds up to 200 rows, fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
+        "Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
         "To read on, call again with section (the list's name in tabs: approved, in_trials or new_clues) and cursor (that next_cursor).",
         "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total.",
         "Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row.",
-        "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+        "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens.",
+        "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty, switched_off or moved_no_page, beside message and how_to_fix in words."
       ],
       "clues": true,
       "trials": true,
@@ -147,6 +157,12 @@
       "ag3d": [
         "Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row.",
         "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total."
+      ],
+      "example": "Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50.",
+      "ag3e": [
+        "Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
+        "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty, switched_off or moved_no_page, beside message and how_to_fix in words.",
+        "Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50."
       ]
     },
     {
@@ -159,11 +175,12 @@
       ],
       "more": [
         "A name that matches no page, or more than one, answers no_match with the pages to choose from and how to fix the call.",
-        "Each list in tabs holds up to 200 rows, fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
+        "Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
         "To read on, call again with section (the list's name in tabs: approved, in_trials or new_clues) and cursor (that next_cursor).",
         "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total.",
         "Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row.",
-        "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+        "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens.",
+        "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty or switched_off, beside message and how_to_fix in words."
       ],
       "clues": true,
       "trials": true,
@@ -188,6 +205,12 @@
       "ag3d": [
         "Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row.",
         "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total."
+      ],
+      "example": "Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50.",
+      "ag3e": [
+        "Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
+        "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty or switched_off, beside message and how_to_fix in words.",
+        "Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50."
       ]
     },
     {
@@ -200,11 +223,12 @@
       ],
       "more": [
         "Each clue names the medicines inside it and whether each turns the protein up or down.",
-        "Each list in tabs holds up to 200 rows, fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
+        "Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
         "To read on, call again with section (the list's name in tabs: medicines, diseases or new_clues) and cursor (that next_cursor).",
         "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total.",
         "Every row comes with all its fields, so detail \"full\" changes nothing here.",
-        "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+        "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens.",
+        "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty or switched_off, beside message and how_to_fix in words."
       ],
       "clues": true,
       "fields": {
@@ -228,6 +252,12 @@
       },
       "ag3d": [
         "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total."
+      ],
+      "example": "Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50.",
+      "ag3e": [
+        "Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
+        "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty or switched_off, beside message and how_to_fix in words.",
+        "Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50."
       ]
     },
     {
@@ -240,7 +270,7 @@
       ],
       "more": [
         "Give a disease or a medicine (a name or an id) to see the changes for it alone; a change marked All pages applies to every disease page and is kept when you give a medicine.",
-        "As many rows as fit in 20,000 tokens come at once, with rows_total and next_cursor; to read on, call again with cursor (that next_cursor) and the same disease or medicine.",
+        "Up to limit rows come at once (25 when limit is left out, at most 200), fewer when they would pass 20,000 tokens, with rows_total and next_cursor; to read on, call again with cursor (that next_cursor) and the same disease or medicine.",
         "Each answer says shown (such as \"shown 186 of 377\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total.",
         "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
       ],
@@ -258,6 +288,11 @@
       },
       "ag3d": [
         "Each answer says shown (such as \"shown 186 of 377\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total."
+      ],
+      "example": "Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50.",
+      "ag3e": [
+        "Up to limit rows come at once (25 when limit is left out, at most 200), fewer when they would pass 20,000 tokens, with rows_total and next_cursor; to read on, call again with cursor (that next_cursor) and the same disease or medicine.",
+        "Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50."
       ]
     }
   ],

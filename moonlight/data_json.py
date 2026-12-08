@@ -267,11 +267,11 @@ class Refused(ValueError):
     """An argument the address does not take: answered 400 with refused(...)."""
 
 
-def shaped(answer: dict, section: str = "", detail: str = "", cursor: str = "") -> dict:
+def shaped(answer: dict, section: str = "", detail: str = "", cursor: str = "", rows: int = MAX_ROWS) -> dict:
     """One answer as sent (D3). section: one tab only; detail=full: every field of a row, else BRIEF_KEYS;
-    cursor (with a section): the row to start at. At most MAX_ROWS rows a tab, fewer when the answer
-    would pass TOKEN_CAP; each tab says rows_total, shown and (when cut short) cut_short (AG3d), its cursor,
-    next_cursor and the page address."""
+    cursor (with a section): the row to start at. At most rows rows a tab (MAX_ROWS on the .json routes; the
+    MCP's limit, ticket AG3e), fewer when the answer would pass TOKEN_CAP; each tab says rows_total, shown and
+    (when cut short) cut_short (AG3d), its cursor, next_cursor and the page address."""
     tabs = answer.get("tabs")
     if detail not in ("", FULL):
         raise Refused(BAD_DETAIL)
@@ -283,7 +283,7 @@ def shaped(answer: dict, section: str = "", detail: str = "", cursor: str = "") 
     if tabs is None:
         return with_tokens(answer)
     shown = {section: tabs[section]} if section else tabs
-    limit = MAX_ROWS
+    limit = rows
     while True:
         out = {k: v for k, v in answer.items() if k != "tabs"}
         out["tabs"] = {name: _one_tab(tab, start, limit, detail == FULL, name) for name, tab in shown.items()}
