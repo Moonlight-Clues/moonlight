@@ -63,7 +63,7 @@ COPIED_WORD = "Copied"  # UNSIGNED
 COPY_ADDRESS_LABEL = "Copy the address"  # UNSIGNED
 COPY_PROMPT_LABEL = "Copy this prompt"  # UNSIGNED
 SETUP_HEADING = "Set up"  # UNSIGNED
-SETUP_NOTE = "Pick your assistant. One step is open at a time."  # UNSIGNED
+SETUP_NOTE = "Pick your assistant."  # UNSIGNED
 STEP_NAME = "add-setup"
 STEPS_WORDS = {
     "Claude": ("steps", "Customize, then Connectors, then Add, then Custom, then Web. Name: Moonlight."),  # UNSIGNED
