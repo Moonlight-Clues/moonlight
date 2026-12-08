@@ -119,19 +119,19 @@ def test_added_and_removed_rows_show_the_right_lines(monkeypatch):
     _use(monkeypatch, DOC, [])
     page = disease_page.render(_disease_row(), {"release": "26.12"})
     for line in (
-        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: newly in trials for this disease: Ibuprofen.",
-        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: no longer in trials for this disease: Metformin.",
-        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: newly listed as approved for this disease: Aspirin.",
-        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: no longer listed as approved for this disease: Warfarin.",
+        "Open Targets 26.12 compared with 26.09: newly in trials for this disease: Ibuprofen.",
+        "Open Targets 26.12 compared with 26.09: no longer in trials for this disease: Metformin.",
+        "Open Targets 26.12 compared with 26.09: newly listed as approved for this disease: Aspirin.",
+        "Open Targets 26.12 compared with 26.09: no longer listed as approved for this disease: Warfarin.",
     ):
         assert line in page
     medicine = medicine_page.render(medicine_page.row_for_tests(
         id="CHEMBL1", slug="aspirin", name="Aspirin"), {"release": "26.12"})
     for line in (
-        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: newly in trials for: Trial disease.",
-        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: no longer in trials for: Dropped disease.",
-        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: newly listed as approved for: Example disease.",
-        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: no longer listed as approved for: Old disease.",
+        "Open Targets 26.12 compared with 26.09: newly in trials for: Trial disease.",
+        "Open Targets 26.12 compared with 26.09: no longer in trials for: Dropped disease.",
+        "Open Targets 26.12 compared with 26.09: newly listed as approved for: Example disease.",
+        "Open Targets 26.12 compared with 26.09: no longer listed as approved for: Old disease.",
     ):
         assert line in medicine
 
@@ -208,6 +208,9 @@ def test_the_sentence_is_on_every_box(monkeypatch):
     disease = disease_page.render(_disease_row(), {"release": "26.12"})
     medicine = medicine_page.render(medicine_page.row_for_tests(
         id="CHEMBL1", slug="aspirin", name="Aspirin"), {"release": "26.12"})
+    assert SENTENCE == ("These are changes in Open Targets' lists and in Moonlight's own corrections, "
+                        "not news of new approvals.")
+    assert "database's lists" not in disease and "database's lists" not in medicine
     assert disease.count(SENTENCE) == 1
     assert medicine.count(SENTENCE) == 1
     assert disease.count(what_changed.CAUTION) == 1
@@ -260,7 +263,7 @@ def test_the_rows_are_the_page_own_lists():
                           {"id": "CHEMBL4", "medicine": "Warfarin"}],
         "ctgov_only": {"cards": [{"name": "Only On The Register"}]},
     })
-    assert dict(approved) == {"CHEMBL1": "Aspirin", "CHEMBL41763": "(+)-Menthol"}
+    assert dict(approved) == {"CHEMBL1": "Aspirin", "CHEMBL41763": "(+)-MENTHOL"}
     assert "Ibuprofen" not in dict(approved).values()
     assert "Metformin" not in dict(approved).values()
     assert dict(trials)["CHEMBL4"] == "Warfarin"
@@ -536,8 +539,32 @@ def test_the_build_compares_approved_and_in_trials_rows(tmp_path):
         script.build(pages, medicines, tmp_path / "missing.json")
 
 
-def test_check_warns_and_writes_no_open_targets_lines(tmp_path, capsys):
-    """pages.sqlite is not fetched, so --check warns and leaves the Open Targets lines out."""
+def _image_build_words():
+    """The Dockerfile's build_changes command, continuation lines joined."""
+    pending = ""
+    found = ""
+    for raw in (ROOT / "Dockerfile").read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not pending and (not line or line.startswith("#")):
+            continue
+        if line.endswith("\\"):
+            pending += line[:-1] + " "
+            continue
+        full = (pending + line).strip()
+        pending = ""
+        if "scripts/build_changes.py" in full:
+            found = full
+    assert found.startswith("RUN python ")
+    return found[len("RUN "):].split()
+
+
+def test_the_image_build_writes_open_targets_lines(tmp_path, capsys):
+    """The Dockerfile computes the lines. A bad 26.09 pin fails and writes nothing."""
+    import gzip
+    import hashlib
+    words = _image_build_words()
+    assert "--check" not in words
+    assert "quiet_document" not in (ROOT / "scripts" / "build_changes.py").read_text(encoding="utf-8")
     facts = {"approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}]}
     pages = tmp_path / "pages.sqlite"
     _tiny_pages(pages, facts)
@@ -548,31 +575,127 @@ def test_check_warns_and_writes_no_open_targets_lines(tmp_path, capsys):
     previous = {"release": "26.09", "copy_built": "2026-09-18T00:00:00Z", "diseases": {}, "medicines": {},
                 "disease_ids": ["MONDO_1"], "medicine_ids": ["CHEMBL1"]}
     prev = tmp_path / "previous.json.gz"
-    import gzip
-    prev.write_bytes(gzip.compress(json.dumps(previous).encode("utf-8")))
-    script = _script("build_changes")
-    loaded = script.load_previous(prev)
-    assert loaded["disease_ids"] == ["MONDO_1"]
+    prev.write_bytes(gzip.compress(json.dumps(previous).encode("utf-8"), mtime=0))
+    pin = tmp_path / "previous_pin.json"
+    raw = prev.read_bytes()
+    pin.write_text(json.dumps({"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}), encoding="utf-8")
     changes = tmp_path / "what_changed.json"
     current = tmp_path / "rows.json"
-    code = script.main([
-        "--pages", str(pages), "--medicines", str(medicines), "--previous", str(prev),
-        "--changes-out", str(changes), "--current-out", str(current), "--check",
-    ])
-    assert code == 0
+    places = {
+        "moonlight/pages.sqlite": str(pages),
+        "moonlight/medicines.sqlite": str(medicines),
+        "moonlight/release_rows_26_09.json.gz": str(prev),
+        "moonlight/release_rows_26_09_pin.json": str(pin),
+        "moonlight/what_changed.json": str(changes),
+        "moonlight/release_rows_26_12.json": str(current),
+    }
+    argv = [places.get(word, word) for word in words[2:]]  # drop "python" and the script path
+    script = _script("build_changes")
+    assert script.main(argv) == 0
     written = json.loads(changes.read_text(encoding="utf-8"))
-    assert written["diseases"] == {} and written["medicines"] == {}
+    assert written["diseases"]["MONDO_1"]["added_approved"] == ["Aspirin"]
+    assert written["medicines"]["CHEMBL1"]["added_approved"] == ["Example disease"]
     assert written["to_release"] == "26.12" and written["from_release"] == "26.09"
-    rows = json.loads(current.read_text(encoding="utf-8"))
-    assert rows["diseases"]["MONDO_1"]["a"] == [["CHEMBL1", "Aspirin"]]
-    captured = capsys.readouterr()
-    err, out = captured.err, captured.out
-    assert "python scripts/build_pages.py build" in err
-    assert "python -m moonlight.ot_fetch" in err
-    assert "b654ac4c238f35ba7476cac73a8939aa6ec9e1e1be12572fb73ed04551e33644" in err
-    assert "python -m moonlight.trials_fetch" in err
-    assert "457f78f2661c84461acca9a1f1fe45ccc17f36e82f0c796671c833c2d1c77703" in err
+    out = capsys.readouterr().out
     assert "approved +" not in out and "pages," not in out
+    # A checksum that is not the gzip's fails before either file is written.
+    bad_changes = tmp_path / "bad_changes.json"
+    bad_rows = tmp_path / "bad_rows.json"
+    pin.write_text(json.dumps({"sha256": "0" * 64, "bytes": len(raw)}), encoding="utf-8")
+    bad_argv = [places.get(word, word) for word in words[2:]]
+    bad_argv = [str(bad_changes) if word == str(changes) else str(bad_rows) if word == str(current) else word
+                for word in bad_argv]
+    assert script.main(bad_argv) == 1
+    assert not bad_changes.exists() and not bad_rows.exists()
+    assert capsys.readouterr().err.startswith("stopped:")
+
+
+def test_open_targets_lines_have_no_date_and_a_move_is_one_line(monkeypatch):
+    document = json.loads(json.dumps(DOC))
+    document["diseases"]["MONDO_0000001"]["moved_to_trials"] = ["Fenofibrate"]
+    _use(monkeypatch, document, [{
+        "id": "C-099", "medicine_id": "CHEMBL1", "disease_id": "MONDO_0000001",
+        "date": "2026-12-08", "note": "A note.",
+    }])
+    lines = what_changed.lines_for_disease("MONDO_0000001")
+    texts = [line.text for line in lines]
+    moved = "Open Targets 26.12 compared with 26.09: moved from approved to in trials for this disease: Fenofibrate."
+    assert moved in texts
+    assert all(not text.startswith("7 Dec") for text in texts if "Changed by hand" not in text)
+    assert "8 Dec 2026 · Changed by hand: Aspirin. A note." in texts
+    feed = what_changed.disease_feed(_disease_row())
+    assert moved in feed
+    assert "no longer listed as approved for this disease: Fenofibrate" not in feed
+    assert "newly in trials for this disease: Fenofibrate" not in feed
+    only = json.loads(json.dumps(DOC))
+    only["diseases"]["MONDO_0000001"] = {
+        "slug": "example-disease", "name": "Example disease", "listed": True,
+        "moved_to_trials": ["Fenofibrate"],
+    }
+    _use(monkeypatch, only, [])
+    page = disease_page.render(_disease_row(), {"release": "26.12"})
+    assert moved in page
+    only["medicines"]["CHEMBL1"]["moved_to_trials"] = ["Moved disease"]
+    _use(monkeypatch, only, [])
+    medicine_lines = [line.text for line in what_changed.lines_for_medicine(["CHEMBL1"], slug="aspirin")]
+    medicine_moved = "Open Targets 26.12 compared with 26.09: moved from approved to in trials for: Moved disease."
+    assert medicine_moved in medicine_lines
+    assert "no longer listed as approved for: Moved disease" not in "\n".join(medicine_lines)
+
+
+def test_a_folded_box_is_not_a_removal_and_a_move_is_one_line(tmp_path):
+    facts = {
+        "approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}],
+        "narrower": [{"id": "CHEMBL10", "medicine": "Staymed"}],
+        "wider_group": [{"id": "CHEMBL11", "medicine": "Widemed"}],
+        "being_studied": [{"id": "CHEMBL12", "medicine": "Movedmed"},
+                          {"id": "CHEMBL3", "medicine": "Metformin"}],
+    }
+    pages = tmp_path / "pages.sqlite"
+    _tiny_pages(pages, facts)
+    diseases = {
+        "approved": [
+            {"disease_id": "MONDO_1", "disease_slug": "example", "disease_name": "Example disease", "card": {}},
+            {"disease_id": "MONDO_2", "disease_slug": "wide", "disease_name": "Wide disease", "card": {}},
+        ],
+        "in_trials": [
+            {"disease_id": "MONDO_5", "disease_slug": "moved", "disease_name": "Moved disease", "card": {}},
+            {"disease_id": "MONDO_3", "disease_slug": "trial", "disease_name": "Trial disease", "card": {}},
+        ],
+    }
+    medicines = tmp_path / "medicines.sqlite"
+    _tiny_medicines(medicines, "full", diseases)
+    con = sqlite3.connect(medicines)
+    con.execute("update medicine set extra = ?", (json.dumps({"wide_groups": ["MONDO_2"], "corrections": 0}),))
+    con.commit()
+    con.close()
+    previous = {
+        "release": "26.09", "copy_built": "2026-09-18T00:00:00Z",
+        "disease_ids": ["MONDO_1"], "medicine_ids": ["CHEMBL1"],
+        "diseases": {"MONDO_1": {"a": [
+            ["CHEMBL10", "Staymed"], ["CHEMBL11", "Widemed"],
+            ["CHEMBL12", "Movedmed"], ["CHEMBL13", "Gone"],
+        ], "t": []}},
+        "medicines": {"CHEMBL1": {"a": [
+            ["MONDO_2", "Wide disease"], ["MONDO_9", "Old disease"], ["MONDO_5", "Moved disease"],
+        ], "t": [["MONDO_3", "Trial disease"]]}},
+    }
+    prev = tmp_path / "previous.json"
+    prev.write_text(json.dumps(previous), encoding="utf-8")
+    document, _current, _counts = _script("build_changes").build(pages, medicines, prev)
+    disease = document["diseases"]["MONDO_1"]
+    assert disease["added_approved"] == ["Aspirin"]
+    assert disease["removed_approved"] == ["Gone"]
+    assert disease["added_trials"] == ["Metformin"]
+    assert disease["moved_to_trials"] == ["Movedmed"]
+    blob = json.dumps(disease)
+    assert "Staymed" not in blob and "Widemed" not in blob
+    medicine = document["medicines"]["CHEMBL1"]
+    assert medicine["added_approved"] == ["Example disease"]
+    assert medicine["removed_approved"] == ["Old disease"]
+    assert medicine["moved_to_trials"] == ["Moved disease"]
+    assert "Wide disease" not in json.dumps(medicine)
+    assert "added_trials" not in medicine and "removed_trials" not in medicine
 
 
 def test_names_in_the_box_use_the_page_list_spelling(monkeypatch):
@@ -584,13 +707,13 @@ def test_names_in_the_box_use_the_page_list_spelling(monkeypatch):
     document["medicines"]["CHEMBL1"]["added_trials"] = ["alopecia totalis"]
     _use(monkeypatch, document, [])
     disease = what_changed.lines_for_disease("MONDO_0000001")[0].text
-    assert "(+)-Menthol" in disease and "Abobotulinumtoxina" in disease
-    assert "(+)-MENTHOL" not in disease and "ABOBOTULINUMTOXINA" not in disease
+    assert "(+)-MENTHOL" in disease and "Abobotulinumtoxina" in disease
+    assert "(+)-Menthol" not in disease and "ABOBOTULINUMTOXINA" not in disease
     medicine = what_changed.lines_for_medicine(["CHEMBL1"], slug="aspirin")[0].text
     assert "Alopecia totalis" in medicine
     assert "alopecia totalis" not in medicine
     xml = what_changed.disease_feed(_disease_row())
-    assert "(+)-Menthol" in xml and "Abobotulinumtoxina" in xml
+    assert "(+)-MENTHOL" in xml and "Abobotulinumtoxina" in xml
 
 
 def test_the_change_list_matches_its_pin():

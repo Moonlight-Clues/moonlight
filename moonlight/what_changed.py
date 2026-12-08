@@ -1,6 +1,6 @@
 """Ticket CHG1. What changed, on a disease page and a medicine page, and the Atom feeds.
 
-The box and the feeds say the same lines. They are changes in the database's
+The box and the feeds say the same lines. They are changes in Open Targets'
 lists and in Moonlight's own corrections. They are not news of new approvals.
 
 Open Targets lines come from moonlight/what_changed.json, written at build
@@ -29,7 +29,7 @@ SITE_CAP = 100
 
 # UNSIGNED.
 TITLE = "What changed"
-SENTENCE = ("These are changes in the database's lists and in Moonlight's own corrections, "
+SENTENCE = ("These are changes in Open Targets' lists and in Moonlight's own corrections, "
             "not news of new approvals.")
 # UNSIGNED. Under the title, after SENTENCE.
 CAUTION = "A medicine no longer listed here has not necessarily lost an approval."
@@ -37,20 +37,23 @@ ALL_CHANGES = "All changes"
 # "All changes" measures 19 px. 12.5 px of padding on each side makes a 44 px tap,
 # and the same negative margin gives that padding back, as the footer does.
 ALL_CHANGES_STYLE = "display:inline;min-height:0;padding:12.5px 0;margin:-12.5px 0"
-# "{date} · Open Targets {to} compared with {from}: newly in trials for this disease: {names}."
-# "{date} · Open Targets {to} compared with {from}: no longer in trials for this disease: {names}."
-# "{date} · Open Targets {to} compared with {from}: newly listed as approved for this disease: {names}."
-# "{date} · Open Targets {to} compared with {from}: no longer listed as approved for this disease: {names}."
+# "Open Targets {to} compared with {from}: newly in trials for this disease: {names}."
+# "Open Targets {to} compared with {from}: no longer in trials for this disease: {names}."
+# "Open Targets {to} compared with {from}: newly listed as approved for this disease: {names}."
+# "Open Targets {to} compared with {from}: no longer listed as approved for this disease: {names}."
+# "Open Targets {to} compared with {from}: moved from approved to in trials for this disease: {names}."
 # A medicine page uses "for: {diseases}" where a disease page says "for this disease".
 # "and {n} more"
 # "{date} · Changed by hand: {medicine}. {note}"
 
 # Same-day order, then a hand line. The phrase is the disease page's.
+# An Open Targets line has no date. A hand line keeps its own.
 _DISEASE_KINDS = (
     (0, "added_trials", "newly in trials for this disease"),
     (1, "removed_trials", "no longer in trials for this disease"),
     (2, "added_approved", "newly listed as approved for this disease"),
     (3, "removed_approved", "no longer listed as approved for this disease"),
+    (4, "moved_to_trials", "moved from approved to in trials for this disease"),
 )
 # The medicine page names diseases, so the phrase ends at "for".
 _MEDICINE_KINDS = (
@@ -58,8 +61,9 @@ _MEDICINE_KINDS = (
     (1, "removed_trials", "no longer in trials for"),
     (2, "added_approved", "newly listed as approved for"),
     (3, "removed_approved", "no longer listed as approved for"),
+    (4, "moved_to_trials", "moved from approved to in trials for"),
 )
-_HAND_RANK = 4
+_HAND_RANK = 5
 _DAY = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 _ID_NUMBER = re.compile(r"(\d+)$")
 
@@ -163,52 +167,19 @@ def feed_link(href: str) -> str:
 def medicine_list_name(name: str, medicine_id: str = "") -> str:
     """The spelling a disease page's own list prints for this medicine.
 
-    That list stores explain._display, then NAME1's plain name. An all-caps
-    word becomes "Menthol". A token that also holds a symbol, "(+)-MENTHOL",
-    is calmed the same way, letter run by letter run, so it does not stay in capitals.
-    "ABOBOTULINUMTOXINA" is one word of letters, so it is "Abobotulinumtoxina",
+    That list stores explain._display, then NAME1's plain name. The box and the
+    feed use that spelling as it is. "(+)-MENTHOL" stays "(+)-MENTHOL", because
+    that is what the page prints. "ABOBOTULINUMTOXINA" is "Abobotulinumtoxina",
     the heading the disease page already prints.
     """
     from moonlight import explain, medicine_names
-    shown = medicine_names.shown(medicine_id or "", explain._display(name or ""))
-    return _calm_shouting(shown)
+    return medicine_names.shown(medicine_id or "", explain._display(name or ""))
 
 
 def disease_list_name(name: str, disease_id: str = "") -> str:
     """The spelling a medicine page's own list prints for this disease."""
     from moonlight.disease_page import display_name
     return display_name(disease_id or "", name or "")
-
-
-def _calm_shouting(name: str) -> str:
-    """Title-case each run of letters in a name that is still all capitals.
-
-    explain._display leaves "(+)-MENTHOL" unchanged, because the token is not
-    only letters. The page's own calm for "MENTHOL" is "Menthol", so the same
-    calm applies inside the token. A name that already has a small letter stays.
-    """
-    if not name or name != name.upper() or not any(ch.isalpha() for ch in name):
-        return name
-
-    def token(word: str) -> str:
-        parts: List[str] = []
-        run: List[str] = []
-
-        def flush() -> None:
-            if run:
-                parts.append("".join(run).capitalize())
-                run.clear()
-
-        for ch in word:
-            if ch.isalpha():
-                run.append(ch)
-            else:
-                flush()
-                parts.append(ch)
-        flush()
-        return "".join(parts)
-
-    return " ".join(token(word) for word in name.split(" "))
 
 
 def join_names(names: Sequence[str]) -> str:
@@ -221,18 +192,54 @@ def join_names(names: Sequence[str]) -> str:
     return ", ".join(ordered[:NAME_CAP]) + f" and {more} more"
 
 
+def _first_map(pairs: Iterable[Sequence[str]]) -> Dict[str, str]:
+    found: Dict[str, str] = {}
+    for key, name in pairs:
+        if key and name and key not in found:
+            found[key] = name
+    return found
+
+
 def diff_names(old_pairs: Iterable[Sequence[str]], new_pairs: Iterable[Sequence[str]]) -> Tuple[List[str], List[str]]:
     """(added names, removed names). The same id is the same row, even if its name changed."""
-    old, new = {}, {}
-    for key, name in old_pairs:
-        if key and name and key not in old:
-            old[key] = name
-    for key, name in new_pairs:
-        if key and name and key not in new:
-            new[key] = name
+    old, new = _first_map(old_pairs), _first_map(new_pairs)
     added = [new[key] for key in new.keys() - old.keys()]
     removed = [old[key] for key in old.keys() - new.keys()]
     return _ordered(added), _ordered(removed)
+
+
+def list_changes(old_approved, old_trials, new_approved, new_trials, still_approved=()) -> dict:
+    """Names that joined or left this page's own lists.
+
+    A row still shown on the Approved tab (its own list, or a narrower or wider
+    box) is not "no longer listed as approved". A row that left that tab and
+    joined In trials is only the moved line, not both of the others.
+    """
+    old_a, old_t = _first_map(old_approved), _first_map(old_trials)
+    new_a, new_t = _first_map(new_approved), _first_map(new_trials)
+    still = set(still_approved or ())
+    removed_ids = [key for key in old_a.keys() - new_a.keys() if key not in still]
+    added_trial_ids = list(new_t.keys() - old_t.keys())
+    moved_ids = [key for key in removed_ids if key in set(added_trial_ids)]
+    moved = set(moved_ids)
+    found = {}
+    added_approved = _ordered(new_a[key] for key in new_a.keys() - old_a.keys())
+    removed_approved = _ordered(old_a[key] for key in removed_ids if key not in moved)
+    added_trials = _ordered(new_t[key] for key in added_trial_ids if key not in moved)
+    removed_trials = _ordered(old_t[key] for key in old_t.keys() - new_t.keys())
+    # The name it has now, on the In trials list.
+    moved_names = _ordered(new_t[key] for key in moved_ids)
+    if added_approved:
+        found["added_approved"] = added_approved
+    if removed_approved:
+        found["removed_approved"] = removed_approved
+    if added_trials:
+        found["added_trials"] = added_trials
+    if removed_trials:
+        found["removed_trials"] = removed_trials
+    if moved_names:
+        found["moved_to_trials"] = moved_names
+    return found
 
 
 def _ordered(names: Iterable[str]) -> List[str]:
@@ -323,6 +330,31 @@ def medicine_tab_rows(row: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str,
     return approved, trials
 
 
+def disease_approved_tab_ids(facts: dict) -> set:
+    """Ids still drawn on this disease's Approved tab.
+
+    The own list, the narrower box and the wider box. A medicine in one of
+    those is not "no longer listed as approved".
+    """
+    facts = facts or {}
+    ids = set()
+    for box in ("approved", "narrower", "wider_group"):
+        for key, _name in _pairs(facts.get(box)):
+            ids.add(key)
+    return ids
+
+
+def medicine_approved_tab_ids(row: dict) -> set:
+    """Disease ids still drawn on this medicine's Approved tab: the own list and the wider box."""
+    if not row or row.get("page") != "full":
+        return set()
+    from moonlight import medicine_page
+    diseases = row.get("diseases") or {}
+    extra = row.get("extra") or {}
+    main, wide = medicine_page.split_approved(diseases, extra.get("wide_groups"))
+    return {entry["disease_id"] for entry in list(main) + list(wide) if entry.get("disease_id")}
+
+
 @dataclass(frozen=True)
 class Line:
     day: datetime.date
@@ -344,9 +376,9 @@ class Line:
 
 def _ot_lines(info: dict, from_release: str, to_release: str, copy_built: str, kind: str,
               page_id: str, page_path: str) -> List[Line]:
+    """Open Targets lines carry no date. copy_built only orders them against a hand line."""
     day = day_of(copy_built)
-    day_text = shown_day(copy_built)
-    if day is None or not day_text or not from_release or not to_release:
+    if day is None or not from_release or not to_release:
         return []
     show = disease_list_name if kind == "medicine" else medicine_list_name
     phrases = _MEDICINE_KINDS if kind == "medicine" else _DISEASE_KINDS
@@ -355,8 +387,7 @@ def _ot_lines(info: dict, from_release: str, to_release: str, copy_built: str, k
         names = [show(name) for name in (info.get(key) or []) if isinstance(name, str)]
         if not any(name.strip() for name in names):
             continue
-        text = (f"{day_text} · Open Targets {to_release} compared with {from_release}: "
-                f"{phrase}: {join_names(names)}.")
+        text = f"Open Targets {to_release} compared with {from_release}: {phrase}: {join_names(names)}."
         lines.append(Line(day, rank, 0, text, f"ot:{to_release}:{key}:{kind}:{page_id}", "", page_path))
     return lines
 

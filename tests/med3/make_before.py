@@ -87,6 +87,11 @@ Then (CHG1, 8 Dec, the fixes) all 72 again. The Open Targets lines are written w
 is built, so they are not in this checkout: a proof page has the feed link, and a box only
 where a hand correction says something. That box has a second sentence and a taller tap on
 All changes. Taking the link and the box out still gives the hashes from before CHG1.
+Then (CHG1, 8 Dec, the wording) the 28 addresses of the seven diseases whose box is a hand
+correction: acute myeloid leukemia, asthma, cystic fibrosis, depressive disorder, pulmonary
+arterial hypertension, rheumatoid arthritis and type 2 diabetes mellitus, all four views.
+The first sentence under the title now names Open Targets' lists. The other 44 addresses
+are unchanged. Taking the link and the box out still gives the hashes from before CHG1.
 """
 
 import datetime

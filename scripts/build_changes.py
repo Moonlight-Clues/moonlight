@@ -10,25 +10,20 @@ and the pages just built (pages.sqlite and medicines.sqlite). Writes:
                                     comparison
 
 A page that is not in the previous file's id list gets no Open Targets lines.
-The narrower box and the wider box are not counted. A short medicine page
-shows neither list, so it has no rows.
+The narrower box and the wider box are not this page's own lists. A medicine
+still shown in one of them is not "no longer listed as approved". A short
+medicine page shows neither list, so it has no rows.
 
-The date on every Open Targets line is this release's copy_built (when
-Moonlight read the release), taken from pages.sqlite. Nothing is asked over
-the network.
-
-pages.sqlite is built in the image. It is not fetched, so --check cannot show
-that it is the same file a pin was made from. That is a warning: the change
-file is written empty (no Open Targets lines) and the image build continues.
+The lines are computed from the pages just built and the previous row file.
+The pin checks only that file's checksum. A mismatch fails the build, and
+nothing is written in place of the lines. Nothing is asked over the network.
 
     python scripts/build_changes.py \
         --pages moonlight/pages.sqlite --medicines moonlight/medicines.sqlite \
         --previous moonlight/release_rows_26_09.json.gz \
         --previous-pin moonlight/release_rows_26_09_pin.json \
         --changes-out moonlight/what_changed.json \
-        --changes-pin moonlight/what_changed_pin.json \
-        --current-out moonlight/release_rows_26_12.json \
-        --current-pin moonlight/release_rows_26_12_pin.json --check
+        --current-out moonlight/release_rows_26_12.json
 """
 
 import argparse
@@ -139,44 +134,6 @@ def known_ids(old: dict, rows_key: str, ids_key: str) -> set:
     return ids
 
 
-def quiet_document(document: dict) -> dict:
-    """The same release and date, with no Open Targets lines. Hand lines are read later."""
-    return {
-        "copy_built": document.get("copy_built") or "",
-        "diseases": {},
-        "from_release": document.get("from_release") or "",
-        "medicines": {},
-        "to_release": document.get("to_release") or "",
-    }
-
-
-def fetched_inputs(root: pathlib.Path) -> str:
-    """The steps that fetch a file, and the checksum each pin names."""
-    def one(step: str, pin_name: str) -> str:
-        pin_path = root / "moonlight" / pin_name
-        try:
-            pin = json.loads(pin_path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return f"{step} (pin moonlight/{pin_name} could not be read)"
-        return (f"{step} fetches {pin.get('path')} "
-                f"sha256 {pin.get('sha256')} ({pin.get('bytes')} bytes)")
-
-    return (one("python -m moonlight.ot_fetch", "ot_pin.json") + ". "
-            + one("python -m moonlight.trials_fetch", "trials_pin.json") + ".")
-
-
-def pages_identity_warning(root: pathlib.Path) -> str:
-    """pages.sqlite is built, not fetched, so its checksum cannot be shown against a pin."""
-    return (
-        "warning: the image's pages.sqlite is built by "
-        "\"python scripts/build_pages.py build --out moonlight/pages.sqlite\". "
-        "That step does not fetch the file, so this check cannot show a checksum "
-        "that it is the same file the change pins were made from. "
-        "The fetched inputs are: " + fetched_inputs(root) + " "
-        "The What changed file is written with no Open Targets lines, and the image build continues."
-    )
-
-
 def _side(page: dict, key: str) -> List[Tuple[str, str]]:
     return _as_pairs((page or {}).get(key))
 
@@ -191,23 +148,14 @@ def snapshot_page(approved, trials) -> Optional[dict]:
     return page or None
 
 
-def changes_for(old_page: dict, new_approved, new_trials) -> dict:
-    added_approved, removed_approved = what_changed.diff_names(_side(old_page, "a"), new_approved)
-    added_trials, removed_trials = what_changed.diff_names(_side(old_page, "t"), new_trials)
-    found = {}
-    if added_approved:
-        found["added_approved"] = added_approved
-    if removed_approved:
-        found["removed_approved"] = removed_approved
-    if added_trials:
-        found["added_trials"] = added_trials
-    if removed_trials:
-        found["removed_trials"] = removed_trials
-    return found
+def changes_for(old_page: dict, new_approved, new_trials, still_approved=()) -> dict:
+    return what_changed.list_changes(
+        _side(old_page, "a"), _side(old_page, "t"), new_approved, new_trials, still_approved)
 
 
 def _count(changes: dict) -> Dict[str, int]:
-    totals = {"added_approved": 0, "removed_approved": 0, "added_trials": 0, "removed_trials": 0, "pages": 0}
+    totals = {"added_approved": 0, "removed_approved": 0, "added_trials": 0,
+              "removed_trials": 0, "moved_to_trials": 0, "pages": 0}
     for info in changes.values():
         hit = False
         for key in totals:
@@ -249,7 +197,8 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
                 diseases_now[row["id"]] = snap
             if row["id"] not in old_diseases:
                 continue
-            changed = changes_for((old.get("diseases") or {}).get(row["id"]), approved, trials)
+            changed = changes_for((old.get("diseases") or {}).get(row["id"]), approved, trials,
+                                  what_changed.disease_approved_tab_ids(facts))
             if changed:
                 changed.update(slug=row["slug"], name=row["name"], listed=row["level"] == "listed")
                 disease_changes[row["id"]] = changed
@@ -269,7 +218,8 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
                 medicines_now[row["id"]] = snap
             if row["id"] not in old_medicines:
                 continue
-            changed = changes_for((old.get("medicines") or {}).get(row["id"]), approved, trials)
+            changed = changes_for((old.get("medicines") or {}).get(row["id"]), approved, trials,
+                                  what_changed.medicine_approved_tab_ids(parsed))
             if changed:
                 changed.update(slug=row["slug"], name=row["name"], listed=bool(medicine_page.is_listed(parsed)))
                 medicine_changes[row["id"]] = changed
@@ -305,19 +255,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--changes-pin", type=pathlib.Path)
     parser.add_argument("--current-out", type=pathlib.Path, required=True)
     parser.add_argument("--current-pin", type=pathlib.Path)
-    parser.add_argument("--check", action="store_true",
-                        help="warn, and write no Open Targets lines, when pages.sqlite cannot be shown to be the pinned file")
     parser.add_argument("--write-pins", action="store_true", help="write the output pin files from the files just written")
     args = parser.parse_args(argv)
     try:
         if args.previous_pin:
             check_pin(args.previous, args.previous_pin)
         document, current, _counts = build(args.pages, args.medicines, args.previous)
-        if args.check:
-            print(pages_identity_warning(ROOT), file=sys.stderr)
-            dump(args.changes_out, quiet_document(document))
-        else:
-            dump(args.changes_out, document)
+        dump(args.changes_out, document)
         dump(args.current_out, current)
         if args.write_pins:
             if not args.changes_pin or not args.current_pin:

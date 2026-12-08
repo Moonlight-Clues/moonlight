@@ -32,6 +32,10 @@ only where a hand correction says something. That box has a second sentence and 
 on All changes. Taking the link and the box out still gives the hashes from before CHG1
 (kept in disease_pages_26_12_before_chg1.json).
 
+CHG1's wording (8 Dec) re-recorded the 28 addresses of the seven diseases whose box is a hand
+correction. The first sentence under the title now names Open Targets' lists. The other 44
+addresses are unchanged. Taking the link and the box out still gives the hashes from before CHG1.
+
 Re-record (after a change that is meant to move these pages):
 
     OT2_RECORD=1 python -m pytest tests/test_ot2_pinned_pages_26_12.py -q -p no:cacheprovider

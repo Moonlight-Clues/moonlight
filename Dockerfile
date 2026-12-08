@@ -59,19 +59,15 @@ RUN python scripts/build_medicines.py build --out moonlight/medicines.sqlite --c
 
 # Ticket CHG1. Compare this build's own Approved list and its own In trials list
 # with the previous release's row ids (gzipped) and write moonlight/what_changed.json.
-# pages.sqlite is built above, not fetched, so --check cannot show that it is the
-# file a pin was made from. It warns, writes the change file with no Open Targets
-# lines, and the image build continues. This release's row ids are still written,
-# for the next comparison.
+# The pin checks only the gzipped 26.09 file. A mismatch fails the build.
+# The lines are computed from these pages. Nothing is written empty in their place.
 COPY scripts/build_changes.py scripts/build_changes.py
 RUN python scripts/build_changes.py \
     --pages moonlight/pages.sqlite --medicines moonlight/medicines.sqlite \
     --previous moonlight/release_rows_26_09.json.gz \
     --previous-pin moonlight/release_rows_26_09_pin.json \
     --changes-out moonlight/what_changed.json \
-    --changes-pin moonlight/what_changed_pin.json \
-    --current-out moonlight/release_rows_26_12.json \
-    --current-pin moonlight/release_rows_26_12_pin.json --check
+    --current-out moonlight/release_rows_26_12.json
 
 # Ticket PP-1. The protein pages' file, read from the disease pages and the
 # medicine pages just built (and the copy, for each protein's name and
