@@ -56,12 +56,5 @@ def test_these_agents_are_not_blocked(monkeypatch, agent):
         assert agent.lower() not in robots(monkeypatch, sitemap=sitemap).lower()
 
 
-def test_the_app_does_not_block_by_user_agent(monkeypatch):
-    monkeypatch.delenv("PREVIEW_MODE", raising=False)
-    web = TestClient(api.app)
-    for agent in BLOCKED:
-        assert web.get("/api/version", headers={"user-agent": agent}).status_code == 200
-
-
 def test_preview_host_still_disallows_all(monkeypatch):
     assert robots(monkeypatch, sitemap="1", preview="1") == "User-agent: *\nDisallow: /\n"

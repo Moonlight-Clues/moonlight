@@ -1,4 +1,4 @@
-"""Ticket BOT2. Four AI training crawlers get 403 "Forbidden"; everyone else is untouched."""
+"""Ticket BOT2. Four AI training crawlers get 403 with an empty body; everyone else is untouched."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -23,10 +23,11 @@ ALLOWED = {
     "Perplexity-User": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)",
     "Meta-ExternalFetcher": "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
     "facebookexternalhit": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uagent.php)",
+    "Safari": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Safari/605.1.15",
     "Chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
 }
 
-PATHS = ["/", "/disease/asthma", "/api/version", "/api/clues"]
+PATHS = ["/", "/disease/asthma", "/disease/asthma.json", "/api/version", "/api/clues"]
 
 
 @pytest.fixture(scope="module")
@@ -39,8 +40,7 @@ def client():
 def test_blocked_agent_gets_403(client, name, path):
     r = client.get(path, headers={"User-Agent": BLOCKED[name]})
     assert r.status_code == 403
-    assert r.text == "Forbidden"
-    assert r.headers["content-type"].startswith("text/plain")
+    assert r.content == b""
 
 
 def test_blocked_match_ignores_case(client):

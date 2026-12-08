@@ -653,8 +653,9 @@ async def _one_front_door(request: Request, call_next):
     return await call_next(request)
 
 
-# Ticket BOT2. Four AI training crawlers get 403 "Forbidden", by the name they
-# put in User-Agent (case-insensitive substring). /robots.txt is exempt. Search
+# Ticket BOT2. Four AI training crawlers get 403 with an empty body, by the name they
+# put in User-Agent (case-insensitive substring). It answers before any page or data work.
+# /robots.txt is exempt. Search
 # and user-triggered agents (Claude-User, Claude-SearchBot, ChatGPT-User,
 # OAI-SearchBot, PerplexityBot, Meta-ExternalFetcher ...) are not on the list.
 # A crawler that hides its name is not caught.
@@ -680,11 +681,9 @@ class _BlockAiBots:
                     break
             agent = agent.decode("latin-1").lower()
             if any(bot in agent for bot in _BLOCKED_AI_BOTS_LOWER):
-                body = b"Forbidden"
                 await send({"type": "http.response.start", "status": 403,
-                            "headers": [(b"content-type", b"text/plain; charset=utf-8"),
-                                        (b"content-length", str(len(body)).encode())]})
-                await send({"type": "http.response.body", "body": body})
+                            "headers": [(b"content-length", b"0")]})
+                await send({"type": "http.response.body", "body": b""})
                 return
         await self.inner(scope, receive, send)
 
