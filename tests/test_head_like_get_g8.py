@@ -76,7 +76,9 @@ def test_post_route_is_unchanged():
 
 def test_get_answers_are_not_changed():
     c = client()
-    assert c.get("/robots.txt").text == "User-agent: *\nDisallow: /api/\n"
+    assert c.get("/robots.txt").text == (
+        "User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\n"  # BOT1
+        "User-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: *\nDisallow: /api/\n")
     assert set(c.get("/api/version").json()) >= {"fingerprint", "revision"}
 
 

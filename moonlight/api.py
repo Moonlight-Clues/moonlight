@@ -653,6 +653,43 @@ async def _one_front_door(request: Request, call_next):
     return await call_next(request)
 
 
+# Ticket BOT2. Four AI training crawlers get 403 with an empty body, by the name they
+# put in User-Agent (case-insensitive substring). It answers before any page or data work.
+# /robots.txt is exempt. Search
+# and user-triggered agents (Claude-User, Claude-SearchBot, ChatGPT-User,
+# OAI-SearchBot, PerplexityBot, Meta-ExternalFetcher ...) are not on the list.
+# A crawler that hides its name is not caught.
+BLOCKED_AI_BOTS = (
+    "ClaudeBot",
+    "GPTBot",
+    "meta-externalagent",
+    "CCBot",
+)
+_BLOCKED_AI_BOTS_LOWER = tuple(name.lower() for name in BLOCKED_AI_BOTS)
+
+
+class _BlockAiBots:
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"] != "/robots.txt":
+            agent = b""
+            for name, value in scope["headers"]:
+                if name == b"user-agent":
+                    agent = value
+                    break
+            agent = agent.decode("latin-1").lower()
+            if any(bot in agent for bot in _BLOCKED_AI_BOTS_LOWER):
+                await send({"type": "http.response.start", "status": 403,
+                            "headers": [(b"content-length", b"0")]})
+                await send({"type": "http.response.body", "body": b""})
+                return
+        await self.inner(scope, receive, send)
+
+
+app.add_middleware(_BlockAiBots)
+
 # Added after every other middleware, so it is the outermost: redirects,
 # 404s and the other answers all carry the headers.
 app.add_middleware(_SafetyHeaders)
@@ -2232,16 +2269,30 @@ def favicon() -> Response:
     return Response(status_code=204)
 
 
+# Ticket BOT1. Training crawlers that get their own robots.txt group: one name per line.
+# To add one, add a line. It is a request only.
+AI_TRAINING_BOTS = (
+    "ClaudeBot",
+    "GPTBot",
+    "meta-externalagent",
+    "CCBot",
+    "Google-Extended",
+    "Applebot-Extended",
+)
+AI_TRAINING_BOTS_ROBOTS = "".join(f"User-agent: {bot}\nDisallow: /\n\n" for bot in AI_TRAINING_BOTS)
+
+
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots() -> str:
     """Ticket 3.50. Search engines may read everything except the API.
     Ticket G6: with SITEMAP_ENABLED on, it also says so and names the sitemap.
-    Ticket PRV1: with PREVIEW_MODE on, nothing may be read and no sitemap is named."""
+    Ticket PRV1: with PREVIEW_MODE on, nothing may be read and no sitemap is named.
+    Ticket BOT1: the AI_TRAINING_BOTS groups come above the "*" group."""
     if _preview_on():
         return "User-agent: *\nDisallow: /\n"
     if _sitemap_on():
-        return f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITEMAP_INDEX_URL}\n"
-    return "User-agent: *\nDisallow: /api/\n"
+        return AI_TRAINING_BOTS_ROBOTS + f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITEMAP_INDEX_URL}\n"
+    return AI_TRAINING_BOTS_ROBOTS + "User-agent: *\nDisallow: /api/\n"
 
 
 # Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,

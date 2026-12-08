@@ -380,9 +380,12 @@ def test_an_empty_search_shows_the_box_and_the_way_back(site):
 
 def test_robots_txt_is_unchanged(site, monkeypatch):
     monkeypatch.delenv(api.SITEMAP_SETTING, raising=False)
-    assert site.get("/robots.txt").text == "User-agent: *\nDisallow: /api/\n"
+    assert site.get("/robots.txt").text == (
+        "User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\n"  # BOT1
+        "User-agent: *\nDisallow: /api/\n")
     monkeypatch.setenv(api.SITEMAP_SETTING, "1")
-    assert site.get("/robots.txt").text == ("User-agent: *\nAllow: /\nDisallow: /api/\n\n"
+    assert site.get("/robots.txt").text == ("User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\n"  # BOT1
+                                            "User-agent: *\nAllow: /\nDisallow: /api/\n\n"
                                             "Sitemap: https://moonlightclues.com/sitemap.xml\n")
 
 
