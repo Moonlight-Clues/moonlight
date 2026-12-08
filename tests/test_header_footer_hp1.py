@@ -397,6 +397,8 @@ def test_one_page_of_every_type_has_byte_identical_header_and_footer(switches, m
     assert footer == site_chrome.footer(med3_site.FIXED_FINGERPRINT, PAPER, "26.09")
     assert "Build 000000000000" in footer and "Data: Open Targets release 26.09" in footer
     assert '<a href="/corrections">Corrections</a>' in footer and '<a id="paper-link" href="' + PAPER in footer
+    assert ('<a id="data-link" href="https://doi.org/10.5281/zenodo.24960362"' in footer
+            and ">MCP Server</a>.</div>" in footer)  # FTR2: Paper & Dataset, and the AI line
     assert 'id="release-line">Data: Open Targets release 26.09</div>' in footer  # shown, not hidden
     assert ("Data from Open Targets, ClinicalTrials.gov and other public sources: "
             '<span class="footer-links"><a href="/guide#sources">Sources</a>') in footer  # FTR1: the links are one group

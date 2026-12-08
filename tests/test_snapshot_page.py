@@ -331,7 +331,10 @@ def test_the_old_words_of_the_page_are_still_there():
 def test_the_page_still_loads_nothing_new_from_outside():
     # The one outside address in a src or href is still the visit counter.
     assert PAGE.count('src="http') == 1
-    assert 'href="http' not in PAGE
+    # Ticket FTR2: the footer's "For AI Assistants: MCP Server." line holds one outside link; only that exact anchor is taken out.
+    row = '<a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">MCP Server</a>'
+    assert PAGE.count(row) == 1
+    assert 'href="http' not in PAGE.replace(row, "", 1)
 
 
 # ---- the button ----

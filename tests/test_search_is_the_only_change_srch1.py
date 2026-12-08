@@ -18,6 +18,7 @@ import pathlib
 
 import ag7b_privacy
 import test_footer_links_is_the_only_change_ftr1 as ftr1  # FTR1 (7 Dec): its pieces are the newest, taken out first
+import test_footer_is_the_only_change_ftr2 as ftr2  # FTR2 (8 Dec): its pieces are the newest, taken out first
 import test_medicine_pages_med3 as med3
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 
@@ -61,7 +62,7 @@ def test_taking_out_the_search_box_rules_gives_back_the_old_hash_of_every_page(s
         assert page.status_code == 200
         # FTR1 (7 Dec) changed the same pages after SRCH1: its pieces are taken out first
         # (tests/test_footer_links_is_the_only_change_ftr1.py proves they are its only change).
-        assert helper.sha(ag7b_privacy.without_privacy(without_search(ftr1.without_ftr1(page.text)))) == wanted, address  # AG7b: its link too
+        assert helper.sha(ag7b_privacy.without_privacy(without_search(ftr1.without_ftr1(ftr2.without_ftr2(page.text))))) == wanted, address  # AG7b: its link too
 
 
 def test_the_pieces_are_in_the_live_page_file_once_each():

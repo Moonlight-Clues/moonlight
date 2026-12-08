@@ -28,6 +28,8 @@ import pathlib
 import re
 from typing import Dict
 
+from moonlight import version
+
 PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html"
 
 ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
@@ -154,11 +156,19 @@ def sources_href() -> str:
     return SOURCES_ON_GUIDE_PAGE if guide_page_on() else OLD_GUIDE
 
 
+# FTR2: Shreshth's words, "For AI Assistants: MCP Server." The same line is in web/index.html's footer.
+AI_LINE = (f'<div class="footer-note footer-ai">For AI Assistants: <a href="{version.MCP_PAGE_URL}" target="_blank" '
+           f'rel="noopener noreferrer">MCP Server</a>.</div>')
+
+
 def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "", release: str = "",
                 sources: str = OLD_GUIDE) -> str:
     esc = html.escape
     note = found["footer_note"].replace(SOURCES_LINK, f'<a href="{esc(sources)}">Sources</a>', 1)
-    paper = (f' · <a id="paper-link" href="{esc(paper_url)}" target="_blank" rel="noopener noreferrer">Paper</a>'
+    # FTR2: "Paper & Dataset", Shreshth's words; the word Zenodo is nowhere in the footer.
+    paper = (f' · <span class="paper-data"><a id="paper-link" href="{esc(paper_url)}" target="_blank" '
+             f'rel="noopener noreferrer">Paper</a> &amp; <a id="data-link" href="{esc(version.DATA_URL)}" '
+             f'target="_blank" rel="noopener noreferrer">Dataset</a></span>'
              if paper_url else "")
     build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
     release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
@@ -167,6 +177,7 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
         note = note[:-len("</span>")] + paper + "</span>"
     return (f'<footer class="site-footer"><div class="wrap">\n  {found["footer_row"]}\n'
             f'  <div class="footer-note">{note}</div>\n'
+            f'  {AI_LINE}\n'
             f'  <div class="build-line" id="build-line">{build}</div>\n'
             f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
             f"</div></footer>")
