@@ -26,7 +26,7 @@ Example (rheumatoid arthritis, In trials, first answer): shown 200 of 263, and
 
 Not words: an in_trials row now keeps its trial phase (phase) without detail=full, as it does with it.
 
-## 2. New words in the MCP's own answers (moonlight/mcp_words.json, 'paging')
+## 2. New words in the MCP's own answers (moonlight/mcp_words.json, 'reading_on')
 
 | Where | Words |
 |---|---|

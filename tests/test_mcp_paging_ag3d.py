@@ -130,7 +130,7 @@ def test_corrections_say_shown_and_cut_short_in_both_shapes(site):
     assert n < len(every) and first["next_cursor"] == str(n)
     assert first["shown"] == f"shown {n} of {len(every)}"
     assert first["cut_short"] == data_json.CUT_SHORT.format(
-        first=1, last=n, total=len(every), again=WORDS["paging"]["again_corrections"].format(cursor=n))
+        first=1, last=n, total=len(every), again=WORDS["reading_on"]["again_corrections"].format(cursor=n))
     assert "the same disease or medicine" in first["cut_short"]
     last = ask("moonlight_list_corrections", cursor=str(len(every) - 1))
     assert last["shown"] == f"shown 1 of {len(every)}" and last["next_cursor"] is None
@@ -157,7 +157,7 @@ def test_search_says_shown_for_each_kind_and_cut_short_when_more_match(site, mon
         part = cut["sections"][kind]
         assert part["shown"] == f"shown 1 of {part['rows_total']}"
         assert cut["more"][kind] == part["rows_total"] - 1
-        assert part["cut_short"] == WORDS["paging"]["cut_short_search"].format(
+        assert part["cut_short"] == WORDS["reading_on"]["cut_short_search"].format(
             shown=1, total=part["rows_total"], kind=kind)
 
 
@@ -219,7 +219,7 @@ def test_the_new_words_are_unsigned_and_on_kashishs_sheet():
     sheet = SHEET.read_text(encoding="utf-8")
     assert "UNSIGNED" in sheet
     new = [data_json.SHOWN, data_json.CUT_SHORT, data_json.CUT_SHORT_LAST, data_json.CUT_SHORT_PAST,
-           data_json.AGAIN_TAB] + list(WORDS["paging"].values())
+           data_json.AGAIN_TAB] + list(WORDS["reading_on"].values())
     for tool in WORDS["tools"]:
         new += tool.get("ag3d", [])
     for words in new:

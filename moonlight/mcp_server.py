@@ -370,7 +370,7 @@ def _search_section(kind: str, shown: int, total: int) -> dict:
     the search page (the answer's url), or found with more words."""
     out = {"rows_total": total, "shown": data_json.SHOWN.format(shown=shown, total=total)}
     if shown < total:
-        out["cut_short"] = WORDS["paging"]["cut_short_search"].format(shown=shown, total=total, kind=kind)
+        out["cut_short"] = WORDS["reading_on"]["cut_short_search"].format(shown=shown, total=total, kind=kind)
     return out
 
 
@@ -402,7 +402,7 @@ def corrections_answer(disease: str = "", medicine: str = "", cursor: str = "") 
         part = every[start:start + limit]
         after = start + len(part)
         told = data_json.paging(len(part), start, len(every),
-                                WORDS["paging"]["again_corrections"].format(cursor=after))  # AG3d
+                                WORDS["reading_on"]["again_corrections"].format(cursor=after))  # AG3d
         answer = {"kind": "corrections", "url": SITE + "/corrections", "rows_total": len(every), **told,
                   "cursor": str(start), "rows": part, "next_cursor": str(after) if after < len(every) else None,
                   "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)]}
