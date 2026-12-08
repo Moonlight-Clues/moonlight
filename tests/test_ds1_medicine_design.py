@@ -147,7 +147,9 @@ def test_12_no_words_change_on_a_medicine_page():
         if name in saved:
             chrome.check(page)
             # UI2: the top pair says the same two button words once more; nothing else is new.
-            assert (_visible_words(chrome.without_chrome(page)).replace(" Print this page New search", "", 1)
+            # SHARE1: "Share" beside Print, on the top row and at the foot. UNSIGNED.
+            assert (_visible_words(chrome.without_chrome(page)).replace(" Share", "", 2)
+                    .replace(" Print this page New search", "", 1)
                     == _recorded_without_chrome(saved[name])), name
 
 

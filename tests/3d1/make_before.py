@@ -28,6 +28,10 @@ symbol only (the full name stays on the line above and in the meta description) 
 This file's main() hashes NR3C1 with the 3D button still in the page.
 tests/test_seo2.py takes SEO2 back out and chrome.sha() gives the CHROME1 hashes (kept in
 protein_pages_before_seo2.json).
+SHARE1 (8 Dec) re-recorded the four pins again on top of those SEO2 pins, with tests/chrome.py's sha(), because
+the Share button is on every protein page. NR3C1's pin stays the page with 3D1's pieces taken out, so this
+script's writer (it hashes the full page, drawing included) is not the recorder. Taking the button out gives
+SEO2's pins, kept in protein_pages_before_share1.json (the pins on main at f198424b).
 """
 
 import json

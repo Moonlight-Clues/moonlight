@@ -13,6 +13,10 @@ Two diseases also change the meta description, on all four views (8 addresses): 
 syndrome and sclerosing cholangitis. Heritable pulmonary arterial hypertension is unlisted
 on this cut, so it keeps no description. tests/test_seo2.py takes SEO2 back out and gets
 the old hashes (kept in disease_pages_26_12_before_seo2.json).
+SHARE1 (8 Dec) re-recorded all 72 again on top of those SEO2 pins, still with tests/chrome.py's
+sha(), because the Share button sits in the page. tests/test_share_share1_pins.py takes the
+button, its CSS and its script out and gets these SEO2 pins back (kept in
+disease_pages_26_12_before_share1.json, the pins on main at f198424b).
 
 Re-record (after a change that is meant to move these pages):
 

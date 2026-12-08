@@ -23,6 +23,7 @@ import pytest
 
 import chrome
 import old1_pages
+import test_share_share1 as share1  # SHARE1 sits on these pages; its pieces come out before an older pin
 import test_ot2_pinned_pages_26_12 as ot2
 import test_shape3d_3d1 as shape3d_test
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (the 18 proof disease pages)
@@ -493,14 +494,14 @@ def test_taking_out_seo2_gives_back_the_old_hash_of_every_disease_page(site_off,
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(without_seo2(page.text)) == wanted, address
+        assert chrome.sha(without_seo2(share1.without_share(page.text))) == wanted, address
 
 
 def test_taking_out_seo2_gives_back_ot2s_26_12_pins(monkeypatch, no_hidden_trials, tmp_path_factory):
     old = json.loads((HERE / "ot2" / "disease_pages_26_12_before_seo2.json").read_text(encoding="utf-8"))
     built_26 = ot2.helper.build_pages(tmp_path_factory.mktemp("seo2_ot2"), cut_xz=ot2.helper.CUT_26_12)
     sha = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: sha(without_seo2(text)))
+    monkeypatch.setattr(chrome, "sha", lambda text: sha(without_seo2(share1.without_share(text))))
     found = ot2.draw(built_26, monkeypatch)
     assert found == old and len(found) == 72
 
@@ -532,7 +533,7 @@ def test_taking_out_seo2_gives_back_the_old_protein_page_hashes(seo2_protein_pag
     old = json.loads((HERE / "3d1" / "protein_pages_before_seo2.json").read_text(encoding="utf-8"))
     assert len(old) == 4
     for address, wanted in old.items():
-        page = without_seo2(seo2_protein_pages[address])
+        page = without_seo2(share1.without_share(seo2_protein_pages[address]))
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)
         assert chrome.sha(page) == wanted, address

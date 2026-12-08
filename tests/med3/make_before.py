@@ -67,6 +67,10 @@ the meta description sit outside the chrome, so the pin moves. fragile X syndrom
 hypertension and sclerosing cholangitis change the description on all four views (12 addresses). The other 60
 keep their description. tests/test_seo2.py takes SEO2 back out and chrome.sha() gives the CHROME1 hashes
 (kept in disease_pages_before_seo2.json).
+Then (SHARE1, 8 Dec) all 72 again, on top of those SEO2 pins, still with tests/chrome.py's sha(), because the
+Share button sits in the page, not in the chrome. tests/test_share_share1_pins.py takes the button, its CSS
+and its script out and gets SEO2's pins back (kept in disease_pages_before_share1.json, the pins on main at
+f198424b).
 """
 
 import datetime

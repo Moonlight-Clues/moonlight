@@ -121,6 +121,9 @@ NOT_APPROVED_ANYWHERE, UNCLEAR_LINK = "Not approved anywhere", W213
 NEW_SEARCH = "New search"
 CARD_HELP = "How to read a card"
 PRINT = "Print this page"
+# Ticket SHARE1. New public words, UNSIGNED: Kashish signs them before they go live.
+SHARE = "Share"
+LINK_COPIED = "Link copied"
 SHOW_MORE = "Show more"
 ALSO_CALLED = "Also called: "
 DESCRIPTION_SOURCE = "Source: Open Targets"
@@ -200,13 +203,79 @@ def _one(pattern: str, text: str) -> str:
     return found.group(1)
 
 
-@functools.lru_cache(maxsize=1)
+def share_button(button_id: str) -> str:
+    """Ticket SHARE1. Beside Print, the same ghost button. Hidden until the page script runs."""
+    return f'<button class="ghost-btn" type="button" id="{button_id}" hidden>{SHARE}</button>'
+
+
 def top_actions(print_hidden: bool = False) -> str:
     """UI2: Print this page and New search, directly under the title block. The pair at the foot stays.
-    Its Print button has its own id (ids are never repeated); the page's one print handler serves both."""
+    Its Print button has its own id (ids are never repeated); the page's one print handler serves both.
+    Ticket SHARE1: Share sits in that row, beside Print."""
     hide = " hidden" if print_hidden else ""
     return (f'<div class="page-actions top-actions"><p class="print-line"><button class="ghost-btn" type="button" '
-            f'id="print-page-top"{hide}>{PRINT}</button></p><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
+            f'id="print-page-top"{hide}>{PRINT}</button></p>{share_button("share-page-top")}'
+            f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
+
+
+# Ticket SHARE1. On the three pages that draw Share. A short label still keeps a 44 px by 44 px tap.
+# Up to 540 px the row uses DA14b's wrap (its own row under the crumbs). Three labels do not fit
+# beside the crumbs, where two did down to 341 px. The crumb line keeps 44 px under it, the room
+# a medicine page already keeps at 340 px, so the kind label starts below that row.
+SHARE_CSS = (
+    "#share-page,#share-page-top{display:inline-flex;align-items:center;justify-content:center;"
+    "box-sizing:border-box;min-width:44px;min-height:44px}"
+    "@media(max-width:540px){"
+    ".page-actions.top-actions,#found>.page-actions.top{top:48px;right:auto;left:0}"
+    "body:has(.top-actions) .crumbs,"
+    "body:has(#page-actions .ghost-btn):has(.prot-head) .crumbs{margin-bottom:44px}"
+    "}"
+)
+
+_SHARE_JS = r"""
+function address(){
+  var link=document.querySelector('link[rel="canonical"]');
+  if(!link)return"";
+  var raw=link.getAttribute("href")||"";
+  if(!raw)return"";
+  try{
+    var url=new URL(raw,document.baseURI);
+    url.search="";
+    url.hash="";
+    return url.href;
+  }catch(err){return""}
+}
+function copy(url,button){
+  var clip=navigator.clipboard;
+  if(!clip||typeof clip.writeText!=="function")return;
+  clip.writeText(url).then(function(){
+    button.textContent=COPIED;
+    window.setTimeout(function(){button.textContent=WORD;},2000);
+  },function(){});
+}
+function share(){
+  var button=this,url=address();
+  if(!url)return;
+  var payload={title:document.title,url:url};
+  if(typeof navigator.share==="function"){
+    try{
+      var pending=navigator.share(payload);
+      if(pending&&typeof pending.catch==="function")pending.catch(function(){});
+    }catch(err){}
+    return;
+  }
+  copy(url,button);
+}
+var nodes=document.querySelectorAll("#share-page,#share-page-top");
+for(var i=0;i<nodes.length;i++){nodes[i].hidden=false;nodes[i].addEventListener("click",share);}
+"""
+
+
+def share_script() -> str:
+    """Ticket SHARE1. Shows Share, then shares the canonical address or copies it.
+    Nothing is sent to Moonlight or anywhere else. No outside script."""
+    words = f"var WORD={json.dumps(SHARE)},COPIED={json.dumps(LINK_COPIED)};\n"
+    return "<script>\n(function(){\n\"use strict\";\n" + words + _SHARE_JS + "})();\n</script>\n"
 
 
 def live_parts() -> Dict[str, str]:
@@ -1422,16 +1491,17 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
         </div>
       </section>
     </div>
-    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p><a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>{_trials_checked(trials_checked_line(facts))}
+    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p>{share_button("share-page")}<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>{_trials_checked(trials_checked_line(facts))}
   </section>"""
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
-                 extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else ""),
+                 extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS,
                  structured=structured_data(row, canonical) if with_structured_data else "",
                  share=True)
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
-    return _shell(head, main, footer, attrs, _clue_parts() + live_parts()["tail"] + (link_script() if linked else ""))
+    return _shell(head, main, footer, attrs,
+                  _clue_parts() + live_parts()["tail"] + (link_script() if linked else "") + share_script())
 
 
 def _letter_href(name: str) -> str:
