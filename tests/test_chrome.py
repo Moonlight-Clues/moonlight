@@ -260,11 +260,13 @@ def test_the_chrome_css():
 
 def test_chrome_check_runs_every_test_that_knows_the_chrome():
     """CHROME1: make chrome-check catches what the full suite would for a chrome change. It runs every test file that
-    imports tests/chrome.py, reaches the chrome by its class names, or borrows another test file's chrome helper; and
+    imports tests/chrome.py, reaches the chrome by its class names, borrows another test file's chrome helper or runs
+    such a file; and
     no test file outside that list writes the chrome's own words or addresses."""
     files = chrome.chrome_check_files()
     assert {"tests/test_chrome.py", "tests/test_api.py", "tests/test_header_footer_hp1.py",
-            "tests/test_umami.py", "tests/test_trial_card_tidy_3_26.py"} <= set(files)  # the last two borrow a helper
+            "tests/test_umami.py", "tests/test_trial_card_tidy_3_26.py",  # these two borrow a chrome helper
+            "tests/test_leak_cl3b.py"} <= set(files)  # it runs test_umami.py
     assert "tests/test_narrower_box.py" not in files  # it borrows only test_api.py's saved answers
     words = (chrome.NOTE_WORDS, chrome.FOOTER_AI_WORDS, chrome.FOOTER_LINKS_WORDS, chrome.TAGLINE, *chrome.OUTSIDE_ANCHORS,
              chrome.CONTACT_WORDS, 'class="footer-', 'class="wordmark"', 'class="theme-btn"')

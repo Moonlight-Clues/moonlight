@@ -382,8 +382,8 @@ def _borrowed(tree):
 def chrome_check_files():
     """The test files scripts/chrome_check.sh runs: tests/test_chrome.py, every test file that imports this file or
     reaches the chrome by its class names (site-header, site-footer), and every test file that borrows such a file's
-    chrome helper (test_umami.py uses test_api.py's without_the_chrome). A file that only borrows test_api.py's
-    saved answers is not picked."""
+    chrome helper (test_umami.py uses test_api.py's without_the_chrome), or runs a picked file by its name
+    (test_leak_cl3b.py runs test_umami.py). A file that only borrows test_api.py's saved answers is not picked."""
     sources = {path.stem: path.read_text(encoding="utf-8") for path in TESTS.glob("test_*.py")}
     trees = {name: ast.parse(text) for name, text in sources.items()}
     picked = {"test_chrome"} | {name for name, text in sources.items() if USES_CHROME.search(text)}
@@ -391,7 +391,8 @@ def chrome_check_files():
     borrowed = {name: _borrowed(tree) for name, tree in trees.items()}
     while True:
         more = {name for name, taken in borrowed.items() if name not in picked
-                and any(name_ in helpers.get(module, ()) for module, name_ in taken)}
+                and (any(name_ in helpers.get(module, ()) for module, name_ in taken)
+                     or any(re.search(r"""["']tests/%s\.py["']""" % file, sources[name]) for file in picked))}  # runs a picked file (test_leak_cl3b)
         if not more:
             return ["tests/%s.py" % name for name in sorted(picked)]
         picked |= more
