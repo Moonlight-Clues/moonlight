@@ -1,14 +1,14 @@
 """Ticket G3. Every piece of text on the page is readable: WCAG AA contrast.
 
 Shreshth's decision A (3 Dec 2026): a new, darker teal, #2F7778, for TEXT only
-(--teal-text). CONTRAST_G2.md found which text failed. This test measures all
+(--teal-text). docs/reports/CONTRAST_G2.md found which text failed. This test measures all
 of it, so no teal text can slip back below the line.
 
 EXAMPLE. At 390 px, on the home page, the guide, and the PAH page (all three
 tabs, every folded box open, "Show more" open, the Recruiting now list open,
 every Report form open), every visible text run is at least 4.5 to 1 against
 its real background, or 3 to 1 for large text (24 px, or 18.66 px and bold). The pathway arrows
-(aria-hidden "→" glyphs) are graphics and count at 3 to 1, as CONTRAST_G2.md says.
+(aria-hidden "→" glyphs) are graphics and count at 3 to 1, as docs/reports/CONTRAST_G2.md says.
 
 How a run is measured: Chromium gives each text node's computed colour; the
 background is stacked from the element's parents (alpha and opacity included).
@@ -114,7 +114,7 @@ function measureAll(screen) {
     for (let i = chain.length - 1; i >= 0; i--) text = over({ ...text, a: O[i] }, B[i]);
     const size = parseFloat(style.fontSize), weight = parseInt(style.fontWeight, 10) || 400;
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
-    // A hidden-from-readers arrow glyph is a graphic, not a word: 3 to 1 (CONTRAST_G2.md row 9).
+    // A hidden-from-readers arrow glyph is a graphic, not a word: 3 to 1 (docs/reports/CONTRAST_G2.md row 9).
     const arrow = /^[→←↑↓]+$/.test(words) && !!el.closest('[aria-hidden="true"]');
     const needs = large || arrow ? 3 : 4.5;
     const got = ratio(text, back);

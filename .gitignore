@@ -13,3 +13,9 @@ moonlight/medicines.sqlite.part
 moonlight/proteins.sqlite
 moonlight/proteins.sqlite.part
 moonlight/disease_index/
+# Ticket HSK1: keys, local env files and local screenshots never go in git.
+*.pem
+key.pem
+*.key
+.env.*
+*.local.png

@@ -154,7 +154,7 @@ Format: date, the decision, why.
 - 2026-12-02: 6.4: No single-card fixes until 26.12, except safety and a fix before meeting a named person. (Kashish, signed 2 Dec.)
 - 2026-12-02: 6.5: Two kinds of signature. New words on the site and rule changes: Kashish signs before they go live. Medicine entries backed by an official label that names the disease go live on the evidence, and Kashish reviews them on a weekly sheet. (Kashish, signed 2 Dec.)
 - 2026-12-02: 6.6: This log. (Kashish, signed 2 Dec.)
-- 2026-12-02: 7.1–7.17: The new-pages decisions as on the sheet, all yes (PAGE_DESIGN.md Q1–Q9 and O1–O4 as recommended). (Kashish, signed 2 Dec.)
+- 2026-12-02: 7.1–7.17: The new-pages decisions as on the sheet, all yes (docs/reports/PAGE_DESIGN.md Q1–Q9 and O1–O4 as recommended). (Kashish, signed 2 Dec.)
 - 2026-12-03: R1 (spoken 24 Nov): Blood thinners are not clues on the haemophilia A page, and medicines that lower or block cortisol are not clues on the Addison's disease page. (Kashish, signed 3 Dec. Ticket 2.43.)
 - 2026-12-03: R6 (spoken 24 Nov): Imaging tracers and contrast agents are not shown in the medicine lists. (Kashish, signed 3 Dec. Ticket 2.43.)
 - 2026-12-03: Decision 1 (B): Hand-list entries may be edited. Git keeps the history. The tests still forbid deleting an entry or changing its id. This changes the append-only rule of 2 Dec 6.1–6.2. (Kashish, 3 Dec. Ticket G9.)

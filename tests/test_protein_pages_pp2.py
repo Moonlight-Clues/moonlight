@@ -11,7 +11,7 @@ The hard rule, from PP-1: a protein page never disagrees with a disease or medic
 every check below compares the protein page with the disease and medicine pages' own rows (read
 with disease_page.Pages and medicine_page.Medicines), never with the protein file's own lists.
 
-Kashish's answers (PROTEIN_DATA_PP1.md, section 7): rank for order only, no number printed; one
+Kashish's answers (docs/reports/PROTEIN_DATA_PP1.md, section 7): rank for order only, no number printed; one
 New clue row per disease with its medicines inside, the first 10 then "Show all {n}"; full-page
 medicines only; the medicine pages' wide groups, in their own box; unlisted pages send noindex.
 """

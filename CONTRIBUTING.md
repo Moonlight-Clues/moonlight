@@ -49,7 +49,10 @@ You do not have to write code. Careful reports are useful work.
 2. Keep the change as small as the job allows.
 3. If behaviour changes, add or update a test, and run `pytest`.
 4. In the pull request, say what you changed and how you checked it.
-5. Do not add secrets, personal health information, PAN or bank details, or
+5. Screenshots go in the pull request body, or in `docs/<ticket>/` when they
+   must stay in the repo: at most 2 per width (for example one at 390 px and
+   one at 1280 px). Big data exports never go in git.
+6. Do not add secrets, personal health information, PAN or bank details, or
    visitor counts.
 
 Maintainers review pull requests. Please be patient; this is a small team.
