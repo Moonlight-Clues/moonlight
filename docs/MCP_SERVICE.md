@@ -1,12 +1,12 @@
 # moonlight-mcp: create it, give it its name, roll it back, turn it off, watch its cost
 
-Ticket AG4. The MCP's own Cloud Run service. **Nothing here has been run.**
-MP runs these steps after the PR is merged, and only once Shreshth says go.
-**No bot changes DNS.** The one DNS record (section 2) is added by Shreshth or Sidha.
+Ticket AG4. The MCP's own Cloud Run service. Section 2 (the name) was run on 8 Dec 2026;
+the rest runs when Shreshth says go.
+**No bot changes DNS.** The DNS records (section 2) are added by Shreshth or Sidha.
 
 Names: `SERVICE` = `moonlight-mcp`, region `asia-south1`. The main site is the
 service `moonlight`; sections 1, 3 and 4 never touch it. Section 2 adds one host
-rule to the main site's load balancer and nothing else. Settings: `deploy/mcp-service.yaml`.
+rule to the main site's load balancer and one certificate-map entry, and nothing else. Settings: `deploy/mcp-service.yaml`.
 Code at its front door: `moonlight/mcp_service.py` (the page at `/`, `/version`, the
 host check, 60 calls a minute per client, then the MCP app from ticket AG3).
 
@@ -130,35 +130,63 @@ inside Cloud Run, not to `mcp.moonlightclues.com` or a run.app name, and the fro
 any other Host with 421, so the probe could fail and the revision would never start. A TCP
 check only opens the port and sends no Host at all.
 
-## 2. The name mcp.moonlightclues.com (at AG7, with Shreshth's go)
+## 2. The name mcp.moonlightclues.com (run on 8 Dec 2026; the service stays private until AG7)
 
 **Why not Cloud Run domain mappings.** The ticket asked for Cloud Run's own domain
 mapping (`gcloud beta run domain-mappings create`). Google's page "Mapping custom
 domains" lists the regions it is offered in, and **asia-south1 is not one of them**;
 the same page calls it a preview that is "not recommended for production services".
 It points services in other regions to a global external Application Load Balancer.
-The main site already sits behind one (`moonlight-map`, `moonlight-https`, address
-`moonlight-ip` = 136.81.21.226, see `docs/LOAD_BALANCER_HTTP_REDIRECT.md`), so the
-MCP gets one more host rule on it. MAIN 9 to confirm this path.
+The main site already sits behind one (url-map `moonlight-map`, proxy `moonlight-https`,
+address `moonlight-ip` = 136.81.21.226, see `docs/LOAD_BALANCER_HTTP_REDIRECT.md`), so the
+MCP gets one more host rule on it.
+
+**The main proxy `moonlight-https` is never touched.** It gets its certificates from the
+Certificate Manager map `moonlight-certmap`, so **`--ssl-certificates` must never be used**
+on it (`gcloud compute target-https-proxies update ... --ssl-certificates` would replace
+the map's certificates with a list). The new name gets its certificate through a new entry
+in that map instead.
 
 The load balancer calls the service with no Google login, so the name works only once
 AG7 has made the service public (`allUsers` as invoker). Until then it answers 403.
 
-```bash
-gcloud config set project gen-lang-client-0778260408
-```
+**What was made (names):**
 
-**Step 0. Look first and keep a copy (read-only).**
+| What | Name |
+|---|---|
+| Service account (no roles, section 1) | `moonlight-mcp` |
+| Serverless NEG | `moonlight-mcp-neg` |
+| Backend service (`EXTERNAL_MANAGED`) | `moonlight-mcp-backend` |
+| URL map | `moonlight-map`: path matcher `mcp`, host rule `mcp.moonlightclues.com` |
+| DNS authorization | `moonlight-mcp` |
+| Certificate | `moonlight-mcp-cert` |
+| Certificate map entry (in `moonlight-certmap`) | `moonlight-mcp-entry` |
+
+**Step 0. Look first and keep copies (read-only). Do this before any change.**
 
 ```bash
 gcloud compute url-maps export moonlight-map --global --destination=moonlight-map-before-mcp.yaml
+gcloud certificate-manager maps describe moonlight-certmap > moonlight-certmap-before-mcp.txt
+gcloud certificate-manager maps entries list --map=moonlight-certmap > moonlight-certmap-entries-before-mcp.txt
 gcloud compute target-https-proxies describe moonlight-https --global --format="value(sslCertificates,certificateMap)"
 gcloud compute forwarding-rules list --global
 ```
 
-Write down the certificate names (keep their order) and the port-443 rule's
-`LOAD_BALANCING_SCHEME` (`EXTERNAL_MANAGED` expected). If the proxy shows a
-`certificateMap` instead of certificates, stop and ask: step 4 is then different.
+The proxy must show the `certificateMap` `moonlight-certmap` and no `sslCertificates`.
+Write down the port-443 rule's `LOAD_BALANCING_SCHEME` (`EXTERNAL_MANAGED` expected).
+
+**Before-checks on the main site** (write the answers down; repeat them after the last
+step and every answer must be the same):
+
+```bash
+echo | openssl s_client -connect moonlightclues.com:443 -servername moonlightclues.com 2>/dev/null | openssl x509 -noout -serial -enddate
+curl -s -o /dev/null -w "%{http_code}\n" https://moonlightclues.com/
+curl -s -o /dev/null -w "%{http_code}\n" https://www.moonlightclues.com/
+curl -s https://moonlightclues.com/api/version
+```
+
+Expected: the main certificate's serial and expiry, `200` for the apex, `301` for `www`,
+and the `/api/version` fingerprint.
 
 **Step 1. A serverless NEG for the service.**
 
@@ -180,62 +208,99 @@ backend; every other name goes to the main site as before.
 gcloud compute url-maps add-path-matcher moonlight-map --global --path-matcher-name=mcp --default-service=moonlight-mcp-backend --new-hosts=mcp.moonlightclues.com
 ```
 
-**Step 4. A Google-managed SSL certificate for the name**, added beside the main
-site's own (paste the names from step 0 in place of `EXISTING_CERTS`, comma-separated).
+**Step 4. A Google-managed certificate for the name, through Certificate Manager,
+in this order.** Never `--ssl-certificates` (see above).
+
+a. The DNS authorization:
 
 ```bash
-gcloud compute ssl-certificates create moonlight-mcp-cert --global --domains=mcp.moonlightclues.com
-gcloud compute target-https-proxies update moonlight-https --global --ssl-certificates=EXISTING_CERTS,moonlight-mcp-cert
+gcloud certificate-manager dns-authorizations create moonlight-mcp --domain=mcp.moonlightclues.com
 ```
 
-**Step 5. The DNS record. Shreshth or Sidha adds it at the domain's DNS host. No bot changes DNS.**
+b. At Cloudflare, add the authorization's `_acme-challenge.mcp` CNAME (**DNS only**,
+not proxied). Print its exact target:
 
-| Name | Type | TTL | Value |
-|---|---|---|---|
-| `mcp.moonlightclues.com.` | A | 300 | `136.81.21.226` |
+```bash
+gcloud certificate-manager dns-authorizations describe moonlight-mcp --format="value(dnsResourceRecord.data)"
+```
 
-That is all: one A record, name `mcp`, pointing at the main site's load-balancer
-address. No CNAME, and nothing else on the domain changes. If the domain has CAA
-records, they must allow `pki.goog`. Check from any computer:
+c. The certificate. Wait until its state is `ACTIVE`:
+
+```bash
+gcloud certificate-manager certificates create moonlight-mcp-cert --domains=mcp.moonlightclues.com --dns-authorizations=moonlight-mcp
+gcloud certificate-manager certificates describe moonlight-mcp-cert --format="value(managed.state)"
+```
+
+d. **Only after it is `ACTIVE`**, add it to the main proxy's existing map:
+
+```bash
+gcloud certificate-manager maps entries create moonlight-mcp-entry --map=moonlight-certmap --certificates=moonlight-mcp-cert --hostname=mcp.moonlightclues.com
+```
+
+e. At Cloudflare, add an **A** record, name `mcp`, pointing to the load balancer's public
+IP `136.81.21.226` (**DNS only**, not proxied). No bot changes DNS; Shreshth or Sidha
+adds these records. If the domain has CAA records, they must allow `pki.goog`.
 
 ```bash
 dig +short mcp.moonlightclues.com A
 ```
 
-It must print `136.81.21.226`. Then wait for the certificate (about 15 minutes,
-up to 24 hours):
+It must print `136.81.21.226`.
+
+**Step 5. End check, while the service is still private.** The name must answer **403**
+over a valid certificate (no `-k`; curl must not complain about the certificate):
 
 ```bash
-gcloud compute ssl-certificates describe moonlight-mcp-cert --global --format="value(managed.status,managed.domainStatus)"
+curl -s -o /dev/null -w "%{http_code}\n" https://mcp.moonlightclues.com/mcp
 ```
 
-**Step 6. Check** (after AG7 has made it public):
+Then repeat the main-site before-checks above: same certificate serial and expiry, apex
+`200`, `www` `301`, same `/api/version` fingerprint.
+
+After AG7 has made the service public, check `https://mcp.moonlightclues.com/version`:
+`fingerprint` equals the one noted in section 1, step 2.
+
+**`PROXIES_IN_FRONT` is checked at AG7, not before.** This load balancer is a second front
+door in front of `mcp.*`, so it does not match MAIN 9's "DNS only" ruling
+(`PROXIES_IN_FRONT` 1, see the top). At AG7, check the count with the main site's
+`/api/forwarded` (same load balancer); it shows 2 entries behind this load balancer. Then
+set `PROXIES_IN_FRONT` to 2 on `moonlight-mcp` (`gcloud run services update moonlight-mcp
+--region asia-south1 --update-env-vars PROXIES_IN_FRONT=2`), or every caller would share
+one count.
+
+**Undo section 2, in this order** (the main site keeps working throughout):
+
+1. The certificate map entry first:
 
 ```bash
-curl -s https://mcp.moonlightclues.com/version
-curl -s https://mcp.moonlightclues.com/ | head -20
+gcloud certificate-manager maps entries delete moonlight-mcp-entry --map=moonlight-certmap
 ```
 
-`fingerprint` equals the one noted in section 1, step 2. **This load balancer is a
-second front door in front of `mcp.*`,** so it does not match MAIN 9's "DNS only" ruling
-(`PROXIES_IN_FRONT` 1, see the top). If this section is used, check the count with the
-main site's `/api/forwarded` (same load balancer); if it says 2, set `PROXIES_IN_FRONT`
-to 2 on `moonlight-mcp` (`gcloud run services update moonlight-mcp --region asia-south1
---update-env-vars PROXIES_IN_FRONT=2`), or every caller would share one count.
-
-**Undo section 2** (the main site keeps working throughout):
+2. The host rule:
 
 ```bash
 gcloud compute url-maps remove-path-matcher moonlight-map --global --path-matcher-name=mcp
-gcloud compute target-https-proxies update moonlight-https --global --ssl-certificates=EXISTING_CERTS
-gcloud compute ssl-certificates delete moonlight-mcp-cert --global
+```
+
+3. The DNS records (the `mcp` A record and the `_acme-challenge.mcp` CNAME; Shreshth or
+   Sidha removes them at Cloudflare).
+4. The certificate, then the DNS authorization:
+
+```bash
+gcloud certificate-manager certificates delete moonlight-mcp-cert
+gcloud certificate-manager dns-authorizations delete moonlight-mcp
+```
+
+5. The backend, and the NEG if wanted:
+
+```bash
 gcloud compute backend-services delete moonlight-mcp-backend --global
 gcloud compute network-endpoint-groups delete moonlight-mcp-neg --region=asia-south1
 ```
 
-If the map looks wrong afterwards, put the saved copy back:
+If the url-map looks wrong afterwards, put the saved copy back:
 `gcloud compute url-maps import moonlight-map --source=moonlight-map-before-mcp.yaml --global`.
-Shreshth or Sidha removes the DNS record.
+Then repeat the main-site before-checks.
 
 ## 3. Roll back (about two minutes)
 
