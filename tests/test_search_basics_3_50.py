@@ -154,7 +154,8 @@ def test_api_version_carries_paper_url_and_release():
     assert body["paper_url"] == PAPER_URL
     assert body["release"] == "26.09"
     assert body["fingerprint"] == version.FINGERPRINT
-    assert set(body) == {"fingerprint", "revision", "paper_url", "release"}
+    assert body["data_url"] == version.DATA_URL
+    assert set(body) == {"fingerprint", "revision", "paper_url", "data_url", "release"}
 
 
 def test_api_version_release_is_null_when_not_known_and_asks_nobody():
