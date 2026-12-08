@@ -653,34 +653,6 @@ async def _one_front_door(request: Request, call_next):
     return await call_next(request)
 
 
-# Ticket BOT1. Four training crawlers that send their own name get 403 on every page of the main
-# site except /robots.txt, so they can still read the rule. Google-Extended is only a robots.txt
-# token (Googlebot carries it), so robots.txt alone handles it. Search and user-triggered agents
-# (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, Claude-User, Claude-SearchBot, PerplexityBot,
-# Perplexity-User) and browsers do not contain these tokens. A plain ASGI middleware that answers
-# before any route runs, so a blocked request never reaches the database.
-_BLOCKED_AGENT_TOKENS = (b"claudebot", b"gptbot", b"meta-externalagent", b"ccbot")
-
-
-class _BlockTrainingBots:
-    def __init__(self, inner):
-        self.inner = inner
-
-    async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope["path"] != "/robots.txt":
-            agent = dict(scope["headers"]).get(b"user-agent", b"").lower()
-            if any(token in agent for token in _BLOCKED_AGENT_TOKENS):
-                body = b"Forbidden. This site does not allow AI training crawlers.\n"
-                await send({"type": "http.response.start", "status": 403,
-                            "headers": [(b"content-type", b"text/plain; charset=utf-8"),
-                                        (b"content-length", str(len(body)).encode())]})
-                await send({"type": "http.response.body", "body": body})
-                return
-        await self.inner(scope, receive, send)
-
-
-app.add_middleware(_BlockTrainingBots)
-
 # Added after every other middleware, so it is the outermost: redirects,
 # 404s and the other answers all carry the headers.
 app.add_middleware(_SafetyHeaders)
@@ -2241,11 +2213,17 @@ def favicon() -> Response:
     return Response(status_code=204)
 
 
-# Ticket BOT1. Five AI training crawlers may read nothing. Googlebot, user-triggered fetchers
-# (Claude-User, ChatGPT-User) and every other agent stay as the "*" group below says.
-AI_TRAINING_BOTS = ("ClaudeBot", "GPTBot", "Meta-ExternalAgent", "Google-Extended", "CCBot")
-AI_TRAINING_BOTS_ROBOTS = "".join(f"User-agent: {bot}\nDisallow: /\n\n"
-                                  for bot in AI_TRAINING_BOTS)
+# Ticket BOT1. Training crawlers that get their own robots.txt group: one name per line.
+# To add one, add a line. It is a request only.
+AI_TRAINING_BOTS = (
+    "ClaudeBot",
+    "GPTBot",
+    "meta-externalagent",
+    "CCBot",
+    "Google-Extended",
+    "Applebot-Extended",
+)
+AI_TRAINING_BOTS_ROBOTS = "".join(f"User-agent: {bot}\nDisallow: /\n\n" for bot in AI_TRAINING_BOTS)
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
@@ -2253,7 +2231,7 @@ def robots() -> str:
     """Ticket 3.50. Search engines may read everything except the API.
     Ticket G6: with SITEMAP_ENABLED on, it also says so and names the sitemap.
     Ticket PRV1: with PREVIEW_MODE on, nothing may be read and no sitemap is named.
-    Ticket BOT1: five AI training crawlers are disallowed above the "*" group."""
+    Ticket BOT1: the AI_TRAINING_BOTS groups come above the "*" group."""
     if _preview_on():
         return "User-agent: *\nDisallow: /\n"
     if _sitemap_on():
