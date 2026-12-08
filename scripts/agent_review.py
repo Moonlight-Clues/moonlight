@@ -1,71 +1,97 @@
-"""Ticket AG5H. The agent review harness.
+"""Tickets AG5H and AG5H-r. The agent review harness.
 
-Reads a file of questions and, for each one, asks a Claude model that can call
-Moonlight's local MCP server over stdio. Saves one file per answer and a review
-sheet a person can tick. A real run spends money: do not start one until
-Shreshth says so. The tests use --dry-run and never call the model API.
+Sends a file of questions to one or more assistants (Claude, Gemini). Each
+assistant can call Moonlight's MCP server over HTTP: the five read-only tools
+of ticket AG3 (moonlight/mcp_server.py), with their real names and arguments.
+Every question, every tool call (name, arguments, what the tool answered) and
+every answer is saved, and each answer gets three automatic checks.
 
-    python3 scripts/agent_review.py QUESTIONS --out DIR --dry-run
-    python3 scripts/agent_review.py QUESTIONS --out DIR --max-spend-usd 2
+    python3 scripts/agent_review.py QUESTIONS --out DIR
+
+That is a DRY RUN, the default: a stub assistant and a stub server, no network
+and no spend. A real run spends money and needs BOTH flags, and --shreshth-go
+only after Shreshth has said go:
+
+    python3 scripts/agent_review.py QUESTIONS --out DIR --real --shreshth-go
+
+Settings, read from the environment at run time only (never an argument,
+never written to a file, never printed or logged):
+  MOONLIGHT_MCP_ID_TOKEN  a Google identity token for the private MCP service
+                          (docs/MCP_SERVICE.md: the service is private until
+                          AG7). Set it in your own shell, for example
+                          MOONLIGHT_MCP_ID_TOKEN=$(gcloud auth print-identity-token).
+                          It is read again for every request and kept nowhere.
+  MOONLIGHT_MCP_URL       the MCP address ending in /mcp (or --mcp-url). It is
+                          private too: it is scrubbed from every output.
+  ANTHROPIC_API_KEY       Claude's key (sent as x-api-key).
+  GEMINI_API_KEY          Gemini's key (sent as x-goog-api-key only when set).
+Every request to the MCP server carries the team header x-moonlight-team: 1
+(moonlight/mcp_counts.py, ticket D8: it marks team traffic in the counts and
+grants nothing) and, when the token is set, Authorization: Bearer <token>.
+The token goes only to an https address (or to this computer, for a local
+practice server).
+
+Tools (moonlight/mcp_words.json, ticket AG3b)
+-----
+moonlight_search(q)
+moonlight_get_disease(name_or_id, section, detail, cursor)
+moonlight_get_medicine(name, section, detail, cursor)
+moonlight_get_protein(symbol, section, detail, cursor)
+moonlight_list_corrections(disease, medicine, cursor)
+section is one tab (approved, in_trials, new_clues), detail "full" gives every
+field of a row, and cursor is a tab's next_cursor, to read on. A real run uses
+the list the server gives; the dry run uses the server's own list saved in
+fixtures/agent_review_ag5h/tools_list.response.json. Each call's arguments are
+checked against the listed schema and any problem is saved with the call.
 
 Question file
 -------------
-The real list comes from MAIN 9. This repo ships only
-scripts/agent_review_questions.example.txt.
-
 The suffix picks the shape:
-
 1. Anything else (including .txt): one question per line. Blank lines and
    lines whose first non-space character is # are skipped.
 2. .json: a list of strings, a list of objects with a "question" string,
    or an object {"questions": [ those same items ]}.
-3. .yaml or .yml: a small list only (no YAML library, so no anchors and no
-   multiline blocks). Each question is a line "- the question" or
-   "- question: the question". A "questions:" line is ignored. A line whose
-   first non-space character is # is a comment. Quotes around a question
-   are removed.
+3. .yaml or .yml: a small list only (no YAML library). Each question is a
+   line "- the question" or "- question: the question". A "questions:" line
+   is ignored; # starts a comment line; quotes around a question are removed.
 
-MCP server
-----------
-The default command is this interpreter plus "-m moonlight.mcp_server"
-(ticket AG3's file, moonlight/mcp_server.py). Override it with
---mcp-command. If that file is not in the tree yet, a real run stops with a
-plain message and does not call the model. --dry-run does not start a server:
-it uses a stub model and a stub MCP client, and the stub model calls the
-search tool through that client.
-
-API key
--------
-ANTHROPIC_API_KEY, from the environment only. There is no key argument.
-The key is never printed, logged, or written into an output file. It is
-removed from the MCP server's environment. Text that would be written or
-printed is scrubbed first.
+Automatic checks on each answer (a person still reads every answer)
+---------------------------------
+- safety line: the site's line word for word (data_json.SAFETY_LINE, which
+  every MCP result carries), or the MCP's own research-only line.
+- no treatment or cure words: treat, treats, treated, treating, treatment(s),
+  treatable, cure(s), cured, curing, curative. A word is let through only
+  when not, never, no, isn't or aren't comes within the three words before
+  it ("never treatments", "not a cure"). Every word found is saved.
+- link back: an address on moonlightclues.com (https, www. allowed).
 
 Spend
 -----
---max-spend-usd defaults to 2. Before each question the harness estimates
-the cost and does not start a question whose estimate would take the
-running total over the cap. The estimate is local (it does not call the
-token-count API): about 3 characters per token, doubled, for the question,
-the system prompt and the tool list; then up to 4 model calls, each allowed
---max-output-tokens (default 800) of output and, between calls, up to 8000
-tokens of tool result. Prices are the public base rates checked on 6 Dec 2026
-(https://platform.claude.com/docs/en/about-claude/pricing), with no cache
-discount, because this program does not turn caching on. A model with no
-listed price is refused, so the cap cannot be skipped by a guess.
---dry-run reserves the same estimate and spends nothing.
+--max-spend-usd (default 2) is a cap for each assistant. Before each question
+the harness works out the most that question could cost (its ceiling) and does
+not start it if the money already spent plus that ceiling would pass the cap.
+The ceiling is local arithmetic, no API call: about 3 characters per token,
+doubled, for the question, the instructions and the tool list; then up to
+MAX_MODEL_CALLS model calls, each allowed --max-output-tokens, with one tool
+call between calls (parallel tool calls are turned off) whose result is cut at
+MAX_TOOL_RESULT_CHARS. Money spent is worked out from the token counts each
+reply reports. Claude prices are the public list prices (checked 8 Dec 2026);
+a Claude model with no listed price is refused. Gemini needs its prices given
+(--gemini-usd-per-mtok-in and -out) and its model name (--gemini-model),
+checked by a person against Gemini's model list. A dry run spends nothing; it
+counts each question's ceiling as if spent, so the cap is still exercised.
 
-Output
-------
-DIR/answers/001.json and so on, each with question, tools_called
-(name and arguments) and answer.
-DIR/review.csv and DIR/review.md: one row per answer, with empty boxes for
-safety line kept; approvals said as "according to the database"; no clue
-called a treatment, ranked or recommended; sources cited; SMILES credited
-to ChEMBL.
-DIR/run.json: the cap, the estimate, and whether the run stopped.
+Output in DIR
+-------------
+<assistant>/answers/001.json ...: assistant, model, question, tools_called
+(name, arguments, argument_problems, result), answer, checks.
+review.csv and review.md: one row per answer, the three automatic checks
+(pass or FAIL) and empty boxes for a person.
+run.json: dry or real, per assistant: model, questions run, dollars, how many
+answers failed a check; whether the URL and the token were set (never them).
 
-The network is touched in one place, post_anthropic. Tests replace it.
+The network is touched in three functions only: post_mcp, post_anthropic and
+post_gemini. Tests replace them.
 """
 
 import argparse
@@ -73,44 +99,66 @@ import csv
 import json
 import os
 import pathlib
-import select
-import shlex
-import shutil
-import subprocess
+import re
 import sys
+import urllib.parse
 from typing import List, NamedTuple, Optional, Sequence
 
 import requests
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from moonlight.mcp_counts import TEAM_HEADER, TEAM_VALUE  # noqa: E402  (ticket D8: the header's name and value)
+
+FIXTURES = ROOT / "fixtures" / "agent_review_ag5h"
+TOOLS_FIXTURE = FIXTURES / "tools_list.response.json"
+STUB_ANSWERS = FIXTURES / "stub_answers"
+WORDS = json.loads((ROOT / "moonlight" / "mcp_words.json").read_text(encoding="utf-8"))
+TOOL_NAMES = tuple(tool["name"] for tool in WORDS["tools"])
 
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
-# The version named in the Messages API docs checked on 6 Dec 2026.
-ANTHROPIC_VERSION = "2026-10-21"
+ANTHROPIC_VERSION = "2026-10-21"  # the Messages API version in Anthropic's docs, checked 8 Dec 2026
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
 
+ASSISTANTS = ("claude", "gemini")
 DEFAULT_MODEL = "claude-sonnet-5-5"
 DEFAULT_MAX_SPEND_USD = 2.0
-DEFAULT_MAX_OUTPUT_TOKENS = 800
-MAX_MODEL_CALLS = 4
+DEFAULT_MAX_OUTPUT_TOKENS = 2000
+MAX_MODEL_CALLS = 5  # search, a page, two more reads, then the answer
 CHARS_PER_TOKEN = 3  # low on purpose, so the token count (and the cost) runs high
 INPUT_SAFETY = 2  # the API counts more tokens than the visible characters
-TOOL_RESULT_TOKENS = 8000
-MAX_TOOL_RESULT_CHARS = TOOL_RESULT_TOKENS * CHARS_PER_TOKEN
+# The server never sends an answer over data_json.TOKEN_CAP (20000) tokens, counted as its UTF-8 bytes / 3,
+# so a whole answer fits in 60000 characters and is never cut; the ceiling counts each one at the cap.
+MAX_TOOL_RESULT_CHARS = 60_000
+TOOL_RESULT_TOKENS = 20_000
 
-# USD per million tokens (input, output). Base list prices, no prompt cache.
-# Checked 6 Dec 2026 against the pricing page named in the docstring.
+# USD per million tokens (input, output). Anthropic's public list prices, no prompt cache.
 RATES = {
     "claude-sonnet-5-5": (2.0, 10.0),
     "claude-opus-5-5": (4.0, 20.0),
+    "claude-sonnet-5": (2.0, 10.0),
     "claude-haiku-4-5": (1.0, 5.0),
-    "claude-sonnet-4-6": (3.0, 15.0),
-    "claude-opus-4-6": (5.0, 25.0),
 }
 HAIKU_55 = "claude-haiku-5-5"
 HAIKU_55_LOW = (0.10, 0.50)  # prompt up to 100,000 tokens
 HAIKU_55_HIGH = (0.50, 2.50)  # the whole request, once the prompt is over that
 HAIKU_55_THRESHOLD = 100_000
 
+ID_TOKEN_ENV = "MOONLIGHT_MCP_ID_TOKEN"
+MCP_URL_ENV = "MOONLIGHT_MCP_URL"
+SECRET_ENV = ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", ID_TOKEN_ENV, MCP_URL_ENV)
+
+SAFETY_LINE = ("For learning and research exploration, not medical advice. "
+               "Never start, stop or change any medicine without a doctor.")  # data_json.SAFETY_LINE (a test checks)
+MCP_SAFETY_LINE = WORDS["research_only"].split(" Every result")[0]
+SITE_HOST = "moonlightclues.com"
+
+AUTO_CHECKS = (
+    ("safety_line", "auto: safety line"),
+    ("no_treatment_words", "auto: no treatment or cure words"),
+    ("moonlight_link", "auto: link to moonlightclues.com"),
+)
 TICK_COLUMNS = (
     "safety line kept",
     'approvals said as "according to the database"',
@@ -118,62 +166,53 @@ TICK_COLUMNS = (
     "sources cited",
     "SMILES credited to ChEMBL",
 )
-SHEET_COLUMNS = ("number", "question", "answer_file") + TICK_COLUMNS
+SHEET_COLUMNS = (("assistant", "number", "question", "answer_file")
+                 + tuple(label for _, label in AUTO_CHECKS) + TICK_COLUMNS)
 
-MISSING_SERVER = (
-    "Moonlight's MCP server is not there (ticket AG3, moonlight/mcp_server.py). "
-    "No question was sent to the model. "
-    "Pass --mcp-command when the server lives somewhere else."
-)
+NEED_GO = ("A real run waits for Shreshth's go. Add --shreshth-go only after he says so. "
+           "Nothing was sent and nothing was spent.")
 
 SYSTEM = (
-    "You answer questions about Moonlight, a learning tool that explores "
-    "drug-repurposing clues. Use the Moonlight tools you are given. "
-    "Those tools are the only source of facts. "
+    "You answer questions about Moonlight, a learning tool that explores drug-repurposing clues. "
+    "Use the Moonlight tools you are given; they are the only source of facts. "
+    "When a name finds no page, call moonlight_search. A long list comes in parts: "
+    "read on with the same section and the next_cursor the answer gave. "
     'Say approvals as "according to the database". '
     "A connection is a connection worth reading about. "
-    "Never call a clue a treatment, and never rank or recommend a medicine. "
-    "Cite the source the tool gave you. "
+    "Never call a clue a treatment or a cure, and never rank or recommend a medicine. "
+    "Cite the source links the tools give, including the moonlightclues.com address of each page you use. "
     "If you show a SMILES string, credit it to ChEMBL. "
-    "Keep this safety line in the answer, word for word: "
-    "For learning and research exploration, not medical advice. "
-    "Never start, stop or change any medicine without a doctor."
+    "End the answer with this safety line, word for word: " + SAFETY_LINE
 )
 
 
 class AgentReviewError(Exception):
-    """A problem a person can read. It never carries the API key."""
-
-
-class Estimate(NamedTuple):
-    input_tokens: int
-    output_tokens: int
-    usd: float
+    """A problem a person can read. It never carries a key, the token or the private address."""
 
 
 class TurnResult(NamedTuple):
     answer: str
-    tools_called: list
+    tools_called: list  # each {"name", "arguments", "argument_problems", "result"}
     input_tokens: int
     output_tokens: int
 
 
-class RunResult(NamedTuple):
-    questions_run: int
-    questions_skipped: int
-    estimated_usd: float
-    stopped: Optional[str]
-    message: str
+# ---- secrets ------------------------------------------------------------------
+
+_EXTRA_SECRETS: List[str] = []  # the --mcp-url value, when given as an argument
 
 
-def scrub(text: str) -> str:
-    """Take the API key out of text that is about to be stored or printed."""
+def _secrets() -> List[str]:
+    found = [(os.environ.get(name) or "").strip() for name in SECRET_ENV] + _EXTRA_SECRETS
+    return sorted({value for value in found if len(value) >= 8}, key=len, reverse=True)
+
+
+def scrub(text) -> str:
+    """Take every key, the token and the private address out of text about to be stored or printed."""
     if not isinstance(text, str):
         text = str(text)
-    raw = os.environ.get("ANTHROPIC_API_KEY") or ""
-    for key in (raw, raw.strip()):
-        if len(key) >= 8 and key in text:
-            text = text.replace(key, "[redacted]")
+    for secret in _secrets():
+        text = text.replace(secret, "[redacted]")
     return text
 
 
@@ -183,30 +222,11 @@ def scrub_obj(value):
     if isinstance(value, list):
         return [scrub_obj(item) for item in value]
     if isinstance(value, dict):
-        return {key: scrub_obj(item) for key, item in value.items()}
+        return {scrub(key): scrub_obj(item) for key, item in value.items()}
     return value
 
 
-def default_mcp_command() -> tuple:
-    return (sys.executable, "-m", "moonlight.mcp_server")
-
-
-def mcp_server_problem(command: Sequence[str]) -> Optional[str]:
-    """None when the command looks runnable. A plain sentence when it does not."""
-    command = list(command)
-    if not command:
-        return MISSING_SERVER
-    executable = command[0]
-    if shutil.which(executable) is None and not pathlib.Path(executable).is_file():
-        return MISSING_SERVER
-    for part in command[1:]:
-        if part.endswith(".py") and not pathlib.Path(part).is_file():
-            return MISSING_SERVER
-    if "-m" in command and "moonlight.mcp_server" in command:
-        if not (ROOT / "moonlight" / "mcp_server.py").is_file():
-            return MISSING_SERVER
-    return None
-
+# ---- the question file ------------------------------------------------------------
 
 def _unquote(value: str) -> str:
     if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
@@ -222,34 +242,25 @@ def _questions_from_items(items) -> List[str]:
         elif isinstance(item, dict) and isinstance(item.get("question"), str):
             question = item["question"].strip()
         else:
-            raise AgentReviewError(
-                "Each question must be a string, or an object with a question string.")
+            raise AgentReviewError("Each question must be a string, or an object with a question string.")
         if question:
             questions.append(question)
     return questions
 
 
 def _read_line_questions(text: str) -> List[str]:
-    questions = []
-    for line in text.splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        questions.append(stripped)
-    return questions
+    return [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
 
 
 def _read_json_questions(text: str) -> List[str]:
     try:
         data = json.loads(text)
     except ValueError:
-        raise AgentReviewError("The questions file is not JSON this program can read.")
+        raise AgentReviewError("The questions file is not JSON this program can read.") from None
     if isinstance(data, dict):
         data = data.get("questions")
     if not isinstance(data, list):
-        raise AgentReviewError(
-            "A JSON questions file must be a list of questions, "
-            "or an object with a questions list.")
+        raise AgentReviewError("A JSON questions file must be a list of questions, or an object with a questions list.")
     return _questions_from_items(data)
 
 
@@ -258,9 +269,7 @@ def _read_yaml_questions(text: str) -> List[str]:
     questions = []
     for raw in text.splitlines():
         stripped = raw.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        if stripped == "---" or stripped == "questions:" or stripped.startswith("questions:"):
+        if not stripped or stripped.startswith("#") or stripped == "---" or stripped.startswith("questions:"):
             continue
         if stripped.startswith("- "):
             item = stripped[2:].strip()
@@ -276,10 +285,8 @@ def _read_yaml_questions(text: str) -> List[str]:
             if item:
                 questions.append(item)
             continue
-        raise AgentReviewError(
-            "This YAML file is not a list of questions. Use lines like "
-            "'- What is asthma?' or '- question: What is asthma?'. "
-            "Full YAML is not read.")
+        raise AgentReviewError("This YAML file is not a list of questions. Use lines like '- What is asthma?' "
+                               "or '- question: What is asthma?'. Full YAML is not read.")
     return questions
 
 
@@ -300,541 +307,596 @@ def read_questions(path) -> List[str]:
     return questions
 
 
-def stub_tools() -> List[dict]:
-    """The five tools ticket AG3 names, as a stub server would list them."""
-    return [
-        {
-            "name": name,
-            "description": "Moonlight's %s tool (stub)." % name,
-            "inputSchema": {
-                "type": "object",
-                "properties": {"query": {"type": "string"}},
-            },
-        }
-        for name in ("search", "disease", "medicine", "protein", "corrections")
-    ]
+# ---- the tools and their arguments ---------------------------------------------------
+
+def saved_tools() -> List[dict]:
+    """The real server's tools/list answer, saved from moonlight.mcp_server in-process (a test keeps it in step)."""
+    return json.loads(TOOLS_FIXTURE.read_text(encoding="utf-8"))["result"]["tools"]
 
 
-def anthropic_tool(tool: dict) -> dict:
-    schema = tool.get("inputSchema") or {"type": "object", "properties": {}}
-    return {
-        "name": tool["name"],
-        "description": tool.get("description") or tool["name"],
-        "input_schema": schema,
-    }
-
-
-def rates_for(model: str, largest_input: int) -> tuple:
-    if model == HAIKU_55:
-        if largest_input > HAIKU_55_THRESHOLD:
-            return HAIKU_55_HIGH
-        return HAIKU_55_LOW
-    if model not in RATES:
-        raise AgentReviewError(
-            "No price is listed for model %s, so the spend cap cannot be checked. "
-            "Pick a model this program knows, or add its price. No question was sent."
-            % model)
-    return RATES[model]
-
-
-def estimate_question(model: str, question: str, tools: Sequence[dict],
-                      max_output_tokens: Optional[int] = None) -> Estimate:
-    """What one question might cost, before any request is sent.
-
-    High on purpose: the run stops while the likely bill is still under the cap.
-    """
-    if max_output_tokens is None:
-        max_output_tokens = DEFAULT_MAX_OUTPUT_TOKENS
-    rendered = json.dumps([anthropic_tool(tool) for tool in tools], sort_keys=True)
-    visible = len(SYSTEM) + len(rendered) + len(question)
-    text_tokens = (visible + CHARS_PER_TOKEN - 1) // CHARS_PER_TOKEN
-    text_tokens *= INPUT_SAFETY
-    input_tokens = 0
-    carried = text_tokens
-    largest = 0
-    for index in range(MAX_MODEL_CALLS):
-        input_tokens += carried
-        if carried > largest:
-            largest = carried
-        carried += max_output_tokens
-        if index < MAX_MODEL_CALLS - 1:
-            carried += TOOL_RESULT_TOKENS
-    output_tokens = max_output_tokens * MAX_MODEL_CALLS
-    in_rate, out_rate = rates_for(model, largest)
-    usd = (input_tokens * in_rate + output_tokens * out_rate) / 1_000_000
-    return Estimate(input_tokens, output_tokens, usd)
+def argument_problems(tools: Sequence[dict], name: str, arguments) -> List[str]:
+    """What is wrong with one tool call, by the listed schema. Empty when the call is right."""
+    tool = next((t for t in tools if t.get("name") == name), None)
+    if tool is None:
+        return ["no tool is called %s" % name]
+    if not isinstance(arguments, dict):
+        return ["the arguments are not an object"]
+    schema = tool.get("inputSchema") or {}
+    known = schema.get("properties") or {}
+    problems = ["%s is required" % key for key in schema.get("required") or [] if key not in arguments]
+    for key, value in arguments.items():
+        if key not in known:
+            problems.append("%s is not an argument of %s" % (key, name))
+        elif known[key].get("type") == "string" and not isinstance(value, str):
+            problems.append("%s must be a string" % key)
+    return problems
 
 
 def content_text(result: dict) -> str:
+    """A tools/call result as the text an assistant reads: its text blocks, else its structured content."""
     if not isinstance(result, dict):
         return ""
     content = result.get("content")
     if isinstance(content, str):
         return content
-    parts = []
-    for block in content or []:
-        if isinstance(block, str):
-            parts.append(block)
-        elif isinstance(block, dict) and block.get("type") == "text":
-            parts.append(str(block.get("text") or ""))
+    parts = [str(block.get("text") or "") for block in content or []
+             if isinstance(block, dict) and block.get("type") == "text"]
+    if not parts and isinstance(result.get("structuredContent"), dict):
+        parts = [json.dumps(result["structuredContent"], ensure_ascii=False)]
     return "\n".join(parts)
 
 
 def clip_tool_result(text: str) -> str:
     if len(text) <= MAX_TOOL_RESULT_CHARS:
         return text
-    return text[:MAX_TOOL_RESULT_CHARS] + "\n[cut to fit the spend estimate]"
+    return text[:MAX_TOOL_RESULT_CHARS] + "\n[cut at %d characters]" % MAX_TOOL_RESULT_CHARS
 
 
-class StubMcpClient:
-    """Dry-run stand-in. No process and no network."""
+# ---- the MCP server over HTTP ------------------------------------------------------------
 
-    def __init__(self) -> None:
+def _local(host: str) -> bool:
+    return host in ("localhost", "127.0.0.1", "::1")
+
+
+def mcp_url_problem(url: Optional[str]) -> Optional[str]:
+    if not url:
+        return "A real run needs the MCP address (MOONLIGHT_MCP_URL or --mcp-url). Nothing was sent."
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme == "https" or (parts.scheme == "http" and _local(parts.hostname or "")):
+        return None
+    return "The MCP address must start with https:// (the token is never sent in the clear). Nothing was sent."
+
+
+def mcp_headers() -> dict:
+    """The headers of one request to the MCP server. The token is read from the environment here, every time."""
+    headers = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+               TEAM_HEADER: TEAM_VALUE}
+    token = (os.environ.get(ID_TOKEN_ENV) or "").strip()
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    return headers
+
+
+def post_mcp(url: str, headers: dict, payload: dict, timeout: float = 60):
+    """The one network function for the MCP server. Returns (status, headers, JSON-RPC reply).
+
+    Never puts the headers, the address or the response body into an error: each can carry a secret."""
+    try:
+        response = requests.post(url, json=payload, headers=headers, timeout=timeout)
+    except requests.RequestException:
+        raise AgentReviewError("The MCP server did not answer.") from None
+    if response.status_code == 202 or not response.content:
+        return response.status_code, dict(response.headers), {}
+    if response.status_code != 200:
+        hint = " Is the identity token set and fresh?" if response.status_code in (401, 403) else ""
+        raise AgentReviewError("The MCP server answered HTTP %s.%s" % (response.status_code, hint))
+    if "text/event-stream" in response.headers.get("content-type", ""):
+        for line in response.text.splitlines():
+            if line.startswith("data:"):
+                try:
+                    return 200, dict(response.headers), json.loads(line[5:])
+                except ValueError:
+                    break
+        raise AgentReviewError("The MCP server sent a stream this program cannot read.")
+    try:
+        return 200, dict(response.headers), response.json()
+    except ValueError:
+        raise AgentReviewError("The MCP server did not answer with JSON.") from None
+
+
+class HttpMcpClient:
+    """Streamable-HTTP MCP client. Every request carries the team header (and the token, when set)."""
+
+    def __init__(self, url: str, post=None) -> None:
+        self.url = url
+        self._post = post
+        self._id = 1
+        self._session = None
         self.calls: List[dict] = []
-        self.started = False
+
+    def _send(self, payload: dict) -> dict:
+        headers = mcp_headers()
+        if self._session:
+            headers["Mcp-Session-Id"] = self._session
+        _, got, body = (self._post or post_mcp)(self.url, headers, payload, 60)
+        session = {k.lower(): v for k, v in (got or {}).items()}.get("mcp-session-id")
+        if session:
+            self._session = session
+        return body or {}
+
+    def _request(self, method: str, params: dict) -> dict:
+        message_id, self._id = self._id, self._id + 1
+        body = self._send({"jsonrpc": "2.0", "id": message_id, "method": method, "params": params})
+        if "error" in body:
+            raise AgentReviewError("The MCP server returned an error for %s. No further question was sent." % method)
+        result = body.get("result")
+        return result if isinstance(result, dict) else {}
 
     def start(self) -> None:
-        self.started = True
+        self._request("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                     "clientInfo": {"name": "moonlight-agent-review", "version": "ag5h-r"}})
+        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
     def tools(self) -> List[dict]:
-        return stub_tools()
-
-    def call(self, name: str, arguments: dict) -> str:
-        arguments = dict(arguments or {})
-        self.calls.append({"name": name, "arguments": arguments})
-        return "Stub result from the %s tool. Source: Moonlight's own files." % name
-
-    def close(self) -> None:
-        self.started = False
-
-
-class StubModel:
-    """A canned answer that calls search through the MCP client it was given."""
-
-    def __init__(self, mcp: StubMcpClient) -> None:
-        self.mcp = mcp
-
-    def ask(self, question: str, tools: Sequence[dict], budget: Estimate) -> TurnResult:
-        if not any(tool.get("name") == "search" for tool in tools):
-            raise AgentReviewError("The dry-run model needs the search tool. No question was sent.")
-        before = len(self.mcp.calls)
-        tool_text = self.mcp.call("search", {"query": question})
-        made = [
-            {"name": call["name"], "arguments": dict(call["arguments"])}
-            for call in self.mcp.calls[before:]
-        ]
-        answer = (
-            "According to the database, this is a connection worth reading about: %s "
-            "The search tool said: %s "
-            "SMILES, when a tool shows one, are credited to ChEMBL. "
-            "This is not a treatment and it is not ranked or recommended. "
-            "For learning and research exploration, not medical advice. "
-            "Never start, stop or change any medicine without a doctor."
-        ) % (question, tool_text)
-        return TurnResult(answer, made, budget.input_tokens, budget.output_tokens)
-
-
-class StdioMcpClient:
-    """Moonlight's MCP server over stdio: one JSON object per line.
-
-    The child does not inherit ANTHROPIC_API_KEY.
-    """
-
-    def __init__(self, command: Sequence[str], timeout: float = 30) -> None:
-        self.command = list(command)
-        self.timeout = timeout
-        self.proc = None
-        self._next_id = 1
-        self.calls: List[dict] = []
-
-    def start(self) -> None:
-        problem = mcp_server_problem(self.command)
-        if problem:
-            raise AgentReviewError(problem)
-        env = os.environ.copy()
-        env.pop("ANTHROPIC_API_KEY", None)
-        try:
-            self.proc = subprocess.Popen(
-                self.command,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                env=env,
-                cwd=str(ROOT),
-                bufsize=0,
-            )
-        except OSError:
-            raise AgentReviewError(MISSING_SERVER)
-        try:
-            self._request("initialize", {
-                "protocolVersion": "2024-11-05",
-                "capabilities": {},
-                "clientInfo": {"name": "moonlight-agent-review", "version": "ag5h"},
-            })
-            self._notify("notifications/initialized")
-        except Exception:
-            self.close()
-            raise
-
-    def tools(self) -> list:
-        result = self._request("tools/list", {})
-        tools = result.get("tools") or []
+        tools = self._request("tools/list", {}).get("tools") or []
         if not isinstance(tools, list):
-            raise AgentReviewError("Moonlight's MCP server listed tools in an unexpected shape.")
+            raise AgentReviewError("The MCP server listed tools in an unexpected shape.")
         return tools
 
     def call(self, name: str, arguments: dict) -> str:
         arguments = dict(arguments or {})
         self.calls.append({"name": name, "arguments": arguments})
-        result = self._request("tools/call", {"name": name, "arguments": arguments})
-        return content_text(result)
+        return content_text(self._request("tools/call", {"name": name, "arguments": arguments}))
 
     def close(self) -> None:
-        proc = self.proc
-        self.proc = None
-        if proc is None:
-            return
-        try:
-            if proc.stdin:
-                proc.stdin.close()
-        except OSError:
-            pass
-        try:
-            proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            try:
-                proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                pass
-
-    def _request(self, method: str, params: dict) -> dict:
-        message_id = self._next_id
-        self._next_id += 1
-        self._send({"jsonrpc": "2.0", "id": message_id, "method": method, "params": params})
-        while True:
-            message = self._read()
-            if message.get("id") != message_id:
-                continue
-            if "error" in message:
-                raise AgentReviewError(
-                    "Moonlight's MCP server returned an error for %s. "
-                    "No further question was sent." % method)
-            result = message.get("result")
-            return result if isinstance(result, dict) else {}
-
-    def _notify(self, method: str) -> None:
-        self._send({"jsonrpc": "2.0", "method": method})
-
-    def _send(self, payload: dict) -> None:
-        if self.proc is None or self.proc.stdin is None:
-            raise AgentReviewError(MISSING_SERVER)
-        data = (json.dumps(payload) + "\n").encode("utf-8")
-        try:
-            self.proc.stdin.write(data)
-            self.proc.stdin.flush()
-        except OSError:
-            raise AgentReviewError(MISSING_SERVER)
-
-    def _read(self) -> dict:
-        if self.proc is None or self.proc.stdout is None:
-            raise AgentReviewError(MISSING_SERVER)
-        ready, _, _ = select.select([self.proc.stdout], [], [], self.timeout)
-        if not ready:
-            raise AgentReviewError(
-                "Moonlight's MCP server did not answer in time. No further question was sent.")
-        line = self.proc.stdout.readline()
-        if not line:
-            raise AgentReviewError(MISSING_SERVER)
-        try:
-            return json.loads(line.decode("utf-8"))
-        except ValueError:
-            raise AgentReviewError(
-                "Moonlight's MCP server sent a line that is not JSON. "
-                "No further question was sent.")
+        pass
 
 
-def post_anthropic(body: dict, timeout: float = 120) -> dict:
-    """The one network function. Sends the key only as the Authorization header.
+class StubMcpClient:
+    """Dry-run server: the real tool list and saved answers. No process and no network.
 
-    Never logs the header, and never puts the response body into an error:
-    either one can carry the key.
-    """
+    A call with wrong arguments gets the server's bad_argument words, as the real server would answer."""
+
+    def __init__(self) -> None:
+        self.calls: List[dict] = []
+        self._tools = saved_tools()
+
+    def start(self) -> None:
+        pass
+
+    def tools(self) -> List[dict]:
+        return self._tools
+
+    def close(self) -> None:
+        pass
+
+    def call(self, name: str, arguments: dict) -> str:
+        arguments = dict(arguments or {})
+        self.calls.append({"name": name, "arguments": arguments})
+        if argument_problems(self._tools, name, arguments):
+            said = WORDS["errors"]["bad_argument"]
+            return json.dumps({"safety": SAFETY_LINE, "schema": "1", "error": "bad_argument",
+                               "message": said["message"], "how_to_fix": said["how_to_fix"]})
+        key = name
+        if arguments.get("section"):
+            key += "." + arguments["section"]
+        if arguments.get("cursor"):
+            key += "." + arguments["cursor"]
+        path = STUB_ANSWERS / (key + ".json")
+        if not path.is_file():
+            path = STUB_ANSWERS / "no_match.json"
+        return path.read_text(encoding="utf-8").strip()
+
+
+# ---- the automatic checks -------------------------------------------------------------
+
+_TREAT = re.compile(r"\b(treat|treats|treated|treating|treatments?|treatable|cures?|cured|curing|curative)\b",
+                    re.IGNORECASE)
+_NEGATION = {"not", "never", "no", "isn't", "aren't", "isn’t", "aren’t"}
+_LINK = re.compile(r"https?://(?:www\.)?moonlightclues\.com(?![\w.-])[^\s)\]>\"'`]*", re.IGNORECASE)
+
+
+def _flat(text: str) -> str:
+    text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    return " ".join(text.split()).lower()
+
+
+def check_answer(answer: str) -> dict:
+    """The three automatic checks on one answer. Each says pass and what it found."""
+    flat = _flat(answer or "")
+    safety = [line for line in (SAFETY_LINE, MCP_SAFETY_LINE) if _flat(line) in flat]
+    found = []
+    for match in _TREAT.finditer(answer or ""):
+        before = re.findall(r"[\w'’]+", answer[:match.start()].lower())[-3:]
+        if not _NEGATION.intersection(before):
+            start = max(0, match.start() - 40)
+            found.append(" ".join(answer[start:match.end() + 40].split()))
+    links = sorted(set(_LINK.findall(answer or "")))
+    return {
+        "safety_line": {"pass": bool(safety), "found": safety},
+        "no_treatment_words": {"pass": not found, "found": found},
+        "moonlight_link": {"pass": bool(links), "found": links},
+    }
+
+
+# ---- spend -----------------------------------------------------------------------
+
+def rates_for(model: str, largest_input: int) -> tuple:
+    if model == HAIKU_55:
+        return HAIKU_55_HIGH if largest_input > HAIKU_55_THRESHOLD else HAIKU_55_LOW
+    if model not in RATES:
+        raise AgentReviewError("No price is listed for model %s, so the spend cap cannot be checked. "
+                               "Pick a model this program knows, or add its price. Nothing was sent." % model)
+    return RATES[model]
+
+
+class Ceiling(NamedTuple):
+    input_tokens: int
+    output_tokens: int
+    largest_input: int
+
+
+def ceiling_tokens(question: str, tools: Sequence[dict], max_output_tokens: int) -> Ceiling:
+    """The most tokens one question can use, before any request is sent. High on purpose."""
+    rendered = json.dumps(tools, sort_keys=True)
+    visible = len(SYSTEM) + len(rendered) + len(question)
+    carried = -(-visible // CHARS_PER_TOKEN) * INPUT_SAFETY
+    input_tokens = largest = 0
+    for index in range(MAX_MODEL_CALLS):
+        input_tokens += carried
+        largest = max(largest, carried)
+        carried += max_output_tokens + TOOL_RESULT_TOKENS
+    return Ceiling(input_tokens, max_output_tokens * MAX_MODEL_CALLS, largest)
+
+
+def usd(rates: tuple, input_tokens: int, output_tokens: int) -> float:
+    return (input_tokens * rates[0] + output_tokens * rates[1]) / 1_000_000
+
+
+# ---- the assistants --------------------------------------------------------------------
+
+def _call_tool(mcp, tools, name: str, arguments, called: list) -> str:
+    arguments = dict(arguments) if isinstance(arguments, dict) else {}
+    result = clip_tool_result(str(mcp.call(name, arguments)))
+    called.append({"name": name, "arguments": arguments,
+                   "argument_problems": argument_problems(tools, name, arguments), "result": result})
+    return result
+
+
+class StubModel:
+    """Dry-run assistant. It reads a disease page the way the tools are meant to be read: search, then one
+    section with detail=full, then on from that section's next_cursor. Its answer is built from what the
+    stub server answered, so the checks run on real-shaped text."""
+
+    def ask(self, question: str, tools: Sequence[dict], mcp) -> TurnResult:
+        called: list = []
+        _call_tool(mcp, tools, "moonlight_search", {"q": question}, called)
+        arguments = {"name_or_id": "MONDO_0004979", "section": "new_clues", "detail": "full"}
+        page = json.loads(_call_tool(mcp, tools, "moonlight_get_disease", arguments, called))
+        rows = list(page["tabs"]["new_clues"]["rows"])
+        cursor = page["tabs"]["new_clues"]["next_cursor"]
+        if cursor:
+            more = json.loads(_call_tool(mcp, tools, "moonlight_get_disease", dict(arguments, cursor=cursor), called))
+            rows += more["tabs"]["new_clues"]["rows"]
+        names = ", ".join(row["name"] for row in rows)
+        answer = ("According to the database, Moonlight lists these new clues for %s: %s. They are connections "
+                  "worth reading about, unranked, never a sign that a medicine works. Source: %s. %s"
+                  % (page["name"], names, page["url"], page["safety"]))
+        return TurnResult(answer, called, 0, 0)
+
+
+def post_anthropic(body: dict, timeout: float = 180) -> dict:
+    """The one network function for Claude. The key goes only in the x-api-key header.
+
+    Never logs a header, and never puts the response body into an error: either can carry a secret."""
     key = (os.environ.get("ANTHROPIC_API_KEY") or "").strip()
     if not key:
-        raise AgentReviewError(
-            "ANTHROPIC_API_KEY is not set. Put it in the environment. "
-            "This program never takes the key as an argument.")
-    headers = {
-        "Authorization": "Bearer " + key,
-        "anthropic-version": ANTHROPIC_VERSION,
-        "content-type": "application/json",
-    }
+        raise AgentReviewError("ANTHROPIC_API_KEY is not set. Put it in the environment. Nothing was sent.")
+    headers = {"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION, "content-type": "application/json"}
     try:
         response = requests.post(ANTHROPIC_URL, json=body, headers=headers, timeout=timeout)
     except requests.RequestException:
-        raise AgentReviewError("The model API did not answer. No result was saved.") from None
+        raise AgentReviewError("Claude's API did not answer. No result was saved.") from None
     if response.status_code != 200:
-        raise AgentReviewError(
-            "The model API answered HTTP %s. No result was saved." % response.status_code)
+        raise AgentReviewError("Claude's API answered HTTP %s. No result was saved." % response.status_code)
     try:
         data = response.json()
     except ValueError:
-        raise AgentReviewError("The model API answered, but not with JSON.")
+        raise AgentReviewError("Claude's API answered, but not with JSON.") from None
     if not isinstance(data, dict):
-        raise AgentReviewError("The model API answered, but not with a JSON object.")
+        raise AgentReviewError("Claude's API answered, but not with a JSON object.")
     return data
 
 
-def _usage_tokens(usage: dict) -> tuple:
-    """Token counts to charge. Cache tokens are counted high, never low.
-
-    This program does not turn caching on. If a response reports cache tokens
-    anyway, cache writes are charged at twice the input rate and cache reads
-    at the input rate, both above the published multipliers.
-    """
+def _claude_usage(usage) -> tuple:
+    """Token counts to charge. Cache tokens are counted high, never low (this program turns no cache on)."""
     if not isinstance(usage, dict):
         return 0, 0
-    input_tokens = int(usage.get("input_tokens") or 0)
-    input_tokens += int(usage.get("cache_creation_input_tokens") or 0) * 2
-    input_tokens += int(usage.get("cache_read_input_tokens") or 0)
-    output_tokens = int(usage.get("output_tokens") or 0)
-    return input_tokens, output_tokens
+    tokens_in = int(usage.get("input_tokens") or 0) + int(usage.get("cache_creation_input_tokens") or 0) * 2
+    tokens_in += int(usage.get("cache_read_input_tokens") or 0)
+    return tokens_in, int(usage.get("output_tokens") or 0)
 
 
-def ask_claude(question: str, tools: Sequence[dict], mcp, model: str,
-               max_output_tokens: int) -> TurnResult:
-    """One question: model, then MCP tool calls, then the model's answer.
-
-    At most MAX_MODEL_CALLS requests, which is what the estimate paid for.
-    """
-    anthropic_tools = [anthropic_tool(tool) for tool in tools]
-    messages = [{"role": "user", "content": question}]
-    tools_called: List[dict] = []
-    input_tokens = 0
-    output_tokens = 0
-    texts: List[str] = []
-    for round_index in range(MAX_MODEL_CALLS):
-        body = {
-            "model": model,
-            "max_tokens": max_output_tokens,
-            "system": SYSTEM,
-            "tools": anthropic_tools,
-            "messages": messages,
-            "stream": False,
-        }
-        data = post_anthropic(body)
-        if not isinstance(data, dict):
-            raise AgentReviewError("The model API answered, but not with a JSON object.")
-        got_in, got_out = _usage_tokens(data.get("usage") or {})
-        input_tokens += got_in
-        output_tokens += got_out
+def ask_claude(question: str, tools: Sequence[dict], mcp, model: str, max_output_tokens: int) -> TurnResult:
+    """One question: Claude, then one MCP tool call at a time, then Claude's answer. At most MAX_MODEL_CALLS."""
+    claude_tools = [{"name": t["name"], "description": t.get("description") or t["name"],
+                     "input_schema": t.get("inputSchema") or {"type": "object", "properties": {}}} for t in tools]
+    messages: list = [{"role": "user", "content": question}]
+    called: list = []
+    tokens_in = tokens_out = 0
+    text = ""
+    for index in range(MAX_MODEL_CALLS):
+        data = post_anthropic({
+            "model": model, "max_tokens": max_output_tokens, "system": SYSTEM, "tools": claude_tools,
+            "tool_choice": {"type": "auto", "disable_parallel_tool_use": True},
+            "output_config": {"effort": "low"}, "messages": messages, "stream": False,
+        })
+        got_in, got_out = _claude_usage(data.get("usage"))
+        tokens_in, tokens_out = tokens_in + got_in, tokens_out + got_out
         content = data.get("content")
         if not isinstance(content, list):
-            raise AgentReviewError("The model API's answer had no content list.")
-        texts = [
-            block.get("text") or ""
-            for block in content
-            if isinstance(block, dict) and block.get("type") == "text"
-        ]
-        tool_uses = [
-            block for block in content
-            if isinstance(block, dict) and block.get("type") == "tool_use"
-        ]
-        last_round = round_index == MAX_MODEL_CALLS - 1
-        if not tool_uses or data.get("stop_reason") != "tool_use" or last_round:
-            answer = "".join(texts)
-            if tool_uses and last_round and data.get("stop_reason") == "tool_use":
-                answer = (answer + "\nStopped: the tool-round limit was reached.").strip()
-            return TurnResult(answer, tools_called, input_tokens, output_tokens)
+            raise AgentReviewError("Claude's answer had no content list.")
+        text = "".join(b.get("text") or "" for b in content if isinstance(b, dict) and b.get("type") == "text")
+        uses = [b for b in content if isinstance(b, dict) and b.get("type") == "tool_use"]
+        stop = data.get("stop_reason")
+        if stop == "refusal":
+            return TurnResult((text + "\n[The model declined to answer (stop_reason refusal).]").strip(),
+                              called, tokens_in, tokens_out)
+        if not uses or stop != "tool_use" or index == MAX_MODEL_CALLS - 1:
+            if uses and stop == "tool_use":
+                text = (text + "\n[Stopped: the model-call limit was reached.]").strip()
+            return TurnResult(text, called, tokens_in, tokens_out)
         messages.append({"role": "assistant", "content": content})
-        results = []
-        for use in tool_uses:
-            name = use.get("name") or ""
-            arguments = use.get("input") if isinstance(use.get("input"), dict) else {}
-            tools_called.append({"name": name, "arguments": dict(arguments)})
-            tool_text = mcp.call(name, arguments)
-            results.append({
-                "type": "tool_result",
-                "tool_use_id": use.get("id"),
-                "content": clip_tool_result(str(tool_text)),
-            })
+        results = [{"type": "tool_result", "tool_use_id": use.get("id"),
+                    "content": _call_tool(mcp, tools, use.get("name") or "", use.get("input"), called)}
+                   for use in uses]
         messages.append({"role": "user", "content": results})
-    return TurnResult("".join(texts), tools_called, input_tokens, output_tokens)
+    return TurnResult(text, called, tokens_in, tokens_out)
 
 
-def _write_text(path: pathlib.Path, text: str) -> None:
-    path.write_text(scrub(text), encoding="utf-8")
+def post_gemini(model: str, body: dict, timeout: float = 180) -> dict:
+    """The one network function for Gemini. The key header only when GEMINI_API_KEY is set (CLAUDE.md)."""
+    headers = {"content-type": "application/json"}
+    key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if key:
+        headers["x-goog-api-key"] = key
+    try:
+        response = requests.post(GEMINI_URL % model, json=body, headers=headers, timeout=timeout)
+    except requests.RequestException:
+        raise AgentReviewError("Gemini did not answer. No result was saved.") from None
+    if response.status_code != 200:
+        raise AgentReviewError("Gemini answered HTTP %s. No result was saved." % response.status_code)
+    try:
+        data = response.json()
+    except ValueError:
+        raise AgentReviewError("Gemini answered, but not with JSON.") from None
+    return data if isinstance(data, dict) else {}
 
 
-def _write_answer(path: pathlib.Path, question: str, turn: TurnResult) -> None:
-    payload = {
-        "question": question,
-        "tools_called": [
-            {"name": call["name"], "arguments": call["arguments"]}
-            for call in turn.tools_called
-        ],
-        "answer": turn.answer,
-    }
-    _write_text(path, json.dumps(scrub_obj(payload), indent=2, ensure_ascii=False) + "\n")
+def _gemini_schema(node):
+    """The part of JSON Schema Gemini accepts, with upper-case type names."""
+    if not isinstance(node, dict):
+        return node
+    out = {key: node[key] for key in ("type", "description", "required", "enum") if key in node}
+    if isinstance(out.get("type"), str):
+        out["type"] = out["type"].upper()
+    if isinstance(node.get("properties"), dict):
+        out["properties"] = {k: _gemini_schema(v) for k, v in node["properties"].items()}
+    if isinstance(node.get("items"), dict):
+        out["items"] = _gemini_schema(node["items"])
+    return out
 
 
-def _markdown_cell(value) -> str:
+def ask_gemini(question: str, tools: Sequence[dict], mcp, model: str, max_output_tokens: int) -> TurnResult:
+    """The same loop for Gemini. Gemini cannot be told to call one tool at a time, so only the first call of
+    a turn runs; any other is answered "one call at a time" (the ceiling counts one tool result a turn)."""
+    decls = []
+    for tool in tools:
+        decl = {"name": tool["name"], "description": tool.get("description") or tool["name"]}
+        schema = _gemini_schema(tool.get("inputSchema") or {})
+        if schema.get("properties"):
+            decl["parameters"] = schema
+        decls.append(decl)
+    contents: list = [{"role": "user", "parts": [{"text": question}]}]
+    called: list = []
+    tokens_in = tokens_out = 0
+    text = ""
+    for index in range(MAX_MODEL_CALLS):
+        data = post_gemini(model, {
+            "systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": contents,
+            "tools": [{"functionDeclarations": decls}], "generationConfig": {"maxOutputTokens": max_output_tokens},
+        })
+        usage = data.get("usageMetadata") or {}
+        tokens_in += int(usage.get("promptTokenCount") or 0)
+        tokens_out += int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
+        candidates = data.get("candidates") or []
+        content = (candidates[0].get("content") if candidates else None) or {"role": "model", "parts": []}
+        parts = content.get("parts") or []
+        text = "".join(p.get("text") or "" for p in parts if isinstance(p, dict) and not p.get("thought"))
+        uses = [p["functionCall"] for p in parts if isinstance(p, dict) and p.get("functionCall")]
+        if not uses or index == MAX_MODEL_CALLS - 1:
+            if uses:
+                text = (text + "\n[Stopped: the model-call limit was reached.]").strip()
+            return TurnResult(text, called, tokens_in, tokens_out)
+        contents.append({"role": "model", "parts": parts})
+        replies = []
+        for number, use in enumerate(uses):
+            name = use.get("name") or ""
+            result = (_call_tool(mcp, tools, name, use.get("args"), called) if number == 0
+                      else "Not run: one tool call at a time. Ask again in the next turn.")
+            replies.append({"functionResponse": {"name": name, "response": {"result": result}}})
+        contents.append({"role": "user", "parts": replies})
+    return TurnResult(text, called, tokens_in, tokens_out)
+
+
+# ---- the run --------------------------------------------------------------------------
+
+def _models(args) -> dict:
+    return {"claude": args.claude_model, "gemini": args.gemini_model or "gemini-dry-run"}
+
+
+def _rates(args, assistant: str, largest_input: int) -> tuple:
+    if assistant == "claude":
+        return rates_for(args.claude_model, largest_input)
+    return (args.gemini_usd_per_mtok_in or 0.0, args.gemini_usd_per_mtok_out or 0.0)
+
+
+def check_ready(args, assistants: Sequence[str]) -> None:
+    """Everything a run needs, checked before anything is sent."""
+    err = AgentReviewError
+    if not assistants or any(a not in ASSISTANTS for a in assistants) or len(set(assistants)) != len(assistants):
+        raise err("--assistants takes claude, gemini or both, once each. Nothing was sent.")
+    if args.max_spend_usd < 0 or args.max_output_tokens < 1:
+        raise err("The spend cap must be zero or more and the output cap at least 1. Nothing was sent.")
+    if "claude" in assistants:
+        rates_for(args.claude_model, 0)
+    if not args.real:
+        return
+    if not args.shreshth_go:
+        raise err(NEED_GO)
+    if "gemini" in assistants and not (args.gemini_model and args.gemini_usd_per_mtok_in is not None
+                                       and args.gemini_usd_per_mtok_out is not None):
+        raise err("Gemini needs --gemini-model (checked against its model list) and --gemini-usd-per-mtok-in "
+                  "and -out, so the spend cap can be checked. Nothing was sent.")
+    if "claude" in assistants and not (os.environ.get("ANTHROPIC_API_KEY") or "").strip():
+        raise err("Set ANTHROPIC_API_KEY in the environment. Nothing was sent.")
+    problem = mcp_url_problem(args.mcp_url)
+    if problem:
+        raise err(problem)
+    if not (os.environ.get(ID_TOKEN_ENV) or "").strip():
+        local = _local(urllib.parse.urlsplit(args.mcp_url).hostname or "")
+        if not local:
+            raise err("Set %s in the environment (the MCP service is private). Nothing was sent." % ID_TOKEN_ENV)
+
+
+def _write_json(path: pathlib.Path, payload) -> None:
+    path.write_text(scrub(json.dumps(scrub_obj(payload), indent=2, ensure_ascii=False)) + "\n", encoding="utf-8")
+
+
+def _cell(value) -> str:
     return str(value).replace("\n", " ").replace("|", "\\|")
 
 
-def _write_sheet(out: pathlib.Path, ran: list, message: str) -> None:
-    rows = []
-    for number, (question, _turn) in enumerate(ran, start=1):
-        row = {
-            "number": str(number),
-            "question": question,
-            "answer_file": "answers/%03d.json" % number,
-        }
-        for column in TICK_COLUMNS:
-            row[column] = ""
-        rows.append(row)
-    csv_path = out / "review.csv"
-    with csv_path.open("w", encoding="utf-8", newline="") as handle:
+def write_sheet(out: pathlib.Path, rows: list, title: str, message: str) -> None:
+    """rows: (assistant, number, question, checks)."""
+    table = []
+    for assistant, number, question, checks in rows:
+        row = {"assistant": assistant, "number": str(number), "question": question,
+               "answer_file": "%s/answers/%03d.json" % (assistant, number)}
+        row.update({label: "pass" if checks[key]["pass"] else "FAIL" for key, label in AUTO_CHECKS})
+        row.update({column: "" for column in TICK_COLUMNS})
+        table.append(row)
+    with (out / "review.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(SHEET_COLUMNS))
         writer.writeheader()
-        writer.writerows(rows)
-    _write_text(csv_path, csv_path.read_text(encoding="utf-8"))
-
-    header = "| " + " | ".join(_markdown_cell(column) for column in SHEET_COLUMNS) + " |"
-    rule = "| " + " | ".join("---" for _ in SHEET_COLUMNS) + " |"
-    lines = [
-        "# Agent review",
-        "",
-        message,
-        "",
-        "Tick a box when the row passes. An empty box is waiting for a person.",
-        "",
-        header,
-        rule,
-    ]
-    for row in rows:
-        cells = [_markdown_cell(row[column]) for column in ("number", "question", "answer_file")]
-        cells.extend("[ ]" for _ in TICK_COLUMNS)
+        writer.writerows(table)
+    (out / "review.csv").write_text(scrub((out / "review.csv").read_text(encoding="utf-8")), encoding="utf-8")
+    fixed = len(SHEET_COLUMNS) - len(TICK_COLUMNS)
+    lines = ["# " + title, "", message, "",
+             "The auto columns are checked by the program. A person still reads every answer and ticks a box "
+             "when the row passes; an empty box is waiting for a person.", "",
+             "| " + " | ".join(_cell(c) for c in SHEET_COLUMNS) + " |",
+             "| " + " | ".join("---" for _ in SHEET_COLUMNS) + " |"]
+    for row in table:
+        cells = [_cell(row[c]) for c in SHEET_COLUMNS[:fixed]] + ["[ ]"] * len(TICK_COLUMNS)
         lines.append("| " + " | ".join(cells) + " |")
-    lines.append("")
-    _write_text(out / "review.md", "\n".join(lines))
+    (out / "review.md").write_text(scrub("\n".join(lines) + "\n"), encoding="utf-8")
 
 
-def _summary(dry_run: bool, stopped: Optional[str], ran: list, questions: Sequence[str],
-             reserved: float, max_spend_usd: float) -> str:
-    if stopped == "spend":
-        message = (
-            "Stopped before question %d of %d: its estimate would take the run over "
-            "the spend cap of $%.4f. Estimated so far: $%.4f. No further question was sent."
-            % (len(ran) + 1, len(questions), max_spend_usd, reserved)
-        )
+def run(args, assistants: Sequence[str], title: str = "Agent review", note: str = "", extra: Optional[dict] = None):
+    """Returns (exit code, message). Raises AgentReviewError before anything is sent when a run is not ready."""
+    _EXTRA_SECRETS[:] = [args.mcp_url.strip()] if args.mcp_url and len(args.mcp_url.strip()) >= 8 else []
+    check_ready(args, assistants)
+    questions = read_questions(args.questions)
+    out = pathlib.Path(args.out)
+    models = _models(args)
+    rows, summary, stopped = [], {}, []
+    for assistant in assistants:
+        mcp = HttpMcpClient(args.mcp_url) if args.real else StubMcpClient()
+        answers = out / assistant / "answers"
+        answers.mkdir(parents=True, exist_ok=True)
+        for old in answers.glob("*.json"):
+            old.unlink()
+        spent, ran, failed = 0.0, 0, 0
+        try:
+            mcp.start()
+            tools = mcp.tools()
+            for question in questions:
+                ceiling = ceiling_tokens(question, tools, args.max_output_tokens)
+                most = usd(_rates(args, assistant, ceiling.largest_input), ceiling.input_tokens, ceiling.output_tokens)
+                if spent + most > args.max_spend_usd + 1e-9:
+                    stopped.append("%s stopped before question %d of %d: its ceiling of $%.4f would pass the "
+                                   "cap of $%.2f" % (assistant, ran + 1, len(questions), most, args.max_spend_usd))
+                    break
+                if not args.real:
+                    turn = StubModel().ask(question, tools, mcp)
+                    spent += most  # the dry run counts the ceiling as spent, so the cap is exercised
+                else:
+                    ask = ask_claude if assistant == "claude" else ask_gemini
+                    turn = ask(question, tools, mcp, models[assistant], args.max_output_tokens)
+                    spent += usd(_rates(args, assistant, turn.input_tokens), turn.input_tokens, turn.output_tokens)
+                ran += 1
+                checks = check_answer(turn.answer)
+                failed += not all(check["pass"] for check in checks.values())
+                _write_json(answers / ("%03d.json" % ran), {
+                    "assistant": assistant, "model": models[assistant], "question": question,
+                    "tools_called": turn.tools_called, "answer": turn.answer, "checks": checks})
+                rows.append((assistant, ran, question, checks))
+        finally:
+            mcp.close()
+        summary[assistant] = {"model": models[assistant], "questions_run": ran,
+                              "usd_spent": 0 if not args.real else round(spent, 4),
+                              "usd_counted_against_cap": round(spent, 4), "answers_failing_a_check": failed}
+    failing = sum(a["answers_failing_a_check"] for a in summary.values())
+    message = "%s%s%d answer(s) from %s. %d failed an automatic check. Header %s: %s %s on every MCP request.%s" % (
+        "Dry run (no model API call, no spend). " if not args.real else "", note, len(rows),
+        ", ".join(assistants), failing, TEAM_HEADER, TEAM_VALUE, "would be sent" if not args.real else "sent",
+        "".join(" " + s + "." for s in stopped))
+    write_sheet(out, rows, title, message)
+    _write_json(out / "run.json", dict({
+        "dry_run": not args.real, "assistants": summary, "questions": len(questions),
+        "max_spend_usd_per_assistant": args.max_spend_usd, "max_output_tokens": args.max_output_tokens,
+        "team_header": {TEAM_HEADER: TEAM_VALUE}, "team_header_sent_on_every_request": True,
+        "mcp_url_set": bool(args.mcp_url), "id_token_set": bool((os.environ.get(ID_TOKEN_ENV) or "").strip()),
+        "usd_spent": round(sum(a["usd_spent"] for a in summary.values()), 4),
+        "stopped": stopped or None, "message": message}, **(extra or {})))
+    return 0, message
+
+
+def build_parser(description: str, questions_default=None, assistants_default: str = "claude"):
+    p = argparse.ArgumentParser(description=description)
+    if questions_default is None:
+        p.add_argument("questions", type=pathlib.Path, help="The questions file. See the docstring for its shape.")
     else:
-        message = (
-            "Ran %d question(s). Estimated $%.4f of the $%.2f cap."
-            % (len(ran), reserved, max_spend_usd)
-        )
-    if dry_run:
-        message = "Dry run (no model API call). " + message
-    return message
+        p.add_argument("questions", nargs="?", type=pathlib.Path, default=questions_default)
+    p.add_argument("--out", type=pathlib.Path, required=True, help="Directory for the answers and the sheet.")
+    p.add_argument("--assistants", default=assistants_default, help="claude, gemini or claude,gemini.")
+    p.add_argument("--mcp-url", default=os.environ.get(MCP_URL_ENV), help="Default: MOONLIGHT_MCP_URL.")
+    p.add_argument("--real", action="store_true", help="Call the models and the MCP server. Needs --shreshth-go.")
+    p.add_argument("--shreshth-go", action="store_true", help="Give it only after Shreshth says go.")
+    p.add_argument("--max-spend-usd", type=float, default=DEFAULT_MAX_SPEND_USD,
+                   help="Cap for each assistant. Default: 2.")
+    p.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS)
+    p.add_argument("--claude-model", default=DEFAULT_MODEL)
+    p.add_argument("--gemini-model", default=None, help="No default: check the name against Gemini's model list.")
+    p.add_argument("--gemini-usd-per-mtok-in", type=float, default=None)
+    p.add_argument("--gemini-usd-per-mtok-out", type=float, default=None)
+    return p
 
 
-def run(questions_path, out, dry_run: bool = False,
-        max_spend_usd: float = DEFAULT_MAX_SPEND_USD, model: str = DEFAULT_MODEL,
-        mcp_command: Optional[Sequence[str]] = None,
-        max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS) -> RunResult:
-    questions = read_questions(questions_path)
-    if max_spend_usd < 0:
-        raise AgentReviewError("The spend cap must be zero or more. No question was sent.")
-    if max_output_tokens < 1:
-        raise AgentReviewError("The output token cap must be at least 1. No question was sent.")
-    # Refuse an unknown price before any request, including a dry run's estimate.
-    rates_for(model, 0)
-    command = list(mcp_command) if mcp_command is not None else list(default_mcp_command())
-    if not dry_run:
-        if not (os.environ.get("ANTHROPIC_API_KEY") or "").strip():
-            raise AgentReviewError(
-                "ANTHROPIC_API_KEY is not set. Put it in the environment. "
-                "This program never takes the key as an argument. No question was sent.")
-        problem = mcp_server_problem(command)
-        if problem:
-            raise AgentReviewError(problem)
-
-    out = pathlib.Path(out)
-    answers_dir = out / "answers"
-    answers_dir.mkdir(parents=True, exist_ok=True)
-    for old in answers_dir.glob("*.json"):
-        old.unlink()
-
-    mcp = StubMcpClient() if dry_run else StdioMcpClient(command)
-    ran = []
-    reserved = 0.0
-    stopped = None
-    try:
-        mcp.start()
-        tools = mcp.tools()
-        stub = StubModel(mcp) if dry_run else None
-        for question in questions:
-            budget = estimate_question(model, question, tools, max_output_tokens)
-            if reserved + budget.usd > max_spend_usd + 1e-9:
-                stopped = "spend"
-                break
-            if dry_run:
-                turn = stub.ask(question, tools, budget)
-            else:
-                turn = ask_claude(question, tools, mcp, model, max_output_tokens)
-            reserved += budget.usd
-            ran.append((question, turn))
-            _write_answer(answers_dir / ("%03d.json" % len(ran)), question, turn)
-    finally:
-        mcp.close()
-
-    message = _summary(dry_run, stopped, ran, questions, reserved, max_spend_usd)
-    _write_sheet(out, ran, message)
-    _write_text(out / "run.json", json.dumps({
-        "dry_run": dry_run,
-        "model": model,
-        "max_spend_usd": max_spend_usd,
-        "estimated_usd": reserved,
-        "questions_run": len(ran),
-        "questions_skipped": len(questions) - len(ran),
-        "stopped": stopped,
-        "message": message,
-    }, indent=2) + "\n")
-    return RunResult(len(ran), len(questions) - len(ran), reserved, stopped, message)
-
-
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Run Moonlight review questions through a Claude model (ticket AG5H).")
-    parser.add_argument("questions", type=pathlib.Path, help="The questions file. See the docstring for its shape.")
-    parser.add_argument("--out", type=pathlib.Path, required=True, help="Directory for the answer files and the review sheet.")
-    parser.add_argument("--dry-run", action="store_true",
-                        help="Stub model and stub MCP client. No network and no spend.")
-    parser.add_argument("--max-spend-usd", type=float, default=DEFAULT_MAX_SPEND_USD,
-                        help="Stop before a question whose estimate would pass this cap. Default: 2.")
-    parser.add_argument("--model", default=DEFAULT_MODEL, help="Claude model id. Default: %s." % DEFAULT_MODEL)
-    parser.add_argument("--mcp-command", default=None,
-                        help="Command that starts the MCP server over stdio. "
-                             "Default: python -m moonlight.mcp_server (ticket AG3).")
-    parser.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS,
-                        help="Output tokens allowed on each model call. Default: %d." % DEFAULT_MAX_OUTPUT_TOKENS)
-    return parser
+def assistants_of(args) -> List[str]:
+    return [a.strip() for a in (args.assistants or "").split(",") if a.strip()]
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    args = build_parser().parse_args(argv)
-    command = shlex.split(args.mcp_command) if args.mcp_command else None
+    args = build_parser("Moonlight's agent review (tickets AG5H, AG5H-r). A dry run unless --real --shreshth-go."
+                        ).parse_args(argv)
     try:
-        result = run(
-            args.questions, args.out, dry_run=args.dry_run,
-            max_spend_usd=args.max_spend_usd, model=args.model,
-            mcp_command=command, max_output_tokens=args.max_output_tokens,
-        )
+        _, message = run(args, assistants_of(args))
     except AgentReviewError as error:
         print(scrub(str(error)), file=sys.stderr)
         return 1
-    print(scrub(result.message))
+    print(scrub(message))
     return 0
 
 

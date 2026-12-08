@@ -12,9 +12,12 @@
     {
       "type": "tool_use",
       "id": "toolu_ag5h_disease",
-      "name": "disease",
+      "name": "moonlight_get_disease",
       "input": {
-        "query": "asthma"
+        "name_or_id": "asthma",
+        "section": "new_clues",
+        "detail": "full",
+        "cursor": "2"
       }
     }
   ],

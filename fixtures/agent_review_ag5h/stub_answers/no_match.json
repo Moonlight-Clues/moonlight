@@ -1,0 +1,8 @@
+{
+  "safety": "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.",
+  "schema": "1",
+  "_stub": "Dry-run stand-in shaped like the real tool's answer (tickets AG3, AG3b). Not real data: the medicine names are made up.",
+  "error": "no_match",
+  "message": "The dry run has no saved answer for this call.",
+  "how_to_fix": "Call moonlight_search first."
+}

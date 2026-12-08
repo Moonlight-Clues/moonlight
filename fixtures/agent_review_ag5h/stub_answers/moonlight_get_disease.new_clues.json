@@ -1,0 +1,54 @@
+{
+  "safety": "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.",
+  "schema": "1",
+  "_stub": "Dry-run stand-in shaped like the real tool's answer (tickets AG3, AG3b). Not real data: the medicine names are made up.",
+  "name": "asthma",
+  "id": "MONDO_0004979",
+  "url": "https://moonlightclues.com/disease/asthma",
+  "tabs": {
+    "new_clues": {
+      "rows_total": 3,
+      "cursor": "0",
+      "rows": [
+        {
+          "name": "Stub medicine A",
+          "id": "CHEMBL_STUB_A",
+          "url": "https://moonlightclues.com/medicine/stub-medicine-a",
+          "sources": [
+            {
+              "name": "Open Targets Platform",
+              "url": "https://platform.opentargets.org",
+              "licence": "CC0 1.0"
+            }
+          ],
+          "hand_corrections": [],
+          "box": null
+        },
+        {
+          "name": "Stub medicine B",
+          "id": "CHEMBL_STUB_B",
+          "url": "https://moonlightclues.com/medicine/stub-medicine-b",
+          "sources": [
+            {
+              "name": "Open Targets Platform",
+              "url": "https://platform.opentargets.org",
+              "licence": "CC0 1.0"
+            }
+          ],
+          "hand_corrections": [],
+          "box": null
+        }
+      ],
+      "next_cursor": "2",
+      "rest": "https://moonlightclues.com/disease/asthma"
+    }
+  },
+  "research": "New clues are research leads drawn from public data. They are not treatments and are not ranked.",
+  "sources": [
+    {
+      "name": "Open Targets Platform",
+      "url": "https://platform.opentargets.org",
+      "licence": "CC0 1.0"
+    }
+  ]
+}
