@@ -1,6 +1,6 @@
 """Ticket G1 (P5). addresses.json and the redirects for disease pages.
 
-Rules come from PAGE_STRUCTURE.md section 3 and DISEASE_PAGE_REVIEW.md
+Rules come from PAGE_STRUCTURE.md section 3 and docs/reports/DISEASE_PAGE_REVIEW.md
 sections 6 and 10 (Kashish, 3 Dec 2026, Q2 A and Q4 A). Saved files only, no
 network. The redirect is behind a setting that is OFF by default, so with
 nothing set the live site does not change at all.

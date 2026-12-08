@@ -1,6 +1,6 @@
 """Ticket P6. /disease/<slug>: the disease page, drawn on the server.
 
-Contract: DISEASE_PAGE_REVIEW.md (D-1) section 10's P6 checklist and the
+Contract: docs/reports/DISEASE_PAGE_REVIEW.md (D-1) section 10's P6 checklist and the
 mockups in docs/disease_review/, with Kashish's decisions Q1 to Q4 all A.
 
 No network. The pages file is built here by P4's own build
@@ -660,7 +660,7 @@ def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, dis
 
 # ------------------------------------------------------------ ticket D2-A: CSS polish, in a real browser
 #
-# DISEASE_PAGE_POLISH.md fixes 1.1 to 1.5 and 1.7. Each check runs at 360 px and 390 px (the protein
+# docs/reports/DISEASE_PAGE_POLISH.md fixes 1.1 to 1.5 and 1.7. Each check runs at 360 px and 390 px (the protein
 # layout also at 1280 px). The pages are drawn by the server from the same built file as above; the
 # cards the page script would draw (a card with three or four grey notes) are made from the page's own
 # card template. Every request but the page and the font is refused.
@@ -921,7 +921,7 @@ def test_d2a_one_note_alone_is_still_a_full_rounded_box(polished, width):
 
 # ------------------------------------------------------------ ticket D2-B: layout
 #
-# DISEASE_PAGE_POLISH.md fixes 2.1 to 2.6, with Kashish's decision 2 A (3 Dec): the New clues tab keeps
+# docs/reports/DISEASE_PAGE_POLISH.md fixes 2.1 to 2.6, with Kashish's decision 2 A (3 Dec): the New clues tab keeps
 # its place as the third tab and is marked by a small star, a thin dividing line and navy when open. No
 # new words and no count changes (G16 owns the counts). First the server's HTML, then a real browser at
 # 360, 390 and 1280 px, opened the same way as D2-A's checks above.

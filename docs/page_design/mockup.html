@@ -503,7 +503,7 @@ body.notes .note{display:block}
     </div>
     <p class="points-line" data-w="points-protein">Points: how strongly research data links this protein to the disease, out of 100. Not how well any medicine works.</p>
     <button class="show-all" data-w="show-more-diseases">Show more diseases</button>
-    <aside class="note"><b>Note for Kashish.</b> Decided (Q5): every number here is the one the disease's own page shows (glioblastoma: 69, not 66). Read that way, wide groups like "cancer" and "neoplasm" come first. See open item O2 in PAGE_DESIGN.md.</aside>
+    <aside class="note"><b>Note for Kashish.</b> Decided (Q5): every number here is the one the disease's own page shows (glioblastoma: 69, not 66). Read that way, wide groups like "cancer" and "neoplasm" come first. See open item O2 in docs/reports/PAGE_DESIGN.md.</aside>
   </section>
 
   <section class="section" id="p-medicines">
@@ -973,7 +973,7 @@ body.notes .note{display:block}
     if (!order.has(key)) order.set(key, FIXED[key] || next++);
     el.dataset.wn = "W" + order.get(key);
   });
-  // The word list, for PAGE_DESIGN.md (read by docs/page_design/shoot.js).
+  // The word list, for docs/reports/PAGE_DESIGN.md (read by docs/page_design/shoot.js).
   window.wordList = [...order.entries()].sort((a, b) => a[1] - b[1]).map(([key, n]) => {
     const el = document.querySelector(`[data-w="${key}"]`).cloneNode(true);
     el.querySelectorAll("var").forEach(v => v.replaceWith("{" + v.dataset.k + "}"));
