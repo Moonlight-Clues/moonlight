@@ -81,8 +81,23 @@ def test_privacy_says_what_the_agent_service_records_and_what_it_does_not():
     for sentence in (privacy_page.AGENT_HEADING, privacy_page.AGENT_RECORDS, privacy_page.AGENT_NOT_STORED):
         assert sentence in words
     text = privacy_page.AGENT_RECORDS + " " + privacy_page.AGENT_NOT_STORED
-    for must in ("tool", "country", "succeeded", "No question text", "no addresses", "no accounts"):
+    # MAIN 9 (HOME1): the sentence names every item mcp_counts.py writes: tool, country, status, duration_ms, day.
+    for must in ("tool", "country", "whether it worked", "how long it took", "the day",
+                 "never record the words asked", "your address", "any account"):
         assert must in text, must
+    assert "session" not in text.lower()  # session_opened() is not wired into the live service
+
+
+def test_the_mcp_sentence_names_result_duration_and_day_as_the_counting_line_writes_them(monkeypatch):
+    words = _plain(_main(privacy_page.render()))
+    for named in ("whether it worked", "how long it took", "and the day"):  # result, duration, day
+        assert named in words, named
+    import json
+    from moonlight import mcp_counts
+    lines = []
+    monkeypatch.setattr(mcp_counts._log, "info", lambda fmt, line: lines.append(json.loads(line)))  # one line, as written
+    mcp_counts._write("moonlight_search", "FR", "ok", 5, "2026-12-08")
+    assert set(lines[0]) == {"kind", "tool", "country", "status", "duration_ms", "day"}
 
 
 def test_privacy_has_the_umami_line_as_it_is_today_and_the_contact():
