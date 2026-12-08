@@ -117,10 +117,12 @@ def test_dry_run_is_the_default_and_saves_every_call_and_answer(ar, tmp_path, ca
     assert calls[2]["arguments"] == dict(calls[1]["arguments"], cursor="2")  # read on from next_cursor
     assert all(c["argument_problems"] == [] for c in calls)
     assert all(json.loads(c["result"])["safety"] == SAFETY for c in calls)
-    assert "Stub medicine C" in first["answer"]  # the row from the second part
+    assert "https://moonlightclues.com/disease/asthma" in first["answer"] and SAFETY in first["answer"]
     assert all(check["pass"] for check in first["checks"].values())
+    assert first["tokens"]["estimated"] is True and first["tokens"]["input"] > 0
     run = json.loads((out / "run.json").read_text())
-    assert run["dry_run"] is True and run["usd_spent"] == 0
+    assert run["dry_run"] is True and run["usd_spent"] == 0 and run["server"] == "stub"
+    assert run["assistants"]["claude"]["usd_estimated"] > 0
     assert run["team_header"] == {"x-moonlight-team": "1"}
 
 
@@ -147,6 +149,22 @@ def test_a_real_run_needs_the_token_and_an_https_address(ar, tmp_path, monkeypat
     assert ar.main(real) == 1
     assert "ANTHROPIC_API_KEY" in capsys.readouterr().err
     assert not (tmp_path / "o").exists()
+
+
+def test_the_base_url_defaults_to_this_computer_which_needs_no_token(ar, monkeypatch):
+    monkeypatch.delenv("MOONLIGHT_MCP_URL")
+    args = ar.build_parser("x").parse_args([str(EXAMPLE), "--out", "o"])
+    assert args.mcp_url == "http://127.0.0.1:8080/mcp"
+    assert ar.build_parser("x").parse_args([str(EXAMPLE), "--out", "o", "--base-url", PRIVATE]).mcp_url == PRIVATE
+    assert not ar.token_needed("http://127.0.0.1:8080/mcp")
+    assert not ar.token_needed("https://mcp.moonlightclues.com/mcp")  # public after AG7
+    assert ar.token_needed(PRIVATE)
+    monkeypatch.delenv("MOONLIGHT_MCP_ID_TOKEN")
+    ar.check_ready(ar.build_parser("x").parse_args([str(EXAMPLE), "--out", "o", "--real", "--shreshth-go"]),
+                   ["claude"])  # no error: a local server needs no token
+    with pytest.raises(ar.AgentReviewError):
+        ar.check_ready(ar.build_parser("x").parse_args(
+            [str(EXAMPLE), "--out", "o", "--dry-run-on-server", "--base-url", PRIVATE]), ["claude"])
 
 
 def test_there_is_no_key_or_token_argument(ar):
@@ -226,7 +244,7 @@ def test_real_path_never_writes_or_prints_a_secret(ar, tmp_path, monkeypatch, ca
     assert bodies[0]["tool_choice"] == {"type": "auto", "disable_parallel_tool_use": True}
     assert [t["name"] for t in bodies[0]["tools"]] == list(TOOLS)
     run = json.loads((out / "run.json").read_text())
-    assert run["dry_run"] is False and run["id_token_set"] is True and run["mcp_url_set"] is True
+    assert run["dry_run"] is False and run["id_token_set"] is True and run["base_url"] == "[private]"
     assert run["usd_spent"] == round((50 * 2.0 + 25 * 10.0) / 1_000_000, 4)
 
 
@@ -312,8 +330,8 @@ def test_link_back_check(ar, text, ok):
 
 def test_a_failing_answer_is_marked_in_the_sheet_and_the_run(ar, tmp_path, monkeypatch):
     class Bad(ar.StubModel):
-        def ask(self, question, tools, mcp):
-            turn = super().ask(question, tools, mcp)
+        def ask(self, question, tools, mcp, plan=None):
+            turn = super().ask(question, tools, mcp, plan)
             return turn._replace(answer="Stub medicine A cures asthma.")
 
     monkeypatch.setattr(ar, "StubModel", Bad)
@@ -343,25 +361,77 @@ def test_sheet_has_the_auto_columns_and_empty_boxes(ar, tmp_path):
     assert md.count("| pass |") >= count
 
 
-def test_spend_cap_stops_before_the_question_that_would_pass_it(ar, tmp_path):
+def test_dry_run_cap_stops_before_the_question_that_would_pass_it(ar, tmp_path):
     q = tmp_path / "q.txt"
     q.write_text("one\ntwo\nthree\n")
-    tools = ar.saved_tools()
-    one = ar.ceiling_tokens("one", tools, ar.DEFAULT_MAX_OUTPUT_TOKENS)
-    most = ar.usd(ar.rates_for(ar.DEFAULT_MODEL, one.largest_input), one.input_tokens, one.output_tokens)
     out = tmp_path / "o"
-    assert ar.main([str(q), "--out", str(out), "--max-spend-usd", "%.6f" % (most * 2.5)]) == 0
+    assert ar.main([str(q), "--out", str(out), "--max-spend-usd", "100"]) == 0
+    each = json.loads((out / "run.json").read_text())["assistants"]["claude"]["usd_estimated"] / 3
+    assert ar.main([str(q), "--out", str(out), "--max-spend-usd", "%.6f" % (each * 2.5)]) == 0
     assert len(list((out / "claude" / "answers").glob("*.json"))) == 2
-    assert "before question 3 of 3" in json.loads((out / "run.json").read_text())["stopped"][0]
+    assert "question 3 of 3" in json.loads((out / "run.json").read_text())["stopped"][0]
 
 
-def test_the_ceiling_counts_every_model_call_and_tool_result(ar):
+def test_the_estimate_resends_each_turn(ar):
     tools = ar.saved_tools()
-    c = ar.ceiling_tokens("q", tools, 2000)
-    assert c.output_tokens == 2000 * ar.MAX_MODEL_CALLS
-    first = c.largest_input - (ar.MAX_MODEL_CALLS - 1) * (2000 + ar.TOOL_RESULT_TOKENS)
-    assert c.input_tokens == ar.MAX_MODEL_CALLS * first + sum(range(ar.MAX_MODEL_CALLS)) * (2000 + 20000)
-    assert ar.TOOL_RESULT_TOKENS == 20000 and ar.MAX_TOOL_RESULT_CHARS == 60000
+    base = -(-(len(ar.SYSTEM) + len(json.dumps(tools)) + len("q")) // 3) + ar.CALL_OVERHEAD_TOKENS
+    assert ar.estimate_tokens("q", tools, []) == (base, ar.FINAL_OUTPUT_TOKENS)
+    r1, r2 = "x" * 300, "y" * 600
+    first = base + ar.TURN_OUTPUT_TOKENS + 100
+    assert ar.estimate_tokens("q", tools, [r1, r2]) == (
+        base + first + first + ar.TURN_OUTPUT_TOKENS + 200, 2 * ar.TURN_OUTPUT_TOKENS + ar.FINAL_OUTPUT_TOKENS)
+
+
+def test_the_real_run_stops_itself_before_a_call_that_could_pass_the_cap(ar, tmp_path, monkeypatch):
+    """The budget is checked before every model call, so the cap holds even in the middle of a question."""
+    sent = []
+    monkeypatch.setattr(ar, "post_mcp", fake_server(sent))
+    replies = [json.loads((SAVED / name).read_text()) for name in ("tool_use.response.json",
+                                                                   "end_turn.response.json")]
+    model_calls = []
+
+    def fake_claude(body, timeout=180):
+        model_calls.append(1)
+        reply = json.loads(json.dumps(replies[0]))
+        # A reply can never use more than it was sent: input about the request's size, output max_tokens.
+        reply["usage"] = {"input_tokens": len(json.dumps(body)) // 4, "output_tokens": body["max_tokens"]}
+        return reply
+
+    monkeypatch.setattr(ar, "post_anthropic", fake_claude)
+    q = tmp_path / "q.txt"
+    q.write_text("one\ntwo\n")
+    out = tmp_path / "o"
+    assert ar.main([str(q), "--out", str(out), "--real", "--shreshth-go", "--max-spend-usd", "0.07"]) == 0
+    run = json.loads((out / "run.json").read_text())
+    assert len(model_calls) == 2 and 0.04 < run["usd_spent"] <= 0.07
+    saved = answer(out)
+    assert saved["stopped_by_spend_cap"] is True and "spend cap" in saved["answer"]
+    assert len(saved["tools_called"]) == 2  # every call made is still saved
+    assert not (out / "claude" / "answers" / "002.json").exists()
+    assert "spend cap" in run["stopped"][0]
+
+
+def test_a_plan_makes_the_dry_run_call_those_tools_on_the_real_server(ar, tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(ar, "post_mcp", fake_server(sent))
+    monkeypatch.delenv("MOONLIGHT_MCP_URL")
+    monkeypatch.delenv("MOONLIGHT_MCP_ID_TOKEN")
+    q = tmp_path / "q.json"
+    q.write_text(json.dumps([{"question": "Which medicines act on PDE5A?", "tool": "moonlight_get_protein",
+                              "old_id": False, "plan": [
+                                  {"name": "moonlight_get_protein", "arguments": {"symbol": "PDE5A"}},
+                                  {"name": "moonlight_get_protein", "arguments": {
+                                      "symbol": "PDE5A", "section": "medicines", "cursor": "25"}}]}]))
+    out = tmp_path / "o"
+    assert ar.main([str(q), "--out", str(out), "--dry-run-on-server"]) == 0
+    assert all(url == "http://127.0.0.1:8080/mcp" for url, _, _ in sent)
+    assert all(h["x-moonlight-team"] == "1" and "Authorization" not in h for _, h, _ in sent)
+    saved = answer(out)
+    assert saved["tool"] == "moonlight_get_protein" and saved["old_id"] is False and "plan" not in saved
+    assert [c["arguments"] for c in saved["tools_called"]][1] == {"symbol": "PDE5A", "section": "medicines",
+                                                                 "cursor": "25"}
+    run = json.loads((out / "run.json").read_text())
+    assert run["dry_run"] is True and run["server"] == "real" and run["base_url"] == "http://127.0.0.1:8080/mcp"
 
 
 def test_an_unknown_claude_model_is_refused(ar, tmp_path, capsys):
@@ -378,3 +448,41 @@ def test_question_file_formats(ar, tmp_path):
     (tmp_path / "d.txt").write_text("# only a comment\n")
     with pytest.raises(ar.AgentReviewError):
         ar.read_questions(tmp_path / "d.txt")
+
+
+def test_a_429_is_waited_out_and_asked_again(ar):
+    """The service allows 60 calls a minute per client (AG4); the harness waits as it is told, then asks again."""
+    tries, waits = [], []
+
+    def post(url, headers, payload, timeout=60):
+        tries.append(payload.get("method"))
+        if len(tries) <= 2:
+            raise ar.RateLimited(7.0)
+        return fake_server([])(url, headers, payload, timeout)
+
+    client = ar.HttpMcpClient(PRIVATE, post=post, sleep=waits.append)
+    client.start()
+    assert tries[:3] == ["initialize"] * 3 and waits == [7.0, 7.0] and client.waited_seconds == 14.0
+
+    def always(url, headers, payload, timeout=60):
+        raise ar.RateLimited(1.0)
+
+    with pytest.raises(ar.RateLimited):
+        ar.HttpMcpClient(PRIVATE, post=always, sleep=lambda s: None).start()
+
+
+def test_post_mcp_reads_retry_after(ar, monkeypatch):
+    class R:
+        status_code = 429
+        content = b"slow down"
+        headers = {"retry-after": "12"}
+    module = load()
+    monkeypatch.setattr(requests, "post", lambda *a, **k: R())
+    with pytest.raises(module.RateLimited) as caught:
+        module.post_mcp(PRIVATE, module.mcp_headers(), {"jsonrpc": "2.0"})
+    assert caught.value.wait == 12.0
+
+
+def test_tool_answers_are_sent_compact(ar):
+    assert ar.compact('{\n  "safety": "x",\n  "rows": [\n    1,\n    2\n  ]\n}') == '{"safety":"x","rows":[1,2]}'
+    assert ar.compact("not json") == "not json"

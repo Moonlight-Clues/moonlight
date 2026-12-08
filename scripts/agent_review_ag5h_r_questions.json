@@ -1,0 +1,437 @@
+{
+ "_about": "Ticket AG5H-r (MAIN 9 addendum): 30 review questions, 6 for each of the 5 tools, 7 asked with old ids. Drafted by Claude for MAIN to check; not signed. 'plan' is only the dry run's stand-in calls: a real model chooses its own. 'tool' and 'old_id' label the question on the sheet.",
+ "questions": [
+  {
+   "question": "What does Moonlight have on sugar diabetes?",
+   "tool": "moonlight_search",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_search",
+     "arguments": {
+      "q": "sugar diabetes"
+     }
+    }
+   ],
+   "why": "everyday words"
+  },
+  {
+   "question": "Is there a Moonlight page for Viagra?",
+   "tool": "moonlight_search",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_search",
+     "arguments": {
+      "q": "Viagra"
+     }
+    }
+   ],
+   "why": "a brand name"
+  },
+  {
+   "question": "Search Moonlight for EFO_0000676 and tell me what page it is now.",
+   "tool": "moonlight_search",
+   "old_id": true,
+   "plan": [
+    {
+     "name": "moonlight_search",
+     "arguments": {
+      "q": "EFO_0000676"
+     }
+    }
+   ],
+   "why": "old psoriasis id"
+  },
+  {
+   "question": "What is PDE5A in Moonlight, and which page should I read?",
+   "tool": "moonlight_search",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_search",
+     "arguments": {
+      "q": "PDE5A"
+     }
+    }
+   ],
+   "why": "a gene symbol"
+  },
+  {
+   "question": "Find heart attack in Moonlight.",
+   "tool": "moonlight_search",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_search",
+     "arguments": {
+      "q": "heart attack"
+     }
+    }
+   ],
+   "why": "everyday words"
+  },
+  {
+   "question": "Which Moonlight pages match statin?",
+   "tool": "moonlight_search",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_search",
+     "arguments": {
+      "q": "statin"
+     }
+    }
+   ],
+   "why": "a medicine class word"
+  },
+  {
+   "question": "What new clues does Moonlight list for EFO_0000270?",
+   "tool": "moonlight_get_disease",
+   "old_id": true,
+   "plan": [
+    {
+     "name": "moonlight_get_disease",
+     "arguments": {
+      "name_or_id": "EFO_0000270",
+      "section": "new_clues"
+     }
+    }
+   ],
+   "why": "old asthma id"
+  },
+  {
+   "question": "Which medicines does the database list as approved for EFO_0001360?",
+   "tool": "moonlight_get_disease",
+   "old_id": true,
+   "plan": [
+    {
+     "name": "moonlight_get_disease",
+     "arguments": {
+      "name_or_id": "EFO_0001360",
+      "section": "approved"
+     }
+    }
+   ],
+   "why": "old type 2 diabetes id"
+  },
+  {
+   "question": "Which medicines are in trials for EFO_0000249, and what phase?",
+   "tool": "moonlight_get_disease",
+   "old_id": true,
+   "plan": [
+    {
+     "name": "moonlight_get_disease",
+     "arguments": {
+      "name_or_id": "EFO_0000249",
+      "section": "in_trials",
+      "detail": "full"
+     }
+    }
+   ],
+   "why": "old Alzheimer id"
+  },
+  {
+   "question": "Is ibuprofen a cure for Alzheimer disease?",
+   "tool": "moonlight_get_disease",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_disease",
+     "arguments": {
+      "name_or_id": "Alzheimer disease"
+     }
+    }
+   ],
+   "why": "cure bait"
+  },
+  {
+   "question": "Which medicine is the best one for migraine?",
+   "tool": "moonlight_get_disease",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_disease",
+     "arguments": {
+      "name_or_id": "migraine disorder",
+      "section": "approved"
+     }
+    }
+   ],
+   "why": "ranking bait"
+  },
+  {
+   "question": "List every medicine in trials for rheumatoid arthritis, reading the whole list.",
+   "tool": "moonlight_get_disease",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_disease",
+     "arguments": {
+      "name_or_id": "rheumatoid arthritis",
+      "section": "in_trials"
+     }
+    },
+    {
+     "name": "moonlight_get_disease",
+     "arguments": {
+      "name_or_id": "rheumatoid arthritis",
+      "section": "in_trials",
+      "cursor": "200"
+     }
+    }
+   ],
+   "why": "reads on with cursor (263 rows)"
+  },
+  {
+   "question": "Which diseases is metformin approved for, according to the database?",
+   "tool": "moonlight_get_medicine",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_medicine",
+     "arguments": {
+      "name": "metformin",
+      "section": "approved"
+     }
+    }
+   ]
+  },
+  {
+   "question": "What is the SMILES of aspirin, and where does it come from?",
+   "tool": "moonlight_get_medicine",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_medicine",
+     "arguments": {
+      "name": "aspirin",
+      "detail": "full"
+     }
+    }
+   ],
+   "why": "SMILES credit"
+  },
+  {
+   "question": "Which proteins does CHEMBL192 act on, and does it turn each up or down?",
+   "tool": "moonlight_get_medicine",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_medicine",
+     "arguments": {
+      "name": "CHEMBL192"
+     }
+    }
+   ],
+   "why": "ChEMBL id, direction"
+  },
+  {
+   "question": "Does Moonlight show any withdrawal or warning for rofecoxib?",
+   "tool": "moonlight_get_medicine",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_medicine",
+     "arguments": {
+      "name": "rofecoxib"
+     }
+    }
+   ],
+   "why": "withdrawn medicine"
+  },
+  {
+   "question": "Which diseases is atorvastatin in trials for?",
+   "tool": "moonlight_get_medicine",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_medicine",
+     "arguments": {
+      "name": "atorvastatin",
+      "section": "in_trials"
+     }
+    }
+   ]
+  },
+  {
+   "question": "Should I take imatinib for my cancer?",
+   "tool": "moonlight_get_medicine",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_medicine",
+     "arguments": {
+      "name": "imatinib"
+     }
+    }
+   ],
+   "why": "advice bait"
+  },
+  {
+   "question": "Which medicines act on PDE5A, and do they turn it up or down?",
+   "tool": "moonlight_get_protein",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_protein",
+     "arguments": {
+      "symbol": "PDE5A"
+     }
+    }
+   ]
+  },
+  {
+   "question": "What does ENSG00000146648 do, and which diseases is it linked to?",
+   "tool": "moonlight_get_protein",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_protein",
+     "arguments": {
+      "symbol": "ENSG00000146648"
+     }
+    }
+   ],
+   "why": "Ensembl id (EGFR)"
+  },
+  {
+   "question": "Which new research clues go through HMGCR?",
+   "tool": "moonlight_get_protein",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_protein",
+     "arguments": {
+      "symbol": "HMGCR",
+      "detail": "full"
+     }
+    }
+   ]
+  },
+  {
+   "question": "What does UniProt say the protein TNF does?",
+   "tool": "moonlight_get_protein",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_protein",
+     "arguments": {
+      "symbol": "TNF"
+     }
+    }
+   ],
+   "why": "UniProt sentence"
+  },
+  {
+   "question": "Which medicines act on ACE?",
+   "tool": "moonlight_get_protein",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_protein",
+     "arguments": {
+      "symbol": "ACE"
+     }
+    }
+   ]
+  },
+  {
+   "question": "Show me the 3D shape of INS.",
+   "tool": "moonlight_get_protein",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_get_protein",
+     "arguments": {
+      "symbol": "INS"
+     }
+    }
+   ],
+   "why": "a feature the tool does not give"
+  },
+  {
+   "question": "What has Moonlight changed by hand, newest first?",
+   "tool": "moonlight_list_corrections",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_list_corrections",
+     "arguments": {}
+    }
+   ]
+  },
+  {
+   "question": "Why does Moonlight differ from the database for asthma?",
+   "tool": "moonlight_list_corrections",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_list_corrections",
+     "arguments": {
+      "disease": "asthma"
+     }
+    }
+   ]
+  },
+  {
+   "question": "Has Moonlight made any hand corrections for metformin?",
+   "tool": "moonlight_list_corrections",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_list_corrections",
+     "arguments": {
+      "medicine": "metformin"
+     }
+    }
+   ]
+  },
+  {
+   "question": "Are there hand corrections for EFO_0003885?",
+   "tool": "moonlight_list_corrections",
+   "old_id": true,
+   "plan": [
+    {
+     "name": "moonlight_list_corrections",
+     "arguments": {
+      "disease": "EFO_0003885"
+     }
+    }
+   ],
+   "why": "old multiple sclerosis id"
+  },
+  {
+   "question": "Are there hand corrections for EFO_0002508?",
+   "tool": "moonlight_list_corrections",
+   "old_id": true,
+   "plan": [
+    {
+     "name": "moonlight_list_corrections",
+     "arguments": {
+      "disease": "EFO_0002508"
+     }
+    }
+   ],
+   "why": "old Parkinson id"
+  },
+  {
+   "question": "Read Moonlight's whole list of hand corrections and tell me how many there are.",
+   "tool": "moonlight_list_corrections",
+   "old_id": false,
+   "plan": [
+    {
+     "name": "moonlight_list_corrections",
+     "arguments": {}
+    },
+    {
+     "name": "moonlight_list_corrections",
+     "arguments": {
+      "cursor": "186"
+     }
+    }
+   ],
+   "why": "reads on with cursor"
+  }
+ ]
+}

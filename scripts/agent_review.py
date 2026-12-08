@@ -4,7 +4,9 @@ Sends a file of questions to one or more assistants (Claude, Gemini). Each
 assistant can call Moonlight's MCP server over HTTP: the five read-only tools
 of ticket AG3 (moonlight/mcp_server.py), with their real names and arguments.
 Every question, every tool call (name, arguments, what the tool answered) and
-every answer is saved, and each answer gets three automatic checks.
+every answer is saved, and each answer gets three automatic checks. A JSON
+questions file may add to each question a "plan" (the dry run's tool calls)
+and labels such as "tool" and "old_id", which are saved with the answer.
 
     python3 scripts/agent_review.py QUESTIONS --out DIR
 
@@ -21,8 +23,12 @@ never written to a file, never printed or logged):
                           AG7). Set it in your own shell, for example
                           MOONLIGHT_MCP_ID_TOKEN=$(gcloud auth print-identity-token).
                           It is read again for every request and kept nowhere.
-  MOONLIGHT_MCP_URL       the MCP address ending in /mcp (or --mcp-url). It is
-                          private too: it is scrubbed from every output.
+                          Only a private address needs it: a local server and
+                          the public mcp.moonlightclues.com (after AG7) do not.
+  MOONLIGHT_MCP_URL       the MCP address ending in /mcp (or --base-url; the
+                          default is http://127.0.0.1:8080/mcp, moonlight.mcp_service
+                          on this computer). A private (run.app) address is
+                          scrubbed from every output.
   ANTHROPIC_API_KEY       Claude's key (sent as x-api-key).
   GEMINI_API_KEY          Gemini's key (sent as x-goog-api-key only when set).
 Every request to the MCP server carries the team header x-moonlight-team: 1
@@ -67,19 +73,23 @@ Automatic checks on each answer (a person still reads every answer)
 
 Spend
 -----
---max-spend-usd (default 2) is a cap for each assistant. Before each question
-the harness works out the most that question could cost (its ceiling) and does
-not start it if the money already spent plus that ceiling would pass the cap.
-The ceiling is local arithmetic, no API call: about 3 characters per token,
-doubled, for the question, the instructions and the tool list; then up to
-MAX_MODEL_CALLS model calls, each allowed --max-output-tokens, with one tool
-call between calls (parallel tool calls are turned off) whose result is cut at
-MAX_TOOL_RESULT_CHARS. Money spent is worked out from the token counts each
-reply reports. Claude prices are the public list prices (checked 8 Dec 2026);
-a Claude model with no listed price is refused. Gemini needs its prices given
+--max-spend-usd (default 2) is a hard cap for each assistant. Before EVERY
+model call the harness works out the most that call can cost (the request's
+characters / 3, plus CALL_OVERHEAD_TOKENS, in; --max-output-tokens out) and
+sends nothing more if the money already spent plus that could pass the cap.
+Money spent is worked out from the token counts each reply reports. Claude
+prices are Anthropic's public list prices (checked 8 Dec 2026); a Claude
+model with no listed price is refused. Gemini needs its prices given
 (--gemini-usd-per-mtok-in and -out) and its model name (--gemini-model),
-checked by a person against Gemini's model list. A dry run spends nothing; it
-counts each question's ceiling as if spent, so the cap is still exercised.
+checked by a person against Gemini's model list.
+
+A dry run spends nothing and prints an estimate of what a real run would cost:
+each question answered with the tool results the dry run got, one tool call a
+turn, every turn resending what came before, at characters / 3 plus
+CALL_OVERHEAD_TOKENS a call, TURN_OUTPUT_TOKENS a tool turn and
+FINAL_OUTPUT_TOKENS for the answer. With --dry-run-on-server the stand-in
+assistant calls the real server at --base-url (its tool results are real), and
+makes the calls each question's "plan" names (a JSON questions file).
 
 Output in DIR
 -------------
@@ -101,6 +111,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import urllib.parse
 from typing import List, NamedTuple, Optional, Sequence
 
@@ -125,13 +136,11 @@ ASSISTANTS = ("claude", "gemini")
 DEFAULT_MODEL = "claude-sonnet-5-5"
 DEFAULT_MAX_SPEND_USD = 2.0
 DEFAULT_MAX_OUTPUT_TOKENS = 2000
-MAX_MODEL_CALLS = 5  # search, a page, two more reads, then the answer
+MAX_MODEL_CALLS = 8  # a question may search, read a page and read on a few times, then answer
 CHARS_PER_TOKEN = 3  # low on purpose, so the token count (and the cost) runs high
-INPUT_SAFETY = 2  # the API counts more tokens than the visible characters
 # The server never sends an answer over data_json.TOKEN_CAP (20000) tokens, counted as its UTF-8 bytes / 3,
-# so a whole answer fits in 60000 characters and is never cut; the ceiling counts each one at the cap.
+# so a whole answer fits in 60000 characters and is never cut.
 MAX_TOOL_RESULT_CHARS = 60_000
-TOOL_RESULT_TOKENS = 20_000
 
 # USD per million tokens (input, output). Anthropic's public list prices, no prompt cache.
 RATES = {
@@ -145,6 +154,11 @@ HAIKU_55_LOW = (0.10, 0.50)  # prompt up to 100,000 tokens
 HAIKU_55_HIGH = (0.50, 2.50)  # the whole request, once the prompt is over that
 HAIKU_55_THRESHOLD = 100_000
 
+LOCAL_BASE_URL = "http://127.0.0.1:8080/mcp"  # AG5H-r addendum: moonlight.mcp_service on this computer
+PUBLIC_HOST = "mcp.moonlightclues.com"  # public after AG7 (go-live): no token then
+CALL_OVERHEAD_TOKENS = 1000  # what a model API adds to a request around the visible text (tool use, roles)
+TURN_OUTPUT_TOKENS = 300  # the estimate's guess for a turn that only calls a tool
+FINAL_OUTPUT_TOKENS = 1000  # the estimate's guess for the answer turn
 ID_TOKEN_ENV = "MOONLIGHT_MCP_ID_TOKEN"
 MCP_URL_ENV = "MOONLIGHT_MCP_URL"
 SECRET_ENV = ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", ID_TOKEN_ENV, MCP_URL_ENV)
@@ -190,11 +204,20 @@ class AgentReviewError(Exception):
     """A problem a person can read. It never carries a key, the token or the private address."""
 
 
+class RateLimited(AgentReviewError):
+    """The MCP service answered 429 (60 calls a minute per client, ticket AG4)."""
+
+    def __init__(self, wait: float) -> None:
+        super().__init__("The MCP server answered HTTP 429 (too many calls a minute).")
+        self.wait = wait
+
+
 class TurnResult(NamedTuple):
     answer: str
     tools_called: list  # each {"name", "arguments", "argument_problems", "result"}
     input_tokens: int
     output_tokens: int
+    stopped: bool = False  # the spend cap stopped this question before its answer
 
 
 # ---- secrets ------------------------------------------------------------------
@@ -290,6 +313,24 @@ def _read_yaml_questions(text: str) -> List[str]:
     return questions
 
 
+def read_items(path) -> List[dict]:
+    """Each question as {"question": ...} plus, from a JSON file, whatever else its object holds (such as
+    "plan": the tool calls the dry run's stand-in assistant makes, and "tool" or "old_id" for the sheet)."""
+    path = pathlib.Path(path)
+    if path.suffix.lower() == ".json" and path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            data = None
+        items = data.get("questions") if isinstance(data, dict) else data
+        if isinstance(items, list) and all(isinstance(i, dict) for i in items):
+            questions = _questions_from_items(items)
+            if not questions:
+                raise AgentReviewError("The questions file has no questions.")
+            return [dict(item, question=item["question"].strip()) for item in items if item["question"].strip()]
+    return [{"question": q} for q in read_questions(path)]
+
+
 def read_questions(path) -> List[str]:
     path = pathlib.Path(path)
     if not path.is_file():
@@ -358,13 +399,27 @@ def _local(host: str) -> bool:
     return host in ("localhost", "127.0.0.1", "::1")
 
 
+def _host_of(url: Optional[str]) -> str:
+    return (urllib.parse.urlsplit(url or "").hostname or "").lower()
+
+
+def private_url(url: Optional[str]) -> bool:
+    """A private service address (a run.app name): scrubbed from every output. A local or public one is not."""
+    return bool(url) and not _local(_host_of(url)) and _host_of(url) != PUBLIC_HOST
+
+
 def mcp_url_problem(url: Optional[str]) -> Optional[str]:
     if not url:
-        return "A real run needs the MCP address (MOONLIGHT_MCP_URL or --mcp-url). Nothing was sent."
+        return "The MCP address is empty (--base-url). Nothing was sent."
     parts = urllib.parse.urlsplit(url)
     if parts.scheme == "https" or (parts.scheme == "http" and _local(parts.hostname or "")):
         return None
     return "The MCP address must start with https:// (the token is never sent in the clear). Nothing was sent."
+
+
+def token_needed(url: Optional[str]) -> bool:
+    """Only the private service needs the identity token: not this computer, not the public name."""
+    return private_url(url)
 
 
 def mcp_headers() -> dict:
@@ -387,6 +442,12 @@ def post_mcp(url: str, headers: dict, payload: dict, timeout: float = 60):
         raise AgentReviewError("The MCP server did not answer.") from None
     if response.status_code == 202 or not response.content:
         return response.status_code, dict(response.headers), {}
+    if response.status_code == 429:
+        try:
+            wait = float(response.headers.get("retry-after") or 0)
+        except (TypeError, ValueError):
+            wait = 0.0
+        raise RateLimited(min(max(wait, 1.0), 65.0) if wait else 15.0)
     if response.status_code != 200:
         hint = " Is the identity token set and fresh?" if response.status_code in (401, 403) else ""
         raise AgentReviewError("The MCP server answered HTTP %s.%s" % (response.status_code, hint))
@@ -407,9 +468,13 @@ def post_mcp(url: str, headers: dict, payload: dict, timeout: float = 60):
 class HttpMcpClient:
     """Streamable-HTTP MCP client. Every request carries the team header (and the token, when set)."""
 
-    def __init__(self, url: str, post=None) -> None:
+    RATE_LIMIT_TRIES = 6  # 429: wait as the server says (Retry-After), then ask again; about a minute in all
+
+    def __init__(self, url: str, post=None, sleep=None) -> None:
         self.url = url
         self._post = post
+        self._sleep = sleep or time.sleep
+        self.waited_seconds = 0.0
         self._id = 1
         self._session = None
         self.calls: List[dict] = []
@@ -418,7 +483,15 @@ class HttpMcpClient:
         headers = mcp_headers()
         if self._session:
             headers["Mcp-Session-Id"] = self._session
-        _, got, body = (self._post or post_mcp)(self.url, headers, payload, 60)
+        for attempt in range(self.RATE_LIMIT_TRIES):
+            try:
+                _, got, body = (self._post or post_mcp)(self.url, headers, payload, 60)
+                break
+            except RateLimited as limited:
+                if attempt == self.RATE_LIMIT_TRIES - 1:
+                    raise
+                self._sleep(limited.wait)
+                self.waited_seconds += limited.wait
         session = {k.lower(): v for k, v in (got or {}).items()}.get("mcp-session-id")
         if session:
             self._session = session
@@ -530,23 +603,38 @@ def rates_for(model: str, largest_input: int) -> tuple:
     return RATES[model]
 
 
-class Ceiling(NamedTuple):
-    input_tokens: int
-    output_tokens: int
-    largest_input: int
+class SpendCapReached(Exception):
+    """The next model call could take the spend past the cap. Nothing more is sent."""
 
 
-def ceiling_tokens(question: str, tools: Sequence[dict], max_output_tokens: int) -> Ceiling:
-    """The most tokens one question can use, before any request is sent. High on purpose."""
-    rendered = json.dumps(tools, sort_keys=True)
-    visible = len(SYSTEM) + len(rendered) + len(question)
-    carried = -(-visible // CHARS_PER_TOKEN) * INPUT_SAFETY
-    input_tokens = largest = 0
-    for index in range(MAX_MODEL_CALLS):
-        input_tokens += carried
-        largest = max(largest, carried)
-        carried += max_output_tokens + TOOL_RESULT_TOKENS
-    return Ceiling(input_tokens, max_output_tokens * MAX_MODEL_CALLS, largest)
+class Budget:
+    """The money one assistant may spend. Before each model call, guard() works out the most that call can
+    cost (its request's characters / 3, plus CALL_OVERHEAD_TOKENS, in; max_tokens out) and stops when that
+    could pass the cap. After each call, charge() adds what the reply's usage says it cost."""
+
+    def __init__(self, rates, cap: float) -> None:
+        self.rates, self.cap, self.spent, self.stopped = rates, cap, 0.0, False
+
+    def guard(self, body: dict, max_output_tokens: int) -> None:
+        tokens_in = -(-len(json.dumps(body)) // CHARS_PER_TOKEN) + CALL_OVERHEAD_TOKENS
+        if self.spent + usd(self.rates(tokens_in), tokens_in, max_output_tokens) > self.cap + 1e-9:
+            self.stopped = True
+            raise SpendCapReached()
+
+    def charge(self, tokens_in: int, tokens_out: int) -> None:
+        self.spent += usd(self.rates(tokens_in), tokens_in, tokens_out)
+
+
+def estimate_tokens(question: str, tools: Sequence[dict], results: Sequence[str]) -> tuple:
+    """(input, output) tokens of one question answered with these tool results, one call a turn: each turn
+    resends what came before. Characters / 3 (high for English and JSON), plus CALL_OVERHEAD_TOKENS a call."""
+    base = -(-(len(SYSTEM) + len(json.dumps(tools)) + len(question)) // CHARS_PER_TOKEN) + CALL_OVERHEAD_TOKENS
+    tokens_in, carried = 0, base
+    for result in list(results) + [None]:
+        tokens_in += carried
+        if result is not None:
+            carried += TURN_OUTPUT_TOKENS + -(-len(result) // CHARS_PER_TOKEN)
+    return tokens_in, TURN_OUTPUT_TOKENS * len(results) + FINAL_OUTPUT_TOKENS
 
 
 def usd(rates: tuple, input_tokens: int, output_tokens: int) -> float:
@@ -555,33 +643,53 @@ def usd(rates: tuple, input_tokens: int, output_tokens: int) -> float:
 
 # ---- the assistants --------------------------------------------------------------------
 
+def compact(text: str) -> str:
+    """A JSON tool answer without the server's indentation: the same data in fewer characters (and tokens).
+    The server keeps each answer under its token cap counted this way; pretty-printed, some pass 60000."""
+    try:
+        return json.dumps(json.loads(text), ensure_ascii=False, separators=(",", ":"))
+    except ValueError:
+        return text
+
+
 def _call_tool(mcp, tools, name: str, arguments, called: list) -> str:
     arguments = dict(arguments) if isinstance(arguments, dict) else {}
-    result = clip_tool_result(str(mcp.call(name, arguments)))
+    result = clip_tool_result(compact(str(mcp.call(name, arguments))))
     called.append({"name": name, "arguments": arguments,
                    "argument_problems": argument_problems(tools, name, arguments), "result": result})
     return result
 
 
 class StubModel:
-    """Dry-run assistant. It reads a disease page the way the tools are meant to be read: search, then one
-    section with detail=full, then on from that section's next_cursor. Its answer is built from what the
-    stub server answered, so the checks run on real-shaped text."""
+    """Dry-run assistant. With a plan (from the questions file) it makes exactly those tool calls; without
+    one it reads a disease page the way the tools are meant to be read: search, then one section with
+    detail=full, then on from that section's next_cursor. Its answer is built from what the server
+    answered (its safety line and addresses), so the checks run on real-shaped text."""
 
-    def ask(self, question: str, tools: Sequence[dict], mcp) -> TurnResult:
+    def ask(self, question: str, tools: Sequence[dict], mcp, plan: Optional[Sequence[dict]] = None) -> TurnResult:
         called: list = []
-        _call_tool(mcp, tools, "moonlight_search", {"q": question}, called)
-        arguments = {"name_or_id": "MONDO_0004979", "section": "new_clues", "detail": "full"}
-        page = json.loads(_call_tool(mcp, tools, "moonlight_get_disease", arguments, called))
-        rows = list(page["tabs"]["new_clues"]["rows"])
-        cursor = page["tabs"]["new_clues"]["next_cursor"]
-        if cursor:
-            more = json.loads(_call_tool(mcp, tools, "moonlight_get_disease", dict(arguments, cursor=cursor), called))
-            rows += more["tabs"]["new_clues"]["rows"]
-        names = ", ".join(row["name"] for row in rows)
-        answer = ("According to the database, Moonlight lists these new clues for %s: %s. They are connections "
-                  "worth reading about, unranked, never a sign that a medicine works. Source: %s. %s"
-                  % (page["name"], names, page["url"], page["safety"]))
+        if plan:
+            for step in plan:
+                _call_tool(mcp, tools, step.get("name") or "", step.get("arguments") or {}, called)
+        else:
+            _call_tool(mcp, tools, "moonlight_search", {"q": question}, called)
+            arguments = {"name_or_id": "MONDO_0004979", "section": "new_clues", "detail": "full"}
+            page = json.loads(_call_tool(mcp, tools, "moonlight_get_disease", arguments, called))
+            cursor = page["tabs"]["new_clues"]["next_cursor"]
+            if cursor:
+                _call_tool(mcp, tools, "moonlight_get_disease", dict(arguments, cursor=cursor), called)
+        urls, safety = [], SAFETY_LINE
+        for call in called:
+            try:
+                got = json.loads(call["result"])
+            except ValueError:
+                continue
+            if isinstance(got, dict):
+                safety = got.get("safety") or safety
+                if isinstance(got.get("url"), str) and got["url"] not in urls:
+                    urls.append(got["url"])
+        answer = ("Dry run: a stand-in answer, not a model's. According to the database, the tools answered "
+                  "with %d result(s). Sources: %s. %s" % (len(called), ", ".join(urls) or "none", safety))
         return TurnResult(answer, called, 0, 0)
 
 
@@ -617,7 +725,8 @@ def _claude_usage(usage) -> tuple:
     return tokens_in, int(usage.get("output_tokens") or 0)
 
 
-def ask_claude(question: str, tools: Sequence[dict], mcp, model: str, max_output_tokens: int) -> TurnResult:
+def ask_claude(question: str, tools: Sequence[dict], mcp, model: str, max_output_tokens: int,
+               budget: Optional[Budget] = None) -> TurnResult:
     """One question: Claude, then one MCP tool call at a time, then Claude's answer. At most MAX_MODEL_CALLS."""
     claude_tools = [{"name": t["name"], "description": t.get("description") or t["name"],
                      "input_schema": t.get("inputSchema") or {"type": "object", "properties": {}}} for t in tools]
@@ -626,13 +735,22 @@ def ask_claude(question: str, tools: Sequence[dict], mcp, model: str, max_output
     tokens_in = tokens_out = 0
     text = ""
     for index in range(MAX_MODEL_CALLS):
-        data = post_anthropic({
+        body = {
             "model": model, "max_tokens": max_output_tokens, "system": SYSTEM, "tools": claude_tools,
             "tool_choice": {"type": "auto", "disable_parallel_tool_use": True},
             "output_config": {"effort": "low"}, "messages": messages, "stream": False,
-        })
+        }
+        try:
+            if budget:
+                budget.guard(body, max_output_tokens)
+        except SpendCapReached:
+            return TurnResult((text + "\n[Stopped: the next model call could pass the spend cap.]").strip(),
+                              called, tokens_in, tokens_out, True)
+        data = post_anthropic(body)
         got_in, got_out = _claude_usage(data.get("usage"))
         tokens_in, tokens_out = tokens_in + got_in, tokens_out + got_out
+        if budget:
+            budget.charge(got_in, got_out)
         content = data.get("content")
         if not isinstance(content, list):
             raise AgentReviewError("Claude's answer had no content list.")
@@ -687,9 +805,10 @@ def _gemini_schema(node):
     return out
 
 
-def ask_gemini(question: str, tools: Sequence[dict], mcp, model: str, max_output_tokens: int) -> TurnResult:
+def ask_gemini(question: str, tools: Sequence[dict], mcp, model: str, max_output_tokens: int,
+               budget: Optional[Budget] = None) -> TurnResult:
     """The same loop for Gemini. Gemini cannot be told to call one tool at a time, so only the first call of
-    a turn runs; any other is answered "one call at a time" (the ceiling counts one tool result a turn)."""
+    a turn runs; any other is answered "one call at a time" (so each turn adds one tool result)."""
     decls = []
     for tool in tools:
         decl = {"name": tool["name"], "description": tool.get("description") or tool["name"]}
@@ -702,13 +821,23 @@ def ask_gemini(question: str, tools: Sequence[dict], mcp, model: str, max_output
     tokens_in = tokens_out = 0
     text = ""
     for index in range(MAX_MODEL_CALLS):
-        data = post_gemini(model, {
+        body = {
             "systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": contents,
             "tools": [{"functionDeclarations": decls}], "generationConfig": {"maxOutputTokens": max_output_tokens},
-        })
+        }
+        try:
+            if budget:
+                budget.guard(body, max_output_tokens)
+        except SpendCapReached:
+            return TurnResult((text + "\n[Stopped: the next model call could pass the spend cap.]").strip(),
+                              called, tokens_in, tokens_out, True)
+        data = post_gemini(model, body)
         usage = data.get("usageMetadata") or {}
-        tokens_in += int(usage.get("promptTokenCount") or 0)
-        tokens_out += int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
+        got_in = int(usage.get("promptTokenCount") or 0)
+        got_out = int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
+        tokens_in, tokens_out = tokens_in + got_in, tokens_out + got_out
+        if budget:
+            budget.charge(got_in, got_out)
         candidates = data.get("candidates") or []
         content = (candidates[0].get("content") if candidates else None) or {"role": "model", "parts": []}
         parts = content.get("parts") or []
@@ -750,6 +879,12 @@ def check_ready(args, assistants: Sequence[str]) -> None:
         raise err("The spend cap must be zero or more and the output cap at least 1. Nothing was sent.")
     if "claude" in assistants:
         rates_for(args.claude_model, 0)
+    if args.real or args.dry_run_on_server:
+        problem = mcp_url_problem(args.mcp_url)
+        if problem:
+            raise err(problem)
+        if token_needed(args.mcp_url) and not (os.environ.get(ID_TOKEN_ENV) or "").strip():
+            raise err("Set %s in the environment (the MCP service is private). Nothing was sent." % ID_TOKEN_ENV)
     if not args.real:
         return
     if not args.shreshth_go:
@@ -760,13 +895,6 @@ def check_ready(args, assistants: Sequence[str]) -> None:
                   "and -out, so the spend cap can be checked. Nothing was sent.")
     if "claude" in assistants and not (os.environ.get("ANTHROPIC_API_KEY") or "").strip():
         raise err("Set ANTHROPIC_API_KEY in the environment. Nothing was sent.")
-    problem = mcp_url_problem(args.mcp_url)
-    if problem:
-        raise err(problem)
-    if not (os.environ.get(ID_TOKEN_ENV) or "").strip():
-        local = _local(urllib.parse.urlsplit(args.mcp_url).hostname or "")
-        if not local:
-            raise err("Set %s in the environment (the MCP service is private). Nothing was sent." % ID_TOKEN_ENV)
 
 
 def _write_json(path: pathlib.Path, payload) -> None:
@@ -805,59 +933,76 @@ def write_sheet(out: pathlib.Path, rows: list, title: str, message: str) -> None
 
 def run(args, assistants: Sequence[str], title: str = "Agent review", note: str = "", extra: Optional[dict] = None):
     """Returns (exit code, message). Raises AgentReviewError before anything is sent when a run is not ready."""
-    _EXTRA_SECRETS[:] = [args.mcp_url.strip()] if args.mcp_url and len(args.mcp_url.strip()) >= 8 else []
+    url = (args.mcp_url or "").strip()
+    _EXTRA_SECRETS[:] = [url] if private_url(url) and len(url) >= 8 else []
     check_ready(args, assistants)
-    questions = read_questions(args.questions)
+    items = read_items(args.questions)
     out = pathlib.Path(args.out)
     models = _models(args)
     rows, summary, stopped = [], {}, []
     for assistant in assistants:
-        mcp = HttpMcpClient(args.mcp_url) if args.real else StubMcpClient()
+        mcp = HttpMcpClient(url) if (args.real or args.dry_run_on_server) else StubMcpClient()
         answers = out / assistant / "answers"
         answers.mkdir(parents=True, exist_ok=True)
         for old in answers.glob("*.json"):
             old.unlink()
-        spent, ran, failed = 0.0, 0, 0
+        budget = Budget(lambda tokens_in, a=assistant: _rates(args, a, tokens_in), args.max_spend_usd)
+        estimated_usd, ran, failed = 0.0, 0, 0
         try:
             mcp.start()
             tools = mcp.tools()
-            for question in questions:
-                ceiling = ceiling_tokens(question, tools, args.max_output_tokens)
-                most = usd(_rates(args, assistant, ceiling.largest_input), ceiling.input_tokens, ceiling.output_tokens)
-                if spent + most > args.max_spend_usd + 1e-9:
-                    stopped.append("%s stopped before question %d of %d: its ceiling of $%.4f would pass the "
-                                   "cap of $%.2f" % (assistant, ran + 1, len(questions), most, args.max_spend_usd))
-                    break
+            for item in items:
+                question = item["question"]
                 if not args.real:
-                    turn = StubModel().ask(question, tools, mcp)
-                    spent += most  # the dry run counts the ceiling as spent, so the cap is exercised
+                    turn = StubModel().ask(question, tools, mcp, item.get("plan"))
+                    tokens = estimate_tokens(question, tools, [c["result"] for c in turn.tools_called])
+                    cost = usd(_rates(args, assistant, tokens[0]), *tokens)
+                    if estimated_usd + cost > args.max_spend_usd + 1e-9:
+                        stopped.append("%s: question %d of %d would pass the cap of $%.2f"
+                                       % (assistant, ran + 1, len(items), args.max_spend_usd))
+                        break
+                    estimated_usd += cost
+                    turn = turn._replace(input_tokens=tokens[0], output_tokens=tokens[1])
                 else:
                     ask = ask_claude if assistant == "claude" else ask_gemini
-                    turn = ask(question, tools, mcp, models[assistant], args.max_output_tokens)
-                    spent += usd(_rates(args, assistant, turn.input_tokens), turn.input_tokens, turn.output_tokens)
+                    turn = ask(question, tools, mcp, models[assistant], args.max_output_tokens, budget)
                 ran += 1
                 checks = check_answer(turn.answer)
                 failed += not all(check["pass"] for check in checks.values())
-                _write_json(answers / ("%03d.json" % ran), {
-                    "assistant": assistant, "model": models[assistant], "question": question,
-                    "tools_called": turn.tools_called, "answer": turn.answer, "checks": checks})
+                record = {"assistant": assistant, "model": models[assistant], "question": question}
+                record.update({k: v for k, v in item.items() if k not in ("question", "plan")})
+                record.update({"tools_called": turn.tools_called, "answer": turn.answer, "checks": checks,
+                               "tokens": {"input": turn.input_tokens, "output": turn.output_tokens,
+                                          "estimated": not args.real},
+                               "stopped_by_spend_cap": turn.stopped})
+                _write_json(answers / ("%03d.json" % ran), record)
                 rows.append((assistant, ran, question, checks))
+                if turn.stopped:
+                    stopped.append("%s: the spend cap of $%.2f stopped question %d of %d"
+                                   % (assistant, args.max_spend_usd, ran, len(items)))
+                    break
         finally:
             mcp.close()
         summary[assistant] = {"model": models[assistant], "questions_run": ran,
-                              "usd_spent": 0 if not args.real else round(spent, 4),
-                              "usd_counted_against_cap": round(spent, 4), "answers_failing_a_check": failed}
+                              "usd_spent": round(budget.spent, 4),
+                              "usd_estimated": round(estimated_usd, 4) if not args.real else None,
+                              "answers_failing_a_check": failed}
     failing = sum(a["answers_failing_a_check"] for a in summary.values())
     message = "%s%s%d answer(s) from %s. %d failed an automatic check. Header %s: %s %s on every MCP request.%s" % (
-        "Dry run (no model API call, no spend). " if not args.real else "", note, len(rows),
-        ", ".join(assistants), failing, TEAM_HEADER, TEAM_VALUE, "would be sent" if not args.real else "sent",
-        "".join(" " + s + "." for s in stopped))
+        ("Dry run (no model API call, no spend; stand-in assistant, %s server). "
+         % ("real" if args.dry_run_on_server else "stub")) if not args.real else "", note, len(rows),
+        ", ".join(assistants), failing, TEAM_HEADER, TEAM_VALUE,
+        "sent" if (args.real or args.dry_run_on_server) else "would be sent",
+        "".join(" Stopped: " + s + "." for s in stopped))
+    if not args.real:
+        message += " Estimated cost of a real run: $%.4f." % sum(a["usd_estimated"] for a in summary.values())
     write_sheet(out, rows, title, message)
     _write_json(out / "run.json", dict({
-        "dry_run": not args.real, "assistants": summary, "questions": len(questions),
+        "dry_run": not args.real, "server": "real" if (args.real or args.dry_run_on_server) else "stub",
+        "base_url": url if not private_url(url) else "[private]", "assistants": summary, "questions": len(items),
         "max_spend_usd_per_assistant": args.max_spend_usd, "max_output_tokens": args.max_output_tokens,
         "team_header": {TEAM_HEADER: TEAM_VALUE}, "team_header_sent_on_every_request": True,
-        "mcp_url_set": bool(args.mcp_url), "id_token_set": bool((os.environ.get(ID_TOKEN_ENV) or "").strip()),
+        "id_token_set": bool((os.environ.get(ID_TOKEN_ENV) or "").strip()),
         "usd_spent": round(sum(a["usd_spent"] for a in summary.values()), 4),
         "stopped": stopped or None, "message": message}, **(extra or {})))
     return 0, message
@@ -871,11 +1016,14 @@ def build_parser(description: str, questions_default=None, assistants_default: s
         p.add_argument("questions", nargs="?", type=pathlib.Path, default=questions_default)
     p.add_argument("--out", type=pathlib.Path, required=True, help="Directory for the answers and the sheet.")
     p.add_argument("--assistants", default=assistants_default, help="claude, gemini or claude,gemini.")
-    p.add_argument("--mcp-url", default=os.environ.get(MCP_URL_ENV), help="Default: MOONLIGHT_MCP_URL.")
+    p.add_argument("--base-url", "--mcp-url", dest="mcp_url", default=os.environ.get(MCP_URL_ENV) or LOCAL_BASE_URL,
+                   help="The MCP address. Default: MOONLIGHT_MCP_URL, else %s." % LOCAL_BASE_URL)
+    p.add_argument("--dry-run-on-server", action="store_true",
+                   help="Dry run against the MCP server at --base-url (stand-in assistant, no model, no spend).")
     p.add_argument("--real", action="store_true", help="Call the models and the MCP server. Needs --shreshth-go.")
     p.add_argument("--shreshth-go", action="store_true", help="Give it only after Shreshth says go.")
     p.add_argument("--max-spend-usd", type=float, default=DEFAULT_MAX_SPEND_USD,
-                   help="Cap for each assistant. Default: 2.")
+                   help="Cap for each assistant, checked before every model call. Default: 2.")
     p.add_argument("--max-output-tokens", type=int, default=DEFAULT_MAX_OUTPUT_TOKENS)
     p.add_argument("--claude-model", default=DEFAULT_MODEL)
     p.add_argument("--gemini-model", default=None, help="No default: check the name against Gemini's model list.")
