@@ -352,10 +352,11 @@ def test_title_description_canonical_and_robots_of_a_listed_page(site):
 def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
     _, page = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
     assert "<title>Heritable pulmonary arterial hypertension: medicines in trials | Moonlight</title>" in page
+    # SEO2b: this sentence is over 155 characters, so the wider-group clause is left out.
     assert _meta(page, "description") == (
         "1 medicine in trials for heritable pulmonary arterial hypertension. "
         "No medicine is listed as approved for this exact name in Open Targets. "
-        "13 approved for a wider group. Not medical advice.")
+        "Not medical advice.")
     assert '<meta property="og:url" content="https://moonlightclues.com/disease/heritable-pulmonary-arterial-hypertension">' in page
     assert '<meta property="og:type" content="website">' in page
     assert '<meta property="og:site_name" content="Moonlight">' in page

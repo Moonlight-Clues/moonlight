@@ -7,7 +7,11 @@ pins are kept beside the Share re-recording:
   tests/ot2/disease_pages_26_12_before_share1.json
   tests/3d1/protein_pages_before_share1.json
 For every re-pinned page, tests/chrome.py sha() of the page with the Share button, its CSS and its
-script taken out equals that SEO2 pin. Saved files only, no network.
+script taken out equals that SEO2 pin.
+
+SEO2b drops the wider-group clause from a long disease description. That clause is put back from the
+tile on the page before the hash, so this test still checks the Share button against SEO2's pin.
+Saved files only, no network.
 """
 
 import json
@@ -17,6 +21,7 @@ import chrome
 import pytest
 import test_ot2_pinned_pages_26_12 as ot2
 import test_protein_pages_pp2 as pp2
+import test_seo2 as seo2
 import test_shape3d_3d1 as shape3d_test
 import test_share_share1 as share1
 from test_medicine_pages_med3 import built, site_off  # noqa: F401
@@ -40,12 +45,12 @@ def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(share1.without_share(page.text)) == wanted, address
+        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(page.text))) == wanted, address
 
 
 def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeypatch, no_hidden_trials):
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(share1.without_share(text)))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(text))))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 

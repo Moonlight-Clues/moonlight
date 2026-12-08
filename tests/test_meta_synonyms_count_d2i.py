@@ -100,10 +100,11 @@ def test_the_page_writes_both_tags_with_the_same_words(built, pages):
 def test_every_other_shape_keeps_its_words_exactly(pages):
     name = "heritable pulmonary arterial hypertension"
     # SEO2: an empty main list names the disease. Trials lead. The wider-group words end with a period.
+    # SEO2b: this sentence is over 155 characters, so that clause is left out.
     assert title_and_description(shaped(pages, approved_wider=13, trials_tab=1))[1] == (
         "1 medicine in trials for heritable pulmonary arterial hypertension. "
         "No medicine is listed as approved for this exact name in Open Targets. "
-        "13 approved for a wider group. Not medical advice.")
+        "Not medical advice.")
     assert title_and_description(shaped(pages))[1] == (
         "57 medicines in trials for heritable pulmonary arterial hypertension. "
         "No medicine is listed as approved for this exact name in Open Targets. Not medical advice.")

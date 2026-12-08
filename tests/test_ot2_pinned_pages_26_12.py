@@ -18,6 +18,10 @@ sha(), because the Share button sits in the page. tests/test_share_share1_pins.p
 button, its CSS and its script out and gets these SEO2 pins back (kept in
 disease_pages_26_12_before_share1.json, the pins on main at f198424b).
 
+SEO2b (8 Dec) re-recorded sclerosing cholangitis's four views. Its description was over 155
+characters, so the wider-group clause is left out. Putting that clause back gives the SHARE1
+hash. The other 68 addresses are unchanged, fragile X syndrome among them.
+
 Re-record (after a change that is meant to move these pages):
 
     OT2_RECORD=1 python -m pytest tests/test_ot2_pinned_pages_26_12.py -q -p no:cacheprovider

@@ -1176,10 +1176,31 @@ def empty_main_description(name: str, trials: int, wider: int) -> str:
     return W203_NAMED.format(name=name) + wider_words + W203_ADVICE
 
 
+# Ticket SEO2b. A disease search description over this many characters drops the wider-group
+# clause (W203_WIDER_STOP). If it is still longer, the shorter sentence stays. No new words.
+SEARCH_DESCRIPTION_LIMIT = 155
+
+
+def _drop_wider_clause_when_long(description: Optional[str], wider: int) -> Optional[str]:
+    """Drop " {w} approved for a wider group." when the description is over the limit.
+
+    The clause is only the one empty_main_description adds, at the end, before the
+    advice. Any other sentence is left as it is, including one that is still over
+    the limit after the clause is gone."""
+    if not description or not wider or len(description) <= SEARCH_DESCRIPTION_LIMIT:
+        return description
+    clause = W203_WIDER_STOP.format(w=num(wider))
+    ending = clause + W203_ADVICE
+    if description.endswith(ending):
+        return description[:-len(ending)] + W203_ADVICE
+    return description
+
+
 def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     """D-1 section 7. Built only from the row's own numbers; never a clue.
     Ticket SEO2: an empty main list names the disease. Titles do not change. The red box and
-    the no-regulator box stay on W209."""
+    the no-regulator box stay on W209.
+    Ticket SEO2b: over 155 characters, the wider-group clause is dropped. Nothing else."""
     name = row["name"]
     shown = display_name(row["id"], name)
     main, trials = row["approved_main"], row["trials_tab"]
@@ -1187,15 +1208,18 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
         return f"{shown} | {BRAND}", None
     title = (W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}"
     if main >= 2:
-        return title, W138.format(n=num(main), name=name, t=num(trials))
-    if main == 1:
-        return title, W204.format(name=name, t=num(trials))
-    if row["approved_red"] or row["approved_no_regulator"]:
+        description: Optional[str] = W138.format(n=num(main), name=name, t=num(trials))
+    elif main == 1:
+        description = W204.format(name=name, t=num(trials))
+    elif row["approved_red"] or row["approved_no_regulator"]:
         # D-1: W203's empty words would be untrue here. Ticket D2-I: W209 says only the trials.
         if trials < 1:
-            return title, None  # never "0 medicines in trials": with none, there is nothing true to add
-        return title, (W209_ONE if trials == 1 else W209).format(name=name, t=num(trials))
-    return title, empty_main_description(name, trials, row["approved_wider"])
+            description = None  # never "0 medicines in trials": with none, there is nothing true to add
+        else:
+            description = (W209_ONE if trials == 1 else W209).format(name=name, t=num(trials))
+    else:
+        description = empty_main_description(name, trials, row["approved_wider"])
+    return title, _drop_wider_clause_when_long(description, row["approved_wider"])
 
 
 def structured_data(row: dict, canonical: str) -> str:
