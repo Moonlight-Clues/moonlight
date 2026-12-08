@@ -416,9 +416,6 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
    at every width, and wrap only as that group. One equal gap on each side of every dot: the dots are the flex gap's, and each link's
    44 px tap area is padding cancelled by a negative margin, so it adds no space (Paper's old min-width did). Paper is centred in its 44 px like the others (it was inline-block, so its words sat at the top). */
 @media screen{.footer-links{display:flex;align-items:center;gap:0 .45em;white-space:nowrap}.footer-links a{padding:0 8px;margin:0 -8px}#paper-link{display:inline-flex;min-width:0;text-align:start}}
-/* Ticket HOME1: the row above the footer. Items wrap only whole (never a word alone); dots are the gap's. */
-.home-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 .45em}.home-links a{white-space:nowrap}
-.home-links>a:not(:first-child)::before{content:"\00b7";margin-right:.45em;color:var(--muted)}
 .build-line{margin-top:4px;color:var(--muted);font-size:11px;min-height:0}
 .trials-checked-line{margin-top:2px;color:var(--muted);font-size:11px}
 /* Tickets T4 and T4b. Trial rows on trial cards. The words and the rules are MAIN 5's spec.
@@ -620,6 +617,9 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     <p class="chip-label">Quick start</p>
     <div class="chips" data-slot="chips"><button class="chip" type="button" data-disease-id="MONDO_0015924">Pulmonary arterial hypertension</button></div>
     <p class="browse-line"><a href="/diseases">Browse diseases, A to Z</a></p>  <!-- ticket IX1 (DW3 X13) -->
+    <!-- Ticket HOME1 (UNSIGNED words: "Data (Zenodo)", "For AI assistants"). One quiet row; Paper stays in the footer only. -->
+    <style>.home-links{margin-top:12px;color:var(--muted);font-size:11px;display:flex;flex-wrap:wrap;align-items:center;gap:0 .45em}.home-links a{white-space:nowrap}.home-links>a+a::before{content:"\00b7";margin-right:.45em;color:var(--muted)}</style><!-- own block, so the pages that copy the first style block above are unchanged -->
+    <div class="home-links" id="home-links"><a href="https://doi.org/10.5281/zenodo.24960362" target="_blank" rel="noopener noreferrer">Data (Zenodo)</a><a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">For AI assistants</a></div>
   </section>
 
   <section id="results" class="results" hidden>
@@ -949,9 +949,6 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   </section>
   <!-- end of the guide -->
 
-<!-- Ticket HOME1 (UNSIGNED words: "Data (Zenodo)", "For AI assistants"). One quiet row, same look as the footer's links.
-     Paper's address comes from /api/version like the footer's Paper link; no address for it is written here. -->
-<div class="footer-note home-links" id="home-links"><span id="home-paper-slot"></span><a href="https://doi.org/10.5281/zenodo.24960362" target="_blank" rel="noopener noreferrer">Data (Zenodo)</a><a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">For AI assistants</a></div>
 </main>
 
 <footer class="site-footer"><div class="wrap">
@@ -3097,12 +3094,6 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
       paper.rel = "noopener noreferrer";
       paper.textContent = "Paper";
       (document.querySelector(".footer-links") || document.querySelector(".footer-note")).append(" · ", paper);
-    }
-    const slot = byId("home-paper-slot");  // ticket HOME1: the row above the footer
-    if (slot && v && typeof v.paper_url === "string" && v.paper_url && !byId("home-paper-link")) {
-      const a = document.createElement("a");
-      a.id = "home-paper-link"; a.href = v.paper_url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Paper";
-      slot.replaceWith(a);
     }
     if (v && typeof v.release === "string" && /^[0-9]{2}\.[0-9]{2}$/.test(v.release)) openTargetsRelease = v.release;
     paintRelease();

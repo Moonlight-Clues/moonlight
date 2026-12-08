@@ -454,7 +454,7 @@ def without_the_paper_link(page):
 
 
 def without_the_home_links(page):
-    """Ticket HOME1: the home page's one row holds two outside links, Data (Zenodo) and For AI assistants. Only those
+    """Ticket HOME1: the home page's row holds two outside links, Data (Zenodo) and For AI assistants. Only those
     two exact anchors are taken out; any other outside address or new tab still fails the checks below."""
     for exact in ('<a href="https://doi.org/10.5281/zenodo.24960362" target="_blank" rel="noopener noreferrer">Data (Zenodo)</a>',
                   '<a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">For AI assistants</a>'):
