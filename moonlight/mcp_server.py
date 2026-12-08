@@ -59,11 +59,20 @@ Ticket AG3e (smaller first answers):
       two siblings are the routes' own code, with the row count as an argument).
     - Each description ends with one example call, and each get tool's names the codes of its "error" field.
       Every new word is UNSIGNED, and on Kashish's sheet, docs/ag3e/SHEET_AG3E.md.
+
+Ticket MCP2 (the MCP service only; the website is unchanged):
+    - GET and DELETE on /mcp and /mcp/ answer 405 with Allow: POST. /mcp/ is the same path as /mcp,
+      not a redirect.
+    - subscriptions/listen sends the acknowledgement, then the result, and the stream closes.
+      mcp 2.3.0's MCPServer has no public hook for that handler, so it is registered on
+      _lowlevel_server. A test fails if that hook is gone or a public one appears.
+    - An empty input says "Nothing was given; {tool} needs {what}." Those words are UNSIGNED.
 """
 
 import argparse
 import contextlib
 import dataclasses
+import inspect
 import json
 import logging
 import os
@@ -75,7 +84,14 @@ import anyio
 from fastapi import HTTPException
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.prompts.base import Prompt
-from mcp.types import ToolAnnotations
+from mcp.types import (
+    SubscriptionFilter,
+    SubscriptionsAcknowledgedNotification,
+    SubscriptionsAcknowledgedNotificationParams,
+    SubscriptionsListenRequestParams,
+    SubscriptionsListenResult,
+    ToolAnnotations,
+)
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, medicine_page, one_search, ot_copy,
@@ -481,6 +497,56 @@ LIMIT_SCHEMA = {"type": "integer", "minimum": 1, "maximum": MOST_ROWS, "default"
 Limit = Annotated[Any, WithJsonSchema(LIMIT_SCHEMA)]
 
 
+_LISTEN_HOOK_GONE = (
+    "mcp 2.3.0 kept subscriptions/listen on MCPServer._lowlevel_server.add_request_handler, "
+    "and MCPServer has no public hook for that handler. The SDK changed or removed that hook. "
+    "Update moonlight/mcp_server.py before this server can acknowledge subscriptions/listen."
+)
+
+
+def _public_listen_hook(made: MCPServer) -> str:
+    """A public MCPServer hook for subscriptions/listen, or "" when mcp 2.3.0 has none.
+
+    middleware and subscriptions= are not that hook: neither replaces the listen handler.
+    """
+    names = []
+    if callable(getattr(made, "add_request_handler", None)):
+        names.append("add_request_handler")
+    if "on_subscriptions_listen" in inspect.signature(type(made).__init__).parameters:
+        names.append("on_subscriptions_listen")
+    return ", ".join(names)
+
+
+async def _listen_once(ctx, params: SubscriptionsListenRequestParams) -> SubscriptionsListenResult:
+    """Acknowledge subscriptions/listen and end it in the same turn.
+
+    The stream must start with the acknowledged notification. Moonlight keeps no subscription,
+    so the result follows at once and the stream closes. The requested filter is not kept.
+    """
+    del params
+    meta = {"io.modelcontextprotocol/subscriptionId": ctx.request_id}
+    await ctx.session.send_notification(
+        SubscriptionsAcknowledgedNotification(
+            params=SubscriptionsAcknowledgedNotificationParams(notifications=SubscriptionFilter(), _meta=meta)),
+        related_request_id=ctx.request_id)
+    return SubscriptionsListenResult(_meta=meta)
+
+
+def _register_listen(made: MCPServer) -> None:
+    """Register _listen_once. mcp 2.3.0's MCPServer has no public hook for this, so the
+    low-level server's public add_request_handler is reached through _lowlevel_server."""
+    public = _public_listen_hook(made)
+    if public:
+        raise RuntimeError(
+            "MCPServer now has a public hook for subscriptions/listen (" + public + "). "
+            "Use it in _register_listen instead of _lowlevel_server.")
+    low = getattr(made, "_lowlevel_server", None)
+    add = getattr(low, "add_request_handler", None) if low is not None else None
+    if not callable(add):
+        raise RuntimeError(_LISTEN_HOOK_GONE)
+    add("subscriptions/listen", SubscriptionsListenRequestParams, _listen_once)
+
+
 def build() -> MCPServer:
     # The SDK calls logging.basicConfig here, which would add a stderr handler and an INFO level to the root
     # logger: every AG6 count line would then be written twice (stdout, then stderr), and the app's other
@@ -492,6 +558,8 @@ def build() -> MCPServer:
     finally:
         root.handlers[:] = handlers
         root.setLevel(level)
+
+    _register_listen(made)
 
     # The function names are the tool names, and AG6's counting line names the tool by them.
     @counted
@@ -557,7 +625,8 @@ async def opened():
 
 def http_app(host: str = "127.0.0.1"):
     """Streamable HTTP at /mcp, stateless, answering plain JSON (no event stream). The app's files are
-    opened once when it starts."""
+    opened once when it starts. Ticket MCP2: GET and DELETE answer 405 with Allow: POST, and /mcp/ is
+    the same path as /mcp."""
     app = server.streamable_http_app(streamable_http_path=HTTP_PATH, stateless_http=True, json_response=True,
                                      host=host)
     inner = app.router.lifespan_context
@@ -569,7 +638,25 @@ def http_app(host: str = "127.0.0.1"):
                 yield
 
     app.router.lifespan_context = lifespan
-    return _with_country(app)
+    return _with_country(_mcp_path(app))
+
+
+def _mcp_path(app):
+    """Ticket MCP2. GET and DELETE on /mcp and /mcp/ answer 405 with Allow: POST.
+    A trailing slash is the same path, not a redirect. This sits outside Starlette, so it covers
+    the legacy GET stream and the slash redirect as well as the modern path."""
+
+    async def checked_app(scope, receive, send):
+        if scope["type"] == "http" and scope["path"] in (HTTP_PATH, HTTP_PATH + "/"):
+            scope = dict(scope, path=HTTP_PATH, raw_path=HTTP_PATH.encode())
+            if scope["method"] in ("GET", "DELETE"):
+                await send({"type": "http.response.start", "status": 405,
+                            "headers": [(b"allow", b"POST"), (b"content-length", b"0")]})
+                await send({"type": "http.response.body", "body": b""})
+                return
+        return await app(scope, receive, send)
+
+    return checked_app
 
 
 def _with_country(app):
