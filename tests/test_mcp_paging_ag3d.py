@@ -86,7 +86,7 @@ def test_a_section_that_fits_on_one_page_says_shown_n_of_n_and_no_cut_short_line
 
 def test_a_section_cut_short_says_shown_n_of_total_with_next_cursor_and_the_cut_short_line(site, built):
     slug = cut_disease(built)
-    first = ask("moonlight_get_disease", name_or_id=slug, section="in_trials")
+    first = ask("moonlight_get_disease", name_or_id=slug, section="in_trials", limit=ag3.ROUTE_ROWS)  # AG3e
     tab = first["tabs"]["in_trials"]
     n, total = len(tab["rows"]), tab["rows_total"]
     assert n < total and tab["next_cursor"] == str(n)
@@ -98,7 +98,7 @@ def test_a_section_cut_short_says_shown_n_of_total_with_next_cursor_and_the_cut_
     # every later part says it too, the last part included, and the .json route says the same
     cursor = tab["next_cursor"]
     while cursor:
-        got = ask("moonlight_get_disease", name_or_id=slug, section="in_trials", cursor=cursor)
+        got = ask("moonlight_get_disease", name_or_id=slug, section="in_trials", cursor=cursor, limit=ag3.ROUTE_ROWS)
         check_tab("in_trials", got["tabs"]["in_trials"])
         _status, want = route(site, f"/disease/{slug}.json?section=in_trials&cursor={cursor}")
         assert got == want

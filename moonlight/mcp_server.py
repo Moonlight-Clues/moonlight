@@ -50,6 +50,15 @@ Ticket AG3d (paging honesty: the AG5H-r review saw assistants state part of a li
     - An in_trials row keeps its trial phase without detail=full too (data_json.TRIAL_BRIEF_KEYS).
     - The descriptions say to follow next_cursor before stating any total. Every new word is UNSIGNED, and on
       Kashish's sheet, docs/ag3d/SHEET_AG3D.md.
+
+Ticket AG3e (smaller first answers):
+    - The three get tools and moonlight_list_corrections take limit, the rows of each list in one answer: a whole
+      number from 1 to MOST_ROWS (200), DEFAULT_ROWS (25) when left out; any other value answers bad_argument.
+      TOKEN_CAP still cuts on top. next_cursor goes on from the last row shown, whatever the limit. Search keeps
+      SEARCH_ROWS of each kind. The .json routes take no limit and keep their MAX_ROWS (api.disease_json and its
+      two siblings are the routes' own code, with the row count as an argument).
+    - Each description ends with one example call, and each get tool's names the codes of its "error" field.
+      Every new word is UNSIGNED, and on Kashish's sheet, docs/ag3e/SHEET_AG3E.md.
 """
 
 import argparse
@@ -67,7 +76,7 @@ from fastapi import HTTPException
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.prompts.base import Prompt
 from mcp.types import ToolAnnotations
-from pydantic import Field
+from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, medicine_page, one_search, ot_copy,
                        protein_page, protein_shape)
@@ -79,6 +88,8 @@ SITE = data_json.SITE
 NAME = "moonlight"
 HTTP_PATH = "/mcp"
 SEARCH_ROWS = 25  # rows of each kind after the whole matches (/search shows 3 and links the rest)
+DEFAULT_ROWS = 25  # ticket AG3e: rows of each list in an answer when no limit is given
+MOST_ROWS = data_json.MAX_ROWS  # the largest limit, the .json routes' own 200
 TOKEN_CAP = data_json.TOKEN_CAP  # no answer passes it (D3)
 # Ticket AG3b. The switches the tools read, each "1" on the MCP's service (deploy/mcp-service.yaml):
 # the .json routes, the medicine pages, the one search and the protein pages.
@@ -104,6 +115,7 @@ def description(tool: str) -> str:
         parts.append(WORDS["clues"])
     if said.get("trials"):
         parts.append(WORDS["trials"])
+    parts.append(said["example"])  # AG3e: one example call, always last
     return " ".join(parts)
 
 
@@ -133,14 +145,33 @@ def _error(code: str, **fill) -> dict:
     return {"error": code, "message": said["message"].format(**fill), "how_to_fix": said["how_to_fix"].format(**fill)}
 
 
+def _rows(limit: Any) -> Optional[int]:
+    """Ticket AG3e. The rows a list may hold for this limit: a whole number from 1 to MOST_ROWS (a whole number
+    sent as 7.0 too), or None for anything else (0, 201, "x", "25", true, null)."""
+    if isinstance(limit, bool):
+        return None
+    if isinstance(limit, float) and limit.is_integer():
+        limit = int(limit)
+    return limit if isinstance(limit, int) and 1 <= limit <= MOST_ROWS else None
+
+
+def _bad_limit(limit: Any, tool: str) -> dict:
+    """bad_argument, in the limit's own words (mcp_words.json, errors.bad_limit)."""
+    try:
+        typed = json.dumps(limit, ensure_ascii=False)
+    except (TypeError, ValueError):
+        typed = repr(limit)
+    return {**_error("bad_limit", typed=typed, tool=tool), "error": "bad_argument"}
+
+
 # ---------------------------------------------------------------- the answers
 
 def _body(route: Callable[..., Any], slug: str, section: str = "", detail: str = "",
-          cursor: str = "") -> Tuple[int, Optional[dict]]:
-    """A .json route's own answer and status, called in this process with the same arguments (AG3b).
-    (404, None) for its 404; (400, its refusal) for an argument it does not take."""
+          cursor: str = "", rows: int = DEFAULT_ROWS) -> Tuple[int, Optional[dict]]:
+    """A .json route's own answer and status, called in this process with the same arguments (AG3b), and
+    rows a list (AG3e). (404, None) for its 404; (400, its refusal) for an argument it does not take."""
     try:
-        answer = route(slug, section, detail, cursor)
+        answer = route(slug, section, detail, cursor, rows)
         return answer.status_code, json.loads(answer.body)  # AG1: its 404 and 400 are responses
     except HTTPException as refused:
         if refused.status_code != 404:
@@ -247,36 +278,41 @@ class Kind:
     example: str  # an example for the error words
     on: Callable[[], bool]  # the page's own switches, as its .json route reads them
     slug_of: Callable[[str], Optional[str]]
-    route: Callable[[str], Any]
+    route: Callable[..., Any]  # the .json route's own code, with the rows of each list (AG3e)
 
 
-def _protein_full(slug: str, section: str = "", detail: str = "", cursor: str = "") -> Any:
+def _protein_full(slug: str, section: str = "", detail: str = "", cursor: str = "",
+                  rows: int = DEFAULT_ROWS) -> Any:
     """The protein's .json answer with detail=full (ticket D3), so each clue keeps its medicines and whether
     each turns the protein up or down: every result shows the direction (a safety rule). A detail other
     than full is handed on, so the route refuses it in its own words."""
-    return api.protein_data(slug, section, detail or data_json.FULL, cursor)
+    return api.protein_json(slug, section, detail or data_json.FULL, cursor, rows)
 
 
 def _kinds() -> dict:
     return {
         "disease": Kind("disease", "moonlight_get_disease", "a disease name or id", '"asthma" or "MONDO_0004979"',
-                        data_json.enabled, _disease_slug, api.disease_data),
+                        data_json.enabled, _disease_slug, api.disease_json),
         "medicine": Kind("medicine", "moonlight_get_medicine", "a medicine name or ChEMBL id",
                          '"sildenafil" or "CHEMBL192"', lambda: data_json.enabled() and api._medicine_pages_on(),
-                         _medicine_slug, api.medicine_data),
+                         _medicine_slug, api.medicine_json),
         "protein": Kind("protein", "moonlight_get_protein", "a gene symbol or Open Targets id",
                         '"PDE5A" or "ENSG00000138735"', lambda: data_json.enabled() and api._protein_pages_on(),
                         _protein_slug, _protein_full),
     }
 
 
-def _page_answer(key: str, text: str, section: str = "", detail: str = "",
-                 cursor: str = "") -> Tuple[dict, Optional[str]]:
-    """(the answer, the page's slug when one was found). section, detail and cursor go to the route as given."""
+def _page_answer(key: str, text: str, section: str = "", detail: str = "", cursor: str = "",
+                 limit: Any = DEFAULT_ROWS) -> Tuple[dict, Optional[str]]:
+    """(the answer, the page's slug when one was found). section, detail and cursor go to the route as given,
+    with limit rows a list (AG3e)."""
     kind = _kinds()[key]
     text = (text or "").strip()[:one_search.QUERY_LONGEST]
     if not kind.on():
         return _error("switched_off", kind_title=key.capitalize(), site=SITE), None
+    rows = _rows(limit)
+    if rows is None:
+        return _bad_limit(limit, kind.tool), None
     if not text:
         return _error("empty", what=kind.what, tool=kind.tool, example=kind.example), None
     moved = _moved_disease(text) if key == "disease" else None  # first, as /disease/<id> does
@@ -286,7 +322,8 @@ def _page_answer(key: str, text: str, section: str = "", detail: str = "",
     candidates: List[dict] = []
     if slug is None:
         slug, candidates = _by_name(key, text)
-    status, answer = _body(kind.route, slug, section or "", detail or "", cursor or "") if slug else (404, None)
+    status, answer = (_body(kind.route, slug, section or "", detail or "", cursor or "", rows) if slug
+                      else (404, None))
     if status == 400 and answer is not None:  # an argument the route does not take: its own words
         return _error("bad_argument", words=answer["error"], tool=kind.tool), None
     if status != 200:
@@ -301,18 +338,21 @@ def _page_answer(key: str, text: str, section: str = "", detail: str = "",
     return answer, slug
 
 
-def disease_answer(name_or_id: str, section: str = "", detail: str = "", cursor: str = "") -> dict:
-    return _page_answer("disease", name_or_id, section, detail, cursor)[0]
+def disease_answer(name_or_id: str, section: str = "", detail: str = "", cursor: str = "",
+                   limit: Any = DEFAULT_ROWS) -> dict:
+    return _page_answer("disease", name_or_id, section, detail, cursor, limit)[0]
 
 
-def medicine_answer(name: str, section: str = "", detail: str = "", cursor: str = "") -> dict:
-    return _page_answer("medicine", name, section, detail, cursor)[0]
+def medicine_answer(name: str, section: str = "", detail: str = "", cursor: str = "",
+                    limit: Any = DEFAULT_ROWS) -> dict:
+    return _page_answer("medicine", name, section, detail, cursor, limit)[0]
 
 
-def protein_answer(symbol: str, section: str = "", detail: str = "", cursor: str = "") -> dict:
+def protein_answer(symbol: str, section: str = "", detail: str = "", cursor: str = "",
+                   limit: Any = DEFAULT_ROWS) -> dict:
     """AG1's answer carries the protein page's New clues box itself (tabs.new_clues: one row per disease,
     A to Z, the medicines inside A to Z, each with whether it turns the protein up or down)."""
-    return _page_answer("protein", symbol, section, detail, cursor)[0]
+    return _page_answer("protein", symbol, section, detail, cursor, limit)[0]
 
 
 def _sized(answer: dict) -> dict:
@@ -380,11 +420,15 @@ def _named(text: str) -> str:
     return (names.get(text.upper()) or names.get(text.replace(":", "_")) or text).strip().casefold()
 
 
-def corrections_answer(disease: str = "", medicine: str = "", cursor: str = "") -> dict:
+def corrections_answer(disease: str = "", medicine: str = "", cursor: str = "", limit: Any = DEFAULT_ROWS) -> dict:
     """corrections_page.rows(), the rows /corrections draws, newest first. A disease keeps that disease's
     rows; a medicine keeps that medicine's rows, the "All pages" ones too (they apply on every disease
-    page). Ticket AG3b: as many rows from cursor on as fit under TOKEN_CAP, with rows_total and next_cursor."""
+    page). Ticket AG3b: rows from cursor on, under TOKEN_CAP, with rows_total and next_cursor; ticket AG3e: at
+    most limit of them (DEFAULT_ROWS when not given)."""
     disease, medicine, cursor = (disease or "").strip(), (medicine or "").strip(), (cursor or "").strip()
+    rows_wanted = _rows(limit)
+    if rows_wanted is None:
+        return _bad_limit(limit, "moonlight_list_corrections")
     if disease and medicine:
         return _error("both_filters")
     if cursor and not cursor.isdigit():
@@ -397,7 +441,7 @@ def corrections_answer(disease: str = "", medicine: str = "", cursor: str = "") 
     every = [{"date": row.date, "disease": row.disease, "medicine": row.medicine, "note": " ".join(row.lines),
               "correction_id": row.correction_id, "report": row.report, "source": row.source} for row in rows]
     start = int(cursor) if cursor else 0
-    limit = max(1, len(every))
+    limit = rows_wanted
     while True:
         part = every[start:start + limit]
         after = start + len(part)
@@ -430,6 +474,13 @@ def _arg(key: str):
     return Field(description=WORDS["arguments"][key])
 
 
+# Ticket AG3e. limit is listed as a whole number from 1 to MOST_ROWS, but any value reaches the tool, so a wrong one
+# answers bad_argument with how_to_fix in Moonlight's words rather than the SDK's validation error.
+LIMIT_SCHEMA = {"type": "integer", "minimum": 1, "maximum": MOST_ROWS, "default": DEFAULT_ROWS,
+                "description": WORDS["arguments"]["limit"]}
+Limit = Annotated[Any, WithJsonSchema(LIMIT_SCHEMA)]
+
+
 def build() -> MCPServer:
     # The SDK calls logging.basicConfig here, which would add a stderr handler and an INFO level to the root
     # logger: every AG6 count line would then be written twice (stdout, then stderr), and the app's other
@@ -447,33 +498,37 @@ def build() -> MCPServer:
     def moonlight_search(q: Annotated[str, _arg("q")]) -> dict[str, Any]:
         return _safe(search_answer(q))
 
-    # AG3b: section, detail and cursor go straight to the .json route.
+    # AG3b: section, detail and cursor go straight to the .json route; AG3e: limit, the rows of each list.
     @counted
     def moonlight_get_disease(name_or_id: Annotated[str, _arg("name_or_id")],
                               section: Annotated[str, _arg("section")] = "",
                               detail: Annotated[str, _arg("detail")] = "",
-                              cursor: Annotated[str, _arg("cursor")] = "") -> dict[str, Any]:
-        return _safe(disease_answer(name_or_id, section, detail, cursor))
+                              cursor: Annotated[str, _arg("cursor")] = "",
+                              limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
+        return _safe(disease_answer(name_or_id, section, detail, cursor, limit))
 
     @counted
     def moonlight_get_medicine(name: Annotated[str, _arg("name")],
                                section: Annotated[str, _arg("section")] = "",
                                detail: Annotated[str, _arg("detail")] = "",
-                               cursor: Annotated[str, _arg("cursor")] = "") -> dict[str, Any]:
-        return _safe(medicine_answer(name, section, detail, cursor))
+                               cursor: Annotated[str, _arg("cursor")] = "",
+                               limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
+        return _safe(medicine_answer(name, section, detail, cursor, limit))
 
     @counted
     def moonlight_get_protein(symbol: Annotated[str, _arg("symbol")],
                               section: Annotated[str, _arg("section")] = "",
                               detail: Annotated[str, _arg("detail")] = "",
-                              cursor: Annotated[str, _arg("cursor")] = "") -> dict[str, Any]:
-        return _safe(protein_answer(symbol, section, detail, cursor))
+                              cursor: Annotated[str, _arg("cursor")] = "",
+                              limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
+        return _safe(protein_answer(symbol, section, detail, cursor, limit))
 
     @counted
     def moonlight_list_corrections(disease: Annotated[str, _arg("disease")] = "",
                                    medicine: Annotated[str, _arg("medicine")] = "",
-                                   cursor: Annotated[str, _arg("cursor")] = "") -> dict[str, Any]:
-        return _safe(corrections_answer(disease, medicine, cursor))
+                                   cursor: Annotated[str, _arg("cursor")] = "",
+                                   limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
+        return _safe(corrections_answer(disease, medicine, cursor, limit))
 
     for tool in (moonlight_search, moonlight_get_disease, moonlight_get_medicine, moonlight_get_protein,
                  moonlight_list_corrections):

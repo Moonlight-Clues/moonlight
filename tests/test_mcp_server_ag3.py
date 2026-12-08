@@ -42,11 +42,13 @@ SAFETY = ("For learning and research exploration, not medical advice. "
 # D1: the tool names, and the argument each takes (corrections: two optional ones).
 TOOLS = {"moonlight_search": "q", "moonlight_get_disease": "name_or_id", "moonlight_get_medicine": "name",
          "moonlight_get_protein": "symbol", "moonlight_list_corrections": None}
-# AG3b: the three get tools take section, detail and cursor; corrections takes a cursor.
-ARGS = {"moonlight_search": ["q"], "moonlight_get_disease": ["name_or_id", "section", "detail", "cursor"],
-        "moonlight_get_medicine": ["name", "section", "detail", "cursor"],
-        "moonlight_get_protein": ["symbol", "section", "detail", "cursor"],
-        "moonlight_list_corrections": ["disease", "medicine", "cursor"]}
+# AG3b: the three get tools take section, detail and cursor; corrections takes a cursor. AG3e: all four take limit.
+ARGS = {"moonlight_search": ["q"], "moonlight_get_disease": ["name_or_id", "section", "detail", "cursor", "limit"],
+        "moonlight_get_medicine": ["name", "section", "detail", "cursor", "limit"],
+        "moonlight_get_protein": ["symbol", "section", "detail", "cursor", "limit"],
+        "moonlight_list_corrections": ["disease", "medicine", "cursor", "limit"]}
+# AG3e: the MCP's lists hold 25 rows unless limit is given; at limit 200 an answer is its .json route's own.
+ROUTE_ROWS = 200
 REQUIRED = {"moonlight_search": ["q"], "moonlight_get_disease": ["name_or_id"], "moonlight_get_medicine": ["name"],
             "moonlight_get_protein": ["symbol"], "moonlight_list_corrections": []}
 WORDS = json.loads((pathlib.Path(__file__).resolve().parent.parent / "moonlight" / "mcp_words.json").read_text())
@@ -156,7 +158,7 @@ def as_route(answer):
 def one(name, value=None, **arguments):
     argument = TOOLS[name]
     if argument:
-        arguments = {argument: value}
+        arguments = {argument: value, **arguments}  # AG3e: limit may come with it
     return call([(name, arguments)])[0]
 
 
@@ -344,7 +346,7 @@ def test_every_field_a_description_names_is_in_a_real_answer(site, built):
 def test_every_disease_is_the_same_answer_as_its_json_route(site, built):
     pages = rows_of(built, "pages", "select slug, id, name from page where slug is not null order by slug")
     assert pages
-    calls = [("moonlight_get_disease", {"name_or_id": v}) for slug, disease_id, _name in pages
+    calls = [("moonlight_get_disease", {"name_or_id": v, "limit": ROUTE_ROWS}) for slug, disease_id, _name in pages
              for v in (slug, disease_id)]
     got = call(calls)
     for (slug, _disease_id, _name), by_slug, by_id in zip(pages, got[0::2], got[1::2]):
@@ -358,13 +360,14 @@ def test_a_disease_by_its_name_is_the_same_answer(site, built):
     status, want = route(site, "/disease/rheumatoid-arthritis.json")
     assert status == 200
     for typed in ("rheumatoid arthritis", "Rheumatoid Arthritis", want["id"].replace("_", ":")):
-        assert one("moonlight_get_disease", typed) == want, typed
+        assert one("moonlight_get_disease", typed, limit=ROUTE_ROWS) == want, typed
 
 
 def test_every_medicine_is_the_same_answer_as_its_json_route(site, built):
     medicines = rows_of(built, "medicines", "select slug, id from medicine where page != '' order by slug")
     assert medicines
-    calls = [("moonlight_get_medicine", {"name": v}) for slug, medicine_id in medicines for v in (slug, medicine_id)]
+    calls = [("moonlight_get_medicine", {"name": v, "limit": ROUTE_ROWS}) for slug, medicine_id in medicines
+             for v in (slug, medicine_id)]
     got = call(calls)
     for (slug, _id), by_slug, by_id in zip(medicines, got[0::2], got[1::2]):
         status, want = route(site, f"/medicine/{slug}.json")
@@ -376,14 +379,14 @@ def test_every_medicine_is_the_same_answer_as_its_json_route(site, built):
 def test_a_medicine_by_its_name_is_the_same_answer(site, built):
     slug, name = rows_of(built, "medicines", "select slug, name from medicine where page = 'full' order by slug")[0]
     _status, want = route(site, f"/medicine/{slug}.json")
-    assert one("moonlight_get_medicine", name) == want
-    assert one("moonlight_get_medicine", name.upper()) == want
+    assert one("moonlight_get_medicine", name, limit=ROUTE_ROWS) == want
+    assert one("moonlight_get_medicine", name.upper(), limit=ROUTE_ROWS) == want
 
 
 def test_every_protein_is_the_same_answer_as_its_json_route_clues_and_all(site, built):
     proteins = rows_of(built, "proteins", "select slug, id, symbol from protein order by slug")
     assert proteins
-    calls = [("moonlight_get_protein", {"symbol": v}) for slug, protein_id, _symbol in proteins
+    calls = [("moonlight_get_protein", {"symbol": v, "limit": ROUTE_ROWS}) for slug, protein_id, _symbol in proteins
              for v in (slug, protein_id)]
     got = call(calls)
     with_clues = 0
@@ -406,8 +409,8 @@ def test_a_protein_by_its_symbol_is_the_same_answer(site, built):
     slug, symbol = rows_of(built, "proteins", "select slug, symbol from protein where slug = lower(symbol) "
                                                "order by slug")[0]
     _status, want = route(site, f"/protein/{slug}.json?detail=full")
-    assert as_route(one("moonlight_get_protein", symbol)) == want
-    assert as_route(one("moonlight_get_protein", symbol.lower())) == want
+    assert as_route(one("moonlight_get_protein", symbol, limit=ROUTE_ROWS)) == want
+    assert as_route(one("moonlight_get_protein", symbol.lower(), limit=ROUTE_ROWS)) == want
 
 
 # ------------------------------------------------------------------ D5: errors say how to fix the call
@@ -643,7 +646,8 @@ def test_streamable_http_is_stateless_and_answers_the_same(site, built, monkeypa
     start = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}
     with http_client(monkeypatch) as http:
         rpc(http, "initialize", start)
-        result = rpc(http, "tools/call", {"name": "moonlight_get_disease", "arguments": {"name_or_id": slug}}, 2)
+        result = rpc(http, "tools/call", {"name": "moonlight_get_disease",
+                                          "arguments": {"name_or_id": slug, "limit": ROUTE_ROWS}}, 2)
         assert unversioned(result["structuredContent"]) == want
 
 
