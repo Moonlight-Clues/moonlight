@@ -9,6 +9,7 @@ import json
 import pathlib
 
 import chrome
+import chg1_pages  # ticket CHG1: the What changed box and feed link, undone first of all
 import corr3_restore  # ticket CORR3: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import first1_restore  # ticket FIRST1: the newest change, undone first
@@ -38,7 +39,7 @@ def test_without_the_chrome_ot2s_26_12_pages_hash_as_before_srch1(built_26_12, m
     """OT2's pin test hashes each page it draws without its chrome (tests/chrome.py's sha())."""
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     sha = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(text)))))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(text))))))))))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 

@@ -79,6 +79,10 @@ LBL1 (9 Dec) re-recorded all 72 again: the wider-group sentence and the withdraw
 notes (card_notes.json) sit on cards. tests/test_lbl1_pins.py puts the old words back (tests/lbl1_restore.py)
 and gets the pins that were on main before back (kept in disease_pages_before_lbl1.json). 60 of the 72 addresses changed.
 
+Then (CHG1, 8 Dec) all 72 again, for a What changed box at the foot of the results and a feed link in the head.
+A page with nothing to say has the link and no box. test_medicine_pages_med3.py and
+test_ot2_pinned_pages_26_12.py take both pieces out and get the old hashes back (kept in
+disease_pages_before_chg1.json and tests/ot2/disease_pages_26_12_before_chg1.json).
 """
 
 import datetime

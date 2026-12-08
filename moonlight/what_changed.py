@@ -1,0 +1,538 @@
+"""Ticket CHG1. What changed, on a disease page and a medicine page, and the Atom feeds.
+
+The box and the feeds say the same lines. They are changes in the database's
+lists and in Moonlight's own corrections. They are not news of new approvals.
+
+Open Targets lines come from moonlight/what_changed.json, written at build
+time by scripts/build_changes.py (the previous release's per-page row ids
+against the pages just built). Hand lines are read from corrections.json when
+the page is drawn, so a new correction shows up without a new release.
+
+UNSIGNED. Every sentence below is new and waits for Kashish's signature.
+"""
+
+import datetime
+import html
+import json
+import re
+from dataclasses import dataclass
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from xml.sax.saxutils import escape as xml_escape
+
+HERE_NAME = "what_changed.json"
+# The canonical host (the same address disease_page.SITE uses).
+SITE = "https://moonlightclues.com"
+ATOM = "http://www.w3.org/2005/Atom"
+BOX_LINES = 5
+NAME_CAP = 5
+SITE_CAP = 100
+
+# UNSIGNED.
+TITLE = "What changed"
+SENTENCE = ("These are changes in the database's lists and in Moonlight's own corrections, "
+            "not news of new approvals.")
+ALL_CHANGES = "All changes"
+# "{date} · Open Targets {release}: added to in trials: {names}."
+# "{date} · Open Targets {release}: removed from in trials: {names}."
+# "{date} · Open Targets {release}: added to approved: {names}."
+# "{date} · Open Targets {release}: removed from approved: {names}."
+# "and {n} more"
+# "{date} · Changed by hand: {medicine}. {note}"
+
+# Same-day order, the order the ticket lists the lines, then a hand line.
+_KINDS = (
+    (0, "added_trials", "added to in trials"),
+    (1, "removed_trials", "removed from in trials"),
+    (2, "added_approved", "added to approved"),
+    (3, "removed_approved", "removed from approved"),
+)
+_HAND_RANK = 4
+_DAY = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
+_ID_NUMBER = re.compile(r"(\d+)$")
+
+_document = None
+_corrections = None
+_names = None
+_site_xml = None
+
+
+def forget() -> None:
+    """Drop the saved file, the corrections and the site feed. Tests use it."""
+    global _document, _corrections, _names, _site_xml
+    _document = _corrections = _names = _site_xml = None
+
+
+def _path(name: str):
+    import pathlib
+    return pathlib.Path(__file__).resolve().parent / name
+
+
+def empty_document() -> dict:
+    return {"from_release": "", "to_release": "", "copy_built": "", "diseases": {}, "medicines": {}}
+
+
+def load_document() -> dict:
+    """The build file, or an empty document when it is not there yet."""
+    global _document
+    if _document is None:
+        path = _path(HERE_NAME)
+        try:
+            _document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _document = empty_document()
+    return _document
+
+
+def load_corrections() -> list:
+    global _corrections
+    if _corrections is None:
+        try:
+            _corrections = json.loads(_path("corrections.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _corrections = []
+    return _corrections
+
+
+def _name_table() -> Dict[str, str]:
+    global _names
+    if _names is None:
+        try:
+            found = json.loads(_path("names.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            found = {}
+        _names = found if isinstance(found, dict) else {}
+    return _names
+
+
+def medicine_label(medicine_id: str) -> str:
+    """The name the corrections page shows, then NAME1's plain name when there is one."""
+    raw = _name_table().get(medicine_id)
+    if not isinstance(raw, str) or not raw.strip():
+        return ""
+    from moonlight import explain, medicine_names
+    return medicine_names.shown(medicine_id, explain._display(raw.strip()))
+
+
+def shown_day(iso: str) -> str:
+    """The corrections page's date, "7 Dec 2026". "" when the text has no day."""
+    from moonlight.disease_page import short_day
+    return short_day(iso or "")
+
+
+def day_of(iso: str) -> Optional[datetime.date]:
+    found = _DAY.match(iso or "")
+    if not found:
+        return None
+    year, month, day = (int(found.group(i)) for i in (1, 2, 3))
+    try:
+        return datetime.date(year, month, day)
+    except ValueError:
+        return None
+
+
+def esc_text(text) -> str:
+    """Text between tags. Apostrophes stay, so a fixed sentence is word for word."""
+    return html.escape("" if text is None else str(text), quote=False)
+
+
+def esc_attr(text) -> str:
+    return xml_escape("" if text is None else str(text), {'"': "&quot;"})
+
+
+def feed_link(href: str) -> str:
+    """The head's link to this page's feed. "" when the page has no feed."""
+    if not href:
+        return ""
+    return (f'<link rel="alternate" type="application/atom+xml" title="{esc_attr(TITLE)}" '
+            f'href="{esc_attr(href)}">')
+
+
+def join_names(names: Sequence[str]) -> str:
+    """Up to five names, A to Z, then "and {n} more"."""
+    ordered = sorted((n.strip() for n in names if isinstance(n, str) and n.strip()),
+                     key=lambda n: (n.casefold(), n))
+    if len(ordered) <= NAME_CAP:
+        return ", ".join(ordered)
+    more = len(ordered) - NAME_CAP
+    return ", ".join(ordered[:NAME_CAP]) + f" and {more} more"
+
+
+def diff_names(old_pairs: Iterable[Sequence[str]], new_pairs: Iterable[Sequence[str]]) -> Tuple[List[str], List[str]]:
+    """(added names, removed names). The same id is the same row, even if its name changed."""
+    old, new = {}, {}
+    for key, name in old_pairs:
+        if key and name and key not in old:
+            old[key] = name
+    for key, name in new_pairs:
+        if key and name and key not in new:
+            new[key] = name
+    added = [new[key] for key in new.keys() - old.keys()]
+    removed = [old[key] for key in old.keys() - new.keys()]
+    return _ordered(added), _ordered(removed)
+
+
+def _ordered(names: Iterable[str]) -> List[str]:
+    return sorted((n.strip() for n in names if isinstance(n, str) and n.strip()),
+                  key=lambda n: (n.casefold(), n))
+
+
+def _card_name(card: dict) -> str:
+    name = card.get("medicine") or card.get("name") or ""
+    return str(name).strip() if isinstance(name, str) else ""
+
+
+def _card_key(card: dict) -> str:
+    ident = card.get("id")
+    if isinstance(ident, str) and ident.strip():
+        return ident.strip()
+    name = _card_name(card)
+    return "name:" + name.casefold() if name else ""
+
+
+def _pairs(cards) -> List[Tuple[str, str]]:
+    found: Dict[str, str] = {}
+    for card in cards or []:
+        if not isinstance(card, dict):
+            continue
+        key, name = _card_key(card), _card_name(card)
+        if key and name and key not in found:
+            found[key] = name
+    return list(found.items())
+
+
+def disease_tab_rows(facts: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str]]]:
+    """(approved, in trials) as the disease page draws them: every card on those two tabs.
+
+    Approved is the main list, the narrower box, the wider-group box, the no-regulator
+    box and the red box (those last two are ids inside the three lists). In trials is
+    the list, its two boxes, and the ClinicalTrials.gov-only cards.
+    """
+    facts = facts or {}
+    approved = _pairs(list(facts.get("approved") or []) + list(facts.get("narrower") or [])
+                      + list(facts.get("wider_group") or []))
+    trials = _pairs(list(facts.get("being_studied") or []) + list(facts.get("more_in_trials") or [])
+                    + list(facts.get("new_in_trials") or []))
+    only = facts.get("ctgov_only") if isinstance(facts.get("ctgov_only"), dict) else {}
+    ctgov = []
+    for key, name in _pairs(only.get("cards") if isinstance(only, dict) else []):
+        ctgov.append(("ctgov:" + key, name))
+    return approved, trials + ctgov
+
+
+def medicine_tab_rows(row: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str]]]:
+    """(approved, in trials) as the medicine page draws them. A short page draws neither."""
+    if not row or row.get("page") != "full":
+        return [], []
+    from moonlight import medicine_page
+    diseases = row.get("diseases") or {}
+    extra = row.get("extra") or {}
+    main, wide = medicine_page.split_approved(diseases, extra.get("wide_groups"))
+    approved = []
+    seen = set()
+    for entry in list(main) + list(wide) + medicine_page.no_regulator_rows(diseases):
+        ident = entry.get("disease_id")
+        name = medicine_page._disease_shown(entry)
+        if ident and name and ident not in seen:
+            seen.add(ident)
+            approved.append((ident, name))
+    trials = []
+    seen = set()
+    for entry in medicine_page.trial_rows(diseases, main):
+        ident = entry.get("disease_id")
+        name = medicine_page._disease_shown(entry)
+        if ident and name and ident not in seen:
+            seen.add(ident)
+            trials.append((ident, name))
+    return approved, trials
+
+
+@dataclass(frozen=True)
+class Line:
+    day: datetime.date
+    rank: int
+    id_number: int
+    text: str
+    entry_id: str
+    href: str
+    page_path: str
+
+    @property
+    def sort_key(self):
+        return (-self.day.toordinal(), self.rank, -self.id_number, self.text, self.entry_id)
+
+    @property
+    def updated(self) -> str:
+        return self.day.isoformat() + "T00:00:00Z"
+
+
+def _ot_lines(info: dict, release: str, copy_built: str, kind: str, page_id: str, page_path: str) -> List[Line]:
+    day = day_of(copy_built)
+    day_text = shown_day(copy_built)
+    if day is None or not day_text or not release:
+        return []
+    lines = []
+    for rank, key, phrase in _KINDS:
+        names = info.get(key) or []
+        if not names:
+            continue
+        text = f"{day_text} · Open Targets {release}: {phrase}: {join_names(names)}."
+        lines.append(Line(day, rank, 0, text, f"ot:{release}:{key}:{kind}:{page_id}", "", page_path))
+    return lines
+
+
+def _hand_line(entry: dict, page_path: str) -> Optional[Line]:
+    note = entry.get("note")
+    if not isinstance(note, str) or not note.strip():
+        return None
+    day = day_of(entry.get("date") or "")
+    day_text = shown_day(entry.get("date") or "")
+    label = medicine_label(entry.get("medicine_id") or "")
+    if day is None or not day_text or not label:
+        return None
+    correction_id = entry.get("id") if isinstance(entry.get("id"), str) else ""
+    number = int(_ID_NUMBER.search(correction_id).group(1)) if correction_id and _ID_NUMBER.search(correction_id) else 0
+    text = f"{day_text} · Changed by hand: {label}. {note.strip()}"
+    return Line(day, _HAND_RANK, number, text, "hand:" + (correction_id or f"{entry.get('medicine_id')}:{entry.get('disease_id')}:{entry.get('date')}"),
+                "/corrections", page_path)
+
+
+def _sort(lines: Iterable[Line]) -> List[Line]:
+    return sorted(lines, key=lambda line: line.sort_key)
+
+
+def lines_for_disease(disease_id: str, document: Optional[dict] = None,
+                      corrections: Optional[list] = None) -> List[Line]:
+    """Every line for this disease, newest first. The box keeps the first five."""
+    document = load_document() if document is None else document
+    info = (document.get("diseases") or {}).get(disease_id) or {}
+    slug = info.get("slug") or ""
+    page_path = f"/disease/{slug}" if slug else ""
+    lines = _ot_lines(info, document.get("to_release") or "", document.get("copy_built") or "",
+                      "disease", disease_id, page_path)
+    from moonlight import hand_list_moves
+    for entry in load_corrections() if corrections is None else corrections:
+        if not isinstance(entry, dict):
+            continue
+        if disease_id not in hand_list_moves.applies_to(entry.get("disease_id") or ""):
+            continue
+        line = _hand_line(entry, page_path)
+        if line is not None:
+            lines.append(line)
+    return _sort(lines)
+
+
+def lines_for_medicine(medicine_ids: Sequence[str], document: Optional[dict] = None,
+                       corrections: Optional[list] = None, slug: str = "") -> List[Line]:
+    """Every line for this medicine (its own id and its forms), newest first."""
+    document = load_document() if document is None else document
+    ids = [i for i in medicine_ids if i]
+    info = {}
+    page_id = ids[0] if ids else ""
+    for one in ids:
+        found = (document.get("medicines") or {}).get(one)
+        if found:
+            info = found
+            page_id = one
+            break
+    slug = slug or info.get("slug") or ""
+    page_path = f"/medicine/{slug}" if slug else ""
+    lines = _ot_lines(info, document.get("to_release") or "", document.get("copy_built") or "",
+                      "medicine", page_id, page_path)
+    wanted = set(ids)
+    for entry in load_corrections() if corrections is None else corrections:
+        if not isinstance(entry, dict) or entry.get("medicine_id") not in wanted:
+            continue
+        line = _hand_line(entry, page_path)
+        if line is not None:
+            lines.append(line)
+    return _sort(lines)
+
+
+def line_html(line: Line) -> str:
+    text = esc_text(line.text)
+    if line.href:
+        return f'<p><a href="{esc_attr(line.href)}">{text}</a></p>'
+    return f"<p>{text}</p>"
+
+
+def box_html(lines: Sequence[Line], feed_href: str, triangle: str) -> str:
+    """The closed box, or "" when there is nothing to say. At most five lines, then All changes."""
+    if not lines:
+        return ""
+    body = "".join(line_html(line) for line in lines[:BOX_LINES])
+    more = f'<p><a href="{esc_attr(feed_href)}">{esc_text(ALL_CHANGES)}</a></p>'
+    return (f'<details class="wider-box" id="what-changed"><summary>{triangle}{esc_text(TITLE)}</summary>'
+            f"<p>{esc_text(SENTENCE)}</p>{body}{more}</details>")
+
+
+def place_box(main: str, box: str) -> str:
+    """The box at the foot of the page, still inside the results, above the footer."""
+    if not box:
+        return main
+    before, sep, after = main.rpartition("</section>")
+    if not sep:
+        return main + box
+    return before + box + "\n" + sep + after
+
+
+def _atom_time(iso: str) -> str:
+    text = (iso or "").strip()
+    if text.endswith("Z") and "T" in text and "+" not in text:
+        return text
+    day = day_of(text)
+    if day is None:
+        return ""
+    return day.isoformat() + "T00:00:00Z"
+
+
+def feed_updated(lines: Sequence[Line], copy_built: str) -> str:
+    if lines:
+        return max(line.updated for line in lines)
+    return _atom_time(copy_built) or "2026-01-01T00:00:00Z"
+
+
+def atom_feed(feed_url: str, page_url: str, lines: Sequence[Line], updated: str) -> str:
+    """One Atom 1.0 feed. The subtitle is the box's sentence, even when there is no entry."""
+    rows = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        f'<feed xmlns="{ATOM}">',
+        f"<id>{esc_text(feed_url)}</id>",
+        f"<title>{esc_text(TITLE)}</title>",
+        f"<subtitle>{esc_text(SENTENCE)}</subtitle>",
+        f"<updated>{esc_text(updated)}</updated>",
+        "<author><name>Moonlight</name></author>",
+        f'<link rel="self" href="{esc_attr(feed_url)}"/>',
+    ]
+    if page_url:
+        rows.append(f'<link rel="alternate" href="{esc_attr(page_url)}"/>')
+    for line in lines:
+        href = line.href or line.page_path
+        rows.append("<entry>")
+        rows.append(f"<id>{esc_text(feed_url + '#' + line.entry_id)}</id>")
+        rows.append(f"<title>{esc_text(line.text)}</title>")
+        rows.append(f"<updated>{esc_text(line.updated)}</updated>")
+        if href:
+            absolute = href if href.startswith("http") else SITE + href
+            rows.append(f'<link rel="alternate" href="{esc_attr(absolute)}"/>')
+        rows.append("</entry>")
+    rows.append("</feed>")
+    return "\n".join(rows) + "\n"
+
+
+def disease_feed(row: dict) -> str:
+    slug = row["slug"]
+    lines = lines_for_disease(row["id"])
+    # The page path on a hand line is empty when the build file has no row for this
+    # disease. The feed still knows the page.
+    lines = [_with_page(line, f"/disease/{slug}") for line in lines]
+    url = f"{SITE}/disease/{slug}/changes.xml"
+    return atom_feed(url, f"{SITE}/disease/{slug}", lines, feed_updated(lines, load_document().get("copy_built") or ""))
+
+
+def medicine_feed(row: dict, medicine_ids: Sequence[str]) -> str:
+    slug = row["slug"]
+    lines = lines_for_medicine(medicine_ids, slug=slug)
+    lines = [_with_page(line, f"/medicine/{slug}") for line in lines]
+    url = f"{SITE}/medicine/{slug}/changes.xml"
+    return atom_feed(url, f"{SITE}/medicine/{slug}", lines, feed_updated(lines, load_document().get("copy_built") or ""))
+
+
+def _with_page(line: Line, page_path: str) -> Line:
+    if line.page_path:
+        return line
+    return Line(line.day, line.rank, line.id_number, line.text, line.entry_id, line.href, page_path)
+
+
+def _live_lookups() -> Tuple[Callable[[str], Optional[Tuple[str, str]]], Callable[[str], Optional[Tuple[str, str]]]]:
+    """disease id -> (slug, name) when that page is listed, else None. The same for a medicine."""
+    from moonlight import api, disease_page, medicine_page
+
+    def disease_of(disease_id: str) -> Optional[Tuple[str, str]]:
+        pages = api._pages
+        if pages is None or disease_id not in pages.listed_ids([disease_id]):
+            return None
+        slug = pages.slug_of(disease_id)
+        if not slug:
+            return None
+        return slug, pages.names_of([disease_id]).get(disease_id, "")
+
+    def medicine_of(medicine_id: str) -> Optional[Tuple[str, str]]:
+        medicines = api._medicines
+        if medicines is None:
+            return None
+        row = medicines.by_id(medicine_id)
+        if row is None or not medicine_page.is_listed(row):
+            found = medicines.listed_page_for_form(medicine_id)
+            return found
+        return row["slug"], row["name"]
+
+    return disease_of, medicine_of
+
+
+def site_feed(document: Optional[dict] = None, corrections: Optional[list] = None,
+              disease_of: Optional[Callable[[str], Optional[Tuple[str, str]]]] = None,
+              medicine_of: Optional[Callable[[str], Optional[Tuple[str, str]]]] = None) -> str:
+    """The whole site, the newest 100 lines. Cached when it reads the build file itself."""
+    global _site_xml
+    custom = document is not None or corrections is not None or disease_of is not None or medicine_of is not None
+    if not custom and _site_xml is not None:
+        return _site_xml
+    document = load_document() if document is None else document
+    lines = _site_lines_once(document, corrections, disease_of, medicine_of)[:SITE_CAP]
+    xml = atom_feed(f"{SITE}/changes.xml", SITE + "/", lines,
+                    feed_updated(lines, document.get("copy_built") or ""))
+    if not custom:
+        _site_xml = xml
+    return xml
+
+
+def _site_lines_once(document, corrections, disease_of, medicine_of) -> List[Line]:
+    """Like site_lines, but a hand line remembers whether it was filed under a disease or a medicine.
+
+    The page path is not shown (the line links to /corrections). It is kept so a feed
+    reader can still point at the page when the line has no href. Hand lines do have a href.
+    """
+    document = document or empty_document()
+    corrections = load_corrections() if corrections is None else corrections
+    if disease_of is None or medicine_of is None:
+        live_disease, live_medicine = _live_lookups()
+        disease_of = disease_of or live_disease
+        medicine_of = medicine_of or live_medicine
+    release = document.get("to_release") or ""
+    copy_built = document.get("copy_built") or ""
+    lines: List[Line] = []
+    for disease_id, info in (document.get("diseases") or {}).items():
+        if not info.get("listed") or not info.get("slug"):
+            continue
+        lines.extend(_ot_lines(info, release, copy_built, "disease", disease_id, f"/disease/{info['slug']}"))
+    for medicine_id, info in (document.get("medicines") or {}).items():
+        if not info.get("listed") or not info.get("slug"):
+            continue
+        lines.extend(_ot_lines(info, release, copy_built, "medicine", medicine_id, f"/medicine/{info['slug']}"))
+    from moonlight import hand_list_moves
+    seen = set()
+    for entry in corrections:
+        if not isinstance(entry, dict):
+            continue
+        correction_id = entry.get("id") if isinstance(entry.get("id"), str) else ""
+        key = correction_id or f"{entry.get('medicine_id')}:{entry.get('disease_id')}:{entry.get('date')}"
+        if key in seen:
+            continue
+        page_path = ""
+        for disease_id in hand_list_moves.applies_to(entry.get("disease_id") or ""):
+            found = disease_of(disease_id)
+            if found:
+                page_path = f"/disease/{found[0]}"
+                break
+        if not page_path:
+            found = medicine_of(entry.get("medicine_id") or "")
+            if found:
+                page_path = f"/medicine/{found[0]}"
+        if not page_path:
+            continue
+        line = _hand_line(entry, page_path)
+        if line is None:
+            continue
+        seen.add(key)
+        lines.append(line)
+    return _sort(lines)

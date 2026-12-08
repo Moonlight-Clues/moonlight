@@ -1,0 +1,519 @@
+"""Ticket CHG1. The What changed box and the Atom feeds.
+
+Added and removed rows show the right lines. A page with no change has no box,
+and a valid empty feed. Names are escaped. Feeds are valid Atom. The sentence
+under the box title is on every box.
+
+No network. The build file and the corrections list are handed in.
+"""
+
+import importlib.util
+import json
+import pathlib
+import re
+import sqlite3
+import xml.etree.ElementTree as ET
+
+import pytest
+from fastapi.testclient import TestClient
+
+from moonlight import api, disease_page, hand_list_moves, medicine_page, what_changed
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+NS = "{http://www.w3.org/2005/Atom}"
+SENTENCE = what_changed.SENTENCE
+TRIANGLE = "<svg></svg>"
+
+DOC = {
+    "from_release": "26.09",
+    "to_release": "26.12",
+    "copy_built": "2026-12-07T18:00:00Z",
+    "diseases": {
+        "MONDO_0000001": {
+            "slug": "example-disease",
+            "name": "Example disease",
+            "listed": True,
+            "added_approved": ["Aspirin"],
+            "removed_approved": ["Warfarin"],
+            "added_trials": ["Ibuprofen"],
+            "removed_trials": ["Metformin"],
+        }
+    },
+    "medicines": {
+        "CHEMBL1": {
+            "slug": "aspirin",
+            "name": "Aspirin",
+            "listed": True,
+            "added_approved": ["Example disease"],
+            "removed_approved": ["Old disease"],
+            "added_trials": ["Trial disease"],
+            "removed_trials": ["Dropped disease"],
+        }
+    },
+}
+
+
+def _disease_row(**over):
+    row = {
+        "id": "MONDO_0000001",
+        "slug": "example-disease",
+        "name": "Example disease",
+        "level": "listed",
+        "release": "26.12",
+        "approved_main": 0,
+        "approved_red": 0,
+        "approved_no_regulator": 0,
+        "approved_narrower": 0,
+        "approved_wider": 0,
+        "trials_tab": 0,
+        "proteins_total": 0,
+        "proteins": [],
+        "corrections": 0,
+        "clues_main": 0,
+        "facts": {
+            "disease": {"id": "MONDO_0000001", "name": "Example disease"},
+            "about_disease": {},
+            "left_out": {"not_approved": 0, "unclear_link": 0},
+        },
+    }
+    row.update(over)
+    return row
+
+
+def _use(monkeypatch, document, corrections):
+    monkeypatch.setattr(what_changed, "load_document", lambda: document)
+    monkeypatch.setattr(what_changed, "load_corrections", lambda: corrections)
+    monkeypatch.setattr(what_changed, "medicine_label", lambda medicine_id: "Aspirin" if medicine_id == "CHEMBL1" else "")
+    what_changed.forget()
+
+
+def _feed_root(xml):
+    root = ET.fromstring(xml)
+    assert root.tag == NS + "feed"
+    for name in ("id", "title", "updated", "subtitle"):
+        node = root.find(NS + name)
+        assert node is not None and node.text, name
+    author = root.find(NS + "author")
+    assert author is not None and author.find(NS + "name") is not None and author.find(NS + "name").text
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", root.find(NS + "updated").text)
+    ids = []
+    for entry in root.findall(NS + "entry"):
+        for name in ("id", "title", "updated"):
+            node = entry.find(NS + name)
+            assert node is not None and node.text, name
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", entry.find(NS + "updated").text)
+        ids.append(entry.find(NS + "id").text)
+    assert len(ids) == len(set(ids))
+    self_link = [link for link in root.findall(NS + "link") if link.get("rel") == "self"]
+    assert len(self_link) == 1 and self_link[0].get("href", "").startswith("https://")
+    return root
+
+
+def _titles(root):
+    return [entry.find(NS + "title").text for entry in root.findall(NS + "entry")]
+
+
+# ---------------------------------------------------------------- the lines
+
+def test_added_and_removed_rows_show_the_right_lines(monkeypatch):
+    _use(monkeypatch, DOC, [])
+    page = disease_page.render(_disease_row(), {"release": "26.12"})
+    for line in (
+        "7 Dec 2026 · Open Targets 26.12: added to in trials: Ibuprofen.",
+        "7 Dec 2026 · Open Targets 26.12: removed from in trials: Metformin.",
+        "7 Dec 2026 · Open Targets 26.12: added to approved: Aspirin.",
+        "7 Dec 2026 · Open Targets 26.12: removed from approved: Warfarin.",
+    ):
+        assert line in page
+    medicine = medicine_page.render(medicine_page.row_for_tests(
+        id="CHEMBL1", slug="aspirin", name="Aspirin"), {"release": "26.12"})
+    for line in (
+        "7 Dec 2026 · Open Targets 26.12: added to in trials: Trial disease.",
+        "7 Dec 2026 · Open Targets 26.12: removed from in trials: Dropped disease.",
+        "7 Dec 2026 · Open Targets 26.12: added to approved: Example disease.",
+        "7 Dec 2026 · Open Targets 26.12: removed from approved: Old disease.",
+    ):
+        assert line in medicine
+
+
+def test_a_hand_line_uses_the_correction_date_and_links_to_corrections(monkeypatch):
+    _use(monkeypatch, what_changed.empty_document(), [{
+        "id": "C-099", "medicine_id": "CHEMBL1", "disease_id": "MONDO_0000001",
+        "date": "2026-12-08", "note": "A note.",
+    }])
+    page = disease_page.render(_disease_row(), {"release": "26.12"})
+    line = "8 Dec 2026 · Changed by hand: Aspirin. A note."
+    assert f'<a href="/corrections">{line}</a>' in page
+    medicine = medicine_page.render(medicine_page.row_for_tests(
+        id="CHEMBL1", slug="aspirin", name="Aspirin"), {"release": "26.12"})
+    assert f'<a href="/corrections">{line}</a>' in medicine
+
+
+def test_a_correction_follows_its_disease_to_the_successor(monkeypatch):
+    _use(monkeypatch, what_changed.empty_document(), [{
+        "id": "C-099", "medicine_id": "CHEMBL1", "disease_id": "OLD",
+        "date": "2026-12-08", "note": "A note.",
+    }])
+    monkeypatch.setattr(hand_list_moves, "applies_to", lambda disease_id: ("OLD", "MONDO_0000001") if disease_id == "OLD" else (disease_id,))
+    page = disease_page.render(_disease_row(), {"release": "26.12"})
+    assert "Changed by hand: Aspirin. A note." in page
+
+
+def test_names_are_escaped(monkeypatch):
+    document = json.loads(json.dumps(DOC))
+    document["diseases"]["MONDO_0000001"] = {
+        "slug": "example-disease", "name": "Example disease", "listed": True,
+        "added_approved": ["A & B <C>"],
+    }
+    _use(monkeypatch, document, [])
+    page = disease_page.render(_disease_row(), {"release": "26.12"})
+    assert "A &amp; B &lt;C&gt;" in page
+    assert "A & B <C>" not in page
+    xml = what_changed.disease_feed(_disease_row())
+    assert "A &amp; B &lt;C&gt;" in xml
+    assert "A & B <C>" not in xml
+    title = _titles(_feed_root(xml))[0]
+    assert "A & B <C>" in title
+
+
+def test_and_n_more_after_five_names(monkeypatch):
+    document = json.loads(json.dumps(DOC))
+    document["diseases"]["MONDO_0000001"]["added_trials"] = ["A", "B", "C", "D", "E", "F"]
+    _use(monkeypatch, document, [])
+    text = what_changed.lines_for_disease("MONDO_0000001")[0].text
+    assert text.endswith("added to in trials: A, B, C, D, E and 1 more.")
+    assert "F" not in text
+
+
+def test_the_box_is_closed_and_keeps_five_lines_then_all_changes(monkeypatch):
+    _use(monkeypatch, DOC, [
+        {"id": "C-050", "medicine_id": "CHEMBL1", "disease_id": "MONDO_0000001", "date": "2026-12-06", "note": "Newer."},
+        {"id": "C-049", "medicine_id": "CHEMBL1", "disease_id": "MONDO_0000001", "date": "2026-12-05", "note": "Older."},
+    ])
+    page = disease_page.render(_disease_row(), {"release": "26.12"})
+    assert '<details class="wider-box" id="what-changed">' in page
+    assert 'id="what-changed" open' not in page
+    assert "Newer." in page
+    assert "Older." not in page
+    assert '<a href="/disease/example-disease/changes.xml">All changes</a>' in page
+    # The feed has every line, including the one the box left out.
+    titles = _titles(_feed_root(what_changed.disease_feed(_disease_row())))
+    assert any("Older." in title for title in titles)
+    assert len(titles) == 6
+
+
+def test_the_sentence_is_on_every_box(monkeypatch):
+    _use(monkeypatch, DOC, [])
+    disease = disease_page.render(_disease_row(), {"release": "26.12"})
+    medicine = medicine_page.render(medicine_page.row_for_tests(
+        id="CHEMBL1", slug="aspirin", name="Aspirin"), {"release": "26.12"})
+    assert disease.count(SENTENCE) == 1
+    assert medicine.count(SENTENCE) == 1
+    assert disease.index('id="what-changed"') < disease.index(SENTENCE)
+
+
+def test_a_page_with_no_change_has_no_box_and_a_valid_empty_feed(monkeypatch):
+    _use(monkeypatch, what_changed.empty_document(), [])
+    page = disease_page.render(_disease_row(), {"release": "26.12"})
+    assert 'id="what-changed"' not in page
+    assert '<link rel="alternate" type="application/atom+xml" title="What changed" href="/disease/example-disease/changes.xml">' in page
+    root = _feed_root(what_changed.disease_feed(_disease_row()))
+    assert root.findall(NS + "entry") == []
+    assert root.find(NS + "subtitle").text == SENTENCE
+    medicine = medicine_page.render(medicine_page.row_for_tests(
+        id="CHEMBL9", slug="quiet", name="Quiet"), {"release": "26.12"})
+    assert 'id="what-changed"' not in medicine
+    assert 'href="/medicine/quiet/changes.xml"' in medicine
+    empty = _feed_root(what_changed.medicine_feed(
+        medicine_page.row_for_tests(id="CHEMBL9", slug="quiet", name="Quiet"), ["CHEMBL9"]))
+    assert empty.findall(NS + "entry") == []
+    assert empty.find(NS + "subtitle").text == SENTENCE
+
+
+def test_a_small_page_has_no_feed(monkeypatch):
+    _use(monkeypatch, DOC, [])
+    for page in (disease_page.not_found_page(), disease_page.did_you_mean_page([("a", "A")]),
+                 medicine_page.not_found_page(), medicine_page.gone_page("Old medicine", "26.12"),
+                 medicine_page.clash_page([("a", "A")])):
+        assert "changes.xml" not in page
+        assert 'id="what-changed"' not in page
+
+
+def test_a_short_medicine_page_still_has_its_feed(monkeypatch):
+    _use(monkeypatch, what_changed.empty_document(), [])
+    page = medicine_page.render(medicine_page.row_for_tests(
+        id="CHEMBL9", slug="quiet", name="Quiet", page="short"), {"release": "26.12"})
+    assert 'id="what-changed"' not in page
+    assert 'href="/medicine/quiet/changes.xml"' in page
+
+
+def test_the_rows_are_the_ones_the_tabs_show():
+    approved, trials = what_changed.disease_tab_rows({
+        "approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}],
+        "narrower": [{"id": "CHEMBL2", "name": "Ibuprofen"}],
+        "wider_group": [{"id": "CHEMBL3", "medicine": "Metformin"}],
+        "being_studied": [{"id": "CHEMBL4", "medicine": "Warfarin"}],
+        "ctgov_only": {"cards": [{"name": "Only On The Register"}]},
+    })
+    assert dict(approved) == {"CHEMBL1": "Aspirin", "CHEMBL2": "Ibuprofen", "CHEMBL3": "Metformin"}
+    assert dict(trials)["CHEMBL4"] == "Warfarin"
+    assert "Only On The Register" in dict(trials).values()
+    added, removed = what_changed.diff_names(
+        [("CHEMBL1", "Aspirin"), ("CHEMBL2", "Ibuprofen")],
+        [("CHEMBL2", "Ibuprofen"), ("CHEMBL3", "Metformin")])
+    assert added == ["Metformin"] and removed == ["Aspirin"]
+
+
+def test_the_site_feed_is_the_newest_100_and_skips_unlisted_pages(monkeypatch):
+    _use(monkeypatch, what_changed.empty_document(), [])
+    diseases = {}
+    for number in range(120):
+        diseases[f"MONDO_{number:04d}"] = {
+            "slug": f"d-{number:04d}", "name": f"Disease {number}", "listed": True,
+            "added_trials": [f"M{number:03d}"],
+        }
+    diseases["MONDO_SECRET"] = {
+        "slug": "secret", "name": "Secret", "listed": False, "added_trials": ["Secretmed"],
+    }
+    document = {
+        "from_release": "26.09", "to_release": "26.12", "copy_built": "2026-12-07T18:00:00Z",
+        "diseases": diseases, "medicines": {},
+    }
+    root = _feed_root(what_changed.site_feed(document=document, corrections=[], disease_of=lambda _i: None,
+                                             medicine_of=lambda _i: None))
+    titles = _titles(root)
+    assert len(titles) == 100
+    assert "M000" in titles[0] and "M099" in titles[-1]
+    assert all("Secretmed" not in title for title in titles)
+    # The unlisted page still has its own feed.
+    own = _titles(_feed_root(what_changed.atom_feed(
+        "https://moonlightclues.com/disease/secret/changes.xml",
+        "https://moonlightclues.com/disease/secret",
+        what_changed.lines_for_disease("MONDO_SECRET", document=document, corrections=[]),
+        "2026-12-07T00:00:00Z")))
+    assert own and "Secretmed" in own[0]
+
+
+def test_a_hand_correction_is_one_line_on_the_site_feed(monkeypatch):
+    _use(monkeypatch, what_changed.empty_document(), [{
+        "id": "C-099", "medicine_id": "CHEMBL1", "disease_id": "MONDO_0000001",
+        "date": "2026-12-08", "note": "A note.",
+    }])
+    xml = what_changed.site_feed(
+        document=what_changed.empty_document(),
+        corrections=[{
+            "id": "C-099", "medicine_id": "CHEMBL1", "disease_id": "MONDO_0000001",
+            "date": "2026-12-08", "note": "A note.",
+        }],
+        disease_of=lambda disease_id: ("example-disease", "Example") if disease_id == "MONDO_0000001" else None,
+        medicine_of=lambda medicine_id: ("aspirin", "Aspirin") if medicine_id == "CHEMBL1" else None)
+    titles = _titles(_feed_root(xml))
+    assert titles == ["8 Dec 2026 · Changed by hand: Aspirin. A note."]
+
+
+# ---------------------------------------------------------------- routes
+
+class _Pages:
+    def __init__(self, row):
+        self.row = row
+        self.record = {"release": "26.12", "copy_built": "", "trials_checked": ""}
+
+    def by_slug(self, slug):
+        return self.row if self.row and self.row["slug"] == slug else None
+
+
+def test_the_feeds_are_served_and_a_missing_page_is_404(monkeypatch):
+    _use(monkeypatch, DOC, [])
+    monkeypatch.setattr(api, "_pages", _Pages(_disease_row()))
+    site = TestClient(api.app, follow_redirects=False)
+    disease = site.get("/disease/example-disease/changes.xml")
+    assert disease.status_code == 200
+    assert disease.headers["content-type"].startswith("application/atom+xml")
+    assert "X-Robots-Tag" not in disease.headers
+    assert len(_feed_root(disease.text).findall(NS + "entry")) == 4
+    missing = site.get("/disease/not-a-page/changes.xml")
+    assert missing.status_code == 404
+    whole = site.get("/changes.xml")
+    assert whole.status_code == 200
+    assert whole.headers["content-type"].startswith("application/atom+xml")
+    assert _feed_root(whole.text).find(NS + "subtitle").text == SENTENCE
+
+
+def test_an_unlisted_page_feed_is_noindex(monkeypatch):
+    _use(monkeypatch, DOC, [])
+    row = _disease_row(level="unlisted")
+    monkeypatch.setattr(api, "_pages", _Pages(row))
+    answer = TestClient(api.app, follow_redirects=False).get("/disease/example-disease/changes.xml")
+    assert answer.status_code == 200
+    assert answer.headers.get("x-robots-tag") == "noindex"
+
+
+def test_robots_allow_the_feeds(monkeypatch):
+    monkeypatch.delenv("PREVIEW_MODE", raising=False)
+    monkeypatch.setenv("SITEMAP_ENABLED", "1")
+    starred = api.robots().split("User-agent: *\n", 1)[1]
+    assert "Allow: /" in starred
+    assert "Disallow: /changes" not in starred
+    assert "Disallow: /disease" not in starred
+    monkeypatch.delenv("SITEMAP_ENABLED", raising=False)
+    starred = api.robots().split("User-agent: *\n", 1)[1]
+    assert starred.startswith("Disallow: /api/")
+    assert "changes.xml" not in starred
+
+
+def _script(name):
+    path = ROOT / "scripts" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_sitemap_does_not_list_a_feed(tmp_path):
+    files = _script("build_sitemap").make(["example-disease"], index=["/diseases", "/diseases/e"])
+    blob = "\n".join(files.values())
+    assert "changes.xml" not in blob
+    assert "https://moonlightclues.com/disease/example-disease" in blob
+    medicines = _script("build_medicines")
+    db = tmp_path / "medicines.sqlite"
+    con = sqlite3.connect(db)
+    con.executescript(medicines.SCHEMA)
+    diseases = json.dumps({"approved": [{
+        "disease_id": "MONDO_0000001", "disease_slug": "example-disease",
+        "disease_name": "Example disease", "card": {}}]})
+    extra = json.dumps({"wide_groups": [], "corrections": 0})
+    con.execute(
+        "insert into medicine (id, slug, name, listed, approved_anywhere, withdrawn, type, n_diseases, "
+        "n_approved, n_no_regulator, n_narrower, n_wider_group, n_red, n_in_trials, n_more_in_trials, "
+        "n_new_in_trials, forms, proteins, withdrawal, diseases, page, page_listed, extra, clues) "
+        "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        ("CHEMBL1", "aspirin", "Aspirin", 1, 1, 0, "Small molecule", 1,
+         1, 0, 0, 0, 0, 0, 0, 0, '["Aspirin"]', "[]", "{}", diseases, "full", 1, extra, "[]"))
+    con.execute("insert into build (key, value) values ('release', '26.12')")
+    con.commit()
+    con.close()
+    text = medicine_page.sitemap_text(medicine_page.Medicines.open(db))
+    assert "changes.xml" not in text
+    assert "https://moonlightclues.com/medicine/aspirin" in text
+
+
+def test_the_home_page_header_and_footer_have_no_box():
+    for rel in ("web/index.html", "moonlight/home_page.py", "moonlight/site_chrome.py"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "what-changed" not in text
+        assert "changes.xml" not in text
+
+
+def test_json_routes_and_the_mcp_do_not_grow_a_feed():
+    for rel in ("moonlight/data_json.py", "moonlight/mcp_server.py"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "changes.xml" not in text
+        assert "what_changed" not in text
+
+
+def test_protein_pages_do_not_grow_a_feed():
+    text = (ROOT / "moonlight" / "protein_page.py").read_text(encoding="utf-8")
+    assert "what_changed" not in text
+    assert "changes.xml" not in text
+
+
+def _tiny_pages(path, facts):
+    con = sqlite3.connect(path)
+    con.execute("create table build (key text primary key, value text)")
+    con.executemany("insert into build values (?, ?)",
+                    [("release", "26.12"), ("copy_built", "2026-12-06T23:31:57Z")])
+    con.execute("create table page (id text, slug text, name text, level text, facts text)")
+    con.execute("insert into page values (?, ?, ?, ?, ?)",
+                ("MONDO_1", "example", "Example disease", "listed", json.dumps(facts)))
+    con.commit()
+    con.close()
+
+
+def _tiny_medicines(path, page, diseases):
+    con = sqlite3.connect(path)
+    con.execute(
+        "create table medicine (id text, slug text, name text, page text, diseases text, extra text, "
+        "proteins text, forms text)")
+    extra = {"wide_groups": [], "corrections": 0}
+    con.execute("insert into medicine values (?, ?, ?, ?, ?, ?, ?, ?)",
+                ("CHEMBL1", "aspirin", "Aspirin", page, json.dumps(diseases), json.dumps(extra), "[]",
+                 '["Aspirin"]'))
+    con.commit()
+    con.close()
+
+
+def test_the_build_compares_approved_and_in_trials_rows(tmp_path):
+    """Added and removed rows, and a row that is still there, come out of the two built files."""
+    facts = {
+        "approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}, {"id": "CHEMBL2", "medicine": "Ibuprofen"}],
+        "being_studied": [{"id": "CHEMBL3", "medicine": "Metformin"}],
+    }
+    pages = tmp_path / "pages.sqlite"
+    _tiny_pages(pages, facts)
+    card = {"trial_phase": "Phase 2"}
+    diseases = {
+        "approved": [
+            {"disease_id": "MONDO_1", "disease_slug": "example", "disease_name": "Example disease", "card": {}},
+            {"disease_id": "MONDO_2", "disease_slug": "wide", "disease_name": "Wide disease", "card": {}},
+        ],
+        "in_trials": [
+            {"disease_id": "MONDO_3", "disease_slug": "trial", "disease_name": "Trial disease", "card": card},
+        ],
+    }
+    medicines = tmp_path / "medicines.sqlite"
+    _tiny_medicines(medicines, "full", diseases)
+    con = sqlite3.connect(medicines)
+    con.execute("update medicine set extra = ?", (json.dumps({"wide_groups": ["MONDO_2"], "corrections": 0}),))
+    con.commit()
+    con.close()
+    previous = {
+        "release": "26.09", "copy_built": "2026-09-18T00:00:00Z",
+        "diseases": {"MONDO_1": {"a": [["CHEMBL2", "Ibuprofen"], ["CHEMBL9", "Warfarin"]], "t": []}},
+        "medicines": {"CHEMBL1": {"a": [["MONDO_9", "Old disease"]], "t": [["MONDO_3", "Trial disease"]]}},
+    }
+    prev = tmp_path / "previous.json"
+    prev.write_text(json.dumps(previous), encoding="utf-8")
+    script = _script("build_changes")
+    # Wide disease sits in the folded wider-group box. It is still a row on the Approved tab.
+    document, current, counts = script.build(pages, medicines, prev)
+    disease = document["diseases"]["MONDO_1"]
+    assert disease["added_approved"] == ["Aspirin"]
+    assert disease["removed_approved"] == ["Warfarin"]
+    assert disease["added_trials"] == ["Metformin"]
+    assert "Ibuprofen" not in json.dumps(disease)
+    assert disease["listed"] is True and disease["slug"] == "example"
+    medicine = document["medicines"]["CHEMBL1"]
+    assert medicine["added_approved"] == ["Example disease", "Wide disease"]
+    assert medicine["removed_approved"] == ["Old disease"]
+    assert "removed_trials" not in medicine and "added_trials" not in medicine
+    assert current["release"] == "26.12"
+    assert current["copy_built"] == "2026-12-06T23:31:57Z"
+    assert current["diseases"]["MONDO_1"]["a"] == [["CHEMBL1", "Aspirin"], ["CHEMBL2", "Ibuprofen"]]
+    assert counts["diseases"]["added_approved"] == 1
+    assert counts["diseases"]["removed_approved"] == 1
+    # A short page draws neither tab, so a row it used to show is removed.
+    short = tmp_path / "short.sqlite"
+    _tiny_medicines(short, "short", diseases)
+    document, _current, _counts = script.build(pages, short, prev)
+    assert document["medicines"]["CHEMBL1"]["removed_approved"] == ["Old disease"]
+    assert document["medicines"]["CHEMBL1"]["removed_trials"] == ["Trial disease"]
+    assert "added_approved" not in document["medicines"]["CHEMBL1"]
+    with pytest.raises(script.ChangesError):
+        script.load_previous(tmp_path / "missing.json")
+    with pytest.raises(script.ChangesError):
+        script.build(pages, medicines, tmp_path / "missing.json")
+
+
+def test_the_change_list_matches_its_pin():
+    """The committed list is the one the image build checks."""
+    folder = ROOT / "moonlight"
+    for name in ("what_changed.json", "what_changed_pin.json",
+                 "release_rows_26_09.json", "release_rows_26_09_pin.json",
+                 "release_rows_26_12.json", "release_rows_26_12_pin.json"):
+        assert (folder / name).is_file(), name
+    import hashlib
+    for stem in ("what_changed", "release_rows_26_09", "release_rows_26_12"):
+        raw = (folder / f"{stem}.json").read_bytes()
+        pin = json.loads((folder / f"{stem}_pin.json").read_text(encoding="utf-8"))
+        assert hashlib.sha256(raw).hexdigest() == pin["sha256"]
+        assert len(raw) == pin["bytes"]

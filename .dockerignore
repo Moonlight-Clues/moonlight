@@ -15,6 +15,8 @@
 !scripts/build_addresses.py
 # Ticket PP-1: the protein pages' build step.
 !scripts/build_proteins.py
+# Ticket CHG1: the what-changed list, written from the pages just built.
+!scripts/build_changes.py
 # Ticket HP-7: the everyday words' page check.
 !scripts/check_everyday_words.py
 # Ticket 3D1: the AlphaFold version and address check.

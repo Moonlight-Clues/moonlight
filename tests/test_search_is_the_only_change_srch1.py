@@ -19,6 +19,7 @@ import json
 import pathlib
 
 import chrome
+import chg1_pages  # ticket CHG1: the What changed box and feed link, undone first of all
 import corr3_restore  # ticket CORR3: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import first1_restore  # ticket FIRST1: the newest change, undone first
@@ -41,4 +42,4 @@ def test_without_the_chrome_every_page_hashes_as_before_srch1(site_off, no_hidde
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(page.text)))))))) == wanted, address
+        assert chrome.sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(page.text))))))))) == wanted, address
