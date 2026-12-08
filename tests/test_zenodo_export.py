@@ -209,10 +209,10 @@ def test_prose_sentences_and_banned_words():
 
 
 @_needs_archive
-def test_placeholder_is_only_in_the_stamp_files():
-    """<SCRIPT_COMMIT> stays in the stamp files. The page files do not carry it."""
-    where = {p.name for p in _files() if "<SCRIPT_COMMIT>" in _text(p)}
-    assert where <= {"README.md", "zenodo_metadata.json", "release.json"}, where
+def test_placeholder_is_absent():
+    """A build writes HEAD into script_commit. The placeholder string is not in the archive."""
+    where = {p.name for p in _files() if "<SCRIPT_COMMIT>" in _text(p) or "refresh-commit" in _text(p)}
+    assert not where, where
 
 
 def _card_for(row: dict, disease_id: str):
@@ -380,37 +380,46 @@ def test_every_id_prefix_has_a_credit():
 
 @_needs_archive
 def test_one_build_commit():
-    """The archive names one pages commit. script_commit stays the placeholder until refresh on main."""
+    """pages_commit and script_commit are the same HEAD. The sha is named once in the README."""
+    import subprocess
     release = json.loads(_text(pathlib.Path(ARCHIVE) / "release.json"))
     readme = _text(pathlib.Path(ARCHIVE) / "README.md")
     meta = _text(pathlib.Path(ARCHIVE) / "zenodo_metadata.json")
     commit = release["pages_commit"]
     fp = release["fingerprint"]
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     assert "commit" not in release
     assert "moonlight_commit" not in release
     assert "rows" not in release["left_out"]
     assert "rows_removed" in release["left_out"]
-    assert re.fullmatch(r"[0-9a-f]{40}", commit), commit
+    assert commit == head
+    assert release["script_commit"] == head
+    assert release["code"].endswith("/" + head)
     assert re.fullmatch(r"[0-9a-f]{12}", fp), fp
     assert readme.count(commit) == 1
     assert f"Built from commit {commit}. The fingerprint of that commit is {fp}." in readme
+    assert "script_commit names that commit." in readme
+    assert "refresh-commit" not in readme
     assert "2bceea735199888da0ed5ec38faeb321c6afe989" not in readme + meta
     assert "0f5ea2770532" not in readme + _text(pathlib.Path(ARCHIVE) / "release.json")
     assert "built_files_sha256" not in release
     assert "built" not in release.get("pages_record", {})
-    assert release["script_commit"] == "<SCRIPT_COMMIT>"
-    assert release["code"].endswith("/<SCRIPT_COMMIT>")
     assert commit in meta and "isDerivedFrom" in meta
-    assert "<SCRIPT_COMMIT>" in meta and "isCompiledBy" in meta
-    assert ("An object's counts are the page's counts; where rows are left out, "
-            "a tab's rows_total is smaller, and rows_left_out gives the difference.") in readme
+    assert "isCompiledBy" in meta and head in meta
+    assert release["variant"] == "B"
+    assert release["left_out"]["mode"] == "B"
+    assert "Every row is kept." in readme
+    assert "TTD, ATC/DDD and USAN source links are stripped." in readme
+    assert "rows_left_out is 0 by design." in readme
+    assert "A row is left out" not in readme
+    assert "where rows are left out" not in readme
 
 
 @_needs_archive
 def test_hpo_credit_stays_under_hpo_terms():
     """The credits use HPO's acknowledgement, the 26.12 input version, and HPO's own terms."""
-    ack = ("This dataset uses the Human Phenotype Ontology (2026-09-01). "
-           "Find out more at https://hpo.jax.org.")
+    ack = ("This service/product uses the Human Phenotype Ontology (2026-09-01). "
+           "Find out more at http://www.human-phenotype-ontology.org")
     cite = "Cite Gargano et al., Nucleic Acids Res 2024, doi:10.1093/nar/gkad1005."
     own = ("HPO ids and names are included under the HPO Consortium's own terms "
            "(https://hpo.jax.org/license) and are not covered by the CC BY-SA 3.0 licence.")
@@ -419,7 +428,8 @@ def test_hpo_credit_stays_under_hpo_terms():
         assert ack in text, name
         assert cite in text, name
         assert own in text, name
-        start = text.find("This dataset uses the Human Phenotype Ontology")
+        assert "The terms page https://hpo.jax.org/license was read on 2026-12-08." in text, name
+        start = text.find("This service/product uses the Human Phenotype Ontology")
         end = text.find("3.0 licence.", start)
         assert start >= 0 and end > start, name
         assert "CC0" not in text[start:end], name
@@ -427,6 +437,44 @@ def test_hpo_credit_stays_under_hpo_terms():
     start = release.find("Human Phenotype Ontology")
     if start >= 0:
         assert "CC0" not in release[start:start + 500]
+
+
+@_needs_archive
+def test_new_clue_gap_and_chembl_credit():
+    """155307 is the listed-page tab. 147962 is the clue table. Each page object names ChEMBL."""
+    import sqlite3
+    readme = _text(pathlib.Path(ARCHIVE) / "README.md")
+    main = opposite = other = 0
+    with gzip.open(pathlib.Path(ARCHIVE) / "diseases.jsonl.gz", "rt", encoding="utf-8") as handle:
+        for line in handle:
+            for row in json.loads(line)["tabs"]["new_clues"]["rows"]:
+                box = row.get("box")
+                if box == "main":
+                    main += 1
+                elif box == "opposite_way":
+                    opposite += 1
+                else:
+                    other += 1
+    removed = json.loads(_text(pathlib.Path(ARCHIVE) / "release.json"))["left_out"]["rows_removed"]
+    removed_clues = removed.get("diseases.jsonl.gz", {}).get("new_clues", 0)
+    pages = sqlite3.connect(f"file:{ROOT}/moonlight/pages.sqlite?mode=ro", uri=True)
+    meds = sqlite3.connect(f"file:{ROOT}/moonlight/medicines.sqlite?mode=ro", uri=True)
+    page_main = pages.execute("select sum(clues_main) from page where level = 'listed'").fetchone()[0]
+    listed = {i for (i,) in pages.execute("select id from page where level = 'listed'")}
+    clue_pairs = sum(1 for (d,) in meds.execute("select disease_id from clue") if d in listed)
+    assert other == 0
+    assert page_main == 151235
+    assert clue_pairs == 147962
+    assert main + opposite + removed_clues == 155307
+    assert page_main + 4072 == 155307
+    assert (page_main - clue_pairs) + 4072 == 7345
+    assert "151235" in readme and "4072" in readme and "147962" in readme
+    assert "3273" in readme and "7345" in readme
+    for name in ("diseases.jsonl.gz", "medicines.jsonl.gz", "proteins.jsonl.gz"):
+        with gzip.open(pathlib.Path(ARCHIVE) / name, "rt", encoding="utf-8") as handle:
+            obj = json.loads(handle.readline())
+        names = [item.get("name") for item in obj.get("sources") or [] if isinstance(item, dict)]
+        assert "ChEMBL" in names, name
 
 
 @_needs_archive
@@ -438,7 +486,7 @@ def test_every_object_carries_rows_left_out():
             if not line.strip():
                 continue
             obj = json.loads(line)
-            assert isinstance(obj.get("rows_left_out"), int), name
+            assert obj.get("rows_left_out") == 0, name
             seen += 1
         assert seen > 0, name
     raw = gzip.decompress((pathlib.Path(ARCHIVE) / "trials.jsonl.gz").read_bytes()).decode("utf-8")
@@ -461,76 +509,100 @@ def _export():
     return module
 
 
-def _sample_record(mod):
-    cleaner = mod.Cleaner(mode="A")
-    cleaner.rows_left = {"diseases.jsonl.gz": {"approved": 2}}
-    cleaner.rows_disclosed = {"diseases.jsonl.gz": {"approved": 0}}
+def _sample_record(mod, sha="a" * 40):
+    cleaner = mod.Cleaner(mode="B")
+    cleaner.rows_left = {"diseases.jsonl.gz": {"approved": 0}}
+    cleaner.rows_disclosed = {"diseases.jsonl.gz": {"approved": 3}}
     cleaner.rows_seen = {"diseases.jsonl.gz": {"approved": 4}}
-    cleaner.links = {"ttd": 1, "atc_ddd": 0, "usan": 0, "text_fragment": 0}
+    cleaner.links = {"ttd": 2, "atc_ddd": 1, "usan": 0, "text_fragment": 0}
+    cleaner.links_where = {"diseases.jsonl.gz": {"approved": {"ttd": 2, "atc_ddd": 1}}}
+    cleaner.gsso = {"GSSO_000413": {"medicines.jsonl.gz": {"new_clues": 2}}}
     return mod.build_record(
-        mod.SCRIPT_COMMIT_PENDING, "a" * 40, "b" * 12, {}, {"diseases_listed": 1},
-        {"studies": 1, "recruiting": 0}, cleaner,
+        sha, sha, "b" * 12, {}, {"diseases_listed": 3108},
+        {"studies": 1, "recruiting": 0, "ctgov_data_timestamp": "2026-12-04T10:00:05"},
+        cleaner,
         {"listed": 1, "with_entry": 1, "without_entry": 0},
         {"release": "26.12", "copy_built": "2026-12-06T23:31:57Z"},
     )
 
 
-def test_release_keys_leave_script_commit_pending():
-    """A build records pages_commit and leaves script_commit as the placeholder."""
+def test_release_keys_name_one_commit():
+    """A build records the same commit as pages_commit and script_commit."""
     import inspect
-    import subprocess
     mod = _export()
     record = _sample_record(mod)
+    sha = "a" * 40
     assert list(record)[:5] == ["title", "pages_commit", "fingerprint", "script_commit", "code"]
     assert "commit" not in record
     assert "moonlight_commit" not in record
     assert "rows" not in record["left_out"]
-    assert record["left_out"]["rows_removed"] == {"diseases.jsonl.gz": {"approved": 2}}
-    assert record["script_commit"] == "<SCRIPT_COMMIT>"
-    assert record["code"] == "https://github.com/Moonlight-Clues/moonlight/tree/<SCRIPT_COMMIT>"
+    assert record["variant"] == "B"
+    assert record["left_out"]["rows_removed"] == {"diseases.jsonl.gz": {"approved": 0}}
+    assert record["pages_commit"] == record["script_commit"] == sha
+    assert record["code"] == "https://github.com/Moonlight-Clues/moonlight/tree/" + sha
     readme = mod.readme_text(record)
     meta = mod.metadata_obj(record)
     mod._check_prose("README.md", readme, True)
-    assert ("An object's counts are the page's counts; where rows are left out, "
-            "a tab's rows_total is smaller, and rows_left_out gives the difference.") in readme
-    assert readme.count("a" * 40) == 1
+    mod._check_prose("LICENSE", mod.license_text(record), True)
+    assert "Every row is kept." in readme
+    assert "TTD, ATC/DDD and USAN source links are stripped." in readme
+    assert "rows_left_out is 0 by design." in readme
+    assert "That number is 0 by design, because every row is kept." in readme
+    assert "Some rows, including Approved rows, have had their source link removed." in readme
+    assert "approved: 3" in readme
+    assert "approved: TTD links 2, WHO ATC/DDD links 1." in readme
+    assert "A row is left out" not in readme
+    assert "where rows are left out" not in readme
+    assert "GSSO_000413 (Sexual behavior): medicines.jsonl.gz new_clues 2." in readme
+    assert readme.count(sha) == 1
+    assert "refresh-commit" not in readme
+    assert "<SCRIPT_COMMIT>" not in readme
+    assert "New clues are research leads drawn from public data. They are not treatments and are not ranked." in readme
+    assert "Hereditary ATTR amyloidosis" in readme
+    assert "whole trials file, wider than the pages" in readme
+    assert "may have changed since 2026-12-04" in readme
+    assert "hello@moonlightclues.com" in readme
+    assert "155307" in readme and "147962" in readme and "7345" in readme
+    assert "GSSO ids and names are included under the ontology authors' own terms " \
+        "and are not covered by the CC BY-SA 3.0 licence." in readme
+    assert ("This service/product uses the Human Phenotype Ontology (2026-09-01). "
+            "Find out more at http://www.human-phenotype-ontology.org") in readme
+    assert "was read on 2026-12-08." in readme
+    assert "CC BY-NC-ND 4.0" in readme
+    assert "GSSO (Gender, Sex, and Sexual Orientation ontology): Apache 2.0." not in readme
+    assert "no_regulator_record" in readme
     compiled = [item for item in meta["related_identifiers"] if item["relation"] == "isCompiledBy"]
     derived = [item for item in meta["related_identifiers"] if item["relation"] == "isDerivedFrom"]
-    assert compiled[0]["identifier"].endswith("/<SCRIPT_COMMIT>")
-    assert derived[0]["identifier"].endswith("/" + "a" * 40)
+    assert compiled[0]["identifier"].endswith("/" + sha)
+    assert derived[0]["identifier"].endswith("/" + sha)
     source = inspect.getsource(mod.trials)
     assert "rows_left_out" not in source
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     script = (ROOT / "scripts" / "build_zenodo_export.py").read_text(encoding="utf-8")
-    assert head not in script
-    assert "build_record(SCRIPT_COMMIT_PENDING," in script
-    assert "commit_of()" in inspect.getsource(mod.main)
+    assert "SCRIPT_COMMIT_PENDING" not in script
+    assert "origin/main" not in script
+    assert "--refresh-commit" not in script
+    assert "checkout_commit()" in inspect.getsource(mod.main)
+    assert 'default="B"' in script
 
 
-def test_refresh_commit_writes_the_commit_it_is_given():
-    """--refresh-commit stores the commit it is handed, which on main is the merge commit."""
+def test_dirty_tree_is_refused_and_a_clean_one_returns_head(monkeypatch):
+    """Tracked changes stop the build. A clean status returns HEAD."""
     mod = _export()
-    record = _sample_record(mod)
-    merge = "c" * 40
-    mod.stamp_script_commit(record, merge)
-    assert record["pages_commit"] == "a" * 40
-    assert record["script_commit"] == merge
-    assert record["code"].endswith("/" + merge)
-    assert "<SCRIPT_COMMIT>" not in record["code"]
-    old = {
-        "commit": "d" * 40,
-        "moonlight_commit": "e" * 40,
-        "code": "https://github.com/Moonlight-Clues/moonlight/tree/e" + "e" * 39,
-        "left_out": {"rows": {"diseases.jsonl.gz": {"approved": 3}},
-                     "rows_removed": {"diseases.jsonl.gz": {"approved": 3}}},
-    }
-    mod.stamp_script_commit(old, merge)
-    assert old["pages_commit"] == "d" * 40
-    assert "commit" not in old
-    assert "moonlight_commit" not in old
-    assert "rows" not in old["left_out"]
-    assert old["left_out"]["rows_removed"]["diseases.jsonl.gz"]["approved"] == 3
-    assert old["script_commit"] == merge
+    monkeypatch.setattr(mod, "commit_of", lambda: "ab" * 20)
+
+    class Dirty:
+        returncode = 0
+        stdout = " M scripts/build_zenodo_export.py\n"
+
+    class Clean:
+        returncode = 0
+        stdout = ""
+
+    monkeypatch.setattr(mod.subprocess, "run", lambda *a, **k: Dirty())
+    with pytest.raises(SystemExit, match="uncommitted"):
+        mod.checkout_commit()
+    monkeypatch.setattr(mod.subprocess, "run", lambda *a, **k: Clean())
+    assert mod.checkout_commit() == "ab" * 20
 
 
 def test_variant_a_is_default_and_b_and_c_still_run():
@@ -539,6 +611,8 @@ def test_variant_a_is_default_and_b_and_c_still_run():
     assert mod.chosen_mode("A", True) == "B"
     assert mod.chosen_mode("C", False) == "C"
     assert mod.chosen_mode("B", False) == "B"
+    with pytest.raises(SystemExit, match="--variant C"):
+        mod.chosen_mode("C", True)
     dropped = mod.Cleaner("A").take_row(
         {"sources": ["https://ttd.idrblab.cn/data/drug/details/D0"]},
         "diseases.jsonl.gz", "approved", "D1")
@@ -557,3 +631,21 @@ def test_variant_a_is_default_and_b_and_c_still_run():
         "diseases.jsonl.gz", "approved", "D4")
     assert kept_c["source_link_removed"] == "atc_ddd"
     assert kept_c["sources"] == []
+    mixed_sources = [
+        "https://ttd.idrblab.cn/data/drug/details/D0",
+        "https://atcddd.fhi.no/atc_ddd_index/?code=A01",
+    ]
+    mixed_c = mod.Cleaner("C").take_row({"sources": list(mixed_sources)}, "diseases.jsonl.gz", "approved", "D5")
+    assert mixed_c["source_link_removed"] == "ttd,atc_ddd"
+    assert mixed_c["sources"] == []
+    assert mod.Cleaner("A").take_row({"sources": list(mixed_sources)}, "diseases.jsonl.gz", "approved", "D6") is None
+    mixed_b = mod.Cleaner("B").take_row({"sources": list(mixed_sources)}, "diseases.jsonl.gz", "approved", "D7")
+    assert mixed_b["source_link_removed"] == "ttd,atc_ddd"
+
+
+def test_short_page_is_a_withdrawn_medicine_and_is_not_listed():
+    """page short is the withdrawn medicine no disease page shows. The export skips unlisted pages."""
+    from moonlight import medicine_page
+    assert medicine_page.SHORT == "short"
+    assert medicine_page.FULL == "full"
+    assert medicine_page.is_listed({"page": medicine_page.SHORT}) is False
