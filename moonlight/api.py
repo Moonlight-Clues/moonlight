@@ -2213,16 +2213,23 @@ def favicon() -> Response:
     return Response(status_code=204)
 
 
+# Ticket BOT1. Three AI training crawlers may read nothing. Googlebot, user-triggered fetchers
+# (Claude-User, ChatGPT-User) and every other agent stay as the "*" group below says.
+AI_TRAINING_BOTS_ROBOTS = "".join(f"User-agent: {bot}\nDisallow: /\n\n"
+                                  for bot in ("ClaudeBot", "GPTBot", "Meta-ExternalAgent"))
+
+
 @app.get("/robots.txt", response_class=PlainTextResponse)
 def robots() -> str:
     """Ticket 3.50. Search engines may read everything except the API.
     Ticket G6: with SITEMAP_ENABLED on, it also says so and names the sitemap.
-    Ticket PRV1: with PREVIEW_MODE on, nothing may be read and no sitemap is named."""
+    Ticket PRV1: with PREVIEW_MODE on, nothing may be read and no sitemap is named.
+    Ticket BOT1: three AI training crawlers are disallowed above the "*" group."""
     if _preview_on():
         return "User-agent: *\nDisallow: /\n"
     if _sitemap_on():
-        return f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITEMAP_INDEX_URL}\n"
-    return "User-agent: *\nDisallow: /api/\n"
+        return AI_TRAINING_BOTS_ROBOTS + f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITEMAP_INDEX_URL}\n"
+    return AI_TRAINING_BOTS_ROBOTS + "User-agent: *\nDisallow: /api/\n"
 
 
 # Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,
