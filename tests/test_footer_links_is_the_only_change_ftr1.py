@@ -18,6 +18,7 @@ import pathlib
 import re
 
 import ag7b_privacy
+import test_footer_is_the_only_change_ftr2 as ftr2  # FTR2 (8 Dec): its pieces are the newest, taken out first
 import test_medicine_pages_med3 as med3
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 
@@ -53,11 +54,11 @@ def test_taking_out_the_footer_links_group_gives_back_the_old_hash_of_every_page
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert helper.sha(ag7b_privacy.without_privacy(without_ftr1(page.text))) == wanted, address
+        assert helper.sha(ag7b_privacy.without_privacy(without_ftr1(ftr2.without_ftr2(page.text)))) == wanted, address
 
 
 def test_the_pieces_are_in_the_live_page_file_once_each():
-    file = PAGE_FILE.read_text(encoding="utf-8")
+    file = ftr2.without_ftr2(PAGE_FILE.read_text(encoding="utf-8"))  # FTR2 (8 Dec) taken out first
     assert file.count("Ticket FTR1") == 1 and file.count(RULE) == 1
     assert without_ftr1(file).count("footer-links") == 0
     assert without_ftr1(file) != file
@@ -65,6 +66,6 @@ def test_the_pieces_are_in_the_live_page_file_once_each():
 
 def test_the_proof_takes_nothing_else_out():
     """Every piece it takes out is only the CSS piece, the span's two tags and the script's one selector."""
-    file = PAGE_FILE.read_text(encoding="utf-8")
+    file = ftr2.without_ftr2(PAGE_FILE.read_text(encoding="utf-8"))  # FTR2 (8 Dec) taken out first
     plain = lambda text: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", text)))  # noqa: E731
     assert plain(without_ftr1(file)) == plain(file)  # the visible words are the same

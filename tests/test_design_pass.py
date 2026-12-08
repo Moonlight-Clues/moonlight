@@ -121,14 +121,16 @@ def test_the_footer_keeps_the_contact_line_and_the_last_line_in_that_order(page)
     # HP-1 (MAIN 8): the note's data words end in a "Sources" link, and the server writes the footer's facts on
     # the home page too (Paper, the build line, the data line), so the home footer is the one every page has.
     extras = api._index_extras()
-    facts = (" · Paper" if extras["paper_url"] else "") + (" Build " + extras["fingerprint"]
-                                                          if re.fullmatch(r"[0-9a-f]{12}", extras["fingerprint"] or "") else "")
+    # FTR2 (Shreshth, 8 Dec): "Paper & Dataset", then the line "For AI Assistants: MCP Server." under the note.
+    facts = (" · Paper &amp; Dataset" if extras["paper_url"] else "") + " For AI Assistants: MCP Server ."
+    facts += (" Build " + extras["fingerprint"] if re.fullmatch(r"[0-9a-f]{12}", extras["fingerprint"] or "") else "")
     facts += " Data: Open Targets release " + extras["release"] if extras["release"] else ""
     assert plain(footer) == CONTACT + " " + FOOTER_NOTE + "Sources · Corrections · Privacy" + facts  # AG7b
     assert ("Found something wrong or have any feedback? Contact "
             '<a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a>') in footer
     assert re.search(r'<div class="footer-note">[^<]*<span class="footer-links"><a href="[^"]*">Sources</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a>'
-                     r'( · <a id="paper-link"[^>]*>Paper</a>)?</span></div>', footer)  # ticket 2.66; HP-1 Sources and Paper
+                     r'( · <span class="paper-data"><a id="paper-link"[^>]*>Paper</a> &amp; <a id="data-link"[^>]*>Dataset</a></span>)?</span></div>',
+                     footer)  # ticket 2.66; HP-1 Sources and Paper; FTR2 Paper & Dataset
 
 
 # ---- Example 3: no medicine is named before a search ----

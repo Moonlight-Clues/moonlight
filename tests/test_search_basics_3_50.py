@@ -154,7 +154,8 @@ def test_api_version_carries_paper_url_and_release():
     assert body["paper_url"] == PAPER_URL
     assert body["release"] == "26.09"
     assert body["fingerprint"] == version.FINGERPRINT
-    assert set(body) == {"fingerprint", "revision", "paper_url", "release"}
+    assert body["data_url"] == version.DATA_URL
+    assert set(body) == {"fingerprint", "revision", "paper_url", "data_url", "release"}
 
 
 def test_api_version_release_is_null_when_not_known_and_asks_nobody():
@@ -171,8 +172,8 @@ def test_the_paper_address_is_the_one_in_the_readme():
 
 def test_index_html_has_no_http_and_no_target_attribute():
     page = PAGE_FILE.read_text(encoding="utf-8")
-    # Ticket HOME1: the home page's row holds two outside links; only those exact anchors are taken out.
-    row = '<a href="https://doi.org/10.5281/zenodo.24960362" target="_blank" rel="noopener noreferrer">Data (Zenodo)</a><a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">For AI assistants</a>'
+    # Ticket FTR2: the footer's "For AI Assistants: MCP Server." line holds one outside link; only that exact anchor is taken out.
+    row = '<a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">MCP Server</a>'
     assert page.count(row) == 1
     page = page.replace(row, "", 1)
     assert "http" not in page.replace("https://cloud.umami.is/script.js", "")

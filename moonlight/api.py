@@ -2307,7 +2307,8 @@ def build() -> dict:
     remembers: this never asks Open Targets, and it is null when not known."""
     # Ticket P3: the copy's release while Moonlight's copy is in use.
     return {"fingerprint": version.FINGERPRINT, "revision": version.REVISION,
-            "paper_url": version.PAPER_URL, "release": ot_copy.release() or remembered_version()}
+            "paper_url": version.PAPER_URL, "data_url": version.DATA_URL,  # data_url: ticket FTR2
+            "release": ot_copy.release() or remembered_version()}
 
 
 @app.get("/api/forwarded")

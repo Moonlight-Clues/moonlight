@@ -12,6 +12,7 @@ EXAMPLE (each line below is a test; saved files only, no network):
 Needs node with playwright for the browser checks (skipped without).
 """
 
+import html
 import json
 import pathlib
 import re
@@ -30,7 +31,7 @@ from moonlight import api, guide_page, site_chrome, version  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROBE = ROOT / "tests" / "ftr1" / "probe.js"
 WIDTHS = [320, 390, 768, 1280]
-WORDS = "Sources · Corrections · Privacy · Paper"
+WORDS = "Sources · Corrections · Privacy · Paper & Dataset"  # FTR2 (Shreshth, 8 Dec): Paper is "Paper & Dataset", one group
 pytestmark = helper.MARKS
 
 
@@ -46,7 +47,7 @@ def pages(monkeypatch):
 
 
 def _plain(html_text):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html_text)).strip()
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html_text)).strip())  # FTR2: "&amp;" reads "&"
 
 
 def _node():
@@ -79,7 +80,7 @@ def test_the_four_links_are_one_group_in_the_markup_with_the_same_words(pages):
         group = re.search(r'<span class="footer-links">(.*?)</span></div>', page, re.S)
         assert group, name
         assert _plain(group.group(1)) == WORDS, name
-        assert group.group(1).count("<a ") == 4, name
+        assert group.group(1).count("<a ") == 5, name  # FTR2: Paper and Dataset are two links in one group
         note = re.search(r'<div class="footer-note">(.*?)</div>', page, re.S).group(1)
         assert _plain(note) == ("Moonlight · Research exploration only · Not clinical findings · Data from Open Targets, "
                                 "ClinicalTrials.gov and other public sources: " + WORDS), name

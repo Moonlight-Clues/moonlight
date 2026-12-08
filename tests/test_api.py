@@ -444,23 +444,23 @@ def words_people_can_see(page):
 
 def without_the_paper_link(page):
     """HP-1 (MAIN 8): every footer is the same bytes, so the server writes the footer's Paper link on the home
-    page too (the script used to add it). Only that exact link, with the build's own paper_url, is taken out;
-    any other outside address or new tab still fails the checks below."""
-    exact = (' · <a id="paper-link" href="%s" target="_blank" rel="noopener noreferrer">Paper</a>'
-             % html.escape(version.PAPER_URL))
+    page too (the script used to add it). FTR2: Paper sits in "Paper & Dataset", one group with the Dataset link.
+    Only that exact group, with the build's own paper_url and data_url, is taken out; any other outside address
+    or new tab still fails the checks below."""
+    exact = (' · <span class="paper-data"><a id="paper-link" href="%s" target="_blank" rel="noopener noreferrer">Paper</a>'
+             ' &amp; <a id="data-link" href="%s" target="_blank" rel="noopener noreferrer">Dataset</a></span>'
+             % (html.escape(version.PAPER_URL), html.escape(version.DATA_URL)))
     if version.PAPER_URL:
         assert page.count(exact) == 1
-    return without_the_home_links(page.replace(exact, "", 1))
+    return without_the_ai_link(page.replace(exact, "", 1))
 
 
-def without_the_home_links(page):
-    """Ticket HOME1: the home page's row holds two outside links, Data (Zenodo) and For AI assistants. Only those
-    two exact anchors are taken out; any other outside address or new tab still fails the checks below."""
-    for exact in ('<a href="https://doi.org/10.5281/zenodo.24960362" target="_blank" rel="noopener noreferrer">Data (Zenodo)</a>',
-                  '<a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">For AI assistants</a>'):
-        assert page.count(exact) <= 1
-        page = page.replace(exact, "", 1)
-    return page
+def without_the_ai_link(page):
+    """Ticket FTR2: the footer's line "For AI Assistants: MCP Server." holds one outside link. Only that exact
+    anchor is taken out; any other outside address or new tab still fails the checks below."""
+    exact = '<a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">MCP Server</a>'
+    assert page.count(exact) == 1
+    return page.replace(exact, "", 1)
 
 
 def without_the_canonical(page, path="/"):

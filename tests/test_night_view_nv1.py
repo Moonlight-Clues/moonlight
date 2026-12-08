@@ -176,16 +176,14 @@ def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
     before = srch1.with_search(before)
     # "</style>\n</head>" is where the block was added
     import test_footer_links_is_the_only_change_ftr1 as ftr1  # FTR1 (7 Dec): the footer links' group, taken out of today's page
-    # HOME1 (MAIN 9): the home page's row (its comment, own style block and two links) is new; taken out first.
-    now, rows = re.subn(r'    <!-- Ticket HOME1 .*?-->\n    <style>\.home-links.*?</style>.*?\n    <div class="home-links" id="home-links">.*?</div>\n',
-                        "", PAGE, count=1, flags=re.S)
-    assert rows == 1
-    assert _strip_new_parts(ftr1.without_ftr1(now)) == before
+    import test_footer_is_the_only_change_ftr2 as ftr2  # FTR2 (8 Dec): the footer's AI line and one CSS rule, taken out first
+    assert _strip_new_parts(ftr1.without_ftr1(ftr2.without_ftr2(PAGE))) == before
 
 
 def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_script(site):
     import ag7b_privacy  # AG7b: the footer's one new link, taken out first
-    now = ag7b_privacy.without_privacy(site["html"]["/corrections"])
+    import test_footer_is_the_only_change_ftr2 as ftr2  # FTR2 (8 Dec): its pieces are the newest, taken out first
+    now = ag7b_privacy.without_privacy(ftr2.without_ftr2(site["html"]["/corrections"]))
     # CL6: the night rules are index.html's own block (with its markers); _strip_new_parts removes it.
     now = re.sub(r'<script>\n\(function\(\)\{var d=document.*?</script>\n', "", now, flags=re.S)
     # CX1: the meta description is new (cleared under the sprint rule); set aside like the tags.
