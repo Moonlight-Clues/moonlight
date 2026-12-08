@@ -1,5 +1,10 @@
 """Ticket MCP2. The MCP service on the 2026-07-28 wire. The website is not in this ticket.
 
+This file is named so it sorts last. CI splits tests/test_*.py into four parts by
+sorted name, and one new file in the middle moves the later files into another
+part. The protein print picture then fails. Sorting last leaves every other file
+in the part it has on main.
+
 GET and DELETE on /mcp and /mcp/ answer 405 with Allow: POST. /mcp/ answers exactly as /mcp,
 with no redirect. subscriptions/listen sends the acknowledgement, then the result, then the
 stream closes. The SDK 2.3.0 client, in new, auto and legacy modes, sends one HTTP request
