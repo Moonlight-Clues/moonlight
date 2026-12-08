@@ -40,6 +40,9 @@ _OG_LINES = (
     re.compile(r'\n<meta property="og:site_name" content="Moonlight">'),
 )
 _LEDE = re.compile(r'<p class="muted under-name" id="protein-lede">.*?</p>')
+# The one new style line: the same top margin as "In UniProt's words".
+_LEDE_CSS = ('\n/* SEO2: the opening sentence gets the same space above as "In UniProt\'s words". */'
+             '\n#protein-lede{margin:10px 0 0}')
 _DESC = re.compile(r'<meta (?:name="description"|property="og:description") content="([^"]*)">\n')
 _TRIALS = re.compile(
     r"^(?P<head>1 medicine|(?P<num>\d{1,3}(?:,\d{3})*) medicines) in trials for .*\. "
@@ -77,15 +80,17 @@ def _is_protein_meta(text: str) -> bool:
 def without_seo2(page: str) -> str:
     """The page with SEO2's pieces taken out, so an older pin can be checked again.
 
-    Taken out: the three share-card lines, a protein opening sentence, a protein meta
-    description (those pages had none), and an empty-main disease description put back
-    to the words from before this ticket. og:title stays. A description the ticket did
-    not change stays, including og:description."""
+    Taken out: the three share-card lines, a protein opening sentence, its one style
+    line, a protein meta description (those pages had none), and an empty-main disease
+    description put back to the words from before this ticket. og:title stays. A
+    description the ticket did not change stays, including og:description."""
     for pattern in _OG_LINES:
         page, n = pattern.subn("", page, count=1)
         assert n == 1, pattern.pattern
     page, ledes = _LEDE.subn("", page, count=1)
     assert ledes <= 1
+    assert page.count(_LEDE_CSS) <= 1
+    page = page.replace(_LEDE_CSS, "", 1)
 
     def repl(match):
         raw = html.unescape(match.group(1))
@@ -324,13 +329,13 @@ def _expected_meta(row, d, m):
 
 
 def _expected_lede(row, d, m, release):
-    symbol, full = row["symbol"], row["name"]
+    """The on-page sentence. The full name stays on the line above and in the meta description."""
+    symbol = row["symbol"]
     linked = _disease_words(d)
     if m == 0:
-        return (f"{symbol} ({full}) is a human protein. In Open Targets {release} "
-                f"it is linked to {linked}.")
+        return f"{symbol} is a human protein. In Open Targets {release} it is linked to {linked}."
     meds = "1 medicine acts on it" if m == 1 else f"{num(m)} medicines act on it"
-    return (f"{symbol} ({full}) is a human protein. In Open Targets {release} "
+    return (f"{symbol} is a human protein. In Open Targets {release} "
             f"it is linked to {linked}, and {meds}.")
 
 
@@ -339,10 +344,12 @@ def _expected_lede(row, d, m, release):
 def test_a_listed_protein_description_and_lede_follow_the_counts(d, m):
     row = _protein()
     release = "26.12"
-    assert protein_page.description_of(row, d, m) == _expected_meta(row, d, m)
-    assert protein_page.lede_of(row, d, m, release) == _expected_lede(row, d, m, release)
-    assert row["symbol"] in protein_page.description_of(row, d, m)
-    assert row["name"] in protein_page.description_of(row, d, m)
+    description = protein_page.description_of(row, d, m)
+    lede = protein_page.lede_of(row, d, m, release)
+    assert description == _expected_meta(row, d, m)
+    assert lede == _expected_lede(row, d, m, release)
+    assert row["symbol"] in description and row["name"] in description
+    assert row["symbol"] in lede and f"({row['name']})" not in lede and row["name"] not in lede
     for word in ("free", "only", "broadest"):
         assert word not in protein_page.description_of(row, d, m).lower()
         assert word not in protein_page.lede_of(row, d, m, release).lower()
@@ -365,10 +372,13 @@ def test_the_lede_follows_the_full_name_and_an_unlisted_page_has_none():
     lede_at = listed.index('id="protein-lede"')
     name_at = listed.index('id="full-name"')
     assert title_at < name_at < lede_at < listed.index('id="uniprot"')
+    # The same space above as "In UniProt's words" (.uniprot's margin).
+    assert ".uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}" in listed
+    assert "#protein-lede{margin:10px 0 0}" in listed
     assert 'property="og:description"' in listed
     assert f'<meta name="description" content="{disease_page.esc(_expected_meta(_protein(), 0, 0))}">' in listed
     unlisted = protein_page.render(_protein(level="unlisted"), record, medicines=None, pages=None)
-    assert "protein-lede" not in unlisted
+    assert 'id="protein-lede"' not in unlisted
     assert "is a human protein" not in unlisted
     assert '<meta name="description"' not in unlisted
     assert "<title>MADEUP | Moonlight</title>" in unlisted
@@ -465,6 +475,7 @@ def test_without_seo2_drops_a_protein_description_and_lede_and_keeps_the_title_t
     back = without_seo2(page)
     assert "protein-lede" not in back
     assert "is a human protein" not in back
+    assert ".uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}\n.uniprot .lab" in back
     assert '<meta name="description"' not in back
     assert 'property="og:description"' not in back
     assert 'property="og:url"' not in back

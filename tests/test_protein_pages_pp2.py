@@ -338,7 +338,7 @@ def test_an_unlisted_page_sends_noindex(site, built):
     assert '<meta name="robots" content="noindex">' in answer.text
     assert "<title>BMPR2 | Moonlight</title>" in answer.text
     assert '<meta name="description"' not in answer.text  # SEO2: unlisted pages get no new sentence
-    assert "protein-lede" not in answer.text and "is a human protein" not in answer.text
+    assert 'id="protein-lede"' not in answer.text and "is a human protein" not in answer.text
     assert '<meta property="og:url" content="https://moonlightclues.com/protein/bmpr2">' in answer.text
     assert '<meta property="og:type" content="website">' in answer.text
     assert '<meta property="og:site_name" content="Moonlight">' in answer.text
@@ -367,7 +367,10 @@ def test_a_listed_page_describes_itself_from_its_own_counts(site, built):
     found = re.search(r'<meta name="description" content="([^"]*)">', page)
     assert found and html.unescape(found.group(1)) == description
     assert text_of(element(page, "protein-lede")) == lede
+    assert row["name"] not in lede
     assert page.index('id="protein-title"') < page.index('id="full-name"') < page.index('id="protein-lede"')
+    assert "#protein-lede{margin:10px 0 0}" in page
+    assert ".uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}" in page
     assert '<meta property="og:url" content="https://moonlightclues.com/protein/nr3c1">' in page
     assert '<meta property="og:type" content="website">' in page
     assert '<meta property="og:site_name" content="Moonlight">' in page

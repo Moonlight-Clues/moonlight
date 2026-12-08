@@ -128,6 +128,8 @@ PROTEIN_CSS = """
   body:has(#page-actions .ghost-btn):has(.prot-head) .crumbs{margin-bottom:44px}
 }
 .uniprot{font-size:15px;line-height:1.55;margin:10px 0 0}
+/* SEO2: the opening sentence gets the same space above as "In UniProt's words". */
+#protein-lede{margin:10px 0 0}
 .uniprot .lab{color:var(--muted)}
 .uniprot-credit{font-size:12px;color:var(--muted);margin:4px 0 0}
 .mrows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
@@ -566,16 +568,16 @@ def description_of(row: dict, diseases: int, medicines: int) -> Optional[str]:
 
 
 def lede_of(row: dict, diseases: int, medicines: int, release: str) -> Optional[str]:
-    """Ticket SEO2. The opening sentence under the title of a listed page that had none.
-    The same singular and zero rules as description_of. None for an unlisted page, and when
-    the full name is missing. UNSIGNED."""
+    """Ticket SEO2. The opening sentence on a listed page, after the full-name line.
+    The full name stays on that line and in the meta description; this sentence names the
+    symbol only. The same singular and zero rules as description_of. None for an unlisted
+    page, and when the full name is missing. UNSIGNED."""
     full = (row.get("name") or "").strip()
     if not is_listed(row) or not full:
         return None
     symbol = row["symbol"]
     linked = _disease_count_words(diseases)
-    opening = (f"{symbol} ({full}) is a human protein. In Open Targets {release} "
-               f"it is linked to {linked}")
+    opening = f"{symbol} is a human protein. In Open Targets {release} it is linked to {linked}"
     if medicines == 0:
         return opening + "."
     acted = "1 medicine acts on it" if medicines == 1 else f"{num(medicines)} medicines act on it"
