@@ -653,6 +653,44 @@ async def _one_front_door(request: Request, call_next):
     return await call_next(request)
 
 
+# Ticket BOT2. Four AI training crawlers get 403 "Forbidden", by the name they
+# put in User-Agent (case-insensitive substring). /robots.txt is exempt. Search
+# and user-triggered agents (Claude-User, Claude-SearchBot, ChatGPT-User,
+# OAI-SearchBot, PerplexityBot, Meta-ExternalFetcher ...) are not on the list.
+# A crawler that hides its name is not caught.
+BLOCKED_AI_BOTS = (
+    "ClaudeBot",
+    "GPTBot",
+    "meta-externalagent",
+    "CCBot",
+)
+_BLOCKED_AI_BOTS_LOWER = tuple(name.lower() for name in BLOCKED_AI_BOTS)
+
+
+class _BlockAiBots:
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"] != "/robots.txt":
+            agent = b""
+            for name, value in scope["headers"]:
+                if name == b"user-agent":
+                    agent = value
+                    break
+            agent = agent.decode("latin-1").lower()
+            if any(bot in agent for bot in _BLOCKED_AI_BOTS_LOWER):
+                body = b"Forbidden"
+                await send({"type": "http.response.start", "status": 403,
+                            "headers": [(b"content-type", b"text/plain; charset=utf-8"),
+                                        (b"content-length", str(len(body)).encode())]})
+                await send({"type": "http.response.body", "body": body})
+                return
+        await self.inner(scope, receive, send)
+
+
+app.add_middleware(_BlockAiBots)
+
 # Added after every other middleware, so it is the outermost: redirects,
 # 404s and the other answers all carry the headers.
 app.add_middleware(_SafetyHeaders)
