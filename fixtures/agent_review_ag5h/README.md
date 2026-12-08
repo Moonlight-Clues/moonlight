@@ -3,7 +3,7 @@
 No test here touches the network or calls a paid API.
 
 - `tools_list.response.json`: the JSON-RPC `tools/list` answer of Moonlight's own MCP server
-  (`moonlight.mcp_server`), saved in-process with the `mcp` client on 8 Dec 2026 from main at ad6d5722.
+  (`moonlight.mcp_server`), saved in-process with the `mcp` client on 8 Dec 2026 from main at ad6d5722. Its tool descriptions were saved again the same way by ticket AG3d (the sentences on reading a list to its end).
   The five real tools with their real arguments (q; name_or_id, name, symbol with section, detail and
   cursor; disease, medicine, cursor). `tests/test_agent_review_ag5h.py` checks it still equals what the
   server lists, so it cannot drift.

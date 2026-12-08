@@ -42,6 +42,14 @@ Ticket AG3b (MAIN 9) made it fit for its service:
       from one_search.json_answer, and each row's tag (Process, Trait or Label for an unlisted entry).
     moonlight_list_corrections still builds its answer from corrections_page.rows(): there is no corrections
     .json. The disease, medicine and protein tools give AG1's answers, rows and all.
+
+Ticket AG3d (paging honesty: the AG5H-r review saw assistants state part of a list as its total):
+    - Every list says "shown N of TOTAL" beside next_cursor, and cut_short whenever its rows are not the whole
+      list. The get tools have it from the .json routes (data_json.paging, the same answers); corrections says
+      it with the same words; search says it for each kind in sections (search takes no cursor).
+    - An in_trials row keeps its trial phase without detail=full too (data_json.TRIAL_BRIEF_KEYS).
+    - The descriptions say to follow next_cursor before stating any total. Every new word is UNSIGNED, and on
+      Kashish's sheet, docs/ag3d/SHEET_AG3D.md.
 """
 
 import argparse
@@ -335,6 +343,7 @@ def search_answer(q: str) -> dict:
     while True:
         rows: List[dict] = []
         more = {}
+        sections = {}
         for kind, hits in found.sections():
             if kind is None:
                 rows += [_search_row(hit, True) for hit in hits]
@@ -342,15 +351,27 @@ def search_answer(q: str) -> dict:
             rows += [_search_row(hit, False) for hit in hits[:limit]]
             if len(hits) > limit:
                 more[kind.key] = len(hits) - limit
+            sections[kind.key] = _search_section(kind.key, min(limit, len(hits)), len(hits))
         answer = {"query": shared["query"], "url": SITE + one_search.path(text),
                   "goes_to": SITE + shared["goes_to"] if shared["goes_to"] else None, "results": rows,
-                  "more": more, "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.HGNC)]}
+                  "more": more, "sections": sections,
+                  "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.HGNC)]}
         if not rows:
             answer["note"] = WORDS["notes"]["no_results"]
         answer = _sized(answer)
         if answer["tokens"] <= TOKEN_CAP or limit == 0:
             return answer
         limit = max(0, min(limit - 1, int(limit * TOKEN_CAP / answer["tokens"] * 0.9)))
+
+
+def _search_section(kind: str, shown: int, total: int) -> dict:
+    """Ticket AG3d. One kind's rows in a search answer: rows_total, "shown N of TOTAL" (data_json.SHOWN), and a
+    cut-short line when more pages of the kind match than are listed. Search takes no cursor: the rest are on
+    the search page (the answer's url), or found with more words."""
+    out = {"rows_total": total, "shown": data_json.SHOWN.format(shown=shown, total=total)}
+    if shown < total:
+        out["cut_short"] = WORDS["reading_on"]["cut_short_search"].format(shown=shown, total=total, kind=kind)
+    return out
 
 
 def _named(text: str) -> str:
@@ -380,7 +401,9 @@ def corrections_answer(disease: str = "", medicine: str = "", cursor: str = "") 
     while True:
         part = every[start:start + limit]
         after = start + len(part)
-        answer = {"kind": "corrections", "url": SITE + "/corrections", "rows_total": len(every),
+        told = data_json.paging(len(part), start, len(every),
+                                WORDS["reading_on"]["again_corrections"].format(cursor=after))  # AG3d
+        answer = {"kind": "corrections", "url": SITE + "/corrections", "rows_total": len(every), **told,
                   "cursor": str(start), "rows": part, "next_cursor": str(after) if after < len(every) else None,
                   "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)]}
         if (disease or medicine) and not every:

@@ -127,8 +127,10 @@ def test_brief_rows_hold_the_d4_fields_and_detail_full_gives_every_field(site, b
             if tab is None:
                 continue
             for short, long in zip(tab["rows"], full["tabs"][name]["rows"]):
-                assert tuple(short) == data_json.BRIEF_KEYS, (path, name)
-                assert {k: long[k] for k in data_json.BRIEF_KEYS} == short, (path, name)
+                # AG3d: an in_trials row keeps its trial phase without detail=full too
+                keys = data_json.TRIAL_BRIEF_KEYS if name == "in_trials" else data_json.BRIEF_KEYS
+                assert tuple(short) == keys, (path, name)
+                assert {k: long[k] for k in keys} == short, (path, name)
                 assert set(long) >= set(short), (path, name)
     full = site.get("/disease/rheumatoid-arthritis.json?detail=full").json()
     assert {"red", "grey"} <= set(full["tabs"]["approved"]["rows"][0])
