@@ -11,10 +11,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-mapfile -t files < <(
-  { echo tests/test_chrome.py
-    grep -lE '^[[:space:]]*import chrome\b|^[[:space:]]*from chrome import|site-header|site-footer' tests/test_*.py
-  } | sort -u)
+# The list lives in tests/chrome.py (chrome_check_files), where test_chrome.py checks it.
+mapfile -t files < <(python3 -c 'import sys; sys.path.insert(0, "tests"); import chrome; print("\n".join(chrome.chrome_check_files()))')
 
 if [ "${1:-}" = "--list" ]; then printf '%s\n' "${files[@]}"; exit 0; fi
 

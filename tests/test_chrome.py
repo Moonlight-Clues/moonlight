@@ -258,6 +258,21 @@ def test_the_chrome_css():
     assert "width:44px;height:44px" in chrome.THEME_BUTTON_CSS and ".theme-btn{flex:none;min-width:44px;min-height:44px}" in chrome.THEME_BUTTON_CSS
 
 
+def test_chrome_check_runs_every_test_that_knows_the_chrome():
+    """CHROME1: make chrome-check catches what the full suite would for a chrome change. It runs every test file that
+    imports tests/chrome.py, reaches the chrome by its class names, or borrows another test file's chrome helper; and
+    no test file outside that list writes the chrome's own words or addresses."""
+    files = chrome.chrome_check_files()
+    assert {"tests/test_chrome.py", "tests/test_api.py", "tests/test_header_footer_hp1.py",
+            "tests/test_umami.py", "tests/test_trial_card_tidy_3_26.py"} <= set(files)  # the last two borrow a helper
+    assert "tests/test_narrower_box.py" not in files  # it borrows only test_api.py's saved answers
+    words = (chrome.NOTE_WORDS, chrome.FOOTER_AI_WORDS, chrome.FOOTER_LINKS_WORDS, chrome.TAGLINE, *chrome.OUTSIDE_ANCHORS,
+             chrome.CONTACT_WORDS, 'class="footer-', 'class="wordmark"', 'class="theme-btn"')
+    outside = {"tests/" + path.name: [w for w in words if w in path.read_text(encoding="utf-8")]
+               for path in sorted(chrome.TESTS.glob("test_*.py")) if "tests/" + path.name not in files}
+    assert {name: found for name, found in outside.items() if found} == {}
+
+
 def test_without_chrome_takes_out_the_chrome_and_nothing_else():
     """The words a reader sees outside the chrome are the same with it taken out."""
     file = PAGE_FILE.read_text(encoding="utf-8")

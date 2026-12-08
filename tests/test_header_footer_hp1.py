@@ -48,10 +48,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = ROOT / "web" / "index.html"
 PROBE = ROOT / "tests" / "hp1" / "probe.js"
 SWITCHES = (site_chrome.ONE_SEARCH_SETTING, site_chrome.GUIDE_PAGE_SETTING, api.MEDICINE_PAGES_SETTING)
-TAGLINE = ("An open-source explorer of medicines and trials for any disease, "
-           "built from public research data.")
-WORDMARK = '<a class="wordmark" href="/">Moonlight</a>'
-SEARCH_BUTTON = '<a class="search-btn" href="/" aria-label="Search">'  # SRCH1: a link home without scripts, not /search
 INDEX = disease_index.Index([
     {"slug": "type-2-diabetes", "name": "Type 2 diabetes mellitus", "also_called": ["T2D"]},
     {"slug": "tuberculosis", "name": "Tuberculosis", "also_called": []},

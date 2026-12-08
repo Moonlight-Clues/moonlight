@@ -21,12 +21,15 @@ What is here
                                   was drawn with, after check(page). A footer change never re-pins a page.
     VERSION_KEYS                  the one set of keys /api/version answers with (its fingerprint, Paper and
                                   Dataset addresses and release fill the footer).
+    chrome_check_files()          the test files scripts/chrome_check.sh (make chrome-check) runs.
 Nothing here asks the network.
 """
 
+import ast
 import hashlib
 import html
 import json
+import pathlib
 import re
 
 # ---------------------------------------------------------------- the pieces, exactly as the pages carry them
@@ -336,3 +339,60 @@ def sha(page):
 def plain(text):
     """The words of some HTML as a reader sees them, one space apart."""
     return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip())
+
+
+# ---------------------------------------------------------------- which tests chrome-check runs
+
+TESTS = pathlib.Path(__file__).resolve().parent
+USES_CHROME = re.compile(r"^\s*(?:import|from)\s+chrome\b|site-header|site-footer", re.M)
+
+
+def _helpers(tree, source):
+    """The top-level functions and constants of a test module that use the chrome: they name chrome., site-header
+    or site-footer, or another of them."""
+    found, names = {}, set()
+    for node in tree.body:
+        targets = [node.name] if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) else [
+            t.id for t in getattr(node, "targets", []) if isinstance(t, ast.Name)]
+        for name in targets:
+            found[name] = ast.get_source_segment(source, node) or ""
+    while True:
+        more = {name for name, text in found.items() if name not in names and (
+            USES_CHROME.search(text) or re.search(r"\bchrome\.", text) or any(re.search(r"\b%s\b" % n, text) for n in names))}
+        if not more:
+            return names
+        names |= more
+
+
+def _borrowed(tree):
+    """(module, name) for every name a test file takes from another test module: from M import a, and M.a or x.a
+    after import M as x."""
+    taken, alias = set(), {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("test_"):
+            taken |= {(node.module, item.name) for item in node.names}
+        elif isinstance(node, ast.Import):
+            alias.update({item.asname or item.name: item.name for item in node.names if item.name.startswith("test_")})
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in alias:
+            taken.add((alias[node.value.id], node.attr))
+    return taken
+
+
+def chrome_check_files():
+    """The test files scripts/chrome_check.sh runs: tests/test_chrome.py, every test file that imports this file or
+    reaches the chrome by its class names (site-header, site-footer), and every test file that borrows such a file's
+    chrome helper (test_umami.py uses test_api.py's without_the_chrome). A file that only borrows test_api.py's
+    saved answers is not picked."""
+    sources = {path.stem: path.read_text(encoding="utf-8") for path in TESTS.glob("test_*.py")}
+    trees = {name: ast.parse(text) for name, text in sources.items()}
+    picked = {"test_chrome"} | {name for name, text in sources.items() if USES_CHROME.search(text)}
+    helpers = {name: _helpers(trees[name], sources[name]) for name in picked}
+    borrowed = {name: _borrowed(tree) for name, tree in trees.items()}
+    while True:
+        more = {name for name, taken in borrowed.items() if name not in picked
+                and any(name_ in helpers.get(module, ()) for module, name_ in taken)}
+        if not more:
+            return ["tests/%s.py" % name for name in sorted(picked)]
+        picked |= more
+        helpers.update({name: _helpers(trees[name], sources[name]) for name in more})
