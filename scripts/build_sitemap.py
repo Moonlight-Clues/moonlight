@@ -3,7 +3,8 @@
     python scripts/build_sitemap.py [--pages moonlight/pages.sqlite]
                                     [--out moonlight/sitemap]
 
-One line per page whose level is "listed" (Q2 A), as
+One line per page the site serves without noindex (disease_page.serves_noindex,
+the same rule the page uses), as
 https://moonlightclues.com/disease/<slug>, in A to Z order of slug. Ticket
 IX1: first, the disease index, /diseases and /diseases/<letter> for each
 letter that has a listed page (never /diseases/search). At most
@@ -43,10 +44,13 @@ class SitemapError(RuntimeError):
 
 
 def listed_rows(pages: pathlib.Path, addresses: Optional[dict] = None) -> List[Tuple[str, str, str, List[str]]]:
-    """(id, slug, name, "also called" names) of the listed pages, sorted by
-    slug. Skip-list and measurement ids are dropped even if a row says listed.
+    """(id, slug, name, "also called" names) of the pages a search engine may
+    index, sorted by slug. A page disease_page.serves_noindex would mark is
+    left out, so the sitemap and the page cannot disagree. Skip-list and
+    measurement ids are dropped even if a row says listed.
     Ticket IX1: the disease index reads its rows here, so the index and the
     sitemap list the same pages."""
+    from moonlight import disease_page
     pages = pathlib.Path(pages)
     if not pages.is_file():
         raise SitemapError(f"no pages file at {pages}")
@@ -55,15 +59,17 @@ def listed_rows(pages: pathlib.Path, addresses: Optional[dict] = None) -> List[T
     blocked = set(SKIPPED) | set(addresses.get("measurements", []))
     lite = sqlite3.connect(f"file:{pages}?mode=ro", uri=True)
     try:
-        rows = lite.execute("select id, slug, name, facts from page "
-                            "where level = 'listed' and slug is not null").fetchall()
+        rows = lite.execute("select id, slug, name, facts, level from page "
+                            "where slug is not null").fetchall()
     except sqlite3.Error as error:
         raise SitemapError(f"cannot read {pages}: {error}")
     finally:
         lite.close()
     found = {}
-    for disease_id, slug, name, facts in rows:
+    for disease_id, slug, name, facts, level in rows:
         if disease_id in blocked:
+            continue
+        if disease_page.serves_noindex({"level": level}):
             continue
         if not _SLUG.fullmatch(slug):
             raise SitemapError(f"slug of {disease_id} is not plain: {slug!r}")
