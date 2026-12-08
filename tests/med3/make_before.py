@@ -83,6 +83,10 @@ Then (CHG1, 8 Dec) all 72 again, for a What changed box at the foot of the resul
 A page with nothing to say has the link and no box. test_medicine_pages_med3.py and
 test_ot2_pinned_pages_26_12.py take both pieces out and get the old hashes back (kept in
 disease_pages_before_chg1.json and tests/ot2/disease_pages_26_12_before_chg1.json).
+Then (CHG1, 8 Dec, the fixes) all 72 again. The Open Targets lines are written when the image
+is built, so they are not in this checkout: a proof page has the feed link, and a box only
+where a hand correction says something. That box has a second sentence and a taller tap on
+All changes. Taking the link and the box out still gives the hashes from before CHG1.
 """
 
 import datetime

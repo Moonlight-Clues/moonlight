@@ -119,19 +119,19 @@ def test_added_and_removed_rows_show_the_right_lines(monkeypatch):
     _use(monkeypatch, DOC, [])
     page = disease_page.render(_disease_row(), {"release": "26.12"})
     for line in (
-        "7 Dec 2026 · Open Targets 26.12: added to in trials: Ibuprofen.",
-        "7 Dec 2026 · Open Targets 26.12: removed from in trials: Metformin.",
-        "7 Dec 2026 · Open Targets 26.12: added to approved: Aspirin.",
-        "7 Dec 2026 · Open Targets 26.12: removed from approved: Warfarin.",
+        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: newly in trials for this disease: Ibuprofen.",
+        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: no longer in trials for this disease: Metformin.",
+        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: newly listed as approved for this disease: Aspirin.",
+        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: no longer listed as approved for this disease: Warfarin.",
     ):
         assert line in page
     medicine = medicine_page.render(medicine_page.row_for_tests(
         id="CHEMBL1", slug="aspirin", name="Aspirin"), {"release": "26.12"})
     for line in (
-        "7 Dec 2026 · Open Targets 26.12: added to in trials: Trial disease.",
-        "7 Dec 2026 · Open Targets 26.12: removed from in trials: Dropped disease.",
-        "7 Dec 2026 · Open Targets 26.12: added to approved: Example disease.",
-        "7 Dec 2026 · Open Targets 26.12: removed from approved: Old disease.",
+        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: newly in trials for: Trial disease.",
+        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: no longer in trials for: Dropped disease.",
+        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: newly listed as approved for: Example disease.",
+        "7 Dec 2026 · Open Targets 26.12 compared with 26.09: no longer listed as approved for: Old disease.",
     ):
         assert line in medicine
 
@@ -181,7 +181,7 @@ def test_and_n_more_after_five_names(monkeypatch):
     document["diseases"]["MONDO_0000001"]["added_trials"] = ["A", "B", "C", "D", "E", "F"]
     _use(monkeypatch, document, [])
     text = what_changed.lines_for_disease("MONDO_0000001")[0].text
-    assert text.endswith("added to in trials: A, B, C, D, E and 1 more.")
+    assert text.endswith("newly in trials for this disease: A, B, C, D, E and 1 more.")
     assert "F" not in text
 
 
@@ -195,7 +195,8 @@ def test_the_box_is_closed_and_keeps_five_lines_then_all_changes(monkeypatch):
     assert 'id="what-changed" open' not in page
     assert "Newer." in page
     assert "Older." not in page
-    assert '<a href="/disease/example-disease/changes.xml">All changes</a>' in page
+    assert ('<a href="/disease/example-disease/changes.xml" '
+            'style="display:inline;min-height:0;padding:12.5px 0;margin:-12.5px 0">All changes</a>') in page
     # The feed has every line, including the one the box left out.
     titles = _titles(_feed_root(what_changed.disease_feed(_disease_row())))
     assert any("Older." in title for title in titles)
@@ -209,7 +210,9 @@ def test_the_sentence_is_on_every_box(monkeypatch):
         id="CHEMBL1", slug="aspirin", name="Aspirin"), {"release": "26.12"})
     assert disease.count(SENTENCE) == 1
     assert medicine.count(SENTENCE) == 1
-    assert disease.index('id="what-changed"') < disease.index(SENTENCE)
+    assert disease.count(what_changed.CAUTION) == 1
+    assert medicine.count(what_changed.CAUTION) == 1
+    assert disease.index('id="what-changed"') < disease.index(SENTENCE) < disease.index(what_changed.CAUTION)
 
 
 def test_a_page_with_no_change_has_no_box_and_a_valid_empty_feed(monkeypatch):
@@ -219,7 +222,7 @@ def test_a_page_with_no_change_has_no_box_and_a_valid_empty_feed(monkeypatch):
     assert '<link rel="alternate" type="application/atom+xml" title="What changed" href="/disease/example-disease/changes.xml">' in page
     root = _feed_root(what_changed.disease_feed(_disease_row()))
     assert root.findall(NS + "entry") == []
-    assert root.find(NS + "subtitle").text == SENTENCE
+    assert root.find(NS + "subtitle").text == what_changed.feed_subtitle()
     medicine = medicine_page.render(medicine_page.row_for_tests(
         id="CHEMBL9", slug="quiet", name="Quiet"), {"release": "26.12"})
     assert 'id="what-changed"' not in medicine
@@ -227,7 +230,7 @@ def test_a_page_with_no_change_has_no_box_and_a_valid_empty_feed(monkeypatch):
     empty = _feed_root(what_changed.medicine_feed(
         medicine_page.row_for_tests(id="CHEMBL9", slug="quiet", name="Quiet"), ["CHEMBL9"]))
     assert empty.findall(NS + "entry") == []
-    assert empty.find(NS + "subtitle").text == SENTENCE
+    assert empty.find(NS + "subtitle").text == what_changed.feed_subtitle()
 
 
 def test_a_small_page_has_no_feed(monkeypatch):
@@ -247,16 +250,21 @@ def test_a_short_medicine_page_still_has_its_feed(monkeypatch):
     assert 'href="/medicine/quiet/changes.xml"' in page
 
 
-def test_the_rows_are_the_ones_the_tabs_show():
+def test_the_rows_are_the_page_own_lists():
     approved, trials = what_changed.disease_tab_rows({
-        "approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}],
+        "approved": [{"id": "CHEMBL1", "medicine": "Aspirin"},
+                     {"id": "CHEMBL41763", "medicine": "(+)-MENTHOL"}],
         "narrower": [{"id": "CHEMBL2", "name": "Ibuprofen"}],
         "wider_group": [{"id": "CHEMBL3", "medicine": "Metformin"}],
-        "being_studied": [{"id": "CHEMBL4", "medicine": "Warfarin"}],
+        "being_studied": [{"id": "CHEMBL2108570", "medicine": "ABOBOTULINUMTOXINA"},
+                          {"id": "CHEMBL4", "medicine": "Warfarin"}],
         "ctgov_only": {"cards": [{"name": "Only On The Register"}]},
     })
-    assert dict(approved) == {"CHEMBL1": "Aspirin", "CHEMBL2": "Ibuprofen", "CHEMBL3": "Metformin"}
+    assert dict(approved) == {"CHEMBL1": "Aspirin", "CHEMBL41763": "(+)-Menthol"}
+    assert "Ibuprofen" not in dict(approved).values()
+    assert "Metformin" not in dict(approved).values()
     assert dict(trials)["CHEMBL4"] == "Warfarin"
+    assert dict(trials)["CHEMBL2108570"] == "Abobotulinumtoxina"
     assert "Only On The Register" in dict(trials).values()
     added, removed = what_changed.diff_names(
         [("CHEMBL1", "Aspirin"), ("CHEMBL2", "Ibuprofen")],
@@ -336,7 +344,7 @@ def test_the_feeds_are_served_and_a_missing_page_is_404(monkeypatch):
     whole = site.get("/changes.xml")
     assert whole.status_code == 200
     assert whole.headers["content-type"].startswith("application/atom+xml")
-    assert _feed_root(whole.text).find(NS + "subtitle").text == SENTENCE
+    assert _feed_root(whole.text).find(NS + "subtitle").text == what_changed.feed_subtitle()
 
 
 def test_an_unlisted_page_feed_is_noindex(monkeypatch):
@@ -446,10 +454,22 @@ def test_the_build_compares_approved_and_in_trials_rows(tmp_path):
     """Added and removed rows, and a row that is still there, come out of the two built files."""
     facts = {
         "approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}, {"id": "CHEMBL2", "medicine": "Ibuprofen"}],
+        "narrower": [{"id": "CHEMBL8", "medicine": "Narrowmed"}],
+        "wider_group": [{"id": "CHEMBL7", "medicine": "Widemed"}],
         "being_studied": [{"id": "CHEMBL3", "medicine": "Metformin"}],
+        "more_in_trials": [{"id": "CHEMBL6", "medicine": "Moremed"}],
     }
     pages = tmp_path / "pages.sqlite"
     _tiny_pages(pages, facts)
+    con = sqlite3.connect(pages)
+    con.execute("insert into page values (?, ?, ?, ?, ?)",
+                ("MONDO_EMPTY", "empty-before", "Empty before", "listed",
+                 json.dumps({"approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}]})))
+    con.execute("insert into page values (?, ?, ?, ?, ?)",
+                ("MONDO_NEW", "brand-new", "Brand new", "listed",
+                 json.dumps({"approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}]})))
+    con.commit()
+    con.close()
     card = {"trial_phase": "Phase 2"}
     diseases = {
         "approved": [
@@ -457,7 +477,10 @@ def test_the_build_compares_approved_and_in_trials_rows(tmp_path):
             {"disease_id": "MONDO_2", "disease_slug": "wide", "disease_name": "Wide disease", "card": {}},
         ],
         "in_trials": [
-            {"disease_id": "MONDO_3", "disease_slug": "trial", "disease_name": "Trial disease", "card": card},
+            {"disease_id": "MONDO_3", "disease_slug": "trial", "disease_name": "trial disease", "card": card},
+        ],
+        "no_regulator": [
+            {"disease_id": "MONDO_4", "disease_slug": "grey", "disease_name": "Grey disease", "card": {}},
         ],
     }
     medicines = tmp_path / "medicines.sqlite"
@@ -468,28 +491,37 @@ def test_the_build_compares_approved_and_in_trials_rows(tmp_path):
     con.close()
     previous = {
         "release": "26.09", "copy_built": "2026-09-18T00:00:00Z",
+        "disease_ids": ["MONDO_1", "MONDO_EMPTY"],
+        "medicine_ids": ["CHEMBL1"],
         "diseases": {"MONDO_1": {"a": [["CHEMBL2", "Ibuprofen"], ["CHEMBL9", "Warfarin"]], "t": []}},
         "medicines": {"CHEMBL1": {"a": [["MONDO_9", "Old disease"]], "t": [["MONDO_3", "Trial disease"]]}},
     }
     prev = tmp_path / "previous.json"
     prev.write_text(json.dumps(previous), encoding="utf-8")
     script = _script("build_changes")
-    # Wide disease sits in the folded wider-group box. It is still a row on the Approved tab.
+    # The wider-group box and the narrower box are not this page's own lists.
     document, current, counts = script.build(pages, medicines, prev)
     disease = document["diseases"]["MONDO_1"]
     assert disease["added_approved"] == ["Aspirin"]
     assert disease["removed_approved"] == ["Warfarin"]
-    assert disease["added_trials"] == ["Metformin"]
-    assert "Ibuprofen" not in json.dumps(disease)
+    assert disease["added_trials"] == ["Metformin", "Moremed"]
+    blob = json.dumps(disease)
+    assert "Ibuprofen" not in blob and "Narrowmed" not in blob and "Widemed" not in blob
     assert disease["listed"] is True and disease["slug"] == "example"
+    # A page that existed with empty lists still gets a line. A page that did not exist does not.
+    assert document["diseases"]["MONDO_EMPTY"]["added_approved"] == ["Aspirin"]
+    assert "MONDO_NEW" not in document["diseases"]
     medicine = document["medicines"]["CHEMBL1"]
-    assert medicine["added_approved"] == ["Example disease", "Wide disease"]
+    assert medicine["added_approved"] == ["Example disease"]
+    assert "Wide disease" not in json.dumps(medicine) and "Grey disease" not in json.dumps(medicine)
     assert medicine["removed_approved"] == ["Old disease"]
     assert "removed_trials" not in medicine and "added_trials" not in medicine
+    assert current["medicines"]["CHEMBL1"]["t"] == [["MONDO_3", "Trial disease"]]
     assert current["release"] == "26.12"
     assert current["copy_built"] == "2026-12-06T23:31:57Z"
     assert current["diseases"]["MONDO_1"]["a"] == [["CHEMBL1", "Aspirin"], ["CHEMBL2", "Ibuprofen"]]
-    assert counts["diseases"]["added_approved"] == 1
+    assert "MONDO_NEW" in current["disease_ids"] and "MONDO_EMPTY" in current["disease_ids"]
+    assert counts["diseases"]["added_approved"] == 2
     assert counts["diseases"]["removed_approved"] == 1
     # A short page draws neither tab, so a row it used to show is removed.
     short = tmp_path / "short.sqlite"
@@ -504,16 +536,77 @@ def test_the_build_compares_approved_and_in_trials_rows(tmp_path):
         script.build(pages, medicines, tmp_path / "missing.json")
 
 
+def test_check_warns_and_writes_no_open_targets_lines(tmp_path, capsys):
+    """pages.sqlite is not fetched, so --check warns and leaves the Open Targets lines out."""
+    facts = {"approved": [{"id": "CHEMBL1", "medicine": "Aspirin"}]}
+    pages = tmp_path / "pages.sqlite"
+    _tiny_pages(pages, facts)
+    medicines = tmp_path / "medicines.sqlite"
+    _tiny_medicines(medicines, "full", {"approved": [
+        {"disease_id": "MONDO_1", "disease_slug": "example", "disease_name": "Example disease", "card": {}},
+    ]})
+    previous = {"release": "26.09", "copy_built": "2026-09-18T00:00:00Z", "diseases": {}, "medicines": {},
+                "disease_ids": ["MONDO_1"], "medicine_ids": ["CHEMBL1"]}
+    prev = tmp_path / "previous.json.gz"
+    import gzip
+    prev.write_bytes(gzip.compress(json.dumps(previous).encode("utf-8")))
+    script = _script("build_changes")
+    loaded = script.load_previous(prev)
+    assert loaded["disease_ids"] == ["MONDO_1"]
+    changes = tmp_path / "what_changed.json"
+    current = tmp_path / "rows.json"
+    code = script.main([
+        "--pages", str(pages), "--medicines", str(medicines), "--previous", str(prev),
+        "--changes-out", str(changes), "--current-out", str(current), "--check",
+    ])
+    assert code == 0
+    written = json.loads(changes.read_text(encoding="utf-8"))
+    assert written["diseases"] == {} and written["medicines"] == {}
+    assert written["to_release"] == "26.12" and written["from_release"] == "26.09"
+    rows = json.loads(current.read_text(encoding="utf-8"))
+    assert rows["diseases"]["MONDO_1"]["a"] == [["CHEMBL1", "Aspirin"]]
+    captured = capsys.readouterr()
+    err, out = captured.err, captured.out
+    assert "python scripts/build_pages.py build" in err
+    assert "python -m moonlight.ot_fetch" in err
+    assert "b654ac4c238f35ba7476cac73a8939aa6ec9e1e1be12572fb73ed04551e33644" in err
+    assert "python -m moonlight.trials_fetch" in err
+    assert "457f78f2661c84461acca9a1f1fe45ccc17f36e82f0c796671c833c2d1c77703" in err
+    assert "approved +" not in out and "pages," not in out
+
+
+def test_names_in_the_box_use_the_page_list_spelling(monkeypatch):
+    document = json.loads(json.dumps(DOC))
+    document["diseases"]["MONDO_0000001"] = {
+        "slug": "example-disease", "name": "Example disease", "listed": True,
+        "added_trials": ["(+)-MENTHOL", "ABOBOTULINUMTOXINA"],
+    }
+    document["medicines"]["CHEMBL1"]["added_trials"] = ["alopecia totalis"]
+    _use(monkeypatch, document, [])
+    disease = what_changed.lines_for_disease("MONDO_0000001")[0].text
+    assert "(+)-Menthol" in disease and "Abobotulinumtoxina" in disease
+    assert "(+)-MENTHOL" not in disease and "ABOBOTULINUMTOXINA" not in disease
+    medicine = what_changed.lines_for_medicine(["CHEMBL1"], slug="aspirin")[0].text
+    assert "Alopecia totalis" in medicine
+    assert "alopecia totalis" not in medicine
+    xml = what_changed.disease_feed(_disease_row())
+    assert "(+)-Menthol" in xml and "Abobotulinumtoxina" in xml
+
+
 def test_the_change_list_matches_its_pin():
-    """The committed list is the one the image build checks."""
+    """The 26.09 rows are gzipped and pinned. The files the image writes are not in git."""
     folder = ROOT / "moonlight"
-    for name in ("what_changed.json", "what_changed_pin.json",
-                 "release_rows_26_09.json", "release_rows_26_09_pin.json",
-                 "release_rows_26_12.json", "release_rows_26_12_pin.json"):
+    for name in ("what_changed_pin.json", "release_rows_26_09_pin.json", "release_rows_26_12_pin.json",
+                 "release_rows_26_09.json.gz"):
         assert (folder / name).is_file(), name
     import hashlib
-    for stem in ("what_changed", "release_rows_26_09", "release_rows_26_12"):
-        raw = (folder / f"{stem}.json").read_bytes()
-        pin = json.loads((folder / f"{stem}_pin.json").read_text(encoding="utf-8"))
-        assert hashlib.sha256(raw).hexdigest() == pin["sha256"]
-        assert len(raw) == pin["bytes"]
+    import subprocess
+    raw = (folder / "release_rows_26_09.json.gz").read_bytes()
+    pin = json.loads((folder / "release_rows_26_09_pin.json").read_text(encoding="utf-8"))
+    assert hashlib.sha256(raw).hexdigest() == pin["sha256"]
+    assert len(raw) == pin["bytes"]
+    tracked = subprocess.run(["git", "ls-files", "moonlight"], cwd=str(ROOT),
+                             capture_output=True, text=True, check=True).stdout.splitlines()
+    for name in ("moonlight/what_changed.json", "moonlight/release_rows_26_12.json",
+                 "moonlight/release_rows_26_09.json"):
+        assert name not in tracked

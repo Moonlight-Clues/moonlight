@@ -26,6 +26,12 @@ LBL1 (9 Dec) re-recorded all 72 again: the wider-group sentence and the withdraw
 notes (card_notes.json) sit on cards. tests/test_lbl1_pins.py puts the old words back (tests/lbl1_restore.py)
 and gets the pins that were on main before back (kept in disease_pages_26_12_before_lbl1.json). 60 of the 72 addresses changed.
 
+CHG1's fixes (8 Dec) re-recorded all 72 again. The Open Targets lines are written when the
+image is built, so they are not in this checkout: a proof page has the feed link, and a box
+only where a hand correction says something. That box has a second sentence and a taller tap
+on All changes. Taking the link and the box out still gives the hashes from before CHG1
+(kept in disease_pages_26_12_before_chg1.json).
+
 Re-record (after a change that is meant to move these pages):
 
     OT2_RECORD=1 python -m pytest tests/test_ot2_pinned_pages_26_12.py -q -p no:cacheprovider

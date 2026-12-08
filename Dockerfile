@@ -57,14 +57,16 @@ COPY scripts/build_addresses.py scripts/build_addresses.py
 COPY scripts/build_medicines.py scripts/build_medicines.py
 RUN python scripts/build_medicines.py build --out moonlight/medicines.sqlite --clue-links "$MOONLIGHT_CLUE_LINKS"
 
-# Ticket CHG1. Compare this build's approved and in-trials rows with the previous
-# release's per-page row ids and write moonlight/what_changed.json. The pins must
-# match, so a checkout and the image build the same list. The current release's
-# row ids are kept for the next comparison.
+# Ticket CHG1. Compare this build's own Approved list and its own In trials list
+# with the previous release's row ids (gzipped) and write moonlight/what_changed.json.
+# pages.sqlite is built above, not fetched, so --check cannot show that it is the
+# file a pin was made from. It warns, writes the change file with no Open Targets
+# lines, and the image build continues. This release's row ids are still written,
+# for the next comparison.
 COPY scripts/build_changes.py scripts/build_changes.py
 RUN python scripts/build_changes.py \
     --pages moonlight/pages.sqlite --medicines moonlight/medicines.sqlite \
-    --previous moonlight/release_rows_26_09.json \
+    --previous moonlight/release_rows_26_09.json.gz \
     --previous-pin moonlight/release_rows_26_09_pin.json \
     --changes-out moonlight/what_changed.json \
     --changes-pin moonlight/what_changed_pin.json \

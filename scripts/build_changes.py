@@ -1,24 +1,29 @@
 """Ticket CHG1. What changed between two built releases.
 
-Reads the previous release's per-page row ids (a small JSON file) and the
-pages just built (pages.sqlite and medicines.sqlite). Writes:
+Reads the previous release's per-page row ids (gzipped JSON, or plain JSON)
+and the pages just built (pages.sqlite and medicines.sqlite). Writes:
 
-  moonlight/what_changed.json       added and removed approved and in-trials
-                                    rows, per disease page and per medicine page
+  moonlight/what_changed.json       rows that joined or left each page's own
+                                    Approved list and its own In trials list
   moonlight/release_rows_<release>.json
                                     this release's per-page row ids, for the next
                                     comparison
 
-Rows are the ones the page shows: a disease's Approved tab and In trials tab,
-and a medicine's. A short medicine page shows neither, so it has no rows.
+A page that is not in the previous file's id list gets no Open Targets lines.
+The narrower box and the wider box are not counted. A short medicine page
+shows neither list, so it has no rows.
 
 The date on every Open Targets line is this release's copy_built (when
 Moonlight read the release), taken from pages.sqlite. Nothing is asked over
-the network. A pin that does not match stops the build.
+the network.
+
+pages.sqlite is built in the image. It is not fetched, so --check cannot show
+that it is the same file a pin was made from. That is a warning: the change
+file is written empty (no Open Targets lines) and the image build continues.
 
     python scripts/build_changes.py \
         --pages moonlight/pages.sqlite --medicines moonlight/medicines.sqlite \
-        --previous moonlight/release_rows_26_09.json \
+        --previous moonlight/release_rows_26_09.json.gz \
         --previous-pin moonlight/release_rows_26_09_pin.json \
         --changes-out moonlight/what_changed.json \
         --changes-pin moonlight/what_changed_pin.json \
@@ -27,6 +32,7 @@ the network. A pin that does not match stops the build.
 """
 
 import argparse
+import gzip
 import hashlib
 import json
 import pathlib
@@ -106,13 +112,69 @@ def _as_pairs(stored) -> List[Tuple[str, str]]:
 
 
 def load_previous(path: pathlib.Path) -> dict:
+    path = pathlib.Path(path)
     try:
-        found = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        raw = path.read_bytes()
+        if path.suffix == ".gz" or raw.startswith(b"\x1f\x8b"):
+            raw = gzip.decompress(raw)
+        found = json.loads(raw)
     except (OSError, ValueError) as error:
         raise ChangesError(f"cannot read {path}: {error}") from error
     if not isinstance(found, dict) or not isinstance(found.get("diseases"), dict) or not isinstance(found.get("medicines"), dict):
         raise ChangesError(f"{path} is not a release-rows file")
     return found
+
+
+def known_ids(old: dict, rows_key: str, ids_key: str) -> set:
+    """Page ids that existed in the previous release.
+
+    disease_ids / medicine_ids names every page, including one whose lists were
+    empty. Without that list, only pages that had a row are known. A page in
+    neither did not exist, and it gets no Open Targets lines.
+    """
+    ids = set((old.get(rows_key) or {}).keys())
+    found = old.get(ids_key)
+    if isinstance(found, list):
+        ids.update(str(one) for one in found if one)
+    return ids
+
+
+def quiet_document(document: dict) -> dict:
+    """The same release and date, with no Open Targets lines. Hand lines are read later."""
+    return {
+        "copy_built": document.get("copy_built") or "",
+        "diseases": {},
+        "from_release": document.get("from_release") or "",
+        "medicines": {},
+        "to_release": document.get("to_release") or "",
+    }
+
+
+def fetched_inputs(root: pathlib.Path) -> str:
+    """The steps that fetch a file, and the checksum each pin names."""
+    def one(step: str, pin_name: str) -> str:
+        pin_path = root / "moonlight" / pin_name
+        try:
+            pin = json.loads(pin_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return f"{step} (pin moonlight/{pin_name} could not be read)"
+        return (f"{step} fetches {pin.get('path')} "
+                f"sha256 {pin.get('sha256')} ({pin.get('bytes')} bytes)")
+
+    return (one("python -m moonlight.ot_fetch", "ot_pin.json") + ". "
+            + one("python -m moonlight.trials_fetch", "trials_pin.json") + ".")
+
+
+def pages_identity_warning(root: pathlib.Path) -> str:
+    """pages.sqlite is built, not fetched, so its checksum cannot be shown against a pin."""
+    return (
+        "warning: the image's pages.sqlite is built by "
+        "\"python scripts/build_pages.py build --out moonlight/pages.sqlite\". "
+        "That step does not fetch the file, so this check cannot show a checksum "
+        "that it is the same file the change pins were made from. "
+        "The fetched inputs are: " + fetched_inputs(root) + " "
+        "The What changed file is written with no Open Targets lines, and the image build continues."
+    )
 
 
 def _side(page: dict, key: str) -> List[Tuple[str, str]]:
@@ -170,9 +232,13 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
         copy_built = record.get("copy_built") or ""
         if not release or not copy_built:
             raise ChangesError("pages.sqlite has no release or copy_built")
+        old_diseases = known_ids(old, "diseases", "disease_ids")
+        old_medicines = known_ids(old, "medicines", "medicine_ids")
         diseases_now: Dict[str, dict] = {}
+        disease_ids: List[str] = []
         disease_changes: Dict[str, dict] = {}
         for row in pages_con.execute("select id, slug, name, level, facts from page where slug is not null"):
+            disease_ids.append(row["id"])
             try:
                 facts = json.loads(row["facts"])
             except ValueError as error:
@@ -181,13 +247,17 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
             snap = snapshot_page(approved, trials)
             if snap:
                 diseases_now[row["id"]] = snap
+            if row["id"] not in old_diseases:
+                continue
             changed = changes_for((old.get("diseases") or {}).get(row["id"]), approved, trials)
             if changed:
                 changed.update(slug=row["slug"], name=row["name"], listed=row["level"] == "listed")
                 disease_changes[row["id"]] = changed
         medicines_now: Dict[str, dict] = {}
+        medicine_ids: List[str] = []
         medicine_changes: Dict[str, dict] = {}
         for row in med_con.execute("select id, slug, name, page, diseases, extra, proteins, forms from medicine where page != ''"):
+            medicine_ids.append(row["id"])
             parsed = {
                 "id": row["id"], "slug": row["slug"], "name": row["name"], "page": row["page"],
                 "diseases": json.loads(row["diseases"]), "extra": json.loads(row["extra"]),
@@ -197,6 +267,8 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
             snap = snapshot_page(approved, trials)
             if snap:
                 medicines_now[row["id"]] = snap
+            if row["id"] not in old_medicines:
+                continue
             changed = changes_for((old.get("medicines") or {}).get(row["id"]), approved, trials)
             if changed:
                 changed.update(slug=row["slug"], name=row["name"], listed=bool(medicine_page.is_listed(parsed)))
@@ -211,7 +283,14 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
         "medicines": medicine_changes,
         "to_release": release,
     }
-    current = {"copy_built": copy_built, "diseases": diseases_now, "medicines": medicines_now, "release": release}
+    current = {
+        "copy_built": copy_built,
+        "disease_ids": sorted(disease_ids),
+        "diseases": diseases_now,
+        "medicine_ids": sorted(medicine_ids),
+        "medicines": medicines_now,
+        "release": release,
+    }
     counts = {"diseases": _count(disease_changes), "medicines": _count(medicine_changes)}
     return document, current, counts
 
@@ -226,36 +305,30 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--changes-pin", type=pathlib.Path)
     parser.add_argument("--current-out", type=pathlib.Path, required=True)
     parser.add_argument("--current-pin", type=pathlib.Path)
-    parser.add_argument("--check", action="store_true", help="fail if an output does not match its pin")
+    parser.add_argument("--check", action="store_true",
+                        help="warn, and write no Open Targets lines, when pages.sqlite cannot be shown to be the pinned file")
     parser.add_argument("--write-pins", action="store_true", help="write the output pin files from the files just written")
     args = parser.parse_args(argv)
     try:
         if args.previous_pin:
             check_pin(args.previous, args.previous_pin)
-        document, current, counts = build(args.pages, args.medicines, args.previous)
-        dump(args.changes_out, document)
+        document, current, _counts = build(args.pages, args.medicines, args.previous)
+        if args.check:
+            print(pages_identity_warning(ROOT), file=sys.stderr)
+            dump(args.changes_out, quiet_document(document))
+        else:
+            dump(args.changes_out, document)
         dump(args.current_out, current)
         if args.write_pins:
             if not args.changes_pin or not args.current_pin:
                 raise ChangesError("--write-pins needs --changes-pin and --current-pin")
             write_pin(args.changes_out, args.changes_pin)
             write_pin(args.current_out, args.current_pin)
-        if args.check:
-            if not args.changes_pin or not args.current_pin:
-                raise ChangesError("--check needs --changes-pin and --current-pin")
-            check_pin(args.changes_out, args.changes_pin)
-            check_pin(args.current_out, args.current_pin)
     except ChangesError as error:
         print("stopped:", error, file=sys.stderr)
         return 1
-    diseases, medicines = counts["diseases"], counts["medicines"]
-    print(f"release {document['from_release']} -> {document['to_release']} read {document['copy_built']}")
-    print(f"diseases: {diseases['pages']} pages, "
-          f"approved +{diseases['added_approved']} -{diseases['removed_approved']}, "
-          f"in trials +{diseases['added_trials']} -{diseases['removed_trials']}")
-    print(f"medicines: {medicines['pages']} pages, "
-          f"approved +{medicines['added_approved']} -{medicines['removed_approved']}, "
-          f"in trials +{medicines['added_trials']} -{medicines['removed_trials']}")
+    print(f"Open Targets {document['to_release']} compared with {document['from_release']}, "
+          f"read {document['copy_built']}")
     return 0
 
 

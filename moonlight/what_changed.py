@@ -31,20 +31,33 @@ SITE_CAP = 100
 TITLE = "What changed"
 SENTENCE = ("These are changes in the database's lists and in Moonlight's own corrections, "
             "not news of new approvals.")
+# UNSIGNED. Under the title, after SENTENCE.
+CAUTION = "A medicine no longer listed here has not necessarily lost an approval."
 ALL_CHANGES = "All changes"
-# "{date} · Open Targets {release}: added to in trials: {names}."
-# "{date} · Open Targets {release}: removed from in trials: {names}."
-# "{date} · Open Targets {release}: added to approved: {names}."
-# "{date} · Open Targets {release}: removed from approved: {names}."
+# "All changes" measures 19 px. 12.5 px of padding on each side makes a 44 px tap,
+# and the same negative margin gives that padding back, as the footer does.
+ALL_CHANGES_STYLE = "display:inline;min-height:0;padding:12.5px 0;margin:-12.5px 0"
+# "{date} · Open Targets {to} compared with {from}: newly in trials for this disease: {names}."
+# "{date} · Open Targets {to} compared with {from}: no longer in trials for this disease: {names}."
+# "{date} · Open Targets {to} compared with {from}: newly listed as approved for this disease: {names}."
+# "{date} · Open Targets {to} compared with {from}: no longer listed as approved for this disease: {names}."
+# A medicine page uses "for: {diseases}" where a disease page says "for this disease".
 # "and {n} more"
 # "{date} · Changed by hand: {medicine}. {note}"
 
-# Same-day order, the order the ticket lists the lines, then a hand line.
-_KINDS = (
-    (0, "added_trials", "added to in trials"),
-    (1, "removed_trials", "removed from in trials"),
-    (2, "added_approved", "added to approved"),
-    (3, "removed_approved", "removed from approved"),
+# Same-day order, then a hand line. The phrase is the disease page's.
+_DISEASE_KINDS = (
+    (0, "added_trials", "newly in trials for this disease"),
+    (1, "removed_trials", "no longer in trials for this disease"),
+    (2, "added_approved", "newly listed as approved for this disease"),
+    (3, "removed_approved", "no longer listed as approved for this disease"),
+)
+# The medicine page names diseases, so the phrase ends at "for".
+_MEDICINE_KINDS = (
+    (0, "added_trials", "newly in trials for"),
+    (1, "removed_trials", "no longer in trials for"),
+    (2, "added_approved", "newly listed as approved for"),
+    (3, "removed_approved", "no longer listed as approved for"),
 )
 _HAND_RANK = 4
 _DAY = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
@@ -147,6 +160,57 @@ def feed_link(href: str) -> str:
             f'href="{esc_attr(href)}">')
 
 
+def medicine_list_name(name: str, medicine_id: str = "") -> str:
+    """The spelling a disease page's own list prints for this medicine.
+
+    That list stores explain._display, then NAME1's plain name. An all-caps
+    word becomes "Menthol". A token that also holds a symbol, "(+)-MENTHOL",
+    is calmed the same way, letter run by letter run, so it does not stay in capitals.
+    "ABOBOTULINUMTOXINA" is one word of letters, so it is "Abobotulinumtoxina",
+    the heading the disease page already prints.
+    """
+    from moonlight import explain, medicine_names
+    shown = medicine_names.shown(medicine_id or "", explain._display(name or ""))
+    return _calm_shouting(shown)
+
+
+def disease_list_name(name: str, disease_id: str = "") -> str:
+    """The spelling a medicine page's own list prints for this disease."""
+    from moonlight.disease_page import display_name
+    return display_name(disease_id or "", name or "")
+
+
+def _calm_shouting(name: str) -> str:
+    """Title-case each run of letters in a name that is still all capitals.
+
+    explain._display leaves "(+)-MENTHOL" unchanged, because the token is not
+    only letters. The page's own calm for "MENTHOL" is "Menthol", so the same
+    calm applies inside the token. A name that already has a small letter stays.
+    """
+    if not name or name != name.upper() or not any(ch.isalpha() for ch in name):
+        return name
+
+    def token(word: str) -> str:
+        parts: List[str] = []
+        run: List[str] = []
+
+        def flush() -> None:
+            if run:
+                parts.append("".join(run).capitalize())
+                run.clear()
+
+        for ch in word:
+            if ch.isalpha():
+                run.append(ch)
+            else:
+                flush()
+                parts.append(ch)
+        flush()
+        return "".join(parts)
+
+    return " ".join(token(word) for word in name.split(" "))
+
+
 def join_names(names: Sequence[str]) -> str:
     """Up to five names, A to Z, then "and {n} more"."""
     ordered = sorted((n.strip() for n in names if isinstance(n, str) and n.strip()),
@@ -200,38 +264,51 @@ def _pairs(cards) -> List[Tuple[str, str]]:
     return list(found.items())
 
 
-def disease_tab_rows(facts: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str]]]:
-    """(approved, in trials) as the disease page draws them: every card on those two tabs.
+def _medicine_pairs(cards) -> List[Tuple[str, str]]:
+    """(id, the name the disease page's list prints). A card with no id keeps its name key."""
+    found = []
+    for key, name in _pairs(cards):
+        medicine_id = "" if key.startswith("name:") else key
+        found.append((key, medicine_list_name(name, medicine_id)))
+    return found
 
-    Approved is the main list, the narrower box, the wider-group box, the no-regulator
-    box and the red box (those last two are ids inside the three lists). In trials is
-    the list, its two boxes, and the ClinicalTrials.gov-only cards.
+
+def disease_tab_rows(facts: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str]]]:
+    """(approved, in trials): this page's own lists, not the narrower or wider boxes.
+
+    Approved is the main list only. A medicine approved for a narrower disease,
+    or for a wider group, sits in a folded box and is not this disease's own list.
+    In trials is this disease's own list, the two folded boxes under it (still
+    trials for this disease) and the ClinicalTrials.gov-only cards.
     """
     facts = facts or {}
-    approved = _pairs(list(facts.get("approved") or []) + list(facts.get("narrower") or [])
-                      + list(facts.get("wider_group") or []))
-    trials = _pairs(list(facts.get("being_studied") or []) + list(facts.get("more_in_trials") or [])
-                    + list(facts.get("new_in_trials") or []))
+    approved = _medicine_pairs(facts.get("approved"))
+    trials = _medicine_pairs(list(facts.get("being_studied") or []) + list(facts.get("more_in_trials") or [])
+                             + list(facts.get("new_in_trials") or []))
     only = facts.get("ctgov_only") if isinstance(facts.get("ctgov_only"), dict) else {}
     ctgov = []
     for key, name in _pairs(only.get("cards") if isinstance(only, dict) else []):
-        ctgov.append(("ctgov:" + key, name))
+        ctgov.append(("ctgov:" + key, medicine_list_name(name)))
     return approved, trials + ctgov
 
 
 def medicine_tab_rows(row: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str]]]:
-    """(approved, in trials) as the medicine page draws them. A short page draws neither."""
+    """(approved, in trials): this page's own lists. A short page draws neither.
+
+    Approved is the main list only. The wider-group box and the no-regulator box
+    are not this medicine's own Approved list. In trials is the tab's own rows.
+    """
     if not row or row.get("page") != "full":
         return [], []
     from moonlight import medicine_page
     diseases = row.get("diseases") or {}
     extra = row.get("extra") or {}
-    main, wide = medicine_page.split_approved(diseases, extra.get("wide_groups"))
+    main, _wide = medicine_page.split_approved(diseases, extra.get("wide_groups"))
     approved = []
     seen = set()
-    for entry in list(main) + list(wide) + medicine_page.no_regulator_rows(diseases):
+    for entry in main:
         ident = entry.get("disease_id")
-        name = medicine_page._disease_shown(entry)
+        name = disease_list_name(medicine_page._disease_shown(entry), ident or "")
         if ident and name and ident not in seen:
             seen.add(ident)
             approved.append((ident, name))
@@ -239,7 +316,7 @@ def medicine_tab_rows(row: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str,
     seen = set()
     for entry in medicine_page.trial_rows(diseases, main):
         ident = entry.get("disease_id")
-        name = medicine_page._disease_shown(entry)
+        name = disease_list_name(medicine_page._disease_shown(entry), ident or "")
         if ident and name and ident not in seen:
             seen.add(ident)
             trials.append((ident, name))
@@ -265,18 +342,22 @@ class Line:
         return self.day.isoformat() + "T00:00:00Z"
 
 
-def _ot_lines(info: dict, release: str, copy_built: str, kind: str, page_id: str, page_path: str) -> List[Line]:
+def _ot_lines(info: dict, from_release: str, to_release: str, copy_built: str, kind: str,
+              page_id: str, page_path: str) -> List[Line]:
     day = day_of(copy_built)
     day_text = shown_day(copy_built)
-    if day is None or not day_text or not release:
+    if day is None or not day_text or not from_release or not to_release:
         return []
+    show = disease_list_name if kind == "medicine" else medicine_list_name
+    phrases = _MEDICINE_KINDS if kind == "medicine" else _DISEASE_KINDS
     lines = []
-    for rank, key, phrase in _KINDS:
-        names = info.get(key) or []
-        if not names:
+    for rank, key, phrase in phrases:
+        names = [show(name) for name in (info.get(key) or []) if isinstance(name, str)]
+        if not any(name.strip() for name in names):
             continue
-        text = f"{day_text} · Open Targets {release}: {phrase}: {join_names(names)}."
-        lines.append(Line(day, rank, 0, text, f"ot:{release}:{key}:{kind}:{page_id}", "", page_path))
+        text = (f"{day_text} · Open Targets {to_release} compared with {from_release}: "
+                f"{phrase}: {join_names(names)}.")
+        lines.append(Line(day, rank, 0, text, f"ot:{to_release}:{key}:{kind}:{page_id}", "", page_path))
     return lines
 
 
@@ -307,8 +388,8 @@ def lines_for_disease(disease_id: str, document: Optional[dict] = None,
     info = (document.get("diseases") or {}).get(disease_id) or {}
     slug = info.get("slug") or ""
     page_path = f"/disease/{slug}" if slug else ""
-    lines = _ot_lines(info, document.get("to_release") or "", document.get("copy_built") or "",
-                      "disease", disease_id, page_path)
+    lines = _ot_lines(info, document.get("from_release") or "", document.get("to_release") or "",
+                      document.get("copy_built") or "", "disease", disease_id, page_path)
     from moonlight import hand_list_moves
     for entry in load_corrections() if corrections is None else corrections:
         if not isinstance(entry, dict):
@@ -336,8 +417,8 @@ def lines_for_medicine(medicine_ids: Sequence[str], document: Optional[dict] = N
             break
     slug = slug or info.get("slug") or ""
     page_path = f"/medicine/{slug}" if slug else ""
-    lines = _ot_lines(info, document.get("to_release") or "", document.get("copy_built") or "",
-                      "medicine", page_id, page_path)
+    lines = _ot_lines(info, document.get("from_release") or "", document.get("to_release") or "",
+                      document.get("copy_built") or "", "medicine", page_id, page_path)
     wanted = set(ids)
     for entry in load_corrections() if corrections is None else corrections:
         if not isinstance(entry, dict) or entry.get("medicine_id") not in wanted:
@@ -360,9 +441,10 @@ def box_html(lines: Sequence[Line], feed_href: str, triangle: str) -> str:
     if not lines:
         return ""
     body = "".join(line_html(line) for line in lines[:BOX_LINES])
-    more = f'<p><a href="{esc_attr(feed_href)}">{esc_text(ALL_CHANGES)}</a></p>'
+    more = (f'<p><a href="{esc_attr(feed_href)}" style="{ALL_CHANGES_STYLE}">'
+            f"{esc_text(ALL_CHANGES)}</a></p>")
     return (f'<details class="wider-box" id="what-changed"><summary>{triangle}{esc_text(TITLE)}</summary>'
-            f"<p>{esc_text(SENTENCE)}</p>{body}{more}</details>")
+            f"<p>{esc_text(SENTENCE)}</p><p>{esc_text(CAUTION)}</p>{body}{more}</details>")
 
 
 def place_box(main: str, box: str) -> str:
@@ -391,14 +473,19 @@ def feed_updated(lines: Sequence[Line], copy_built: str) -> str:
     return _atom_time(copy_built) or "2026-01-01T00:00:00Z"
 
 
+def feed_subtitle() -> str:
+    """The two sentences under the box title, for a feed reader who never opens the page."""
+    return SENTENCE + " " + CAUTION
+
+
 def atom_feed(feed_url: str, page_url: str, lines: Sequence[Line], updated: str) -> str:
-    """One Atom 1.0 feed. The subtitle is the box's sentence, even when there is no entry."""
+    """One Atom 1.0 feed. The subtitle is the box's two sentences, even when there is no entry."""
     rows = [
         '<?xml version="1.0" encoding="utf-8"?>',
         f'<feed xmlns="{ATOM}">',
         f"<id>{esc_text(feed_url)}</id>",
         f"<title>{esc_text(TITLE)}</title>",
-        f"<subtitle>{esc_text(SENTENCE)}</subtitle>",
+        f"<subtitle>{esc_text(feed_subtitle())}</subtitle>",
         f"<updated>{esc_text(updated)}</updated>",
         "<author><name>Moonlight</name></author>",
         f'<link rel="self" href="{esc_attr(feed_url)}"/>',
@@ -504,11 +591,13 @@ def _site_lines_once(document, corrections, disease_of, medicine_of) -> List[Lin
     for disease_id, info in (document.get("diseases") or {}).items():
         if not info.get("listed") or not info.get("slug"):
             continue
-        lines.extend(_ot_lines(info, release, copy_built, "disease", disease_id, f"/disease/{info['slug']}"))
+        lines.extend(_ot_lines(info, document.get("from_release") or "", release, copy_built,
+                               "disease", disease_id, f"/disease/{info['slug']}"))
     for medicine_id, info in (document.get("medicines") or {}).items():
         if not info.get("listed") or not info.get("slug"):
             continue
-        lines.extend(_ot_lines(info, release, copy_built, "medicine", medicine_id, f"/medicine/{info['slug']}"))
+        lines.extend(_ot_lines(info, document.get("from_release") or "", release, copy_built,
+                               "medicine", medicine_id, f"/medicine/{info['slug']}"))
     from moonlight import hand_list_moves
     seen = set()
     for entry in corrections:
