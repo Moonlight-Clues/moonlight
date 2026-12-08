@@ -4,7 +4,8 @@ tests/med3/disease_pages_before.json is re-recorded for NAME1 (48 of its 72 addr
 every page is drawn again with NAME1's names put back into the page's own saved cards (each card
 NAME1 renamed gets its database name back, nothing else: name1_back.names_back_to_before), and it
 must then hash to what it hashed to before NAME1: tests/med3/disease_pages_before_name1.json (the
-old pins, kept as they were). A Forms line that NAME1 hides (ticket G15: the one form is now the
+old pins, kept as they were; CHROME1 re-recorded them without the header and footer, tests/chrome.py's
+sha(), after the old proof still gave every old hash). A Forms line that NAME1 hides (ticket G15: the one form is now the
 card's own name) comes back the same way, because it is drawn from the card. MAIN 9 also takes the
 database name out of every forms list the site shows (medicine_names.shown_forms); which forms a
 saved card held cannot be read back from the card, so the proof site is built, and drawn, with that
@@ -14,7 +15,7 @@ MED3's byte-for-byte test).
 
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
-import ag7b_privacy  # noqa: E402  (ticket AG7b)
+import chrome  # noqa: E402  (ticket CHROME1: pins hash a page without its header and footer)
 import json
 import pathlib
 
@@ -22,9 +23,6 @@ import pytest
 
 import test_medicine_pages_med3 as med3
 import test_clean_print_is_the_only_change_prt3 as prt3
-import test_search_is_the_only_change_srch1 as srch1  # SRCH1 (6 Dec)
-import test_footer_links_is_the_only_change_ftr1 as ftr1  # FTR1 (7 Dec): its pieces are the newest, taken out first
-import test_footer_is_the_only_change_ftr2 as ftr2  # FTR2 (8 Dec): its pieces are the newest, taken out first
 from name1_back import names_back_to_before
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 from moonlight import api, disease_page, medicine_names, ot_copy
@@ -77,7 +75,8 @@ def test_with_the_names_put_back_every_page_hashes_as_before_name1(site_before, 
         assert page.status_code == 200
         # PRT3 (6 Dec) re-pinned the same pages on top of NAME1: its pieces are taken out first
         # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change).
-        assert helper.sha(prt3.without_clean_print(ag7b_privacy.without_privacy(srch1.without_search(ftr1.without_ftr1(ftr2.without_ftr2(page.text)))))) == wanted, address  # SRCH1 first
+        # CHROME1: every later change to the header and footer is in the chrome, which the pin leaves out.
+        assert chrome.sha(prt3.without_clean_print(page.text)) == wanted, address
 
 
 def test_the_re_recorded_pins_differ_where_a_renamed_medicine_is_on_the_page(site_off, no_hidden_trials):

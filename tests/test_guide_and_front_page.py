@@ -17,6 +17,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome  # ticket CHROME1: the footer's words are tests/chrome.py's
 from moonlight import api
 
 from test_api import FOOTER_LINE, FOOTER_NOTE, NEW_ORDER, SAFETY_LINE, guide_of, plain
@@ -27,7 +28,7 @@ LINE_UNDER = (
     "treatment recommendations."
 )
 MOTTO = "Old medicines. New questions."
-CONTACT = "Found something wrong or have any feedback? Contact hello@moonlightclues.com"
+CONTACT = chrome.CONTACT_WORDS  # the footer's contact line (tests/chrome.py)
 ADDRESS = "hello@moonlightclues.com"
 
 # Ticket 5.8: the guide is condensed. The words below are the new design's.
@@ -154,7 +155,7 @@ def test_the_footer_holds_the_contact_line(page):
 
 def test_the_address_is_text_and_also_a_mail_link(page):
     footer = footer_of(page)
-    assert '<a href="mailto:%s">%s</a>' % (ADDRESS, ADDRESS) in footer
+    assert chrome.MAIL_LINK in footer and chrome.EMAIL in chrome.plain(footer)  # CHROME1: tests/chrome.py's mail link
 
 
 def test_the_footer_has_no_link_to_the_guide(page):
@@ -270,5 +271,5 @@ def test_outside_the_guide_no_medicine_is_named_and_inside_only_doxapram(page):
 # ---- Careful: the mail links are the only new addresses ----
 
 def test_the_page_has_two_mail_links_the_footers_and_the_invitations(page):
-    assert page.count("mailto:") == page.count(MAIL_LINK) == 2
-    assert MAIL_LINK in footer_of(page) and MAIL_LINK in guide_of(page)
+    assert page.count("mailto:") == 2
+    assert footer_of(page).count(chrome.MAIL_LINK) == 1 and guide_of(page).count(MAIL_LINK) == 1  # CHROME1: the footer's is tests/chrome.py's

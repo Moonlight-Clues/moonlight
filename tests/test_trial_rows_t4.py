@@ -34,6 +34,8 @@ from urllib.parse import quote
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome  # ticket CHROME1 (tests/chrome.py)
+
 from moonlight import api
 from moonlight import trials as trials_module
 
@@ -170,9 +172,9 @@ def test_the_words_are_in_the_page_exactly():
     assert SUBHEAD in PAGE
     assert FINISHED_NOTE in PAGE
     assert "Trial details checked " in PAGE
-    # HP-1 (MAIN 8): the data words end in a "Sources" link to the guide.
-    assert ("Not clinical findings · Data from Open Targets, ClinicalTrials.gov and other public sources: "
-            '<span class="footer-links"><a href="/?guide=1">Sources</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></span></div>') in PAGE  # FTR1: the links are one group  # ticket 2.66
+    # HP-1 (MAIN 8): the data words end in a "Sources" link to the guide. CHROME1: the footer's words and links are
+    # tests/chrome.py's, checked in tests/test_chrome.py; the page's footer is exactly those.
+    assert chrome.footer_of(PAGE) == chrome.footer()  # ticket 2.66, FTR1
 
 
 def test_the_new_code_writes_with_textcontent_only():

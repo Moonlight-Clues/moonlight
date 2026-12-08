@@ -30,6 +30,8 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome
+
 from moonlight import api, explain
 from moonlight.engine import JAPAN_LINE, NO_REGULATOR_LINE, WRONG_WARNING
 
@@ -331,8 +333,9 @@ def test_the_old_words_of_the_page_are_still_there():
 def test_the_page_still_loads_nothing_new_from_outside():
     # The one outside address in a src or href is still the visit counter.
     assert PAGE.count('src="http') == 1
-    # Ticket FTR2: the footer's "For AI Assistants: MCP Server." line holds one outside link; only that exact anchor is taken out.
-    row = '<a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">MCP Server</a>'
+    # Ticket FTR2: the footer's "For AI Assistants: MCP Server." line holds one outside link; only that exact anchor is taken out
+    # (CHROME1: the anchor's words live in tests/chrome.py).
+    (row,) = chrome.OUTSIDE_ANCHORS
     assert PAGE.count(row) == 1
     assert 'href="http' not in PAGE.replace(row, "", 1)
 

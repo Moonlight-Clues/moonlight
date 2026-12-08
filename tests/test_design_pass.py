@@ -17,9 +17,10 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome  # ticket CHROME1 (tests/chrome.py)
 from moonlight import api
 
-from test_api import FOOTER_NOTE, NEW_ORDER, SAFETY_LINE, guide_of, plain
+from test_api import NEW_ORDER, SAFETY_LINE, guide_of, plain
 
 MOTTO = "Old medicines. New questions."
 MADE = "Made with care by a family in Kochi"
@@ -28,7 +29,6 @@ LINE_UNDER = (
     "Type a disease name to begin. Research clues, not "
     "treatment recommendations."
 )
-CONTACT = "Found something wrong or have any feedback? Contact hello@moonlightclues.com"
 
 
 @pytest.fixture
@@ -115,22 +115,16 @@ def test_the_three_tabs_are_as_before(page):
 
 
 def test_the_footer_keeps_the_contact_line_and_the_last_line_in_that_order(page):
-    footer = footer_of(page)
     # Ticket 2.66 (MAIN 5's named OK, 27 Nov): the last line ends with
     # " · Corrections", a link to the corrections page.
     # HP-1 (MAIN 8): the note's data words end in a "Sources" link, and the server writes the footer's facts on
     # the home page too (Paper, the build line, the data line), so the home footer is the one every page has.
+    # CHROME1: the footer's words, links and their order are checked once, in tests/test_chrome.py; here the home
+    # page's footer is exactly tests/chrome.py's, drawn with the site's own facts.
     extras = api._index_extras()
-    # FTR2 (Shreshth, 8 Dec): "Paper & Dataset", then the line "For AI Assistants: MCP Server." under the note.
-    facts = (" · Paper &amp; Dataset" if extras["paper_url"] else "") + " For AI Assistants: MCP Server ."
-    facts += (" Build " + extras["fingerprint"] if re.fullmatch(r"[0-9a-f]{12}", extras["fingerprint"] or "") else "")
-    facts += " Data: Open Targets release " + extras["release"] if extras["release"] else ""
-    assert plain(footer) == CONTACT + " " + FOOTER_NOTE + "Sources · Corrections · Privacy" + facts  # AG7b
-    assert ("Found something wrong or have any feedback? Contact "
-            '<a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a>') in footer
-    assert re.search(r'<div class="footer-note">[^<]*<span class="footer-links"><a href="[^"]*">Sources</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a>'
-                     r'( · <span class="paper-data"><a id="paper-link"[^>]*>Paper</a> &amp; <a id="data-link"[^>]*>Dataset</a></span>)?</span></div>',
-                     footer)  # ticket 2.66; HP-1 Sources and Paper; FTR2 Paper & Dataset
+    build = extras["fingerprint"] if re.fullmatch(r"[0-9a-f]{12}", extras["fingerprint"] or "") else ""
+    assert chrome.footer_of(page) == chrome.footer(build, extras["paper_url"] or "", extras["release"] or "")
+    assert footer_of(page) + "</footer>" == chrome.footer_of(page)
 
 
 # ---- Example 3: no medicine is named before a search ----

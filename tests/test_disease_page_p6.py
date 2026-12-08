@@ -33,6 +33,7 @@ import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 
+import chrome  # ticket CHROME1 (tests/chrome.py)
 from moonlight import api, disease_page, fetch, ot_copy, trials
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -397,8 +398,9 @@ def test_the_release_line_comes_from_the_row(site, built):
     release = lite.execute("select release from page where id = ?", (PAH,)).fetchone()[0]
     lite.close()
     _, page = get(site, "/disease/pulmonary-arterial-hypertension")
-    assert text_of(element(page, "release-line")) == f"Data: Open Targets release {release}" == \
-        "Data: Open Targets release 26.09"
+    # CHROME1: the line's words are tests/chrome.py's; the footer is checked to be exactly its pieces for this release.
+    assert chrome.check(page)["release"] == release == "26.09"
+    assert text_of(element(page, "release-line")) == chrome.plain(chrome.FOOTER_PIECES["release"].replace("{release}", release))
     assert "hidden" not in opening_tag(page, "release-line")
 
 

@@ -36,6 +36,7 @@ from moonlight import corrections_page, disease_index, drawings, medicine_page
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and RECORD builders)
+import chrome  # noqa: E402  (ticket CHROME1: tests/chrome.py)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROBE = ROOT / "tests" / "ds1" / "probe.js"
@@ -126,16 +127,28 @@ def test_11_the_safety_line_sits_in_a_landmark_on_every_page_kind():
     assert '<aside class="safety-band"><div class="safety" role="note">' in corrections_page.page_html()
 
 
+# CHROME1: where the recording's header words end and its footer words start (the recording never changes).
+RECORDED_HEADER = "Moonlight Guide "
+RECORDED_FOOTER = " Found something wrong or have any feedback?"
+
+
+def _recorded_without_chrome(words):
+    """The recording's words without its header and footer words (the chrome is checked in tests/test_chrome.py)."""
+    assert words.startswith(RECORDED_HEADER) and words.count(RECORDED_FOOTER) == 1
+    return words[len(RECORDED_HEADER):words.index(RECORDED_FOOTER)]
+
+
 def test_12_no_words_change_on_a_medicine_page():
-    """The visible words of the four test pages are exactly what MED3 and UI1 drew (saved before DS1)."""
+    """The visible words of the four test pages are exactly what MED3 and UI1 drew (saved before DS1).
+    CHROME1: both sides without the header and footer (AG7b's Privacy link and FTR2's AI line were the chrome's);
+    each page's chrome is checked to be tests/chrome.py's."""
     saved = json.loads((ROOT / "tests" / "ds1" / "words_before.json").read_text(encoding="utf-8"))
     for name, page in _pages().items():
         if name in saved:
+            chrome.check(page)
             # UI2: the top pair says the same two button words once more; nothing else is new.
-            # AG7b: and the footer's one new link, "Privacy".
-            # FTR2: and the footer's AI line.
-            assert (_visible_words(page).replace(" Print this page New search", "", 1).replace(" · Privacy", "", 1)
-                    .replace(" For AI Assistants: MCP Server .", "", 1)) == saved[name], name
+            assert (_visible_words(chrome.without_chrome(page)).replace(" Print this page New search", "", 1)
+                    == _recorded_without_chrome(saved[name])), name
 
 
 # ------------------------------------------------------------ in a real browser

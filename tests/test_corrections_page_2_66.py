@@ -20,6 +20,7 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome  # ticket CHROME1: the header and footer are tests/chrome.py's
 from moonlight import api, corrections_page, engine
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -238,14 +239,11 @@ def test_the_route_serves_the_page_with_no_network(lists):
 def test_the_footer_links_to_it_at_the_end_of_the_last_line():
     """MAIN 5, 27 Nov. Top to bottom: contact line; "Moonlight · Research
     exploration only · ..." ending with " · Corrections" as a link; the Build
-    line; "Trial details checked ..."."""
+    line; "Trial details checked ...". CHROME1: the footer's order is checked once, in tests/test_chrome.py; the
+    page's footer is exactly tests/chrome.py's."""
     page = PAGE_FILE.read_text(encoding="utf-8")
-    footer = page[page.index('<footer class="site-footer"'):page.index("</footer>")]
-    order = [footer.index('class="contact"'),
-             footer.index('<div class="footer-note">Moonlight · Research exploration only · '),
-             footer.index(' · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></span></div>'),  # AG7b
-             footer.index('id="build-line"')]
-    assert order == sorted(order)
+    footer = chrome.footer_of(page)
+    assert footer == chrome.footer() and chrome.FOOTER_PIECES["corrections"] in footer
     # HP-1 (MAIN 8): "Trial details checked" is page content now, above the footer.
     assert 'id="trials-checked-line"' not in footer and page.index('id="trials-checked-line"') < page.index(
         '<footer class="site-footer"')
@@ -320,8 +318,7 @@ def test_real_row_count_equals_the_lists_entries():
 
 # ---- Ticket 3.30: the header matches the home page; each card starts with its id ----
 
-TAGLINE = ("An open-source explorer of medicines and trials for any disease, "
-           "built from public research data.")
+TAGLINE = chrome.TAGLINE  # CHROME1: the header's tagline is tests/chrome.py's
 IDS = {  # source link -> (id, report or None); one card of each kind, some with a report
     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=codeine-label": ("C-014", "E36"),
     "https://example.org/a": ("C-015", None),
@@ -356,12 +353,11 @@ def test_the_header_is_the_home_pages_with_the_wordmark_linking_home(lists):
     page = corrections_page.page_html()
     home = PAGE_FILE.read_text(encoding="utf-8")
     assert f'<p class="tagline">{TAGLINE}</p>' in home  # the words we copy
-    header = page[page.index('<header class="site-header">'):page.index("</header>")]
+    header = chrome.header_of(page)
     # HP-1 (MAIN 8): the header is every page's own (site_chrome.py); the tagline is on the home page only.
+    # CHROME1: it is exactly tests/chrome.py's (the wordmark linking home, then the dot; tests/test_chrome.py).
+    assert header == chrome.header()
     assert f'<p class="tagline">{TAGLINE}</p>' not in header
-    assert '<a class="wordmark" href="/">Moonlight</a>' in header
-    assert '<span class="brand-dot" aria-hidden="true"></span>' in header
-    assert header.index("wordmark") < header.index("brand-dot")
     for rule in (".brandline{display:flex;align-items:center;gap:10px}",
                  ".brand-dot{background:var(--gold);width:7px;height:7px;border-radius:100%;flex:none}",
                  ".tagline{margin:8px 0 0;color:#C4D2D9;font-size:13px;max-width:640px}"):

@@ -20,6 +20,8 @@ import sys
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome
+
 from moonlight import api, version
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -97,7 +99,7 @@ def test_api_version_has_two_keys_and_local_without_k_revision(monkeypatch):
     assert response.status_code == 200
     # Ticket 3.50 added paper_url and release.
     # Ticket FTR2 added data_url (the footer's Dataset link).
-    assert set(response.json()) == {"fingerprint", "revision", "paper_url", "data_url", "release"}
+    assert set(response.json()) == chrome.VERSION_KEYS
     assert response.json()["data_url"] == version.DATA_URL
     assert response.json()["fingerprint"] == version.FINGERPRINT
 

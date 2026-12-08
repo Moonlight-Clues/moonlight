@@ -15,6 +15,11 @@ EXAMPLE (each line below is a test; saved files only, no network):
   checked" line is page content above the footer. The note's data words end in "Sources", linking to the guide.
 - HP-2: /diseases links to /medicines (when medicine pages exist) and to the guide; /medicines links to
   /diseases and the guide, in words the site already shows. The disease page's "Diseases" crumb is a link.
+CHROME1 (8 Dec): the checks of the header and footer themselves (every page draws the one header and footer, their
+order, the search button, Guide's and Sources' addresses, the tagline, byte-identical chrome on every page type, and the
+browser test of 44 px targets, one line and one left edge) are in tests/test_chrome.py, which checks tests/chrome.py's
+pieces. This file keeps HP-2, the home page file check, AF1's trials tab and the trial details line, and the fixtures
+and every_page() that tests/test_chrome.py draws its pages with.
 """
 
 import json
@@ -27,7 +32,7 @@ import sys
 import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import (api, corrections_page, disease_index, disease_page, fetch, home_page, medicine_page, one_search,
+from moonlight import (api, disease_index, disease_page, fetch, home_page, medicine_page, one_search,
                        ot_copy, protein_page, protein_shape, site_chrome, trials, version)
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -145,57 +150,6 @@ def _the(tag, cls, page):
 
 # ---------------------------------------------------------- one header, one footer
 
-@pytest.mark.parametrize("on", [(), (site_chrome.ONE_SEARCH_SETTING,), (site_chrome.GUIDE_PAGE_SETTING,),
-                                (site_chrome.ONE_SEARCH_SETTING, site_chrome.GUIDE_PAGE_SETTING)])
-def test_every_page_draws_the_one_header_and_footer(switches, monkeypatch, with_disease_pages, on):
-    switches(*on)
-    footer_row = site_chrome.parts()["footer_row"]
-    footer_note = re.search(r'<div class="footer-note">(.*?)</div>', site_chrome.footer()).group(1)
-    footer_note = footer_note.removesuffix("</span>")  # FTR1: Paper (when there is one) comes inside the links' span, before its end
-    pages = every_page(monkeypatch)
-    assert "disease" in pages and "disease-trials" in pages
-    for name, page in pages.items():
-        header = _the("header", "site-header", page)
-        assert header == site_chrome.header(home=name == "home"), name
-        footer = _the("footer", "site-footer", page)
-        assert footer_row in footer and f'<div class="footer-note">{footer_note}' in footer, name
-        assert footer.count('id="build-line"') == 1 and footer.count('id="release-line"') == 1, name
-
-
-def test_the_header_is_wordmark_guide_search_and_theme_in_that_order(switches):
-    switches(site_chrome.ONE_SEARCH_SETTING)
-    header = site_chrome.header()  # SRCH1: not the home page's, which has no search icon
-    at = [header.index(part) for part in (WORDMARK, '<a class="nav-link" href="/?guide=1">Guide</a>',
-                                          SEARCH_BUTTON, '<button type="button" class="theme-btn"')]
-    assert at == sorted(at)
-    assert header.count("<a ") == 3 and header.count("<button type=") == 1  # SRCH1: the box's own button is in the script
-
-
-def test_the_search_button_is_there_only_with_one_search_on(switches, monkeypatch):
-    for name, page in every_page(monkeypatch).items():
-        assert SEARCH_BUTTON not in page and 'class="search-btn"' not in page, name
-    switches(site_chrome.ONE_SEARCH_SETTING)
-    for name, page in every_page(monkeypatch).items():
-        assert page.count(SEARCH_BUTTON) == (0 if name == "home" else 1), name  # SRCH1: the home box is the search
-
-
-def test_guide_goes_to_the_guide_page_only_with_its_switch_on(switches, monkeypatch):
-    for name, page in every_page(monkeypatch).items():
-        assert '<a class="nav-link" href="/?guide=1">Guide</a>' in page, name
-    switches(site_chrome.GUIDE_PAGE_SETTING)
-    for name, page in every_page(monkeypatch).items():
-        assert '<a class="nav-link" href="/guide">Guide</a>' in page, name
-        assert 'href="/?guide=1"' not in page, name
-
-
-def test_the_tagline_is_on_the_home_page_only(switches, monkeypatch):
-    for on in ((), SWITCHES):
-        switches(*on)
-        for name, page in every_page(monkeypatch).items():
-            assert (TAGLINE in page) == (name == "home"), name
-            assert page.count(WORDMARK) == 1, name
-
-
 def test_with_every_switch_off_the_home_page_is_the_file_with_the_footers_facts(switches, monkeypatch):
     """MAIN 8: the home footer is every page's footer, so the server writes its build, Paper and data line.
     Everything else, the header included, is byte for byte the file. With no facts it is the file exactly."""
@@ -205,15 +159,6 @@ def test_with_every_switch_off_the_home_page_is_the_file_with_the_footers_facts(
     assert served == api._with_canonical(api._with_og_title(with_facts, api._og_title("")), "http://testserver", "")
     assert site_chrome.header(home=True) == site_chrome.parts()["header"]
     assert site_chrome.with_home_chrome(file) == file
-
-
-def test_the_corrections_page_has_the_build_line_and_paper_link_like_every_page(switches, monkeypatch):
-    monkeypatch.setattr(api.version, "FINGERPRINT", "0123456789ab")
-    monkeypatch.setattr(api.version, "PAPER_URL", "https://example.org/paper")
-    monkeypatch.setattr(api, "_corrections_page", None)
-    page = TestClient(api.app).get("/corrections").text
-    assert site_chrome.footer("0123456789ab", "https://example.org/paper") in page
-    assert corrections_page.page_html().count("var d=document.documentElement") == 1  # CX1 kept
 
 
 # ---------------------------------------------------------- HP-2: the lists link to each other
@@ -303,43 +248,6 @@ def test_af1_every_proof_disease_trials_tab_fits_at_320(switches, monkeypatch, w
             assert m["pageFits"], (slug, mode, "page wider than the screen: " + json.dumps(m["numbers"]))
 
 
-def test_44_px_targets_one_line_and_one_left_edge_in_a_real_browser(switches, monkeypatch, with_disease_pages,
-                                                                   tmp_path):
-    node = _node()
-    switches(*SWITCHES, home_page.SETTING)  # MAIN 8: HP-4's home on too, with the shared header
-    pages = every_page(monkeypatch)
-    assert "disease" in pages and "disease-trials" in pages
-    seen = _probe(node, pages, [320, 360, 390, 1100, 1280], tmp_path)
-    for name, widths in seen.items():
-        for width, modes in widths.items():
-            for mode, m in modes.items():
-                where = (name, width, mode)
-                assert m["headerCount"] == 1 and m["footerCount"] == 1, where
-                # MAIN 8: a failing size prints its numbers (page width, the header row's parts, gaps and padding,
-                # and every element past the screen), so CI's browser shows what pushes.
-                numbers = json.dumps({"where": where, **m["numbers"]})  # a plain string: pytest prints it whole
-                assert m["numbers"]["fontLoaded"], "the site's font did not load: " + numbers
-                assert m["brandFits"], "header row wider than its box: " + numbers
-                assert m["pageFits"], "page wider than the screen: " + numbers
-                assert m["tagline"] == (name == "home"), where
-                for target, box in m["targets"].items():
-                    if target == "search" and name == "home":
-                        assert box is None, where  # SRCH1: the home page's own box is the search
-                        continue
-                    assert box and box["shown"], (where, target)
-                    assert box["height"] >= 44 and box["width"] >= 44, (where, target, box)
-                if name == "home":
-                    assert m["paper"] and m["paper"]["shown"], where  # the real paper_url: the footer has Paper
-                if m["paper"]:
-                    assert m["paper"]["width"] >= 44, (where, "paper", m["paper"])  # MAIN 8: 44 px wide
-                crowded = m["crowdedTheme"]  # MAIN 8: the theme button keeps its 44 x 44 when the row is full
-                assert crowded["width"] >= 44 and crowded["height"] >= 44, (where, "crowded theme", crowded)
-                # The words of the page start where the header, the safety line and the footer start.
-                lefts = {m["header"]["left"], m["safety"]["left"], m["footer"]["left"], m["textLeft"]}
-                assert len(lefts) == 1, (where, m["header"], m["safety"], m["footer"], m["textLeft"])
-                assert m["targets"]["wordmark"]["left"] == m["header"]["left"], where
-
-
 # ---------------------------------------------------------- MAIN 8: byte-identical across page types
 
 def _every_page_from_the_app(monkeypatch, medicines_file):
@@ -377,38 +285,6 @@ def _every_page_from_the_app(monkeypatch, medicines_file):
         assert answer.status_code in (200, 404), (name, answer.status_code)
         pages[name] = answer.text
     return pages
-
-
-def test_one_page_of_every_type_has_byte_identical_header_and_footer(switches, monkeypatch, with_disease_pages,
-                                                                     medicines_file):
-    switches(*SWITCHES)
-    pages = _every_page_from_the_app(monkeypatch, medicines_file)
-    tagline = site_chrome.parts()["tagline"]
-    headers = {name: _the("header", "site-header", page).replace(tagline, "", 1 if name in ("home", "guide") else 0)
-               for name, page in pages.items()}
-    # SRCH1: the home page's header is the others' without the search icon and its script (its own box is the search).
-    icon = site_chrome.search_button()
-    assert icon in headers["disease"] and "search-btn" not in headers["home"]
-    headers["home"] = headers["home"].replace('</nav>', icon + '</nav>', 1)
-    footers = {name: _the("footer", "site-footer", page) for name, page in pages.items()}
-    assert len(set(headers.values())) == 1, sorted(set(headers.values()))
-    assert len(set(footers.values())) == 1, {f: [n for n in footers if footers[n] == f] for f in set(footers.values())}
-    footer = footers["home"]
-    assert footer == site_chrome.footer(med3_site.FIXED_FINGERPRINT, PAPER, "26.09")
-    assert "Build 000000000000" in footer and "Data: Open Targets release 26.09" in footer
-    assert '<a href="/corrections">Corrections</a>' in footer and '<a id="paper-link" href="' + PAPER in footer
-    assert ('<a id="data-link" href="https://doi.org/10.5281/zenodo.24960362"' in footer
-            and ">MCP Server</a>.</div>" in footer)  # FTR2: Paper & Dataset, and the AI line
-    assert 'id="release-line">Data: Open Targets release 26.09</div>' in footer  # shown, not hidden
-    assert ("Data from Open Targets, ClinicalTrials.gov and other public sources: "
-            '<span class="footer-links"><a href="/guide#sources">Sources</a>') in footer  # FTR1: the links are one group
-    assert WORDMARK in headers["home"] and tagline in pages["home"] and tagline not in pages["disease"]
-
-
-def test_the_sources_link_goes_to_todays_guide_while_the_guide_page_is_off(switches):
-    assert ("other public sources: <span class=\"footer-links\"><a href=\"/?guide=1\">Sources</a>") in site_chrome.footer()
-    switches(site_chrome.GUIDE_PAGE_SETTING)
-    assert ("other public sources: <span class=\"footer-links\"><a href=\"/guide#sources\">Sources</a>") in site_chrome.footer()
 
 
 def test_the_trial_details_line_is_page_content_above_the_footer(switches, monkeypatch, with_disease_pages):

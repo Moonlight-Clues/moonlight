@@ -57,6 +57,11 @@ first row under them). tests/test_clean_print_is_the_only_change_prt3.py takes i
 the old hashes back.
 Then (PRT3c, 6 Dec) all 72 again for one print-only CSS block ("Tap to open" and "Tap to close" do not print).
 The same proof takes it out with the other print pieces and gets the old hashes back.
+Then (CHROME1, 8 Dec) all 72 again, once, for a new way of pinning: each pin is tests/chrome.py's sha(), the page
+with its header and footer (and their CSS and the footer's script) taken out, plus the facts the chrome was drawn
+with, after the chrome is checked against tests/chrome.py's pieces. Before writing them, each page drawn that day was
+checked against the old pin (its old SHA-256 without the Privacy link), so the page itself did not change. From now on
+a change to the header or footer is made in tests/chrome.py and never re-pins these pages.
 """
 
 import datetime
@@ -70,7 +75,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import helper as med3_site  # noqa: E402  (tests/med3/helper.py)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-import ag7b_privacy  # noqa: E402  (tests/ag7b_privacy.py)
+import chrome  # noqa: E402  (tests/chrome.py)
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
 
@@ -93,8 +98,9 @@ def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_tria
         for view in med3_site.VIEWS:
             answer = site.get(f"/disease/{slug}{view}")
             assert answer.status_code == 200
-            # AG7b: the pins are of the page without the footer's Privacy link; the tests take it out too.
-            found[f"/disease/{slug}{view}"] = med3_site.sha(ag7b_privacy.without_privacy(answer.text))
+            # CHROME1: the pins are of the page without its header and footer (tests/chrome.py), so a change to the
+            # chrome never re-pins them.
+            found[f"/disease/{slug}{view}"] = chrome.sha(answer.text)
     med3_site.BEFORE.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     ot_copy.forget()
     api.forget_answers()

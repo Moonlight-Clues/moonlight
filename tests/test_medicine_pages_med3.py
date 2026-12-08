@@ -15,7 +15,7 @@ from the build's own rows.
 
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
-import ag7b_privacy  # noqa: E402  (ticket AG7b)
+import chrome  # noqa: E402  (ticket CHROME1: the pins hash each page with its header and footer taken out)
 import datetime
 import html as html_lib
 import json
@@ -294,7 +294,7 @@ def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site
     for address, wanted in before.items():
         r = site_off.get(address)
         assert r.status_code == 200
-        assert helper.sha(ag7b_privacy.without_privacy(r.text)) == wanted, address  # AG7b: apart from the footer's Privacy link
+        assert chrome.sha(r.text) == wanted, address  # CHROME1: the page without its chrome (tests/chrome.py checks that)
         assert "/medicine/" not in r.text
 
 
@@ -352,13 +352,12 @@ def test_on_the_sitemap_names_exactly_the_pages_the_index_lists(site, built, tmp
 def test_on_a_disease_page_differs_from_before_only_by_its_links(site, built):
     before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
     page = site.get("/disease/pulmonary-arterial-hypertension").text
-    page = ag7b_privacy.without_privacy(page)  # AG7b: the footer's Privacy link is the same on every page
-    assert helper.sha(page) != before["/disease/pulmonary-arterial-hypertension"]
+    assert chrome.sha(page) != before["/disease/pulmonary-arterial-hypertension"]
     assert '<h3 data-slot="medicine-name"><a href="/medicine/sildenafil">Sildenafil</a></h3>' in page
     # Taking the links (and the two parts that go with them) out again gives the page as it was.
     plain = re.sub(r'(<h3 data-slot="medicine-name"[^>]*>)<a href="/medicine/[^"]+">(.*?)</a></h3>', r"\1\2</h3>", page)
     plain = plain.replace(disease_page.LINK_CSS, "").replace(disease_page.link_script(), "")
-    assert helper.sha(plain) == before["/disease/pulmonary-arterial-hypertension"]
+    assert chrome.sha(plain) == before["/disease/pulmonary-arterial-hypertension"]
 
 
 def test_the_links_api_names_only_medicines_with_a_page(site, built):

@@ -22,6 +22,8 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome
+
 from moonlight import api, version
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -172,8 +174,9 @@ def test_the_paper_address_is_the_one_in_the_readme():
 
 def test_index_html_has_no_http_and_no_target_attribute():
     page = PAGE_FILE.read_text(encoding="utf-8")
-    # Ticket FTR2: the footer's "For AI Assistants: MCP Server." line holds one outside link; only that exact anchor is taken out.
-    row = '<a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">MCP Server</a>'
+    # Ticket FTR2: the footer's "For AI Assistants: MCP Server." line holds one outside link; only that exact anchor is taken out
+    # (CHROME1: the anchor's words live in tests/chrome.py).
+    (row,) = chrome.OUTSIDE_ANCHORS
     assert page.count(row) == 1
     page = page.replace(row, "", 1)
     assert "http" not in page.replace("https://cloud.umami.is/script.js", "")

@@ -35,6 +35,7 @@ import unicodedata
 
 import pytest
 
+import chrome
 import test_protein_pages_pp2 as pp2
 from test_protein_pages_pp2 import built  # noqa: F401  (fixture)
 from moonlight import protein_page
@@ -672,7 +673,7 @@ def test_nr3c1_prints_its_medicines_and_its_new_clues_with_honest_partial_lists(
             assert box["avoid"] == "avoid", (route, box["name"])
             assert _held_on_one_page(box["text"], result), (route, box["name"])
         footer = next(b for b in paper["boxes"] if b["name"].startswith("footer"))
-        assert "Contact hello@moonlightclues.com" in " ".join(footer["text"].split()), route
+        assert chrome.CONTACT_WORDS.split("? ", 1)[1] in " ".join(footer["text"].split()), route
 
 
 def test_a_list_that_prints_every_row_has_no_showing_line_and_a_short_one_does():

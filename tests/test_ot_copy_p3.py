@@ -21,6 +21,8 @@ from unittest import mock
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome
+
 from moonlight import api, engine, fetch, ot_copy
 from moonlight.records import Disease, Target
 
@@ -237,14 +239,14 @@ def test_the_page_and_api_version_say_the_copys_release(copy_on, monkeypatch):
     assert answer["release"] == "26.09"
     assert answer["approved"]  # Cushing's own approved list, from the copy
     version = client.get("/api/version").json()
-    assert set(version) == {"fingerprint", "revision", "paper_url", "data_url", "release"}  # data_url: ticket FTR2
+    assert set(version) == chrome.VERSION_KEYS  # data_url: ticket FTR2
     assert version["release"] == "26.09"
 
 
 def test_with_no_copy_the_api_answers_as_before(no_copy):
     client = TestClient(api.app)
     version = client.get("/api/version").json()
-    assert set(version) == {"fingerprint", "revision", "paper_url", "data_url", "release"}  # data_url: ticket FTR2
+    assert set(version) == chrome.VERSION_KEYS  # data_url: ticket FTR2
     assert version["release"] == fetch.remembered_version()
 
 
