@@ -15,6 +15,12 @@ const measure = () => {
   const out = { hasGroup: !!group, links: [], gaps: [], sentenceBottom: null, groupTop: null, groupWidth: null,
                 noteWidth: null, fits: document.documentElement.scrollWidth <= window.innerWidth + 1 };
   const range = node => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect(); };
+  const words = el => {  // FTR2: the union of the words' own boxes inside an element (text nodes only)
+    const boxes = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.textContent.trim()) boxes.push(range(t));
+    return { left: Math.min(...boxes.map(b => b.left)), right: Math.max(...boxes.map(b => b.right)),
+             top: Math.min(...boxes.map(b => b.top)), bottom: Math.max(...boxes.map(b => b.bottom)) };
+  };
   const first = note.firstChild;  // the sentence: the note's own text, before the group
   if (first && first.nodeType === 3) out.sentenceBottom = r2(range(first).bottom);
   if (!group) return out;
@@ -22,8 +28,11 @@ const measure = () => {
   out.groupTop = r2(g.top); out.groupWidth = r2(g.width); out.noteWidth = r2(note.getBoundingClientRect().width);
   const pieces = [];  // every link's words and every dot, left to right
   for (const n of group.childNodes) {
-    if (n.nodeType === 1) { const b = range(n); pieces.push({ kind: "link", text: n.textContent, left: b.left, right: b.right, top: b.top, bottom: b.bottom,
-                                tap: (r => ({ width: r2(r.width), height: r2(r.height) }))(n.getBoundingClientRect()) }); }
+    if (n.nodeType === 1) {
+      // FTR2: "Paper & Dataset" is one span holding two links; its words are measured, not its links' 44 px tap areas.
+      const b = n.matches("span.paper-data") ? words(n) : range(n), tapOf = n.matches("span.paper-data") ? n.querySelector("a") : n;
+      pieces.push({ kind: "link", text: n.textContent, left: b.left, right: b.right, top: b.top, bottom: b.bottom,
+                    tap: (r => ({ width: r2(r.width), height: r2(r.height) }))(tapOf.getBoundingClientRect()) }); }
     else if (n.nodeType === 3 && n.textContent.includes("·")) {
       const rr = document.createRange(); const i = n.textContent.indexOf("·"); rr.setStart(n, i); rr.setEnd(n, i + 1);
       const b = rr.getBoundingClientRect(); pieces.push({ kind: "dot", left: b.left, right: b.right, top: b.top, bottom: b.bottom }); }

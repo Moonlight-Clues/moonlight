@@ -410,6 +410,8 @@ a.source-link,.card-help a,.site-footer a{display:inline-flex;align-items:center
 @media(min-width:1100px){body:has(.toc-rail) .site-header .wrap,body:has(.toc-rail) .safety-inner,body:has(.toc-rail) .site-footer .wrap{max-width:1016px}}
 .footer-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
 .contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}
+/* FTR2: the email and the MCP link keep a 44 px tap area as padding cancelled by a negative margin, so a line adds no space. */
+.site-footer .contact a,.site-footer .footer-ai a{display:inline;min-height:0;padding:15px 0;margin:-15px 0}.site-footer .footer-ai{margin-top:4px}
 .footer-note{margin-top:12px;color:var(--muted);font-size:11px}
 #paper-link{display:inline-block;min-width:44px;text-align:center}  /* MAIN 8 (HP-1): a 44 px wide tap area */
 /* Ticket FTR1 (screen only; print stays as it was). The footer's four links sit as one group on their own line under the note,
@@ -617,9 +619,6 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     <p class="chip-label">Quick start</p>
     <div class="chips" data-slot="chips"><button class="chip" type="button" data-disease-id="MONDO_0015924">Pulmonary arterial hypertension</button></div>
     <p class="browse-line"><a href="/diseases">Browse diseases, A to Z</a></p>  <!-- ticket IX1 (DW3 X13) -->
-    <!-- Ticket HOME1 (UNSIGNED words: "Data (Zenodo)", "For AI assistants"). One quiet row; Paper stays in the footer only. -->
-    <style>.home-links{margin-top:12px;color:var(--muted);font-size:11px;display:flex;flex-wrap:wrap;align-items:center;gap:0 .45em}.home-links a{white-space:nowrap}.home-links>a+a::before{content:"\00b7";margin-right:.45em;color:var(--muted);display:inline-block;text-decoration:none}</style><!-- own block, so the pages that copy the first style block above are unchanged -->
-    <div class="home-links" id="home-links"><a href="https://doi.org/10.5281/zenodo.24960362" target="_blank" rel="noopener noreferrer">Data (Zenodo)</a><a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">For AI assistants</a></div>
   </section>
 
   <section id="results" class="results" hidden>
@@ -954,6 +953,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
 <footer class="site-footer"><div class="wrap">
   <div class="footer-row"><span class="contact">Found something wrong or have any feedback? Contact <a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a></span></div>
   <div class="footer-note">Moonlight · Research exploration only · Not clinical findings · Data from Open Targets, ClinicalTrials.gov and other public sources: <span class="footer-links"><a href="/?guide=1">Sources</a> · <a href="/corrections">Corrections</a> · <a href="/privacy">Privacy</a></span></div>
+  <div class="footer-note footer-ai">For AI Assistants: <a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">MCP Server</a>.</div>
   <div class="build-line" id="build-line"></div>
   <div class="build-line" id="release-line" hidden></div>
 </div></footer>
@@ -3093,7 +3093,20 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
       paper.target = "_blank";
       paper.rel = "noopener noreferrer";
       paper.textContent = "Paper";
-      (document.querySelector(".footer-links") || document.querySelector(".footer-note")).append(" · ", paper);
+      /* Ticket FTR2: "Paper & Dataset", one group; the Dataset link only when the answer carries its address. */
+      const group = document.createElement("span");
+      group.className = "paper-data";
+      group.append(paper);
+      if (typeof v.data_url === "string" && v.data_url) {
+        const data = document.createElement("a");
+        data.id = "data-link";
+        data.href = v.data_url;
+        data.target = "_blank";
+        data.rel = "noopener noreferrer";
+        data.textContent = "Dataset";
+        group.append(" & ", data);
+      }
+      (document.querySelector(".footer-links") || document.querySelector(".footer-note")).append(" · ", group);
     }
     if (v && typeof v.release === "string" && /^[0-9]{2}\.[0-9]{2}$/.test(v.release)) openTargetsRelease = v.release;
     paintRelease();

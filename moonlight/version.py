@@ -31,6 +31,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LENGTH = 12
 # Ticket 3.50. The published audit (the Zenodo DOI address in the README).
 PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"
+# Ticket FTR2. The footer's Dataset link and its MCP Server link (Shreshth's words, 8 Dec).
+DATA_URL = "https://doi.org/10.5281/zenodo.24960362"
+MCP_PAGE_URL = "https://mcp.moonlightclues.com/"
 
 
 # Ticket CL2. Built into the image from the files above, never in git.
