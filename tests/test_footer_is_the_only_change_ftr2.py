@@ -27,7 +27,7 @@ OLD_PINS = HERE / "med3" / "disease_pages_before_ftr2.json"  # tests/med3/diseas
 
 CSS = ("/* FTR2: the email and the MCP link keep a 44 px tap area as padding cancelled by a negative margin, so a line "
        "adds no space. */\n"
-       ".site-footer .contact a,.site-footer .footer-ai a{display:inline;min-height:0;padding:15px 0;margin:-15px 0}"
+       ".site-footer .contact a,.site-footer .footer-ai a{display:inline;min-height:0;padding:16px 0;margin:-16px 0}"
        ".site-footer .footer-ai{margin-top:4px}\n")
 AI_LINE = ('  <div class="footer-note footer-ai">For AI Assistants: <a href="https://mcp.moonlightclues.com/" '
            'target="_blank" rel="noopener noreferrer">MCP Server</a>.</div>\n')

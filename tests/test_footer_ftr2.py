@@ -120,7 +120,7 @@ def test_the_one_new_css_rule_is_straight_after_the_contact_line():
     assert (".contact{color:var(--muted)}.contact a{user-select:text;-webkit-user-select:text}\n"
             "/* FTR2: the email and the MCP link keep a 44 px tap area as padding cancelled by a negative margin, so a line "
             "adds no space. */\n"
-            ".site-footer .contact a,.site-footer .footer-ai a{display:inline;min-height:0;padding:15px 0;margin:-15px 0}"
+            ".site-footer .contact a,.site-footer .footer-ai a{display:inline;min-height:0;padding:16px 0;margin:-16px 0}"
             ".site-footer .footer-ai{margin-top:4px}\n") in file
     assert file.count("FTR2") == 2  # the CSS comment and the script's comment
 
