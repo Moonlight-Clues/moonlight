@@ -71,6 +71,9 @@ Then (SHARE1, 8 Dec) all 72 again, on top of those SEO2 pins, still with tests/c
 Share button sits in the page, not in the chrome. tests/test_share_share1_pins.py takes the button, its CSS
 and its script out and gets SEO2's pins back (kept in disease_pages_before_share1.json, the pins on main at
 f198424b).
+Then (SEO2b, 8 Dec) 8 addresses: heritable pulmonary arterial hypertension and sclerosing cholangitis, all four
+views. Each description was over 155 characters, so the wider-group clause is left out. Putting that clause back
+gives the SHARE1 hash. The other 64 addresses are unchanged, fragile X syndrome among them.
 """
 
 import datetime

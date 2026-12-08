@@ -45,6 +45,10 @@ _LEDE = re.compile(r'<p class="muted under-name" id="protein-lede">.*?</p>')
 _LEDE_CSS = ('\n/* SEO2: the opening sentence gets the same space above as "In UniProt\'s words". */'
              '\n#protein-lede{margin:10px 0 0}')
 _DESC = re.compile(r'<meta (?:name="description"|property="og:description") content="([^"]*)">\n')
+# SEO2b drops the wider-group clause from a long description. The tile on the page still
+# shows the count, so the old sentence can be put back.
+_WIDER_TILE = re.compile(
+    r'<span class="num">(\d{1,3}(?:,\d{3})*)</span><span class="lab">approved for a wider group</span>')
 _TRIALS = re.compile(
     r"^(?P<head>1 medicine|(?P<num>\d{1,3}(?:,\d{3})*) medicines) in trials for .*\. "
     r"No medicine is listed as approved for this exact name in Open Targets\."
@@ -56,18 +60,23 @@ _NONE = re.compile(
     r"Not medical advice\.$")
 
 
-def old_empty_main_description(text: str):
+def old_empty_main_description(text: str, wider_from_page=None):
     """SEO2's empty-main description put back into the words the page used before this ticket.
-    None when the text is not one of those sentences."""
+    None when the text is not one of those sentences.
+
+    SEO2b leaves the wider-group clause out of a description over 155 characters. The page's
+    tile still shows that count: wider_from_page puts it back into the old sentence."""
     found = _TRIALS.fullmatch(text)
     if found:
         trials = "1" if found.group("head").startswith("1 medicine") else found.group("num")
-        wider = f" {found.group('w')} approved for a wider group," if found.group("w") else ""
+        wider_n = found.group("w") or wider_from_page
+        wider = f" {wider_n} approved for a wider group," if wider_n else ""
         return ("No medicine is listed as approved for this exact name in Open Targets."
                 + wider + f" {trials} in trials. Not medical advice.")
     found = _NONE.fullmatch(text)
     if found:
-        wider = f" {found.group('w')} approved for a wider group," if found.group("w") else ""
+        wider_n = found.group("w") or wider_from_page
+        wider = f" {wider_n} approved for a wider group," if wider_n else ""
         return ("No medicine is listed as approved for this exact name in Open Targets."
                 + wider + " 0 in trials. Not medical advice.")
     return None
@@ -84,7 +93,10 @@ def without_seo2(page: str) -> str:
     Taken out: the three share-card lines, a protein opening sentence, its one style
     line, a protein meta description (those pages had none), and an empty-main disease
     description put back to the words from before this ticket. og:title stays. A
-    description the ticket did not change stays, including og:description."""
+    description the ticket did not change stays, including og:description.
+
+    SEO2b drops the wider-group clause from a long description. The page's tile still
+    shows the count, and that count is put back into the old sentence."""
     for pattern in _OG_LINES:
         page, n = pattern.subn("", page, count=1)
         assert n == 1, pattern.pattern
@@ -93,14 +105,42 @@ def without_seo2(page: str) -> str:
     assert page.count(_LEDE_CSS) <= 1
     page = page.replace(_LEDE_CSS, "", 1)
 
+    wider_tile = _WIDER_TILE.search(page)
+    wider_from_page = wider_tile.group(1) if wider_tile else None
+
     def repl(match):
         raw = html.unescape(match.group(1))
         if _is_protein_meta(raw):
             return ""
-        old = old_empty_main_description(raw)
+        old = old_empty_main_description(raw, wider_from_page)
         if old is None:
             return match.group(0)
         return match.group(0).replace(match.group(1), disease_page.esc(old), 1)
+
+    return _DESC.sub(repl, page)
+
+
+def restore_wider_clause(page: str) -> str:
+    """Put SEO2b's dropped wider-group clause back, using the count on the page's tile.
+
+    A short description still has the clause, and a sentence that never had it stays as
+    it is. Only an empty-main description that ends on the advice and no longer names
+    the wider group gets the clause, in the same place SEO2 wrote it. That is the page
+    SHARE1 pinned, before SEO2b."""
+    tile = _WIDER_TILE.search(page)
+    if not tile:
+        return page
+    clause = f" {tile.group(1)} approved for a wider group."
+    advice = " Not medical advice."
+
+    def repl(match):
+        raw = html.unescape(match.group(1))
+        if "approved for a wider group." in raw or not raw.endswith(advice):
+            return match.group(0)
+        if "No medicine is listed as approved for" not in raw:
+            return match.group(0)
+        restored = raw[: -len(advice)] + clause + advice
+        return match.group(0).replace(match.group(1), disease_page.esc(restored), 1)
 
     return _DESC.sub(repl, page)
 
@@ -114,15 +154,21 @@ def _row(**changes):
 
 
 def _expected_empty(name, trials, wider):
-    """The ticket's words, built from the row's own numbers."""
+    """The ticket's words, built from the row's own numbers.
+
+    SEO2b: over 155 characters, the wider-group clause is left out. The rest stays."""
     wider_words = f" {num(wider)} approved for a wider group." if wider else ""
     advice = " Not medical advice."
     if trials >= 1:
         opening = ("1 medicine in trials for {name}." if trials == 1
                    else "{t} medicines in trials for {name}.").format(name=name, t=num(trials))
-        return (opening + " No medicine is listed as approved for this exact name in Open Targets."
+        text = (opening + " No medicine is listed as approved for this exact name in Open Targets."
                 + wider_words + advice)
-    return f"No medicine is listed as approved for {name} in Open Targets." + wider_words + advice
+    else:
+        text = f"No medicine is listed as approved for {name} in Open Targets." + wider_words + advice
+    if len(text) > 155 and wider_words and text.endswith(wider_words + advice):
+        text = text[:-(len(wider_words) + len(advice))] + advice
+    return text
 
 
 def _title(row):
@@ -447,28 +493,42 @@ def test_the_home_page_file_is_not_given_new_share_tags():
 
 def test_without_seo2_puts_an_empty_main_description_back():
     name = 'example & "disease"'
+    # Over 155, so SEO2b has dropped the wider-group clause. The tile still has the count.
     new = _expected_empty(name, 1000, 3)
-    old = old_empty_main_description(new)
+    assert "approved for a wider group" not in new
+    old = old_empty_main_description(new, "3")
     assert old == ("No medicine is listed as approved for this exact name in Open Targets. "
                    "3 approved for a wider group, 1,000 in trials. Not medical advice.")
+    # A short sentence keeps the clause, and that clause alone puts the old words back.
+    short = _expected_empty("gout", 1, 2)
+    assert "2 approved for a wider group." in short and len(short) <= 155
+    assert old_empty_main_description(short) == (
+        "No medicine is listed as approved for this exact name in Open Targets. "
+        "2 approved for a wider group, 1 in trials. Not medical advice.")
     none = _expected_empty(name, 0, 0)
     assert old_empty_main_description(none) == (
         "No medicine is listed as approved for this exact name in Open Targets. "
         "0 in trials. Not medical advice.")
     # W209 is not an empty-main sentence and must not be rewritten.
     w209 = disease_page.W209.format(name=name, t="57")
-    assert old_empty_main_description(w209) is None
+    assert old_empty_main_description(w209, "3") is None
     snippet = (
         f'<meta name="description" content="{disease_page.esc(new)}">\n'
         f'<meta property="og:description" content="{disease_page.esc(new)}">\n'
         '<link rel="canonical" href="https://moonlightclues.com/disease/example-disease">\n'
         '<meta property="og:url" content="https://moonlightclues.com/disease/example-disease">\n'
         '<meta property="og:type" content="website">\n'
-        '<meta property="og:site_name" content="Moonlight">\n')
+        '<meta property="og:site_name" content="Moonlight">\n'
+        '<span class="num">3</span><span class="lab">approved for a wider group</span>')
     back = without_seo2(snippet)
     assert disease_page.esc(old) in back
     assert "og:url" not in back and "og:type" not in back and "og:site_name" not in back
     assert new not in html.unescape(back)
+    # SEO2b: putting the clause back is the page SHARE1 pinned. A short one already has it.
+    restored = html.unescape(restore_wider_clause(snippet))
+    assert restored.count("3 approved for a wider group.") == 2
+    short_page = snippet.replace(disease_page.esc(new), disease_page.esc(short))
+    assert restore_wider_clause(short_page) == short_page
 
 
 def test_without_seo2_drops_a_protein_description_and_lede_and_keeps_the_title_tag():
