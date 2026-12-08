@@ -96,7 +96,9 @@ def test_api_version_has_two_keys_and_local_without_k_revision(monkeypatch):
     response = TestClient(api.app).get("/api/version")
     assert response.status_code == 200
     # Ticket 3.50 added paper_url and release.
-    assert set(response.json()) == {"fingerprint", "revision", "paper_url", "release"}
+    # Ticket FTR2 added data_url (the footer's Dataset link).
+    assert set(response.json()) == {"fingerprint", "revision", "paper_url", "data_url", "release"}
+    assert response.json()["data_url"] == version.DATA_URL
     assert response.json()["fingerprint"] == version.FINGERPRINT
 
 
@@ -112,7 +114,7 @@ def test_the_route_answers_with_the_values_set_at_import(monkeypatch):
     monkeypatch.setattr(api, "remembered_version", lambda: None)
     assert TestClient(api.app).get("/api/version").json() == {
         "fingerprint": "0123456789ab", "revision": "rev-1", "paper_url": api.version.PAPER_URL,
-        "release": None}
+        "data_url": api.version.DATA_URL, "release": None}  # data_url: ticket FTR2
 
 
 def test_the_dockerfile_copies_what_the_fingerprint_reads():
@@ -160,6 +162,9 @@ async function run(browser, versionReply) {
              noteColor: ns.color, noteSize: ns.fontSize, noteMargin: ns.marginTop,
              noteBox: r(note), lineBox: el ? r(el) : null,
              lineAfterNote: el ? el.previousElementSibling === note : false,
+             // FTR2: the line "For AI Assistants: MCP Server." sits between the note and the build line.
+             lineAfterAiLine: el ? !!el.previousElementSibling && el.previousElementSibling.matches(".footer-ai")
+                                   && el.previousElementSibling.previousElementSibling === note : false,
              noteText: note.textContent,
              overflowX: document.documentElement.scrollWidth > window.innerWidth };
   });
@@ -226,7 +231,7 @@ def seen(tmp_path_factory):
 def test_the_footer_line_shows_the_build(seen):
     ok = seen["ok"]
     assert ok["text"] == "Build abc123def456"
-    assert ok["lineAfterNote"]
+    assert ok["lineAfterAiLine"]  # FTR2: straight after the AI line, which is straight after the note
     assert ok["size"] == "11px"
     assert ok["color"] == ok["noteColor"]  # the same muted style as the footer note
     assert not ok["errors"]

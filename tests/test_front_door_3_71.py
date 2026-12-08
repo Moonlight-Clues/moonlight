@@ -127,7 +127,7 @@ def test_the_count_is_never_logged(caplog, capsys):
 
 def test_version_is_unchanged():
     body = client().get("/api/version", headers={"X-Forwarded-For": "203.0.113.7"}).json()
-    assert set(body) == {"fingerprint", "revision", "paper_url", "release"}
+    assert set(body) == {"fingerprint", "revision", "paper_url", "data_url", "release"}  # data_url: ticket FTR2
 
 
 # ---- 3. The redirect to the one front door ----
