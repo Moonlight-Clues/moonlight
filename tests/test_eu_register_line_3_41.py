@@ -105,6 +105,10 @@ def test_no_recruiting_block_means_no_address_anywhere():
 
 def test_the_page_never_writes_the_address_or_target_in_its_text():
     page = PAGE_FILE.read_text()
+    # Ticket HOME1: the home page's row holds two outside links; only those exact anchors are taken out.
+    row = '<a href="https://doi.org/10.5281/zenodo.24960362" target="_blank" rel="noopener noreferrer">Data (Zenodo)</a><a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">For AI assistants</a>'
+    assert page.count(row) == 1
+    page = page.replace(row, "", 1)
     assert "euclinicaltrials" not in page.lower()
     assert "http" not in page.lower().replace("https://cloud.umami.is/script.js", "")
     assert "target=" not in page
