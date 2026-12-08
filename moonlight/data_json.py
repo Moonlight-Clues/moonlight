@@ -76,6 +76,18 @@ TOKEN_METHOD = "Estimated: the answer's UTF-8 bytes divided by 3, rounded up."
 BAD_SECTION = "Unknown section. Use one of: {names}."
 BAD_CURSOR = "A cursor needs a section, and is a whole number from 0."
 BAD_DETAIL = "detail takes one value: full."
+# Ticket AG3d. An in_trials row keeps its trial phase without detail=full too.
+TRIAL_BRIEF_KEYS = BRIEF_KEYS + ("phase",)
+# Ticket AG3d. UNSIGNED, on Kashish's sheet (docs/ag3d/SHEET_AG3D.md): what a list says about itself, so an
+# AI client never states a part of a list as its total. "shown" is on every list; a cut-short line is on a
+# list whose rows are not the whole list (a later part too). The MCP's search and corrections say the same.
+SHOWN = "shown {shown} of {total}"
+CUT_SHORT = ("Cut short: this is part of a longer list, rows {first} to {last} of {total}. Ask again with {again} "
+             "to read on, and read to the end before stating any total.")
+CUT_SHORT_LAST = ("Cut short: this is the last part of a longer list, rows {first} to {last} of {total}. The rows "
+                  "before them came in earlier answers; count them too before stating any total.")
+CUT_SHORT_PAST = "Cut short: no rows from here. The list has {total} rows in all, and they came in earlier answers."
+AGAIN_TAB = 'section "{section}" and cursor "{cursor}"'
 
 # ---------------------------------------------------------------- the words
 # UNSIGNED: Kashish signs these before DATA_JSON_ENABLED goes on. Where a line is already on a page,
@@ -258,7 +270,8 @@ class Refused(ValueError):
 def shaped(answer: dict, section: str = "", detail: str = "", cursor: str = "") -> dict:
     """One answer as sent (D3). section: one tab only; detail=full: every field of a row, else BRIEF_KEYS;
     cursor (with a section): the row to start at. At most MAX_ROWS rows a tab, fewer when the answer
-    would pass TOKEN_CAP; each tab says rows_total, its cursor, next_cursor and the page address."""
+    would pass TOKEN_CAP; each tab says rows_total, shown and (when cut short) cut_short (AG3d), its cursor,
+    next_cursor and the page address."""
     tabs = answer.get("tabs")
     if detail not in ("", FULL):
         raise Refused(BAD_DETAIL)
@@ -273,7 +286,7 @@ def shaped(answer: dict, section: str = "", detail: str = "", cursor: str = "") 
     limit = MAX_ROWS
     while True:
         out = {k: v for k, v in answer.items() if k != "tabs"}
-        out["tabs"] = {name: _one_tab(tab, start, limit, detail == FULL) for name, tab in shown.items()}
+        out["tabs"] = {name: _one_tab(tab, start, limit, detail == FULL, name) for name, tab in shown.items()}
         clues = out["tabs"].get("new_clues")
         if clues and clues["rows"]:
             out["research"] = RESEARCH_LINE
@@ -286,15 +299,32 @@ def shaped(answer: dict, section: str = "", detail: str = "", cursor: str = "") 
     return out
 
 
-def _one_tab(tab: Optional[dict], start: int, limit: int, full: bool) -> Optional[dict]:
+def paging(shown: int, start: int, total: int, again: str) -> dict:
+    """Ticket AG3d. What one part of a list says about itself: "shown N of TOTAL", and a cut-short line
+    whenever these rows are not the whole list. again is how to ask for the next part (its cursor in it)."""
+    out = {"shown": SHOWN.format(shown=shown, total=total)}
+    after = start + shown
+    if after < total:
+        out["cut_short"] = CUT_SHORT.format(first=start + 1, last=after, total=total, again=again)
+    elif start and shown:
+        out["cut_short"] = CUT_SHORT_LAST.format(first=start + 1, last=after, total=total)
+    elif start:
+        out["cut_short"] = CUT_SHORT_PAST.format(total=total)
+    return out
+
+
+def _one_tab(tab: Optional[dict], start: int, limit: int, full: bool, name: str = "") -> Optional[dict]:
     if tab is None:
         return None
     rows = tab["rows"][start:start + limit]
     if not full:
-        rows = [{k: r.get(k) for k in BRIEF_KEYS} for r in rows]
+        keys = TRIAL_BRIEF_KEYS if name == "in_trials" else BRIEF_KEYS
+        rows = [{k: r.get(k) for k in keys} for r in rows]
     after = start + len(rows)
-    more = after < len(tab["rows"])
-    out = {"rows_total": len(tab["rows"]), "cursor": str(start), "rows": rows,
+    total = len(tab["rows"])
+    more = after < total
+    out = {"rows_total": total, **paging(len(rows), start, total, AGAIN_TAB.format(section=name, cursor=after)),
+           "cursor": str(start), "rows": rows,
            "next_cursor": str(after) if more else None, "rest": tab["page"] if more or start else None}
     if "ending" in tab:
         out["ending"] = tab["ending"]

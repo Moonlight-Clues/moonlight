@@ -1,5 +1,5 @@
 {
-  "_about": "Ticket AG3 (D2). Every word the MCP server serves: the server's instructions, each tool's name, one-line summary (line, shown on the Add page, AG7b), title and description, the argument words, the error words and the six example prompts (served as MCP prompts and shown on the Add page). ALL UNSIGNED: Kashish signs them before the server goes live. The lines and the prompts are AG7b's, as merged; the rest was written in AG3's session from MAIN 9's D1, D2 and D5 with Kashish's six corrections (the Distribution Desk study's drafts were not in the repo). {release} is filled in from the build (pages.sqlite's record), never typed. Each tool's 'fields' maps a phrase of its description to the answer field it names; a test checks both. Ticket AG3b added, ALL UNSIGNED as well: the section, detail and cursor argument words, the bad_argument, bad_cursor and moved_no_page error words, and the description sentences on the rows of each list, reading on, tokens, old ids and search's order; 'fields_moved' maps the phrase of the moved-id answer to its field.",
+  "_about": "Ticket AG3 (D2). Every word the MCP server serves: the server's instructions, each tool's name, one-line summary (line, shown on the Add page, AG7b), title and description, the argument words, the error words and the six example prompts (served as MCP prompts and shown on the Add page). ALL UNSIGNED: Kashish signs them before the server goes live. The lines and the prompts are AG7b's, as merged; the rest was written in AG3's session from MAIN 9's D1, D2 and D5 with Kashish's six corrections (the Distribution Desk study's drafts were not in the repo). {release} is filled in from the build (pages.sqlite's record), never typed. Each tool's 'fields' maps a phrase of its description to the answer field it names; a test checks both. Ticket AG3b added, ALL UNSIGNED as well: the section, detail and cursor argument words, the bad_argument, bad_cursor and moved_no_page error words, and the description sentences on the rows of each list, reading on, tokens, old ids and search's order; 'fields_moved' maps the phrase of the moved-id answer to its field. Ticket AG3d added, ALL UNSIGNED as well and on Kashish's sheet (docs/ag3d/SHEET_AG3D.md): 'paging' (the cut-short words of search and corrections; the words of the .json routes' lists are data_json.SHOWN, CUT_SHORT, CUT_SHORT_LAST, CUT_SHORT_PAST and AGAIN_TAB) and, for each tool, 'ag3d': the description sentences it added or changed.",
   "signed": false,
   "instructions": [
     "Moonlight's tools return its pages on diseases, medicines and proteins, read from its own copy of {release} and the trials register, for research and learning, not medical advice.",
@@ -63,6 +63,10 @@
     "no_results": "Nothing matched. Try a shorter word, another name, or an id.",
     "no_corrections": "No hand change names \"{typed}\". Call moonlight_list_corrections with no argument to see every change, or moonlight_search to check the name."
   },
+  "paging": {
+    "again_corrections": "cursor \"{cursor}\" and the same disease or medicine",
+    "cut_short_search": "Cut short: {shown} of the {total} {kind} pages that match are listed. The search page at url lists them all, or search with more words; never state {shown} as the total."
+  },
   "tools": [
     {
       "name": "moonlight_search",
@@ -74,6 +78,7 @@
       ],
       "more": [
         "Whole-name matches (exact true) come first, then the diseases, medicines and proteins whose names hold the words, up to 25 of each kind; when every whole-name match is a process, trait, label or measurement and a listed disease holds the words, those diseases come first.",
+        "sections says, for each kind, rows_total and shown (such as \"shown 25 of 40\"), and cut_short when more pages of that kind match than are listed: the rest are on the search page at url, so never state the rows listed as a total.",
         "The tag says Disease, Medicine or Protein, or Process, Trait or Label for an unlisted entry that is not a disease.",
         "goes_to is the page the search page opens by itself, when there is one.",
         "Hand a page's id to moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein.",
@@ -89,8 +94,12 @@
         "exact true": "results[].exact",
         "goes_to": "goes_to",
         "tokens": "tokens",
-        "token_method": "token_method"
-      }
+        "token_method": "token_method",
+        "sections": "sections"
+      },
+      "ag3d": [
+        "sections says, for each kind, rows_total and shown (such as \"shown 25 of 40\"), and cut_short when more pages of that kind match than are listed: the rest are on the search page at url, so never state the rows listed as a total."
+      ]
     },
     {
       "name": "moonlight_get_disease",
@@ -105,7 +114,8 @@
         "An old id that Open Targets retired is followed to the disease it moved to, as the page's address is, and moved_from names the id that was asked.",
         "Each list in tabs holds up to 200 rows, fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
         "To read on, call again with section (the list's name in tabs: approved, in_trials or new_clues) and cursor (that next_cursor).",
-        "Without detail a row holds its name, id, address, sources, hand corrections and box; detail \"full\" gives every field of each row.",
+        "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total.",
+        "Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row.",
         "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
       ],
       "clues": true,
@@ -128,11 +138,16 @@
         "rows_total": "tabs.approved.rows_total",
         "next_cursor": "tabs.approved.next_cursor",
         "tokens": "tokens",
-        "token_method": "token_method"
+        "token_method": "token_method",
+        "shown": "tabs.approved.shown"
       },
       "fields_moved": {
         "moved_from": "moved_from"
-      }
+      },
+      "ag3d": [
+        "Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row.",
+        "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total."
+      ]
     },
     {
       "name": "moonlight_get_medicine",
@@ -146,7 +161,8 @@
         "A name that matches no page, or more than one, answers no_match with the pages to choose from and how to fix the call.",
         "Each list in tabs holds up to 200 rows, fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
         "To read on, call again with section (the list's name in tabs: approved, in_trials or new_clues) and cursor (that next_cursor).",
-        "Without detail a row holds its name, id, address, sources, hand corrections and box; detail \"full\" gives every field of each row.",
+        "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total.",
+        "Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row.",
         "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
       ],
       "clues": true,
@@ -166,8 +182,13 @@
         "rows of each list": "tabs.approved.rows",
         "rows_total": "tabs.approved.rows_total",
         "next_cursor": "tabs.approved.next_cursor",
-        "tokens": "tokens"
-      }
+        "tokens": "tokens",
+        "shown": "tabs.approved.shown"
+      },
+      "ag3d": [
+        "Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row.",
+        "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total."
+      ]
     },
     {
       "name": "moonlight_get_protein",
@@ -181,6 +202,7 @@
         "Each clue names the medicines inside it and whether each turns the protein up or down.",
         "Each list in tabs holds up to 200 rows, fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor.",
         "To read on, call again with section (the list's name in tabs: medicines, diseases or new_clues) and cursor (that next_cursor).",
+        "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total.",
         "Every row comes with all its fields, so detail \"full\" changes nothing here.",
         "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
       ],
@@ -201,8 +223,12 @@
         "rows of each list": "tabs.medicines.rows",
         "rows_total": "tabs.medicines.rows_total",
         "next_cursor": "tabs.medicines.next_cursor",
-        "tokens": "tokens"
-      }
+        "tokens": "tokens",
+        "shown": "tabs.medicines.shown"
+      },
+      "ag3d": [
+        "Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total."
+      ]
     },
     {
       "name": "moonlight_list_corrections",
@@ -215,6 +241,7 @@
       "more": [
         "Give a disease or a medicine (a name or an id) to see the changes for it alone; a change marked All pages applies to every disease page and is kept when you give a medicine.",
         "As many rows as fit in 20,000 tokens come at once, with rows_total and next_cursor; to read on, call again with cursor (that next_cursor) and the same disease or medicine.",
+        "Each answer says shown (such as \"shown 186 of 377\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total.",
         "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
       ],
       "fields": {
@@ -226,8 +253,12 @@
         "rows_total": "rows_total",
         "next_cursor": "next_cursor",
         "tokens": "tokens",
-        "token_method": "token_method"
-      }
+        "token_method": "token_method",
+        "shown": "shown"
+      },
+      "ag3d": [
+        "Each answer says shown (such as \"shown 186 of 377\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total."
+      ]
     }
   ],
   "prompts": [
