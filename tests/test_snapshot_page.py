@@ -331,7 +331,10 @@ def test_the_old_words_of_the_page_are_still_there():
 def test_the_page_still_loads_nothing_new_from_outside():
     # The one outside address in a src or href is still the visit counter.
     assert PAGE.count('src="http') == 1
-    assert 'href="http' not in PAGE
+    # Ticket HOME1: the home page's row holds two outside links; only those exact anchors are taken out.
+    row = '<a href="https://doi.org/10.5281/zenodo.24960362" target="_blank" rel="noopener noreferrer">Data (Zenodo)</a><a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">For AI assistants</a>'
+    assert PAGE.count(row) == 1
+    assert 'href="http' not in PAGE.replace(row, "", 1)
 
 
 # ---- the button ----

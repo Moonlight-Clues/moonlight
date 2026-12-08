@@ -53,7 +53,7 @@ NOT_WORDS = ("SETTING", "PATH", "OLD_PATH", "ROOT", "REGISTRY", "WORDS_FILE", "P
 TITLE = "Add Moonlight to your AI assistant"  # UNSIGNED
 HEADING = "Add Moonlight to your AI assistant."  # UNSIGNED
 DESCRIPTION = "How to add Moonlight to an AI assistant: the address, the setup steps, the tools and six example prompts."  # UNSIGNED
-INTRO = "Once it is added, your assistant can read Moonlight's pages on diseases, medicines and proteins, and the list of changes made by hand."  # UNSIGNED
+INTRO = "Once it is added, your assistant can read Moonlight's pages on diseases, medicines and proteins."  # UNSIGNED
 ADDRESS_HEADING = "Address"  # UNSIGNED
 ADDRESS_NOTE = "This address is a placeholder. A person writes the real address here before people are sent to this page."  # UNSIGNED
 REGISTRY_LABEL = "Registry name"  # UNSIGNED
@@ -63,7 +63,7 @@ COPIED_WORD = "Copied"  # UNSIGNED
 COPY_ADDRESS_LABEL = "Copy the address"  # UNSIGNED
 COPY_PROMPT_LABEL = "Copy this prompt"  # UNSIGNED
 SETUP_HEADING = "Set up"  # UNSIGNED
-SETUP_NOTE = "Pick your assistant. One step is open at a time."  # UNSIGNED
+SETUP_NOTE = "Pick your assistant."  # UNSIGNED
 STEP_NAME = "add-setup"
 STEPS_WORDS = {
     "Claude": ("steps", "Customize, then Connectors, then Add, then Custom, then Web. Name: Moonlight."),  # UNSIGNED
