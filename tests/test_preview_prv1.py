@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402
 import test_medicine_pages_med3 as med3  # noqa: E402
+import chrome  # noqa: E402  (ticket CHROME1: tests/chrome.py)
 
 from moonlight import api  # noqa: E402
 
@@ -80,9 +81,10 @@ def test_on_server_pages_differ_only_by_the_tag_and_the_footer_word(built, monke
     off = client(built, monkeypatch, None).get(path).text
     on = client(built, monkeypatch, "1").get(path).text
     assert UMAMI in off
-    assert "Build 000000000000</div>" in off
+    build = chrome.FOOTER_PIECES["build"].replace("{fingerprint}", "000000000000").strip()  # CHROME1: tests/chrome.py's line
+    assert build in off
     expect = re.sub(r'<script\b[^>]*cloud\.umami\.is[^>]*></script>\n?', "", off)
-    expect = expect.replace("Build 000000000000</div>", "Build 000000000000 · preview</div>", 1)
+    expect = expect.replace(build, build.replace("</div>", " · preview</div>"), 1)
     assert on == expect
 
 

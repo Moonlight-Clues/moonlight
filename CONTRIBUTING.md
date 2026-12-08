@@ -48,11 +48,16 @@ You do not have to write code. Careful reports are useful work.
 1. Branch from `main`.
 2. Keep the change as small as the job allows.
 3. If behaviour changes, add or update a test, and run `pytest`.
-4. In the pull request, say what you changed and how you checked it.
-5. Screenshots go in the pull request body, or in `docs/<ticket>/` when they
+4. If the change touches the header or the footer (the chrome on every page),
+   update `tests/chrome.py` and `tests/test_chrome.py`, which are the one place
+   the tests keep the chrome, and run `make chrome-check` (or
+   `scripts/chrome_check.sh`) before the pull request opens. It runs every test
+   that touches the chrome in a few minutes.
+5. In the pull request, say what you changed and how you checked it.
+6. Screenshots go in the pull request body, or in `docs/<ticket>/` when they
    must stay in the repo: at most 2 per width (for example one at 390 px and
    one at 1280 px). Big data exports never go in git.
-6. Do not add secrets, personal health information, PAN or bank details, or
+7. Do not add secrets, personal health information, PAN or bank details, or
    visitor counts.
 
 Maintainers review pull requests. Please be patient; this is a small team.

@@ -9,21 +9,19 @@ web/index.html in exactly two places:
 Here each newly drawn page has exactly those pieces taken out (the CSS removed, the new script block put back to
 the old one), and the page must then hash to what it hashed to before PRT3: tests/med3/disease_pages_before_prt3.json
 (the old pins, kept as they were: NAME1's, the pins on main when PRT3 was re-pinned on top of them). So tests/med3/disease_pages_before.json may be re-pinned for PRT3, and nothing
-else about the pages changed. Saved files only, no network (the same site as MED3's byte-for-byte test).
+else about the pages changed. CHROME1 (8 Dec): those pins hash each page without its header and footer (tests/chrome.py's
+sha()); they were re-recorded only after the old proof, run that day, still gave every old hash. Saved files only, no network (the same site as MED3's byte-for-byte test).
 """
 
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
-import ag7b_privacy  # noqa: E402  (ticket AG7b)
+import chrome  # noqa: E402  (ticket CHROME1: pins hash a page without its header and footer)
 import json
 import pathlib
 
 import test_medicine_pages_med3 as med3
 from test_medicine_pages_med3 import built, site_off  # noqa: F401  (fixtures)
 
-import test_search_is_the_only_change_srch1 as srch1  # noqa: E402
-import test_footer_links_is_the_only_change_ftr1 as ftr1  # FTR1 (7 Dec): its pieces are the newest, taken out first
-import test_footer_is_the_only_change_ftr2 as ftr2  # FTR2 (8 Dec): its pieces are the newest, taken out first
 
 helper = med3.helper
 pytestmark = med3.pytestmark  # the same data switches MED3 pinned the old hashes with
@@ -67,9 +65,9 @@ def test_taking_out_clean_print_gives_back_the_old_hash_of_every_page(site_off, 
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        # SRCH1 (6 Dec) changed the same pages after PRT3: its pieces are taken out first
-        # (tests/test_search_is_the_only_change_srch1.py proves they are its only change).
-        assert helper.sha(without_clean_print(ag7b_privacy.without_privacy(srch1.without_search(ftr1.without_ftr1(ftr2.without_ftr2(page.text)))))) == wanted, address
+        # CHROME1: every later change to the header and footer (SRCH1, FTR1, AG7b, FTR2 and any to come) is in the
+        # chrome, which the pin leaves out (tests/chrome.py checks it exactly).
+        assert chrome.sha(without_clean_print(page.text)) == wanted, address
 
 
 def test_the_pieces_are_in_the_live_page_file_once_each_and_the_old_handler_is_gone():

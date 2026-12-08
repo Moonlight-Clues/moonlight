@@ -25,6 +25,8 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import chrome  # noqa: E402  (tests/chrome.py: the pins hash each page without its header and footer)
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
 
@@ -54,7 +56,7 @@ def draw(built, monkeypatch):
             for view in helper.VIEWS:
                 answer = site.get(f"/disease/{slug}{view}")
                 assert answer.status_code == 200, slug
-                found[f"/disease/{slug}{view}"] = helper.sha(answer.text)
+                found[f"/disease/{slug}{view}"] = chrome.sha(answer.text)  # CHROME1
     finally:
         ot_copy.forget()
         api.forget_answers()

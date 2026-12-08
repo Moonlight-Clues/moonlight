@@ -32,7 +32,7 @@ import test_api as saved  # the fakes that read saved files
 from moonlight import api, cache, disease_page, explain, fetch, translate
 
 import old1_pages  # ticket OLD1
-from test_api import without_the_paper_link
+from test_api import without_the_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = pathlib.Path(__file__).resolve().parent / "umami"
@@ -150,7 +150,9 @@ def test_nothing_else_comes_from_outside(page):
     exact = '<link rel="canonical" href="http://testserver/">'
     assert exact in page
     page = page.replace(exact, "", 1)
-    page = without_the_paper_link(page)  # HP-1 (MAIN 8): the footer's one Paper link, as on every page
+    # HP-1 (MAIN 8) and FTR2: the footer's outside links (Paper, Dataset, MCP Server). CHROME1: the header and footer
+    # are checked to be exactly tests/chrome.py's pieces, then taken out; the rest of the page is checked as before.
+    page = without_the_chrome(page)
     without = page.replace(SCRIPT_ADDRESS, "")
     assert page.count(SCRIPT_ADDRESS) == 1
     assert "http" not in without.lower()

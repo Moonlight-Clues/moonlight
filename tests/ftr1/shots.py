@@ -27,7 +27,7 @@ def main(folder):
         f.write_text(client.get(address).text, encoding="utf-8")
         files[name] = str(f)
     cfg = work / "cfg.json"
-    cfg.write_text(json.dumps({"pages": files, "widths": [390, 1280], "shots": str(folder)}))
+    cfg.write_text(json.dumps({"pages": files, "widths": [390, 1280], "shots": str(folder), "footer": True}))
     run = subprocess.run(["node", str(ROOT / "tests" / "ftr1" / "probe.js"), str(cfg)], capture_output=True, text=True)
     print(run.stderr[-2000:])
     print(sorted(p.name for p in folder.iterdir()))

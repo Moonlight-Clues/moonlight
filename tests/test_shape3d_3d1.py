@@ -28,6 +28,7 @@ import subprocess
 
 import pytest
 
+import chrome  # ticket CHROME1: the pins hash each page without its header and footer
 import test_protein_pages_pp2 as pp2
 from test_protein_pages_pp2 import built  # noqa: F401  (fixture)
 
@@ -88,11 +89,11 @@ def test_taking_out_the_three_pieces_gives_back_every_page_as_it_was(pages):
     for address, wanted in PINS.items():
         page = pages["pages"][address]
         if address == "/protein/nr3c1":
-            assert pp2.helper.sha(page) != wanted              # the button is there ...
-            assert pp2.helper.sha(without_3d(page)) == wanted  # ... and it is the only change
+            assert chrome.sha(page) != wanted              # the button is there ...
+            assert chrome.sha(without_3d(page)) == wanted  # ... and it is the only change
         else:
             assert "s3d" not in page and "shape3d" not in page
-            assert pp2.helper.sha(page) == wanted, address     # no drawing: byte for byte as before
+            assert chrome.sha(page) == wanted, address     # no drawing: byte for byte as before (chrome aside)
 
 
 def test_the_button_sits_under_the_drawing(pages):

@@ -5,7 +5,6 @@ fetch._post_json and explain._gemini_request are swapped for fakes, and any
 real HTTP call is an error.
 """
 
-import html
 import json
 import pathlib
 import re
@@ -15,7 +14,8 @@ import pytest
 import requests
 from fastapi.testclient import TestClient
 
-from moonlight import api, engine, explain, fetch, version
+import chrome  # ticket CHROME1 (tests/chrome.py)
+from moonlight import api, engine, explain, fetch
 from moonlight.rank import RULE_TEXT
 from moonlight.records import Disease
 
@@ -442,25 +442,12 @@ def words_people_can_see(page):
     return re.sub(r"<[^>]+>", " ", page)
 
 
-def without_the_paper_link(page):
-    """HP-1 (MAIN 8): every footer is the same bytes, so the server writes the footer's Paper link on the home
-    page too (the script used to add it). FTR2: Paper sits in "Paper & Dataset", one group with the Dataset link.
-    Only that exact group, with the build's own paper_url and data_url, is taken out; any other outside address
-    or new tab still fails the checks below."""
-    exact = (' · <span class="paper-data"><a id="paper-link" href="%s" target="_blank" rel="noopener noreferrer">Paper</a>'
-             ' &amp; <a id="data-link" href="%s" target="_blank" rel="noopener noreferrer">Dataset</a></span>'
-             % (html.escape(version.PAPER_URL), html.escape(version.DATA_URL)))
-    if version.PAPER_URL:
-        assert page.count(exact) == 1
-    return without_the_ai_link(page.replace(exact, "", 1))
-
-
-def without_the_ai_link(page):
-    """Ticket FTR2: the footer's line "For AI Assistants: MCP Server." holds one outside link. Only that exact
-    anchor is taken out; any other outside address or new tab still fails the checks below."""
-    exact = '<a href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer">MCP Server</a>'
-    assert page.count(exact) == 1
-    return page.replace(exact, "", 1)
+def without_the_chrome(page):
+    """Ticket CHROME1: the header and footer (and in them the footer's outside links: Paper, Dataset and MCP Server)
+    are checked once, exactly, by tests/chrome.py and tests/test_chrome.py. Here they are first checked to be exactly
+    those pieces, then taken out; any other outside address or new tab on the page still fails the checks below."""
+    chrome.check(page)
+    return chrome.without_chrome(page)
 
 
 def without_the_canonical(page, path="/"):
@@ -473,7 +460,7 @@ def without_the_canonical(page, path="/"):
 
 
 def test_the_page_has_no_outside_link(client):
-    page = without_the_paper_link(without_the_umami_script(without_the_canonical(client.get("/").text)))  # 3.50, HP-1
+    page = without_the_chrome(without_the_umami_script(without_the_canonical(client.get("/").text)))  # 3.50, CHROME1
     assert "http" not in page.lower()  # no font, script, stylesheet or any other outside address
     assert "//" not in re.sub(r"(?s)<script>.*?</script>", "", page)  # no "//host" address either
     assert "@import" not in page
@@ -491,11 +478,7 @@ def test_the_page_wording(client):
     page = client.get("/").text
     assert 'placeholder="Type a disease name"' in page
     assert "Search by disease name<" in page
-    assert (
-        # ticket T0
-        "An open-source explorer of medicines and trials for any disease, "
-        "built from public research data."
-    ) in page
+    assert chrome.TAGLINE in page  # ticket T0: the header's tagline (tests/chrome.py; tests/test_tagline_t0.py checks its words)
     assert "Please wait, fetching data" in page
     assert "Already being studied for this disease" in page
     assert "The data does not say which direction this disease needs." in page
@@ -1423,12 +1406,10 @@ GUIDE_HEADINGS = [
     "Doctor, pharmacist or researcher?",
 ]
 FOOTER_LINE = "Made with care by a family in Kochi"
-FOOTER_NOTE = (
-    # ticket T4 (MAIN 5's named OK): "and ClinicalTrials.gov" added
-    # HP-1 (MAIN 8): "..., ClinicalTrials.gov and other public sources: Sources" (Sources links to the guide)
-    "Moonlight · Research exploration only · Not clinical findings · "
-    "Data from Open Targets, ClinicalTrials.gov and other public sources: "
-)
+# ticket T4 (MAIN 5's named OK): "and ClinicalTrials.gov" added
+# HP-1 (MAIN 8): "..., ClinicalTrials.gov and other public sources: Sources" (Sources links to the guide)
+# CHROME1: the footer's words are tests/chrome.py's (the one place the tests know them)
+FOOTER_NOTE = chrome.NOTE_WORDS + " "
 
 
 def guide_of(page):
@@ -1487,7 +1468,7 @@ def test_54_the_sentence_about_the_data_release_is_not_copied(client):
 # ---- Example 2 ----
 
 def test_54_example_2_no_http_link_to_any_outside_font_script_or_stylesheet(client):
-    page = without_the_paper_link(without_the_umami_script(without_the_canonical(client.get("/").text)))  # 3.50, HP-1
+    page = without_the_chrome(without_the_umami_script(without_the_canonical(client.get("/").text)))  # 3.50, CHROME1
     assert "http" not in page.lower()
     # Ticket R5 (asked for by Shreshth): only the preload of the site's own font.
     own_font = '<link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
@@ -1549,11 +1530,10 @@ def test_54_the_footer_has_the_contact_line_and_its_note_and_no_handwritten_line
     footer = page[page.index("<footer"):page.index("</footer>")]
     assert "About Us" not in page
     assert not re.search(r'<a [^>]*data-guide[^>]*>', footer)
-    assert ("Found something wrong or have any feedback? Contact "
-            '<a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a>') in footer
+    assert chrome.FOOTER_PIECES["contact"].strip() in footer  # CHROME1: the contact line, as tests/chrome.py has it
     assert FOOTER_LINE not in footer
     assert 'class="made"' not in footer and "<svg" not in footer  # the small heart
-    assert footer.index("Found something wrong") < footer.index(FOOTER_NOTE)
+    assert footer.index(chrome.CONTACT_WORDS[:20]) < footer.index(FOOTER_NOTE)
 
 
 def test_54_a_link_can_open_the_guide(client):

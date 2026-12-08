@@ -16,6 +16,9 @@ hash the 3D1 branch merged onto main gives with its three pieces taken out (MAIN
 Re-made on main 2458aee (7 Dec), after the branch was rebased onto it: PRT3d's protein printout (merged in
 2458aee) altered all four pages again, on top of AG7b's Privacy footer link. Main 9dfc571 (AG4 merged, PRT3d
 not yet) still draws NR3C1 as b7578c10...; main 2458aee draws it as 94ddce90....
+Re-made (CHROME1, 8 Dec) with tests/chrome.py's sha(): the page without its header and footer, plus the facts they
+were drawn with. Each of the four pages drawn that day was first checked against its old SHA-256 (NR3C1 with 3D1's
+three pieces taken out), so the pages did not change; a header or footer change never re-pins them again.
 """
 
 import json
@@ -28,6 +31,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "med3"))
 
+import chrome  # noqa: E402  (tests/chrome.py)
 import test_protein_pages_pp2 as pp2  # noqa: E402
 
 OUT = HERE / "protein_pages_before.json"
@@ -69,7 +73,7 @@ def main():
     built = build(folder)
     with pytest.MonkeyPatch.context() as mp:
         pages = draw(built, mp, folder)
-    pins = {address: pp2.helper.sha(text) for address, text in pages.items()}
+    pins = {address: chrome.sha(text) for address, text in pages.items()}  # CHROME1: without the header and footer
     OUT.write_text(json.dumps(pins, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(pins, indent=1))
 
