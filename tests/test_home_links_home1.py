@@ -28,6 +28,7 @@ def test_exactly_one_paper_link_on_the_page_the_footers():
 def test_the_dot_sits_only_between_the_two_links_never_leading():
     css = HOME[HOME.index(".home-links{"):][:300]
     assert ".home-links>a+a::before" in css and "first-child" not in css
+    assert "display:inline-block;text-decoration:none" in css  # the dot is not underlined, as the footer's are not
 
 
 def test_the_row_is_in_the_home_view_so_results_and_guide_hide_it():
