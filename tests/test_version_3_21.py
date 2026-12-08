@@ -20,6 +20,8 @@ import sys
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome
+
 from moonlight import api, version
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -97,7 +99,7 @@ def test_api_version_has_two_keys_and_local_without_k_revision(monkeypatch):
     assert response.status_code == 200
     # Ticket 3.50 added paper_url and release.
     # Ticket FTR2 added data_url (the footer's Dataset link).
-    assert set(response.json()) == {"fingerprint", "revision", "paper_url", "data_url", "release"}
+    assert set(response.json()) == chrome.VERSION_KEYS
     assert response.json()["data_url"] == version.DATA_URL
     assert response.json()["fingerprint"] == version.FINGERPRINT
 
@@ -241,9 +243,8 @@ def test_the_footer_note_is_unchanged_and_does_not_wrap_at_390(seen):
     ok = seen["ok"]
     # ticket T4 (MAIN 5's named OK): "and ClinicalTrials.gov" added
     # HP-1 (MAIN 8): the data words end in a "Sources" link to the guide.
-    assert ok["noteText"] == ("Moonlight · Research exploration only · Not clinical findings"
-                              " · Data from Open Targets, ClinicalTrials.gov and other public sources: Sources"
-                              " · Corrections · Privacy")  # ticket 2.66; AG7b
+    # CHROME1: the note's words are tests/chrome.py's; with no paper address the links end at Privacy.
+    assert ok["noteText"] == chrome.NOTE_WORDS + " " + chrome.FOOTER_LINKS_WORDS.rsplit(" · ", 1)[0]  # 2.66; AG7b
     assert ok["noteBox"]["h"] == seen["failed"]["noteBox"]["h"]  # the new line does not change it
     assert ok["lineBox"]["top"] >= ok["noteBox"]["bottom"]
     assert ok["lineBox"]["h"] < 20  # one line

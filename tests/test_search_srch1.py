@@ -37,6 +37,7 @@ import test_header_footer_hp1 as hp1  # noqa: E402
 from test_header_footer_hp1 import (built, every_page, medicines_file, switches, with_disease_pages,  # noqa: E402,F401
                                     _node, _probe, _the)
 import test_one_search_hp3 as hp3  # noqa: E402
+import chrome  # noqa: E402  (ticket CHROME1: tests/chrome.py)
 
 pytestmark = hp1.pytestmark
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -99,11 +100,12 @@ def test_without_javascript_the_icon_is_a_plain_link_to_the_home_page(switches):
 
 
 def test_the_icon_keeps_its_place_after_guide_and_before_the_theme_button(switches):
+    """CHROME1: the header's order is tests/chrome.py's (HEADER_PIECES: wordmark, Guide, the icon, the sun/moon
+    button), checked in tests/test_chrome.py; the header drawn with the switch on is exactly those pieces."""
     switches(ONE)
-    header = site_chrome.header()
-    at = [header.index(part) for part in (hp1.WORDMARK, '<a class="nav-link" href="/?guide=1">Guide</a>',
-                                          '<a class="search-btn"', '<button type="button" class="theme-btn"')]
-    assert at == sorted(at)
+    assert site_chrome.header() == chrome.header(search=chrome.SEARCH_LABELS["no_proteins"])
+    assert list(chrome.HEADER_PIECES).index("guide") < list(chrome.HEADER_PIECES).index("search") \
+        < list(chrome.HEADER_PIECES).index("theme")
 
 
 # ---------------------------------------------------------- the box: words, keys and focus (the script's text)

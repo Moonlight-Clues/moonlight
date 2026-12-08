@@ -20,9 +20,10 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
-from moonlight import api, disease_page, fetch, guide_page, medicine_page, ot_copy, site_chrome, trials, version  # noqa: E402
+from moonlight import api, disease_page, fetch, guide_page, medicine_page, ot_copy, trials, version  # noqa: E402
 
 from test_api import guide_of, plain  # noqa: E402
+import chrome  # noqa: E402  (ticket CHROME1: tests/chrome.py)
 FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 ROOT = helper.ROOT
@@ -346,13 +347,22 @@ def _a_medicine(built, page):
 
 def _with_old_guide_chrome(page):
     """HP-1 (MAIN 8): with GUIDE_PAGE_ENABLED on, the one header's "Guide" goes to /guide and the one footer's
-    "Sources" to /guide#sources, on every page. Those two links are put back as they are with the switch off."""
-    page = page.replace(site_chrome.header(), site_chrome.header().replace('href="/guide"', 'href="/?guide=1"'), 1)
-    return page.replace('<a href="/guide#sources">Sources</a>', '<a href="/?guide=1">Sources</a>', 1)
+    "Sources" to /guide#sources, on every page. CHROME1: the chrome is checked to be tests/chrome.py's with exactly
+    those two addresses, then taken out (the "before" page is compared without its chrome too, see _chrome_off)."""
+    facts = chrome.check(page)
+    assert (facts["guide"], facts["sources"]) == ("/guide", "/guide#sources")
+    return chrome.without_chrome(page)
+
+
+def _chrome_off(page):
+    """The page with the switch off: its chrome is tests/chrome.py's with today's guide addresses, then taken out."""
+    facts = chrome.check(page)
+    assert (facts["guide"], facts["sources"]) == ("/?guide=1", "/?guide=1")
+    return chrome.without_chrome(page)
 
 
 def test_disease_page_off_is_byte_for_byte_and_on_says_h21(site, monkeypatch):
-    before = site.get("/disease/pulmonary-arterial-hypertension").text
+    before = _chrome_off(site.get("/disease/pulmonary-arterial-hypertension").text)
     assert '<a href="/?guide=1">How to read a card</a>' in before
     monkeypatch.setenv(ON, "1")
     after = site.get("/disease/pulmonary-arterial-hypertension").text
@@ -365,6 +375,7 @@ def test_medicine_page_off_is_byte_for_byte_and_on_has_h21(site, built, monkeypa
     slug = _a_medicine(built, medicine_page.FULL)
     before = site.get(f"/medicine/{slug}").text
     assert "/guide" not in before
+    before = _chrome_off(before)
     monkeypatch.setenv(ON, "1")
     after = _with_old_guide_chrome(site.get(f"/medicine/{slug}").text)  # HP-1 (MAIN 8)
     link = f'<p class="card-help" id="card-help"><a href="/guide#medicine-page">{H21}</a></p>'

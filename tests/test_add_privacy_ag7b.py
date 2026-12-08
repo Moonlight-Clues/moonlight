@@ -25,6 +25,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
+import chrome  # ticket CHROME1 (tests/chrome.py)
 from moonlight import add_page, api, guide_page, privacy_page, site_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -122,12 +123,8 @@ def test_every_new_privacy_sentence_is_unsigned_and_clean():
     _banned(_plain(_main(privacy_page.render())) + " " + privacy_page.DESCRIPTION)
 
 
-def test_footer_links_privacy_on_every_kind_of_page():
-    assert '<a href="/privacy">Privacy</a>' in site_chrome.footer()
-    client = _client()
-    for path in ("/", "/corrections", "/privacy"):
-        page = client.get(path).text
-        assert page.count('<a href="/privacy">Privacy</a>') == 1, path
+# CHROME1: "the footer links Privacy on every kind of page" is in tests/test_chrome.py, with every other check of the
+# header and footer (test_the_small_pages_carry_the_pieces_and_privacy_is_linked_from_every_kind_of_page).
 
 
 def test_the_add_page_links_privacy(monkeypatch):
@@ -247,7 +244,7 @@ def test_every_new_add_sentence_is_unsigned_and_clean(monkeypatch):
 def test_the_add_page_has_the_night_view_and_no_logo(monkeypatch):
     page = _add(monkeypatch)
     assert "<!-- night:start -->" in page and "<!-- night:end -->" in page
-    assert 'class="theme-btn"' in page
+    assert chrome.HEADER_PIECES["theme"] in chrome.header_of(page)  # CHROME1: the header's sun/moon button
     for tag in ("<img", "<picture", "<svg", "<object", "<embed", "<canvas", "background-image", "image-set"):
         assert tag not in _main(page).replace(add_page.TRIANGLE_SVG, ""), tag
 

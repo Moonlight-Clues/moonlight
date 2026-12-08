@@ -1,5 +1,6 @@
 "use strict";
-// Ticket FTR1. Opens saved pages in a real browser and measures the footer's four links and the guide's Sources rows.
+// Ticket FTR1. Opens saved pages in a real browser and measures the guide's Sources rows (and, for shots.py only, the
+// footer's four links).
 // No network: every request but the saved page is refused. Prints one JSON object: page -> width -> mode -> facts.
 // With "shots" (a folder) in the config it also saves screenshots (page-width-mode.png, and guide-sources-width-mode.png).
 const fs = require("fs");
@@ -82,7 +83,8 @@ const sources = () => {
         });
         const page = await context.newPage();
         await page.goto(SITE + "/", { waitUntil: "load" });
-        const facts = { footer: await page.evaluate(measure) };
+        // CHROME1: the footer is measured by tests/chrome1/probe.js; here only when shots.py asks ("footer": true).
+        const facts = cfg.footer ? { footer: await page.evaluate(measure) } : {};
         if (name === "guide") facts.sources = await page.evaluate(sources);
         out[name][width][mode] = facts;
         if (cfg.shots) {
