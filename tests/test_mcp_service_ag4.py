@@ -419,11 +419,15 @@ def test_runbook_covers_create_roll_back_and_turn_off():
 def test_runbook_has_the_domain_steps_and_the_exact_dns_record():
     text = RUNBOOK.read_text(encoding="utf-8")
     for needle in ("https://mcp.moonlightclues.com/mcp", "domain-mappings", "serverless NEG",
-                   "moonlight-map", "moonlight-https", "managed SSL certificate", "No bot changes DNS",
-                   "Sidha"):
+                   "moonlight-map", "moonlight-https", "Google-managed certificate", "certificate-manager",
+                   "moonlight-certmap", "moonlight-mcp-entry",
+                   "`--ssl-certificates` must never be used", "No bot changes DNS", "Sidha"):
         assert needle in text, needle
-    # The record: one A record, name mcp, at the main site's load-balancer address.
-    assert re.search(r"\|\s*`mcp\.moonlightclues\.com\.`\s*\|\s*A\s*\|\s*300\s*\|\s*`136\.81\.21\.226`\s*\|", text)
+    # The records: an A record for mcp at the main site's load-balancer address, DNS only,
+    # and the certificate's _acme-challenge.mcp CNAME.
+    assert re.search(r"\*\*A\*\* record, name `mcp`, pointing to the load balancer's public\s+IP `136\.81\.21\.226`", text)
+    assert "DNS only" in text
+    assert "`_acme-challenge.mcp` CNAME" in text
 
 
 # ---------- the main service settings are unchanged ----------
