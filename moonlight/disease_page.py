@@ -63,6 +63,17 @@ CACHE_CONTROL = "public, max-age=0, s-maxage=600"
 TABS = ("approved", "trials", "clues")
 FIRST_TAB = "approved"
 LISTED = "listed"
+
+
+def serves_noindex(row: dict) -> bool:
+    """Whether this disease page is served with noindex (ticket SEO1).
+
+    A page is indexable only when its level is listed. The sitemap uses this
+    same function, so a URL in the sitemap is never a page the site marks noindex.
+    """
+    return row.get("level") != LISTED
+
+
 TOP_PROTEINS = 6  # shown before "Show more proteins" (D-1 row 19)
 MORE_SHOWN = 20  # cards shown in a trial box before "Show all" (tickets 2.T14, T14b, T8)
 RECRUITING_US = "United States"
@@ -1399,10 +1410,22 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
 
 def _letter_href(name: str) -> str:
     """Ticket IX1 (D-1 note a: "Diseases" becomes a link once a list page
-    exists). The letter page the name sits under, or /diseases."""
+    exists). The letter page the name sits under, or /diseases.
+
+    Ticket SEO1 (MAIN 10). /diseases/<letter> exists only when a listed disease
+    starts with that letter, which is the same index diseases_letter checks.
+    When that index is loaded and the letter is not in it, the link is
+    /diseases, the page that does exist. With no index loaded, the letter
+    path stays, as it did before an index was built."""
     from moonlight import disease_index  # here, not at the top: disease_index imports this file
     key = disease_index.letter_of(name)
-    return disease_index.letter_path(key) if key else "/diseases"
+    if not key:
+        return "/diseases"
+    from moonlight import api  # here, not at the top: api imports this file
+    index = api._index
+    if index is not None and key not in index.keys:
+        return "/diseases"
+    return disease_index.letter_path(key)
 
 
 def _small_page(title: str, h1: str, body: str, fingerprint: str = "", paper_url: str = "", release: str = "") -> str:

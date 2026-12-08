@@ -369,12 +369,18 @@ class Medicines:
 
     def listed(self) -> List[dict]:
         """The listed pages: slug, name and the other forms' names. The one list the sitemap and
-        /medicines are both made from (listed_rows)."""
+        /medicines are both made from (listed_rows). Ticket SEO1: a page the site serves with
+        noindex (is_listed is false) is left out, even when page_listed still says 1."""
         out = []
-        for r in self._all("select slug, name, forms from medicine where page = 'full' and page_listed = 1 "
-                           "order by slug"):
-            also = [f for f in json.loads(r["forms"]) if f.casefold() != r["name"].casefold()]
-            out.append({"slug": r["slug"], "name": r["name"], "also_called": also})
+        for r in self._all("select slug, name, forms, page, diseases, extra, proteins from medicine "
+                           "where page = 'full' order by slug"):
+            row = {"slug": r["slug"], "name": r["name"], "page": r["page"],
+                   "forms": json.loads(r["forms"]), "diseases": json.loads(r["diseases"]),
+                   "extra": json.loads(r["extra"]), "proteins": json.loads(r["proteins"])}
+            if not is_listed(row):
+                continue
+            also = [f for f in row["forms"] if f.casefold() != r["name"].casefold()]
+            out.append({"slug": row["slug"], "name": row["name"], "also_called": also})
         return out
 
 

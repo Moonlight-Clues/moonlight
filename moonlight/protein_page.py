@@ -240,9 +240,12 @@ class Proteins:
 
     def listed(self) -> List[dict]:
         """The listed pages, as index rows: the symbol is the name it is filed by, the protein's own name
-        is the line under it. The one list /proteins and the sitemap's protein part are both made from."""
+        is the line under it. The one list /proteins and the sitemap's protein part are both made from.
+        Ticket SEO1: is_listed is the same rule the page uses for noindex."""
         out = []
-        for r in self._all("select slug, symbol, name from protein where level = ? order by slug", (LISTED,)):
+        for r in self._all("select slug, symbol, name, level from protein order by slug"):
+            if not is_listed({"level": r["level"]}):
+                continue
             row = {"slug": r["slug"], "name": r["symbol"], "also_called": []}
             if r["name"] and r["name"].casefold() != r["symbol"].casefold():
                 row["detail"] = r["name"]

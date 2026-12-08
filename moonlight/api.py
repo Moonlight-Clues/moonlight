@@ -638,7 +638,14 @@ async def _one_front_door(request: Request, call_next):
     /api/forwarded, and never another method. With no CANONICAL_HOST
     (tests, laptops), nothing changes. The page asks only same-site
     addresses, so on the canonical host none of its own requests is
-    redirected."""
+    redirected.
+
+    Ticket SEO1. An old /?disease=<id> that has a page is answered here,
+    before the host hop, with one 301 straight to
+    https://<CANONICAL_HOST>/disease/<slug>. A plain / is not touched."""
+    straight = _straight_disease_redirect(request)
+    if straight is not None:
+        return straight
     chosen = _canonical_host()
     host = _PORT.sub("", request.headers.get("host", "").strip()).lower()
     if (chosen and request.method in _REDIRECTED_METHODS
@@ -1334,6 +1341,49 @@ _DISEASE_ID = re.compile(r"[A-Za-z][A-Za-z0-9]{0,19}_[A-Za-z0-9]{1,30}")
 _HOST = re.compile(r"[A-Za-z0-9.-]+(:[0-9]{1,5})?")
 
 
+def _public_url(path: str) -> str:
+    """Ticket SEO1. With CANONICAL_HOST set, a redirect's Location is the
+    absolute https address, so a browser that arrived on http or another host
+    does not take another hop. With it unset, the path stays relative."""
+    host = _canonical_host()
+    if host and path.startswith("/"):
+        return "https://" + host + path
+    return path
+
+
+def _disease_page_target(location: str) -> bool:
+    """True when this Location is a /disease/<slug> page. /diseases, the index, is not."""
+    path = location.split("?", 1)[0]
+    if "://" in path:
+        path = path[path.find("/", path.find("://") + 3):] or "/"
+    return path.startswith("/disease/")
+
+
+def _straight_disease_redirect(request: Request) -> Optional[RedirectResponse]:
+    """Ticket SEO1. On /, with a disease id, the redirects on and a canonical
+    host, one hop to that id's page. A missing id, a measurement, a bad id
+    and a plain / fall through, so those answers stay as they are. guide=1
+    still wins, as the route does."""
+    if request.method not in _REDIRECTED_METHODS or request.scope.get("path") != "/":
+        return None
+    if not _canonical_host() or not _redirects_on():
+        return None
+    disease = request.query_params.get("disease", "").strip()
+    if not disease:
+        return None
+    if guide_page.enabled() and request.query_params.get("guide") == "1":
+        return None
+    answer = _old_link_redirect(request, disease)
+    if answer is None:
+        return None
+    location = answer.headers.get("location", "")
+    if not _disease_page_target(location):
+        return None
+    if not location.startswith("https://"):
+        return RedirectResponse(_public_url(location), status_code=answer.status_code)
+    return answer
+
+
 def _canonical_host() -> str:
     """The setting CANONICAL_HOST when it is plainly a host name, else ""
     (as if it were not set). Used by the canonical link and, since ticket
@@ -1503,7 +1553,7 @@ def _old_link_redirect(request: Request, disease: str) -> Optional[RedirectRespo
     target = "/disease/" + urllib.parse.quote(slug, safe="-")
     if kept:
         target += "?" + urllib.parse.urlencode(kept, quote_via=urllib.parse.quote)
-    return RedirectResponse(target, status_code=301)
+    return RedirectResponse(_public_url(target), status_code=301)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -1780,7 +1830,7 @@ def disease(slug: str, tab: str = "", order: str = ""):
                               protein_links=_protein_links(), **extras)
     if guide_page.enabled():
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
-    return _disease_answer(body, noindex=row["level"] != disease_page.LISTED)
+    return _disease_answer(body, noindex=disease_page.serves_noindex(row))
 
 
 # Ticket IX1. The disease index (DW3): /diseases is the letter grid,
