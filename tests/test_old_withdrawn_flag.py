@@ -37,6 +37,7 @@ from moonlight.fetch import Listed
 from moonlight.filter import sort_paths
 from moonlight.records import Disease, Medicine, MedicineForm, Path, Target
 
+import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import old_flag_saved as saved
 from source_2_53 import back_to_before  # ticket 2.53: Source record links
 from test_red_warnings_2_62 import RED_ROWS, opposite_ids, without_opposite_lines  # ticket 2.62
@@ -287,7 +288,7 @@ UNION_FORMS_FOLD1 = {
 def test_every_card_shown_today_is_where_it_was_letter_for_letter(pages, disease_id):
     before = saved.before(disease_id)
     after = back_to_before(trials_back_to_before(trials_back_to_3_11(tag_back_to_before(labels_back_to_before(
-        broad_back_to_before(pages[disease_id], disease_id))))))  # ticket 3.18 first
+        broad_back_to_before(corr2a_restore.restore_object(pages[disease_id]), disease_id))))))  # ticket 3.18 first; CORR2a's undo is innermost, the newest change undone first
     back = set(BACK.get(disease_id, []))
     red = RED_2_45.get(disease_id, set())
     plain = [({key: value for key, value in card.items() if key != "warning"}
