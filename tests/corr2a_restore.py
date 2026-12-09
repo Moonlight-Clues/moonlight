@@ -24,3 +24,19 @@ def restore(page: str) -> str:
     for new, old in SWAPPED:
         page = page.replace(DAILYMED + new, DAILYMED + old)
     return page
+
+
+def restore_bytes(body: bytes) -> bytes:
+    """The same undo for a .json route's bytes, as the route sent them (UTF-8)."""
+    return restore(body.decode("utf-8")).encode("utf-8")
+
+
+def restore_object(value):
+    """The same undo for a page's answer as saved data: every text inside it, however deep."""
+    if isinstance(value, str):
+        return restore(value)
+    if isinstance(value, list):
+        return [restore_object(item) for item in value]
+    if isinstance(value, dict):
+        return {key: restore_object(item) for key, item in value.items()}
+    return value

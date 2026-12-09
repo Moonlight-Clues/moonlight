@@ -20,6 +20,7 @@ import sys
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import test_mcp_server_ag3 as ag3  # noqa: E402  (AG3's small site and client; its tests are not collected here)
 from test_mcp_server_ag3 import built, site  # noqa: E402,F401  (the fixtures)
 
@@ -279,7 +280,7 @@ def test_the_json_routes_are_byte_identical_to_before_and_take_no_limit(site):
     assert len(before) > 1000
     for path, (status, digest) in before.items():
         answer = site.get(path)
-        assert (answer.status_code, hashlib.sha256(answer.content).hexdigest()) == (status, digest), path
+        assert (answer.status_code, hashlib.sha256(corr2a_restore.restore_bytes(answer.content)).hexdigest()) == (status, digest), path
     for path in ("/disease/asthma.json", "/disease/asthma.json?section=in_trials"):
         joined = "&" if "?" in path else "?"
         assert site.get(path + joined + "limit=5").content == site.get(path).content, path
