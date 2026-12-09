@@ -19,4 +19,9 @@ key.pem
 *.key
 .env.*
 *.local.png
+
+# Ticket LABEL1: the saved openFDA answers and the --first list stay out of git.
+.label_check_cache/
+label_check_first*
 docs/reports/trial_synonyms.csv
+docs/reports/label_check.csv
