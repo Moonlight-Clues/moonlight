@@ -25,6 +25,8 @@ ROOT_LISTS = (
     "withdrawals.json",
     "pmda_summaries.json",
     "salt_parents.json",
+    "source_overrides.json",  # ticket CORR3: the two lists the Corrections page now shows
+    "card_notes.json",
 )
 # Open Targets disease ids use these prefixes. CHEMBL is a medicine.
 ID_RE = re.compile(

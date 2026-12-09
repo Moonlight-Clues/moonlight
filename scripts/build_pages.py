@@ -269,12 +269,31 @@ def proteins_of(disease: Disease) -> Tuple[List[dict], int]:
              for t in targets], total[0] if total else len(targets))
 
 
+def _read_list(name: str) -> list:
+    """The one place a hand list is read here. Tests replace this."""
+    return json.loads((ROOT / "moonlight" / f"{name}.json").read_text(encoding="utf-8"))
+
+
 def _corrections_by_disease() -> Dict[str, int]:
+    """Hand corrections per disease page: corrections.json, and (ticket CORR3) source_overrides.json and the
+    card_notes.json entries that name a disease. A note for "*" is counted by _corrections_here."""
     counted: Dict[str, int] = {}
-    for row in json.loads(CORRECTIONS.read_text(encoding="utf-8")):
-        for disease_id in hand_list_moves.applies_to(row["disease_id"]):  # ticket OT2 (MAIN 9)
-            counted[disease_id] = counted.get(disease_id, 0) + 1
+    for name in ("corrections", "source_overrides", "card_notes"):
+        for row in _read_list(name):
+            if row["disease_id"] == "*":
+                continue
+            for disease_id in hand_list_moves.applies_to(row["disease_id"]):  # ticket OT2 (MAIN 9)
+                counted[disease_id] = counted.get(disease_id, 0) + 1
     return counted
+
+
+def _corrections_here(disease_id: str, facts: dict, counted: Dict[str, int]) -> int:
+    """The page's hand-corrections count: counted[disease_id], and one for each card note for every page
+    whose medicine has a card on this page (Approved tab, main list or either folded box)."""
+    cards = {c["id"] for key in ("approved", "narrower", "wider_group") for c in facts.get(key) or []}
+    everywhere = sum(1 for row in _read_list("card_notes")
+                     if row["disease_id"] == "*" and row["medicine_id"] in cards)
+    return counted.get(disease_id, 0) + everywhere
 
 
 _CORRECTIONS: Dict[str, int] = {}
@@ -300,7 +319,7 @@ def _row_and_answer(disease_id: str, slug: Optional[str]) -> Tuple[dict, dict]:
     proteins, total = proteins_of(disease)
     return {"id": disease_id, "slug": slug, "level": level_of(disease_id, counts),
             "name": disease.name, "release": facts["release"],
-            "corrections": _CORRECTIONS.get(disease_id, 0), **counts,
+            "corrections": _corrections_here(disease_id, facts, _CORRECTIONS), **counts,
             "proteins_total": total, "facts": facts, "proteins": proteins}, answer
 
 
