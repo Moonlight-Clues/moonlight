@@ -20,6 +20,7 @@ import pathlib
 import chrome
 import lbl1_restore  # ticket LBL1: the newest change, undone first
 import pytest
+from moonlight import protein_page
 import test_ot2_pinned_pages_26_12 as ot2
 import test_protein_pages_pp2 as pp2
 import test_seo2 as seo2
@@ -88,9 +89,7 @@ def test_taking_out_share_gives_back_the_protein_pins(tmp_path_factory):
         # UI3 added the foot row to protein pages after these pins were taken: take it out as well.
         foot = protein_page._foot_actions()
         if foot in page:
-            page = page.replace(foot, "", 1).replace('"#print-page,#print-page-foot"', '"#print-page"', 1)
-            page = page.replace(UI3_PRINT_NEW, UI3_PRINT_OLD, 1).replace("#share-page,#share-page-top,#share-page-foot",
-                                                                         "#share-page,#share-page-top", 1)
+            page = page.replace("    " + foot + "\n", "", 1).replace(UI3_PRINT_NEW, UI3_PRINT_OLD, 1)
         page = share1.without_share(page)
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)

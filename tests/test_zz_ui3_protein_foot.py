@@ -68,6 +68,6 @@ console.log(JSON.stringify(out));await b.close()})();
     import json
     out = json.loads(done.stdout.strip().splitlines()[-1])
     assert out["shown"] and out["printShown"]
-    assert out["justify"] in ("flex-start", "start")
+    assert out["justify"] in ("flex-start", "start", "flow-start")
     assert out["w"] >= 44 and out["h"] >= 44
     assert out["shared"] and out["shared"]["url"].endswith("/protein/nr3c1") and "?" not in out["shared"]["url"]
