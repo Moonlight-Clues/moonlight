@@ -62,7 +62,7 @@ def test_the_note_is_in_the_hand_list_with_the_label_it_cites():
     entries = engine.card_notes_by_hand()
     fluoxetine = [one for one in entries if one.medicine_id == FLUOXETINE]
     assert [(one.disease_id, one.note, one.source) for one in fluoxetine] == [
-        (BIPOLAR, COMBINATION, COMBINATION_LABEL)]
+        ("*", COMBINATION, COMBINATION_LABEL)]
     assert "setid=2f6ceda3-3edc-4427-98a6-23e3c930c44d" in COMBINATION_LABEL
 
 
@@ -86,6 +86,38 @@ def test_bipolar_i_cites_another_label_so_its_fluoxetine_card_has_no_note(pages)
     row = card(pages[BIPOLAR_I], "approved", FLUOXETINE)
     assert "hand_note" not in row
     assert row["source"] != COMBINATION_LABEL
+
+
+def every_card(answer):
+    return [(box, one) for box in BOXES for one in answer.get(box, [])]
+
+
+@pytest.mark.parametrize("label,note", [(COMBINATION_LABEL, COMBINATION),
+                                        ("https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
+                                         "1a04cc23-61fa-455b-9718-2cdcf54036e0", LITHIUM)])
+def test_a_note_is_on_every_card_that_opens_its_label_on_every_page_and_on_no_other(pages, label, note):
+    """Call 1 of the review: the rule is the label, not the page (bipolar disorder, I, II)."""
+    opened = 0
+    for disease_id, answer in pages.items():
+        for box, one in every_card(answer):
+            if one.get("source") == label:
+                opened += 1
+                assert one.get("hand_note") == note, (disease_id, box, one["id"])
+            else:
+                assert one.get("hand_note") != note, (disease_id, box, one["id"])
+    assert opened >= 2  # the combination label: bipolar disorder and bipolar II; lithium: all three
+
+
+def test_bipolar_ii_page_fluoxetine_opens_the_combination_label_and_carries_the_note(pages):
+    row = card(pages[BIPOLAR_II], "wider_group", FLUOXETINE)
+    assert row["source"] == COMBINATION_LABEL and row["hand_note"] == COMBINATION
+
+
+def test_bipolar_i_page_fluoxetine_opens_another_label_so_the_combination_note_is_not_on_it(pages):
+    row = card(pages[BIPOLAR_I], "approved", FLUOXETINE)
+    assert row["source"] == "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6f4e4e9f-9ded-452f-b3ef-ab6aa9c72952"
+    assert "hand_note" not in row
+    assert card(pages[BIPOLAR_I], "approved", LITHIUM_CITRATE)["hand_note"] == LITHIUM  # the lithium rule, same page
 
 
 def test_no_other_card_on_the_three_pages_has_the_combination_note(pages):
@@ -268,4 +300,4 @@ def test_the_list_must_be_a_list(monkeypatch):
 
 def test_the_real_list_is_what_the_ticket_says():
     assert [(one.medicine_id, one.disease_id, one.note) for one in engine.card_notes_by_hand()] == [
-        (FLUOXETINE, BIPOLAR, COMBINATION), (LITHIUM_CITRATE, "*", LITHIUM)]
+        (FLUOXETINE, "*", COMBINATION), (LITHIUM_CITRATE, "*", LITHIUM)]
