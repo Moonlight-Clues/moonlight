@@ -69,6 +69,13 @@ def _protein_site(folder):
     return {"cut": cut, "pages": pages, "medicines": medicines, "proteins": proteins, "folder": folder}
 
 
+UI3_PRINT_NEW = ('var prints=document.querySelectorAll("#print-page,#print-page-foot");\n'
+                 'for(var pb=0;pb<prints.length;pb++){prints[pb].hidden=false;'
+                 'prints[pb].addEventListener("click",function(){window.print()})}')
+UI3_PRINT_OLD = ('var print=byId("print-page");\n'
+                 'if(print){print.hidden=false;print.addEventListener("click",function(){window.print()})}')
+
+
 def test_taking_out_share_gives_back_the_protein_pins(tmp_path_factory):
     old = json.loads(P3D_OLD.read_text(encoding="utf-8"))
     assert len(old) == 4
@@ -77,7 +84,14 @@ def test_taking_out_share_gives_back_the_protein_pins(tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         drawn = shape3d_test.BEFORE.draw(site, mp, folder)
     for address, wanted in old.items():
-        page = share1.without_share(drawn[address])
+        page = drawn[address]
+        # UI3 added the foot row to protein pages after these pins were taken: take it out as well.
+        foot = protein_page._foot_actions()
+        if foot in page:
+            page = page.replace(foot, "", 1).replace('"#print-page,#print-page-foot"', '"#print-page"', 1)
+            page = page.replace(UI3_PRINT_NEW, UI3_PRINT_OLD, 1).replace("#share-page,#share-page-top,#share-page-foot",
+                                                                         "#share-page,#share-page-top", 1)
+        page = share1.without_share(page)
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)
         assert chrome.sha(page) == wanted, address
