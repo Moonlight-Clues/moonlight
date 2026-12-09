@@ -215,3 +215,81 @@ def test_cache_only_makes_no_request_and_does_not_stop_the_run(tmp_path):
         assert False
     except lc.Stop as stop:
         assert stop.reason == "cache"
+
+
+# ---- OTHER_TYPE, NARROWER_TYPE on main rows only, narrower-box terms, LINK_DEAD
+
+def two(rec, **kw):
+    """The bipolar II page, on made-up text."""
+    return lc.flags_for(rec, "Examplamine", ["Examplamine"], lc.usable_terms(["bipolar II disorder"]), [],
+                        lc.usable_terms(["bipolar II disorder with rapid cycling"]),
+                        siblings=lc.usable_terms(["bipolar I disorder", "cyclothymic disorder"]), **kw)
+
+
+def test_other_type_a_sibling_subtype_is_named():
+    out = two(record(substances=["EXAMPLAMINE"], indications=["for manic episodes of bipolar I disorder"]))
+    assert out["OTHER_TYPE"] == "yes" and out["other_type_names"] == "bipolar i disorder"
+    assert out["DISEASE_NOT_NAMED"] == "yes" and out["NARROWER_TYPE"] == "no"
+
+
+def test_other_type_not_flagged_when_only_this_disease_or_its_narrower_type_is_named():
+    assert two(record(indications=["for bipolar II disorder"]))["OTHER_TYPE"] == "no"
+    out = two(record(indications=["for bipolar II disorder with rapid cycling"]))
+    assert out["OTHER_TYPE"] == "no" and out["NARROWER_TYPE"] == "yes"
+
+
+def test_other_type_and_narrower_type_are_main_list_only():
+    for box in ("narrower", "wider"):
+        out = two(record(indications=["bipolar I disorder, bipolar II disorder with rapid cycling"]), box=box)
+        assert out["OTHER_TYPE"] == "" and out["NARROWER_TYPE"] == "" and out["DISEASE_NOT_NAMED"] == "no"
+
+
+def test_narrower_box_terms_are_the_narrower_diseases_own_name_and_synonyms():
+    class Fake:
+        def by_name(self, name):
+            return ["X1"]
+
+        def synonyms(self, disease_id):
+            return ["small thing syndrome"]
+
+    card = {"label": "Not listed as approved for this exact disease. Approved for Tiny thing, which the database lists under this disease."}
+    assert lc.narrower_box_terms(card, Fake()) == ["tiny thing", "small thing syndrome"]
+    assert lc.narrower_box_terms({"label": "other words"}, Fake()) == []
+
+
+def test_link_flag():
+    assert [lc.link_flag(c) for c in (404, 410, 200, 301, 403, 500, "unclear")] == ["yes", "yes", "no", "no", "", "", ""]
+
+
+def test_a_dead_link_is_asked_once_and_remembered(tmp_path):
+    asked = []
+    fetcher = lc.Fetcher(tmp_path, None, link_get=lambda url: asked.append(url) or 404, sleep=lambda s: None)
+    rows = [{"label_link": "https://example.test/a", "flags": {"LINK_DEAD": ""}},
+            {"label_link": "https://example.test/a", "flags": {"LINK_DEAD": ""}},
+            {"label_link": "", "flags": {"LINK_DEAD": ""}}]
+    assert lc.check_links(rows, fetcher) is None
+    assert asked == ["https://example.test/a"]
+    assert [r["flags"]["LINK_DEAD"] for r in rows] == ["yes", "yes", ""]
+    assert lc.Fetcher(tmp_path, None, link_get=lc._no_request).read_link("https://example.test/a") == 404
+
+
+def test_link_checks_are_paced_under_four_a_second(tmp_path):
+    sleeps, now = [], [0.0]
+    fetcher = lc.Fetcher(tmp_path, None, link_get=lambda url: 200, sleep=lambda s: (sleeps.append(s), now.__setitem__(0, now[0] + s)),
+                         clock=lambda: now[0])
+    fetcher.read_link("https://example.test/1")
+    fetcher.read_link("https://example.test/2")
+    assert sleeps and sleeps[0] >= 0.25
+
+
+def test_ttd_links_are_their_own_kind():
+    assert lc.source_kind("https://ttd.idrblab.cn/data/drug/details/D0BP9C") == ("ttd", None)
+
+
+def test_a_page_that_ends_on_the_front_page_is_gone():
+    ask = "https://site.test/dailymed/drugInfo.cfm?setid=x"
+    assert lc.sent_to_front_page(ask, "https://site.test/dailymed/index.cfm")
+    assert lc.sent_to_front_page(ask, "https://site.test/")
+    assert not lc.sent_to_front_page(ask, ask)
+    assert not lc.sent_to_front_page(ask, "https://site.test/other/page.html")
+    assert not lc.sent_to_front_page("https://site.test/", "https://site.test/index.html")

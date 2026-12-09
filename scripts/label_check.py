@@ -31,8 +31,15 @@ Flags, "yes" or "no" (blank where the label was not read). A flag is a lead, not
     COMBINATION       the label has more than one active ingredient
     SALT              none of the label's ingredients is the card's medicine or one of its forms
     DISEASE_NOT_NAMED the indications never name the disease, its exact synonyms or its wider group
-    NARROWER_TYPE     the indications name a narrower disease (a descendant in the database)
+    NARROWER_TYPE     main-list rows only: the indications name a narrower disease (a descendant in the database)
+    OTHER_TYPE        main-list rows only: the indications name a sibling type (another child of this
+                      disease's parent) that is neither this disease nor one of its narrower types
     NOT_IN_OPENFDA    the set_id was not found in openFDA (says nothing about archiving)
+    LINK_DEAD         one request to the card's own Source record address answered 404 or 410, or ended
+                      on the site's front page, which is recorded as 410 ("" where it answered something
+                      unclear, such as a time-out or a block)
+Narrower-box rows: DISEASE_NOT_NAMED looks for the narrower disease's own name and synonyms.
+Counted but not a flag: "DailyMed 404", rows where DailyMed's SPL file answered 404.
 
 --first FILE is a list of page slugs, one per line (anything after the first word is ignored).
 Those pages' flagged rows come first in the summary. The file stays out of git and the summary
@@ -42,6 +49,7 @@ shows no numbers from it. --limit N reads the first N pages (the --first pages c
 import argparse
 import csv
 import datetime
+import hashlib
 import json
 import os
 import pathlib
@@ -60,7 +68,8 @@ OUT_DIR = ROOT / "docs" / "reports"
 
 OPENFDA_URL = "https://api.fda.gov/drug/label.json"
 MIN_GAP = 0.26  # seconds between requests: under 4 a second
-SAFETY_FLAGS = ("COMBINATION", "SALT", "DISEASE_NOT_NAMED", "NARROWER_TYPE", "NOT_IN_OPENFDA")
+SAFETY_FLAGS = ("COMBINATION", "SALT", "DISEASE_NOT_NAMED", "NARROWER_TYPE", "OTHER_TYPE", "NOT_IN_OPENFDA",
+                "LINK_DEAD")
 OPENING_LINE = "Flags are leads for a person to read. A flag is not a finding."
 
 SETID = re.compile(r"setid=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", re.I)
@@ -198,18 +207,19 @@ def disease_terms(name: str, synonyms: Iterable[str], wider: Iterable[str],
 
 
 def flags_for(record: Optional[dict], medicine: str, forms: Sequence[str], own: Sequence[str],
-              wider: Sequence[str], narrower: Sequence[str], spl_active: Sequence[str] = ()) -> dict:
-    """The five flags for one card. record is the trimmed label or None (not in openFDA).
+              wider: Sequence[str], narrower: Sequence[str], spl_active: Sequence[str] = (),
+              siblings: Sequence[str] = (), box: str = "main") -> dict:
+    """The label flags for one card. record is the trimmed label or None (not in openFDA).
     spl_active: DailyMed SPL ingredient names, used where openFDA gives none.
+    NARROWER_TYPE and OTHER_TYPE are looked at on main-list rows only (box == "main").
     A flag is "yes", "no", or "" where the label's words were not there to read."""
     out = {f: "" for f in SAFETY_FLAGS}
-    out.update(matched="", others="", ingredients_from="none", narrower_names="")
+    out.update(matched="", others="", ingredients_from="none", narrower_names="", other_type_names="")
     out["NOT_IN_OPENFDA"] = "yes" if record is None else "no"
     ingredients, where = ingredients_of({**(record or {}), "spl_active": list(spl_active)})
     if record is None and not ingredients:
         out["ingredients_from"] = ""
         return out
-    out["ingredients_from"] = where
     out["ingredients_from"] = where
     if ingredients:
         matched, others = match_card(ingredients, medicine, forms)
@@ -222,14 +232,28 @@ def flags_for(record: Optional[dict], medicine: str, forms: Sequence[str], own: 
     if tokens(text):
         seen = phrase_set(text)
         out["DISEASE_NOT_NAMED"] = "no" if named_in(seen, [*own, *wider]) else "yes"
-        hits = named_in(seen, [n for n in narrower if n not in own])
-        out["NARROWER_TYPE"] = "yes" if hits else "no"
-        out["narrower_names"] = "; ".join(hits[:3])
+        if box == "main":
+            hits = named_in(seen, [n for n in narrower if n not in own])
+            out["NARROWER_TYPE"] = "yes" if hits else "no"
+            out["narrower_names"] = "; ".join(hits[:3])
+            skip = set(own) | set(narrower)
+            other = named_in(seen, [n for n in siblings if n not in skip])
+            out["OTHER_TYPE"] = "yes" if other else "no"
+            out["other_type_names"] = "; ".join(other[:3])
     return out
 
 
+def link_flag(status) -> str:
+    """LINK_DEAD from the answer to one request: 404 or 410 is yes, a working answer is no, the rest blank."""
+    if status in (404, 410):
+        return "yes"
+    if isinstance(status, int) and status < 400:
+        return "no"
+    return ""
+
+
 def source_kind(link: Optional[str]) -> Tuple[str, Optional[str]]:
-    """(kind, set_id). Kind is dailymed (a set_id link), ema, pmda, none or other:<host>."""
+    """(kind, set_id). Kind is dailymed (a set_id link), ema, pmda, ttd, none or other:<host>."""
     if not link:
         return "none", None
     host = re.sub(r"^https?://([^/]+).*", r"\1", link).lower()
@@ -240,6 +264,8 @@ def source_kind(link: Optional[str]) -> Tuple[str, Optional[str]]:
         return "ema", None
     if host.endswith("pmda.go.jp"):
         return "pmda", None
+    if host.endswith("ttd.idrblab.cn"):
+        return "ttd", None
     return "other:" + host, None
 
 
@@ -273,6 +299,24 @@ def _no_request(*_args, **_kwargs):
     raise Stop("cache", "--cache-only: this answer is not in the saved cache")
 
 
+def sent_to_front_page(asked: str, got: str) -> bool:
+    """True when a request for a page ended on the site's front page (DailyMed answers a missing
+    set_id that way, with a 200)."""
+    from urllib.parse import urlparse
+    a, g = urlparse(asked), urlparse(got)
+    front = lambda path: path.rstrip("/") == "" or re.search(r"/index\.(cfm|html?|php)$", path) is not None
+    return asked != got and front(g.path) and not front(a.path)
+
+
+def http_status(url: str) -> int:
+    """The third place that touches the network: one GET to a Source record address, body not read.
+    410 is also returned when the address ended on the site's front page."""
+    import requests
+    with requests.get(url, timeout=30, stream=True, allow_redirects=True,
+                      headers={"User-Agent": "label-check/1.0"}) as response:
+        return 410 if sent_to_front_page(url, response.url) else response.status_code
+
+
 def trim(label: dict) -> dict:
     fda = label.get("openfda") or {}
     return {"status": "found", "set_id": label.get("set_id"), "version": label.get("version"),
@@ -283,8 +327,10 @@ def trim(label: dict) -> dict:
 
 class Fetcher:
     def __init__(self, cache_dir: pathlib.Path, key: Optional[str], get=http_get, sleep=time.sleep,
-                 clock=time.monotonic, spl=spl_get):
+                 clock=time.monotonic, spl=spl_get, link_get=None):
         self.dir, self.key, self.get, self.sleep, self.clock, self.spl = cache_dir, key, get, sleep, clock, spl
+        self.link_get = link_get or http_status
+        self.silent = 0
         self.last = None
         self.requests = 0
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -304,11 +350,14 @@ class Fetcher:
         self.last = self.clock()
         self.requests += 1
 
-    def read_spl(self, set_id: str) -> List[str]:
-        """Active ingredient names from DailyMed's SPL file, from the cache or one request."""
+    def read_spl(self, set_id: str) -> Tuple[List[str], Optional[int]]:
+        """(active ingredient names, the HTTP status) from DailyMed's SPL file: the cache or one request.
+        A saved answer from before statuses were kept, with no names, is asked for again."""
         path = self.dir / f"{set_id}.spl.json"
         try:
-            return json.loads(path.read_text())["active"]
+            have = json.loads(path.read_text())
+            if "status" in have or have["active"]:
+                return have["active"], have.get("status", 200)
         except (OSError, ValueError, KeyError):
             pass
         self.pace()
@@ -323,8 +372,33 @@ class Fetcher:
         if response.status_code not in (200, 404):
             raise Stop("network", f"DailyMed answered with status {response.status_code}")
         active = spl_actives(response.text) if response.status_code == 200 else []
-        path.write_text(json.dumps({"active": active, "fetched": datetime.date.today().isoformat()}))
-        return active
+        path.write_text(json.dumps({"active": active, "status": response.status_code,
+                                    "fetched": datetime.date.today().isoformat()}))
+        return active, response.status_code
+
+    def read_link(self, url: str):
+        """The HTTP status of one request to a card's own Source record address (an int), or
+        "unclear" when it did not answer. From the cache or one request. Raises Stop("cache") in
+        --cache-only mode and Stop("network") after 25 addresses in a row did not answer."""
+        path = self.dir / "links" / (hashlib.sha1(url.encode()).hexdigest() + ".json")
+        try:
+            return json.loads(path.read_text())["status"]
+        except (OSError, ValueError, KeyError):
+            pass
+        self.pace()
+        try:
+            status = self.link_get(url)
+            self.silent = 0
+        except Stop:
+            raise
+        except Exception:
+            self.silent += 1
+            if self.silent >= 25:
+                raise Stop("network", "25 addresses in a row did not answer")
+            status = "unclear"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"status": status, "fetched": datetime.date.today().isoformat()}))
+        return status
 
     def read(self, set_id: str) -> dict:
         """The trimmed record, from the cache or from one request. Raises Stop."""
@@ -406,6 +480,19 @@ class Ontology:
         row = self.row(disease_id)
         return [self.row(p)[0] for p in json.loads(row[2] or "[]") if self.row(p)] if row else []
 
+    def by_name(self, name: str) -> List[str]:
+        return [r[0] for r in self.con.execute("select id from disease where lower(name) = lower(?)", (name,))]
+
+    def siblings(self, disease_id: str) -> List[str]:
+        """Names of the other children of this disease's parents."""
+        row = self.row(disease_id)
+        names = []
+        for parent in json.loads(row[2] or "[]") if row else []:
+            for child in json.loads((self.row(parent) or ("", "", "", "[]"))[3] or "[]"):
+                if child != disease_id and self.row(child) and self.row(child)[0] not in names:
+                    names.append(self.row(child)[0])
+        return names
+
     def descendants(self, disease_id: str) -> List[str]:
         row = self.row(disease_id)
         names, seen, queue = [], {disease_id}, json.loads(row[3] or "[]") if row else []
@@ -430,9 +517,22 @@ def load_pages(pages: pathlib.Path, first: Sequence[str], limit: Optional[int]) 
             for r in rows]
 
 
+NARROWER_BOX_NAME = re.compile(r"Approved for (.+?), which the database lists under this disease")
+
+
+def narrower_box_terms(card: dict, ontology: "Ontology") -> List[str]:
+    """The narrower disease's own name and exact synonyms, for a narrower-box card."""
+    m = NARROWER_BOX_NAME.search(card.get("label") or "")
+    if not m:
+        return []
+    synonyms = [syn for disease_id in ontology.by_name(m.group(1)) for syn in ontology.synonyms(disease_id)]
+    return usable_terms([m.group(1), *synonyms])
+
+
 def check(pages: List[dict], fetcher: Fetcher, ontology: Ontology, abbreviations: Dict[str, List[str]],
           log=print) -> Tuple[List[dict], Optional[Stop]]:
-    """All rows with their flags. Stops at the first Stop; later rows are marked not checked."""
+    """All rows with their flags. A cap or a block stops the label reading; later rows are marked not
+    checked. Then every row's own Source record address is asked once (LINK_DEAD)."""
     stopped: Optional[Stop] = None
     out: List[dict] = []
     for page in pages:
@@ -442,6 +542,7 @@ def check(pages: List[dict], fetcher: Fetcher, ontology: Ontology, abbreviations
                                    abbreviations.get(page["id"], []))
         own_set = set(own)
         narrower = [p for p in usable_terms(ontology.descendants(page["id"])) if len(p) >= 4 and p not in own_set]
+        siblings = [p for p in usable_terms(ontology.siblings(page["id"])) if len(p) >= 4]
         for box, card in approved_rows(facts):
             link = card.get("source")
             kind, set_id = source_kind(link)
@@ -449,10 +550,11 @@ def check(pages: List[dict], fetcher: Fetcher, ontology: Ontology, abbreviations
                    "medicine_id": card["id"], "medicine_name": card["medicine"], "box": box,
                    "label_link": link or "", "source_kind": kind, "priority": page["priority"],
                    "status": "not checked", "reason": "", "flags": {f: "" for f in SAFETY_FLAGS},
-                   "matched": "", "others": "", "ingredients_from": "", "narrower_names": ""}
+                   "matched": "", "others": "", "ingredients_from": "", "narrower_names": "",
+                   "other_type_names": "", "spl_status": None}
             if set_id is None:
-                row["reason"] = {"ema": "EMA link", "pmda": "PMDA link", "none": "no link"}.get(
-                    kind, "not a DailyMed set_id link")
+                row["reason"] = {"ema": "EMA link", "pmda": "PMDA link", "none": "no link",
+                                 "ttd": "cannot be checked by label"}.get(kind, "not a DailyMed set_id link")
             elif stopped is not None:
                 row["reason"] = f"run stopped ({stopped.reason})"
             else:
@@ -465,28 +567,56 @@ def check(pages: List[dict], fetcher: Fetcher, ontology: Ontology, abbreviations
                     row["reason"] = "not in the saved cache" if stop.reason == "cache" else f"run stopped ({stop.reason})"
                     out.append(row)
                     continue
-                try:
-                    spl = [] if ingredients_of(record)[1] != "none" else fetcher.read_spl(set_id)
-                except Stop as stop:
-                    spl = []
-                    if stop.reason != "cache":
-                        stopped = stop
-                        log(f"stopped: {stop.detail}")
+                spl = []
+                if ingredients_of(record)[1] == "none":
+                    try:
+                        spl, row["spl_status"] = fetcher.read_spl(set_id)
+                    except Stop as stop:
+                        if stop.reason != "cache":
+                            stopped = stop
+                            log(f"stopped: {stop.detail}")
                 row["status"] = "checked"
+                own_here, wider_here = own, wider
+                if box == "narrower":
+                    own_here, wider_here = narrower_box_terms(card, ontology), []
                 got = flags_for(None if record["status"] == "not_found" else record, card["medicine"],
-                                card.get("forms") or [], own, wider, narrower, spl)
-                row["flags"] = {f: got[f] for f in SAFETY_FLAGS}
-                for k in ("matched", "others", "ingredients_from", "narrower_names"):
+                                card.get("forms") or [], own_here, wider_here, narrower, spl, siblings, box)
+                for f in SAFETY_FLAGS:
+                    if f != "LINK_DEAD":
+                        row["flags"][f] = got[f]
+                for k in ("matched", "others", "ingredients_from", "narrower_names", "other_type_names"):
                     row[k] = got[k]
             out.append(row)
-    return out, stopped
+    link_stop = check_links(out, fetcher, log)
+    return out, stopped or link_stop
+
+
+def check_links(rows: List[dict], fetcher: Fetcher, log=print) -> Optional[Stop]:
+    """LINK_DEAD for every row: one request to each distinct address, in row order."""
+    seen: Dict[str, object] = {}
+    for row in rows:
+        url = row["label_link"]
+        if not url:
+            continue
+        if url not in seen:
+            try:
+                seen[url] = fetcher.read_link(url)
+            except Stop as stop:
+                if stop.reason == "cache":
+                    seen[url] = "unclear"
+                else:
+                    log(f"stopped: {stop.detail}")
+                    return stop
+        row["flags"]["LINK_DEAD"] = link_flag(seen[url])
+        row["link_status"] = seen[url]
+    return None
 
 
 # ---------------------------------------------------------------------------- output
 
 CSV_COLUMNS = ["disease_id", "disease_name", "medicine_id", "medicine_name", "box", "label_link", "status",
                "reason", *SAFETY_FLAGS, "matched_ingredients", "other_ingredients", "ingredients_from",
-               "narrower_names"]
+               "narrower_names", "other_type_names", "link_status"]
 
 
 def write_csv(rows: List[dict], path: pathlib.Path) -> None:
@@ -497,7 +627,8 @@ def write_csv(rows: List[dict], path: pathlib.Path) -> None:
         for r in rows:
             writer.writerow([r["disease_id"], r["disease_name"], r["medicine_id"], r["medicine_name"], r["box"],
                              r["label_link"], r["status"], r["reason"], *[r["flags"][f] for f in SAFETY_FLAGS],
-                             r["matched"], r["others"], r["ingredients_from"], r["narrower_names"]])
+                             r["matched"], r["others"], r["ingredients_from"], r["narrower_names"],
+                             r["other_type_names"], r.get("link_status", "")])
 
 
 def flagged(row: dict) -> List[str]:
@@ -530,6 +661,13 @@ def summary(rows: List[dict], stopped: Optional[Stop], first_given: bool, listed
     lines += ["", "## Flags (rows with the flag)", ""] + head
     lines += [line(f, lambda r, f=f: r["flags"][f] == "yes") for f in SAFETY_FLAGS]
     lines += [line("Rows with at least one flag", lambda r: bool(flagged(r)))]
+    lines += ["", "## Counts that are not flags", ""] + head
+    lines += [line("DailyMed 404 (DailyMed's SPL file for the set_id answered 404)", lambda r: r.get("spl_status") == 404),
+              line("Source record address gave no clear answer (LINK_DEAD blank)",
+                   lambda r: bool(r["label_link"]) and r["flags"]["LINK_DEAD"] == "")]
+    lines += ["", "NARROWER_TYPE and OTHER_TYPE are looked at on main-list rows only, so they are 0 in the "
+              "other two boxes. In the narrower box, DISEASE_NOT_NAMED looks for the narrower disease's own "
+              "name and synonyms."]
     lines += ["", "## Blank flags (counted, not guessed)", ""] + head
     lines += [line("Checked rows with no ingredient names to read",
                    lambda r: r["status"] == "checked" and r["ingredients_from"] in ("none", "")),
