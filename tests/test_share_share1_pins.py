@@ -18,6 +18,7 @@ import json
 import pathlib
 
 import chrome
+import corr3_restore  # ticket CORR3: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import first1_restore  # ticket FIRST1: the newest change, undone first
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
@@ -50,13 +51,13 @@ def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(page.text))))))) == wanted, address
+        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(page.text)))))))) == wanted, address
 
 
 def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeypatch, no_hidden_trials):
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(text))))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(text)))))))))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 
@@ -81,13 +82,13 @@ def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(page.text))))))) == wanted, address
+        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(page.text)))))))) == wanted, address
 
 
 def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeypatch, no_hidden_trials):
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(text))))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(text)))))))))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 

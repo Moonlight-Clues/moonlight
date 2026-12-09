@@ -16,6 +16,7 @@ sha()); they were re-recorded only after the old proof, run that day, still gave
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (ticket CHROME1: pins hash a page without its header and footer)
+import corr3_restore  # ticket CORR3: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import first1_restore  # ticket FIRST1: the newest change, undone first
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
@@ -72,7 +73,7 @@ def test_taking_out_clean_print_gives_back_the_old_hash_of_every_page(site_off, 
         page = site_off.get(address)
         assert page.status_code == 200
         # CHROME1: the header and footer are left out of the pin. SEO2 and the Share button are taken out first.
-        assert chrome.sha(without_clean_print(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(page.text)))))))) == wanted, address
+        assert chrome.sha(without_clean_print(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(page.text))))))))) == wanted, address
 
 
 def test_the_pieces_are_in_the_live_page_file_once_each_and_the_old_handler_is_gone():
