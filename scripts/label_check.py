@@ -269,6 +269,10 @@ def spl_get(set_id: str):
     return requests.get(SPL_URL.format(set_id), timeout=60)
 
 
+def _no_request(*_args, **_kwargs):
+    raise Stop("cache", "--cache-only: this answer is not in the saved cache")
+
+
 def trim(label: dict) -> dict:
     fda = label.get("openfda") or {}
     return {"status": "found", "set_id": label.get("set_id"), "version": label.get("version"),
@@ -310,6 +314,8 @@ class Fetcher:
         self.pace()
         try:
             response = self.spl(set_id)
+        except Stop:
+            raise
         except Exception as problem:
             raise Stop("network", f"the request failed ({type(problem).__name__})")
         if response.status_code == 429:
@@ -328,6 +334,8 @@ class Fetcher:
         self.pace()
         try:
             response = self.get(set_id, self.key)
+        except Stop:
+            raise
         except Exception as problem:  # the message can hold the address: name the kind only
             raise Stop("network", f"the request failed ({type(problem).__name__})")
         code = response.status_code
@@ -451,17 +459,19 @@ def check(pages: List[dict], fetcher: Fetcher, ontology: Ontology, abbreviations
                 try:
                     record = fetcher.read(set_id)
                 except Stop as stop:
-                    stopped = stop
-                    log(f"stopped: {stop.detail}")
-                    row["reason"] = f"run stopped ({stop.reason})"
-                    record = None
+                    if stop.reason != "cache":
+                        stopped = stop
+                        log(f"stopped: {stop.detail}")
+                    row["reason"] = "not in the saved cache" if stop.reason == "cache" else f"run stopped ({stop.reason})"
                     out.append(row)
                     continue
                 try:
                     spl = [] if ingredients_of(record)[1] != "none" else fetcher.read_spl(set_id)
                 except Stop as stop:
-                    stopped, spl = stop, []
-                    log(f"stopped: {stop.detail}")
+                    spl = []
+                    if stop.reason != "cache":
+                        stopped = stop
+                        log(f"stopped: {stop.detail}")
                 row["status"] = "checked"
                 got = flags_for(None if record["status"] == "not_found" else record, card["medicine"],
                                 card.get("forms") or [], own, wider, narrower, spl)
@@ -555,6 +565,8 @@ def main(argv: Sequence[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--limit", type=int, help="read only the first N pages")
     ap.add_argument("--first", type=pathlib.Path, help="file of page slugs whose flagged rows come first")
+    ap.add_argument("--cache-only", action="store_true",
+                    help="make no requests: use the saved answers, mark the rest not checked")
     ap.add_argument("--pages", type=pathlib.Path, default=PAGES)
     ap.add_argument("--ot", type=pathlib.Path, default=OT_COPY)
     ap.add_argument("--cache", type=pathlib.Path, default=CACHE_DIR)
@@ -571,7 +583,7 @@ def main(argv: Sequence[str]) -> int:
     abbreviations: Dict[str, List[str]] = {}
     for entry in json.loads(ABBREVIATIONS.read_text()):
         abbreviations.setdefault(entry["disease_id"], []).append(entry["abbreviation"])
-    fetcher = Fetcher(args.cache, key)
+    fetcher = Fetcher(args.cache, key, **({"get": _no_request, "spl": _no_request} if args.cache_only else {}))
     rows, stopped = check(pages, fetcher, Ontology(args.ot), abbreviations)
     if stopped and stopped.reason == "network":
         print(f"network blocked or refused: {stopped.detail}. Nothing was written.")

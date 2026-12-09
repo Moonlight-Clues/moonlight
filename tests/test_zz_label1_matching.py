@@ -204,3 +204,14 @@ def test_not_in_openfda_still_reads_the_spl_names():
 def test_still_unclear_stays_blank():
     out = lc.flags_for(record(indications=["x"]), "Alpha", ["Alpha"], [], [], [])
     assert out["COMBINATION"] == "" and out["SALT"] == "" and out["ingredients_from"] == "none"
+
+
+def test_cache_only_makes_no_request_and_does_not_stop_the_run(tmp_path):
+    fetcher = lc.Fetcher(tmp_path, None, get=lc._no_request, spl=lc._no_request)
+    (tmp_path / "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.json").write_text('{"status": "not_found"}')
+    assert fetcher.read("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")["status"] == "not_found"
+    try:
+        fetcher.read("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb")
+        assert False
+    except lc.Stop as stop:
+        assert stop.reason == "cache"
