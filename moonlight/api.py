@@ -2350,7 +2350,9 @@ def robots() -> str:
 # docs/discovery.md) and the catalog follows Agent-Card/ai-catalog (ai-catalog.md, specVersion 0.9).
 # Every word of the card is server.json's (Kashish approved it on 8 Dec), and a test holds them equal;
 # "$schema" is the spec's one required field that server.json does not have. No new sentence.
-# Three addresses give the card's bytes and two give the catalog's. GET and HEAD only (HEAD is
+# Three addresses give the card's bytes and one gives the catalog's (no /.well-known/ard.json: ARD
+# may not accept this format). The card is served as application/mcp-server-card+json and the catalog
+# as application/ai-catalog+json, the media types the two specs name. GET and HEAD only (HEAD is
 # answered like GET by _HeadLikeGet), no cookie, the sitemap's Cache-Control, in no sitemap, and
 # robots.txt is unchanged. The four blocked AI crawlers still get their 403 from _BlockAiBots.
 MCP_SERVER_CARD_PATH = "/.well-known/mcp/server-card.json"
@@ -2380,22 +2382,21 @@ AI_CATALOG = {
 }
 
 
-def _discovery_answer(document: dict) -> Response:
+def _discovery_answer(document: dict, media_type: str) -> Response:
     body = json.dumps(document, indent=2, ensure_ascii=False).encode("utf-8") + b"\n"
-    return Response(body, media_type="application/json", headers={"Cache-Control": disease_page.CACHE_CONTROL})
+    return Response(body, media_type=media_type, headers={"Cache-Control": disease_page.CACHE_CONTROL})
 
 
 @app.get(MCP_SERVER_CARD_PATH, include_in_schema=False)
 @app.get("/.well-known/mcp.json", include_in_schema=False)
 @app.get("/.well-known/mcp-server", include_in_schema=False)
 def mcp_server_card() -> Response:
-    return _discovery_answer(MCP_SERVER_CARD)
+    return _discovery_answer(MCP_SERVER_CARD, "application/mcp-server-card+json")
 
 
 @app.get("/.well-known/ai-catalog.json", include_in_schema=False)
-@app.get("/.well-known/ard.json", include_in_schema=False)
 def ai_catalog() -> Response:
-    return _discovery_answer(AI_CATALOG)
+    return _discovery_answer(AI_CATALOG, "application/ai-catalog+json")
 
 
 # Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,

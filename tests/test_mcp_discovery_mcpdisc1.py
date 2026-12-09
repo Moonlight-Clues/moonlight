@@ -1,4 +1,4 @@
-"""Ticket MCPDISC1. One MCP Server Card and one AI Catalog on the main site.
+"""Ticket MCPDISC1. One MCP Server Card (three addresses) and one AI Catalog (one address) on the main site.
 
 The card follows modelcontextprotocol/experimental-ext-server-card (schema.ts, docs/discovery.md);
 the catalog follows Agent-Card/ai-catalog (specification/ai-catalog.md). The card's words are
@@ -17,8 +17,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SERVER_JSON = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
 
 CARD_PATHS = ["/.well-known/mcp/server-card.json", "/.well-known/mcp.json", "/.well-known/mcp-server"]
-CATALOG_PATHS = ["/.well-known/ai-catalog.json", "/.well-known/ard.json"]
+CATALOG_PATHS = ["/.well-known/ai-catalog.json"]
 ALL_PATHS = CARD_PATHS + CATALOG_PATHS
+CARD_TYPE = "application/mcp-server-card+json"
+CATALOG_TYPE = "application/ai-catalog+json"
+TYPE_OF = {**{p: CARD_TYPE for p in CARD_PATHS}, **{p: CATALOG_TYPE for p in CATALOG_PATHS}}
 
 CARD = {
     "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
@@ -70,7 +73,7 @@ def _bytes(obj) -> bytes:
 def test_status_type_cache_and_no_cookie(client, path):
     r = client.get(path)
     assert r.status_code == 200
-    assert r.headers["content-type"] == "application/json"
+    assert r.headers["content-type"] == TYPE_OF[path]
     assert r.headers["cache-control"] == disease_page.CACHE_CONTROL
     assert "set-cookie" not in r.headers
     assert len(r.cookies) == 0
@@ -90,8 +93,9 @@ def test_three_card_paths_serve_the_same_bytes(client):
     assert len({client.get(p).content for p in CARD_PATHS}) == 1
 
 
-def test_two_catalog_paths_serve_the_same_bytes(client):
-    assert len({client.get(p).content for p in CATALOG_PATHS}) == 1
+def test_ard_json_is_not_served(client):
+    # ARD may not accept this format, so the catalog has one address only
+    assert client.get("/.well-known/ard.json").status_code == 404
 
 
 def test_card_matches_server_json_field_by_field(client):
