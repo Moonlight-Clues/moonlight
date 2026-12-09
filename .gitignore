@@ -19,3 +19,4 @@ key.pem
 *.key
 .env.*
 *.local.png
+docs/reports/trial_synonyms.csv
