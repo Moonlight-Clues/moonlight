@@ -312,10 +312,12 @@ def _write(tool, country, status, duration_ms, day, team=False):
     _log.info("%s", line)
 
 
-def session_opened(source=None):
+def session_opened(source=None, always_client=False):
     """Count one MCP session opening. Writes country, day, team flag; no words.
 
-    The client's name is added only when MCP_CLIENT_NAMES_ENABLED is set.
+    The client's name is added only when MCP_CLIENT_NAMES_ENABLED is set. With always_client
+    (ticket MCPCOUNT1, an initialize call) the line always has a client field: the name when the
+    switch is on, "unknown" when it is off.
     """
     try:
         record = {
@@ -327,6 +329,8 @@ def session_opened(source=None):
             record["team"] = True
         if client_names_enabled():
             record["client"] = _client_name(source)
+        elif always_client:
+            record["client"] = "unknown"
         _log.info("%s", json.dumps(record, sort_keys=True, separators=(",", ":")))
     except Exception:
         _log.warning("mcp count was not written")

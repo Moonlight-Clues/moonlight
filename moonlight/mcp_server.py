@@ -659,16 +659,72 @@ def _mcp_path(app):
     return checked_app
 
 
+# Ticket MCPCOUNT1. A body is read for counting only when it is this size or smaller.
+COUNT_BODY_LIMIT = 64 * 1024
+
+
+def _initialize_names(body):
+    """Ticket MCPCOUNT1. One entry per initialize call in a request body: the clientInfo.name text, or None.
+    Nothing else of the body is read: no version, address, capabilities or arguments."""
+    try:
+        data = json.loads(body)
+    except Exception:
+        return []
+    calls = data if isinstance(data, list) else [data]
+    names = []
+    for call in calls:
+        if isinstance(call, dict) and call.get("method") == "initialize":
+            params = call.get("params")
+            info = params.get("clientInfo") if isinstance(params, dict) else None
+            name = info.get("name") if isinstance(info, dict) else None
+            names.append(name if isinstance(name, str) else None)
+    return names
+
+
 def _with_country(app):
     """Ticket AG6. Each HTTP call's country, as a front door already wrote it, for its counting line only
-    (mcp_counts.from_request keeps the two-letter code and nothing else of the request)."""
+    (mcp_counts.from_request keeps the two-letter code and nothing else of the request).
+    Ticket MCPCOUNT1: a POST holding an initialize call also writes one session line for it."""
+    from types import SimpleNamespace
+
     from starlette.datastructures import Headers
 
     async def counted_app(scope, receive, send):
         if scope["type"] != "http":
             return await app(scope, receive, send)
-        with mcp_counts.from_request(Headers(scope=scope)):
-            return await app(scope, receive, send)
+        headers = Headers(scope=scope)
+        with mcp_counts.from_request(headers):
+            if scope["method"] != "POST" or scope["path"] not in (HTTP_PATH, HTTP_PATH + "/"):
+                return await app(scope, receive, send)  # not the MCP path: not read, not counted
+            try:
+                declared = int(headers.get("content-length", ""))
+            except ValueError:
+                declared = None
+            if declared is not None and declared > COUNT_BODY_LIMIT:
+                return await app(scope, receive, send)  # too big: passes through unread, not counted
+            messages, body, whole = [], b"", False
+            while True:
+                message = await receive()
+                messages.append(message)
+                if message["type"] != "http.request":
+                    break
+                body += message.get("body", b"")
+                if not message.get("more_body", False):
+                    whole = True
+                    break
+                if len(body) > COUNT_BODY_LIMIT:
+                    break  # stop buffering; what was read is replayed, the rest streams on
+            if whole and len(body) <= COUNT_BODY_LIMIT:
+                for name in _initialize_names(body):
+                    client = SimpleNamespace(clientInfo=SimpleNamespace(name=name))
+                    source = SimpleNamespace(headers=headers, session=SimpleNamespace(client_params=client))
+                    mcp_counts.session_opened(source, always_client=True)
+            replay = iter(messages)
+
+            async def receive_again():
+                return next(replay, None) or await receive()
+
+            return await app(scope, receive_again, send)
 
     return counted_app
 
