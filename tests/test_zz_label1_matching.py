@@ -9,9 +9,9 @@ lc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lc)
 
 
-def record(substances=(), generic=(), head="", indications=()):
+def record(substances=(), generic=(), head="", indications=(), spl=()):
     return {"status": "found", "substance_name": list(substances), "generic_name": list(generic),
-            "product_head": head, "indications": list(indications)}
+            "product_head": head, "indications": list(indications), "spl_active": list(spl)}
 
 
 def run(rec, medicine="Examplamine", forms=("Examplamine",), own=("bipolar disorder",), wider=(), narrower=()):
@@ -164,3 +164,43 @@ def test_first_file_reads_slugs_and_ignores_the_rest_of_each_line(tmp_path):
     f = tmp_path / "label_check_first.txt"
     f.write_text("# list\nbipolar-disorder 1234\n/disease/asthma, 99\n\nbipolar-disorder\n")
     assert lc.read_first(f) == ["bipolar-disorder", "asthma"]
+
+
+# ---- DailyMed SPL fallback
+
+SPL = """<document xmlns="urn:hl7-org:v3"><component><section><subject><manufacturedProduct>
+<manufacturedProduct><ingredient classCode="ACTIB"><ingredientSubstance><name>ALPHA SULFATE</name>
+<activeMoiety><activeMoiety><name>ALPHA</name></activeMoiety></activeMoiety></ingredientSubstance></ingredient>
+<ingredient classCode="ACTIB"><ingredientSubstance><name>BETA</name></ingredientSubstance></ingredient>
+<ingredient classCode="IACT"><ingredientSubstance><name>STARCH</name></ingredientSubstance></ingredient>
+</manufacturedProduct></manufacturedProduct></subject></section></component></document>"""
+
+
+def test_spl_actives_reads_only_the_active_ingredients():
+    assert lc.spl_actives(SPL) == ["ALPHA SULFATE", "BETA"]
+
+
+def test_spl_actives_of_broken_text_is_empty():
+    assert lc.spl_actives("not xml") == []
+
+
+def test_spl_names_are_used_when_openfda_gives_none():
+    names, where = lc.ingredients_of(record(spl=["ALPHA", "BETA"]))
+    assert names == ["ALPHA", "BETA"] and where == "dailymed_spl"
+    assert lc.ingredients_of(record(substances=["X"], spl=["ALPHA"])) == (["X"], "substance_name")
+
+
+def test_flags_use_the_spl_names():
+    out = lc.flags_for(record(), "Alpha", ["Alpha"], [], [], [], spl_active=["ALPHA", "BETA"])
+    assert out["COMBINATION"] == "yes" and out["SALT"] == "no" and out["ingredients_from"] == "dailymed_spl"
+
+
+def test_not_in_openfda_still_reads_the_spl_names():
+    out = lc.flags_for(None, "Alpha", ["Alpha"], [], [], [], spl_active=["ALPHA"])
+    assert out["NOT_IN_OPENFDA"] == "yes" and out["COMBINATION"] == "no" and out["SALT"] == "no"
+    assert out["DISEASE_NOT_NAMED"] == ""
+
+
+def test_still_unclear_stays_blank():
+    out = lc.flags_for(record(indications=["x"]), "Alpha", ["Alpha"], [], [], [])
+    assert out["COMBINATION"] == "" and out["SALT"] == "" and out["ingredients_from"] == "none"

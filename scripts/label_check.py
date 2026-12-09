@@ -18,6 +18,9 @@ What it reads
                    basic-auth, and never printed. Without a key the run stops at the daily cap
                    (HTTP 429) and the next run continues from the cache. If the network is
                    blocked the run stops and says so.
+    DailyMed's own SPL file (dailymed.nlm.nih.gov/dailymed/services/v2/spls/<set_id>.xml), asked
+                   only where openFDA gives no ingredient names. Only the active ingredient names
+                   are kept (<set_id>.spl.json in the same cache), same pacing, same stop rules.
     EMA and PMDA links, and every link that is not a DailyMed set_id, are marked "not checked".
 
 What it writes (never any label text; ingredient names and disease names only)
@@ -132,11 +135,12 @@ def _split_names(text: str) -> List[str]:
 
 def ingredients_of(record: dict) -> Tuple[List[str], str]:
     """(distinct ingredient names, where they came from) for a trimmed label record.
-    Order of choice: openFDA's substance_name, then its generic_name. Source "none" when the
-    record has neither (labels openFDA holds without its own name block). The free-text
-    product line is not read: its shape varies too much to trust."""
+    Order of choice: openFDA's substance_name, its generic_name, then the active ingredient names
+    from DailyMed's SPL file (record["spl_active"]). Source "none" when there are none. The
+    free-text product line is not read: its shape varies too much to trust."""
     candidates = (("substance_name", record.get("substance_name") or []),
-                  ("generic_name", [n for g in record.get("generic_name") or [] for n in _split_names(g)]))
+                  ("generic_name", [n for g in record.get("generic_name") or [] for n in _split_names(g)]),
+                  ("dailymed_spl", record.get("spl_active") or []))
     for source, names in candidates:
         seen, kept = set(), []
         for name in names:
@@ -147,6 +151,27 @@ def ingredients_of(record: dict) -> Tuple[List[str], str]:
         if kept:
             return kept, source
     return [], "none"
+
+
+def spl_actives(xml_text: str) -> List[str]:
+    """Active ingredient names from a DailyMed SPL file: the active ingredients (ACTIB) of every
+    product, or if there are none the active ingredient (ACTIR) or moiety (ACTIM) names."""
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+    found: Dict[str, List[str]] = {"ACTIB": [], "ACTIR": [], "ACTIM": []}
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] != "ingredient" or node.get("classCode") not in found:
+            continue
+        for child in node.iter():
+            if child.tag.rsplit("}", 1)[-1] == "name" and (child.text or "").strip():
+                name = child.text.strip()
+                if name not in found[node.get("classCode")]:
+                    found[node.get("classCode")].append(name)
+                break
+    return found["ACTIB"] or found["ACTIR"] or found["ACTIM"]
 
 
 def is_combination(ingredients: Sequence[str]) -> bool:
@@ -173,22 +198,26 @@ def disease_terms(name: str, synonyms: Iterable[str], wider: Iterable[str],
 
 
 def flags_for(record: Optional[dict], medicine: str, forms: Sequence[str], own: Sequence[str],
-              wider: Sequence[str], narrower: Sequence[str]) -> dict:
+              wider: Sequence[str], narrower: Sequence[str], spl_active: Sequence[str] = ()) -> dict:
     """The five flags for one card. record is the trimmed label or None (not in openFDA).
+    spl_active: DailyMed SPL ingredient names, used where openFDA gives none.
     A flag is "yes", "no", or "" where the label's words were not there to read."""
     out = {f: "" for f in SAFETY_FLAGS}
-    out.update(matched="", others="", ingredients_from="", narrower_names="")
-    if record is None:
-        out["NOT_IN_OPENFDA"] = "yes"
+    out.update(matched="", others="", ingredients_from="none", narrower_names="")
+    out["NOT_IN_OPENFDA"] = "yes" if record is None else "no"
+    ingredients, where = ingredients_of({**(record or {}), "spl_active": list(spl_active)})
+    if record is None and not ingredients:
+        out["ingredients_from"] = ""
         return out
-    out["NOT_IN_OPENFDA"] = "no"
-    ingredients, where = ingredients_of(record)
+    out["ingredients_from"] = where
     out["ingredients_from"] = where
     if ingredients:
         matched, others = match_card(ingredients, medicine, forms)
         out["COMBINATION"] = "yes" if is_combination(ingredients) else "no"
         out["SALT"] = "yes" if not matched else "no"
         out["matched"], out["others"] = "; ".join(matched), "; ".join(others)
+    if record is None:
+        return out
     text = " ".join(record.get("indications") or [])
     if tokens(text):
         seen = phrase_set(text)
@@ -231,6 +260,15 @@ def http_get(set_id: str, key: Optional[str]):
                         auth=(key, "") if key else None, timeout=30)
 
 
+SPL_URL = "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/{}.xml"
+
+
+def spl_get(set_id: str):
+    """The other place that touches the network: DailyMed's SPL file for one set_id."""
+    import requests
+    return requests.get(SPL_URL.format(set_id), timeout=60)
+
+
 def trim(label: dict) -> dict:
     fda = label.get("openfda") or {}
     return {"status": "found", "set_id": label.get("set_id"), "version": label.get("version"),
@@ -241,8 +279,8 @@ def trim(label: dict) -> dict:
 
 class Fetcher:
     def __init__(self, cache_dir: pathlib.Path, key: Optional[str], get=http_get, sleep=time.sleep,
-                 clock=time.monotonic):
-        self.dir, self.key, self.get, self.sleep, self.clock = cache_dir, key, get, sleep, clock
+                 clock=time.monotonic, spl=spl_get):
+        self.dir, self.key, self.get, self.sleep, self.clock, self.spl = cache_dir, key, get, sleep, clock, spl
         self.last = None
         self.requests = 0
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -256,15 +294,38 @@ class Fetcher:
         except (OSError, ValueError):
             return None
 
+    def pace(self) -> None:
+        if self.last is not None and self.clock() - self.last < MIN_GAP:
+            self.sleep(MIN_GAP - (self.clock() - self.last))
+        self.last = self.clock()
+        self.requests += 1
+
+    def read_spl(self, set_id: str) -> List[str]:
+        """Active ingredient names from DailyMed's SPL file, from the cache or one request."""
+        path = self.dir / f"{set_id}.spl.json"
+        try:
+            return json.loads(path.read_text())["active"]
+        except (OSError, ValueError, KeyError):
+            pass
+        self.pace()
+        try:
+            response = self.spl(set_id)
+        except Exception as problem:
+            raise Stop("network", f"the request failed ({type(problem).__name__})")
+        if response.status_code == 429:
+            raise Stop("cap", "DailyMed's request limit was reached")
+        if response.status_code not in (200, 404):
+            raise Stop("network", f"DailyMed answered with status {response.status_code}")
+        active = spl_actives(response.text) if response.status_code == 200 else []
+        path.write_text(json.dumps({"active": active, "fetched": datetime.date.today().isoformat()}))
+        return active
+
     def read(self, set_id: str) -> dict:
         """The trimmed record, from the cache or from one request. Raises Stop."""
         have = self.cached(set_id)
         if have is not None:
             return have
-        if self.last is not None and self.clock() - self.last < MIN_GAP:
-            self.sleep(MIN_GAP - (self.clock() - self.last))
-        self.last = self.clock()
-        self.requests += 1
+        self.pace()
         try:
             response = self.get(set_id, self.key)
         except Exception as problem:  # the message can hold the address: name the kind only
@@ -396,9 +457,14 @@ def check(pages: List[dict], fetcher: Fetcher, ontology: Ontology, abbreviations
                     record = None
                     out.append(row)
                     continue
+                try:
+                    spl = [] if ingredients_of(record)[1] != "none" else fetcher.read_spl(set_id)
+                except Stop as stop:
+                    stopped, spl = stop, []
+                    log(f"stopped: {stop.detail}")
                 row["status"] = "checked"
                 got = flags_for(None if record["status"] == "not_found" else record, card["medicine"],
-                                card.get("forms") or [], own, wider, narrower)
+                                card.get("forms") or [], own, wider, narrower, spl)
                 row["flags"] = {f: got[f] for f in SAFETY_FLAGS}
                 for k in ("matched", "others", "ingredients_from", "narrower_names"):
                     row[k] = got[k]
@@ -428,27 +494,40 @@ def flagged(row: dict) -> List[str]:
     return [f for f in SAFETY_FLAGS if row["flags"][f] == "yes"]
 
 
+BOXES = ("main", "narrower", "wider")
+
+
 def summary(rows: List[dict], stopped: Optional[Stop], first_given: bool, listed_cap: int = 200) -> str:
-    count = {f: sum(1 for r in rows if r["flags"][f] == "yes") for f in SAFETY_FLAGS}
-    not_checked = [r for r in rows if r["status"] == "not checked"]
-    by_reason: Dict[str, int] = {}
-    for r in not_checked:
-        by_reason[r["reason"]] = by_reason.get(r["reason"], 0) + 1
-    checked = [r for r in rows if r["status"] == "checked"]
-    read = [r for r in checked if r["flags"]["NOT_IN_OPENFDA"] == "no"]
-    lines = [OPENING_LINE, "", "## Counts", "",
-             f"- Rows on the Approved tab (main list, narrower box, wider-group box): {len(rows)}",
-             f"- Pages: {len({r['disease_id'] for r in rows})}",
-             f"- Rows checked: {len(checked)}", f"- Rows not checked: {len(not_checked)}"]
-    lines += [f"  - {reason}: {n}" for reason, n in sorted(by_reason.items())]
-    lines += ["", "Rows with a flag, by flag:", ""]
-    lines += [f"- {f}: {count[f]}" for f in SAFETY_FLAGS]
-    lines += ["", f"- Rows with at least one flag: {sum(1 for r in rows if flagged(r))}",
-              f"- Checked rows with no ingredient names to read: "
-              f"{sum(1 for r in read if r['ingredients_from'] == 'none')}",
-              f"- Checked rows with no indications to read: "
-              f"{sum(1 for r in read if r['flags']['DISEASE_NOT_NAMED'] == '')}",
-              "", "A blank flag in the CSV means the label's words were not there to read (not found, "
+    def by_box(test) -> List[int]:
+        counts = [sum(1 for r in rows if r["box"] == b and test(r)) for b in BOXES]
+        return counts + [sum(counts)]
+
+    def line(label: str, test) -> str:
+        return "| " + label + " | " + " | ".join(str(n) for n in by_box(test)) + " |"
+
+    def read(r):  # the label was found in openFDA
+        return r["status"] == "checked" and r["flags"]["NOT_IN_OPENFDA"] == "no"
+
+    head = ["| | Main list | Narrower box | Wider-group box | All |", "|---|---|---|---|---|"]
+    reasons = sorted({r["reason"] for r in rows if r["status"] == "not checked"})
+    lines = [OPENING_LINE, "", f"Pages with rows: {len({r['disease_id'] for r in rows})}", "",
+             "## Rows", ""] + head
+    lines += [line("Rows on the Approved tab", lambda r: True),
+              line("Rows checked", lambda r: r["status"] == "checked"),
+              line("Rows not checked", lambda r: r["status"] == "not checked")]
+    lines += [line(f"- {reason}", lambda r, q=reason: r["status"] == "not checked" and r["reason"] == q)
+              for reason in reasons]
+    lines += ["", "## Flags (rows with the flag)", ""] + head
+    lines += [line(f, lambda r, f=f: r["flags"][f] == "yes") for f in SAFETY_FLAGS]
+    lines += [line("Rows with at least one flag", lambda r: bool(flagged(r)))]
+    lines += ["", "## Blank flags (counted, not guessed)", ""] + head
+    lines += [line("Checked rows with no ingredient names to read",
+                   lambda r: r["status"] == "checked" and r["ingredients_from"] in ("none", "")),
+              line("Rows with ingredient names from openFDA",
+                   lambda r: r["ingredients_from"] in ("substance_name", "generic_name")),
+              line("Rows with ingredient names from DailyMed's SPL file", lambda r: r["ingredients_from"] == "dailymed_spl"),
+              line("Rows read with no indications to read", lambda r: read(r) and r["flags"]["DISEASE_NOT_NAMED"] == "")]
+    lines += ["", "A blank flag in the CSV means the label's words were not there to read (not found, "
               "not checked, or the section was missing). NOT_IN_OPENFDA says nothing about whether a label "
               "is archived."]
     if stopped:
