@@ -39,9 +39,9 @@ ECZEMA = Disease(id="MONDO_0004980", name="atopic eczema")
 FIVE = ("BMPR2", "KCNK3", "ACVRL1", "EDNRA", "PDE5A")
 
 CHILD_WORDS = ", which the database lists under this disease."
-PARENT_WORDS = ", a wider group the database puts this disease in."
+PARENT_WORDS = ", a wider group that includes this disease. The label may name a narrower type."  # LBL1
 FIRST = "Not listed as approved for this exact disease. "  # ticket 2.16
-ALL_LABEL = FIRST + "Approved for acute lymphoblastic leukemia" + PARENT_WORDS
+ALL_LABEL = FIRST + "The database lists it as approved for acute lymphoblastic leukemia" + PARENT_WORDS
 BOX_TITLE = "Approved for a wider group"
 APPROVED_EMPTY = (
     "The database lists no approved medicine under this exact name. That "
@@ -341,11 +341,11 @@ def test_atopic_eczema_child_wins_over_parent(saved_tabs):
 def test_atopic_eczema_box_labels_name_the_parent(saved_tabs):
     _, tabs = saved_tabs(ECZEMA)
     labels = {m.label for m in tabs.wider_group}
-    assert labels == {FIRST + "Approved for allergic disease" + PARENT_WORDS,
-                      FIRST + "Approved for dermatitis" + PARENT_WORDS}
+    assert labels == {FIRST + "The database lists it as approved for allergic disease" + PARENT_WORDS,
+                      FIRST + "The database lists it as approved for dermatitis" + PARENT_WORDS}
     assert named(tabs.wider_group, "CETIRIZINE").label == (
-        FIRST + "Approved for allergic disease" + PARENT_WORDS)
-    assert named(tabs.wider_group, "ZINC OXIDE").label == FIRST + "Approved for dermatitis" + PARENT_WORDS
+        FIRST + "The database lists it as approved for allergic disease" + PARENT_WORDS)
+    assert named(tabs.wider_group, "ZINC OXIDE").label == FIRST + "The database lists it as approved for dermatitis" + PARENT_WORDS
 
 
 def test_atopic_eczema_33_medicines_leave_new_clues_and_in_trials_is_unchanged(saved_tabs):
@@ -427,7 +427,7 @@ def test_pah_tolazoline_is_in_the_box(offline):
     offline.side_effect = pah_post_json
     tabs = pah_tabs(True)
     assert names(tabs.wider_group) == ["TOLAZOLINE"]
-    assert tabs.wider_group[0].label == FIRST + "Approved for pulmonary hypertension" + PARENT_WORDS
+    assert tabs.wider_group[0].label == FIRST + "The database lists it as approved for pulmonary hypertension" + PARENT_WORDS
     assert tabs.wider_group[0].clue is None
     assert len(tabs.approved) == 13 and all(m.label is None for m in tabs.approved)
 
@@ -523,7 +523,7 @@ def test_only_on_a_parent_goes_in_the_box_with_the_parent_label():
                           [parent(approved=[listed("ZEDMIL"), listed("alphamil")])])
     assert tabs.approved == []
     assert names(tabs.wider_group) == ["alphamil", "ZEDMIL"]  # A to Z, capitals ignored
-    assert tabs.wider_group[0].label == FIRST + "Approved for wide disease" + PARENT_WORDS
+    assert tabs.wider_group[0].label == FIRST + "The database lists it as approved for wide disease" + PARENT_WORDS
 
 
 def test_on_a_child_and_on_a_parent_the_child_wins():
@@ -544,8 +544,8 @@ def test_two_parents_are_both_named_and_the_grammar_is_for_two():
     tabs = sort_into_tabs(sort_paths([]), [], (), [
         parent(WIDE, approved=[listed("TWOMIL")]), parent(WIDER, approved=[listed("TWOMIL")])])
     assert tabs.wider_group[0].label == (
-        FIRST + "Approved for wide disease and another wide disease, "
-        "wider groups the database puts this disease in.")
+        FIRST + "The database lists it as approved for wide disease and another wide disease, "
+        "wider groups that include this disease. The label may name a narrower type.")
 
 
 def test_three_children_are_named_with_a_comma_and_one_and():

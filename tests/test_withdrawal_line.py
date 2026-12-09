@@ -64,8 +64,11 @@ HEM_A_DISEASE = Disease(HEM_A, "hemophilia A")
 PAH = "MONDO_0015924"
 KEY = "withdrawal_note"
 
-# Kashish's words, exactly.
-LINE = "The database records a withdrawal for this medicine in some country or region."
+# Kashish's words, exactly. Ticket LBL1 (UNSIGNED): the page's line is now the new sentence.
+LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
+# Her signed words of 23 Nov, still in CLAUDE.md and DECISIONS.md until she signs the new ones.
+SIGNED_LINE = "The database records a withdrawal for this medicine in some country or region."
 NO_REGULATOR_LINE = "The database lists this as approved, but gives no regulator record for it."
 SAFETY_LINE = ("For learning and research exploration, not medical advice. Never start, stop or "
                "change any medicine without a doctor.")
@@ -807,7 +810,7 @@ def test_claude_md_keeps_the_withdrawn_rule_and_adds_the_new_words():
     after = " ".join(text[text.index(old) + len(old):].split("- New clue:")[0].split())
     assert after == (
         "A WITHDRAWAL report on a disease's list is a different thing. It does not hide "
-        "a card. On the Approved tab the card stays and says: " + LINE
+        "a card. On the Approved tab the card stays and says: " + SIGNED_LINE
         + " (Kashish, 23 Nov 2026.)")
 
 
@@ -817,7 +820,7 @@ def test_decisions_md_still_holds_the_new_line():
     lines = (ROOT / "DECISIONS.md").read_text(encoding="utf-8").rstrip("\n").split("\n")
     assert lines.count(
         "- 2026-11-23: A medicine with a WITHDRAWAL report keeps its card on the Approved "
-        'tab, with the line "' + LINE + '" This replaces the 22 Nov decision to hide it. '
+        'tab, with the line "' + SIGNED_LINE + '" This replaces the 22 Nov decision to hide it. '
         "The older Withdrawn warning flag still hides.") == 1
 
 

@@ -1,0 +1,388 @@
+[
+ {
+  "kind": "disease",
+  "variables": {
+   "diseaseId": "EFO_0009964"
+  },
+  "file": "disease_EFO_0009964.json"
+ },
+ {
+  "kind": "targets",
+  "variables": {
+   "diseaseId": "EFO_0009964",
+   "size": 25
+  },
+  "file": "targets_EFO_0009964_25.json"
+ },
+ {
+  "kind": "sources",
+  "variables": {},
+  "file": "sources.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000147246"
+  },
+  "file": "target_drugs_ENSG00000147246.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000102468"
+  },
+  "file": "target_drugs_ENSG00000102468.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000149295"
+  },
+  "file": "target_drugs_ENSG00000149295.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000108576"
+  },
+  "file": "target_drugs_ENSG00000108576.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000183454"
+  },
+  "file": "target_drugs_ENSG00000183454.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000273079"
+  },
+  "file": "target_drugs_ENSG00000273079.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000183873"
+  },
+  "file": "target_drugs_ENSG00000183873.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000198785"
+  },
+  "file": "target_drugs_ENSG00000198785.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000161509"
+  },
+  "file": "target_drugs_ENSG00000161509.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000185313"
+  },
+  "file": "target_drugs_ENSG00000185313.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000116032"
+  },
+  "file": "target_drugs_ENSG00000116032.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000169432"
+  },
+  "file": "target_drugs_ENSG00000169432.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000196876"
+  },
+  "file": "target_drugs_ENSG00000196876.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000007314"
+  },
+  "file": "target_drugs_ENSG00000007314.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000144285"
+  },
+  "file": "target_drugs_ENSG00000144285.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000136546"
+  },
+  "file": "target_drugs_ENSG00000136546.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000168356"
+  },
+  "file": "target_drugs_ENSG00000168356.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000153253"
+  },
+  "file": "target_drugs_ENSG00000153253.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000111275"
+  },
+  "file": "target_drugs_ENSG00000111275.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000176697"
+  },
+  "file": "target_drugs_ENSG00000176697.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000105464"
+  },
+  "file": "target_drugs_ENSG00000105464.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000176884"
+  },
+  "file": "target_drugs_ENSG00000176884.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000147955"
+  },
+  "file": "target_drugs_ENSG00000147955.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000136531"
+  },
+  "file": "target_drugs_ENSG00000136531.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000196616"
+  },
+  "file": "target_drugs_ENSG00000196616.json"
+ },
+ {
+  "kind": "disease_drugs",
+  "variables": {
+   "diseaseId": "EFO_0009964"
+  },
+  "file": "disease_drugs_EFO_0009964.json"
+ },
+ {
+  "kind": "family",
+  "variables": {
+   "diseaseId": "EFO_0009964"
+  },
+  "file": "family_EFO_0009964.json"
+ },
+ {
+  "kind": "disease_drugs",
+  "variables": {
+   "diseaseId": "MONDO_0004985"
+  },
+  "file": "disease_drugs_MONDO_0004985.json"
+ },
+ {
+  "kind": "disease",
+  "variables": {
+   "diseaseId": "MONDO_0004985"
+  },
+  "file": "disease_MONDO_0004985.json"
+ },
+ {
+  "kind": "targets",
+  "variables": {
+   "diseaseId": "MONDO_0004985",
+   "size": 25
+  },
+  "file": "targets_MONDO_0004985_25.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000178394"
+  },
+  "file": "target_drugs_ENSG00000178394.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000082701"
+  },
+  "file": "target_drugs_ENSG00000082701.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000069696"
+  },
+  "file": "target_drugs_ENSG00000069696.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000151577"
+  },
+  "file": "target_drugs_ENSG00000151577.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000112294"
+  },
+  "file": "target_drugs_ENSG00000112294.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000133731"
+  },
+  "file": "target_drugs_ENSG00000133731.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000105723"
+  },
+  "file": "target_drugs_ENSG00000105723.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000151067"
+  },
+  "file": "target_drugs_ENSG00000151067.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000103546"
+  },
+  "file": "target_drugs_ENSG00000103546.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000182511"
+  },
+  "file": "target_drugs_ENSG00000182511.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000151150"
+  },
+  "file": "target_drugs_ENSG00000151150.json"
+ },
+ {
+  "kind": "family",
+  "variables": {
+   "diseaseId": "MONDO_0004985"
+  },
+  "file": "family_MONDO_0004985.json"
+ },
+ {
+  "kind": "disease_drugs",
+  "variables": {
+   "diseaseId": "EFO_0009963"
+  },
+  "file": "disease_drugs_EFO_0009963.json"
+ },
+ {
+  "kind": "disease_drugs",
+  "variables": {
+   "diseaseId": "MONDO_0005371"
+  },
+  "file": "disease_drugs_MONDO_0005371.json"
+ },
+ {
+  "kind": "disease",
+  "variables": {
+   "diseaseId": "EFO_0009963"
+  },
+  "file": "disease_EFO_0009963.json"
+ },
+ {
+  "kind": "targets",
+  "variables": {
+   "diseaseId": "EFO_0009963",
+   "size": 25
+  },
+  "file": "targets_EFO_0009963_25.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000116329"
+  },
+  "file": "target_drugs_ENSG00000116329.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000112038"
+  },
+  "file": "target_drugs_ENSG00000112038.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000268089"
+  },
+  "file": "target_drugs_ENSG00000268089.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000082556"
+  },
+  "file": "target_drugs_ENSG00000082556.json"
+ },
+ {
+  "kind": "target_drugs",
+  "variables": {
+   "targetId": "ENSG00000186297"
+  },
+  "file": "target_drugs_ENSG00000186297.json"
+ },
+ {
+  "kind": "family",
+  "variables": {
+   "diseaseId": "EFO_0009963"
+  },
+  "file": "family_EFO_0009963.json"
+ }
+]

@@ -78,7 +78,7 @@
    ],
    "reports": 29,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5fcad939-76e7-49cf-af94-4e6aef17901f",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -211,7 +211,7 @@
    "proteins": [],
    "reports": 215,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/forxiga",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -337,7 +337,7 @@
    ],
    "reports": 376,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0003458f-352a-46fa-9d99-230daa76ae29",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -557,7 +557,7 @@
    ],
    "reports": 61,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1727cc16-4f86-4f13-b8b5-804d4984fa8c",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -610,7 +610,7 @@
    ],
    "reports": 5836,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=009797a6-5b91-42aa-ac9f-f0d2d0675624",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -673,7 +673,7 @@
    ],
    "reports": 38,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5cbda9bc-3c0d-4d75-a37a-994844680c8c",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -715,7 +715,7 @@
    ],
    "reports": 403,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0478f0e7-87fb-4adb-ae9b-6624555ccbe4",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -771,7 +771,7 @@
    ],
    "reports": 162,
    "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2019/021071s052lbl.pdf",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -783,7 +783,7 @@
    "proteins": [],
    "reports": 87,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/onglyza",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -826,7 +826,7 @@
    "proteins": [],
    "reports": 317,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/januvia",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
@@ -5342,7 +5342,7 @@
     "Acetohexamide"
    ],
    "id": "CHEMBL1589",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Acetohexamide",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [
@@ -5370,7 +5370,7 @@
     "Amlodipine Besylate"
    ],
    "id": "CHEMBL1491",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Amlodipine",
    "proteins": [],
    "reports": 7,
@@ -5381,7 +5381,7 @@
     "Atenolol"
    ],
    "id": "CHEMBL24",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Atenolol",
    "proteins": [],
    "reports": 2,
@@ -5393,7 +5393,7 @@
     "Beinaglutide"
    ],
    "id": "CHEMBL5095267",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Beinaglutide",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5405,7 +5405,7 @@
     "Benazepril Hydrochloride"
    ],
    "id": "CHEMBL838",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Benazepril",
    "proteins": [],
    "reports": 1,
@@ -5416,7 +5416,7 @@
     "Candesartan Cilexetil"
    ],
    "id": "CHEMBL1014",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Candesartan Cilexetil",
    "proteins": [],
    "reports": 2,
@@ -5428,7 +5428,7 @@
     "Carbutamide"
    ],
    "id": "CHEMBL448570",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Carbutamide",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5440,7 +5440,7 @@
     "Carfloglitazar"
    ],
    "id": "CHEMBL6068005",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Carfloglitazar",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5452,7 +5452,7 @@
     "Chlorthalidone"
    ],
    "id": "CHEMBL1055",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Chlorthalidone",
    "proteins": [],
    "reports": 1,
@@ -5464,7 +5464,7 @@
     "Dasiglucagon"
    ],
    "id": "CHEMBL4297741",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Dasiglucagon",
    "proteins": [],
    "reports": 1,
@@ -5475,7 +5475,7 @@
     "Dorzagliatin"
    ],
    "id": "CHEMBL4297508",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Dorzagliatin",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [
@@ -5495,7 +5495,7 @@
     "Duloxetine"
    ],
    "id": "CHEMBL1175",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Duloxetine",
    "proteins": [],
    "reports": 2,
@@ -5506,7 +5506,7 @@
     "Enavogliflozin"
    ],
    "id": "CHEMBL3703921",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Enavogliflozin",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5518,7 +5518,7 @@
     "Evogliptin"
    ],
    "id": "CHEMBL1779710",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Evogliptin",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5530,7 +5530,7 @@
     "Felodipine"
    ],
    "id": "CHEMBL1480",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Felodipine",
    "proteins": [],
    "reports": 1,
@@ -5541,7 +5541,7 @@
     "Gemigliptin"
    ],
    "id": "CHEMBL3707235",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Gemigliptin",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5553,7 +5553,7 @@
     "Glibornuride"
    ],
    "id": "CHEMBL529888",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Glibornuride",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5565,7 +5565,7 @@
     "Gliclazide"
    ],
    "id": "CHEMBL427216",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Gliclazide",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [
@@ -5592,7 +5592,7 @@
     "Gliquidone"
    ],
    "id": "CHEMBL383634",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Gliquidone",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5604,7 +5604,7 @@
     "Glucagon"
    ],
    "id": "CHEMBL5314341",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Glucagon",
    "proteins": [],
    "reports": 7,
@@ -5615,7 +5615,7 @@
     "Glymidine"
    ],
    "id": "CHEMBL1697838",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Glymidine",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5627,7 +5627,7 @@
     "Guar Gum"
    ],
    "id": "CHEMBL2108446",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Guar Gum",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5639,7 +5639,7 @@
     "Hydrochlorothiazide"
    ],
    "id": "CHEMBL435",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Hydrochlorothiazide",
    "proteins": [],
    "reports": 4,
@@ -5651,7 +5651,7 @@
     "Imeglimin"
    ],
    "id": "CHEMBL4297514",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Imeglimin",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5663,7 +5663,7 @@
     "Insulin Aspart"
    ],
    "id": "CHEMBL1201496",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Insulin Aspart",
    "proteins": [
     {
@@ -5676,14 +5676,14 @@
    ],
    "reports": 303,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1861fcee-7673-4afe-a206-08fa05c0add2",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
     "Insulin Glulisine"
    ],
    "id": "CHEMBL1201613",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Insulin Glulisine",
    "proteins": [
     {
@@ -5702,7 +5702,7 @@
     "Insulin Lispro"
    ],
    "id": "CHEMBL1201538",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Insulin Lispro",
    "proteins": [
     {
@@ -5715,14 +5715,14 @@
    ],
    "reports": 170,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b34cd3ff-d0af-4852-b4ef-2a8b4a93aeae",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "forms": [
     "Insulin Purified Beef"
    ],
    "id": "CHEMBL1201629",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Insulin Purified Beef",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [
@@ -5742,7 +5742,7 @@
     "Insulin Purified Pork"
    ],
    "id": "CHEMBL1201630",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Insulin Purified Pork",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [
@@ -5762,7 +5762,7 @@
     "Lisinopril"
    ],
    "id": "CHEMBL1237",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Lisinopril",
    "proteins": [],
    "reports": 2,
@@ -5774,7 +5774,7 @@
     "Luseogliflozin"
    ],
    "id": "CHEMBL1093423",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Luseogliflozin",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5786,7 +5786,7 @@
     "Metahexamide"
    ],
    "id": "CHEMBL507419",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Metahexamide",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5798,7 +5798,7 @@
     "Olmesartan Medoxomil"
    ],
    "id": "CHEMBL1200692",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Olmesartan Medoxomil",
    "proteins": [],
    "reports": 2,
@@ -5810,7 +5810,7 @@
     "Pramlintide"
    ],
    "id": "CHEMBL2103758",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Pramlintide",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5822,7 +5822,7 @@
     "Prazosin Hydrochloride"
    ],
    "id": "CHEMBL2",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Prazosin",
    "proteins": [],
    "reports": 1,
@@ -5834,7 +5834,7 @@
     "Quinapril Hydrochloride"
    ],
    "id": "CHEMBL1592",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Quinapril",
    "proteins": [],
    "reports": 4,
@@ -5845,7 +5845,7 @@
     "Ramipril"
    ],
    "id": "CHEMBL1168",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Ramipril",
    "proteins": [],
    "reports": 1,
@@ -5856,7 +5856,7 @@
     "Sodium Chloride"
    ],
    "id": "CHEMBL1200574",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Sodium Chloride",
    "proteins": [],
    "reports": 1,
@@ -5867,7 +5867,7 @@
     "Telmisartan"
    ],
    "id": "CHEMBL1017",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Telmisartan",
    "proteins": [],
    "reports": 6,
@@ -5878,7 +5878,7 @@
     "Teneligliptin"
    ],
    "id": "CHEMBL2147777",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Teneligliptin",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -5890,7 +5890,7 @@
     "Valsartan"
    ],
    "id": "CHEMBL1069",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Valsartan",
    "proteins": [],
    "reports": 3,
@@ -5901,7 +5901,7 @@
     "Verapamil Hydrochloride"
    ],
    "id": "CHEMBL6966",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Verapamil",
    "proteins": [],
    "reports": 1,

@@ -20,6 +20,9 @@ Ticket 2.63. A fourth thing: the hand list of wider labels
 (moonlight/wider_labels.json) is empty for every test unless it is marked
 @pytest.mark.wider_labels. See the setup hook below.
 
+Ticket LBL1. The same for the hand list of card notes (moonlight/card_notes.json):
+empty unless the test is marked @pytest.mark.card_notes.
+
 Ticket R7b. A fifth thing: moonlight/trials.sqlite is no longer in git. Every
 test reads the frozen 30 Nov file, tests/fixtures/trials_2026-11-30.sqlite,
 through MOONLIGHT_TRIALS_FILE, set here before the app is imported (the path
@@ -118,6 +121,9 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "pmda_summaries: use the real moonlight/pmda_summaries.json "
                    "(ticket 2.68). Without it the list is empty.")
+    config.addinivalue_line(
+        "markers", "card_notes: use the real moonlight/card_notes.json "
+                   "(ticket LBL1). Without it the list is empty.")
 
 
 _real_load = approval_years.load
@@ -190,6 +196,15 @@ def pytest_runtest_setup(item):
     if not item.get_closest_marker("pmda_summaries"):
         from moonlight import engine
         started = patch.object(engine, "_read_pmda_summaries", return_value=[])
+        started.start()
+        _salt_parents_patch.append(started)
+    # Ticket LBL1. The same for the hand-written card notes
+    # (moonlight/card_notes.json): EMPTY for every test, so every older test
+    # sees the cards as they were before the list existed. A test that needs
+    # the real list opts in with @pytest.mark.card_notes.
+    if not item.get_closest_marker("card_notes"):
+        from moonlight import engine
+        started = patch.object(engine, "_read_card_notes", return_value=[])
         started.start()
         _salt_parents_patch.append(started)
 

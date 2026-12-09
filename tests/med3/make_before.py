@@ -74,6 +74,11 @@ f198424b).
 Then (SEO2b, 8 Dec) 8 addresses: heritable pulmonary arterial hypertension and sclerosing cholangitis, all four
 views. Each description was over 155 characters, so the wider-group clause is left out. Putting that clause back
 gives the SHARE1 hash. The other 64 addresses are unchanged, fragile X syndrome among them.
+
+LBL1 (9 Dec) re-recorded all 72 again: the wider-group sentence and the withdrawal line have new words, and two hand
+notes (card_notes.json) sit on cards. tests/test_lbl1_pins.py puts the old words back (tests/lbl1_restore.py)
+and gets the pins that were on main before back (kept in disease_pages_before_lbl1.json). 60 of the 72 addresses changed.
+
 """
 
 import datetime

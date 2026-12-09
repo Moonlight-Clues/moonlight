@@ -144,7 +144,9 @@ WIDER_TITLE = disease_page.WIDER_TITLE
 # chose option A on 24 Nov), used as it is. That box has no first line of its own: each card in it
 # carries its own grey line (NO_REGULATOR_LINE or Japan's), drawn by disease_card as on the disease page.
 NO_REGULATOR_TITLE = disease_page.NO_REGULATOR_TITLE
-WITHDRAWAL_LINE = "The database records a withdrawal for this medicine in some country or region."  # 23 Nov
+# Ticket LBL1 (9 Dec 2026): new words, UNSIGNED until Kashish signs them. The same sentence as engine.WITHDRAWAL_LINE.
+WITHDRAWAL_LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
+                   "That does not mean it is withdrawn everywhere.")
 TRIALS_LIVE_LINE = disease_page.TRIALS_WORDS.split(". ", 1)[1]  # "A separate research category, ..."
 SHOW_ALL = "Show all {n}"
 SOURCE_RECORD = "Source record"
@@ -525,7 +527,8 @@ def disease_card(entry: dict) -> str:
     card = entry["card"]
     lines = ""
     for key, slot in (("proof_note", "proof-note"), ("limit_note", "limit-note"),
-                      ("withdrawal_note", "withdrawal-note"), ("wider_label_note", "wider-label-note")):
+                      ("withdrawal_note", "withdrawal-note"), ("wider_label_note", "wider-label-note"),
+                      ("hand_note", "hand-note")):
         if card.get(key):
             lines += f'<p class="proof-note" data-slot="{slot}">{esc(card[key])}</p>'
     if card.get("warning"):

@@ -22,6 +22,7 @@ import sqlite3
 import pytest
 
 import chrome
+import lbl1_restore  # ticket LBL1: the newest change, undone first
 import old1_pages
 import test_share_share1 as share1  # SHARE1 sits on these pages; its pieces come out before an older pin
 import test_ot2_pinned_pages_26_12 as ot2
@@ -554,14 +555,14 @@ def test_taking_out_seo2_gives_back_the_old_hash_of_every_disease_page(site_off,
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(without_seo2(share1.without_share(page.text))) == wanted, address
+        assert chrome.sha(without_seo2(share1.without_share(lbl1_restore.restore(page.text)))) == wanted, address
 
 
 def test_taking_out_seo2_gives_back_ot2s_26_12_pins(monkeypatch, no_hidden_trials, tmp_path_factory):
     old = json.loads((HERE / "ot2" / "disease_pages_26_12_before_seo2.json").read_text(encoding="utf-8"))
     built_26 = ot2.helper.build_pages(tmp_path_factory.mktemp("seo2_ot2"), cut_xz=ot2.helper.CUT_26_12)
     sha = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: sha(without_seo2(share1.without_share(text))))
+    monkeypatch.setattr(chrome, "sha", lambda text: sha(without_seo2(share1.without_share(lbl1_restore.restore(text)))))
     found = ot2.draw(built_26, monkeypatch)
     assert found == old and len(found) == 72
 

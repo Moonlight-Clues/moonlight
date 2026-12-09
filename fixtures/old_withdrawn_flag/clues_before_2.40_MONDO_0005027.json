@@ -436,7 +436,7 @@
    ],
    "reports": 124,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zebinix",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL327407",
@@ -528,7 +528,7 @@
    "reports": 25,
    "source": "https://www.whocc.no/atc_ddd_index/?code=N03AX21",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1094",
@@ -1089,7 +1089,7 @@
    ],
    "reports": 377,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/lyrica",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL856",
@@ -4345,7 +4345,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0M1PL",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -4357,9 +4357,9 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D06LHU",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL2107214",
@@ -4370,7 +4370,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D09RUW",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -4382,7 +4382,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0P7VJ",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],

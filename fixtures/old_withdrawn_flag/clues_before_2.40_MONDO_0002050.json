@@ -60,7 +60,7 @@
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D07KYU",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL207538",
@@ -7970,7 +7970,7 @@
    "reports": 22,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/valdoxan",
    "label": "Not listed as approved for this exact disease. Approved for major depressive disorder, which the database lists under this disease.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL36591",
@@ -8887,7 +8887,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0S9CB",
-   "label": "Not listed as approved for this exact disease. Approved for mood disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for mood disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],

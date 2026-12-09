@@ -60,6 +60,7 @@ IDENTITY.update({
     "hidden_descriptions": ("id",),
     "trial_link_drops": ("disease_id", "nct_id"),  # ticket G19
     "protein_symbols": ("ensembl_id",),  # ticket PP-1b
+    "card_notes": ("medicine_id", "disease_id"),  # ticket LBL1
 })
 IDENTITY["salt_parents"] = ("id",)
 

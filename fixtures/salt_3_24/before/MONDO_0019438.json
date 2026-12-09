@@ -1723,7 +1723,7 @@
     "Amifampridine"
    ],
    "id": "CHEMBL354077",
-   "label": "Not listed as approved for this exact disease. Approved for nervous system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for nervous system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Amifampridine",
    "proteins": [],
    "reports": 1,
@@ -1735,7 +1735,7 @@
     "Inotersen Sodium"
    ],
    "id": "CHEMBL4297770",
-   "label": "Not listed as approved for this exact disease. Approved for amyloidosis, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for amyloidosis, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Inotersen",
    "proteins": [
     {
@@ -1754,7 +1754,7 @@
     "Ixazomib Citrate"
    ],
    "id": "CHEMBL2141296",
-   "label": "Not listed as approved for this exact disease. Approved for amyloidosis, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for amyloidosis, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Ixazomib Citrate",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],
@@ -1767,7 +1767,7 @@
     "Patisiran Sodium"
    ],
    "id": "CHEMBL3989987",
-   "label": "Not listed as approved for this exact disease. Approved for amyloidosis, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for amyloidosis, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Patisiran",
    "proteins": [
     {
@@ -1786,7 +1786,7 @@
     "Regramostim"
    ],
    "id": "CHEMBL2107881",
-   "label": "Not listed as approved for this exact disease. Approved for nervous system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for nervous system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "medicine": "Regramostim",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
    "proteins": [],

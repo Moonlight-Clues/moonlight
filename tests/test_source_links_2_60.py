@@ -67,8 +67,8 @@ ROW_ROCTAVIAN = {"medicine_id": ROCTAVIAN, "disease_id": HAEMOPHILIA_A, "url": R
 ROCTAVIAN_OLD_LINK = ROCTAVIAN_LINK + "?attachment"
 LIMITED_LINE = "The label covers only some people with this disease."
 ROCTAVIAN_WITHDRAWAL_LINE = "The maker or a regulator has withdrawn this medicine from the market."  # withdrawals.json, ticket 2.51
-ROSIGLITAZONE_WITHDRAWAL_LINE = ("The database records a withdrawal for this medicine in some "
-                                 "country or region.")
+ROSIGLITAZONE_WITHDRAWAL_LINE = ("The database records a withdrawal of this medicine in at least one country "
+                                 "or region. That does not mean it is withdrawn everywhere.")
 
 
 def load(file):

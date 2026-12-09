@@ -188,7 +188,7 @@
    "reports": 2,
    "source": "https://ttd.idrblab.cn/data/drug/details/D06RUL",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1370",
@@ -207,7 +207,7 @@
    ],
    "reports": 486,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0950cd08-a48b-4376-9647-da22cf5a8a70",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1201465",
@@ -471,7 +471,7 @@
    ],
    "reports": 403,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=001f22f8-a83d-495f-9196-d0264ef4d76e",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1256786",
@@ -492,7 +492,7 @@
    ],
    "reports": 413,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04212000-ec03-42a3-8b9e-3a28237f415e",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1201335",
@@ -1093,7 +1093,7 @@
    ],
    "reports": 258,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1760",

@@ -38,7 +38,8 @@ OCTOCOG_ALFA = "CHEMBL4297873"  # Open Targets already records a withdrawal for 
 BIOMARIN = ("https://www.biomarin.com/news/company-statements/"
             "biomarin-voluntarily-withdraws-roctavian-from-the-market/")
 HAND_LINE = "The maker or a regulator has withdrawn this medicine from the market."
-WITHDRAWAL_LINE = "The database records a withdrawal for this medicine in some country or region."
+WITHDRAWAL_LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
 LIMITED_LINE = "The label covers only some people with this disease."
 
 ENTRY = {"medicine_id": ROCTAVIAN, "disease_id": HAEMOPHILIA_A,

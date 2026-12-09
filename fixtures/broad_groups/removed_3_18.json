@@ -9,7 +9,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0M1PL",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -21,9 +21,9 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D06LHU",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL2107214",
@@ -34,7 +34,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D09RUW",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -46,7 +46,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0P7VJ",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],
@@ -60,7 +60,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8428d373-f4b1-4e3b-bb19-ea89048f7c79",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL177",
@@ -71,7 +71,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=499ab990-2b21-474f-aaba-d86388965f40",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1201624",
@@ -82,7 +82,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7ef9e3a5-fc39-4ae1-0dad-6b47a1684635",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL2108415",
@@ -93,7 +93,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D04VCN",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -105,7 +105,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=315c128a-272d-4c57-bfbe-1a8b3402af08",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1754",
@@ -116,7 +116,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=954859c0-a121-34d6-e053-2a95a90a1e19",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL64391",
@@ -127,7 +127,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=306352d1-9d5a-49ad-b72d-893b99546861",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1256391",
@@ -138,7 +138,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/esbriet",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1201622",
@@ -149,7 +149,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=99bef307-00bd-4379-9f45-ede1380e74d4",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1200821",
@@ -160,7 +160,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0NU2H",
-   "label": "Not listed as approved for this exact disease. Approved for lung disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for lung disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],
@@ -174,7 +174,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0M1PL",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -186,9 +186,9 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D06LHU",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL2107214",
@@ -199,7 +199,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D09RUW",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -211,7 +211,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0P7VJ",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],
@@ -225,7 +225,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA24",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -237,7 +237,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA22",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -249,7 +249,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D02AQY",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -269,7 +269,7 @@
    ],
    "reports": 2,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AB03",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -281,7 +281,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA15",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -293,7 +293,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/amifampridine-serb",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1201570",
@@ -304,7 +304,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC03",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -316,7 +316,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA03",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -328,7 +328,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AX01",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -340,7 +340,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC02",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -352,7 +352,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA28",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -364,7 +364,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA48",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -398,7 +398,7 @@
    ],
    "reports": 33,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC09",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -410,7 +410,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D01FJT",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -422,7 +422,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC08",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -442,7 +442,7 @@
    ],
    "reports": 98,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AB05",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -454,7 +454,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA40",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -466,7 +466,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AX09",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -478,7 +478,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA58",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -490,7 +490,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC26",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -510,7 +510,7 @@
    ],
    "reports": 108,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AB06",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -523,7 +523,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0UP9M",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -535,7 +535,7 @@
    "proteins": [],
    "reports": 3,
    "source": "https://ttd.idrblab.cn/data/drug/details/D01OWB",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -547,7 +547,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA41",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -559,7 +559,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AX04",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -571,7 +571,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC25",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -598,7 +598,7 @@
    ],
    "reports": 74,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC24",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -610,7 +610,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA06",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -622,7 +622,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC20",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -634,7 +634,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC23",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -646,7 +646,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AB07",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -658,7 +658,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0H1WY",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -670,7 +670,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AX05",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -682,7 +682,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AX06",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -694,7 +694,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AA60",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -706,7 +706,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC04",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -718,7 +718,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC14",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -730,7 +730,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC19",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -742,7 +742,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC11",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -754,7 +754,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC15",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -766,7 +766,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AD02",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -778,7 +778,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AX10",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -790,7 +790,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0TP2W",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -802,7 +802,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AC07",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -814,7 +814,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=L04AD03",
-   "label": "Not listed as approved for this exact disease. Approved for immune system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for immune system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],
@@ -828,7 +828,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0Q9ON",
-   "label": "Not listed as approved for this exact disease. Approved for heart disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for heart disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -840,7 +840,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0U9QU",
-   "label": "Not listed as approved for this exact disease. Approved for heart disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for heart disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -852,7 +852,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D05RIY",
-   "label": "Not listed as approved for this exact disease. Approved for heart disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for heart disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],
@@ -866,7 +866,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0M1PL",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -878,9 +878,9 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D06LHU",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL2107214",
@@ -891,7 +891,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D09RUW",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -903,7 +903,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0P7VJ",
-   "label": "Not listed as approved for this exact disease. Approved for brain disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for brain disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],
@@ -917,7 +917,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=669a0555-38ad-42de-820d-abcb70982845",
-   "label": "Not listed as approved for this exact disease. Approved for kidney disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for kidney disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL463",
@@ -928,7 +928,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D06OAV",
-   "label": "Not listed as approved for this exact disease. Approved for kidney disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for kidney disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -940,7 +940,7 @@
    "proteins": [],
    "reports": 23,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00b71dc2-1851-4670-a48e-b4eb89d48d0b",
-   "label": "Not listed as approved for this exact disease. Approved for kidney disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for kidney disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1201472",
@@ -951,7 +951,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D02YCH",
-   "label": "Not listed as approved for this exact disease. Approved for kidney disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for kidney disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -964,7 +964,7 @@
    "proteins": [],
    "reports": 52,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00c34d67-720a-ccc7-d545-d5448f8b108e",
-   "label": "Not listed as approved for this exact disease. Approved for kidney disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for kidney disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1201492",
@@ -975,7 +975,7 @@
    "proteins": [],
    "reports": 1,
    "source": null,
-   "label": "Not listed as approved for this exact disease. Approved for kidney disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for kidney disorder, a wider group that includes this disease. The label may name a narrower type."
   }
  ],
  "MONDO_0009061": [
@@ -988,7 +988,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AB05",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1000,7 +1000,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AA01",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1012,7 +1012,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AB08",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1024,7 +1024,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0M7BT",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1036,7 +1036,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AB04",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1048,7 +1048,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease."
   },
   {
@@ -1060,9 +1060,9 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0U2CB",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL6068006",
@@ -1073,7 +1073,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease."
   },
   {
@@ -1085,7 +1085,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AB09",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1097,7 +1097,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AB02",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1109,7 +1109,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AX01",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1121,7 +1121,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8e35c4c8-bf56-458f-a73c-8f5733829788",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL116943",
@@ -1132,7 +1132,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AB03",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1144,7 +1144,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "Approved in Japan, according to the database. Moonlight could not find the exact record for this disease."
   },
   {
@@ -1156,7 +1156,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=R07AB06",
-   "label": "Not listed as approved for this exact disease. Approved for respiratory system disorder, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for respiratory system disorder, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ]

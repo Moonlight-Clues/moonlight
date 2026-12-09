@@ -1234,5 +1234,9 @@
     {"ensembl_id": "ENSG00000228083"},
     {"ensembl_id": "ENSG00000231500"},
     {"ensembl_id": "ENSG00000233816"}
+  ],
+  "card_notes": [
+    {"medicine_id": "CHEMBL41", "disease_id": "MONDO_0004985"},
+    {"medicine_id": "CHEMBL1201170", "disease_id": "*"}
   ]
 }

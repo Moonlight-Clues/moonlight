@@ -31,7 +31,8 @@ SECOND_NOTE = ("This looks like a mistake in the database. The official label is
                "a different disease.")
 DM = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
 JAYEMPI = "https://www.ema.europa.eu/en/medicines/human/EPAR/jayempi"
-OLD_WITHDRAWN = "The database records a withdrawal for this medicine in some country or region."
+OLD_WITHDRAWN = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
 LIMITED = "The label covers only some people with this disease."
 
 SICKLE, UC, SLE = "MONDO_0011382", "MONDO_0005101", "MONDO_0007915"

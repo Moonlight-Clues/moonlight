@@ -1945,7 +1945,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://ttd.idrblab.cn/data/drug/details/D03RZV",
-   "label": "Not listed as approved for this exact disease. Approved for pulmonary hypertension, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for pulmonary hypertension, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   }
  ],
