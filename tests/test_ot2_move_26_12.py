@@ -275,8 +275,7 @@ def moved_site(tmp_path, monkeypatch):
     ("/disease/aphasia", "/disease/aphasia-mondo"),                       # retired slug -> successor
     ("/disease/aphasia?tab=trials&order=az", "/disease/aphasia-mondo?tab=trials&order=az"),
     ("/disease/HP_0002381", "/disease/aphasia-mondo"),                    # retired id -> successor
-    ("/disease/lost-one", "/diseases"),                                   # no successor -> A to Z
-    ("/disease/HP_0007476", "/diseases"),
+    # GONE1 (Kashish, 9 Dec): a retired id with no successor answers 410 now; see test_zz_gone1_retired_addresses.py
     ("/disease/merged-unpaged", "/diseases"),                             # successor has no page -> A to Z
     ("/disease/premature-loss-of-teeth", "/disease/spontaneous-tooth-loss"),  # renamed
     ("/disease/premature-loss-of-teeth?tab=approved", "/disease/spontaneous-tooth-loss?tab=approved"),
@@ -292,7 +291,6 @@ def test_moved_addresses_answer_302_while_the_setting_is_off(moved_site, monkeyp
 @pytest.mark.parametrize("asked, goes", [
     ("/disease/aphasia", "/disease/aphasia-mondo"),                       # retired slug
     ("/disease/HP_0002381", "/disease/aphasia-mondo"),                    # retired id
-    ("/disease/lost-one", "/diseases"),                                   # no successor
     ("/disease/premature-loss-of-teeth", "/disease/spontaneous-tooth-loss"),  # renamed slug
 ])
 def test_moved_addresses_answer_301_with_the_setting_on(moved_site, monkeypatch, asked, goes):

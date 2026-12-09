@@ -1563,6 +1563,32 @@ def _obsolete() -> Dict[str, str]:
         return {}
 
 
+@functools.lru_cache(maxsize=None)
+def _gone() -> frozenset:
+    """Ticket GONE1. The retired ids and addresses that have no page to go to: moved_addresses.json's
+    retired entries with no successor (their id and their address), and obsolete_ids.json's no_page
+    and clashes. Each answers 410. A missing or broken file adds nothing."""
+    found = set()
+    try:
+        for old_id, entry in json.loads(MOVED_FILE.read_text(encoding="utf-8"))["retired"].items():
+            if entry["to"] is None:
+                found.update((old_id, entry["slug"]))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    try:
+        data = json.loads(OBSOLETE_FILE.read_text(encoding="utf-8"))
+        found.update(str(old) for old in data["no_page"])
+        found.update(str(old) for old in data["clashes"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return frozenset(found)
+
+
+def _gone_answer() -> HTMLResponse:
+    """Ticket GONE1: 410 and the short page in the site's layout (W_GONE, UNSIGNED), never indexed."""
+    return _disease_answer(disease_page.gone_page(**_index_extras()), status=410, noindex=True)
+
+
 def _moved_to(disease_id: Optional[str]) -> str:
     """The page an old address goes to: the id's own page, else the A to Z list."""
     slug = _pages.slug_of(disease_id) if disease_id and _pages is not None else None
@@ -1629,6 +1655,8 @@ def page(request: Request, disease: str = ""):
     disease = disease.strip()
     if guide_page.enabled() and request.query_params.get("guide") == "1":
         return RedirectResponse(guide_page.PATH, status_code=302)  # ticket HP-6: not for good, the switch can go off
+    if disease in _gone():
+        return _gone_answer()  # ticket GONE1: a retired id with no page to go to
     if _redirects_on():
         moved = _old_link_redirect(request, disease)
         if moved is not None:
@@ -1865,6 +1893,8 @@ def disease(slug: str, tab: str = "", order: str = ""):
     tab = tab if tab in disease_page.TABS else ""
     order = "az" if order == "az" else ""
     extras = _index_extras()  # HP-1: the footer's facts, the same on every page
+    if slug in _gone():
+        return _gone_answer()  # ticket GONE1: 410, before any redirect
     moved = _moved_redirect(slug, tab, order)  # ticket OT2: an id or address 26.12 moved
     if moved is not None:
         return moved
