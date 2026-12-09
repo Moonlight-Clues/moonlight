@@ -208,7 +208,7 @@ def test_print_and_new_search_sit_under_the_title(site):
     block = element(page, "page-actions")
     assert f'id="print-page" hidden>{protein_page.PRINT}</button>' in block  # shown by the script
     assert f'<a class="ghost-btn new-search" href="/">{protein_page.NEW_SEARCH}</a>' in block
-    assert page.count('class="ghost-btn new-search"') == 1
+    assert page.count('class="ghost-btn new-search"') == 2  # UI3: one in the top row, one in the foot row
 
 
 def test_every_medicine_is_a_full_medicine_page_that_names_this_protein_and_back(site, built):

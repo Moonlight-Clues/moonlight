@@ -10,6 +10,7 @@ import pathlib
 
 import chrome
 import first1_restore  # ticket FIRST1: the newest change, undone first
+import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import lbl1_restore  # ticket LBL1: the newest change, undone first
 import test_ot2_pinned_pages_26_12 as ot2
 import test_seo2 as seo2
@@ -35,7 +36,7 @@ def test_without_the_chrome_ot2s_26_12_pages_hash_as_before_srch1(built_26_12, m
     """OT2's pin test hashes each page it draws without its chrome (tests/chrome.py's sha())."""
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     sha = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(text))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(ui3_restore.restore(text)))))))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 
@@ -44,7 +45,7 @@ def test_without_the_chrome_3d1s_protein_pages_hash_as_before_srch1(pages):
     old = json.loads(P3D_OLD.read_text(encoding="utf-8"))
     assert len(old) == 4
     for address, wanted in old.items():
-        page = seo2.without_seo2(share1.without_share(first1_restore.restore(pages["pages"][address])))  # FIRST1: its CSS rule
+        page = seo2.without_seo2(share1.without_share(first1_restore.restore(ui3_restore.restore(pages["pages"][address]))))  # UI3 first, then FIRST1: its CSS rule
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)  # 3D1's own button is a different piece, taken out as 3D1's test does
         assert chrome.sha(page) == wanted, address

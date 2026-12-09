@@ -532,6 +532,15 @@ def _actions() -> str:
             f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
 
 
+def _foot_actions() -> str:
+    """Ticket UI3: the foot row the disease and medicine pages have: Print this page, Share, New search.
+    Its own ids (ids are never repeated); no "top" class, so the top row's styles do not reach it."""
+    return (f'<div class="page-actions" id="page-actions-foot"><p class="print-line"><button class="ghost-btn" '
+            f'type="button" id="print-page-foot" hidden>{PRINT}</button></p>'
+            f'{disease_page.share_button("share-page-foot")}'
+            f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
+
+
 def _uniprot(row: dict) -> str:
     if not row.get("sentence"):
         return ""
@@ -605,8 +614,8 @@ def page_script(row: dict) -> str:
 _SCRIPT = r"""
 function byId(id){return document.getElementById(id)}
 function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
-var print=byId("print-page");
-if(print){print.hidden=false;print.addEventListener("click",function(){window.print()})}
+var prints=document.querySelectorAll("#print-page,#print-page-foot");
+for(var pb=0;pb<prints.length;pb++){prints[pb].hidden=false;prints[pb].addEventListener("click",function(){window.print()})}
 ["wide-box","clue-box"].forEach(function(id){var box=byId(id);
   if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen})});
 function clueRow(row){
@@ -677,6 +686,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
       {diseases_section(row, main, wide)}
       {clue_box(row)}
     </div>
+    {_foot_actions()}
   </section>"""
     canonical = f"{SITE}/protein/{row['slug']}"
     head = disease_page._head(title_of(row), description_of(row, disease_count, medicine_count), canonical,

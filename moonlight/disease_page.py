@@ -229,7 +229,7 @@ def top_actions(print_hidden: bool = False) -> str:
 # beside the crumbs, where two did down to 341 px. The crumb line keeps 44 px under it, the room
 # a medicine page already keeps at 340 px, so the kind label starts below that row.
 SHARE_CSS = (
-    "#share-page,#share-page-top{display:inline-flex;align-items:center;justify-content:center;"
+    "#share-page,#share-page-top,#share-page-foot{display:inline-flex;align-items:center;justify-content:flex-start;"
     "box-sizing:border-box;min-width:44px;min-height:44px}"
     "@media(max-width:540px){"
     ".page-actions.top-actions,#found>.page-actions.top{top:48px;right:auto;left:0}"
@@ -272,7 +272,7 @@ function share(){
   }
   copy(url,button);
 }
-var nodes=document.querySelectorAll("#share-page,#share-page-top");
+var nodes=document.querySelectorAll("#share-page,#share-page-top,#share-page-foot");
 for(var i=0;i<nodes.length;i++){nodes[i].hidden=false;nodes[i].addEventListener("click",share);}
 """
 
