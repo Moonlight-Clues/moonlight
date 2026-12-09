@@ -1613,6 +1613,16 @@ def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = ""
     return _small_page(f"{W201} | {BRAND}", esc(W201), "", fingerprint, paper_url, release)
 
 
+# Ticket GONE1. UNSIGNED: new words, Kashish signs before they go live.
+W_GONE = "This page is no longer here."
+W_GONE_SEARCH = "Search Moonlight to find the disease by name."
+
+
+def gone_page(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    """The 410 page of a retired address with no page to go to: the small page, with its New search link."""
+    return _small_page(f"{W_GONE} | {BRAND}", esc(W_GONE), f"<p>{esc(W_GONE_SEARCH)}</p>", fingerprint, paper_url, release)
+
+
 def did_you_mean_page(choices: Sequence[Tuple[str, str]], fingerprint: str = "", paper_url: str = "",
                       release: str = "") -> str:
     items = "".join(f'<li><a href="/disease/{esc(slug)}">{esc(capital(name))}</a></li>' for slug, name in choices)
