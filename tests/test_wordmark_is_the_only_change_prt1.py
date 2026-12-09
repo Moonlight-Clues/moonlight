@@ -15,6 +15,7 @@ changed. Saved files only, no network (the same site as MED3's byte-for-byte tes
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (ticket CHROME1: pins hash a page without its header and footer)
+import first1_restore  # ticket FIRST1: the newest change, undone first
 import lbl1_restore  # ticket LBL1: the newest change, undone first
 import test_share_share1 as share1  # noqa: E402  (SHARE1: the button is the newest piece of the page, taken out first)
 import json
@@ -47,7 +48,8 @@ def without_the_wordmark(page):
     return page
 
 
-def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_before, no_hidden_trials, names_back):
+def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_before, no_hidden_trials, names_back, monkeypatch):
+    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(OLD_PINS.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
     for address, wanted in old.items():
@@ -56,7 +58,7 @@ def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_befo
         # PRT3 (6 Dec) changed the same pages after PRT1: its pieces are taken out first
         # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change). CHROME1: the
         # header and footer are left out of the pin. SEO2 and the Share button are taken out first.
-        assert chrome.sha(without_the_wordmark(prt3.without_clean_print(seo2.without_seo2(share1.without_share(lbl1_restore.restore(page.text)))))) == wanted, address
+        assert chrome.sha(without_the_wordmark(prt3.without_clean_print(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(page.text))))))) == wanted, address
 
 
 def test_the_three_pieces_are_in_the_live_page_file_once_each():
