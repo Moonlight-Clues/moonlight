@@ -329,8 +329,12 @@ ADDED_LINE = (
 # Ticket 2.31, Kashish's words of 23 Nov, exactly. The grey line on an
 # Approved-tab card whose list holds a WITHDRAWAL report. Changing them
 # needs her approval.
+# Ticket LBL1 (9 Dec 2026): new words, UNSIGNED until Kashish signs them. They replace
+# her words of 23 Nov ("The database records a withdrawal for this medicine in some
+# country or region."); medicine_page.WITHDRAWAL_LINE is the same sentence.
 WITHDRAWAL_LINE = (
-    "The database records a withdrawal for this medicine in some country or region."
+    "The database records a withdrawal of this medicine in at least one country or "
+    "region. That does not mean it is withdrawn everywhere."
 )
 # Ticket 2.33, Kashish's words of 23 Nov, exactly. One more grey line on a
 # card added from the hand-written list, when its entry says "limited": the
@@ -426,6 +430,13 @@ WITHDRAWAL_EXTRA_KEY = "region"
 # it is about the medicine. Nothing in Moonlight writes here.
 DISCONTINUED_FILE = pathlib.Path(__file__).resolve().parent / "discontinued.json"
 DISCONTINUED_KEYS = {"medicine_id", "date", "source"}
+# Ticket LBL1. A hand note on a card: one sentence, written in the entry, for a
+# medicine on one disease's list ("disease_id" is a disease id) or on every page
+# ("disease_id" is "*"). The words are UNSIGNED until Kashish signs them. Nothing
+# in Moonlight writes here.
+CARD_NOTES_FILE = pathlib.Path(__file__).resolve().parent / "card_notes.json"
+CARD_NOTE_KEYS = {"medicine_id", "disease_id", "date", "source", "note"}
+CARD_NOTE_EVERYWHERE = "*"
 # Ticket 2.42. Approvals the database has, confirmed by hand from the
 # official label. Nothing in Moonlight writes here.
 CONFIRMED_FILE = pathlib.Path(__file__).resolve().parent / "confirmed.json"
@@ -507,6 +518,16 @@ class HandWithdrawal:
     source: str  # the maker's or a regulator's own statement
     # Ticket 3.19. "US" or "EU" if the entry names one region, else None.
     region: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class HandCardNote:
+    """One entry of the hand-written card notes (ticket LBL1)."""
+
+    medicine_id: str  # the card's id, or the id of one of its forms
+    disease_id: str  # the disease whose list the note is about, or CARD_NOTE_EVERYWHERE
+    note: str  # the sentence the card shows
+    source: str  # the label (an https link) the sentence was read from
 
 
 @dataclass(frozen=True)
@@ -778,11 +799,18 @@ def child_label(names: List[str]) -> str:
 
 
 def parent_label(names: List[str]) -> str:
-    """Kashish's words, 16 and 18 Nov. With two or more names the grammar is for many."""
-    group = "a wider group" if len(names) == 1 else "wider groups"
+    """Ticket LBL1 (9 Dec 2026): new words, UNSIGNED until Kashish signs them. They replace
+    her words of 16 and 18 Nov ("Approved for X, a wider group the database puts this
+    disease in."), which read as if the medicine were not approved for this disease when
+    the label may simply name a narrower type. With two or more names the grammar is for
+    many (the one-name sentence is the ticket's own; the many-names grammar is Claude's)."""
+    if len(names) == 1:
+        group = f"{names[0]}, a wider group that includes this disease"
+    else:
+        group = f"{_joined(names)}, wider groups that include this disease"
     return (
-        f"{NOT_THIS_EXACT_DISEASE} Approved for {_joined(names)}, "
-        f"{group} the database puts this disease in."
+        f"{NOT_THIS_EXACT_DISEASE} The database lists it as approved for {group}. "
+        "The label may name a narrower type."
     )
 
 
@@ -2182,6 +2210,88 @@ def discontinued_notes(
     cards = tabs.approved + tabs.narrower + tabs.wider_group
     return {medicine_id: DISCONTINUED_LINE
             for medicine_id in _cards_named(wanted, cards, listed, on_list, neighbours)}
+
+
+def _read_card_notes() -> list:
+    """The one place the card notes file is read. Tests replace this."""
+    return json.loads(CARD_NOTES_FILE.read_text(encoding="utf-8"))
+
+
+def card_notes_by_hand() -> List[HandCardNote]:
+    """The hand-written card notes, in the file's order (ticket LBL1).
+
+    Each entry holds exactly five things: the medicine's id, the disease's id
+    (or "*" for every page), the date, the source (an https link to the label
+    a person read) and the note, one non-empty sentence. An entry not written
+    this way raises ValueError, and the list is never half read. The same
+    medicine and disease twice is refused. The app reads this list before it
+    serves a page, so such a list stops it. Written by hand; no code adds to it.
+    """
+    entries = _read_card_notes()
+    if not isinstance(entries, list):
+        raise ValueError("card_notes.json must hold a list.")
+    found: Dict[Tuple[str, str], HandCardNote] = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != CARD_NOTE_KEYS:
+            raise ValueError(f"A card note must hold exactly {sorted(CARD_NOTE_KEYS)}: {entry!r}")
+        medicine_id, disease_id = entry["medicine_id"], entry["disease_id"]
+        date, source, note = entry["date"], entry["source"], entry["note"]
+        if not all(isinstance(value, str) and value for value in (medicine_id, disease_id, date)):
+            raise ValueError(f"A card note needs a medicine id, a disease id and a date: {entry!r}")
+        datetime.date.fromisoformat(date)  # ValueError if it is not a real date
+        if not isinstance(source, str) or not source.startswith("https://"):
+            raise ValueError(f"A card note needs an https link to its label: {entry!r}")
+        if not isinstance(note, str) or not note.strip() or note != note.strip():
+            raise ValueError(f"A card note needs its sentence, with no space at either end: {entry!r}")
+        if (medicine_id, disease_id) in found:
+            raise ValueError(f"A card note is written twice: {entry!r}")
+        found[(medicine_id, disease_id)] = HandCardNote(medicine_id, disease_id, note, source)
+    return list(found.values())
+
+
+def card_notes(
+    tabs: Tabs, disease_id: str, listed: Iterable[Listed] = (), on_list: Iterable[OnList] = (),
+    neighbours: Iterable[Neighbour] = (),
+) -> Dict[str, str]:
+    """Card id -> the hand note, for the cards of the Approved tab (ticket LBL1).
+
+    A sticky note put on a card after the cards are laid out: tabs is only
+    read. An entry for "*" names the medicine's card on every page, in the
+    main list and in both folded boxes. An entry for a disease names the
+    card where its approval comes from that disease's list: on that
+    disease's own page, the main list; on a page of one of its children or
+    parents, the folded box the card sits in because of that neighbour.
+    So a note about "bipolar disorder" reaches the bipolar disorder page and
+    the pages of the diseases listed under it. If two entries name one card,
+    the first in the file's order gives the note. No card moves or is counted.
+
+    A note is about one label, the entry's source. It goes only on a card
+    whose Source record is that label: a card that opens another label is
+    not about it, and says nothing. Hand it the cards as the page shows
+    them (after source_overrides), so the link compared is the one shown.
+    """
+    listed, on_list, neighbours = list(listed), list(on_list), list(neighbours)
+    shown = {card.id: card for card in tabs.approved + tabs.narrower + tabs.wider_group}
+    notes: Dict[str, str] = {}
+    for entry in card_notes_by_hand():
+        if entry.disease_id == CARD_NOTE_EVERYWHERE:
+            cards = tabs.approved + tabs.narrower + tabs.wider_group
+            ids = _cards_named({entry.medicine_id}, cards, listed, on_list, neighbours)
+        elif entry.disease_id == disease_id:
+            ids = _main_cards_named({entry.medicine_id}, tabs, listed, on_list)
+        else:
+            ids = []
+            for neighbour in neighbours:
+                if neighbour.disease.id != entry.disease_id:
+                    continue
+                through = {
+                    one.id for one in neighbour.approved
+                    if entry.medicine_id == one.id or entry.medicine_id in {f for f, _ in one.forms}}
+                ids += [card.id for card in tabs.narrower + tabs.wider_group if card.id in through]
+        for medicine_id in ids:
+            if shown[medicine_id].source_record == entry.source:
+                notes.setdefault(medicine_id, entry.note)
+    return notes
 
 
 def _read_corrections() -> list:

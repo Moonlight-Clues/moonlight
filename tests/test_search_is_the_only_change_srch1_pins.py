@@ -9,6 +9,7 @@ import json
 import pathlib
 
 import chrome
+import lbl1_restore  # ticket LBL1: the newest change, undone first
 import test_ot2_pinned_pages_26_12 as ot2
 import test_seo2 as seo2
 import test_share_share1 as share1  # SHARE1: the button is the newest piece of the page, taken out first
@@ -32,7 +33,7 @@ def built_26_12(tmp_path_factory):
 def test_without_the_chrome_ot2s_26_12_pages_hash_as_before_srch1(built_26_12, monkeypatch, no_hidden_trials):
     """OT2's pin test hashes each page it draws without its chrome (tests/chrome.py's sha())."""
     sha = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: sha(seo2.without_seo2(share1.without_share(text))))
+    monkeypatch.setattr(chrome, "sha", lambda text: sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(text)))))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 

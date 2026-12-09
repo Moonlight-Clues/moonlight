@@ -41,7 +41,8 @@ TEST_ENTRIES = ROOT / "fixtures" / "withdrawal_region" / "entries.json"
 US_LINE = "Its approval was withdrawn in the US. It may still be sold elsewhere."
 EU_LINE = "Its approval was withdrawn in the EU. It may still be sold elsewhere."
 HAND_LINE = "The maker or a regulator has withdrawn this medicine from the market."
-WITHDRAWAL_LINE = "The database records a withdrawal for this medicine in some country or region."
+WITHDRAWAL_LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
 
 HAEMOPHILIA_A, ALS = "MONDO_0010602", "MONDO_0004976"
 ROCTAVIAN, RELYVRIO = "CHEMBL4297579", "CHEMBL1469"

@@ -42,8 +42,8 @@ BEFORE = json.loads(
 # Kashish's words, exactly.
 FIRST = "Not listed as approved for this exact disease. "
 WIDER_ALL = (
-    "Not listed as approved for this exact disease. Approved for acute "
-    "lymphoblastic leukemia, a wider group the database puts this disease in."
+    "Not listed as approved for this exact disease. The database lists it as approved for acute "
+    "lymphoblastic leukemia, a wider group that includes this disease. The label may name a narrower type."
 )
 NARROWER_CLL = (
     "Not listed as approved for this exact disease. Approved for B-cell "
@@ -116,8 +116,8 @@ def test_example_1_a_wider_group_card_carries_the_new_label_exactly():
 def test_example_1_the_api_sends_the_new_wider_group_label(all_json):
     assert len(all_json["wider_group"]) == 12
     for item in all_json["wider_group"]:
-        assert item["label"].startswith(FIRST + "Approved for ")
-        assert item["label"].endswith(" the database puts this disease in.")
+        assert item["label"].startswith(FIRST + "The database lists it as approved for ")
+        assert item["label"].endswith(" The label may name a narrower type.")
         assert item["label"].count(FIRST) == 1
 
 
@@ -126,9 +126,9 @@ def test_example_1_with_two_wider_groups_only_the_first_sentence_is_new():
         parent(test_family.WIDE, approved=[listed("TWOMIL")]),
         parent(test_family.WIDER, approved=[listed("TWOMIL")])])
     assert tabs.wider_group[0].label == (
-        "Not listed as approved for this exact disease. Approved for wide "
-        "disease and another wide disease, wider groups the database puts "
-        "this disease in.")
+        "Not listed as approved for this exact disease. The database lists it as approved "
+        "for wide disease and another wide disease, wider groups that include this "
+        "disease. The label may name a narrower type.")
 
 
 # ---- EXAMPLE 2: a card in the narrower-disease box ----

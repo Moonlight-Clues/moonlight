@@ -360,7 +360,7 @@ def disease_numbers(row: dict) -> Dict[str, Optional[int]]:
             "left_out_no_test_in_people": int(left_out.get("unclear_link", 0) or 0)}
 
 
-NOTE_KEYS = ("proof_note", "limit_note", "withdrawal_note", "wider_label_note")  # approved_card's order
+NOTE_KEYS = ("proof_note", "limit_note", "withdrawal_note", "wider_label_note", "hand_note")  # approved_card's order
 
 
 def _medicine_url(card: dict, links: Optional[Dict[str, str]]) -> Optional[str]:

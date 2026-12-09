@@ -50,7 +50,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORRECTIONS_FILE = ROOT / "moonlight" / "corrections.json"
 
 # Kashish's words of 23 Nov, exactly.
-LINE = "The database records a withdrawal for this medicine in some country or region."
+LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
+# Ticket LBL1: Kashish's signed words of 23 Nov, still in CLAUDE.md and DECISIONS.md until she signs the new ones.
+SIGNED_LINE = "The database records a withdrawal for this medicine in some country or region."
 LABEL_WARNING = ("This looks like a mistake in the database. The official label is for a "
                  "different disease.")
 
@@ -499,7 +502,7 @@ def test_decisions_md_has_her_answer():
     lines = (ROOT / "DECISIONS.md").read_text(encoding="utf-8").rstrip("\n").split("\n")
     # Ticket 2.54 added dated lines after hers (13), so find hers by its words.
     (hers,) = [line for line in lines if line.startswith("- 2026-11-24: ")
-               and "regulator" in line and LINE in line]
+               and "regulator" in line and SIGNED_LINE in line]
     assert hers
 
 

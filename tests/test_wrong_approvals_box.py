@@ -59,6 +59,7 @@ from unittest.mock import patch
 import pytest
 
 from name1_back import names_back_to_before  # ticket NAME1: its names put back
+from lbl1_back import back_to_before as lbl1_back_to_before  # ticket LBL1: its words put back
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine
@@ -406,9 +407,9 @@ def test_example_in_trials_and_new_clues_are_letter_for_letter_what_main_gives(h
 @pytest.mark.parametrize("disease_id", [HUNTINGTON, AL_AMYLOIDOSIS])
 def test_example_every_old_key_answers_what_main_answered_and_one_key_is_new(
         disease_id, huntington, amyloidosis):
-    answer = names_back_to_before(tag_back_to_before(trials_back_to_before(  # NAME1: its names put back
+    answer = lbl1_back_to_before(names_back_to_before(tag_back_to_before(trials_back_to_before(  # NAME1: its names put back
         {HUNTINGTON: before_2_39(huntington),
-         AL_AMYLOIDOSIS: without_row8_line(amyloidosis)}[disease_id])))  # ticket 2.62 row 8
+         AL_AMYLOIDOSIS: without_row8_line(amyloidosis)}[disease_id]))))  # ticket 2.62 row 8; LBL1 outermost
     old = MAIN_SENT[disease_id]
     assert [key for key in answer if key != KEY] == list(old)  # in the same order
     assert {key: fingerprint(answer[key]) for key in old} == old

@@ -226,7 +226,7 @@
    ],
    "reports": 3743,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e7f054c-7a27-4192-bd1c-6115d8be858f",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL467",
@@ -299,7 +299,7 @@
    ],
    "reports": 2040,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0e9927ab-771e-4c2d-881e-7031c40bf205",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1201558",
@@ -326,7 +326,7 @@
    "reports": 612,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/introna",
    "proof_note": "The database lists this as approved, but gives no regulator record for it.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL255863",
@@ -1486,7 +1486,7 @@
    "proteins": [],
    "reports": 4,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/inaqovi",
-   "label": "Not listed as approved for this exact disease. Approved for myeloid leukemia, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for myeloid leukemia, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1201129",
@@ -1497,7 +1497,7 @@
    "proteins": [],
    "reports": 11,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/dacogen",
-   "label": "Not listed as approved for this exact disease. Approved for myeloid leukemia, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for myeloid leukemia, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL3301622",
@@ -1509,7 +1509,7 @@
    "proteins": [],
    "reports": 4,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b5ff59aa-9c0d-49a8-9053-1f179b482383",
-   "label": "Not listed as approved for this exact disease. Approved for myeloid leukemia, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for myeloid leukemia, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL576982",
@@ -1535,7 +1535,7 @@
    ],
    "reports": 78,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/vanflyta",
-   "label": "Not listed as approved for this exact disease. Approved for myeloid leukemia, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for myeloid leukemia, a wider group that includes this disease. The label may name a narrower type."
   }
  ],
  "more_in_trials": [

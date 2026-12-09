@@ -279,7 +279,7 @@ def test_on_a_child_and_on_a_parent_goes_in_the_narrower_box():
     assert tabs.approved == []
     assert names(tabs.narrower) == ["BOTHMIL"] and names(tabs.wider_group) == ["WIDEMIL"]
     assert tabs.narrower[0].label == FIRST + "Approved for narrow disease" + CHILD_WORDS
-    assert tabs.wider_group[0].label == FIRST + "Approved for wide disease" + PARENT_WORDS
+    assert tabs.wider_group[0].label == FIRST + "The database lists it as approved for wide disease" + PARENT_WORDS
 
 
 def test_on_the_own_entry_and_on_a_child_stays_in_the_main_list_with_no_label():

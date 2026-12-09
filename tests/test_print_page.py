@@ -41,7 +41,8 @@ HUNTINGTON = "MONDO_0007739"
 GRAVES = "MONDO_0005364"
 DISEASES = {"t2d": T2D, "hem_a": HEM_A, "huntington": HUNTINGTON, "graves": GRAVES}
 
-LINE = "The database records a withdrawal for this medicine in some country or region."
+LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
 
 
 def answers_from_saved_files():

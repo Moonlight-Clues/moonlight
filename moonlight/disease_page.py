@@ -843,7 +843,8 @@ def approved_card(card: dict, disease_name: str, with_year: bool = False) -> str
     if card.get("label"):
         lines += f'<p class="where-label" data-slot="label">{esc(card["label"])}</p>'
     for key, slot in (("proof_note", "proof-note"), ("limit_note", "limit-note"),
-                      ("withdrawal_note", "withdrawal-note"), ("wider_label_note", "wider-label-note")):
+                      ("withdrawal_note", "withdrawal-note"), ("wider_label_note", "wider-label-note"),
+                      ("hand_note", "hand-note")):
         if card.get(key):
             lines += f'<p class="proof-note" data-slot="{slot}">{esc(card[key])}</p>'
     if card.get("warning"):

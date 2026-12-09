@@ -42,7 +42,8 @@ BEFORE = ROOT / "fixtures" / "withdrawal_wording_2_65" / "withdrawal_lines_befor
 
 # Kashish's signed words (26 Nov sheet), exactly.
 W5 = "The maker stopped selling it. Its approval was never withdrawn."
-DATABASE_LINE = "The database records a withdrawal for this medicine in some country or region."
+DATABASE_LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
 US_LINE = "Its approval was withdrawn in the US. It may still be sold elsewhere."
 EU_LINE = "Its approval was withdrawn in the EU. It may still be sold elsewhere."
 

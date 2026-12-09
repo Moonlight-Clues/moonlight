@@ -83,7 +83,7 @@
    ],
    "reports": 29,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5fcad939-76e7-49cf-af94-4e6aef17901f",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL376359",
@@ -214,7 +214,7 @@
    "proteins": [],
    "reports": 215,
    "source": "https://ttd.idrblab.cn/data/drug/details/D01TNW",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL2108027",
@@ -339,7 +339,7 @@
    ],
    "reports": 376,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0003458f-352a-46fa-9d99-230daa76ae29",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1073",
@@ -558,7 +558,7 @@
    ],
    "reports": 61,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1727cc16-4f86-4f13-b8b5-804d4984fa8c",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL3585580",
@@ -611,7 +611,7 @@
    ],
    "reports": 5836,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=009797a6-5b91-42aa-ac9f-f0d2d0675624",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1561",
@@ -673,7 +673,7 @@
    ],
    "reports": 38,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5cbda9bc-3c0d-4d75-a37a-994844680c8c",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL2105762",
@@ -714,7 +714,7 @@
    ],
    "reports": 403,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0478f0e7-87fb-4adb-ae9b-6624555ccbe4",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1364",
@@ -761,7 +761,7 @@
    "proteins": [],
    "reports": 87,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0K9MY",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL2108724",
@@ -803,7 +803,7 @@
    "proteins": [],
    "reports": 317,
    "source": "https://ttd.idrblab.cn/data/drug/details/D0U2JP",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL3039507",
@@ -1448,7 +1448,7 @@
    ],
    "reports": 4,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BB31",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1461,7 +1461,7 @@
    "proteins": [],
    "reports": 7,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01139e81-a4fa-4e13-acdf-c75c79a1aa9c",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL24",
@@ -1472,7 +1472,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c7b43e9-d6f1-45e6-5699-5f5f2d075449",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL5095267",
@@ -1483,7 +1483,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BJ07",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1495,7 +1495,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09e383a8-e912-4cf7-8fb3-05545af80dd0",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1014",
@@ -1506,7 +1506,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94a59260-d2b6-464a-b5b9-bbc599e57e10",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL448570",
@@ -1517,7 +1517,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BB06",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1529,7 +1529,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BX17",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1541,7 +1541,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c7b43e9-d6f1-45e6-5699-5f5f2d075449",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL4297741",
@@ -1552,7 +1552,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/zegalogue",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL4297508",
@@ -1571,7 +1571,7 @@
    ],
    "reports": 19,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BX18",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1583,7 +1583,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/duloxetine-zentiva",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL3703921",
@@ -1594,7 +1594,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BK09",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1606,7 +1606,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BH07",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1618,7 +1618,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=103d9fb6-8433-4386-9f2e-d07f4c560aea",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL3707235",
@@ -1629,7 +1629,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BH06",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1641,7 +1641,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BB04",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1668,7 +1668,7 @@
    ],
    "reports": 36,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BB09",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1680,7 +1680,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BB08",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1692,7 +1692,7 @@
    "proteins": [],
    "reports": 7,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fdb4e92-2e19-487d-9f14-99871e9fd15a",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1697838",
@@ -1703,7 +1703,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BC01",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1715,7 +1715,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BX01",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1727,7 +1727,7 @@
    "proteins": [],
    "reports": 4,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d3a966f-f937-05a8-a90f-5aa52ebbd613",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL4297514",
@@ -1738,7 +1738,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BX15",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1758,8 +1758,8 @@
    ],
    "reports": 303,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1861fcee-7673-4afe-a206-08fa05c0add2",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1201613",
@@ -1778,7 +1778,7 @@
    ],
    "reports": 48,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10AB06",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1201538",
@@ -1797,8 +1797,8 @@
    ],
    "reports": 170,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10AB04",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
-   "withdrawal_note": "The database records a withdrawal for this medicine in some country or region."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
+   "withdrawal_note": "The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere."
   },
   {
    "id": "CHEMBL1201629",
@@ -1817,7 +1817,7 @@
    ],
    "reports": 4,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10AB02",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1837,7 +1837,7 @@
    ],
    "reports": 4,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10AB03",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1849,7 +1849,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BK05",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1861,7 +1861,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d3a966f-f937-05a8-a90f-5aa52ebbd613",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1093423",
@@ -1872,7 +1872,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BK07",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1884,7 +1884,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BB10",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1911,7 +1911,7 @@
    ],
    "reports": 14,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BX08",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1923,7 +1923,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b6c72a1-3d9a-440e-b047-4ef6370d0122",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL2103758",
@@ -1934,7 +1934,7 @@
    "proteins": [],
    "reports": 2,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BX05",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -1946,7 +1946,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a92a503-cf5e-48ef-a6fd-79fe98fdd8a0",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1592",
@@ -1958,7 +1958,7 @@
    "proteins": [],
    "reports": 4,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=598b5aa9-8cdc-4183-93ed-3b8558d9adec",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1168",
@@ -1969,7 +1969,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7d7d2cfc-105f-404e-8abc-ad4ebad3d46a",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1200574",
@@ -1980,7 +1980,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7f22c06b-6b4d-4b49-a4b2-d2169f2bd653",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL1017",
@@ -1991,7 +1991,7 @@
    "proteins": [],
    "reports": 6,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4be6575f-ea8d-4cd8-a49d-3d1c93f2621a",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL2147777",
@@ -2002,7 +2002,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://www.whocc.no/atc_ddd_index/?code=A10BH08",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in.",
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type.",
    "proof_note": "The database lists this as approved, but gives no regulator record for it."
   },
   {
@@ -2014,7 +2014,7 @@
    "proteins": [],
    "reports": 3,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e2fae79-b8e0-4467-a684-871ba46852be",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   },
   {
    "id": "CHEMBL6966",
@@ -2025,7 +2025,7 @@
    "proteins": [],
    "reports": 1,
    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=92f7adf1-cb8c-4c6e-95d1-9afd28fe5116",
-   "label": "Not listed as approved for this exact disease. Approved for diabetes mellitus, a wider group the database puts this disease in."
+   "label": "Not listed as approved for this exact disease. The database lists it as approved for diabetes mellitus, a wider group that includes this disease. The label may name a narrower type."
   }
  ],
  "more_in_trials": [

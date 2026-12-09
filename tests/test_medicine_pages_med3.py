@@ -47,7 +47,8 @@ DOCTOR = "Talk to your doctor before changing any medicine."
 W131 = "Moonlight has no page for this medicine."
 W132 = "Moonlight shows medicines that are approved for at least one disease."
 BOXED = "The US label carries a boxed warning, its strongest safety warning."
-WITHDRAWAL = "The database records a withdrawal for this medicine in some country or region."
+WITHDRAWAL = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
 SILDENAFIL, PAH = "CHEMBL192", "MONDO_0015924"
 
 

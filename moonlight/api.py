@@ -145,6 +145,7 @@ memory, never kept with a report, never printed, never written down.
 
 import datetime
 import dataclasses
+import types
 import functools
 import html
 import json
@@ -184,6 +185,7 @@ from moonlight.engine import (hidden_description_ids, wider_label_notes, wider_l
                               without_hidden_description)
 from moonlight.engine import withdrawals_by_hand
 from moonlight.engine import discontinued_by_hand, discontinued_notes  # ticket 2.65
+from moonlight.engine import card_notes, card_notes_by_hand  # ticket LBL1
 from moonlight.engine import DIAGNOSTIC_TAG, diagnostic_ids
 from moonlight.engine import evidence_ids
 from moonlight.engine import studies_for_this_disease
@@ -415,6 +417,7 @@ async def _check_hand_lists(_app: FastAPI):
     # Ticket 2.63: the hand-written list of wider labels. A pair that is
     # also on corrections.json stops the app here.
     wider_labels_by_hand()
+    card_notes_by_hand()  # ticket LBL1: the hand-written card notes
     hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
     pmda_summaries()
     # Ticket 2.66. The public corrections page, built once from the lists.
@@ -846,6 +849,16 @@ class _Found:
         # wider-label line because wider_labels.json names them: card id ->
         # the engine's words, with the label's group. Nothing moves.
         self.wider_label_notes = wider_label_notes(tabs, disease.id, listed, on_list)
+        # Ticket LBL1. Which Approved-tab cards (main list and both folded
+        # boxes) carry a hand note from card_notes.json: card id -> the file's
+        # words. Worked out from the same lists, with the Source records as
+        # shown (a note is about the label the card opens). Nothing moves.
+        self.card_notes = card_notes(
+            # a plain copy of the lists as shown, not a new Tabs (nothing else builds one here)
+            types.SimpleNamespace(**{**{f.name: getattr(tabs, f.name) for f in dataclasses.fields(tabs)},
+                                     "approved": self.approved, "narrower": self.narrower,
+                                     "wider_group": self.wider_group}),
+            disease.id, listed, on_list, neighbours)
         # Ticket 3.11. Each medicine's trial links for THIS disease, read
         # from the disease's own list. They only pick which of a main In
         # trials card's own links it opens. Nothing moves or is counted.
@@ -1081,7 +1094,8 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
                    notes: Optional[Dict[str, str]] = None,
                    limits: Optional[Dict[str, str]] = None,
                    diagnostic: Iterable[str] = (),
-                   wider: Optional[Dict[str, str]] = None) -> dict:
+                   wider: Optional[Dict[str, str]] = None,
+                   hand_notes: Optional[Dict[str, str]] = None) -> dict:
     """One medicine already approved for the disease. It is not a clue, so
     it has no rank, no explanation and no ending.
 
@@ -1130,8 +1144,13 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
 
     Ticket 2.63 (W1). wider says which cards of the main Approved list carry
     the wider-label line (engine.wider_label_notes): card id -> the engine's
-    words. Such a card gains the key wider_label_note, last. Every other
+    words. Such a card gains the key wider_label_note. Every other
     card has no such key. Only the main Approved list is handed wider.
+
+    Ticket LBL1. hand_notes says which cards (main list and both folded
+    boxes) carry a hand note (engine.card_notes): card id -> the words in
+    card_notes.json. Such a card gains the key hand_note, last. Every other
+    card has no such key.
     """
     # explain.py's own way of writing a name, so "SILDENAFIL" is written
     # "Sildenafil" here exactly as a clue's name is.
@@ -1160,6 +1179,8 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
         item["diagnostic_tag"] = DIAGNOSTIC_TAG  # the engine's word, never typed here
     if medicine.id in (wider or {}):
         item["wider_label_note"] = wider[medicine.id]  # the engine's words, never typed here
+    if medicine.id in (hand_notes or {}):
+        item["hand_note"] = hand_notes[medicine.id]  # the file's words, never typed here
     return item
 
 
@@ -2701,7 +2722,7 @@ def _build_clues(disease_id: str) -> dict:
         # Ticket 2.39: only the main list is handed the limit notes.
         # Ticket 2.63: and the wider-label notes.
         "approved": [_approved_json(medicine, wrong, words, notes, found.limit_notes, scans,
-                                    found.wider_label_notes)
+                                    found.wider_label_notes, found.card_notes)
                      for medicine in found.approved],
         # Ticket 3.11: a trial card opens a study for this disease first.
         "being_studied": [_clue_json(clue, disease, one_way, found.studies)
@@ -2717,12 +2738,14 @@ def _build_clues(disease_id: str) -> dict:
         # The folded box "Approved for a narrower disease". Only there when
         # it holds something. The page shows it above the wider-group box.
         answer["narrower"] = [
-            _approved_json(medicine, wrong, words, notes, diagnostic=scans)
+            _approved_json(medicine, wrong, words, notes, diagnostic=scans,
+                           hand_notes=found.card_notes)
             for medicine in found.narrower]
     if found.wider_group:
         # The folded box in the Approved tab. Only there when it holds something.
         answer["wider_group"] = [
-            _approved_json(medicine, wrong, words, notes, diagnostic=scans)
+            _approved_json(medicine, wrong, words, notes, diagnostic=scans,
+                           hand_notes=found.card_notes)
             for medicine in found.wider_group]
     # Ticket 2.21. The folded box under the In trials list. No existing rule
     # is undone by it: a medicine left out by hand for this disease, or on

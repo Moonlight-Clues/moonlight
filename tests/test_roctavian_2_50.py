@@ -45,7 +45,8 @@ ROCTAVIAN = "CHEMBL4297579"
 FDA_INSERT = "https://www.fda.gov/media/169937/download"  # ticket 2.60 dropped "?attachment" (MAIN 4, 26 Nov)
 READ_ON_25_NOV = FDA_INSERT + "?attachment"  # the link as the saved label and README of ticket 2.50 record it
 LIMITED_LINE = "The label covers only some people with this disease."
-WITHDRAWAL_LINE = "The database records a withdrawal for this medicine in some country or region."
+WITHDRAWAL_LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
+    "That does not mean it is withdrawn everywhere.")
 
 ENTRY = {"medicine_id": ROCTAVIAN, "disease_id": HAEMOPHILIA_A,
          "date": "2026-11-25", "label": FDA_INSERT}
