@@ -3,7 +3,7 @@
 A retired id (moonlight/moved_addresses.json) has no page in 26.12. The files Moonlight's searches
 read hold none: disease_search.sqlite (rebuilt from 26.12), the everyday words and the abbreviations.
 (/api/search asks Open Targets 26.12 itself, whose index has no retired id.) Any retired id someone
-still has as a link answers a redirect, never 404. Saved files only, no network.
+still has as a link answers a redirect (410 when it has no successor), never 404. Saved files only, no network.
 """
 
 import json
@@ -46,6 +46,8 @@ def test_every_retired_id_as_a_link_answers_a_redirect(monkeypatch):
     monkeypatch.setattr(api, "_pages", None)
     monkeypatch.setenv(api.REDIRECT_SETTING, "1")
     client = TestClient(api.app, follow_redirects=False)
-    for old in RETIRED:
-        assert client.get(f"/disease/{old}").status_code in (301, 302), old
-        assert client.get("/", params={"disease": old}).status_code in (301, 302), old
+    for old, entry in RETIRED.items():
+        # GONE1 (Kashish, 9 Dec): a retired id with no successor answers 410, not a redirect.
+        answers = (410,) if entry["to"] is None else (301, 302)
+        assert client.get(f"/disease/{old}").status_code in answers, old
+        assert client.get("/", params={"disease": old}).status_code in answers, old
