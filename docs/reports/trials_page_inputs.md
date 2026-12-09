@@ -274,6 +274,29 @@ Listed means level = listed in pages.sqlite (3108 diseases) or listed = 1 in med
 - Listed diseases with at least one shown trial: 2117 of 3108.
 - Listed medicines with at least one shown trial by the rule above: 2171 of 7866. Open Targets drug ids that match no medicine in medicines.sqlite: 61 (left out).
 
+### Recruiting only, by country
+
+The country table above has a Recruiting column of its own; these are the same figures with by-invitation trials left out, for the two long lists and the paging cut points. Recruiting trials in all: 27104, in 158 countries (by-invitation trials add the 159th, and 1480 more rows).
+
+| Country | Recruiting trials | HTML | HTML gzipped |
+|---|---|---|---|
+| United States | 11127 | 3210 KB | 509 KB |
+| China | 6565 | 1974 KB | 288 KB |
+
+Countries with more than 500 recruiting trials: 23. With more than 1000: 10. (With by-invitation trials added, the counts are 23 and 11.) Sizes are whole kilobytes, rounded down, for the list lines alone, built the same way as in step 4.
+
+### Listed diseases with recruiting trials elsewhere and none in one country
+
+Each pair below is a listed disease with recruiting trials in other countries, and no recruiting trial linked to it lists the named country. The country is one of the 15 countries with the most recruiting trials, so a page filtered to it would be empty for this disease. "Recruiting trials for the disease" counts the disease's recruiting trials in every country (a trial in several countries counts once). I also checked by-invitation trials: none of the three pairs has one either.
+
+| Disease | Id | Recruiting trials for the disease | In the named country | Country's own recruiting trials, all diseases | For comparison: the disease in the United States |
+|---|---|---|---|---|---|
+| multiple sclerosis | MONDO_0005301 | 205 | South Korea: 0 | 1146 | 89 |
+| anxiety | MONDO_0011918 | 313 | Japan: 0 | 882 | 124 |
+| schizophrenia | MONDO_0005090 | 166 | Netherlands: 0 | 919 | 80 |
+
+Others of the same kind among the top 40 diseases: pain and atrial fibrillation (Japan), autism spectrum disorder (United Kingdom), chronic pain (Germany, Netherlands, Japan). A trials page filtered by country and disease has to show an empty state for these, not an error.
+
 ## 2. What the file has, field by field
 
 Each trial is one zlib-compressed JSON study (a small cut of the register's record: protocolSection with identificationModule, designModule, statusModule and armsInterventionsModule only), plus the columns start_date, last_update and countries, and the table study_diseases. "Always" is counted over the 28584 shown trials (27104 recruiting, 1480 by invitation).
@@ -343,7 +366,7 @@ A row is the item recruiting_for gives for each trial (id, title, phases, countr
 | Egypt | 575 | 165 KB | 26 KB | 172 KB |
 | All countries together | 28584 | 8291 KB | 1332 KB | |
 
-Sizes are in whole kilobytes, rounded down, and are for the list alone, without the page's header, footer, styles or fonts. Recruiting only is smaller by the by-invitation rows (United States: 628 fewer rows, China: 245 fewer).
+Sizes are in whole kilobytes, rounded down, and are for the list alone, without the page's header, footer, styles or fonts. The rows above include by-invitation trials. Recruiting only is smaller by 628 rows for the United States and 245 for China; the recruiting-only sizes are in step 1.
 
 Countries by number of trials listed: more than 100 trials, 52 countries; more than 250, 39; more than 500, 23; more than 1000, 11; more than 2000, 3; more than 5000, 2 (United States and China). 159 countries in all.
 
