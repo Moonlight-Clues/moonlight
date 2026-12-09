@@ -2345,6 +2345,60 @@ def robots() -> str:
     return AI_TRAINING_BOTS_ROBOTS + "User-agent: *\nDisallow: /api/\n"
 
 
+# Ticket MCPDISC1. One MCP Server Card and one AI Catalog, so an agent can find the MCP service from
+# the main site. The card follows modelcontextprotocol/experimental-ext-server-card (schema.ts,
+# docs/discovery.md) and the catalog follows Agent-Card/ai-catalog (ai-catalog.md, specVersion 0.9).
+# Every word of the card is server.json's (Kashish approved it on 8 Dec), and a test holds them equal;
+# "$schema" is the spec's one required field that server.json does not have. No new sentence.
+# Three addresses give the card's bytes and one gives the catalog's (no /.well-known/ard.json: ARD
+# may not accept this format). The card is served as application/mcp-server-card+json and the catalog
+# as application/ai-catalog+json, the media types the two specs name. GET and HEAD only (HEAD is
+# answered like GET by _HeadLikeGet), no cookie, the sitemap's Cache-Control, in no sitemap, and
+# robots.txt is unchanged. The four blocked AI crawlers still get their 403 from _BlockAiBots.
+MCP_SERVER_CARD_PATH = "/.well-known/mcp/server-card.json"
+MCP_SERVER_CARD = {
+    "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+    "name": "com.moonlightclues/moonlight",
+    "title": "Moonlight",
+    "description": "Look up a disease, medicine or protein on Moonlight: what's approved, in trials, and new clues.",
+    "version": "1.0.0",
+    "websiteUrl": "https://moonlightclues.com",
+    "repository": {
+        "url": "https://github.com/Moonlight-Clues/moonlight",
+        "source": "github",
+        "id": "1452190982",
+    },
+    "remotes": [{"type": "streamable-http", "url": "https://mcp.moonlightclues.com/mcp"}],
+}
+AI_CATALOG = {
+    "specVersion": "0.9",
+    "entries": [
+        {
+            "identifier": "urn:air:moonlightclues.com:mcp:moonlight",
+            "type": "application/mcp-server-card+json",
+            "url": disease_page.SITE + MCP_SERVER_CARD_PATH,
+        }
+    ],
+}
+
+
+def _discovery_answer(document: dict, media_type: str) -> Response:
+    body = json.dumps(document, indent=2, ensure_ascii=False).encode("utf-8") + b"\n"
+    return Response(body, media_type=media_type, headers={"Cache-Control": disease_page.CACHE_CONTROL})
+
+
+@app.get(MCP_SERVER_CARD_PATH, include_in_schema=False)
+@app.get("/.well-known/mcp.json", include_in_schema=False)
+@app.get("/.well-known/mcp-server", include_in_schema=False)
+def mcp_server_card() -> Response:
+    return _discovery_answer(MCP_SERVER_CARD, "application/mcp-server-card+json")
+
+
+@app.get("/.well-known/ai-catalog.json", include_in_schema=False)
+def ai_catalog() -> Response:
+    return _discovery_answer(AI_CATALOG, "application/ai-catalog+json")
+
+
 # Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,
 # the sitemaps, the sources with licences, how to cite release v1.5.0, and the safety line.
 # The words are moonlight/llms.txt; Shreshth clears them; Kashish signs for the record.
