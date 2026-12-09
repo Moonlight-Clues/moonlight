@@ -113,7 +113,7 @@ def test_off_or_unset_is_byte_for_byte_as_today(built, monkeypatch, value):
             assert now.headers["x-robots-tag"] != "noindex, nofollow"
     assert other.get("/robots.txt").text == (
         "User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\n"  # BOT1
-        "User-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: *\nDisallow: /api/\n")
+        "User-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: Reflectionbot\nDisallow: /\n\nUser-agent: DataForSeoBot\nDisallow: /\n\nUser-agent: MJ12bot\nDisallow: /\n\nUser-agent: *\nDisallow: /api/\n")
     assert UMAMI in other.get("/").text and "preview" not in other.get(DISEASE).text
 
 

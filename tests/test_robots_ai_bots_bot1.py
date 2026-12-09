@@ -1,11 +1,12 @@
-"""Ticket BOT1: robots.txt gives six training crawlers their own groups. No network."""
+"""Ticket BOT1: robots.txt gives nine training crawlers their own groups. No network."""
 
 import pytest
 from fastapi.testclient import TestClient
 
 from moonlight import api
 
-BLOCKED = ("ClaudeBot", "GPTBot", "meta-externalagent", "CCBot", "Google-Extended", "Applebot-Extended")
+BLOCKED = ("ClaudeBot", "GPTBot", "meta-externalagent", "CCBot", "Google-Extended", "Applebot-Extended",
+           "Reflectionbot", "DataForSeoBot", "MJ12bot")
 NOT_BLOCKED = ("Googlebot", "bingbot", "Claude-User", "Claude-SearchBot", "ChatGPT-User", "OAI-SearchBot",
                "PerplexityBot", "Meta-ExternalFetcher", "facebookexternalhit")
 SITEMAP = f"Sitemap: {api.SITEMAP_INDEX_URL}\n"
@@ -24,8 +25,8 @@ def robots(monkeypatch, sitemap=None, preview=None):
 def test_three_groups_each_disallow_everything_and_sit_above_the_star_group(monkeypatch, sitemap):
     text = robots(monkeypatch, sitemap=sitemap)
     groups = text.strip().split("\n\n")
-    assert groups[:6] == [f"User-agent: {bot}\nDisallow: /" for bot in BLOCKED]
-    assert groups[6].startswith("User-agent: *\n")
+    assert groups[:9] == [f"User-agent: {bot}\nDisallow: /" for bot in BLOCKED]
+    assert groups[9].startswith("User-agent: *\n")
 
 
 @pytest.mark.parametrize("sitemap", [None, "1"])
