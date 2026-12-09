@@ -22,6 +22,7 @@ import sqlite3
 import pytest
 
 import chrome
+import first1_restore  # ticket FIRST1: the newest change, undone first
 import lbl1_restore  # ticket LBL1: the newest change, undone first
 import old1_pages
 import test_share_share1 as share1  # SHARE1 sits on these pages; its pieces come out before an older pin
@@ -547,22 +548,24 @@ def test_without_seo2_drops_a_protein_description_and_lede_and_keeps_the_title_t
 
 # ---------------------------------------------------------------- the saved page pins
 
-def test_taking_out_seo2_gives_back_the_old_hash_of_every_disease_page(site_off, no_hidden_trials):
+def test_taking_out_seo2_gives_back_the_old_hash_of_every_disease_page(site_off, no_hidden_trials, monkeypatch):
     """tests/med3/disease_pages_before_seo2.json is disease_pages_before.json from before this ticket,
     hashed the way tests/chrome.py hashes a page (header and footer taken out)."""
+    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads((HERE / "med3" / "disease_pages_before_seo2.json").read_text(encoding="utf-8"))
     assert len(old) == 72
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(without_seo2(share1.without_share(lbl1_restore.restore(page.text)))) == wanted, address
+        assert chrome.sha(without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(page.text))))) == wanted, address
 
 
 def test_taking_out_seo2_gives_back_ot2s_26_12_pins(monkeypatch, no_hidden_trials, tmp_path_factory):
+    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads((HERE / "ot2" / "disease_pages_26_12_before_seo2.json").read_text(encoding="utf-8"))
     built_26 = ot2.helper.build_pages(tmp_path_factory.mktemp("seo2_ot2"), cut_xz=ot2.helper.CUT_26_12)
     sha = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: sha(without_seo2(share1.without_share(lbl1_restore.restore(text)))))
+    monkeypatch.setattr(chrome, "sha", lambda text: sha(without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(text))))))
     found = ot2.draw(built_26, monkeypatch)
     assert found == old and len(found) == 72
 
@@ -594,7 +597,7 @@ def test_taking_out_seo2_gives_back_the_old_protein_page_hashes(seo2_protein_pag
     old = json.loads((HERE / "3d1" / "protein_pages_before_seo2.json").read_text(encoding="utf-8"))
     assert len(old) == 4
     for address, wanted in old.items():
-        page = without_seo2(share1.without_share(seo2_protein_pages[address]))
+        page = without_seo2(share1.without_share(first1_restore.restore(seo2_protein_pages[address])))  # FIRST1: its CSS rule
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)
         assert chrome.sha(page) == wanted, address

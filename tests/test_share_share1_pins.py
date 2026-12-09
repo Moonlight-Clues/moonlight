@@ -18,6 +18,7 @@ import json
 import pathlib
 
 import chrome
+import first1_restore  # ticket FIRST1: the newest change, undone first
 import lbl1_restore  # ticket LBL1: the newest change, undone first
 import pytest
 import test_ot2_pinned_pages_26_12 as ot2
@@ -40,18 +41,20 @@ def built_26_12(tmp_path_factory):
     return helper.build_pages(tmp_path_factory.mktemp("share1_ot2"), cut_xz=helper.CUT_26_12)
 
 
-def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_trials):
+def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_trials, monkeypatch):
+    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(MED3_OLD.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(page.text)))) == wanted, address
+        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(page.text))))) == wanted, address
 
 
 def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeypatch, no_hidden_trials):
+    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(text)))))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(lbl1_restore.restore(first1_restore.restore(text))))))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 
@@ -77,7 +80,7 @@ def test_taking_out_share_gives_back_the_protein_pins(tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         drawn = shape3d_test.BEFORE.draw(site, mp, folder)
     for address, wanted in old.items():
-        page = share1.without_share(drawn[address])
+        page = share1.without_share(first1_restore.restore(drawn[address]))  # FIRST1: its CSS rule
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)
         assert chrome.sha(page) == wanted, address

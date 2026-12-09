@@ -181,9 +181,11 @@ W204 = ("1 medicine approved for {name} and {t} in trials, according to Open Tar
         "Not medical advice.")
 W205 = "{name}: medicines in trials"
 # Ticket FIRST1. The line above the tabs on a page that opens on In trials. UNSIGNED: Kashish signs
-# before these go live. Its first sentence is W203's own words.
-W_FIRST1 = W203 + " {t} medicines are in trials for it."  # UNSIGNED
-W_FIRST1_ONE = W203 + " 1 medicine is in trials for it."  # UNSIGNED
+# before these go live. The ticket's words, word for word.
+W_FIRST1 = ("No medicine is listed as approved for this exact name in Open Targets. "
+            "{t} medicines are in trials for it.")  # UNSIGNED
+W_FIRST1_ONE = ("No medicine is listed as approved for this exact name in Open Targets. "
+                "1 medicine is in trials for it.")  # UNSIGNED
 # Ticket D2-I. A listed page with nothing on its main Approved list and a card in the red or the
 # no-regulator box: W203's "No medicine is listed as approved" would be untrue there, so it had no
 # description. These words claim nothing about approvals. Signed by Kashish on 4 Dec 2026.
@@ -377,6 +379,7 @@ a.ghost-btn.new-search{display:inline-flex;align-items:center;min-height:44px;bo
 body[data-page="disease"] .about{margin:0}
 body[data-page="disease"] .unlisted{margin:16px 0 0}
 body[data-page="disease"] .tabs{margin-top:16px}
+#first-tab-line{margin:16px 0 0}/* FIRST1: 16 px above the line, no box; the tabs keep their 16 px below it */
 body[data-page="disease"] .section{margin-top:40px}
 /* 2.3 The description: "Show more" and its source share one row. */
 .about-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
@@ -1181,8 +1184,8 @@ def first_tab(row: dict) -> str:
 
 def first_tab_line(row: dict) -> str:
     """Ticket FIRST1. The line above the tabs, from the row's own count. Empty on every other page.
-    Existing styles only: .wrong-way-line is the muted 13 px line with 14 px above it (the page's script
-    finds the New clues line by its id, never by this class)."""
+    Its type is .wrong-way-line's (muted, 13 px; the page's script finds the New clues line by its id, never
+    by this class). Its one own rule, #first-tab-line, puts 16 px above it, as the tabs have 16 px below it."""
     if not opens_on_trials(row):
         return ""
     t = row["trials_tab"]

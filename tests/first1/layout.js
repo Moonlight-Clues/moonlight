@@ -33,6 +33,7 @@ const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440];
           const line = document.getElementById("first-tab-line");
           const box = line ? line.getBoundingClientRect() : null;
           const tabs = document.getElementById("tabs").getBoundingClientRect();
+          const tiles = document.getElementById("tiles").getBoundingClientRect();
           const taps = [...document.querySelectorAll('[data-slot="tabs"] [data-tab], #tiles a.tile')]
             .map(e => e.getBoundingClientRect()).map(r => Math.min(r.height, r.width));
           return {
@@ -42,6 +43,8 @@ const WIDTHS = [320, 360, 390, 768, 1024, 1280, 1440];
             lineVisible: !!(box && box.width > 0 && box.height > 0),
             lineAboveTabs: !!(box && box.bottom <= tabs.top),
             lineInside: !!(box && box.left >= 0 && box.right <= document.documentElement.clientWidth),
+            tilesToLine: box ? Math.round(box.top - tiles.bottom) : null,
+            lineToTabs: box ? Math.round(tabs.top - box.bottom) : null,
             smallestTap: Math.min(...taps),
             sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             address: location.pathname + location.search,

@@ -120,7 +120,7 @@ def test_the_canonical_address_stays_the_clean_one(site_off):
 def test_one_or_more_approved_opens_on_approved_with_no_line(site_off):
     page = site_off.get(f"/disease/{ASTHMA}").text
     assert _open_panel(page) == "approved" and _on_tab(page) == "approved"
-    assert "first-tab-line" not in page
+    assert 'id="first-tab-line"' not in page
     assert SCRIPT_APPROVED in page and SCRIPT_TRIALS not in page
     # No tab and ?tab=approved are the same page, as before.
     assert page == site_off.get(f"/disease/{ASTHMA}?tab=approved").text
@@ -135,7 +135,7 @@ def test_every_proof_page_with_approved_medicines_is_unchanged_by_the_ticket(bui
         if row["approved_main"] == 0:
             continue
         page = site_off.get(f"/disease/{slug}").text
-        assert "first-tab-line" not in page, slug
+        assert 'id="first-tab-line"' not in page, slug
         assert _open_panel(page) == "approved", slug
         checked += 1
     assert checked >= 10
@@ -177,8 +177,22 @@ def test_the_script_swap_fails_loudly_if_the_live_page_moves():
 def test_the_words_are_marked_unsigned():
     source = disease_page.__file__
     text = open(source, encoding="utf-8").read()
-    assert re.search(r'^W_FIRST1 = .*# UNSIGNED$', text, re.M)
-    assert re.search(r'^W_FIRST1_ONE = .*# UNSIGNED$', text, re.M)
+    assert re.search(r'^W_FIRST1 = \([^)]*\)  # UNSIGNED$', text, re.M)
+    assert re.search(r'^W_FIRST1_ONE = \([^)]*\)  # UNSIGNED$', text, re.M)
+
+
+def test_the_words_are_the_tickets_word_for_word():
+    assert disease_page.W_FIRST1 == ("No medicine is listed as approved for this exact name in Open Targets. "
+                                     "{t} medicines are in trials for it.")
+    assert disease_page.W_FIRST1_ONE == ("No medicine is listed as approved for this exact name in Open Targets. "
+                                         "1 medicine is in trials for it.")
+
+
+def test_the_line_has_its_one_style_rule_16_px_above_and_no_box():
+    assert "#first-tab-line{margin:16px 0 0}" in disease_page.NEW_CSS
+    rule = re.search(r"#first-tab-line\{([^}]*)\}", disease_page.NEW_CSS).group(1)
+    assert rule == "margin:16px 0 0"  # no border, no background, no padding
+    assert disease_page.NEW_CSS.count("#first-tab-line") == 1
 
 
 # ------------------------------------------------------------------ item 4: in a real browser
@@ -254,6 +268,7 @@ def test_in_a_browser_the_line_sits_above_the_tabs_no_sideways_scroll_and_44px_t
             assert seen["smallestTap"] >= 44, (path, key, seen["smallestTap"])
             if seen["line"] is not None:
                 assert seen["lineVisible"] and seen["lineAboveTabs"] and seen["lineInside"], (path, key)
+                assert seen["tilesToLine"] == 16 and seen["lineToTabs"] == 16, (path, key, seen)
 
 
 def test_in_a_browser_night_view_is_on_for_the_night_runs(browser_seen):
