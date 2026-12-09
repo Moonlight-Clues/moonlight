@@ -164,7 +164,7 @@ def test_the_setting_is_off_by_default_and_robots_is_exactly_as_before(client, b
     monkeypatch.delenv("SITEMAP_ENABLED", raising=False)
     assert client.get("/robots.txt").text == (
         "User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\n"  # BOT1
-        "User-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: *\nDisallow: /api/\n")
+        "User-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: Reflectionbot\nDisallow: /\n\nUser-agent: DataForSeoBot\nDisallow: /\n\nUser-agent: MJ12bot\nDisallow: /\n\nUser-agent: *\nDisallow: /api/\n")
     assert client.get("/sitemap.xml").status_code == 404
     assert client.get("/sitemap-1.xml").status_code == 404
 
@@ -191,7 +191,7 @@ def test_on_robots_allows_the_site_keeps_the_api_closed_and_names_the_index(clie
     monkeypatch.setenv("SITEMAP_ENABLED", "1")
     text = client.get("/robots.txt").text
     assert text == ("User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: GPTBot\nDisallow: /\n\n"  # BOT1
-                    "User-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\n"
+                    "User-agent: meta-externalagent\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Google-Extended\nDisallow: /\n\nUser-agent: Applebot-Extended\nDisallow: /\n\nUser-agent: Reflectionbot\nDisallow: /\n\nUser-agent: DataForSeoBot\nDisallow: /\n\nUser-agent: MJ12bot\nDisallow: /\n\n"
                     "User-agent: *\nAllow: /\nDisallow: /api/\n\n"
                     "Sitemap: https://moonlightclues.com/sitemap.xml\n")
 

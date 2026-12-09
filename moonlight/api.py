@@ -674,6 +674,9 @@ BLOCKED_AI_BOTS = (
     "GPTBot",
     "meta-externalagent",
     "CCBot",
+    "Reflectionbot",
+    "DataForSeoBot",
+    "MJ12bot",
 )
 _BLOCKED_AI_BOTS_LOWER = tuple(name.lower() for name in BLOCKED_AI_BOTS)
 
@@ -2349,6 +2352,9 @@ AI_TRAINING_BOTS = (
     "CCBot",
     "Google-Extended",
     "Applebot-Extended",
+    "Reflectionbot",
+    "DataForSeoBot",
+    "MJ12bot",
 )
 AI_TRAINING_BOTS_ROBOTS = "".join(f"User-agent: {bot}\nDisallow: /\n\n" for bot in AI_TRAINING_BOTS)
 
