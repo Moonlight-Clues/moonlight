@@ -16,6 +16,8 @@ from the build's own rows.
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (ticket CHROME1: the pins hash each page with its header and footer taken out)
+import first1_restore  # noqa: E402  (ticket FIRST1: tests/first1_restore.py)
+import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import datetime
 import html as html_lib
 import json
@@ -294,13 +296,14 @@ def test_off_every_medicine_address_is_a_plain_404(site_off):
         assert r.json() == {"detail": "Not Found"}, address  # the same answer as any address the site never had
 
 
-def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site_off, no_hidden_trials):
+def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site_off, no_hidden_trials, monkeypatch):
+    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
     assert len(before) == 18 * len(helper.VIEWS)
     for address, wanted in before.items():
         r = site_off.get(address)
         assert r.status_code == 200
-        assert chrome.sha(r.text) == wanted, address  # CHROME1: the page without its chrome (tests/chrome.py checks that)
+        assert chrome.sha(first1_restore.restore(ui3_restore.restore(r.text))) == wanted, address  # CHROME1: the page without its chrome (tests/chrome.py checks that)
         assert "/medicine/" not in r.text
 
 
@@ -363,6 +366,7 @@ def test_on_a_disease_page_differs_from_before_only_by_its_links(site, built):
     # Taking the links (and the two parts that go with them) out again gives the page as it was.
     plain = re.sub(r'(<h3 data-slot="medicine-name"[^>]*>)<a href="/medicine/[^"]+">(.*?)</a></h3>', r"\1\2</h3>", page)
     plain = plain.replace(disease_page.LINK_CSS, "").replace(disease_page.link_script(), "")
+    plain = first1_restore.restore(ui3_restore.restore(plain))  # ticket FIRST1: its one CSS rule, the newest change, undone first
     assert chrome.sha(plain) == before["/disease/pulmonary-arterial-hypertension"]
 
 

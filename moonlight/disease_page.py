@@ -180,6 +180,12 @@ W203_ADVICE = " Not medical advice."  # UNSIGNED
 W204 = ("1 medicine approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
         "Not medical advice.")
 W205 = "{name}: medicines in trials"
+# Ticket FIRST1. The line above the tabs on a page that opens on In trials. UNSIGNED: goes into the next
+# blog post. The ticket's words, word for word.
+W_FIRST1 = ("No medicine is listed as approved for this exact name in Open Targets. "
+            "{t} medicines are in trials for it.")  # UNSIGNED
+W_FIRST1_ONE = ("No medicine is listed as approved for this exact name in Open Targets. "
+                "1 medicine is in trials for it.")  # UNSIGNED
 # Ticket D2-I. A listed page with nothing on its main Approved list and a card in the red or the
 # no-regulator box: W203's "No medicine is listed as approved" would be untrue there, so it had no
 # description. These words claim nothing about approvals. Signed by Kashish on 4 Dec 2026.
@@ -373,6 +379,7 @@ a.ghost-btn.new-search{display:inline-flex;align-items:center;min-height:44px;bo
 body[data-page="disease"] .about{margin:0}
 body[data-page="disease"] .unlisted{margin:16px 0 0}
 body[data-page="disease"] .tabs{margin-top:16px}
+#first-tab-line{margin:16px 0 0}/* FIRST1: 16 px above the line, no box; the tabs keep their 16 px below it */
 body[data-page="disease"] .section{margin-top:40px}
 /* 2.3 The description: "Show more" and its source share one row. */
 .about-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
@@ -1162,6 +1169,44 @@ def recruiting_panel(recruiting: Optional[dict], shown: bool) -> str:
 
 # ------------------------------------------------------------------- the page
 
+def opens_on_trials(row: dict) -> bool:
+    """Ticket FIRST1. A listed page with nothing on its main Approved list and 1 or more in trials
+    opens on the In trials tab. Only where W203 is true: a card in the red box or the no-regulator box
+    is one the database lists as approved (D-1, ticket D2-I), so those pages keep Approved first."""
+    return (row["level"] == LISTED and row["approved_main"] == 0 and row["trials_tab"] >= 1
+            and not row["approved_red"] and not row["approved_no_regulator"])
+
+
+def first_tab(row: dict) -> str:
+    """The tab a page opens on when its address names none."""
+    return "trials" if opens_on_trials(row) else FIRST_TAB
+
+
+def first_tab_line(row: dict) -> str:
+    """Ticket FIRST1. The line above the tabs, from the row's own count. Empty on every other page.
+    Its type is .wrong-way-line's (muted, 13 px; the page's script finds the New clues line by its id, never
+    by this class). Its one own rule, #first-tab-line, puts 16 px above it, as the tabs have 16 px below it."""
+    if not opens_on_trials(row):
+        return ""
+    t = row["trials_tab"]
+    words = W_FIRST1_ONE if t == 1 else W_FIRST1.format(t=num(t))
+    return f'<p class="wrong-way-line" id="first-tab-line">{words}</p>'
+
+
+# The page's script opens the tab its address names, or else FIRST_TAB. On a page that opens on In trials,
+# its drawn copy opens In trials instead, so the script keeps the tab the server drew.
+SCRIPT_FIRST_TAB = "currentTab = named || FIRST_TAB;"
+SCRIPT_FIRST_TRIALS = 'currentTab = named || "trials";'
+
+
+def _script_opening_on(tail: str, tab: str) -> str:
+    if tab == FIRST_TAB:
+        return tail
+    if tail.count(SCRIPT_FIRST_TAB) != 1:
+        raise ValueError("web/index.html: the drawn page's first-tab line is not there exactly once")
+    return tail.replace(SCRIPT_FIRST_TAB, SCRIPT_FIRST_TRIALS)
+
+
 def tab_href(tab: str, order: str) -> str:
     return f"?tab={tab}" + ("&order=az" if order == "az" else "") + "#tabs"
 
@@ -1461,7 +1506,8 @@ def unlisted_line(disease_id: str, name: str) -> str:
 
 def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[dict], fingerprint: str,
             paper_url: str, with_structured_data: bool, linked: bool, release: str = "") -> str:
-    tab = tab if tab in TABS else FIRST_TAB
+    opening = first_tab(row)  # ticket FIRST1
+    tab = tab if tab in TABS else opening
     order = "az" if order == "az" else ""
     facts = row["facts"]
     name = facts["disease"]["name"]
@@ -1496,7 +1542,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
       {_about(without_hidden_description(facts["disease"]["id"], facts.get("about_disease") or {}))}{unlisted}
       {top_actions()}
       {_tiles(row, order)}
-      {_toc(row, order)}
+      {_toc(row, order)}{first_tab_line(row)}
       <nav class="tabs" data-slot="tabs" id="tabs" aria-label="{TABS_LABEL}">
         {"".join(tabs)}
       </nav>
@@ -1526,7 +1572,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs,
-                  _clue_parts() + live_parts()["tail"] + (link_script() if linked else "") + share_script())
+                  _clue_parts() + _script_opening_on(live_parts()["tail"], opening) + (link_script() if linked else "") + share_script())
 
 
 def _letter_href(name: str) -> str:

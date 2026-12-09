@@ -1011,6 +1011,8 @@ def test_d2b_with_no_script_the_description_and_names_show_whole_and_print_is_hi
 D2B_SHOW = {"pah": SLUGS[PAH], "hpah": SLUGS[HPAH], "fx": SLUGS[FRAGILE_X], "empty": KEPT_SLUG}
 D2B_WIDTHS = [360, 390, 1280]
 D2B_PHONES = [360, 390]
+# Ticket FIRST1 (Kashish, 9 Dec): 0 approved and 1 or more in trials, so these two open on In trials.
+D2B_OPENS_ON_TRIALS = {"hpah", "fx"}
 
 D2B_MEASURE = r"""
 "use strict";
@@ -1046,7 +1048,7 @@ const READ = `(() => {
   const out = {};
   const line = [...$("#found").children].find(e => e.matches("p.muted"));
   out.blocks = { h1: box($("h1")), line: box(line), about: box($("#about")), unlisted: box($(".unlisted")),
-    tiles: box($("#tiles")), topActions: box($(".top-actions")), topPos: css($(".top-actions"), "position"), tabs: box($("#tabs")), how: box($("#how-we-know")), proteins: box($("#proteins")),
+    tiles: box($("#tiles")), firstTabLine: box($("#first-tab-line")), topActions: box($(".top-actions")), topPos: css($(".top-actions"), "position"), tabs: box($("#tabs")), how: box($("#how-we-know")), proteins: box($("#proteins")),
     leftOut: box($('[data-slot="left-out"]')), print: box($("#print-page")), newSearch: box($(".new-search")),
     lastPanel: Math.max(...["panel-approved", "panel-trials", "panel-clues"].map(id => box($("#" + id)).bottom)) };
   out.margins = { how: css($("#how-we-know"), "marginTop"), proteins: $("#proteins") && css($("#proteins"), "marginTop"),
@@ -1179,7 +1181,12 @@ def test_d2b_one_16_px_step_in_the_top_part_and_40_px_before_each_section(laid_o
     else:  # UI2: the bordered pair sits in this gap, so the 16 px step is kept on both sides of that row.
         assert round(b["topActions"]["top"] - above["bottom"]) == 16, (above, b["topActions"])
         assert round(b["tiles"]["top"] - b["topActions"]["bottom"]) == 16, (b["topActions"], b["tiles"])
-    assert round(b["tabs"]["top"] - b["tiles"]["bottom"]) == 16, (b["tiles"], b["tabs"])
+    if b["firstTabLine"]:  # FIRST1 (Kashish, 9 Dec): 16 px from the tiles to the line, and from the line to the tabs
+        assert round(b["firstTabLine"]["top"] - b["tiles"]["bottom"]) == 16, (b["tiles"], b["firstTabLine"])
+        assert round(b["tabs"]["top"] - b["firstTabLine"]["bottom"]) == 16, (b["firstTabLine"], b["tabs"])
+    else:
+        assert round(b["tabs"]["top"] - b["tiles"]["bottom"]) == 16, (b["tiles"], b["tabs"])
+    assert bool(b["firstTabLine"]) == (name in D2B_OPENS_ON_TRIALS), name
     for key, margin in shown["margins"].items():
         if margin is not None:
             assert margin == "40px", key
@@ -1207,7 +1214,9 @@ def test_d2b_the_new_clues_tab_has_a_star_a_thin_line_no_dashes_and_turns_navy_w
         assert tabs["tab-clues"]["stars"] == 1 and tabs["tab-clues"]["starShown"] == 1
         assert tabs["tab-approved"]["stars"] == 0 and tabs["tab-trials"]["stars"] == 0
     assert shown["first"]["dividerWidth"] == "1px"  # the thin line beside New clues
-    assert shut["tab-approved"]["bg"] == "rgb(40, 125, 124)"  # an open fact tab stays teal
+    # FIRST1 (Kashish, 9 Dec): a page that opens on In trials has In trials open; the rest open on Approved.
+    first = "tab-trials" if name in D2B_OPENS_ON_TRIALS else "tab-approved"
+    assert shut[first]["bg"] == "rgb(40, 125, 124)"  # an open fact tab stays teal
     assert opened["tab-clues"]["selected"] == "true"
     assert opened["tab-clues"]["bg"] == "rgb(16, 31, 49)"  # navy when open
     assert opened["tab-clues"]["color"] == "rgb(255, 255, 255)"

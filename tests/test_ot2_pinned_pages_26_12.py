@@ -45,6 +45,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (tests/chrome.py: the pins hash each page without its header and footer)
+import first1_restore  # noqa: E402  (ticket FIRST1: tests/first1_restore.py)
+import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
 
@@ -82,6 +84,9 @@ def draw(built, monkeypatch):
 
 
 def test_every_pinned_page_on_26_12_is_drawn_as_pinned(built, monkeypatch, no_hidden_trials):
+    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
+    real = chrome.sha
+    monkeypatch.setattr(chrome, "sha", lambda text: real(first1_restore.restore(ui3_restore.restore(text))))
     found = draw(built, monkeypatch)
     if os.environ.get("OT2_RECORD") == "1":
         PINS.parent.mkdir(parents=True, exist_ok=True)

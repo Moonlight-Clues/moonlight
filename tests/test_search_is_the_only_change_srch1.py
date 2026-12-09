@@ -19,6 +19,8 @@ import json
 import pathlib
 
 import chrome
+import first1_restore  # ticket FIRST1: the newest change, undone first
+import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import lbl1_restore  # ticket LBL1: the newest change, undone first
 import test_medicine_pages_med3 as med3
 import test_seo2 as seo2  # descriptions and share tags sit outside the chrome
@@ -30,10 +32,11 @@ pytestmark = med3.pytestmark
 OLD_PINS = pathlib.Path(__file__).resolve().parent / "med3" / "disease_pages_before_srch1.json"
 
 
-def test_without_the_chrome_every_page_hashes_as_before_srch1(site_off, no_hidden_trials):
+def test_without_the_chrome_every_page_hashes_as_before_srch1(site_off, no_hidden_trials, monkeypatch):
+    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(OLD_PINS.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(page.text)))) == wanted, address
+        assert chrome.sha(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(ui3_restore.restore(page.text)))))) == wanted, address

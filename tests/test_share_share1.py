@@ -16,6 +16,7 @@ import shutil
 import subprocess
 
 import pytest
+import ui3_restore  # ticket UI3 (tests/ui3_restore.py)
 
 from moonlight import disease_page, medicine_page
 
@@ -36,7 +37,8 @@ ADDRESSES = {"disease": "/disease/pulmonary-arterial-hypertension",
 
 def without_share(page: str) -> str:
     """The page with SHARE1's pieces taken out: as it was drawn before this ticket."""
-    css, script = disease_page.SHARE_CSS, disease_page.share_script()
+    page = ui3_restore.restore(page)  # UI3: Share's CSS and script as SHARE1 drew them (tests/ui3_restore.py)
+    css, script = ui3_restore.OLD_CSS, ui3_restore.OLD_SCRIPT
     foot, top = disease_page.share_button("share-page"), disease_page.share_button("share-page-top")
     assert page.count(css) == 1, "SHARE1 css, once"
     assert page.count(script) == 1, "SHARE1 script, once"
