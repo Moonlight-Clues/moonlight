@@ -180,8 +180,8 @@ W203_ADVICE = " Not medical advice."  # UNSIGNED
 W204 = ("1 medicine approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
         "Not medical advice.")
 W205 = "{name}: medicines in trials"
-# Ticket FIRST1. The line above the tabs on a page that opens on In trials. UNSIGNED: Kashish signs
-# before these go live. The ticket's words, word for word.
+# Ticket FIRST1. The line above the tabs on a page that opens on In trials. UNSIGNED: goes into the next
+# blog post. The ticket's words, word for word.
 W_FIRST1 = ("No medicine is listed as approved for this exact name in Open Targets. "
             "{t} medicines are in trials for it.")  # UNSIGNED
 W_FIRST1_ONE = ("No medicine is listed as approved for this exact name in Open Targets. "

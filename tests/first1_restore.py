@@ -9,7 +9,7 @@ FIRST1 (Kashish, 9 Dec) changed three things on a disease page:
 A page opened with no tab and one opened with ?tab=trials are now the same bytes, so the undo of 1 and 2 cannot
 be read from the page text alone. off(monkeypatch) is that undo: while a page is drawn, the opening tab is
 Approved again and there is no line (disease_page.first_tab and first_tab_line, the only two places FIRST1
-decides them; tests/test_first_tab_first1.py checks what they do). restore(page) takes rule 3 out.
+decides them; tests/test_zz_first1_first_tab.py checks what they do). restore(page) takes rule 3 out.
 
 It is the newest change's undo, so it is applied first, before the undo of any older change (LBL1's, then the rest).
 """
