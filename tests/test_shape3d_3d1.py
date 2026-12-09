@@ -29,6 +29,7 @@ import subprocess
 import pytest
 
 import chrome  # ticket CHROME1: the pins hash each page without its header and footer
+import first1_restore  # ticket FIRST1 (tests/first1_restore.py)
 import test_protein_pages_pp2 as pp2
 from test_protein_pages_pp2 import built  # noqa: F401  (fixture)
 
@@ -87,7 +88,7 @@ def test_the_pins_are_the_four_pages_drawn_before_3d1():
 
 def test_taking_out_the_three_pieces_gives_back_every_page_as_it_was(pages):
     for address, wanted in PINS.items():
-        page = pages["pages"][address]
+        page = first1_restore.restore(pages["pages"][address])  # ticket FIRST1: its one CSS rule, undone first
         if address == "/protein/nr3c1":
             assert chrome.sha(page) != wanted              # the button is there ...
             assert chrome.sha(without_3d(page)) == wanted  # ... and it is the only change
