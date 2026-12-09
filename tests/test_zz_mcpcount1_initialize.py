@@ -96,3 +96,80 @@ def test_the_initialize_answer_still_arrives_after_the_body_was_read(caplog):
 
 def test_the_setting_is_off_by_default():
     assert mcp_counts.client_names_enabled() is False
+
+
+def _raw(path, body, caplog, headers=None):
+    """Call the wrapped app directly; returns (what the inner app received, session lines)."""
+    import anyio
+    caplog.set_level(logging.INFO, logger=LOGGER)
+    seen = {}
+
+    async def inner(scope, receive, send):
+        got = b""
+        while True:
+            message = await receive()
+            got += message.get("body", b"")
+            if not message.get("more_body", False):
+                break
+        seen["body"] = got
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    app = mcp_server._with_country(inner)
+    chunks = [body[i:i + 20000] for i in range(0, len(body), 20000)] or [b""]
+    queue = [{"type": "http.request", "body": c, "more_body": i < len(chunks) - 1} for i, c in enumerate(chunks)]
+    raw_headers = [(b"content-length", str(len(body)).encode())] if headers is None else headers
+    scope = {"type": "http", "method": "POST", "path": path, "headers": raw_headers}
+
+    async def receive():
+        return queue.pop(0)
+
+    async def send(message):
+        pass
+
+    anyio.run(app, scope, receive, send)
+    lines = [json.loads(r.getMessage()) for r in caplog.records if r.name == LOGGER and r.levelno == logging.INFO]
+    return seen["body"], lines
+
+
+def test_a_junk_path_passes_through_uncounted_and_unread(caplog):
+    body = json.dumps(_initialize("claude-ai")).encode()
+    got, lines = _raw("/not-mcp", body, caplog)
+    assert got == body
+    assert lines == []
+
+
+def test_the_slash_path_is_still_the_mcp_path(caplog):
+    body = json.dumps(_initialize("claude-ai")).encode()
+    got, lines = _raw("/mcp/", body, caplog)
+    assert got == body and len(lines) == 1
+
+
+def test_an_oversized_body_reaches_the_app_unchanged_and_is_not_counted(caplog):
+    call = _initialize("claude-ai")
+    call["params"]["padding"] = "x" * 70000
+    body = json.dumps(call).encode()
+    assert len(body) > mcp_server.COUNT_BODY_LIMIT
+    got, lines = _raw("/mcp", body, caplog)
+    assert got == body
+    assert lines == []
+
+
+def test_an_oversized_body_with_no_content_length_stops_buffering_and_is_not_counted(caplog):
+    call = _initialize("claude-ai")
+    call["params"]["padding"] = "x" * 70000
+    body = json.dumps(call).encode()
+    got, lines = _raw("/mcp", body, caplog, headers=[])
+    assert got == body
+    assert lines == []
+
+
+def test_a_body_exactly_at_the_limit_is_still_counted(caplog):
+    call = _initialize("claude-ai")
+    call["params"]["padding"] = ""
+    pad = mcp_server.COUNT_BODY_LIMIT - len(json.dumps(call).encode())
+    call["params"]["padding"] = "x" * pad
+    body = json.dumps(call).encode()
+    assert len(body) == mcp_server.COUNT_BODY_LIMIT
+    got, lines = _raw("/mcp", body, caplog)
+    assert got == body and len(lines) == 1

@@ -659,6 +659,10 @@ def _mcp_path(app):
     return checked_app
 
 
+# Ticket MCPCOUNT1. A body is read for counting only when it is this size or smaller.
+COUNT_BODY_LIMIT = 64 * 1024
+
+
 def _initialize_names(body):
     """Ticket MCPCOUNT1. One entry per initialize call in a request body: the clientInfo.name text, or None.
     Nothing else of the body is read: no version, address, capabilities or arguments."""
@@ -690,27 +694,37 @@ def _with_country(app):
             return await app(scope, receive, send)
         headers = Headers(scope=scope)
         with mcp_counts.from_request(headers):
-            if scope["method"] == "POST":
-                messages, body = [], b""
-                while True:
-                    message = await receive()
-                    messages.append(message)
-                    if message["type"] != "http.request":
-                        break
-                    body += message.get("body", b"")
-                    if not message.get("more_body", False):
-                        break
+            if scope["method"] != "POST" or scope["path"] not in (HTTP_PATH, HTTP_PATH + "/"):
+                return await app(scope, receive, send)  # not the MCP path: not read, not counted
+            try:
+                declared = int(headers.get("content-length", ""))
+            except ValueError:
+                declared = None
+            if declared is not None and declared > COUNT_BODY_LIMIT:
+                return await app(scope, receive, send)  # too big: passes through unread, not counted
+            messages, body, whole = [], b"", False
+            while True:
+                message = await receive()
+                messages.append(message)
+                if message["type"] != "http.request":
+                    break
+                body += message.get("body", b"")
+                if not message.get("more_body", False):
+                    whole = True
+                    break
+                if len(body) > COUNT_BODY_LIMIT:
+                    break  # stop buffering; what was read is replayed, the rest streams on
+            if whole and len(body) <= COUNT_BODY_LIMIT:
                 for name in _initialize_names(body):
                     client = SimpleNamespace(clientInfo=SimpleNamespace(name=name))
                     source = SimpleNamespace(headers=headers, session=SimpleNamespace(client_params=client))
                     mcp_counts.session_opened(source, always_client=True)
-                replay = iter(messages)
+            replay = iter(messages)
 
-                async def receive_again():
-                    return next(replay, None) or await receive()
+            async def receive_again():
+                return next(replay, None) or await receive()
 
-                return await app(scope, receive_again, send)
-            return await app(scope, receive, send)
+            return await app(scope, receive_again, send)
 
     return counted_app
 
