@@ -97,8 +97,9 @@ curl -s http://localhost:8091/version
    `fingerprint` must equal what `python3 scripts/fingerprint.py` printed in step 2.
    `service` must be `moonlight-mcp`.
    `curl -s http://localhost:8091/` shows the short page. Then send 61 calls in a
-   row to `/mcp`; the 61st must answer 429. Without the tunnel, `curl` to the
-   run.app address must answer 403 (private).
+   row to `/mcp` (plain curl sends GET). The probe expects 405, then 429: each of
+   the first 60 answers 405 with `Allow: POST`, and the 61st answers 429. Without
+   the tunnel, `curl` to the run.app address must answer 403 (private).
 
 5. Two clients, two counts. From two different networks (for example a laptop on home
    Wi-Fi and a phone hotspot or a second computer elsewhere), each with a Google login that
