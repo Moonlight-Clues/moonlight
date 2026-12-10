@@ -299,15 +299,15 @@
   "optional_tools": [
     {
       "name": "moonlight_find_trials",
-      "line": "List the trials recruiting for one disease, newest first, in any country or one.",
+      "line": "List the trials recruiting for one disease, in all countries or in one.",
       "title": "Find recruiting trials for a disease",
       "lead": [
-        "Returns the clinical trials the register shows as recruiting, or as recruiting by invitation only, for one disease, each with its trial id, title, phase (\"Phase not given\" when the register gives none), start year, countries, its ClinicalTrials.gov record link and its address on Moonlight's trials page.",
+        "Returns the clinical trials the register shows as recruiting, or as recruiting by invitation, for one disease, each with its trial id, title, phase (\"Phase not given\" when the register gives none), start year, countries, its ClinicalTrials.gov record link and its address on Moonlight's trials page.",
         "Use it when you have a disease and want the trials recruiting for it, in every country or in one."
       ],
       "more": [
         "Give a disease name or an Open Targets id, matched the way moonlight_search matches. Give a country, spelled as ClinicalTrials.gov spells it (such as France), to keep the trials that name it.",
-        "Up to 50 trials come in an answer, recruiting ones first and by-invitation ones after, the newest start first inside each, with count, shown and the date the register was checked. To read on, call again with page (the answer's next_page) and the same disease and country, and read to the last page before you state any total.",
+        "Up to 50 trials come in an answer, recruiting ones first and by-invitation ones after, the newest start first inside each, with count, shown and the date the register was checked. To read on, call again with page (the answer's page_after) and the same disease and country, and read to the last page before you state any total.",
         "No match, or no trial, is an answer that says so; zero trials is not an error. A trial listed here is not a prediction that a medicine works, not every trial is listed, and whether you can join is for the trial team to decide."
       ],
       "fields": {
@@ -321,7 +321,7 @@
         "count": "count",
         "shown": "shown",
         "the date the register was checked": "checked_on",
-        "next_page": "next_page"
+        "page_after": "page_after"
       },
       "example": "Example: moonlight_find_trials with disease \"multiple sclerosis\", country \"France\"."
     }
@@ -329,7 +329,7 @@
   "optional_arguments": {
     "trials_disease": "A disease name, or its Open Targets id such as MONDO_0005148.",
     "trials_country": "Optional. A country, spelled as ClinicalTrials.gov spells it, such as France or United States, to keep the trials that name it.",
-    "trials_page": "Optional. The page of 50 trials to read, a whole number from 1; 1 when left out. Use the next_page of the answer before."
+    "trials_page": "Optional. The page of 50 trials to read, a whole number from 1; 1 when left out. Use the page_after of the answer before."
   },
   "optional_errors": {
     "bad_page": {

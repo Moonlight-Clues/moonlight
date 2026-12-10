@@ -562,7 +562,7 @@ def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
         out = {"nct_id": row.nct, "title": row.title,
                "phase": trials_page.phase_words(row.phases) or trials_page.NO_PHASE,
                "start_year": row.year,
-               "status": "recruiting by invitation only" if row.invited else "recruiting",
+               "status": "recruiting by invitation" if row.invited else "recruiting",
                "countries": names if cut is None else names[:cut]}
         if cut is not None and len(names) > cut:
             out["countries_total"] = len(names)
@@ -578,7 +578,7 @@ def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
                   "country": chosen, "url": where, "count": len(scope), "recruiting": recruiting,
                   "by_invitation": invited, "checked_on": index.checked, "page": number, **told,
                   "trials": [trial(start + at, row, cut) for at, row in enumerate(shown)],
-                  "next_page": number + 1 if start + len(shown) < len(scope) else None,
+                  "page_after": number + 1 if start + len(shown) < len(scope) else None,
                   "sources": [dict(data_json.CLINICAL_TRIALS)]}
         if not scope:
             if country and not chosen:

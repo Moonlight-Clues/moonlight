@@ -172,7 +172,7 @@ def test_multiple_sclerosis_the_same_trials_as_the_page(site, monkeypatch):
     expected = shown_of(rows, MS)
     assert answer["count"] == len(expected) == 6
     assert (answer["recruiting"], answer["by_invitation"]) == (5, 1)
-    assert answer["shown"] == "shown 6 of 6" and "cut_short" not in answer and answer["next_page"] is None
+    assert answer["shown"] == "shown 6 of 6" and "cut_short" not in answer and answer["page_after"] is None
     assert answer["checked_on"] == helper.CHECKED and answer["page"] == 1
     assert answer["disease"] == {"id": MS, "name": "Multiple sclerosis",
                                  "url": disease_page.SITE + "/disease/multiple-sclerosis"}
@@ -183,7 +183,7 @@ def test_multiple_sclerosis_the_same_trials_as_the_page(site, monkeypatch):
     assert sorted(got) == sorted(expected)
     # the page's own order: recruiting first, newest start first, ties to the higher NCT number, by invitation last
     page_order = [r.nct for r in trials_page.index_for(api._trials, TODAY, 14, {}).of(MS)]
-    assert got == page_order and got[-1] == helper.nct(106) and answer["trials"][-1]["status"].endswith("only")
+    assert got == page_order and got[-1] == helper.nct(106) and answer["trials"][-1]["status"].endswith("invitation")
 
 
 def test_each_trial_has_the_ticket_fields(site, monkeypatch):
@@ -196,7 +196,7 @@ def test_each_trial_has_the_ticket_fields(site, monkeypatch):
                    "url": trials.study_url(helper.nct(101)) + trials.CONTACTS_ANCHOR,
                    "moonlight_url": disease_page.SITE + f"/trials?disease={MS}"}
     assert by[helper.nct(103)]["phase"] == "Phase 1/2" and by[helper.nct(104)]["phase"] == "Phase 3"
-    assert by[helper.nct(106)]["status"] == "recruiting by invitation only"
+    assert by[helper.nct(106)]["status"] == "recruiting by invitation"
     assert all(t["url"].startswith("https://clinicaltrials.gov/study/NCT") for t in answer["trials"])
     for t in answer["trials"]:
         assert t["countries"] == sorted(rows[t["nct_id"]]["countries"]) and t["title"] == rows[t["nct_id"]]["title"]
@@ -222,7 +222,7 @@ def test_country_keeps_only_trials_naming_it(site, monkeypatch):
 
 def test_zero_trials_in_a_country_is_an_answer_not_an_error(site, monkeypatch):
     answer = find(switch_on(monkeypatch), "multiple sclerosis", country="South Korea")  # the ticket's empty pair
-    assert answer["count"] == 0 and answer["trials"] == [] and answer["next_page"] is None
+    assert answer["count"] == 0 and answer["trials"] == [] and answer["page_after"] is None
     assert answer["note"] == "No trials are recruiting for Multiple sclerosis in South Korea. Checked on 7 December 2026."
     assert "error" not in answer
 
@@ -285,7 +285,7 @@ def test_works_when_the_trials_page_itself_is_off(site, monkeypatch):
 
 
 # ---------------------------------------------------------------- 50 a page, and reading on
-def test_fifty_a_page_and_next_page_reads_on(site, monkeypatch):
+def test_fifty_a_page_and_page_after_reads_on(site, monkeypatch):
     rows = site
     server = switch_on(monkeypatch)
     total = len(shown_of(rows, BREAST))
@@ -297,10 +297,10 @@ def test_fifty_a_page_and_next_page_reads_on(site, monkeypatch):
         assert len(answer["trials"]) == (50 if page < 25 else 5)
         assert answer["shown"] == f"shown {len(answer['trials'])} of {total}"
         seen += [t["nct_id"] for t in answer["trials"]]
-        assert answer["next_page"] == (page + 1 if page < 25 else None)
+        assert answer["page_after"] == (page + 1 if page < 25 else None)
         if page < 25:
             assert "page " + str(page + 1) in answer["cut_short"] and str(total) in answer["cut_short"]
-        page = answer["next_page"]
+        page = answer["page_after"]
     assert seen == [r.nct for r in trials_page.index_for(api._trials, TODAY, 14, {}).of(BREAST)]  # newest first, no repeat
     assert len(set(seen)) == total
     starts = [rows[n]["start"] for n in seen]
@@ -317,7 +317,7 @@ def test_each_trial_links_the_trials_page_it_sits_on(site, monkeypatch):
 
 def test_a_page_past_the_end_says_so(site, monkeypatch):
     answer = find(switch_on(monkeypatch), "breast cancer", page=26)
-    assert answer["trials"] == [] and answer["next_page"] is None and answer["count"] == 1205
+    assert answer["trials"] == [] and answer["page_after"] is None and answer["count"] == 1205
     assert "no rows from here" in answer["cut_short"]
 
 
@@ -339,7 +339,7 @@ def test_a_full_page_of_the_longest_trials_is_under_the_token_cap(site, monkeypa
     fake = trials_page.Index("2026-12-07", [big] * 60, 60, 0, {}, frozenset(), {MS: list(range(60))}, {MS: 60})
     monkeypatch.setattr(trials_page, "index_for", lambda *a, **k: fake)
     answer = find(switch_on(monkeypatch), "multiple sclerosis")
-    assert len(answer["trials"]) == 50 and answer["next_page"] == 2
+    assert len(answer["trials"]) == 50 and answer["page_after"] == 2
     assert answer["tokens"] <= mcp_server.TOKEN_CAP
     assert answer["tokens"] > mcp_server.TOKEN_CAP * 0.4 or answer["trials"][0].get("countries_total")
     if any("countries_total" in t for t in answer["trials"]):  # trimmed countries say how many there are
