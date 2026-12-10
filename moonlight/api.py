@@ -689,6 +689,9 @@ BLOCKED_AI_BOTS = (
     "MJ12bot",
 )
 _BLOCKED_AI_BOTS_LOWER = tuple(name.lower() for name in BLOCKED_AI_BOTS)
+# Never answered 403 by name: robots.txt, and Glama's ownership claim file (its checker must always read it).
+GLAMA_CLAIM_PATH = "/.well-known/glama.json"
+_NEVER_BLOCKED_PATHS = ("/robots.txt", GLAMA_CLAIM_PATH)
 
 
 class _BlockAiBots:
@@ -696,7 +699,7 @@ class _BlockAiBots:
         self.inner = inner
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] == "http" and scope["path"] != "/robots.txt":
+        if scope["type"] == "http" and scope["path"] not in _NEVER_BLOCKED_PATHS:
             agent = b""
             for name, value in scope["headers"]:
                 if name == b"user-agent":
@@ -2753,6 +2756,16 @@ def mcp_server_card() -> Response:
 @app.get("/.well-known/ai-catalog.json", include_in_schema=False)
 def ai_catalog() -> Response:
     return _discovery_answer(AI_CATALOG, "application/ai-catalog+json")
+
+
+# Glama's ownership claim token. Glama re-checks this file daily, so it must stay.
+GLAMA_CLAIM_TOKEN = "glama_claim_GCu-II3usAdv_PX0fPZW-_GKGGxJdG82"
+GLAMA_CLAIM = {"$schema": "https://glama.ai/mcp/schemas/connector.json", "claim": GLAMA_CLAIM_TOKEN}
+
+
+@app.get(GLAMA_CLAIM_PATH, include_in_schema=False)
+def glama_claim() -> Response:
+    return _discovery_answer(GLAMA_CLAIM, "application/json")
 
 
 # Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,
