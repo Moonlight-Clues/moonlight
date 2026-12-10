@@ -97,7 +97,6 @@ CONTACTS = "Sites and contacts on ClinicalTrials.gov"
 ROW_CHECKED = "Checked on {date}"
 FOOT = ("A trial is not a prediction that a medicine works. "
         "Whether you can join is for the trial team to decide.")
-EMPTY_FACT = "No trials are recruiting in {place}. {n} recruiting in other countries. " + CHECKED
 EMPTY_TITLE = "What you can try"
 EMPTY_ALL = "See all countries ({n})"
 EMPTY_OTHER = "Choose another country"
