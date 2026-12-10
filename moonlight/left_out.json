@@ -60,5 +60,7 @@
   {"medicine_id": "CHEMBL2135460", "disease_id": "MONDO_0004691", "date": "2026-11-25"},
   {"medicine_id": "CHEMBL1431", "disease_id": "MONDO_0010788", "date": "2026-12-01"},
   {"medicine_id": "CHEMBL1431", "disease_id": "MONDO_0009723", "date": "2026-12-01"},
-  {"medicine_id": "CHEMBL408701", "disease_id": "MONDO_0004979", "date": "2026-12-10", "source": "https://clinicaltrials.gov/study/NCT03878654"}
+  {"medicine_id": "CHEMBL408701", "disease_id": "MONDO_0004979", "date": "2026-12-10", "source": "https://clinicaltrials.gov/study/NCT03878654"},
+  {"medicine_id": "CHEMBL123558", "disease_id": "MONDO_0005310", "date": "2026-12-10", "source": "https://clinicaltrials.gov/study/NCT00035464"},
+  {"medicine_id": "CHEMBL4650331", "disease_id": "MONDO_0010150", "date": "2026-12-10", "source": "https://clinicaltrials.gov/study/NCT05060432"}
 ]

@@ -6,8 +6,10 @@ With the switch off, a page is the one main draws. With it on:
   (Neramexane on Alzheimer disease);
 - a medicine approved only through a group that is too broad stays in the
   trial box (Tacrolimus on psoriasis);
-- a trial card's phase is the ClinicalTrials.gov report's phase when there
-  is one (Phenserine on Alzheimer disease is Phase 1, not the TTD Phase 3).
+- a new card's phase is the ClinicalTrials.gov report's phase when there
+  is one, and that link is listed before a TTD page (Phenserine on
+  Alzheimer disease is Phase 1, not the TTD Phase 3). A card already
+  shown keeps the phase and the link it shows with the switch off.
 
 The two pages are drawn from tests/fixtures/trialgap2/alzheimer_psoriasis.sqlite.xz,
 a cut of the pinned Open Targets 26.12 copy (moonlight/ot_pin.json) holding
@@ -55,6 +57,12 @@ ATC = "https://atcddd.fhi.no/atc_ddd_index/?code=L02BG05"
 TAURO_TRIAL = "https://clinicaltrials.gov/study/NCT03878654"
 ASTHMA = "MONDO_0004979"
 TAURO = "CHEMBL408701"
+AZIMILIDE = "CHEMBL123558"
+FLUTTER = "MONDO_0005310"
+AZIMILIDE_TRIAL = "https://clinicaltrials.gov/study/NCT00035464"
+INUPADENANT = "CHEMBL4650331"
+HNSCC = "MONDO_0010150"
+INUPADENANT_TRIAL = "https://clinicaltrials.gov/study/NCT05060432"
 
 
 def _form(family_id, name, best, stage, withdrawn=False):
@@ -218,12 +226,16 @@ def test_a_new_card_with_only_a_ttd_or_atc_link_stays_out(monkeypatch):
 
 
 def test_a_card_already_shown_keeps_its_ttd_link(monkeypatch):
-    """MAIN 12. Cards already on main are not asked for a register link."""
-    entry = _entry("CHEMBL_A", "ALPHA", "PHASE_3", all_seen=True, reports=((TTD, "PHASE_3"),))
+    """MAIN 12. Cards already on main are not asked for a register link,
+    and they keep the phase and the first link they show with the switch off."""
+    entry = _entry("CHEMBL_A", "ALPHA", "PHASE_3", all_seen=True,
+                   reports=((TTD, "PHASE_3"), (CT, "PHASE_1")), study_links=(CT,))
     monkeypatch.delenv(FAMILY_FIX_SETTING, raising=False)
-    assert [card.id for card in _tabs([entry]).new_in_trials] == ["CHEMBL_A"]
+    off = _tabs([entry]).new_in_trials[0]
+    assert off.stage == "PHASE_3" and off.sources[0] == TTD
     monkeypatch.setenv(FAMILY_FIX_SETTING, "1")
-    assert [card.sources[0] for card in _tabs([entry]).new_in_trials] == [TTD]
+    on = _tabs([entry]).new_in_trials[0]
+    assert on.stage == "PHASE_3" and on.sources[0] == TTD
 
 
 def test_taurolithocholic_acid_on_asthma_is_left_out():
@@ -246,6 +258,23 @@ def test_taurolithocholic_acid_on_asthma_is_left_out():
     assert keep_out([card], [TAURO]) == []
 
 
+def test_azimilide_and_inupadenant_are_left_out():
+    """MAIN 12. Azimilide's trial is atrial fibrillation only. Inupadenant's
+    head and neck arms do not give inupadenant. Each row uses the trial link
+    the pinned copy records for that pair."""
+    import json
+    from moonlight.engine import left_out_by_hand
+    rows = json.loads((ROOT / "moonlight" / "left_out.json").read_text(encoding="utf-8"))
+    wanted = [
+        {"medicine_id": AZIMILIDE, "disease_id": FLUTTER, "date": "2026-12-10",
+         "source": AZIMILIDE_TRIAL},
+        {"medicine_id": INUPADENANT, "disease_id": HNSCC, "date": "2026-12-10",
+         "source": INUPADENANT_TRIAL},
+    ]
+    assert [row for row in rows if row.get("medicine_id") in {AZIMILIDE, INUPADENANT}] == wanted
+    assert {(AZIMILIDE, FLUTTER), (INUPADENANT, HNSCC)} <= left_out_by_hand()
+
+
 def test_a_real_wider_group_stays_in_its_box(monkeypatch):
     monkeypatch.setenv(FAMILY_FIX_SETTING, "1")
     entry = _entry("CHEMBL_A", "ALPHA", "PHASE_2", best="APPROVAL")
@@ -254,16 +283,33 @@ def test_a_real_wider_group_stays_in_its_box(monkeypatch):
     assert tabs.more_in_trials == []
 
 
-def test_the_phase_comes_from_the_register_only_with_the_switch_on(monkeypatch):
-    """Phenserine: TTD says Phase 3, the register link says Phase 1."""
+def test_the_phase_comes_from_the_register_only_for_a_new_card(monkeypatch):
+    """Phenserine is a new card: TTD says Phase 3, the register link says Phase 1.
+    The register link is listed first even when TTD is written first and the
+    two reports share a stage."""
+    salt = dict(all_seen=False, missing_ids=("CHEMBL_SALT",),
+                missing_stages=(("CHEMBL_SALT", "UNKNOWN"),))
     entry = _entry("CHEMBL74926", "PHENSERINE", "PHASE_3",
-                   reports=((TTD, "PHASE_3"), (CT, "PHASE_1")), study_links=(CT,))
+                   reports=((TTD, "PHASE_3"), (CT, "PHASE_1")), study_links=(CT,), **salt)
     monkeypatch.delenv(FAMILY_FIX_SETTING, raising=False)
-    off = _tabs([entry]).new_in_trials[0]
-    assert off.stage == "PHASE_3" and off.sources[0] == TTD
+    assert _tabs([entry]).new_in_trials == []
     monkeypatch.setenv(FAMILY_FIX_SETTING, "1")
     on = _tabs([entry]).new_in_trials[0]
-    assert on.stage == "PHASE_1" and on.sources[0] == CT
+    assert on.stage == "PHASE_1" and on.sources[0] == CT and TTD in on.sources[1:]
+    same_stage = _entry("CHEMBL_B", "BETA", "PHASE_2",
+                        reports=((TTD, "PHASE_2"), (CT, "PHASE_2")), study_links=(CT,), **salt)
+    listed = _tabs([same_stage]).new_in_trials[0]
+    assert listed.sources[0] == CT and TTD in listed.sources[1:]
+    # A card already in the other trial box keeps its phase. A new broad-parent
+    # card takes the register's phase and lists that link first.
+    shown = _entry("CHEMBL_OLD", "OLD", "PHASE_3", best="APPROVAL",
+                   reports=((TTD, "PHASE_3"), (CT, "PHASE_1")), study_links=(CT,))
+    kept = _tabs([shown]).more_in_trials[0]
+    assert kept.stage == "PHASE_3" and kept.sources[0] == TTD
+    parent = _entry("CHEMBL_A", "ALPHA", "PHASE_3", best="APPROVAL",
+                    reports=((TTD, "PHASE_3"), (CT, "PHASE_1")), study_links=(CT,))
+    added = _tabs([parent], [_neighbour(BROAD, "immune system disorder")]).more_in_trials[0]
+    assert added.stage == "PHASE_1" and added.sources[0] == CT
 
 
 # ---------------------------------------------------------------- the two pages

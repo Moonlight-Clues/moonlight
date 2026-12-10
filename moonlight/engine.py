@@ -1219,15 +1219,17 @@ def sort_into_tabs(
 
     Ticket TRIALGAP2, behind TRIALS_FAMILY_FIX_ENABLED (off unless that
     variable is 1, true, on or yes). With it off, every choice below is the
-    one above. With it on, two more seats are filled, and a trial card's
-    phase is read from a ClinicalTrials.gov report when the list has one:
+    one above. With it on, two more seats are filled:
       - a medicine approved for nothing, whose missing relatives are all
         in our copy and none of them is approved, goes in new_in_trials;
       - a medicine approved only through a group that is too broad stays
         in the trial box (more_in_trials), still not in the wider-group box.
     MAIN 12: a seat filled only by those two rules needs a ClinicalTrials.gov
     link for this disease. A TTD page or an ATC index page is not one, and
-    that card stays out. A card already shown is left as it was.
+    that card stays out. A card already shown is left as it was: the same
+    phase, and the same link first. Only a card these two seats add reads
+    its phase from a ClinicalTrials.gov report when the list has one, and
+    lists that register link before a TTD page.
     Withdrawn medicines, the corrections list and left_out.json are not
     touched: those checks still run, here and after.
     """
@@ -1368,7 +1370,14 @@ def sort_into_tabs(
         if any(_joined_by_hand(family_id, entry.forms) for entry in entries)
     }
     more_in_trials = [
-        _trial_medicine(entry)
+        _trial_medicine(
+            entry,
+            # A card already in this box (not nearby, or merged by hand) keeps
+            # its phase. Only the too-broad seat is new.
+            fresh=(_family_id(entry.medicine) in broad_only
+                   and _family_id(entry.medicine) in nearby
+                   and _family_id(entry.medicine) not in merged_by_hand),
+        )
         for entry in on_list
         if group_of(entry.medicine) == BEING_STUDIED  # the same rule as In trials
         and _family_id(entry.medicine) not in withdrawn_ids
@@ -1391,7 +1400,7 @@ def sort_into_tabs(
         if path.medicine.best_stage == fetch.APPROVAL
     }
     new_in_trials = [
-        _trial_medicine(entry)
+        _trial_medicine(entry, fresh=not entry.all_seen)  # all_seen cards were already shown
         for entry in on_list
         if _family_seen(entry)  # the list can tell, or (TRIALGAP2) every missing relative is unapproved
         and entry.medicine.best_stage != fetch.APPROVAL  # approved for nothing
@@ -1539,17 +1548,27 @@ def _joined_by_hand(family_id: str, forms) -> bool:
                for form_id, _ in forms)
 
 
-def _trial_medicine(entry: OnList) -> TrialMedicine:
-    """One card of either box, from the family's records on the disease's list."""
+def _trial_medicine(entry: OnList, *, fresh: bool = False) -> TrialMedicine:
+    """One card of either box, from the family's records on the disease's list.
+
+    fresh is a card the two TRIALGAP2 seats add. Only that card, and only
+    while the switch is on, takes its phase from a ClinicalTrials.gov report
+    and lists that register link before a TTD page. A card already shown
+    keeps the phase and the link order it has with the switch off.
+    """
     medicine = entry.medicine
     stage = medicine.disease_stage  # the strongest of its forms
-    if fetch.family_fix_on():
+    if fresh and fetch.family_fix_on():
         register = _register_stage(entry)  # ticket TRIALGAP2: the register, not TTD
         if register is not None:
             stage = register
     # The receipt for the stage on the card first, then the other links.
     links = [link for link, said in entry.reports if said == stage]
     links += [link for link, _ in entry.reports if link not in links]
+    if fresh and fetch.family_fix_on():
+        # MAIN 12: the register link is the one the new card shows, ahead of TTD.
+        links = ([link for link in links if _register_host(link)]
+                 + [link for link in links if not _register_host(link)])
     return TrialMedicine(
         id=_family_id(medicine),
         name=medicine.name,
