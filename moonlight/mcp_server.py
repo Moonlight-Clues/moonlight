@@ -174,14 +174,16 @@ def description(tool: str) -> str:
 
     Ticket MCP5-B2a. moonlight_find_trials names moonlight_get_trial while MCP_TRIAL_DETAIL_ENABLED is on.
     With that switch off, the description is the file's sentences, the same words main serves.
+
+    Ticket MCP5-D. While that switch is on, the sibling sentence sits before the safety line, not after it.
     """
     if tool == STATUS_TOOL:
         return " ".join(STATUS_WORDS["description"])  # MCP5-C: its own short shape, not the five's assembler
     said = TOOLS.get(tool) or OPTIONAL_TOOLS[tool]
-    text = " ".join(said["sentences"])
+    parts = list(said["sentences"])
     if tool == TRIALS_TOOL and trial_detail_enabled():
-        text = text + " " + said["sibling"]
-    return text
+        parts = parts[:-1] + [said["sibling"]] + [parts[-1]]
+    return " ".join(parts)
 
 
 def output_properties(tool: str) -> dict:
