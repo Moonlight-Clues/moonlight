@@ -1287,6 +1287,16 @@
   ],
   "card_notes": [
     {"medicine_id": "CHEMBL41", "disease_id": "*"},
-    {"medicine_id": "CHEMBL1201170", "disease_id": "*"}
+    {"medicine_id": "CHEMBL1201170", "disease_id": "*"},
+    {"medicine_id": "CHEMBL129", "disease_id": "*"},
+    {"medicine_id": "CHEMBL108545", "disease_id": "*"},
+    {"medicine_id": "CHEMBL256087", "disease_id": "*"},
+    {"medicine_id": "CHEMBL404", "disease_id": "*"},
+    {"medicine_id": "CHEMBL702", "disease_id": "*"},
+    {"medicine_id": "CHEMBL389621", "disease_id": "*"},
+    {"medicine_id": "CHEMBL1138", "disease_id": "*"},
+    {"medicine_id": "CHEMBL3545313", "disease_id": "*"},
+    {"medicine_id": "CHEMBL1201396", "disease_id": "*"},
+    {"medicine_id": "CHEMBL1263", "disease_id": "*"}
   ]
 }
