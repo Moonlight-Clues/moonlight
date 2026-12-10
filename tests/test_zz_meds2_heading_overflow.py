@@ -73,7 +73,9 @@ def test_the_rule_is_on_every_medicine_page_and_on_no_other_kind():
     assert meds2_restore.HEADING_RULE in _page()
     assert meds2_restore.HEADING_RULE in mp.render(mp.row_for_tests(page=mp.SHORT), RECORD)  # the shared sheet
     from moonlight import disease_page
-    assert ".med-title h1{overflow-wrap:anywhere}" not in disease_page.NEW_CSS  # the disease sheet is untouched
+    assert meds2_restore.HEADING_RULE not in disease_page.NEW_CSS  # the disease sheet is untouched
+    # protein pages and the guide draw MED_CSS too: the rule is not in it, so their pins and bytes do not move
+    assert meds2_restore.HEADING_RULE not in mp.MED_CSS  # (the 540 px media rule is indented, a different line)
 
 
 def test_the_heading_text_stays_left_of_the_drawing_at_1440_and_390_day_and_night(tmp_path):

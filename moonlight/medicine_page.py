@@ -154,6 +154,9 @@ MEDS2_D = "Not listed as approved for any disease, and not in trials."
 # below keeps "Source: Open Targets" once.
 MEDS2_B1_DESCRIPTION = ("{name}: not counted as approved on Moonlight; the database gives no regulator record. "
                         "Source: Open Targets. Not medical advice.")
+# Ticket MEDS2 (Kashish, MAIN 11): a long one-word name wraps instead of running under the molecule drawing. On every
+# medicine page (_head), not in MED_CSS: protein pages and the guide share MED_CSS and do not have this layout.
+HEADING_CSS = "\n.med-title h1{overflow-wrap:anywhere}"
 FIRST_LINE_CSS = "\n.med-title .under-name{margin:6px 0 0}"  # drawn on a full page only (a short page has no first line)
 MEDS2_DESCRIPTION_MAX = 155  # characters; a description must be shorter than this
 # Ticket EMP1. The disease page's own signed title for its no-regulator box (ticket 2.42, Kashish
@@ -179,7 +182,6 @@ MED_CSS = """
 /* ---- Ticket MED3: the medicine page (MP1). Only the new parts. ---- */
 .med-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
 .med-title{min-width:0;flex:1}
-.med-title h1{overflow-wrap:anywhere}
 .med-title .forms{font-size:13px;margin:6px 0 0}
 .med-title .first-year{font-size:13px}
 .med-title .database-name{font-size:12px;margin:4px 0 0;color:var(--muted)}
@@ -1035,7 +1037,7 @@ if(!byId("panel-clues").hidden)clues();
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
           structured: str = "", share: bool = False, feed_href: str = "", first_line: bool = False) -> str:
-    css = MED_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
+    css = MED_CSS + HEADING_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
     if share:
         css += disease_page.SHARE_CSS
     if first_line:
