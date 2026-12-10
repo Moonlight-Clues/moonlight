@@ -181,7 +181,8 @@ def test_landing_chips_are_the_top_diseases_with_counts(site):
     client, rows = site
     page = client.get("/trials").text
     chips = re.findall(r'<a class="t-chip" href="([^"]+)"><b>([^<]+)</b> <span class="t-n">([^<]+)</span></a>', page)
-    counts = {d: len(recruiting_of(rows, d)) for d in helper.DISEASES if recruiting_of(rows, d)}
+    counts = {d: len(recruiting_of(rows, d)) for d in helper.DISEASES
+              if recruiting_of(rows, d) and d not in trials_page.CHIP_BROAD_GROUPS}  # TRIALS1b: Kashish's choice
     order = sorted(counts, key=lambda d: (-counts[d], d))
     assert [c[0] for c in chips] == [f"/trials?disease={d}" for d in order]
     assert [c[1] for c in chips] == [disease_page.capital(helper.DISEASES[d][1]) for d in order]
@@ -566,3 +567,41 @@ def test_a_medicine_chip_only_where_an_open_targets_report_names_the_trial(site,
 def test_an_invitation_only_row_uses_the_accepted_sentence():
     """TRIALS1: the row's own line is the accepted wording, the same as the disease pages (R6, W20)."""
     assert trials_page.INVITE_ROW == "By invitation only. Your doctor can ask the trial team."
+
+
+# ---------------------------------------------------------------- TRIALS1b
+def test_chips_leave_out_broad_groups_and_the_next_diseases_fill(site):
+    client, rows = site
+    page = client.get("/trials").text
+    shown = re.findall(r'<a class="t-chip" href="/trials\?disease=([^"]+)"', page)
+    assert helper.PAIN in recruiting_ids(rows) and helper.PAIN not in shown   # Pain has trials, no chip
+    assert shown and not set(shown) & trials_page.CHIP_BROAD_GROUPS
+    assert {"MONDO_0004992", "HP_0012531", "MONDO_0045024", "MONDO_0004995"} <= trials_page.CHIP_BROAD_GROUPS
+    assert len(trials_page.CHIP_BROAD_GROUPS) == 28   # Open Targets' 26 top-level groups, Cancer and Pain
+
+
+def recruiting_ids(rows):
+    return {d for r in rows.values() if r["status"] == "RECRUITING" for d in r["diseases"]}
+
+
+def test_the_broad_group_is_skipped_but_ten_chips_still_fill(site):
+    index = trials_page.Index("2026-12-07", [], 0, 0, {}, frozenset(), {}, {f"D_{n}": 50 - n for n in range(15)} | {
+        "MONDO_0004992": 999, "HP_0012531": 998})
+    chosen = trials_page.Site(diseases={d: (d.lower(), d) for d in index.disease_recruiting})
+    got = [d for d, _ in trials_page.top_diseases(index, chosen)]
+    assert got == [f"D_{n}" for n in range(10)]
+
+
+def test_the_landing_has_no_empty_circle_beside_the_count_at_any_moon(site, monkeypatch):
+    import datetime
+    client, rows = site
+    for day in (9, 10, 17, 24):   # new, a thin crescent, waxing, full
+        monkeypatch.setattr(api, "_now_utc", lambda day=day: datetime.datetime(2026, 12, day, 12, tzinfo=datetime.timezone.utc))
+        main = main_of(client.get("/trials").text)
+        assert "home-moon" not in main and "t-moon" not in main and "<circle" not in main.split('class="t-big"')[1].split("</div>")[0]
+
+
+def test_no_empty_space_under_the_gold_band_on_desktop(site):
+    client, rows = site
+    page = client.get("/trials").text
+    assert 'body[data-page="trials"] .main:has(.t-band){padding-bottom:0}' in page

@@ -36,7 +36,7 @@ import threading
 import urllib.parse
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from moonlight import disease_page, moon, trials
+from moonlight import disease_page, trials
 from moonlight.disease_page import BRAND, capital, day_words, esc, num
 
 SETTING = "TRIALS_PAGE_ENABLED"
@@ -331,9 +331,24 @@ def listed_diseases(pages) -> Dict[str, Tuple[str, str]]:
     return {row[0]: (row[1], disease_page.display_name(row[0], row[2])) for row in rows}
 
 
+# Ticket TRIALS1b. Broad groups the chips leave out (Kashish's choice): Open Targets' 26 top-level groups (the
+# therapeutic areas of release 26.12) and the two broad labels Cancer and Pain. A group still has its page and
+# can be searched and picked; only the "Most trials recruiting" chips skip it, so the next specific diseases fill.
+CHIP_BROAD_GROUPS = frozenset((
+    "EFO_0000651", "EFO_0001444", "EFO_0002571", "EFO_0010282", "GO_0008150", "MONDO_0002025", "MONDO_0002051",
+    "MONDO_0002118", "MONDO_0002515", "MONDO_0004995", "MONDO_0005046", "MONDO_0005071", "MONDO_0005151",
+    "MONDO_0005550", "MONDO_0005570", "MONDO_0005583", "MONDO_0021205", "MONDO_0024458", "MONDO_0045024",
+    "OTAR_0000006", "OTAR_0000009", "OTAR_0000010", "OTAR_0000014", "OTAR_0000017", "OTAR_0000018", "OTAR_0000020",
+    "MONDO_0004992",   # cancer
+    "HP_0012531",      # pain
+))
+
+
 def top_diseases(index: Index, site: Site, n: int = CHIPS) -> List[Tuple[str, int]]:
-    """The diseases with the most recruiting trials, ties to the lower id: (id, count)."""
-    have = [(d, c) for d, c in index.disease_recruiting.items() if c >= 1 and d in site.diseases]
+    """The specific diseases with the most recruiting trials, ties to the lower id: (id, count). Broad groups
+    (CHIP_BROAD_GROUPS) are skipped, so the list fills with the next ones."""
+    have = [(d, c) for d, c in index.disease_recruiting.items()
+            if c >= 1 and d in site.diseases and d not in CHIP_BROAD_GROUPS]
     have.sort(key=lambda pair: (-pair[1], pair[0]))
     return have[:n]
 
@@ -395,7 +410,6 @@ CSS = """
 .t-match:hover,.t-match:focus-visible{background:var(--mist)}
 .t-match .t-n{color:var(--muted);font-size:13px;white-space:nowrap}
 .t-big{display:flex;flex-direction:column;gap:6px}
-.t-moon{display:block;width:64px;height:64px}
 .t-number{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:72px;line-height:.95;letter-spacing:-.04em;color:#E9B45B;margin-top:10px}
 .t-number-line{font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;font-size:22px;line-height:1.25;letter-spacing:-.02em;color:#F5F0E8;margin:0}
 .t-number-fact{font-size:14px;margin:0}
@@ -463,21 +477,17 @@ CSS = """
 .t-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
 .t-band{flex-direction:row;align-items:center;justify-content:space-between}
 .t-band div{font-size:34px}
+body[data-page="trials"] .main:has(.t-band){padding-bottom:0}
 .t-filters{flex-direction:row;align-items:flex-end}
 .t-filters>div:first-child{flex:2 1 0;min-width:0}.t-filters>div+div{flex:1 1 0;min-width:0}
 .t-buttons{flex-direction:row;flex-wrap:wrap}
 }
-@media(prefers-reduced-motion:no-preference){.t-sky .home-moon-lit{animation:home-moon-in .8s ease-out}}
-@keyframes home-moon-in{from{opacity:0}}
-.t-moon .home-moon{width:100%;height:100%}
 @media print{.t-live,.t-go,.t-band a{display:none!important}}
 """
 
 # The night view's own touches, written for the sun and moon button too: it sets html[data-mode=dark] and the
 # night style element's media, and a phone in dark mode matches (prefers-color-scheme: dark) on its own.
 NIGHT_CSS = """
-@media screen and (prefers-color-scheme:dark){.t-sky .home-moon-lit{fill:#E6DFD3}}
-html[data-mode=dark] .t-sky .home-moon-lit{fill:#E6DFD3}
 """
 
 # Type-ahead and the self-sending drop-down. Both are only help: the form is a plain GET without them.
@@ -561,7 +571,6 @@ def landing(index: Index, site: Site, query: str = "", country: str = "") -> str
     chips = (f'<div><div class="t-label">{CHIPS_LABEL}</div><ul class="t-chips">{chips}</ul></div>' if chips else "")
     options = _country_options(index.countries, [c for c in index.known_countries if c not in index.countries],
                                index.recruiting, country)
-    sky = moon.svg(site.now or datetime.datetime.now(datetime.timezone.utc))
     found = matches(index, site, query) if query else []
     picked = ""
     if query:
@@ -582,7 +591,7 @@ def landing(index: Index, site: Site, query: str = "", country: str = "") -> str
         f'<div class="t-box">{SEARCH_GLYPH}<input id="trials-q" name="q" type="search" maxlength="{FIELD}" '
         f'placeholder="{BOX_HINT}" value="{esc(query)}"><button class="t-see" type="submit">{BOX_BUTTON}</button></div>'
         f'<div class="t-live" id="t-live" aria-live="polite"></div>{chips}{_country_box(options)}</form></div>'
-        f'<div class="t-big"><div class="t-moon">{sky}</div><div class="t-number">{num(index.recruiting)}</div>'
+        f'<div class="t-big"><div class="t-number">{num(index.recruiting)}</div>'
         f'<p class="t-number-line">{esc(big)}</p><p class="t-number-fact">{esc(fact)}</p></div></section>'
         f'{picked}'
         f'<h2 class="t-steps-title">{STEPS_TITLE}</h2><ol class="t-steps">{steps}</ol>'
