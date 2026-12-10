@@ -562,6 +562,7 @@ def proteins(out, api, data_json, protein_page, cleaner) -> dict:
             continue
         answer = data_json.protein_answer(row, prots.record, api._protein_medicines, api._pages, prots, True)
         # Ticket PROT1. uniprot_id is the Swiss-Prot accession and can be set with no shape file.
+        # Ticket PROT2. Where Open Targets names two, it is the one the shape drawing uses.
         # The AlphaFold link stays the accession of the pinned shape file (protein_shape_ids.json).
         shape_acc = protein_page.shape_ids().get(row["id"])
         answer["alphafold_entry"] = ALPHAFOLD_ENTRY.format(shape_acc) if shape_acc else None
@@ -824,7 +825,7 @@ def readme_text(record: dict) -> str:
         (f"For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives an AlphaFold entry link."),
         ("The link is written when protein_shape_ids.json names an AlphaFold file for that protein. "
          "The others have null alphafold_entry. No AlphaFold file is in this archive."),
-        ("uniprot_id is the Swiss-Prot accession from Open Targets, when target proteinIds names one uniprot_swissprot id."),
+        ("uniprot_id is the Swiss-Prot accession Open Targets names; where it names two, the one the shape drawing uses."),
         "",
         "Trial disease_ids are Open Targets disease ids. Moonlight links those same ids on its pages.",
         "trials_hidden.json notes the disease and study pairs a page hides.",
@@ -932,7 +933,7 @@ def metadata_obj(record: dict) -> dict:
          "script_commit names that commit.</p>"),
         (f"<p>For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives an AlphaFold entry link. "
          "The others have null alphafold_entry. No AlphaFold file is in this archive. "
-         "uniprot_id is the Swiss-Prot accession from Open Targets, when target proteinIds names one uniprot_swissprot id.</p>"),
+         "uniprot_id is the Swiss-Prot accession Open Targets names; where it names two, the one the shape drawing uses.</p>"),
         (f"<p>{link_sentence} {LINK_TERMS if mode == 'B' else ''} {DISPLAY_NAMES} {DISPLAY_REST} "
          "An approval year is not added as its own field.</p>"),
         "<ul>" + "".join(f"<li>{line}</li>" for line in _gsso_place_lines(record)) + "</ul>",

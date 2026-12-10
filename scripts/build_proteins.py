@@ -17,7 +17,9 @@ page or a medicine page. So the rows are read from the two files those pages are
 from, already built in the image, and from nothing else except the Open Targets copy they
 were built from (for the protein's own name and UniProt's sentence) and, ticket PROT1,
 moonlight/protein_uniprot.json (each protein's one Swiss-Prot accession, taken from Open
-Targets 26.12 target proteinIds and kept beside the shape list, which stays drawings only):
+Targets 26.12 target proteinIds). Ticket PROT2: when that file lists two or more, the
+accession the shape drawing uses is stored when it is one of those ids. The shape list
+stays drawings only:
 
     diseases    pages.sqlite "proteins": each disease page's top-proteins box (the top 25,
                 strongest first). One row per (protein, disease page with an address), with
@@ -92,7 +94,10 @@ DEFAULT_ADDRESSES = ROOT / "moonlight" / "protein_addresses.json"
 DEFAULT_SYMBOLS = ROOT / "moonlight" / "protein_symbols.json"
 # Ticket PROT1. Open Targets id -> one Swiss-Prot accession (target proteinIds, source
 # uniprot_swissprot). The image build only reads it. Shape drawings stay in protein_shape_ids.json.
+# Ticket PROT2 reads that shape list only to store its accession when Open Targets names two or more
+# and the accession is one of those ids.
 DEFAULT_UNIPROT = ROOT / "moonlight" / "protein_uniprot.json"
+DEFAULT_SHAPES = ROOT / "moonlight" / "protein_shape_ids.json"
 SWISSPROT = "uniprot_swissprot"
 
 LISTED = "listed"
@@ -139,8 +144,9 @@ create table protein_clue(
 GONE_SCHEMA = """create table gone(slug text primary key, protein_id text not null, symbol text not null, name text not null);
 """
 SCHEMA += GONE_SCHEMA
-# Ticket PROT1. One row per protein whose Open Targets target names exactly one Swiss-Prot accession.
-# A protein with none, or with two or more, has no row: which accession is the page's is not guessed.
+# Ticket PROT1. One row per protein that has a Swiss-Prot accession to show.
+# Exactly one Open Targets id: that accession. Two or more: the shape file's accession, and only
+# when it is one of those ids (ticket PROT2). Anything else has no row. Nothing is guessed.
 SCHEMA += """
 create table protein_uniprot(
     protein_id text primary key,
@@ -212,7 +218,8 @@ def one_swissprot(protein_ids) -> Optional[str]:
 def load_uniprot(path: pathlib.Path) -> dict:
     """The pinned file: {"release", "ids": {ENSG: accession}, "more_than_one": {ENSG: [accessions]}}.
     ids holds the proteins with exactly one Swiss-Prot accession. more_than_one holds the rest that
-    name two or more, so a build can count them and still not guess. BuildError on a bad file."""
+    name two or more. The build does not pick between those; ticket PROT2 stores one only when the
+    shape file already names it. BuildError on a bad file."""
     data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     if not isinstance(data, dict) or not isinstance(data.get("release"), str) or not isinstance(data.get("ids"), dict):
         raise BuildError(f"{path}: needs release and ids")
@@ -234,6 +241,41 @@ def load_uniprot(path: pathlib.Path) -> dict:
     if both:
         raise BuildError(f"{path}: {sorted(both)[:3]} is both one accession and more than one")
     return {"release": data["release"], "ids": ids, "more_than_one": more}
+
+
+def shape_accessions(path: Optional[pathlib.Path] = None) -> Dict[str, str]:
+    """Open Targets id -> the accession protein_shape_ids.json names. {} when that file is absent.
+    BuildError when the file is there and its ids are not an object of strings."""
+    path = pathlib.Path(path or DEFAULT_SHAPES)
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    raw = data.get("ids") if isinstance(data, dict) else None
+    if not isinstance(raw, dict):
+        raise BuildError(f"{path}: needs ids")
+    found: Dict[str, str] = {}
+    for protein_id, accession in raw.items():
+        if (not isinstance(protein_id, str) or not ENSEMBL.fullmatch(protein_id)
+                or not isinstance(accession, str) or not protein_shape._ACC.fullmatch(accession)):
+            raise BuildError(f"{path}: {protein_id!r} -> {accession!r} is not an Ensembl id and one accession")
+        found[protein_id] = accession
+    return found
+
+
+def accession_to_store(pinned: dict, protein_id: str, shapes: Dict[str, str]) -> Optional[str]:
+    """The Swiss-Prot accession to store for this protein.
+
+    The one Open Targets names, when it names exactly one. When the protein is in more_than_one,
+    the shape file's accession, and only when that accession is one of those Open Targets ids.
+    Otherwise None. Nothing is guessed."""
+    one = pinned["ids"].get(protein_id)
+    if one:
+        return one
+    several = pinned["more_than_one"].get(protein_id) or ()
+    named = shapes.get(protein_id)
+    if named and named in several:
+        return named
+    return None
 
 
 def targets_of(copy: ot_copy.Copy, hand: Optional[Dict[str, dict]] = None) -> Dict[str, dict]:
@@ -469,14 +511,17 @@ def _same_inputs(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathli
 def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
           log: Callable[[str], None] = print, *, addresses: Optional[pathlib.Path] = None,
           symbols: Optional[pathlib.Path] = DEFAULT_SYMBOLS,
-          uniprot: Optional[pathlib.Path] = None) -> Dict[str, str]:
+          uniprot: Optional[pathlib.Path] = None,
+          shapes: Optional[pathlib.Path] = None) -> Dict[str, str]:
     """addresses: the pinned file. None: every protein that gets a page gets its bare slug (tests).
     symbols: the PP-1b hand list of symbols the copy leaves out. None: none.
-    uniprot: ticket PROT1, the pinned Swiss-Prot accessions. None: no ids (tests). The command passes the file."""
+    uniprot: ticket PROT1, the pinned Swiss-Prot accessions. None: no ids (tests). The command passes the file.
+    shapes: ticket PROT2, protein_shape_ids.json. Used only when uniprot is set. None: that default file."""
     started = time.monotonic()
     inputs = _same_inputs(pages, medicines, copy_path)
     copy = ot_copy.Copy(pathlib.Path(copy_path))
     pinned_uniprot = load_uniprot(uniprot) if uniprot is not None else None
+    named_shapes = shape_accessions(shapes) if pinned_uniprot is not None else {}
     if pinned_uniprot is not None and pinned_uniprot["release"] != copy.release:
         raise BuildError(f"UniProt ids are for Open Targets {pinned_uniprot['release']}, "
                          f"the copy is {copy.release}")
@@ -486,9 +531,9 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path,
     hand = load_symbols(symbols) if symbols is not None else {}
     targets = targets_of(copy, hand)
     rows, counts = rows_for(found, targets, wide_group_ids(copy), pinned)
-    if pinned_uniprot is not None:  # ticket PROT1: one Swiss-Prot accession, from the pinned file
+    if pinned_uniprot is not None:  # PROT1: the one id. PROT2: the shape file's, when it is one of two or more.
         for protein_id, row in rows.items():
-            row["uniprot_id"] = pinned_uniprot["ids"].get(protein_id)
+            row["uniprot_id"] = accession_to_store(pinned_uniprot, protein_id, named_shapes)
     gone = gone_rows(pinned, rows, targets) if pinned is not None else {}  # ticket OT2
     record = {
         "release": copy.release, **inputs,
@@ -523,9 +568,12 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path,
 
 def check(pages: pathlib.Path, medicines: pathlib.Path, proteins: pathlib.Path, copy_path: pathlib.Path,
           render: int = 0, log: Callable[[str], None] = print,
-          uniprot: Optional[pathlib.Path] = None) -> List[str]:
+          uniprot: Optional[pathlib.Path] = None,
+          shapes: Optional[pathlib.Path] = None) -> List[str]:
     """Problems ([] is a pass). Both ways, every protein, from the files the pages read.
-    uniprot: ticket PROT1. When given, the stored accessions must be that file's, for this release."""
+    uniprot: ticket PROT1. When given, the stored accessions must be the ones the build would store
+    for this release, including a shape-file accession that is one of two Open Targets ids (PROT2).
+    shapes: that shape file. None: protein_shape_ids.json."""
     problems: List[str] = []
     record = _record(proteins)
     inputs = _same_inputs(pages, medicines, copy_path)
@@ -544,15 +592,24 @@ def check(pages: pathlib.Path, medicines: pathlib.Path, proteins: pathlib.Path, 
         by_table[table] = found_rows
     if uniprot is not None:
         wanted = load_uniprot(uniprot)
+        named_shapes = shape_accessions(shapes)
         if wanted["release"] != record.get("release"):
             problems.append(f"UniProt ids are for {wanted['release']}, this file is {record.get('release')}")
         stored_ids = dict(con.execute("select protein_id, uniprot_id from protein_uniprot"))
-        expect = {protein_id: wanted["ids"][protein_id] for protein_id in stored if protein_id in wanted["ids"]}
+        expect = {}
+        for protein_id in stored:
+            accession = accession_to_store(wanted, protein_id, named_shapes)
+            if accession:
+                expect[protein_id] = accession
         if stored_ids != expect:
             problems.append("UniProt ids are not the pinned file's for these pages")
-        extra = [protein_id for protein_id in stored_ids if protein_id in wanted["more_than_one"]]
+        # Ticket PROT2. Two Swiss-Prot ids stay blank unless the shape file names one of them.
+        extra = [protein_id for protein_id, accession in stored_ids.items()
+                 if protein_id in wanted["more_than_one"]
+                 and accession != accession_to_store(wanted, protein_id, named_shapes)]
         if extra:
-            problems.append(f"a protein with two Swiss-Prot accessions was given one: {extra[:3]}")
+            problems.append("a protein with two Swiss-Prot accessions was given one the shape file "
+                            f"does not name: {extra[:3]}")
     con.close()
     # both ways at once: for every protein with a page, its stored links are exactly what the
     # disease and medicine pages show; and no link is stored for a protein with no page
@@ -677,7 +734,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--render", type=int, default=0, help="also draw the pages of this many proteins")
         if name in ("build", "check"):
             p.add_argument("--uniprot", type=pathlib.Path, default=DEFAULT_UNIPROT,
-                           help="Swiss-Prot accessions from Open Targets target proteinIds (ticket PROT1)")
+                           help="Swiss-Prot accessions from Open Targets target proteinIds (ticket PROT1); "
+                                "a shape-file accession is kept when Open Targets names two (ticket PROT2)")
     args = parser.parse_args(argv)
     if args.command == "build":
         record = build(args.pages, args.medicines, args.copy, args.out, addresses=args.addresses,
