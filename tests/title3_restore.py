@@ -1,6 +1,6 @@
 """Ticket TITLE3. Undo TITLE3's words on a drawn disease page, so older "taking X out gives the old hash" proofs still hold.
 
-TITLE3 (TITLE2's Option W) gives 20 disease pages their own title and search description, read from
+TITLE3 (TITLE2's Option W) and TITLE4 give listed disease pages their own title and search description, read from
 moonlight/title_overrides.json. Nothing else on a page changes. Like FIRST1, the undo cannot be read back from the
 page text alone (the old words depend on the page's own numbers), so:
 

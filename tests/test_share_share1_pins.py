@@ -22,6 +22,7 @@ import chg1_pages  # ticket CHG1: the What changed box and feed link, undone fir
 import corr3_restore  # ticket CORR3: the newest change, undone first
 import title1_restore  # ticket TITLE1: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
+import title3_restore  # ticket TITLE3/TITLE4: the newest change, undone first (tests/title3_restore.py)
 import first1_restore  # ticket FIRST1: the newest change, undone first
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
@@ -48,6 +49,7 @@ def built_26_12(tmp_path_factory):
 
 
 def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_trials, monkeypatch):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(MED3_OLD.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
@@ -58,6 +60,7 @@ def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_
 
 
 def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeypatch, no_hidden_trials):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
     monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(text))))))))))))
@@ -79,6 +82,7 @@ def _protein_site(folder):
 
 
 def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_trials, monkeypatch):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(MED3_OLD.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
@@ -89,6 +93,7 @@ def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_
 
 
 def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeypatch, no_hidden_trials):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
     monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(text))))))))))))

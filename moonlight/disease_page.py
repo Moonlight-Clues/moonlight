@@ -1286,10 +1286,12 @@ def shorten_title(title: str, name: str) -> str:
     return max(fitting, key=len) if fitting else title
 
 
-# Ticket TITLE3 (TITLE2's Option W, drafts in docs/reports/seo_titles_top20_draft.csv). UNSIGNED: the
-# words need Kashish's signature before they go live. moonlight/title_overrides.json holds, for 20 pages by
-# disease id, a title and a description written as templates. The page's own row fills the numbers at
-# build time; no count is written in the file. A page with no entry there is not touched.
+# Ticket TITLE3 (TITLE2's Option W, drafts in docs/reports/seo_titles_top20_draft.csv) and TITLE4
+# (the next 30 listed pages of the same 28-day Search Console export). UNSIGNED: the words need
+# Kashish's signature before they go live. moonlight/title_overrides.json holds, for TITLE3's 20
+# pages and TITLE4's 30, by disease id, a title and a description written as templates. The page's
+# own row fills the numbers at build time; no count is written in the file. A page with no entry
+# there is not touched.
 TITLE_OVERRIDES_FILE = pathlib.Path(__file__).resolve().parent / "title_overrides.json"
 _OVERRIDE_KEYS = {"page", "title", "description", "needs"}
 _OVERRIDE_FIELDS = {"name", "n", "t", "medicine_n", "medicine_t"}
@@ -1370,14 +1372,14 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     the no-regulator box stay on W209.
     Ticket SEO2b: over 155 characters, the wider-group clause is dropped. Nothing else.
     Ticket TITLE1: over 60 characters, boilerplate already in the title is dropped. The name stays whole.
-    Ticket TITLE3: a listed page whose id is in moonlight/title_overrides.json gets those words (see
-    override_words). A page with no entry gets exactly what it got before."""
+    Ticket TITLE3 and TITLE4: a listed page whose id is in moonlight/title_overrides.json gets
+    those words (see override_words). A page with no entry gets exactly what it got before."""
     name = row["name"]
     shown = display_name(row["id"], name)
     main, trials = row["approved_main"], row["trials_tab"]
     if row["level"] != LISTED:
         return shorten_title(f"{shown} | {BRAND}", shown), None
-    words = override_words(row, shown)  # ticket TITLE3: only the 20 pages with an entry
+    words = override_words(row, shown)  # ticket TITLE3/TITLE4: only the pages with an entry
     if words is not None:
         return words
     title = shorten_title((W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}", shown)
