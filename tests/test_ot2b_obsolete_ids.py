@@ -10,6 +10,7 @@ MOVED_ADDRESSES_PERMANENT), one hop, tab and order kept, and the same for an old
 No network: the committed file and addresses.json only.
 """
 
+import functools
 import importlib.util
 import json
 import pathlib
@@ -134,13 +135,28 @@ def pages_file(tmp_path_factory):
     return path
 
 
+@pytest.fixture(scope="module")
+def _ot2b_client(pages_file):
+    """One TestClient for the whole file (ticket CI1): each request otherwise
+    opens a new portal, and the 8,878 redirects plus 8,286 pages ran past 150 s."""
+    previous = api._pages
+    with pytest.MonkeyPatch.context() as mp:
+        # live_parts() says "read once" but re-reads web/index.html on every call;
+        # a 200 page calls it several times, which dominated this file's runtime.
+        mp.setattr(disease_page, "live_parts", functools.lru_cache(maxsize=1)(disease_page.live_parts))
+        with TestClient(api.app, follow_redirects=False) as client:
+            # Lifespan overwrites _pages from MOONLIGHT_PAGES_FILE; set ours after start.
+            api._pages = disease_page.Pages.open(pages_file)
+            yield client
+    api._pages = previous
+
+
 @pytest.fixture
-def site(pages_file, monkeypatch):
+def site(_ot2b_client, monkeypatch):
     for cached in (api._moves, api._obsolete, api._addresses):
         cached.cache_clear()
-    monkeypatch.setattr(api, "_pages", disease_page.Pages.open(pages_file))
     monkeypatch.delenv(api.MOVED_PERMANENT_SETTING, raising=False)
-    yield TestClient(api.app, follow_redirects=False)
+    yield _ot2b_client
     for cached in (api._moves, api._obsolete, api._addresses):
         cached.cache_clear()
 
