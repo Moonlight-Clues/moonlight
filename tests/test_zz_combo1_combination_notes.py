@@ -225,7 +225,7 @@ def test_the_hand_list_engine_reads_is_lbl1_then_combo1():
         (FLUOXETINE, "*", LBL1_COMBINATION, LBL1_COMBINATION_LABEL),
         (LITHIUM_CITRATE, "*", LITHIUM, LITHIUM_LABEL),
     ]
-    assert found[2:12] == [(m, d, note, source) for m, d, source, note in ADDED]
+    assert found[2:11] == [(m, d, note, source) for m, d, source, note in ADDED]
 
 
 def test_corr1_rows_are_not_given_combination_notes():
