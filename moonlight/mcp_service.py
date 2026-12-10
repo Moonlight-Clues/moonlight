@@ -85,6 +85,10 @@ PAGE_WHAT = ("This address lets an AI assistant read Moonlight through MCP, the 
              "proteins and the corrections made by hand.")
 PAGE_ADDRESS = "Address for an assistant:"
 PAGE_TOOLS_HEADING = "The five tools"
+PAGE_TOOLS_HEADING_SIX = "The six tools"  # UNSIGNED (ticket MCPTRIALS1: only while MCP_TRIALS_TOOL_ENABLED is on)
+TRIALS_TOOL = "moonlight_find_trials"
+TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # the same name as mcp_server.TRIALS_TOOL_SETTING (a test holds them equal)
+PAGE_TRIALS_TOOL = "the trials recruiting for one disease."  # UNSIGNED
 PAGE_TOOLS = {
     "moonlight_search": "finds pages of diseases, medicines and proteins that match the words typed.",
     "moonlight_get_disease": "one disease page, as data.",
@@ -92,6 +96,12 @@ PAGE_TOOLS = {
     "moonlight_get_protein": "one protein page, as data.",
     "moonlight_list_corrections": "every change made to the data by hand.",
 }
+
+
+def _trials_tool_on() -> bool:
+    return os.environ.get(TRIALS_TOOL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
 PAGE_MORE = "How to point an assistant here, with a link to the setup page:"
 # ---- end of the page's words ----
 
@@ -176,7 +186,10 @@ def _allowed(client: str) -> bool:
 def home_page() -> str:
     """The plain page at /. No script, no outside file."""
     e = html.escape
-    tools = "\n".join(f"<li><code>{e(name)}</code>: {e(PAGE_TOOLS[name])}</li>" for name in TOOLS)
+    on = _trials_tool_on()
+    rows = {**PAGE_TOOLS, TRIALS_TOOL: PAGE_TRIALS_TOOL} if on else PAGE_TOOLS
+    tools = "\n".join(f"<li><code>{e(name)}</code>: {e(rows[name])}</li>" for name in TOOLS + ((TRIALS_TOOL,) if on else ()))
+    heading = PAGE_TOOLS_HEADING_SIX if on else PAGE_TOOLS_HEADING
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -194,7 +207,7 @@ code {{ background: #f2f2f7; padding: 0 0.25rem; }}
 <p class="safety">{e(corrections_page.SAFETY_LINE)}</p>
 <p>{e(PAGE_WHAT)}</p>
 <p>{e(PAGE_ADDRESS)} <code>{e(PUBLIC_ADDRESS)}</code></p>
-<h2>{e(PAGE_TOOLS_HEADING)}</h2>
+<h2>{e(heading)}</h2>
 <ul>
 {tools}
 </ul>

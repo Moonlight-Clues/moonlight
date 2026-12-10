@@ -67,6 +67,12 @@ Ticket MCP2 (the MCP service only; the website is unchanged):
       mcp 2.3.0's MCPServer has no public hook for that handler, so it is registered on
       _lowlevel_server. A test fails if that hook is gone or a public one appears.
     - An empty input says "Nothing was given; {tool} needs {what}." Those words are UNSIGNED.
+
+Ticket MCPTRIALS1 (a sixth tool, off unless MCP_TRIALS_TOOL_ENABLED is set when the server is built):
+    moonlight_find_trials(disease, country=, page=)   the trials /trials lists for one disease, 50 an answer
+    The same file, freshness rule, hide list and order as /trials (trials_page.index_for). The disease is found the way
+    moonlight_get_disease finds it. Zero trials, and a disease with no match, are answers that say so. Its words are in
+    mcp_words.json under "optional_*", UNSIGNED. Off, the five tools' answers and descriptions are byte for byte as before.
 """
 
 import argparse
@@ -95,7 +101,7 @@ from mcp.types import (
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, medicine_page, one_search, ot_copy,
-                       protein_page, protein_shape)
+                       protein_page, protein_shape, trials_page)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -121,11 +127,17 @@ TOOLS = {tool["name"]: tool for tool in WORDS["tools"]}  # in the file's order
 TOOL_NAMES = tuple(TOOLS)  # moonlight_search, moonlight_get_disease, ... (AG4's mcp_service.TOOLS)
 RESEARCH_ONLY = WORDS["research_only"]
 CITE = WORDS["cite"]
+# Ticket MCPTRIALS1. A sixth tool, moonlight_find_trials, behind its own switch, off by default. Its words are in the
+# file's "optional_*" keys, so TOOLS and TOOL_NAMES stay the five of AG3, and nothing the five serve changes.
+OPTIONAL_TOOLS = {tool["name"]: tool for tool in WORDS["optional_tools"]}
+TRIALS_TOOL = "moonlight_find_trials"
+TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # add_page.py and mcp_service.py read the same name
+TRIALS_ROWS = 50  # most trials in one answer
 
 
 def description(tool: str) -> str:
     """What the tool returns and when to use it, then the research-only and cite-sources lines, then the rest."""
-    said = TOOLS[tool]
+    said = TOOLS.get(tool) or OPTIONAL_TOOLS[tool]
     parts = list(said["lead"]) + [RESEARCH_ONLY, CITE] + list(said.get("more", []))
     if said.get("clues"):
         parts.append(WORDS["clues"])
@@ -157,7 +169,7 @@ TOOL_NOTE = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotent
 
 def _error(code: str, **fill) -> dict:
     """An answer that says what went wrong and how to fix the call (D5). Never a bare "not found"."""
-    said = WORDS["errors"][code]
+    said = WORDS["errors"].get(code) or WORDS["optional_errors"][code]  # MCPTRIALS1: its two codes are optional
     return {"error": code, "message": said["message"].format(**fill), "how_to_fix": said["how_to_fix"].format(**fill)}
 
 
@@ -477,6 +489,111 @@ def corrections_answer(disease: str = "", medicine: str = "", cursor: str = "", 
     return answer
 
 
+def trials_tool_enabled() -> bool:
+    """Ticket MCPTRIALS1. True only when MCP_TRIALS_TOOL_ENABLED is 1, true, on or yes (as the site's other switches)."""
+    return os.environ.get(TRIALS_TOOL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _page_number(page: Any) -> Optional[int]:
+    """The page asked for: a whole number from 1 (7.0 too), or None for anything else (0, "x", true, null)."""
+    if isinstance(page, bool):
+        return None
+    if isinstance(page, float) and page.is_integer():
+        page = int(page)
+    return page if isinstance(page, int) and page >= 1 else None
+
+
+def _trial_disease(text: str) -> Tuple[Optional[Tuple[str, str]], Optional[str], Optional[dict]]:
+    """((disease id, shown name), moved_from, None) for the disease these words find, the way moonlight_get_disease
+    finds it (a retired id goes where /disease/<id> goes; an id, an address or a whole name; a name that matches
+    several pages is not guessed). (None, None, an error answer) when there is no single listed page."""
+    tool = TRIALS_TOOL
+    moved = _moved_disease(text)
+    slug = moved[1] if moved is not None else _disease_slug(text)
+    if moved is not None and slug is None:
+        return None, None, {**_error("moved_no_page", typed=text), "moved_from": moved[0]}
+    candidates: List[dict] = []
+    if slug is None:
+        slug, candidates = _by_name("disease", text)
+    row = api._pages.by_slug(slug) if slug and api._pages is not None else None
+    if row is None or row["level"] != disease_page.LISTED:  # /trials lists only diseases with a listed page
+        if candidates:
+            return None, None, {**_error("no_match_choices", kind="disease", typed=text, tool=tool), "matches": candidates}
+        return None, None, _error("no_match", kind="disease", typed=text, tool=tool)
+    return (row["id"], disease_page.display_name(row["id"], row["name"])), (moved[0] if moved else None), None
+
+
+def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
+    """Ticket MCPTRIALS1. /trials' own data for one disease (trials_page.index_for: the same file, the same freshness
+    rule, the same TR3b hide list, the same order), at most TRIALS_ROWS trials a page, with a page to read on.
+    Nothing is asked of the network and nothing is written."""
+    disease, country = (disease or "").strip()[:one_search.QUERY_LONGEST], (country or "").strip()
+    number = _page_number(page)
+    if number is None:
+        try:
+            typed = json.dumps(page, ensure_ascii=False)
+        except (TypeError, ValueError):
+            typed = repr(page)
+        return _error("bad_page", typed=typed, tool=TRIALS_TOOL)
+    if not disease:
+        return _error("empty", what="a disease name or id", tool=TRIALS_TOOL, example='"multiple sclerosis" or "MONDO_0005301"')
+    found, moved_from, refused = _trial_disease(disease)
+    if refused is not None:
+        return refused
+    disease_id, name = found
+    index = trials_page.index_for(api._trials, api._today(), api.RECRUITING_USE_BY_DAYS, api._HIDDEN_TRIALS)
+    if index is None:
+        return _error("trials_unavailable", site=SITE)
+    said = WORDS["optional_notes"]
+    day = disease_page.day_words(index.checked)
+    chosen = ""
+    if country:
+        chosen = next((known for known in sorted(index.known_countries) if known.casefold() == country.casefold()), "")
+    scope = [] if country and not chosen else [row for row in index.of(disease_id) if not chosen or chosen in row.countries]
+    recruiting, invited, _, _ = trials_page.counted(scope)
+    start = (number - 1) * TRIALS_ROWS
+    shown = scope[start:start + TRIALS_ROWS]
+    where = SITE + trials_page._href(disease_id, chosen)
+    told = data_json.paging(len(shown), start, len(scope),
+                            WORDS["optional_reading_on"]["again_trials"].format(page=number + 1))
+
+    def trial(at: int, row: "trials_page.Row", cut: Optional[int]) -> dict:
+        names = sorted(row.countries)
+        out = {"nct_id": row.nct, "title": row.title,
+               "phase": trials_page.phase_words(row.phases) or trials_page.NO_PHASE,
+               "start_year": row.year,
+               "status": "recruiting by invitation only" if row.invited else "recruiting",
+               "countries": names if cut is None else names[:cut]}
+        if cut is not None and len(names) > cut:
+            out["countries_total"] = len(names)
+        out["url"] = row.url
+        out["moonlight_url"] = SITE + trials_page._href(disease_id, chosen, at // trials_page.PAGE_SIZE + 1)
+        return out
+
+    cut = None
+    while True:
+        answer = {"kind": "trials", "disease": {"id": disease_id, "name": name,
+                                                "url": SITE + "/disease/" + (api._pages.slug_of(disease_id) or "")},
+                  **({"moved_from": moved_from} if moved_from else {}),
+                  "country": chosen, "url": where, "count": len(scope), "recruiting": recruiting,
+                  "by_invitation": invited, "checked_on": index.checked, "page": number, **told,
+                  "trials": [trial(start + at, row, cut) for at, row in enumerate(shown)],
+                  "next_page": number + 1 if start + len(shown) < len(scope) else None,
+                  "sources": [dict(data_json.CLINICAL_TRIALS)]}
+        if not scope:
+            if country and not chosen:
+                answer["note"] = said["unknown_country"].format(typed=country)
+            elif chosen:
+                answer["note"] = said["no_trials_in_country"].format(name=name, country=chosen, date=day)
+            else:
+                answer["note"] = said["no_trials"].format(name=name, date=day)
+        answer["caution"] = said["caution"]
+        answer = _sized(answer)
+        if answer["tokens"] <= TOKEN_CAP or cut == 0:
+            return answer
+        cut = 10 if cut is None else 0  # a trial in very many countries: name the first ten, then none, and say how many
+
+
 def _safe(answer: dict) -> dict:
     """Every result: the safety line first, word for word (as AG1's answers keep it, D4), then the schema
     version, then the answer in its own order."""
@@ -603,6 +720,19 @@ def build() -> MCPServer:
         name = tool.__name__
         made.add_tool(tool, title=TOOLS[name]["title"], description=DESCRIPTIONS[name],
                       annotations=TOOL_NOTE, structured_output=True)
+    if trials_tool_enabled():  # ticket MCPTRIALS1: a sixth tool, only while its switch is on when the server is built
+        asked = WORDS["optional_arguments"]
+
+        @counted
+        def moonlight_find_trials(disease: Annotated[str, Field(description=asked["trials_disease"])],
+                                  country: Annotated[str, Field(description=asked["trials_country"])] = "",
+                                  page: Annotated[Any, WithJsonSchema(
+                                      {"type": "integer", "minimum": 1, "default": 1,
+                                       "description": asked["trials_page"]})] = 1) -> dict[str, Any]:
+            return _safe(trials_answer(disease, country, page))
+
+        made.add_tool(moonlight_find_trials, title=OPTIONAL_TOOLS[TRIALS_TOOL]["title"],
+                      description=description(TRIALS_TOOL), annotations=TOOL_NOTE, structured_output=True)
     # The six example prompts (the Add page shows the same six), served as MCP prompts with no arguments,
     # word for word from the file: example_1 to example_6.
     for number, text in enumerate(WORDS["prompts"], 1):
