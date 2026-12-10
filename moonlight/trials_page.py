@@ -57,6 +57,12 @@ def enabled() -> bool:
 
 # ---------------------------------------------------------------- the words (UNSIGNED, but the home card)
 TITLE = "Clinical trials recruiting"
+# Ticket TRIALS1d (UNSIGNED): the landing page's own title and description, the second built from the page's own
+# sentences (LINE, the second step's text, and the sentence in FOOT). Only the landing page with no filters is indexed.
+LANDING_TITLE = "Clinical trials recruiting by disease and country"
+DESCRIPTION = ("Search a disease. See the trials recruiting, and where. Narrow them by country. "
+               "A trial is not a prediction that a medicine works.")
+CANONICAL = disease_page.SITE + "/trials"
 H1 = 'Which clinical trials are recruiting for <span class="t-gold">your disease?</span>'
 H1_TEXT = "Which clinical trials are recruiting for your disease?"
 LINE = "Search a disease. See the trials recruiting, and where."
@@ -540,14 +546,22 @@ def _country_box(options: str) -> str:
             f'<button class="t-go" type="submit">{COUNTRY_GO}</button></div>')
 
 
-def _head(title: str, robots: str = "noindex") -> str:
-    return disease_page._head(f"{title} | {BRAND}", None, None, robots, extra_css=CSS + NIGHT_CSS)
+def _head(title: str, robots: str = "noindex", description: Optional[str] = None) -> str:
+    """Ticket TRIALS1d: every trials page names /trials as its canonical; only the landing page asks to be indexed."""
+    return disease_page._head(f"{title} | {BRAND}", description, CANONICAL, robots, extra_css=CSS + NIGHT_CSS)
 
 
-def _page(title: str, main: str, extras: Mapping[str, str], script: bool = True) -> str:
+def _page(title: str, main: str, extras: Mapping[str, str], script: bool = True, indexable: bool = False) -> str:
     footer = disease_page._footer(**extras)
     tail = disease_page._umami_only() + (SCRIPT if script else "")
-    return disease_page._shell(_head(title), main, footer, ' data-page="trials"', tail)
+    head = _head(title, "index", DESCRIPTION) if indexable else _head(title)
+    return disease_page._shell(head, main, footer, ' data-page="trials"', tail)
+
+
+def sitemap_text() -> str:
+    """sitemap-trials.xml: /trials and nothing else (ticket TRIALS1d). No short address, no filtered address."""
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"<url><loc>{esc(CANONICAL)}</loc></url>\n</urlset>\n")
 
 
 def _panel(count: int, fact: str) -> str:
@@ -559,8 +573,9 @@ def _panel(count: int, fact: str) -> str:
             f'<p class="r-caution">{CAUTION}</p></div></section>')
 
 
-def landing(index: Index, site: Site, query: str = "", country: str = "") -> str:
-    """The sky band, the three steps, the promise and the gold band. With query: the diseases that match it too."""
+def landing(index: Index, site: Site, query: str = "", country: str = "", indexable: bool = False) -> str:
+    """The sky band, the three steps, the promise and the gold band. With query: the diseases that match it too.
+    indexable (ticket TRIALS1d): the plain /trials only; a typed or filtered landing is never indexed."""
     date = day_words(index.checked)
     big = BIG_LINE.format(m=_plural(len(index.countries), "1 country", "{n} countries"))
     us = index.countries.get(disease_page.RECRUITING_US, 0)
@@ -600,7 +615,7 @@ def landing(index: Index, site: Site, query: str = "", country: str = "") -> str
         f'<p class="t-small">{SOURCE_LINE.format(date=date)}</p><p class="t-small">{FOOT} {CAUTION}</p>'
         f'<section class="t-band"><div>{BAND}</div><a href="#trials-q">{BAND_BUTTON} <span aria-hidden="true">→</span>'
         f'</a></section></div>')
-    return _page(TITLE, main, site.extras)
+    return _page(LANDING_TITLE, main, site.extras, indexable=indexable and not query and not country)
 
 
 def _fact(disease_name: str, country: str, scope: Sequence[Row], whole: Sequence[Row], date: str) -> Tuple[int, str]:
