@@ -120,6 +120,11 @@ def test_a_long_description_without_the_clause_stays_unchanged():
     assert len(NEVUS_TEXT) > LIMIT
     assert "approved for a wider group" not in NEVUS_TEXT
     title, description = title_and_description(NEVUS)
-    assert title == _title(NEVUS_NAME)
+    # TITLE1: the name is 51 characters, so ": medicines in trials | Moonlight" does not fit.
+    # The title is the whole name. It ends in "susceptibility to, 2", not a cut word.
+    shown = disease_page.capital(NEVUS_NAME)
+    assert shown == "Melanoma, cutaneous malignant, susceptibility to, 2"
+    assert len(shown) == 51 and len(_title(NEVUS_NAME)) == 84
+    assert title == shown and _title(NEVUS_NAME).startswith(title)
     assert description == NEVUS_TEXT
     _both_tags(description, NEVUS["slug"])
