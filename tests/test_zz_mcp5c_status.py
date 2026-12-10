@@ -268,10 +268,11 @@ def test_the_five_tools_are_not_renamed():
 
 
 def test_homepage_diff_against_main_is_empty():
-    diff = subprocess.run(["git", "diff", "main", "--", "web/index.html"], cwd=ROOT,
+    base = "origin/main"
+    diff = subprocess.run(["git", "diff", base, "--", "web/index.html"], cwd=ROOT,
                           capture_output=True, text=True, check=True)
     assert diff.stdout == ""
     for rel in ("moonlight/site_chrome.py", "moonlight/home_page.py"):
-        extra = subprocess.run(["git", "diff", "main", "--", rel], cwd=ROOT,
+        extra = subprocess.run(["git", "diff", base, "--", rel], cwd=ROOT,
                                capture_output=True, text=True, check=True)
         assert extra.stdout == "", rel
