@@ -526,13 +526,11 @@ def test_the_build_compares_approved_and_in_trials_rows(tmp_path):
     assert "MONDO_NEW" in current["disease_ids"] and "MONDO_EMPTY" in current["disease_ids"]
     assert counts["diseases"]["added_approved"] == 2
     assert counts["diseases"]["removed_approved"] == 1
-    # A short page draws neither tab, so a row it used to show is removed.
+    # A short page shows no lists, so it gets no change lines (MAIN 11, 10 Dec 2026).
     short = tmp_path / "short.sqlite"
     _tiny_medicines(short, "short", diseases)
     document, _current, _counts = script.build(pages, short, prev)
-    assert document["medicines"]["CHEMBL1"]["removed_approved"] == ["Old disease"]
-    assert document["medicines"]["CHEMBL1"]["removed_trials"] == ["Trial disease"]
-    assert "added_approved" not in document["medicines"]["CHEMBL1"]
+    assert "CHEMBL1" not in document["medicines"]
     with pytest.raises(script.ChangesError):
         script.load_previous(tmp_path / "missing.json")
     with pytest.raises(script.ChangesError):
@@ -698,6 +696,163 @@ def test_a_folded_box_is_not_a_removal_and_a_move_is_one_line(tmp_path):
     assert "added_trials" not in medicine and "removed_trials" not in medicine
 
 
+def test_a_name_already_on_the_approved_tab_is_not_newly_listed(tmp_path):
+    """Amprenavir and Indinavir sat in a folded box in 26.09. They are not newly listed.
+
+    The own list is still the only list that is compared. A box is not that list.
+    A name that was already on the Approved tab, in any box, is not "newly listed
+    as approved". In trials lines on a broad page stay as they are.
+    """
+    facts = {
+        "approved": [
+            {"id": "CHEMBL_NEW", "medicine": "Aspirin"},
+            {"id": "CHEMBL_AMP", "medicine": "Amprenavir"},
+            {"id": "CHEMBL_IND", "medicine": "Indinavir"},
+            {"id": "CHEMBL_STAY", "medicine": "Ibuprofen"},
+        ],
+        "narrower": [{"id": "CHEMBL_NARROW", "medicine": "Narrowmed"}],
+        "wider_group": [{"id": "CHEMBL_WIDE", "medicine": "Widemed"}],
+        "being_studied": [{"id": "CHEMBL_T", "medicine": "Metformin"}],
+        "more_in_trials": [{"id": "CHEMBL_MORE", "medicine": "Moremed"}],
+    }
+    pages = tmp_path / "pages.sqlite"
+    _tiny_pages(pages, facts)
+    diseases = {
+        "approved": [
+            {"disease_id": "MONDO_NEW", "disease_slug": "new", "disease_name": "New disease", "card": {}},
+            {"disease_id": "MONDO_AIDS", "disease_slug": "aids", "disease_name": "AIDS", "card": {}},
+            {"disease_id": "MONDO_WIDE", "disease_slug": "wide", "disease_name": "Wide disease", "card": {}},
+        ],
+        "no_regulator": [
+            {"disease_id": "MONDO_GLAU", "disease_slug": "glaucoma", "disease_name": "Glaucoma", "card": {}},
+            {"disease_id": "MONDO_CANCER", "disease_slug": "cancer", "disease_name": "Cancer", "card": {}},
+        ],
+        "in_trials": [
+            {"disease_id": "MONDO_TRIAL", "disease_slug": "trial", "disease_name": "Trial disease", "card": {}},
+        ],
+    }
+    medicines = tmp_path / "medicines.sqlite"
+    _tiny_medicines(medicines, "full", diseases)
+    con = sqlite3.connect(medicines)
+    con.execute("update medicine set extra = ?", (json.dumps({"wide_groups": ["MONDO_WIDE"], "corrections": 0}),))
+    con.commit()
+    con.close()
+    previous = {
+        "release": "26.09", "copy_built": "2026-09-18T00:00:00Z",
+        "disease_ids": ["MONDO_1"], "medicine_ids": ["CHEMBL1"],
+        "diseases": {"MONDO_1": {
+            "a": [["CHEMBL_STAY", "Ibuprofen"], ["CHEMBL_GONE", "Gone"]],
+            "b": [["CHEMBL_AMP", "Amprenavir"], ["CHEMBL_IND", "Indinavir"]],
+            "t": [["CHEMBL_T", "Metformin"]],
+        }},
+        "medicines": {"CHEMBL1": {
+            "a": [["MONDO_GLAU", "Glaucoma"], ["MONDO_CANCER", "Cancer"], ["MONDO_OLD", "Old disease"]],
+            "b": [["MONDO_AIDS", "AIDS"]],
+            "t": [],
+        }},
+    }
+    prev = tmp_path / "previous.json"
+    prev.write_text(json.dumps(previous), encoding="utf-8")
+    document, current, _counts = _script("build_changes").build(pages, medicines, prev)
+    disease = document["diseases"]["MONDO_1"]
+    assert disease["added_approved"] == ["Aspirin"]
+    assert disease["removed_approved"] == ["Gone"]
+    assert disease["added_trials"] == ["Moremed"]
+    blob = json.dumps(disease)
+    assert "Amprenavir" not in blob and "Indinavir" not in blob
+    assert "Narrowmed" not in blob and "Widemed" not in blob and "Ibuprofen" not in blob
+    assert "Metformin" not in blob
+    assert current["diseases"]["MONDO_1"]["b"] == [
+        ["CHEMBL_NARROW", "Narrowmed"], ["CHEMBL_WIDE", "Widemed"],
+    ]
+    medicine = document["medicines"]["CHEMBL1"]
+    assert medicine["added_approved"] == ["New disease"]
+    assert medicine["removed_approved"] == ["Old disease"]
+    med = json.dumps(medicine)
+    assert "AIDS" not in med and "Glaucoma" not in med and "Cancer" not in med
+    assert "Wide disease" not in med
+    assert current["medicines"]["CHEMBL1"]["a"] == [["MONDO_AIDS", "AIDS"], ["MONDO_NEW", "New disease"]]
+    assert current["medicines"]["CHEMBL1"]["b"] == [
+        ["MONDO_CANCER", "Cancer"], ["MONDO_GLAU", "Glaucoma"], ["MONDO_WIDE", "Wide disease"],
+    ]
+
+
+def test_the_no_regulator_box_is_still_on_the_approved_tab(tmp_path):
+    """Valganciclovir's AIDS row sits in the no-regulator box. It is not "no longer listed"."""
+    pages = tmp_path / "pages.sqlite"
+    _tiny_pages(pages, {"approved": []})
+    diseases = {
+        "approved": [
+            {"disease_id": "MONDO_KEEP", "disease_slug": "kept", "disease_name": "Kept disease", "card": {}},
+        ],
+        "no_regulator": [
+            {"disease_id": "MONDO_AIDS", "disease_slug": "aids", "disease_name": "AIDS", "card": {}},
+            {"disease_id": "MONDO_GLAU", "disease_slug": "glaucoma", "disease_name": "Glaucoma", "card": {}},
+            {"disease_id": "MONDO_CANCER", "disease_slug": "cancer", "disease_name": "Cancer", "card": {}},
+        ],
+    }
+    medicines = tmp_path / "medicines.sqlite"
+    _tiny_medicines(medicines, "full", diseases)
+    previous = {
+        "release": "26.09", "copy_built": "2026-09-18T00:00:00Z",
+        "disease_ids": [], "medicine_ids": ["CHEMBL1"],
+        "diseases": {},
+        "medicines": {"CHEMBL1": {"a": [
+            ["MONDO_AIDS", "AIDS"], ["MONDO_GLAU", "Glaucoma"],
+            ["MONDO_CANCER", "Cancer"], ["MONDO_OLD", "Old disease"],
+            ["MONDO_KEEP", "Kept disease"],
+        ], "t": []}},
+    }
+    prev = tmp_path / "previous.json"
+    prev.write_text(json.dumps(previous), encoding="utf-8")
+    document, _current, _counts = _script("build_changes").build(pages, medicines, prev)
+    medicine = document["medicines"]["CHEMBL1"]
+    assert medicine["removed_approved"] == ["Old disease"]
+    blob = json.dumps(medicine)
+    assert "AIDS" not in blob and "Glaucoma" not in blob and "Cancer" not in blob
+    assert "Kept disease" not in blob
+
+
+def test_a_page_that_shows_no_lists_has_no_change_lines(tmp_path):
+    """Prasterone's short page shows no lists, so it says nothing about rows that left."""
+    pages = tmp_path / "pages.sqlite"
+    _tiny_pages(pages, {"approved": []})
+    diseases = {
+        "approved": [
+            {"disease_id": "MONDO_1", "disease_slug": "example", "disease_name": "Dysmenorrhea", "card": {}},
+        ],
+        "in_trials": [
+            {"disease_id": "MONDO_2", "disease_slug": "pain", "disease_name": "Pain", "card": {}},
+        ],
+    }
+    medicines = tmp_path / "medicines.sqlite"
+    _tiny_medicines(medicines, "short", diseases)
+    con = sqlite3.connect(medicines)
+    con.execute(
+        "insert into medicine values (?, ?, ?, ?, ?, ?, ?, ?)",
+        ("CHEMBL2", "empty", "Empty", "full", "{}", json.dumps({"wide_groups": [], "corrections": 0}),
+         "[]", '["Empty"]'))
+    con.commit()
+    con.close()
+    previous = {
+        "release": "26.09", "copy_built": "2026-09-18T00:00:00Z",
+        "disease_ids": [], "medicine_ids": ["CHEMBL1", "CHEMBL2"],
+        "diseases": {},
+        "medicines": {
+            "CHEMBL1": {"a": [["MONDO_1", "Dysmenorrhea"]], "t": [["MONDO_2", "Pain"]]},
+            "CHEMBL2": {"a": [["MONDO_1", "Dysmenorrhea"]], "t": [["MONDO_2", "Pain"]]},
+        },
+    }
+    prev = tmp_path / "previous.json"
+    prev.write_text(json.dumps(previous), encoding="utf-8")
+    document, _current, _counts = _script("build_changes").build(pages, medicines, prev)
+    assert "CHEMBL1" not in document["medicines"]
+    assert "CHEMBL2" not in document["medicines"]
+    blob = json.dumps(document["medicines"])
+    assert "Dysmenorrhea" not in blob and "Pain" not in blob
+    assert "no longer listed" not in blob
+
+
 def test_names_in_the_box_use_the_page_list_spelling(monkeypatch):
     document = json.loads(json.dumps(DOC))
     document["diseases"]["MONDO_0000001"] = {
@@ -719,8 +874,7 @@ def test_names_in_the_box_use_the_page_list_spelling(monkeypatch):
 def test_the_change_list_matches_its_pin():
     """The 26.09 rows are gzipped and pinned. The files the image writes are not in git."""
     folder = ROOT / "moonlight"
-    for name in ("what_changed_pin.json", "release_rows_26_09_pin.json", "release_rows_26_12_pin.json",
-                 "release_rows_26_09.json.gz"):
+    for name in ("release_rows_26_09_pin.json", "release_rows_26_09.json.gz"):
         assert (folder / name).is_file(), name
     import hashlib
     import subprocess

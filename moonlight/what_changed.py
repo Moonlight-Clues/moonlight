@@ -208,22 +208,31 @@ def diff_names(old_pairs: Iterable[Sequence[str]], new_pairs: Iterable[Sequence[
     return _ordered(added), _ordered(removed)
 
 
-def list_changes(old_approved, old_trials, new_approved, new_trials, still_approved=()) -> dict:
+def list_changes(old_approved, old_trials, new_approved, new_trials, still_approved=(),
+                 already_approved=None) -> dict:
     """Names that joined or left this page's own lists.
 
-    A row still shown on the Approved tab (its own list, or a narrower or wider
-    box) is not "no longer listed as approved". A row that left that tab and
-    joined In trials is only the moved line, not both of the others.
+    A row still shown on the Approved tab (its own list, or a narrower, wider
+    or no-regulator box) is not "no longer listed as approved". A row that was
+    already on that tab in the previous release, in any of those boxes, is not
+    "newly listed as approved". A row that left that tab and joined In trials
+    is only the moved line, not both of the others.
+
+    already_approved is every id that was on the Approved tab. None means the
+    previous file recorded only the own list, so that list is all that is known.
     """
     old_a, old_t = _first_map(old_approved), _first_map(old_trials)
     new_a, new_t = _first_map(new_approved), _first_map(new_trials)
     still = set(still_approved or ())
+    # The own list is always subtracted. already_approved also drops a name that
+    # sat in a folded box, which an older row file may not have recorded.
+    already = set() if already_approved is None else set(already_approved)
     removed_ids = [key for key in old_a.keys() - new_a.keys() if key not in still]
     added_trial_ids = list(new_t.keys() - old_t.keys())
     moved_ids = [key for key in removed_ids if key in set(added_trial_ids)]
     moved = set(moved_ids)
     found = {}
-    added_approved = _ordered(new_a[key] for key in new_a.keys() - old_a.keys())
+    added_approved = _ordered(new_a[key] for key in (new_a.keys() - old_a.keys()) - already)
     removed_approved = _ordered(old_a[key] for key in removed_ids if key not in moved)
     added_trials = _ordered(new_t[key] for key in added_trial_ids if key not in moved)
     removed_trials = _ordered(old_t[key] for key in old_t.keys() - new_t.keys())
@@ -299,18 +308,34 @@ def disease_tab_rows(facts: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str
     return approved, trials + ctgov
 
 
+def _medicine_approved_parts(row: dict):
+    """(own list, the other rows on the Approved tab), or None when this page draws none.
+
+    A short page draws neither list. On a full page the own list is the main list.
+    The wider box and the no-regulator box are also on the Approved tab.
+    """
+    if not row or row.get("page") != "full":
+        return None
+    from moonlight import medicine_page
+    diseases = row.get("diseases") or {}
+    extra = row.get("extra") or {}
+    main, wide = medicine_page.split_approved(diseases, extra.get("wide_groups"))
+    rest = list(wide) + list(medicine_page.no_regulator_rows(diseases))
+    return main, rest
+
+
 def medicine_tab_rows(row: dict) -> Tuple[List[Tuple[str, str]], List[Tuple[str, str]]]:
     """(approved, in trials): this page's own lists. A short page draws neither.
 
     Approved is the main list only. The wider-group box and the no-regulator box
     are not this medicine's own Approved list. In trials is the tab's own rows.
     """
-    if not row or row.get("page") != "full":
+    parts = _medicine_approved_parts(row)
+    if parts is None:
         return [], []
     from moonlight import medicine_page
+    main, _rest = parts
     diseases = row.get("diseases") or {}
-    extra = row.get("extra") or {}
-    main, _wide = medicine_page.split_approved(diseases, extra.get("wide_groups"))
     approved = []
     seen = set()
     for entry in main:
@@ -334,7 +359,8 @@ def disease_approved_tab_ids(facts: dict) -> set:
     """Ids still drawn on this disease's Approved tab.
 
     The own list, the narrower box and the wider box. A medicine in one of
-    those is not "no longer listed as approved".
+    those is not "no longer listed as approved". The own list (facts["approved"])
+    already holds the main list, the no-regulator box and the red box.
     """
     facts = facts or {}
     ids = set()
@@ -344,15 +370,69 @@ def disease_approved_tab_ids(facts: dict) -> set:
     return ids
 
 
+def disease_approved_tab_extra(facts: dict) -> List[Tuple[str, str]]:
+    """Medicines on this disease's Approved tab that are not in its own list.
+
+    The narrower box and the wider box. Stored beside the own list so the next
+    comparison does not call a move out of that box "newly listed as approved".
+    """
+    facts = facts or {}
+    seen = {key for key, _name in _pairs(facts.get("approved"))}
+    found = []
+    for box in ("narrower", "wider_group"):
+        for key, name in _medicine_pairs(facts.get(box)):
+            if key not in seen:
+                seen.add(key)
+                found.append((key, name))
+    return found
+
+
 def medicine_approved_tab_ids(row: dict) -> set:
-    """Disease ids still drawn on this medicine's Approved tab: the own list and the wider box."""
-    if not row or row.get("page") != "full":
+    """Disease ids still drawn on this medicine's Approved tab.
+
+    The own list, the wider box and the no-regulator box. A disease in one of
+    those is not "no longer listed as approved".
+    """
+    parts = _medicine_approved_parts(row)
+    if parts is None:
         return set()
+    main, rest = parts
+    return {entry["disease_id"] for entry in list(main) + list(rest) if entry.get("disease_id")}
+
+
+def medicine_approved_tab_extra(row: dict) -> List[Tuple[str, str]]:
+    """Diseases on this medicine's Approved tab that are not in its own list.
+
+    The wider box and the no-regulator box. The same rows medicine_approved_tab_ids
+    counts, minus the own list, so "newly listed" uses the same idea as "no longer listed".
+    """
+    parts = _medicine_approved_parts(row)
+    if parts is None:
+        return []
+    _main, rest = parts
+    found = []
+    seen = set()
     from moonlight import medicine_page
-    diseases = row.get("diseases") or {}
-    extra = row.get("extra") or {}
-    main, wide = medicine_page.split_approved(diseases, extra.get("wide_groups"))
-    return {entry["disease_id"] for entry in list(main) + list(wide) if entry.get("disease_id")}
+    for entry in rest:
+        ident = entry.get("disease_id")
+        name = disease_list_name(medicine_page._disease_shown(entry), ident or "")
+        if ident and name and ident not in seen:
+            seen.add(ident)
+            found.append((ident, name))
+    return found
+
+
+def medicine_shows_lists(row: dict) -> bool:
+    """True when this medicine page draws an Approved list or an In trials list.
+
+    A short page draws neither. A full page with nothing on the Approved tab
+    (its own list, the wider box or the no-regulator box) and nothing on In trials
+    shows no lists, so it gets no change lines.
+    """
+    if _medicine_approved_parts(row) is None:
+        return False
+    approved, trials = medicine_tab_rows(row)
+    return bool(approved or trials or medicine_approved_tab_ids(row))
 
 
 @dataclass(frozen=True)

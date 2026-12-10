@@ -11,8 +11,12 @@ and the pages just built (pages.sqlite and medicines.sqlite). Writes:
 
 A page that is not in the previous file's id list gets no Open Targets lines.
 The narrower box and the wider box are not this page's own lists. A medicine
-still shown in one of them is not "no longer listed as approved". A short
-medicine page shows neither list, so it has no rows.
+still shown on the Approved tab, in any box, is not "no longer listed as
+approved". A name that was already on that tab in the previous release, in
+any box, is not "newly listed as approved". Those other boxes are stored
+under "b" (the own list stays "a"). A row file from before "b" existed has
+only "a" and "t". A medicine page that shows no lists, including a short
+page, gets no change lines.
 
 The lines are computed from the pages just built and the previous row file.
 The pin checks only that file's checksum. A mismatch fails the build, and
@@ -138,19 +142,34 @@ def _side(page: dict, key: str) -> List[Tuple[str, str]]:
     return _as_pairs((page or {}).get(key))
 
 
-def snapshot_page(approved, trials) -> Optional[dict]:
+def snapshot_page(approved, trials, also_on_tab=()) -> Optional[dict]:
+    """Own lists under "a" and "t". Other Approved-tab rows under "b".
+
+    "b" is how the next comparison knows a name was already on the Approved
+    tab, in a box, so it is not "newly listed as approved".
+    """
     page = {}
     a, t = _pairs(approved), _pairs(trials)
+    own = {key for key, _name in a}
+    b = [pair for pair in _pairs(also_on_tab) if pair[0] not in own]
     if a:
         page["a"] = a
     if t:
         page["t"] = t
+    if b:
+        page["b"] = b
     return page or None
 
 
-def changes_for(old_page: dict, new_approved, new_trials, still_approved=()) -> dict:
+def already_on_tab(page: Optional[dict]) -> set:
+    """Ids on the previous Approved tab: the own list and any box the file recorded."""
+    return {key for key, _name in _side(page, "a") + _side(page, "b")}
+
+
+def changes_for(old_page: dict, new_approved, new_trials, still_approved=(), already_approved=None) -> dict:
     return what_changed.list_changes(
-        _side(old_page, "a"), _side(old_page, "t"), new_approved, new_trials, still_approved)
+        _side(old_page, "a"), _side(old_page, "t"), new_approved, new_trials,
+        still_approved, already_approved)
 
 
 def _count(changes: dict) -> Dict[str, int]:
@@ -192,13 +211,14 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
             except ValueError as error:
                 raise ChangesError(f"{row['id']}: facts are not JSON") from error
             approved, trials = what_changed.disease_tab_rows(facts)
-            snap = snapshot_page(approved, trials)
+            old_page = (old.get("diseases") or {}).get(row["id"])
+            snap = snapshot_page(approved, trials, what_changed.disease_approved_tab_extra(facts))
             if snap:
                 diseases_now[row["id"]] = snap
             if row["id"] not in old_diseases:
                 continue
-            changed = changes_for((old.get("diseases") or {}).get(row["id"]), approved, trials,
-                                  what_changed.disease_approved_tab_ids(facts))
+            changed = changes_for(old_page, approved, trials,
+                                  what_changed.disease_approved_tab_ids(facts), already_on_tab(old_page))
             if changed:
                 changed.update(slug=row["slug"], name=row["name"], listed=row["level"] == "listed")
                 disease_changes[row["id"]] = changed
@@ -213,13 +233,17 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
                 "proteins": json.loads(row["proteins"]), "forms": json.loads(row["forms"]),
             }
             approved, trials = what_changed.medicine_tab_rows(parsed)
-            snap = snapshot_page(approved, trials)
+            old_page = (old.get("medicines") or {}).get(row["id"])
+            snap = snapshot_page(approved, trials, what_changed.medicine_approved_tab_extra(parsed))
             if snap:
                 medicines_now[row["id"]] = snap
             if row["id"] not in old_medicines:
                 continue
-            changed = changes_for((old.get("medicines") or {}).get(row["id"]), approved, trials,
-                                  what_changed.medicine_approved_tab_ids(parsed))
+            # A short page, and a full page that draws no Approved or In trials list, says nothing.
+            if not what_changed.medicine_shows_lists(parsed):
+                continue
+            changed = changes_for(old_page, approved, trials,
+                                  what_changed.medicine_approved_tab_ids(parsed), already_on_tab(old_page))
             if changed:
                 changed.update(slug=row["slug"], name=row["name"], listed=bool(medicine_page.is_listed(parsed)))
                 medicine_changes[row["id"]] = changed
