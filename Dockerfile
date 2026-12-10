@@ -57,6 +57,18 @@ COPY scripts/build_addresses.py scripts/build_addresses.py
 COPY scripts/build_medicines.py scripts/build_medicines.py
 RUN python scripts/build_medicines.py build --out moonlight/medicines.sqlite --clue-links "$MOONLIGHT_CLUE_LINKS"
 
+# Ticket PP-1. The protein pages' file, read from the disease pages and the
+# medicine pages just built (and the copy, for each protein's name and
+# UniProt's sentence), so a protein page never disagrees with them. Addresses
+# come from moonlight/protein_addresses.json. The check then reads all three
+# files back, both ways, and fails the build on any difference.
+COPY scripts/build_proteins.py scripts/build_proteins.py
+RUN python scripts/build_proteins.py build --out moonlight/proteins.sqlite \
+    && python scripts/build_proteins.py check --proteins moonlight/proteins.sqlite
+
+# Ticket DEPLOY1. This block runs AFTER the steps that check the hand-lists
+# fingerprint (build_medicines.py, build_proteins.py): it writes new moonlight/*.json
+# files, which would change that fingerprint.
 # Ticket CHG1. Compare this build's own Approved list and its own In trials list
 # with the previous release's row ids (gzipped) and write moonlight/what_changed.json.
 # The pin checks only the gzipped 26.09 file. A mismatch fails the build.
@@ -68,15 +80,6 @@ RUN python scripts/build_changes.py \
     --previous-pin moonlight/release_rows_26_09_pin.json \
     --changes-out moonlight/what_changed.json \
     --current-out moonlight/release_rows_26_12.json
-
-# Ticket PP-1. The protein pages' file, read from the disease pages and the
-# medicine pages just built (and the copy, for each protein's name and
-# UniProt's sentence), so a protein page never disagrees with them. Addresses
-# come from moonlight/protein_addresses.json. The check then reads all three
-# files back, both ways, and fails the build on any difference.
-COPY scripts/build_proteins.py scripts/build_proteins.py
-RUN python scripts/build_proteins.py build --out moonlight/proteins.sqlite \
-    && python scripts/build_proteins.py check --proteins moonlight/proteins.sqlite
 
 # Ticket HP-7. Every row in moonlight/everyday_words.json must point at a page in
 # the three files just built (diseases in pages.sqlite, medicines in

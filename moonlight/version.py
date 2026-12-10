@@ -38,7 +38,8 @@ MCP_PAGE_URL = "https://mcp.moonlightclues.com/"
 
 # Ticket CL2. Built into the image from the files above, never in git.
 BUILT_IN_IMAGE = ("moonlight/medicines.sqlite", "moonlight/moonlight_ot.sqlite", "moonlight/pages.sqlite",
-                  "moonlight/proteins.sqlite", "moonlight/trials.sqlite")  # proteins: ticket PP-1
+                  "moonlight/proteins.sqlite", "moonlight/trials.sqlite",  # proteins: ticket PP-1
+                  "moonlight/what_changed.json", "moonlight/release_rows_26_12.json")  # ticket CHG1: built in the image (DEPLOY1)
 # Ticket CL2. What the image is built from, besides moonlight/ and web/.
 BUILD_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "constraints.txt",
                "scripts/build_pages.py",

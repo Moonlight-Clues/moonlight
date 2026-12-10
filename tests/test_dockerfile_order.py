@@ -110,3 +110,35 @@ def test_every_allowed_folder_is_copied_before_the_first_moonlight_script():
     assert not late, (
         f"folders copied after the first RUN python that imports moonlight "
         f"(line {first}): {late}")
+
+
+# Ticket DEPLOY1. build_pages.py records a fingerprint of every moonlight/*.json;
+# build_medicines.py and build_proteins.py refuse to run if it changed. A step
+# that writes into moonlight/ before them (CHG1 did) fails every deploy.
+FINGERPRINT_CHECKERS = ("build_medicines.py", "build_proteins.py")
+
+
+def test_no_step_writes_into_moonlight_before_the_last_fingerprint_check():
+    steps = [(n, rest) for n, ins, rest in dockerfile_steps() if ins == "RUN"]
+    checks = [n for n, rest in steps if any(c in rest for c in FINGERPRINT_CHECKERS)]
+    assert len(checks) >= 2, "expected the build_medicines.py and build_proteins.py steps"
+    last = max(checks)
+    # Each chained command (&&) is judged alone: the checkers write the .sqlite
+    # files the fingerprint ignores; only json files change it.
+    bad = []
+    for n, rest in steps:
+        if n >= last:
+            continue
+        for part in rest.split("&&"):
+            if any(c in part for c in FINGERPRINT_CHECKERS) or "build_pages.py" in part:
+                continue
+            outs = re.findall(r"--[\w-]*out\s+(\S+)", part)
+            if any(o.startswith("moonlight/") and not o.endswith(".sqlite") for o in outs):
+                bad.append((n, part.strip()))
+    assert not bad, f"RUN step(s) write into moonlight/ before the last fingerprint check (line {last}): {bad}"
+
+
+def test_the_guard_catches_the_old_order():
+    old = "RUN python scripts/build_changes.py --changes-out moonlight/what_changed.json"
+    outs = re.findall(r"--[\w-]*out\s+(\S+)", old)
+    assert outs == ["moonlight/what_changed.json"]
