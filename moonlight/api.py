@@ -179,6 +179,7 @@ from moonlight.engine import (earliest_first_approved, folded_first_years, join_
                               pmda_original_approvals, pmda_summaries, skip_boxed_pmda_summaries)
 from moonlight.engine import leave_out, pushes_wrong_way, warning_words, wrong_way_line
 from moonlight.engine import MORE_IN_TRIALS_ENDING, TrialMedicine, keep_out
+from moonlight.engine import still_hide_from_trial_boxes  # ticket CORRTRIAL1
 from moonlight.engine import HandApproval, added_by_hand, withdrawal_notes
 from moonlight.engine import hand_withdrawal_notes, limit_notes, limits_by_hand
 from moonlight.engine import (hidden_description_ids, wider_label_notes, wider_labels_by_hand,
@@ -3060,6 +3061,19 @@ def _with_recruiting(answer: dict, disease_id: str) -> dict:
     return {**answer, "recruiting": recruiting}
 
 
+# Ticket CORRTRIAL1. A hand correction removes a false approval; it does not
+# hide real trials. OFF unless CORRECTIONS_KEEP_TRIALS_ENABLED is 1, true, on
+# or yes: with it off every page is byte for byte what it was. On, an
+# approval-type correction with a ClinicalTrials.gov study for this disease
+# stays in the In-trials boxes; a trial-type or unclear correction still
+# keeps it out. The Approved tab is not touched.
+KEEP_TRIALS_SETTING = "CORRECTIONS_KEEP_TRIALS_ENABLED"
+
+
+def _keep_trials_on() -> bool:
+    return os.environ.get(KEEP_TRIALS_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
 def _build_clues(disease_id: str) -> dict:
     found = _find(disease_id)
     disease = found.disease
@@ -3106,14 +3120,18 @@ def _build_clues(disease_id: str) -> dict:
             for medicine in found.wider_group]
     # Ticket 2.21. The folded box under the In trials list. No existing rule
     # is undone by it: a medicine left out by hand for this disease, or on
-    # the corrections list for it, is not shown here either.
-    more = keep_out(found.more_in_trials, pushes_wrong_way(disease.id) | wrong)
+    # the corrections list for it, is not shown here either. Ticket CORRTRIAL1:
+    # with the switch on, an approval-type correction with a ClinicalTrials.gov
+    # study for this disease is left in; a trial-type or unclear correction
+    # still keeps it out.
+    hide_from_trials = still_hide_from_trial_boxes(disease.id, found.studies) if _keep_trials_on() else wrong
+    more = keep_out(found.more_in_trials, pushes_wrong_way(disease.id) | hide_from_trials)
     if more:
         # Only there when it holds something, like the Approved tab's boxes.
         answer["more_in_trials"] = [_more_in_trials_json(medicine) for medicine in more]
     # Ticket 2.24. The second folded box, under that one. The same holds:
     # the hand-written lists take a medicine out of it too.
-    new = keep_out(found.new_in_trials, pushes_wrong_way(disease.id) | wrong)
+    new = keep_out(found.new_in_trials, pushes_wrong_way(disease.id) | hide_from_trials)
     if new:
         answer["new_in_trials"] = [_more_in_trials_json(medicine) for medicine in new]
     # Ticket 2.28. The folded box at the bottom of the New clues tab: the

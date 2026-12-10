@@ -2402,6 +2402,62 @@ def looks_wrong(disease_id: str) -> Set[str]:
     return _with_folded(medicine_id for medicine_id, listed_for in corrections() if listed_for == disease_id)
 
 
+# Ticket CORRTRIAL1. A hand correction that removes a false approval is not
+# a reason to hide a real trial. Each id was classed from the correction's
+# own reason, the official label, and the trial title. An id not listed here
+# is unclear: it keeps hiding. C-119 (hydrochlorothiazide / preeclampsia) is
+# left unclear on purpose: the trial title does not name preeclampsia.
+KIND_APPROVAL = "approval"
+KIND_TRIAL = "trial"
+KIND_UNCLEAR = "unclear"
+
+APPROVAL_TYPE_IDS = frozenset({
+    "C-001",  # atomoxetine / Alzheimer: Strattera is ADHD; NCT00191009 is Alzheimer
+    "C-002",  # guanfacine / Alzheimer: Intuniv is ADHD; NCT03116126 is Alzheimer
+    "C-096",  # sodium chloride / heart failure: label is hydration, not an HF approval
+    "C-098",  # mirtazapine / insomnia: label is depression
+    "C-139",  # conivaptan / heart failure: label says not approved for HF
+})
+TRIAL_TYPE_IDS = frozenset({
+    "C-088",  # resmetirom / cirrhosis: NCT03900429 is NASH with fibrosis, not cirrhosis
+    "C-090",  # semaglutide / cirrhosis: NCT06005012 is NAFLD fibrosis, not cirrhosis
+})
+
+
+def correction_trial_kind(medicine_id: str, disease_id: str) -> str:
+    """'approval', 'trial', or 'unclear' for one corrections.json pair.
+
+    Lookup is by the permanent id (C-001). A pair with no id, or an id not
+    in APPROVAL_TYPE_IDS or TRIAL_TYPE_IDS, is unclear. Nothing is guessed.
+    """
+    cid = correction_ids.identities().get(f"corrections|{medicine_id}|{disease_id}")
+    if cid in APPROVAL_TYPE_IDS:
+        return KIND_APPROVAL
+    if cid in TRIAL_TYPE_IDS:
+        return KIND_TRIAL
+    return KIND_UNCLEAR
+
+
+def still_hide_from_trial_boxes(disease_id: str, studies: Dict[str, Set[str]]) -> Set[str]:
+    """Medicine ids still kept out of the In-trials boxes (ticket CORRTRIAL1).
+
+    An approval-type correction is shown when studies (engine.studies_for_this_disease)
+    names a ClinicalTrials.gov link for this disease. A trial-type or unclear
+    correction stays hidden, even when a trial link is present. Ticket FOLD1:
+    a listed salt's folded medicine is in the answer too.
+    """
+    hide = set()
+    for medicine_id, listed_for in corrections():
+        if listed_for != disease_id:
+            continue
+        if correction_trial_kind(medicine_id, listed_for) == KIND_APPROVAL:
+            links = set(studies.get(medicine_id) or ()) | set(studies.get(_folded_id(medicine_id)) or ())
+            if links:
+                continue
+        hide.add(medicine_id)
+    return _with_folded(hide)
+
+
 def warning_words(disease_id: str) -> Dict[str, str]:
     """Medicine id -> the red words its Approved card shows for this disease.
 
