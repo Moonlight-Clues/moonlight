@@ -7,9 +7,8 @@ read and no page changes.
 The links file is moonlight/trial_synonym_links.json, made by
 scripts/build_trial_synonyms.py. Cleaning matches scripts/trial_synonyms_report.py:
 5 or more characters, and a synonym shared by more than one disease is dropped.
-The 20 counts recruiting and by-invitation trials, interventional and
-observational together. A disease's own name is included only when the trial
-is not already linked and that name adds 20 such trials or fewer.
+A synonym that only repeats the disease's own name is not a second link.
+Only interventional trials already in the pinned trials file are included.
 A trial filed under more than 5 conditions is not mixed with the direct trials
 and is not counted in the In trials number.
 """
@@ -17,7 +16,7 @@ and is not counted in the In trials number.
 import json
 import os
 import pathlib
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from moonlight import trials
 
@@ -48,35 +47,6 @@ def rare_rows(rows: Iterable[Tuple[str, str, str, str]],
         by_synonym.setdefault((synonym, disease_id), set()).add(nct)
     keep = {key for key, ncts in by_synonym.items() if len(ncts) <= max_links}
     return [row for row in rows if (row[3], row[0]) in keep]
-
-
-def unshared_own_names(rows: Sequence[dict], listed: Set[str], normalize,
-                       min_length: int = 5) -> Dict[str, Dict[str, str]]:
-    """A listed disease's own name, when TRIALSYN1a would skip it for being the
-    name again, and nobody else claims it. {cleaned name: {disease id: the name
-    as written}}. A name under min_length, or claimed by another disease as its
-    name or as an exact synonym, is left out. Pure."""
-    claims: Dict[str, Set[str]] = {}
-    names: Dict[str, Tuple[str, str]] = {}
-    for row in rows:
-        disease_id = row.get("id")
-        if not disease_id:
-            continue
-        written = row.get("name") or ""
-        key = normalize(written)
-        if key:
-            claims.setdefault(key, set()).add(disease_id)
-        if disease_id in listed and key and len(key) >= min_length:
-            names[disease_id] = (key, written)
-        for synonym in row.get("exactSynonyms") or []:
-            synonym_key = normalize(synonym)
-            if synonym_key and synonym_key != key:
-                claims.setdefault(synonym_key, set()).add(disease_id)
-    index: Dict[str, Dict[str, str]] = {}
-    for disease_id, (key, written) in names.items():
-        if claims.get(key) == {disease_id}:
-            index.setdefault(key, {})[disease_id] = written
-    return index
 
 
 def one_each(rows: Iterable[Tuple[str, str, str, str]]) -> List[Tuple[str, str, str, str]]:

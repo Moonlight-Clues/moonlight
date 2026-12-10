@@ -1067,7 +1067,6 @@ def trials_panel(facts: dict, disease_name: str, shown: bool, among: str = "") -
     panel = (
         f'<section class="panel studied" data-slot="studied" id="panel-trials" aria-labelledby="tab-trials"'
         f'{_hidden(not shown)}><h2>{TRIALS_HEADING}</h2><p class="section-desc">{TRIALS_WORDS}</p>'
-        f'{among}'
         f'<p class="finished-note" id="finished-note"{_hidden(not finished)}>{FINISHED_NOTE}</p>'
         f'<p class="trials-count" id="trials-count-line"{_hidden(not count_line)}>{esc(count_line or "")}</p>'
         f'<p class="trials-count" id="trials-sources-line"{_hidden(not sources_line)}>{esc(sources_line or "")}</p>'
@@ -1077,15 +1076,15 @@ def trials_panel(facts: dict, disease_name: str, shown: bool, among: str = "") -
                      [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(more)], "more-trials-count")
         + _trial_box("new-trials-box", NEW_TRIALS_TITLE,
                      [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(new)], "new-trials-count")
-        + only_box + "</section>")
+        + only_box + among + "</section>")
     return panel, len(studied) + len(more) + len(new) + len(only_cards)
 
 
 def _among_others_html(disease_id: str) -> str:
-    """Ticket TRIALSYN1. The separate line under In trials for a synonym trial
-    filed under more than 5 conditions. Empty when the switch is off or this
-    disease has none, so the panel is unchanged. Not counted in the number
-    trials_panel returns."""
+    """Ticket TRIALSYN1. The separate line at the end of the In trials panel,
+    after the trial cards, for a synonym trial filed under more than 5
+    conditions. Empty when the switch is off or this disease has none, so the
+    panel is unchanged. Not counted in the number trials_panel returns."""
     items = trial_synonyms.among_items(disease_id)
     if not items:
         return ""
