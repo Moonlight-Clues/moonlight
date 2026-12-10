@@ -11,6 +11,10 @@ Names are the two medicines on the label, lowercase, joined by and. A label
 with three or more medicines would need new words, so those rows stay out.
 No new public sentence. No network. Exemestane, carboprost, and the other
 CORR1 pairs are left out by name.
+
+MAIN 11: a "*" note sits on every card of that medicine. These ten medicines
+also have single-medicine approvals, so each note names the disease card
+whose Source record is the combination label. LBL1's two notes stay "*".
 """
 
 import csv
@@ -75,27 +79,40 @@ TOP20 = (
 )
 
 # Ten notes added, highest-impression confirmed two-ingredient rows first.
+# disease_id is the disease the combination label is approved for (LBL1):
+# main-list of that Source record; on a child page the note reaches the
+# folded box through that neighbour. None of these ten may use "*".
 # Each source was read. Quote is from that DailyMed / openFDA label.
 ADDED = (
-    ("CHEMBL129", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1bc4c6c8-7e75-494e-810b-8f83135a3204",
+    ("CHEMBL129", "MONDO_0021094",  # zidovudine / immunodeficiency (hyper-IgE parent)
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1bc4c6c8-7e75-494e-810b-8f83135a3204",
      "This approval is for a combination: lamivudine and zidovudine."),
-    ("CHEMBL108545", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a497698-9a99-404c-aac8-cf48ffc43eb3",
+    ("CHEMBL108545", "MONDO_0004857",  # methyl salicylate / tendinitis (tenosynovitis parent)
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a497698-9a99-404c-aac8-cf48ffc43eb3",
      "This approval is for a combination: methyl salicylate and menthol."),
-    ("CHEMBL256087", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a497698-9a99-404c-aac8-cf48ffc43eb3",
+    ("CHEMBL256087", "MONDO_0004857",  # menthol / tendinitis
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a497698-9a99-404c-aac8-cf48ffc43eb3",
      "This approval is for a combination: methyl salicylate and menthol."),
-    ("CHEMBL404", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5",
+    ("CHEMBL404", "MONDO_0000918",  # tazobactam / endometritis (main list)
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5",
      "This approval is for a combination: piperacillin and tazobactam."),
-    ("CHEMBL702", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5",
+    ("CHEMBL702", "MONDO_0000918",  # piperacillin / endometritis
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5",
      "This approval is for a combination: piperacillin and tazobactam."),
-    ("CHEMBL389621", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b6ac164-0f1e-4f36-94a1-1fdb07d710f5",
+    ("CHEMBL389621", "MONDO_0004609",  # hydrocortisone / herpes simplex (gingivostomatitis parent)
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b6ac164-0f1e-4f36-94a1-1fdb07d710f5",
      "This approval is for a combination: acyclovir and hydrocortisone."),
-    ("CHEMBL1138", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6",
+    ("CHEMBL1138", "MONDO_0005311",  # ezetimibe / atherosclerosis (main list)
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6",
      "This approval is for a combination: bempedoic acid and ezetimibe."),
-    ("CHEMBL3545313", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6",
+    ("CHEMBL3545313", "MONDO_0005311",  # bempedoic acid / atherosclerosis
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6",
      "This approval is for a combination: bempedoic acid and ezetimibe."),
-    ("CHEMBL1201396", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577",
+    ("CHEMBL1201396", "MONDO_0005002",  # fluticasone / COPD (bronchiectasis parent)
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577",
      "This approval is for a combination: fluticasone and salmeterol."),
-    ("CHEMBL1263", "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577",
+    ("CHEMBL1263", "MONDO_0005002",  # salmeterol / COPD
+     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577",
      "This approval is for a combination: fluticasone and salmeterol."),
 )
 
@@ -131,7 +148,7 @@ LEFT_OUT_ON_TOP20 = (
     ("CHEMBL855", "MONDO_0020600", CAP),                 # Triprolidine n=3
     ("CHEMBL980", "MONDO_0020600", CAP),                 # Guaifenesin n=4
     ("CHEMBL15768", "MONDO_0006625", CAP),               # Camphor / menthol
-    ("CHEMBL256087", "MONDO_0006625", CAP),              # Menthol already has a * note for another label
+    ("CHEMBL256087", "MONDO_0006625", CAP),              # Menthol already has a note for the tendinitis label
     ("CHEMBL1201320", "MONDO_0005306", CAP),             # Esomeprazole / naproxen
     ("CHEMBL1201580", "MONDO_0005306", CAP),             # Adalimumab; Humira kit, not a combination
     ("CHEMBL1503", "MONDO_0005306", CAP),                # Omeprazole n=3; also CORR1 C-380
@@ -173,15 +190,24 @@ def test_combo1_appends_ten_lbl1_combination_notes():
     ]
     added = _combo1_notes()
     assert len(added) == 10
-    assert [(row["medicine_id"], row["source"], row["note"]) for row in added] == list(ADDED)
+    assert [(row["medicine_id"], row["disease_id"], row["source"], row["note"])
+            for row in added] == list(ADDED)
     for row in added:
-        assert row["disease_id"] == "*"
+        assert row["disease_id"] != "*"
         assert row["date"] == THE_DAY
         assert set(row) == {"medicine_id", "disease_id", "date", "source", "note"}
 
 
+def test_combo1_notes_name_the_disease_card_not_every_page():
+    """A "*" note would also sit on each medicine's single-medicine cards."""
+    assert [row["disease_id"] for row in _combo1_notes()] == [d for _m, d, _s, _n in ADDED]
+    assert "*" not in {row["disease_id"] for row in _combo1_notes()}
+    found = [(one.medicine_id, one.disease_id) for one in engine.card_notes_by_hand()]
+    assert found[:2] == [(FLUOXETINE, "*"), (LITHIUM_CITRATE, "*")]
+
+
 def test_each_new_note_uses_lbl1_combination_wording():
-    for _medicine, _source, note in ADDED:
+    for _medicine, _disease, _source, note in ADDED:
         assert note.startswith(PREFIX)
         assert note.endswith(".")
         rest = note[len(PREFIX):-1]
@@ -199,7 +225,7 @@ def test_the_hand_list_engine_reads_is_lbl1_then_combo1():
         (FLUOXETINE, "*", LBL1_COMBINATION, LBL1_COMBINATION_LABEL),
         (LITHIUM_CITRATE, "*", LITHIUM, LITHIUM_LABEL),
     ]
-    assert found[2:] == [(m, "*", note, source) for m, source, note in ADDED]
+    assert found[2:] == [(m, d, note, source) for m, d, source, note in ADDED]
 
 
 def test_corr1_rows_are_not_given_combination_notes():
@@ -225,7 +251,7 @@ def test_the_rows_left_out_on_the_top_20_pages_are_the_ones_not_added():
             added_ids.add(row["medicine_id"])
             continue
         left.append((row["medicine_id"], row["disease_id"]))
-    assert [m for m, _source, _note in ADDED] == picked
+    assert [m for m, _disease, _source, _note in ADDED] == picked
     assert [(m, d) for m, d, _reason in LEFT_OUT_ON_TOP20] == left
 
 
