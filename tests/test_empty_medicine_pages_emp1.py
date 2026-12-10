@@ -260,7 +260,7 @@ def test_every_disease_page_of_the_full_build_links_only_to_pages_with_something
     /medicine/ address named has a page that shows something."""
     pages = disease_page.Pages.open(FULL_PAGES)
     medicines = medicine_page.Medicines.open(FULL_MEDICINES)
-    links = medicines.links()
+    links = medicines.indexable_links()  # ticket LINK1: the same set the server gives a disease page
     slugs = [r["slug"] for r in pages._all("select slug from page where slug is not null order by id")]
     bad, named = [], set()
     for slug in slugs:

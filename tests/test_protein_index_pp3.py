@@ -255,15 +255,19 @@ def test_every_protein_link_on_every_medicine_and_disease_page_answers_200(site,
                 checked[slug] = site.get(f"/protein/{slug}").status_code
             assert slug in addresses, (address, slug)
     assert links_seen and all(code == 200 for code in checked.values()), {s: c for s, c in checked.items() if c != 200}
-    # unlisted pages are linked too (they have a page), and nothing is built from a symbol
-    assert any(addresses[s]["level"] == "unlisted" for s in links_seen)
+    # Ticket LINK1: a medicine or disease page does not link a protein page the site marks noindex.
+    # The file still holds those pages (Proteins.links); they are just not linked from here.
+    assert any(r["level"] != "listed" for r in addresses.values())
+    assert all(addresses[s]["level"] == "listed" for s in links_seen)
     for slug in links_seen:
         assert protein_page.SLUG.fullmatch(slug)
 
 
 def test_a_medicine_page_links_each_protein_that_has_a_page_and_no_other(site, built):
     links = protein_page.Proteins.open(built["proteins"]).links()
-    assert links and set(links.values()) == {r["slug"] for r in protein_rows(built)}
+    rows = protein_rows(built)
+    assert links and set(links.values()) == {r["slug"] for r in rows}
+    shown = {r["id"]: r["slug"] for r in rows if r["level"] == "listed"}  # ticket LINK1
     medicines = medicine_page.Medicines.open(built["medicines"])
     plain = 0
     for slug in full_medicine_slugs(built):
@@ -273,17 +277,17 @@ def test_a_medicine_page_links_each_protein_that_has_a_page_and_no_other(site, b
         section = section[:section.index("</section>")]
         for protein in row["proteins"]:
             symbol = disease_page.esc(protein.get("symbol") or protein.get("id"))
-            if protein["id"] in links:
-                assert f'<b><a href="/protein/{links[protein["id"]]}">{symbol}</a></b>' in section, (slug, symbol)
+            if protein["id"] in shown:
+                assert f'<b><a href="/protein/{shown[protein["id"]]}">{symbol}</a></b>' in section, (slug, symbol)
             else:
                 plain += 1
                 assert f"<b>{symbol}</b>" in section, (slug, symbol)
-        assert len(protein_hrefs(section)) == sum(1 for p in row["proteins"] if p["id"] in links)
+        assert len(protein_hrefs(section)) == sum(1 for p in row["proteins"] if p["id"] in shown)
     assert plain >= 0
 
 
 def test_a_disease_page_links_its_top_proteins_the_same_way(site, built):
-    links = protein_page.Proteins.open(built["proteins"]).links()
+    shown = {r["id"]: r["slug"] for r in protein_rows(built) if r["level"] == "listed"}  # ticket LINK1
     pages = disease_page.Pages.open(built["pages"])
     linked = 0
     for slug in disease_slugs(built):
@@ -293,9 +297,9 @@ def test_a_disease_page_links_its_top_proteins_the_same_way(site, built):
         section = page[start:page.index("</section>", start)]
         for protein in row["proteins"]:
             symbol = disease_page.esc(protein["symbol"])
-            if protein["id"] in links:
+            if protein["id"] in shown:
                 linked += 1
-                assert f'<b><a href="/protein/{links[protein["id"]]}">{symbol}</a></b>' in section, (slug, symbol)
+                assert f'<b><a href="/protein/{shown[protein["id"]]}">{symbol}</a></b>' in section, (slug, symbol)
             else:
                 assert f"<b>{symbol}</b>" in section, (slug, symbol)
     assert linked
