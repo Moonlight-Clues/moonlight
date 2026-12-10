@@ -59,6 +59,7 @@ import chg2_restore  # ticket CHG2: All changes opens the page, undone first (te
 import corr3_restore  # ticket CORR3: the newest change, undone first
 import title1_restore  # ticket TITLE1: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
+import title3_restore  # ticket TITLE3/TITLE4: the newest change, undone first (tests/title3_restore.py)
 import first1_restore  # noqa: E402  (ticket FIRST1: tests/first1_restore.py)
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 
@@ -99,6 +100,7 @@ def draw(built, monkeypatch, alter=None):
 
 
 def test_every_pinned_page_on_26_12_is_drawn_as_pinned(built, monkeypatch, no_hidden_trials):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
     monkeypatch.setattr(chrome, "sha", lambda text: real(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text))))))))
@@ -115,6 +117,7 @@ def test_every_pinned_page_on_26_12_is_drawn_as_pinned(built, monkeypatch, no_hi
 def test_chg1_taking_out_the_box_and_the_link_restores_the_26_12_pins(built, monkeypatch, no_hidden_trials):
     """Ticket CHG1. The same 72 addresses, with the feed link and the box taken out, match the pins from before it."""
     import chg1_pages
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # the same undo steps as the pin test above; CHG1 is the newest, so its pieces come out first
     real = chrome.sha
     monkeypatch.setattr(chrome, "sha", lambda text: real(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text))))))))

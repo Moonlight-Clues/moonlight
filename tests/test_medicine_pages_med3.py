@@ -20,6 +20,7 @@ import chg2_restore  # ticket CHG2: All changes opens the page, undone first (te
 import corr3_restore  # ticket CORR3: the newest change, undone first
 import title1_restore  # ticket TITLE1: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
+import title3_restore  # ticket TITLE3/TITLE4: the newest change, undone first (tests/title3_restore.py)
 import first1_restore  # noqa: E402  (ticket FIRST1: tests/first1_restore.py)
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import datetime
@@ -327,6 +328,7 @@ def test_off_every_medicine_address_is_a_plain_404(site_off):
 
 
 def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site_off, no_hidden_trials, monkeypatch):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
     assert len(before) == 18 * len(helper.VIEWS)
@@ -904,6 +906,7 @@ def test_the_real_pinned_file_pins_segesterone_and_keeps_the_old_address():
 def test_chg1_taking_out_the_box_and_the_link_restores_the_old_pins(site_off, no_hidden_trials, monkeypatch):
     """Ticket CHG1. The only new pieces on these pages are the feed link and the What changed box."""
     import chg1_pages
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # the same undo steps as the pin test above; CHG1 is the newest, so its pieces come out first
     undo = lambda text: chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text))))))
     old = json.loads((pathlib.Path(__file__).resolve().parent / "med3" / "disease_pages_before_chg1.json").read_text())
