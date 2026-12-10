@@ -14,6 +14,8 @@ A disease is kept only when the pinned Open Targets 26.12 disease data has a
 dbXRefs value starting with "Orphanet:". Synonyms in
 moonlight/trial_synonym_blocks.json are never a link.
 A trial filed under more than 5 conditions is not linked.
+A link is shown only when disease, trial, condition and synonym match a row
+in moonlight/trial_synonym_allow.json.
 """
 
 import json
@@ -29,10 +31,12 @@ MAX_NEW_LINKS = 20
 CONDITION_LINE = 5  # more than this many conditions: the trial is not linked
 LINKS_FILE = pathlib.Path(__file__).with_name("trial_synonym_links.json")
 BLOCKS_FILE = pathlib.Path(__file__).with_name("trial_synonym_blocks.json")
+ALLOW_FILE = pathlib.Path(__file__).with_name("trial_synonym_allow.json")
 ORPHANET_XREF = "Orphanet:"
 
 _LINKS: Optional[Dict[str, List[dict]]] = None
 _HIDDEN: Optional[Dict[str, frozenset]] = None
+_ALLOW: Optional[Set[Tuple[str, str, str, str]]] = None
 
 
 def has_orphanet_xref(dbxrefs: Optional[Iterable[str]]) -> bool:
@@ -134,11 +138,30 @@ def _links() -> Dict[str, List[dict]]:
     return _LINKS
 
 
+def _allow() -> Set[Tuple[str, str, str, str]]:
+    """(disease id, NCT, condition, synonym) rows the hand read marked right."""
+    global _ALLOW
+    if _ALLOW is None:
+        data = json.loads(ALLOW_FILE.read_text(encoding="utf-8"))
+        keys = set()
+        for row in data.get("links") or []:
+            disease_id = row.get("disease_id")
+            nct = str(row.get("nct_id") or "").upper()
+            condition = row.get("condition")
+            synonym = row.get("synonym")
+            if not all(isinstance(part, str) and part for part in (disease_id, nct, condition, synonym)):
+                continue
+            keys.add((disease_id, nct, condition, synonym))
+        _ALLOW = keys
+    return _ALLOW
+
+
 def forget() -> None:
-    """Drop the cached file. Tests that point the file elsewhere call this."""
-    global _LINKS, _HIDDEN
+    """Drop the cached files. Tests that point a file elsewhere call this."""
+    global _LINKS, _HIDDEN, _ALLOW
     _LINKS = None
     _HIDDEN = None
+    _ALLOW = None
 
 
 def _ordered(items: List[dict]) -> List[dict]:
@@ -152,11 +175,14 @@ def _ordered(items: List[dict]) -> List[dict]:
 
 def direct_items(disease_id: str) -> List[dict]:
     """Synonym trials with 5 conditions or fewer, in the recruiting list's shape.
-    Empty when the switch is off. A trial filed under more than 5 conditions is
-    not included, and neither is a trial hidden from this disease's recruiting panel."""
+    Empty when the switch is off. A trial is included only when its disease,
+    NCT, condition and synonym match the allow list. A trial filed under more
+    than 5 conditions is not included, and neither is a trial hidden from this
+    disease's recruiting panel."""
     if not enabled():
         return []
     hidden = _hidden().get(disease_id, frozenset())
+    allowed = _allow()
     items = []
     for link in _links().get(disease_id, []):
         nct = str(link.get("nct_id") or "").upper()
@@ -165,6 +191,10 @@ def direct_items(disease_id: str) -> List[dict]:
         if int(link.get("condition_count") or 0) > CONDITION_LINE:
             continue
         if link.get("status") not in trials.SHOWN_STATUSES:
+            continue
+        condition = link.get("condition") if isinstance(link.get("condition"), str) else ""
+        synonym = link.get("synonym") if isinstance(link.get("synonym"), str) else ""
+        if (disease_id, nct, condition, synonym) not in allowed:
             continue
         items.append({
             "nct_id": nct,
