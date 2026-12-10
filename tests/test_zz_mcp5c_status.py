@@ -187,6 +187,12 @@ def test_switched_off_names_the_tools_that_refuse(built, monkeypatch):
         mcp_server.refresh()
 
 
+def test_status_description_does_not_mention_next_cursor_and_states_no_arguments(site):
+    text = mcp_server.description(STATUS)
+    assert "next_cursor" not in text
+    assert "It takes no arguments." in text
+
+
 def test_status_description_shape_word_count_and_unsigned(site):
     tools, _caps = listed_tools()
     tool = next(t for t in tools if t.name == STATUS)
@@ -200,7 +206,7 @@ def test_status_description_shape_word_count_and_unsigned(site):
     assert parts[2].startswith("Do not use it when ")
     assert "use moonlight_search instead" in parts[2]
     assert any("writes nothing" in s for s in parts)
-    assert any("20,000" in s and "next_cursor" in s for s in parts)
+    assert any("It takes no arguments." in s for s in parts)
     assert any("not medical advice" in s for s in parts)
     words_file = json.loads(mcp_server.WORDS_FILE.read_text(encoding="utf-8"))
     assert words_file["signed"] is False

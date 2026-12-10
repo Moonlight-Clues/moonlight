@@ -305,7 +305,7 @@
       "Use it when you need to know which copy this server is serving, how many pages it holds, or which tools will refuse a call.",
       "Do not use it when you want a disease, medicine, protein or trial page; use moonlight_search instead.",
       "This call writes nothing.",
-      "Answers stop at 20,000 tokens; follow next_cursor.",
+      "It takes no arguments.",
       "For research and learning, not medical advice."
     ],
     "fields": {
