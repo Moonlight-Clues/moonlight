@@ -1247,17 +1247,56 @@ def _drop_wider_clause_when_long(description: Optional[str], wider: int) -> Opti
     return description
 
 
+# Ticket TITLE1. A document title over this many Unicode code points loses boilerplate
+# it already has. The site suffix " | Moonlight" (12 code points) counts toward the limit.
+TITLE_LIMIT = 60
+_SITE_SUFFIX = f" | {BRAND}"
+# Chunks that may follow a name, in the order the title already uses them.
+# A shorter title is a prefix of these chunks, or the name plus the site suffix.
+_TITLE_CHUNKS = (
+    (": approved medicines", " and trials", _SITE_SUFFIX),  # W137
+    (": medicines", " in trials", _SITE_SUFFIX),  # W205
+    (" protein", ": linked diseases", " and medicines", _SITE_SUFFIX),  # W135
+    (_SITE_SUFFIX,),
+)
+
+
+def shorten_title(title: str, name: str) -> str:
+    """TITLE1. Over 60 code points, drop boilerplate the title already has.
+
+    The name stays whole. The longest result that still fits is kept: a prefix
+    of the old title (only a suffix of chunks dropped), or the name with the
+    site suffix when that is longer. If the name alone is over 60, or the rest
+    of the title is not one of those known endings, the title stays."""
+    if len(title) <= TITLE_LIMIT or not name or not title.startswith(name) or len(name) > TITLE_LIMIT:
+        return title
+    rest = title[len(name):]
+    chunks = next((one for one in _TITLE_CHUNKS if "".join(one) == rest), None)
+    if chunks is None:
+        return title
+    candidates = [name]
+    built = name
+    for chunk in chunks:
+        built += chunk
+        candidates.append(built)
+    if chunks[-1] == _SITE_SUFFIX and rest != _SITE_SUFFIX:
+        candidates.append(name + _SITE_SUFFIX)
+    fitting = [one for one in candidates if len(one) <= TITLE_LIMIT]
+    return max(fitting, key=len) if fitting else title
+
+
 def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     """D-1 section 7. Built only from the row's own numbers; never a clue.
     Ticket SEO2: an empty main list names the disease. Titles do not change. The red box and
     the no-regulator box stay on W209.
-    Ticket SEO2b: over 155 characters, the wider-group clause is dropped. Nothing else."""
+    Ticket SEO2b: over 155 characters, the wider-group clause is dropped. Nothing else.
+    Ticket TITLE1: over 60 characters, boilerplate already in the title is dropped. The name stays whole."""
     name = row["name"]
     shown = display_name(row["id"], name)
     main, trials = row["approved_main"], row["trials_tab"]
     if row["level"] != LISTED:
-        return f"{shown} | {BRAND}", None
-    title = (W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}"
+        return shorten_title(f"{shown} | {BRAND}", shown), None
+    title = shorten_title((W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}", shown)
     if main >= 2:
         description: Optional[str] = W138.format(n=num(main), name=name, t=num(trials))
     elif main == 1:

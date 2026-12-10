@@ -340,7 +340,8 @@ def _meta(page, name):
 
 def test_title_description_canonical_and_robots_of_a_listed_page(site):
     r, page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials&order=az")
-    assert "<title>Pulmonary arterial hypertension: approved medicines and trials | Moonlight</title>" in page
+    # TITLE1: the old title was 74 characters. The name and ": approved medicines" stay.
+    assert "<title>Pulmonary arterial hypertension: approved medicines</title>" in page
     assert _meta(page, "description") == (
         "11 medicines approved for pulmonary arterial hypertension and 79 in trials, according to Open "
         "Targets and ClinicalTrials.gov. Not medical advice.")
@@ -351,7 +352,8 @@ def test_title_description_canonical_and_robots_of_a_listed_page(site):
 
 def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
     _, page = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
-    assert "<title>Heritable pulmonary arterial hypertension: medicines in trials | Moonlight</title>" in page
+    # TITLE1: the old title was 74 characters. The name and the site suffix stay.
+    assert "<title>Heritable pulmonary arterial hypertension | Moonlight</title>" in page
     # SEO2b: this sentence is over 155 characters, so the wider-group clause is left out.
     assert _meta(page, "description") == (
         "1 medicine in trials for heritable pulmonary arterial hypertension. "
