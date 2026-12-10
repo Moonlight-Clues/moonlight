@@ -73,6 +73,11 @@ Ticket MCPTRIALS1 (a sixth tool, off unless MCP_TRIALS_TOOL_ENABLED is set when 
     The same file, freshness rule, hide list and order as /trials (trials_page.index_for). The disease is found the way
     moonlight_get_disease finds it. Zero trials, and a disease with no match, are answers that say so. Its words are in
     mcp_words.json under "optional_*", UNSIGNED. Off, the five tools' answers and descriptions are byte for byte as before.
+
+Ticket MCP5-B2a (one trial, off unless MCP_TRIAL_DETAIL_ENABLED is set when the server is built):
+    moonlight_get_trial(nct_id, cursor=)   one trial from the pinned trials file (trials.py reads it)
+    An NCT number the file does not hold answers with the existing no_match shape. Its words are under
+    "trial_detail", UNSIGNED. Off, tools/list is the list main serves, and the other tools' answers are unchanged.
 """
 
 import argparse
@@ -83,7 +88,9 @@ import json
 import logging
 import os
 import pathlib
+import sqlite3
 import urllib.parse
+import zlib
 from typing import Annotated, Any, Callable, List, Optional, Tuple
 
 import anyio
@@ -101,7 +108,7 @@ from mcp.types import (
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, medicine_page, one_search, ot_copy,
-                       protein_page, protein_shape, trials_page)
+                       protein_page, protein_shape, trials, trials_page)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -133,6 +140,10 @@ OPTIONAL_TOOLS = {tool["name"]: tool for tool in WORDS["optional_tools"]}
 TRIALS_TOOL = "moonlight_find_trials"
 TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # add_page.py and mcp_service.py read the same name
 TRIALS_ROWS = 50  # most trials in one answer
+# Ticket MCP5-B2a. One trial, behind its own switch, off by default. The words live under "trial_detail",
+# not in "tools" or "optional_tools": the five tools, and the Add page's optional-tool list, stay as they are.
+DETAIL_TOOL = "moonlight_get_trial"
+DETAIL_SETTING = "MCP_TRIAL_DETAIL_ENABLED"
 
 
 def description(tool: str) -> str:
@@ -494,6 +505,11 @@ def trials_tool_enabled() -> bool:
     return os.environ.get(TRIALS_TOOL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
 
 
+def trial_detail_enabled() -> bool:
+    """Ticket MCP5-B2a. True when MCP_TRIAL_DETAIL_ENABLED is 1, true, on or yes (as the site's other switches)."""
+    return os.environ.get(DETAIL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
 def _page_number(page: Any) -> Optional[int]:
     """The page asked for: a whole number from 1 (7.0 too), or None for anything else (0, "x", true, null)."""
     if isinstance(page, bool):
@@ -593,6 +609,109 @@ def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
         if answer["tokens"] <= TOKEN_CAP or cut == 0:
             return answer
         cut = 10 if cut is None else 0  # a trial in very many countries: name the first ten, then none, and say how many
+
+
+def _trial_cursor(cursor: Any) -> Optional[int]:
+    """Where the disease list starts: a whole number from 0, 0 when left out, None when it is not one."""
+    if cursor is None:
+        return 0
+    if isinstance(cursor, bool):
+        return None
+    if isinstance(cursor, float) and cursor.is_integer():
+        cursor = int(cursor)
+    if isinstance(cursor, int):
+        return cursor if cursor >= 0 else None
+    if isinstance(cursor, str):
+        text = cursor.strip()
+        if not text:
+            return 0
+        return int(text) if text.isdigit() else None
+    return None
+
+
+def _cursor_text(cursor: Any) -> str:
+    if isinstance(cursor, str):
+        return cursor
+    try:
+        return json.dumps(cursor, ensure_ascii=False)
+    except (TypeError, ValueError):
+        return repr(cursor)
+
+
+def _moonlight_diseases(ids: List[str]) -> List[dict]:
+    """Linked diseases that have a Moonlight page, in the file's id order: name, id, page address."""
+    pages = api._pages
+    if pages is None:
+        return []
+    found = []
+    for disease_id in ids:
+        slug = pages.slug_of(disease_id)
+        if not slug:
+            continue
+        row = pages.by_slug(slug)
+        if row is None:
+            continue
+        found.append({"name": disease_page.display_name(row["id"], row["name"]), "id": row["id"],
+                      "url": SITE + "/disease/" + slug})
+    return found
+
+
+def trial_answer(nct_id: str, cursor: Any = "") -> dict:
+    """Ticket MCP5-B2a. One trial from the trials file (trials.Trials.read_one). An NCT number the file does
+    not hold is the existing no_match shape. Nothing is asked of the network and nothing is written.
+    The linked diseases are the part that can run long: next_cursor reads on through them, under TOKEN_CAP."""
+    text = (nct_id or "").strip()
+    if not text:
+        return _error("empty", what="an NCT number", tool=DETAIL_TOOL, example='"NCT01234567"')
+    file = api._trials
+    if file is None:
+        return _error("trials_unavailable", site=SITE)
+    start = _trial_cursor(cursor)
+    if start is None:
+        return {"error": "bad_cursor",
+                "message": WORDS["errors"]["bad_cursor"]["message"].format(typed=_cursor_text(cursor)),
+                "how_to_fix": WORDS["trial_detail"]["bad_cursor_fix"].format(tool=DETAIL_TOOL)}
+    try:
+        found = file.read_one(text)
+    except (sqlite3.Error, zlib.error, ValueError, TypeError):
+        return _error("trials_unavailable", site=SITE)
+    if found is None:
+        return _error("no_match", kind="trial", typed=text, tool=DETAIL_TOOL)
+    diseases = _moonlight_diseases(found["disease_ids"])
+    if start > len(diseases):
+        start = len(diseases)
+    limit = max(0, len(diseases) - start)
+    said = WORDS["trial_detail"]
+    countries_all = found["countries"]
+    country_cut = None
+    while True:
+        part = diseases[start:start + limit]
+        after = start + len(part)
+        names = countries_all if country_cut is None else countries_all[:country_cut]
+        answer = {"nct_id": found["nct_id"], "title": found["title"], "overall_status": found["overall_status"],
+                  "phases": found["phases"], "start_date": found["start_date"],
+                  "completion_date": found["completion_date"], "countries": names,
+                  "interventions": found["interventions"], "diseases": part,
+                  "url": trials.study_url(found["nct_id"]), "checked_on": file.checked,
+                  "who_can_join": said["who_can_join"],
+                  "next_cursor": str(after) if after < len(diseases) else None}
+        if country_cut is not None and len(countries_all) > len(names):
+            answer["countries_total"] = len(countries_all)
+        if after < len(diseases) or start:
+            answer.update(data_json.paging(len(part), start, len(diseases), said["again"].format(cursor=after)))
+        sized = _sized(answer)
+        if sized["tokens"] <= TOKEN_CAP:
+            return sized
+        if limit > 1:
+            limit = max(1, min(limit - 1, int(limit * TOKEN_CAP / max(sized["tokens"], 1) * 0.9)))
+            continue
+        if country_cut is None and len(countries_all) > 10:
+            country_cut = 10
+            continue
+        if country_cut != 0 and countries_all:
+            country_cut = 0
+            continue
+        return sized
 
 
 def _safe(answer: dict) -> dict:
@@ -734,6 +853,16 @@ def build() -> MCPServer:
 
         made.add_tool(moonlight_find_trials, title=OPTIONAL_TOOLS[TRIALS_TOOL]["title"],
                       description=description(TRIALS_TOOL), annotations=TOOL_NOTE, structured_output=True)
+    if trial_detail_enabled():  # ticket MCP5-B2a: one trial, registered when its switch is on
+        asked = WORDS["trial_detail"]
+
+        @counted
+        def moonlight_get_trial(nct_id: Annotated[str, Field(description=asked["nct_id"])],
+                                cursor: Annotated[str, Field(description=asked["cursor"])] = "") -> dict[str, Any]:
+            return _safe(trial_answer(nct_id, cursor))
+
+        made.add_tool(moonlight_get_trial, title=asked["title"], description=asked["description"],
+                      annotations=TOOL_NOTE, structured_output=True)
     # The six example prompts (the Add page shows the same six), served as MCP prompts with no arguments,
     # word for word from the file: example_1 to example_6.
     for number, text in enumerate(WORDS["prompts"], 1):
