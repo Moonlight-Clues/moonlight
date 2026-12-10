@@ -46,12 +46,13 @@ LITHIUM_LABEL = (
     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
     "1a04cc23-61fa-455b-9718-2cdcf54036e0"
 )
+# Home, header, footer and the guide. protein_page.py was listed here for COMBO1.
+# Ticket PROT1 changes the protein page, so that file is no longer in this check.
 HOME_PATHS = (
     "web/",
     "moonlight/home_page.py",
     "moonlight/site_chrome.py",
     "moonlight/guide_page.py",
-    "moonlight/protein_page.py",
 )
 
 # Ranks 1-20 of the 8 Dec 2026 Search Console Pages export, highest impressions first.
