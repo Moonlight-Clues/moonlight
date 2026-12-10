@@ -43,6 +43,15 @@ Ticket AG3b (MAIN 9) made it fit for its service:
     moonlight_list_corrections still builds its answer from corrections_page.rows(): there is no corrections
     .json. The disease, medicine and protein tools give AG1's answers, rows and all.
 
+Ticket MCP5-C (Glama score):
+    - The SDK advertised resources while listing none. Moonlight has no resource templates: a trial-by-id
+      template would have no matching tool (moonlight_find_trials is by disease, not NCT id), and disease,
+      medicine and protein templates would duplicate the get tools. The resource handlers are dropped so
+      initialize does not claim them.
+    - moonlight_get_status() returns this build's release, fingerprint, trials-register read date, page
+      counts and which tools are switched off. No arguments. Its words are in mcp_words.json under
+      "status_tool", UNSIGNED, and are not assembled the way the five are. TOOL_NAMES stays the five.
+
 Ticket AG3d (paging honesty: the AG5H-r review saw assistants state part of a list as its total):
     - Every list says "shown N of TOTAL" beside next_cursor, and cut_short whenever its rows are not the whole
       list. The get tools have it from the .json routes (data_json.paging, the same answers); corrections says
@@ -107,7 +116,7 @@ from mcp.types import (
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, medicine_page, one_search, ot_copy,
-                       protein_page, protein_shape, trials_page)
+                       protein_page, protein_shape, trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -137,12 +146,21 @@ CITE = WORDS["cite"]
 # file's "optional_*" keys, so TOOLS and TOOL_NAMES stay the five of AG3, and nothing the five serve changes.
 OPTIONAL_TOOLS = {tool["name"]: tool for tool in WORDS["optional_tools"]}
 TRIALS_TOOL = "moonlight_find_trials"
+# Ticket ADD2: the six example prompts are named by what they do, in the order of mcp_words.json's "prompts".
+PROMPT_NAMES = ("disease_medicines", "trials_by_country", "medicine_uses", "protein_medicines", "hand_corrections", "search")
 TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # add_page.py and mcp_service.py read the same name
 TRIALS_ROWS = 50  # most trials in one answer
+# Ticket MCP5-C. Always on; not in TOOLS / TOOL_NAMES, so the five and the Add page stay as they were.
+STATUS_TOOL = "moonlight_get_status"
+STATUS_WORDS = WORDS["status_tool"]
+RESOURCE_METHODS = ("resources/list", "resources/templates/list", "resources/read",
+                    "resources/subscribe", "resources/unsubscribe")
 
 
 def description(tool: str) -> str:
     """Ticket MCP5-A. The short description tools/list serves, from the file's sentences. UNSIGNED."""
+    if tool == STATUS_TOOL:
+        return " ".join(STATUS_WORDS["description"])  # MCP5-C: its own short shape, not the five's assembler
     said = TOOLS.get(tool) or OPTIONAL_TOOLS[tool]
     return " ".join(said["sentences"])
 
@@ -624,6 +642,47 @@ def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
         cut = 10 if cut is None else 0  # a trial in very many countries: name the first ten, then none, and say how many
 
 
+def _listed_diseases() -> int:
+    """Listed disease pages in the open pages file, the same count the A to Z list is built from."""
+    pages = api._pages
+    if pages is None:
+        return 0
+    rows = pages._all("select count(*) as n from page where level = ? and slug is not null",
+                      (disease_page.LISTED,))
+    return int(rows[0]["n"]) if rows else 0
+
+
+def tools_switched_off() -> List[str]:
+    """Tool names that will refuse a call on this server right now, in TOOL_NAMES order then find_trials."""
+    off: List[str] = []
+    names = api._one_search if api._one_search_on() else None
+    if names is None:
+        off.append("moonlight_search")
+    for key in ("disease", "medicine", "protein"):
+        kind = _kinds()[key]
+        if not kind.on():
+            off.append(kind.tool)
+    if not trials_tool_enabled():
+        off.append(TRIALS_TOOL)
+    return off
+
+
+def status_answer() -> dict:
+    """Ticket MCP5-C. This build's release, fingerprint, trials-register read date, page counts, and
+    which tools are switched off. No arguments. Read only."""
+    medicines = api._medicines.listed() if api._medicines is not None else []
+    proteins = api._proteins.listed() if api._proteins is not None else []
+    register = api._trials.checked if api._trials is not None else None
+    return _sized({
+        "kind": "status",
+        "release": release(),
+        "build": version.FINGERPRINT,
+        "register_read_on": register,
+        "counts": {"diseases": _listed_diseases(), "medicines": len(medicines), "proteins": len(proteins)},
+        "switched_off": tools_switched_off(),
+    })
+
+
 def _safe(answer: dict) -> dict:
     """Every result: the safety line first, word for word (as AG1's answers keep it, D4), then the schema
     version, then the answer in its own order."""
@@ -679,6 +738,14 @@ async def _listen_once(ctx, params: SubscriptionsListenRequestParams) -> Subscri
     return SubscriptionsListenResult(_meta=meta)
 
 
+def _drop_resources(made: MCPServer) -> None:
+    """Ticket MCP5-C. The SDK registers resources/list even when none exist, so initialize
+    advertises resources while listing none. Moonlight has no resources: drop the handlers."""
+    low = made._lowlevel_server
+    for method in RESOURCE_METHODS:
+        low._request_handlers.pop(method, None)
+
+
 def _register_listen(made: MCPServer) -> None:
     """Register _listen_once. mcp 2.3.0's MCPServer has no public hook for this, so the
     low-level server's public add_request_handler is reached through _lowlevel_server."""
@@ -707,6 +774,7 @@ def build() -> MCPServer:
         root.setLevel(level)
 
     _register_listen(made)
+    _drop_resources(made)
 
     # The function names are the tool names, and AG6's counting line names the tool by them.
     @counted
@@ -751,6 +819,13 @@ def build() -> MCPServer:
         made.add_tool(tool, title=TOOLS[name]["title"], description=DESCRIPTIONS[name],
                       annotations=TOOL_NOTE, structured_output=True)
         _publish_output_schema(made, name)
+
+    @counted
+    def moonlight_get_status() -> dict[str, Any]:
+        return _safe(status_answer())
+
+    made.add_tool(moonlight_get_status, title=STATUS_WORDS["title"], description=description(STATUS_TOOL),
+                  annotations=TOOL_NOTE, structured_output=True)
     if trials_tool_enabled():  # ticket MCPTRIALS1: a sixth tool, only while its switch is on when the server is built
         asked = WORDS["optional_arguments"]
 
@@ -766,9 +841,9 @@ def build() -> MCPServer:
                       description=description(TRIALS_TOOL), annotations=TOOL_NOTE, structured_output=True)
         _publish_output_schema(made, TRIALS_TOOL)
     # The six example prompts (the Add page shows the same six), served as MCP prompts with no arguments,
-    # word for word from the file: example_1 to example_6.
-    for number, text in enumerate(WORDS["prompts"], 1):
-        made.add_prompt(Prompt.from_function(lambda text=text: text, name=f"example_{number}", description=text))
+    # word for word from the file, named by what each does (ticket ADD2), in the file's order.
+    for name, text in zip(PROMPT_NAMES, WORDS["prompts"], strict=True):
+        made.add_prompt(Prompt.from_function(lambda text=text: text, name=name, description=text))
     return made
 
 

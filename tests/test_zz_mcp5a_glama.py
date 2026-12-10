@@ -103,9 +103,12 @@ def test_q_may_be_several_words_and_the_words_are_unsigned():
 
 def test_titles_are_plain_longer_than_the_name_and_tools_list_serves_them(monkeypatch):
     tools = {tool.name: tool for tool in listed()}
-    assert list(tools) == list(SIX[:5])
+    assert list(tools) == list(SIX[:5]) + ["moonlight_get_status"]
     for name, tool in tools.items():
         title = tool.title
+        if name == "moonlight_get_status":
+            assert title == mcp_server.WORDS["status_tool"]["title"]
+            continue
         assert title == mcp_server.TOOLS[name]["title"]
         assert 2 <= len(title.split()) <= 6, (name, title)
         assert title != name and len(title) > len(name), (name, title)
@@ -116,7 +119,7 @@ def test_titles_are_plain_longer_than_the_name_and_tools_list_serves_them(monkey
     assert six["moonlight_find_trials"] == mcp_server.OPTIONAL_TOOLS["moonlight_find_trials"]["title"]
     assert six["moonlight_find_trials"] == "Recruiting trials for one disease"
     assert len(six["moonlight_find_trials"]) > len("moonlight_find_trials")
-    assert list(six) == list(SIX)
+    assert list(six) == list(SIX[:5]) + ["moonlight_get_status", SIX[5]]
 
 
 def test_the_result_safety_line_is_unchanged():

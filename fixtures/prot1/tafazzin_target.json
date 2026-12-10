@@ -1,0 +1,442 @@
+{
+ "id": "ENSG00000102125",
+ "approvedSymbol": "TAFAZZIN",
+ "approvedName": "tafazzin, phospholipid-lysophospholipid transacylase",
+ "proteinIds": [
+  {
+   "id": "Q16635",
+   "source": "uniprot_swissprot"
+  },
+  {
+   "id": "A0A087WWD5",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A0S2Z4E6",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A0S2Z4F4",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A0S2Z4K0",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A0S2Z4K9",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A494C004",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A494C0C5",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A494C0D2",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A494C0V5",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A494C141",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A494C1B0",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A494C1C6",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A0A499FJ53",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "A6XNE1",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "C9J699",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "F6Y2X3",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "H7C2I9",
+   "source": "uniprot_trembl"
+  },
+  {
+   "id": "ENSP00000358791",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000398193",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000406257",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000419854",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000469981",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000478154",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000479311",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000480133",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000481037",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000481645",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000482070",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000483636",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000498288",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000498464",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000498496",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000498734",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000498858",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000498940",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000498957",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000635158",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663212",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663213",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663214",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663215",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663216",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663217",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663218",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663219",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663220",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663221",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663222",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663223",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663224",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663225",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663226",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663227",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000663228",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709652",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709653",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709654",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709655",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709656",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709657",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709658",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709659",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709660",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709661",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709662",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709663",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709664",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709665",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709666",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709667",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709668",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709669",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709671",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709672",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709673",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709674",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709675",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709676",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709677",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709678",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709679",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709680",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709681",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709683",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709684",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709685",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709686",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709687",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709688",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709689",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000709690",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000731636",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000731637",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000785280",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "ENSP00000785281",
+   "source": "ensembl_PRO"
+  },
+  {
+   "id": "A3KQT2",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "D3DWX2",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q5HY43",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q5HY44",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q5HY45",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q5HY48",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q86XQ6",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q86XQ7",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q86XQ8",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q86XQ9",
+   "source": "uniprot_obsolete"
+  },
+  {
+   "id": "Q86XR0",
+   "source": "uniprot_obsolete"
+  }
+ ],
+ "functionDescriptions": [
+  "Acyltransferase required to remodel newly synthesized phospholipid cardiolipin (1',3'-bis-[1,2-diacyl-sn-glycero-3-phospho]- glycerol or CL), a key component of the mitochondrial inner membrane, with tissue specific acyl chains necessary for adequate mitochondrial function (PubMed:12930833, PubMed:19164547, PubMed:19700766, PubMed:26908608, PubMed:33096711). Its role in cellular physiology is to improve mitochondrial performance (PubMed:32234310). CL is critical for the coassembly of lipids and proteins in mitochondrial membranes, for instance, remodeling of the acyl groups of CL in the mitochondrial inner membrane affects the assembly and stability of respiratory chain complex IV and its supercomplex forms (By similarity). Catalyzes the transacylation between phospholipids and lysophospholipids, with the highest rate being between phosphatidylcholine (1,2-diacyl-sn-glycero- 3-phosphocholine or PC) and CL. Catalyzes both 1-acyl-sn-glycero-3- phosphocholine (lysophosphatidylcholine or LPC) reacylation and PC-CL transacylation, that means, it exchanges acyl groups between CL and PC by a combination of forward and reverse transacylations. Also catalyzes transacylations between other phospholipids such as phosphatidylethanolamine (1,2-diacyl-sn-glycero-3-phosphoethanolamine or PE) and CL, between PC and PE, and between PC and phosphatidate (1,2-diacyl-sn-glycero-3-phosphate or PA), although at lower rate. Not regiospecific, it transfers acyl groups into any of the sn-1 and sn-2 positions of the monolysocardiolipin (MLCL), which is an important prerequisite for uniformity and symmetry in CL acyl distribution. Cannot transacylate dilysocardiolipin (DLCL), thus, the role of MLCL is limited to that of an acyl acceptor. CoA-independent, it can reshuffle molecular species within a single phospholipid class. Redistributes fatty acids between MLCL, CL, and other lipids, which prolongs the half-life of CL. Its action is completely reversible, which allows for cyclic changes, such as fission and fusion or bending and flattening of the membrane. Hence, by contributing to the flexibility of the lipid composition, it plays an important role in the dynamics of mitochondria membranes. Essential for the final stage of spermatogenesis, spermatid individualization (By similarity). Required for the initiation of mitophagy (PubMed:33096711). Required to ensure progression of spermatocytes through meiosis (By similarity). Exon 7 of human tafazzin is essential for catalysis (PubMed:19700766). {ECO:0000250|UniProtKB:Q06510, ECO:0000250|UniProtKB:Q91WF0, ECO:0000250|UniProtKB:Q9V6G5, ECO:0000269|PubMed:12930833, ECO:0000269|PubMed:19164547, ECO:0000269|PubMed:19700766, ECO:0000269|PubMed:26908608, ECO:0000269|PubMed:33096711, ECO:0000303|PubMed:19700766, ECO:0000303|PubMed:32234310}.",
+  "[Isoform 1]: Catalyzes the transacylation between lysophosphatidate (such as 1-acyl-sn-glycero-3-phosphate) and phosphatidylglycerol (1,2-diacyl-sn-glycero-3-phospho-(1'-sn-glycerol)) (PubMed:19700766). Contributes to cardiolipin (1',3'-bis-[1,2-diacyl- sn-glycero-3-phospho]-glycerol or CL) remodeling (PubMed:12930833, PubMed:19700766). {ECO:0000269|PubMed:12930833, ECO:0000269|PubMed:19700766}.",
+  "[Isoform 3]: Catalyzes the transacylation between lysophospholipids and phospholipids, and plays a fundamental role in cardiolipin (1',3'-bis-[1,2-diacyl-sn-glycero-3-phospho]-glycerol or CL) metabolism and remodeling. {ECO:0000269|PubMed:12930833, ECO:0000269|PubMed:19416660, ECO:0000269|PubMed:19700766}.",
+  "[Isoform 5]: Catalytically inactive. .",
+  "[Isoform 7]: Catalytically inactive. ."
+ ]
+}

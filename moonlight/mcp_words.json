@@ -1,5 +1,5 @@
 {
-  "_about": "Ticket AG3 (D2). Every word the MCP server serves: the server's instructions, each tool's name, one-line summary (line, shown on the Add page, AG7b), title and description, the argument words, the error words and the six example prompts (served as MCP prompts and shown on the Add page). ALL UNSIGNED: Kashish signs them before the server goes live. The lines and the prompts are AG7b's, as merged; the rest was written in AG3's session from MAIN 9's D1, D2 and D5 with Kashish's six corrections (the Distribution Desk study's drafts were not in the repo). {release} is filled in from the build (pages.sqlite's record), never typed. Each tool's 'fields' maps a phrase of its description to the answer field it names; a test checks both. Ticket AG3b added, ALL UNSIGNED as well: the section, detail and cursor argument words, the bad_argument, bad_cursor and moved_no_page error words, and the description sentences on the rows of each list, reading on, tokens, old ids and search's order; 'fields_moved' maps the phrase of the moved-id answer to its field. Ticket AG3d added, ALL UNSIGNED as well and on Kashish's sheet (docs/ag3d/SHEET_AG3D.md): 'reading_on' (the cut-short words of search and corrections; the words of the .json routes' lists are data_json.SHOWN, CUT_SHORT, CUT_SHORT_LAST, CUT_SHORT_PAST and AGAIN_TAB) and, for each tool, 'ag3d': the description sentences it added or changed. Ticket AG3e added, ALL UNSIGNED as well and on Kashish's sheet (docs/ag3e/SHEET_AG3E.md): the limit argument words, the bad_limit error words (served under the code bad_argument), each tool's 'example' (always the last sentence of its description) and, for each tool, 'ag3e': the description sentences it added or changed. Ticket MCP2 changed errors.empty.message. The new sentence is UNSIGNED: Nothing was given; {tool} needs {what}. Ticket MCP5-A rewrote the six tool descriptions and their titles, ALL UNSIGNED. Each description is at most 100 words. Repeats of the token limit, the error-code lists, the return-shape narration and the citation detail moved into the output schema field descriptions or the server instructions. The safety line in every result is unchanged.",
+  "_about": "Ticket AG3 (D2). Every word the MCP server serves: the server's instructions, each tool's name, one-line summary (line, shown on the Add page, AG7b), title and description, the argument words, the error words and the six example prompts (served as MCP prompts and shown on the Add page). ALL UNSIGNED: Kashish signs them before the server goes live. The lines and the prompts are AG7b's, as merged; the rest was written in AG3's session from MAIN 9's D1, D2 and D5 with Kashish's six corrections (the Distribution Desk study's drafts were not in the repo). {release} is filled in from the build (pages.sqlite's record), never typed. Each tool's 'fields' maps a phrase of its description to the answer field it names; a test checks both. Ticket AG3b added, ALL UNSIGNED as well: the section, detail and cursor argument words, the bad_argument, bad_cursor and moved_no_page error words, and the description sentences on the rows of each list, reading on, tokens, old ids and search's order; 'fields_moved' maps the phrase of the moved-id answer to its field. Ticket AG3d added, ALL UNSIGNED as well and on Kashish's sheet (docs/ag3d/SHEET_AG3D.md): 'reading_on' (the cut-short words of search and corrections; the words of the .json routes' lists are data_json.SHOWN, CUT_SHORT, CUT_SHORT_LAST, CUT_SHORT_PAST and AGAIN_TAB) and, for each tool, 'ag3d': the description sentences it added or changed. Ticket AG3e added, ALL UNSIGNED as well and on Kashish's sheet (docs/ag3e/SHEET_AG3E.md): the limit argument words, the bad_limit error words (served under the code bad_argument), each tool's 'example' (always the last sentence of its description) and, for each tool, 'ag3e': the description sentences it added or changed. Ticket MCP2 changed errors.empty.message. The new sentence is UNSIGNED: Nothing was given; {tool} needs {what}. Ticket MCP5-A rewrote the six tool descriptions and their titles, ALL UNSIGNED. Each description is at most 100 words. Repeats of the token limit, the error-code lists, the return-shape narration and the citation detail moved into the output schema field descriptions or the server instructions. The safety line in every result is unchanged. Ticket MCP5-C added status_tool, ALL UNSIGNED: moonlight_get_status's title and description (the short Glama shape, not assembled like the five).",
   "signed": false,
   "instructions": [
     "Moonlight's tools return its pages on diseases, medicines and proteins, read from its own copy of {release} and the trials register, for research and learning, not medical advice; each answer changes nothing and stops at 20,000 tokens.",
@@ -349,6 +349,26 @@
       }
     }
   ],
+  "status_tool": {
+    "name": "moonlight_get_status",
+    "line": "See this build's release, fingerprint, page counts and which tools are switched off.",
+    "title": "Get Moonlight status",
+    "description": [
+      "Returns this Moonlight build's Open Targets release, build fingerprint, trials-register read date, page counts, and which tools are switched off.",
+      "Use it when you need to know which copy this server is serving, how many pages it holds, or which tools will refuse a call.",
+      "Do not use it when you want a disease, medicine, protein or trial page; use moonlight_search instead.",
+      "This call writes nothing.",
+      "It takes no arguments.",
+      "For research and learning, not medical advice."
+    ],
+    "fields": {
+      "Open Targets release": "release",
+      "build fingerprint": "build",
+      "trials-register read date": "register_read_on",
+      "page counts": "counts",
+      "which tools are switched off": "switched_off"
+    }
+  },
   "optional_tools": [
     {
       "name": "moonlight_find_trials",
@@ -421,11 +441,11 @@
     "again_trials": "page {page} and the same disease and country"
   },
   "prompts": [
-    "Search Moonlight for fragile X syndrome.",
-    "Read the fragile X syndrome page and list the medicines, the trials and the proteins it shows.",
-    "Read the sildenafil page and list the diseases, the trials and the proteins it shows.",
-    "Read the FMR1 page and list the medicines and the diseases it shows.",
-    "Read Moonlight's corrections and list each change made by hand, with its source.",
-    "Search Moonlight for asthma, then read the dexamethasone page and the NR3C1 page."
+    "What medicines are approved for fragile X syndrome, and which are being tested?",
+    "Which clinical trials are recruiting for Duchenne muscular dystrophy, and in which countries?",
+    "What is sildenafil approved for, and what else is it being tested for?",
+    "Which medicines act on PDE4D, a protein linked to fragile X syndrome?",
+    "What has Moonlight corrected by hand, and why?",
+    "Search Moonlight for migraine."
   ]
 }

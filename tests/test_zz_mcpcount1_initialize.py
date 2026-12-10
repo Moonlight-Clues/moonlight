@@ -86,7 +86,7 @@ def test_other_calls_write_no_session_line_and_tool_answers_are_unchanged(caplog
     assert [line for line in lines if line["kind"] == "mcp_session"] == []
     assert {t["name"] for t in response.json()["result"]["tools"]} == {
         "moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
-        "moonlight_list_corrections"}
+        "moonlight_list_corrections", "moonlight_get_status"}
 
 
 def test_the_initialize_answer_still_arrives_after_the_body_was_read(caplog):
