@@ -561,3 +561,9 @@ def test_a_medicine_chip_only_where_an_open_targets_report_names_the_trial(site,
                      r'<b>Ocrelizumab</b>', block)
     other = re.search(r'<li class="t-row">(?:(?!</li>).)*?%s.*?</li>' % helper.nct(101), page, re.S).group(0)
     assert "t-medicine" not in other
+
+
+def test_an_invitation_only_row_uses_the_new_sentence():
+    """TRIALS1 (UNSIGNED): the row's own line, and the old sentence is gone from this page's words."""
+    assert trials_page.INVITE_ROW == "By invitation only. The trial team decides who is invited."
+    assert "doctor can ask" not in trials_page.INVITE_ROW
