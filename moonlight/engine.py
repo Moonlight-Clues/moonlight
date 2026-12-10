@@ -241,7 +241,7 @@ from moonlight.filter import (
     sort_paths,
 )
 from moonlight.rank import Clue, rank_clues
-from moonlight.records import STAGE_ORDER, Disease, Medicine, Path, Target
+from moonlight.records import STAGE_ORDER, Disease, Medicine, Path, Target, stronger_stage
 
 _log = logging.getLogger("moonlight.engine")
 
@@ -1216,6 +1216,17 @@ def sort_into_tabs(
     is left out of wider_group, and is shown nowhere else either. One that
     is approved on a parent not on that list too stays, with the label it
     had, naming every parent. Nothing else in the answer changes.
+
+    Ticket TRIALGAP2, behind TRIALS_FAMILY_FIX_ENABLED (off unless that
+    variable is 1, true, on or yes). With it off, every choice below is the
+    one above. With it on, two more seats are filled, and a trial card's
+    phase is read from a ClinicalTrials.gov report when the list has one:
+      - a medicine approved for nothing, whose missing relatives are all
+        in our copy and none of them is approved, goes in new_in_trials;
+      - a medicine approved only through a group that is too broad stays
+        in the trial box (more_in_trials), still not in the wider-group box.
+    Withdrawn medicines, the corrections list and left_out.json are not
+    touched: those checks still run, here and after.
     """
     withdrawn_listed = list(withdrawn_listed)
     # Ticket 2.40. The flagged families that come back, from the disease's own list.
@@ -1322,8 +1333,13 @@ def sort_into_tabs(
     narrower: List[ApprovedMedicine] = []
     wider_group: List[ApprovedMedicine] = []
     broad = broad_group_ids() if parent_ids else set()  # ticket 3.18
+    # Ticket TRIALGAP2. Families approved only through a too-broad group.
+    # Empty unless the switch is on, so the trial box below is unchanged.
+    broad_only: Set[str] = set()
     for family_id, (children, parents, entries) in nearby.items():
         if not children and parent_ids.get(family_id, set()) <= broad:
+            if fetch.family_fix_on():
+                broad_only.add(family_id)  # stays in the trial box, still not in this one
             continue  # ticket 3.18: only through groups too broad. Shown nowhere.
         paths = nearby_paths.get(family_id)
         clue = rank_clues(paths)[0] if paths else None  # only to join its paths
@@ -1356,7 +1372,8 @@ def sort_into_tabs(
         and _family_id(entry.medicine) not in acts_on_a_protein
         and _family_id(entry.medicine) not in own_ids
         and (_family_id(entry.medicine) not in nearby
-             or _family_id(entry.medicine) in merged_by_hand)  # ticket 3.28
+             or _family_id(entry.medicine) in merged_by_hand  # ticket 3.28
+             or _family_id(entry.medicine) in broad_only)  # ticket TRIALGAP2
     ]
     # Furthest trial stage first, then A to Z, ignoring capitals. The last
     # two only make the order the same every time.
@@ -1372,7 +1389,7 @@ def sort_into_tabs(
     new_in_trials = [
         _trial_medicine(entry)
         for entry in on_list
-        if entry.all_seen  # the list can tell: nobody in the family is missing
+        if _family_seen(entry)  # the list can tell, or (TRIALGAP2) every missing relative is unapproved
         and entry.medicine.best_stage != fetch.APPROVAL  # approved for nothing
         and _is_a_trial(entry.medicine.disease_stage)
         and entry.medicine.withdrawn is not True
@@ -1448,6 +1465,42 @@ def withdrawal_notes(
     return notes
 
 
+def _family_seen(entry: OnList) -> bool:
+    """Can we tell the family is approved for nothing? (tickets 2.24 and TRIALGAP2).
+
+    The switch off: only when every relative the list named has its own row
+    (all_seen), as before. The switch on: also when every relative with no
+    row is in our copy and none of those is approved. A relative the copy
+    does not hold, or one that is approved, keeps the medicine out. Nothing
+    is guessed.
+    """
+    if entry.all_seen:
+        return True
+    if not fetch.family_fix_on() or not entry.missing_ids:
+        return False
+    known = dict(entry.missing_stages)
+    for drug_id in entry.missing_ids:
+        stage = known.get(drug_id)
+        if stage is None or stage == fetch.APPROVAL:
+            return False
+    return True
+
+
+def _register_stage(entry: OnList) -> Optional[str]:
+    """The strongest trial stage on a ClinicalTrials.gov report, or None.
+
+    Ticket TRIALGAP2. The list's own stage can be a TTD page's higher phase.
+    A card uses the register when one of its reports is a register link with
+    a trial stage. No such report: None, and the card keeps the list's stage.
+    """
+    studies = set(entry.study_links)
+    best = None
+    for link, stage in entry.reports:
+        if link and link in studies and _is_a_trial(stage):
+            best = stronger_stage(best, stage)
+    return best
+
+
 def _is_a_trial(stage: Optional[str]) -> bool:
     """Is this stage word a trial in people? The same words filter.group_of
     takes as "being studied": a phase, early or not. Nothing else."""
@@ -1466,6 +1519,10 @@ def _trial_medicine(entry: OnList) -> TrialMedicine:
     """One card of either box, from the family's records on the disease's list."""
     medicine = entry.medicine
     stage = medicine.disease_stage  # the strongest of its forms
+    if fetch.family_fix_on():
+        register = _register_stage(entry)  # ticket TRIALGAP2: the register, not TTD
+        if register is not None:
+            stage = register
     # The receipt for the stage on the card first, then the other links.
     links = [link for link, said in entry.reports if said == stage]
     links += [link for link, _ in entry.reports if link not in links]
