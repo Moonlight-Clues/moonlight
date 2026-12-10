@@ -690,17 +690,14 @@ def _protein_rows(proteins: List[dict], is_clue: bool) -> Tuple[str, str]:
     rows, machines = [], {}
     for protein in proteins:
         extra = ""
-        wrap_from = False
         if protein.get("opposite_way"):
             extra += f'<p class="opposite-way" data-slot="opposite-way">{esc(protein["opposite_way"])}</p>'
-            wrap_from = True
         if protein.get("function"):
             extra += f'<p class="protein-function" data-slot="protein-function">{esc(protein["function"])}</p>'
         evidence = _evidence_line(protein) if is_clue else ""
         if evidence:
             extra += f'<p class="protein-evidence" data-slot="protein-evidence">{evidence}</p>'
-            wrap_from = True
-        wrap = ' style="flex-wrap: wrap;"' if wrap_from else ""
+        wrap = ' style="flex-wrap: wrap;"' if extra else ""
         badge = parts.get("direction-" + str(protein.get("direction")), parts["direction-unknown"])
         rows.append(f'<div class="protein-row" data-slot="protein"{wrap}><span class="protein-id">'
                     f'{esc(protein.get("symbol"))}</span><span class="protein-facts">{badge}</span>{extra}</div>')
