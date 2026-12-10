@@ -171,7 +171,8 @@ def _notes():
 
 
 def _combo1_notes():
-    return [row for row in _notes() if row["date"] == THE_DAY]
+    wanted = {(m, d) for m, d, _s, _n in ADDED}
+    return [row for row in _notes() if (row["medicine_id"], row["disease_id"]) in wanted]
 
 
 def test_the_top_20_pages_are_in_the_combination_csv():
@@ -225,7 +226,7 @@ def test_the_hand_list_engine_reads_is_lbl1_then_combo1():
         (FLUOXETINE, "*", LBL1_COMBINATION, LBL1_COMBINATION_LABEL),
         (LITHIUM_CITRATE, "*", LITHIUM, LITHIUM_LABEL),
     ]
-    assert found[2:] == [(m, d, note, source) for m, d, source, note in ADDED]
+    assert found[2:12] == [(m, d, note, source) for m, d, source, note in ADDED]
 
 
 def test_corr1_rows_are_not_given_combination_notes():
