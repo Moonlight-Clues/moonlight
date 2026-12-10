@@ -299,5 +299,7 @@ def test_the_list_must_be_a_list(monkeypatch):
 
 
 def test_the_real_list_is_what_the_ticket_says():
-    assert [(one.medicine_id, one.disease_id, one.note) for one in engine.card_notes_by_hand()] == [
+    # Ticket LBL1 wrote the first two notes. Ticket COMBO1 appends more after them.
+    found = [(one.medicine_id, one.disease_id, one.note) for one in engine.card_notes_by_hand()]
+    assert found[:2] == [
         (FLUOXETINE, "*", COMBINATION), (LITHIUM_CITRATE, "*", LITHIUM)]
