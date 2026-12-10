@@ -9,9 +9,12 @@ EXAMPLE
   and fonts have settled, then starts the counter from zero, so a one-frame swap is not
   counted as an extra shift on the page that has the button.
 - The same probe waits for print CSS (3D button gone, still drawing on, live canvas off)
-  and two matching print shots before hashing. Under parallel load emulateMedia left one
-  page on the screen picture, so test_print_is_unchanged's hashes differed
-  (40da58aa vs df84397d). The hash check is still exact.
+  before hashing. Ticket CI3: it serves Space Grotesk, waits until
+  document.fonts.check('16px "Space Grotesk"') is true, screenshots with animations
+  disabled and the caret hidden, requires the two PNGs to be the same width and height,
+  and retries old and new together until their hashes match. On timeout it fails with
+  both hashes; it does not return an unmatched last shot. The Python hash check is
+  still exact (no epsilon, no pixel budget, no pin of 40da58aa or df84397d).
 - Clean-print's browser crawl waits until the paper style is on (black wordmark), until
   the page has stopped growing, and until the screen class is back, instead of a fixed
   50–150ms. waitRestored does not call window.scrollTo to put the scroll place back.
@@ -50,10 +53,30 @@ def test_the_3d_probe_measures_shift_after_the_drawing_has_settled():
 def test_the_3d_probe_waits_for_print_css_before_the_picture():
     text = PROBE.read_text(encoding="utf-8")
     assert "async function waitPrintReady(page)" in text
-    assert "async function shotPrintMatching(page)" in text
-    assert "await waitPrintReady(page)" in text
-    assert "await shotPrintMatching(page)" in text
+    assert "await waitPrintReady(" in text
     # The hash check itself is unchanged: still exact, no tolerance.
+    check = (ROOT / "tests" / "test_shape3d_3d1.py").read_text(encoding="utf-8")
+    assert 'assert seen["new"]["printHash"] == seen["old"]["printHash"]' in check
+
+
+def test_the_3d_probe_serves_the_font_and_retries_print_shots_together():
+    """Ticket CI3. Exact print hashes: serve the site font, freeze motion, retry old and
+    new together, same PNG size, fail with both hashes on timeout. No unmatched last shot."""
+    text = PROBE.read_text(encoding="utf-8")
+    assert "web', 'fonts', 'space-grotesk-latin-wght-normal.woff2'" in text
+    assert "/fonts/space-grotesk-latin-wght-normal.woff2" in text
+    assert """document.fonts.check('16px "Space Grotesk"')""" in text
+    assert "animations: 'disabled'" in text and "caret: 'hide'" in text
+    assert "fullPage: true, animations: 'disabled', caret: 'hide'" in text
+    assert "mask:" not in text
+    assert "async function shotPrintTogether" in text
+    assert "print pictures did not match:" in text
+    assert "async function shotPrintMatching" not in text
+    assert "reducedMotion: 'reduce'" in text
+    assert "--use-angle=swiftshader" in text
+    # Same width and height before treating the pictures as a match.
+    assert "s.width === sizes[0].width && s.height === sizes[0].height" in text
+    # The Python check is still exact.
     check = (ROOT / "tests" / "test_shape3d_3d1.py").read_text(encoding="utf-8")
     assert 'assert seen["new"]["printHash"] == seen["old"]["printHash"]' in check
 

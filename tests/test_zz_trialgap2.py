@@ -32,6 +32,7 @@ import chrome  # noqa: E402
 import chg2_restore  # noqa: E402
 import corr2a_restore  # noqa: E402
 import corr3_restore  # noqa: E402
+import title3_restore  # noqa: E402  (ticket TITLE3/TITLE4: tests/title3_restore.py)
 import first1_restore  # noqa: E402
 import test_ot2_pinned_pages_26_12 as ot2  # noqa: E402
 import title1_restore  # noqa: E402
@@ -377,6 +378,7 @@ def pinned(tmp_path_factory):
 def test_with_the_switch_off_the_pinned_pages_match_main(pinned, monkeypatch, no_hidden_trials):
     """The 72 proof addresses, switch off, hash to the pins on main."""
     monkeypatch.delenv(FAMILY_FIX_SETTING, raising=False)
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)
     real = chrome.sha
     monkeypatch.setattr(
