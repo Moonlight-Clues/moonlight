@@ -233,7 +233,7 @@ def test_medicine_rows_equal_their_pages(site, built):  # noqa: F811
         assert len(rows_of(data, "approved", "main")) == data["counts"]["approved"]["n"], slug
         trials = page[page.index('id="panel-trials"'):]
         trials = trials[:trials.index("</section>")]
-        drawn = [text_of(n) for n in re.findall(r'<li class="trow"[^>]*><a [^>]*>.*?<span>(.*?)</span></a>', trials)]
+        drawn = [text_of(n) for n in re.findall(r'<li class="trow"[^>]*>.*?<span>(.*?)</span>', trials)]
         assert names(rows_of(data, "in_trials")) == drawn, slug
         assert data["tabs"]["in_trials"]["rows_total"] == data["counts"]["in_trials"]["n"], slug
         clues = site.get("/api/medicine-clues", params={"id": data["id"]})

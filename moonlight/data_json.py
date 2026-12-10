@@ -532,6 +532,14 @@ def _disease_url(slug: str, tab: str = "") -> str:
     return f"{SITE}/disease/{slug}" + (f"?tab={tab}" if tab else "")
 
 
+def _linked_disease_url(entry: dict) -> Optional[str]:
+    """The disease's clean address. None when that page is noindex, so the row matches the page
+    (ticket LINK1). The tab's own "rest" address still names the tab; a row does not."""
+    if not medicine_page.disease_may_link(entry):
+        return None
+    return _disease_url(entry["disease_slug"])
+
+
 def medicine_disease_row(entry: dict, medicine_id: str, box: str) -> dict:
     """One card of a medicine page's Approved tab (medicine_page.disease_card), in the page's words."""
     card = entry["card"]
@@ -539,7 +547,7 @@ def medicine_disease_row(entry: dict, medicine_id: str, box: str) -> dict:
     grey += [card[key] for key in NOTE_KEYS if card.get(key)]
     if not card.get("source"):
         grey.append(disease_page.NO_SOURCE)
-    return _row(medicine_page._disease_shown(entry), entry["disease_id"], _disease_url(entry["disease_slug"]),
+    return _row(medicine_page._disease_shown(entry), entry["disease_id"], _linked_disease_url(entry),
                 _source_link(card, []), card.get("warning") or None, grey,
                 hand_entries(medicine_id, entry["disease_id"]), box=box)
 
@@ -552,14 +560,15 @@ def medicine_tabs(row: dict) -> dict:
     approved += [medicine_disease_row(e, row["id"], "wider_group") for e in wide]
     approved += [medicine_disease_row(e, row["id"], "no_regulator_record")
                  for e in medicine_page.no_regulator_rows(row["diseases"])]
-    trials = [_row(medicine_page._disease_shown(e), e["disease_id"], _disease_url(e["disease_slug"], "trials"),
+    trials = [_row(medicine_page._disease_shown(e), e["disease_id"], _linked_disease_url(e),
                    [], None, [], hand_entries(row["id"], e["disease_id"]), box="main",
                    phase=e["card"].get("trial_phase") or None)
               for e in medicine_page.trial_rows(row["diseases"], main)]
     answer = medicine_page.clues_answer(row)
-    clues = [_row(r["disease"], c["disease_id"], _disease_url(r["slug"], "clues"), [], None, [],
+    clue_rows = [c for c in row.get("clues") or [] if c.get("disease_slug")]
+    clues = [_row(r["disease"], c["disease_id"], _linked_disease_url(c), [], None, [],
                   hand_entries(row["id"], c["disease_id"]), box="main", proteins=_directions(r["proteins"]))
-             for r, c in zip(answer["rows"], [c for c in row.get("clues") or [] if c.get("disease_slug")])]
+             for r, c in zip(answer["rows"], clue_rows)]
     clues.sort(key=lambda r: (r["name"].casefold(), r["id"]))
     clue_tab = _tab(clues, page, "clues")
     clue_tab["ending"] = answer["ending"] if clues else None  # the page says the catch once, under the rows

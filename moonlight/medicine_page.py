@@ -282,6 +282,7 @@ class Medicines:
         self._con = con
         self._lock = threading.Lock()
         self._links: Optional[Dict[str, str]] = None
+        self._indexable: Optional[Dict[str, str]] = None
         self.path = path
         self.record = dict(self._all("select key, value from build"))
         try:  # ticket OT2: a file built before OT2 has no gone table, and nothing is gone
@@ -373,19 +374,33 @@ class Medicines:
         return sorted(found) if len(found) >= 2 else []
 
     def links(self) -> Dict[str, str]:
-        """medicine id -> slug, for every medicine with a page. What a disease page links a name to."""
+        """medicine id -> slug, for every medicine with a page. Ticket LINK1's pin undo puts this
+        set back into a .json route. A page links with indexable_links, which leaves out noindex."""
         if self._links is None:
             self._links = {r["id"]: r["slug"] for r in self._all("select id, slug from medicine where page != ''")}
         return self._links
 
+    def indexable_links(self) -> Dict[str, str]:
+        """medicine id -> slug, for every medicine whose page a search engine may list.
+        Ticket LINK1: a disease page does not link a page the site serves with noindex."""
+        if self._indexable is None:
+            found = {}
+            for r in self._all("select id, slug, page, diseases, extra from medicine where page != ''"):
+                row = {"page": r["page"], "diseases": json.loads(r["diseases"]),
+                       "extra": json.loads(r["extra"]), "proteins": []}
+                if is_listed(row):
+                    found[r["id"]] = r["slug"]
+            self._indexable = found
+        return self._indexable
+
     def names_on(self, disease_id: str, cards: Sequence[dict]) -> Dict[str, str]:
         """The name a disease page shows -> that medicine's slug, for each medicine on the page (its
-        cards, and its New clues) that has a page. A name two medicines share there is left out."""
-        links = self.links()
+        cards, and its New clues) whose page is indexable. A name two medicines share there is left out."""
+        links = self.indexable_links()
         pairs = [(str(c.get("medicine") or c.get("name") or ""), links[c["id"]]) for c in cards if c.get("id") in links]
         pairs += [(r["name"], r["slug"]) for r in self._all(
-            "select m.name, m.slug from clue c join medicine m on m.id = c.medicine_id "
-            "where c.disease_id = ? and m.page != ''", (disease_id,))]
+            "select m.id, m.name, m.slug from clue c join medicine m on m.id = c.medicine_id "
+            "where c.disease_id = ? and m.page != ''", (disease_id,)) if r["id"] in links]
         found: Dict[str, set] = {}
         for name, slug in pairs:
             found.setdefault(name, set()).add(slug)
@@ -543,6 +558,26 @@ def _disease_shown(entry: dict) -> str:
     return disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or "")
 
 
+def disease_may_link(entry: dict) -> bool:
+    """A disease name is a link only when that page is one a search engine may list.
+
+    Ticket LINK1. No slug: nothing to open. A level other than listed is noindex,
+    the same rule as disease_page.serves_noindex. A row with no level (a hand-built
+    example the build did not mark) keeps its link."""
+    if not entry.get("disease_slug"):
+        return False
+    level = entry.get("disease_level")
+    if not level:
+        return True
+    return level == disease_page.LISTED
+
+
+def _disease_anchor(entry: dict, inner: str) -> str:
+    if not disease_may_link(entry):
+        return inner
+    return f'<a href="/disease/{esc(entry["disease_slug"])}">{inner}</a>'
+
+
 def disease_card(entry: dict) -> str:
     """One Approved card: the disease page's own card for this medicine and disease, with the
     disease's name where the medicine's was. Every line is the card's own, in the disease page's order."""
@@ -560,8 +595,8 @@ def disease_card(entry: dict) -> str:
                                               f'<span class="fine muted" data-part="no-source">'
                                               f'{disease_page.NO_SOURCE}</span>')
     foot += disease_page._records(card)
-    name = (f'<h3 data-slot="disease-name">{DISEASE_GLYPH}<a href="/disease/{esc(entry["disease_slug"])}">'
-            f'{esc(_disease_shown(entry))}</a></h3>')
+    name = (f'<h3 data-slot="disease-name">{DISEASE_GLYPH}'
+            f'{_disease_anchor(entry, esc(_disease_shown(entry)))}</h3>')
     return (f'<article class="card" data-slot="card" data-disease="{esc(entry["disease_id"])}">'
             f'<div class="card-top"><div class="card-title"><div>{name}</div></div></div>'
             f'{disease_page._ctgov_note(card)}{lines}<div class="card-foot">{foot}</div></article>')
@@ -610,9 +645,9 @@ def _trial_row(entry: dict) -> str:
     if total:
         bits.append((W113 if total == 1 else W66).format(n=num(total)))
     meta = f'<span class="tmeta">{esc(" · ".join(bits))}</span>' if bits else ""
+    inner = f'{DISEASE_GLYPH}<span>{esc(_disease_shown(entry))}</span>'
     return (f'<li class="trow" data-disease="{esc(entry["disease_id"])}">'
-            f'<a href="/disease/{esc(entry["disease_slug"])}?tab=trials">{DISEASE_GLYPH}'
-            f'<span>{esc(_disease_shown(entry))}</span></a>{meta}</li>')
+            f'{_disease_anchor(entry, inner)}{meta}</li>')
 
 
 def trials_panel(row: dict, shown: bool) -> str:
@@ -901,7 +936,8 @@ function clueRow(row){
   row.proteins.forEach(function(p){meta.appendChild(make("b","",p.symbol));
     var badge=make("span");badge.innerHTML=W.badges[p.direction]||W.badges.unknown;meta.appendChild(badge.firstChild)});
   li.appendChild(meta);
-  var link=make("a","",W.read);link.href="/disease/"+encodeURIComponent(row.slug)+"?tab=clues";li.appendChild(link);
+  if(row.slug){var link=make("a","",W.read);link.href="/disease/"+encodeURIComponent(row.slug);li.appendChild(link)}
+  else{li.appendChild(make("span","",W.read))}
   return li}
 function drawClues(data){
   var panel=byId("panel-clues");panel.textContent="";
@@ -1110,7 +1146,8 @@ def clues_answer(row: dict) -> dict:
     """/api/medicine-clues: the New clues tab's link rows, A to Z. No points: they belong to one
     disease and stay on its page. The catch ending is the engine's own, said once."""
     from moonlight import explain
-    rows = [{"disease": _disease_shown(c), "slug": c["disease_slug"],
+    rows = [{"disease": _disease_shown(c),
+             "slug": c["disease_slug"] if disease_may_link(c) else "",
              "proteins": [{"symbol": p.get("symbol"), "direction": p.get("direction")} for p in c["proteins"]]}
             for c in row.get("clues") or [] if c.get("disease_slug")]
     many = len(rows) > 1 or any(len(r["proteins"]) > 1 for r in rows)
