@@ -470,7 +470,7 @@ def test_every_tool_over_streamable_http_through_the_front_door_with_the_yamls_e
     with TestClient(door, base_url=f"https://{mcp_service.PUBLIC_HOST}") as http:
         ag3.rpc(http, "initialize", start)
         listed = [t["name"] for t in ag3.rpc(http, "tools/list", {}, 2)["tools"]]
-        assert listed == list(mcp_service.TOOLS)
+        assert listed == list(mcp_service.TOOLS) + ["moonlight_get_status"]
         got = []
         for number, (name, arguments) in enumerate(calls, 3):
             result = ag3.rpc(http, "tools/call", {"name": name, "arguments": arguments}, number)

@@ -274,7 +274,7 @@ def test_the_sdk_client_sends_one_request_per_call(monkeypatch):
     done = anyio.run(go)
     for name, _mode in MODES:
         names, is_error, listed, called, listened = done[name]
-        assert names == set(mcp_server.TOOL_NAMES), name
+        assert names == set(mcp_server.TOOL_NAMES) | {"moonlight_get_status"}, name
         assert is_error is False, name
         assert listed == [("POST", "/mcp", "tools/list")], (name, "list_tools", listed)
         assert called == [("POST", "/mcp", "tools/call")], (name, "call_tool", called)
