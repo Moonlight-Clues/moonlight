@@ -51,6 +51,10 @@ BROAD = "MONDO_0005046"  # immune system disorder, on broad_groups.json
 REAL_PARENT = "MONDO_0002406"  # dermatitis, not on that list
 CT = "https://clinicaltrials.gov/study/NCT06774261"
 TTD = "https://ttd.idrblab.cn/data/drug/details/D07CIN"
+ATC = "https://atcddd.fhi.no/atc_ddd_index/?code=L02BG05"
+TAURO_TRIAL = "https://clinicaltrials.gov/study/NCT03878654"
+ASTHMA = "MONDO_0004979"
+TAURO = "CHEMBL408701"
 
 
 def _form(family_id, name, best, stage, withdrawn=False):
@@ -148,9 +152,11 @@ def test_the_switch_is_off_unless_it_is_set(monkeypatch):
 
 
 def test_a_missing_unapproved_relative_joins_the_new_box_only_with_the_switch_on(monkeypatch):
-    """Like neramexane: the salt has no row here, and our copy says it is not approved."""
+    """Like neramexane: the salt has no row here, and our copy says it is not approved.
+    MAIN 12: the new card also has a ClinicalTrials.gov link."""
     entry = _entry("CHEMBL_A", "NERAMEXANE", "PHASE_3", all_seen=False,
-                   missing_ids=("CHEMBL_SALT",), missing_stages=(("CHEMBL_SALT", "UNKNOWN"),))
+                   missing_ids=("CHEMBL_SALT",), missing_stages=(("CHEMBL_SALT", "UNKNOWN"),),
+                   reports=((CT, "PHASE_3"),), study_links=(CT,))
     monkeypatch.delenv(FAMILY_FIX_SETTING, raising=False)
     assert _tabs([entry]).new_in_trials == []
     monkeypatch.setenv(FAMILY_FIX_SETTING, "1")
@@ -179,7 +185,8 @@ def test_a_withdrawn_medicine_stays_out_with_the_switch_on(monkeypatch):
 
 
 def test_only_a_too_broad_parent_stays_in_the_trial_box_with_the_switch_on(monkeypatch):
-    entry = _entry("CHEMBL_A", "ALPHA", "PHASE_2", best="APPROVAL")
+    entry = _entry("CHEMBL_A", "ALPHA", "PHASE_2", best="APPROVAL",
+                   reports=((CT, "PHASE_2"),), study_links=(CT,))
     broad = _neighbour(BROAD, "immune system disorder")
     monkeypatch.delenv(FAMILY_FIX_SETTING, raising=False)
     off = _tabs([entry], [broad])
@@ -188,6 +195,55 @@ def test_only_a_too_broad_parent_stays_in_the_trial_box_with_the_switch_on(monke
     on = _tabs([entry], [broad])
     assert [card.id for card in on.more_in_trials] == ["CHEMBL_A"]
     assert on.wider_group == []
+
+
+def test_a_new_card_with_only_a_ttd_or_atc_link_stays_out(monkeypatch):
+    """MAIN 12. A seat this ticket adds needs a ClinicalTrials.gov link.
+    Talabostat and Trovirdine had only a TTD page. Vorozole had only the ATC index."""
+    monkeypatch.setenv(FAMILY_FIX_SETTING, "1")
+    salt = dict(missing_ids=("CHEMBL_SALT",), missing_stages=(("CHEMBL_SALT", "UNKNOWN"),),
+                all_seen=False)
+    ttd = _entry("CHEMBL_TTD", "TALABOSTAT", "PHASE_3", reports=((TTD, "PHASE_3"),), **salt)
+    atc = _entry("CHEMBL_ATC", "VOROZOLE", "PHASE_2", reports=((ATC, "PHASE_2"),), **salt)
+    both = _tabs([ttd, atc])
+    assert both.new_in_trials == []
+    broad = _neighbour(BROAD, "immune system disorder")
+    parent = _entry("CHEMBL_A", "ALPHA", "PHASE_2", best="APPROVAL",
+                    reports=((TTD, "PHASE_2"),))
+    assert _tabs([parent], [broad]).more_in_trials == []
+    # The same family card joins once a register link is there.
+    seated = _entry("CHEMBL_TTD", "TALABOSTAT", "PHASE_3",
+                    reports=((TTD, "PHASE_3"), (CT, "PHASE_3")), study_links=(CT,), **salt)
+    assert [card.id for card in _tabs([seated]).new_in_trials] == ["CHEMBL_TTD"]
+
+
+def test_a_card_already_shown_keeps_its_ttd_link(monkeypatch):
+    """MAIN 12. Cards already on main are not asked for a register link."""
+    entry = _entry("CHEMBL_A", "ALPHA", "PHASE_3", all_seen=True, reports=((TTD, "PHASE_3"),))
+    monkeypatch.delenv(FAMILY_FIX_SETTING, raising=False)
+    assert [card.id for card in _tabs([entry]).new_in_trials] == ["CHEMBL_A"]
+    monkeypatch.setenv(FAMILY_FIX_SETTING, "1")
+    assert [card.sources[0] for card in _tabs([entry]).new_in_trials] == [TTD]
+
+
+def test_taurolithocholic_acid_on_asthma_is_left_out():
+    """MAIN 12. NCT03878654 tests TUDCA, a different molecule. The row carries
+    the trial link as its source. A reason is not a key this file accepts."""
+    import json
+    from moonlight.engine import keep_out, left_out_by_hand, pushes_wrong_way
+    rows = json.loads((ROOT / "moonlight" / "left_out.json").read_text(encoding="utf-8"))
+    found = [row for row in rows if row.get("medicine_id") == TAURO and row.get("disease_id") == ASTHMA]
+    assert found == [{
+        "medicine_id": TAURO,
+        "disease_id": ASTHMA,
+        "date": "2026-12-10",
+        "source": TAURO_TRIAL,
+    }]
+    assert (TAURO, ASTHMA) in left_out_by_hand()
+    assert TAURO in pushes_wrong_way(ASTHMA)
+    card = _tabs([_entry(TAURO, "TAUROLITHOCHOLIC ACID", "PHASE_1", all_seen=True,
+                         reports=((CT, "PHASE_1"),), study_links=(CT,))]).new_in_trials[0]
+    assert keep_out([card], [TAURO]) == []
 
 
 def test_a_real_wider_group_stays_in_its_box(monkeypatch):

@@ -1225,6 +1225,9 @@ def sort_into_tabs(
         in our copy and none of them is approved, goes in new_in_trials;
       - a medicine approved only through a group that is too broad stays
         in the trial box (more_in_trials), still not in the wider-group box.
+    MAIN 12: a seat filled only by those two rules needs a ClinicalTrials.gov
+    link for this disease. A TTD page or an ATC index page is not one, and
+    that card stays out. A card already shown is left as it was.
     Withdrawn medicines, the corrections list and left_out.json are not
     touched: those checks still run, here and after.
     """
@@ -1373,7 +1376,8 @@ def sort_into_tabs(
         and _family_id(entry.medicine) not in own_ids
         and (_family_id(entry.medicine) not in nearby
              or _family_id(entry.medicine) in merged_by_hand  # ticket 3.28
-             or _family_id(entry.medicine) in broad_only)  # ticket TRIALGAP2
+             or (_family_id(entry.medicine) in broad_only  # ticket TRIALGAP2
+                 and _has_register_link(entry)))  # MAIN 12: a new card needs the register
     ]
     # Furthest trial stage first, then A to Z, ignoring capitals. The last
     # two only make the order the same every time.
@@ -1397,6 +1401,7 @@ def sort_into_tabs(
         and _family_id(entry.medicine) not in approved_on_a_path
         and _family_id(entry.medicine) not in own_ids
         and _family_id(entry.medicine) not in nearby
+        and (entry.all_seen or _has_register_link(entry))  # MAIN 12: a new card needs the register
     ]
     new_in_trials.sort(key=_trial_sort)  # NAME1: the same key, by the name shown
 
@@ -1484,6 +1489,25 @@ def _family_seen(entry: OnList) -> bool:
         if stage is None or stage == fetch.APPROVAL:
             return False
     return True
+
+
+def _has_register_link(entry: OnList) -> bool:
+    """True when this disease's list holds a ClinicalTrials.gov link.
+
+    Ticket TRIALGAP2, MAIN 12. A card the two new seats add needs one.
+    The host of the link is read: clinicaltrials.gov, with or without a
+    www. A TTD page or an ATC index page is not one. A report tagged
+    ClinicalTrials.gov (study_links) is one too. Nothing is guessed from
+    any other host.
+    """
+    links = list(entry.study_links)
+    links.extend(link for link, _stage in entry.reports)
+    return any(_register_host(link) for link in links)
+
+
+def _register_host(link: Optional[str]) -> bool:
+    host = (urllib.parse.urlsplit(link or "").hostname or "").lower()
+    return host == "clinicaltrials.gov" or host.endswith(".clinicaltrials.gov")
 
 
 def _register_stage(entry: OnList) -> Optional[str]:
