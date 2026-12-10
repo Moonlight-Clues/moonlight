@@ -4,17 +4,35 @@
 // item: {name, html: "<path>", width, height, mode: "light"|"dark", tap: bool, stub: "ok"|"all-fail"|"lib-fails",
 //        print: bool, escape: bool, shot: "<path>" (optional), shotPrint: "<path>" (optional), scale (optional)}
 // Every request is answered here: the page itself at http://moonlight.test/protein/x, Moonlight's own files from
-// plan.files, alphafold.ebi.ac.uk from plan.model (or refused, by stub). Anything else is refused. Every request is
-// recorded, with the moment (before or after the tap). Prints one JSON array. test_shape3d_3d1.py reads it.
+// plan.files, the site font at /fonts/space-grotesk-latin-wght-normal.woff2 from web/fonts/, alphafold.ebi.ac.uk
+// from plan.model (or refused, by stub). Anything else is refused. Every request is recorded, with the moment
+// (before or after the tap). Prints one JSON array. test_shape3d_3d1.py reads it.
 const { chromium } = require('playwright');
+const crypto = require('crypto');
 const fs = require('fs');
+const path = require('path');
 
 const PLAN = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const PAGE = 'http://moonlight.test/protein/x';
+const FONT_PATH = '/fonts/space-grotesk-latin-wght-normal.woff2';
+const FONT_FILE = path.join(__dirname, '..', '..', 'web', 'fonts', 'space-grotesk-latin-wght-normal.woff2');
+const FONT_BYTES = fs.readFileSync(FONT_FILE);
+const SHOT_PRINT = { fullPage: true, animations: 'disabled', caret: 'hide' };
+
+function hashBuf(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
+
+function pngSize(buf) {
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
 
 function answer(route, url, item) {
   const u = new URL(url);
   if (url === PAGE) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(item.html) });
+  if (u.host === 'moonlight.test' && u.pathname === FONT_PATH) {
+    return route.fulfill({ status: 200, contentType: 'font/woff2', body: FONT_BYTES });
+  }
   if (u.host === 'moonlight.test' && PLAN.files[u.pathname]) {
     if (item.stub === 'lib-fails' && u.pathname.includes('3Dmol')) return route.fulfill({ status: 404, body: 'no' });
     return route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: fs.readFileSync(PLAN.files[u.pathname]) });
@@ -153,6 +171,11 @@ function nextPaint(page) {
   return page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
+async function waitSpaceGrotesk(page) {
+  await page.waitForFunction(() => document.fonts && document.fonts.check('16px "Space Grotesk"'),
+    null, { timeout: 8000 });
+}
+
 async function waitPrintReady(page) {
   await page.waitForFunction(() => {
     const s3d = document.getElementById('shape-3d');
@@ -163,76 +186,106 @@ async function waitPrintReady(page) {
     const canvasOff = !canvas || getComputedStyle(canvas).display === 'none';
     return s3dHidden && stillOn && canvasOff;
   }, null, { timeout: 8000 });
-  await page.evaluate(() => document.fonts && document.fonts.ready);
+  await waitSpaceGrotesk(page);
   await nextPaint(page);
 }
 
-async function shotPrintMatching(page) {
-  const hash = buf => require('crypto').createHash('sha256').update(buf).digest('hex');
+// Ticket CI3. Shoot every print page, then only keep the set when every PNG is the same
+// size and the hashes match exactly. On timeout fail with both hashes; never return an
+// unmatched last shot. animations disabled, caret hidden, canvas not masked.
+async function shotPrintTogether(pages) {
   const t0 = Date.now();
-  let shot = await page.screenshot({ fullPage: true });
+  let lastHashes = [], lastSizes = [];
   while (Date.now() - t0 < 8000) {
-    await page.waitForTimeout(50);
-    await nextPaint(page);
-    const next = await page.screenshot({ fullPage: true });
-    if (hash(next) === hash(shot)) return next;
-    shot = next;
+    for (const page of pages) await waitSpaceGrotesk(page);
+    const shots = [];
+    for (const page of pages) shots.push(await page.screenshot(SHOT_PRINT));
+    const sizes = shots.map(pngSize);
+    const hashes = shots.map(hashBuf);
+    lastHashes = hashes;
+    lastSizes = sizes;
+    const sameSize = sizes.every(s => s.width === sizes[0].width && s.height === sizes[0].height);
+    const sameHash = hashes.every(h => h === hashes[0]);
+    if (sameSize && sameHash) return shots;
+    await pages[0].waitForTimeout(50);
+    for (const page of pages) await nextPaint(page);
   }
-  return shot;
+  throw new Error('print pictures did not match: ' + lastHashes.join(' vs ')
+    + ' sizes ' + lastSizes.map(s => s.width + 'x' + s.height).join(' vs '));
+}
+
+async function openItem(browser, item) {
+  const context = await browser.newContext({ viewport: { width: item.width, height: item.height || 900 }, colorScheme: item.mode,
+    deviceScaleFactor: item.scale || 1, reducedMotion: 'reduce' });
+  const requests = [];
+  const session = { moment: 'before' };
+  await context.route('**/*', route => { requests.push({ url: route.request().url(), moment: session.moment }); return answer(route, route.request().url(), item); });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.addInitScript(() => { window.__cls = 0; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; })
+    .observe({ type: 'layout-shift', buffered: true }); } catch (e) {} });
+  await page.goto(PAGE, { waitUntil: 'load' });
+  if (item.mode === 'dark') await page.evaluate(() => document.documentElement.setAttribute('data-mode', 'dark'));
+  // Ticket CI2. Read layout shift after the protein drawing has swapped to its live canvas
+  // and fonts have settled, then start the counter from zero. The 3D button sits under the
+  // drawing, so a one-frame swap (or a font-metric rounding of the note) was counted as an
+  // extra ~0.0003 on the new page only. After this point the two pages must still match.
+  await page.evaluate(async () => {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const fig = document.querySelector('figure.ps');
+    const t0 = performance.now();
+    while (fig && !fig.classList.contains('ps-on') && performance.now() - t0 < 2000) {
+      await new Promise(r => requestAnimationFrame(r));
+    }
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    window.__cls = 0;
+  });
+  await page.waitForTimeout(300);
+  const out = { name: item.name, before: await page.evaluate(STATE) };
+  return { context, page, item, requests, errors, session, out };
 }
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const results = [];
-  for (const item of PLAN.items) {
-    const context = await browser.newContext({ viewport: { width: item.width, height: item.height || 900 }, colorScheme: item.mode,
-      deviceScaleFactor: item.scale || 1, reducedMotion: 'reduce' });
-    const requests = [];
-    let moment = 'before';
-    await context.route('**/*', route => { requests.push({ url: route.request().url(), moment }); return answer(route, route.request().url(), item); });
-    const page = await context.newPage();
-    const errors = [];
-    page.on('pageerror', e => errors.push(String(e)));
-    await page.addInitScript(() => { window.__cls = 0; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; })
-      .observe({ type: 'layout-shift', buffered: true }); } catch (e) {} });
-    await page.goto(PAGE, { waitUntil: 'load' });
-    if (item.mode === 'dark') await page.evaluate(() => document.documentElement.setAttribute('data-mode', 'dark'));
-    // Ticket CI2. Read layout shift after the protein drawing has swapped to its live canvas
-    // and fonts have settled, then start the counter from zero. The 3D button sits under the
-    // drawing, so a one-frame swap (or a font-metric rounding of the note) was counted as an
-    // extra ~0.0003 on the new page only. After this point the two pages must still match.
-    await page.evaluate(async () => {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      const fig = document.querySelector('figure.ps');
-      const t0 = performance.now();
-      while (fig && !fig.classList.contains('ps-on') && performance.now() - t0 < 2000) {
-        await new Promise(r => requestAnimationFrame(r));
-      }
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      window.__cls = 0;
-    });
-    await page.waitForTimeout(300);
-    const out = { name: item.name, before: await page.evaluate(STATE) };
-    if (item.print) {
-      await page.emulateMedia({ media: 'print' });
+  const printItems = PLAN.items.filter(item => item.print);
+  const otherItems = PLAN.items.filter(item => !item.print);
+
+  if (printItems.length) {
+    const opened = [];
+    for (const item of printItems) {
+      const o = await openItem(browser, item);
+      await o.page.emulateMedia({ media: 'print' });
       // Ticket CI2. emulateMedia('print') does not paint the paper layout on the same
-      // frame. Under parallel load one page still had the screen picture (3D button on,
-      // live canvas on), so the print hashes differed (40da58aa vs df84397d on PR 424).
-      // Wait for the print CSS itself, then two matching shots. The Python check is
-      // still an exact hash match.
-      await waitPrintReady(page);
-      out.printState = await page.evaluate(STATE);
-      out.printText = await page.evaluate(() => document.body.innerText);
-      const shot = await shotPrintMatching(page);
-      out.printShot = shot.toString('base64').length;
-      out.printHash = require('crypto').createHash('sha256').update(shot).digest('hex');
-      if (item.shotPrint) fs.writeFileSync(item.shotPrint, shot);
-      await page.emulateMedia({ media: 'screen' });
+      // frame. Ticket CI3: serve the font, wait until Space Grotesk is in use, then
+      // retry old and new together until the pictures match exactly.
+      await waitPrintReady(o.page);
+      o.out.printState = await o.page.evaluate(STATE);
+      o.out.printText = await o.page.evaluate(() => document.body.innerText);
+      opened.push(o);
     }
+    const shots = await shotPrintTogether(opened.map(o => o.page));
+    for (let i = 0; i < opened.length; i++) {
+      const o = opened[i], shot = shots[i];
+      o.out.printShot = shot.toString('base64').length;
+      o.out.printHash = hashBuf(shot);
+      if (o.item.shotPrint) fs.writeFileSync(o.item.shotPrint, shot);
+      o.out.requests = o.requests;
+      o.out.errors = o.errors;
+      results.push(o.out);
+      await o.context.close();
+    }
+  }
+
+  for (const item of otherItems) {
+    const opened = await openItem(browser, item);
+    const { page, requests, errors, session } = opened;
+    const out = opened.out;
     if (item.measure) out.measure = await page.evaluate(MEASURE);
     if (item.shotBefore) await page.screenshot({ path: item.shotBefore, fullPage: false });
     if (item.tap) {
-      moment = 'after';
+      session.moment = 'after';
       await page.click('#shape-3d-open');
       out.busySeen = await page.evaluate(STATE);
       await page.waitForFunction(() => {
@@ -274,7 +327,7 @@ async function shotPrintMatching(page) {
     out.requests = requests;
     out.errors = errors;
     results.push(out);
-    await context.close();
+    await opened.context.close();
   }
   await browser.close();
   process.stdout.write(JSON.stringify(results));
