@@ -201,15 +201,19 @@ def test_every_get_disease_and_search_answer_carries_the_safety_line_word_for_wo
 # ------------------------------------------------------------------ 4. the descriptions
 
 def test_the_descriptions_tell_clients_to_follow_next_cursor_before_stating_any_total():
+    # Ticket MCP5-A. The description says to follow next_cursor once. The shown/cut_short narration
+    # moved to the output schema's field descriptions, and is still served there.
     for name in ("moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
                  "moonlight_list_corrections"):
         said = mcp_server.description(name)
-        assert "before you state any total" in said and "next_cursor" in said and "cut_short" in said, name
-        assert '"shown 200 of 263"' in said or '"shown 186 of 377"' in said, name
-    search = mcp_server.description("moonlight_search")
+        blob = mcp_server.definition_text(name)
+        assert "follow next_cursor" in said and "next_cursor" in said, name
+        assert "before you state any total" in blob and "cut_short" in blob, name
+        assert '"shown 200 of 263"' in blob or '"shown 186 of 377"' in blob, name
+    search = mcp_server.definition_text("moonlight_search")
     assert "sections" in search and "cut_short" in search and "total" in search
     for name in ("moonlight_get_disease", "moonlight_get_medicine"):
-        assert "an in_trials row its trial phase too" in mcp_server.description(name)
+        assert "an in_trials row its trial phase too" in mcp_server.definition_text(name)
 
 
 # ------------------------------------------------------------------ 6. unsigned, on the sheet
@@ -226,4 +230,6 @@ def test_the_new_words_are_unsigned_and_on_kashishs_sheet():
         assert words in sheet, words
     for tool in WORDS["tools"]:
         for sentence in tool.get("ag3d", []):
-            assert sentence in mcp_server.description(tool["name"]), (tool["name"], sentence)
+            # Ticket MCP5-A. These sentences moved from the description to the output schema.
+            assert sentence in mcp_server.definition_text(tool["name"]), (tool["name"], sentence)
+            assert sentence not in mcp_server.description(tool["name"]), (tool["name"], sentence)

@@ -421,8 +421,10 @@ def test_the_todo_ag2_notes_are_gone():
 # ------------------------------------------------------------------ 6. descriptions
 
 def test_the_get_descriptions_name_the_rows_section_detail_and_cursor():
+    # Ticket MCP5-A. Row shape and the section/detail/cursor words live in the output schema field
+    # descriptions. The search order and next_cursor stay in the short descriptions.
     for name in GETS:
-        said = mcp_server.description(name)
+        said = mcp_server.definition_text(name)
         assert "rows of each list" in said, name
         for argument in ("section", "detail", "cursor", "next_cursor"):
             assert re.search(rf"\b{argument}\b", said), (name, argument)
@@ -435,7 +437,8 @@ def test_every_new_field_named_is_in_a_real_answer(site):
     """AG3's fields test covers "fields"; the moved disease's field is named under "fields_moved"."""
     got = one("moonlight_get_disease", _old_ids_with_a_page()[0])
     for phrase, path in SAID["moonlight_get_disease"]["fields_moved"].items():
-        assert phrase in mcp_server.description("moonlight_get_disease")
+        # Ticket MCP5-A. moved_from is named on the output schema, and still present in the answer.
+        assert phrase in mcp_server.definition_text("moonlight_get_disease")
         at(got, path)
 
 
