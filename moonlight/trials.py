@@ -274,6 +274,43 @@ class Trials:
         items.sort(key=lambda item: SHOWN_STATUSES.index(item[2]["status"]))
         return [item for _, _, item in items]
 
+    def shown_studies(self, today: Optional[datetime.date] = None) -> Tuple[List[dict], dict]:
+        """Ticket TRIALS1. Every study in the file that is RECRUITING or ENROLLING_BY_INVITATION, as
+        recruiting_for's items (nct_id, title, phases, countries, url, start_year, status), in the order
+        recruiting_for gives for one disease: every recruiting study first, then every by-invitation one;
+        inside each group the newest start date first, unknown dates last, ties to the higher NCT number.
+        And {nct: [exact disease ids it is linked to, sorted]}, for the studies shown. Raises sqlite3.Error
+        or zlib.error if the file is damaged, as recruiting_for does."""
+        today = today or datetime.date.today()
+        with self._lock:
+            found = self._con.execute("SELECT nct_id, start_date, study, countries FROM studies").fetchall()
+            links: dict = {}
+            for disease_id, nct in self._con.execute("SELECT disease_id, nct_id FROM study_diseases"):
+                links.setdefault(nct, []).append(disease_id)
+        items = []
+        shown_as = {}
+        for nct, start, blob, countries in found:
+            section = self._open(blob).get("protocolSection") or {}
+            status = (section.get("statusModule") or {}).get("overallStatus")
+            if status not in SHOWN_STATUSES:
+                continue
+            shown = (section.get("identificationModule") or {}).get("nctId") or nct
+            shown_as[nct] = shown
+            phases = (section.get("designModule") or {}).get("phases")
+            items.append((nct, start_key(start, today), {
+                "nct_id": shown,
+                "title": (section.get("identificationModule") or {}).get("briefTitle"),
+                "phases": [p for p in phases if isinstance(p, str)] if isinstance(phases, list) else [],
+                "countries": list(json.loads(countries)),
+                "url": study_url(shown) + CONTACTS_ANCHOR,
+                "start_year": _year(start_key(start, today)),
+                "status": status}))
+        items.sort(key=lambda item: item[0], reverse=True)
+        items.sort(key=lambda item: (item[1] is None, -item[1].toordinal() if item[1] else 0))
+        items.sort(key=lambda item: SHOWN_STATUSES.index(item[2]["status"]))
+        return ([item for _, _, item in items],
+                {shown_as[nct]: sorted(ids) for nct, ids in links.items() if nct in shown_as})
+
     def _open(self, blob: bytes) -> dict:
         opened = zlib.decompressobj(zdict=self._zdict)
         return json.loads(opened.decompress(blob) + opened.flush())

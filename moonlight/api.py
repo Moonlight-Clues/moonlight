@@ -202,6 +202,7 @@ from moonlight import guide_page  # ticket HP-6
 from moonlight import add_page, privacy_page  # tickets AG7, AG7b
 from moonlight import moon  # ticket HP-8
 from moonlight import data_json  # ticket DATA1
+from moonlight import trials_page  # ticket TRIALS1
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -429,6 +430,8 @@ async def _check_hand_lists(_app: FastAPI):
     # page is served without trial details, as before, and the log says so.
     global _trials, _search
     _trials = trials.Trials.open()
+    if trials_page.enabled() and _trials is not None:  # ticket TRIALS1: read the file once, off the request
+        threading.Thread(target=_trials_index, daemon=True).start()
     # Ticket T7. The disease-search file, read once. Missing: the page is as before.
     _search = disease_search.SearchFile.open()
     # Ticket P6. pages.sqlite, opened once. Missing: no /disease/ page, the rest as before.
@@ -1667,7 +1670,8 @@ def page(request: Request, disease: str = ""):
     text = site_chrome.with_home_chrome(text, **_index_extras())
     if _home_v2_on():
         sky = moon.svg(_now_utc()) if _home_sky_on() else None  # ticket HP-8: the moon at this request
-        text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled(), moon_svg=sky)  # ticket HP-4
+        text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled(), moon_svg=sky,
+                                trials=_trials_home_count())  # ticket HP-4; TRIALS1
     elif _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     if guide_page.enabled():
@@ -1881,7 +1885,7 @@ def protein_json(slug: str, section: str = "", detail: str = "", cursor: str = "
 
 
 @app.get("/disease/{slug}", response_class=HTMLResponse)
-def disease(slug: str, tab: str = "", order: str = ""):
+def disease(request: Request, slug: str, tab: str = "", order: str = ""):
     """Ticket P6. One disease's page, drawn on the server from its
     pages.sqlite row (DISEASE_PAGE_REVIEW.md, D-1). The Approved and In
     trials tabs are in the HTML; tabs are real links (?tab=, ?order=az), so
@@ -1918,9 +1922,12 @@ def disease(slug: str, tab: str = "", order: str = ""):
     links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # ticket MED3
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), medicine_links=links,
-                              protein_links=_protein_links(), **extras)
+                              protein_links=_protein_links(),
+                              trials_href=trials_page.href(row["id"]) if trials_page.enabled() else "", **extras)
     if guide_page.enabled():
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
+    if trials_page.enabled():
+        body = trials_page.with_back_link(body, request.query_params)  # ticket TRIALS1: off, byte for byte
     return _disease_answer(body, noindex=disease_page.serves_noindex(row))
 
 
@@ -2028,7 +2035,7 @@ def to_the_medicine_index() -> RedirectResponse:
 
 
 @app.get("/medicine/{slug}", response_class=HTMLResponse)
-def medicine(slug: str, tab: str = ""):
+def medicine(request: Request, slug: str, tab: str = ""):
     """One medicine's page, from its medicines.sqlite row. A ChEMBL id (the medicine's or a
     form's) and a form's name go to the medicine's page for good; the bare slug two medicines
     share lists both; anything else is the not-found page (W131, W132)."""
@@ -2061,6 +2068,8 @@ def medicine(slug: str, tab: str = ""):
                                 protein_links=_protein_links(), **_index_extras())
     if guide_page.enabled():
         body = guide_page.with_medicine_link(body)  # ticket HP-6: H21, to the guide's medicine part
+    if trials_page.enabled():
+        body = trials_page.with_back_link(body, request.query_params)  # ticket TRIALS1: off, byte for byte
     return _disease_answer(body, noindex=not medicine_page.is_listed(row))
 
 
@@ -2225,6 +2234,120 @@ def protein_clues(id: str = "") -> dict:
         raise HTTPException(status_code=404, detail="Not Found")
     return protein_page.clues_answer(row, proteins, _protein_medicines, _pages,
                                      medicine_links=_medicine_pages_on())
+
+
+# Ticket TRIALS1. The trials page, /trials (design TRIALS-D1, direction A; data TRIALS0). OFF unless TRIALS_PAGE_ENABLED is
+# 1, true, on or yes: off, /trials is the plain 404 of an address the site never had and every other page is byte for
+# byte what it was. On, trials_page.py draws it on the server from the trials file (read once, as an index), pages.sqlite
+# (which diseases have a listed page) and the home page's own search names. A file that is missing, unreadable or
+# checked more than 14 days ago is no page (as the disease pages' Recruiting now panel); the home page's card goes with it.
+def _trials_index() -> Optional[trials_page.Index]:
+    if not trials_page.enabled():
+        return None
+    return trials_page.index_for(_trials, _today(), RECRUITING_USE_BY_DAYS, _HIDDEN_TRIALS)
+
+
+def _trials_home_count() -> Optional[int]:
+    """The home page card's count, or None when /trials is not live (the card is then not drawn)."""
+    index = _trials_index()
+    return index.recruiting if index is not None else None
+
+
+_LISTED_FOR_TRIALS: Optional[Tuple[int, dict]] = None
+
+
+def _listed_for_trials() -> dict:
+    global _LISTED_FOR_TRIALS
+    if _pages is None:
+        return {}
+    if _LISTED_FOR_TRIALS is None or _LISTED_FOR_TRIALS[0] != id(_pages):
+        _LISTED_FOR_TRIALS = (id(_pages), trials_page.listed_diseases(_pages))
+    return _LISTED_FOR_TRIALS[1]
+
+
+_TRIAL_MEDICINES: Optional[Tuple[Tuple[int, int], Dict[str, List[Tuple[str, str]]]]] = None
+_TRIAL_MEDICINES_LOCK = threading.Lock()
+
+
+def _trial_medicines(ncts: Sequence[str]) -> Dict[str, List[Tuple[str, str]]]:
+    """Ticket TRIALS1, TRIALS0's one link: {NCT number: [(medicine name, medicine slug), ...]} for these trials, where an
+    Open Targets clinical report in Moonlight's copy names the NCT number under an indication of a medicine or one of its
+    forms, and that medicine has a listed page. {} without the copy or without medicine pages. Read once, then kept."""
+    global _TRIAL_MEDICINES
+    copy = ot_copy.current()
+    if copy is None or _medicines is None or not _medicine_pages_on():
+        return {}
+    key = (id(copy), id(_medicines))
+    with _TRIAL_MEDICINES_LOCK:
+        if _TRIAL_MEDICINES is None or _TRIAL_MEDICINES[0] != key:
+            try:
+                forms = {row["id"]: (row["name"], row["slug"]) for row in _medicines._all(
+                    "select f.id, m.name, m.slug from form f join medicine m on m.id = f.medicine_id "
+                    "where m.page = ? and m.page_listed = 1", (medicine_page.FULL,))}
+                found: Dict[str, Dict[str, str]] = {}
+                for url, drug_id in copy.rows(
+                        "select r.url, i.drug_id from report r join indication_report ir on ir.report_seq = r.seq "
+                        "join indication i on i.seq = ir.indication_seq where r.url like '%NCT%'"):
+                    named = forms.get(drug_id)
+                    if named is not None:
+                        for nct in trials.nct_numbers([url]):
+                            found.setdefault(nct, {})[named[1]] = named[0]
+                kept = {nct: sorted(((name, slug) for slug, name in names.items()), key=lambda pair: (pair[0].lower(), pair[1]))
+                        for nct, names in found.items()}
+            except (sqlite3.Error, KeyError, TypeError, ValueError):
+                kept = {}
+            _TRIAL_MEDICINES = (key, kept)
+        kept = _TRIAL_MEDICINES[1]
+    return {nct: kept[nct] for nct in ncts if nct in kept}
+
+
+@app.get(trials_page.PATH, response_class=HTMLResponse)
+def trials_route(request: Request):
+    """Server-drawn, so it works with scripts off. Addresses: /trials, /trials?disease=<id>,
+    /trials?disease=<id>&country=<name>, and ?q= (the matches to pick from) and ?page= (500 rows to a page). A retired id
+    follows the moved-id rules; an unknown id, or a country no trial names, goes to the page without it."""
+    if not trials_page.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    index = _trials_index()
+    if index is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    ask = request.query_params
+    disease = (ask.get("disease") or "").strip()
+    country = (ask.get("country") or "").strip()
+    query = (ask.get("q") or "").strip()[:trials_page.FIELD]
+    site = trials_page.Site(diseases=_listed_for_trials(), names=_old_search, medicines=_trial_medicines,
+                            extras=_index_extras(), now=_now_utc())
+    if ask.get("frag") == "1":  # the type-ahead's list: no page around it
+        answer = HTMLResponse(trials_page.fragment(index, site, query, country if country in index.known_countries else ""))
+        answer.headers["X-Robots-Tag"] = "noindex"
+        answer.headers["Cache-Control"] = "no-store"
+        return answer
+
+    def go(path: str, status: int = 302) -> RedirectResponse:
+        return RedirectResponse(_public_url(path), status_code=status)
+
+    if disease:
+        if not _DISEASE_ID.fullmatch(disease):
+            return go(trials_page.PATH)
+        ids, _ = _moves()
+        if disease in ids or disease in _obsolete():
+            new = ids[disease] if disease in ids else _obsolete()[disease]
+            return go(trials_page._href(new, country) if new and new in site.diseases else trials_page.PATH,
+                      _moved_status())
+        if disease not in site.diseases:
+            return go(trials_page.PATH)
+    if country and country not in index.known_countries:
+        return go(trials_page._href(disease, "", q=query))
+    number = (ask.get("page") or "1").strip()
+    if not number.isdigit() or int(number) < 1:
+        return go(trials_page._href(disease, country, q=query))
+    if disease or (country and not query):
+        body = trials_page.listing(index, site, disease, country, int(number))
+        if body is None:
+            raise HTTPException(status_code=404, detail="Not Found")
+    else:
+        body = trials_page.landing(index, site, query, country)
+    return _disease_answer(body, noindex=True)
 
 
 # Ticket HP-3. One search for every kind of page (HP1 study, step 2). OFF unless ONE_SEARCH_ENABLED

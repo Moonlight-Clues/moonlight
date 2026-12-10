@@ -137,20 +137,31 @@ def rows(diseases: Optional[int], medicines: Optional[int], proteins: Optional[i
     return [(kind, n, href) for kind, n, href in found if n is not None]
 
 
+def trials_row(n: int) -> Row:
+    """Ticket TRIALS1: the card under Proteins, in Shreshth's words: "Clinical trials · 27,104 recruiting · by disease
+    and country". The count is computed by the caller from the trials file."""
+    return ("Clinical trials", n, "/trials")
+
+
 def _row(kind: str, n: int, href: str) -> str:
     """H9: the kind in bold, then "· 3,273 pages · A to Z" in grey, as one line of words."""
     rest = H9.format(kind="", n=num(n), pages=H9_PAGE if n == 1 else H9_PAGES).strip()
+    if href == "/trials":  # ticket TRIALS1
+        rest = f"· {num(n)} recruiting · by disease and country"
     return (f'<li><a class="home-row" href="{esc(href)}"><span><b>{esc(kind)}</b> '
             f'<span class="home-count">{esc(rest)}</span></span></a></li>')
 
 
-def section(found: Sequence[Row], proteins: bool, moon_svg: Optional[str] = None) -> str:
+def section(found: Sequence[Row], proteins: bool, moon_svg: Optional[str] = None,
+            trials: Optional[int] = None) -> str:
     """The new home section. It keeps today's ids (search-form, disease-search) because the page's
     script binds them when it loads; data-one-search tells that script to let the form go.
     HP-8: with moon_svg, the moon, headline, line, label, box and guide line sit in the sky block."""
     heading = H2 if proteins else H2_NO_PROTEINS
     label = H4 if proteins else H4_NO_PROTEINS
     browse = ""
+    if trials is not None:  # ticket TRIALS1: the fourth row, only when /trials is live
+        found = list(found) + [trials_row(trials)]
     if found:
         browse = (f'    <h2 class="home-label">{H8}</h2>\n'
                   f'    <ul class="home-rows">{"".join(_row(*r) for r in found)}</ul>\n')
@@ -185,7 +196,8 @@ def section(found: Sequence[Row], proteins: bool, moon_svg: Optional[str] = None
             f'  ')
 
 
-def render(page: str, found: Sequence[Row], proteins: bool, moon_svg: Optional[str] = None) -> str:
+def render(page: str, found: Sequence[Row], proteins: bool, moon_svg: Optional[str] = None,
+           trials: Optional[int] = None) -> str:
     """Today's page with design A's home. Unchanged if the file is not the shape this expects.
     HP-8: with moon_svg, the night sky too; if the night view's style is not there exactly once, HP-4's page."""
     if moon_svg and page.count(NIGHT_START) != 1:
@@ -199,7 +211,7 @@ def render(page: str, found: Sequence[Row], proteins: bool, moon_svg: Optional[s
         return page
     title = H13 if proteins else H13_NO_PROTEINS
     tagline = H1 if proteins else H1_NO_PROTEINS
-    page = page[:start] + section(found, proteins, moon_svg) + page[end:]
+    page = page[:start] + section(found, proteins, moon_svg, trials) + page[end:]
     if moon_svg:
         night = page.index(NIGHT_START)
         close = page.index("</style>", night)

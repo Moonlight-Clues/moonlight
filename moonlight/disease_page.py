@@ -1129,7 +1129,10 @@ def recruiting_fact(recruiting: dict, country: str) -> str:
     return line
 
 
-def recruiting_panel(recruiting: Optional[dict], shown: bool) -> str:
+TRIALS_LINK = "See these on the trials page →"  # ticket TRIALS1 (UNSIGNED)
+
+
+def recruiting_panel(recruiting: Optional[dict], shown: bool, trials_href: str = "") -> str:
     """drawRecruiting() and paintRecruiting() for the first pick, with the list
     shut (its rows are drawn by the browser, D-1 row 16). Always in the page,
     hidden when there is nothing to show: the script looks it up by id."""
@@ -1162,8 +1165,10 @@ def recruiting_panel(recruiting: Optional[dict], shown: bool) -> str:
             f'<button class="r-toggle" type="button" id="recruiting-toggle" aria-expanded="false" '
             f'aria-controls="recruiting-list">{toggle}</button></div>'
             f'<p class="r-caution" id="recruiting-eu" hidden></p>'
-            f'<p class="r-caution" id="recruiting-caution">{RECRUITING_CAUTION}</p></div>'
-            f'<div class="r-list" id="recruiting-list" hidden><ul class="r-rows" id="recruiting-rows"></ul></div>'
+            f'<p class="r-caution" id="recruiting-caution">{RECRUITING_CAUTION}</p>'
+            + (f'<p class="r-caution"><a class="r-trials" href="{esc(trials_href)}" style="display:inline-flex;'
+               f'align-items:center;min-height:44px">{TRIALS_LINK}</a></p>' if trials_href and ok else "")
+            + f'</div><div class="r-list" id="recruiting-list" hidden><ul class="r-rows" id="recruiting-rows"></ul></div>'
             f'</section>')
 
 
@@ -1478,19 +1483,20 @@ def _clue_parts() -> str:
 def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruiting: Optional[dict] = None,
            fingerprint: str = "", paper_url: str = "", with_structured_data: bool = False,
            medicine_links: Optional[Dict[str, str]] = None,
-           protein_links: Optional[Dict[str, str]] = None, release: str = "") -> str:
+           protein_links: Optional[Dict[str, str]] = None, release: str = "", trials_href: str = "") -> str:
     """The whole page for one pages.sqlite row. Ticket G13: with_structured_data
     (default off) adds the JSON-LD block to the head of a listed page; off, the
     page is byte for byte what it was. Ticket MED3: medicine_links (medicine id ->
     slug; None unless MEDICINE_PAGES_ENABLED is on) makes those medicines' names
     links; None, the page is byte for byte what it was. Ticket PP-3: protein_links (protein id -> slug,
     from proteins.sqlite; None unless PROTEIN_PAGES_ENABLED is on) does the same for the top-proteins
-    chips."""
+    chips. Ticket TRIALS1: trials_href ("" unless TRIALS_PAGE_ENABLED is on) adds "See these on the trials page →"
+    under the Recruiting now panel; "", the page is byte for byte what it was."""
     token = _MEDICINE_LINKS.set(medicine_links)
     protein_token = _PROTEIN_LINKS.set(protein_links)
     try:
         return _render(row, record, tab, order, recruiting, fingerprint, paper_url, with_structured_data,
-                       medicine_links is not None, release)
+                       medicine_links is not None, release, trials_href)
     finally:
         _PROTEIN_LINKS.reset(protein_token)
         _MEDICINE_LINKS.reset(token)
@@ -1505,7 +1511,8 @@ def unlisted_line(disease_id: str, name: str) -> str:
 
 
 def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[dict], fingerprint: str,
-            paper_url: str, with_structured_data: bool, linked: bool, release: str = "") -> str:
+            paper_url: str, with_structured_data: bool, linked: bool, release: str = "",
+            trials_href: str = "") -> str:
     opening = first_tab(row)  # ticket FIRST1
     tab = tab if tab in TABS else opening
     order = "az" if order == "az" else ""
@@ -1546,7 +1553,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
       <nav class="tabs" data-slot="tabs" id="tabs" aria-label="{TABS_LABEL}">
         {"".join(tabs)}
       </nav>
-      {recruiting_panel(recruiting, tab == "trials")}
+      {recruiting_panel(recruiting, tab == "trials", trials_href)}
       <p class="card-help" id="card-help"{_hidden(recruiting_shown)}><a href="/?guide=1">{CARD_HELP}</a></p>
       {approved}
       {studied}
