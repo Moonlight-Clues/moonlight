@@ -331,7 +331,7 @@ def listed_diseases(pages) -> Dict[str, Tuple[str, str]]:
     return {row[0]: (row[1], disease_page.display_name(row[0], row[2])) for row in rows}
 
 
-# Ticket TRIALS1b. Broad groups the chips leave out (Kashish's choice): Open Targets' 26 top-level groups (the
+# Ticket TRIALS1b. Broad groups the chips leave out (Shreshth's choice, 10 Dec): Open Targets' 26 top-level groups (the
 # therapeutic areas of release 26.12) and the two broad labels Cancer and Pain. A group still has its page and
 # can be searched and picked; only the "Most trials recruiting" chips skip it, so the next specific diseases fill.
 CHIP_BROAD_GROUPS = frozenset((
