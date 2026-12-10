@@ -3,7 +3,8 @@
 Each row of moonlight/source_overrides.json changes one thing: the link a card shows as
 its Source record (the same way CORR2a swapped Source links). Two of the five cards are
 drawn as a whole page through the real route, /disease/<slug>, and the Source link on
-that card is the new one. Combination card notes are not changed. No network. The file
+that card is the new one. Salmeterol on COPD's COMBO1 combination note is removed; other combination notes
+unchanged. No network. The file
 sorts among zz so CI's four-part split of the tests does not move.
 """
 
@@ -113,10 +114,12 @@ def test_salmeterol_on_copd_is_left_unchanged():
     assert engine.source_overrides()[("CHEMBL1263", "MONDO_0005002")] == SEREVENT
 
 
-def test_combination_card_notes_are_unchanged():
+def test_combination_card_notes_ezetimibe_stays_salmeterol_on_copd_removed():
     notes = json.loads(NOTES.read_text(encoding="utf-8"))
     ezetimibe = [row for row in notes
                  if row["medicine_id"] == "CHEMBL1138" and row["disease_id"] == "MONDO_0005311"]
+    fluticasone = [row for row in notes
+                   if row["medicine_id"] == "CHEMBL1201396" and row["disease_id"] == "MONDO_0005002"]
     salmeterol = [row for row in notes
                   if row["medicine_id"] == "CHEMBL1263" and row["disease_id"] == "MONDO_0005002"]
     assert ezetimibe == [{
@@ -124,11 +127,12 @@ def test_combination_card_notes_are_unchanged():
         "source": NEXLIZET,
         "note": "This approval is for a combination: bempedoic acid and ezetimibe.",
     }]
-    assert salmeterol == [{
-        "medicine_id": "CHEMBL1263", "disease_id": "MONDO_0005002", "date": "2026-12-10",
+    assert fluticasone == [{
+        "medicine_id": "CHEMBL1201396", "disease_id": "MONDO_0005002", "date": "2026-12-10",
         "source": ADVAIR,
         "note": "This approval is for a combination: fluticasone and salmeterol.",
     }]
+    assert salmeterol == []
 
 
 def test_a_row_changes_only_the_source_record_link():

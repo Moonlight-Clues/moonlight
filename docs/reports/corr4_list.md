@@ -20,12 +20,12 @@ not in git (like combo1_impression_pages.csv).
 | 4 | Ezetimibe | familial hypercholesterolemia | [Nexlizet](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6) | [Zetia](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=174e45e0-45bb-48b7-9e60-8f6cfc1d22bb) | Reduce elevated LDL-C in heterozygous familial hypercholesterolemia | swapped |
 | 5 | Salmeterol | chronic obstructive pulmonary disease | [SEREVENT DISKUS](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=12d9728e-6b5c-4aee-bfb0-745e542ed2e4) | same | Maintenance treatment of bronchospasm associated with COPD | unchanged |
 
-The combination card notes themselves (moonlight/card_notes.json) were not
-changed. COMBO1's ezetimibe note stays on atherosclerosis with Nexlizet;
-COMBO1's salmeterol note stays on COPD with the fluticasone-and-salmeterol
-label. Salmeterol on COPD already shows SEREVENT DISKUS (source_overrides.json,
-ticket 3.17), the only single-medicine DailyMed label for salmeterol, and that
-label already names COPD.
+COMBO1's ezetimibe note stays on atherosclerosis with Nexlizet. COMBO1's
+fluticasone note stays on COPD (fluticasone alone is not approved for COPD).
+The salmeterol-on-COPD combination note (CHEMBL1263, MONDO_0005002) was
+removed: that card's Source is already SEREVENT DISKUS (source_overrides.json,
+ticket 3.17), the only single-medicine DailyMed label for salmeterol, and it
+already names COPD.
 
 The COMBO1 ezetimibe card on atherosclerosis was not swapped: Zetia does not
 name atherosclerosis. The swap is the familial hypercholesterolemia card,
