@@ -563,7 +563,6 @@ def test_a_medicine_chip_only_where_an_open_targets_report_names_the_trial(site,
     assert "t-medicine" not in other
 
 
-def test_an_invitation_only_row_uses_the_new_sentence():
-    """TRIALS1 (UNSIGNED): the row's own line, and the old sentence is gone from this page's words."""
-    assert trials_page.INVITE_ROW == "By invitation only. The trial team decides who is invited."
-    assert "doctor can ask" not in trials_page.INVITE_ROW
+def test_an_invitation_only_row_uses_the_accepted_sentence():
+    """TRIALS1: the row's own line is the accepted wording, the same as the disease pages (R6, W20)."""
+    assert trials_page.INVITE_ROW == "By invitation only. Your doctor can ask the trial team."
