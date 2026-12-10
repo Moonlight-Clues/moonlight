@@ -159,8 +159,12 @@ CSS = (
     "padding:5px 12px;font-size:12px;font-weight:400;line-height:18px}"
     ".s3d-open:focus-visible{outline:3px solid var(--focus,#287D7C);outline-offset:3px}"
     ".s3d-ico{flex:none;display:block}"
-    ".s3d-note{font-size:12px;line-height:1.45;color:var(--muted);margin:6px 0 0}"
-    ".s3d-msg{font-size:14px;line-height:1.45;color:var(--navy);margin:6px 0 0}.s3d-msg:empty{display:none}"
+    # Ticket CI2. Line-height in px, not 1.45: a unitless line-height made the note
+    # 17.390625px, so the block was 53.390625px. A later layout (the drawing swapping
+    # to its live canvas, or a font metric) then moved everything under it by a fraction
+    # of a pixel and scored ~0.0003 extra CLS, which failed the before-the-tap equality.
+    ".s3d-note{font-size:12px;line-height:18px;color:var(--muted);margin:6px 0 0}"
+    ".s3d-msg{font-size:14px;line-height:20px;color:var(--navy);margin:6px 0 0}.s3d-msg:empty{display:none}"
     ".s3d-spin{display:none;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--teal-text);"
     "border-radius:50%;animation:s3d-turn .9s linear infinite}"
     ".s3d-busy .s3d-spin{display:inline-block}"

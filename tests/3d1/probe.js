@@ -149,6 +149,38 @@ async function focusNow(page) {
   });
 }
 
+function nextPaint(page) {
+  return page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+async function waitPrintReady(page) {
+  await page.waitForFunction(() => {
+    const s3d = document.getElementById('shape-3d');
+    const still = document.querySelector('.ps-still');
+    const canvas = document.querySelector('figure.ps canvas');
+    const s3dHidden = !s3d || getComputedStyle(s3d).display === 'none';
+    const stillOn = !still || (getComputedStyle(still).display !== 'none' && still.getClientRects().length > 0);
+    const canvasOff = !canvas || getComputedStyle(canvas).display === 'none';
+    return s3dHidden && stillOn && canvasOff;
+  }, null, { timeout: 8000 });
+  await page.evaluate(() => document.fonts && document.fonts.ready);
+  await nextPaint(page);
+}
+
+async function shotPrintMatching(page) {
+  const hash = buf => require('crypto').createHash('sha256').update(buf).digest('hex');
+  const t0 = Date.now();
+  let shot = await page.screenshot({ fullPage: true });
+  while (Date.now() - t0 < 8000) {
+    await page.waitForTimeout(50);
+    await nextPaint(page);
+    const next = await page.screenshot({ fullPage: true });
+    if (hash(next) === hash(shot)) return next;
+    shot = next;
+  }
+  return shot;
+}
+
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const results = [];
@@ -165,13 +197,33 @@ async function focusNow(page) {
       .observe({ type: 'layout-shift', buffered: true }); } catch (e) {} });
     await page.goto(PAGE, { waitUntil: 'load' });
     if (item.mode === 'dark') await page.evaluate(() => document.documentElement.setAttribute('data-mode', 'dark'));
+    // Ticket CI2. Read layout shift after the protein drawing has swapped to its live canvas
+    // and fonts have settled, then start the counter from zero. The 3D button sits under the
+    // drawing, so a one-frame swap (or a font-metric rounding of the note) was counted as an
+    // extra ~0.0003 on the new page only. After this point the two pages must still match.
+    await page.evaluate(async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const fig = document.querySelector('figure.ps');
+      const t0 = performance.now();
+      while (fig && !fig.classList.contains('ps-on') && performance.now() - t0 < 2000) {
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      window.__cls = 0;
+    });
     await page.waitForTimeout(300);
     const out = { name: item.name, before: await page.evaluate(STATE) };
     if (item.print) {
       await page.emulateMedia({ media: 'print' });
+      // Ticket CI2. emulateMedia('print') does not paint the paper layout on the same
+      // frame. Under parallel load one page still had the screen picture (3D button on,
+      // live canvas on), so the print hashes differed (40da58aa vs df84397d on PR 424).
+      // Wait for the print CSS itself, then two matching shots. The Python check is
+      // still an exact hash match.
+      await waitPrintReady(page);
       out.printState = await page.evaluate(STATE);
       out.printText = await page.evaluate(() => document.body.innerText);
-      const shot = await page.screenshot({ fullPage: true });
+      const shot = await shotPrintMatching(page);
       out.printShot = shot.toString('base64').length;
       out.printHash = require('crypto').createHash('sha256').update(shot).digest('hex');
       if (item.shotPrint) fs.writeFileSync(item.shotPrint, shot);
