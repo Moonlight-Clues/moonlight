@@ -14,7 +14,11 @@ EXAMPLE
   (40da58aa vs df84397d). The hash check is still exact.
 - Clean-print's browser crawl waits until the paper style is on (black wordmark), until
   the page has stopped growing, and until the screen class is back, instead of a fixed
-  50–150ms. It does not call window.scrollTo to put the scroll place back.
+  50–150ms. waitRestored does not call window.scrollTo to put the scroll place back.
+  After print is two tests: scroll place (x and y only; skip with the stated Playwright
+  reason when they differ) and the screen picture (class, sheet and words, then the crawl
+  moves to the saved place and the two screenshots must match exactly). The picture is
+  leftover paint, not scroll restore.
 """
 
 import pathlib
@@ -64,17 +68,19 @@ def test_clean_print_waits_for_paper_style_and_the_restored_screen():
     assert "async function waitRestored(tab, before)" in BROWSER_SCRIPT
     assert "async function settleScroll(tab)" in BROWSER_SCRIPT
     assert "async function shotMatching(tab, beforeB64, shot)" in BROWSER_SCRIPT
+    assert "async function shotAtSavedPlace(tab, before, shot)" in BROWSER_SCRIPT
     assert "await waitPaper(tab)" in BROWSER_SCRIPT
     assert "await settleScroll(tab)" in BROWSER_SCRIPT
-    assert "await shotMatching(tab, before.shot, shot)" in BROWSER_SCRIPT
     restored = BROWSER_SCRIPT[BROWSER_SCRIPT.index("async function waitRestored"):
                               BROWSER_SCRIPT.index("async function settleScroll")]
     assert "window.scrollTo" not in restored
-    # Class, sheet, words, and the screenshot still have to match. The scroll place
-    # is a separate check: waitRestored does not move the viewport to put it back.
     check = (ROOT / "tests" / "test_clean_print_prt3.py").read_text(encoding="utf-8")
+    assert "def test_after_printing_the_scroll_place_comes_back" in check
+    assert "def test_after_printing_the_screen_looks_as_it_was" in check
+    assert "def test_after_printing_the_screen_is_as_it_was" not in check
     assert 'assert after["screen"]["cls"] == before["screen"]["cls"]' in check
     assert 'assert after["screen"]["text"] == before["screen"]["text"]' in check
     assert 'assert base64.b64decode(after["shot"]) == base64.b64decode(before["shot"])' in check
     assert "pytest.skip" in check
     assert "not a real print dialog" in check
+    assert "print left nothing behind on screen" in check

@@ -212,26 +212,20 @@ async function settleScroll(tab) {
   const t0 = Date.now();
   while (Date.now() - t0 < 8000) {
     const info = await tab.evaluate(() => {
-      const h = document.documentElement.scrollHeight;
-      return { h, max: Math.max(0, h - window.innerHeight) };
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const want = Math.min(700, max);
+      window.scrollTo(0, want);
+      return { h: document.documentElement.scrollHeight, y: Math.round(window.scrollY), want: Math.round(want) };
     });
-    if (info.h === lastH && info.max > 0) {
+    if (info.h === lastH && info.y === info.want && info.want > 0) {
       stable += 1;
-      if (stable >= 2 && (info.max >= 700 || stable >= 15)) break;
+      if (stable >= 2) return;
     } else {
       stable = 0;
       lastH = info.h;
     }
     await nextPaint(tab);
   }
-  // The original crawl moves to 700 so a lost scroll place would show. That is
-  // the before-picture, not a restore after print.
-  await tab.evaluate(() => {
-    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo(0, Math.min(700, max));
-  });
-  await tab.waitForFunction(() => Math.round(window.scrollY) > 0, null, { timeout: 8000 });
-  await nextPaint(tab);
 }
 async function shotMatching(tab, beforeB64, shot) {
   const t0 = Date.now();
@@ -242,6 +236,19 @@ async function shotMatching(tab, beforeB64, shot) {
     last = (await shot()).toString("base64");
   }
   return last;
+}
+async function shotAtSavedPlace(tab, before, shot) {
+  // Picture only. Move to the saved place so the two shots compare the same
+  // spot. This is not a check that the page restored scroll; print left
+  // nothing behind on screen.
+  await tab.waitForFunction(({x, y}) => {
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (max < y) return false;
+    window.scrollTo(x, y);
+    return Math.round(window.scrollX) === Math.round(x) && Math.round(window.scrollY) === Math.round(y);
+  }, { x: before.x, y: before.y }, { timeout: 8000 });
+  await nextPaint(tab);
+  return shotMatching(tab, before.shot, shot);
 }
 
 (async () => {
@@ -294,8 +301,8 @@ async function shotMatching(tab, beforeB64, shot) {
       await tab.emulateMedia({ media: null });  // back to the browser's own media (page.pdf below prints on paper)
       if (route !== "share") await tab.evaluate(() => window.dispatchEvent(new Event("afterprint")));
       await waitRestored(tab, { x: before.screen.x, y: before.screen.y, cls: before.screen.cls, sheetHidden: before.screen.sheetHidden });
-      const placeAfterRead = await tab.evaluate(({x, y}) => Math.round(window.scrollX) === Math.round(x) && Math.round(window.scrollY) === Math.round(y), { x: before.screen.x, y: before.screen.y });
-      result.afterRead = { screen: await tab.evaluate(readScreen), shot: placeAfterRead ? await shotMatching(tab, before.shot, shot) : (await shot()).toString("base64") };
+      result.afterRead = { screen: await tab.evaluate(readScreen) };
+      result.afterRead.shot = await shotAtSavedPlace(tab, { x: before.screen.x, y: before.screen.y, shot: before.shot }, shot);
 
       // 2. Print it to a PDF. The browser's own print sends before-print and after-print (swallowed on the phone,
       //    which hears matchMedia instead). For the button, it is pressed first, as a visitor would.
@@ -305,8 +312,8 @@ async function shotMatching(tab, beforeB64, shot) {
                       margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } });
       result.pdf = pdf;
       await waitRestored(tab, { x: before.screen.x, y: before.screen.y, cls: before.screen.cls, sheetHidden: before.screen.sheetHidden });
-      const placeAfterPdf = await tab.evaluate(({x, y}) => Math.round(window.scrollX) === Math.round(x) && Math.round(window.scrollY) === Math.round(y), { x: before.screen.x, y: before.screen.y });
-      result.afterPdf = { screen: await tab.evaluate(readScreen), shot: placeAfterPdf ? await shotMatching(tab, before.shot, shot) : (await shot()).toString("base64") };
+      result.afterPdf = { screen: await tab.evaluate(readScreen) };
+      result.afterPdf.shot = await shotAtSavedPlace(tab, { x: before.screen.x, y: before.screen.y, shot: before.shot }, shot);
       result.before = before;
       out[kind][route] = result;
       await context.close();
@@ -507,20 +514,14 @@ def test_the_papers_run_over_more_than_one_page(seen):
 
 
 @pytest.mark.parametrize("kind,route", CASES)
-def test_after_printing_the_screen_is_as_it_was(seen, kind, route):
+def test_after_printing_the_scroll_place_comes_back(seen, kind, route):
     result = seen[kind][route]
     before = result["before"]
     assert before["screen"]["y"] > 0  # the page was scrolled, so a lost scroll place would show
     for after in (result["afterRead"], result["afterPdf"]):
-        assert after["screen"]["cls"] == before["screen"]["cls"]
-        assert after["screen"]["sheetHidden"] == before["screen"]["sheetHidden"]
-        assert after["screen"]["text"] == before["screen"]["text"]
-        # Ticket CI2 / MAIN 12. Playwright's emulateMedia/pdf is not a real print
-        # dialog: it clamps scrollY and does not restore it. A scroll event during
-        # the switch can make the page's own after-print handler save the paper's
-        # place. This crawl does not call window.scrollTo after print, so this one
-        # check cannot see a real restore here. The screenshot is of that place,
-        # so it is checked only when the place itself came back.
+        # Ticket CI2 / MAIN 12. Only x and y. Playwright's emulateMedia/pdf is not
+        # a real print dialog: it clamps scroll and does not restore it. waitRestored
+        # does not call window.scrollTo, so this one check cannot see a real restore.
         if (after["screen"]["x"], after["screen"]["y"]) != (before["screen"]["x"], before["screen"]["y"]):
             pytest.skip(
                 "Playwright's emulateMedia/pdf is not a real print dialog: it clamps "
@@ -529,6 +530,19 @@ def test_after_printing_the_screen_is_as_it_was(seen, kind, route):
             )
         assert after["screen"]["x"] == before["screen"]["x"]
         assert after["screen"]["y"] == before["screen"]["y"]
+
+
+@pytest.mark.parametrize("kind,route", CASES)
+def test_after_printing_the_screen_looks_as_it_was(seen, kind, route):
+    # Class, sheet and words. Then the picture: the crawl moved the viewport to
+    # the saved place, so this checks that print left nothing behind on screen,
+    # not the scroll restore.
+    result = seen[kind][route]
+    before = result["before"]
+    for after in (result["afterRead"], result["afterPdf"]):
+        assert after["screen"]["cls"] == before["screen"]["cls"]
+        assert after["screen"]["sheetHidden"] == before["screen"]["sheetHidden"]
+        assert after["screen"]["text"] == before["screen"]["text"]
         assert base64.b64decode(after["shot"]) == base64.b64decode(before["shot"])
 
 
