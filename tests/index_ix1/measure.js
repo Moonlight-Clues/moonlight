@@ -168,6 +168,10 @@ const LAYOUT = `(() => {
     const page = await context.newPage();
     for (const path of PLAN.keyboardPages) {
       await page.goto(BASE + path);
+      // Ticket CI2. Letter C (and other split letters) is a long page: the skip
+      // link is at the top and #list is far down. Tab+Enter before #list exists
+      // does nothing, so 12 Tabs never reach a name.
+      await page.waitForSelector('#list, .ix-none');
       await page.keyboard.press('Tab');
       const first = await page.evaluate(() => {
         const el = document.activeElement;
@@ -187,6 +191,7 @@ const LAYOUT = `(() => {
       }
       // Without the skip link: Tab from the top until the first name or letter.
       await page.goto(BASE + path);
+      await page.waitForSelector('#list, .ix-none');
       let without = 0;
       let got = null;
       for (let i = 0; i < 80 && !got; i++) {

@@ -39,6 +39,11 @@ def test_the_3d_probe_measures_shift_after_the_drawing_has_settled():
     assert 'assert seen["new"]["before"]["cls"] == seen["old"]["before"]["cls"]' in check
 
 
+def test_the_index_keyboard_probe_waits_for_the_list():
+    text = (ROOT / "tests" / "index_ix1" / "measure.js").read_text(encoding="utf-8")
+    assert text.count("waitForSelector('#list, .ix-none')") >= 2
+
+
 def test_clean_print_waits_for_paper_style_and_the_restored_screen():
     assert "function waitPaper(tab)" in BROWSER_SCRIPT
     assert "async function waitRestored(tab, before)" in BROWSER_SCRIPT
