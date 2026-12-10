@@ -35,4 +35,5 @@ def restore(page: str) -> str:
         if block:
             page = page.replace(block, "")
     page = PATH_KEEP.sub(r"\1", page)
+    page = re.sub(r"<wbr\s*/?>", "", page, flags=re.I)
     return page
