@@ -46,6 +46,9 @@ def test_every_retired_id_as_a_link_answers_a_redirect(monkeypatch):
     monkeypatch.setattr(api, "_pages", None)
     monkeypatch.setenv(api.REDIRECT_SETTING, "1")
     client = TestClient(api.app, follow_redirects=False)
+    gone = api._gone()
     for old in RETIRED:
-        assert client.get(f"/disease/{old}").status_code in (301, 302), old
-        assert client.get("/", params={"disease": old}).status_code in (301, 302), old
+        # ticket GONE1: a retired id with no successor answers 410, the rest redirect
+        allowed = (410,) if old in gone else (301, 302)
+        assert client.get(f"/disease/{old}").status_code in allowed, old
+        assert client.get("/", params={"disease": old}).status_code in allowed, old
