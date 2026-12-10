@@ -165,6 +165,9 @@ PAGES = (
     ("MONDO_0005642", "atopic-conjunctivitis", "atopic conjunctivitis",
      (("CHEMBL1200865", "Loteprednol Etabonate", ZYLET, ZYLET_NOTE),
       ("CHEMBL1747", "Tobramycin", ZYLET, ZYLET_NOTE))),
+    ("MONDO_0011438", "acne", "acne",
+     (("CHEMBL1162", "Norethindrone", TILIA_FE, TILIA_NOTE),
+      ("CHEMBL1200934", "Norgestimate", ORTHO_TRI_CYCLEN, ORTHO_NOTE))),
 )
 
 
@@ -363,3 +366,17 @@ def test_the_atopic_conjunctivitis_page_shows_the_zylet_note_on_both_cards(pages
     assert source_links(loteprednol) == [ZYLET]
     assert source_links(tobramycin) == [ZYLET]
     assert sorted(re.findall(r'data-slot="hand-note">([^<]*)<', html)) == [ZYLET_NOTE, ZYLET_NOTE]
+
+
+def test_the_acne_page_shows_the_tilia_and_ortho_notes_on_the_right_cards(pages):
+    html = pages["acne"]
+    norethindrone = one_card(html, "Norethindrone")
+    norgestimate = one_card(html, "Norgestimate")
+    assert notes_of(norethindrone) == [TILIA_NOTE]
+    assert notes_of(norgestimate) == [ORTHO_NOTE]
+    assert source_links(norethindrone) == [TILIA_FE]
+    assert source_links(norgestimate) == [ORTHO_TRI_CYCLEN]
+    assert sorted(re.findall(r'data-slot="hand-note">([^<]*)<', html)) == sorted(
+        [TILIA_NOTE, ORTHO_NOTE]
+    )
+    assert ZYLET_NOTE not in html

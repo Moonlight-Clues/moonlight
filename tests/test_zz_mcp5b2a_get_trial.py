@@ -38,7 +38,7 @@ STATUS_TITLE = "Moonlight build, counts and switches"
 NUMBER = 111
 NCT = helper.nct(NUMBER)  # NCT00000111
 SENTINEL = "SENTINEL_SPONSOR_DO_NOT_RETURN"
-SIBLING = "Its sibling tool is moonlight_get_trial."
+SIBLING = "For one trial's details, use moonlight_get_trial."
 
 
 def _row():
@@ -221,7 +221,11 @@ def test_find_trials_names_the_sibling_only_while_the_detail_switch_is_on(site, 
     monkeypatch.setenv(ON, "1")
     both = listed(mcp_server.build())
     find = next(tool for tool in both if tool.name == FIND)
-    assert find.description == main_text + " " + SIBLING == mcp_server.description(FIND)
+    with_sibling = main_text.replace(
+        " For research and learning, not medical advice.",
+        " " + SIBLING + " For research and learning, not medical advice.",
+    )
+    assert find.description == with_sibling == mcp_server.description(FIND)
     assert len(find.description.split()) <= 100
     assert [tool.name for tool in both] == CORE + [FIND, TOOL]
 

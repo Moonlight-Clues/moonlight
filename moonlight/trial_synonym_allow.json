@@ -1,0 +1,1419 @@
+{
+  "about": "Hand-read allow list for TRIALSYN1. A synonym link is shown only if it is listed here. Right links only. Reasons are New Bot's.",
+  "source_head": "3a2498c953e503e8184dbb50df38d3b2d48285d3",
+  "counts": {
+    "read": 232,
+    "right": 201,
+    "wrong": 23,
+    "unsure": 8
+  },
+  "links": [
+    {
+      "disease_id": "MONDO_0000437",
+      "nct_id": "NCT07930481",
+      "condition": "Spinocerebellar Ataxia",
+      "synonym": "spinocerebellar ataxia",
+      "reason": "Genetic spasticity trial listing spinocerebellar and spastic ataxia as entry conditions (spinal stimulation)."
+    },
+    {
+      "disease_id": "MONDO_0000485",
+      "nct_id": "NCT05095740",
+      "condition": "Laryngeal Dystonia",
+      "synonym": "laryngeal dystonia",
+      "reason": "Entry requires a diagnosis of laryngeal dystonia (neuromodulation study)."
+    },
+    {
+      "disease_id": "MONDO_0000485",
+      "nct_id": "NCT05216770",
+      "condition": "Laryngeal Dystonia",
+      "synonym": "laryngeal dystonia",
+      "reason": "Entry is laryngeal dystonia or voice tremor patients (plus healthy controls)."
+    },
+    {
+      "disease_id": "MONDO_0001569",
+      "nct_id": "NCT07116811",
+      "condition": "Vestibular Schwannoma",
+      "synonym": "vestibular schwannoma",
+      "reason": "Entry requires untreated unilateral vestibular schwannoma (steroids after surgery)."
+    },
+    {
+      "disease_id": "MONDO_0001569",
+      "nct_id": "NCT07267910",
+      "condition": "Vestibular Schwannoma",
+      "synonym": "vestibular schwannoma",
+      "reason": "Clinically diagnosed vestibular schwannoma is one of the entry diagnoses."
+    },
+    {
+      "disease_id": "MONDO_0001734",
+      "nct_id": "NCT07680322",
+      "condition": "Tuberous Sclerosis Complex",
+      "synonym": "tuberous sclerosis complex",
+      "reason": "Entry requires TSC by consensus criteria with refractory epilepsy."
+    },
+    {
+      "disease_id": "MONDO_0002546",
+      "nct_id": "NCT05684692",
+      "condition": "Schwannomas",
+      "synonym": "Schwannomas",
+      "reason": "Entry requires schwannomatosis with schwannomas; pain trial in schwannoma patients."
+    },
+    {
+      "disease_id": "MONDO_0002571",
+      "nct_id": "NCT04627753",
+      "condition": "Primary CNS Lymphoma",
+      "synonym": "primary CNS lymphoma",
+      "reason": "Entry requires histologically confirmed PCNSL in remission (maintenance)."
+    },
+    {
+      "disease_id": "MONDO_0002571",
+      "nct_id": "NCT05518383",
+      "condition": "Primary CNS Lymphoma",
+      "synonym": "primary CNS lymphoma",
+      "reason": "Primary CNS lymphoma is one of the eligible paediatric B-NHL diagnoses."
+    },
+    {
+      "disease_id": "MONDO_0003198",
+      "nct_id": "NCT06835387",
+      "condition": "Small Bowel Adenocarcinoma",
+      "synonym": "small bowel adenocarcinoma",
+      "reason": "Entry requires advanced small bowel adenocarcinoma (NALIRIFOX)."
+    },
+    {
+      "disease_id": "MONDO_0003345",
+      "nct_id": "NCT04993131",
+      "condition": "Klatskin Tumor",
+      "synonym": "Klatskin tumor",
+      "reason": "Entry requires non-resectable perihilar cholangiocarcinoma (Klatskin) for transplant."
+    },
+    {
+      "disease_id": "MONDO_0003345",
+      "nct_id": "NCT06175845",
+      "condition": "Klatskin Tumor",
+      "synonym": "Klatskin tumor",
+      "reason": "Entry requires unresectable perihilar or ductal cholangiocarcinoma (RFA)."
+    },
+    {
+      "disease_id": "MONDO_0003778",
+      "nct_id": "NCT06199427",
+      "condition": "Inborn Errors of Immunity",
+      "synonym": "inborn errors of immunity",
+      "reason": "Entry requires an inborn error of immunity (Nijmegen breakage syndrome) eligible for HSCT."
+    },
+    {
+      "disease_id": "MONDO_0004948",
+      "nct_id": "NCT07205315",
+      "condition": "Chronic Lymphocytic Leukemia (CLL)",
+      "synonym": "chronic lymphocytic leukemia (CLL)",
+      "reason": "Relapsed/refractory CLL is one of the eligible diseases (CD19 CAR-T)."
+    },
+    {
+      "disease_id": "MONDO_0004958",
+      "nct_id": "NCT06627270",
+      "condition": "Oral Squamous Cell Carcinoma",
+      "synonym": "oral squamous cell carcinoma",
+      "reason": "Entry requires oral cavity squamous cell carcinoma planned for surgery."
+    },
+    {
+      "disease_id": "MONDO_0004967",
+      "nct_id": "NCT05827549",
+      "condition": "Acute Lymphoid Leukemia",
+      "synonym": "acute lymphoid leukemia",
+      "reason": "Entry requires relapsed childhood ALL."
+    },
+    {
+      "disease_id": "MONDO_0004967",
+      "nct_id": "NCT06551584",
+      "condition": "Acute Lymphoid Leukemia",
+      "synonym": "acute lymphoid leukemia",
+      "reason": "ALL in remission is one of the eligible diseases for Orca-T alloHCT."
+    },
+    {
+      "disease_id": "MONDO_0004967",
+      "nct_id": "NCT07191119",
+      "condition": "Acute Lymphoblastic Leukemia (ALL)",
+      "synonym": "acute lymphoblastic leukemia (ALL)",
+      "reason": "Entry requires being a survivor of childhood ALL (insomnia survivorship trial)."
+    },
+    {
+      "disease_id": "MONDO_0004975",
+      "nct_id": "NCT07233512",
+      "condition": "Alzheimers Disease",
+      "synonym": "Alzheimers disease",
+      "reason": "Entry requires Alzheimer disease with periodontitis."
+    },
+    {
+      "disease_id": "MONDO_0004975",
+      "nct_id": "NCT07249918",
+      "condition": "Alzheimer's Dementia",
+      "synonym": "Alzheimer's dementia",
+      "reason": "Entry requires probable Alzheimer disease or MCI due to AD with BPSD."
+    },
+    {
+      "disease_id": "MONDO_0004975",
+      "nct_id": "NCT07693140",
+      "condition": "Alzheimer Dementia",
+      "synonym": "Alzheimer dementia",
+      "reason": "Alzheimer disease is one of the eligible diagnoses for low-dose brain RT."
+    },
+    {
+      "disease_id": "MONDO_0004976",
+      "nct_id": "NCT04302870",
+      "condition": "Motor Neuron Disease, Amyotrophic Lateral Sclerosis",
+      "synonym": "Motor Neuron Disease, Amyotrophic Lateral Sclerosis",
+      "reason": "MND-SMART enrols people with MND/ALS."
+    },
+    {
+      "disease_id": "MONDO_0004976",
+      "nct_id": "NCT06782724",
+      "condition": "ALS (Amyotrophic Lateral Sclerosis)",
+      "synonym": "ALS (Amyotrophic Lateral Sclerosis)",
+      "reason": "ALS by Gold Coast criteria is one of four entry diagnoses (psilocybin for distress)."
+    },
+    {
+      "disease_id": "MONDO_0004976",
+      "nct_id": "NCT07407725",
+      "condition": "ALS (Amyotrophic Lateral Sclerosis)",
+      "synonym": "ALS (Amyotrophic Lateral Sclerosis)",
+      "reason": "An ALS/SCI patient cohort is enrolled (BCI outcome assessment)."
+    },
+    {
+      "disease_id": "MONDO_0004994",
+      "nct_id": "NCT05718128",
+      "condition": "Cardiomyopathies",
+      "synonym": "Cardiomyopathies",
+      "reason": "Patients with cardiomyopathy of unknown cause undergoing biopsy are an entry group."
+    },
+    {
+      "disease_id": "MONDO_0004994",
+      "nct_id": "NCT06080074",
+      "condition": "Cardiomyopathies",
+      "synonym": "Cardiomyopathies",
+      "reason": "Paediatric VA-ECMO for primary cardiac failure; cardiomyopathy is a listed cause enrolled."
+    },
+    {
+      "disease_id": "MONDO_0004994",
+      "nct_id": "NCT06360939",
+      "condition": "Cardiomyopathies",
+      "synonym": "Cardiomyopathies",
+      "reason": "Entry requires structural heart disease including ischaemic or non-ischaemic cardiomyopathy with VT."
+    },
+    {
+      "disease_id": "MONDO_0004994",
+      "nct_id": "NCT07020702",
+      "condition": "Cardiomyopathies",
+      "synonym": "Cardiomyopathies",
+      "reason": "Entry requires cardiomyopathy with reduced LVEF (arrhythmia risk study)."
+    },
+    {
+      "disease_id": "MONDO_0004994",
+      "nct_id": "NCT07721025",
+      "condition": "Cardiomyopathy, Secondary",
+      "synonym": "Cardiomyopathy, Secondary",
+      "reason": "Entry requires Friedreich ataxia cardiomyopathy (LX2006 gene therapy)."
+    },
+    {
+      "disease_id": "MONDO_0005028",
+      "nct_id": "NCT06161818",
+      "condition": "Adenocarcinoma of the Esophagus",
+      "synonym": "adenocarcinoma of the esophagus",
+      "reason": "Entry requires resectable node-positive oesophageal or EGJ adenocarcinoma."
+    },
+    {
+      "disease_id": "MONDO_0005045",
+      "nct_id": "NCT05610215",
+      "condition": "Cardiomyopathy, Hypertrophic",
+      "synonym": "Cardiomyopathy, hypertrophic",
+      "reason": "Entry requires clinically diagnosed hypertrophic cardiomyopathy with AF."
+    },
+    {
+      "disease_id": "MONDO_0005061",
+      "nct_id": "NCT04105270",
+      "condition": "Adenocarcinoma of Lung",
+      "synonym": "adenocarcinoma of lung",
+      "reason": "Entry requires unresectable lung adenocarcinoma (NSCLC)."
+    },
+    {
+      "disease_id": "MONDO_0005062",
+      "nct_id": "NCT04986293",
+      "condition": "Malignant Lymphoma",
+      "synonym": "malignant lymphoma",
+      "reason": "Stage III/IV malignant lymphoma treated with curative RT is an entry diagnosis."
+    },
+    {
+      "disease_id": "MONDO_0005100",
+      "nct_id": "NCT06256575",
+      "condition": "Scleroderma, Systemic",
+      "synonym": "Scleroderma, systemic",
+      "reason": "Entry requires systemic sclerosis with an active digital ulcer."
+    },
+    {
+      "disease_id": "MONDO_0005100",
+      "nct_id": "NCT07326033",
+      "condition": "Systemic Scleroderma",
+      "synonym": "Systemic Scleroderma",
+      "reason": "Entry requires systemic sclerosis by 2013 ACR/EULAR criteria with mouth handicap."
+    },
+    {
+      "disease_id": "MONDO_0005101",
+      "nct_id": "NCT04646187",
+      "condition": "Colitis, Ulcerative",
+      "synonym": "Colitis, Ulcerative",
+      "reason": "Entry requires Crohn disease or ulcerative colitis on anti-TNF (de-escalation)."
+    },
+    {
+      "disease_id": "MONDO_0005101",
+      "nct_id": "NCT06805890",
+      "condition": "Ulcerative Colitis (Disorder)",
+      "synonym": "ulcerative colitis (disorder)",
+      "reason": "IBD group requires Crohn disease or ulcerative colitis (organoid tissue repair)."
+    },
+    {
+      "disease_id": "MONDO_0005101",
+      "nct_id": "NCT06892990",
+      "condition": "Colitis, Ulcerative",
+      "synonym": "Colitis, Ulcerative",
+      "reason": "Entry requires histologically confirmed IBD, ulcerative colitis or Crohn disease (TXI endoscopy)."
+    },
+    {
+      "disease_id": "MONDO_0005101",
+      "nct_id": "NCT07433946",
+      "condition": "Ulcerative Colitis (Disorder)",
+      "synonym": "ulcerative colitis (disorder)",
+      "reason": "Entry requires Crohn disease or ulcerative colitis at nutritional risk."
+    },
+    {
+      "disease_id": "MONDO_0005101",
+      "nct_id": "NCT07483073",
+      "condition": "Colitis, Ulcerative",
+      "synonym": "Colitis, Ulcerative",
+      "reason": "Entry requires established moderately to severely active UC or CD (master protocol)."
+    },
+    {
+      "disease_id": "MONDO_0005101",
+      "nct_id": "NCT07654751",
+      "condition": "Colitis, Ulcerative",
+      "synonym": "Colitis, Ulcerative",
+      "reason": "UC is one of the approved guselkumab indications required at entry (breast milk study)."
+    },
+    {
+      "disease_id": "MONDO_0005101",
+      "nct_id": "NCT07767370",
+      "condition": "UC - Ulcerative Colitis",
+      "synonym": "UC - ulcerative colitis",
+      "reason": "Active ulcerative colitis is one entry route (chronic inflammatory diarrhoea)."
+    },
+    {
+      "disease_id": "MONDO_0005101",
+      "nct_id": "NCT07775352",
+      "condition": "Colitis, Ulcerative",
+      "synonym": "Colitis, Ulcerative",
+      "reason": "Entry requires IBD (UC or Crohn) undergoing endoscopy (intestinal ultrasound)."
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "nct_id": "NCT06150664",
+      "condition": "Malignant Melanoma",
+      "synonym": "malignant melanoma",
+      "reason": "Relapsed/refractory malignant melanoma is a named eligible cohort (CTX-8371)."
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "nct_id": "NCT06206707",
+      "condition": "Malignant Melanoma",
+      "synonym": "malignant melanoma",
+      "reason": "Entry requires melanoma and/or kidney cancer on checkpoint inhibitors with colitis."
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "nct_id": "NCT07371663",
+      "condition": "Malignant Melanoma",
+      "synonym": "malignant melanoma",
+      "reason": "Advanced solid tumours after standard therapy; melanoma is a listed tumour type."
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "nct_id": "NCT07788729",
+      "condition": "Malignant Melanoma",
+      "synonym": "malignant melanoma",
+      "reason": "Malignant melanoma diagnosed in the past 12 months is an entry diagnosis (social prescriptions)."
+    },
+    {
+      "disease_id": "MONDO_0005147",
+      "nct_id": "NCT06217302",
+      "condition": "Diabetes Mellitus Type 1",
+      "synonym": "Diabetes mellitus type 1",
+      "reason": "Entry requires type 1 diabetes with diabetic kidney disease."
+    },
+    {
+      "disease_id": "MONDO_0005147",
+      "nct_id": "NCT06405373",
+      "condition": "Diabetes, Autoimmune",
+      "synonym": "Diabetes, Autoimmune",
+      "reason": "Entry requires type 1 diabetes or LADA managed as T1D, with diabetes distress."
+    },
+    {
+      "disease_id": "MONDO_0005147",
+      "nct_id": "NCT07091318",
+      "condition": "Diabetes Mellitus Type 1",
+      "synonym": "Diabetes mellitus type 1",
+      "reason": "Entry requires type 1 diabetes for at least a year with poor sleep (CBT-I)."
+    },
+    {
+      "disease_id": "MONDO_0005180",
+      "nct_id": "NCT06671600",
+      "condition": "Parkinsons Disease",
+      "synonym": "Parkinsons disease",
+      "reason": "Entry requires Parkinson disease with sleep complaints."
+    },
+    {
+      "disease_id": "MONDO_0005180",
+      "nct_id": "NCT06683365",
+      "condition": "Parkinsons Disease",
+      "synonym": "Parkinsons disease",
+      "reason": "Entry requires clinically established or probable PD or MSA."
+    },
+    {
+      "disease_id": "MONDO_0005258",
+      "nct_id": "NCT07637799",
+      "condition": "Autistic Spectrum Disorder",
+      "synonym": "autistic spectrum disorder",
+      "reason": "Entry requires adolescents with ASD and co-occurring anxiety/depression."
+    },
+    {
+      "disease_id": "MONDO_0005301",
+      "nct_id": "NCT06782724",
+      "condition": "MS (Multiple Sclerosis)",
+      "synonym": "MS (Multiple Sclerosis)",
+      "reason": "MS is one of the four entry diagnoses (psilocybin for distress)."
+    },
+    {
+      "disease_id": "MONDO_0005301",
+      "nct_id": "NCT07087873",
+      "condition": "MS (Multiple Sclerosis)",
+      "synonym": "MS (Multiple Sclerosis)",
+      "reason": "Entry includes MS among CNS demyelinating diseases with cognitive impairment (tACS)."
+    },
+    {
+      "disease_id": "MONDO_0005404",
+      "nct_id": "NCT03759522",
+      "condition": "Chronic Fatigue Syndrome",
+      "synonym": "chronic fatigue syndrome",
+      "reason": "CFS by Fukuda criteria is one of the entry groups (neuroinflammation PET)."
+    },
+    {
+      "disease_id": "MONDO_0005404",
+      "nct_id": "NCT06511050",
+      "condition": "Chronic Fatigue Syndrome",
+      "synonym": "chronic fatigue syndrome",
+      "reason": "ME/CFS is one of three entry cohorts (lumbrokinase)."
+    },
+    {
+      "disease_id": "MONDO_0005502",
+      "nct_id": "NCT06747130",
+      "condition": "Dengue",
+      "synonym": "Dengue",
+      "reason": "Entry requires dengue confirmed by NS1 or PCR."
+    },
+    {
+      "disease_id": "MONDO_0005502",
+      "nct_id": "NCT07172100",
+      "condition": "Dengue Fever",
+      "synonym": "Dengue fever",
+      "reason": "Entry requires children with dengue fever and thrombocytopenia."
+    },
+    {
+      "disease_id": "MONDO_0005512",
+      "nct_id": "NCT06543069",
+      "condition": "Malignant Peritoneal Mesothelioma, Advanced",
+      "synonym": "malignant peritoneal mesothelioma, advanced",
+      "reason": "Entry requires pathologically confirmed peritoneal mesothelioma."
+    },
+    {
+      "disease_id": "MONDO_0005595",
+      "nct_id": "NCT05752149",
+      "condition": "Squamous Cell Carcinoma of the Larynx",
+      "synonym": "squamous cell carcinoma of the larynx",
+      "reason": "Entry requires biopsy-proven laryngeal or hypopharyngeal SCC."
+    },
+    {
+      "disease_id": "MONDO_0005674",
+      "nct_id": "NCT03295981",
+      "condition": "Giant Cell Tumor of Bone",
+      "synonym": "giant cell tumor of bone",
+      "reason": "Entry requires primary giant cell tumour of bone in an extremity."
+    },
+    {
+      "disease_id": "MONDO_0006042",
+      "nct_id": "NCT05383742",
+      "condition": "Tuberculous Meningitis",
+      "synonym": "tuberculous meningitis",
+      "reason": "Entry requires definite, probable or possible tuberculous meningitis."
+    },
+    {
+      "disease_id": "MONDO_0006143",
+      "nct_id": "NCT07435376",
+      "condition": "Squamous Cell Carcinoma of Cervix",
+      "synonym": "squamous cell carcinoma of cervix",
+      "reason": "Entry requires bulky squamous cell carcinoma of the cervix."
+    },
+    {
+      "disease_id": "MONDO_0006143",
+      "nct_id": "NCT07848243",
+      "condition": "Cervical Squamous Cell Cancer",
+      "synonym": "cervical squamous cell cancer",
+      "reason": "Solid tumours including cervical cancer are eligible (PD-L1 PET probe)."
+    },
+    {
+      "disease_id": "MONDO_0006210",
+      "nct_id": "NCT04134559",
+      "condition": "Fibrolamellar Carcinoma",
+      "synonym": "fibrolamellar carcinoma",
+      "reason": "Paediatric relapsed HCC including fibrolamellar carcinoma is eligible (pembrolizumab)."
+    },
+    {
+      "disease_id": "MONDO_0006292",
+      "nct_id": "NCT05188859",
+      "condition": "Mesothelioma, Malignant",
+      "synonym": "mesothelioma, malignant",
+      "reason": "Entry requires unresectable or advanced malignant pleural mesothelioma."
+    },
+    {
+      "disease_id": "MONDO_0006292",
+      "nct_id": "NCT05568680",
+      "condition": "Mesothelioma, Malignant",
+      "synonym": "mesothelioma, malignant",
+      "reason": "Recurrent epithelial mesothelioma is one of the entry diagnoses (SynKIR-110)."
+    },
+    {
+      "disease_id": "MONDO_0006292",
+      "nct_id": "NCT06251310",
+      "condition": "Mesothelioma, Malignant",
+      "synonym": "mesothelioma, malignant",
+      "reason": "Advanced solid tumours with Hippo alterations; malignant mesothelioma is a listed target."
+    },
+    {
+      "disease_id": "MONDO_0006292",
+      "nct_id": "NCT07126509",
+      "condition": "Mesothelioma, Malignant",
+      "synonym": "mesothelioma, malignant",
+      "reason": "Entry requires unresectable epithelioid pleural mesothelioma."
+    },
+    {
+      "disease_id": "MONDO_0006373",
+      "nct_id": "NCT03014687",
+      "condition": "Pituitary Adenoma",
+      "synonym": "pituitary adenoma",
+      "reason": "Entry is adults having endoscopic surgery for nonfunctioning adenoma, acromegaly or prolactinoma."
+    },
+    {
+      "disease_id": "MONDO_0006373",
+      "nct_id": "NCT06679816",
+      "condition": "Pituitary Adenoma",
+      "synonym": "pituitary adenoma",
+      "reason": "Entry requires large pituitary neuroendocrine tumours (adenomas) for surgery."
+    },
+    {
+      "disease_id": "MONDO_0006373",
+      "nct_id": "NCT06831461",
+      "condition": "Pituitary Adenoma",
+      "synonym": "pituitary adenoma",
+      "reason": "Pituitary tumours are among the eligible primary brain tumours (proton vs photon RT)."
+    },
+    {
+      "disease_id": "MONDO_0006373",
+      "nct_id": "NCT07034859",
+      "condition": "Pituitary Adenoma",
+      "synonym": "pituitary adenoma",
+      "reason": "Entry requires nonfunctioning pituitary adenoma 0.5 cm or larger (cabergoline)."
+    },
+    {
+      "disease_id": "MONDO_0006373",
+      "nct_id": "NCT07316101",
+      "condition": "Pituitary Adenoma",
+      "synonym": "pituitary adenoma",
+      "reason": "Entry requires pituitary adenoma or craniopharyngioma scheduled for endonasal surgery."
+    },
+    {
+      "disease_id": "MONDO_0006373",
+      "nct_id": "NCT07493447",
+      "condition": "Pituitary Adenoma",
+      "synonym": "pituitary adenoma",
+      "reason": "Intracranial lesions for resection, with pituitary adenoma a listed target (pan800 imaging)."
+    },
+    {
+      "disease_id": "MONDO_0006468",
+      "nct_id": "NCT06079333",
+      "condition": "Anaplastic Thyroid Cancer",
+      "synonym": "anaplastic thyroid cancer",
+      "reason": "Entry requires histologically confirmed BRAF-mutated anaplastic thyroid cancer."
+    },
+    {
+      "disease_id": "MONDO_0006468",
+      "nct_id": "NCT06374602",
+      "condition": "Anaplastic Thyroid Cancer",
+      "synonym": "anaplastic thyroid cancer",
+      "reason": "Entry requires anaplastic thyroid cancer not eligible for R0-R1 surgery."
+    },
+    {
+      "disease_id": "MONDO_0006543",
+      "nct_id": "NCT04173650",
+      "condition": "Dystrophic Epidermolysis Bullosa",
+      "synonym": "Dystrophic epidermolysis bullosa",
+      "reason": "Entry requires confirmed DEB with chronic wounds (MSC EVs)."
+    },
+    {
+      "disease_id": "MONDO_0006543",
+      "nct_id": "NCT06594393",
+      "condition": "Dystrophic Epidermolysis Bullosa",
+      "synonym": "Dystrophic epidermolysis bullosa",
+      "reason": "Entry requires documented DEB or JEB (TCP-25 gel)."
+    },
+    {
+      "disease_id": "MONDO_0006543",
+      "nct_id": "NCT06834035",
+      "condition": "Dystrophic Epidermolysis Bullosa",
+      "synonym": "Dystrophic epidermolysis bullosa",
+      "reason": "Entry requires generalized RDEB or EBA (IV IgG with Vyjuvek)."
+    },
+    {
+      "disease_id": "MONDO_0006543",
+      "nct_id": "NCT07016750",
+      "condition": "Dystrophic Epidermolysis Bullosa",
+      "synonym": "Dystrophic epidermolysis bullosa",
+      "reason": "Entry requires confirmed DEB with a COL7A1 mutation (corneal abrasions)."
+    },
+    {
+      "disease_id": "MONDO_0006663",
+      "nct_id": "NCT05514340",
+      "condition": "Hypoxic-Ischemic Encephalopathy",
+      "synonym": "hypoxic-ischemic encephalopathy",
+      "reason": "Entry requires term neonates with perinatal asphyxia (HIE)."
+    },
+    {
+      "disease_id": "MONDO_0006663",
+      "nct_id": "NCT05610085",
+      "condition": "Hypoxic-Ischemic Encephalopathy",
+      "synonym": "hypoxic-ischemic encephalopathy",
+      "reason": "Neonates with or at risk of seizures of any cause; HIE is a listed and main eligible cause."
+    },
+    {
+      "disease_id": "MONDO_0006663",
+      "nct_id": "NCT05836610",
+      "condition": "Hypoxic-Ischemic Encephalopathy",
+      "synonym": "hypoxic-ischemic encephalopathy",
+      "reason": "Entry requires asphyxiated neonates on hypothermia with hypotension."
+    },
+    {
+      "disease_id": "MONDO_0006804",
+      "nct_id": "NCT04636710",
+      "condition": "Inflammatory Breast Cancer",
+      "synonym": "inflammatory breast cancer",
+      "reason": "Entry requires stage III inflammatory breast cancer."
+    },
+    {
+      "disease_id": "MONDO_0007154",
+      "nct_id": "NCT04343157",
+      "condition": "Arteriovenous Malformations, Cerebral",
+      "synonym": "Arteriovenous Malformations, Cerebral",
+      "reason": "Cerebral AVM eligible for SRS is an entry group."
+    },
+    {
+      "disease_id": "MONDO_0007191",
+      "nct_id": "NCT06780462",
+      "condition": "Behcet Syndrome",
+      "synonym": "Behcet syndrome",
+      "reason": "Entry requires Behcet syndrome with deep venous thrombosis."
+    },
+    {
+      "disease_id": "MONDO_0007650",
+      "nct_id": "NCT06796998",
+      "condition": "Extranodal Marginal Zone Lymphoma of Mucosa-Associated Lymphoid Tissue",
+      "synonym": "Extranodal marginal zone lymphoma of mucosa-associated lymphoid tissue",
+      "reason": "Extranodal MZL (MALT) is one of the eligible MZL subtypes (epcoritamab)."
+    },
+    {
+      "disease_id": "MONDO_0007739",
+      "nct_id": "NCT06312189",
+      "condition": "Chorea, Huntington",
+      "synonym": "Chorea, Huntington",
+      "reason": "Entry is HD chorea patients continuing valbenazine from HD3006."
+    },
+    {
+      "disease_id": "MONDO_0007915",
+      "nct_id": "NCT06208514",
+      "condition": "Lupus Erythematosus, Systemic",
+      "synonym": "lupus erythematosus, systemic",
+      "reason": "SLE is one of the four nociplastic pain groups enrolled (BPET)."
+    },
+    {
+      "disease_id": "MONDO_0007915",
+      "nct_id": "NCT07201129",
+      "condition": "Lupus Erythematosus, Systemic",
+      "synonym": "lupus erythematosus, systemic",
+      "reason": "Entry requires SLE by EULAR/ACR criteria with active lupus nephritis."
+    },
+    {
+      "disease_id": "MONDO_0008170",
+      "nct_id": "NCT05990426",
+      "condition": "Ovary Cancer",
+      "synonym": "ovary cancer",
+      "reason": "Entry requires confirmed or suspected endometrial or ovarian cancer for adjuvant chemo."
+    },
+    {
+      "disease_id": "MONDO_0008170",
+      "nct_id": "NCT07671937",
+      "condition": "Ovary Cancer",
+      "synonym": "ovary cancer",
+      "reason": "Patients with suspected or confirmed gynaecologic (including ovarian) cancer at tumour board are enrolled."
+    },
+    {
+      "disease_id": "MONDO_0008170",
+      "nct_id": "NCT07895212",
+      "condition": "Ovary Cancer",
+      "synonym": "ovary cancer",
+      "reason": "Entry requires histologically confirmed gynaecological malignancy including ovarian cancer."
+    },
+    {
+      "disease_id": "MONDO_0008538",
+      "nct_id": "NCT05435781",
+      "condition": "Giant Cell Arteritis",
+      "synonym": "Giant Cell Arteritis",
+      "reason": "Entry requires PMR and/or GCA on long-term prednisolone."
+    },
+    {
+      "disease_id": "MONDO_0008889",
+      "nct_id": "NCT05854615",
+      "condition": "Buerger's Disease",
+      "synonym": "Buerger's Disease",
+      "reason": "Entry requires Buerger's disease by Shionoya criteria with CLI."
+    },
+    {
+      "disease_id": "MONDO_0009348",
+      "nct_id": "NCT02332668",
+      "condition": "Classical Hodgkin Lymphoma",
+      "synonym": "classical Hodgkin lymphoma",
+      "reason": "Paediatric advanced lymphoma including classical Hodgkin lymphoma is eligible (KEYNOTE-051)."
+    },
+    {
+      "disease_id": "MONDO_0009348",
+      "nct_id": "NCT04510636",
+      "condition": "Classical Hodgkin Lymphoma",
+      "synonym": "classical Hodgkin lymphoma",
+      "reason": "Entry requires relapsed or refractory classical Hodgkin lymphoma."
+    },
+    {
+      "disease_id": "MONDO_0009950",
+      "nct_id": "NCT05777993",
+      "condition": "Pyruvate Kinase Deficiency",
+      "synonym": "Pyruvate Kinase Deficiency",
+      "reason": "Continued mitapivat access for prior Agios study participants, which include PK deficiency patients."
+    },
+    {
+      "disease_id": "MONDO_0010030",
+      "nct_id": "NCT06392711",
+      "condition": "Sjogren's Disease",
+      "synonym": "Sjogren's disease",
+      "reason": "Medical xerostomia is the entry condition, with Sjogren's disease a listed cause (MSC injection)."
+    },
+    {
+      "disease_id": "MONDO_0010030",
+      "nct_id": "NCT07284797",
+      "condition": "Sjögren's Disease",
+      "synonym": "Sjogren's disease",
+      "reason": "A Sjogren's disease cohort is enrolled alongside IIM and SSc (XmAb657)."
+    },
+    {
+      "disease_id": "MONDO_0010030",
+      "nct_id": "NCT07649265",
+      "condition": "Sjögren's Disease",
+      "synonym": "Sjogren's disease",
+      "reason": "Patients with Sjogren's disease are one of the autoimmune cohorts (HBM7020)."
+    },
+    {
+      "disease_id": "MONDO_0010030",
+      "nct_id": "NCT07732309",
+      "condition": "Sjogren's Disease",
+      "synonym": "Sjogren's disease",
+      "reason": "Autoimmune disease cohorts include Sjogren's disease (ATG-201)."
+    },
+    {
+      "disease_id": "MONDO_0010108",
+      "nct_id": "NCT07614620",
+      "condition": "Germ Cell Tumor of Testis",
+      "synonym": "germ cell tumor of testis",
+      "reason": "AYA with germ cell tumour (testicular) is an entry group (hypnosis during chemo)."
+    },
+    {
+      "disease_id": "MONDO_0010602",
+      "nct_id": "NCT06941870",
+      "condition": "Factor VIII Deficiency",
+      "synonym": "factor VIII deficiency",
+      "reason": "Entry requires moderate to severe haemophilia A with synovial hypertrophy."
+    },
+    {
+      "disease_id": "MONDO_0011122",
+      "nct_id": "NCT04375280",
+      "condition": "Obesity, Unspecified",
+      "synonym": "Obesity, unspecified",
+      "reason": "Chronic illness with impaired mobility, obesity being one listed entry pathology."
+    },
+    {
+      "disease_id": "MONDO_0011122",
+      "nct_id": "NCT06129110",
+      "condition": "Adiposity",
+      "synonym": "Adiposity",
+      "reason": "Entry requires obesity, BMI 30-40 (weight loss study)."
+    },
+    {
+      "disease_id": "MONDO_0011122",
+      "nct_id": "NCT07368777",
+      "condition": "Adiposity",
+      "synonym": "Adiposity",
+      "reason": "Entry is adults with BMI 25 or more, overweight and obese (dietary counselling)."
+    },
+    {
+      "disease_id": "MONDO_0011184",
+      "nct_id": "NCT05066178",
+      "condition": "Developmental Verbal Dyspraxia",
+      "synonym": "developmental verbal dyspraxia",
+      "reason": "Entry requires ASD with childhood apraxia of speech."
+    },
+    {
+      "disease_id": "MONDO_0011719",
+      "nct_id": "NCT07673861",
+      "condition": "Gastrointestinal Stromal Tumor (GIST)",
+      "synonym": "gastrointestinal stromal tumor (gist)",
+      "reason": "Metastatic or unresectable GIST is one of the ctDNA cohorts."
+    },
+    {
+      "disease_id": "MONDO_0011849",
+      "nct_id": "NCT06663332",
+      "condition": "Arthritis, Psoriatic",
+      "synonym": "Arthritis, Psoriatic",
+      "reason": "Paediatric juvenile psoriatic arthritis participants continuing guselkumab are enrolled."
+    },
+    {
+      "disease_id": "MONDO_0011849",
+      "nct_id": "NCT07654751",
+      "condition": "Arthritis, Psoriatic",
+      "synonym": "Arthritis, Psoriatic",
+      "reason": "PsA is one of the approved guselkumab indications required at entry (breast milk study)."
+    },
+    {
+      "disease_id": "MONDO_0012817",
+      "nct_id": "NCT07048249",
+      "condition": "Ewings Sarcoma",
+      "synonym": "Ewings sarcoma",
+      "reason": "Entry requires newly diagnosed Ewing sarcoma on interval-compressed chemo."
+    },
+    {
+      "disease_id": "MONDO_0012883",
+      "nct_id": "NCT02390635",
+      "condition": "Acute Promyelocytic Leukemia With PML-RARA",
+      "synonym": "acute promyelocytic leukemia with PML-rara",
+      "reason": "Newly diagnosed AML, including APL with PML-RARA, is the entry condition (EML imaging)."
+    },
+    {
+      "disease_id": "MONDO_0013209",
+      "nct_id": "NCT06368882",
+      "condition": "Nonalcoholic Fatty Liver Disease",
+      "synonym": "nonalcoholic fatty liver disease",
+      "reason": "Entry requires chronic hepatitis B with imaging-diagnosed NAFLD."
+    },
+    {
+      "disease_id": "MONDO_0013209",
+      "nct_id": "NCT07832994",
+      "condition": "Non Alcoholic Fatty Liver",
+      "synonym": "non alcoholic fatty liver",
+      "reason": "Entry requires celiac disease with metabolic syndrome and NAFLD."
+    },
+    {
+      "disease_id": "MONDO_0013662",
+      "nct_id": "NCT06523374",
+      "condition": "Barrett's Esophagus",
+      "synonym": "Barrett's esophagus",
+      "reason": "Entry requires known Barrett's oesophagus undergoing endoscopic treatment."
+    },
+    {
+      "disease_id": "MONDO_0013730",
+      "nct_id": "NCT06392711",
+      "condition": "Graft-versus-host-disease",
+      "synonym": "graft-versus-host-disease",
+      "reason": "Medical xerostomia is the entry condition, with GVHD a listed cause (MSC injection)."
+    },
+    {
+      "disease_id": "MONDO_0013730",
+      "nct_id": "NCT06824103",
+      "condition": "Graft vs. Host Disease",
+      "synonym": "graft vs. host disease",
+      "reason": "Entry requires corticosteroid-refractory chronic GVHD after alloSCT."
+    },
+    {
+      "disease_id": "MONDO_0015075",
+      "nct_id": "NCT07092514",
+      "condition": "Cancer of the Thyroid",
+      "synonym": "cancer of the thyroid",
+      "reason": "Entry requires incurable RAI-resistant differentiated thyroid cancer."
+    },
+    {
+      "disease_id": "MONDO_0015129",
+      "nct_id": "NCT04374721",
+      "condition": "Addison Disease",
+      "synonym": "Addison disease",
+      "reason": "Entry includes primary chronic adrenal insufficiency (Addison) or Cushing's."
+    },
+    {
+      "disease_id": "MONDO_0015134",
+      "nct_id": "NCT07066085",
+      "condition": "Congenital Neutropenia",
+      "synonym": "congenital neutropenia",
+      "reason": "Entry requires severe chronic neutropenia with an ELANE mutation."
+    },
+    {
+      "disease_id": "MONDO_0015492",
+      "nct_id": "NCT05965284",
+      "condition": "ANCA-associated Vasculitis",
+      "synonym": "ANCA-associated vasculitis",
+      "reason": "Entry requires GPA or MPA (ANCA vasculitis) in remission."
+    },
+    {
+      "disease_id": "MONDO_0015492",
+      "nct_id": "NCT06733935",
+      "condition": "Antineutrophil Cytoplasmic Antibody-Associated Vasculitis",
+      "synonym": "antineutrophil cytoplasmic antibody-associated vasculitis",
+      "reason": "ANCA-associated vasculitis is one of the basket cohorts (NKX019)."
+    },
+    {
+      "disease_id": "MONDO_0015759",
+      "nct_id": "NCT05869279",
+      "condition": "B-cell NHL",
+      "synonym": "B-cell NHL",
+      "reason": "Entry requires relapsed/refractory mature B-cell NHL or CLL."
+    },
+    {
+      "disease_id": "MONDO_0015760",
+      "nct_id": "NCT03628612",
+      "condition": "T Cell Lymphoma",
+      "synonym": "T cell lymphoma",
+      "reason": "Long-term follow-up of AUTO CAR-T recipients, which include T-cell lymphoma patients."
+    },
+    {
+      "disease_id": "MONDO_0015760",
+      "nct_id": "NCT05230680",
+      "condition": "T Cell Lymphoma",
+      "synonym": "T cell lymphoma",
+      "reason": "Entry requires newly diagnosed nodal T-cell lymphoma with TFH phenotype."
+    },
+    {
+      "disease_id": "MONDO_0015760",
+      "nct_id": "NCT07784309",
+      "condition": "T Cell Lymphoma",
+      "synonym": "T cell lymphoma",
+      "reason": "CD7+ relapsed T-cell NHL is among the eligible malignancies."
+    },
+    {
+      "disease_id": "MONDO_0015925",
+      "nct_id": "NCT06122233",
+      "condition": "Lung Diseases, Interstitial",
+      "synonym": "lung diseases, interstitial",
+      "reason": "Entry requires fibrotic interstitial lung disease (REBUILD-SM app)."
+    },
+    {
+      "disease_id": "MONDO_0015925",
+      "nct_id": "NCT07473700",
+      "condition": "Lung Diseases, Interstitial",
+      "synonym": "lung diseases, interstitial",
+      "reason": "Entry requires fibrotic ILD with pulmonary hypertension (PH-ILD)."
+    },
+    {
+      "disease_id": "MONDO_0016044",
+      "nct_id": "NCT06122805",
+      "condition": "Cleft Lip and Palate",
+      "synonym": "cleft lip and palate",
+      "reason": "Entry requires cleft lip and palate or a craniofacial diagnosis (orthodontic patients)."
+    },
+    {
+      "disease_id": "MONDO_0016044",
+      "nct_id": "NCT06338319",
+      "condition": "Cleft Lip and Palate",
+      "synonym": "cleft lip and palate",
+      "reason": "Entry requires toddlers with cleft palate with or without cleft lip."
+    },
+    {
+      "disease_id": "MONDO_0016044",
+      "nct_id": "NCT07340008",
+      "condition": "Cleft Lip and Palate",
+      "synonym": "cleft lip and palate",
+      "reason": "Entry is children having suture removal after cleft lip/palate surgery."
+    },
+    {
+      "disease_id": "MONDO_0016158",
+      "nct_id": "NCT06457945",
+      "condition": "Narcolepsy Type 1",
+      "synonym": "narcolepsy type 1",
+      "reason": "Entry requires narcolepsy type 1 or idiopathic hypersomnia by ICSD-3-TR."
+    },
+    {
+      "disease_id": "MONDO_0016158",
+      "nct_id": "NCT06484348",
+      "condition": "Narcolepsy Type 1",
+      "synonym": "narcolepsy type 1",
+      "reason": "Entry requires narcolepsy type 1 or IH (or healthy controls)."
+    },
+    {
+      "disease_id": "MONDO_0016262",
+      "nct_id": "NCT07942168",
+      "condition": "Uterine Leiomyosarcoma",
+      "synonym": "Uterine Leiomyosarcoma",
+      "reason": "Entry requires metastatic or recurrent uterine leiomyosarcoma."
+    },
+    {
+      "disease_id": "MONDO_0016684",
+      "nct_id": "NCT06975332",
+      "condition": "Grade III Astrocytoma",
+      "synonym": "grade III astrocytoma",
+      "reason": "Entry requires progressive WHO grade 3-4 diffuse glioma, including grade III astrocytoma."
+    },
+    {
+      "disease_id": "MONDO_0017590",
+      "nct_id": "NCT05780684",
+      "condition": "Ampullary Cancer",
+      "synonym": "ampullary cancer",
+      "reason": "Advanced GI cancers including ampullary cancer are eligible (5-FU dose escalation)."
+    },
+    {
+      "disease_id": "MONDO_0017590",
+      "nct_id": "NCT06076252",
+      "condition": "Ampullary Cancer",
+      "synonym": "ampullary cancer",
+      "reason": "Entry requires resectable periampullary carcinoma, including ampullary."
+    },
+    {
+      "disease_id": "MONDO_0017590",
+      "nct_id": "NCT07328607",
+      "condition": "Ampullary Carcinoma",
+      "synonym": "ampullary carcinoma",
+      "reason": "Ampullary carcinoma is one of the eligible lesions for pancreaticoduodenectomy."
+    },
+    {
+      "disease_id": "MONDO_0017590",
+      "nct_id": "NCT07744087",
+      "condition": "Ampullary Carcinoma",
+      "synonym": "ampullary carcinoma",
+      "reason": "Entry requires non-pancreatic periampullary carcinoma including ampullary carcinoma."
+    },
+    {
+      "disease_id": "MONDO_0018076",
+      "nct_id": "NCT07227779",
+      "condition": "TB - Tuberculosis",
+      "synonym": "TB - Tuberculosis",
+      "reason": "Entry requires definite or probable TB meningitis in people living with HIV."
+    },
+    {
+      "disease_id": "MONDO_0018078",
+      "nct_id": "NCT03054792",
+      "condition": "Non-Rhabdo. Soft Tissue Sarcoma",
+      "synonym": "non-Rhabdo. soft tissue sarcoma",
+      "reason": "Entry requires confirmed or suspected paediatric soft tissue sarcoma (RMS or non-RMS)."
+    },
+    {
+      "disease_id": "MONDO_0018078",
+      "nct_id": "NCT07071727",
+      "condition": "Sarcoma of Soft Tissue",
+      "synonym": "sarcoma of soft tissue",
+      "reason": "Entry requires intermediate to high grade soft tissue sarcoma."
+    },
+    {
+      "disease_id": "MONDO_0018079",
+      "nct_id": "NCT05104736",
+      "condition": "Thymic Epithelial Tumor",
+      "synonym": "thymic epithelial tumor",
+      "reason": "Entry requires thymoma or thymic carcinoma after platinum chemo."
+    },
+    {
+      "disease_id": "MONDO_0018079",
+      "nct_id": "NCT06692062",
+      "condition": "Thymic Epithelial Tumor",
+      "synonym": "thymic epithelial tumor",
+      "reason": "Entry requires pathologically confirmed thymoma or thymic carcinoma (hypofractionated RT)."
+    },
+    {
+      "disease_id": "MONDO_0018177",
+      "nct_id": "NCT06482905",
+      "condition": "WHO Grade Ⅳ Glioma",
+      "synonym": "WHO grade IV glioma",
+      "reason": "Entry requires histologically diagnosed recurrent grade 4 glioma."
+    },
+    {
+      "disease_id": "MONDO_0018301",
+      "nct_id": "NCT06387329",
+      "condition": "Bladder Pain Syndrome",
+      "synonym": "bladder pain syndrome",
+      "reason": "Entry requires OAB or IC/BPS planned for bladder Botox."
+    },
+    {
+      "disease_id": "MONDO_0018747",
+      "nct_id": "NCT06834035",
+      "condition": "Epidermolysis Bullosa Acquisita",
+      "synonym": "epidermolysis bullosa acquisita",
+      "reason": "EBA with serum C7 antibodies is an entry diagnosis (IV IgG)."
+    },
+    {
+      "disease_id": "MONDO_0018768",
+      "nct_id": "NCT06544018",
+      "condition": "Familial Cold Urticaria",
+      "synonym": "Familial cold urticaria",
+      "reason": "Entry requires genetically confirmed CAPS, which includes familial cold urticaria."
+    },
+    {
+      "disease_id": "MONDO_0018874",
+      "nct_id": "NCT06697600",
+      "condition": "Myeloid Leukemia, Acute",
+      "synonym": "myeloid leukemia, acute",
+      "reason": "Entry requires a new diagnosis of AML in adults 60 or older."
+    },
+    {
+      "disease_id": "MONDO_0018874",
+      "nct_id": "NCT07016165",
+      "condition": "Acute Myeloblastic Leukemia",
+      "synonym": "acute myeloblastic leukemia",
+      "reason": "Children with haematologic malignancies including AML and febrile neutropenia."
+    },
+    {
+      "disease_id": "MONDO_0018881",
+      "nct_id": "NCT04256317",
+      "condition": "Myelodysplastic Syndrome/Neoplasm",
+      "synonym": "myelodysplastic syndrome/neoplasm",
+      "reason": "Entry requires confirmed MDS, CMML or MDS/MPN (oral azacitidine)."
+    },
+    {
+      "disease_id": "MONDO_0018905",
+      "nct_id": "NCT03628612",
+      "condition": "DLBCL",
+      "synonym": "DLBCL",
+      "reason": "Long-term follow-up of AUTO CAR-T recipients, which include DLBCL patients."
+    },
+    {
+      "disease_id": "MONDO_0018905",
+      "nct_id": "NCT06569485",
+      "condition": "DLBCL",
+      "synonym": "DLBCL",
+      "reason": "Entry requires treatment-naive DLBCL on R-CHOP."
+    },
+    {
+      "disease_id": "MONDO_0018905",
+      "nct_id": "NCT06919939",
+      "condition": "DLBCL",
+      "synonym": "DLBCL",
+      "reason": "Entry requires relapsed/refractory large B-cell lymphoma including DLBCL."
+    },
+    {
+      "disease_id": "MONDO_0018905",
+      "nct_id": "NCT07162012",
+      "condition": "DLBCL",
+      "synonym": "DLBCL",
+      "reason": "EBV-positive relapsed/refractory lymphoma including DLBCL (TCR-T)."
+    },
+    {
+      "disease_id": "MONDO_0018908",
+      "nct_id": "NCT04728893",
+      "condition": "Non-Hodgkins Lymphoma",
+      "synonym": "non-Hodgkins lymphoma",
+      "reason": "Haematologic malignancies including NHL subtypes are eligible (nemtabrutinib)."
+    },
+    {
+      "disease_id": "MONDO_0018919",
+      "nct_id": "NCT05966064",
+      "condition": "McCune Albright Syndrome",
+      "synonym": "McCune Albright Syndrome",
+      "reason": "Entry requires symptomatic FD/McCune-Albright syndrome in adults."
+    },
+    {
+      "disease_id": "MONDO_0018923",
+      "nct_id": "NCT00768820",
+      "condition": "Velocardiofacial Syndrome",
+      "synonym": "Velocardiofacial syndrome",
+      "reason": "Entry requires a FISH-proven 22q11 deletion (VCFS cohort)."
+    },
+    {
+      "disease_id": "MONDO_0018937",
+      "nct_id": "NCT02716246",
+      "condition": "Sanfilippo Syndrome",
+      "synonym": "Sanfilippo syndrome",
+      "reason": "Entry requires genetically confirmed MPS IIIA (Sanfilippo A)."
+    },
+    {
+      "disease_id": "MONDO_0019018",
+      "nct_id": "NCT06332859",
+      "condition": "Takotsubo Cardiomyopathy",
+      "synonym": "Takotsubo Cardiomyopathy",
+      "reason": "Takotsubo cardiomyopathy within 6 months is an entry group (resilience rehab)."
+    },
+    {
+      "disease_id": "MONDO_0019060",
+      "nct_id": "NCT07888244",
+      "condition": "Bone Tumor",
+      "synonym": "bone tumor",
+      "reason": "Entry requires histologically confirmed primary bone tumour planned for surgery."
+    },
+    {
+      "disease_id": "MONDO_0019064",
+      "nct_id": "NCT07930481",
+      "condition": "Hereditary Spastic Paraplegias",
+      "synonym": "Hereditary Spastic Paraplegias",
+      "reason": "Genetic spasticity trial with hereditary spastic paraplegia as the main listed entry condition."
+    },
+    {
+      "disease_id": "MONDO_0019100",
+      "nct_id": "NCT06474520",
+      "condition": "Neuromyelitis Optica Spectrum Disorder",
+      "synonym": "Neuromyelitis Optica Spectrum Disorder",
+      "reason": "IIDD cohort including NMOSD is enrolled (Calculus Bovis Sativus)."
+    },
+    {
+      "disease_id": "MONDO_0019180",
+      "nct_id": "NCT04976036",
+      "condition": "Telangiectasia, Hereditary Hemorrhagic",
+      "synonym": "telangiectasia, hereditary hemorrhagic",
+      "reason": "Entry requires definite HHT with moderate to severe epistaxis."
+    },
+    {
+      "disease_id": "MONDO_0019371",
+      "nct_id": "NCT06952699",
+      "condition": "Narcolepsy Type 2",
+      "synonym": "narcolepsy type 2",
+      "reason": "Entry requires a documented current diagnosis of narcolepsy type 2."
+    },
+    {
+      "disease_id": "MONDO_0019436",
+      "nct_id": "NCT05767047",
+      "condition": "Juvenile Psoriatic Arthritis",
+      "synonym": "juvenile psoriatic arthritis",
+      "reason": "Children with juvenile psoriatic arthritis continuing apremilast from the core study are enrolled."
+    },
+    {
+      "disease_id": "MONDO_0019465",
+      "nct_id": "NCT06796998",
+      "condition": "Nodal Marginal Zone Lymphoma",
+      "synonym": "nodal marginal zone lymphoma",
+      "reason": "Nodal marginal zone lymphoma is one of the eligible MZL subtypes (epcoritamab)."
+    },
+    {
+      "disease_id": "MONDO_0019467",
+      "nct_id": "NCT04318678",
+      "condition": "BPDCN",
+      "synonym": "BPDCN",
+      "reason": "Relapsed/refractory CD123+ BPDCN is an eligible disease (CD123 CAR-T)."
+    },
+    {
+      "disease_id": "MONDO_0019469",
+      "nct_id": "NCT06530550",
+      "condition": "T-LGL Leukemia",
+      "synonym": "T-LGL leukemia",
+      "reason": "Relapsed/refractory indolent T/NK-cell lymphomas including T-LGL leukaemia (PI3K inhibitors)."
+    },
+    {
+      "disease_id": "MONDO_0019472",
+      "nct_id": "NCT07162012",
+      "condition": "NK/T-cell Lymphoma",
+      "synonym": "NK/T-cell lymphoma",
+      "reason": "EBV-positive relapsed/refractory lymphoma including NK/T-cell lymphoma (TCR-T)."
+    },
+    {
+      "disease_id": "MONDO_0019496",
+      "nct_id": "NCT04837885",
+      "condition": "Neuroendocrine Tumor",
+      "synonym": "neuroendocrine tumor",
+      "reason": "Entry requires well-differentiated GEP-NET with liver metastases."
+    },
+    {
+      "disease_id": "MONDO_0019496",
+      "nct_id": "NCT05069220",
+      "condition": "Neuroendocrine Tumor",
+      "synonym": "neuroendocrine tumor",
+      "reason": "Entry requires confirmed or suspected neural crest tumours (NET, neuroblastoma, pheo, PGL)."
+    },
+    {
+      "disease_id": "MONDO_0019496",
+      "nct_id": "NCT06788886",
+      "condition": "Neuroendocrine Tumor",
+      "synonym": "neuroendocrine tumor",
+      "reason": "Study 2 enrols cancer patients with prostate cancer, neuroendocrine tumour or brain cancer."
+    },
+    {
+      "disease_id": "MONDO_0019722",
+      "nct_id": "NCT00977977",
+      "condition": "Glomerular Disease",
+      "synonym": "glomerular disease",
+      "reason": "Entry requires idiopathic membranous nephropathy, a glomerular disease."
+    },
+    {
+      "disease_id": "MONDO_0020066",
+      "nct_id": "NCT07083713",
+      "condition": "Ehlers Danlos Syndrome",
+      "synonym": "Ehlers Danlos Syndrome",
+      "reason": "People diagnosed with Ehlers-Danlos syndrome are one of the enrolled groups (group coaching)."
+    },
+    {
+      "disease_id": "MONDO_0020511",
+      "nct_id": "NCT04260022",
+      "condition": "B Cell Precursor Type Acute Leukemia",
+      "synonym": "B cell precursor type acute leukemia",
+      "reason": "Ph+ B-cell precursor ALL is an eligible cohort (HQP1351)."
+    },
+    {
+      "disease_id": "MONDO_0020512",
+      "nct_id": "NCT06874946",
+      "condition": "Precursor T-Cell Lymphoblastic Leukemia-Lymphoma",
+      "synonym": "precursor T-cell lymphoblastic leukemia-lymphoma",
+      "reason": "Entry requires relapsed/refractory T-ALL/T-LBL (anti-CD5 CAR-T)."
+    },
+    {
+      "disease_id": "MONDO_0020654",
+      "nct_id": "NCT05917158",
+      "condition": "Upper Tract Urothelial Carcinoma",
+      "synonym": "upper tract urothelial carcinoma",
+      "reason": "Entry requires resected HER2+ upper tract urothelial carcinoma."
+    },
+    {
+      "disease_id": "MONDO_0020654",
+      "nct_id": "NCT06040762",
+      "condition": "Renal Pelvis and Ureter Urothelial Carcinoma",
+      "synonym": "renal pelvis and ureter urothelial carcinoma",
+      "reason": "Entry is patients planned for cystectomy or nephroureterectomy (bladder or upper tract UC)."
+    },
+    {
+      "disease_id": "MONDO_0020654",
+      "nct_id": "NCT06823427",
+      "condition": "Urothelial Carcinoma of the Renal Pelvis and Ureter",
+      "synonym": "urothelial carcinoma of the renal pelvis and ureter",
+      "reason": "Advanced urothelial carcinoma including renal pelvis and ureter is the entry condition."
+    },
+    {
+      "disease_id": "MONDO_0020654",
+      "nct_id": "NCT06983210",
+      "condition": "Urothelial Carcinoma of the Renal Pelvis and Ureter",
+      "synonym": "urothelial carcinoma of the renal pelvis and ureter",
+      "reason": "Unresectable or recurrent urothelial carcinoma including renal pelvis and ureter is eligible."
+    },
+    {
+      "disease_id": "MONDO_0020654",
+      "nct_id": "NCT07492628",
+      "condition": "Upper Tract Urothelial Carcinoma",
+      "synonym": "upper tract urothelial carcinoma",
+      "reason": "Advanced urothelial carcinoma including ureter and renal pelvis is eligible (CAR-NK)."
+    },
+    {
+      "disease_id": "MONDO_0021054",
+      "nct_id": "NCT06074692",
+      "condition": "Sarcoma of Bone",
+      "synonym": "sarcoma of bone",
+      "reason": "Entry requires metastatic or advanced high-grade bone or soft tissue sarcoma."
+    },
+    {
+      "disease_id": "MONDO_0021055",
+      "nct_id": "NCT05630794",
+      "condition": "Familial Adenomatous Polyposis",
+      "synonym": "Familial Adenomatous Polyposis",
+      "reason": "Entry requires FAP and/or multiple colorectal adenomas (ONC201 prevention)."
+    },
+    {
+      "disease_id": "MONDO_0021055",
+      "nct_id": "NCT06538402",
+      "condition": "Familial Adenomatous Polyposis",
+      "synonym": "Familial Adenomatous Polyposis",
+      "reason": "Entry is patients undergoing IPAA for UC or FAP."
+    },
+    {
+      "disease_id": "MONDO_0021055",
+      "nct_id": "NCT06557733",
+      "condition": "Familial Adenomatous Polyposis",
+      "synonym": "Familial Adenomatous Polyposis",
+      "reason": "Entry requires a genetic or clinical diagnosis of FAP (TPST-1495)."
+    },
+    {
+      "disease_id": "MONDO_0024503",
+      "nct_id": "NCT07150546",
+      "condition": "Digestive System Neuroendocrine Tumor",
+      "synonym": "digestive system neuroendocrine tumor",
+      "reason": "Entry requires unresectable well-differentiated GI neuroendocrine tumour."
+    },
+    {
+      "disease_id": "MONDO_0024503",
+      "nct_id": "NCT07842172",
+      "condition": "Gastroenteropancreatic Neuroendocrine Neoplasm",
+      "synonym": "gastroenteropancreatic neuroendocrine neoplasm",
+      "reason": "Entry requires metastatic nonfunctional GEP neuroendocrine tumour after PRRT."
+    },
+    {
+      "disease_id": "MONDO_0024609",
+      "nct_id": "NCT05905315",
+      "condition": "Squamous Cell Carcinoma of the Vulva",
+      "synonym": "squamous cell carcinoma of the vulva",
+      "reason": "Entry requires locally advanced vulvar squamous cell carcinoma."
+    },
+    {
+      "disease_id": "MONDO_0044638",
+      "nct_id": "NCT07423078",
+      "condition": "Hypopharyngeal Squamous Cell Carcinoma",
+      "synonym": "hypopharyngeal squamous cell carcinoma",
+      "reason": "Entry requires untreated laryngeal or hypopharyngeal SCC."
+    },
+    {
+      "disease_id": "MONDO_0044704",
+      "nct_id": "NCT04220749",
+      "condition": "Oropharyngeal Squamous Cell Carcinoma",
+      "synonym": "oropharyngeal squamous cell carcinoma",
+      "reason": "Entry requires HPV-negative early-stage oropharyngeal SCC."
+    },
+    {
+      "disease_id": "MONDO_0044704",
+      "nct_id": "NCT05333523",
+      "condition": "Oropharyngeal Squamous Cell Carcinoma",
+      "synonym": "oropharyngeal squamous cell carcinoma",
+      "reason": "Entry requires newly diagnosed oropharynx, larynx or hypopharynx SCC."
+    },
+    {
+      "disease_id": "MONDO_0044704",
+      "nct_id": "NCT06915038",
+      "condition": "Squamous Cell Carcinoma of Oropharynx",
+      "synonym": "squamous cell carcinoma of oropharynx",
+      "reason": "Entry requires HPV-positive oropharyngeal SCC for transoral surgery."
+    },
+    {
+      "disease_id": "MONDO_0100130",
+      "nct_id": "NCT06513949",
+      "condition": "Adult Respiratory Distress Syndrome",
+      "synonym": "adult respiratory distress syndrome",
+      "reason": "Entry requires adult ARDS by Berlin criteria on mechanical ventilation."
+    },
+    {
+      "disease_id": "MONDO_0100610",
+      "nct_id": "NCT04532424",
+      "condition": "Asperger Syndrome",
+      "synonym": "Asperger syndrome",
+      "reason": "Entry requires ASD (including the Asperger/level 1 form), ages 12-45 (TMS)."
+    },
+    {
+      "disease_id": "MONDO_0100610",
+      "nct_id": "NCT06227780",
+      "condition": "Asperger Syndrome",
+      "synonym": "Asperger syndrome",
+      "reason": "An ASD cohort of children 5-10 with documented diagnosis is enrolled."
+    },
+    {
+      "disease_id": "MONDO_0100610",
+      "nct_id": "NCT06859918",
+      "condition": "Asperger Syndrome",
+      "synonym": "Asperger syndrome",
+      "reason": "Entry requires ASD in adults, which includes the Asperger/level 1 form (TUNE In)."
+    },
+    {
+      "disease_id": "MONDO_0100610",
+      "nct_id": "NCT07960862",
+      "condition": "Asperger Syndrome",
+      "synonym": "Asperger syndrome",
+      "reason": "Entry requires a confirmed clinical diagnosis of ASD in children (tDCS)."
+    }
+  ]
+}

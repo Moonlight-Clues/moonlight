@@ -383,7 +383,7 @@
         "It changes nothing, stops at 20,000 tokens, you follow page_after, and zero trials is not an error.",
         "For research and learning, not medical advice."
       ],
-      "sibling": "Its sibling tool is moonlight_get_trial.",
+      "sibling": "For one trial's details, use moonlight_get_trial.",
       "example": "Example: moonlight_find_trials with disease \"multiple sclerosis\", country \"France\".",
       "fields": {
         "its trial id": "trials[].nct_id",

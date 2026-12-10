@@ -168,7 +168,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, version
+from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, trial_synonyms, version
 from moonlight import hand_list_moves, medicine_names, not_diseases, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
@@ -1326,6 +1326,16 @@ def _recruiting(disease_id: str, file: Optional[trials.Trials],
         items = file.recruiting_for(disease_id, today=today)
         hidden = _HIDDEN_TRIALS.get(disease_id, frozenset())  # ticket TR3b
         items = [item for item in items if str(item.get("nct_id") or "").upper() not in hidden]
+        # Ticket TRIALSYN1. Synonym trials with 5 conditions or fewer join the
+        # direct list. The switch is off unless TRIALS_SYNONYMS_ENABLED is set,
+        # and then this adds nothing and the list stays the one above.
+        if trial_synonyms.enabled():
+            have = {str(item.get("nct_id") or "").upper() for item in items}
+            for extra in trial_synonyms.direct_items(disease_id):
+                nct = str(extra.get("nct_id") or "").upper()
+                if nct and nct not in have and nct not in hidden:
+                    items.append(extra)
+                    have.add(nct)
         counts: Dict[str, List[int]] = {}  # name -> [recruiting, by invitation]
         totals = [0, 0]
         for item in items:
