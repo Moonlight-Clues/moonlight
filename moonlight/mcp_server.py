@@ -82,6 +82,12 @@ Ticket MCPTRIALS1 (a sixth tool, off unless MCP_TRIALS_TOOL_ENABLED is set when 
     The same file, freshness rule, hide list and order as /trials (trials_page.index_for). The disease is found the way
     moonlight_get_disease finds it. Zero trials, and a disease with no match, are answers that say so. Its words are in
     mcp_words.json under "optional_*", UNSIGNED. Off, the five tools' answers and descriptions are byte for byte as before.
+
+Ticket MCP5-A (Glama tool-definition score). The six descriptions and titles in mcp_words.json are rewritten,
+ALL UNSIGNED. Each description is at most 100 words. Token-limit repeats, error-code lists, return-shape narration
+and the citation detail moved into the output schema's field descriptions or the server instructions. The published
+output schema is a description of the answer; the answer itself is still the dict the tool returns, validated as
+dict[str, Any], so the bytes of a tool answer do not change. The safety line in every result is unchanged.
 """
 
 import argparse
@@ -152,17 +158,40 @@ RESOURCE_METHODS = ("resources/list", "resources/templates/list", "resources/rea
 
 
 def description(tool: str) -> str:
-    """What the tool returns and when to use it, then the research-only and cite-sources lines, then the rest."""
+    """Ticket MCP5-A. The short description tools/list serves, from the file's sentences. UNSIGNED."""
     if tool == STATUS_TOOL:
         return " ".join(STATUS_WORDS["description"])  # MCP5-C: its own short shape, not the five's assembler
     said = TOOLS.get(tool) or OPTIONAL_TOOLS[tool]
-    parts = list(said["lead"]) + [RESEARCH_ONLY, CITE] + list(said.get("more", []))
+    return " ".join(said["sentences"])
+
+
+def output_properties(tool: str) -> dict:
+    """Descriptions of answer fields, published on the output schema. Not part of any answer. UNSIGNED."""
+    said = TOOLS.get(tool) or OPTIONAL_TOOLS[tool]
+    props = dict(said.get("output") or {})
     if said.get("clues"):
-        parts.append(WORDS["clues"])
-    if said.get("trials"):
-        parts.append(WORDS["trials"])
-    parts.append(said["example"])  # AG3e: one example call, always last
-    return " ".join(parts)
+        props["research"] = WORDS["clues"]
+    if said.get("trials") and "counts" in props:
+        props["counts"] = props["counts"] + " " + WORDS["trials"]
+    return props
+
+
+def definition_text(tool: str) -> str:
+    """The description plus the output-schema field descriptions, where MCP5-A moved the long narration."""
+    return description(tool) + " " + " ".join(output_properties(tool).values())
+
+
+def _publish_output_schema(made: MCPServer, name: str) -> None:
+    """Replace the published schema only. output_model stays dict[str, Any], so answers are not reshaped."""
+    info = made._tool_manager.get_tool(name)
+    properties = {key: {"description": text} for key, text in output_properties(name).items()}
+    info.__dict__.pop("output_schema", None)
+    info.fn_metadata.output_schema = {
+        "additionalProperties": True,
+        "properties": properties,
+        "title": name + "DictOutput",
+        "type": "object",
+    }
 
 
 def release() -> str:
@@ -789,6 +818,7 @@ def build() -> MCPServer:
         name = tool.__name__
         made.add_tool(tool, title=TOOLS[name]["title"], description=DESCRIPTIONS[name],
                       annotations=TOOL_NOTE, structured_output=True)
+        _publish_output_schema(made, name)
 
     @counted
     def moonlight_get_status() -> dict[str, Any]:
@@ -809,6 +839,7 @@ def build() -> MCPServer:
 
         made.add_tool(moonlight_find_trials, title=OPTIONAL_TOOLS[TRIALS_TOOL]["title"],
                       description=description(TRIALS_TOOL), annotations=TOOL_NOTE, structured_output=True)
+        _publish_output_schema(made, TRIALS_TOOL)
     # The six example prompts (the Add page shows the same six), served as MCP prompts with no arguments,
     # word for word from the file, named by what each does (ticket ADD2), in the file's order.
     for name, text in zip(PROMPT_NAMES, WORDS["prompts"], strict=True):

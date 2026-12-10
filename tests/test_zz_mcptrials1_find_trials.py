@@ -358,13 +358,16 @@ def test_the_tool_is_described_in_the_files_words(site, monkeypatch):
     tool = tools[-1]
     said = mcp_server.OPTIONAL_TOOLS[TOOL]
     assert tool.name == TOOL and tool.title == said["title"] and tool.description == mcp_server.description(TOOL)
-    assert tool.description.endswith(said["example"]) and mcp_server.RESEARCH_ONLY in tool.description
+    # Ticket MCP5-A. The example stays in the description; the safety sentence is the short one at the end.
+    assert said["example"] in tool.description
+    assert tool.description.endswith(" For research and learning, not medical advice.")
     props = tool.input_schema["properties"]
     assert list(props) == ["disease", "country", "page"] and tool.input_schema["required"] == ["disease"]
     assert props["page"]["minimum"] == 1 and props["page"]["default"] == 1
     assert tool.annotations.read_only_hint is True
     for phrase, field in said["fields"].items():
-        assert phrase in tool.description, phrase
+        # Ticket MCP5-A. Field phrases moved to the output schema's field descriptions.
+        assert phrase in mcp_server.definition_text(TOOL), phrase
     assert said["line"] == dict(add_page.TRIALS_TOOL)[TOOL]
 
 
