@@ -420,7 +420,8 @@ def test_how_we_know_names_the_release_and_both_dates(site):
     box = text_of(element(page, "how-we-know"))
     assert box.startswith("How we know: from the Open Targets Platform 26.09, read ")
     assert ", and ClinicalTrials.gov, checked 30 Nov 2026. Each fact below names its source." in box
-    assert "Hand corrections on this page: 1. Corrections" in box
+    # Ticket CORR3: the count now includes source_overrides.json too: 1 in corrections.json + 1 source record link.
+    assert "Hand corrections on this page: 2. Corrections" in box
     _, kept = get(site, "/disease/" + KEPT_SLUG)
     kept_box = text_of(element(kept, "how-we-know"))
     assert "ClinicalTrials.gov" not in kept_box  # W208: no trial fact on this page

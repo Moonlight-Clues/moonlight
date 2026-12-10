@@ -152,8 +152,13 @@ def test_the_file_holds_the_release_slug_level_counts_and_corrections(small_copy
 def test_the_correction_count_is_the_diseases_rows_in_corrections_json():
     counted = P4._corrections_by_disease()
     rows = json.loads((ROOT / "moonlight" / "corrections.json").read_text())
-    assert counted[PAH] == sum(1 for r in rows if r["disease_id"] == PAH) == 1
-    assert sum(counted.values()) == len(rows)
+    # Ticket CORR3: the count also takes source_overrides.json and the card notes that name a disease
+    # (a note for "*" is counted per page by _corrections_here). The PAH page: 1 correction + 1 source link.
+    overrides = json.loads((ROOT / "moonlight" / "source_overrides.json").read_text())
+    notes = [r for r in json.loads((ROOT / "moonlight" / "card_notes.json").read_text()) if r["disease_id"] != "*"]
+    every = rows + overrides + notes
+    assert counted[PAH] == sum(1 for r in every if r["disease_id"] == PAH) == 2
+    assert sum(counted.values()) == len(every)
 
 
 # --------------------------------------------- never stored (Q1 A), no today

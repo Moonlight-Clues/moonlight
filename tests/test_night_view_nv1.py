@@ -192,6 +192,10 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     now, rows = re.subn(r'<tr class="row"><td class="ident"><span class="cid">Correction (?:%s)</span>.*?</tr>\n?'
                         % fold1, "", now, flags=re.S)
     assert rows == 66
+    # Ticket CORR3: source_overrides.json (98) and card_notes.json (2) are rows too, with no permanent id (an
+    # empty first cell). Set aside, nothing else.
+    now, rows = re.subn(r'<tr class="row"><td class="ident"></td>.*?</tr>\n?', "", now, flags=re.S)
+    assert rows == 100
     # CL6: the recording stays as it was (links in --teal, AA fail). The day sheet now links in
     # --teal-text; the same two changes are made to the recording as it is loaded.
     before = (FIX / "corrections_before.html").read_text(encoding="utf-8")
