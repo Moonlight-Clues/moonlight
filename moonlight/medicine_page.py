@@ -281,6 +281,20 @@ details.show-rest>summary,.mrow details.mfor-rest>summary{display:none!important
 .tab-words,.doctor-line,.order-note,.section-desc,.wider-first{break-after:avoid;page-break-after:avoid}}
 """ + drawings.CSS
 
+# Ticket DA2. Medicine-page layout only: 44 px tap boxes without bigger text, and a one-line last crumb at 1440.
+DA2_CSS = """
+/* Ticket DA2 / DA1-06: 44 px tap area by padding cancelled with a negative margin, so the line does not grow. */
+.card h3[data-slot="disease-name"] a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin:-12px 0;box-sizing:border-box}
+#first-year a{min-width:44px;padding-left:8px;padding-right:8px;margin-left:-8px;margin-right:-8px;box-sizing:content-box;display:inline-flex;align-items:center;justify-content:center}
+/* Ticket DA2 / DA1-05: at 760 px and up, a long last crumb stays on one line with an ellipsis. */
+@media(min-width:760px){
+  body[data-kind="medicine"] .crumbs{flex-wrap:nowrap;min-width:0}
+  body[data-kind="medicine"] .crumbs li:last-child{flex:1 1 0;min-width:0;overflow:hidden}
+  body[data-kind="medicine"] .crumbs li:last-child [aria-current="page"]{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+"""
+MED_CSS += DA2_CSS
+
 
 # ------------------------------------------------------------------ the file
 

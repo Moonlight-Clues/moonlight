@@ -107,6 +107,7 @@ import helper as med3_site  # noqa: E402  (tests/med3/helper.py)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import chrome  # noqa: E402  (tests/chrome.py)
 import chg2_restore  # noqa: E402  (ticket CHG2: All changes opens the page, undone first)
+import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
 import corr2a_restore, corr3_restore, first1_restore, title1_restore, ui3_restore  # noqa: E402  (the pin is the page with these newer changes undone, as the pin tests read it)
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
@@ -133,7 +134,7 @@ def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_tria
             assert answer.status_code == 200
             # CHROME1: the pins are of the page without its header and footer (tests/chrome.py), so a change to the
             # chrome never re-pins them.
-            found[f"/disease/{slug}{view}"] = chrome.sha(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(answer.text)))))))
+            found[f"/disease/{slug}{view}"] = chrome.sha(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(answer.text))))))))
     med3_site.BEFORE.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     ot_copy.forget()
     api.forget_answers()

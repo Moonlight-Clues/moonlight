@@ -435,6 +435,54 @@ body[data-page="disease"] .section{margin-top:40px}
 }
 """
 
+# Ticket DA2 (DA1 layout). No new public words. Homepage, header and footer are untouched.
+DA2_CSS = """
+/* Ticket DA2. */
+.path-keep{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.path-arrow{color:var(--teal-text)}
+.direction{border:none;background:none;border-radius:0}
+body[data-page=changes] .about-text{margin:0 0 8px}
+@media(min-width:541px){
+  body[data-kind="protein"] #found{display:flex;flex-direction:column}
+  body[data-kind="protein"] #found>#breadcrumb{order:-4}
+  body[data-kind="protein"] #found>.prot-head{order:-3}
+  body[data-kind="protein"] #found>#uniprot-id{order:-2}
+  body[data-kind="protein"] #found>#page-actions{order:-1}
+}
+"""
+NEW_CSS += DA2_CSS
+DA2_LINK_CSS = (
+    '.card h3[data-slot="medicine-name"] a{display:inline-flex;align-items:center;'
+    "min-height:44px;min-width:44px;margin:-8px 0;box-sizing:border-box}"
+)
+DA2_PROTEIN_LINK_CSS = (
+    ".pname b a{display:inline-flex;align-items:center;justify-content:center;"
+    "min-height:44px;min-width:44px;margin:-12px -6px;padding:0 6px;box-sizing:border-box}"
+)
+DA2_SCRIPT = """<script>
+(function(){
+function keep(path){
+  var n=path.firstElementChild;
+  while(n){
+    var next=n.nextElementSibling;
+    if(n.classList.contains("path-arrow")&&next&&next.classList.contains("path-node")){
+      var wrap=document.createElement("span");
+      wrap.className="path-keep";
+      path.insertBefore(wrap,n);
+      wrap.appendChild(n);
+      wrap.appendChild(next);
+      n=wrap.nextElementSibling;
+    }else n=next;
+  }
+}
+function all(){document.querySelectorAll(".path").forEach(keep)}
+all();
+var found=document.getElementById("found");
+if(found&&window.MutationObserver)new MutationObserver(all).observe(found,{childList:true,subtree:true});
+})();
+</script>
+"""
+
 # Item 3 and D-1 section 9: with no script, nothing that needs one is drawn,
 # folded words are shown whole, and the cards a "Show all" button would show are shown.
 NOSCRIPT_CSS = (".print-line,.order-switch,.r-controls,.show-all,.report-row,#about-more{display:none!important}"
@@ -711,9 +759,13 @@ def _path(card: dict, disease_name: str) -> str:
     symbols = [p.get("symbol") for p in card["proteins"]]
     head = "Research pathways" if len(symbols) > 1 else "Research pathway"
     arrow = '<span class="path-arrow" aria-hidden="true">→</span>'
-    nodes = arrow.join(f'<span class="path-node{kind}">{esc(words)}</span>' for words, kind in (
-        (card["medicine"], ""), (" / ".join(symbols), " protein-node"), (disease_name, "")))
-    return f'<p class="card-subhead" data-part="path-head">{head}</p><div class="path" data-slot="path">{nodes}</div>'
+    bits = []
+    for i, (words, kind) in enumerate((
+            (card["medicine"], ""), (" / ".join(symbols), " protein-node"), (disease_name, ""))):
+        node = f'<span class="path-node{kind}">{esc(words)}</span>'
+        bits.append(node if i == 0 else f'<span class="path-keep">{arrow}{node}</span>')
+    return (f'<p class="card-subhead" data-part="path-head">{head}</p>'
+            f'<div class="path" data-slot="path">{"".join(bits)}</div>')
 
 
 def _year_of(card: dict) -> Optional[int]:
@@ -749,7 +801,8 @@ _MEDICINE_LINKS: "contextvars.ContextVar[Optional[Dict[str, str]]]" = contextvar
 _PROTEIN_LINKS: "contextvars.ContextVar[Optional[Dict[str, str]]]" = contextvars.ContextVar(
     "protein_links", default=None)
 PROTEIN_LINK_CSS = (".pname b a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);"
-                    "text-underline-offset:4px}.pname b a:hover{text-decoration-color:currentColor}")
+                    "text-underline-offset:4px}.pname b a:hover{text-decoration-color:currentColor}"
+                    + DA2_PROTEIN_LINK_CSS)
 
 
 def protein_symbol(protein: dict, or_id: bool = False) -> str:
@@ -767,7 +820,8 @@ LINK_CSS = ('.card h3[data-slot="medicine-name"] a{color:inherit;text-decoration
             # below the name, so the area must not reach down); the text keeps its size.
             '.card h3[data-slot="medicine-name"] a{position:relative}'
             '.card h3[data-slot="medicine-name"] a::after{content:"";position:absolute;'
-            "top:min(0px,calc(100% - 46px));bottom:0;left:calc(50% - max(50%,23px));right:calc(50% - max(50%,23px))}")
+            "top:min(0px,calc(100% - 46px));bottom:0;left:calc(50% - max(50%,23px));right:calc(50% - max(50%,23px))}"
+            + DA2_LINK_CSS)
 _LINK_SCRIPT = r"""<script>
 /* Ticket MED3. The page script redraws cards from data and writes each medicine's name as plain text.
    This puts the link back, and links the New clues' names: only names /api/medicine-links gives. */
@@ -1708,7 +1762,8 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs,
-                  _clue_parts() + _script_opening_on(live_parts()["tail"], opening) + (link_script() if linked else "") + share_script())
+                  _clue_parts() + _script_opening_on(live_parts()["tail"], opening)
+                  + (link_script() if linked else "") + share_script() + DA2_SCRIPT)
 
 
 def _letter_href(name: str) -> str:
