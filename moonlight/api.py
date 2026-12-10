@@ -814,7 +814,8 @@ class _Found:
         # Ticket OT2 (MAIN 9, 7 Dec): a confirmed entry keyed by a retired id puts its medicine on
         # this successor's main Approved list (engine.confirmed_through_moves).
         tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand,
-                              confirmed_moved=confirmed_through_moves(disease.id))
+                              confirmed_moved=confirmed_through_moves(disease.id),
+                              disease_id=disease.id)  # ticket TRIALGAP3
         # A to Z. Not clues: no rank, never explained. Ticket 2.42: a card on
         # the hand-written list of confirmed approvals for this disease shows
         # its label as source and has no grey line. No card moves by it.
