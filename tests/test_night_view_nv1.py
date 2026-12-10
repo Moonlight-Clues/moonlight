@@ -194,9 +194,9 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
                         % fold1, "", now, flags=re.S)
     assert rows == 75
     # Ticket CORR3: source_overrides.json (98) and card_notes.json are rows too, with no permanent id (an
-    # empty first cell). Set aside, nothing else. LBL1 wrote 2 notes; COMBO1 appended 10 more (12).
+    # empty first cell). Set aside, nothing else. LBL1 wrote 2 notes; COMBO1 appended 10; COMBO2 appended 5 (17).
     now, rows = re.subn(r'<tr class="row"><td class="ident"></td>.*?</tr>\n?', "", now, flags=re.S)
-    assert rows == 110
+    assert rows == 115
     # CL6: the recording stays as it was (links in --teal, AA fail). The day sheet now links in
     # --teal-text; the same two changes are made to the recording as it is loaded.
     before = (FIX / "corrections_before.html").read_text(encoding="utf-8")
