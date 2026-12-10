@@ -4,11 +4,12 @@ Off (the default): Barth syndrome is the same HTML as main, byte for byte, for a
 fixed fingerprint. Barth gains nothing: its only extra registry trial is
 observational and matched by its own name, and this ticket does not use those.
 
-On, for intracranial hemorrhage: a recruiting trial reached through an exact
-synonym and filed under more than 5 conditions sits on its own line at the end
-of the In trials panel, after the trial cards. It is not counted in the In
-trials number and not mixed into the direct recruiting list. A synonym trial
-with 5 conditions or fewer joins the recruiting list after the direct trials.
+On, for narcolepsy-cataplexy syndrome: a recruiting trial reached through an
+exact synonym and filed under more than 5 conditions sits on its own line at
+the end of the In trials panel, after the trial cards. It is not counted in
+the In trials number and not mixed into the direct recruiting list. Synonym
+trials with 5 conditions or fewer join the recruiting list after the direct
+trials.
 """
 
 import datetime
@@ -30,12 +31,20 @@ BARTH = "MONDO_0010543"
 BARTH_DIRECT = "NCT07531251"
 # Observational, matched by the disease's own name. Not a synonym link.
 BARTH_LEFT_OUT = "NCT05554835"
-HEMORRHAGE = "EFO_0000551"
-# Exact synonym "Intracranial Hemorrhages", 9 conditions, in the pinned file.
-WIDE_TRIAL = "NCT06878066"
-# The same synonym, 3 conditions: joins the recruiting list, after the direct ones.
-NARROW_TRIAL = "NCT04298723"
-DIRECT = ["NCT07250035", "NCT07701512", "NCT06065046", "NCT07088250"]
+# Narcolepsy-cataplexy syndrome, Orphanet:2073. Replaces intracranial
+# hemorrhage: that disease has no Orphanet cross-reference, and NCT06878066
+# was a thrombolysis trial that listed hemorrhage as a complication.
+NARCOLEPSY = "MONDO_0016158"
+# NCT06383806 studies nightmares in adults with narcolepsy. Its six conditions
+# are narcolepsy, narcolepsy type 1, narcolepsy with cataplexy, narcolepsy
+# without cataplexy, nightmare, and nightmare disorder. The matched synonym
+# "narcolepsy type 1" is the disease itself, not an outcome of some other trial.
+WIDE_TRIAL = "NCT06383806"
+# The same disease, 5 conditions or fewer: these join the recruiting list.
+NARROW = ["NCT06457945", "NCT06484348"]
+DIRECT = ["NCT07540897", "NCT07646678", "NCT07633301", "NCT07598708", "NCT07455383",
+          "NCT06809803", "NCT07871006", "NCT07096674", "NCT06767683", "NCT06752668",
+          "NCT05816382"]
 
 
 def _page(on: bool, slug: str, disease_id: str):
@@ -80,19 +89,19 @@ def test_the_switch_on_barth_page_stays_the_same(monkeypatch):
 
 def test_a_wide_synonym_trial_goes_last_and_a_narrow_one_joins_recruiting(monkeypatch):
     monkeypatch.delenv("TRIALS_SYNONYMS_ENABLED", raising=False)
-    off, off_recruiting = _page(False, "intracranial-hemorrhage", HEMORRHAGE)
+    off, off_recruiting = _page(False, "narcolepsy-cataplexy-syndrome", NARCOLEPSY)
     monkeypatch.setenv("TRIALS_SYNONYMS_ENABLED", "1")
-    html, recruiting = _page(True, "intracranial-hemorrhage", HEMORRHAGE)
+    html, recruiting = _page(True, "narcolepsy-cataplexy-syndrome", NARCOLEPSY)
     assert 'id="tab-trials"' in off and 'id="tab-trials"' in html
     off_tab = off[off.index('id="tab-trials"'):off.index('id="tab-trials"') + 400]
     on_tab = html[html.index('id="tab-trials"'):html.index('id="tab-trials"') + 400]
-    assert "(11)</span>" in off_tab and off_tab == on_tab
+    assert "(3)</span>" in off_tab and off_tab == on_tab
     off_ids = [item["nct_id"] for item in off_recruiting["trials"]]
     on_ids = [item["nct_id"] for item in recruiting["trials"]]
     assert off_ids == DIRECT
     assert on_ids[:len(DIRECT)] == DIRECT
-    assert NARROW_TRIAL in on_ids and WIDE_TRIAL not in on_ids
-    assert recruiting["total"] == off_recruiting["total"] + 1
+    assert all(nct in on_ids for nct in NARROW) and WIDE_TRIAL not in on_ids
+    assert recruiting["total"] == off_recruiting["total"] + len(NARROW)
     assert AMONG not in off
     start = html.index('id="also-among-others"')
     assert html.index('id="studied-cards"') < start
@@ -100,7 +109,7 @@ def test_a_wide_synonym_trial_goes_last_and_a_narrow_one_joins_recruiting(monkey
     among = html[start:html.index("</section>", start)]
     assert AMONG in among
     assert WIDE_TRIAL in among
-    assert NARROW_TRIAL not in among
+    assert all(nct not in among for nct in NARROW)
     recruiting_panel = html[html.index('id="recruiting-panel"'):html.index('id="panel-trials"')]
     assert WIDE_TRIAL not in recruiting_panel
 

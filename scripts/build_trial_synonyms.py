@@ -2,18 +2,22 @@
 
 Recruiting and by-invitation trials linked to a listed disease through an
 Open Targets exact synonym, for synonyms that add 20 new links or fewer.
+The disease must have an Orphanet cross-reference (dbXRefs "Orphanet:") in
+the pinned Open Targets 26.12 disease data. A synonym on
+moonlight/trial_synonym_blocks.json is never a link.
 Cleaning is scripts/trial_synonyms_report.py's and nothing else: 5 or more
 characters, a synonym shared by more than one disease is dropped, and a
 synonym that only repeats the disease's own name is not a second link.
 
 Inputs, and no others. Nothing here calls ClinicalTrials.gov.
-    --ot       the pinned Open Targets copy (moonlight_ot.sqlite), for exact synonyms
-    --trials   the pinned trials file of 2026-12-07 (interventional studies only)
-    --pages    pages.sqlite, for which diseases are listed
-    --cache    the conditions cache the report reads, offline. The trials file
-               keeps no condition names, so the report's own cache is the only
-               place those names are read. A missing page is an error; it is
-               not fetched.
+    --ot        the pinned Open Targets copy (moonlight_ot.sqlite), for exact synonyms
+    --diseases  the pinned 26.12 disease parquet, for dbXRefs
+    --trials    the pinned trials file of 2026-12-07 (interventional studies only)
+    --pages     pages.sqlite, for which diseases are listed
+    --cache     the conditions cache the report reads, offline. The trials file
+                keeps no condition names, so the report's own cache is the only
+                place those names are read. A missing page is an error; it is
+                not fetched.
 
 A link is kept only when the trial is already in the pinned trials file, and
 the file says it is recruiting or enrolling by invitation. The title, phase,
@@ -21,6 +25,7 @@ countries and start year are read from that file.
 
     python3 scripts/build_trial_synonyms.py \
         --ot moonlight/moonlight_ot.sqlite \
+        --diseases /tmp/trialsyn1/disease.parquet \
         --trials moonlight/trials.sqlite \
         --pages /tmp/trialsyn1/pages.sqlite \
         --cache /tmp/trialsyn1/cache \
@@ -48,6 +53,20 @@ from moonlight import trial_synonyms, trials  # noqa: E402
 SAMPLE_N = 20
 SAMPLE_SEED = 20261211
 TODAY = datetime.date(2026, 12, 10)
+
+
+def orphanet_ids(path: pathlib.Path) -> Set[str]:
+    """Disease ids whose dbXRefs contain a value starting with "Orphanet:".
+    Read from the local disease parquet. No network."""
+    import duckdb
+    con = duckdb.connect()
+    con.execute("SET lambda_syntax='ENABLE_SINGLE_ARROW'")
+    escaped = str(path).replace("'", "''")
+    rows = con.execute(
+        f"select id from read_parquet('{escaped}') "
+        "where len(list_filter(dbXRefs, x -> starts_with(x, 'Orphanet:'))) > 0"
+    ).fetchall()
+    return {row[0] for row in rows}
 
 
 def read_diseases(path: pathlib.Path) -> List[dict]:
@@ -105,6 +124,7 @@ def displays_from_file(path: pathlib.Path, ncts: Set[str]) -> Dict[str, dict]:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--ot", type=pathlib.Path, required=True)
+    parser.add_argument("--diseases", type=pathlib.Path, required=True)
     parser.add_argument("--trials", type=pathlib.Path, required=True)
     parser.add_argument("--pages", type=pathlib.Path, required=True)
     parser.add_argument("--cache", type=pathlib.Path, required=True)
@@ -125,7 +145,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     exact = build_trials.register_condition_links(conditions, build_trials.disease_name_index(rows))
     matches = report.synonym_matches(conditions, index)
     new_rows, report_counts = report.new_matches(matches, exact, in_file, register, studies)
-    rare = trial_synonyms.rare_rows(new_rows, trial_synonyms.MAX_NEW_LINKS)
+    orphanet = orphanet_ids(args.diseases)
+    blocked = trial_synonyms.blocked_keys()
+    eligible = trial_synonyms.eligible_rows(new_rows, orphanet, blocked)
+    print(f"orphanet diseases {len(orphanet)}; eligible rows {len(eligible)} "
+          f"of {len(new_rows)}; blocked synonyms {len(blocked)}", flush=True)
+    rare = trial_synonyms.rare_rows(eligible, trial_synonyms.MAX_NEW_LINKS)
     # The page shows a trial only when the pinned file holds it and says it is
     # recruiting or enrolling by invitation. No other trial is fetched.
     shown_rows = [row for row in rare if row[1] in studies]
@@ -172,6 +197,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     wide = [link for link in links if link["condition_count"] > 5]
     print("WIDE_EXAMPLE", json.dumps(wide[0] if wide else None, indent=1), flush=True)
     payload = {"ot_release": "26.12", "trials_run_date": "2026-12-07",
+               "orphanet_xref": trial_synonyms.ORPHANET_XREF,
                "max_new_links": trial_synonyms.MAX_NEW_LINKS,
                "condition_line": trial_synonyms.CONDITION_LINE, "sample_seed": SAMPLE_SEED,
                "counts": counts, "sample": sample, "links": links}

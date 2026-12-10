@@ -42,7 +42,32 @@ def test_the_build_does_not_fetch_and_does_not_keep_own_names_or_observational_s
     assert "fetch_conditions" not in source
     assert "OBSERVATIONAL" not in source
     assert "clinicaltrials.gov" not in source
+    assert "orphanet_ids" in source
+    assert "eligible_rows" in source
     assert not hasattr(trial_synonyms, "unshared_own_names")
+
+
+def test_an_orphanet_cross_reference_is_required():
+    assert trial_synonyms.has_orphanet_xref(["DOID:1", "Orphanet:2073"]) is True
+    assert trial_synonyms.has_orphanet_xref(["Orphanet_2073"]) is False
+    assert trial_synonyms.has_orphanet_xref([]) is False
+    assert trial_synonyms.has_orphanet_xref(None) is False
+
+
+def test_the_block_list_uses_the_pinned_spellings():
+    written = [entry["synonym"] for entry in trial_synonyms.blocked_synonyms()]
+    assert "Usage, Drug" in written
+    assert "Usage Drug" not in written
+    assert "metabolic disorder" in written
+    assert "Metabolic disorders" in written
+    assert "FTD" in written and "FTLD" in written
+    assert "wound" in written and "eczema" in written and "indigestion" in written
+    for entry in trial_synonyms.blocked_synonyms():
+        assert entry["why"].strip()
+        assert "\n" not in entry["why"]
+    assert trial_synonyms.synonym_is_blocked("Usage, Drug")
+    assert trial_synonyms.synonym_is_blocked("usage, drug")
+    assert not trial_synonyms.synonym_is_blocked("narcolepsy type 1")
 
 
 def test_five_conditions_stay_direct_and_six_go_on_the_separate_line():
@@ -54,11 +79,13 @@ def test_five_conditions_stay_direct_and_six_go_on_the_separate_line():
 
 # Locked from the offline build: pinned Open Targets 26.12, the pinned trials
 # file of 2026-12-07, and the report's conditions cache read with no network.
-# The report's 7 December cache kept 25852. This cache's same rule kept 25875,
-# of which 7608 are the rare-synonym share (20 new links or fewer). The page
-# shows the 1439 of those that the pinned file says are recruiting or by invitation.
-LOCKED = {"new_links": 1439, "rare_kept_links": 7608, "diseases_gaining": 611,
-          "trials_at_most_5_conditions": 888, "trials_more_than_5_conditions": 413,
+# A link is kept only for a disease with an Orphanet: cross-reference, and a
+# blocked synonym is never a link. The 20-link cap still applies. Of the
+# report's kept links, 2095 are that rare-disease share at any status. The
+# page shows the 386 of those that the pinned file says are recruiting or
+# by invitation.
+LOCKED = {"new_links": 386, "rare_kept_links": 2095, "diseases_gaining": 176,
+          "trials_at_most_5_conditions": 224, "trials_more_than_5_conditions": 132,
           "report_pairs_new_kept": 25875, "listed_diseases": 3108, "shared_synonyms": 968}
 
 
@@ -66,6 +93,7 @@ def test_the_report_file_is_unchanged_and_the_links_match_its_rare_cut():
     text = SUMMARY.read_text(encoding="utf-8")
     assert f"New links the job would keep (the CSV): {REPORT_KEPT}" in text
     data = json.loads(LINKS.read_text(encoding="utf-8"))
+    assert data["orphanet_xref"] == "Orphanet:"
     counts = data["counts"]
     links = data["links"]
     for key, expected in LOCKED.items():
@@ -93,7 +121,16 @@ def test_the_report_file_is_unchanged_and_the_links_match_its_rare_cut():
     assert sample_rows == report.sample_rows(source, 20, data["sample_seed"])
     assert not any(link["disease_id"] == "MONDO_0010543" for link in links)
     assert not any(link["nct_id"] == "NCT05554835" for link in links)
-    wide = [link for link in links if link["nct_id"] == "NCT06878066" and link["disease_id"] == "EFO_0000551"]
-    assert len(wide) == 1 and wide[0]["condition_count"] == 9 and wide[0]["status"] == "RECRUITING"
+    assert not any(link["nct_id"] == "NCT06878066" for link in links)
+    assert not any(link["disease_id"] == "EFO_0000551" for link in links)
+    blocked = trial_synonyms.blocked_keys()
+    assert not any(trial_synonyms._clean(link["synonym"]) in blocked for link in links)
+    # Narcolepsy-cataplexy (Orphanet:2073). The trial studies narcolepsy, and
+    # its six conditions are narcolepsy labels plus nightmare. Not a complication
+    # listed on a trial about something else.
+    wide = [link for link in links
+            if link["nct_id"] == "NCT06383806" and link["disease_id"] == "MONDO_0016158"]
+    assert len(wide) == 1 and wide[0]["condition_count"] == 6 and wide[0]["status"] == "RECRUITING"
+    assert wide[0]["synonym"] == "narcolepsy type 1"
     for link in links:
         assert "study_type" not in link and "kind" not in link

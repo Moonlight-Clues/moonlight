@@ -1,5 +1,6 @@
 """Ticket TRIALSYN1. Recruiting and by-invitation trials linked through an
-Open Targets exact synonym, for a synonym that adds 20 new links or fewer.
+Open Targets exact synonym, for a synonym that adds 20 new links or fewer,
+and only for a disease that has an Orphanet cross-reference.
 
 Off unless TRIALS_SYNONYMS_ENABLED is set. With it off, this module is not
 read and no page changes.
@@ -9,6 +10,9 @@ scripts/build_trial_synonyms.py. Cleaning matches scripts/trial_synonyms_report.
 5 or more characters, and a synonym shared by more than one disease is dropped.
 A synonym that only repeats the disease's own name is not a second link.
 Only interventional trials already in the pinned trials file are included.
+A disease is kept only when the pinned Open Targets 26.12 disease data has a
+dbXRefs value starting with "Orphanet:". Synonyms in
+moonlight/trial_synonym_blocks.json are never a link.
 A trial filed under more than 5 conditions is not mixed with the direct trials
 and is not counted in the In trials number.
 """
@@ -16,6 +20,7 @@ and is not counted in the In trials number.
 import json
 import os
 import pathlib
+import unicodedata
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 from moonlight import trials
@@ -26,9 +31,59 @@ CONDITION_LINE = 5  # more than this many conditions: the separate line
 # UNSIGNED. New words, not signed yet.
 AMONG_OTHERS = "Also lists this condition among others"
 LINKS_FILE = pathlib.Path(__file__).with_name("trial_synonym_links.json")
+BLOCKS_FILE = pathlib.Path(__file__).with_name("trial_synonym_blocks.json")
+ORPHANET_XREF = "Orphanet:"
 
 _LINKS: Optional[Dict[str, List[dict]]] = None
 _HIDDEN: Optional[Dict[str, frozenset]] = None
+
+
+def has_orphanet_xref(dbxrefs: Optional[Iterable[str]]) -> bool:
+    """True when the pinned disease row's dbXRefs holds an Orphanet id
+    ("Orphanet:2073"). An Orphanet_ disease id with no such cross-reference
+    does not count. Pure."""
+    return any(isinstance(item, str) and item.startswith(ORPHANET_XREF) for item in dbxrefs or [])
+
+
+def blocked_synonyms() -> List[dict]:
+    """The block list, as written in the pinned disease data, each with a reason."""
+    data = json.loads(BLOCKS_FILE.read_text(encoding="utf-8"))
+    if not isinstance(data, list):
+        raise ValueError("trial_synonym_blocks.json must be a list")
+    return data
+
+
+def _clean(text: str) -> str:
+    """The same cleaning as build_trials.normalize_name: NFKD, drop combining
+    marks, lower-case, strip. No other change."""
+    plain = "".join(ch for ch in unicodedata.normalize("NFKD", text)
+                    if not unicodedata.combining(ch))
+    return plain.lower().strip()
+
+
+def blocked_keys() -> Set[str]:
+    """Cleaned spellings of the blocked synonyms. A link whose synonym cleans
+    to one of these is left out."""
+    keys = set()
+    for entry in blocked_synonyms():
+        written = entry.get("synonym") if isinstance(entry, dict) else None
+        if not isinstance(written, str) or not written.strip():
+            raise ValueError(f"a block needs a synonym: {entry!r}")
+        keys.add(_clean(written))
+    return keys
+
+
+def synonym_is_blocked(synonym: str) -> bool:
+    """True when this synonym, cleaned, is on the block list."""
+    return _clean(synonym) in blocked_keys()
+
+
+def eligible_rows(rows: Iterable[Tuple[str, str, str, str]], orphanet_ids: Set[str],
+                  blocked: Set[str]) -> List[Tuple[str, str, str, str]]:
+    """Rows whose disease has an Orphanet cross-reference and whose synonym
+    is not blocked. rows are (disease id, NCT number, condition, synonym). Pure."""
+    return [row for row in rows
+            if row[0] in orphanet_ids and _clean(row[3]) not in blocked]
 
 
 def enabled() -> bool:
