@@ -44,6 +44,7 @@ BUILD_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "constraints.t
                "scripts/build_pages.py",
                "scripts/build_sitemap.py", "scripts/build_disease_index.py",
                "scripts/build_medicines.py", "scripts/build_addresses.py",  # these two: ticket MED3
+               "scripts/build_changes.py",  # ticket CHG1
                "scripts/build_proteins.py")  # ticket PP-1
 # Ticket AG7. The MCP registry file at the repo root. The image copies it and the agents page
 # reads the address from it. It is not a hand list (those are moonlight/*.json).

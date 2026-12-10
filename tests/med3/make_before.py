@@ -79,6 +79,19 @@ LBL1 (9 Dec) re-recorded all 72 again: the wider-group sentence and the withdraw
 notes (card_notes.json) sit on cards. tests/test_lbl1_pins.py puts the old words back (tests/lbl1_restore.py)
 and gets the pins that were on main before back (kept in disease_pages_before_lbl1.json). 60 of the 72 addresses changed.
 
+Then (CHG1, 8 Dec) all 72 again, for a What changed box at the foot of the results and a feed link in the head.
+A page with nothing to say has the link and no box. test_medicine_pages_med3.py and
+test_ot2_pinned_pages_26_12.py take both pieces out and get the old hashes back (kept in
+disease_pages_before_chg1.json and tests/ot2/disease_pages_26_12_before_chg1.json).
+Then (CHG1, 8 Dec, the fixes) all 72 again. The Open Targets lines are written when the image
+is built, so they are not in this checkout: a proof page has the feed link, and a box only
+where a hand correction says something. That box has a second sentence and a taller tap on
+All changes. Taking the link and the box out still gives the hashes from before CHG1.
+Then (CHG1, 8 Dec, the wording) the 28 addresses of the seven diseases whose box is a hand
+correction: acute myeloid leukemia, asthma, cystic fibrosis, depressive disorder, pulmonary
+arterial hypertension, rheumatoid arthritis and type 2 diabetes mellitus, all four views.
+The first sentence under the title now names Open Targets' lists. The other 44 addresses
+are unchanged. Taking the link and the box out still gives the hashes from before CHG1.
 """
 
 import datetime
@@ -93,6 +106,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import helper as med3_site  # noqa: E402  (tests/med3/helper.py)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import chrome  # noqa: E402  (tests/chrome.py)
+import corr2a_restore, corr3_restore, first1_restore, ui3_restore  # noqa: E402  (the pin is the page with these newer changes undone, as the pin tests read it)
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
 
@@ -100,7 +114,8 @@ pytestmark = med3_site.MARKS
 TODAY = datetime.date(2026, 12, 3)
 
 
-def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_trials):  # TR3b: as the check reads them
+def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_trials):
+    first1_restore.off(monkeypatch)  # TR3b: as the check reads them
     cut, pages = med3_site.build_pages(tmp_path)
     monkeypatch.setenv(ot_copy.FILE_ENV, str(cut))
     ot_copy.forget()
@@ -117,7 +132,7 @@ def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_tria
             assert answer.status_code == 200
             # CHROME1: the pins are of the page without its header and footer (tests/chrome.py), so a change to the
             # chrome never re-pins them.
-            found[f"/disease/{slug}{view}"] = chrome.sha(answer.text)
+            found[f"/disease/{slug}{view}"] = chrome.sha(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(answer.text)))))
     med3_site.BEFORE.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     ot_copy.forget()
     api.forget_answers()

@@ -57,6 +57,18 @@ COPY scripts/build_addresses.py scripts/build_addresses.py
 COPY scripts/build_medicines.py scripts/build_medicines.py
 RUN python scripts/build_medicines.py build --out moonlight/medicines.sqlite --clue-links "$MOONLIGHT_CLUE_LINKS"
 
+# Ticket CHG1. Compare this build's own Approved list and its own In trials list
+# with the previous release's row ids (gzipped) and write moonlight/what_changed.json.
+# The pin checks only the gzipped 26.09 file. A mismatch fails the build.
+# The lines are computed from these pages. Nothing is written empty in their place.
+COPY scripts/build_changes.py scripts/build_changes.py
+RUN python scripts/build_changes.py \
+    --pages moonlight/pages.sqlite --medicines moonlight/medicines.sqlite \
+    --previous moonlight/release_rows_26_09.json.gz \
+    --previous-pin moonlight/release_rows_26_09_pin.json \
+    --changes-out moonlight/what_changed.json \
+    --current-out moonlight/release_rows_26_12.json
+
 # Ticket PP-1. The protein pages' file, read from the disease pages and the
 # medicine pages just built (and the copy, for each protein's name and
 # UniProt's sentence), so a protein page never disagrees with them. Addresses

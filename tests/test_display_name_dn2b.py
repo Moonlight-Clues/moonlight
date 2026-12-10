@@ -13,6 +13,8 @@ import sqlite3
 
 from fastapi.testclient import TestClient
 
+import chg1_pages  # ticket CHG1: the What changed box names diseases from the change list
+
 from moonlight import api, disease_page, medicine_page, one_search, protein_page
 
 ROOT = __import__("pathlib").Path(__file__).resolve().parent.parent
@@ -175,7 +177,9 @@ def test_a_disease_with_no_display_names_row_is_unchanged(tmp_path, monkeypatch)
         diseases={"approved": [_entry(MS_ID, MS_SLUG, MS_DATABASE)]}, page="full")
     page = medicine_page.render(only, RECORD)
     assert _link(MS_SLUG, MS_SHOWN) in page
-    assert DISPLAY_NAME not in page and OLD_CAPITAL not in page
+    # CHG1's box can name a disease the change list removed. The cards and the title do not.
+    plain = chg1_pages.without_what_changed(page)
+    assert DISPLAY_NAME not in plain and OLD_CAPITAL not in plain
     _title, description = medicine_page.title_and_description(only)
     assert description == ("Tafamidis is approved for multiple sclerosis, and in trials for 0, "
                            "according to Open Targets. Not medical advice.")

@@ -13,6 +13,10 @@ moonlight/medicines.sqlite.part
 moonlight/proteins.sqlite
 moonlight/proteins.sqlite.part
 moonlight/disease_index/
+# Ticket CHG1. The image build writes these. They are not source.
+moonlight/what_changed.json
+moonlight/release_rows_26_12.json
+moonlight/release_rows_26_09.json
 # Ticket HSK1: keys, local env files and local screenshots never go in git.
 *.pem
 key.pem

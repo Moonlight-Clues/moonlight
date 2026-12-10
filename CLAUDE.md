@@ -70,7 +70,11 @@ Where things really live today (the six steps above are the idea; this is the co
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), trials_page.py (ticket TRIALS1: /trials, recruiting trials by disease
   and country, drawn on the server from the trials file; off unless TRIALS_PAGE_ENABLED is set, words
-  unsigned), version.py (which build is live).
+  unsigned), version.py (which build is live),
+  what_changed.py (ticket CHG1: the What changed box and the Atom feeds. The Open
+  Targets lines are written at image build by scripts/build_changes.py from the pages
+  just built and the gzipped 26.09 row file. The pin checks that file's checksum, and
+  a mismatch fails the build).
 - Chemical codes (ticket CHEM1, behind MEDICINE_PAGES_ENABLED, words unsigned): chem_block.py draws SMILES and
   InChIKey in their own block under the molecule drawing, only where a drawing is shown; the SMILES is
   medicine_facts.json's, the InChIKey is medicine_inchikeys.json's (scripts/build_inchikeys.py, same Open

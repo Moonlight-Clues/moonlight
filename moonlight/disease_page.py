@@ -45,7 +45,7 @@ import sqlite3
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import medicine_names, not_diseases, site_chrome
+from moonlight import medicine_names, not_diseases, site_chrome, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -1306,7 +1306,7 @@ def structured_data(row: dict, canonical: str) -> str:
 
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str, extra_css: str = "",
-          structured: str = "", share: bool = False) -> str:
+          structured: str = "", share: bool = False, feed_href: str = "") -> str:
     parts = live_parts()
     lines = ['<!doctype html>', '<html lang="en">', "<head>", '<meta charset="utf-8">',
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -1328,6 +1328,9 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
             lines.append(f'<meta property="og:url" content="{esc(canonical)}">')
             lines.append('<meta property="og:type" content="website">')
             lines.append('<meta property="og:site_name" content="Moonlight">')
+    feed = what_changed.feed_link(feed_href)
+    if feed:
+        lines.append(feed)
     lines.append(parts["font"])
     lines.append(f"<style>{parts['style']}{NEW_CSS}{extra_css}</style>")
     lines.append(parts["night"])  # NV1: after every other sheet, so it wins; screen only
@@ -1571,11 +1574,14 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     </div>
     <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p>{share_button("share-page")}<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>{_trials_checked(trials_checked_line(facts))}
   </section>"""
+    feed_href = f"/disease/{row['slug']}/changes.xml"  # ticket CHG1
+    main = what_changed.place_box(
+        main, what_changed.box_html(what_changed.lines_for_disease(row["id"]), feed_href, TRIANGLE_SVG))
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS,
                  structured=structured_data(row, canonical) if with_structured_data else "",
-                 share=True)
+                 share=True, feed_href=feed_href)
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs,

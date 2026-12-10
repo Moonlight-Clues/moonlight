@@ -873,6 +873,21 @@ def test_the_real_pinned_file_pins_segesterone_and_keeps_the_old_address():
     assert pinned["CHEMBL3707377"] == "segesterone-acetate"  # the old address stays pinned, unchanged
 
 
+def test_chg1_taking_out_the_box_and_the_link_restores_the_old_pins(site_off, no_hidden_trials, monkeypatch):
+    """Ticket CHG1. The only new pieces on these pages are the feed link and the What changed box."""
+    import chg1_pages
+    first1_restore.off(monkeypatch)  # the same undo steps as the pin test above; CHG1 is the newest, so its pieces come out first
+    undo = lambda text: first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(text))))
+    old = json.loads((pathlib.Path(__file__).resolve().parent / "med3" / "disease_pages_before_chg1.json").read_text())
+    assert len(old) == 18 * len(helper.VIEWS)
+    for address, wanted in old.items():
+        page = site_off.get(address)
+        assert page.status_code == 200, address
+        assert f'href="{address.split("?")[0]}/changes.xml"' in page.text
+        assert chrome.sha(undo(page.text)) != wanted, address
+        assert chrome.sha(undo(chg1_pages.without_what_changed(page.text))) == wanted, address
+
+
 def test_the_old_address_of_a_new_top_medicine_goes_to_its_page_for_good(tmp_path, monkeypatch):
     copy = _tiny_copy(tmp_path / "c.sqlite", [("CHEMBL2", "SEGESTERONE", "APPROVAL", None, ["CHEMBL1"]),
                                               ("CHEMBL1", "SEGESTERONE ACETATE", "APPROVAL", "CHEMBL2", [])])

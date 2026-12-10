@@ -37,6 +37,7 @@ from moonlight import corrections_page, disease_index, drawings, medicine_page
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and RECORD builders)
 import chrome  # noqa: E402  (ticket CHROME1: tests/chrome.py)
+import chg1_pages  # noqa: E402  (ticket CHG1: the What changed box, taken out to reach these words)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROBE = ROOT / "tests" / "ds1" / "probe.js"
@@ -148,7 +149,9 @@ def test_12_no_words_change_on_a_medicine_page():
             chrome.check(page)
             # UI2: the top pair says the same two button words once more; nothing else is new.
             # SHARE1: "Share" beside Print, on the top row and at the foot. UNSIGNED.
-            assert (_visible_words(chrome.without_chrome(page)).replace(" Share", "", 2)
+            # CHG1: the What changed box is a later change. Taking it out leaves these words.
+            plain = chg1_pages.without_what_changed(page)
+            assert (_visible_words(chrome.without_chrome(plain)).replace(" Share", "", 2)
                     .replace(" Print this page New search", "", 1)
                     == _recorded_without_chrome(saved[name])), name
 

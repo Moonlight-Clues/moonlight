@@ -320,6 +320,28 @@ class Medicines:
         rows = self._all("select * from medicine where id = ? and page != ''", (medicine_id,))
         return _parsed(rows[0]) if rows else None
 
+    def form_ids(self, medicine_id: str) -> List[str]:
+        """This medicine and every form filed under it. The page id comes first."""
+        found = [medicine_id]
+        for row in self._all("select id from form where medicine_id = ?", (medicine_id,)):
+            if row["id"] not in found:
+                found.append(row["id"])
+        return found
+
+    def listed_page_for_form(self, form_id: str) -> Optional[Tuple[str, str]]:
+        """(slug, name) when this id is a form of a listed medicine page, else None."""
+        rows = self._all(
+            "select m.slug, m.name, m.page, m.forms, m.diseases, m.extra, m.proteins "
+            "from form f join medicine m on m.id = f.medicine_id where f.id = ?", (form_id,))
+        if not rows:
+            return None
+        row = {"slug": rows[0]["slug"], "name": rows[0]["name"], "page": rows[0]["page"],
+               "forms": json.loads(rows[0]["forms"]), "diseases": json.loads(rows[0]["diseases"]),
+               "extra": json.loads(rows[0]["extra"]), "proteins": json.loads(rows[0]["proteins"])}
+        if not is_listed(row):
+            return None
+        return row["slug"], row["name"]
+
     def moved(self, text: str) -> Optional[str]:
         """Where an address that is not a page goes for good: a ChEMBL id (the medicine's own or a
         form's, any capitals) or the slug of a form's name -> the medicine's slug. None for anything else."""
@@ -908,13 +930,13 @@ if(!byId("panel-clues").hidden)clues();
 # ------------------------------------------------------------------- the page
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
-          structured: str = "", share: bool = False) -> str:
+          structured: str = "", share: bool = False, feed_href: str = "") -> str:
     css = MED_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
     if share:
         css += disease_page.SHARE_CSS
     # SEO2's share-card tags go on every medicine head. `share` here is only the Share button's CSS.
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured,
-                              share=True)
+                              share=True, feed_href=feed_href)
 
 
 def _shell(head: str, main: str, row_release: str, fingerprint: str, paper_url: str, tail: str) -> str:
@@ -935,22 +957,33 @@ def _top(row: dict, with_drawing: bool) -> str:
 
 def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", paper_url: str = "",
            with_structured_data: bool = False, protein_links: Optional[Dict[str, str]] = None,
-           release: str = "") -> str:
+           release: str = "", family_ids: Optional[Sequence[str]] = None) -> str:
     """The whole page for one medicines.sqlite row: the full page, or the short page of a
     withdrawn medicine no disease page shows. Ticket PP-3: protein_links (protein id -> slug, from
     proteins.sqlite; None unless PROTEIN_PAGES_ENABLED is on) makes protein names links; None, the
     page is byte for byte what it was."""
     token = disease_page._PROTEIN_LINKS.set(protein_links)
     try:
-        return _render(row, record, tab, fingerprint, paper_url, with_structured_data, release)
+        return _render(row, record, tab, fingerprint, paper_url, with_structured_data, release, family_ids)
     finally:
         disease_page._PROTEIN_LINKS.reset(token)
 
 
+def _change_box(row: dict, family_ids: Optional[Sequence[str]]) -> Tuple[str, str]:
+    """(feed href, box html). The box is "" when this medicine has no line."""
+    from moonlight import what_changed
+    feed = f"/medicine/{row['slug']}/changes.xml"
+    ids = tuple(family_ids) if family_ids else (row["id"],)
+    box = what_changed.box_html(
+        what_changed.lines_for_medicine(ids, slug=row["slug"]), feed, disease_page.TRIANGLE_SVG)
+    return feed, box
+
+
 def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str, with_structured_data: bool,
-            release: str = "") -> str:
+            release: str = "", family_ids: Optional[Sequence[str]] = None) -> str:
     if row.get("page") == SHORT:
-        return short_page(row, record, fingerprint=fingerprint, paper_url=paper_url, release=release)
+        return short_page(row, record, fingerprint=fingerprint, paper_url=paper_url, release=release,
+                          family_ids=family_ids)
     numbers = numbers_of(row)
     if tab not in TABS:
         # DS1 item 2, as MAIN 8 changed it for EMP1b (5 Dec): open on In trials only when Approved is 0
@@ -994,9 +1027,13 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
     </div>
     <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page" hidden>{PRINT}</button></p>{disease_page.share_button("share-page")}<a class="ghost-btn new-search" href="/">{disease_page.NEW_SEARCH}</a></div>
   </section>"""
+    from moonlight import what_changed
+    feed_href, box = _change_box(row, family_ids)
+    main = what_changed.place_box(main, box)
     canonical = f"{SITE}/medicine/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
-                 structured=structured_data(row, canonical) if with_structured_data else "", share=True)
+                 structured=structured_data(row, canonical) if with_structured_data else "",
+                 share=True, feed_href=feed_href)
     return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
                   page_script(row) + disease_page.share_script()
                   + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")
@@ -1008,7 +1045,8 @@ def _host(link: str) -> str:
     return host[4:] if host.startswith("www.") else host
 
 
-def short_page(row: dict, record: dict, *, fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+def short_page(row: dict, record: dict, *, fingerprint: str = "", paper_url: str = "", release: str = "",
+               family_ids: Optional[Sequence[str]] = None) -> str:
     """A withdrawn medicine that no disease page shows (1 Dec, Q7): its name, its forms, where and
     when it was withdrawn, and the sources. No tiles, tabs, drawing or proteins. Kept but unlisted."""
     seen, lines, sources = set(), "", []
@@ -1032,11 +1070,14 @@ def short_page(row: dict, record: dict, *, fingerprint: str = "", paper_url: str
         items = "".join(f'<li><a class="source-link" href="{esc(link)}">{esc(_host(link))}</a></li>'
                         for link in sources)
         links = f'<p class="short-label">{W163}</p><ul class="short-sources" id="short-sources">{items}</ul>'
+    from moonlight import what_changed
     main = (f'<section id="results" class="results"><div id="found">{_top(row, False)}'
             f'<div id="withdrawn">{lines}</div>{links}</div>'
             f'<div class="page-actions"><a class="ghost-btn new-search" href="/">{disease_page.NEW_SEARCH}</a>'
             f'</div></section>')
-    head = _head(f"{row['name']} | {BRAND}", None, f"{SITE}/medicine/{row['slug']}", "noindex")
+    feed_href, box = _change_box(row, family_ids)
+    main = what_changed.place_box(main, box)
+    head = _head(f"{row['name']} | {BRAND}", None, f"{SITE}/medicine/{row['slug']}", "noindex", feed_href=feed_href)
     return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
                   disease_page._umami_only())
 

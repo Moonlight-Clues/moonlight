@@ -165,6 +165,9 @@ def test_fragile_x_reads_0_and_says_so(site, rows):
 def test_every_server_box_shows_its_own_count(site, disease_id):
     _, page = p6.get(site, "/disease/" + SLUGS[disease_id])
     for box in re.finditer(r'<details class="wider-box" id="([\w-]+)"(?! hidden)', page):
+        # Ticket CHG1. What changed uses the same folded box and is not a counted list.
+        if box.group(1) == "what-changed":
+            continue
         cards = len(re.findall(r'<article class="card"', element(page, box.group(1))))
         assert summary_of(page, box.group(1)).endswith(f"({cards})") or box.group(1) == "ctgov-only-box", box.group(1)
 

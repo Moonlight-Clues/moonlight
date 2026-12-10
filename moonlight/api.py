@@ -192,7 +192,7 @@ from moonlight.engine import studies_for_this_disease
 from moonlight import corrections_page  # ticket 2.66
 from moonlight import ot_copy  # ticket P3
 from moonlight import fetch  # ticket SR1 (fetch.Match)
-from moonlight import disease_page  # ticket P6
+from moonlight import disease_page, what_changed  # disease_page: ticket P6; what_changed: ticket CHG1
 from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
@@ -767,6 +767,7 @@ def forget_answers() -> None:
         _answers.clear()
     with _data_clues_lock:
         _data_clues.clear()
+    what_changed.forget()
 
 
 def _kept_answer(disease_id: str, version: str) -> Optional[dict]:
@@ -2076,12 +2077,55 @@ def medicine(request: Request, slug: str, tab: str = ""):
                                    noindex=True)
         return _no_medicine_page()
     body = medicine_page.render(row, medicines.record, tab=tab, with_structured_data=_structured_data_on(),
-                                protein_links=_protein_links(), **_index_extras())
+                                protein_links=_protein_links(), family_ids=medicines.form_ids(row["id"]),
+                                **_index_extras())
     if guide_page.enabled():
         body = guide_page.with_medicine_link(body)  # ticket HP-6: H21, to the guide's medicine part
     if trials_page.enabled():
         body = trials_page.with_back_link(body, request.query_params)  # ticket TRIALS1: off, byte for byte
     return _disease_answer(body, noindex=not medicine_page.is_listed(row))
+
+
+def _feed(body: str, noindex: bool) -> Response:
+    """Ticket CHG1. An Atom feed. A noindex page's feed is noindex too, so it cannot leak into a search index."""
+    answer = Response(body, media_type="application/atom+xml")
+    answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL
+    if noindex:
+        answer.headers["X-Robots-Tag"] = "noindex"
+    return answer
+
+
+@app.get("/changes.xml")
+def changes_feed():
+    """Ticket CHG1. The whole site, the newest 100 lines. Medicine lines stay out while medicine pages are off."""
+    if _medicine_pages_on():
+        body = what_changed.site_feed()
+    else:
+        document = dict(what_changed.load_document())
+        document["medicines"] = {}
+        body = what_changed.site_feed(document=document, medicine_of=lambda _medicine_id: None)
+    return _feed(body, False)
+
+
+@app.get("/disease/{slug}/changes.xml")
+def disease_changes(slug: str):
+    """Ticket CHG1. One disease's feed. The same lines as its box, and a valid feed when nothing changed."""
+    row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        return _disease_answer(disease_page.not_found_page(**_index_extras()), status=404, noindex=True)
+    return _feed(what_changed.disease_feed(row), disease_page.serves_noindex(row))
+
+
+@app.get("/medicine/{slug}/changes.xml")
+def medicine_changes(slug: str):
+    """Ticket CHG1. One medicine's feed. Off with the medicine pages, the same 404 as the page."""
+    medicines = _medicines_or_404()
+    if medicines is None:
+        return _no_medicine_page()
+    row = medicines.by_slug(slug) if medicine_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        return _disease_answer(medicine_page.not_found_page(**_index_extras()), status=404, noindex=True)
+    return _feed(what_changed.medicine_feed(row, medicines.form_ids(row["id"])), not medicine_page.is_listed(row))
 
 
 @app.get("/medicines", response_class=HTMLResponse)
