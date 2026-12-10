@@ -74,8 +74,10 @@ def test_saved_tool_list_is_what_the_real_server_lists():
             return (await client.list_tools()).model_dump(mode="json", by_alias=True, exclude_none=True)
 
     saved = json.loads((SAVED / "tools_list.response.json").read_text())["result"]
-    assert anyio.run(go)["tools"] == saved["tools"]
+    live = anyio.run(go)["tools"]
+    assert [t for t in live if t["name"] in TOOLS] == saved["tools"]
     assert tuple(t["name"] for t in saved["tools"]) == TOOLS
+    assert any(t["name"] == "moonlight_get_status" for t in live)
     arguments = {t["name"]: sorted(t["inputSchema"]["properties"]) for t in saved["tools"]}
     assert arguments == {
         "moonlight_search": ["q"],
