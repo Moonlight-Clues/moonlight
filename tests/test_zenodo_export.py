@@ -23,6 +23,7 @@ import json
 import os
 import pathlib
 import re
+import sys
 from urllib.parse import unquote
 
 import pytest
@@ -500,13 +501,46 @@ def test_every_object_carries_rows_left_out():
     assert seen > 0
 
 
+# Ticket CI1. The export script turns these live-site switches on at import so a
+# build draws rows as the live pages do. A test that loads it must put them back,
+# or later files in the same pytest process (test_home_v2_hp4, test_shape3d_3d1)
+# see them still on.
+_EXPORT_SWITCHES = (
+    "MEDICINE_PAGES_ENABLED", "PROTEIN_PAGES_ENABLED", "DATA_JSON_ENABLED",
+    "GUIDE_PAGE_ENABLED", "ONE_SEARCH_ENABLED", "STRUCTURED_DATA_ENABLED",
+    "MOONLIGHT_FIRESTORE_CACHE", "MOONLIGHT_CACHE_DIR",
+)
+
+
 def _export():
+    """Load the export script, then put back the process state its import writes."""
     import importlib.util
+    saved = {name: os.environ.get(name) for name in _EXPORT_SWITCHES}
+    cwd, path_before = os.getcwd(), list(sys.path)
     path = ROOT / "scripts" / "build_zenodo_export.py"
     spec = importlib.util.spec_from_file_location("build_zenodo_export_under_test", path)
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    try:
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        os.chdir(cwd)
+        sys.path[:] = path_before
+        for name, value in saved.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
+
+
+def test_loading_the_script_puts_the_switches_back():
+    """Ticket CI1. Loading the export script must not leave the live-site switches on."""
+    before = {name: os.environ.get(name) for name in _EXPORT_SWITCHES}
+    cwd, path = os.getcwd(), list(sys.path)
+    _export()
+    assert {name: os.environ.get(name) for name in _EXPORT_SWITCHES} == before
+    assert os.getcwd() == cwd
+    assert sys.path == path
 
 
 def _sample_record(mod, sha="a" * 40):
