@@ -113,7 +113,7 @@ def test_cilnidipine_is_listed_shows_hypertension_in_the_box_and_is_in_the_sitem
 def test_cilnidipine_s_title_is_plain_and_its_description_is_meds2_s(medicines, client):
     # MEDS2 (Kashish, 10 Dec) changed this test: a listed page with only a no-regulator box now has a description.
     row = medicines.by_slug("cilnidipine")
-    words = ("Cilnidipine: the database lists it as approved for 2 diseases, but gives no regulator record for them. "
+    words = ("Cilnidipine: not counted as approved on Moonlight; the database gives no regulator record. "
              "Source: Open Targets. Not medical advice.")
     assert medicine_page.title_and_description(row) == ("Cilnidipine | Moonlight", words)
     page = client.get("/medicine/cilnidipine").text
@@ -186,7 +186,7 @@ def test_the_listing_rule():
     assert not medicine_page.is_listed(short)
 
 
-B1_WORDS = ("Testamab: the database lists it as approved for 1 disease, but gives no regulator record for it. "
+B1_WORDS = ("Testamab: not counted as approved on Moonlight; the database gives no regulator record. "
             "Source: Open Targets. Not medical advice.")  # MEDS2 (Kashish, 10 Dec): the one row that gets a description
 
 

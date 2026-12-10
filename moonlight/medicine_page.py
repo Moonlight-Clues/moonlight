@@ -146,13 +146,14 @@ WIDER_TITLE = disease_page.WIDER_TITLE
 MEDS2_A = "Listed as approved for {n} {diseases}"
 MEDS2_A_TRIALS = ", and in trials for {t} {t_diseases}, according to Open Targets."
 MEDS2_A_NO_TRIALS = ", according to Open Targets."
-MEDS2_B1 = "The database lists {name} as approved for {n} {diseases}, but gives no regulator record for {them}"
-MEDS2_B1_NO_TRIALS = ", according to Open Targets."  # B1 with {t} = 0 keeps its source (Kashish, MAIN 11)
+MEDS2_B1 = ("Not counted as approved here: the database lists it as approved for {n} {diseases}, but gives no "
+            "regulator record")  # B1 (Kashish, MAIN 11): no name (the heading shows it); must not contradict the 0 tile
+MEDS2_B1_NO_TRIALS = ", according to Open Targets."  # B1 with {t} = 0 keeps its source
 MEDS2_TRIALS = "In trials for {t} {t_diseases}, according to Open Targets."  # B1 and B2's second sentence
 MEDS2_C = "Not listed as approved for any disease in Open Targets. In trials for {t} {t_diseases}."
 MEDS2_D = "Not listed as approved for any disease, and not in trials, according to Open Targets."
-MEDS2_B1_DESCRIPTION = ("{name}: the database lists it as approved for {n} {diseases}, but gives no regulator "
-                        "record for {them}. Source: Open Targets. Not medical advice.")
+MEDS2_B1_DESCRIPTION = ("{name}: not counted as approved on Moonlight; the database gives no regulator record. "
+                        "Source: Open Targets. Not medical advice.")
 FIRST_LINE_CSS = "\n.med-title .under-name{margin:6px 0 0}"  # drawn on a full page only (a short page has no first line)
 MEDS2_DESCRIPTION_MAX = 155  # characters; a description must be shorter than this
 # Ticket EMP1. The disease page's own signed title for its no-regulator box (ticket 2.42, Kashish
@@ -865,7 +866,7 @@ def first_line(row: dict) -> str:
             n=num(n), diseases=_diseases(n), **trials)
     if group == "B1":
         n = len(no_regulator_rows(row["diseases"]))
-        head = MEDS2_B1.format(name=row["name"], n=num(n), diseases=_diseases(n), them="it" if n == 1 else "them")
+        head = MEDS2_B1.format(n=num(n), diseases=_diseases(n))
         return head + (". " + MEDS2_TRIALS.format(**trials) if t else MEDS2_B1_NO_TRIALS)
     if group == "B2":
         return WIDER_FIRST_LINE + (" " + MEDS2_TRIALS.format(**trials) if t else "")
@@ -886,8 +887,7 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     name = row["name"]
     main, _wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
     if is_listed(row) and not main and group_of(row) == "B1":
-        n = len(no_regulator_rows(row["diseases"]))
-        words = MEDS2_B1_DESCRIPTION.format(name=name, n=num(n), diseases=_diseases(n), them="it" if n == 1 else "them")
+        words = MEDS2_B1_DESCRIPTION.format(name=name)
         # A very long name makes the sentence too long for a search result: then the page keeps having none.
         return f"{name} | {BRAND}", (words if len(words) < MEDS2_DESCRIPTION_MAX else None)
     if not is_listed(row) or not main:  # EMP1b: no main-list disease, listed or not: no new words

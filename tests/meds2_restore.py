@@ -17,8 +17,8 @@ from moonlight import medicine_page
 CSS_RULE = medicine_page.FIRST_LINE_CSS
 FIRST_LINE = re.compile(r'<p class="muted under-name" id="first-line" data-slot="first-line">[^<]*</p>')
 B1_DESCRIPTION = re.compile(
-    r'<meta (?:name="description"|property="og:description") content="[^"]*: the database lists it as approved for '
-    r'[^"]*, but gives no regulator record for (?:it|them)\. Source: Open Targets\. Not medical advice\.">\n')
+    r'<meta (?:name="description"|property="og:description") content="[^"]*: not counted as approved on Moonlight; '
+    r'the database gives no regulator record\. Source: Open Targets\. Not medical advice\.">\n')
 
 
 def restore(page: str) -> str:

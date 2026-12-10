@@ -49,17 +49,17 @@ def row(name="Testol", approved=0, no_regulator=0, wide=0, trials=0, page=mp.FUL
     (dict(approved=2), "A", "Listed as approved for 2 diseases, according to Open Targets."),
     (dict(approved=1), "A", "Listed as approved for 1 disease, according to Open Targets."),
     (dict(no_regulator=2, trials=4), "B1",
-     "The database lists Testol as approved for 2 diseases, but gives no regulator record for them. "
-     "In trials for 4 diseases, according to Open Targets."),
+     "Not counted as approved here: the database lists it as approved for 2 diseases, but gives no regulator "
+     "record. In trials for 4 diseases, according to Open Targets."),
     (dict(no_regulator=1, trials=1), "B1",
-     "The database lists Testol as approved for 1 disease, but gives no regulator record for it. "
-     "In trials for 1 disease, according to Open Targets."),
+     "Not counted as approved here: the database lists it as approved for 1 disease, but gives no regulator "
+     "record. In trials for 1 disease, according to Open Targets."),
     (dict(no_regulator=2), "B1",
-     "The database lists Testol as approved for 2 diseases, but gives no regulator record for them, "
-     "according to Open Targets."),
+     "Not counted as approved here: the database lists it as approved for 2 diseases, but gives no regulator "
+     "record, according to Open Targets."),
     (dict(no_regulator=1), "B1",
-     "The database lists Testol as approved for 1 disease, but gives no regulator record for it, "
-     "according to Open Targets."),
+     "Not counted as approved here: the database lists it as approved for 1 disease, but gives no regulator "
+     "record, according to Open Targets."),
     (dict(wide=1, trials=11), "B2",
      "Not listed as approved for one exact disease. In trials for 11 diseases, according to Open Targets."),
     (dict(wide=1), "B2", "Not listed as approved for one exact disease."),
@@ -79,7 +79,7 @@ def test_the_signed_4_dec_sentence_is_reused_not_retyped():
 def test_b1_counts_the_no_regulator_box_only_and_a_page_with_both_boxes_is_b1():
     both = row(no_regulator=2, wide=3)
     assert mp.group_of(both) == "B1"
-    assert "approved for 2 diseases" in mp.first_line(both)
+    assert "approved for 2 diseases" in mp.first_line(both) and "Testol" not in mp.first_line(both)
 
 
 def test_a_main_list_beats_the_boxes_and_counts_only_the_main_list():
@@ -123,9 +123,16 @@ def test_the_line_comes_before_the_database_name_and_forms_lines():
     assert page.index('id="first-line"') < page.index('id="database-name"') < page.index('id="forms"')
 
 
-def test_the_line_is_html_escaped():
+def test_the_words_are_html_escaped():
     page = mp.render(row(name="A<b>&Co", no_regulator=1), RECORD)
-    assert "A&lt;b&gt;&amp;Co as approved" in page and "<b>&Co" not in page
+    assert 'content="A&lt;b&gt;&amp;Co: not counted as approved' in page and "<b>&Co" not in page
+
+
+def test_the_b1_line_does_not_name_the_medicine_and_does_not_contradict_the_zero_tile():
+    page = mp.render(row(name="Zzzol", no_regulator=2, trials=1), RECORD)
+    line = re.search(r'id="first-line"[^>]*>(.*?)</p>', page).group(1)
+    assert "Zzzol" not in line and line.startswith("Not counted as approved here:")
+    assert re.search(r'data-tab="approved".*?\(0\)', page, re.S)  # the Approved tab says 0 beside it
 
 
 @pytest.mark.parametrize("given", [dict(approved=1), dict(no_regulator=1), dict(wide=1), dict(trials=1), dict()])
@@ -139,10 +146,9 @@ def test_every_full_page_draws_it_and_a_short_page_does_not(given):
 def test_b1_listed_page_gets_the_new_description():
     title, description = mp.title_and_description(row(no_regulator=2))
     assert title == "Testol | Moonlight"
-    assert description == ("Testol: the database lists it as approved for 2 diseases, but gives no regulator record "
-                           "for them. Source: Open Targets. Not medical advice.")
-    assert "it as approved for 1 disease, but gives no regulator record for it." in \
-        mp.title_and_description(row(no_regulator=1))[1]
+    assert description == ("Testol: not counted as approved on Moonlight; the database gives no regulator record. "
+                           "Source: Open Targets. Not medical advice.")
+    assert mp.title_and_description(row(no_regulator=1))[1] == description  # the number is not in it
     assert "trials" not in description
 
 
@@ -163,7 +169,7 @@ def test_a_b1_page_that_is_not_listed_gets_no_description():
     unlisted["diseases"]["no_regulator"] = [entry(1) | {"disease_id": WIDE}]  # a wide group never lists a page
     assert mp.group_of(unlisted) == "B1" and not mp.is_listed(unlisted)
     assert mp.title_and_description(unlisted)[1] is None
-    assert "no regulator record for it" in mp.first_line(unlisted)  # but the first line is drawn
+    assert mp.first_line(unlisted).startswith("Not counted as approved here:")  # but the first line is drawn
 
 
 def test_a_group_a_description_is_left_alone():
@@ -173,12 +179,13 @@ def test_a_group_a_description_is_left_alone():
 
 
 def test_every_b1_description_is_under_155_characters_and_a_too_long_one_is_left_out():
-    for n in (1, 2, 12, 1234):
-        for name in ("X", "A" * 20, "A" * 60):
-            description = mp.title_and_description(row(name=name, no_regulator=min(n, 20)))[1]
-            assert description is None or len(description) < mp.MEDS2_DESCRIPTION_MAX
-    assert mp.title_and_description(row(name="A" * 20, no_regulator=1))[1] is not None
-    assert mp.title_and_description(row(name="A" * 80, no_regulator=1))[1] is None
+    for name in ("X", "A" * 20, "A" * 40, "A" * 60, "A" * 80):
+        description = mp.title_and_description(row(name=name, no_regulator=1))[1]
+        assert description is None or len(description) < mp.MEDS2_DESCRIPTION_MAX
+    edge = len(mp.MEDS2_B1_DESCRIPTION.format(name=""))
+    fits = "A" * (mp.MEDS2_DESCRIPTION_MAX - 1 - edge)  # the longest name that stays under 155
+    assert len(mp.title_and_description(row(name=fits, no_regulator=1))[1]) == mp.MEDS2_DESCRIPTION_MAX - 1
+    assert mp.title_and_description(row(name=fits + "A", no_regulator=1))[1] is None
     assert mp.title_and_description(row(name="A" * 80, no_regulator=1))[0] == f"{'A' * 80} | Moonlight"
 
 
