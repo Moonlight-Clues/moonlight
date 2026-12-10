@@ -24,6 +24,7 @@ import pytest
 import chrome
 import chg1_pages  # ticket CHG1: the What changed box and feed link, undone first of all
 import corr3_restore  # ticket CORR3: the newest change, undone first
+import title3_restore  # ticket TITLE3: the newest change, undone first (tests/title3_restore.py)
 import title1_restore  # ticket TITLE1: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import first1_restore  # ticket FIRST1: the newest change, undone first
@@ -264,7 +265,7 @@ def test_every_listed_description_contains_the_disease_name():
                         assert name in description
 
 
-def test_no_two_listed_pages_share_a_meta_description():
+def test_no_two_listed_pages_share_a_meta_description(monkeypatch):
     """MAIN 10. A listed page is the one search engines may index. The old empty-main
     sentence never named the disease, so two listed pages with the same counts shared
     one description. On the site that is antisynthetase syndrome with melanoma,
@@ -272,6 +273,7 @@ def test_no_two_listed_pages_share_a_meta_description():
     Canavan disease with oculocutaneous albinism (each 2 in trials, no wider group).
     A listed protein page is in the same set. So is every listed page in the small
     saved pages file. An unlisted page has no description, so it is not in the set."""
+    title3_restore.off(monkeypatch)  # ticket TITLE3: this test is about the standard words of those pages
     # id, database name, the row's own counts. The four names are Open Targets' names
     # for those pages; the counts are the ones their descriptions use today.
     diseases = [

@@ -12,6 +12,8 @@ No network.
 import re
 
 from moonlight import disease_page
+
+import title3_restore  # ticket TITLE3: the newest change, undone first (tests/title3_restore.py)
 from moonlight.disease_page import LISTED, title_and_description
 
 LIMIT = 155
@@ -81,7 +83,8 @@ NEVUS_TEXT = (
     "Not medical advice.")
 
 
-def test_the_ipex_row_drops_the_wider_group_clause():
+def test_the_ipex_row_drops_the_wider_group_clause(monkeypatch):
+    title3_restore.off(monkeypatch)  # ticket TITLE3: these are the standard words, as before
     assert len(IPEX_BEFORE) == 217
     title, description = title_and_description(IPEX)
     assert title == _title(IPEX_NAME)
@@ -94,7 +97,8 @@ def test_the_ipex_row_drops_the_wider_group_clause():
     _both_tags(description, IPEX["slug"])
 
 
-def test_the_evans_row_drops_the_wider_group_clause():
+def test_the_evans_row_drops_the_wider_group_clause(monkeypatch):
+    title3_restore.off(monkeypatch)  # ticket TITLE3: these are the standard words, as before
     assert len(EVANS_BEFORE) == 162
     title, description = title_and_description(EVANS)
     assert title == _title(EVANS_NAME)
@@ -115,7 +119,8 @@ def test_a_short_description_keeps_its_wider_group_clause():
     _both_tags(description, SHORT["slug"])
 
 
-def test_a_long_description_without_the_clause_stays_unchanged():
+def test_a_long_description_without_the_clause_stays_unchanged(monkeypatch):
+    title3_restore.off(monkeypatch)  # ticket TITLE3: these are the standard words, as before
     assert len(NEVUS_TEXT) == 168
     assert len(NEVUS_TEXT) > LIMIT
     assert "approved for a wider group" not in NEVUS_TEXT
