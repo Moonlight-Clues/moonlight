@@ -13,6 +13,9 @@ In this order:
   and a link to moonlightclues.com/add (AG7b's page, live with the launch). Never counted.
 - GET /version answers the build fingerprint, the same 12 characters as the main
   site's /api/version for the same commit (moonlight/version.py). Never counted.
+- A browser's GET or HEAD on /mcp or /mcp/ (ticket MCPHOME1: Accept names text/html and not
+  text/event-stream) answers 302 to AGENTS_PAGE, the page that explains how to connect. Never counted.
+  Every other call to /mcp, an MCP client's GET with text/event-stream and every POST, is not touched by this.
 - Every other call is counted: at most MAX_CALLS in WINDOW_SECONDS per client.
   One more gets HTTP 429, a Retry-After of 60 and the words in TOO_MANY, and
   the MCP is not asked anything.
@@ -63,6 +66,7 @@ WINDOW_SECONDS = 60
 TOO_MANY = "Too many requests. Please wait a minute."
 HOME_PATH = "/"
 VERSION_PATH = "/version"
+MCP_PATHS = ("/mcp", "/mcp/")
 
 # Ticket AG3's MCP app: moonlight/mcp_server.py exposes `app` (AG3 at 6cb51f0a, review item 4).
 # AG3 builds it, when the module is imported, for the host in MCP_HTTP_HOST; with its default
@@ -163,6 +167,14 @@ def _client(scope, host: str) -> str:
         return entries[-trusted]
     client = scope.get("client")
     return client[0] if client else "unknown"
+
+
+def _is_browser_visit(scope) -> bool:
+    """Ticket MCPHOME1: a GET or HEAD on /mcp that asks for a web page and not for an event stream."""
+    if scope.get("method") not in ("GET", "HEAD") or scope.get("path") not in MCP_PATHS:
+        return False
+    accept = ",".join(_header(scope, b"accept")).lower()
+    return "text/html" in accept and "text/event-stream" not in accept
 
 
 def _allowed(client: str) -> bool:
@@ -278,6 +290,10 @@ class McpService:
         if scope.get("method") in ("GET", "HEAD") and scope.get("path") == VERSION_PATH:
             await _send_json(send, 200, {"service": SERVICE_NAME, "fingerprint": version.FINGERPRINT,
                                          "revision": version.REVISION, "paper_url": version.PAPER_URL}, head=head)
+            return
+        if _is_browser_visit(scope):
+            await _send(send, 302, b"", b"text/plain; charset=utf-8",
+                        ((b"location", AGENTS_PAGE.encode("ascii")), (b"cache-control", b"no-store")), head)
             return
         if not _allowed(_client(scope, host)):
             await _send_json(send, 429, {"error": TOO_MANY},

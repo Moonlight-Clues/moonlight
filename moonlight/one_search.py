@@ -684,6 +684,23 @@ def _did_you_mean_spot(query: str) -> str:
             f'<ul class="ix-list plain"></ul></div>')
 
 
+def page_title(stem: str, query: str) -> str:
+    """The document title for /search.
+
+    TITLE1: over 60 characters, drop boilerplate the title already has (the
+    site suffix counts) and keep the query. If the quoted query itself will
+    not fit in 60, the title stays as it was."""
+    full = f"{stem} | {BRAND}"
+    if len(full) <= disease_page.TITLE_LIMIT or not query:
+        return full
+    quoted = f"“{query}”"
+    if stem not in {lead + quoted for lead in ("Pages matching ", "No page has the name ")}:
+        return full
+    candidates = (full, stem, quoted + f" | {BRAND}", quoted)
+    fitting = [one for one in candidates if query in one and len(one) <= disease_page.TITLE_LIMIT]
+    return max(fitting, key=len) if fitting else full
+
+
 def answer_page(names: Names, query: str, all_of: str = "", found: Optional[Found] = None,
                 fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """/search?q=...: noindex, never in a sitemap. all_of names the one group shown whole."""
@@ -722,7 +739,7 @@ def answer_page(names: Names, query: str, all_of: str = "", found: Optional[Foun
     else:
         body += '<div id="list" tabindex="-1"></div>'
     main = f'<section class="results os-page"><div id="found">{body}</div></section>'
-    head = disease_page._head(f"{title} | {BRAND}", None, None, "noindex", extra_css=disease_index.IX_CSS + OS_CSS)
+    head = disease_page._head(page_title(title, query), None, None, "noindex", extra_css=disease_index.IX_CSS + OS_CSS)
     footer = disease_page._footer(fingerprint, paper_url, release)
     page = disease_page._shell(head, main, footer, ' data-page="disease"', disease_page._umami_only() + tail)
     return page.replace('<body data-page="disease">\n',
