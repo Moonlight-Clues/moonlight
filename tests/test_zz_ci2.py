@@ -1,4 +1,4 @@
-"""Ticket CI2. Two tests that went red for timing, not for a wrong page.
+"""Ticket CI2. Tests that went red for timing, not for a wrong page.
 
 EXAMPLE
 - The 3D button's note and status line use a fixed 18px line-height, not a unitless 1.45.
@@ -8,6 +8,10 @@ EXAMPLE
 - The 3D probe reads layout shift after the protein drawing has swapped to its live canvas
   and fonts have settled, then starts the counter from zero, so a one-frame swap is not
   counted as an extra shift on the page that has the button.
+- The same probe waits for print CSS (3D button gone, still drawing on, live canvas off)
+  and two matching print shots before hashing. Under parallel load emulateMedia left one
+  page on the screen picture, so test_print_is_unchanged's hashes differed
+  (40da58aa vs df84397d). The hash check is still exact.
 - Clean-print's browser crawl waits until the paper style is on (black wordmark) and until
   the screen is back to the before-picture, instead of a fixed 50–150ms. Under parallel load
   those short waits were not enough; the same checks still have to match exactly.
@@ -37,6 +41,17 @@ def test_the_3d_probe_measures_shift_after_the_drawing_has_settled():
     # The equality check itself is unchanged: still exact, no epsilon.
     check = (ROOT / "tests" / "test_shape3d_3d1.py").read_text(encoding="utf-8")
     assert 'assert seen["new"]["before"]["cls"] == seen["old"]["before"]["cls"]' in check
+
+
+def test_the_3d_probe_waits_for_print_css_before_the_picture():
+    text = PROBE.read_text(encoding="utf-8")
+    assert "async function waitPrintReady(page)" in text
+    assert "async function shotPrintMatching(page)" in text
+    assert "await waitPrintReady(page)" in text
+    assert "await shotPrintMatching(page)" in text
+    # The hash check itself is unchanged: still exact, no tolerance.
+    check = (ROOT / "tests" / "test_shape3d_3d1.py").read_text(encoding="utf-8")
+    assert 'assert seen["new"]["printHash"] == seen["old"]["printHash"]' in check
 
 
 def test_the_index_keyboard_probe_waits_for_the_list():
