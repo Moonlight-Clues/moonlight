@@ -880,9 +880,17 @@ def test_print_example_t2d_mesalamine(printed):
     (row,) = [row for row in printed["t2d"]["register"]["clues"] if row["name"] == "Mesalamine"]
     (note,) = row["notes"]
     assert note["symbol"] == "PPARG"
-    # PPARG's card shows no protein sentence (UniProt's is over 200 letters),
-    # so the printed row has only the evidence line, as the card does.
+    # PPARG's UniProt first sentence is 263 letters, kept now that LIMIT is 300
+    # (ticket PROT3). The printed row has that sentence, then the evidence line.
+    pparg = (
+        "Ligand-activated transcription factor that forms obligate heterodimers with "
+        "the retinoic acid receptor and acts as a key regulator of biological processes, "
+        "such as adipocyte differentiation, lipid metabolism, glucose homeostasis and "
+        "beta-oxidation of fatty acids."
+    )
+    assert len(pparg) == 263
     assert note["lines"] == [
+        pparg,
         "Linked to this disease by: inherited gene changes, studies in animals, found "
         "together in research papers."]
 
