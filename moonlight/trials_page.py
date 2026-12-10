@@ -33,8 +33,9 @@ import html
 import os
 import re
 import threading
+import unicodedata
 import urllib.parse
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from moonlight import disease_page, trials
 from moonlight.disease_page import BRAND, capital, day_words, esc, num
@@ -276,16 +277,42 @@ def _place(country: str) -> str:
     return "the " + country if country in disease_page.THE_COUNTRIES else country
 
 
-def href(disease: str = "", country: str = "") -> str:
-    """The page's address for a disease and a country: /trials?disease=<id>&country=<name>."""
-    return _href(disease, country)
+def country_slug(name: str) -> str:
+    """Ticket TRIALS1e: a country's address part, lower case with hyphens: "United States" -> "united-states"."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")
 
 
-def _href(disease: str = "", country: str = "", page: int = 1, q: str = "") -> str:
-    pairs = [(key, value) for key, value in (("disease", disease), ("country", country), ("q", q)) if value]
+def country_names(known: Iterable[str]) -> Dict[str, str]:
+    """{country slug: country name} for the countries the file names. Two names with one slug: the first A to Z wins."""
+    found: Dict[str, str] = {}
+    for name in sorted(known):
+        slug = country_slug(name)
+        if slug:
+            found.setdefault(slug, name)
+    return found
+
+
+def href(slug: str = "", country: str = "") -> str:
+    """The page's address for a disease page's slug and a country's name (ticket TRIALS1e):
+    /trials/<slug>/<country-slug>. A country with no disease has no path form: /trials?country=<name>."""
+    return _href(slug, country)
+
+
+def _href(slug: str = "", country: str = "", page: int = 1, q: str = "") -> str:
+    """slug is a disease page's slug ("" for none). /trials/<slug>, /trials/<slug>/<country-slug>, ?page=N for page 2 on.
+    Without a disease the country and the typed words are plain query parts, as before."""
+    pairs: List[Tuple[str, str]] = []
+    path = PATH
+    if slug:
+        path += "/" + urllib.parse.quote(slug, safe="-")
+        if country and country_slug(country):
+            path += "/" + country_slug(country)
+    else:
+        pairs += [(key, value) for key, value in (("country", country), ("q", q)) if value]
     if page > 1:
         pairs.append(("page", str(page)))
-    return PATH + ("?" + urllib.parse.urlencode(pairs, quote_via=urllib.parse.quote_plus) if pairs else "")
+    return path + ("?" + urllib.parse.urlencode(pairs, quote_via=urllib.parse.quote_plus) if pairs else "")
 
 
 def _back(disease: str, country: str, page: int) -> str:
@@ -296,7 +323,7 @@ def _back(disease: str, country: str, page: int) -> str:
     return "&amp;".join(f"{key}={urllib.parse.quote_plus(value)}" for key, value in pairs)
 
 
-def with_back_link(page: str, query: Mapping[str, str]) -> str:
+def with_back_link(page: str, query: Mapping[str, str], diseases: Optional[Mapping[str, Tuple[str, str]]] = None) -> str:
     """"← Back to your trials list" at the top of a disease or medicine page opened from /trials. Made only from
     parts that pass their own check (a disease id, a country name, a page number); anything else leaves the page as
     it was, so the link can never go anywhere but /trials. The same filters come back."""
@@ -314,7 +341,10 @@ def with_back_link(page: str, query: Mapping[str, str]) -> str:
     start = '<main class="wrap main">\n'
     if page.count(start) != 1:
         return page
-    link = _href(disease, country, int(number)).replace("&", "&amp;")
+    slug = (diseases or {}).get(disease, ("", ""))[0] if disease else ""
+    if disease and not slug:
+        return page
+    link = _href(slug, country, int(number)).replace("&", "&amp;")
     return page.replace(start, f'{start}<p class="t-back"><a href="{link}">{BACK_LINK}</a></p>\n', 1)
 
 
@@ -500,7 +530,7 @@ NIGHT_CSS = """
 SCRIPT = """<script>(function(){
 var f=document.getElementById("trials-form"),q=document.getElementById("trials-q"),live=document.getElementById("t-live"),
 s=document.getElementById("trials-country"),timer=0,last="";
-if(s)s.addEventListener("change",function(){f.submit()});
+if(s)s.addEventListener("change",function(){var o=s.options[s.selectedIndex],h=o&&o.getAttribute("data-href");if(h)location.href=h;else f.submit()});
 if(!q||!live)return;
 q.addEventListener("input",function(){clearTimeout(timer);var v=q.value.trim();
 if(v.length<2||v===last){if(v.length<2){live.innerHTML="";last=""}return}
@@ -511,9 +541,9 @@ q.addEventListener("keydown",function(e){if(e.key==="Escape")live.innerHTML=""})
 })()</script>"""
 
 
-def _pick_list(found: Sequence[Tuple[str, str, int]], country: str, limit: int) -> str:
+def _pick_list(found: Sequence[Tuple[str, str, int]], country: str, limit: int, site: Site) -> str:
     items = "".join(
-        f'<li><a class="t-match" href="{esc(_href(d, country))}"><span class="t-name">{esc(name)}</span>'
+        f'<li><a class="t-match" href="{esc(_href(site.diseases[d][0], country))}"><span class="t-name">{esc(name)}</span>'
         f'<span class="t-n">{esc(PICK_COUNT.format(n=num(count)))}</span></a></li>'
         for d, name, count in found[:limit])
     return f'<ul class="t-matches">{items}</ul>' if items else ""
@@ -521,21 +551,25 @@ def _pick_list(found: Sequence[Tuple[str, str, int]], country: str, limit: int) 
 
 def fragment(index: Index, site: Site, query: str, country: str = "") -> str:
     """The type-ahead's list: the same matches the no-script page lists, the first few."""
-    return _pick_list(matches(index, site, query), country, LIVE_MATCHES)
+    return _pick_list(matches(index, site, query), country, LIVE_MATCHES, site)
 
 
-def _country_options(counts: Mapping[str, int], invited_only: Sequence[str], total: int, country: str) -> str:
+def _country_options(counts: Mapping[str, int], invited_only: Sequence[str], total: int, country: str,
+                     slug: str = "") -> str:
     """"All countries (n)" first, then the countries by trial count, most first; the chosen one stays in the box even
     with no trial there (design: "South Korea (0)")."""
     order = sorted(counts, key=lambda name: (-counts[name], name))
-    out = [f'<option value=""{" selected" if not country else ""}>{esc(ALL_COUNTRIES.format(n=num(total)))}</option>']
+    def go(name: str) -> str:  # ticket TRIALS1e: with a disease chosen, a pick goes straight to its readable address
+        return f' data-href="{esc(_href(slug, name))}"' if slug else ""
+
+    out = [f'<option value=""{go("")}{" selected" if not country else ""}>{esc(ALL_COUNTRIES.format(n=num(total)))}</option>']
     if country and country not in counts and country not in invited_only:
-        out.append(f'<option value="{esc(country)}" selected>{esc(country)} (0)</option>')
+        out.append(f'<option value="{esc(country)}"{go(country)} selected>{esc(country)} (0)</option>')
     for name in order:
-        out.append(f'<option value="{esc(name)}"{" selected" if name == country else ""}>'
+        out.append(f'<option value="{esc(name)}"{go(name)}{" selected" if name == country else ""}>'
                    f'{esc(name)} ({num(counts[name])})</option>')
     for name in sorted(invited_only):
-        out.append(f'<option value="{esc(name)}"{" selected" if name == country else ""}>'
+        out.append(f'<option value="{esc(name)}"{go(name)}{" selected" if name == country else ""}>'
                    f'{esc(name)} (by invitation only)</option>')
     return "".join(out)
 
@@ -581,7 +615,7 @@ def landing(index: Index, site: Site, query: str = "", country: str = "", indexa
     us = index.countries.get(disease_page.RECRUITING_US, 0)
     fact = (US_LINE.format(n=num(us)) if us else "") + CHECKED.format(date=date)
     chips = "".join(
-        f'<li><a class="t-chip" href="{esc(_href(d, country))}"><b>{esc(site.diseases[d][1])}</b> '
+        f'<li><a class="t-chip" href="{esc(_href(site.diseases[d][0], country))}"><b>{esc(site.diseases[d][1])}</b> '
         f'<span class="t-n">{num(count)}</span></a></li>' for d, count in top_diseases(index, site))
     chips = (f'<div><div class="t-label">{CHIPS_LABEL}</div><ul class="t-chips">{chips}</ul></div>' if chips else "")
     options = _country_options(index.countries, [c for c in index.known_countries if c not in index.countries],
@@ -591,7 +625,7 @@ def landing(index: Index, site: Site, query: str = "", country: str = "", indexa
     if query:
         if found:
             picked = (f'<section class="t-found" id="t-found" aria-labelledby="t-found-title">'
-                      f'<h2 id="t-found-title">{esc(PICK_TITLE.format(q=query))}</h2>{_pick_list(found, country, MATCHES)}'
+                      f'<h2 id="t-found-title">{esc(PICK_TITLE.format(q=query))}</h2>{_pick_list(found, country, MATCHES, site)}'
                       f'</section>')
         else:
             picked = f'<p class="t-small" role="status" id="t-found">{esc(PICK_NONE.format(q=query))}</p>'
@@ -692,7 +726,8 @@ def listing(index: Index, site: Site, disease: str, country: str, page: int) -> 
     rows_html = "".join(_row(row, site, index, country, disease, page, date, medicines) for row in shown)
     # The country box: this disease's counts (or everything's), most first.
     n_all, _, here, there = counted(whole)
-    options = _country_options(here, [c for c in there if c not in here], n_all, country)
+    slug = site.diseases[disease][0] if disease else ""
+    options = _country_options(here, [c for c in there if c not in here], n_all, country, slug)
     if disease:
         box = (f'<div><span class="t-label">Disease</span><div class="t-picked-box">{SEARCH_GLYPH}'
                f'<span class="t-picked" id="trials-picked">{esc(name)}</span>'
@@ -710,10 +745,9 @@ def listing(index: Index, site: Site, disease: str, country: str, page: int) -> 
         others = sum(1 for row in whole if not row.invited)
         buttons = ""
         if others:
-            buttons += f'<a class="t-btn t-main" href="{esc(_href(disease))}">{esc(EMPTY_ALL.format(n=num(others)))}</a>'
+            buttons += f'<a class="t-btn t-main" href="{esc(_href(slug))}">{esc(EMPTY_ALL.format(n=num(others)))}</a>'
         buttons += f'<a class="t-btn" href="#trials-country">{EMPTY_OTHER}</a>'
         if disease:
-            slug = site.diseases[disease][0]
             buttons += (f'<a class="t-btn" href="/disease/{urllib.parse.quote(slug, safe="-")}'
                         f'?{_back(disease, country, 1)}">{EMPTY_PAGE}</a>')
         register = (f'<a class="t-link" href="{esc(trials.condition_search_url(name))}" target="_blank" '
@@ -725,9 +759,9 @@ def listing(index: Index, site: Site, disease: str, country: str, page: int) -> 
         a, b = (page - 1) * PAGE_SIZE + 1, min(page * PAGE_SIZE, len(scope))
         links = ""
         if page > 1:
-            links += f'<a class="t-page" rel="prev" href="{esc(_href(disease, country, page - 1))}">{PREVIOUS}</a>'
+            links += f'<a class="t-page" rel="prev" href="{esc(_href(slug, country, page - 1))}">{PREVIOUS}</a>'
         if page < last:
-            links += f'<a class="t-page" rel="next" href="{esc(_href(disease, country, page + 1))}">{NEXT}</a>'
+            links += f'<a class="t-page" rel="next" href="{esc(_href(slug, country, page + 1))}">{NEXT}</a>'
         pager = (f'<nav class="t-pager" aria-label="Pages"><p>{esc(SHOWING.format(a=num(a), b=num(b), n=num(len(scope))))}'
                  f'</p><div class="t-pages">{links}</div></nav>')
     title = (f"{name} trials recruiting" if name else TITLE) + (f" in {country}" if country else "")
