@@ -1826,7 +1826,7 @@ def disease_json(slug: str, section: str = "", detail: str = "", cursor: str = "
     row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
     if row is None:
         return _data_404()
-    links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # as the page
+    links = _page_medicine_links()  # as the page: indexable medicine pages only (ticket LINK1)
     wanted = section in ("", "new_clues")  # one tab only: /api/clues is asked only when its rows are sent
     answer = data_json.disease_answer(row, _copy_clues(row["id"]) if wanted else None, links,
                                       _pages.record.get("copy_built", ""))
@@ -1930,7 +1930,7 @@ def disease(request: Request, slug: str, tab: str = "", order: str = ""):
     recruiting = _recruiting(row["id"], _trials)
     if recruiting is not None:
         recruiting = {**recruiting, "eu_register_url": trials.EU_REGISTER_URL}
-    links = _medicines.links() if _medicine_pages_on() and _medicines is not None else None  # ticket MED3
+    links = _page_medicine_links()  # ticket MED3, and LINK1: no link to a noindex medicine page
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), medicine_links=links,
                               protein_links=_protein_links(),
@@ -2014,6 +2014,15 @@ _TRIALS_SITEMAP = "sitemap-trials.xml"      # ticket TRIALS1d
 
 def _medicine_pages_on() -> bool:
     return os.environ.get(MEDICINE_PAGES_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _page_medicine_links() -> Optional[Dict[str, str]]:
+    """medicine id -> slug for the pages a disease page may link. None when medicine pages are off.
+    Ticket LINK1: a page served noindex is left out. The .json routes use the same map, so a row's
+    url is the address the page links, or null when it does not link."""
+    if not (_medicine_pages_on() and _medicines is not None):
+        return None
+    return _medicines.indexable_links()
 
 
 def _medicines_or_404() -> medicine_page.Medicines:
@@ -2189,8 +2198,12 @@ def _no_protein_page() -> HTMLResponse:
 
 def _protein_links() -> Optional[Dict[str, str]]:
     """Ticket PP-3. protein id -> address, from proteins.sqlite, for the medicine and disease pages' protein
-    names. None (off, or no file): every name stays plain text, and the page is as it was."""
-    return _proteins.links() if _protein_pages_on() and _proteins is not None else None
+    names. None (off, or no file): every name stays plain text, and the page is as it was.
+    Ticket LINK1: a protein page served noindex is left out, so the name stays plain text."""
+    if not (_protein_pages_on() and _proteins is not None):
+        return None
+    return {r["id"]: r["slug"] for r in _proteins._all("select id, slug, level from protein")
+            if protein_page.is_listed({"level": r["level"]})}
 
 
 @app.get("/proteins/", include_in_schema=False)

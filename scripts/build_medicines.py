@@ -228,6 +228,7 @@ class Inverted:
         self.ctgov_only_names = 0
         self.pages = 0
         self.names: Dict[str, Tuple[Optional[str], str]] = {}  # disease id -> (slug, name)
+        self.levels: Dict[str, str] = {}  # disease id -> level (listed, or not)
 
 
 def invert(pages: Iterable[Tuple[str, Optional[str], str, str, dict]]) -> Inverted:
@@ -236,6 +237,7 @@ def invert(pages: Iterable[Tuple[str, Optional[str], str, str, dict]]) -> Invert
     for disease_id, slug, name, level, facts in pages:
         found.pages += 1
         found.names[disease_id] = (slug, name)
+        found.levels[disease_id] = level
         found.ctgov_only_names += len((facts.get("ctgov_only") or {}).get("cards") or [])
         seen = set()
         for box, card in piles(facts):
@@ -392,19 +394,23 @@ def first_approved_of(form_ids: Sequence[str], years: Dict[str, dict]) -> Option
     return best
 
 
-def clues_by_medicine(clue_links: Optional[Dict[str, list]], pages: Dict[str, Tuple[Optional[str], str]]
-                      ) -> Dict[str, List[dict]]:
-    """medicine id -> its New clue link rows, A to Z by disease name. Only pages with an address."""
+def clues_by_medicine(clue_links: Optional[Dict[str, list]], pages: Dict[str, Tuple[Optional[str], str]],
+                      levels: Optional[Dict[str, str]] = None) -> Dict[str, List[dict]]:
+    """medicine id -> its New clue link rows, A to Z by disease name. Only pages with an address.
+    levels (disease id -> listed or not) lets a medicine page leave a noindex disease unlinked (LINK1)."""
+    levels = levels or {}
     found: Dict[str, List[dict]] = {}
     for disease_id, clues in (clue_links or {}).items():
         slug, name = pages.get(disease_id, (None, ""))
         if not slug:
             continue
         for clue in clues:
-            found.setdefault(clue["id"], []).append({
-                "disease_id": disease_id, "disease_slug": slug, "disease_name": name,
-                "proteins": [{"symbol": p.get("symbol"), "direction": p.get("direction")}
-                             for p in clue.get("proteins") or []]})
+            row = {"disease_id": disease_id, "disease_slug": slug, "disease_name": name,
+                   "proteins": [{"symbol": p.get("symbol"), "direction": p.get("direction")}
+                                for p in clue.get("proteins") or []]}
+            if levels.get(disease_id):
+                row["disease_level"] = levels[disease_id]
+            found.setdefault(clue["id"], []).append(row)
     for rows in found.values():
         rows.sort(key=lambda r: (r["disease_name"].casefold(), r["disease_name"], r["disease_id"]))
     return found
@@ -468,7 +474,11 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
     page_names = {e["disease_id"]: (e["disease_slug"], e["disease_name"])
                   for boxes in found.by_medicine.values() for entries in boxes.values() for e in entries}
     page_names.update(getattr(found, "names", {}))
-    clues = clues_by_medicine(clue_links, page_names)
+    page_levels = {e["disease_id"]: e["disease_level"]
+                   for boxes in found.by_medicine.values() for entries in boxes.values() for e in entries
+                   if e.get("disease_level")}
+    page_levels.update({i: level for i, level in getattr(found, "levels", {}).items() if level})
+    clues = clues_by_medicine(clue_links, page_names, page_levels)
     family_of = _form_family(families)
     wanted = set(found.by_medicine) | {i for i, f in families.items() if f["best_stage"] == "APPROVAL"}
     by_hand: Dict[str, List[dict]] = {}

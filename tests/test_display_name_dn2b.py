@@ -126,7 +126,8 @@ def test_the_tafamidis_medicine_page_shows_the_display_name():
         id=TAFAMIDIS, slug="tafamidis", name="Tafamidis", forms=["Tafamidis"],
         diseases={"in_trials": [_entry(DISEASE_ID, SLUG, DATABASE_NAME)]}, page="full")
     trials = medicine_page.render(in_trials, RECORD, tab="trials")
-    assert f'href="/disease/{SLUG}?tab=trials"' in trials and f"<span>{DISPLAY_NAME}</span>" in trials
+    assert f'href="/disease/{SLUG}"' in trials and f'href="/disease/{SLUG}?' not in trials
+    assert f"<span>{DISPLAY_NAME}</span>" in trials
     assert OLD_CAPITAL not in trials and DATABASE_NAME not in trials
 
 

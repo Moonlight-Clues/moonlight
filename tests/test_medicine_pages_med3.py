@@ -177,7 +177,10 @@ def approved_on_medicine_page(page):
     if 'id="no-regulator-box"' in panel:  # EMP1 (MAIN 8, 5 Dec): that box is checked in its own test file
         panel = panel.replace(element(page, "no-regulator-box"), "")
     for card in cards_in(panel):
-        slug = re.search(r'<h3 data-slot="disease-name">.*?<a href="/disease/([^"?]+)">', card, re.S).group(1)
+        found_link = re.search(r'<h3 data-slot="disease-name">.*?<a href="/disease/([^"?#]+)">', card, re.S)
+        if not found_link:  # ticket LINK1: a noindex disease is named, and not linked
+            continue
+        slug = found_link.group(1)
         assert slug not in found
         found[slug] = slots_of(card)
     return found
@@ -185,7 +188,7 @@ def approved_on_medicine_page(page):
 
 def trials_on_medicine_page(page):
     panel = element(page, "panel-trials")
-    return re.findall(r'<li class="trow"[^>]*>\s*<a href="/disease/([^"?]+)\?tab=trials">', panel)
+    return re.findall(r'<li class="trow"[^>]*>\s*<a href="/disease/([^"?#]+)">', panel)
 
 
 def approved_on_disease_page(page):
@@ -211,26 +214,32 @@ def trials_on_disease_page(page):
 
 def test_every_card_on_a_medicine_page_is_the_same_card_on_its_disease_page(site, built):
     diseases = {}
+    medicines = medicine_page.Medicines.open(built["medicines"])
     checked_cards = checked_rows = 0
     for medicine_id, slug in sorted(page_slugs(built, "full").items()):
         page = site.get(f"/medicine/{slug}").text
+        indexable = medicine_page.is_listed(medicines.by_slug(slug))
         for disease_slug, slots in approved_on_medicine_page(page).items():
             if disease_slug not in diseases:
                 diseases[disease_slug] = site.get(f"/disease/{disease_slug}").text
             there = [s for m, s in approved_on_disease_page(diseases[disease_slug]) if m == slug]
-            assert there == [slots], (slug, disease_slug)
+            # A noindex medicine page is not linked from the disease page (ticket LINK1).
+            assert there == ([slots] if indexable else []), (slug, disease_slug)
             checked_cards += 1
         for disease_slug in trials_on_medicine_page(page):
             key = disease_slug + "?tab=trials"
             if key not in diseases:
                 diseases[key] = site.get(f"/disease/{key}").text
-            assert trials_on_disease_page(diseases[key]).count(slug) == 1, (slug, disease_slug)
+            back = trials_on_disease_page(diseases[key])
+            assert (back.count(slug) == 1) if indexable else (slug not in back), (slug, disease_slug)
             checked_rows += 1
     assert checked_cards > 150 and checked_rows > 300
 
 
 def test_every_card_on_a_disease_page_is_on_its_medicines_page(site, built):
     medicines = {}
+    opened = medicine_page.Medicines.open(built["medicines"])
+    pages = disease_page.Pages.open(built["pages"])
 
     def medicine(slug):
         if slug not in medicines:
@@ -241,23 +250,40 @@ def test_every_card_on_a_disease_page_is_on_its_medicines_page(site, built):
     checked_cards = checked_rows = 0
     for _disease_id, disease_slug in sorted(disease_pages(built).items()):
         page = site.get(f"/disease/{disease_slug}").text
+        disease_off = disease_page.serves_noindex(pages.by_slug(disease_slug) or {})
         approved_here = set()
         for medicine_slug, slots in approved_on_disease_page(page):
-            assert medicine_slug is not None  # an approved medicine always has a page
-            assert medicine(medicine_slug)[0].get(disease_slug) == slots, (disease_slug, medicine_slug)
+            if medicine_slug is None:
+                continue  # no page, or a noindex page (ticket LINK1)
+            assert medicine_page.is_listed(opened.by_slug(medicine_slug))
+            got = medicine(medicine_slug)[0].get(disease_slug)
+            assert got is None if disease_off else got == slots, (disease_slug, medicine_slug)
             approved_here.add(medicine_slug)
             checked_cards += 1
         for medicine_slug in trials_on_disease_page(site.get(f"/disease/{disease_slug}?tab=trials").text):
             if medicine_slug is None or medicine_slug in approved_here:
                 continue  # approved for nothing (no page), or already counted under Approved here
-            assert medicine(medicine_slug)[1].count(disease_slug) == 1, (disease_slug, medicine_slug)
+            assert medicine_page.is_listed(opened.by_slug(medicine_slug))
+            got = medicine(medicine_slug)[1].count(disease_slug)
+            assert got == (0 if disease_off else 1), (disease_slug, medicine_slug)
             checked_rows += 1
     assert checked_cards > 150 and checked_rows > 300
 
 
-def test_a_name_with_no_link_on_a_disease_page_has_no_medicine_page(site, built):
-    no_page = {r["name"] for r in medicine_rows(built) if not r["page"]}
-    with_page = {r["name"] for r in medicine_rows(built) if r["page"]}
+def test_a_name_with_no_link_on_a_disease_page_has_no_indexable_medicine_page(site, built):
+    """A plain name has no page, or a page the site marks noindex (ticket LINK1). An indexable page is linked."""
+    medicines = medicine_page.Medicines.open(built["medicines"])
+    indexable = set()
+    not_indexable = set()
+    for r in medicine_rows(built):
+        if not r["page"]:
+            not_indexable.add(r["name"])
+            continue
+        row = medicines.by_slug(r["slug"])
+        if row and medicine_page.is_listed(row):
+            indexable.add(r["name"])
+        else:
+            not_indexable.add(r["name"])
     page = site.get("/disease/pulmonary-arterial-hypertension?tab=trials").text
     plain = set()
     for box in ("studied-cards", "more-trials-cards", "new-trials-cards"):
@@ -265,7 +291,7 @@ def test_a_name_with_no_link_on_a_disease_page_has_no_medicine_page(site, built)
             name = re.search(r'(?s)<h3 data-slot="medicine-name"[^>]*>(.*?)</h3>', card).group(1)
             if "<a " not in name:
                 plain.add(html_lib.unescape(name))
-    assert plain and plain <= no_page and not plain & with_page
+    assert plain and plain <= not_indexable and not plain & indexable
 
 
 def test_sildenafil_on_pah(site):
@@ -634,9 +660,9 @@ def test_in_trials_rows_highest_phase_then_most_trials_then_a_to_z_capped_at_20(
     assert "Being tested for these diseases." in words
     assert "A separate research category, not a prediction of effectiveness. Not every trial is listed." in words
     assert words.count(DOCTOR) == 1
-    row = re.search(r'(?s)<li class="trow"[^>]*>\s*<a href="/disease/t021\?tab=trials">.*?</li>', panel).group(0)
+    row = re.search(r'(?s)<li class="trow"[^>]*>\s*<a href="/disease/t021">.*?</li>', panel).group(0)
     assert text_of(row) == "Trial disease 021 Phase 2 · 21 trials"
-    one = re.search(r'(?s)<li class="trow"[^>]*>\s*<a href="/disease/t050\?tab=trials">.*?</li>', panel).group(0)
+    one = re.search(r'(?s)<li class="trow"[^>]*>\s*<a href="/disease/t050">.*?</li>', panel).group(0)
     assert text_of(one) == "Trial disease 050 Phase 3 · 1 trial"
     assert "hidden" in opening_tag(page, "panel-approved") and "hidden" not in opening_tag(page, "panel-trials")
 
