@@ -36,5 +36,10 @@
   {"id": "C-220", "medicine_id": "CHEMBL1929396", "disease_id": "MONDO_0005148", "date": "2026-11-26", "label": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/300297_3969016F1023_1_12"},
   {"id": "C-221", "medicine_id": "CHEMBL2110731", "disease_id": "MONDO_0005148", "date": "2026-11-26", "label": "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/270072_3969021F1032_1_12"},
   {"id": "C-296", "medicine_id": "CHEMBL2103837", "disease_id": "EFO_0700065", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b4121ee-a733-4456-a917-be2603477839"},
-  {"id": "C-307", "medicine_id": "CHEMBL4298211", "disease_id": "MONDO_0018013", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c23d89e9-b00b-4520-e053-2995a90a95af"}
+  {"id": "C-307", "medicine_id": "CHEMBL4298211", "disease_id": "MONDO_0018013", "date": "2026-12-01", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c23d89e9-b00b-4520-e053-2995a90a95af"},
+  {"id": "C-382", "medicine_id": "CHEMBL423", "disease_id": "MONDO_0005041", "date": "2026-12-10", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a73519d5-546c-4377-92ed-0d4be2685d60"},
+  {"id": "C-383", "medicine_id": "CHEMBL2364612", "disease_id": "MONDO_0005041", "date": "2026-12-10", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60ce7900-a677-4fc2-88d0-1603baa9dbd4"},
+  {"id": "C-384", "medicine_id": "CHEMBL3833384", "disease_id": "MONDO_0001475", "date": "2026-12-10", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2dc62c46-bb10-4a62-a459-d3eeeb6dd82f"},
+  {"id": "C-385", "medicine_id": "CHEMBL4298176", "disease_id": "MONDO_0007606", "date": "2026-12-10", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d5cec96-b02b-4f1d-bc66-51e62ce04e3c"},
+  {"id": "C-386", "medicine_id": "CHEMBL2107885", "disease_id": "MONDO_0005068", "date": "2026-12-10", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e7b63b16-d911-478b-a445-b690a1360b48"}
 ]
