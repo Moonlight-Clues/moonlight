@@ -13,6 +13,7 @@ import corr3_restore  # ticket CORR3: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import first1_restore  # ticket FIRST1: the newest change, undone first
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
+import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
 import lbl1_restore
 import pytest
 import test_ot2_pinned_pages_26_12 as ot2
@@ -39,13 +40,13 @@ def test_putting_lbl1s_words_back_gives_the_26_09_pins_of_before(site_off, no_hi
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(page.text))))))) == wanted, address
+        assert chrome.sha(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(page.text)))))))) == wanted, address
 
 
 def test_putting_lbl1s_words_back_gives_the_26_12_pins_of_before(built_26_12, monkeypatch, no_hidden_trials):
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(text))))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(text)))))))))
     found = ot2.draw(built_26_12, monkeypatch)
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 

@@ -1,4 +1,5 @@
 """Ticket CHG1. What changed, on a disease page and a medicine page, and the Atom feeds.
+Ticket CHG2. "All changes" opens a page of those same lines. The Atom feeds stay.
 
 The box and the feeds say the same lines. They are changes in Open Targets'
 lists and in Moonlight's own corrections. They are not news of new approvals.
@@ -547,12 +548,19 @@ def line_html(line: Line) -> str:
     return f"<p>{text}</p>"
 
 
+def reader_href(feed_href: str) -> str:
+    """The page a person opens from All changes. The feed keeps its .xml address."""
+    if feed_href.endswith(".xml"):
+        return feed_href[:-4]
+    return feed_href
+
+
 def box_html(lines: Sequence[Line], feed_href: str, triangle: str) -> str:
     """The closed box, or "" when there is nothing to say. At most five lines, then All changes."""
     if not lines:
         return ""
     body = "".join(line_html(line) for line in lines[:BOX_LINES])
-    more = (f'<p><a href="{esc_attr(feed_href)}" style="{ALL_CHANGES_STYLE}">'
+    more = (f'<p><a href="{esc_attr(reader_href(feed_href))}" style="{ALL_CHANGES_STYLE}">'
             f"{esc_text(ALL_CHANGES)}</a></p>")
     return (f'<details class="wider-box" id="what-changed"><summary>{triangle}{esc_text(TITLE)}</summary>'
             f"<p>{esc_text(SENTENCE)}</p><p>{esc_text(CAUTION)}</p>{body}{more}</details>")
@@ -617,20 +625,30 @@ def atom_feed(feed_url: str, page_url: str, lines: Sequence[Line], updated: str)
     return "\n".join(rows) + "\n"
 
 
-def disease_feed(row: dict) -> str:
+def disease_lines(row: dict) -> List[Line]:
+    """Every line of this disease's feed, newest first."""
     slug = row["slug"]
-    lines = lines_for_disease(row["id"])
     # The page path on a hand line is empty when the build file has no row for this
     # disease. The feed still knows the page.
-    lines = [_with_page(line, f"/disease/{slug}") for line in lines]
+    return [_with_page(line, f"/disease/{slug}") for line in lines_for_disease(row["id"])]
+
+
+def disease_feed(row: dict) -> str:
+    slug = row["slug"]
+    lines = disease_lines(row)
     url = f"{SITE}/disease/{slug}/changes.xml"
     return atom_feed(url, f"{SITE}/disease/{slug}", lines, feed_updated(lines, load_document().get("copy_built") or ""))
 
 
+def medicine_lines(row: dict, medicine_ids: Sequence[str]) -> List[Line]:
+    """Every line of this medicine's feed, newest first."""
+    slug = row["slug"]
+    return [_with_page(line, f"/medicine/{slug}") for line in lines_for_medicine(medicine_ids, slug=slug)]
+
+
 def medicine_feed(row: dict, medicine_ids: Sequence[str]) -> str:
     slug = row["slug"]
-    lines = lines_for_medicine(medicine_ids, slug=slug)
-    lines = [_with_page(line, f"/medicine/{slug}") for line in lines]
+    lines = medicine_lines(row, medicine_ids)
     url = f"{SITE}/medicine/{slug}/changes.xml"
     return atom_feed(url, f"{SITE}/medicine/{slug}", lines, feed_updated(lines, load_document().get("copy_built") or ""))
 
@@ -667,6 +685,14 @@ def _live_lookups() -> Tuple[Callable[[str], Optional[Tuple[str, str]]], Callabl
     return disease_of, medicine_of
 
 
+def site_lines(document: Optional[dict] = None, corrections: Optional[list] = None,
+               disease_of: Optional[Callable[[str], Optional[Tuple[str, str]]]] = None,
+               medicine_of: Optional[Callable[[str], Optional[Tuple[str, str]]]] = None) -> List[Line]:
+    """The whole site, the newest 100 lines. The same lines as the site feed."""
+    document = load_document() if document is None else document
+    return _site_lines_once(document, corrections, disease_of, medicine_of)[:SITE_CAP]
+
+
 def site_feed(document: Optional[dict] = None, corrections: Optional[list] = None,
               disease_of: Optional[Callable[[str], Optional[Tuple[str, str]]]] = None,
               medicine_of: Optional[Callable[[str], Optional[Tuple[str, str]]]] = None) -> str:
@@ -676,7 +702,7 @@ def site_feed(document: Optional[dict] = None, corrections: Optional[list] = Non
     if not custom and _site_xml is not None:
         return _site_xml
     document = load_document() if document is None else document
-    lines = _site_lines_once(document, corrections, disease_of, medicine_of)[:SITE_CAP]
+    lines = site_lines(document, corrections, disease_of, medicine_of)
     xml = atom_feed(f"{SITE}/changes.xml", SITE + "/", lines,
                     feed_updated(lines, document.get("copy_built") or ""))
     if not custom:
@@ -736,3 +762,74 @@ def _site_lines_once(document, corrections, disease_of, medicine_of) -> List[Lin
         seen.add(key)
         lines.append(line)
     return _sort(lines)
+
+
+def _shown_line(line: Line, link_pages: bool) -> str:
+    """One line, as the box shows it. A hand line keeps its link. On the site page an
+    Open Targets line links to its own page, as the feed's entry does."""
+    text = esc_text(line.text)
+    href = line.href or (line.page_path if link_pages else "")
+    if href:
+        return (f'<p class="about-text"><a href="{esc_attr(href)}" style="{ALL_CHANGES_STYLE}">'
+                f"{text}</a></p>")
+    return f'<p class="about-text">{text}</p>'
+
+
+def changes_html(lines: Sequence[Line], *, canonical_path: str, feed_href: str, back_href: str = "",
+                 back_name: str = "", link_pages: bool = False, robots: str = "index",
+                 fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    """The readable page. Its words are the box's: the title, the two sentences and the lines."""
+    from moonlight import disease_page
+    name = ""
+    if back_href and back_name.strip():
+        name = (f'<p class="about-text"><a href="{esc_attr(back_href)}" style="{ALL_CHANGES_STYLE}">'
+                f"{esc_text(back_name.strip())}</a></p>")
+    body = name + (f'<p class="about-text">{esc_text(SENTENCE)}</p>'
+                   f'<p class="about-text">{esc_text(CAUTION)}</p>'
+                   + "".join(_shown_line(line, link_pages) for line in lines))
+    main = (f'<section id="results" class="results"><div class="intro"><h1>{esc_text(ALL_CHANGES)}</h1></div>'
+            f"{body}</section>")
+    head = disease_page._head(f"{ALL_CHANGES} | {disease_page.BRAND}", feed_subtitle(),
+                              f"{SITE}{canonical_path}", robots, feed_href=feed_href)
+    return disease_page._shell(head, main, disease_page._footer(fingerprint, paper_url, release),
+                               ' data-page="changes"', disease_page._umami_only())
+
+
+def disease_changes_html(row: dict, *, fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+    """One disease's All changes page. The same lines as its feed."""
+    from moonlight import disease_page
+    slug = row["slug"]
+    facts = row.get("facts") or {}
+    disease = facts.get("disease") if isinstance(facts.get("disease"), dict) else {}
+    raw = disease.get("name") if isinstance(disease.get("name"), str) else ""
+    if not raw.strip() and isinstance(row.get("name"), str):
+        raw = row["name"]
+    disease_id = disease.get("id") if isinstance(disease.get("id"), str) else (row.get("id") or "")
+    shown = disease_page.display_name(disease_id, raw) if raw.strip() else ""
+    return changes_html(disease_lines(row), canonical_path=f"/disease/{slug}/changes",
+                        feed_href=f"/disease/{slug}/changes.xml",
+                        back_href=f"/disease/{slug}" if shown else "", back_name=shown,
+                        robots="noindex" if disease_page.serves_noindex(row) else "index",
+                        fingerprint=fingerprint, paper_url=paper_url,
+                        release=release or (row.get("release") or ""))
+
+
+def medicine_changes_html(row: dict, medicine_ids: Sequence[str], *, fingerprint: str = "",
+                          paper_url: str = "", release: str = "") -> str:
+    """One medicine's All changes page. The same lines as its feed."""
+    from moonlight import medicine_page
+    slug = row["slug"]
+    name = row.get("name") if isinstance(row.get("name"), str) else ""
+    return changes_html(medicine_lines(row, medicine_ids), canonical_path=f"/medicine/{slug}/changes",
+                        feed_href=f"/medicine/{slug}/changes.xml",
+                        back_href=f"/medicine/{slug}" if name.strip() else "", back_name=name,
+                        robots="noindex" if not medicine_page.is_listed(row) else "index",
+                        fingerprint=fingerprint, paper_url=paper_url,
+                        release=release or "")
+
+
+def site_changes_html(lines: Sequence[Line], *, fingerprint: str = "", paper_url: str = "",
+                      release: str = "") -> str:
+    """The site's All changes page. The same lines as /changes.xml."""
+    return changes_html(lines, canonical_path="/changes", feed_href="/changes.xml", link_pages=True,
+                        fingerprint=fingerprint, paper_url=paper_url, release=release)

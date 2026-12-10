@@ -21,6 +21,7 @@ import corr3_restore  # ticket CORR3: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import first1_restore  # ticket FIRST1: the newest change, undone first
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
+import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
 import lbl1_restore  # ticket LBL1: the newest change, undone first
 import test_share_share1 as share1  # noqa: E402  (SHARE1: the button is the newest piece of the page, taken out first)
 import json
@@ -86,7 +87,7 @@ def test_with_the_names_put_back_every_page_hashes_as_before_name1(site_before, 
         # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change).
         # CHROME1: the header and footer are left out of the pin. SEO2 and the Share button
         # are taken out first, so the pin stays the page from before NAME1.
-        assert chrome.sha(prt3.without_clean_print(seo2.without_seo2(share1.without_share(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(page.text)))))))))) == wanted, address
+        assert chrome.sha(prt3.without_clean_print(seo2.without_seo2(share1.without_share(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(page.text))))))))))) == wanted, address
 
 
 def test_the_re_recorded_pins_differ_where_a_renamed_medicine_is_on_the_page(site_off, no_hidden_trials):
