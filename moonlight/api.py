@@ -1934,11 +1934,11 @@ def disease(request: Request, slug: str, tab: str = "", order: str = ""):
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), medicine_links=links,
                               protein_links=_protein_links(),
-                              trials_href=trials_page.href(row["id"]) if trials_page.enabled() else "", **extras)
+                              trials_href=trials_page.href(row["slug"]) if trials_page.enabled() else "", **extras)
     if guide_page.enabled():
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     if trials_page.enabled():
-        body = trials_page.with_back_link(body, request.query_params)  # ticket TRIALS1: off, byte for byte
+        body = trials_page.with_back_link(body, request.query_params, _listed_for_trials())  # ticket TRIALS1: off, byte for byte
     return _disease_answer(body, noindex=disease_page.serves_noindex(row))
 
 
@@ -2082,7 +2082,7 @@ def medicine(request: Request, slug: str, tab: str = ""):
     if guide_page.enabled():
         body = guide_page.with_medicine_link(body)  # ticket HP-6: H21, to the guide's medicine part
     if trials_page.enabled():
-        body = trials_page.with_back_link(body, request.query_params)  # ticket TRIALS1: off, byte for byte
+        body = trials_page.with_back_link(body, request.query_params, _listed_for_trials())  # ticket TRIALS1: off, byte for byte
     return _disease_answer(body, noindex=not medicine_page.is_listed(row))
 
 
@@ -2356,11 +2356,26 @@ def _trial_medicines(ncts: Sequence[str]) -> Dict[str, List[Tuple[str, str]]]:
     return {nct: kept[nct] for nct in ncts if nct in kept}
 
 
+def _trials_site(index: trials_page.Index) -> trials_page.Site:
+    return trials_page.Site(diseases=_listed_for_trials(), names=_old_search, medicines=_trial_medicines,
+                            extras=_index_extras(), now=_now_utc())
+
+
+def _trials_list_answer(index: trials_page.Index, site: trials_page.Site, disease: str, country: str, number: str):
+    """The one list page, for the new address and for nothing else (ticket TRIALS1e). Never indexed."""
+    if not number.isdigit() or int(number) < 1:
+        return RedirectResponse(_public_url(trials_page._href(site.diseases[disease][0], country)), status_code=302)
+    body = trials_page.listing(index, site, disease, country, int(number))
+    if body is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return _disease_answer(body, noindex=True)
+
+
 @app.get(trials_page.PATH, response_class=HTMLResponse)
 def trials_route(request: Request):
-    """Server-drawn, so it works with scripts off. Addresses: /trials, /trials?disease=<id>,
-    /trials?disease=<id>&country=<name>, and ?q= (the matches to pick from) and ?page= (500 rows to a page). A retired id
-    follows the moved-id rules; an unknown id, or a country no trial names, goes to the page without it."""
+    """Server-drawn, so it works with scripts off. Addresses: /trials, /trials?q= (the matches to pick from) and
+    /trials?country=<name>. A disease's list is /trials/<slug> (trials_list_route); the old /trials?disease=<id>
+    and &country=<name> answer 301 to it. A retired id follows the moved-id rules; an unknown id goes to /trials."""
     if not trials_page.enabled():
         raise HTTPException(status_code=404, detail="Not Found")
     index = _trials_index()
@@ -2370,8 +2385,7 @@ def trials_route(request: Request):
     disease = (ask.get("disease") or "").strip()
     country = (ask.get("country") or "").strip()
     query = (ask.get("q") or "").strip()[:trials_page.FIELD]
-    site = trials_page.Site(diseases=_listed_for_trials(), names=_old_search, medicines=_trial_medicines,
-                            extras=_index_extras(), now=_now_utc())
+    site = _trials_site(index)
     if ask.get("frag") == "1":  # the type-ahead's list: no page around it
         answer = HTMLResponse(trials_page.fragment(index, site, query, country if country in index.known_countries else ""))
         answer.headers["X-Robots-Tag"] = "noindex"
@@ -2381,30 +2395,72 @@ def trials_route(request: Request):
     def go(path: str, status: int = 302) -> RedirectResponse:
         return RedirectResponse(_public_url(path), status_code=status)
 
+    number = (ask.get("page") or "1").strip()
+    page = int(number) if number.isdigit() and int(number) >= 1 else 1
     if disease:
         if not _DISEASE_ID.fullmatch(disease):
             return go(trials_page.PATH)
         ids, _ = _moves()
         if disease in ids or disease in _obsolete():
             new = ids[disease] if disease in ids else _obsolete()[disease]
-            return go(trials_page._href(new, country) if new and new in site.diseases else trials_page.PATH,
-                      _moved_status())
+            if not new or new not in site.diseases:
+                return go(trials_page.PATH, _moved_status())
+            known = country in index.known_countries and trials_page.country_slug(country)
+            return go(trials_page._href(site.diseases[new][0], country if known else "", page), _moved_status())
         if disease not in site.diseases:
             return go(trials_page.PATH)
+        if country and country not in index.known_countries:
+            return go(trials_page._href(site.diseases[disease][0]))
+        if country and not trials_page.country_slug(country):
+            return _trials_list_answer(index, site, disease, country, number)  # no address form: drawn where asked
+        # ticket TRIALS1e: the old address, moved for good to the readable one
+        return go(trials_page._href(site.diseases[disease][0], country, page), 301)
     if country and country not in index.known_countries:
-        return go(trials_page._href(disease, "", q=query))
-    number = (ask.get("page") or "1").strip()
-    if not number.isdigit() or int(number) < 1:
-        return go(trials_page._href(disease, country, q=query))
-    if disease or (country and not query):
-        body = trials_page.listing(index, site, disease, country, int(number))
+        return go(trials_page._href("", "", q=query))
+    if country and not query:
+        body = trials_page.listing(index, site, "", country, page if number.isdigit() and int(number) >= 1 else 1)
         if body is None:
             raise HTTPException(status_code=404, detail="Not Found")
-    else:
-        plain = not request.query_params   # ticket TRIALS1d: /trials with nothing after it is the one indexed address
-        body = trials_page.landing(index, site, query, country, indexable=plain)
-        return _disease_answer(body, noindex=not plain)
-    return _disease_answer(body, noindex=True)
+        return _disease_answer(body, noindex=True)
+    plain = not request.query_params   # ticket TRIALS1d: /trials with nothing after it is the one indexed address
+    body = trials_page.landing(index, site, query, country, indexable=plain)
+    return _disease_answer(body, noindex=not plain)
+
+
+@app.get(trials_page.PATH + "/{slug}", response_class=HTMLResponse)
+@app.get(trials_page.PATH + "/{slug}/{country_slug}", response_class=HTMLResponse)
+def trials_list_route(request: Request, slug: str, country_slug: str = ""):
+    """Ticket TRIALS1e. /trials/<disease page slug> and /trials/<slug>/<country-slug>, ?page=N for the next pages.
+    An unknown slug or country goes to /trials; a renamed or retired disease address follows the moved rules."""
+    if not trials_page.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    index = _trials_index()
+    if index is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    site = _trials_site(index)
+    number = (request.query_params.get("page") or "1").strip()
+
+    def go(path: str, status: int = 302) -> RedirectResponse:
+        return RedirectResponse(_public_url(path), status_code=status)
+
+    by_slug = {shown[0]: d for d, shown in site.diseases.items()}
+    disease = by_slug.get(slug)
+    if disease is None:
+        _, slugs = _moves()
+        if slug in slugs:  # an old or renamed disease address
+            new = slugs[slug]
+            if new and new in site.diseases:
+                return go(trials_page._href(site.diseases[new][0], trials_page.country_names(index.known_countries).get(
+                    country_slug, ""), int(number) if number.isdigit() else 1), _moved_status())
+        return go(trials_page.PATH)
+    country = ""
+    if country_slug:
+        country = trials_page.country_names(index.known_countries).get(country_slug, "")
+        if not country:
+            return go(trials_page.PATH)
+        if country_slug != trials_page.country_slug(country):  # not the one spelling of its address
+            return go(trials_page._href(slug, country), 301)
+    return _trials_list_answer(index, site, disease, country, number)
 
 
 # Ticket HP-3. One search for every kind of page (HP1 study, step 2). OFF unless ONE_SEARCH_ENABLED

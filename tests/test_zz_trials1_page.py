@@ -74,6 +74,13 @@ def site(made, monkeypatch):
     trials_page.forget()
 
 
+def addr(disease, country="", page=1):
+    """TRIALS1e: a disease's readable trials address, from the pages file's own slug and the country's name."""
+    slug = helper.DISEASES[disease][0]
+    out = "/trials/" + slug + ("/" + re.sub(r"[^a-z0-9]+", "-", country.lower()).strip("-") if country else "")
+    return out + (f"?page={page}" if page > 1 else "")
+
+
 def text_of(page):
     """The words of a page, tags out."""
     body = re.sub(r"<(script|style)\b.*?</\1>", "", page, flags=re.S)
@@ -97,7 +104,7 @@ def num(n):
 def test_setting_off_is_a_plain_404(site, monkeypatch):
     client, _ = site
     monkeypatch.delenv(ON)
-    for address in ("/trials", f"/trials?disease={MS}", f"/trials?disease={MS}&country=France", "/trials?q=ms"):
+    for address in ("/trials", addr(MS), addr(MS, "France"), "/trials?q=ms"):
         assert client.get(address).status_code == 404, address
 
 
@@ -184,7 +191,7 @@ def test_landing_chips_are_the_top_diseases_with_counts(site):
     counts = {d: len(recruiting_of(rows, d)) for d in helper.DISEASES
               if recruiting_of(rows, d) and d not in trials_page.CHIP_BROAD_GROUPS}  # TRIALS1b: Shreshth's choice, 10 Dec
     order = sorted(counts, key=lambda d: (-counts[d], d))
-    assert [c[0] for c in chips] == [f"/trials?disease={d}" for d in order]
+    assert [c[0] for c in chips] == [addr(d) for d in order]
     assert [c[1] for c in chips] == [disease_page.capital(helper.DISEASES[d][1]) for d in order]
     assert [c[2] for c in chips] == [num(counts[d]) for d in order]
     assert EMPTY not in "".join(c[0] for c in chips)  # a disease with no recruiting trial has no chip
@@ -222,7 +229,7 @@ def test_a_typed_name_lists_the_diseases_to_pick_with_their_counts(site):
     page = client.get("/trials?q=multiple+sclerosis").text
     row = re.search(r'<a class="t-match" href="([^"]+)"><span class="t-name">([^<]+)</span>'
                     r'<span class="t-n">([^<]+)</span></a>', page)
-    assert row.group(1) == f"/trials?disease={MS}"
+    assert row.group(1) == addr(MS)
     assert row.group(2) == "Multiple sclerosis"
     assert row.group(3) == f"{len(recruiting_of(rows, MS))} recruiting"
 
@@ -241,18 +248,18 @@ def test_matches_are_limited_to_diseases_with_a_recruiting_trial_and_most_first(
 
 def test_the_picked_disease_is_in_the_box_with_a_clear_button(site):
     client, _ = site
-    page = client.get(f"/trials?disease={MS}").text
+    page = client.get(addr(MS)).text
     assert re.search(r'<span class="t-picked"[^>]*>Multiple sclerosis</span>', page)
     clear = re.search(r'<a class="t-clear" href="([^"]+)"[^>]*aria-label="Clear the disease"', page)
     assert clear and clear.group(1) == "/trials"
-    page = client.get(f"/trials?disease={MS}&country=France").text
+    page = client.get(addr(MS, "France")).text
     assert re.search(r'<a class="t-clear" href="/trials\?country=France"', page)
 
 
 # ---------------------------------------------------------------- one disease
 def test_one_disease_panel_and_list(site):
     client, rows = site
-    page = client.get(f"/trials?disease={MS}").text
+    page = client.get(addr(MS)).text
     words = text_of(main_of(page))
     every = recruiting_of(rows, MS)
     countries = {c for n in every for c in rows[n]["countries"]}
@@ -270,7 +277,7 @@ def test_one_disease_panel_and_list(site):
 
 def test_a_row_has_everything_the_ticket_asks(site):
     client, rows = site
-    page = client.get(f"/trials?disease={MS}").text
+    page = client.get(addr(MS)).text
     four = helper.nct(104)
     block = re.search(r'<li class="t-row">(?:(?!</li>).)*?%s.*?</li>' % four, page, re.S).group(0)
     words = text_of(block)
@@ -289,7 +296,7 @@ def test_a_row_has_everything_the_ticket_asks(site):
 
 def test_a_trial_with_no_phase_says_so(site):
     client, _ = site
-    page = client.get(f"/trials?disease={PAH}").text
+    page = client.get(addr(PAH)).text
     block = re.search(r'<li class="t-row">(?:(?!</li>).)*?%s.*?</li>' % helper.nct(109), page, re.S).group(0)
     words = text_of(block)
     assert "Phase not given" in words
@@ -299,7 +306,7 @@ def test_a_trial_with_no_phase_says_so(site):
 
 def test_a_disease_with_no_recruiting_trial_has_a_page_that_says_so(site):
     client, _ = site
-    answer = client.get(f"/trials?disease={EMPTY}")
+    answer = client.get(addr(EMPTY))
     assert answer.status_code == 200
     words = text_of(main_of(answer.text))
     assert "No trials are recruiting for Rare thing. Checked on 7 December 2026." in words
@@ -309,7 +316,7 @@ def test_a_disease_with_no_recruiting_trial_has_a_page_that_says_so(site):
 # ---------------------------------------------------------------- country
 def test_country_list_for_a_disease_is_that_diseases_counts(site):
     client, rows = site
-    page = client.get(f"/trials?disease={MS}").text
+    page = client.get(addr(MS)).text
     options = re.findall(r'<option value="([^"]*)"[^>]*>([^<]*)</option>', page)
     every = recruiting_of(rows, MS)
     counts = {}
@@ -324,28 +331,28 @@ def test_country_list_for_a_disease_is_that_diseases_counts(site):
 
 def test_disease_and_country_filter_the_list_and_the_count(site):
     client, rows = site
-    page = client.get(f"/trials?disease={MS}&country=France").text
+    page = client.get(addr(MS, "France")).text
     words = text_of(main_of(page))
     expect = recruiting_of(rows, MS, "France")
     assert len(expect) == 3
     assert re.search(r'<span class="r-number[^"]*"[^>]*>3</span>', page)
     assert "3 trials are recruiting in France. Checked on 7 December 2026." in words
     assert set(re.findall(r'<span class="t-nct">(NCT\d{8})</span>', page)) == set(expect)
-    assert re.search(r'<option value="France" selected', page)
+    assert re.search(r'<option value="France" data-href="/trials/multiple-sclerosis/france" selected', page)
     assert "Recruiting in France, Canada, Germany and 2 more" in words  # the chosen country first
 
 
 # ---------------------------------------------------------------- the empty pair
 def test_multiple_sclerosis_in_south_korea_is_an_empty_state_not_an_error(site):
     client, rows = site
-    answer = client.get(f"/trials?disease={MS}&country=South+Korea")
+    answer = client.get(addr(MS, "South Korea"))
     assert answer.status_code == 200
     page = answer.text
     words = text_of(main_of(page))
     others = len(recruiting_of(rows, MS))
     assert re.search(r'<span class="r-number[^"]*"[^>]*>0</span>', page)
     assert f"No trials are recruiting in South Korea. {others} are recruiting in other countries. Checked on 7 December 2026." in words
-    assert re.search(rf'<a class="t-btn t-main" href="/trials\?disease={MS}">See all countries \({others}\)</a>', page)
+    assert re.search(rf'<a class="t-btn t-main" href="/trials/multiple-sclerosis">See all countries \({others}\)</a>', page)
     assert re.search(r'<a class="t-btn" href="#trials-country">Choose another country</a>', page)
     assert re.search(r'<a class="t-btn" href="/disease/multiple-sclerosis[^"]*">Open the disease page</a>', page)
     link = re.search(r'<a class="t-link" href="([^"]+)"[^>]*>Search this disease on ClinicalTrials.gov', page)
@@ -355,10 +362,10 @@ def test_multiple_sclerosis_in_south_korea_is_an_empty_state_not_an_error(site):
     assert "South Korea (0)" in page  # the chosen country stays in the box
 
 
-def test_an_unknown_country_goes_to_the_page_without_it(site):
+def test_an_unknown_country_in_the_old_address_goes_to_the_disease_list_without_it(site):
     client, _ = site
     answer = client.get(f"/trials?disease={MS}&country=Narnia")
-    assert answer.status_code in (301, 302) and answer.headers["location"] == f"/trials?disease={MS}"
+    assert answer.status_code in (301, 302) and answer.headers["location"] == addr(MS)
 
 
 # ---------------------------------------------------------------- long lists
@@ -366,14 +373,14 @@ def test_a_list_past_500_rows_is_in_pages_with_next_and_previous(site):
     client, rows = site
     every = recruiting_of(rows, BREAST)
     assert len(every) == helper.BREAST_RECRUITING == 1205
-    one = client.get(f"/trials?disease={BREAST}").text
+    one = client.get(addr(BREAST)).text
     assert len(re.findall(r'<li class="t-row">', one)) == 500
-    assert re.search(rf'<a class="t-page" rel="next" href="/trials\?disease={BREAST}&amp;page=2">Next', one)
+    assert re.search(rf'<a class="t-page" rel="next" href="{re.escape(addr(BREAST))}\?page=2">Next', one)
     assert 'rel="prev"' not in one
-    two = client.get(f"/trials?disease={BREAST}&page=2").text
+    two = client.get(addr(BREAST, page=2)).text
     assert len(re.findall(r'<li class="t-row">', two)) == 500
     assert 'rel="prev"' in two and 'rel="next"' in two
-    three = client.get(f"/trials?disease={BREAST}&page=3").text
+    three = client.get(addr(BREAST, page=3)).text
     assert len(re.findall(r'<li class="t-row">', three)) == 205
     assert 'rel="next"' not in three
     seen = []
@@ -381,14 +388,14 @@ def test_a_list_past_500_rows_is_in_pages_with_next_and_previous(site):
         seen += re.findall(r'<span class="t-nct">(NCT\d{8})</span>', page)
     assert len(seen) == len(set(seen)) == 1205 and set(seen) == set(every)
     assert "Showing 1 to 500 of 1,205" in text_of(main_of(one))
-    assert client.get(f"/trials?disease={BREAST}&page=4").status_code == 404
-    assert client.get(f"/trials?disease={BREAST}&page=0").status_code in (301, 302, 404)
+    assert client.get(addr(BREAST, page=4)).status_code == 404
+    assert client.get(addr(BREAST) + "?page=0").status_code in (301, 302, 404)
 
 
 def test_the_order_is_newest_start_first_and_the_same_every_time(site):
     client, rows = site
-    one = re.findall(r'<span class="t-nct">(NCT\d{8})</span>', client.get(f"/trials?disease={BREAST}").text)
-    again = re.findall(r'<span class="t-nct">(NCT\d{8})</span>', client.get(f"/trials?disease={BREAST}").text)
+    one = re.findall(r'<span class="t-nct">(NCT\d{8})</span>', client.get(addr(BREAST)).text)
+    again = re.findall(r'<span class="t-nct">(NCT\d{8})</span>', client.get(addr(BREAST)).text)
     assert one == again
     years = [int((rows[n]["start"] or "0")[:4]) for n in one]
     assert years == sorted(years, reverse=True)
@@ -400,7 +407,7 @@ def test_a_retired_id_follows_the_moved_rules(site, monkeypatch):
     monkeypatch.setattr(api, "_moves", lambda: ({"MONDO_0000777": MS}, {}))
     answer = client.get("/trials?disease=MONDO_0000777&country=France")
     assert answer.status_code in (301, 302)
-    assert answer.headers["location"] == f"/trials?disease={MS}&country=France"
+    assert answer.headers["location"] == addr(MS, "France")
     monkeypatch.setattr(api, "_moves", lambda: ({"MONDO_0000777": None}, {}))
     assert client.get("/trials?disease=MONDO_0000777").headers["location"] == "/trials"
 
@@ -422,7 +429,7 @@ def test_a_disease_with_trials_but_no_page_is_not_an_address(site):
 def test_every_count_on_the_page_equals_the_file(site):
     client, rows = site
     for disease in (MS, PAH, PAIN, BREAST):
-        page = client.get(f"/trials?disease={disease}").text
+        page = client.get(addr(disease)).text
         number = int(re.search(r'<span class="r-number[^"]*"[^>]*>([\d,]+)</span>', page).group(1).replace(",", ""))
         assert number == len(recruiting_of(rows, disease))
         for value, count in re.findall(r'<option value="([^"]+)"[^>]*>[^<(]*\(([\d,]+)\)</option>', page):
@@ -437,30 +444,33 @@ def test_the_disease_pages_panel_links_to_the_trials_page():
                               "url": "https://clinicaltrials.gov/study/NCT00000001#contacts-and-locations",
                               "status": "RECRUITING"}]}
     off = disease_page.recruiting_panel(recruiting, True)
-    on = disease_page.recruiting_panel(recruiting, True, trials_href=f"/trials?disease={MS}")
+    on = disease_page.recruiting_panel(recruiting, True, trials_href=addr(MS))
     assert "See these on the trials page →" not in off
-    assert re.search(r'<a class="r-trials" href="/trials\?disease=%s"[^>]*>See these on the trials page →</a>' % MS, on)
+    assert re.search(r'<a class="r-trials" href="/trials/multiple-sclerosis"[^>]*>See these on the trials page →</a>', on)
     assert on.index("recruiting-caution") < on.index("See these on the trials page") < on.index('id="recruiting-list"')
 
 
 def test_a_back_link_returns_to_the_same_filters(site):
     client, _ = site
-    page = client.get(f"/trials?disease={BREAST}&country=China&page=1").text
+    listed = {BREAST: ("breast-cancer", "Breast cancer"), MS: ("multiple-sclerosis", "Multiple sclerosis")}
+    page = client.get(addr(BREAST, "China")).text
     link = re.search(r'<a class="t-chip t-disease" href="(/disease/breast-cancer[^"]*)"', page).group(1)
     assert "from=trials" in link
     got = trials_page.with_back_link("<main class=\"wrap main\">\n<h1>x</h1>", dict(
-        __import__("urllib.parse", fromlist=["x"]).parse_qsl(html.unescape(link).split("?", 1)[1])))
+        __import__("urllib.parse", fromlist=["x"]).parse_qsl(html.unescape(link).split("?", 1)[1])), listed)
     assert "← Back to your trials list" in got
-    assert f'href="/trials?disease={BREAST}&amp;country=China"' in got
+    assert 'href="/trials/breast-cancer/china"' in got
 
 
 def test_the_back_link_is_made_only_from_checked_parts():
+    listed = {MS: ("multiple-sclerosis", "Multiple sclerosis")}
     page = '<main class="wrap main">\n<h1>x</h1>'
     for query in ({}, {"from": "elsewhere", "td": MS}, {"from": "trials", "td": "x y"},
                   {"from": "trials", "td": MS, "tp": "-3"}, {"from": "trials", "td": MS, "tc": "A" * 90}):
-        assert trials_page.with_back_link(page, query) == page, query
-    ok = trials_page.with_back_link(page, {"from": "trials", "td": MS, "tc": "South Korea", "tp": "2"})
-    assert 'href="/trials?disease=MONDO_0005301&amp;country=South+Korea&amp;page=2"' in ok
+        assert trials_page.with_back_link(page, query, listed) == page, query
+    assert trials_page.with_back_link(page, {"from": "trials", "td": BREAST}, listed) == page  # not a listed disease
+    ok = trials_page.with_back_link(page, {"from": "trials", "td": MS, "tc": "South Korea", "tp": "2"}, listed)
+    assert 'href="/trials/multiple-sclerosis/south-korea?page=2"' in ok
     assert "← Back to your trials list" in ok
 
 
@@ -477,8 +487,8 @@ def test_the_disease_route_passes_the_link_and_the_back_link_only_with_the_setti
     monkeypatch.setattr(disease_page, "render", small)
     address = f"/disease/multiple-sclerosis?from=trials&td={MS}&tc=France"
     on = client.get(address).text
-    assert "← Back to your trials list" in on and 'href="/trials?disease=MONDO_0005301&amp;country=France"' in on
-    assert seen[-1] == f"/trials?disease={MS}"
+    assert "← Back to your trials list" in on and 'href="/trials/multiple-sclerosis/france"' in on
+    assert seen[-1] == "/trials/multiple-sclerosis"
     monkeypatch.delenv(ON)
     off = client.get(address).text
     assert "← Back to your trials list" not in off and seen[-1] == ""
@@ -523,8 +533,8 @@ def test_home_page_row_function_leaves_the_other_rows_alone():
 # ---------------------------------------------------------------- the words
 def test_none_of_the_forbidden_words_is_on_any_page(site):
     client, _ = site
-    for address in ("/trials", f"/trials?disease={MS}", f"/trials?disease={MS}&country=South+Korea",
-                    "/trials?q=multiple", f"/trials?disease={PAH}"):
+    for address in ("/trials", addr(MS), addr(MS, "South Korea"),
+                    "/trials?q=multiple", addr(PAH)):
         words = text_of(main_of(client.get(address).text))
         # Words the ticket and the disease pages already have: "by invitation only", "Not every trial is listed."
         scrub = (words.replace("by invitation only", "").replace("By invitation only", "")
@@ -537,7 +547,7 @@ def test_none_of_the_forbidden_words_is_on_any_page(site):
 
 def test_every_page_carries_the_safety_line_and_the_shared_chrome(site):
     client, _ = site
-    for address in ("/trials", f"/trials?disease={MS}", f"/trials?disease={MS}&country=South+Korea"):
+    for address in ("/trials", addr(MS), addr(MS, "South Korea")):
         page = client.get(address).text
         assert SAFETY in page
         chrome.check(page)  # the one header and the one footer, as on every page
@@ -546,7 +556,7 @@ def test_every_page_carries_the_safety_line_and_the_shared_chrome(site):
 
 def test_a_list_page_says_a_trial_is_not_a_prediction(site):
     client, _ = site
-    words = text_of(main_of(client.get(f"/trials?disease={MS}").text))
+    words = text_of(main_of(client.get(addr(MS)).text))
     assert ("A trial is not a prediction that a medicine works. Whether you can join is for the trial team to "
             "decide.") in words
 
@@ -556,7 +566,7 @@ def test_a_medicine_chip_only_where_an_open_targets_report_names_the_trial(site,
     client, _ = site
     four = helper.nct(104)
     monkeypatch.setattr(api, "_trial_medicines", lambda ncts: {four: [("Ocrelizumab", "ocrelizumab")]})
-    page = client.get(f"/trials?disease={MS}").text
+    page = client.get(addr(MS)).text
     block = re.search(r'<li class="t-row">(?:(?!</li>).)*?%s.*?</li>' % four, page, re.S).group(0)
     assert re.search(r'<a class="t-chip t-medicine" href="/medicine/ocrelizumab[^"]*"[^>]*><span>Medicine</span>'
                      r'<b>Ocrelizumab</b>', block)
@@ -573,7 +583,8 @@ def test_an_invitation_only_row_uses_the_accepted_sentence():
 def test_chips_leave_out_broad_groups_and_the_next_diseases_fill(site):
     client, rows = site
     page = client.get("/trials").text
-    shown = re.findall(r'<a class="t-chip" href="/trials\?disease=([^"]+)"', page)
+    by_slug = {helper.DISEASES[d][0]: d for d in helper.DISEASES}
+    shown = [by_slug[x] for x in re.findall(r'<a class="t-chip" href="/trials/([^"/]+)"', page)]
     assert helper.PAIN in recruiting_ids(rows) and helper.PAIN not in shown   # Pain has trials, no chip
     assert shown and not set(shown) & trials_page.CHIP_BROAD_GROUPS
     assert {"MONDO_0004992", "HP_0012531", "MONDO_0045024", "MONDO_0004995"} <= trials_page.CHIP_BROAD_GROUPS
@@ -718,3 +729,95 @@ def test_the_trials_sitemap_follows_both_switches(site, sitemap_dir, monkeypatch
 def test_the_new_trials_words_are_the_ones_shown():
     assert trials_page.LANDING_TITLE + " | Moonlight" == TITLE_1D
     assert trials_page.DESCRIPTION == DESC_1D
+
+
+# ---------------------------------------------------------------- TRIALS1e: readable addresses
+def test_a_disease_list_is_at_its_pages_slug_and_with_a_country_at_the_country_slug(site):
+    client, rows = site
+    assert addr(MS) == "/trials/multiple-sclerosis"
+    assert addr(MS, "United States") == "/trials/multiple-sclerosis/united-states"
+    assert client.get("/trials/multiple-sclerosis").status_code == 200
+    answer = client.get("/trials/multiple-sclerosis/united-states")
+    assert answer.status_code == 200
+    expect = recruiting_of(rows, MS, "United States")
+    assert set(re.findall(r'<span class="t-nct">(NCT\d{8})</span>', answer.text)) == set(expect)
+    assert trials_page.country_slug("South Korea") == "south-korea"
+    assert trials_page.country_slug("Côte d'Ivoire") == "cote-d-ivoire"
+
+
+def test_paging_stays_a_query_part(site):
+    client, _ = site
+    one = client.get(addr(BREAST)).text
+    assert f'rel="next" href="{addr(BREAST, page=2)}"' in one and addr(BREAST, page=2) == "/trials/breast-cancer?page=2"
+    assert client.get("/trials/breast-cancer?page=3").status_code == 200
+    assert client.get("/trials/breast-cancer?page=4").status_code == 404
+    assert client.get("/trials/breast-cancer/china?page=0").headers["location"] == "/trials/breast-cancer/china"
+
+
+def test_the_old_addresses_answer_301_to_the_new_form(site):
+    client, _ = site
+    for old, new in ((f"/trials?disease={MS}", "/trials/multiple-sclerosis"),
+                     (f"/trials?disease={MS}&country=United+States", "/trials/multiple-sclerosis/united-states"),
+                     (f"/trials?disease={MS}&country=South+Korea", "/trials/multiple-sclerosis/south-korea"),
+                     (f"/trials?disease={BREAST}&page=2", "/trials/breast-cancer?page=2"),
+                     (f"/trials?disease={BREAST}&country=China&page=1", "/trials/breast-cancer/china")):
+        answer = client.get(old)
+        assert answer.status_code == 301 and answer.headers["location"] == new, old
+        assert client.get(new).status_code == 200, new
+
+
+def test_moved_and_retired_ids_follow_the_moved_rules_to_the_new_form(site, monkeypatch):
+    client, _ = site
+    monkeypatch.setattr(api, "_moves", lambda: ({"MONDO_0000777": MS, "MONDO_0000778": None}, {"old-ms": MS}))
+    answer = client.get("/trials?disease=MONDO_0000777&country=France")
+    assert answer.status_code in (301, 302) and answer.headers["location"] == "/trials/multiple-sclerosis/france"
+    assert client.get("/trials?disease=MONDO_0000778").headers["location"] == "/trials"
+    renamed = client.get("/trials/old-ms/france")
+    assert renamed.status_code in (301, 302) and renamed.headers["location"] == "/trials/multiple-sclerosis/france"
+
+
+def test_an_unknown_slug_or_country_goes_to_trials(site):
+    client, _ = site
+    for address in ("/trials/no-such-disease", "/trials/no-such-disease/france", "/trials/multiple-sclerosis/narnia",
+                    "/trials/%3Cscript%3E", f"/trials/{helper.DISEASES[helper.NOPAGE][0]}" if helper.NOPAGE in helper.DISEASES
+                    else "/trials/no-page"):
+        answer = client.get(address)
+        assert answer.status_code in (301, 302) and answer.headers["location"] == "/trials", address
+    assert client.get("/trials/multiple-sclerosis/France").headers["location"] == "/trials"   # slugs are lower case
+
+
+def test_no_link_the_page_makes_uses_the_old_disease_form(site):
+    client, _ = site
+    for address in ("/trials", "/trials?q=multiple", addr(MS), addr(MS, "France"), addr(MS, "South Korea"),
+                    addr(BREAST), addr(BREAST, page=2), addr(EMPTY)):
+        page = client.get(address).text
+        assert "disease=" not in re.sub(r"<script.*?</script>", "", page, flags=re.S).replace(
+            'name="disease"', ""), address
+        assert "/trials?disease" not in page, address
+    chosen = client.get(addr(MS, "France")).text
+    assert re.search(r'<option value="Germany" data-href="/trials/multiple-sclerosis/germany">', chosen)
+    assert re.search(r'<option value="" data-href="/trials/multiple-sclerosis">All countries', chosen)
+    assert 'location.href=h' in chosen   # the picker goes straight to the new address; without scripts the form's 301 does
+
+
+def test_new_addresses_are_noindex_with_the_landing_canonical_and_out_of_the_sitemap(site):
+    client, _ = site
+    for address in (addr(MS), addr(MS, "France"), addr(BREAST, page=2)):
+        answer = client.get(address)
+        head = head_of(answer.text)
+        assert '<meta name="robots" content="noindex">' in head, address
+        assert answer.headers["x-robots-tag"] == "noindex", address
+        assert f'<link rel="canonical" href="{CANON}">' in head, address
+    assert '<meta name="robots" content="index' in head_of(client.get("/trials").text)
+    assert "/trials/" not in client.get("/sitemap-trials.xml").text if client.get("/sitemap-trials.xml").status_code == 200 else True
+    assert "/trials/" not in trials_page.sitemap_text()
+
+
+def test_the_new_addresses_follow_the_setting_and_the_short_addresses_still_lead_to_trials(site, monkeypatch):
+    client, _ = site
+    for shown in ("/trial", "/findyourtrial", "/clinicaltrials", "/clinicaltrial"):
+        answer = client.get(shown)
+        assert answer.status_code == 301 and answer.headers["location"] == "/trials", shown
+    monkeypatch.delenv(ON)
+    for address in (addr(MS), addr(MS, "France"), "/trials/nothing", f"/trials?disease={MS}"):
+        assert client.get(address).status_code == 404, address
