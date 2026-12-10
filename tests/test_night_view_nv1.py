@@ -188,10 +188,11 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     now = chrome.without_chrome(now)
     # FOLD1 (MAIN 8): the hand list gains rows C-312 to C-377 after the recording was
     # made; the page shows each as a row. Those rows are set aside, nothing else.
-    fold1 = "|".join(f"C-{n}" for n in range(312, 378))
+    # CORR1 (MAIN 11): C-378 to C-386 are later rows, set aside the same way.
+    fold1 = "|".join(f"C-{n}" for n in range(312, 387))
     now, rows = re.subn(r'<tr class="row"><td class="ident"><span class="cid">Correction (?:%s)</span>.*?</tr>\n?'
                         % fold1, "", now, flags=re.S)
-    assert rows == 66
+    assert rows == 75
     # Ticket CORR3: source_overrides.json (98) and card_notes.json (2) are rows too, with no permanent id (an
     # empty first cell). Set aside, nothing else.
     now, rows = re.subn(r'<tr class="row"><td class="ident"></td>.*?</tr>\n?', "", now, flags=re.S)
