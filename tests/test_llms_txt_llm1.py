@@ -27,6 +27,15 @@ def test_parts_come_in_the_ticket_order():
     assert places == sorted(places)
 
 
+# UNSIGNED (MAIN 9, ticket AG7). Kashish signs this line before the listing is published.
+AGENT_ADDRESS = "https://mcp.moonlightclues.com/mcp"
+AGENT_LINE = f"- {AGENT_ADDRESS}  the agent connection"
+
+
+def test_the_agent_address_is_named():
+    assert AGENT_LINE in _get().text
+
+
 def test_three_address_patterns_and_sitemaps():
     t = _get().text
     for s in ("/disease/", "/medicine/", "/protein/", "/sitemap.xml", "/sitemap-medicines.xml",
