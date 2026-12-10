@@ -182,7 +182,7 @@ def test_landing_chips_are_the_top_diseases_with_counts(site):
     page = client.get("/trials").text
     chips = re.findall(r'<a class="t-chip" href="([^"]+)"><b>([^<]+)</b> <span class="t-n">([^<]+)</span></a>', page)
     counts = {d: len(recruiting_of(rows, d)) for d in helper.DISEASES
-              if recruiting_of(rows, d) and d not in trials_page.CHIP_BROAD_GROUPS}  # TRIALS1b: Kashish's choice
+              if recruiting_of(rows, d) and d not in trials_page.CHIP_BROAD_GROUPS}  # TRIALS1b: Shreshth's choice, 10 Dec
     order = sorted(counts, key=lambda d: (-counts[d], d))
     assert [c[0] for c in chips] == [f"/trials?disease={d}" for d in order]
     assert [c[1] for c in chips] == [disease_page.capital(helper.DISEASES[d][1]) for d in order]
@@ -640,3 +640,81 @@ def test_no_short_address_is_in_the_sitemap(tmp_path):
     files = build_sitemap.make(["breast-cancer"], index=["/diseases", "/diseases/b"])
     text = " ".join(files.values())
     assert not any(path + "<" in text or path + "/<" in text for path in OTHER_ADDRESSES)
+
+
+# ---------------------------------------------------------------- TRIALS1d
+CANON = "https://moonlightclues.com/trials"
+TITLE_1D = "Clinical trials recruiting by disease and country | Moonlight"
+DESC_1D = ("Search a disease. See the trials recruiting, and where. Narrow them by country. "
+           "A trial is not a prediction that a medicine works.")
+
+
+def head_of(page):
+    return re.search(r"<head>.*?</head>", page, re.S).group(0)
+
+
+def test_the_plain_landing_is_indexed_with_its_title_description_and_canonical(site):
+    client, rows = site
+    answer = client.get("/trials")
+    head = head_of(answer.text)
+    assert '<meta name="robots" content="index">' in head
+    assert "x-robots-tag" not in answer.headers
+    assert f"<title>{TITLE_1D}</title>" in head
+    assert f'<meta name="description" content="{DESC_1D}">' in head
+    assert len(DESC_1D) < 155 and len(DESC_1D) == 130
+    assert f'<link rel="canonical" href="{CANON}">' in head
+    assert "ld+json" not in answer.text   # no new structured data
+
+
+def test_every_filtered_or_paged_address_stays_noindex_with_the_landing_canonical(site):
+    client, rows = site
+    for address in ("/trials?q=cancer", "/trials?country=United+States", f"/trials?disease={helper.MS}",
+                    f"/trials?disease={helper.BREAST}&page=2", f"/trials?disease={helper.MS}&country=South+Korea",
+                    "/trials?page=1", "/trials?utm_source=x"):
+        answer = client.get(address)
+        if answer.status_code != 200:   # a redirect to the plain page is fine; it is not an indexed copy
+            assert answer.status_code in (301, 302), address
+            continue
+        head = head_of(answer.text)
+        assert '<meta name="robots" content="noindex">' in head, address
+        assert answer.headers["x-robots-tag"] == "noindex", address
+        assert f'<link rel="canonical" href="{CANON}">' in head, address
+        assert "ld+json" not in answer.text
+
+
+@pytest.fixture
+def sitemap_dir(tmp_path, monkeypatch, made):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_sitemap
+    build_sitemap.build(made[1], tmp_path, with_index=False)
+    monkeypatch.setenv("SITEMAP_DIR", str(tmp_path))
+    monkeypatch.setenv("SITEMAP_ENABLED", "1")
+    return tmp_path
+
+
+def test_only_trials_is_in_the_sitemap(site, sitemap_dir):
+    client, rows = site
+    index = client.get("/sitemap.xml").text
+    assert "<loc>https://moonlightclues.com/sitemap-trials.xml</loc>" in index
+    part = client.get("/sitemap-trials.xml")
+    assert part.status_code == 200 and part.headers["content-type"].startswith("application/xml")
+    assert re.findall(r"<loc>([^<]+)</loc>", part.text) == [CANON]
+    everything = index + part.text + client.get("/sitemap-1.xml").text
+    for path in OTHER_ADDRESSES:
+        assert f"moonlightclues.com{path}<" not in everything
+    assert "?" not in "".join(re.findall(r"<loc>([^<]+)</loc>", part.text))
+
+
+def test_the_trials_sitemap_follows_both_switches(site, sitemap_dir, monkeypatch):
+    client, rows = site
+    monkeypatch.delenv("SITEMAP_ENABLED")
+    assert client.get("/sitemap-trials.xml").status_code == 404
+    monkeypatch.setenv("SITEMAP_ENABLED", "1")
+    monkeypatch.delenv(ON)
+    assert client.get("/sitemap-trials.xml").status_code == 404
+    assert "sitemap-trials" not in client.get("/sitemap.xml").text
+
+
+def test_the_new_trials_words_are_the_ones_shown():
+    assert trials_page.LANDING_TITLE + " | Moonlight" == TITLE_1D
+    assert trials_page.DESCRIPTION == DESC_1D

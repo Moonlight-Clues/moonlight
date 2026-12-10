@@ -2008,6 +2008,7 @@ def diseases_letter(letter: str):
 MEDICINE_PAGES_SETTING = "MEDICINE_PAGES_ENABLED"
 _MEDICINES_SITEMAP = "sitemap-medicines.xml"
 _PROTEINS_SITEMAP = "sitemap-proteins.xml"  # ticket PP-3
+_TRIALS_SITEMAP = "sitemap-trials.xml"      # ticket TRIALS1d
 
 
 def _medicine_pages_on() -> bool:
@@ -2356,7 +2357,9 @@ def trials_route(request: Request):
         if body is None:
             raise HTTPException(status_code=404, detail="Not Found")
     else:
-        body = trials_page.landing(index, site, query, country)
+        plain = not request.query_params   # ticket TRIALS1d: /trials with nothing after it is the one indexed address
+        body = trials_page.landing(index, site, query, country, indexable=plain)
+        return _disease_answer(body, noindex=not plain)
     return _disease_answer(body, noindex=True)
 
 
@@ -2622,6 +2625,8 @@ def sitemap_index() -> Response:
         parts.append(_MEDICINES_SITEMAP)  # ticket MED3: drawn here from the same rows as /medicines
     if _protein_pages_on() and _protein_index is not None:
         parts.append(_PROTEINS_SITEMAP)  # ticket PP-3: drawn here from the same rows as /proteins
+    if trials_page.enabled() and _trials_index() is not None:
+        parts.append(_TRIALS_SITEMAP)  # ticket TRIALS1d: /trials only
     body = answer.body.decode("utf-8")
     if parts and "</sitemapindex>" in body:
         entries = "".join(f"<sitemap><loc>{disease_page.SITE}/{part}</loc></sitemap>\n"
@@ -2644,6 +2649,13 @@ def sitemap_proteins() -> Response:
     if not (_sitemap_on() and _protein_pages_on() and _proteins is not None and _protein_index is not None):
         raise HTTPException(status_code=404, detail="Not Found")
     return Response(protein_page.sitemap_text(_proteins).encode("utf-8"), media_type="application/xml")
+
+
+@app.get("/" + _TRIALS_SITEMAP)
+def sitemap_trials() -> Response:
+    if not (_sitemap_on() and trials_page.enabled() and _trials_index() is not None):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(trials_page.sitemap_text().encode("utf-8"), media_type="application/xml")
 
 
 @app.get("/sitemap-{n}.xml")
