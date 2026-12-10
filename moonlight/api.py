@@ -2137,6 +2137,44 @@ def medicine_changes(slug: str):
     return _feed(what_changed.medicine_feed(row, medicines.form_ids(row["id"])), not medicine_page.is_listed(row))
 
 
+def _site_change_lines():
+    """The site feed's lines. Medicine lines stay out while medicine pages are off."""
+    if _medicine_pages_on():
+        return what_changed.site_lines()
+    document = dict(what_changed.load_document())
+    document["medicines"] = {}
+    return what_changed.site_lines(document=document, medicine_of=lambda _medicine_id: None)
+
+
+@app.get("/changes", response_class=HTMLResponse)
+def changes_page():
+    """Ticket CHG2. The readable page of the site feed. The same lines."""
+    return _disease_answer(what_changed.site_changes_html(_site_change_lines(), **_index_extras()))
+
+
+@app.get("/disease/{slug}/changes", response_class=HTMLResponse)
+def disease_changes_page(slug: str):
+    """Ticket CHG2. The readable page of one disease's feed. The same lines."""
+    row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        return _disease_answer(disease_page.not_found_page(**_index_extras()), status=404, noindex=True)
+    return _disease_answer(what_changed.disease_changes_html(row, **_index_extras()),
+                           noindex=disease_page.serves_noindex(row))
+
+
+@app.get("/medicine/{slug}/changes", response_class=HTMLResponse)
+def medicine_changes_page(slug: str):
+    """Ticket CHG2. The readable page of one medicine's feed. Off with the medicine pages."""
+    medicines = _medicines_or_404()
+    if medicines is None:
+        return _no_medicine_page()
+    row = medicines.by_slug(slug) if medicine_page.SLUG.fullmatch(slug) else None
+    if row is None:
+        return _disease_answer(medicine_page.not_found_page(**_index_extras()), status=404, noindex=True)
+    return _disease_answer(what_changed.medicine_changes_html(row, medicines.form_ids(row["id"]), **_index_extras()),
+                           noindex=not medicine_page.is_listed(row))
+
+
 @app.get("/medicines", response_class=HTMLResponse)
 def medicines_index():
     _medicines_or_404()
