@@ -30,6 +30,11 @@ What each list's row says it shows (Kashish, 27 Nov, decision C):
     pmda_summaries  the Japan line, engine.pmda_line
     salt_parents    "Forms: ..." with the forms, and ALL_PAGES as the disease
     discontinued    engine.DISCONTINUED_LINE, and ALL_PAGES (read only if present)
+    source_overrides  SOURCE_CHANGED_LINE (ticket CORR3, unsigned); the row's link is the new one.
+                    The file's own "note" and "evidence_file" are internal and never shown.
+    card_notes      NOTE_ADDED_LINE, then the note itself (ticket CORR3, unsigned); a note for
+                    "*" shows on every page, so ALL_PAGES
+Neither of the last two has permanent ids, so their rows have no "Correction C-..." line.
 """
 
 import datetime
@@ -47,18 +52,23 @@ HERE = pathlib.Path(__file__).resolve().parent
 # The lists, in the ticket's order. A row's place among rows of the same date
 # follows this order, then the entry's place in its file.
 LISTS = ("corrections", "approvals", "limits", "confirmed", "withdrawals",
-         "salt_parents", "discontinued", "pmda_summaries")
+         "salt_parents", "discontinued", "pmda_summaries", "source_overrides", "card_notes")
 LINK_FIELD = {"corrections": "label", "approvals": "label", "limits": "label",
               "confirmed": "label", "withdrawals": "source", "salt_parents": "source",
-              "discontinued": "source", "pmda_summaries": "link"}
+              "discontinued": "source", "pmda_summaries": "link",
+              "source_overrides": "url", "card_notes": "source"}
 
 # Kashish's signed words (ticket 2.66). Changing them needs her approval.
 HEADING = ("Every change we made by hand to the database's list, with the label we "
            "read. If you find a mistake, tell us.")
 # Kashish, 27 Nov (decision C). New words, for Kashish's sheet.
 CONFIRMED_LINE = "Source record opens the label we read."
+# Ticket CORR3. New words, for Kashish's sheet (UNSIGNED): the card line of the two newer lists.
+SOURCE_CHANGED_LINE = "Source record link changed"
+NOTE_ADDED_LINE = "Note added to the card"
 # Kashish, 27 Nov (decision C). The disease column of a row for every page.
 ALL_PAGES = "All pages"
+EVERY_PAGE = "*"  # card_notes.json's disease_id for a note on every page
 # Words already on the site, reused here (listed in the PR for Kashish's sheet).
 SAFETY_LINE = ("For learning and research exploration, not medical advice. Never start, "
                "stop or change any medicine without a doctor.")
@@ -135,7 +145,7 @@ def ids_needing_names(lists: Dict[str, object]) -> Set[str]:
         needed.add(entry["medicine_id"])
         if name == "salt_parents":
             needed.add(entry["parent"])
-        elif name != "discontinued":
+        elif name != "discontinued" and not (name == "card_notes" and entry["disease_id"] == EVERY_PAGE):
             needed.add(entry["disease_id"])
     return needed
 
@@ -144,6 +154,8 @@ def _shows(name: str, entry: dict, medicine: str, names: Dict[str, str]) -> Tupl
     """The lines the card shows, in its order (Kashish, 27 Nov, decision C)."""
     if name == "approvals" and entry.get("limited") is True:
         return (engine.ADDED_LINE, engine.LIMITED_LINE)  # both, as the card shows them
+    if name == "card_notes":
+        return (NOTE_ADDED_LINE, entry["note"])  # the note is the card's own words, shown
     return (_one_line(name, entry, medicine, names),)
 
 
@@ -159,6 +171,10 @@ def _one_line(name: str, entry: dict, medicine: str, names: Dict[str, str]) -> s
     if name == "withdrawals":
         region = entry.get("region")
         return engine.REGION_LINES[region] if region else engine.HAND_WITHDRAWAL_LINE
+    if name == "source_overrides":
+        return SOURCE_CHANGED_LINE  # never the entry's internal note
+    if name == "card_notes":
+        return NOTE_ADDED_LINE
     if name == "pmda_summaries":
         return engine.pmda_line(entry["summary_date"][:4])
     if name == "salt_parents":
@@ -191,7 +207,8 @@ def rows() -> List[Row]:
             medicine = explain._display(names[entry["medicine_id"]])
             # Kashish, 27 Nov: a withdrawal with a region shows on every page
             # (2.65, W4), so its row says "All pages" too.
-            on_every_page = name == "discontinued" or (name == "withdrawals" and entry.get("region"))
+            on_every_page = (name == "discontinued" or (name == "withdrawals" and entry.get("region"))
+                             or (name == "card_notes" and entry["disease_id"] == EVERY_PAGE))
             disease = ALL_PAGES if on_every_page else names[entry["disease_id"]]
         datetime.date.fromisoformat(entry["date"])  # ValueError if not a real date
         if "id" in entry:

@@ -433,6 +433,17 @@ def boxed_label_of(medicine_id: str, form_ids: Sequence[str], boxed_checks: Dict
     return None
 
 
+def _read_list(name: str) -> list:
+    """The one place a hand list is read here. Tests replace this."""
+    return json.loads((ROOT / "moonlight" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def _hand_corrections() -> list:
+    """The entries a medicine page counts as "Hand corrections on this page": corrections.json, and
+    (ticket CORR3) source_overrides.json and card_notes.json. Each entry names its medicine."""
+    return _read_list("corrections") + _read_list("source_overrides") + _read_list("card_notes")
+
+
 def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
              discontinued: Sequence[dict], problems: Optional[List[str]] = None, *,
              facts: Optional[Dict[str, dict]] = None, addresses: Optional[Dict[str, str]] = None,
@@ -752,7 +763,7 @@ def build(pages: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
                     json.loads(DISCONTINUED.read_text(encoding="utf-8")), problems,
                     facts=(facts_file or {}).get("medicines"), addresses=pinned, clue_links=links,
                     years=approval_years.load(), boxed_checks=boxed_checks,
-                    corrections=json.loads(CORRECTIONS.read_text(encoding="utf-8")))
+                    corrections=_hand_corrections())
     _aliases, lost = aliases_of(rows)
     gone: Dict[str, dict] = {}
     if pinned is not None:  # ticket OT2: every pinned address keeps answering
