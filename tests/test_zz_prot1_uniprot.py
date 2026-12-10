@@ -6,6 +6,11 @@ the list of shape drawings. TAFAZZIN (ENSG00000102125, /protein/tafazzin) is the
 worked example: the accession is Q16635, and Open Targets' function text is kept
 out by the 200-character rule, so the page has no "In UniProt's words" line.
 
+Ticket PROT2. When a protein is in more_than_one and the shape file names an
+accession that is one of those Open Targets ids, that accession is stored.
+CALCA (ENSG00000110680, P06881) and SEM1 (ENSG00000127922, P60896) are the two.
+Every other protein in more_than_one stays blank. Nothing is guessed.
+
 No network. The TAFAZZIN target is fixtures/prot1/tafazzin_target.json, saved from
 Open Targets 26.12. The small site is MED3's, for the build wiring only.
 """
@@ -30,6 +35,12 @@ FACTS = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_2
 ROOT = helper.ROOT
 TAFAZZIN = "ENSG00000102125"
 NR3C1 = "ENSG00000113580"
+CALCA = "ENSG00000110680"
+SEM1 = "ENSG00000127922"
+BMPR2 = "ENSG00000204217"
+GNAS = "ENSG00000087460"
+ZENODO_SENTENCE = ("uniprot_id is the Swiss-Prot accession Open Targets names; "
+                   "where it names two, the one the shape drawing uses.")
 FIXTURE = ROOT / "fixtures" / "prot1" / "tafazzin_target.json"
 UNIPROT_FILE = ROOT / "moonlight" / "protein_uniprot.json"
 SHAPE_FILE = ROOT / "moonlight" / "protein_shape_ids.json"
@@ -101,13 +112,39 @@ def test_the_pinned_file_names_q16635_and_the_shape_list_does_not():
     assert PP1.one_swissprot(_target()["proteinIds"]) == data["ids"][TAFAZZIN]
     shapes = json.loads(SHAPE_FILE.read_text(encoding="utf-8"))["ids"]
     assert TAFAZZIN not in shapes
-    # A shape file's accession is that protein's one Swiss-Prot id. Two Swiss-Prot
-    # ids are not guessed, even when a shape file picked one of them.
+    # A shape file's accession is stored when it is that protein's one Swiss-Prot id.
+    # Where Open Targets names two, the shape file's accession is stored only when it
+    # is one of those ids. That restores CALCA (P06881) and SEM1 (P60896). The others
+    # stay blank: nothing is guessed.
+    loaded = PP1.load_uniprot(UNIPROT_FILE)
+    chosen = {}
     for ensembl, accession in shapes.items():
+        stored = PP1.accession_to_store(loaded, ensembl, shapes)
         if ensembl in data["ids"]:
             assert data["ids"][ensembl] == accession
+            assert stored == accession
         else:
             assert ensembl in data["more_than_one"] and accession in data["more_than_one"][ensembl]
+            assert stored == accession
+            chosen[ensembl] = accession
+    assert chosen == {CALCA: "P06881", SEM1: "P60896"}
+    assert PP1.accession_to_store(loaded, TAFAZZIN, shapes) == "Q16635"
+    addresses = json.loads((ROOT / "moonlight" / "protein_addresses.json").read_text(encoding="utf-8"))["slugs"]
+    blank_pages = []
+    for ensembl in data["more_than_one"]:
+        if ensembl in chosen:
+            assert PP1.accession_to_store(loaded, ensembl, shapes) == chosen[ensembl]
+            continue
+        assert PP1.accession_to_store(loaded, ensembl, shapes) is None
+        if ensembl in addresses:
+            blank_pages.append(addresses[ensembl])
+    # PROT1 counted 21 protein pages in more_than_one. CALCA and SEM1 are two of them,
+    # so the other 19 pages are among these addresses and stay blank.
+    assert sorted(blank_pages) == [
+        "akap7", "bbc3", "cdkn2a", "ctage1", "cux1", "ercc6", "gnas", "hmsd", "mocs2",
+        "naca", "nrxn1", "nrxn2", "nrxn3", "polr1d", "polr2m", "pramef15", "rab34",
+        "rabgap1l", "sirpb1", "tmpo", "tor1aip2", "tor2a",
+    ]
     assert set(data["ids"]) & set(data["more_than_one"]) == set()
 
 
@@ -181,3 +218,86 @@ def test_the_build_stores_the_file_s_accession_and_refuses_another_release(built
         PP1.build(built["pages"], built["medicines"], built["cut"], tmp_path / "no.sqlite",
                   log=lambda line: None, uniprot=wrong)
     assert not (tmp_path / "no.sqlite").exists()
+
+
+def test_a_shape_accession_is_stored_only_when_it_is_one_of_the_open_targets_ids():
+    """Nothing is guessed. The shape file's accession is stored for a protein in
+    more_than_one only when that accession is one of the Open Targets ids."""
+    pinned = {"ids": {TAFAZZIN: "Q16635"}, "more_than_one": {CALCA: ["P01258", "P06881"]}}
+    shapes = {CALCA: "P99999", SEM1: "P60896"}
+    assert PP1.accession_to_store(pinned, TAFAZZIN, shapes) == "Q16635"
+    assert PP1.accession_to_store(pinned, CALCA, shapes) is None
+    assert PP1.accession_to_store(pinned, SEM1, shapes) is None
+    shapes[CALCA] = "P06881"
+    assert PP1.accession_to_store(pinned, CALCA, shapes) == "P06881"
+    assert PP1.one_swissprot([{"id": "P01258", "source": "uniprot_swissprot"},
+                              {"id": "P06881", "source": "uniprot_swissprot"}]) is None
+
+
+def _row(protein_id, slug, symbol, accession):
+    return {
+        "id": protein_id, "slug": slug, "symbol": symbol, "name": symbol,
+        "sentence": None, "level": "listed", "uniprot_id": accession,
+        "diseases": [], "medicines": [], "clues": [],
+    }
+
+
+def test_calca_and_sem1_pages_and_mcp_answers_show_their_ids(tmp_path, monkeypatch):
+    loaded = PP1.load_uniprot(UNIPROT_FILE)
+    shapes = json.loads(SHAPE_FILE.read_text(encoding="utf-8"))["ids"]
+    path = tmp_path / "proteins.sqlite"
+    PP1.write_rows(path, {
+        CALCA: _row(CALCA, "calca", "CALCA", PP1.accession_to_store(loaded, CALCA, shapes)),
+        SEM1: _row(SEM1, "sem1", "SEM1", PP1.accession_to_store(loaded, SEM1, shapes)),
+        GNAS: _row(GNAS, "gnas", "GNAS", PP1.accession_to_store(loaded, GNAS, shapes)),
+    }, {"release": "26.12", "copy_built": "2026-12-06T23:31:57Z"})
+    _open(monkeypatch, path)
+    client = TestClient(api.app)
+    calca = client.get("/protein/calca").text
+    sem1 = client.get("/protein/sem1").text
+    gnas = client.get("/protein/gnas").text
+    mark = f'<p class="uniprot" id="uniprot-id"><span class="lab">{protein_page.P10}</span> {{}}</p>'
+    assert mark.format("P06881") in calca
+    assert mark.format("P60896") in sem1
+    assert 'id="uniprot-id"' not in gnas
+    assert "For learning and research exploration, not medical advice." in calca
+    assert "For learning and research exploration, not medical advice." in sem1
+    assert mcp_server.protein_answer("CALCA")["uniprot_id"] == "P06881"
+    assert mcp_server.protein_answer("SEM1")["uniprot_id"] == "P60896"
+    assert mcp_server.protein_answer("GNAS")["uniprot_id"] is None
+    assert protein.LIMIT == 200
+
+
+def test_the_image_check_allows_the_shape_accession_and_refuses_a_guess(built, tmp_path):
+    release = ot_copy.Copy(built["cut"]).release
+    shapes = tmp_path / "shapes.json"
+    shapes.write_text(json.dumps({"ids": {NR3C1: "P04150", BMPR2: "P99999"}}), encoding="utf-8")
+    uniprot = tmp_path / "uniprot.json"
+    uniprot.write_text(json.dumps({
+        "ticket": "PROT2", "release": release, "ids": {},
+        "more_than_one": {
+            NR3C1: ["P04150", "Q99999"],
+            BMPR2: ["Q13873", "P99998"],
+        },
+    }), encoding="utf-8")
+    out = tmp_path / "proteins.sqlite"
+    record = PP1.build(built["pages"], built["medicines"], built["cut"], out,
+                       log=lambda line: None, uniprot=uniprot, shapes=shapes)
+    assert protein_page.Proteins.open(out).by_id(NR3C1)["uniprot_id"] == "P04150"
+    assert protein_page.Proteins.open(out).by_id(BMPR2)["uniprot_id"] is None
+    assert record["uniprot_ids"] == "1"
+    problems = PP1.check(built["pages"], built["medicines"], out, built["cut"],
+                         log=lambda line: None, uniprot=uniprot, shapes=shapes)
+    assert problems == []
+    lite = sqlite3.connect(out)
+    lite.execute("insert into protein_uniprot values (?, ?)", (BMPR2, "Q13873"))
+    lite.commit()
+    lite.close()
+    problems = PP1.check(built["pages"], built["medicines"], out, built["cut"],
+                         log=lambda line: None, uniprot=uniprot, shapes=shapes)
+    assert any("shape file does not name" in problem for problem in problems)
+
+
+def test_the_zenodo_export_sentence_names_the_shape_drawing():
+    text = (ROOT / "scripts" / "build_zenodo_export.py").read_text(encoding="utf-8")
+    assert text.count(ZENODO_SENTENCE) == 2
