@@ -3,8 +3,8 @@
 The id is the Swiss-Prot accession Open Targets 26.12 names in target proteinIds
 (source uniprot_swissprot), when it names exactly one. protein_shape_ids.json stays
 the list of shape drawings. TAFAZZIN (ENSG00000102125, /protein/tafazzin) is the
-worked example: the accession is Q16635, and Open Targets' function text is kept
-out by the 200-character rule, so the page has no "In UniProt's words" line.
+worked example: the accession is Q16635. Ticket PROT3 raises the sentence
+limit to 300 characters, so TAFAZZIN's first sentence (273) is shown.
 
 Ticket PROT2. When a protein is in more_than_one and the shape file names an
 accession that is one of those Open Targets ids, that accession is stored.
@@ -148,24 +148,20 @@ def test_the_pinned_file_names_q16635_and_the_shape_list_does_not():
     assert set(data["ids"]) & set(data["more_than_one"]) == set()
 
 
-def test_open_targets_has_tafazzin_s_text_and_the_200_character_rule_drops_it():
-    """The copy and the saved 26.12 answer hold the same text. The first sentence is
-    longer than 200 characters, so protein.sentence returns None and no line is written."""
+def test_open_targets_has_tafazzin_s_text():
+    """The copy and the saved 26.12 answer hold the same text. PROT3 keeps the
+    273-character first sentence; this test only checks the text is there."""
     texts = _target()["functionDescriptions"]
     assert texts and texts[0].startswith("Acyltransferase required to remodel")
-    assert protein.sentence(texts) is None
-    assert len(texts[0]) > protein.LIMIT
 
 
 # ---------------------------------------------------------------- the page and the MCP answer
 
-def test_the_tafazzin_page_shows_q16635_and_no_uniprot_sentence(tmp_path, monkeypatch):
+def test_the_tafazzin_page_shows_q16635(tmp_path, monkeypatch):
     path = _tafazzin_db(tmp_path, _file()["ids"][TAFAZZIN])
     _open(monkeypatch, path)
     page = TestClient(api.app).get("/protein/tafazzin").text
     assert f'<p class="uniprot" id="uniprot-id"><span class="lab">{protein_page.P10}</span> Q16635</p>' in page
-    assert protein_page.W91 not in page
-    assert protein_page.UNIPROT_CREDIT not in page
     assert "For learning and research exploration, not medical advice." in page
     assert "<h1 id=\"protein-title\">TAFAZZIN</h1>" in page
     # The shape list is not where the id comes from: a different accession pinned there
@@ -265,7 +261,6 @@ def test_calca_and_sem1_pages_and_mcp_answers_show_their_ids(tmp_path, monkeypat
     assert mcp_server.protein_answer("CALCA")["uniprot_id"] == "P06881"
     assert mcp_server.protein_answer("SEM1")["uniprot_id"] == "P60896"
     assert mcp_server.protein_answer("GNAS")["uniprot_id"] is None
-    assert protein.LIMIT == 200
 
 
 def test_the_image_check_allows_the_shape_accession_and_refuses_a_guess(built, tmp_path):

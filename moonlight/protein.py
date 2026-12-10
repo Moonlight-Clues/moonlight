@@ -32,7 +32,7 @@ steps 6 and 7 are ticket 3.8):
   6. citations in round brackets that start "PubMed:" go, with the space
      before them:
          "...cells (PubMed:123, PubMed:456)."  ->  "...cells."
-  7. if what is left is longer than 200 characters, there is no sentence
+  7. if what is left is longer than 300 characters, there is no sentence
      at all. A sentence is never cut short and never gets "...".
 
 No sentence is None, never an empty string. No AI touches the sentence.
@@ -41,7 +41,7 @@ No sentence is None, never an empty string. No AI touches the sentence.
 import re
 from typing import Iterable, Optional
 
-LIMIT = 200  # characters; Kashish, 23 Nov 2026
+LIMIT = 300  # characters; Shreshth, MAIN 12
 
 CURLY = re.compile(r"\s*\{[^{}]*\}\.?")
 TRAILING = re.compile(r"(\s+\.)+\s*$")
