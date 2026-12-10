@@ -108,7 +108,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import chrome  # noqa: E402  (tests/chrome.py)
 import chg2_restore  # noqa: E402  (ticket CHG2: All changes opens the page, undone first)
 import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
-import corr2a_restore, corr3_restore, first1_restore, title1_restore, ui3_restore  # noqa: E402  (the pin is the page with these newer changes undone, as the pin tests read it)
+import corr2a_restore, corr3_restore, first1_restore, title1_restore, title3_restore, ui3_restore  # noqa: E402  (the pin is the page with these newer changes undone, as the pin tests read it)
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
 
@@ -117,6 +117,7 @@ TODAY = datetime.date(2026, 12, 3)
 
 
 def test_write_the_pages_as_they_are_today(tmp_path, monkeypatch, no_hidden_trials):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # TR3b: as the check reads them
     cut, pages = med3_site.build_pages(tmp_path)
     monkeypatch.setenv(ot_copy.FILE_ENV, str(cut))

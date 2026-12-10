@@ -1,4 +1,6 @@
-"""Ticket TITLE3. TITLE2's Option W words, shipped for 20 disease pages and no others.
+"""Ticket TITLE3. TITLE2's Option W words, shipped for 20 disease pages.
+
+TITLE4 adds 30 more pages to the same file; this file still checks TITLE3's 20.
 
 moonlight/title_overrides.json holds each page's title and search description as templates keyed by disease id.
 The page's own row fills the numbers ({n} approved, {t} in trials) at build time; no count is written in the
@@ -50,11 +52,12 @@ OVERRIDES = json.loads(FILE.read_text(encoding="utf-8"))
 BY_PAGE = {entry["page"]: (disease_id, entry) for disease_id, entry in OVERRIDES.items()}
 
 
-def test_there_are_exactly_20_overrides_and_they_are_the_20_drafted_pages():
+def test_the_20_drafted_pages_still_have_overrides():
+    """TITLE3's 20 pages stay in the file; TITLE4 may add more after them."""
     draft = _draft()
     pages = [row["page"].rstrip("§‡") for row in draft]
-    assert len(OVERRIDES) == 20 and len(draft) == 20
-    assert sorted(entry["page"] for entry in OVERRIDES.values()) == sorted(pages)
+    assert len(draft) == 20
+    assert all(page in BY_PAGE for page in pages)
 
 
 @pytest.mark.parametrize("draft_row", _draft(), ids=lambda row: row["page"])

@@ -560,6 +560,7 @@ def test_without_seo2_drops_a_protein_description_and_lede_and_keeps_the_title_t
 def test_taking_out_seo2_gives_back_the_old_hash_of_every_disease_page(site_off, no_hidden_trials, monkeypatch):
     """tests/med3/disease_pages_before_seo2.json is disease_pages_before.json from before this ticket,
     hashed the way tests/chrome.py hashes a page (header and footer taken out)."""
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads((HERE / "med3" / "disease_pages_before_seo2.json").read_text(encoding="utf-8"))
     assert len(old) == 72
@@ -570,6 +571,7 @@ def test_taking_out_seo2_gives_back_the_old_hash_of_every_disease_page(site_off,
 
 
 def test_taking_out_seo2_gives_back_ot2s_26_12_pins(monkeypatch, no_hidden_trials, tmp_path_factory):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads((HERE / "ot2" / "disease_pages_26_12_before_seo2.json").read_text(encoding="utf-8"))
     built_26 = ot2.helper.build_pages(tmp_path_factory.mktemp("seo2_ot2"), cut_xz=ot2.helper.CUT_26_12)

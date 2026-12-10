@@ -19,6 +19,7 @@ import chg1_pages  # ticket CHG1: the What changed box and feed link, undone fir
 import corr3_restore  # ticket CORR3: the newest change, undone first
 import title1_restore  # ticket TITLE1: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
+import title3_restore  # ticket TITLE3/TITLE4: the newest change, undone first (tests/title3_restore.py)
 import first1_restore  # ticket FIRST1: the newest change, undone first
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
@@ -56,6 +57,7 @@ def without_the_wordmark(page):
 
 
 def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_before, no_hidden_trials, names_back, monkeypatch):
+    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(OLD_PINS.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
