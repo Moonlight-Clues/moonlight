@@ -120,7 +120,11 @@ def test_a_new_sqlite_in_moonlight_changes_it_unless_the_build_makes_it(tree):
 def test_the_build_made_sqlite_files_are_the_ones_git_ignores():
     ignored = {line.strip() for line in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()}
     sqlite_ignored = {name for name in ignored if re.fullmatch(r"moonlight/[^/*]+\.sqlite", name)}
-    assert set(version.BUILT_IN_IMAGE) == sqlite_ignored
+    # Ticket DEPLOY1: BUILT_IN_IMAGE also holds the two json files the CHG1 step writes;
+    # they must be git-ignored too.
+    built_json = {"moonlight/what_changed.json", "moonlight/release_rows_26_12.json"}
+    assert built_json <= ignored
+    assert set(version.BUILT_IN_IMAGE) == sqlite_ignored | built_json
     assert sqlite_ignored  # trials, the OT copy and pages
 
 
@@ -271,3 +275,15 @@ def test_constraints_txt_is_a_build_file_and_moves_the_fingerprint():
     # HF2: the image installs from constraints.txt, so a change there is a new build.
     assert "constraints.txt" in version.BUILD_FILES
     assert "constraints.txt" in version.served_files(ROOT)
+
+
+def test_the_two_files_the_chg1_step_writes_do_not_change_it(tmp_path):
+    """Ticket DEPLOY1. what_changed.json and release_rows_26_12.json are written by the
+    image build, so the live fingerprint must leave them out, like the sqlite files."""
+    _write(tmp_path, {**OLD_INPUTS, **NEW_INPUTS})
+    before = version.fingerprint(tmp_path)
+    _write(tmp_path, {"moonlight/what_changed.json": b'{"lines": []}\n',
+                      "moonlight/release_rows_26_12.json": b"[1, 2, 3]\n"})
+    assert version.fingerprint(tmp_path) == before
+    assert "moonlight/what_changed.json" not in version.served_files(tmp_path)
+    assert "moonlight/release_rows_26_12.json" not in version.served_files(tmp_path)
