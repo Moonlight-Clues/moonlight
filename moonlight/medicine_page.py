@@ -140,6 +140,25 @@ BOXED_WARNING_LINE = "The US label carries a boxed warning, its strongest safety
 PROTEIN_MEDICINE = "Protein medicine"  # signed, 4 Dec sheet, Part 2
 WIDER_FIRST_LINE = "Not listed as approved for one exact disease."  # signed, 4 Dec sheet
 WIDER_TITLE = disease_page.WIDER_TITLE
+# Ticket MEDS2, ALL UNSIGNED except WIDER_FIRST_LINE (signed, 4 Dec). The first line under a full medicine page's
+# name, in the disease page's lede class. {n} and {t} are the page's own numbers, the ones its tabs show, never New
+# clues. A group's "trials" sentence is left out when {t} is 0. See first_line() and group_of().
+MEDS2_A = "Listed as approved for {n} {diseases}"
+MEDS2_A_TRIALS = ", and in trials for {t} {t_diseases}."
+MEDS2_B1 = ("Not counted as approved here: the database lists it as approved for {n} {diseases}, but gives no "
+            "regulator record")  # B1 (Kashish, MAIN 11): no name (the heading shows it); must not contradict the 0 tile
+MEDS2_TRIALS = "In trials for {t} {t_diseases}."  # B1's and B2's second sentence, dropped when {t} is 0
+MEDS2_C = "Not listed as approved for any disease. In trials for {t} {t_diseases}."
+MEDS2_D = "Not listed as approved for any disease, and not in trials."
+# Shreshth's rule (Kashish, MAIN 11): no "according to Open Targets" in an on-page first line. A description
+# below keeps "Source: Open Targets" once.
+MEDS2_B1_DESCRIPTION = ("{name}: not counted as approved on Moonlight; the database gives no regulator record. "
+                        "Source: Open Targets. Not medical advice.")
+# Ticket MEDS2 (Kashish, MAIN 11): a long one-word name wraps instead of running under the molecule drawing. On every
+# medicine page (_head), not in MED_CSS: protein pages and the guide share MED_CSS and do not have this layout.
+HEADING_CSS = "\n.med-title h1{overflow-wrap:anywhere}"
+FIRST_LINE_CSS = "\n.med-title .under-name{margin:6px 0 0}"  # drawn on a full page only (a short page has no first line)
+MEDS2_DESCRIPTION_MAX = 155  # characters; a description must be shorter than this
 # Ticket EMP1. The disease page's own signed title for its no-regulator box (ticket 2.42, Kashish
 # chose option A on 24 Nov), used as it is. That box has no first line of its own: each card in it
 # carries its own grey line (NO_REGULATOR_LINE or Japan's), drawn by disease_card as on the disease page.
@@ -853,10 +872,61 @@ def is_listed(row: dict) -> bool:
             or any(e["disease_id"] not in wide for e in no_regulator_rows(row["diseases"])))
 
 
+def group_of(row: dict) -> str:
+    """Ticket MEDS2. Which first line a full page gets: "A" a disease on the main Approved list; "B1" none
+    there but the folded no-regulator box holds one; "B2" none of those but the wider-group box does; "C" no
+    approval of either kind but In trials is not empty; "D" nothing. Counts are the page's own (numbers_of)."""
+    numbers = numbers_of(row)
+    if numbers["approved"]:
+        return "A"
+    if no_regulator_rows(row["diseases"]):
+        return "B1"
+    if numbers["wide"]:
+        return "B2"
+    return "C" if numbers["trials"] else "D"
+
+
+def _diseases(n: int) -> str:
+    return "disease" if n == 1 else "diseases"
+
+
+def first_line(row: dict) -> str:
+    """Ticket MEDS2. The one line under a full page's name. "" for a short page. When {t} is 0 the trials
+    sentence is dropped, in every group that has one."""
+    if row.get("page") != FULL:
+        return ""
+    numbers = numbers_of(row)
+    t, group = numbers["trials"], group_of(row)
+    trials = dict(t=num(t), t_diseases=_diseases(t))
+    if group == "A":
+        n = numbers["approved"]
+        return (MEDS2_A + (MEDS2_A_TRIALS if t else ".")).format(n=num(n), diseases=_diseases(n), **trials)
+    if group == "B1":
+        n = len(no_regulator_rows(row["diseases"]))
+        head = MEDS2_B1.format(n=num(n), diseases=_diseases(n))
+        return head + (". " + MEDS2_TRIALS.format(**trials) if t else ".")
+    if group == "B2":
+        return WIDER_FIRST_LINE + (" " + MEDS2_TRIALS.format(**trials) if t else "")
+    if group == "C":
+        return MEDS2_C.format(**trials)
+    return MEDS2_D
+
+
+def first_line_html(row: dict) -> str:
+    words = first_line(row)
+    return (f'<p class="muted under-name" id="first-line" data-slot="first-line">{esc(words)}</p>'
+            if words else "")
+
+
 def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
-    """MP1 section 5. Built only from numbers the server drew; never a New clue."""
+    """MP1 section 5. Built only from numbers the server drew; never a New clue. Ticket MEDS2: a listed page
+    with nothing on its main list but a disease in its no-regulator box (group B1) gets its own description."""
     name = row["name"]
     main, _wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
+    if is_listed(row) and not main and group_of(row) == "B1":
+        words = MEDS2_B1_DESCRIPTION.format(name=name)
+        # A very long name makes the sentence too long for a search result: then the page keeps having none.
+        return f"{name} | {BRAND}", (words if len(words) < MEDS2_DESCRIPTION_MAX else None)
     if not is_listed(row) or not main:  # EMP1b: no main-list disease, listed or not: no new words
         return f"{name} | {BRAND}", None
     trials = num(len(trial_rows(row["diseases"], main)))
@@ -966,10 +1036,12 @@ if(!byId("panel-clues").hidden)clues();
 # ------------------------------------------------------------------- the page
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
-          structured: str = "", share: bool = False, feed_href: str = "") -> str:
-    css = MED_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
+          structured: str = "", share: bool = False, feed_href: str = "", first_line: bool = False) -> str:
+    css = MED_CSS + HEADING_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
     if share:
         css += disease_page.SHARE_CSS
+    if first_line:
+        css += FIRST_LINE_CSS
     # SEO2's share-card tags go on every medicine head. `share` here is only the Share button's CSS.
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured,
                               share=True, feed_href=feed_href)
@@ -986,7 +1058,8 @@ def tab_href(tab: str) -> str:
 
 def _top(row: dict, with_drawing: bool) -> str:
     return (f'{_crumbs(row["name"])}<div class="med-head"><div class="med-title">{_kind_label()}'
-            f'<h1 id="medicine-title">{esc(row["name"])}</h1>{database_name_line(row)}{forms_line(row)}'
+            f'<h1 id="medicine-title">{esc(row["name"])}</h1>{first_line_html(row) if with_drawing else ""}'
+            f'{database_name_line(row)}{forms_line(row)}'
             f'{first_year_line(row) if with_drawing else ""}</div>{drawing_spot(row) if with_drawing else ""}</div>'
             f'{chem_spot(row) if with_drawing else ""}')
 
@@ -1069,7 +1142,7 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
     canonical = f"{SITE}/medicine/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  structured=structured_data(row, canonical) if with_structured_data else "",
-                 share=True, feed_href=feed_href)
+                 share=True, feed_href=feed_href, first_line=True)
     return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
                   page_script(row) + disease_page.share_script()
                   + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")

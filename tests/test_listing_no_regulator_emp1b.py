@@ -110,12 +110,15 @@ def test_cilnidipine_is_listed_shows_hypertension_in_the_box_and_is_in_the_sitem
     assert letter.status_code == 200 and 'href="/medicine/cilnidipine"' in letter.text
 
 
-def test_cilnidipine_s_title_has_no_description_and_no_new_words(medicines, client):
+def test_cilnidipine_s_title_is_plain_and_its_description_is_meds2_s(medicines, client):
+    # MEDS2 (Kashish, 10 Dec) changed this test: a listed page with only a no-regulator box now has a description.
     row = medicines.by_slug("cilnidipine")
-    assert medicine_page.title_and_description(row) == ("Cilnidipine | Moonlight", None)
+    words = ("Cilnidipine: not counted as approved on Moonlight; the database gives no regulator record. "
+             "Source: Open Targets. Not medical advice.")
+    assert medicine_page.title_and_description(row) == ("Cilnidipine | Moonlight", words)
     page = client.get("/medicine/cilnidipine").text
     assert "<title>Cilnidipine | Moonlight</title>" in page
-    assert '<meta name="description"' not in page
+    assert f'<meta name="description" content="{words}">' in page
     assert "approved for 0" not in page
 
 
@@ -183,16 +186,21 @@ def test_the_listing_rule():
     assert not medicine_page.is_listed(short)
 
 
-@pytest.mark.parametrize("row", [
-    _row(no_regulator=[_entry("MONDO_1", "one", "asthma")]),  # listed, no main-list disease
-    _row(no_regulator=[_entry("MONDO_9", "wide", "wide group")], wide=["MONDO_9"]),  # unlisted
-    _row(approved=[_entry("MONDO_9", "wide", "wide group")], wide=["MONDO_9"]),  # only a wide group
-    _row(trials=[_entry("MONDO_1", "one", "asthma")]),  # only In trials
+B1_WORDS = ("Testamab: not counted as approved on Moonlight; the database gives no regulator record. "
+            "Source: Open Targets. Not medical advice.")  # MEDS2 (Kashish, 10 Dec): the one row that gets a description
+
+
+@pytest.mark.parametrize("row,description", [
+    (_row(no_regulator=[_entry("MONDO_1", "one", "asthma")]), B1_WORDS),  # listed, no main-list disease
+    (_row(no_regulator=[_entry("MONDO_9", "wide", "wide group")], wide=["MONDO_9"]), None),  # unlisted
+    (_row(approved=[_entry("MONDO_9", "wide", "wide group")], wide=["MONDO_9"]), None),  # only a wide group
+    (_row(trials=[_entry("MONDO_1", "one", "asthma")]), None),  # only In trials
 ])
-def test_no_main_list_disease_never_crashes_and_gets_the_plain_title(row):
-    assert medicine_page.title_and_description(row) == ("Testamab | Moonlight", None)
+def test_no_main_list_disease_never_crashes_and_gets_the_plain_title(row, description):
+    assert medicine_page.title_and_description(row) == ("Testamab | Moonlight", description)
     page = medicine_page.render(row, RECORD, with_structured_data=True)
-    assert "<title>Testamab | Moonlight</title>" in page and '<meta name="description"' not in page
+    assert "<title>Testamab | Moonlight</title>" in page
+    assert ('<meta name="description"' in page) == bool(description)
     assert '"codeValue"' not in page
 
 

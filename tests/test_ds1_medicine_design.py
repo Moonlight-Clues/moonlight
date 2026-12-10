@@ -38,6 +38,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and RECORD builders)
 import chrome  # noqa: E402  (ticket CHROME1: tests/chrome.py)
 import chg1_pages  # noqa: E402  (ticket CHG1: the What changed box, taken out to reach these words)
+import meds2_restore  # noqa: E402  (ticket MEDS2: the newest change, undone first)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROBE = ROOT / "tests" / "ds1" / "probe.js"
@@ -150,7 +151,7 @@ def test_12_no_words_change_on_a_medicine_page():
             # UI2: the top pair says the same two button words once more; nothing else is new.
             # SHARE1: "Share" beside Print, on the top row and at the foot. UNSIGNED.
             # CHG1: the What changed box is a later change. Taking it out leaves these words.
-            plain = chg1_pages.without_what_changed(page)
+            plain = chg1_pages.without_what_changed(meds2_restore.restore(page))  # MEDS2's first line, the newest, out first
             assert (_visible_words(chrome.without_chrome(plain)).replace(" Share", "", 2)
                     .replace(" Print this page New search", "", 1)
                     == _recorded_without_chrome(saved[name])), name
