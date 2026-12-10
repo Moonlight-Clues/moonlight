@@ -93,7 +93,8 @@ def test_the_page_writes_both_tags_with_the_same_words(built, pages):
     assert '<meta property="og:type" content="website">' in page
     assert '<meta property="og:site_name" content="Moonlight">' in page
     assert "og:image" not in page and "utm_" not in page
-    assert "<title>Heritable pulmonary arterial hypertension: medicines in trials | Moonlight</title>" in page
+    # TITLE1: the old title was 74 characters. The name and the site suffix stay.
+    assert "<title>Heritable pulmonary arterial hypertension | Moonlight</title>" in page
     assert _meta(page, "robots") == "index"
 
 

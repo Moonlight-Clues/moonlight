@@ -549,10 +549,11 @@ def _uniprot(row: dict) -> str:
 
 
 def title_of(row: dict) -> str:
-    """Listed: W135. Unlisted: the symbol only."""
+    """Listed: W135. Unlisted: the symbol only. TITLE1 drops boilerplate over 60 characters."""
+    symbol = row["symbol"]
     if is_listed(row):
-        return f"{W135.format(symbol=row['symbol'])} | {BRAND}"
-    return f"{row['symbol']} | {BRAND}"
+        return disease_page.shorten_title(f"{W135.format(symbol=symbol)} | {BRAND}", symbol)
+    return disease_page.shorten_title(f"{symbol} | {BRAND}", symbol)
 
 
 def _disease_count_words(diseases: int) -> str:
@@ -744,7 +745,9 @@ def gone_page(symbol: str, name: str, release: str, fingerprint: str = "", paper
     heading = esc(symbol) if symbol else esc(line)
     body = (f'<p class="muted under-name">{esc(name)}</p>' if symbol and name else "")
     body += f'<p class="muted under-name" data-slot="no-page">{esc(line)}</p>' if symbol else ""
-    return disease_page._small_page(f"{symbol or line} | {BRAND}", heading, body, fingerprint, paper_url, release)
+    shown = symbol or line
+    return disease_page._small_page(
+        disease_page.shorten_title(f"{shown} | {BRAND}", shown), heading, body, fingerprint, paper_url, release)
 
 
 def clash_page(choices: Sequence[Tuple[str, str, str]], fingerprint: str = "", paper_url: str = "",
