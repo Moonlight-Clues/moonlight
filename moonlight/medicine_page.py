@@ -146,7 +146,8 @@ WIDER_TITLE = disease_page.WIDER_TITLE
 MEDS2_A = "Listed as approved for {n} {diseases}"
 MEDS2_A_TRIALS = ", and in trials for {t} {t_diseases}, according to Open Targets."
 MEDS2_A_NO_TRIALS = ", according to Open Targets."
-MEDS2_B1 = "The database lists {name} as approved for {n} {diseases}, but gives no regulator record for {them}."
+MEDS2_B1 = "The database lists {name} as approved for {n} {diseases}, but gives no regulator record for {them}"
+MEDS2_B1_NO_TRIALS = ", according to Open Targets."  # B1 with {t} = 0 keeps its source (Kashish, MAIN 11)
 MEDS2_TRIALS = "In trials for {t} {t_diseases}, according to Open Targets."  # B1 and B2's second sentence
 MEDS2_C = "Not listed as approved for any disease in Open Targets. In trials for {t} {t_diseases}."
 MEDS2_D = "Not listed as approved for any disease, and not in trials, according to Open Targets."
@@ -865,7 +866,7 @@ def first_line(row: dict) -> str:
     if group == "B1":
         n = len(no_regulator_rows(row["diseases"]))
         head = MEDS2_B1.format(name=row["name"], n=num(n), diseases=_diseases(n), them="it" if n == 1 else "them")
-        return head + (" " + MEDS2_TRIALS.format(**trials) if t else "")
+        return head + (". " + MEDS2_TRIALS.format(**trials) if t else MEDS2_B1_NO_TRIALS)
     if group == "B2":
         return WIDER_FIRST_LINE + (" " + MEDS2_TRIALS.format(**trials) if t else "")
     if group == "C":

@@ -55,7 +55,11 @@ def row(name="Testol", approved=0, no_regulator=0, wide=0, trials=0, page=mp.FUL
      "The database lists Testol as approved for 1 disease, but gives no regulator record for it. "
      "In trials for 1 disease, according to Open Targets."),
     (dict(no_regulator=2), "B1",
-     "The database lists Testol as approved for 2 diseases, but gives no regulator record for them."),
+     "The database lists Testol as approved for 2 diseases, but gives no regulator record for them, "
+     "according to Open Targets."),
+    (dict(no_regulator=1), "B1",
+     "The database lists Testol as approved for 1 disease, but gives no regulator record for it, "
+     "according to Open Targets."),
     (dict(wide=1, trials=11), "B2",
      "Not listed as approved for one exact disease. In trials for 11 diseases, according to Open Targets."),
     (dict(wide=1), "B2", "Not listed as approved for one exact disease."),
