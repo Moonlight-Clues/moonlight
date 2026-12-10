@@ -2660,6 +2660,18 @@ def favicon() -> Response:
     return Response(status_code=204)
 
 
+# Ticket DISC2. Browsers and phones ask for /apple-touch-icon.png at the site root even when no page
+# names it. It is the 180 x 180 gold moon (opaque RGB PNG, Shreshth's pick), served as committed.
+# No <link> tag is added to any page; web/ is not touched.
+APPLE_TOUCH_ICON = pathlib.Path(__file__).resolve().parent / "apple-touch-icon.png"
+
+
+@app.get("/apple-touch-icon.png", include_in_schema=False)
+def apple_touch_icon() -> Response:
+    return Response(APPLE_TOUCH_ICON.read_bytes(), media_type="image/png",
+                    headers={"Cache-Control": disease_page.CACHE_CONTROL})
+
+
 # Ticket BOT1. Training crawlers that get their own robots.txt group: one name per line.
 # To add one, add a line. It is a request only.
 AI_TRAINING_BOTS = (
