@@ -1,8 +1,8 @@
-"""Ticket COMBO2. Eight more combination-product card notes, after COMBO1.
+"""Ticket COMBO2. Five more combination-product card notes, after COMBO1.
 
 COMBO1 covered ranks 1 to 20 of the 8 Dec 2026 Search Console Pages export
 (combo1_impression_pages.csv, held outside the repo). This PR takes ranks
-21 to 28, skips rows COMBO1 already covered, and adds 8 notes. Each added
+21 to 28, skips rows COMBO1 already covered, and adds 5 notes. Each added
 note uses LBL1's combination wording:
 
     This approval is for a combination: {name} and {name}.
@@ -12,10 +12,12 @@ with three or more medicines would need new words, so those rows stay out.
 No new public sentence. No network. Exemestane, carboprost, and the other
 CORR1 pairs are left out by name.
 
-MAIN 11: a "*" note sits on every card of that medicine. These eight medicines
-also have single-medicine approvals (or a source override to a single-medicine
-label), so each note names the disease card whose Source record is the
-combination label. LBL1's two notes stay "*". COMBO1's ten stay as they are.
+MAIN 11: a "*" note sits on every card of that medicine. Each of these five
+medicines also has single-medicine approvals on other pages (or a source
+override to a single-medicine label), so each note names the disease card whose
+Source record is the combination label. LBL1's two notes stay "*". COMBO1's ten
+stay as they are. Valsartan, atorvastatin and benzoyl peroxide were left out
+because each is also approved on its own for that disease.
 """
 
 import csv
@@ -87,17 +89,9 @@ ENTRESTO = (
     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
     "000dc81d-ab91-450c-8eae-8eb74e72296f"
 )
-CADUET = (
-    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
-    "062bf1a0-9a29-4dee-a8cb-f0d051f4c0b1"
-)
 TILIA_FE = (
     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
     "01765e76-e656-4539-8112-8b7709597c79"
-)
-BENZAMYCIN = (
-    "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
-    "059323b0-1034-4cc3-96b8-31af3c0c6d22"
 )
 ORTHO_TRI_CYCLEN = (
     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
@@ -105,51 +99,56 @@ ORTHO_TRI_CYCLEN = (
 )
 ZYLET_NOTE = "This approval is for a combination: loteprednol etabonate and tobramycin."
 ENTRESTO_NOTE = "This approval is for a combination: sacubitril and valsartan."
-CADUET_NOTE = "This approval is for a combination: amlodipine and atorvastatin."
 TILIA_NOTE = "This approval is for a combination: norethindrone and ethinyl estradiol."
-BENZAMYCIN_NOTE = "This approval is for a combination: erythromycin and benzoyl peroxide."
 ORTHO_NOTE = "This approval is for a combination: norgestimate and ethinyl estradiol."
 
-# Eight notes added, highest-impression confirmed two-ingredient rows first
+MAX_COMBO2 = 5
+# Five notes added, highest-impression confirmed two-ingredient rows first
 # after COMBO1's twenty pages. disease_id is the disease the combination label
 # is approved for (LBL1): main-list of that Source record; on a child page the
-# note reaches the folded box through that neighbour. None of these eight may
+# note reaches the folded box through that neighbour. None of these five may
 # use "*". Each source was read. Quote is from that DailyMed / openFDA label.
 ADDED = (
     ("CHEMBL1200865", "MONDO_0005642",  # loteprednol etabonate / atopic conjunctivitis (main list)
      ZYLET, ZYLET_NOTE),
     ("CHEMBL1747", "MONDO_0005642",  # tobramycin / atopic conjunctivitis
      ZYLET, ZYLET_NOTE),
-    ("CHEMBL1069", "MONDO_0005009",  # valsartan / congestive heart failure (diastolic HF parent)
-     ENTRESTO, ENTRESTO_NOTE),
     ("CHEMBL3137301", "MONDO_0005009",  # sacubitril / congestive heart failure
      ENTRESTO, ENTRESTO_NOTE),
-    ("CHEMBL1487", "MONDO_0005068",  # atorvastatin / myocardial infarction (main list)
-     CADUET, CADUET_NOTE),
     ("CHEMBL1162", "MONDO_0011438",  # norethindrone / acne (main list)
      TILIA_FE, TILIA_NOTE),
-    ("CHEMBL1200370", "MONDO_0011438",  # benzoyl peroxide / acne
-     BENZAMYCIN, BENZAMYCIN_NOTE),
     ("CHEMBL1200934", "MONDO_0011438",  # norgestimate / acne
      ORTHO_TRI_CYCLEN, ORTHO_NOTE),
 )
 
 THREE_OR_MORE = "three or more medicines; LBL1 wording is two names joined by and"
-CAP = "this PR may add at most 8 rows"
+ALSO_ALONE = (
+    "also approved on its own for this disease; a combination note would mislead"
+)
+CAP = f"this PR may add at most {MAX_COMBO2} rows"
+# CSV page rows for medicines left out because a combination note would mislead.
+MISLEADING_ON_NEXT8 = (
+    ("CHEMBL1069", "MONDO_0006727"),  # valsartan; also approved alone on CHF
+    ("CHEMBL1487", "MONDO_0005068"),  # atorvastatin; Lipitor-class on MI
+    ("CHEMBL1200370", "MONDO_0011438"),  # benzoyl peroxide; single-medicine acne
+)
 ALREADY_COMBO1 = "COMBO1 already covered this medicine's combination label"
 ALREADY_PICKED = "already added in this PR from an earlier page"
 CORR1 = "CORR1 C-381; sitagliptin on myocardial infarction"
 
 # CSV rows on ranks 21-28 that did not get a note, in walk order (page rank, then CSV order).
 LEFT_OUT_ON_NEXT8 = (
+    ("CHEMBL1069", "MONDO_0006727", ALSO_ALONE),  # Valsartan; also approved alone on CHF
     ("CHEMBL3137301", "MONDO_0005252", ALREADY_PICKED),  # Sacubitril already added from diastolic HF
     ("CHEMBL1229211", "MONDO_0014226", THREE_OR_MORE),  # Dolutegravir / abacavir / lamivudine
     ("CHEMBL129", "MONDO_0014226", ALREADY_COMBO1),  # Zidovudine; COMBIVIR, COMBO1
     ("CHEMBL1380", "MONDO_0014226", THREE_OR_MORE),  # Abacavir / dolutegravir / lamivudine
     ("CHEMBL1422", "MONDO_0005068", CORR1),  # Sitagliptin / simvastatin; CORR1 C-381
+    ("CHEMBL1487", "MONDO_0005068", ALSO_ALONE),  # Atorvastatin; also approved alone on MI
     ("CHEMBL108545", "MONDO_0021167", ALREADY_COMBO1),  # Methyl salicylate / menthol, COMBO1
     ("CHEMBL256087", "MONDO_0021167", ALREADY_COMBO1),  # Menthol, COMBO1
     ("CHEMBL1140", "MONDO_0011438", THREE_OR_MORE),  # Niacinamide n=4
+    ("CHEMBL1200370", "MONDO_0011438", ALSO_ALONE),  # Benzoyl peroxide; also approved alone on acne
     ("CHEMBL1231574", "MONDO_0011438", THREE_OR_MORE),  # Levomefolic acid n=3
     ("CHEMBL1509", "MONDO_0011438", CAP),  # Drospirenone / ethinyl estradiol (label confirmed)
     ("CHEMBL1622", "MONDO_0011438", THREE_OR_MORE),  # Folic acid n=4
@@ -166,8 +165,6 @@ PAGES = (
     ("MONDO_0005642", "atopic-conjunctivitis", "atopic conjunctivitis",
      (("CHEMBL1200865", "Loteprednol Etabonate", ZYLET, ZYLET_NOTE),
       ("CHEMBL1747", "Tobramycin", ZYLET, ZYLET_NOTE))),
-    ("MONDO_0005068", "myocardial-infarction", "myocardial infarction",
-     (("CHEMBL1487", "Atorvastatin", CADUET, CADUET_NOTE),)),
 )
 
 
@@ -200,7 +197,7 @@ def _facts(disease_id, name, cards):
 
 
 def _with_pages(built, folder):
-    """A copy of the built site's pages.sqlite with the two COMBO2 pages injected."""
+    """A copy of the built site's pages.sqlite with the COMBO2 page injected."""
     out = folder / "pages_with_combo2.sqlite"
     shutil.copy(built["pages"], out)
     lite = sqlite3.connect(out)
@@ -267,7 +264,7 @@ def test_the_next_8_pages_are_in_the_combination_csv_and_not_combo1s_top_20():
     assert set(NEXT8).isdisjoint(TOP20)
 
 
-def test_combo2_appends_eight_lbl1_combination_notes_after_combo1():
+def test_combo2_appends_five_lbl1_combination_notes_after_combo1():
     assert _notes()[:2] == [
         {"medicine_id": FLUOXETINE, "disease_id": "*", "date": "2026-12-09",
          "source": LBL1_COMBINATION_LABEL, "note": LBL1_COMBINATION},
@@ -277,7 +274,7 @@ def test_combo2_appends_eight_lbl1_combination_notes_after_combo1():
     assert [(row["medicine_id"], row["disease_id"], row["source"], row["note"])
             for row in _notes()[2:12]] == list(COMBO1_ADDED)
     added = _combo2_notes()
-    assert len(added) == 8
+    assert len(added) == MAX_COMBO2
     assert [(row["medicine_id"], row["disease_id"], row["source"], row["note"])
             for row in added] == list(ADDED)
     for row in added:
@@ -342,10 +339,13 @@ def test_the_rows_left_out_on_the_next_8_pages_are_the_ones_not_added():
     for row in on_next8:
         n = int(row["medicines_linked_to_label"])
         medicine_id, disease_id = row["medicine_id"], row["disease_id"]
+        if (medicine_id, disease_id) in MISLEADING_ON_NEXT8:
+            left.append((medicine_id, disease_id))
+            continue
         if n != 2 or medicine_id in combo1_meds or (medicine_id, disease_id) in corr1:
             left.append((medicine_id, disease_id))
             continue
-        if len(picked) < 8 and medicine_id not in added_ids:
+        if len(picked) < MAX_COMBO2 and medicine_id not in added_ids:
             picked.append(medicine_id)
             added_ids.add(medicine_id)
             continue
@@ -363,15 +363,6 @@ def test_the_atopic_conjunctivitis_page_shows_the_zylet_note_on_both_cards(pages
     assert source_links(loteprednol) == [ZYLET]
     assert source_links(tobramycin) == [ZYLET]
     assert sorted(re.findall(r'data-slot="hand-note">([^<]*)<', html)) == [ZYLET_NOTE, ZYLET_NOTE]
-
-
-def test_the_myocardial_infarction_page_shows_the_caduet_note_on_atorvastatin(pages):
-    html = pages["myocardial-infarction"]
-    atorvastatin = one_card(html, "Atorvastatin")
-    assert notes_of(atorvastatin) == [CADUET_NOTE]
-    assert source_links(atorvastatin) == [CADUET]
-    assert re.findall(r'data-slot="hand-note">([^<]*)<', html) == [CADUET_NOTE]
-    assert ZYLET_NOTE not in html
 
 
 def test_the_home_page_header_and_footer_are_unchanged():
