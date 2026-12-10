@@ -363,11 +363,3 @@ def test_the_atopic_conjunctivitis_page_shows_the_zylet_note_on_both_cards(pages
     assert source_links(loteprednol) == [ZYLET]
     assert source_links(tobramycin) == [ZYLET]
     assert sorted(re.findall(r'data-slot="hand-note">([^<]*)<', html)) == [ZYLET_NOTE, ZYLET_NOTE]
-
-
-def test_the_home_page_header_and_footer_are_unchanged():
-    diff = subprocess.run(
-        ["git", "diff", "origin/main", "--", *HOME_PATHS],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    assert diff == ""

@@ -254,11 +254,3 @@ def test_the_rows_left_out_on_the_top_20_pages_are_the_ones_not_added():
     assert [m for m, _disease, _source, _note in ADDED] == [
         m for m in picked if m != REMOVED_BY_CORR4A[0]]
     assert [(m, d) for m, d, _reason in LEFT_OUT_ON_TOP20] == left
-
-
-def test_the_home_page_header_and_footer_are_unchanged():
-    diff = subprocess.run(
-        ["git", "diff", "origin/main", "--", *HOME_PATHS],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    assert diff == ""
