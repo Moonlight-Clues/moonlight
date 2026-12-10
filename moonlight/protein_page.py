@@ -5,16 +5,18 @@ section 4) and Kashish's seven answers (section 7, MAIN 8, 5 Dec).
 
 Where everything comes from, and nothing else:
   - proteins.sqlite (scripts/build_proteins.py): the protein's symbol, name, UniProt's
-    sentence, its level and address, and ids only: the diseases whose top-proteins box holds
-    it (with the rank, used for order only), the full-page medicines that act on it (with the
-    direction from that medicine's own row) and its New clue rows (one per disease, with the
-    medicines inside).
+    sentence, its UniProt id (ticket PROT1: the one Swiss-Prot accession in
+    protein_uniprot.json, from Open Targets target proteinIds), its level and address, and
+    ids only: the diseases whose top-proteins box holds it (with the rank, used for order
+    only), the full-page medicines that act on it (with the direction from that medicine's
+    own row) and its New clue rows (one per disease, with the medicines inside).
   - medicines.sqlite: each medicine's name, forms and Approved diseases, read from the very row
     its medicine page is drawn from (split_approved: the main list, and the wide groups apart).
   - pages.sqlite: each disease's name and address. A display-names row replaces
     the name a list prints. The address stays the one pages.sqlite holds.
-  - protein_shape_ids.json: which AlphaFold file in protein_shapes/ is this protein's (UniProt's
-    Swiss-Prot accession, as Open Targets 26.09 gives it; scripts/pick_protein_shapes.py).
+  - protein_shape_ids.json: which AlphaFold file in protein_shapes/ is this protein's.
+    Shape drawings only (scripts/pick_protein_shapes.py). The UniProt id on the page is the
+    one in proteins.sqlite, not this file.
 So a protein page can never show a link the disease and medicine pages do not show.
 
 What the page never shows on the screen (Kashish, PP-1 answers 1 and 2): a rank, points, a score
@@ -91,6 +93,7 @@ P4 = "Wide groups of diseases linked to it"  # UNSIGNED (O2: their own box)
 # (PP-1). On paper the linked-disease list keeps this line, because paper prints only the rows the
 # screen shows by default.
 P9 = "Showing {k} of {n}."
+P10 = "UniProt id:"  # UNSIGNED (ticket PROT1)
 P5 = ("Diseases whose own page lists a medicine that acts on {symbol} as a new clue, through {symbol}. "
       "Connections worth reading about, never treatments.")  # UNSIGNED (W77's pattern)
 P6 = "with {medicines}"  # UNSIGNED (W160's pattern)
@@ -185,6 +188,11 @@ class Proteins:
             self._has_gone = True
         except sqlite3.Error:
             self._has_gone = False
+        try:  # ticket PROT1: a file built before PROT1 has no UniProt ids
+            self._all("select uniprot_id from protein_uniprot limit 1")
+            self._has_uniprot = True
+        except sqlite3.Error:
+            self._has_uniprot = False
 
     @classmethod
     def open(cls, path: Optional[pathlib.Path] = None) -> Optional["Proteins"]:
@@ -217,6 +225,11 @@ class Proteins:
         row["medicines"] = [(r["medicine_id"], r["direction"]) for r in self._all(
             "select medicine_id, direction from protein_medicine where protein_id = ?", (row["id"],))]
         row["has_clues"] = bool(self._all("select 1 from protein_clue where protein_id = ? limit 1", (row["id"],)))
+        row["uniprot_id"] = None
+        if self._has_uniprot:
+            found = self._all("select uniprot_id from protein_uniprot where protein_id = ?", (row["id"],))
+            if found:
+                row["uniprot_id"] = found[0]["uniprot_id"]
         return row
 
     def by_slug(self, slug: str) -> Optional[dict]:
@@ -542,10 +555,15 @@ def _foot_actions() -> str:
 
 
 def _uniprot(row: dict) -> str:
-    if not row.get("sentence"):
-        return ""
-    return (f'<p class="uniprot" id="uniprot"><span class="lab">{W91}</span> {esc(row["sentence"])}</p>'
-            f'<p class="uniprot-credit">{UNIPROT_CREDIT}</p>')
+    """The UniProt id (PROT1), then UniProt's sentence when the copy has one short enough to keep.
+    The id is shown on its own when there is no sentence. No new style: the sentence's classes."""
+    parts = []
+    if row.get("uniprot_id"):
+        parts.append(f'<p class="uniprot" id="uniprot-id"><span class="lab">{P10}</span> {esc(row["uniprot_id"])}</p>')
+    if row.get("sentence"):
+        parts.append(f'<p class="uniprot" id="uniprot"><span class="lab">{W91}</span> {esc(row["sentence"])}</p>')
+        parts.append(f'<p class="uniprot-credit">{UNIPROT_CREDIT}</p>')
+    return "".join(parts)
 
 
 def title_of(row: dict) -> str:
