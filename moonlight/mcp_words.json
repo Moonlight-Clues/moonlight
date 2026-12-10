@@ -296,6 +296,60 @@
       ]
     }
   ],
+  "optional_tools": [
+    {
+      "name": "moonlight_find_trials",
+      "line": "List the trials recruiting for one disease, in all countries or in one.",
+      "title": "Find recruiting trials for a disease",
+      "lead": [
+        "Returns the clinical trials the register shows as recruiting, or as enrolling by invitation, for one disease, each with its trial id, title, phase (\"Phase not given\" when the register gives none), start year, countries, its ClinicalTrials.gov record link and its address on Moonlight's trials page.",
+        "Use it when you have a disease and want the trials recruiting for it, in every country or in one."
+      ],
+      "more": [
+        "Give a disease name or an Open Targets id, matched the way moonlight_search matches. Give a country, spelled as ClinicalTrials.gov spells it (such as France), to keep the trials that name it.",
+        "Up to 50 trials come in an answer, recruiting ones first and by-invitation ones after, the newest start first inside each, with count, shown and the date the register was checked. To read on, call again with page (the answer's page_after) and the same disease and country, and read to the last page before you state any total.",
+        "No match, or no trial, is an answer that says so; zero trials is not an error. A trial listed here is not a prediction that a medicine works, not every trial is listed, and whether you can join is for the trial team to decide."
+      ],
+      "fields": {
+        "its trial id": "trials[].nct_id",
+        "title": "trials[].title",
+        "phase": "trials[].phase",
+        "start year": "trials[].start_year",
+        "countries": "trials[].countries",
+        "its ClinicalTrials.gov record link": "trials[].url",
+        "its address on Moonlight's trials page": "trials[].moonlight_url",
+        "count": "count",
+        "shown": "shown",
+        "the date the register was checked": "checked_on",
+        "page_after": "page_after"
+      },
+      "example": "Example: moonlight_find_trials with disease \"multiple sclerosis\", country \"France\"."
+    }
+  ],
+  "optional_arguments": {
+    "trials_disease": "A disease name, or its Open Targets id such as MONDO_0005148.",
+    "trials_country": "Optional. A country, spelled as ClinicalTrials.gov spells it, such as France or United States, to keep the trials that name it.",
+    "trials_page": "Optional. The page of 50 trials to read, a whole number from 1; 1 when left out. Use the page_after of the answer before."
+  },
+  "optional_errors": {
+    "bad_page": {
+      "message": "The page {typed} is not a whole number from 1.",
+      "how_to_fix": "Call {tool} again with page set to a whole number from 1, or with no page for the first 50 trials."
+    },
+    "trials_unavailable": {
+      "message": "Moonlight's list of recruiting trials is not available on this server right now.",
+      "how_to_fix": "Open {site}/trials in a browser, and do not take this as a sign that no trial is recruiting."
+    }
+  },
+  "optional_notes": {
+    "no_trials": "No trials are recruiting for {name}. Checked on {date}.",
+    "no_trials_in_country": "No trials are recruiting for {name} in {country}. Checked on {date}.",
+    "unknown_country": "No trial in the register names the country \"{typed}\". Spell it as ClinicalTrials.gov does, such as United States, or leave country out.",
+    "caution": "A trial is not a prediction that a medicine works. Not every trial is listed. This is not advice to join one. Whether you can join is for the trial team to decide."
+  },
+  "optional_reading_on": {
+    "again_trials": "page {page} and the same disease and country"
+  },
   "prompts": [
     "Search Moonlight for fragile X syndrome.",
     "Read the fragile X syndrome page and list the medicines, the trials and the proteins it shows.",

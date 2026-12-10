@@ -46,7 +46,8 @@ PLACEHOLDER = "https://example.invalid/mcp"
 # The names that are not words (everything else in capitals below is a new sentence, and is UNSIGNED).
 NOT_WORDS = ("SETTING", "PATH", "OLD_PATH", "ROOT", "REGISTRY", "WORDS_FILE", "PRIVACY_PATH", "CITATION_URL",
              "CONTACT", "REGISTRY_NAME", "PLACEHOLDER", "NOT_WORDS", "EXTRA_CSS", "SCRIPT", "TRIANGLE_SVG",
-             "BRAND", "SITE", "COPY_EVENTS", "STEPS_WORDS", "TOOLS", "PROMPTS", "SAFETY", "STEP_NAME")
+             "BRAND", "SITE", "COPY_EVENTS", "STEPS_WORDS", "TOOLS", "PROMPTS", "SAFETY", "STEP_NAME",
+             "TRIALS_TOOL_SETTING", "TRIALS_TOOL")
 
 # ---------------------------------------------------------------- the words
 # Every line in this block is UNSIGNED. New words. Kashish signs them first.
@@ -74,6 +75,8 @@ STEPS_WORDS = {
     "Any other assistant": ("steps", "Look for the option to add a remote MCP server of the kind called streamable HTTP. Name it Moonlight."),  # UNSIGNED
 }
 TOOLS_HEADING = "The five tools"  # UNSIGNED
+TOOLS_HEADING_SIX = "The six tools"  # UNSIGNED (ticket MCPTRIALS1: only while MCP_TRIALS_TOOL_ENABLED is on)
+TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # the same name as mcp_server.TRIALS_TOOL_SETTING (a test holds them equal)
 PROMPTS_HEADING = "Six things to ask"  # UNSIGNED
 NOT_HEADING = "What Moonlight does not do"  # UNSIGNED
 NOT_LINES = (
@@ -112,6 +115,13 @@ _FILE = _words()
 # One line for each tool and the example prompts: AG3's file (a stub with the same keys until AG3 merges).
 TOOLS = tuple((tool["name"], tool["line"]) for tool in _FILE["tools"])
 PROMPTS = tuple(_FILE["prompts"])
+TRIALS_TOOL = tuple((tool["name"], tool["line"]) for tool in _FILE["optional_tools"])  # ticket MCPTRIALS1
+
+
+def tools() -> tuple:
+    """The tools the page lists: the five, and the sixth only while MCP_TRIALS_TOOL_ENABLED is on."""
+    on = os.environ.get(TRIALS_TOOL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+    return TOOLS + TRIALS_TOOL if on else TOOLS
 COPY_EVENTS = ["copy-address"] + [f"copy-prompt-{number}" for number in range(1, len(PROMPTS) + 1)]
 
 EXTRA_CSS = """
@@ -236,7 +246,9 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
     robots = "noindex" if url == PLACEHOLDER else "index"
     note = f'<p class="add-note">{esc(ADDRESS_NOTE)}</p>\n' if url == PLACEHOLDER else ""
     steps = "\n".join(_step(client, url) for client in STEPS_WORDS)
-    tools = "".join(f"<li><b>{esc(name)}.</b> {esc(line)}</li>" for name, line in TOOLS)
+    listed = tools()
+    tools_heading = TOOLS_HEADING_SIX if len(listed) > len(TOOLS) else TOOLS_HEADING
+    tools_html = "".join(f"<li><b>{esc(name)}.</b> {esc(line)}</li>" for name, line in listed)
     prompts = "".join(
         f'<li><span class="add-prompt">{esc(line)}</span>{_copy_button(line, COPY_EVENTS[number], COPY_PROMPT_LABEL)}</li>'
         for number, line in enumerate(PROMPTS, 1))
@@ -251,7 +263,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
         f'<p class="add-note">{esc(REGISTRY_LABEL)}: <code class="add-name">{esc(REGISTRY_NAME)}</code></p>\n'
         f'<p class="add-note">{esc(LISTING)}</p></section>\n'
         f'<section class="add-block"><h2>{esc(SETUP_HEADING)}</h2>\n<p class="add-note">{esc(SETUP_NOTE)}</p>\n{steps}</section>\n'
-        f'<section class="add-block"><h2>{esc(TOOLS_HEADING)}</h2>\n<ul class="add-tools">{tools}</ul></section>\n'
+        f'<section class="add-block"><h2>{esc(tools_heading)}</h2>\n<ul class="add-tools">{tools_html}</ul></section>\n'
         f'<section class="add-block"><h2>{esc(PROMPTS_HEADING)}</h2>\n<ol class="add-prompts">{prompts}</ol></section>\n'
         f'<section class="add-block"><h2>{esc(NOT_HEADING)}</h2>\n<ul class="add-not">{nots}</ul></section>\n'
         f'<section class="add-block"><h2>{esc(COUNT_HEADING)}</h2>\n<p>{esc(COUNT_LINE)}</p>\n'
