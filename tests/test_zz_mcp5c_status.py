@@ -205,9 +205,10 @@ def test_status_description_shape_word_count_and_unsigned(site):
     assert parts[1].startswith("Use it when ")
     assert parts[2].startswith("Do not use it when ")
     assert "use moonlight_search instead" in parts[2]
-    assert any("writes nothing" in s for s in parts)
-    assert any("It takes no arguments." in s for s in parts)
-    assert any("not medical advice" in s for s in parts)
+    assert parts[3] == "It takes no arguments."
+    assert "writes nothing" in parts[4] and "20,000" in parts[4]
+    assert "next_cursor" not in parts[4]
+    assert parts[-1].endswith("not medical advice.")
     words_file = json.loads(mcp_server.WORDS_FILE.read_text(encoding="utf-8"))
     assert words_file["signed"] is False
     assert "UNSIGNED" in words_file["_about"]
