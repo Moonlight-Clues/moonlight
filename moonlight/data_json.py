@@ -590,9 +590,10 @@ def protein_answer(row: dict, record: dict, medicines: Optional[medicine_page.Me
                      record.get("release", ""), counts,
                      record.get("copy_built") or (pages.record.get("copy_built", "") if pages is not None else ""),
                      full_name=row.get("name") or None)
-    # The UniProt id of the AlphaFold file the page draws (protein_shape_ids.json), or None. 3D1 adds
-    # "alphafold_file" (the v6 file link, checked by its build step) once it merges. Absent until then.
-    answer["uniprot_id"] = protein_page.shape_ids().get(row["id"])
+    # Ticket PROT1. The one Swiss-Prot accession stored with the protein (Open Targets target
+    # proteinIds, source uniprot_swissprot), or None. Shape drawings stay in protein_shape_ids.json.
+    # "alphafold_file" is not added here.
+    answer["uniprot_id"] = row.get("uniprot_id") or None
     answer["tabs"] = protein_tabs(row, entries, main, wide, medicines, pages, proteins, linked)
     return answer
 

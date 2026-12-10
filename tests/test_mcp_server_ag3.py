@@ -210,6 +210,7 @@ def at(answer, path):
 
 def served_matches_the_file(tools, prompts, instructions):
     """D2: every word served is the file's, word for word; the release is the one thing filled in."""
+    tools = [tool for tool in tools if tool.name in SAID]
     by_name = {tool.name: tool for tool in tools}
     assert list(by_name) == list(SAID)
     for name, said in SAID.items():
@@ -218,8 +219,7 @@ def served_matches_the_file(tools, prompts, instructions):
         assert tool.description == mcp_server.description(name), name
         for argument, schema in tool.input_schema["properties"].items():
             assert schema["description"] == WORDS["arguments"][argument], (name, argument)
-    assert [(p.name, p.description) for p in prompts] == [
-        (f"example_{number}", text) for number, text in enumerate(WORDS["prompts"], 1)]
+    assert [(p.name, p.description) for p in prompts] == list(zip(mcp_server.PROMPT_NAMES, WORDS["prompts"]))
     template = " ".join(WORDS["instructions"])
     head, tail = template.split("{release}")
     assert instructions.startswith(head) and instructions.endswith(tail)
@@ -228,6 +228,7 @@ def served_matches_the_file(tools, prompts, instructions):
 
 def read_only_open_world(tools):
     """D1: each tool has a title, readOnlyHint true, destructiveHint false and openWorldHint true."""
+    tools = [tool for tool in tools if tool.name in TOOLS]
     assert {tool.name for tool in tools} == set(TOOLS)
     for tool in tools:
         assert tool.title, tool.name
@@ -251,12 +252,16 @@ def test_the_served_words_are_the_files_word_for_word(site):
     assert "Open Targets 26.12" in instructions  # filled in from this small site's build, never typed
 
 
+PROMPT_NAMES = ("disease_medicines", "trials_by_country", "medicine_uses", "protein_medicines", "hand_corrections", "search")  # a test holds these equal to mcp_server.PROMPT_NAMES
+
+
 def test_the_example_prompts_are_six_and_served_word_for_word():
-    """The six the Add page shows (AG7b reads the same file), served as MCP prompts example_1 to example_6."""
+    """The six the Add page shows (AG7b reads the same file), served as MCP prompts named by what they do (ticket ADD2)."""
     async def go():
         async with Client(mcp_server.server) as client:
-            return [(await client.get_prompt(f"example_{n}")).messages for n in range(1, 7)]
+            return [(await client.get_prompt(name)).messages for name in PROMPT_NAMES]
     got = anyio.run(go)
+    assert mcp_server.PROMPT_NAMES == PROMPT_NAMES
     assert len(WORDS["prompts"]) == 6
     for messages, text in zip(got, WORDS["prompts"]):
         assert [m.content.text for m in messages] == [text]
@@ -297,30 +302,41 @@ def test_the_instructions_are_three_sentences_with_the_signed_approved_words(sit
 
 
 def test_every_description_leads_with_what_it_returns_and_when_to_use_it():
+    # Ticket MCP5-A. The cite line moved out of the description; the three get tools end with the
+    # clues safety sentence, then one short safety sentence.
+    clues = ("New clues are unranked research leads, never treatments; "
+             "a trial is not a sign a medicine works.")
     for tool in tools_listed():
+        if tool.name not in TOOLS:
+            continue
         said = sentences(tool.description)
         assert said[0].startswith("Returns "), tool.name
         assert said[1].startswith("Use it when "), tool.name
-        rest = " ".join(said[2:])
-        assert rest.startswith(mcp_server.RESEARCH_ONLY + " " + mcp_server.CITE), tool.name
+        assert said[2].startswith("Do not use it when "), tool.name
+        assert said[-1] == "For research and learning, not medical advice.", tool.name
+        if tool.name in ("moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein"):
+            assert said[-2] == clues, tool.name
 
 
 def test_kashishs_corrections_are_in_the_words():
-    tools = {tool.name: tool.description for tool in tools_listed()}
+    # Ticket MCP5-A. The return-shape phrases moved into the output schema's field descriptions.
+    tools = {name: mcp_server.definition_text(name) for name in mcp_server.TOOL_NAMES}
     assert ("and the boxes the page shows (narrower, wider group, no regulator record, looks like a mistake)"
             in tools["moonlight_get_disease"])
-    protein = tools["moonlight_get_protein"]
-    assert "UniProt" not in protein and "full name" in protein
-    assert "and new research clues that go through it, listed A to Z" in protein
+    protein = mcp_server.description("moonlight_get_protein")
+    assert "UniProt" not in protein and "full name" in mcp_server.definition_text("moonlight_get_protein")
+    assert "and new research clues that go through it, listed A to Z" in tools["moonlight_get_protein"]
     assert ("each with the medicine, the disease, the date, a short note and its source link"
             in tools["moonlight_list_corrections"])
 
 
 def test_the_clue_tools_say_clues_are_unranked_research_leads():
+    # Ticket MCP5-A. The clues paragraph is on the output schema (the research field), still served.
     for tool in tools_listed():
         if tool.name in ("moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein"):
-            assert "New clues are unranked research leads" in tool.description, tool.name
-            assert "never treatments" in tool.description, tool.name
+            said = mcp_server.definition_text(tool.name)
+            assert "New clues are unranked research leads" in said, tool.name
+            assert "never treatments" in said, tool.name
 
 
 def test_every_field_a_description_names_is_in_a_real_answer(site, built):
@@ -335,7 +351,8 @@ def test_every_field_a_description_names_is_in_a_real_answer(site, built):
     for name, said in SAID.items():
         assert said["fields"], name
         for phrase, path in said["fields"].items():
-            assert phrase in mcp_server.description(name), (name, phrase)
+            # Ticket MCP5-A: a field phrase lives in the description or in an output-schema field description.
+            assert phrase in mcp_server.definition_text(name), (name, phrase)
             at(answers[name], path)
     clues = answers["moonlight_get_protein"]["tabs"]["new_clues"]["rows"]
     assert [c["name"].casefold() for c in clues] == sorted(c["name"].casefold() for c in clues)  # A to Z
@@ -670,7 +687,7 @@ def test_the_module_exposes_an_asgi_app_that_answers(site, monkeypatch):
     assert callable(app)
     with http_client(monkeypatch, app) as http:
         tools = rpc(http, "tools/list", {})["tools"]
-    assert {tool["name"] for tool in tools} == set(TOOLS)
+    assert {tool["name"] for tool in tools} - {"moonlight_get_status"} == set(TOOLS)
 
 
 def test_an_http_call_is_counted_with_the_country_the_front_door_wrote(site, capsys, monkeypatch):

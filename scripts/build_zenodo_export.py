@@ -561,11 +561,12 @@ def proteins(out, api, data_json, protein_page, cleaner) -> dict:
         if row is None or not protein_page.is_listed(row):
             continue
         answer = data_json.protein_answer(row, prots.record, api._protein_medicines, api._pages, prots, True)
-        uid = answer.get("uniprot_id")
-        # protein_answer reads protein_shape_ids.json. A listed protein that is not in that
-        # pinned list has no AlphaFold file, so both fields stay null. That is the page's own rule.
-        answer["alphafold_entry"] = ALPHAFOLD_ENTRY.format(uid) if uid else None
-        if uid:
+        # Ticket PROT1. uniprot_id is the Swiss-Prot accession and can be set with no shape file.
+        # Ticket PROT2. Where Open Targets names two, it is the one the shape drawing uses.
+        # The AlphaFold link stays the accession of the pinned shape file (protein_shape_ids.json).
+        shape_acc = protein_page.shape_ids().get(row["id"])
+        answer["alphafold_entry"] = ALPHAFOLD_ENTRY.format(shape_acc) if shape_acc else None
+        if shape_acc:
             with_entry += 1
         else:
             missing.append({"id": row["id"], "symbol": row.get("symbol"), "name": row.get("name")})
@@ -821,9 +822,10 @@ def readme_text(record: dict) -> str:
         DISPLAY_REST,
         "An approval year is not added as its own field. A year stays in a row when the page record already holds that year.",
         "",
-        (f"For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id and an AlphaFold entry link."),
-        ("The others are absent from protein_shape_ids.json, the pinned list of AlphaFold files the page can draw. "
-         "Those proteins have null uniprot_id and null alphafold_entry. No AlphaFold file is in this archive."),
+        (f"For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives an AlphaFold entry link."),
+        ("The link is written when protein_shape_ids.json names an AlphaFold file for that protein. "
+         "The others have null alphafold_entry. No AlphaFold file is in this archive."),
+        ("uniprot_id is the Swiss-Prot accession Open Targets names; where it names two, the one the shape drawing uses."),
         "",
         "Trial disease_ids are Open Targets disease ids. Moonlight links those same ids on its pages.",
         "trials_hidden.json notes the disease and study pairs a page hides.",
@@ -929,9 +931,9 @@ def metadata_obj(record: dict) -> dict:
         (f"<p>Built from commit {record['pages_commit']}. "
          f"The fingerprint of that commit is {record['fingerprint']}. "
          "script_commit names that commit.</p>"),
-        (f"<p>For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives a UniProt id "
-         "and an AlphaFold entry link. The others are absent from the pinned AlphaFold list, "
-         "so both fields are null. No AlphaFold file is in this archive.</p>"),
+        (f"<p>For {alpha['with_entry']} of {alpha['listed']} proteins the archive gives an AlphaFold entry link. "
+         "The others have null alphafold_entry. No AlphaFold file is in this archive. "
+         "uniprot_id is the Swiss-Prot accession Open Targets names; where it names two, the one the shape drawing uses.</p>"),
         (f"<p>{link_sentence} {LINK_TERMS if mode == 'B' else ''} {DISPLAY_NAMES} {DISPLAY_REST} "
          "An approval year is not added as its own field.</p>"),
         "<ul>" + "".join(f"<li>{line}</li>" for line in _gsso_place_lines(record)) + "</ul>",

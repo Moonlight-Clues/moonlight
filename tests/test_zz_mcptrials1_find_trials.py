@@ -31,6 +31,8 @@ ON = "MCP_TRIALS_TOOL_ENABLED"
 TOOL = "moonlight_find_trials"
 FIVE = ["moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
         "moonlight_list_corrections"]
+STATUS = "moonlight_get_status"
+CORE = FIVE + [STATUS]  # MCP5-C: status is always on; TOOL_NAMES stays the five
 SAFETY = ("For learning and research exploration, not medical advice. "
           "Never start, stop or change any medicine without a doctor.")
 TODAY = datetime.date(2026, 12, 9)
@@ -123,7 +125,7 @@ def test_off_by_default_five_tools_and_the_sixth_refused(site):
     assert not mcp_server.trials_tool_enabled()
     server = mcp_server.build()
     tools, _ = listed(server)
-    assert [tool.name for tool in tools] == FIVE
+    assert [tool.name for tool in tools] == CORE
     assert list(mcp_server.TOOL_NAMES) == FIVE
     (error, answer), = run(server, [(TOOL, {"disease": "multiple sclerosis"})])
     assert error  # an unknown tool: the server says so, and no trial is served
@@ -132,22 +134,22 @@ def test_off_by_default_five_tools_and_the_sixth_refused(site):
 @pytest.mark.parametrize("value", ["0", "", "no", "off", "false"])
 def test_other_values_stay_off(site, monkeypatch, value):
     monkeypatch.setenv(ON, value)
-    assert [tool.name for tool in listed(mcp_server.build())[0]] == FIVE
+    assert [tool.name for tool in listed(mcp_server.build())[0]] == CORE
 
 
 @pytest.mark.parametrize("value", ["1", "true", "on", "yes", " YES "])
 def test_on_values_give_six(site, monkeypatch, value):
     monkeypatch.setenv(ON, value)
-    assert [tool.name for tool in listed(mcp_server.build())[0]] == FIVE + [TOOL]
+    assert [tool.name for tool in listed(mcp_server.build())[0]] == CORE + [TOOL]
 
 
 def test_the_five_tools_and_instructions_are_byte_for_byte_the_same_with_the_switch_on(site, monkeypatch):
     off_tools, off_instructions = listed(mcp_server.build())
     on_tools, on_instructions = listed(switch_on(monkeypatch))
     dump = lambda tool: json.dumps(tool.model_dump(mode="json", by_alias=True), sort_keys=True)  # noqa: E731
-    assert [dump(t) for t in on_tools[:5]] == [dump(t) for t in off_tools]
+    assert [dump(t) for t in on_tools[:len(CORE)]] == [dump(t) for t in off_tools]
     assert on_instructions == off_instructions
-    assert [t.name for t in on_tools] == FIVE + [TOOL]
+    assert [t.name for t in on_tools] == CORE + [TOOL]
 
 
 def test_other_answers_are_byte_for_byte_the_same_with_the_switch_on(site, monkeypatch):
@@ -356,13 +358,16 @@ def test_the_tool_is_described_in_the_files_words(site, monkeypatch):
     tool = tools[-1]
     said = mcp_server.OPTIONAL_TOOLS[TOOL]
     assert tool.name == TOOL and tool.title == said["title"] and tool.description == mcp_server.description(TOOL)
-    assert tool.description.endswith(said["example"]) and mcp_server.RESEARCH_ONLY in tool.description
+    # Ticket MCP5-A. The example stays in the description; the safety sentence is the short one at the end.
+    assert said["example"] in tool.description
+    assert tool.description.endswith(" For research and learning, not medical advice.")
     props = tool.input_schema["properties"]
     assert list(props) == ["disease", "country", "page"] and tool.input_schema["required"] == ["disease"]
     assert props["page"]["minimum"] == 1 and props["page"]["default"] == 1
     assert tool.annotations.read_only_hint is True
     for phrase, field in said["fields"].items():
-        assert phrase in tool.description, phrase
+        # Ticket MCP5-A. Field phrases moved to the output schema's field descriptions.
+        assert phrase in mcp_server.definition_text(TOOL), phrase
     assert said["line"] == dict(add_page.TRIALS_TOOL)[TOOL]
 
 

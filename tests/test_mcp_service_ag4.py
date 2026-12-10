@@ -397,7 +397,8 @@ def test_the_real_mcp_app_answers_on_both_names_and_lists_the_five_tools():
     assert done.returncode == 0, done.stderr[-3000:]
     seen = json.loads(done.stdout.split("RESULT ", 1)[1])
     five = list(mcp_service.TOOLS)
-    assert seen == {PUBLIC: [200, five], RUN_APP: [200, five], "moonlightclues.com": [421, []]}
+    listed = five + ["moonlight_get_status"]  # MCP5-C: status is always on; the five stay first
+    assert seen == {PUBLIC: [200, listed], RUN_APP: [200, listed], "moonlightclues.com": [421, []]}
 
 
 # ---------- the runbook ----------

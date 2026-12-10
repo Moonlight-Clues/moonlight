@@ -550,11 +550,15 @@ ADDISON_FOUR = {
 def test_the_real_left_out_file_holds_the_four_for_addisons_and_nothing_else():
     # Ticket 2.20 (22 Nov): the file now also holds entries for another
     # disease (anaphylaxis, tests/test_anaphylaxis_left_out.py). "Nothing
-    # else" now means: nothing else for Addison's. Every entry in the file
-    # still has only the three keys, and the file is still ids and days only.
+    # else" now means: nothing else for Addison's. Every entry still has the
+    # three keys. Ticket G9 allows one extra key, source, a link or a
+    # DECISIONS.md reference. No names and no reasons.
     every_entry = json.loads(LEFT_OUT_FILE.read_text(encoding="utf-8"))
     for entry in every_entry:
-        assert set(entry) == {"medicine_id", "disease_id", "date"}
+        assert set(entry) <= {"medicine_id", "disease_id", "date", "source"}
+        assert {"medicine_id", "disease_id", "date"} <= set(entry)
+        if "source" in entry:
+            assert entry["source"].startswith(("http://", "https://")) or entry["source"].startswith("DECISIONS.md")
     entries = [entry for entry in every_entry if entry["disease_id"] == ADDISON]
     # Ticket 2.43 (R1, 24 Nov) added mifepristone for Addison's.
     # tests/test_left_out_r1_r6.py holds it. Here: the four of 19 Nov.
@@ -576,7 +580,7 @@ def test_the_real_left_out_file_holds_the_four_for_addisons_and_nothing_else():
         assert re.fullmatch(r"[A-Za-z]+_\d+", entry["disease_id"])
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"])
     others = {value for entry in other_diseases for value in entry.values()}
-    for known in ["medicine_id", "disease_id", "date", ADDISON, TODAY, "2026-11-24",
+    for known in ["medicine_id", "disease_id", "date", "source", ADDISON, TODAY, "2026-11-24",
                   *sorted(ADDISON_FOUR | others | {"CHEMBL1276308"}, key=len, reverse=True)]:
         text = text.replace(f'"{known}"', "")
     assert re.sub(r"[\s\[\]{}:,]", "", text) == ""

@@ -3,7 +3,8 @@
 One row for every ClinicalTrials.gov study that Open Targets 26.12 links to a
 disease, interventional studies only (studyType INTERVENTIONAL; expanded-access
 and observational records are left out). Each row holds a small copy of the
-study's ClinicalTrials.gov API v2 JSON, with only the fields ticket T1 needs.
+study's ClinicalTrials.gov API v2 JSON, with only the fields ticket T1 needs,
+and (ticket MCP5-B2b) a register_facts object beside that copy.
 
 Where the NCT numbers come from
     Open Targets Platform 26.12 (ticket OT2; 26.09 before. Ticket OT2a: or the release --release
@@ -24,7 +25,10 @@ Where the study details come from
     a minute ClinicalTrials.gov allows). A 429 or 5xx answer waits and tries
     again (BACKOFF_SECONDS); after that the run stops and says so. A 403
     stops it at once. Every answer is saved, gzip'd, under the cache folder,
-    so a run with --offline rebuilds the same file without the network.
+    with the field list that was asked for, so a run with --offline rebuilds
+    the same file without the network. A saved batch is reused only when that
+    recorded list is this build's FIELDS, in the same order. A batch saved
+    before the list was recorded (no "fields" list) is not reused.
 
 What is stored, per study (one JSON object, keys in sorted order):
     {"protocolSection": {
@@ -37,13 +41,28 @@ What is stored, per study (one JSON object, keys in sorted order):
            "interventions": [{"name", "type", "otherNames", "armGroupLabels"}]}}}
     A key ClinicalTrials.gov leaves out is left out here too (so a study with
     no arms module has none), so T1's functions see the same shapes they see
-    in a full saved study.
+    in a full saved study. Ticket MCP5-B2b does not add to this JSON.
+
+    studies.register_facts (ticket MCP5-B2b) is a JSON object on the same row,
+    keys in sorted order, filled from the same answer. It is not inside the
+    compressed study, so that study stays the fields above.
+        lead_sponsor   the lead sponsor's name, or null
+        conditions     the register's condition names, in the register's own
+                       order ([] when it lists none)
+        has_results    true or false, or null when the register leaves
+                       hasResults out (false is kept: it means no posted results)
+        minimum_age    the register's minimum age string, such as "18 Years"
+                       or "6 Months", or null
+        maximum_age    the same for the maximum age, or null
+        sex            the register's sex value, such as "ALL", or null
+    An age is not turned into a number, and a name is not rewritten. A field
+    the register leaves out is null, except conditions, which is an empty list.
 
 How the file is compressed (read with the standard library only)
     Table "studies" (nct_id TEXT PRIMARY KEY, start_date, last_update, study
-    BLOB) WITHOUT ROWID. "study" is the JSON above, UTF-8, compressed with
-    zlib (level 9) using a preset dictionary. The dictionary is stored once,
-    in the meta row ("zdict"). To read one study:
+    BLOB, countries, register_facts) WITHOUT ROWID. "study" is the JSON above,
+    UTF-8, compressed with zlib (level 9) using a preset dictionary. The
+    dictionary is stored once, in the meta row ("zdict"). To read one study:
 
         import json, sqlite3, zlib
         con = sqlite3.connect("file:moonlight/trials.sqlite?mode=ro", uri=True)
@@ -78,14 +97,16 @@ Ticket R1 adds, read from the same sources:
                         gives a stored trial; the ids exactly as given, no
                         parent or child diseases. Saved in the cache as
                         ot_study_diseases.json.
-    --keep-from FILE    copies FILE's studies (every column, the compressed
-                        bytes) and its meta row unchanged, and adds only the
-                        countries of this read and study_diseases. Then
-                        run_date and ctgov_data_timestamp stay FILE's (when its
-                        fields were read) and countries_read_date and
-                        countries_data_timestamp are this read's. Used for the
-                        R1 rebuild, because the saved answers behind the 26 Nov
-                        file were not kept and the registry had changed since.
+    --keep-from FILE    copies FILE's compressed study bytes and its meta
+                        row unchanged, and fills countries and register_facts
+                        from this read (a study this read does not return gets
+                        an empty country list and an empty facts object) plus
+                        study_diseases. Then run_date and ctgov_data_timestamp
+                        stay FILE's (when its fields were read) and
+                        countries_read_date and countries_data_timestamp are
+                        this read's. Used for the R1 rebuild, because the saved
+                        answers behind the 26 Nov file were not kept and the
+                        registry had changed since.
 
 Same input, same file: rows are written in NCT order, JSON keys are sorted,
 the dictionary is built from the rows themselves, and the only date written is
@@ -180,6 +201,16 @@ FIELDS = (
     "protocolSection.armsInterventionsModule.interventions.otherNames",
     "protocolSection.armsInterventionsModule.interventions.armGroupLabels",
     "protocolSection.contactsLocationsModule.locations.country",
+    # Ticket MCP5-B2b. Asked for, then stored in studies.register_facts, not in
+    # the compressed study. hasResults is a top-level boolean on the study.
+    # Checked against a live answer on 2026-12-10 (NCT04280705, NCT00785291,
+    # NCT00000821): maximumAge is omitted when the register has none.
+    "protocolSection.sponsorCollaboratorsModule.leadSponsor.name",
+    "protocolSection.conditionsModule.conditions",
+    "protocolSection.eligibilityModule.minimumAge",
+    "protocolSection.eligibilityModule.maximumAge",
+    "protocolSection.eligibilityModule.sex",
+    "hasResults",
 )
 
 # Ticket 3.61: the register read for condition names. Every interventional
@@ -515,11 +546,26 @@ def read_gzip_json(path: pathlib.Path):
         return json.loads(file.read().decode("utf-8"))
 
 
+def _batch_reusable(saved, group: List[str], fields: Sequence[str]) -> bool:
+    """Ticket MCP5-B2b. A cached batch may be reused only when it was downloaded
+    for these ids and this field list, in this order. A batch from before the
+    field list was recorded has no "fields" list, and that does not match, so
+    the batch is fetched again. A hash standing in for the list does not match
+    either: the list itself is what is recorded."""
+    if not isinstance(saved, dict) or saved.get("ids") != group:
+        return False
+    recorded = saved.get("fields")
+    return isinstance(recorded, list) and recorded == list(fields)
+
+
 def fetch_all(ids: List[str], cache: pathlib.Path, offline: bool,
               fetcher: Optional[Fetcher] = None,
               log: Callable[[str], None] = lambda text: None) -> Tuple[List[dict], dict]:
     """All studies for these ids, from the cache or ClinicalTrials.gov.
-    Returns (studies, version) where version is the saved /api/v2/version."""
+    Returns (studies, version) where version is the saved /api/v2/version.
+
+    A saved batch is reused only when its recorded field list is FIELDS (see
+    _batch_reusable). The list is written on the batch next to its ids."""
     fetcher = fetcher or Fetcher(log=log)
     folder = cache / "ctgov"
     version_file = cache / "ctgov_version.json"
@@ -530,15 +576,18 @@ def fetch_all(ids: List[str], cache: pathlib.Path, offline: bool,
     else:
         version = fetcher.json(VERSION_API)
         write_json_file(version_file, version)
+    fields = list(FIELDS)
     studies: List[dict] = []
     groups = batches(ids)
     for number, group in enumerate(groups):
         file = folder / f"batch_{number:05d}.json.gz"
         saved = read_gzip_json(file) if file.exists() else None
-        if saved is None or saved.get("ids") != group:
+        if not _batch_reusable(saved, group, fields):
             if offline:
-                raise FileNotFoundError(f"offline, and batch {number} is not saved in {file}")
-            saved = {"ids": group, "response": fetcher.batch(group)}
+                raise FileNotFoundError(
+                    f"offline, and batch {number} in {file} is not a saved answer "
+                    f"for these ids and this field list")
+            saved = {"ids": group, "fields": fields, "response": fetcher.batch(group)}
             write_gzip_json(file, saved)
             log(f"batch {number + 1}/{len(groups)}: {len(saved['response']['studies'])} studies, "
                 f"{fetcher.calls} calls so far")
@@ -621,6 +670,51 @@ def project(study: dict) -> dict:
                                        for item in arms.get("interventions") or []]
         out["armsInterventionsModule"] = module
     return {"protocolSection": out}
+
+
+def _as_sent(value):
+    """A non-empty string, copied as the register sent it. Anything else is None."""
+    return value if isinstance(value, str) and value else None
+
+
+def register_facts(study: dict) -> dict:
+    """Ticket MCP5-B2b. The six facts stored in studies.register_facts.
+
+    The lead sponsor's name, the condition names, hasResults, the minimum age,
+    the maximum age and sex. Ages, sex and names are copied as the register
+    sent them: an age is not turned into a number and a name is not rewritten.
+    A field the register leaves out is null. conditions is [] when it lists
+    none. has_results keeps false, which means the register has no posted
+    results, and is null only when hasResults itself is missing. Nothing here
+    is written into the compressed study JSON.
+    """
+    section = study.get("protocolSection") if isinstance(study, dict) else None
+    if not isinstance(section, dict):
+        section = {}
+    sponsor = section.get("sponsorCollaboratorsModule")
+    lead = sponsor.get("leadSponsor") if isinstance(sponsor, dict) else None
+    name = lead.get("name") if isinstance(lead, dict) else None
+    conditions_module = section.get("conditionsModule")
+    raw_conditions = (conditions_module.get("conditions")
+                      if isinstance(conditions_module, dict) else None)
+    if isinstance(raw_conditions, list):
+        conditions = [item for item in raw_conditions if isinstance(item, str) and item]
+    else:
+        conditions = []
+    eligibility = section.get("eligibilityModule")
+    if not isinstance(eligibility, dict):
+        eligibility = {}
+    has_results = study.get("hasResults") if isinstance(study, dict) else None
+    if not isinstance(has_results, bool):
+        has_results = None
+    return {
+        "lead_sponsor": _as_sent(name),
+        "conditions": conditions,
+        "has_results": has_results,
+        "minimum_age": _as_sent(eligibility.get("minimumAge")),
+        "maximum_age": _as_sent(eligibility.get("maximumAge")),
+        "sex": _as_sent(eligibility.get("sex")),
+    }
 
 
 def countries(study: dict) -> List[str]:
@@ -712,17 +806,22 @@ def _struct_date(study: dict, key: str) -> Optional[str]:
 
 def write_sqlite(out: pathlib.Path, rows: List[Tuple[str, dict]], meta: dict,
                  countries_by_nct: Optional[Dict[str, List[str]]] = None,
-                 links: Iterable[tuple] = ()) -> None:
+                 links: Iterable[tuple] = (),
+                 facts_by_nct: Optional[Dict[str, dict]] = None) -> None:
     """Write the file in one go, rows in NCT order, then VACUUM: the same rows
     give the same bytes. countries_by_nct and links are ticket R1's: a study
     with no countries given gets an empty list, and a link to an NCT number
-    that is not a row is left out."""
+    that is not a row is left out. facts_by_nct is ticket MCP5-B2b: a study
+    with no facts given gets the empty object (every field null, no conditions)."""
     blobs = [canonical(study).encode("utf-8") for _, study in rows]
     zdict = make_zdict(blobs)
     countries_by_nct = countries_by_nct or {}
+    facts_by_nct = facts_by_nct or {}
+    empty_facts = register_facts({})
     ready = [(nct, _struct_date(study, "startDateStruct"),
               _struct_date(study, "lastUpdatePostDateStruct"), compress(blob, zdict),
-              canonical(countries_by_nct.get(nct, [])))
+              canonical(countries_by_nct.get(nct, [])),
+              canonical(facts_by_nct.get(nct, empty_facts)))
              for (nct, study), blob in zip(rows, blobs)]
     meta = {**meta, "ot_release": OT_RELEASE, "ot_source": OT_SOURCE,
             "compression": COMPRESSION, "counts": canonical(meta["counts"])}
@@ -806,11 +905,23 @@ META_COLUMNS = ("run_date", "ot_release", "ot_source", "ctgov_api_version",
                 "countries_read_date", "countries_data_timestamp", "countries_counts")
 
 
-def write_rows(out: pathlib.Path, ready: List[Tuple[str, Optional[str], Optional[str], bytes, str]],
+def write_rows(out: pathlib.Path, ready: List[tuple],
                zdict: bytes, meta: dict, links: Iterable[tuple]) -> None:
-    """The file from rows that are ready to store: (nct_id, start_date,
-    last_update, compressed study, countries JSON), in NCT order."""
-    ready = sorted(ready)
+    """The file from rows that are ready to store, in NCT order.
+
+    A full row is (nct_id, start_date, last_update, compressed study,
+    countries JSON, register_facts JSON). A row from before ticket MCP5-B2b
+    has no register_facts value; it is stored with the empty facts object
+    (every field null, no conditions)."""
+    empty_facts = canonical(register_facts({}))
+    filled = []
+    for row in ready:
+        if len(row) == 5:
+            row = (*row, empty_facts)
+        if len(row) != 6:
+            raise ValueError(f"a studies row has {len(row)} values, not 6")
+        filled.append(row)
+    ready = sorted(filled)
     stored = {row[0] for row in ready}
     # Ticket 3.61: a link is (disease_id, nct_id) or (disease_id, nct_id,
     # linked_by). A plain pair is an Open Targets link; a pair given both ways
@@ -842,7 +953,8 @@ def write_rows(out: pathlib.Path, ready: List[Tuple[str, Optional[str], Optional
                     "countries_read_date TEXT NOT NULL, countries_data_timestamp TEXT, "
                     "countries_counts TEXT)")
         con.execute("CREATE TABLE studies (nct_id TEXT PRIMARY KEY, start_date TEXT, "
-                    "last_update TEXT, study BLOB NOT NULL, countries TEXT NOT NULL) WITHOUT ROWID")
+                    "last_update TEXT, study BLOB NOT NULL, countries TEXT NOT NULL, "
+                    "register_facts TEXT NOT NULL) WITHOUT ROWID")
         # The primary key is the index by disease_id: one look-up finds a
         # disease's trials, and no second copy of the pairs is stored.
         con.execute("CREATE TABLE study_diseases (disease_id TEXT NOT NULL, nct_id TEXT NOT NULL, "
@@ -853,7 +965,7 @@ def write_rows(out: pathlib.Path, ready: List[Tuple[str, Optional[str], Optional
         con.execute(f"INSERT INTO meta ({', '.join(META_COLUMNS)}) VALUES "
                     f"({', '.join('?' * len(META_COLUMNS))})",
                     [meta[column] for column in META_COLUMNS])
-        con.executemany("INSERT INTO studies VALUES (?, ?, ?, ?, ?)", ready)
+        con.executemany("INSERT INTO studies VALUES (?, ?, ?, ?, ?, ?)", ready)
         con.executemany("INSERT INTO study_diseases VALUES (?, ?, ?)", links)
         con.execute("COMMIT")
         con.execute("VACUUM")
@@ -898,11 +1010,13 @@ def build(ids: List[str], ot_counts: Dict[str, int], studies: List[dict], versio
           keep_from: Optional[pathlib.Path] = None) -> dict:
     """Write the file. links are the (disease_id, NCT number) pairs (ticket R1).
 
-    keep_from (ticket R1): an earlier trials file. Its studies, their columns
-    and its meta row are copied byte for byte; only each study's countries
-    (from this read of the registry) and the links are new. run_date is then
-    the date of this read, written as countries_read_date; the file's own
-    run_date stays the earlier one, because every other field is from then.
+    keep_from (ticket R1): an earlier trials file. Its compressed study bytes
+    and its meta row are copied byte for byte; each study's countries and its
+    register_facts (ticket MCP5-B2b) come from this read of the registry, and
+    the links are new. A study this read does not return gets an empty country
+    list and an empty facts object. run_date is then the date of this read,
+    written as countries_read_date; the file's own run_date stays the earlier
+    one, because every other field is from then.
     """
     datetime.date.fromisoformat(run_date)  # a real date, or this raises
     if keep_from is None:
@@ -910,19 +1024,23 @@ def build(ids: List[str], ot_counts: Dict[str, int], studies: List[dict], versio
         counts = dict(sorted({**ot_counts, **counts}.items()))
         by_id, _ = match_studies(ids, studies)
         found = {nct: countries(by_id[nct]) for nct, _ in rows}
+        facts = {nct: register_facts(by_id[nct]) for nct, _ in rows}
         meta = {"run_date": run_date, "counts": counts,
                 "ctgov_api_version": version.get("apiVersion"),
                 "ctgov_data_timestamp": version.get("dataTimestamp"),
                 "countries_counts": canonical(_countries_counts(found, set(found)))}
-        write_sqlite(out, rows, meta, found, links)
+        write_sqlite(out, rows, meta, found, links, facts)
         return meta
     kept_meta, kept = read_kept(keep_from)
     by_id, _ = match_studies([row[0] for row in kept], studies)
     found = {nct: countries(by_id[nct]) for nct, *_ in kept if nct in by_id}
+    facts = {nct: register_facts(by_id[nct]) for nct, *_ in kept if nct in by_id}
     meta = {**kept_meta, "countries_read_date": run_date,
             "countries_data_timestamp": version.get("dataTimestamp"),
             "countries_counts": canonical(_countries_counts(found, {row[0] for row in kept}))}
-    ready = [(nct, start, last, bytes(blob), canonical(found.get(nct, [])))
+    empty_facts = register_facts({})
+    ready = [(nct, start, last, bytes(blob), canonical(found.get(nct, [])),
+              canonical(facts.get(nct, empty_facts)))
              for nct, start, last, blob in kept]
     write_rows(out, ready, bytes(kept_meta["zdict"]), meta, links)
     meta["counts"] = json.loads(kept_meta["counts"])

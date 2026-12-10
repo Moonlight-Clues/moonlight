@@ -7,8 +7,9 @@ Source: WRONG_WAY_CLUES.md (ticket 3.52, branch claude/ticket-3-52-wrong-way-clu
 
 Reason for each: "The disease comes from complex I not working well enough;
 this medicine turns complex I down."  Waiting for Kashish's signature on L1
-and L2. The file moonlight/left_out.json holds ids and dates only (three
-keys, or the app refuses to start), so the labels and the reason live here.
+and L2. The file moonlight/left_out.json holds ids and dates, and (ticket G9)
+one optional source link. A reason key is refused, so the labels and the
+reason live here.
 
 Saved files only: fixtures/left_out_3_54/ holds the live Open Targets answers
 (data release 26.09, read on 1 Dec 2026) for both pages, and the /api/clues
@@ -101,7 +102,8 @@ def test_the_file_holds_the_59_old_entries_then_l1_and_l2():
     # Ticket 3.65: no count and no end slice; L1 and L2 are found by their pairs, as one block after the 59.
     assert own_in_order("left_out", [L1, L2], adjacent=True) == [L1, L2]
     assert entries[OLD_COUNT:OLD_COUNT + 2] == [L1, L2]
-    assert all(set(entry) == {"medicine_id", "disease_id", "date"} for entry in entries)
+    assert all({"medicine_id", "disease_id", "date"} <= set(entry) <= {"medicine_id", "disease_id", "date", "source"}
+               for entry in entries)
 
 
 def test_no_pair_is_written_twice():

@@ -238,10 +238,12 @@ def test_search_keeps_25_of_each_kind_and_takes_no_limit():
 # ------------------------------------------------------------------ 3 and 4. the descriptions
 
 def test_every_description_ends_with_one_example_call_on_one_line():
+    # Ticket MCP5-A. The example call stays one sentence inside the description. The safety sentence is last.
     for tool in WORDS["tools"]:
         said = mcp_server.description(tool["name"])
         example = tool["example"]
-        assert said.endswith(" " + example), tool["name"]
+        assert example in said, tool["name"]
+        assert said.endswith(" For research and learning, not medical advice."), tool["name"]
         assert example.startswith(f"Example: {tool['name']} with ") and example.endswith(".")
         assert "\n" not in example and len(ag3.sentences(example)) == 1, tool["name"]
     assert (WORDS["tools"][1]["example"] ==
@@ -249,11 +251,12 @@ def test_every_description_ends_with_one_example_call_on_one_line():
 
 
 def test_each_get_description_names_the_error_codes_its_error_field_holds():
+    # Ticket MCP5-A. The code list moved from the description to the output schema's error field.
     reachable = {"switched_off", "empty", "bad_argument", "no_match", "no_match_choices"}
     for tool in GETS:
-        said = mcp_server.description(tool)
-        line = next(s for s in WORDS["tools"][list(mcp_server.TOOLS).index(tool)]["more"] if "machine" in s)
-        assert line in said, tool
+        line = WORDS["tools"][list(mcp_server.TOOLS).index(tool)]["output"]["error"]
+        assert "machine" in line and line in mcp_server.definition_text(tool), tool
+        assert line not in mcp_server.description(tool), tool
         named = set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b|\bempty\b", line.split(":", 1)[1])) - {"how_to_fix"}
         want = reachable | ({"moved_no_page"} if tool == "moonlight_get_disease" else set())
         assert named == want, (tool, named ^ want)
@@ -269,7 +272,12 @@ def test_the_new_words_are_unsigned_and_on_kashishs_sheet():
         assert tool["example"] in tool["ag3e"], tool["name"]
         new += tool["ag3e"]
         for sentence in tool["ag3e"]:
-            assert sentence in mcp_server.description(tool["name"]), (tool["name"], sentence)
+            # Ticket MCP5-A. The example stays in the description. The other sentences moved to the output schema.
+            if sentence == tool["example"]:
+                assert sentence in mcp_server.description(tool["name"]), (tool["name"], sentence)
+            else:
+                assert sentence in mcp_server.definition_text(tool["name"]), (tool["name"], sentence)
+                assert sentence not in mcp_server.description(tool["name"]), (tool["name"], sentence)
     for words in new:
         assert words in sheet, words
 
