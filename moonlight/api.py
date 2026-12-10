@@ -663,6 +663,13 @@ async def _one_front_door(request: Request, call_next):
         if query:
             target += "?" + query
         return RedirectResponse(target, status_code=301)
+    if request.method in _REDIRECTED_METHODS and request.url.path.rstrip("/").lower() in TRIALS_SHORT_ADDRESSES:
+        # Ticket TRIALS1c: the short addresses, any case, with or without a closing slash. One 301 to /trials with the
+        # query as it came; with TRIALS_PAGE_ENABLED off the plain 404 of /trials. In no sitemap.
+        if not trials_page.enabled():
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
+        query = request.scope.get("query_string", b"").decode("latin-1")
+        return RedirectResponse(trials_page.PATH + ("?" + query if query else ""), status_code=301)
     return await call_next(request)
 
 
@@ -1421,6 +1428,9 @@ def _disease_page_target(location: str) -> bool:
     if "://" in path:
         path = path[path.find("/", path.find("://") + 3):] or "/"
     return path.startswith("/disease/")
+
+
+TRIALS_SHORT_ADDRESSES = frozenset(("/trial", "/findyourtrial", "/clinicaltrials", "/clinicaltrial"))  # ticket TRIALS1c
 
 
 def _straight_disease_redirect(request: Request) -> Optional[RedirectResponse]:
@@ -2456,19 +2466,6 @@ def agents_moved():
     if not add_page.enabled():
         raise HTTPException(status_code=404, detail="Not Found")
     return RedirectResponse(add_page.PATH, status_code=302)
-
-
-# Ticket TRIALS1c. Other addresses people try for the trials page answer 302 to it, with the setting on as /trials is;
-# off, the plain 404 like /trials itself. The www host is moved to the site's own host by the middleware above.
-@app.get("/trial")
-@app.get("/findyourtrial")
-@app.get("/clinicaltrials")
-@app.get("/clinicaltrial")
-def trials_other_addresses(request: Request):
-    if not trials_page.enabled():
-        raise HTTPException(status_code=404, detail="Not Found")
-    query = request.scope.get("query_string", b"").decode("latin-1")
-    return RedirectResponse(trials_page.PATH + ("?" + query if query else ""), status_code=302)
 
 
 # Ticket AG7b (D9). The privacy page. Live with no switch: it describes what the site already does.

@@ -611,15 +611,32 @@ def test_no_empty_space_under_the_gold_band_on_desktop(site):
 OTHER_ADDRESSES = ("/trial", "/findyourtrial", "/clinicaltrials", "/clinicaltrial")
 
 
-def test_the_other_trials_addresses_go_to_trials(site):
+def test_the_short_addresses_answer_301_to_trials_in_any_case_with_or_without_a_slash(site):
     client, rows = site
     for path in OTHER_ADDRESSES:
-        answer = client.get(path)
-        assert answer.status_code == 302 and answer.headers["location"] == "/trials", path
-    assert client.get("/trial?disease=" + helper.MS).headers["location"] == "/trials?disease=" + helper.MS
+        for shown in (path, path + "/", path.upper(), path.title(), path.swapcase() + "/"):
+            answer = client.get(shown)
+            assert answer.status_code == 301 and answer.headers["location"] == "/trials", shown
 
 
-def test_the_other_trials_addresses_are_404_with_the_setting_off(site, monkeypatch):
+def test_the_short_addresses_keep_the_filters(site):
+    client, rows = site
+    assert client.get("/clinicaltrials?disease=" + helper.MS).headers["location"] == "/trials?disease=" + helper.MS
+    assert client.get("/Trial/?disease=" + helper.MS + "&country=Spain").headers["location"] == \
+        "/trials?disease=" + helper.MS + "&country=Spain"
+
+
+def test_the_short_addresses_are_404_with_the_setting_off_like_trials(site, monkeypatch):
     client, rows = site
     monkeypatch.delenv(ON)
-    assert all(client.get(path).status_code == 404 for path in OTHER_ADDRESSES)
+    assert client.get("/trials").status_code == 404
+    for shown in OTHER_ADDRESSES + ("/CLINICALTRIAL/", "/FindYourTrial"):
+        assert client.get(shown).status_code == 404, shown
+
+
+def test_no_short_address_is_in_the_sitemap(tmp_path):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_sitemap
+    files = build_sitemap.make(["breast-cancer"], index=["/diseases", "/diseases/b"])
+    text = " ".join(files.values())
+    assert not any(path + "<" in text or path + "/<" in text for path in OTHER_ADDRESSES)
