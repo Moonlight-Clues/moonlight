@@ -312,6 +312,41 @@ def test_the_phase_comes_from_the_register_only_for_a_new_card(monkeypatch):
     assert added.stage == "PHASE_1" and added.sources[0] == CT
 
 
+def test_a_new_card_is_not_added_when_its_trial_is_already_on_another_card(monkeypatch):
+    """(+)-Pentazocine on bipolar disorder. Pentazocine's card already has
+    NCT00125931, and that is the new card's only ClinicalTrials.gov link."""
+    shared = "https://clinicaltrials.gov/study/NCT00125931"
+    other = "https://clinicaltrials.gov/study/NCT00431184"
+    salt = dict(all_seen=False, missing_ids=("CHEMBL_SALT",),
+                missing_stages=(("CHEMBL_SALT", "UNKNOWN"),))
+    shown = _entry("CHEMBL100116", "PENTAZOCINE", "PHASE_2", best="APPROVAL", all_seen=False,
+                   reports=((shared, "PHASE_2"), (other, "PHASE_2")),
+                   study_links=(shared, other))
+    extra = _entry("CHEMBL60542", "(+)-PENTAZOCINE", "PHASE_2", best="PHASE_2",
+                   reports=((shared, "PHASE_2"),), study_links=(shared,), **salt)
+    monkeypatch.delenv(FAMILY_FIX_SETTING, raising=False)
+    off = _tabs([shown, extra])
+    assert [card.id for card in off.more_in_trials] == ["CHEMBL100116"]
+    assert off.new_in_trials == []
+    monkeypatch.setenv(FAMILY_FIX_SETTING, "1")
+    on = _tabs([shown, extra])
+    assert [card.id for card in on.more_in_trials] == ["CHEMBL100116"]
+    assert on.new_in_trials == []
+    # One register link that no other card has still earns the seat.
+    both = _entry("CHEMBL_BOTH", "BOTH", "PHASE_2", best="PHASE_2",
+                  reports=((shared, "PHASE_2"), (CT, "PHASE_2")),
+                  study_links=(shared, CT), **salt)
+    seated = _tabs([shown, both])
+    assert [card.id for card in seated.new_in_trials] == ["CHEMBL_BOTH"]
+    # Two new cards and one trial: the first kept card stays, the copy does not.
+    first = _entry("CHEMBL_A", "ALPHA", "PHASE_2", best="PHASE_2",
+                   reports=((CT, "PHASE_2"),), study_links=(CT,), **salt)
+    second = _entry("CHEMBL_B", "BETA", "PHASE_2", best="PHASE_2",
+                    reports=((CT, "PHASE_2"),), study_links=(CT,), **salt)
+    pair = _tabs([second, first])
+    assert [card.id for card in pair.new_in_trials] == ["CHEMBL_A"]
+
+
 # ---------------------------------------------------------------- the two pages
 
 def test_alzheimer_shows_neramexane_and_phenserine_at_phase_1(on_pages, monkeypatch):

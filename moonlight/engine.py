@@ -1229,7 +1229,9 @@ def sort_into_tabs(
     that card stays out. A card already shown is left as it was: the same
     phase, and the same link first. Only a card these two seats add reads
     its phase from a ClinicalTrials.gov report when the list has one, and
-    lists that register link before a TTD page.
+    lists that register link before a TTD page. A new card is not added
+    when every ClinicalTrials.gov link it has for this disease is already
+    on another card of the same disease: the same trial filed under two ids.
     Withdrawn medicines, the corrections list and left_out.json are not
     touched: those checks still run, here and after.
     """
@@ -1369,14 +1371,20 @@ def sort_into_tabs(
         for family_id, (_, _, entries) in nearby.items()
         if any(_joined_by_hand(family_id, entry.forms) for entry in entries)
     }
-    more_in_trials = [
-        _trial_medicine(
+    more_rows = [
+        (
+            _trial_medicine(
+                entry,
+                # A card already in this box (not nearby, or merged by hand) keeps
+                # its phase. Only the too-broad seat is new.
+                fresh=(_family_id(entry.medicine) in broad_only
+                       and _family_id(entry.medicine) in nearby
+                       and _family_id(entry.medicine) not in merged_by_hand),
+            ),
+            (_family_id(entry.medicine) in broad_only
+             and _family_id(entry.medicine) in nearby
+             and _family_id(entry.medicine) not in merged_by_hand),
             entry,
-            # A card already in this box (not nearby, or merged by hand) keeps
-            # its phase. Only the too-broad seat is new.
-            fresh=(_family_id(entry.medicine) in broad_only
-                   and _family_id(entry.medicine) in nearby
-                   and _family_id(entry.medicine) not in merged_by_hand),
         )
         for entry in on_list
         if group_of(entry.medicine) == BEING_STUDIED  # the same rule as In trials
@@ -1390,7 +1398,7 @@ def sort_into_tabs(
     ]
     # Furthest trial stage first, then A to Z, ignoring capitals. The last
     # two only make the order the same every time.
-    more_in_trials.sort(key=_trial_sort)  # NAME1: the same key, by the name shown
+    more_rows.sort(key=lambda row: _trial_sort(row[0]))  # NAME1: the same key, by the name shown
 
     # Ticket 2.24. Approved for something, as far as a path can see.
     approved_on_a_path = {
@@ -1399,8 +1407,8 @@ def sort_into_tabs(
         for path in paths
         if path.medicine.best_stage == fetch.APPROVAL
     }
-    new_in_trials = [
-        _trial_medicine(entry, fresh=not entry.all_seen)  # all_seen cards were already shown
+    new_rows = [
+        (_trial_medicine(entry, fresh=not entry.all_seen), not entry.all_seen, entry)
         for entry in on_list
         if _family_seen(entry)  # the list can tell, or (TRIALGAP2) every missing relative is unapproved
         and entry.medicine.best_stage != fetch.APPROVAL  # approved for nothing
@@ -1412,7 +1420,24 @@ def sort_into_tabs(
         and _family_id(entry.medicine) not in nearby
         and (entry.all_seen or _has_register_link(entry))  # MAIN 12: a new card needs the register
     ]
-    new_in_trials.sort(key=_trial_sort)  # NAME1: the same key, by the name shown
+    new_rows.sort(key=lambda row: _trial_sort(row[0]))  # NAME1: the same key, by the name shown
+    # Links already on a card main shows, or on a new card kept above.
+    # A later new card whose every register link is in this set is the same
+    # trial filed under a second id, and is not added.
+    shown_ids = {medicine.id for medicine in approved + narrower + wider_group}
+    shown_ids |= {
+        _family_id(path.medicine)
+        for path in others[BEING_STUDIED] + others[NEW_CLUE]
+    }
+    held_links: Set[str] = set()
+    for entry in on_list:
+        if _family_id(entry.medicine) in shown_ids:
+            held_links.update(_register_links(entry))
+    for _card, fresh, entry in more_rows + new_rows:
+        if not fresh:
+            held_links.update(_register_links(entry))
+    more_in_trials = _without_shared_trials(more_rows, held_links)
+    new_in_trials = _without_shared_trials(new_rows, held_links)
 
     return Tabs(
         approved=approved,
@@ -1517,6 +1542,35 @@ def _has_register_link(entry: OnList) -> bool:
 def _register_host(link: Optional[str]) -> bool:
     host = (urllib.parse.urlsplit(link or "").hostname or "").lower()
     return host == "clinicaltrials.gov" or host.endswith(".clinicaltrials.gov")
+
+
+def _register_links(entry: OnList) -> Tuple[str, ...]:
+    """The ClinicalTrials.gov links on this disease's list, once each."""
+    found: List[str] = []
+    for link in list(entry.study_links) + [url for url, _stage in entry.reports]:
+        if link and _register_host(link) and link not in found:
+            found.append(link)
+    return tuple(found)
+
+
+def _without_shared_trials(rows, held: Set[str]) -> List[TrialMedicine]:
+    """Drop a new card whose every register link is already on another card.
+
+    Ticket TRIALGAP2, MAIN 12. rows are (card, fresh, entry), already sorted.
+    fresh is a seat this ticket adds. A card already shown is kept, and its
+    links are already in held. A new card that stays adds its links, so a
+    later copy of the same trial is left out too. The switch off never sets
+    fresh, so the lists stay as they were.
+    """
+    kept: List[TrialMedicine] = []
+    for card, fresh, entry in rows:
+        links = _register_links(entry)
+        if fresh and fetch.family_fix_on() and links and set(links) <= held:
+            continue
+        if fresh and fetch.family_fix_on():
+            held.update(links)
+        kept.append(card)
+    return kept
 
 
 def _register_stage(entry: OnList) -> Optional[str]:
