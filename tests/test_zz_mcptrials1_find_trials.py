@@ -176,7 +176,7 @@ def test_multiple_sclerosis_the_same_trials_as_the_page(site, monkeypatch):
     assert answer["checked_on"] == helper.CHECKED and answer["page"] == 1
     assert answer["disease"] == {"id": MS, "name": "Multiple sclerosis",
                                  "url": disease_page.SITE + "/disease/multiple-sclerosis"}
-    assert answer["url"] == disease_page.SITE + f"/trials?disease={MS}"
+    assert answer["url"] == disease_page.SITE + "/trials/multiple-sclerosis"
     assert answer["sources"] == [data_json.CLINICAL_TRIALS]
     assert "not advice to join" in answer["caution"] and "not a prediction" in answer["caution"]
     got = [t["nct_id"] for t in answer["trials"]]
@@ -194,7 +194,7 @@ def test_each_trial_has_the_ticket_fields(site, monkeypatch):
     assert one == {"nct_id": helper.nct(101), "title": "MS trial one", "phase": "Phase 2", "start_year": 2026,
                    "status": "recruiting", "countries": ["France", "United States"],
                    "url": trials.study_url(helper.nct(101)) + trials.CONTACTS_ANCHOR,
-                   "moonlight_url": disease_page.SITE + f"/trials?disease={MS}"}
+                   "moonlight_url": disease_page.SITE + "/trials/multiple-sclerosis"}
     assert by[helper.nct(103)]["phase"] == "Phase 1/2" and by[helper.nct(104)]["phase"] == "Phase 3"
     assert by[helper.nct(106)]["status"] == "enrolling by invitation"
     assert all(t["url"].startswith("https://clinicaltrials.gov/study/NCT") for t in answer["trials"])
@@ -215,7 +215,7 @@ def test_country_keeps_only_trials_naming_it(site, monkeypatch):
     server = switch_on(monkeypatch)
     answer = find(server, "multiple sclerosis", country="France")
     assert sorted(t["nct_id"] for t in answer["trials"]) == sorted(shown_of(rows, MS, "France")) and answer["count"] == 3
-    assert answer["country"] == "France" and answer["url"].endswith(f"/trials?disease={MS}&country=France")
+    assert answer["country"] == "France" and answer["url"].endswith("/trials/multiple-sclerosis/france")
     assert all(t["moonlight_url"] == answer["url"] for t in answer["trials"])
     assert find(server, "multiple sclerosis", country="france")["count"] == 3  # spelling of the capitals is forgiven
 
@@ -310,9 +310,9 @@ def test_fifty_a_page_and_page_after_reads_on(site, monkeypatch):
 def test_each_trial_links_the_trials_page_it_sits_on(site, monkeypatch):
     server = switch_on(monkeypatch)
     page11 = find(server, "breast cancer", page=11)  # trials 501 to 550: the second page of /trials (500 rows a page)
-    assert {t["moonlight_url"] for t in page11["trials"]} == {disease_page.SITE + f"/trials?disease={BREAST}&page=2"}
+    assert {t["moonlight_url"] for t in page11["trials"]} == {disease_page.SITE + "/trials/breast-cancer?page=2"}
     page10 = find(server, "breast cancer", page=10)
-    assert {t["moonlight_url"] for t in page10["trials"]} == {disease_page.SITE + f"/trials?disease={BREAST}"}
+    assert {t["moonlight_url"] for t in page10["trials"]} == {disease_page.SITE + "/trials/breast-cancer"}
 
 
 def test_a_page_past_the_end_says_so(site, monkeypatch):

@@ -553,7 +553,8 @@ def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
     recruiting, invited, _, _ = trials_page.counted(scope)
     start = (number - 1) * TRIALS_ROWS
     shown = scope[start:start + TRIALS_ROWS]
-    where = SITE + trials_page._href(disease_id, chosen)
+    slug = api._listed_for_trials()[disease_id][0]  # ticket TRIALS1e: the address is made from the disease page's slug
+    where = SITE + trials_page._href(slug, chosen)
     told = data_json.paging(len(shown), start, len(scope),
                             WORDS["optional_reading_on"]["again_trials"].format(page=number + 1))
 
@@ -567,7 +568,7 @@ def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
         if cut is not None and len(names) > cut:
             out["countries_total"] = len(names)
         out["url"] = row.url
-        out["moonlight_url"] = SITE + trials_page._href(disease_id, chosen, at // trials_page.PAGE_SIZE + 1)
+        out["moonlight_url"] = SITE + trials_page._href(slug, chosen, at // trials_page.PAGE_SIZE + 1)
         return out
 
     cut = None
