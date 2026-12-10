@@ -77,7 +77,7 @@ STEPS_WORDS = {
 TOOLS_HEADING = "The five tools"  # UNSIGNED
 TOOLS_HEADING_SIX = "The six tools"  # UNSIGNED (ticket MCPTRIALS1: only while MCP_TRIALS_TOOL_ENABLED is on)
 TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # the same name as mcp_server.TRIALS_TOOL_SETTING (a test holds them equal)
-PROMPTS_HEADING = "Six things to ask"  # UNSIGNED
+PROMPTS_HEADING = "Example prompts"  # UNSIGNED
 NOT_HEADING = "What Moonlight does not do"  # UNSIGNED
 NOT_LINES = (
     "It does not say whether a medicine will help or harm you.",  # UNSIGNED

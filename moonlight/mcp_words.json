@@ -351,11 +351,11 @@
     "again_trials": "page {page} and the same disease and country"
   },
   "prompts": [
-    "Search Moonlight for fragile X syndrome.",
-    "Read the fragile X syndrome page and list the medicines, the trials and the proteins it shows.",
-    "Read the sildenafil page and list the diseases, the trials and the proteins it shows.",
-    "Read the FMR1 page and list the medicines and the diseases it shows.",
-    "Read Moonlight's corrections and list each change made by hand, with its source.",
-    "Search Moonlight for asthma, then read the dexamethasone page and the NR3C1 page."
+    "What medicines are approved for fragile X syndrome, and which are being tested?",
+    "Which clinical trials are recruiting for Duchenne muscular dystrophy, and in which countries?",
+    "What is sildenafil approved for, and what else is it being tested for?",
+    "Which medicines act on the protein linked to fragile X syndrome?",
+    "What has Moonlight corrected by hand, and why?",
+    "Search Moonlight for migraine."
   ]
 }

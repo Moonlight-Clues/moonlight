@@ -218,8 +218,7 @@ def served_matches_the_file(tools, prompts, instructions):
         assert tool.description == mcp_server.description(name), name
         for argument, schema in tool.input_schema["properties"].items():
             assert schema["description"] == WORDS["arguments"][argument], (name, argument)
-    assert [(p.name, p.description) for p in prompts] == [
-        (f"example_{number}", text) for number, text in enumerate(WORDS["prompts"], 1)]
+    assert [(p.name, p.description) for p in prompts] == list(zip(mcp_server.PROMPT_NAMES, WORDS["prompts"]))
     template = " ".join(WORDS["instructions"])
     head, tail = template.split("{release}")
     assert instructions.startswith(head) and instructions.endswith(tail)
@@ -251,12 +250,16 @@ def test_the_served_words_are_the_files_word_for_word(site):
     assert "Open Targets 26.12" in instructions  # filled in from this small site's build, never typed
 
 
+PROMPT_NAMES = ("disease_medicines", "trials_by_country", "medicine_uses", "protein_medicines", "hand_corrections", "search")  # a test holds these equal to mcp_server.PROMPT_NAMES
+
+
 def test_the_example_prompts_are_six_and_served_word_for_word():
-    """The six the Add page shows (AG7b reads the same file), served as MCP prompts example_1 to example_6."""
+    """The six the Add page shows (AG7b reads the same file), served as MCP prompts named by what they do (ticket ADD2)."""
     async def go():
         async with Client(mcp_server.server) as client:
-            return [(await client.get_prompt(f"example_{n}")).messages for n in range(1, 7)]
+            return [(await client.get_prompt(name)).messages for name in PROMPT_NAMES]
     got = anyio.run(go)
+    assert mcp_server.PROMPT_NAMES == PROMPT_NAMES
     assert len(WORDS["prompts"]) == 6
     for messages, text in zip(got, WORDS["prompts"]):
         assert [m.content.text for m in messages] == [text]
