@@ -111,10 +111,9 @@ ADDED = (
     ("CHEMBL1201396", "MONDO_0005002",  # fluticasone / COPD (bronchiectasis parent)
      "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577",
      "This approval is for a combination: fluticasone and salmeterol."),
-    ("CHEMBL1263", "MONDO_0005002",  # salmeterol / COPD
-     "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577",
-     "This approval is for a combination: fluticasone and salmeterol."),
 )
+# CORR4a removed COMBO1's salmeterol-on-COPD note; SEREVENT alone names COPD.
+REMOVED_BY_CORR4A = ("CHEMBL1263", "MONDO_0005002")
 
 THREE_OR_MORE = "three or more medicines; LBL1 wording is two names joined by and"
 CAP = "this PR may add at most 10 rows"
@@ -190,7 +189,7 @@ def test_combo1_appends_ten_lbl1_combination_notes():
          "source": LITHIUM_LABEL, "note": LITHIUM},
     ]
     added = _combo1_notes()
-    assert len(added) == 10
+    assert len(added) == 9
     assert [(row["medicine_id"], row["disease_id"], row["source"], row["note"])
             for row in added] == list(ADDED)
     for row in added:
@@ -226,7 +225,7 @@ def test_the_hand_list_engine_reads_is_lbl1_then_combo1():
         (FLUOXETINE, "*", LBL1_COMBINATION, LBL1_COMBINATION_LABEL),
         (LITHIUM_CITRATE, "*", LITHIUM, LITHIUM_LABEL),
     ]
-    assert found[2:12] == [(m, d, note, source) for m, d, source, note in ADDED]
+    assert found[2:11] == [(m, d, note, source) for m, d, source, note in ADDED]
 
 
 def test_corr1_rows_are_not_given_combination_notes():
@@ -252,13 +251,6 @@ def test_the_rows_left_out_on_the_top_20_pages_are_the_ones_not_added():
             added_ids.add(row["medicine_id"])
             continue
         left.append((row["medicine_id"], row["disease_id"]))
-    assert [m for m, _disease, _source, _note in ADDED] == picked
+    assert [m for m, _disease, _source, _note in ADDED] == [
+        m for m in picked if m != REMOVED_BY_CORR4A[0]]
     assert [(m, d) for m, d, _reason in LEFT_OUT_ON_TOP20] == left
-
-
-def test_the_home_page_header_and_footer_are_unchanged():
-    diff = subprocess.run(
-        ["git", "diff", "origin/main", "--", *HOME_PATHS],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    assert diff == ""

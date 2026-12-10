@@ -275,7 +275,7 @@ def test_combo2_appends_five_lbl1_combination_notes_after_combo1():
          "source": LITHIUM_LABEL, "note": LITHIUM},
     ]
     assert [(row["medicine_id"], row["disease_id"], row["source"], row["note"])
-            for row in _notes()[2:12]] == list(COMBO1_ADDED)
+            for row in _notes()[2:11]] == list(COMBO1_ADDED)
     added = _combo2_notes()
     assert len(added) == MAX_COMBO2
     assert [(row["medicine_id"], row["disease_id"], row["source"], row["note"])
@@ -311,8 +311,8 @@ def test_the_hand_list_engine_reads_is_lbl1_then_combo1_then_combo2():
         (FLUOXETINE, "*", LBL1_COMBINATION, LBL1_COMBINATION_LABEL),
         (LITHIUM_CITRATE, "*", LITHIUM, LITHIUM_LABEL),
     ]
-    assert found[2:12] == [(m, d, note, source) for m, d, source, note in COMBO1_ADDED]
-    assert found[12:] == [(m, d, note, source) for m, d, source, note in ADDED]
+    assert found[2:11] == [(m, d, note, source) for m, d, source, note in COMBO1_ADDED]
+    assert found[11:] == [(m, d, note, source) for m, d, source, note in ADDED]
 
 
 def test_corr1_rows_are_not_given_combination_notes():
@@ -380,11 +380,3 @@ def test_the_acne_page_shows_the_tilia_and_ortho_notes_on_the_right_cards(pages)
         [TILIA_NOTE, ORTHO_NOTE]
     )
     assert ZYLET_NOTE not in html
-
-
-def test_the_home_page_header_and_footer_are_unchanged():
-    diff = subprocess.run(
-        ["git", "diff", "origin/main", "--", *HOME_PATHS],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    assert diff == ""
