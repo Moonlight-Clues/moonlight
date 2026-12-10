@@ -151,14 +151,16 @@ def test_isoxsuprine_is_not_in_the_file_at_all():
 def test_the_file_holds_ids_and_dates_only_no_names():
     text = LEFT_OUT_FILE.read_text(encoding="utf-8")
     for entry in real_entries():
-        assert set(entry) == {"medicine_id", "disease_id", "date"}
+        assert {"medicine_id", "disease_id", "date"} <= set(entry) <= {"medicine_id", "disease_id", "date", "source"}
         assert re.fullmatch(r"CHEMBL\d+", entry["medicine_id"])
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"])
+        if "source" in entry:
+            assert entry["source"].startswith(("http://", "https://")) or entry["source"].startswith("DECISIONS.md")
     for name in ("bucindolol", "timolol", "atenolol", "prazosin", "mirtazapine",
                  "rauwolfia", "isoxsuprine", "anaphylaxis", "epinephrine"):
         assert name not in text.lower()
-    # Nothing but the three keys, ids and days is written there.
-    assert re.sub(r'"(medicine_id|disease_id|date|CHEMBL\d+|[A-Za-z]+_\d+|\d{4}-\d{2}-\d{2})"',
+    # Nothing but the three keys, G9's source link, ids and days is written there.
+    assert re.sub(r'"(medicine_id|disease_id|date|source|CHEMBL\d+|[A-Za-z]+_\d+|\d{4}-\d{2}-\d{2}|https?://[^"]+|DECISIONS\.md [^"]*)"',
                   "", text).strip("[]{}:, \n") == ""
     assert re.sub(r'"[^"]*"', "", text).replace("[", "").replace("]", "") \
         .replace("{", "").replace("}", "").replace(":", "").replace(",", "").strip() == ""

@@ -75,6 +75,7 @@ import contextlib
 import contextvars
 import json
 import logging
+import os
 import pathlib
 import threading
 import time
@@ -1520,6 +1521,25 @@ class OnList:
     # STUDY_SOURCE (a study in the trials register), in the list's order.
     # () if none says so, or the answer did not say where reports come from.
     study_links: Tuple[str, ...] = ()
+    # Ticket TRIALGAP2. Relatives named by the rows (and, on a copy page, by
+    # the drug row's own children list) that have no row on this disease.
+    # Filled only while TRIALS_FAMILY_FIX_ENABLED is on. () with the switch
+    # off, and when the answer did not say the tablet forms: nothing is guessed.
+    # missing_stages holds (id, maximumClinicalStage) for the ones our copy
+    # has a row for. An id in missing_ids with no stage is not in the copy.
+    missing_ids: Tuple[str, ...] = ()
+    missing_stages: Tuple[Tuple[str, str], ...] = ()
+
+
+# Ticket TRIALGAP2. Off unless the variable is 1, true, on or yes, the same
+# words as the site's other switches. engine.py reads this one function.
+FAMILY_FIX_SETTING = "TRIALS_FAMILY_FIX_ENABLED"
+_GAP_AT_ONCE = 400  # SQLite's own limit on "?" marks is higher; this is plenty
+
+
+def family_fix_on() -> bool:
+    """True only while TRIALS_FAMILY_FIX_ENABLED is on (ticket TRIALGAP2)."""
+    return os.environ.get(FAMILY_FIX_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
 
 
 def fetch_listed_medicines(disease: Disease) -> List[OnList]:
@@ -1533,6 +1553,11 @@ def fetch_listed_medicines(disease: Disease) -> List[OnList]:
     """
     families = _list_families(disease)
     _add_hand_parents(families)  # MAIN 8 (FOLD1)
+    gaps: Dict[str, Tuple[str, ...]] = {}
+    stages: Dict[str, str] = {}
+    if family_fix_on():  # ticket TRIALGAP2: the switch off leaves these empty
+        gaps = _gap_relatives(families)
+        stages = _stages_in_copy([drug_id for ids in gaps.values() for drug_id in ids])
     return [
         OnList(
             medicine=Medicine(name=family["name"], forms=family["records"]),
@@ -1541,9 +1566,78 @@ def fetch_listed_medicines(disease: Disease) -> List[OnList]:
             and family["named"] <= {record.id for record in family["records"]},
             withdrawal_report=family["withdrawal_report"],
             study_links=tuple(family["study_links"]),
+            missing_ids=gaps.get(family_id, ()),
+            missing_stages=tuple((drug_id, stages[drug_id]) for drug_id in gaps.get(family_id, ())
+                                 if drug_id in stages),
         )
-        for family in families.values()
+        for family_id, family in families.items()
     ]
+
+
+def _gap_relatives(families: Dict[str, dict]) -> Dict[str, Tuple[str, ...]]:
+    """Family id -> relatives with no row on this list (ticket TRIALGAP2).
+
+    Only a family the list did not wholly see, and only when the answer said
+    the tablet forms. A copy page also counts a child id written on the drug
+    row even when that child has no drug row of its own. With no copy, only
+    the relatives the answer named are listed.
+    """
+    pending = []
+    need = []
+    for family_id, family in families.items():
+        present = {record.id for record in family["records"]}
+        if not family["told"] or family["named"] <= present:
+            continue  # wholly seen, or the tablet forms were not said
+        missing = set(family["named"]) - present
+        record_ids = [record.id for record in family["records"]]
+        pending.append((family_id, present, missing, record_ids))
+        need.extend(record_ids)
+    raw = _raw_relatives(need)
+    gaps = {}
+    for family_id, present, missing, record_ids in pending:
+        for record_id in record_ids:
+            missing.update(raw.get(record_id, ()))
+        missing -= present
+        gaps[family_id] = tuple(sorted(drug_id for drug_id in missing if drug_id))
+    return gaps
+
+
+def _copy_rows(sql: str, ids: Sequence[str]) -> list:
+    """Rows from the open copy for these ids, in chunks. [] when this page
+    is not reading the copy."""
+    if page_source() != COPY or ot_copy.current() is None or not ids:
+        return []
+    copy = ot_copy.current()
+    found = []
+    wanted = list(dict.fromkeys(ids))
+    for start in range(0, len(wanted), _GAP_AT_ONCE):
+        chunk = wanted[start:start + _GAP_AT_ONCE]
+        marks = ",".join("?" * len(chunk))
+        found.extend(copy.rows(sql.format(marks=marks), tuple(chunk)))
+    return found
+
+
+def _raw_relatives(drug_ids: Sequence[str]) -> Dict[str, Tuple[str, ...]]:
+    """Drug id -> the parent id and every child id written on its row."""
+    found: Dict[str, Tuple[str, ...]] = {}
+    for drug_id, parent, children in _copy_rows(
+            "select id, parent_id, children from drug where id in ({marks})", drug_ids):
+        ids = [parent] if parent else []
+        try:
+            listed = json.loads(children or "[]")
+        except ValueError:
+            listed = []
+        if isinstance(listed, list):
+            ids.extend(item for item in listed if isinstance(item, str) and item)
+        found[drug_id] = tuple(ids)
+    return found
+
+
+def _stages_in_copy(drug_ids: Sequence[str]) -> Dict[str, str]:
+    """Drug id -> maximumClinicalStage, for the ids our copy has a row for."""
+    return {drug_id: stage for drug_id, stage in _copy_rows(
+        "select id, max_stage from drug where id in ({marks})", drug_ids)
+        if isinstance(stage, str) and stage}
 
 
 def _add_hand_parents(families: Dict[str, dict]) -> None:
