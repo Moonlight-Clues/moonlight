@@ -251,11 +251,14 @@ def test_d4_rows_match_20_saved_pages_row_for_row(site, built, tmp_path):  # noq
                 assert (row["name"], row["url"], sorted(set(row["sources"]))) == (name, url, links), page_path
                 assert re.search(rf'data-disease="{re.escape(row["id"])}"', card) and DISEASE_ID.fullmatch(row["id"])
                 checked += 1
-            trials = re.findall(r'<li class="trow" data-disease="([^"]+)"><a href="([^"]+)"',
-                                panel(page, 'id="panel-trials"', "</section>"))
+            trials = []
+            for item in re.findall(r'<li class="trow" data-disease="([^"]+)">(.*?)</li>',
+                                   panel(page, 'id="panel-trials"', "</section>")):
+                href = re.search(r'<a href="([^"]+)"', item[1])
+                trials.append((item[0], href.group(1) if href else None))
             rows = every_row(site, path, "in_trials")
-            assert [(r["id"], r["url"]) for r in rows] == [(i, "https://moonlightclues.com" + html.unescape(h))
-                                                           for i, h in trials], page_path
+            assert [(r["id"], r["url"]) for r in rows] == [
+                (i, ("https://moonlightclues.com" + html.unescape(h)) if h else None) for i, h in trials], page_path
             checked += len(rows)
         else:
             drawn = re.findall(r'<li class="mrow" data-medicine="([^"]+)"><p class="mname"><a href="([^"]+)"', page)

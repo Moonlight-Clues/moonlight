@@ -195,8 +195,11 @@ def test_the_box_is_closed_and_keeps_five_lines_then_all_changes(monkeypatch):
     assert 'id="what-changed" open' not in page
     assert "Newer." in page
     assert "Older." not in page
-    assert ('<a href="/disease/example-disease/changes.xml" '
+    # Ticket CHG2. The reader opens the page. The head link below stays on the raw feed.
+    assert ('<a href="/disease/example-disease/changes" '
             'style="display:inline;min-height:0;padding:12.5px 0;margin:-12.5px 0">All changes</a>') in page
+    assert ('<link rel="alternate" type="application/atom+xml" title="What changed" '
+            'href="/disease/example-disease/changes.xml">') in page
     # The feed has every line, including the one the box left out.
     titles = _titles(_feed_root(what_changed.disease_feed(_disease_row())))
     assert any("Older." in title for title in titles)
