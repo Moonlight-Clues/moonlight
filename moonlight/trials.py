@@ -15,6 +15,9 @@ the network and never changes the drawer.
                                         are RECRUITING, newest first] (ticket R1);
                                         then (ticket R6, D7) those ENROLLING_BY_INVITATION,
                                         newest first
+    trials.read_one(nct_id)              -> one study's stored fields, or None
+                                        when that NCT number is not in the file
+                                        (ticket MCP5-B2a)
 
 links are the card's own trial links for the page's disease (they hold the
 NCT numbers). The file holds the studies but not which disease a medicine
@@ -79,6 +82,7 @@ BY_INVITATION = "ENROLLING_BY_INVITATION"
 SHOWN_STATUSES = (RECRUITING, BY_INVITATION)
 
 _NCT = re.compile(r"NCT\d{8}", re.IGNORECASE)
+_NCT_WHOLE = re.compile(r"^NCT\d{8}$")
 _DATE = re.compile(r"^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$")
 
 
@@ -311,6 +315,56 @@ class Trials:
         return ([item for _, _, item in items],
                 {shown_as[nct]: sorted(ids) for nct, ids in links.items() if nct in shown_as})
 
+    def read_one(self, nct_id: str) -> Optional[dict]:
+        """Ticket MCP5-B2a. One study this file holds, or None when that NCT number is not in it.
+
+        The fields are the file's own, nothing added and nothing renamed: nct_id, title (briefTitle),
+        overall_status, phases (as stored), start_date, completion_date (the date text of each struct,
+        or None when the file has none), countries (sorted, as the file spells them), interventions
+        (the intervention names, in the file's order) and disease_ids (the ids study_diseases links,
+        sorted). Anything that is not an NCT number of eight digits is not in the file. Raises sqlite3.Error
+        or zlib.error if the file is damaged, as for_card does.
+        """
+        nct = (nct_id or "").strip().upper()
+        if _NCT_WHOLE.match(nct) is None:
+            return None
+        with self._lock:
+            row = self._con.execute(
+                "SELECT study, countries FROM studies WHERE nct_id = ?", (nct,)).fetchone()
+            if row is None:
+                return None
+            blob, countries = row
+            study = self._open(blob)
+            disease_ids = [disease for (disease,) in self._con.execute(
+                "SELECT disease_id FROM study_diseases WHERE nct_id = ? ORDER BY disease_id", (nct,))]
+        section = study.get("protocolSection") or {}
+        ident = section.get("identificationModule") or {}
+        status = section.get("statusModule") or {}
+        design = section.get("designModule") or {}
+        arms = section.get("armsInterventionsModule") or {}
+        phases = design.get("phases")
+        names = []
+        for item in arms.get("interventions") or []:
+            if isinstance(item, dict) and isinstance(item.get("name"), str) and item["name"].strip():
+                names.append(item["name"])
+        try:
+            loaded = json.loads(countries) if isinstance(countries, str) else list(countries or [])
+        except json.JSONDecodeError:
+            loaded = []
+        title = ident.get("briefTitle")
+        overall = status.get("overallStatus")
+        return {
+            "nct_id": nct,
+            "title": title if isinstance(title, str) else None,
+            "overall_status": overall if isinstance(overall, str) else None,
+            "phases": [phase for phase in phases if isinstance(phase, str)] if isinstance(phases, list) else [],
+            "start_date": _kept_date(status, "startDateStruct"),
+            "completion_date": _kept_date(status, "completionDateStruct"),
+            "countries": sorted(country for country in loaded if isinstance(country, str) and country),
+            "interventions": names,
+            "disease_ids": [disease for disease in disease_ids if isinstance(disease, str)],
+        }
+
     def _open(self, blob: bytes) -> dict:
         opened = zlib.decompressobj(zdict=self._zdict)
         return json.loads(opened.decompress(blob) + opened.flush())
@@ -363,6 +417,14 @@ def condition_search_url(disease_name: str) -> str:
     counted, so the link is that search."""
     return (SEARCH_URL + "?cond=" + urllib.parse.quote(disease_name or "", safe="")
             + "&term=" + urllib.parse.quote(DISEASE_FILTER, safe=""))
+
+
+def _kept_date(status: dict, key: str) -> Optional[str]:
+    """The date text of a start or completion struct, or None when the file has none."""
+    struct = status.get(key) if isinstance(status, dict) else None
+    if isinstance(struct, dict) and isinstance(struct.get("date"), str) and struct["date"]:
+        return struct["date"]
+    return None
 
 
 def _year(day: Optional[datetime.date]) -> Optional[int]:
