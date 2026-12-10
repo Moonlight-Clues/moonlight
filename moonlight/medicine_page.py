@@ -144,14 +144,14 @@ WIDER_TITLE = disease_page.WIDER_TITLE
 # name, in the disease page's lede class. {n} and {t} are the page's own numbers, the ones its tabs show, never New
 # clues. A group's "trials" sentence is left out when {t} is 0. See first_line() and group_of().
 MEDS2_A = "Listed as approved for {n} {diseases}"
-MEDS2_A_TRIALS = ", and in trials for {t} {t_diseases}, according to Open Targets."
-MEDS2_A_NO_TRIALS = ", according to Open Targets."
+MEDS2_A_TRIALS = ", and in trials for {t} {t_diseases}."
 MEDS2_B1 = ("Not counted as approved here: the database lists it as approved for {n} {diseases}, but gives no "
             "regulator record")  # B1 (Kashish, MAIN 11): no name (the heading shows it); must not contradict the 0 tile
-MEDS2_B1_NO_TRIALS = ", according to Open Targets."  # B1 with {t} = 0 keeps its source
-MEDS2_TRIALS = "In trials for {t} {t_diseases}, according to Open Targets."  # B1 and B2's second sentence
-MEDS2_C = "Not listed as approved for any disease in Open Targets. In trials for {t} {t_diseases}."
-MEDS2_D = "Not listed as approved for any disease, and not in trials, according to Open Targets."
+MEDS2_TRIALS = "In trials for {t} {t_diseases}."  # B1's and B2's second sentence, dropped when {t} is 0
+MEDS2_C = "Not listed as approved for any disease. In trials for {t} {t_diseases}."
+MEDS2_D = "Not listed as approved for any disease, and not in trials."
+# Shreshth's rule (Kashish, MAIN 11): no "according to Open Targets" in an on-page first line. A description
+# below keeps "Source: Open Targets" once.
 MEDS2_B1_DESCRIPTION = ("{name}: not counted as approved on Moonlight; the database gives no regulator record. "
                         "Source: Open Targets. Not medical advice.")
 FIRST_LINE_CSS = "\n.med-title .under-name{margin:6px 0 0}"  # drawn on a full page only (a short page has no first line)
@@ -179,6 +179,7 @@ MED_CSS = """
 /* ---- Ticket MED3: the medicine page (MP1). Only the new parts. ---- */
 .med-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
 .med-title{min-width:0;flex:1}
+.med-title h1{overflow-wrap:anywhere}
 .med-title .forms{font-size:13px;margin:6px 0 0}
 .med-title .first-year{font-size:13px}
 .med-title .database-name{font-size:12px;margin:4px 0 0;color:var(--muted)}
@@ -897,12 +898,11 @@ def first_line(row: dict) -> str:
     trials = dict(t=num(t), t_diseases=_diseases(t))
     if group == "A":
         n = numbers["approved"]
-        return (MEDS2_A + (MEDS2_A_TRIALS if t else MEDS2_A_NO_TRIALS)).format(
-            n=num(n), diseases=_diseases(n), **trials)
+        return (MEDS2_A + (MEDS2_A_TRIALS if t else ".")).format(n=num(n), diseases=_diseases(n), **trials)
     if group == "B1":
         n = len(no_regulator_rows(row["diseases"]))
         head = MEDS2_B1.format(n=num(n), diseases=_diseases(n))
-        return head + (". " + MEDS2_TRIALS.format(**trials) if t else MEDS2_B1_NO_TRIALS)
+        return head + (". " + MEDS2_TRIALS.format(**trials) if t else ".")
     if group == "B2":
         return WIDER_FIRST_LINE + (" " + MEDS2_TRIALS.format(**trials) if t else "")
     if group == "C":
