@@ -160,7 +160,7 @@ def test_the_add_page_top_to_bottom(monkeypatch):
     assert page.count("<h1") == 1
     assert "<h1>Add Moonlight to your AI assistant.</h1>" in main
     assert '<link rel="canonical" href="https://moonlightclues.com/add">' in page
-    order = [add_page.INTRO, ADDRESS, NAME, "Set up", "The five tools", "Six things to ask",
+    order = [add_page.INTRO, ADDRESS, NAME, "Set up", "The five tools", "Example prompts",
              add_page.NOT_HEADING, add_page.COUNT_HEADING, add_page.SOURCES_HEADING,
              add_page.INDEPENDENCE, add_page.CITE_HEADING, add_page.MISTAKE_HEADING, SAFETY]
     at = [words.index(item) for item in order]

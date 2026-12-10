@@ -131,6 +131,8 @@ CITE = WORDS["cite"]
 # file's "optional_*" keys, so TOOLS and TOOL_NAMES stay the five of AG3, and nothing the five serve changes.
 OPTIONAL_TOOLS = {tool["name"]: tool for tool in WORDS["optional_tools"]}
 TRIALS_TOOL = "moonlight_find_trials"
+# Ticket ADD2: the six example prompts are named by what they do, in the order of mcp_words.json's "prompts".
+PROMPT_NAMES = ("disease_medicines", "trials_by_country", "medicine_uses", "protein_medicines", "hand_corrections", "search")
 TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # add_page.py and mcp_service.py read the same name
 TRIALS_ROWS = 50  # most trials in one answer
 
@@ -735,9 +737,9 @@ def build() -> MCPServer:
         made.add_tool(moonlight_find_trials, title=OPTIONAL_TOOLS[TRIALS_TOOL]["title"],
                       description=description(TRIALS_TOOL), annotations=TOOL_NOTE, structured_output=True)
     # The six example prompts (the Add page shows the same six), served as MCP prompts with no arguments,
-    # word for word from the file: example_1 to example_6.
-    for number, text in enumerate(WORDS["prompts"], 1):
-        made.add_prompt(Prompt.from_function(lambda text=text: text, name=f"example_{number}", description=text))
+    # word for word from the file, named by what each does (ticket ADD2), in the file's order.
+    for name, text in zip(PROMPT_NAMES, WORDS["prompts"], strict=True):
+        made.add_prompt(Prompt.from_function(lambda text=text: text, name=name, description=text))
     return made
 
 
