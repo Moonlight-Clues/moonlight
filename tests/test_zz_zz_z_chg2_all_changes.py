@@ -185,14 +185,15 @@ def test_the_page_shows_every_line_and_no_other_words(monkeypatch):
     assert _main_lines(page) == ["All changes", "Example disease", SENTENCE, CAUTION, *lines]
     assert f'<p class="about-text">{SENTENCE}</p>' in page
     assert f'<p class="about-text">{CAUTION}</p>' in page
-    assert f'<a href="/corrections" style="{STYLE}">6 Dec 2026 · Changed by hand: Aspirin. Newer.</a>' in page
+    assert '<a class="report-link" href="/corrections">6 Dec 2026 · Changed by hand: Aspirin. Newer.</a>' in page
     assert "changes.xml" not in _main(page)
     assert '<link rel="canonical" href="https://moonlightclues.com/disease/example-disease/changes">' in page
     assert ('<link rel="alternate" type="application/atom+xml" title="What changed" '
             'href="/disease/example-disease/changes.xml">') in page
     assert SAFETY in page
     assert _style(page) == _style(disease_page.not_found_page())
-    assert page.count(STYLE) == _main(page).count("<a ")
+    assert STYLE not in _main(page)
+    assert _main(page).count('class="report-link"') == _main(page).count("<a ")
 
 
 def test_names_are_escaped_on_the_page(monkeypatch):
@@ -284,7 +285,7 @@ def test_the_site_page_skips_an_unlisted_page_and_links_each_line(monkeypatch):
     page = what_changed.site_changes_html(lines, release="26.12")
     assert _main_lines(page) == ["All changes", SENTENCE, CAUTION, *[line.text for line in lines]]
     assert "Secretmed" not in page
-    assert f'<a href="/disease/d-0000" style="{STYLE}">' in page
+    assert '<a class="report-link" href="/disease/d-0000">' in page
     assert page.count("<a ") >= 3
 
 

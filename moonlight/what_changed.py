@@ -770,8 +770,7 @@ def _shown_line(line: Line, link_pages: bool) -> str:
     text = esc_text(line.text)
     href = line.href or (line.page_path if link_pages else "")
     if href:
-        return (f'<p class="about-text"><a href="{esc_attr(href)}" style="{ALL_CHANGES_STYLE}">'
-                f"{text}</a></p>")
+        return f'<p class="about-text"><a class="report-link" href="{esc_attr(href)}">{text}</a></p>'
     return f'<p class="about-text">{text}</p>'
 
 
@@ -782,7 +781,7 @@ def changes_html(lines: Sequence[Line], *, canonical_path: str, feed_href: str, 
     from moonlight import disease_page
     name = ""
     if back_href and back_name.strip():
-        name = (f'<p class="about-text"><a href="{esc_attr(back_href)}" style="{ALL_CHANGES_STYLE}">'
+        name = (f'<p class="about-text"><a class="report-link" href="{esc_attr(back_href)}">'
                 f"{esc_text(back_name.strip())}</a></p>")
     body = name + (f'<p class="about-text">{esc_text(SENTENCE)}</p>'
                    f'<p class="about-text">{esc_text(CAUTION)}</p>'
