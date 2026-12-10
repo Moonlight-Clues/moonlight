@@ -605,3 +605,21 @@ def test_no_empty_space_under_the_gold_band_on_desktop(site):
     client, rows = site
     page = client.get("/trials").text
     assert 'body[data-page="trials"] .main:has(.t-band){padding-bottom:0}' in page
+
+
+# ---------------------------------------------------------------- TRIALS1c
+OTHER_ADDRESSES = ("/trial", "/findyourtrial", "/clinicaltrials", "/clinicaltrial")
+
+
+def test_the_other_trials_addresses_go_to_trials(site):
+    client, rows = site
+    for path in OTHER_ADDRESSES:
+        answer = client.get(path)
+        assert answer.status_code == 302 and answer.headers["location"] == "/trials", path
+    assert client.get("/trial?disease=" + helper.MS).headers["location"] == "/trials?disease=" + helper.MS
+
+
+def test_the_other_trials_addresses_are_404_with_the_setting_off(site, monkeypatch):
+    client, rows = site
+    monkeypatch.delenv(ON)
+    assert all(client.get(path).status_code == 404 for path in OTHER_ADDRESSES)

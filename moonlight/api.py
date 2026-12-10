@@ -2458,6 +2458,19 @@ def agents_moved():
     return RedirectResponse(add_page.PATH, status_code=302)
 
 
+# Ticket TRIALS1c. Other addresses people try for the trials page answer 302 to it, with the setting on as /trials is;
+# off, the plain 404 like /trials itself. The www host is moved to the site's own host by the middleware above.
+@app.get("/trial")
+@app.get("/findyourtrial")
+@app.get("/clinicaltrials")
+@app.get("/clinicaltrial")
+def trials_other_addresses(request: Request):
+    if not trials_page.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    query = request.scope.get("query_string", b"").decode("latin-1")
+    return RedirectResponse(trials_page.PATH + ("?" + query if query else ""), status_code=302)
+
+
 # Ticket AG7b (D9). The privacy page. Live with no switch: it describes what the site already does.
 @app.get(privacy_page.PATH, response_class=HTMLResponse)
 def privacy():
