@@ -196,7 +196,7 @@ def test_each_trial_has_the_ticket_fields(site, monkeypatch):
                    "url": trials.study_url(helper.nct(101)) + trials.CONTACTS_ANCHOR,
                    "moonlight_url": disease_page.SITE + f"/trials?disease={MS}"}
     assert by[helper.nct(103)]["phase"] == "Phase 1/2" and by[helper.nct(104)]["phase"] == "Phase 3"
-    assert by[helper.nct(106)]["status"] == "recruiting by invitation"
+    assert by[helper.nct(106)]["status"] == "enrolling by invitation"
     assert all(t["url"].startswith("https://clinicaltrials.gov/study/NCT") for t in answer["trials"])
     for t in answer["trials"]:
         assert t["countries"] == sorted(rows[t["nct_id"]]["countries"]) and t["title"] == rows[t["nct_id"]]["title"]

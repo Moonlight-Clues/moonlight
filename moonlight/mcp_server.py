@@ -562,7 +562,7 @@ def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
         out = {"nct_id": row.nct, "title": row.title,
                "phase": trials_page.phase_words(row.phases) or trials_page.NO_PHASE,
                "start_year": row.year,
-               "status": "recruiting by invitation" if row.invited else "recruiting",
+               "status": "enrolling by invitation" if row.invited else "recruiting",
                "countries": names if cut is None else names[:cut]}
         if cut is not None and len(names) > cut:
             out["countries_total"] = len(names)

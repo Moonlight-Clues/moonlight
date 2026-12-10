@@ -302,7 +302,7 @@
       "line": "List the trials recruiting for one disease, in all countries or in one.",
       "title": "Find recruiting trials for a disease",
       "lead": [
-        "Returns the clinical trials the register shows as recruiting, or as recruiting by invitation, for one disease, each with its trial id, title, phase (\"Phase not given\" when the register gives none), start year, countries, its ClinicalTrials.gov record link and its address on Moonlight's trials page.",
+        "Returns the clinical trials the register shows as recruiting, or as enrolling by invitation, for one disease, each with its trial id, title, phase (\"Phase not given\" when the register gives none), start year, countries, its ClinicalTrials.gov record link and its address on Moonlight's trials page.",
         "Use it when you have a disease and want the trials recruiting for it, in every country or in one."
       ],
       "more": [
