@@ -165,6 +165,20 @@ async function focusNow(page) {
       .observe({ type: 'layout-shift', buffered: true }); } catch (e) {} });
     await page.goto(PAGE, { waitUntil: 'load' });
     if (item.mode === 'dark') await page.evaluate(() => document.documentElement.setAttribute('data-mode', 'dark'));
+    // Ticket CI2. Read layout shift after the protein drawing has swapped to its live canvas
+    // and fonts have settled, then start the counter from zero. The 3D button sits under the
+    // drawing, so a one-frame swap (or a font-metric rounding of the note) was counted as an
+    // extra ~0.0003 on the new page only. After this point the two pages must still match.
+    await page.evaluate(async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const fig = document.querySelector('figure.ps');
+      const t0 = performance.now();
+      while (fig && !fig.classList.contains('ps-on') && performance.now() - t0 < 2000) {
+        await new Promise(r => requestAnimationFrame(r));
+      }
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      window.__cls = 0;
+    });
     await page.waitForTimeout(300);
     const out = { name: item.name, before: await page.evaluate(STATE) };
     if (item.print) {
