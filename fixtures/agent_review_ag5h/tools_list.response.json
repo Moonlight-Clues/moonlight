@@ -1,6 +1,6 @@
 {
   "jsonrpc": "2.0",
-  "id": 2,
+  "id": 1,
   "result": {
     "_meta": {
       "io.modelcontextprotocol/serverInfo": {
@@ -83,8 +83,8 @@
       },
       {
         "name": "moonlight_get_disease",
-        "title": "Disease page of medicines, trials",
-        "description": "Returns one disease page: approved medicines, trials and new clues. Use it when you have the disease name or Open Targets id. Do not use it when the name or id is not known; use moonlight_search first. name_or_id takes several words, such as \"breast cancer\"; section is approved, in_trials or new_clues. Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
+        "title": "Disease page: medicines, trials and clues",
+        "description": "Returns one disease page: approved medicines, trials and new clues. Use it when you have the disease name or Open Targets id. Do not use it when the name or id is not known; use moonlight_search first. name_or_id takes several words, such as \"breast cancer\"; section is approved, in_trials or new_clues. Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -177,8 +177,8 @@
       },
       {
         "name": "moonlight_get_medicine",
-        "title": "Medicine page, diseases and proteins",
-        "description": "Returns one medicine page: diseases it is approved for, trials and proteins it acts on. Use it when you have the medicine name or ChEMBL id. Do not use it when the name or id is not known; use moonlight_search first. name takes several words, such as \"insulin glargine\"; section is approved, in_trials or new_clues. Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
+        "title": "Medicine page: diseases, trials and proteins",
+        "description": "Returns one medicine page: approved diseases, trials and target proteins. Use it when you have the medicine name or ChEMBL id. Do not use it when the name or id is not known; use moonlight_search first. name takes several words, such as \"insulin glargine\"; section is approved, in_trials or new_clues. Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -274,8 +274,8 @@
       },
       {
         "name": "moonlight_get_protein",
-        "title": "Protein page of medicines, diseases",
-        "description": "Returns one protein page: medicines that act on it and diseases linked to it. Use it when you have a gene symbol or an Open Targets id. Do not use it when the symbol or id is not known; use moonlight_search first. section is medicines, diseases or new_clues, and detail full changes nothing here. Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
+        "title": "Protein page: medicines and diseases",
+        "description": "Returns one protein page: medicines that act on it and diseases linked to it. Use it when you have a gene symbol or an Open Targets id. Do not use it when the symbol or id is not known; use moonlight_search first. section is medicines, diseases or new_clues. Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -368,8 +368,8 @@
       },
       {
         "name": "moonlight_list_corrections",
-        "title": "Hand-written changes and their sources",
-        "description": "Returns the hand-written changes to the database list, newest first, each with its source. Use it when you want why a disease or medicine page differs from the database. Do not use it when you want the page itself; use moonlight_get_disease or moonlight_get_medicine instead. Give a disease or a medicine, not both; medicine \"dexamethasone\" is one example. Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
+        "title": "Hand corrections, with sources",
+        "description": "Returns Moonlight's hand corrections to the database, newest first, each with its source. Use it when you want why a disease or medicine page differs from the database. Do not use it when you want the page itself; use moonlight_get_disease or moonlight_get_medicine instead. Give a disease or a medicine, not both. Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
         "inputSchema": {
           "type": "object",
           "properties": {

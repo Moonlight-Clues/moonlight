@@ -297,14 +297,18 @@ def test_the_instructions_are_three_sentences_with_the_signed_approved_words(sit
 
 
 def test_every_description_leads_with_what_it_returns_and_when_to_use_it():
-    # Ticket MCP5-A. The cite line and the long research paragraph moved out of the description:
-    # cite stays in the server instructions, and each description ends on one short safety sentence.
+    # Ticket MCP5-A. The cite line moved out of the description; the three get tools end with the
+    # clues safety sentence, then one short safety sentence.
+    clues = ("New clues are unranked research leads, never treatments; "
+             "a trial is not a sign a medicine works.")
     for tool in tools_listed():
         said = sentences(tool.description)
         assert said[0].startswith("Returns "), tool.name
         assert said[1].startswith("Use it when "), tool.name
         assert said[2].startswith("Do not use it when "), tool.name
         assert said[-1] == "For research and learning, not medical advice.", tool.name
+        if tool.name in ("moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein"):
+            assert said[-2] == clues, tool.name
 
 
 def test_kashishs_corrections_are_in_the_words():

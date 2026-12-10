@@ -75,7 +75,7 @@ Ticket MCPTRIALS1 (a sixth tool, off unless MCP_TRIALS_TOOL_ENABLED is set when 
     mcp_words.json under "optional_*", UNSIGNED. Off, the five tools' answers and descriptions are byte for byte as before.
 
 Ticket MCP5-A (Glama tool-definition score). The six descriptions and titles in mcp_words.json are rewritten,
-ALL UNSIGNED. Each description is at most 90 words. Token-limit repeats, error-code lists, return-shape narration
+ALL UNSIGNED. Each description is at most 100 words. Token-limit repeats, error-code lists, return-shape narration
 and the citation detail moved into the output schema's field descriptions or the server instructions. The published
 output schema is a description of the answer; the answer itself is still the dict the tool returns, validated as
 dict[str, Any], so the bytes of a tool answer do not change. The safety line in every result is unchanged.

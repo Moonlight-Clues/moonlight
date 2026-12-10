@@ -15,6 +15,10 @@ from mcp import Client
 from moonlight import data_json, mcp_server
 
 SAFETY = "For research and learning, not medical advice."
+CLUES_IN_DESC = (
+    "New clues are unranked research leads, never treatments; "
+    "a trial is not a sign a medicine works."
+)
 SIX = ("moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
        "moonlight_list_corrections", "moonlight_find_trials")
 GETS = ("moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein")
@@ -52,20 +56,30 @@ def listed(server=None):
     return anyio.run(go)
 
 
-def test_each_description_is_at_most_90_words_and_names_a_sibling():
+def test_each_description_is_at_most_100_words_and_names_a_sibling():
     for name in SIX:
         said = mcp_server.description(name)
         parts = sentences(said)
-        assert len(said.split()) <= 90, (name, len(said.split()))
+        assert len(said.split()) <= 100, (name, len(said.split()))
         assert parts[0].startswith("Returns "), name
         assert parts[1].startswith("Use it when "), name
-        assert parts[2].startswith("Do not use it when "), name
-        assert "use moonlight_" in parts[2], name
-        named = re.findall(r"moonlight_[a-z_]+", parts[2])
+        do_not = parts[2]
+        if name == "moonlight_find_trials":
+            do_not = parts[2] + " " + parts[3]
+            assert do_not == (
+                "Do not use it for medicines being tested for a disease; use moonlight_get_disease. "
+                "If the disease name is not known, use moonlight_search first."), name
+        else:
+            assert do_not.startswith("Do not use it when "), name
+        assert "use moonlight_" in do_not, name
+        named = re.findall(r"moonlight_[a-z_]+", do_not)
         assert named and all(other in SIX and other != name for other in named), (name, named)
-        assert parts[-2] and "20,000" in parts[-2], name
+        token_line = parts[-3] if name in GETS else parts[-2]
+        assert token_line and "20,000" in token_line, name
         assert said.count("20,000") == 1, name
-        assert "changes nothing" in parts[-2], name
+        assert "changes nothing" in token_line, name
+        if name in GETS:
+            assert parts[-2] == CLUES_IN_DESC, name
         assert parts[-1] == SAFETY, name
         assert any(part.startswith("Example: " + name) for part in parts), name
     for name in GETS:
@@ -74,6 +88,11 @@ def test_each_description_is_at_most_90_words_and_names_a_sibling():
     assert "follow next_cursor" in mcp_server.description("moonlight_get_disease")
     assert "follow next_cursor" in mcp_server.description("moonlight_list_corrections")
     assert "page_after" in mcp_server.description("moonlight_find_trials")
+
+
+def test_get_descriptions_hold_the_clues_safety_sentence_word_for_word():
+    for name in GETS:
+        assert CLUES_IN_DESC in mcp_server.description(name), name
 
 
 def test_q_may_be_several_words_and_the_words_are_unsigned():
@@ -88,7 +107,7 @@ def test_titles_are_plain_longer_than_the_name_and_tools_list_serves_them(monkey
     for name, tool in tools.items():
         title = tool.title
         assert title == mcp_server.TOOLS[name]["title"]
-        assert 2 <= len(title.split()) <= 5, (name, title)
+        assert 2 <= len(title.split()) <= 6, (name, title)
         assert title != name and len(title) > len(name), (name, title)
     # The sixth tool is registered only while its switch is on. build() reads the switch.
     monkeypatch.setenv(mcp_server.TRIALS_TOOL_SETTING, "1")
