@@ -92,7 +92,8 @@ dict[str, Any], so the bytes of a tool answer do not change. The safety line in 
 Ticket MCP5-B2a (one trial, off unless MCP_TRIAL_DETAIL_ENABLED is set when the server is built):
     moonlight_get_trial(nct_id, cursor=)   one trial from the pinned trials file (trials.py reads it)
     An NCT number the file does not hold answers with the existing no_match shape. Its words are under
-    "trial_detail", UNSIGNED. Off, tools/list is the list main serves, and the other tools' answers are unchanged.
+    "trial_detail", UNSIGNED. Off, the tool is not listed, and moonlight_find_trials keeps the description
+    main serves.
 """
 
 import argparse
@@ -169,11 +170,18 @@ RESOURCE_METHODS = ("resources/list", "resources/templates/list", "resources/rea
 
 
 def description(tool: str) -> str:
-    """Ticket MCP5-A. The short description tools/list serves, from the file's sentences. UNSIGNED."""
+    """Ticket MCP5-A. The short description tools/list serves, from the file's sentences. UNSIGNED.
+
+    Ticket MCP5-B2a. moonlight_find_trials names moonlight_get_trial while MCP_TRIAL_DETAIL_ENABLED is on.
+    With that switch off, the description is the file's sentences, the same words main serves.
+    """
     if tool == STATUS_TOOL:
         return " ".join(STATUS_WORDS["description"])  # MCP5-C: its own short shape, not the five's assembler
     said = TOOLS.get(tool) or OPTIONAL_TOOLS[tool]
-    return " ".join(said["sentences"])
+    text = " ".join(said["sentences"])
+    if tool == TRIALS_TOOL and trial_detail_enabled():
+        text = text + " " + said["sibling"]
+    return text
 
 
 def output_properties(tool: str) -> dict:

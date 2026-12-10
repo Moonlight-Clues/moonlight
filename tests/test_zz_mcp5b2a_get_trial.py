@@ -5,10 +5,10 @@ linked diseases that have a Moonlight page can be named. The trial is not recrui
 would leave it out. No network.
 
 The cases: the whole answer (exact JSON), an unknown NCT id (the existing no_match shape), tools/list
-with the switch off matches main, and moonlight_find_trials names this tool as its sibling.
+with the switch off leaves this tool out, and moonlight_find_trials names this tool as its sibling
+while the switch is on and keeps main's description while the switch is off.
 """
 
-import hashlib
 import json
 import pathlib
 import re
@@ -28,12 +28,13 @@ TOOL = "moonlight_get_trial"
 FIND = "moonlight_find_trials"
 FIVE = ["moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
         "moonlight_list_corrections"]
-# tools/list on main 3a32544405b101cc864f46c193e687cdb4f600a2, both trial switches unset, mcp 2.3.0.
-# json.dumps(..., sort_keys=True, ensure_ascii=False) of each tool's model_dump(mode="json", by_alias=True).
-MAIN_TOOLS_LIST = "0337c0955f7b5b576564d0b790a2bbf67eb1f053ab5cf2c728d383daddaf49c3"
+STATUS = "moonlight_get_status"  # MCP5-C, always listed
+CORE = FIVE + [STATUS]
 SAFETY = ("For learning and research exploration, not medical advice. "
           "Never start, stop or change any medicine without a doctor.")
-JOIN = "The trial team decides who can join."
+# The existing trials sentence (optional_notes.caution and the trials page). Not a new line.
+JOIN = "Whether you can join is for the trial team to decide."
+STATUS_TITLE = "Moonlight build, counts and switches"
 NUMBER = 111
 NCT = helper.nct(NUMBER)  # NCT00000111
 SENTINEL = "SENTINEL_SPONSOR_DO_NOT_RETURN"
@@ -81,7 +82,7 @@ BODY = {
     "checked_on": helper.CHECKED,
     "who_can_join": JOIN,
     "next_cursor": None,
-    "tokens": 294,
+    "tokens": 300,
     "token_method": "Estimated: the answer's UTF-8 bytes divided by 3, rounded up.",
 }
 
@@ -130,12 +131,14 @@ def sentences(text):
 
 
 # ---------------------------------------------------------------- the switch, and main's list
-def test_off_by_default_tools_list_matches_main(site):
+def test_off_by_default_the_new_tool_is_absent(site):
     assert not mcp_server.trial_detail_enabled()
     tools = listed(mcp_server.build())
-    assert [tool.name for tool in tools] == FIVE
+    assert [tool.name for tool in tools] == CORE
     assert TOOL not in dumps(tools)
-    assert hashlib.sha256(dumps(tools).encode()).hexdigest() == MAIN_TOOLS_LIST
+    status = next(tool for tool in tools if tool.name == STATUS)
+    assert status.title == STATUS_TITLE == mcp_server.WORDS["status_tool"]["title"]
+    assert TOOL in mcp_server.tools_switched_off()
 
 
 def test_the_new_tool_is_refused_while_the_switch_is_off(site):
@@ -148,7 +151,8 @@ def test_the_new_tool_is_refused_while_the_switch_is_off(site):
 def test_on_values_list_the_tool_after_the_five(site, monkeypatch, value):
     monkeypatch.setenv(ON, value)
     names = [tool.name for tool in listed(mcp_server.build())]
-    assert names == FIVE + [TOOL]
+    assert names == CORE + [TOOL]
+    assert TOOL not in mcp_server.tools_switched_off()
 
 
 # ---------------------------------------------------------------- the whole answer
@@ -159,6 +163,8 @@ def test_one_fixture_trial_is_this_exact_json(site, monkeypatch):
     assert json.dumps(got, ensure_ascii=False) == json.dumps(BODY, ensure_ascii=False)
     assert SENTINEL not in json.dumps(got)
     assert got["safety"] == SAFETY and got["who_can_join"] == JOIN
+    assert JOIN in mcp_server.WORDS["optional_notes"]["caution"]
+    assert "The trial team decides who can join." not in json.dumps(mcp_server.WORDS)
     assert got["tokens"] <= mcp_server.TOKEN_CAP
 
 
@@ -183,14 +189,15 @@ def test_the_description_is_the_draft_and_at_most_ninety_words(site, monkeypatch
     tool = listed(switch_on(monkeypatch))[-1]
     said = mcp_server.WORDS["trial_detail"]
     assert tool.name == TOOL and tool.title == said["title"] and tool.description == said["description"]
-    assert len(tool.description.split()) <= 90
+    assert len(tool.description.split()) == 90
     parts = sentences(tool.description)
-    assert parts[0].startswith("Returns ") and "sponsor" in parts[0] and "eligibility" in parts[0]
-    assert "results" in parts[0]
-    assert parts[1].startswith("Use it when ")
-    assert parts[2].startswith("Do not use it when ") and "use moonlight_find_trials instead" in parts[2]
-    assert "Writes nothing" in parts[3] and "20,000 tokens" in parts[3] and "next_cursor" in parts[3]
-    assert parts[4] == "For learning and research exploration, not medical advice."
+    assert parts[0].startswith("Returns ") and parts[0].endswith("the register read date.")
+    assert "sponsor" not in parts[0] and "eligibility" not in parts[0]
+    assert parts[1] == "It does not return the sponsor, eligibility or results yet."
+    assert parts[2].startswith("Use it when ")
+    assert parts[3].startswith("Do not use it when ") and "use moonlight_find_trials instead" in parts[3]
+    assert "Writes nothing" in parts[4] and "20,000 tokens" in parts[4] and "next_cursor" in parts[4]
+    assert parts[5] == "For learning and research exploration, not medical advice."
     note = tool.annotations
     assert (note.read_only_hint, note.destructive_hint, note.idempotent_hint, note.open_world_hint) == (
         True, False, True, True)
@@ -201,20 +208,22 @@ def test_the_description_is_the_draft_and_at_most_ninety_words(site, monkeypatch
     assert props["cursor"]["description"] == said["cursor"]
 
 
-def test_find_trials_names_the_sibling_and_nothing_else_changes(site, monkeypatch):
+def test_find_trials_names_the_sibling_only_while_the_detail_switch_is_on(site, monkeypatch):
+    """With the detail switch off, find_trials' description is main's sentences, word for word.
+    With it on, that same text gains the sibling sentence and nothing else."""
     monkeypatch.setenv("MCP_TRIALS_TOOL_ENABLED", "1")
-    tools = listed(mcp_server.build())
-    find = next(tool for tool in tools if tool.name == FIND)
     said = mcp_server.OPTIONAL_TOOLS[FIND]
-    assert SIBLING in said["more"] and SIBLING in find.description
-    assert find.description == mcp_server.description(FIND)
-    others = [part for part in said["more"] if part != SIBLING]
-    without = find.description.replace(" " + SIBLING, "", 1)
-    parts = list(said["lead"]) + [mcp_server.RESEARCH_ONLY, mcp_server.CITE] + others + [said["example"]]
-    assert without == " ".join(parts)
-    assert find.description.endswith(said["example"])
-    for phrase in said["fields"]:
-        assert phrase in find.description
+    main_text = " ".join(said["sentences"])
+    assert said["sibling"] == SIBLING and SIBLING not in main_text
+    find = next(tool for tool in listed(mcp_server.build()) if tool.name == FIND)
+    assert find.description == main_text == mcp_server.description(FIND)
+    assert "moonlight_get_trial" not in find.description
+    monkeypatch.setenv(ON, "1")
+    both = listed(mcp_server.build())
+    find = next(tool for tool in both if tool.name == FIND)
+    assert find.description == main_text + " " + SIBLING == mcp_server.description(FIND)
+    assert len(find.description.split()) <= 100
+    assert [tool.name for tool in both] == CORE + [FIND, TOOL]
 
 
 def test_a_long_disease_list_stays_under_the_token_cap_and_reads_on(site, monkeypatch):
@@ -230,13 +239,14 @@ def test_a_long_disease_list_stays_under_the_token_cap_and_reads_on(site, monkey
     assert second["diseases"][0]["id"] != first["diseases"][0]["id"]
 
 
-def test_with_the_switch_off_find_trials_list_still_matches_its_own_main_shape(site, monkeypatch):
-    """The five tools stay byte for byte main's list. The sibling sentence is the one change to find_trials,
-    and it is absent from the default list because that tool is off too."""
-    off = dumps(listed(mcp_server.build()))
-    assert hashlib.sha256(off.encode()).hexdigest() == MAIN_TOOLS_LIST
+def test_with_the_detail_switch_off_find_trials_keeps_mains_description(site, monkeypatch):
+    """find_trials, while its own switch is on and the detail switch is off, is main's description.
+    The tools listed ahead of it match the default list, which does not name moonlight_get_trial."""
+    off = listed(mcp_server.build())
+    assert [tool.name for tool in off] == CORE
     monkeypatch.setenv("MCP_TRIALS_TOOL_ENABLED", "1")
-    both_off_detail = listed(mcp_server.build())
-    assert [tool.name for tool in both_off_detail] == FIVE + [FIND]
-    assert SIBLING in both_off_detail[-1].description
-    assert dumps(both_off_detail[:5]) == off
+    on = listed(mcp_server.build())
+    assert [tool.name for tool in on] == CORE + [FIND]
+    assert on[-1].description == " ".join(mcp_server.OPTIONAL_TOOLS[FIND]["sentences"])
+    assert "moonlight_get_trial" not in on[-1].description
+    assert dumps(on[:-1]) == dumps(off)
