@@ -42,6 +42,7 @@ import os
 import pathlib
 import re
 import sqlite3
+import string
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -1285,17 +1286,100 @@ def shorten_title(title: str, name: str) -> str:
     return max(fitting, key=len) if fitting else title
 
 
+# Ticket TITLE3 (TITLE2's Option W, drafts in docs/reports/seo_titles_top20_draft.csv). UNSIGNED: the
+# words need Kashish's signature before they go live. moonlight/title_overrides.json holds, for 20 pages by
+# disease id, a title and a description written as templates. The page's own row fills the numbers at
+# build time; no count is written in the file. A page with no entry there is not touched.
+TITLE_OVERRIDES_FILE = pathlib.Path(__file__).resolve().parent / "title_overrides.json"
+_OVERRIDE_KEYS = {"page", "title", "description", "needs"}
+_OVERRIDE_FIELDS = {"name", "n", "t", "medicine_n", "medicine_t"}
+_OVERRIDE_NEEDS = {"approved": "approved_main", "trials": "trials_tab"}
+
+
+def _read_title_overrides() -> dict:
+    """The one place the overrides file is read. Tests replace this."""
+    return json.loads(TITLE_OVERRIDES_FILE.read_text(encoding="utf-8"))
+
+
+_overrides_seen: list = [None, None]  # [the reader the answer came from, the answer]
+
+
+def title_overrides() -> Dict[str, dict]:
+    """Disease id -> {"page", "title", "description", "needs"}, read once per reader.
+
+    "needs" lists the lists ("approved", "trials") that must hold a medicine for the words to be true.
+    The words are plain text, never HTML: no & < > or quote. They may use only {name}, {n}, {t},
+    {medicine_n} and {medicine_t}, and the description keeps "Not medical advice". An entry written any
+    other way raises ValueError: the file is never half read. The answer is kept until a test swaps the
+    reader (_read_title_overrides), so swapping it and putting it back both read again."""
+    reader = _read_title_overrides
+    if _overrides_seen[0] is not reader:
+        _overrides_seen[1] = _checked_title_overrides(reader())
+        _overrides_seen[0] = reader
+    return _overrides_seen[1]
+
+
+def _checked_title_overrides(found) -> Dict[str, dict]:
+    if not isinstance(found, dict):
+        raise ValueError("title_overrides.json must be an object keyed by disease id")
+    formatter = string.Formatter()
+    for disease_id, entry in found.items():
+        if not isinstance(entry, dict) or set(entry) != _OVERRIDE_KEYS:
+            raise ValueError(f"{disease_id}: an override holds exactly {sorted(_OVERRIDE_KEYS)}")
+        needs = entry["needs"]
+        if (not isinstance(needs, list) or not needs or not set(needs) <= set(_OVERRIDE_NEEDS)
+                or len(set(needs)) != len(needs)):
+            raise ValueError(f"{disease_id}: needs must list approved and/or trials")
+        for key in ("page", "title", "description"):
+            text = entry[key]
+            if not isinstance(text, str) or not text.strip() or text != text.strip():
+                raise ValueError(f"{disease_id}: {key} must be non-empty text")
+            if any(char in text for char in '&<>"\\') or any(ord(char) < 32 for char in text):
+                raise ValueError(f"{disease_id}: {key} must be plain text, not escaped or HTML")
+        if "Not medical advice" not in entry["description"]:
+            raise ValueError(f"{disease_id}: the description must keep 'Not medical advice'")
+        for key in ("title", "description"):
+            fields = {field for _, field, _, _ in formatter.parse(entry[key]) if field is not None}
+            if not fields <= _OVERRIDE_FIELDS:
+                raise ValueError(f"{disease_id}: {key} uses {sorted(fields - _OVERRIDE_FIELDS)}")
+    return found
+
+
+def override_words(row: dict, shown: str) -> Optional[Tuple[str, str]]:
+    """Ticket TITLE3. This listed page's override, with its numbers filled in from the row, or None.
+
+    None (so the standard words stand) when the id has no entry, when a list the words rely on is empty
+    in this row, or when the filled-in words would be over 60 (title) or 155 (description) characters."""
+    entry = title_overrides().get(row["id"])
+    if entry is None or any(row[_OVERRIDE_NEEDS[need]] < 1 for need in entry["needs"]):
+        return None
+    main, trials = row["approved_main"], row["trials_tab"]
+    fields = {"n": num(main), "t": num(trials),
+              "medicine_n": "medicine" if main == 1 else "medicines",
+              "medicine_t": "medicine" if trials == 1 else "medicines"}
+    title = entry["title"].format(name=shown, **fields)
+    description = entry["description"].format(name=row["name"], **fields)  # the stored name, as every other description
+    if len(title) > TITLE_LIMIT or len(description) >= SEARCH_DESCRIPTION_LIMIT:
+        return None
+    return title, description
+
+
 def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     """D-1 section 7. Built only from the row's own numbers; never a clue.
     Ticket SEO2: an empty main list names the disease. Titles do not change. The red box and
     the no-regulator box stay on W209.
     Ticket SEO2b: over 155 characters, the wider-group clause is dropped. Nothing else.
-    Ticket TITLE1: over 60 characters, boilerplate already in the title is dropped. The name stays whole."""
+    Ticket TITLE1: over 60 characters, boilerplate already in the title is dropped. The name stays whole.
+    Ticket TITLE3: a listed page whose id is in moonlight/title_overrides.json gets those words (see
+    override_words). A page with no entry gets exactly what it got before."""
     name = row["name"]
     shown = display_name(row["id"], name)
     main, trials = row["approved_main"], row["trials_tab"]
     if row["level"] != LISTED:
         return shorten_title(f"{shown} | {BRAND}", shown), None
+    words = override_words(row, shown)  # ticket TITLE3: only the 20 pages with an entry
+    if words is not None:
+        return words
     title = shorten_title((W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}", shown)
     if main >= 2:
         description: Optional[str] = W138.format(n=num(main), name=name, t=num(trials))
