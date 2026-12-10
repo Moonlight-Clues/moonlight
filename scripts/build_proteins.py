@@ -5,15 +5,19 @@
                                                [--copy moonlight/moonlight_ot.sqlite]
                                                [--addresses moonlight/protein_addresses.json]
                                                [--symbols moonlight/protein_symbols.json]
+                                               [--uniprot moonlight/protein_uniprot.json]
                                                [--out moonlight/proteins.sqlite]
     python scripts/build_proteins.py check     [--pages F] [--medicines F] [--proteins F] [--copy F]
+                                               [--uniprot moonlight/protein_uniprot.json]
                                                [--render 20]
     python scripts/build_proteins.py addresses [--pages F] [--medicines F] [--copy F] [--addresses F] [--symbols F]
 
 The hard rule, as for medicine pages (DW1): a protein page never disagrees with a disease
 page or a medicine page. So the rows are read from the two files those pages are drawn
 from, already built in the image, and from nothing else except the Open Targets copy they
-were built from (for the protein's own name and UniProt's sentence):
+were built from (for the protein's own name and UniProt's sentence) and, ticket PROT1,
+moonlight/protein_uniprot.json (each protein's one Swiss-Prot accession, taken from Open
+Targets 26.12 target proteinIds and kept beside the shape list, which stays drawings only):
 
     diseases    pages.sqlite "proteins": each disease page's top-proteins box (the top 25,
                 strongest first). One row per (protein, disease page with an address), with
@@ -79,13 +83,17 @@ os.environ.setdefault("MOONLIGHT_FIRESTORE_CACHE", "0")
 
 import build_pages as P4  # noqa: E402  (its fingerprints)
 from build_medicines import wide_group_ids  # noqa: E402  (K1 A, the medicine pages' wide groups)
-from moonlight import ot_copy, protein  # noqa: E402
+from moonlight import ot_copy, protein, protein_shape  # noqa: E402
 
 DEFAULT_PAGES = P4.DEFAULT_OUT
 DEFAULT_MEDICINES = ROOT / "moonlight" / "medicines.sqlite"
 DEFAULT_OUT = ROOT / "moonlight" / "proteins.sqlite"
 DEFAULT_ADDRESSES = ROOT / "moonlight" / "protein_addresses.json"
 DEFAULT_SYMBOLS = ROOT / "moonlight" / "protein_symbols.json"
+# Ticket PROT1. Open Targets id -> one Swiss-Prot accession (target proteinIds, source
+# uniprot_swissprot). The image build only reads it. Shape drawings stay in protein_shape_ids.json.
+DEFAULT_UNIPROT = ROOT / "moonlight" / "protein_uniprot.json"
+SWISSPROT = "uniprot_swissprot"
 
 LISTED = "listed"
 UNLISTED = "unlisted"
@@ -131,6 +139,14 @@ create table protein_clue(
 GONE_SCHEMA = """create table gone(slug text primary key, protein_id text not null, symbol text not null, name text not null);
 """
 SCHEMA += GONE_SCHEMA
+# Ticket PROT1. One row per protein whose Open Targets target names exactly one Swiss-Prot accession.
+# A protein with none, or with two or more, has no row: which accession is the page's is not guessed.
+SCHEMA += """
+create table protein_uniprot(
+    protein_id text primary key,
+    uniprot_id text not null
+) without rowid;
+"""
 
 
 class BuildError(RuntimeError):
@@ -178,6 +194,46 @@ def load_symbols(path: pathlib.Path = DEFAULT_SYMBOLS) -> Dict[str, dict]:
         symbols.add(entry["symbol"].strip().lower())
         found[where] = {"symbol": entry["symbol"].strip(), "name": entry["name"].strip(), "source": entry["source"]}
     return found
+
+
+def one_swissprot(protein_ids) -> Optional[str]:
+    """The accession when proteinIds names exactly one uniprot_swissprot. None for none or several
+    (two reviewed proteins of one gene are not guessed). Other sources (TrEMBL, Ensembl) are ignored."""
+    found = []
+    for item in protein_ids or []:
+        if not isinstance(item, dict) or item.get("source") != SWISSPROT:
+            continue
+        accession = item.get("id")
+        if isinstance(accession, str) and protein_shape._ACC.fullmatch(accession):
+            found.append(accession)
+    return found[0] if len(found) == 1 else None
+
+
+def load_uniprot(path: pathlib.Path) -> dict:
+    """The pinned file: {"release", "ids": {ENSG: accession}, "more_than_one": {ENSG: [accessions]}}.
+    ids holds the proteins with exactly one Swiss-Prot accession. more_than_one holds the rest that
+    name two or more, so a build can count them and still not guess. BuildError on a bad file."""
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("release"), str) or not isinstance(data.get("ids"), dict):
+        raise BuildError(f"{path}: needs release and ids")
+    ids: Dict[str, str] = {}
+    for protein_id, accession in data["ids"].items():
+        if not ENSEMBL.fullmatch(protein_id) or not isinstance(accession, str) or not protein_shape._ACC.fullmatch(accession):
+            raise BuildError(f"{path}: {protein_id!r} -> {accession!r} is not an Ensembl id and one Swiss-Prot accession")
+        ids[protein_id] = accession
+    more: Dict[str, List[str]] = {}
+    raw_more = data.get("more_than_one") or {}
+    if not isinstance(raw_more, dict):
+        raise BuildError(f"{path}: more_than_one must be an object")
+    for protein_id, accessions in raw_more.items():
+        if (not ENSEMBL.fullmatch(protein_id) or not isinstance(accessions, list) or len(accessions) < 2
+                or not all(isinstance(a, str) and protein_shape._ACC.fullmatch(a) for a in accessions)):
+            raise BuildError(f"{path}: {protein_id!r} needs two or more Swiss-Prot accessions")
+        more[protein_id] = list(accessions)
+    both = set(ids) & set(more)
+    if both:
+        raise BuildError(f"{path}: {sorted(both)[:3]} is both one accession and more than one")
+    return {"release": data["release"], "ids": ids, "more_than_one": more}
 
 
 def targets_of(copy: ot_copy.Copy, hand: Optional[Dict[str, dict]] = None) -> Dict[str, dict]:
@@ -383,6 +439,8 @@ def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str],
                          [(row["id"], d, _dumps(m)) for d, m in row["clues"]])
     lite.executemany("insert into gone values (?, ?, ?, ?)",  # ticket OT2
                      [(slug, g["protein_id"], g["symbol"], g["name"]) for slug, g in sorted((gone or {}).items())])
+    lite.executemany("insert into protein_uniprot values (?, ?)",  # ticket PROT1
+                     [(row["id"], row["uniprot_id"]) for row in rows.values() if row.get("uniprot_id")])
     lite.executemany("insert into build values (?, ?)", sorted(record.items()))
     lite.commit()
     lite.execute("vacuum")
@@ -410,18 +468,27 @@ def _same_inputs(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathli
 
 def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path, out: pathlib.Path,
           log: Callable[[str], None] = print, *, addresses: Optional[pathlib.Path] = None,
-          symbols: Optional[pathlib.Path] = DEFAULT_SYMBOLS) -> Dict[str, str]:
+          symbols: Optional[pathlib.Path] = DEFAULT_SYMBOLS,
+          uniprot: Optional[pathlib.Path] = None) -> Dict[str, str]:
     """addresses: the pinned file. None: every protein that gets a page gets its bare slug (tests).
-    symbols: the PP-1b hand list of symbols the copy leaves out. None: none."""
+    symbols: the PP-1b hand list of symbols the copy leaves out. None: none.
+    uniprot: ticket PROT1, the pinned Swiss-Prot accessions. None: no ids (tests). The command passes the file."""
     started = time.monotonic()
     inputs = _same_inputs(pages, medicines, copy_path)
     copy = ot_copy.Copy(pathlib.Path(copy_path))
+    pinned_uniprot = load_uniprot(uniprot) if uniprot is not None else None
+    if pinned_uniprot is not None and pinned_uniprot["release"] != copy.release:
+        raise BuildError(f"UniProt ids are for Open Targets {pinned_uniprot['release']}, "
+                         f"the copy is {copy.release}")
     found = gather(pages, medicines)
     pinned = (json.loads(pathlib.Path(addresses).read_text(encoding="utf-8"))["slugs"]
               if addresses is not None else None)
     hand = load_symbols(symbols) if symbols is not None else {}
     targets = targets_of(copy, hand)
     rows, counts = rows_for(found, targets, wide_group_ids(copy), pinned)
+    if pinned_uniprot is not None:  # ticket PROT1: one Swiss-Prot accession, from the pinned file
+        for protein_id, row in rows.items():
+            row["uniprot_id"] = pinned_uniprot["ids"].get(protein_id)
     gone = gone_rows(pinned, rows, targets) if pinned is not None else {}  # ticket OT2
     record = {
         "release": copy.release, **inputs,
@@ -441,6 +508,9 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path,
         "schema": "pp1-1",
         "gone": str(len(gone)),  # ticket OT2: pinned addresses with no page, a short page each
     }
+    if pinned_uniprot is not None:
+        record["uniprot_ids"] = str(sum(1 for row in rows.values() if row.get("uniprot_id")))
+        record["uniprot_more_than_one"] = str(sum(1 for protein_id in rows if protein_id in pinned_uniprot["more_than_one"]))
     write_rows(out, rows, record, gone)
     log(f"proteins {record['proteins']}: listed {record['listed']}, unlisted {record['unlisted']}; no page: "
         f"{counts.get('no_page_no_symbol', 0)} no symbol, {counts.get('no_page_no_address', 0)} no pinned "
@@ -452,8 +522,10 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, copy_path: pathlib.Path,
 # ------------------------------------------------------------------ check
 
 def check(pages: pathlib.Path, medicines: pathlib.Path, proteins: pathlib.Path, copy_path: pathlib.Path,
-          render: int = 0, log: Callable[[str], None] = print) -> List[str]:
-    """Problems ([] is a pass). Both ways, every protein, from the files the pages read."""
+          render: int = 0, log: Callable[[str], None] = print,
+          uniprot: Optional[pathlib.Path] = None) -> List[str]:
+    """Problems ([] is a pass). Both ways, every protein, from the files the pages read.
+    uniprot: ticket PROT1. When given, the stored accessions must be that file's, for this release."""
     problems: List[str] = []
     record = _record(proteins)
     inputs = _same_inputs(pages, medicines, copy_path)
@@ -470,6 +542,17 @@ def check(pages: pathlib.Path, medicines: pathlib.Path, proteins: pathlib.Path, 
         for r in con.execute(f"select protein_id, {cols} from {table}"):
             found_rows[r[0]][r[1]] = r[2]
         by_table[table] = found_rows
+    if uniprot is not None:
+        wanted = load_uniprot(uniprot)
+        if wanted["release"] != record.get("release"):
+            problems.append(f"UniProt ids are for {wanted['release']}, this file is {record.get('release')}")
+        stored_ids = dict(con.execute("select protein_id, uniprot_id from protein_uniprot"))
+        expect = {protein_id: wanted["ids"][protein_id] for protein_id in stored if protein_id in wanted["ids"]}
+        if stored_ids != expect:
+            problems.append("UniProt ids are not the pinned file's for these pages")
+        extra = [protein_id for protein_id in stored_ids if protein_id in wanted["more_than_one"]]
+        if extra:
+            problems.append(f"a protein with two Swiss-Prot accessions was given one: {extra[:3]}")
     con.close()
     # both ways at once: for every protein with a page, its stored links are exactly what the
     # disease and medicine pages show; and no link is stored for a protein with no page
@@ -592,15 +675,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         if name == "check":
             p.add_argument("--proteins", type=pathlib.Path, default=DEFAULT_OUT)
             p.add_argument("--render", type=int, default=0, help="also draw the pages of this many proteins")
+        if name in ("build", "check"):
+            p.add_argument("--uniprot", type=pathlib.Path, default=DEFAULT_UNIPROT,
+                           help="Swiss-Prot accessions from Open Targets target proteinIds (ticket PROT1)")
     args = parser.parse_args(argv)
     if args.command == "build":
         record = build(args.pages, args.medicines, args.copy, args.out, addresses=args.addresses,
-                       symbols=args.symbols)
+                       symbols=args.symbols, uniprot=args.uniprot)
         print(json.dumps(record, indent=1))
         print(f"file {args.out.stat().st_size / 2 ** 20:.1f} MiB")
         return 0
     if args.command == "check":
-        problems = check(args.pages, args.medicines, args.proteins, args.copy, render=args.render)
+        problems = check(args.pages, args.medicines, args.proteins, args.copy, render=args.render,
+                         uniprot=args.uniprot)
         for line in problems[:50]:
             print("PROBLEM", line)
         return 1 if problems else 0
