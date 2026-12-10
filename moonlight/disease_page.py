@@ -46,7 +46,7 @@ import string
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import medicine_names, not_diseases, site_chrome, trial_synonyms, what_changed
+from moonlight import medicine_names, not_diseases, site_chrome, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -1027,7 +1027,7 @@ def _trial_box(box_id: str, title: str, cards: List[str], count_id: str) -> str:
     return box.replace("</div></details>", "</div>" + after + "</details>") if after else box
 
 
-def trials_panel(facts: dict, disease_name: str, shown: bool, among: str = "") -> Tuple[str, int]:
+def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]:
     """draw()'s In trials tab (without the Recruiting now panel, which sits above it)."""
     studied = facts.get("being_studied") or []
     more = facts.get("more_in_trials") or []
@@ -1076,29 +1076,8 @@ def trials_panel(facts: dict, disease_name: str, shown: bool, among: str = "") -
                      [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(more)], "more-trials-count")
         + _trial_box("new-trials-box", NEW_TRIALS_TITLE,
                      [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(new)], "new-trials-count")
-        + only_box + among + "</section>")
+        + only_box + "</section>")
     return panel, len(studied) + len(more) + len(new) + len(only_cards)
-
-
-def _among_others_html(disease_id: str) -> str:
-    """Ticket TRIALSYN1. The separate line at the end of the In trials panel,
-    after the trial cards, for a synonym trial filed under more than 5
-    conditions. Empty when the switch is off or this disease has none, so the
-    panel is unchanged. Not counted in the number trials_panel returns."""
-    items = trial_synonyms.among_items(disease_id)
-    if not items:
-        return ""
-    rows = []
-    for item in items:
-        rows.append(_study_row({
-            "nct_id": item.get("nct_id") or "",
-            "url": item.get("url") or "",
-            "phases": item.get("phases") or [],
-            "start_year": item.get("start_year"),
-            "status": item.get("title") or "",
-        }))
-    return (f'<p class="trials-count" id="also-among-others">{esc(trial_synonyms.AMONG_OTHERS)}</p>'
-            f'<ul class="studies" id="also-among-others-rows">{"".join(rows)}</ul>')
 
 
 def trials_checked_line(facts: dict) -> str:
@@ -1671,8 +1650,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     title, description = title_and_description(row)
     listed_page = row["level"] == LISTED
     approved, numbers = approved_panel(facts, shown_name, order, tab == "approved")
-    among = _among_others_html(facts["disease"]["id"]) if trial_synonyms.enabled() else ""
-    studied, trials_count = trials_panel(facts, shown_name, tab == "trials", among)
+    studied, trials_count = trials_panel(facts, shown_name, tab == "trials")
     recruiting_shown = tab == "trials" and recruiting is not None and (recruiting.get("total") or 0) >= 1
     tabs = []
     for one in TABS:

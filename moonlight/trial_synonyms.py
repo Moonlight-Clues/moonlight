@@ -13,8 +13,7 @@ Only interventional trials already in the pinned trials file are included.
 A disease is kept only when the pinned Open Targets 26.12 disease data has a
 dbXRefs value starting with "Orphanet:". Synonyms in
 moonlight/trial_synonym_blocks.json are never a link.
-A trial filed under more than 5 conditions is not mixed with the direct trials
-and is not counted in the In trials number.
+A trial filed under more than 5 conditions is not linked.
 """
 
 import json
@@ -27,9 +26,7 @@ from moonlight import trials
 
 SETTING = "TRIALS_SYNONYMS_ENABLED"
 MAX_NEW_LINKS = 20
-CONDITION_LINE = 5  # more than this many conditions: the separate line
-# UNSIGNED. New words, not signed yet.
-AMONG_OTHERS = "Also lists this condition among others"
+CONDITION_LINE = 5  # more than this many conditions: the trial is not linked
 LINKS_FILE = pathlib.Path(__file__).with_name("trial_synonym_links.json")
 BLOCKS_FILE = pathlib.Path(__file__).with_name("trial_synonym_blocks.json")
 ORPHANET_XREF = "Orphanet:"
@@ -114,11 +111,6 @@ def one_each(rows: Iterable[Tuple[str, str, str, str]]) -> List[Tuple[str, str, 
     return [chosen[key] for key in sorted(chosen)]
 
 
-def is_among_others(condition_count: int, line: int = CONDITION_LINE) -> bool:
-    """More than `line` conditions. Exactly `line` stays with the direct list. Pure."""
-    return condition_count > line
-
-
 def _hidden() -> Dict[str, frozenset]:
     """The same hidden list the recruiting panel uses (ticket TR3b), including
     a moved disease id's successor. Imported here so this module does not load
@@ -158,7 +150,10 @@ def _ordered(items: List[dict]) -> List[dict]:
     return items
 
 
-def _items(disease_id: str, among: bool) -> List[dict]:
+def direct_items(disease_id: str) -> List[dict]:
+    """Synonym trials with 5 conditions or fewer, in the recruiting list's shape.
+    Empty when the switch is off. A trial filed under more than 5 conditions is
+    not included, and neither is a trial hidden from this disease's recruiting panel."""
     if not enabled():
         return []
     hidden = _hidden().get(disease_id, frozenset())
@@ -167,7 +162,7 @@ def _items(disease_id: str, among: bool) -> List[dict]:
         nct = str(link.get("nct_id") or "").upper()
         if not nct or nct in hidden:
             continue
-        if is_among_others(int(link.get("condition_count") or 0)) != among:
+        if int(link.get("condition_count") or 0) > CONDITION_LINE:
             continue
         if link.get("status") not in trials.SHOWN_STATUSES:
             continue
@@ -181,16 +176,3 @@ def _items(disease_id: str, among: bool) -> List[dict]:
             "status": link.get("status"),
         })
     return _ordered(items)
-
-
-def direct_items(disease_id: str) -> List[dict]:
-    """Synonym trials with 5 conditions or fewer, in the recruiting list's shape.
-    Empty when the switch is off. Never includes a trial filed under more than
-    5 conditions, and never a trial hidden from this disease's recruiting panel."""
-    return _items(disease_id, among=False)
-
-
-def among_items(disease_id: str) -> List[dict]:
-    """Synonym trials filed under more than 5 conditions. Empty when the switch
-    is off. These stay out of the recruiting list and out of the In trials number."""
-    return _items(disease_id, among=True)

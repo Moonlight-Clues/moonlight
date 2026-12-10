@@ -1,9 +1,9 @@
 """Ticket TRIALSYN1. The rare-synonym cut, checked against the report's own rules.
 
-A synonym that adds 20 new links is kept. One that adds 21 is not. Five
-conditions stay with the direct list; more than five go on the separate line.
-The committed links file is checked against those rules and against the counts
-written in its header.
+A synonym that adds 20 new links is kept. One that adds 21 is not. A trial
+filed under more than 5 conditions is not in the links file. The committed
+links file is checked against those rules and against the counts written in
+its header.
 """
 
 import json
@@ -70,11 +70,14 @@ def test_the_block_list_uses_the_pinned_spellings():
     assert not trial_synonyms.synonym_is_blocked("narcolepsy type 1")
 
 
-def test_five_conditions_stay_direct_and_six_go_on_the_separate_line():
-    assert trial_synonyms.is_among_others(5) is False
-    assert trial_synonyms.is_among_others(6) is True
+def test_more_than_five_conditions_are_not_linked():
     assert trial_synonyms.CONDITION_LINE == 5
     assert trial_synonyms.MAX_NEW_LINKS == 20
+    assert not hasattr(trial_synonyms, "AMONG_OTHERS")
+    assert not hasattr(trial_synonyms, "among_items")
+    page = (ROOT / "moonlight" / "disease_page.py").read_text(encoding="utf-8")
+    assert "Also lists this condition among others" not in page
+    assert "also-among-others" not in page
 
 
 # Locked from the offline build: pinned Open Targets 26.12, the pinned trials
@@ -82,10 +85,11 @@ def test_five_conditions_stay_direct_and_six_go_on_the_separate_line():
 # A link is kept only for a disease with an Orphanet: cross-reference, and a
 # blocked synonym is never a link. The 20-link cap still applies. Of the
 # report's kept links, 2095 are that rare-disease share at any status. The
-# page shows the 386 of those that the pinned file says are recruiting or
-# by invitation.
-LOCKED = {"new_links": 386, "rare_kept_links": 2095, "diseases_gaining": 176,
-          "trials_at_most_5_conditions": 224, "trials_more_than_5_conditions": 132,
+# page shows the 232 of those that the pinned file says are recruiting or
+# by invitation and that list 5 conditions or fewer. The 132 trials with more
+# than 5 conditions are not in the file.
+LOCKED = {"new_links": 232, "rare_kept_links": 2095, "diseases_gaining": 127,
+          "trials_at_most_5_conditions": 224, "trials_more_than_5_conditions": 0,
           "report_pairs_new_kept": 25875, "listed_diseases": 3108, "shared_synonyms": 968}
 
 
@@ -103,18 +107,14 @@ def test_the_report_file_is_unchanged_and_the_links_match_its_rare_cut():
     for link in links:
         by_synonym.setdefault((link["synonym"], link["disease_id"]), set()).add(link["nct_id"])
         assert link["status"] in ("RECRUITING", "ENROLLING_BY_INVITATION")
-        assert link["condition_count"] >= 1
-        assert (link["condition_count"] > 5) == (link["condition_count"] > trial_synonyms.CONDITION_LINE)
+        assert 1 <= link["condition_count"] <= trial_synonyms.CONDITION_LINE
     assert all(len(ncts) <= 20 for ncts in by_synonym.values())
     pairs = {(link["disease_id"], link["nct_id"]) for link in links}
     assert counts["new_links"] == len(pairs)
     assert counts["diseases_gaining"] == len({d for d, _n in pairs})
     assert counts["trials_gaining"] == len({n for _d, n in pairs})
-    at_most, more = set(), set()
-    for link in links:
-        (more if trial_synonyms.is_among_others(link["condition_count"]) else at_most).add(link["nct_id"])
-    assert counts["trials_at_most_5_conditions"] == len(at_most)
-    assert counts["trials_more_than_5_conditions"] == len(more)
+    assert counts["trials_at_most_5_conditions"] == len({n for _d, n in pairs})
+    assert counts["trials_more_than_5_conditions"] == 0
     # The 20-link sample is the report's own sampler, so a second run can check it.
     sample_rows = [(s["disease_id"], s["nct_id"], s["condition"], s["synonym"]) for s in data["sample"]]
     source = [(link["disease_id"], link["nct_id"], link["condition"], link["synonym"]) for link in links]
@@ -125,12 +125,10 @@ def test_the_report_file_is_unchanged_and_the_links_match_its_rare_cut():
     assert not any(link["disease_id"] == "EFO_0000551" for link in links)
     blocked = trial_synonyms.blocked_keys()
     assert not any(trial_synonyms._clean(link["synonym"]) in blocked for link in links)
-    # Narcolepsy-cataplexy (Orphanet:2073). The trial studies narcolepsy, and
-    # its six conditions are narcolepsy labels plus nightmare. Not a complication
-    # listed on a trial about something else.
-    wide = [link for link in links
-            if link["nct_id"] == "NCT06383806" and link["disease_id"] == "MONDO_0016158"]
-    assert len(wide) == 1 and wide[0]["condition_count"] == 6 and wide[0]["status"] == "RECRUITING"
-    assert wide[0]["synonym"] == "narcolepsy type 1"
+    assert not any(link["nct_id"] == "NCT06383806" for link in links)
+    narrow = [link for link in links
+              if link["disease_id"] == "MONDO_0016158" and link["nct_id"] in ("NCT06457945", "NCT06484348")]
+    assert {link["nct_id"] for link in narrow} == {"NCT06457945", "NCT06484348"}
+    assert all(link["condition_count"] <= 5 for link in narrow)
     for link in links:
         assert "study_type" not in link and "kind" not in link

@@ -158,6 +158,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     shown_rows = [row for row in shown_rows
                   if (displays.get(row[1]) or {}).get("status") in trials.SHOWN_STATUSES]
     shown = trial_synonyms.one_each(shown_rows)
+    # More than 5 conditions: not linked. Exactly 5 stays.
+    shown = [row for row in shown
+             if counts_by_nct.get(row[1], 0) <= trial_synonyms.CONDITION_LINE]
 
     links = []
     for disease_id, nct, condition, synonym in shown:
@@ -170,9 +173,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         })
 
     pairs = {(link["disease_id"], link["nct_id"]) for link in links}
-    at_most, more = set(), set()
-    for link in links:
-        (more if trial_synonyms.is_among_others(link["condition_count"]) else at_most).add(link["nct_id"])
     rare_pairs = {(row[0], row[1]) for row in rare}
     sample_rows = report.sample_rows(
         [(link["disease_id"], link["nct_id"], link["condition"], link["synonym"]) for link in links],
@@ -184,8 +184,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "rare_kept_links": len(rare_pairs),
         "diseases_gaining": len({d for d, _n in pairs}),
         "trials_gaining": len({n for _d, n in pairs}),
-        "trials_at_most_5_conditions": len(at_most),
-        "trials_more_than_5_conditions": len(more),
+        "trials_at_most_5_conditions": len({n for _d, n in pairs}),
+        "trials_more_than_5_conditions": 0,
         "report_pairs_new_kept": report_counts["pairs_new_kept"],
         "shared_synonyms": len(shared),
         "listed_diseases": len(listed),
@@ -194,8 +194,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print("BARTH", json.dumps([{k: link[k] for k in
                                 ("nct_id", "condition", "synonym", "condition_count", "status")}
                                for link in barth], indent=1), flush=True)
-    wide = [link for link in links if link["condition_count"] > 5]
-    print("WIDE_EXAMPLE", json.dumps(wide[0] if wide else None, indent=1), flush=True)
+    print("MORE_THAN_5", sum(1 for link in links if link["condition_count"] > 5), flush=True)
     payload = {"ot_release": "26.12", "trials_run_date": "2026-12-07",
                "orphanet_xref": trial_synonyms.ORPHANET_XREF,
                "max_new_links": trial_synonyms.MAX_NEW_LINKS,
