@@ -165,6 +165,11 @@ DETAIL_SETTING = "MCP_TRIAL_DETAIL_ENABLED"
 # Ticket MCP5-C. Always on; not in TOOLS / TOOL_NAMES, so the five and the Add page stay as they were.
 STATUS_TOOL = "moonlight_get_status"
 STATUS_WORDS = WORDS["status_tool"]
+# Ticket ADD3. The Add page's extra example prompts sit behind these names. SHAPE and CHECK1
+# register tools with the same switches; listed_tool_names() grows when those tickets land.
+SHAPE_VIEW_SETTING = "MCP_SHAPE_VIEW_ENABLED"
+SHAPE_IMAGE_SETTING = "MCP_SHAPE_IMAGE_ENABLED"
+CLAIM_CHECK_SETTING = "MCP_CLAIM_CHECK_ENABLED"
 RESOURCE_METHODS = ("resources/list", "resources/templates/list", "resources/read",
                     "resources/subscribe", "resources/unsubscribe")
 
@@ -566,6 +571,65 @@ def trials_tool_enabled() -> bool:
 def trial_detail_enabled() -> bool:
     """Ticket MCP5-B2a. True when MCP_TRIAL_DETAIL_ENABLED is 1, true, on or yes (as the site's other switches)."""
     return os.environ.get(DETAIL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def listed_tool_names() -> Tuple[str, ...]:
+    """The tools tools/list advertises for the current switches, in that order. Ticket ADD3.
+
+    Shared with add_page.py so the Add page heading and list cannot drift. No hand count.
+    SHAPE and CHECK1 append here when they register a tool; until then the switches only
+    gate the Add page's extra example prompts.
+    """
+    names: List[str] = list(TOOL_NAMES)
+    names.append(STATUS_TOOL)
+    if trials_tool_enabled():
+        names.append(TRIALS_TOOL)
+    if trial_detail_enabled():
+        names.append(DETAIL_TOOL)
+    return tuple(names)
+
+
+def tool_record(name: str) -> dict:
+    """The mcp_words.json object for one tool. Ticket ADD3."""
+    if name in TOOLS:
+        return TOOLS[name]
+    if name in OPTIONAL_TOOLS:
+        return OPTIONAL_TOOLS[name]
+    if name == STATUS_TOOL:
+        return STATUS_WORDS
+    detail = WORDS.get("trial_detail") or {}
+    if detail.get("name") == name:
+        return detail
+    found = _named_in_words(WORDS, name)
+    if found is not None:
+        return found
+    raise KeyError(name)
+
+
+def _named_in_words(node: Any, name: str) -> Optional[dict]:
+    """A later ticket's tool object in the file (SHAPE, CHECK1), found by its name."""
+    if isinstance(node, dict):
+        if node.get("name") == name and ("title" in node or "line" in node):
+            return node
+        for value in node.values():
+            found = _named_in_words(value, name)
+            if found is not None:
+                return found
+    elif isinstance(node, list):
+        for item in node:
+            found = _named_in_words(item, name)
+            if found is not None:
+                return found
+    return None
+
+
+def tool_line(name: str) -> str:
+    """The Add-page sentence for a tool: the file's line, or its title when it has no line.
+
+    Ticket ADD3: no new descriptions. New tools are named from mcp_words.json titles.
+    """
+    said = tool_record(name)
+    return said["line"] if said.get("line") else said["title"]
 
 
 def _page_number(page: Any) -> Optional[int]:
