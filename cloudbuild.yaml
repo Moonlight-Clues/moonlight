@@ -1,0 +1,121 @@
+# Ticket DEPLOY4. The build the main-branch trigger runs on every push to main.
+#
+# 1. read-switches  read the *_ENABLED switches from deploy/service.yaml and
+#                   deploy/mcp-service.yaml (scripts/env_from_deploy.py). A broken file
+#                   stops the build here, before anything is built or deployed.
+# 2. site-build     build the image, as the trigger did before this file (same path and tag).
+# 3. site-push      push it.
+# 4. site-deploy    point the service "moonlight" at it, as the trigger did before.
+# 5. mcp-image      point the service "moonlight-mcp" at the same image.
+# 6. site-switches  add or change the website's switches: --update-env-vars only.
+# 7. mcp-switches   add or change the MCP's switches: --update-env-vars only.
+#
+# Steps run one after another; each starts only when the one before has succeeded, so
+# steps 5 to 7 run only if the site deploy succeeded. A failed step fails the build, and
+# Cloud Build names that step's id in the build's page and log.
+#
+# Only ever --update-env-vars (never a flag that sets the whole list, never a whole-service
+# replace): a setting that is not in a deploy file
+# (the Gemini key, CANONICAL_HOST, PROXIES_IN_FRONT, ...) is never removed or changed.
+# Taking a switch out of a deploy file does not turn it off on the service; that is still
+# done by hand (docs/MCP_SERVICE.md, "How it is deployed now").
+#
+# The file is YAML written in its JSON-style form (only these comment lines on top), so the
+# tests can read it without PyYAML. Shell variables are written $$NAME so Cloud Build does
+# not replace them; $COMMIT_SHA, $BUILD_ID and $_TRIGGER_ID are Cloud Build's.
+{
+  "steps": [
+    {
+      "id": "read-switches",
+      "name": "python:3.13-slim",
+      "entrypoint": "bash",
+      "args": [
+        "-c",
+        "set -euo pipefail; python3 scripts/env_from_deploy.py deploy/service.yaml > /switches/moonlight.txt; python3 scripts/env_from_deploy.py deploy/mcp-service.yaml > /switches/moonlight-mcp.txt; echo website: $$(cat /switches/moonlight.txt); echo mcp: $$(cat /switches/moonlight-mcp.txt)"
+      ],
+      "volumes": [{"name": "switches", "path": "/switches"}]
+    },
+    {
+      "id": "site-build",
+      "name": "gcr.io/cloud-builders/docker",
+      "args": [
+        "build",
+        "--no-cache",
+        "-t",
+        "asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA",
+        ".",
+        "-f",
+        "Dockerfile"
+      ]
+    },
+    {
+      "id": "site-push",
+      "name": "gcr.io/cloud-builders/docker",
+      "args": [
+        "push",
+        "asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA"
+      ]
+    },
+    {
+      "id": "site-deploy",
+      "name": "gcr.io/google.com/cloudsdktool/cloud-sdk:slim",
+      "entrypoint": "gcloud",
+      "args": [
+        "run",
+        "services",
+        "update",
+        "moonlight",
+        "--platform=managed",
+        "--image=asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA",
+        "--update-labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID,gcb-trigger-id=$_TRIGGER_ID",
+        "--region=asia-south1",
+        "--quiet"
+      ]
+    },
+    {
+      "id": "mcp-image",
+      "name": "gcr.io/google.com/cloudsdktool/cloud-sdk:slim",
+      "entrypoint": "gcloud",
+      "args": [
+        "run",
+        "services",
+        "update",
+        "moonlight-mcp",
+        "--platform=managed",
+        "--image=asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA",
+        "--update-labels=commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID",
+        "--region=asia-south1",
+        "--quiet"
+      ]
+    },
+    {
+      "id": "site-switches",
+      "name": "gcr.io/google.com/cloudsdktool/cloud-sdk:slim",
+      "entrypoint": "bash",
+      "args": [
+        "-c",
+        "set -euo pipefail; gcloud run services update moonlight --region asia-south1 --update-env-vars \"$$(cat /switches/moonlight.txt)\" --quiet"
+      ],
+      "volumes": [{"name": "switches", "path": "/switches"}]
+    },
+    {
+      "id": "mcp-switches",
+      "name": "gcr.io/google.com/cloudsdktool/cloud-sdk:slim",
+      "entrypoint": "bash",
+      "args": [
+        "-c",
+        "set -euo pipefail; gcloud run services update moonlight-mcp --region asia-south1 --update-env-vars \"$$(cat /switches/moonlight-mcp.txt)\" --quiet"
+      ],
+      "volumes": [{"name": "switches", "path": "/switches"}]
+    }
+  ],
+  "images": [
+    "asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA"
+  ],
+  "timeout": "3600s",
+  "options": {
+    "substitutionOption": "ALLOW_LOOSE",
+    "logging": "CLOUD_LOGGING_ONLY"
+  },
+  "tags": ["gcp-cloud-build-deploy-cloud-run", "gcp-cloud-build-deploy-cloud-run-managed", "moonlight"]
+}
