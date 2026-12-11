@@ -627,9 +627,16 @@ def tool_line(name: str) -> str:
     """The Add-page sentence for a tool: the file's line, or its title when it has no line.
 
     Ticket ADD3: no new descriptions. New tools are named from mcp_words.json titles.
+    MAIN 12 review: a title with no end punctuation gets a full stop here, not in the file
+    (the title is also the MCP tool title Glama reads).
     """
     said = tool_record(name)
-    return said["line"] if said.get("line") else said["title"]
+    if said.get("line"):
+        return said["line"]
+    title = said["title"]
+    if title and title[-1] not in ".?!":
+        return title + "."
+    return title
 
 
 def _page_number(page: Any) -> Optional[int]:
