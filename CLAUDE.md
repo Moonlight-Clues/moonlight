@@ -42,7 +42,12 @@ Where things really live today (the six steps above are the idea; this is the co
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), disease_index.py (/diseases), disease_page.py
-  (/disease/<slug>, drawn on the server), disease_search.py (which diseases the
+  (/disease/<slug>, drawn on the server), description_credits.py (ticket DEF1:
+  the author of a shown description, when the page text equals that disease's
+  MONDO definition from the 2026-10-06 release Open Targets 26.12 used, in
+  description_credits.json, made by scripts/build_description_credits.py; a credit line under the description, and an AI-use
+  statement on an MCP disease answer whose description is from Orphanet; off
+  unless DESCRIPTION_CREDITS_ENABLED is set), disease_search.py (which diseases the
   search keeps), everyday_words.py (ticket HP-7: words people type that open a
   chosen page first, from everyday_words.json; checked at image build by
   scripts/check_everyday_words.py), list_spellings.py (ticket MEDS1: WHO and

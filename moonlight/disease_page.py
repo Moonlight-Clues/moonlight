@@ -46,7 +46,7 @@ import string
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import medicine_names, not_diseases, site_chrome, what_changed
+from moonlight import description_credits, medicine_names, not_diseases, site_chrome, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -1497,7 +1497,7 @@ _ABOUT_FIT = ('<script>(function(){var a=document.getElementById("about"),m=docu
               'm.hidden=!(away||[d,n].some(function(e){return e.scrollHeight>e.clientHeight+1}))})()</script>')
 
 
-def _about(about: dict) -> str:
+def _about(about: dict, disease_id: str = "") -> str:
     names = about.get("also_called") or []
     description = about.get("description") or ""
     also = (f'<p id="disease-also-called" class="also-called">{esc(ALSO_CALLED + "; ".join(names))}</p>' if names
@@ -1506,7 +1506,14 @@ def _about(about: dict) -> str:
     foot = (f'<div class="about-foot"><button id="about-more" class="about-more" type="button" aria-expanded="false" '
             f'aria-controls="disease-description disease-also-called" hidden>{SHOW_MORE}</button>'
             f'<p class="fine muted about-source">{DESCRIPTION_SOURCE}</p></div>')
-    text = (f'<div id="disease-about"><p id="disease-description" class="about-text">{esc(description)}</p>{foot}</div>'
+    # Ticket DEF1. The credit sits under the description. With the switch off, line_for is empty and
+    # this string is the one above, character for character.
+    credit = ""
+    if description:
+        line = description_credits.line_for(disease_id)
+        if line:
+            credit = f'<p class="fine muted description-credit" style="margin:6px 0 0">{esc(line)}</p>'
+    text = (f'<div id="disease-about"><p id="disease-description" class="about-text">{esc(description)}</p>{credit}{foot}</div>'
             if description else
             f'<div id="disease-about" hidden><p id="disease-description" class="about-text"></p>{foot}</div>')
     described = " described" if description else ""
@@ -1674,7 +1681,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
       <p class="kind">{DISEASE_GLYPH}<span>{W106}</span></p>
       <h1 id="disease-title">{esc(shown_name)}</h1>
       <p class="muted under-name">{DISEASE_LINE}</p>
-      {_about(without_hidden_description(facts["disease"]["id"], facts.get("about_disease") or {}))}{unlisted}
+      {_about(without_hidden_description(facts["disease"]["id"], facts.get("about_disease") or {}), facts["disease"]["id"])}{unlisted}
       {top_actions()}
       {_tiles(row, order)}
       {_toc(row, order)}{first_tab_line(row)}

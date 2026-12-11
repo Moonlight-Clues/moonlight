@@ -22,8 +22,9 @@ CLUES_IN_DESC = (
 SIX = ("moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
        "moonlight_list_corrections", "moonlight_find_trials")
 GETS = ("moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein")
-# Source of the functions that build answers, hashed on main before this ticket. A change here
-# would mean a tool answer can differ from main.
+# Source of the functions that build answers, hashed so a quiet edit cannot change a tool answer.
+# DEF1: disease_answer calls description_credits.attach. With the switch off, attach returns the
+# same dict, so the answer matches main apart from the build fingerprint.
 ANSWER_SOURCES = {
     "search_answer": "b680299e612fea4a2a5a71541355a5a962073c6f4e06530460c770514b66ac17",
     "_search_row": "26162160fc35f84c32c358d3c69bb0fc2460f1ab454a776a784729eef14bf43c",
@@ -35,7 +36,7 @@ ANSWER_SOURCES = {
     "_error": "ce989692bd5c12c1a29c41afedfaffb1fd2d11a4cfd7efaa9358da807c99bc3d",
     "_page_answer": "6c6d57fee7c75e40fa38ea83bcd14df1e96ba67bbf5f8db795a8bdd68cae2920",
     "_body": "d55a5ac50b41a9bb2b273b89775318264f0a0da163c1fb659b7b1a1114c3f47f",
-    "disease_answer": "0b8988f91fc8d4a4e08ff54e73749e008ab725ce3ec22ef7135be781ef9eb35b",
+    "disease_answer": "a9430777d97fdd96aeb5c266e493d2868df1aa42fef9ef86bdc9473cf516d87f",
     "medicine_answer": "7d1043fc32966dda27a0fefd47bb80c983e7e0e8253b4b78ac526261afe33a5b",
     "protein_answer": "87023b0e0595c1f8cc0a6b7945cd0c1417128555340c93963ff4a529e9cd431f",
     "_trial_disease": "af470d152a8937faf7dfe215075a8508f5226c29d033ef44edab58fc2aeae322",
