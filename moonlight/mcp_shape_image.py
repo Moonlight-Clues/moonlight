@@ -1,4 +1,5 @@
-"""Ticket SHAPE1. A still picture of the protein's backbone in moonlight_get_protein's MCP answer.
+"""Ticket SHAPE1. A still picture of the protein's backbone in an MCP answer: moonlight_show_protein_shape's since
+ticket SHAPE3 (moonlight_get_protein is text only again).
 
 For assistants that cannot show SHAPE2's panel (no MCP Apps). Off unless MCP_SHAPE_IMAGE_ENABLED is set when the
 MCP server is built (moonlight-mcp only: the website never reads it), and then only while PROTEIN_PAGES_ENABLED and

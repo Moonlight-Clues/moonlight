@@ -502,6 +502,36 @@
       "error": "When a call goes wrong it holds one of the codes no_match, no_match_choices, empty, moved_no_page, check_off or clues_unavailable, beside message and how_to_fix in words."
     }
   },
+  "shape_tool": {
+    "_about": "Ticket SHAPE3. The protein shape's own tool, listed while MCP_SHAPE_VIEW_ENABLED or MCP_SHAPE_IMAGE_ENABLED is on (with PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED). Every word here is new and UNSIGNED: Kashish signs them before a shape switch goes on. The panel's two lines (mcp_shape_words.json, signed) and the picture's line (mcp_shape_image_words.json) are not repeated here.",
+    "signed": false,
+    "name": "moonlight_show_protein_shape",
+    "title": "Show a protein's AlphaFold 3D shape",
+    "line": "See a protein's 3D shape from AlphaFold DB, in the chat.",
+    "description": [
+      "Returns a protein's AlphaFold 3D shape with its symbol, full name, UniProt id and page address.",
+      "Use it when someone asks to see a protein's shape.",
+      "Do not use it for the protein's medicines or diseases; use moonlight_get_protein instead.",
+      "symbol is a gene symbol, protein name or Open Targets id.",
+      "Example: moonlight_show_protein_shape with symbol \"APP\".",
+      "MCP Apps chats get a panel that loads the 3D model on tap; others may get a picture.",
+      "No pinned shape answers no_shape; an unknown name answers no_match.",
+      "It changes nothing and does not explain the shape.",
+      "For research and learning, not medical advice."
+    ],
+    "example": "\"APP\" or \"ENSG00000142192\"",
+    "errors": {
+      "no_shape": {
+        "message": "Moonlight has no 3D shape pinned for {symbol}.",
+        "how_to_fix": "Open its page at {url}, or call moonlight_get_protein with symbol \"{symbol}\" for its medicines and diseases."
+      }
+    },
+    "source": {
+      "name": "AlphaFold DB (EMBL-EBI)",
+      "used_for": "Protein shapes (3D models)",
+      "licence": "CC BY 4.0."
+    }
+  },
   "prompts": [
     "What medicines are approved for fragile X syndrome, and which are being tested?",
     "Which clinical trials are recruiting for Duchenne muscular dystrophy, and in which countries?",

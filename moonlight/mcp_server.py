@@ -112,8 +112,21 @@ MCP_SHAPE_IMAGE_ENABLED is set when the server is built, with PROTEIN_PAGES_ENAB
     - The answer, picture and line included, stays under TOKEN_CAP: the picture counts as
       mcp_shape_image.IMAGE_TOKENS. When it would pass, the rows of each list are cut further, as the cap does.
     - Off, every get_protein answer is main's, byte for byte. SCHEMA is unchanged.
-    - With SHAPE2's panel on too, the one answer carries both: the picture and line in content, the panel's keys
-      in _meta.
+
+Ticket SHAPE3 (the shape's own tool). SHAPE2's panel and SHAPE1's picture moved off moonlight_get_protein, which is
+text only again (no ui:// link, no panel data, no image, whatever the switches), onto a tool of their own:
+    moonlight_show_protein_shape(symbol)   one protein's AlphaFold shape, found the way get_protein finds it
+    - Listed (and registered) only while MCP_SHAPE_VIEW_ENABLED or MCP_SHAPE_IMAGE_ENABLED is on when the server is
+      built, with PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED (shape_tool_enabled). Its words are under "shape_tool"
+      in mcp_words.json, UNSIGNED.
+    - The answer: the safety line, schema, the protein's id, symbol, full name, UniProt id (the pinned model's) and
+      page address, AlphaFold DB's credit and entry page, the release, build, sources with licences and tokens.
+      With the panel on, the tool's tools/list entry carries _meta.ui.resourceUri and the result carries the panel's
+      _meta (SHAPE2's, unchanged). With the picture on, the result's content gets SHAPE1's image and credit line.
+    - A protein with no pinned shape answers no_shape with its page's address; a name with no page answers no_match
+      or no_match_choices, as get_protein does.
+    - With both shape switches off, tools/list and every answer are main's, byte for byte. moonlight_get_status
+      names the tool under switched_off only while a shape switch is on and get_protein's own two are not.
 """
 
 import argparse
@@ -188,6 +201,10 @@ DETAIL_SETTING = "MCP_TRIAL_DETAIL_ENABLED"
 # Ticket MCP5-C. Always on; not in TOOLS / TOOL_NAMES, so the five and the Add page stay as they were.
 STATUS_TOOL = "moonlight_get_status"
 STATUS_WORDS = WORDS["status_tool"]
+# Ticket SHAPE3. The protein shape's own tool: SHAPE2's panel and SHAPE1's picture, listed only while one of the two
+# shape switches is on (with get_protein's own two). Its words are under "shape_tool", UNSIGNED.
+SHAPE_TOOL = "moonlight_show_protein_shape"
+SHAPE_WORDS = WORDS["shape_tool"]
 # Ticket ADD3. The Add page's extra example prompts sit behind these names. SHAPE and CHECK1
 # register tools with the same switches; listed_tool_names() grows when those tickets land.
 SHAPE_VIEW_SETTING = "MCP_SHAPE_VIEW_ENABLED"
@@ -211,6 +228,8 @@ def description(tool: str) -> str:
     """
     if tool == STATUS_TOOL:
         return " ".join(STATUS_WORDS["description"])  # MCP5-C: its own short shape, not the five's assembler
+    if tool == SHAPE_TOOL:
+        return " ".join(SHAPE_WORDS["description"])  # ticket SHAPE3: its own sentences, UNSIGNED
     said = TOOLS.get(tool) or OPTIONAL_TOOLS[tool]
     parts = list(said["sentences"])
     if tool == TRIALS_TOOL and trial_detail_enabled():
@@ -487,45 +506,6 @@ def protein_answer(symbol: str, section: str = "", detail: str = "", cursor: str
     return _page_answer("protein", symbol, section, detail, cursor, limit)[0]
 
 
-def protein_with_picture(symbol: str, section: str = "", detail: str = "", cursor: str = "",
-                         limit: Any = DEFAULT_ROWS) -> Tuple[dict, Optional[str], Optional[str]]:
-    """Ticket SHAPE1. (the answer as the tool serves it, the picture as base64 PNG or None, the credit line or None).
-    The answer is protein_answer's; when its tokens and the picture's would pass TOKEN_CAP together, the rows of
-    each list are cut further (as data_json.shaped cuts them at the cap), and a picture that still does not fit
-    is left out."""
-    return protein_picture_parts(symbol, section, detail, cursor, limit)[:3]
-
-
-def protein_picture_parts(symbol: str, section: str = "", detail: str = "", cursor: str = "",
-                          limit: Any = DEFAULT_ROWS) -> Tuple[dict, Optional[str], Optional[str], Optional[str]]:
-    """Ticket SHAPE1. protein_with_picture's three, then the protein's slug (or None), for SHAPE2's _meta."""
-    answer, slug = _page_answer("protein", symbol, section, detail, cursor, limit)
-    proteins = api._proteins
-    row = proteins.by_slug(slug) if slug and proteins is not None else None
-    picture = mcp_shape_image.for_protein(row["id"]) if row is not None else None
-    if picture is None:
-        return _safe(answer), None, None, slug
-    line = mcp_shape_image.credit(answer.get("url") or f"{SITE}/protein/{slug}")
-    room = TOKEN_CAP - mcp_shape_image.IMAGE_TOKENS - data_json.token_count(line)
-    rows = _rows(limit)
-    while answer.get("tokens", 0) > room and rows is not None and rows > 1:
-        rows = max(1, min(rows - 1, int(rows * room / answer["tokens"] * 0.9)))
-        answer, slug = _page_answer("protein", symbol, section, detail, cursor, rows)
-    if slug is None or answer.get("tokens", 0) > room:
-        return _safe(answer), None, None, slug
-    return _safe(answer), picture, line, slug
-
-
-def _with_picture(made: MCPServer, tool: str, answer: dict, picture: Optional[str], line: Optional[str]):
-    """Ticket SHAPE1. The answer as the SDK would hand it back, then the picture and its credit line. The answer
-    is converted by the tool's own converter, so its text and structuredContent are unchanged."""
-    if picture is None:
-        return answer
-    converted = made._tool_manager.get_tool(tool).fn_metadata.convert_result(answer)
-    extra = [ImageContent(data=picture, mime_type=mcp_shape_image.MIME), TextContent(text=line)]
-    return converted.model_copy(update={"content": [*converted.content, *extra]})
-
-
 def _sized(answer: dict) -> dict:
     """The answer as the tool serves it (safety, schema, the rest), with its own token count (D3)."""
     return data_json.with_tokens(_safe(answer))
@@ -642,6 +622,61 @@ def trial_detail_enabled() -> bool:
     return os.environ.get(DETAIL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
 
 
+def shape_tool_enabled() -> bool:
+    """Ticket SHAPE3. The shape tool is on while MCP_SHAPE_VIEW_ENABLED or MCP_SHAPE_IMAGE_ENABLED is, each with
+    PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED (each module's enabled() reads all three). A panel whose pinned files
+    do not match pin.json is never served (SHAPE2), so with the picture off the tool is then not listed either."""
+    return mcp_shape_image.enabled() or _shape_panel() is not None
+
+
+def _shape_switch_set() -> bool:
+    """Ticket SHAPE3. One of the two shape switches is set, whatever get_protein's own two say."""
+    return any(os.environ.get(name, "").strip().lower() in ("1", "true", "on", "yes")
+               for name in (mcp_shape_view.SETTING, mcp_shape_image.SETTING))
+
+
+def shape_answer(symbol: str) -> Tuple[dict, Optional[dict]]:
+    """Ticket SHAPE3. (moonlight_show_protein_shape's answer, the protein found: its slug and Open Targets id, or
+    None when the answer is an error). The protein is found as moonlight_get_protein finds it (its slug, then the
+    one search's names), and its page's own .json answer gives the id, names, address, release and build."""
+    kind = _kinds()["protein"]
+    text = (symbol or "").strip()[:one_search.QUERY_LONGEST]
+    if not kind.on():
+        return _error("switched_off", kind_title="Protein", site=SITE), None
+    if not text:
+        return _error("empty", what=kind.what, tool=SHAPE_TOOL, example=SHAPE_WORDS["example"]), None
+    slug = kind.slug_of(text)
+    candidates: List[dict] = []
+    if slug is None:
+        slug, candidates = _by_name("protein", text)
+    status, page = _body(kind.route, slug, rows=1) if slug else (404, None)
+    if status != 200 or page is None:
+        if candidates:
+            return {**_error("no_match_choices", kind="protein", typed=text, tool=SHAPE_TOOL),
+                    "matches": candidates}, None
+        return _error("no_match", kind="protein", typed=text, tool=SHAPE_TOOL), None
+    acc = mcp_shape_image.accession(page["id"])
+    if acc is None:
+        said = SHAPE_WORDS["errors"]["no_shape"]
+        return {"error": "no_shape", "message": said["message"].format(symbol=page["name"]),
+                "how_to_fix": said["how_to_fix"].format(symbol=page["name"], url=page["url"]),
+                "url": page["url"]}, None
+    answer = {
+        "kind": "protein_shape",
+        "id": page["id"],
+        "symbol": page["name"],
+        "full_name": page.get("full_name"),
+        "uniprot_id": acc,
+        "url": page["url"],
+        "alphafold": {"entry": mcp_shape_view.ENTRY.format(acc=acc), "credit": mcp_shape_view.WORDS["credit"]},
+        "release": page.get("release"),
+        "release_read_on": page.get("release_read_on"),
+        "build": page.get("build"),
+        "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.HGNC), dict(SHAPE_WORDS["source"])],
+    }
+    return _sized(answer), {"slug": slug, "id": page["id"]}
+
+
 def listed_tool_names() -> Tuple[str, ...]:
     """The tools tools/list advertises for the current switches, in that order. Ticket ADD3.
 
@@ -657,6 +692,8 @@ def listed_tool_names() -> Tuple[str, ...]:
         names.append(DETAIL_TOOL)
     if claim_check.enabled():  # CHECK1: registered last, after the trial tools
         names.append(claim_check.TOOL)
+    if shape_tool_enabled():  # ticket SHAPE3
+        names.append(SHAPE_TOOL)
     return tuple(names)
 
 
@@ -838,6 +875,8 @@ def tools_switched_off() -> List[str]:
         off.append(DETAIL_TOOL)
     if claim_check.enabled() and not claim_check.needs_on():  # CHECK1: named only while its own switch is on
         off.append(claim_check.TOOL)
+    if _shape_switch_set() and not shape_tool_enabled():  # ticket SHAPE3: asked for, but get_protein's two are off
+        off.append(SHAPE_TOOL)
     return off
 
 
@@ -1045,28 +1084,29 @@ def _add_shape_panel(made: MCPServer, panel: str) -> None:
                   meta=view.RESOURCE_META)(lambda: panel)  # no title: no new words beyond the two panel lines
 
 
-def _with_shape_meta(made: MCPServer, slug_answer: Callable[..., Tuple[dict, Optional[str]]]):
-    """Ticket SHAPE2. get_protein's answer as the SDK would hand it back, plus the panel's _meta for a protein
-    with a pinned shape. The answer is converted by the tool's own converter, so its bytes are unchanged."""
-    def answer(*args, **kwargs):
-        found, slug = slug_answer(*args, **kwargs)
-        meta = mcp_shape_view.result_meta(slug) if slug else None
-        if meta is None:
-            return found
-        converted = made._tool_manager.get_tool(mcp_shape_view.TOOL).fn_metadata.convert_result(found)
-        return converted.model_copy(update={"meta": meta})
-    return answer
-
-
-def _add_shape_meta(made: MCPServer, result, slug: Optional[str]):
-    """Tickets SHAPE1 and SHAPE2 together. The panel's _meta added to an answer that may already carry SHAPE1's
-    picture: content is left as it is, so the picture and the panel keys sit in one result."""
-    meta = mcp_shape_view.result_meta(slug) if slug else None
-    if meta is None:
-        return result
-    if isinstance(result, dict):
-        result = made._tool_manager.get_tool(mcp_shape_view.TOOL).fn_metadata.convert_result(result)
-    return result.model_copy(update={"meta": meta})
+def _shape_result(made: MCPServer, answer: dict, found: Optional[dict], panel_on: bool, picture_on: bool):
+    """Ticket SHAPE3. The shape tool's answer as the SDK would hand it back, with SHAPE2's panel _meta (panel_on) and
+    SHAPE1's picture and credit line after the answer's text (picture_on), for a protein with a pinned shape; a
+    picture that would take the answer past TOKEN_CAP is left out, as SHAPE1 left it out. The answer is converted
+    by the tool's own converter, so its text and structuredContent are the answer's own."""
+    if found is None:
+        return answer
+    meta = mcp_shape_view.result_meta(found["slug"]) if panel_on else None
+    picture = mcp_shape_image.for_protein(found["id"]) if picture_on else None
+    line = mcp_shape_image.credit(answer["url"]) if picture is not None else None
+    if line is not None and answer.get("tokens", 0) + mcp_shape_image.IMAGE_TOKENS + data_json.token_count(line) \
+            > TOKEN_CAP:
+        picture = line = None  # as SHAPE1: a picture that would pass the cap is left out
+    if meta is None and picture is None:
+        return answer
+    converted = made._tool_manager.get_tool(SHAPE_TOOL).fn_metadata.convert_result(answer)
+    update: dict = {}
+    if picture is not None:
+        update["content"] = [*converted.content, ImageContent(data=picture, mime_type=mcp_shape_image.MIME),
+                             TextContent(text=line)]
+    if meta is not None:
+        update["meta"] = meta
+    return converted.model_copy(update=update)
 
 
 def _register_listen(made: MCPServer) -> None:
@@ -1107,8 +1147,6 @@ def build() -> MCPServer:
     def moonlight_search(q: Annotated[str, _arg("q")]) -> dict[str, Any]:
         return _safe(search_answer(q))
 
-    picture_on = mcp_shape_image.enabled()  # ticket SHAPE1: read once, when the server is built
-
     # AG3b: section, detail and cursor go straight to the .json route; AG3e: limit, the rows of each list.
     @counted
     def moonlight_get_disease(name_or_id: Annotated[str, _arg("name_or_id")],
@@ -1126,24 +1164,12 @@ def build() -> MCPServer:
                                limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
         return _safe(medicine_answer(name, section, detail, cursor, limit))
 
-    def _protein_with_slug(symbol, section, detail, cursor, limit):
-        answer, slug = _page_answer("protein", symbol, section, detail, cursor, limit)
-        return _safe(answer), slug
-
-    with_shape = _with_shape_meta(made, _protein_with_slug) if panel is not None else None
-
     @counted
     def moonlight_get_protein(symbol: Annotated[str, _arg("symbol")],
                               section: Annotated[str, _arg("section")] = "",
                               detail: Annotated[str, _arg("detail")] = "",
                               cursor: Annotated[str, _arg("cursor")] = "",
                               limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
-        if picture_on:  # ticket SHAPE1: the same answer, then the still picture and its credit line
-            answer, picture, line, slug = protein_picture_parts(symbol, section, detail, cursor, limit)
-            result = _with_picture(made, "moonlight_get_protein", answer, picture, line)
-            return _add_shape_meta(made, result, slug) if panel is not None else result  # SHAPE2's _meta too
-        if with_shape is not None:  # ticket SHAPE2: the same answer, with the panel's _meta when it has a shape
-            return with_shape(symbol, section, detail, cursor, limit)
         return _safe(protein_answer(symbol, section, detail, cursor, limit))
 
     @counted
@@ -1156,9 +1182,8 @@ def build() -> MCPServer:
     for tool in (moonlight_search, moonlight_get_disease, moonlight_get_medicine, moonlight_get_protein,
                  moonlight_list_corrections):
         name = tool.__name__
-        shown = mcp_shape_view.TOOL_META if panel is not None and name == mcp_shape_view.TOOL else None  # SHAPE2
         made.add_tool(tool, title=TOOLS[name]["title"], description=description(name),  # CHECK1: as built
-                      annotations=TOOL_NOTE, structured_output=True, meta=shown)
+                      annotations=TOOL_NOTE, structured_output=True)
         _publish_output_schema(made, name)
 
     @counted
@@ -1193,6 +1218,17 @@ def build() -> MCPServer:
                       annotations=TOOL_NOTE, structured_output=True)
     if claim_check.enabled():  # ticket CHECK1: one pair on one page, registered when its switch is on
         claim_check.register(made)
+    picture_on = mcp_shape_image.enabled()  # ticket SHAPE3: read once, when the server is built, like the other switches
+    if panel is not None or picture_on:  # ticket SHAPE3: the shape's own tool (shape_tool_enabled), after main's tools
+
+        @counted
+        def moonlight_show_protein_shape(symbol: Annotated[str, _arg("symbol")]) -> dict[str, Any]:
+            answer, found = shape_answer(symbol)
+            return _shape_result(made, _safe(answer), found, panel is not None, picture_on)
+
+        made.add_tool(moonlight_show_protein_shape, title=SHAPE_WORDS["title"],
+                      description=description(SHAPE_TOOL), annotations=TOOL_NOTE, structured_output=True,
+                      meta=mcp_shape_view.TOOL_META if panel is not None else None)
     # The six example prompts (the Add page shows the same six), served as MCP prompts with no arguments,
     # word for word from the file, named by what each does (ticket ADD2), in the file's order.
     for name, text in zip(PROMPT_NAMES, WORDS["prompts"], strict=True):

@@ -7,8 +7,8 @@ Node 20+ and Chrome. Nothing here changes a switch on any deployed service: the 
 
 ## 1. Run Moonlight's MCP server locally, with the panel on
 
-From the repository, on the branch `ticket-SHAPE2-shape-in-chat`, with the same data files you use to run the
-site locally (pages.sqlite, medicines.sqlite, proteins.sqlite, the Open Targets copy):
+From the repository, on main (since ticket SHAPE3 the panel is on `moonlight_show_protein_shape`), with the same
+data files you use to run the site locally (pages.sqlite, medicines.sqlite, proteins.sqlite, the Open Targets copy):
 
 ```
 DATA_JSON_ENABLED=1 PROTEIN_PAGES_ENABLED=1 MCP_SHAPE_VIEW_ENABLED=1 \
@@ -39,7 +39,7 @@ SERVERS='["http://127.0.0.1:8001/mcp"]' npm start
 ```
 
 Open the address it prints (check examples/basic-host/README.md at that tag if the variable name differs), pick
-`moonlight_get_protein`, and call it with `{"symbol": "APP"}`.
+`moonlight_show_protein_shape`, and call it with `{"symbol": "APP"}`.
 
 **MCPJam inspector**:
 
@@ -48,7 +48,7 @@ npx @mcpjam/inspector@latest
 ```
 
 Add a server with the address `http://127.0.0.1:8001/mcp` (Streamable HTTP), open Tools, pick
-`moonlight_get_protein` and run it with symbol `APP`. The panel shows under the result.
+`moonlight_show_protein_shape` and run it with symbol `APP`. The panel shows under the result.
 
 ## 3. The four pictures
 

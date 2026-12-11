@@ -1,5 +1,7 @@
-"""Ticket SHAPE1. A still picture of the protein's shape in moonlight_get_protein's MCP answer, for assistants
-without MCP Apps, behind MCP_SHAPE_IMAGE_ENABLED (off by default), with PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED.
+"""Ticket SHAPE1. A still picture of the protein's shape in an MCP answer, for assistants without MCP Apps, behind
+MCP_SHAPE_IMAGE_ENABLED (off by default), with PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED. Ticket SHAPE3 moved the
+picture from moonlight_get_protein to moonlight_show_protein_shape; the tests that read the picture now call that
+tool, and get_protein is main's answer with the switch on too.
 
 No network: the small site MED3's, PP-2's and AG3's tests build (tests/med3/helper.py), with every outside request
 refused, mcp's in-process Client (no socket, no HTTP), and one-protein proteins.sqlite files written by the build's
@@ -46,6 +48,7 @@ SETTING = "MCP_SHAPE_IMAGE_ENABLED"  # written out: main has no such name, and t
 RECORDING = os.environ.get("SHAPE1_RECORD_OFF") == "1"
 NOT_A_PROTEIN = "NOT-A-PROTEIN-SHAPE1"
 TOOL = "moonlight_get_protein"
+SHAPE_TOOL = "moonlight_show_protein_shape"  # ticket SHAPE3: the picture is this tool's now
 # Each case: (DATA_JSON_ENABLED on, PROTEIN_PAGES_ENABLED on).
 CASES = {"both_on": (True, True), "data_json_off": (False, True), "protein_pages_off": (True, False)}
 TAFAZZIN = ("ENSG00000102125", "tafazzin", "TAFAZZIN", "Q16635")
@@ -138,10 +141,10 @@ def site_names(built):
     return names + [NOT_A_PROTEIN]
 
 
-def calls(made, names, args=None):
+def calls(made, names, args=None, tool=TOOL):
     async def go():
         async with Client(made) as client:
-            return {name: await client.call_tool(TOOL, {"symbol": name, **(args or {})}) for name in names}
+            return {name: await client.call_tool(tool, {"symbol": name, **(args or {})}) for name in names}
     return anyio.run(go)
 
 
@@ -226,9 +229,12 @@ def test_the_switch_name_is_the_ticket_s_and_the_website_never_reads_it():
         assert SETTING not in (ROOT / "deploy" / name).read_text(encoding="utf-8")
 
 
-def test_tools_list_and_schema_do_not_change_with_the_switch_on(built, clean):
+def test_main_s_tools_and_schema_do_not_change_with_the_switch_on(built, clean):
+    """Ticket SHAPE3: the switch adds moonlight_show_protein_shape last; main's tools stay main's bytes."""
     serve(built, clean, shape="1")
-    assert tools(mcp_server.build()) == golden("both_on")["tools"]
+    seen = tools(mcp_server.build())
+    assert seen[:-1] == golden("both_on")["tools"]
+    assert seen[-1]["name"] == SHAPE_TOOL and "_meta" not in seen[-1]  # the panel's link only with SHAPE2's switch
     assert mcp_server.SCHEMA == "1"
 
 
@@ -236,6 +242,12 @@ def test_tools_list_and_schema_do_not_change_with_the_switch_on(built, clean):
 def on_call(built, monkeypatch, symbol, args=None):
     serve(built, monkeypatch, shape="1", proteins=built["one"][symbol])
     return calls(mcp_server.build(), [symbol], args)[symbol]
+
+
+def shape_call(built, monkeypatch, symbol):
+    """Ticket SHAPE3: moonlight_show_protein_shape, the switch on, on symbol's one-protein file."""
+    serve(built, monkeypatch, shape="1", proteins=built["one"][symbol])
+    return calls(mcp_server.build(), [symbol], tool=SHAPE_TOOL)[symbol]
 
 
 def off_call(built, monkeypatch, symbol, args=None):
@@ -251,12 +263,12 @@ def picture_of(result) -> bytes:
 
 
 def test_pde5a_gets_one_png_within_limits_and_the_credit_line(built, clean):
-    off = off_call(built, clean, "PDE5A")
-    on = on_call(built, clean, "PDE5A")
-    # The answer's own text first, as main gives it; then the picture; then the credit line.
+    """Ticket SHAPE3: the picture comes with moonlight_show_protein_shape; get_protein is main's answer, text only."""
+    assert exact(on_call(built, clean, "PDE5A")) == exact(off_call(built, clean, "PDE5A"))
+    on = shape_call(built, clean, "PDE5A")
+    # The answer's own text first; then the picture; then the credit line.
     assert [c.type for c in on.content] == ["text", "image", "text"]
-    assert on.content[0].text == off.content[0].text
-    assert on.structured_content == off.structured_content
+    assert json.loads(on.content[0].text) == on.structured_content
     assert on.content[2].text == CREDIT
     data = picture_of(on)
     assert data.startswith(PNG_HEAD) and len(data) <= 100 * 1024
@@ -268,8 +280,8 @@ def test_pde5a_gets_one_png_within_limits_and_the_credit_line(built, clean):
 
 
 def test_the_picture_is_the_same_bytes_every_time(built, clean):
-    first = picture_of(on_call(built, clean, "PDE5A"))
-    second = picture_of(on_call(built, clean, "PDE5A"))
+    first = picture_of(shape_call(built, clean, "PDE5A"))
+    second = picture_of(shape_call(built, clean, "PDE5A"))
     assert first == second == image().png("O76074")
     for chunk in (b"tEXt", b"iTXt", b"zTXt", b"tIME", b"eXIf"):  # no time, name or other metadata
         assert chunk not in first
@@ -286,13 +298,14 @@ def test_tafazzin_has_no_pinned_shape_and_gets_no_picture(built, clean):
 
 def test_with_shape2_s_panel_on_too_one_answer_carries_the_picture_and_the_panel_keys(built, clean):
     """SHAPE1 merged with SHAPE2 (PR 443): both switches on, PDE5A's answer is SHAPE2's (same text, structured
-    content and _meta) with SHAPE1's picture and credit line after the text. TAFAZZIN gets neither."""
+    content and _meta) with SHAPE1's picture and credit line after the text. TAFAZZIN gets neither. Ticket SHAPE3:
+    the one answer is moonlight_show_protein_shape's now."""
     from moonlight import mcp_shape_view
 
     def both(symbol, picture):
         serve(built, clean, shape="1" if picture else None, proteins=built["one"][symbol])
         clean.setenv(mcp_shape_view.SETTING, "1")
-        return calls(mcp_server.build(), [symbol])[symbol]
+        return calls(mcp_server.build(), [symbol], tool=SHAPE_TOOL)[symbol]
 
     panel_only, together = both("PDE5A", False), both("PDE5A", True)
     assert panel_only.meta and mcp_shape_view.DATA_KEY in panel_only.meta
@@ -331,7 +344,7 @@ def test_the_site_s_proteins_with_a_pinned_shape_get_a_picture_and_the_rest_do_n
     made = mcp_server.build()
     ids = protein_page.shape_ids()
     rows = proteins_of(built["proteins"])
-    results = calls(made, [symbol for _id, _slug, symbol in rows])
+    results = calls(made, [symbol for _id, _slug, symbol in rows], tool=SHAPE_TOOL)  # ticket SHAPE3
     pinned = 0
     for pid, slug, symbol in rows:
         kinds = [c.type for c in results[symbol].content]
@@ -341,40 +354,33 @@ def test_the_site_s_proteins_with_a_pinned_shape_get_a_picture_and_the_rest_do_n
             assert results[symbol].content[2].text == image().credit(f"https://moonlightclues.com/protein/{slug}")
         else:
             assert kinds == ["text"], symbol
+            assert json.loads(results[symbol].content[0].text)["error"] == "no_shape", symbol
     assert pinned >= 1
 
 
 # ---------------------------------------------------------------- the token cap
 def test_the_answer_with_the_picture_stays_under_the_cap(built, clean):
-    for args in ({}, {"detail": "full"}, {"limit": 200, "detail": "full"}):
-        result = on_call(built, clean, "PDE5A", args)
-        answer = json.loads(result.content[0].text)
-        total = answer["tokens"] + image().IMAGE_TOKENS + data_json.token_count(result.content[2].text)
-        assert total <= data_json.TOKEN_CAP == 20000
+    """Ticket SHAPE3: moonlight_show_protein_shape's answer has no rows, so it is short; with the picture and the
+    credit line it stays under the cap."""
+    result = shape_call(built, clean, "PDE5A")
+    answer = json.loads(result.content[0].text)
+    total = answer["tokens"] + image().IMAGE_TOKENS + data_json.token_count(result.content[2].text)
+    assert total <= data_json.TOKEN_CAP == 20000
 
 
-def test_a_tight_cap_cuts_the_rows_further_and_keeps_the_picture(built, clean):
-    serve(built, clean, shape="1")
-    rows = proteins_of(built["proteins"])
-    ids = protein_page.shape_ids()
-    # the site's pinned protein with the longest full answer
-    best = None
-    for pid, _slug, symbol in rows:
-        if pid in ids and protein_shape.load(ids[pid]) is not None:
-            answer = mcp_server.protein_answer(symbol, detail="full", limit=200)
-            if best is None or answer["tokens"] > best[1]["tokens"]:
-                best = (symbol, answer)
-    symbol, whole = best
-    extra = image().IMAGE_TOKENS + data_json.token_count(image().credit(whole["url"]))
-    clean.setattr(mcp_server, "TOKEN_CAP", whole["tokens"] + extra - 1)  # one token short of fitting
-    answer, picture, line = mcp_server.protein_with_picture(symbol, detail="full", limit=200)
-    assert picture is not None and line == image().credit(whole["url"])
-    assert answer["tokens"] + extra <= mcp_server.TOKEN_CAP
-    assert answer["tokens"] < whole["tokens"]  # fewer rows, so it fits
-    # A cap no single row fits under: the picture is left out, and the cap is never passed by it.
-    clean.setattr(mcp_server, "TOKEN_CAP", extra + 10)
-    answer, picture, line = mcp_server.protein_with_picture(symbol, detail="full", limit=200)
-    assert picture is None and line is None
+def test_a_cap_the_picture_does_not_fit_under_leaves_the_picture_out(built, clean):
+    """Ticket SHAPE3: the shape tool's answer has no rows to cut, so a picture that would pass the cap is left
+    out, as SHAPE1 left it out, and the cap is never passed by it."""
+    whole = shape_call(built, clean, "PDE5A")
+    answer = json.loads(whole.content[0].text)
+    extra = image().IMAGE_TOKENS + data_json.token_count(whole.content[2].text)
+    clean.setattr(mcp_server, "TOKEN_CAP", answer["tokens"] + extra)  # just fits
+    assert [c.type for c in calls(mcp_server.build(), ["PDE5A"], tool=SHAPE_TOOL)["PDE5A"].content] == \
+        ["text", "image", "text"]
+    clean.setattr(mcp_server, "TOKEN_CAP", answer["tokens"] + extra - 1)  # one token short of fitting
+    tight = calls(mcp_server.build(), ["PDE5A"], tool=SHAPE_TOOL)["PDE5A"]
+    assert [c.type for c in tight.content] == ["text"]
+    assert json.loads(tight.content[0].text) == answer
 
 
 def test_image_tokens_are_the_largest_known_count_for_600_by_600():
