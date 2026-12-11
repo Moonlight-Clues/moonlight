@@ -1,193 +1,199 @@
 {
+ "disease": {
+  "id": "MONDO_0010788",
+  "name": "Leber hereditary optic neuropathy"
+ },
  "about_disease": {
+  "description": "Leber's hereditary optic neuropathy (LHON) is a mitochondrial neurodegenerative disease affecting the optic nerve and often characterized by sudden vision loss in young adult carriers.",
+  "source": "Open Targets",
   "also_called": [
    "LHON",
    "Leber Hereditary optic atrophy",
    "Leber optic atrophy",
    "optic atrophy, hereditary, Leber"
-  ],
-  "description": "Leber's hereditary optic neuropathy (LHON) is a mitochondrial neurodegenerative disease affecting the optic nerve and often characterized by sudden vision loss in young adult carriers.",
-  "source": "Open Targets"
+  ]
  },
+ "rule_text": "Ordered by how strongly the proteins are linked to the disease. Pieces of the same machine count once. If a medicine acts on different machines, the scores are added. Ties: more reports first, then alphabetical. Being first on the list does not mean best.",
  "approved": [
   {
-   "first_approved": {
-    "region": "EU",
-    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/raxone",
-    "year": 2015
-   },
+   "id": "CHEMBL252556",
+   "medicine": "Idebenone",
    "forms": [
     "Idebenone"
    ],
-   "id": "CHEMBL252556",
-   "medicine": "Idebenone",
    "proteins": [],
    "reports": 5,
-   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/raxone"
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/raxone",
+   "first_approved": {
+    "year": 2015,
+    "region": "EU",
+    "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/raxone"
+   }
   }
  ],
  "being_studied": [],
- "disease": {
-  "id": "MONDO_0010788",
-  "name": "Leber hereditary optic neuropathy"
- },
+ "new_clues": [
+  {
+   "id": "CHEMBL1431",
+   "medicine": "Metformin",
+   "forms": [
+    "Metformin",
+    "Metformin Hydrochloride"
+   ],
+   "proteins": [
+    {
+     "symbol": "MT-ND1",
+     "points": 75,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Core subunit of the mitochondrial membrane respiratory chain NADH dehydrogenase (Complex I) which catalyzes electron transfer from NADH through the respiratory chain, using ubiquinone as an electron acceptor.",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "MT-ND5",
+     "points": 75,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Core subunit of the mitochondrial membrane respiratory chain NADH dehydrogenase (Complex I) which catalyzes electron transfer from NADH through the respiratory chain, using ubiquinone as an electron acceptor.",
+     "evidence": [
+      "genetic_association"
+     ]
+    },
+    {
+     "symbol": "MT-ND6",
+     "points": 74,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Core subunit of the mitochondrial membrane respiratory chain NADH dehydrogenase (Complex I) which catalyzes electron transfer from NADH through the respiratory chain, using ubiquinone as an electron acceptor.",
+     "evidence": [
+      "genetic_association"
+     ]
+    },
+    {
+     "symbol": "MT-ND4",
+     "points": 73,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Regulates mitochondrial respiration by decreasing oxygen consumption.",
+     "evidence": [
+      "genetic_association",
+      "literature"
+     ]
+    },
+    {
+     "symbol": "MT-ND2",
+     "points": 69,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Core subunit of the mitochondrial membrane respiratory chain NADH dehydrogenase (Complex I) which catalyzes electron transfer from NADH through the respiratory chain, using ubiquinone as an electron acceptor.",
+     "evidence": [
+      "genetic_association"
+     ]
+    },
+    {
+     "symbol": "MT-ND4L",
+     "points": 67,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Core subunit of the mitochondrial membrane respiratory chain NADH dehydrogenase (Complex I) which catalyzes electron transfer from NADH through the respiratory chain, using ubiquinone as an electron acceptor.",
+     "evidence": [
+      "genetic_association"
+     ]
+    },
+    {
+     "symbol": "NDUFS2",
+     "points": 44,
+     "direction": "down",
+     "machine": 1,
+     "piece_of_machine": true,
+     "function": "Core subunit of the mitochondrial membrane respiratory chain NADH dehydrogenase (Complex I) which catalyzes electron transfer from NADH through the respiratory chain, using ubiquinone as an electron acceptor.",
+     "evidence": [
+      "genetic_association"
+     ]
+    }
+   ],
+   "reports": 10213,
+   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/avandamet",
+   "trial_phase": null,
+   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor."
+  }
+ ],
  "left_out": {
   "not_approved": 1,
   "unclear_link": 0
  },
  "more_in_trials": [
   {
-   "ending": "Never start, stop or change any medicine without a doctor.",
+   "id": "CHEMBL140",
+   "medicine": "Curcumin",
    "forms": [
     "Curcumin"
    ],
-   "id": "CHEMBL140",
-   "medicine": "Curcumin",
+   "trial_phase": "Phase 3",
    "source": "https://clinicaltrials.gov/study/NCT00528151",
-   "trial_phase": "Phase 3"
+   "ending": "Never start, stop or change any medicine without a doctor."
   },
   {
-   "ending": "Never start, stop or change any medicine without a doctor.",
+   "id": "CHEMBL160",
+   "medicine": "Cyclosporine",
    "forms": [
     "Cyclosporine"
    ],
-   "id": "CHEMBL160",
-   "medicine": "Cyclosporine",
+   "trial_phase": "Phase 2",
    "source": "https://clinicaltrials.gov/study/NCT02176733",
-   "trial_phase": "Phase 2"
+   "ending": "Never start, stop or change any medicine without a doctor."
   },
   {
-   "ending": "Never start, stop or change any medicine without a doctor.",
+   "id": "CHEMBL602",
+   "medicine": "Cysteamine",
    "forms": [
     "Cysteamine Bitartrate"
    ],
-   "id": "CHEMBL602",
-   "medicine": "Cysteamine",
+   "trial_phase": "Phase 2",
    "source": "https://clinicaltrials.gov/study/NCT02473445",
-   "trial_phase": "Phase 2"
+   "ending": "Never start, stop or change any medicine without a doctor."
   },
   {
-   "ending": "Never start, stop or change any medicine without a doctor.",
+   "id": "CHEMBL3833370",
+   "medicine": "Elamipretide",
    "forms": [
     "Elamipretide"
    ],
-   "id": "CHEMBL3833370",
-   "medicine": "Elamipretide",
+   "trial_phase": "Phase 2",
    "source": "https://clinicaltrials.gov/study/NCT02693119",
-   "trial_phase": "Phase 2"
+   "ending": "Never start, stop or change any medicine without a doctor."
   },
   {
-   "ending": "Never start, stop or change any medicine without a doctor.",
+   "id": "CHEMBL1140",
+   "medicine": "Niacinamide",
    "forms": [
     "Niacinamide"
    ],
-   "id": "CHEMBL1140",
-   "medicine": "Niacinamide",
+   "trial_phase": "Phase 1",
    "source": "https://clinicaltrials.gov/study/NCT07258667",
-   "trial_phase": "Phase 1"
-  }
- ],
- "new_clues": [
-  {
-   "ending": "But there is a catch. Nobody knows from our information if the disease needs these proteins turned up or down. So this is a clue to read about. Never start, stop or change any medicine without a doctor.",
-   "forms": [
-    "Metformin",
-    "Metformin Hydrochloride"
-   ],
-   "id": "CHEMBL1431",
-   "medicine": "Metformin",
-   "proteins": [
-    {
-     "direction": "down",
-     "evidence": [
-      "genetic_association",
-      "literature"
-     ],
-     "machine": 1,
-     "piece_of_machine": true,
-     "points": 75,
-     "symbol": "MT-ND1"
-    },
-    {
-     "direction": "down",
-     "evidence": [
-      "genetic_association"
-     ],
-     "machine": 1,
-     "piece_of_machine": true,
-     "points": 75,
-     "symbol": "MT-ND5"
-    },
-    {
-     "direction": "down",
-     "evidence": [
-      "genetic_association"
-     ],
-     "machine": 1,
-     "piece_of_machine": true,
-     "points": 74,
-     "symbol": "MT-ND6"
-    },
-    {
-     "direction": "down",
-     "evidence": [
-      "genetic_association",
-      "literature"
-     ],
-     "function": "Regulates mitochondrial respiration by decreasing oxygen consumption.",
-     "machine": 1,
-     "piece_of_machine": true,
-     "points": 73,
-     "symbol": "MT-ND4"
-    },
-    {
-     "direction": "down",
-     "evidence": [
-      "genetic_association"
-     ],
-     "machine": 1,
-     "piece_of_machine": true,
-     "points": 69,
-     "symbol": "MT-ND2"
-    },
-    {
-     "direction": "down",
-     "evidence": [
-      "genetic_association"
-     ],
-     "machine": 1,
-     "piece_of_machine": true,
-     "points": 67,
-     "symbol": "MT-ND4L"
-    },
-    {
-     "direction": "down",
-     "evidence": [
-      "genetic_association"
-     ],
-     "machine": 1,
-     "piece_of_machine": true,
-     "points": 44,
-     "symbol": "NDUFS2"
-    }
-   ],
-   "reports": 10213,
-   "source": "https://www.ema.europa.eu/en/medicines/human/EPAR/avandamet",
-   "trial_phase": null
+   "ending": "Never start, stop or change any medicine without a doctor."
   }
  ],
  "new_in_trials": [
   {
-   "ending": "Never start, stop or change any medicine without a doctor.",
+   "id": "CHEMBL4802153",
+   "medicine": "Sonlicromanol",
    "forms": [
     "Sonlicromanol"
    ],
-   "id": "CHEMBL4802153",
-   "medicine": "Sonlicromanol",
+   "trial_phase": "Phase 2",
    "source": "https://clinicaltrials.gov/study/NCT02909400",
-   "trial_phase": "Phase 2"
+   "ending": "Never start, stop or change any medicine without a doctor."
   }
  ],
- "recruiting": null,
- "rule_text": "Ordered by how strongly the proteins are linked to the disease. Pieces of the same machine count once. If a medicine acts on different machines, the scores are added. Ties: more reports first, then alphabetical. Being first on the list does not mean best."
+ "recruiting": null
 }

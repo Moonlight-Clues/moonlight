@@ -998,6 +998,7 @@
      "direction": "down",
      "machine": 1,
      "piece_of_machine": true,
+     "function": "Inward rectifier potassium channel that forms the pore of ATP-sensitive potassium channels (KATP), regulating potassium permeability as a function of cytoplasmic ATP and ADP concentrations in many different cells.",
      "evidence": [
       "genetic_association",
       "literature"
@@ -1036,6 +1037,7 @@
      "machine": 1,
      "piece_of_machine": false,
      "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "function": "Inward rectifier potassium channel that forms the pore of ATP-sensitive potassium channels (KATP), regulating potassium permeability as a function of cytoplasmic ATP and ADP concentrations in many different cells.",
      "evidence": [
       "genetic_association",
       "literature"
@@ -1060,6 +1062,7 @@
      "direction": "down",
      "machine": 1,
      "piece_of_machine": true,
+     "function": "Inward rectifier potassium channel that forms the pore of ATP-sensitive potassium channels (KATP), regulating potassium permeability as a function of cytoplasmic ATP and ADP concentrations in many different cells.",
      "evidence": [
       "genetic_association",
       "literature"
@@ -1308,6 +1311,7 @@
      "machine": 1,
      "piece_of_machine": false,
      "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "function": "Inward rectifier potassium channel that forms the pore of ATP-sensitive potassium channels (KATP), regulating potassium permeability as a function of cytoplasmic ATP and ADP concentrations in many different cells.",
      "evidence": [
       "genetic_association",
       "literature"
@@ -1333,6 +1337,7 @@
      "machine": 1,
      "piece_of_machine": false,
      "opposite_way": "Opposite way to the approved medicines for this disease.",
+     "function": "Inward rectifier potassium channel that forms the pore of ATP-sensitive potassium channels (KATP), regulating potassium permeability as a function of cytoplasmic ATP and ADP concentrations in many different cells.",
      "evidence": [
       "genetic_association",
       "literature"
@@ -1357,6 +1362,7 @@
      "direction": "up",
      "machine": 1,
      "piece_of_machine": false,
+     "function": "Ligand-activated transcription factor that forms obligate heterodimers with the retinoic acid receptor and acts as a key regulator of biological processes, such as adipocyte differentiation, lipid metabolism, glucose homeostasis and beta-oxidation of fatty acids.",
      "evidence": [
       "genetic_association",
       "animal_model",
@@ -1382,6 +1388,7 @@
      "direction": "up",
      "machine": 1,
      "piece_of_machine": false,
+     "function": "Ligand-activated transcription factor that forms obligate heterodimers with the retinoic acid receptor and acts as a key regulator of biological processes, such as adipocyte differentiation, lipid metabolism, glucose homeostasis and beta-oxidation of fatty acids.",
      "evidence": [
       "genetic_association",
       "animal_model",
@@ -1407,6 +1414,7 @@
      "direction": "up",
      "machine": 1,
      "piece_of_machine": false,
+     "function": "Ligand-activated transcription factor that forms obligate heterodimers with the retinoic acid receptor and acts as a key regulator of biological processes, such as adipocyte differentiation, lipid metabolism, glucose homeostasis and beta-oxidation of fatty acids.",
      "evidence": [
       "genetic_association",
       "animal_model",
@@ -1433,6 +1441,7 @@
      "direction": "up",
      "machine": 1,
      "piece_of_machine": false,
+     "function": "Ligand-activated transcription factor that forms obligate heterodimers with the retinoic acid receptor and acts as a key regulator of biological processes, such as adipocyte differentiation, lipid metabolism, glucose homeostasis and beta-oxidation of fatty acids.",
      "evidence": [
       "genetic_association",
       "animal_model",
@@ -1459,6 +1468,7 @@
      "direction": "up",
      "machine": 1,
      "piece_of_machine": false,
+     "function": "Ligand-activated transcription factor that forms obligate heterodimers with the retinoic acid receptor and acts as a key regulator of biological processes, such as adipocyte differentiation, lipid metabolism, glucose homeostasis and beta-oxidation of fatty acids.",
      "evidence": [
       "genetic_association",
       "animal_model",
@@ -1484,6 +1494,7 @@
      "direction": "up",
      "machine": 1,
      "piece_of_machine": false,
+     "function": "Transcriptional regulator which controls the expression of hepatic genes during the transition of endodermal cells to hepatic progenitor cells, facilitating the recruitment of RNA pol II to the promoters of target genes.",
      "evidence": [
       "genetic_association",
       "literature"
