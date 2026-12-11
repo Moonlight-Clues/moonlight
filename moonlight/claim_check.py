@@ -12,8 +12,8 @@ the medicine:
                     the Approved tab: its main list, then its four folded boxes, as the tab orders its rows
     in_trials       any box of the In trials tab
     new_clue        any box of the New clues tab
-    left_out        on no tab, and left out by hand for this disease (left_out.json, engine.pushes_wrong_way,
-                    the list the page itself reads)
+    left_out        on no tab, and left out by hand for this disease (engine.pushes_wrong_way, the list the
+                    page itself reads)
     not_on_page     on no tab and not left out by hand
 When the New clues tab cannot be read (api._copy_clues gave None) and the pair is on no other tab and not left
 out by hand, the answer is the error clues_unavailable: not_on_page is never said without the New clues read.
@@ -111,6 +111,8 @@ def _read(name: str):
 
 
 def _entries(name: str) -> List[dict]:
+    if name == "left_out":
+        return list(engine._read_left_out())  # the one place the left-out list is read (ticket 2.18)
     held = _read(name)
     if name == "trialgap_allow":
         return list(held["cards"])
