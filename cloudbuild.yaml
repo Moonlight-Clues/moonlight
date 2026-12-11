@@ -1,0 +1,89 @@
+# Ticket DEPLOY4. The build the main-branch trigger runs on every push to main.
+#
+# Steps 1 to 4 are the trigger's own inline steps, as read in Cloud Shell on 11 Dec 2026,
+# with one addition: step 4 (Deploy) also passes the website's switches with
+# --update-env-vars, in the same command, so the site gets one revision, not two.
+# Step 5 (MCP) puts the same image and the MCP's switches on moonlight-mcp.
+#
+#   1 Build                         docker build --no-cache, tagged with $COMMIT_SHA.
+#   2 Push                          push it.
+#   3 Is this main's newest commit  writes /workspace/deploy-ok only if it is.
+#   4 Deploy                        without deploy-ok: says so and stops, successfully.
+#                                   With it: the switches from deploy/service.yaml
+#                                   (scripts/env_from_deploy.py), then the update of
+#                                   $_SERVICE_NAME.
+#   5 MCP                           the same guard, then moonlight-mcp gets the same image
+#                                   and the switches from deploy/mcp-service.yaml.
+#
+# Steps run one after another, each only once the one before has succeeded. A failed step
+# fails the build, and Cloud Build names it. If a deploy file cannot be read, its step
+# fails before gcloud runs, so that service is not changed.
+#
+# Switches are only ever added or changed (--update-env-vars). No step sets the whole list
+# or replaces a service, so a setting not in a deploy file (the Gemini key, CANONICAL_HOST,
+# PROXIES_IN_FRONT, ...) is never removed. Taking a switch out of a file does not turn it
+# off; a person does that (docs/MCP_SERVICE.md, "How it is deployed now").
+#
+# The substitutions ($_AR_HOSTNAME, $_AR_PROJECT_ID, $_AR_REPOSITORY, $_SERVICE_NAME,
+# $_DEPLOY_REGION, $_TRIGGER_ID) stay on the trigger; this file does not set them.
+# Shell variables are written $$NAME so Cloud Build does not replace them.
+# The file is YAML in its JSON-style form (only these comment lines on top), so the tests
+# can read it without PyYAML.
+{
+  "steps": [
+    {
+      "id": "Build",
+      "name": "gcr.io/cloud-builders/docker",
+      "args": [
+        "build",
+        "--no-cache",
+        "-t",
+        "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA",
+        ".",
+        "-f",
+        "Dockerfile"
+      ]
+    },
+    {
+      "id": "Push",
+      "name": "gcr.io/cloud-builders/docker",
+      "args": [
+        "push",
+        "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA"
+      ]
+    },
+    {
+      "id": "Is this main's newest commit",
+      "name": "gcr.io/cloud-builders/git",
+      "entrypoint": "bash",
+      "args": [
+        "-c",
+        "set -euo pipefail\nhead=$$(git ls-remote https://github.com/Moonlight-Clues/moonlight.git refs/heads/main | cut -f1)\nif [ -z \"$$head\" ]; then echo \"Could not read main's newest commit.\"; exit 1; fi\nif [ \"$$head\" = \"$COMMIT_SHA\" ]; then\n  touch /workspace/deploy-ok\nelse\n  echo \"Skipping the deploy: $COMMIT_SHA is not main's newest commit ($$head). The newer build deploys.\"\nfi\n"
+      ]
+    },
+    {
+      "id": "Deploy",
+      "name": "gcr.io/google.com/cloudsdktool/cloud-sdk:slim",
+      "entrypoint": "bash",
+      "args": [
+        "-c",
+        "set -euo pipefail\nif [ ! -f /workspace/deploy-ok ]; then echo \"Not deploying: a newer commit is on main.\"; exit 0; fi\nSWITCHES=$$(python3 scripts/env_from_deploy.py deploy/service.yaml)\ngcloud run services update $_SERVICE_NAME --platform=managed --image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA --labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID,gcb-trigger-id=$_TRIGGER_ID --update-env-vars=\"$$SWITCHES\" --region=$_DEPLOY_REGION --quiet\n"
+      ]
+    },
+    {
+      "id": "MCP",
+      "name": "gcr.io/google.com/cloudsdktool/cloud-sdk:slim",
+      "entrypoint": "bash",
+      "args": [
+        "-c",
+        "set -euo pipefail\nif [ ! -f /workspace/deploy-ok ]; then echo \"Not deploying: a newer commit is on main.\"; exit 0; fi\nSWITCHES=$$(python3 scripts/env_from_deploy.py deploy/mcp-service.yaml)\ngcloud run services update moonlight-mcp --platform=managed --image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA --update-env-vars=\"$$SWITCHES\" --region=$_DEPLOY_REGION --quiet\n"
+      ]
+    }
+  ],
+  "timeout": "3600s",
+  "options": {
+    "machineType": "E2_HIGHCPU_32",
+    "logging": "CLOUD_LOGGING_ONLY",
+    "substitutionOption": "ALLOW_LOOSE"
+  }
+}

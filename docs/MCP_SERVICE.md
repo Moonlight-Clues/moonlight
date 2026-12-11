@@ -120,10 +120,57 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Authorization: Bearer $(gcl
    service sets `MOONLIGHT_FIRESTORE_CACHE` to `0`. In Firestore's usage page
    nothing new should appear after the checks above.
 
-### Updating it to a newer commit
+### How it is deployed now (ticket DEPLOY4)
 
-The main site's trigger does not deploy this service. To move it to the commit
-main now has, repeat steps 2 to 4. Each apply makes a new revision.
+Section 1 is for creating the service once. After that, nobody updates it by hand: every
+push to main runs `cloudbuild.yaml` (the main site's trigger reads that file, with its own
+substitutions, ignored files and branch). Steps run one after another, and each starts only
+if the one before succeeded:
+
+1. `Build`, `Push`: the main site's image
+   `asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA`,
+   as the trigger built it before.
+2. `Is this main's newest commit`: writes `/workspace/deploy-ok` only if this commit is still
+   main's newest. If not, it says so and the newer build deploys.
+3. `Deploy`: without `deploy-ok`, it says "Not deploying: a newer commit is on main." and
+   stops, successfully. With it, `scripts/env_from_deploy.py` reads every `*_ENABLED` name and
+   value from `deploy/service.yaml`, and one `gcloud run services update` puts the image and
+   those switches (`--update-env-vars`) on `moonlight`: one revision, not two.
+4. `MCP`: the same guard, then `gcloud run services update moonlight-mcp --platform=managed
+   --image=<the same image> --update-env-vars=<the switches in deploy/mcp-service.yaml>`.
+
+If a step fails, the build fails and its page in Cloud Build names the step. If a deploy file
+cannot be read (no switch, a switch twice, no plain value, a comma in a value), its step fails
+before gcloud runs, so that service does not change. Steps before it have already happened:
+if `MCP` fails, the site is on the new commit and the MCP stays on the one before.
+
+The trigger ignores pushes that change only `**/*.md`, `docs/**`, `tests/**` or
+`fixtures/**`. A change to `deploy/*.yaml` is not ignored, so it builds and deploys.
+
+**To turn a switch on, or change its value:** change it in the deploy file in a pull request.
+The merge applies it. `--update-env-vars` only adds or changes the names it is given;
+everything else on the service (the Gemini key, `PROXIES_IN_FRONT`, `MCP_HTTP_HOST`, ...)
+stays as it is. **Taking a switch out of a file does not turn it off on the service.** To
+turn one off, a person removes it from the service by hand with `--remove-env-vars`, in Cloud
+Shell, with Shreshth's go, and a pull request takes it out of the file.
+
+Only `*_ENABLED` names are applied. Anything else in `deploy/mcp-service.yaml` (scale,
+memory, the service account, the command, `PROXIES_IN_FRONT`) is not applied by the build;
+changing those is still section 1, step 3, by a person.
+
+`/version` on the MCP shows the commit's fingerprint once `MCP` has run.
+
+**Roll back the MCP alone (one command).** Put the image of the last commit you trust back
+on the service. `PREVIOUS_SHA` is that commit's full sha (the revisions list in section 3
+shows each revision's image tag):
+
+```bash
+gcloud run services update moonlight-mcp --region asia-south1 --image asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:PREVIOUS_SHA
+```
+
+The switches stay as they are. The next merge puts main's image back, so fix main too
+(`git revert`, docs/ROLLBACK.md, Path B), or pause the trigger as docs/ROLLBACK.md says
+(that pauses the site's deploys as well).
 
 **Why the startup probe is a TCP check, not an httpGet probe.** `deploy/mcp-service.yaml`
 keeps the same `tcpSocket` startup probe as the main site. An httpGet probe is sent from
@@ -316,7 +363,10 @@ gcloud run services update-traffic moonlight-mcp --region asia-south1 --to-revis
 ```
 
 Check `/version` (through the tunnel, or on the public name after AG7): `revision`
-must be the one you picked. A rollback also rolls back the revision's settings.
+must be the one you picked. **While traffic is pinned to one revision, the build's new
+revisions get no traffic** (ticket DEPLOY4): merges still run, but the MCP stays on the pinned
+revision until `gcloud run services update-traffic moonlight-mcp --region asia-south1 --to-latest`.
+The one-command image rollback in section 1 ("How it is deployed now") does not pin anything. A rollback also rolls back the revision's settings.
 It changes nothing on the main site.
 
 ## 4. Turn off

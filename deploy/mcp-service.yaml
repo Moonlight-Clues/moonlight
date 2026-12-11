@@ -35,6 +35,7 @@
 # - Ticket DEPLOY1: four trial switches, "1" as read live on 11 Dec 2026 (moonlight-mcp-00014-m5p): MCP_TRIALS_TOOL, CORRECTIONS_KEEP_TRIALS, TRIALS_SYNONYMS and MCP_TRIAL_DETAIL (each _ENABLED).
 # - Ticket COUNT2: MCP_CLIENT_NAMES_ENABLED "1", on this service alone. Each session line then carries the
 #   app's name (moonlight/mcp_counts.py: letters, digits, dot and dash, at most 40); tool-call lines never do.
+# - Ticket DEPLOY4: three switches, "1" as Shreshth turned them on live (18:23 IST, 11 Dec 2026): MCP_CLAIM_CHECK, MCP_SHAPE_VIEW and MCP_SHAPE_IMAGE (each _ENABLED).
 # - 60 calls a minute per client is in the app (moonlight/mcp_service.py), counted in
 #   each instance: with 3 instances, up to 180 calls a minute per client.
 # - the label moonlight-service=mcp, on the service and its revisions, so a billing
@@ -100,6 +101,12 @@ spec:
         - name: TRIALS_FAMILY_FIX_ENABLED
           value: "1"
         - name: MCP_CLIENT_NAMES_ENABLED
+          value: "1"
+        - name: MCP_CLAIM_CHECK_ENABLED
+          value: "1"
+        - name: MCP_SHAPE_VIEW_ENABLED
+          value: "1"
+        - name: MCP_SHAPE_IMAGE_ENABLED
           value: "1"
         resources:
           limits:
