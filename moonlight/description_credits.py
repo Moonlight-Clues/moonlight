@@ -23,15 +23,10 @@ SETTING = "DESCRIPTION_CREDITS_ENABLED"
 FILE = pathlib.Path(__file__).with_name("description_credits.json")
 AUTHORS = ("orphanet", "ncit", "other")
 
-# UNSIGNED
 ORPHANET_LINE = ("Description by Orphanet, a rare-disease database. "
                  "© INSERM 1999. CC BY 4.0. http://www.orpha.net.")
-# UNSIGNED
 NCIT_LINE = "Description by the NCI Thesaurus. CC BY 4.0. National Cancer Institute."
-# UNSIGNED. Orphanet asks an AI tool that uses its data to carry a statement.
-ORPHANET_AI = ("This tool uses Orphanet data for this disease description. "
-               "An answer based on that data may differ from Orphanet's own text. "
-               "Orphanet is not responsible for the quality of this output.")
+ORPHANET_AI = "Based on Orphanet data. Orphanet is not responsible for this answer."
 
 _AUTHORS: Optional[dict] = None
 
