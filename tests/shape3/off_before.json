@@ -2,8 +2,8 @@
  "today": {
   "answers": {
    "moonlight_find_trials {\"disease\": \"NOT-A-PROTEIN-SHAPE3\"}": "58c89eb8b6dba6997d4c8c34334def44503354a12eaa794f858f4cd34f5d5315",
-   "moonlight_get_disease {\"id\": \"NOT-A-PROTEIN-SHAPE3\"}": "95c643faa5bcf0243cd614df4a40a9b83169bdd74e982385c9ab79d75c2ce9e3",
-   "moonlight_get_medicine {\"id\": \"NOT-A-PROTEIN-SHAPE3\"}": "70aacbb843067f2a334aaf7ebec2e98eb1bd814b5adc6fa7c7778a1041a058c1",
+   "moonlight_get_disease {\"name_or_id\": \"NOT-A-PROTEIN-SHAPE3\"}": "8356e4fd9b6eaacbb376d66f50f6a41d7cc3258f8aadb8b999275fccfda411f2",
+   "moonlight_get_medicine {\"name\": \"NOT-A-PROTEIN-SHAPE3\"}": "52b8196206ec8e8fc17821cb2623c9cc66910875739d8c8cfaa0f716685f1ec2",
    "moonlight_get_protein {\"symbol\": \"NOT-A-PROTEIN-SHAPE3\"}": "3cf809fe69cd78d5495d17868bad154f94f57df785186fd80f48f6b9d05806db",
    "moonlight_get_protein {\"symbol\": \"PDE5A\"}": "5e1165a945e5a4c34cd244b15711e9e4ef40e5a5e308399e3055998ad84c2ee5",
    "moonlight_get_status {}": "cf9dc3f98910e7105eaf421c175cbcf5ef272deba05172ca34c9711f79508e44",
@@ -600,8 +600,8 @@
  },
  "trials_off": {
   "answers": {
-   "moonlight_get_disease {\"id\": \"NOT-A-PROTEIN-SHAPE3\"}": "95c643faa5bcf0243cd614df4a40a9b83169bdd74e982385c9ab79d75c2ce9e3",
-   "moonlight_get_medicine {\"id\": \"NOT-A-PROTEIN-SHAPE3\"}": "70aacbb843067f2a334aaf7ebec2e98eb1bd814b5adc6fa7c7778a1041a058c1",
+   "moonlight_get_disease {\"name_or_id\": \"NOT-A-PROTEIN-SHAPE3\"}": "8356e4fd9b6eaacbb376d66f50f6a41d7cc3258f8aadb8b999275fccfda411f2",
+   "moonlight_get_medicine {\"name\": \"NOT-A-PROTEIN-SHAPE3\"}": "52b8196206ec8e8fc17821cb2623c9cc66910875739d8c8cfaa0f716685f1ec2",
    "moonlight_get_protein {\"symbol\": \"NOT-A-PROTEIN-SHAPE3\"}": "3cf809fe69cd78d5495d17868bad154f94f57df785186fd80f48f6b9d05806db",
    "moonlight_get_protein {\"symbol\": \"PDE5A\"}": "5e1165a945e5a4c34cd244b15711e9e4ef40e5a5e308399e3055998ad84c2ee5",
    "moonlight_get_status {}": "f3202e8b236ab612568d3eb909aaed07dd9b71ab36102f606d011d08820ab89b",

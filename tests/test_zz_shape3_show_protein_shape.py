@@ -73,8 +73,8 @@ CALLS = (
     ("moonlight_search", {"q": NOT_A_PROTEIN}),
     ("moonlight_get_protein", {"symbol": "PDE5A"}),
     ("moonlight_get_protein", {"symbol": NOT_A_PROTEIN}),
-    ("moonlight_get_disease", {"id": NOT_A_PROTEIN}),
-    ("moonlight_get_medicine", {"id": NOT_A_PROTEIN}),
+    ("moonlight_get_disease", {"name_or_id": NOT_A_PROTEIN}),
+    ("moonlight_get_medicine", {"name": NOT_A_PROTEIN}),
     ("moonlight_list_corrections", {}),
     ("moonlight_get_status", {}),
     ("moonlight_find_trials", {"disease": NOT_A_PROTEIN}),
@@ -186,7 +186,10 @@ def snapshot(made):
     seen = {"tools": [json.loads(exact(t)) for t in tools(made)], "answers": {}}
     for name, arguments in CALLS:
         if name in names:
-            seen["answers"][f"{name} {json.dumps(arguments, sort_keys=True)}"] = sha(exact(call(made, name, arguments)))
+            answer = call(made, name, arguments)
+            # A real answer, never the SDK's refusal of the arguments (MAIN 12: its text names the pydantic version)
+            assert not answer.is_error, (name, arguments)  # "isError" on the wire
+            seen["answers"][f"{name} {json.dumps(arguments, sort_keys=True)}"] = sha(exact(answer))
     return seen
 
 
