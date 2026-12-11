@@ -262,3 +262,17 @@ def test_homepage_header_and_footer_do_not_change(monkeypatch):
     assert after == before
     assert chrome.header_of(after) == chrome.header_of(before)
     assert chrome.footer_of(after) == chrome.footer_of(before)
+
+
+# ---------------------------------------------------------------- CHECK1: the claim tool joins the list
+def test_the_claim_tool_is_listed_only_while_its_switch_is_on(monkeypatch):
+    _set_switches(monkeypatch, (TRIALS, DETAIL))
+    assert "moonlight_check_claim" not in mcp_server.listed_tool_names()
+    assert "moonlight_check_claim" not in _page_names()
+    names = _mcp_names(monkeypatch, (TRIALS, DETAIL, CLAIM))
+    assert names == TODAY_EIGHT + ("moonlight_check_claim",)
+    assert mcp_server.listed_tool_names() == names
+    assert _page_names() == names
+    page = _add()
+    assert "<h2>The nine tools</h2>" in page
+    assert "moonlight_check_claim. Check a medicine and disease pair." in _plain(_main(page))

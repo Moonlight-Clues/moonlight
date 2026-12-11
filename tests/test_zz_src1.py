@@ -35,19 +35,22 @@ MAIN_SOURCE_NAMES = (
     "UniProt",
     "HGNC",
     "AlphaFold",
-    "FDA, EMA, PMDA",
+    "FDA",  # SRC2: the one "FDA, EMA, PMDA" row is one row per regulator
+    "EMA",
+    "PMDA",
 )
+# SRC2: a drawn credit holds its licence name together (guide_page.unbroken); the words are SRC1's.
 OPEN_TARGETS_ROW = (
     '<li><b>Open Targets</b> <span class="gp-what">Diseases, medicines, proteins, links</span>'
-    "<small>CC0 1.0.</small></li>"
+    f"<small>{guide_page.unbroken('CC0 1.0.')}</small></li>"
 )
 ORPHANET_ROW = (
     '<li><b>Orphanet</b> <span class="gp-what">Rare disease descriptions</span>'
-    f"<small>{description_credits.ORPHANET_LINE}</small></li>"
+    f"<small>{guide_page.unbroken(description_credits.ORPHANET_LINE)}</small></li>"
 )
 NCIT_ROW = (
     '<li><b>NCI Thesaurus</b> <span class="gp-what">Disease descriptions</span>'
-    f"<small>{description_credits.NCIT_LINE}</small></li>"
+    f"<small>{guide_page.unbroken(description_credits.NCIT_LINE)}</small></li>"
 )
 
 
@@ -87,7 +90,7 @@ def _mcp_source_blobs():
         answer = data_json._answer(kind, "id", "name", "/x", True, "26.12", {})
         blobs[kind] = json.dumps(answer["sources"])
     blobs["search"] = json.dumps([dict(data_json.OPEN_TARGETS), dict(data_json.HGNC)])
-    blobs["corrections"] = json.dumps([dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)])
+    blobs["corrections"] = json.dumps([dict(data_json.OPEN_TARGETS), *(dict(s) for s in data_json.REGULATORS)])
     blobs["trials"] = json.dumps([dict(data_json.CLINICAL_TRIALS)])
     return blobs
 
@@ -130,7 +133,7 @@ def test_switch_off_guide_is_byte_identical_to_main(monkeypatch):
     assert source_part(page) == guide_page._part(
         "sources", guide_page.SOURCES_TITLE,
         '<ul class="gp-sources">' + "".join(
-            f'<li><b>{name}</b> <span class="gp-what">{what}</span><small>{credit}</small></li>'
+            guide_page.source_row(name, what, credit, "gp-what")  # SRC2: the one shared row
             for name, what, credit in guide_page.SOURCES
         ) + "</ul>",
     )
@@ -145,8 +148,8 @@ def test_switch_on_adds_exactly_the_two_rows_after_open_targets(monkeypatch):
     assert names[:3] == ["Open Targets", "Orphanet", "NCI Thesaurus"]
     assert names[3:] == list(MAIN_SOURCE_NAMES[1:])
     rows = {name: (what, credit) for name, what, credit in source_rows(on)}
-    assert rows["Orphanet"] == ("Rare disease descriptions", description_credits.ORPHANET_LINE)
-    assert rows["NCI Thesaurus"] == ("Disease descriptions", description_credits.NCIT_LINE)
+    assert rows["Orphanet"] == ("Rare disease descriptions", guide_page.unbroken(description_credits.ORPHANET_LINE))
+    assert rows["NCI Thesaurus"] == ("Disease descriptions", guide_page.unbroken(description_credits.NCIT_LINE))
 
 
 def test_switch_on_without_protein_pages_still_inserts_after_open_targets(monkeypatch):
@@ -164,8 +167,8 @@ def test_switch_on_without_protein_pages_still_inserts_after_open_targets(monkey
 def test_the_orphanet_credit_is_plain_text_and_the_copyright_sign_is_the_character(monkeypatch):
     page = _guide(monkeypatch, True)
     part = source_part(page)
-    assert description_credits.ORPHANET_LINE in part
-    assert description_credits.NCIT_LINE in part
+    assert guide_page.unbroken(description_credits.ORPHANET_LINE) in part  # SRC2: CC BY 4.0 held together
+    assert guide_page.unbroken(description_credits.NCIT_LINE) in part
     assert "©" in part
     assert "&copy;" not in part
     assert "&amp;copy;" not in part
@@ -212,7 +215,7 @@ def test_mcp_sources_stay_byte_identical_to_main_with_credits_on(monkeypatch):
     corrections = json.loads(on["corrections"])
     trials = json.loads(on["trials"])
     assert [s["name"] for s in search] == ["Open Targets", "HGNC"]
-    assert [s["name"] for s in corrections] == ["Open Targets", "FDA, EMA, PMDA"]
+    assert [s["name"] for s in corrections] == ["Open Targets", "FDA", "EMA", "PMDA"]  # SRC2
     assert [s["name"] for s in trials] == ["ClinicalTrials.gov"]
 
 
@@ -291,8 +294,8 @@ const file = process.argv[2];
     assert run.returncode == 0, run.stderr
     seen = json.loads(run.stdout)
     assert seen["names"][:3] == ["Open Targets", "Orphanet", "NCI Thesaurus"]
-    assert seen["orphCredit"] == description_credits.ORPHANET_LINE
-    assert seen["ncitCredit"] == description_credits.NCIT_LINE
+    assert seen["orphCredit"] == guide_page.unbroken(description_credits.ORPHANET_LINE)  # SRC2
+    assert seen["ncitCredit"] == guide_page.unbroken(description_credits.NCIT_LINE)
     assert "©" in seen["orphCredit"]
     assert "&copy;" not in seen["orphCredit"]
     assert seen["orphHasLink"] is False and seen["ncitHasLink"] is False

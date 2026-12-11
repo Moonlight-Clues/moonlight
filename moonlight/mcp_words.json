@@ -452,6 +452,56 @@
     "bad_cursor_fix": "Call {tool} again with cursor set to the next_cursor of the answer before, or leave cursor out to start at the beginning.",
     "again": "cursor \"{cursor}\""
   },
+  "claim_check": {
+    "_about": "Ticket CHECK1. moonlight_check_claim, behind MCP_CLAIM_CHECK_ENABLED, off by default. ALL UNSIGNED: Kashish signs them before the tool goes live. The standing's means sentence is moonlight_get_disease's own count sentence (data_json.DISEASE_COUNTS) where it has one; left_out and not_on_page have none, so theirs are here.",
+    "name": "moonlight_check_claim",
+    "title": "Check a medicine and disease pair",
+    "sentences": [
+      "Returns one medicine's standing on one disease page, with sources, trial phases and hand checks.",
+      "Use it when you have one medicine and one disease.",
+      "Do not use it when you want a whole page; use moonlight_get_disease instead.",
+      "medicine takes a name or ChEMBL id, disease a name or Open Targets id; unclear names answer no_match.",
+      "Example: moonlight_check_claim with medicine \"omeprazole\", disease \"duodenal ulcer\".",
+      "It reports, never judges, changes nothing, and answers stop at 20,000 tokens.",
+      "New clues are unranked research leads, never treatments; a trial is not a sign a medicine works.",
+      "For research and learning, not medical advice."
+    ],
+    "sibling": "one medicine: use moonlight_check_claim",
+    "sibling_sentence": "name_or_id takes several words; section is approved, in_trials or new_clues; one medicine: use moonlight_check_claim.",
+    "sibling_replaces": "name_or_id takes several words, such as \"breast cancer\"; section is approved, in_trials or new_clues.",
+    "medicine": "A medicine name, or its ChEMBL id such as CHEMBL1503.",
+    "disease": "A disease name, or its Open Targets id such as MONDO_0005412.",
+    "means": {
+      "left_out": "Left out of the page by hand: it pushes the wrong way for this disease.",
+      "not_on_page": "Not on this disease's page: no tab and no folded box lists this medicine."
+    },
+    "no_hand_check": "No hand check on record for this pair.",
+    "quote_left_out": "The label quote is held in the hand list; open the link to read it.",
+    "errors": {
+      "check_off": {
+        "message": "The pair check is switched off on this server: it reads the disease pages, the medicine pages and the search, and one of them is off.",
+        "how_to_fix": "Call moonlight_get_status to see which tools answer here, or open {site} in a browser."
+      },
+      "clues_unavailable": {
+        "message": "The New clues of {name} could not be read just now, so this pair's place on the page is not known.",
+        "how_to_fix": "Call {tool} again later, or call moonlight_get_disease with section \"new_clues\"."
+      }
+    },
+    "output": {
+      "safety": "The safety line every result starts with, word for word. Keep it with the answer.",
+      "medicine": "The medicine as found: id, name and its page address (url).",
+      "disease": "The disease as found: id, name and its page address (url).",
+      "moved_from": "moved_from names the retired disease id that was asked.",
+      "standing": "value is one of approved, approved_narrower, approved_wider_group, no_regulator_record, looks_like_a_mistake, in_trials, new_clue, left_out or not_on_page: the first place the disease page shows this medicine. means says what it means, in the page's own words.",
+      "evidence": "page is the tab that shows the row, box its folded box, links the row's source links; for in_trials, phase and each trial's NCT number and ClinicalTrials.gov link.",
+      "hand_checks": "Every hand-list row for this pair: list, id where the list has one, date read, link, and quote where the list holds a label quote.",
+      "hand_checks_note": "Set when hand_checks is empty.",
+      "sources": "its sources with their licences.",
+      "tokens": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens.",
+      "token_method": "How tokens was estimated.",
+      "error": "When a call goes wrong it holds one of the codes no_match, no_match_choices, empty, moved_no_page, check_off or clues_unavailable, beside message and how_to_fix in words."
+    }
+  },
   "prompts": [
     "What medicines are approved for fragile X syndrome, and which are being tested?",
     "Which clinical trials are recruiting for Duchenne muscular dystrophy, and in which countries?",
