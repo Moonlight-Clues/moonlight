@@ -32,6 +32,7 @@
 #   this service alone: DATA_JSON_ENABLED, MEDICINE_PAGES_ENABLED, ONE_SEARCH_ENABLED and
 #   PROTEIN_PAGES_ENABLED. Off, every page tool answers switched_off and search answers search_off.
 #   The main site's switches (deploy/service.yaml and the live service "moonlight") do not change.
+# - Ticket DEPLOY1: four trial switches, "1" as read live on 11 Dec 2026 (moonlight-mcp-00014-m5p): MCP_TRIALS_TOOL, CORRECTIONS_KEEP_TRIALS, TRIALS_SYNONYMS and MCP_TRIAL_DETAIL (each _ENABLED).
 # - 60 calls a minute per client is in the app (moonlight/mcp_service.py), counted in
 #   each instance: with 3 instances, up to 180 calls a minute per client.
 # - the label moonlight-service=mcp, on the service and its revisions, so a billing
@@ -81,6 +82,14 @@ spec:
         - name: ONE_SEARCH_ENABLED
           value: "1"
         - name: PROTEIN_PAGES_ENABLED
+          value: "1"
+        - name: MCP_TRIALS_TOOL_ENABLED
+          value: "1"
+        - name: CORRECTIONS_KEEP_TRIALS_ENABLED
+          value: "1"
+        - name: TRIALS_SYNONYMS_ENABLED
+          value: "1"
+        - name: MCP_TRIAL_DETAIL_ENABLED
           value: "1"
         resources:
           limits:
