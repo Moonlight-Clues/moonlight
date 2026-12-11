@@ -594,8 +594,8 @@ def listed_tool_names() -> Tuple[str, ...]:
     """The tools tools/list advertises for the current switches, in that order. Ticket ADD3.
 
     Shared with add_page.py so the Add page heading and list cannot drift. No hand count.
-    SHAPE and CHECK1 append here when they register a tool; until then the switches only
-    gate the Add page's extra example prompts.
+    CHECK1 appends moonlight_check_claim while its switch is on; SHAPE registers no tool
+    here, so its switches only gate the Add page's extra example prompts.
     """
     names: List[str] = list(TOOL_NAMES)
     names.append(STATUS_TOOL)
@@ -603,6 +603,8 @@ def listed_tool_names() -> Tuple[str, ...]:
         names.append(TRIALS_TOOL)
     if trial_detail_enabled():
         names.append(DETAIL_TOOL)
+    if claim_check.enabled():  # CHECK1: registered last, after the trial tools
+        names.append(claim_check.TOOL)
     return tuple(names)
 
 
