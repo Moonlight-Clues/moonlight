@@ -1,10 +1,11 @@
 """Ticket COUNT2. Client-name counting, honestly.
 
 - The app's name is written only on mcp_session lines, never on tool-call lines.
-- It is cut to a short safe form: letters, digits, dot and dash, at most 40 characters. Anything else is "unknown".
+- It is cut to a short safe form: lowercased, each run of spaces or underscores made one dash, then letters,
+  digits, dot and dash, at most 40 characters. Anything else is "unknown".
 - With MCP_CLIENT_NAMES_ENABLED off, every line is byte-identical to main.
 - The weekly report adds sessions up by client name, outside traffic only.
-- The privacy sentence says the app's name is counted once when a session opens (UNSIGNED).
+- The privacy sentence says the app's name is counted once when a session opens (signed: Shreshth, 11 Dec 2026).
 Made-up calls only. No network.
 """
 
@@ -73,12 +74,16 @@ def test_on_the_name_is_on_session_lines_only(monkeypatch, caplog):
 @pytest.mark.parametrize("name,expected", [
     ("claude-ai", "claude-ai"),
     ("cursor-vscode", "cursor-vscode"),
-    ("App.v2-beta", "App.v2-beta"),
+    ("App.v2-beta", "app.v2-beta"),
     ("  claude-ai  ", "claude-ai"),
+    ("Visual Studio Code", "visual-studio-code"),
+    ("claude_ai", "claude-ai"),
+    ("Visual   Studio__ _Code", "visual-studio-code"),   # each run is one dash
     ("a" * 40, "a" * 40),
     ("a" * 41, "unknown"),
-    ("Visual Studio Code", "unknown"),   # a space is not in the safe form
-    ("my_app", "unknown"),               # nor an underscore
+    ("a" * 60, "unknown"),
+    ("Visual Studio Code " * 3, "unknown"),             # 56 characters once made dashes: too long
+    ("_leading", "unknown"),                            # becomes "-leading": must start with a letter or digit
     ("-leading-dash", "unknown"),
     (".hidden", "unknown"),
     ("name\nsecond line", "unknown"),
@@ -145,11 +150,11 @@ def test_weekly_script_says_none_when_there_are_no_sessions(tmp_path):
     assert out.split("Outside sessions by client name")[1].splitlines()[1] == "   none"
 
 
-def test_privacy_sentence_names_the_app_counted_once_when_a_session_opens():
+def test_privacy_sentence_names_the_app_counted_once_when_a_session_opens_and_is_signed():
     text = privacy_page.AGENT_RECORDS
     for must in ("tool", "country", "whether it worked", "how long it took", "the day",
                  "opens a session", "counted once", "name"):
         assert must in text, must
     source = (ROOT / "moonlight" / "privacy_page.py").read_text(encoding="utf-8")
     row = next(row for row in source.splitlines() if row.startswith("AGENT_RECORDS ="))
-    assert row.rstrip().endswith("# UNSIGNED")
+    assert "UNSIGNED" not in row and "draft" not in row.lower()  # Shreshth approved it as drafted, 11:31 IST

@@ -110,8 +110,11 @@ TEAM_VALUE = "1"
 # The client's name is recorded only when this variable is set. Off until Kashish signs.
 CLIENT_NAMES_ENV = "MCP_CLIENT_NAMES_ENABLED"
 # Ticket COUNT2: the short safe form. Letters, digits, dot and dash, at most 40 characters, starting with a
-# letter or digit. Anything else (a space, an underscore, a sentence, a second line) is "unknown".
+# letter or digit, checked after lowercasing and making each run of spaces or underscores one dash.
+# Anything else (a sentence, a second line, a long name) is "unknown".
 _CLIENT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,39}\Z", re.ASCII)
+# Before that rule: lowercase, and each run of spaces or underscores becomes one dash.
+_SPACES = re.compile(r"[ _]+")
 
 # The five tools whose calls the weekly report adds up.
 SEARCH_TOOL = "moonlight_search"
@@ -234,15 +237,19 @@ def client_names_enabled():
 def _client_name(source):
     """The MCP client's name from its opening handshake, or "unknown".
 
-    Read only from session.client_params.clientInfo.name, and kept only when
-    it is a short plain name. Anything else becomes "unknown".
+    Read only from session.client_params.clientInfo.name. Ticket COUNT2: lowercased, each run of
+    spaces or underscores made one dash ("Visual Studio Code" -> "visual-studio-code"), then kept
+    only when it is a short plain name. Anything else becomes "unknown".
     """
     try:
         name = source.session.client_params.clientInfo.name
     except Exception:
         return "unknown"
-    if isinstance(name, str) and _CLIENT_NAME.fullmatch(name.strip()):
-        return name.strip()
+    if not isinstance(name, str):
+        return "unknown"
+    name = _SPACES.sub("-", name.strip().lower())
+    if _CLIENT_NAME.fullmatch(name):
+        return name
     return "unknown"
 
 

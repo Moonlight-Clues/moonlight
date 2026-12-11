@@ -19,12 +19,12 @@ PATH = "/privacy"
 CONTACT = "hello@moonlightclues.com"
 
 # ---------------------------------------------------------------- the words
-# Every line in this block is UNSIGNED. New words. Kashish signs them.
+# Every line in this block marked UNSIGNED is new words. Kashish signs them.
+# AGENT_RECORDS is signed: Shreshth approved it as drafted (ticket COUNT2, 11 Dec 2026, 11:31 IST).
 TITLE = "Privacy"  # UNSIGNED
 DESCRIPTION = "What Moonlight counts when you visit the site, and what its agent service records."  # UNSIGNED
 AGENT_HEADING = "What the agent service records"  # UNSIGNED
-# Ticket COUNT2: the second sentence is a draft. Shreshth approves the wording before merge.
-AGENT_RECORDS = "Each call an assistant makes through the MCP address is counted with one line: which tool was used, a two-letter country code, whether it worked, how long it took, and the day. When an assistant app opens a session, that is counted once, with the name the app gives itself when it is short and plain (letters, digits, dots and dashes), a two-letter country code and the day."  # UNSIGNED
+AGENT_RECORDS = "Each call an assistant makes through the MCP address is counted with one line: which tool was used, a two-letter country code, whether it worked, how long it took, and the day. When an assistant app opens a session, that is counted once, with the name the app gives itself when it is short and plain (letters, digits, dots and dashes), a two-letter country code and the day."
 AGENT_NOT_STORED = "We never record the words asked, your address or any account."  # UNSIGNED
 SITE_HEADING = "What the website counts"  # UNSIGNED
 UMAMI_LINE = "The website counts visits with Umami, which sets no cookies: it receives the site's name, your screen size and language, the name of the site you came from and the first part of the page address, and it works out your country from your IP address, but it never receives the disease or anything you type."  # UNSIGNED
