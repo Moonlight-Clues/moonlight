@@ -292,9 +292,9 @@ def test_every_approval_claim_says_according_to_the_database(site, built):
 def test_the_sources_carry_their_licences_and_match_the_guide(site, built):
     guide = {name: licence for name, _what, licence in guide_page.SOURCES}
     medicine = next(s for s, p in medicine_slugs(built) if p == medicine_page.FULL)
-    wanted = {"disease": ["Open Targets", "ClinicalTrials.gov", "FDA, EMA, PMDA"],
-              "medicine": ["Open Targets", "ClinicalTrials.gov", "FDA, EMA, PMDA"],
-              "protein": ["Open Targets", "HGNC", "FDA, EMA, PMDA"]}
+    wanted = {"disease": ["Open Targets", "ClinicalTrials.gov", "FDA", "EMA", "PMDA"],  # SRC2: one per regulator
+              "medicine": ["Open Targets", "ClinicalTrials.gov", "FDA", "EMA", "PMDA"],
+              "protein": ["Open Targets", "HGNC", "FDA", "EMA", "PMDA"]}
     for path in ("/disease/rheumatoid-arthritis.json", f"/medicine/{medicine}.json", "/protein/nr3c1.json"):
         _, data = get_json(site, path)
         assert [s["name"] for s in data["sources"]] == wanted[data["kind"]], path

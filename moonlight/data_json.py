@@ -135,18 +135,23 @@ PROTEIN_COUNTS = {
 # is written as its words, then its address in brackets.
 _CTGOV_TERMS = ("Terms: ClinicalTrials.gov terms and conditions "
                 "(https://clinicaltrials.gov/about-site/terms-conditions).")
-_REGULATORS = ("FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. "
-               "EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and "
-               "Medical Devices Agency (PMDA) website, linked on each card.")
 OPEN_TARGETS = {"name": "Open Targets", "used_for": "Diseases, medicines, proteins, links", "licence": "CC0 1.0."}
 CLINICAL_TRIALS = {"name": "ClinicalTrials.gov", "used_for": "Trials", "licence": _CTGOV_TERMS}
-REGULATORS = {"name": "FDA, EMA, PMDA", "used_for": "Approvals and boxed warnings, read by hand",
-              "licence": _REGULATORS}
-HGNC = {"name": "HGNC", "used_for": "Protein symbols and names", "licence": "CC0."}
+# Ticket SRC2: the one "FDA, EMA, PMDA" source is three, one per regulator, in the guide's order. Each
+# used_for is the guide's descriptor, then ", read by hand", as the one source's was.
+FDA = {"name": "FDA", "used_for": "Approvals and boxed warnings, United States, read by hand",
+       "licence": "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine."}
+EMA = {"name": "EMA", "used_for": "Approvals, European Union, read by hand",
+       "licence": "Source: European Medicines Agency."}
+PMDA = {"name": "PMDA", "used_for": "Approvals, Japan, read by hand",
+        "licence": "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, "
+                   "linked on each card."}
+REGULATORS = (FDA, EMA, PMDA)
+HGNC = {"name": "HGNC", "used_for": "Protein symbols and names", "licence": "CC0 1.0."}
 SOURCES = {
-    "disease": [OPEN_TARGETS, CLINICAL_TRIALS, REGULATORS],
-    "medicine": [OPEN_TARGETS, CLINICAL_TRIALS, REGULATORS],
-    "protein": [OPEN_TARGETS, HGNC, REGULATORS],
+    "disease": [OPEN_TARGETS, CLINICAL_TRIALS, *REGULATORS],
+    "medicine": [OPEN_TARGETS, CLINICAL_TRIALS, *REGULATORS],
+    "protein": [OPEN_TARGETS, HGNC, *REGULATORS],
 }
 
 
