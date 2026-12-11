@@ -444,6 +444,7 @@
   "trial_detail": {
     "name": "moonlight_get_trial",
     "title": "Get one clinical trial",
+    "line": "Find the clinical trial with the NCT number.",
     "description": "Returns one trial from Moonlight's pinned trials file: its NCT number, brief title, overall status, phases, start and completion dates, countries, intervention names, linked Moonlight diseases, the ClinicalTrials.gov link and the register read date. It does not return the sponsor, eligibility or results yet. Use it when you have an NCT number and want that one trial. Do not use it when you want the trials recruiting for a disease; use moonlight_find_trials instead. Writes nothing; answers stop at 20,000 tokens; follow next_cursor. For learning and research exploration, not medical advice.",
     "who_can_join": "Whether you can join is for the trial team to decide.",
     "nct_id": "An NCT number, such as NCT01234567. Lower case is accepted.",

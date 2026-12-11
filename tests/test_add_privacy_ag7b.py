@@ -88,7 +88,8 @@ def test_privacy_says_what_the_agent_service_records_and_what_it_does_not():
     for must in ("tool", "country", "whether it worked", "how long it took", "the day",
                  "never record the words asked", "your address", "any account"):
         assert must in text, must
-    assert "session" not in text.lower()  # session_opened() is not wired into the live service
+    # Ticket COUNT2: session_opened() is wired in (MCPCOUNT1), and the sentence now says a session is counted once.
+    assert "opens a session" in text
 
 
 def test_the_mcp_sentence_names_result_duration_and_day_as_the_counting_line_writes_them(monkeypatch):
@@ -116,7 +117,8 @@ def test_privacy_has_the_umami_line_as_it_is_today_and_the_contact():
 
 def test_every_new_privacy_sentence_is_unsigned_and_clean():
     source = (ROOT / "moonlight" / "privacy_page.py").read_text(encoding="utf-8")
-    shown = [privacy_page.TITLE, privacy_page.DESCRIPTION, privacy_page.AGENT_HEADING, privacy_page.AGENT_RECORDS,
+    # Ticket COUNT2: AGENT_RECORDS is signed (Shreshth approved it as drafted, 11 Dec 2026), so it is not listed here.
+    shown = [privacy_page.TITLE, privacy_page.DESCRIPTION, privacy_page.AGENT_HEADING,
              privacy_page.AGENT_NOT_STORED, privacy_page.SITE_HEADING, privacy_page.UMAMI_LINE,
              privacy_page.ADD_PAGE_LINE, privacy_page.CONTACT_HEADING, privacy_page.CONTACT_LINE]
     for line in shown:
@@ -162,7 +164,8 @@ def test_the_add_page_top_to_bottom(monkeypatch):
     assert page.count("<h1") == 1
     assert "<h1>Add Moonlight to your AI assistant.</h1>" in main
     assert '<link rel="canonical" href="https://moonlightclues.com/add">' in page
-    order = [add_page.INTRO, ADDRESS, NAME, "Set up", "The five tools", "Example prompts",
+    order = [add_page.INTRO, ADDRESS, NAME, "Set up", add_page.tools_heading_text(len(add_page.tools())),
+             "Example prompts",
              add_page.NOT_HEADING, add_page.COUNT_HEADING, add_page.SOURCES_HEADING,
              add_page.INDEPENDENCE, add_page.CITE_HEADING, add_page.MISTAKE_HEADING, SAFETY]
     at = [words.index(item) for item in order]
@@ -187,7 +190,7 @@ def test_six_folded_steps_one_open_at_a_time(monkeypatch):
     assert [_plain(summary) for _, summary in steps] == CLIENTS
     assert all('name="add-setup"' in attrs for attrs, _ in steps)  # one name: the browser keeps one open
     assert all(" open" not in attrs for attrs, _ in steps)
-    body = main[main.index("Set up"):main.index("The five tools")]
+    body = main[main.index("Set up"):main.index(add_page.tools_heading_text(len(add_page.tools())))]
     assert body.count(ADDRESS) >= 5
     assert "claude mcp add --transport http moonlight " + ADDRESS in _plain(body)
     body = html_.unescape(body)
