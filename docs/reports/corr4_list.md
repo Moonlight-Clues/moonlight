@@ -95,3 +95,55 @@ between those two decisions.
 
 The remaining CORR1 candidates from correction_candidates.csv follow later,
 at most 10 rows per PR. The next row is sotrovimab on COVID-19.
+
+## CORR4c
+
+Nine Approved cards showed a Source label for a different medicine than the
+card's own. Each row names the card, the label it showed, and the card's own
+DailyMed label where one names the disease (or a narrower form of it). Every
+label was read on its current DailyMed page on 2026-12-10 (UTC). The date in
+source_overrides.json is the label's DailyMed version date. A card with no
+own label that names its disease is left unchanged and waits for a decision.
+No card note on these nine cards was changed: none of them has one.
+
+| # | Medicine | Disease | Old Source | New Source | Indication (15 words or fewer) | Status |
+|---|---|---|---|---|---|---|
+| 1 | Omeprazole | duodenal ulcer | [Esomeprazole magnesium](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=009794ae-8199-4176-9dc6-4c5e752d845c) | [Omeprazole delayed-release capsules](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72fb11b6-b08c-2f02-d82b-f60f52394903) | Short-term treatment of active duodenal ulcer in adults | swapped |
+| 2 | Omeprazole | gastric ulcer | [Esomeprazole magnesium](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=009794ae-8199-4176-9dc6-4c5e752d845c) | [Omeprazole delayed-release capsules](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72fb11b6-b08c-2f02-d82b-f60f52394903) | Short-term treatment (4 to 8 weeks) of active benign gastric ulcer in adults | swapped |
+| 3 | Omeprazole | osteoarthritis | [Vimovo (naproxen and esomeprazole)](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=baa47781-7151-4c75-a9a2-d2eac0a7d55e) | none found | No omeprazole label names osteoarthritis | needs a decision |
+| 4 | Loratadine | perennial allergic rhinitis | [Desloratadine](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a90b899-7746-43dc-ac8a-e754428eb30c) | none found | Loratadine labels say hay fever or other upper respiratory allergies | needs a decision |
+| 5 | Iron dextran | anemia (phenotype) | [Irospan 24/6 kit](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0722734e-5a30-47af-99a3-2512848b45cd) | none found | INFeD names documented iron deficiency, not anemia | needs a decision |
+| 6 | Diphenhydramine | dizziness | [Motion Sickness (dimenhydrinate)](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0998947c-cfba-497e-bf7a-9c7f8fff1764) | none found | No diphenhydramine label names dizziness | needs a decision |
+| 7 | Diphenhydramine | motion sickness | [Dimenhydrinate Motion Sickness Relief](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=056b6032-c92d-458e-97d4-a964d1adb38a) | [Diphenhydramine injection](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f4f0c26b-dad0-47a1-a9e7-6558c11254c0) | For active treatment of motion sickness | swapped |
+| 8 | Diphenhydramine | Nausea | [Dimenhydrinate Motion Sickness Relief](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=056b6032-c92d-458e-97d4-a964d1adb38a) | none found | No diphenhydramine label names nausea | needs a decision |
+| 9 | Diphenhydramine | Vomiting | [Dimenhydrinate Motion Sickness Relief](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=056b6032-c92d-458e-97d4-a964d1adb38a) | none found | No diphenhydramine label names vomiting | needs a decision |
+
+Ids: omeprazole CHEMBL1503 (duodenal ulcer MONDO_0005412, gastric ulcer
+MONDO_0001126, osteoarthritis MONDO_0005178); loratadine CHEMBL998 (perennial
+allergic rhinitis MONDO_0024332); iron dextran CHEMBL1201544 (anemia
+EFO_0004272); diphenhydramine CHEMBL657 (dizziness EFO_0009847, motion
+sickness EFO_0006928, nausea HP_0002018, vomiting HP_0002013).
+
+### No own label: needs a decision
+
+These six cards keep their current Source. What was searched on DailyMed:
+
+3. Omeprazole on osteoarthritis. DailyMed's omeprazole search (457 results)
+   was read page by page for combinations. Single-ingredient omeprazole labels (for example Dr.
+   Reddy's omeprazole delayed-release capsules) do not name arthritis. The
+   combinations with omeprazole are aspirin and omeprazole (Yosprala),
+   omeprazole with sodium bicarbonate (Zegerid and others), and two
+   H. pylori kits (Omeclamox-Pak, Talicia). None is with naproxen.
+4. Loratadine on perennial allergic rhinitis. DailyMed's Claritin search (29
+   results) and loratadine search (542 results) were read. No prescription
+   loratadine label was found. The Claritin tablet label read says "hay fever or other
+   upper respiratory allergies". It does not name perennial allergic rhinitis.
+5. Iron dextran on anemia. The iron dextran labels are INFeD and two
+   repackaged copies. INFeD's indication is documented iron deficiency in
+   patients who cannot take, or did not respond to, oral iron. It does not
+   name anemia.
+6, 8 and 9. Diphenhydramine on dizziness, nausea and vomiting. The
+   diphenhydramine injection label names motion sickness, allergic reactions
+   and parkinsonism, and does not name dizziness, nausea or vomiting. A
+   DailyMed search for motion sickness found no diphenhydramine label: the
+   motion sickness labels are dimenhydrinate or meclizine.
