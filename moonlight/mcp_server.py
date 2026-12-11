@@ -94,6 +94,15 @@ Ticket MCP5-B2a (one trial, off unless MCP_TRIAL_DETAIL_ENABLED is set when the 
     An NCT number the file does not hold answers with the existing no_match shape. Its words are under
     "trial_detail", UNSIGNED. Off, the tool is not listed, and moonlight_find_trials keeps the description
     main serves.
+
+Ticket SHAPE2 (the protein's shape inside an AI chat, off unless MCP_SHAPE_VIEW_ENABLED is set when the server is
+built, with DATA_JSON_ENABLED and PROTEIN_PAGES_ENABLED): an MCP Apps panel, moonlight/mcp_shape_view.py.
+    - moonlight_get_protein's tools/list entry carries _meta.ui.resourceUri, and the panel is served as the one
+      resource, ui://moonlight/shape3d.html (resources/list and resources/read are kept for it).
+    - A protein with a pinned AlphaFold file gets the panel's two keys in the result's _meta (beside the SDK's
+      serverInfo stamp, which every result carries on main too); any other protein gets neither key.
+      The answer itself (content and structuredContent) and SCHEMA are unchanged.
+    - Off, or if a pinned file's hash is wrong, nothing differs from main by a byte: no panel keys, no resource.
 """
 
 import argparse
@@ -124,7 +133,8 @@ from mcp.types import (
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, corrections_page, data_json, description_credits, disease_page, mcp_counts,
-                       medicine_page, one_search, ot_copy, protein_page, protein_shape, trials, trials_page, version)
+                       mcp_shape_view, medicine_page, one_search, ot_copy, protein_page, protein_shape, trials,
+                       trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -165,6 +175,11 @@ DETAIL_SETTING = "MCP_TRIAL_DETAIL_ENABLED"
 # Ticket MCP5-C. Always on; not in TOOLS / TOOL_NAMES, so the five and the Add page stay as they were.
 STATUS_TOOL = "moonlight_get_status"
 STATUS_WORDS = WORDS["status_tool"]
+# Ticket ADD3. The Add page's extra example prompts sit behind these names. SHAPE and CHECK1
+# register tools with the same switches; listed_tool_names() grows when those tickets land.
+SHAPE_VIEW_SETTING = "MCP_SHAPE_VIEW_ENABLED"
+SHAPE_IMAGE_SETTING = "MCP_SHAPE_IMAGE_ENABLED"
+CLAIM_CHECK_SETTING = "MCP_CLAIM_CHECK_ENABLED"
 RESOURCE_METHODS = ("resources/list", "resources/templates/list", "resources/read",
                     "resources/subscribe", "resources/unsubscribe")
 
@@ -568,6 +583,72 @@ def trial_detail_enabled() -> bool:
     return os.environ.get(DETAIL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
 
 
+def listed_tool_names() -> Tuple[str, ...]:
+    """The tools tools/list advertises for the current switches, in that order. Ticket ADD3.
+
+    Shared with add_page.py so the Add page heading and list cannot drift. No hand count.
+    SHAPE and CHECK1 append here when they register a tool; until then the switches only
+    gate the Add page's extra example prompts.
+    """
+    names: List[str] = list(TOOL_NAMES)
+    names.append(STATUS_TOOL)
+    if trials_tool_enabled():
+        names.append(TRIALS_TOOL)
+    if trial_detail_enabled():
+        names.append(DETAIL_TOOL)
+    return tuple(names)
+
+
+def tool_record(name: str) -> dict:
+    """The mcp_words.json object for one tool. Ticket ADD3."""
+    if name in TOOLS:
+        return TOOLS[name]
+    if name in OPTIONAL_TOOLS:
+        return OPTIONAL_TOOLS[name]
+    if name == STATUS_TOOL:
+        return STATUS_WORDS
+    detail = WORDS.get("trial_detail") or {}
+    if detail.get("name") == name:
+        return detail
+    found = _named_in_words(WORDS, name)
+    if found is not None:
+        return found
+    raise KeyError(name)
+
+
+def _named_in_words(node: Any, name: str) -> Optional[dict]:
+    """A later ticket's tool object in the file (SHAPE, CHECK1), found by its name."""
+    if isinstance(node, dict):
+        if node.get("name") == name and ("title" in node or "line" in node):
+            return node
+        for value in node.values():
+            found = _named_in_words(value, name)
+            if found is not None:
+                return found
+    elif isinstance(node, list):
+        for item in node:
+            found = _named_in_words(item, name)
+            if found is not None:
+                return found
+    return None
+
+
+def tool_line(name: str) -> str:
+    """The Add-page sentence for a tool: the file's line, or its title when it has no line.
+
+    Ticket ADD3: no new descriptions. New tools are named from mcp_words.json titles.
+    MAIN 12 review: a title with no end punctuation gets a full stop here, not in the file
+    (the title is also the MCP tool title Glama reads).
+    """
+    said = tool_record(name)
+    if said.get("line"):
+        return said["line"]
+    title = said["title"]
+    if title and title[-1] not in ".?!":
+        return title + "."
+    return title
+
+
 def _page_number(page: Any) -> Optional[int]:
     """The page asked for: a whole number from 1 (7.0 too), or None for anything else (0, "x", true, null)."""
     if isinstance(page, bool):
@@ -870,12 +951,47 @@ async def _listen_once(ctx, params: SubscriptionsListenRequestParams) -> Subscri
     return SubscriptionsListenResult(_meta=meta)
 
 
-def _drop_resources(made: MCPServer) -> None:
+def _drop_resources(made: MCPServer, keep: Tuple[str, ...] = ()) -> None:
     """Ticket MCP5-C. The SDK registers resources/list even when none exist, so initialize
-    advertises resources while listing none. Moonlight has no resources: drop the handlers."""
+    advertises resources while listing none. Moonlight has no resources: drop the handlers.
+    Ticket SHAPE2: while the shape panel is served, list, templates and read stay (keep)."""
     low = made._lowlevel_server
     for method in RESOURCE_METHODS:
-        low._request_handlers.pop(method, None)
+        if method not in keep:
+            low._request_handlers.pop(method, None)
+
+
+def _shape_panel() -> Optional[str]:
+    """Ticket SHAPE2. The panel's HTML when its switch (and get_protein's two) are on, else None. A pinned file
+    whose hash is not pin.json's is never served: the server is then built with no panel at all."""
+    if not mcp_shape_view.enabled():
+        return None
+    try:
+        return mcp_shape_view.html_text()
+    except mcp_shape_view.PinMismatch as wrong:
+        logging.getLogger(__name__).error("SHAPE2 panel not served: %s", wrong)
+        return None
+
+
+def _add_shape_panel(made: MCPServer, panel: str) -> None:
+    """Ticket SHAPE2. The panel as the server's one resource, with its CSP (AlphaFold DB only) on the listing and
+    on what resources/read hands back."""
+    view = mcp_shape_view
+    made.resource(view.URI, name="moonlight_protein_shape", mime_type=view.MIME,
+                  meta=view.RESOURCE_META)(lambda: panel)  # no title: no new words beyond the two panel lines
+
+
+def _with_shape_meta(made: MCPServer, slug_answer: Callable[..., Tuple[dict, Optional[str]]]):
+    """Ticket SHAPE2. get_protein's answer as the SDK would hand it back, plus the panel's _meta for a protein
+    with a pinned shape. The answer is converted by the tool's own converter, so its bytes are unchanged."""
+    def answer(*args, **kwargs):
+        found, slug = slug_answer(*args, **kwargs)
+        meta = mcp_shape_view.result_meta(slug) if slug else None
+        if meta is None:
+            return found
+        converted = made._tool_manager.get_tool(mcp_shape_view.TOOL).fn_metadata.convert_result(found)
+        return converted.model_copy(update={"meta": meta})
+    return answer
 
 
 def _register_listen(made: MCPServer) -> None:
@@ -906,7 +1022,10 @@ def build() -> MCPServer:
         root.setLevel(level)
 
     _register_listen(made)
-    _drop_resources(made)
+    panel = _shape_panel()  # ticket SHAPE2: None unless its switch is on
+    _drop_resources(made, keep=RESOURCE_METHODS[:3] if panel is not None else ())
+    if panel is not None:
+        _add_shape_panel(made, panel)
 
     # The function names are the tool names, and AG6's counting line names the tool by them.
     @counted
@@ -930,12 +1049,20 @@ def build() -> MCPServer:
                                limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
         return _safe(medicine_answer(name, section, detail, cursor, limit))
 
+    def _protein_with_slug(symbol, section, detail, cursor, limit):
+        answer, slug = _page_answer("protein", symbol, section, detail, cursor, limit)
+        return _safe(answer), slug
+
+    with_shape = _with_shape_meta(made, _protein_with_slug) if panel is not None else None
+
     @counted
     def moonlight_get_protein(symbol: Annotated[str, _arg("symbol")],
                               section: Annotated[str, _arg("section")] = "",
                               detail: Annotated[str, _arg("detail")] = "",
                               cursor: Annotated[str, _arg("cursor")] = "",
                               limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
+        if with_shape is not None:  # ticket SHAPE2: the same answer, with the panel's _meta when it has a shape
+            return with_shape(symbol, section, detail, cursor, limit)
         return _safe(protein_answer(symbol, section, detail, cursor, limit))
 
     @counted
@@ -948,8 +1075,9 @@ def build() -> MCPServer:
     for tool in (moonlight_search, moonlight_get_disease, moonlight_get_medicine, moonlight_get_protein,
                  moonlight_list_corrections):
         name = tool.__name__
+        shown = mcp_shape_view.TOOL_META if panel is not None and name == mcp_shape_view.TOOL else None  # SHAPE2
         made.add_tool(tool, title=TOOLS[name]["title"], description=DESCRIPTIONS[name],
-                      annotations=TOOL_NOTE, structured_output=True)
+                      annotations=TOOL_NOTE, structured_output=True, meta=shown)
         _publish_output_schema(made, name)
 
     @counted
