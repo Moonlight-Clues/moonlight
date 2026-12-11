@@ -206,6 +206,19 @@ Approved-tab card of such a medicine, on every page, DISCONTINUED_LINE, in
 place of any other withdrawal line and even where there was none. Clue and
 In trials cards are never named. A medicine on both lists stops the app.
 
+Ticket NARROW1. Some cards sit on the main Approved list although their
+official label names just a narrower form of the disease (open-angle
+glaucoma on the glaucoma page). narrower_by_hand() reads
+moonlight/narrower_hand.json, a list written by hand after a person read
+each label on DailyMed: the medicine, the disease, the subtype in the
+label's own words, the label's link, the date it was read and a quote of
+15 words or fewer. With the switch NARROWER_HAND_LIST_ENABLED on,
+move_to_narrower() takes each listed card off the main Approved list and
+puts it in the folded box "Approved for a narrower disease", A to Z, the
+same card with narrower_hand_label(subtype) as its label. It no longer
+counts as approved for this disease. With the switch off (the default)
+nothing is read and nothing moves: every page is as it was.
+
 preload(disease_ids) fills the saved results for a list of diseases ahead
 of time. From a terminal:
 
@@ -217,6 +230,7 @@ import datetime
 import heapq
 import json
 import logging
+import os
 import pathlib
 import sys
 import threading
@@ -437,6 +451,15 @@ DISCONTINUED_KEYS = {"medicine_id", "date", "source"}
 CARD_NOTES_FILE = pathlib.Path(__file__).resolve().parent / "card_notes.json"
 CARD_NOTE_KEYS = {"medicine_id", "disease_id", "date", "source", "note"}
 CARD_NOTE_EVERYWHERE = "*"
+# Ticket NARROW1. Cards whose official label names a narrower form of the
+# disease, and not the disease as a whole, written by hand after a person read
+# the label on DailyMed. Append-only. Read while the switch below is on, never otherwise.
+# Nothing in Moonlight writes here.
+NARROWER_HAND_FILE = pathlib.Path(__file__).resolve().parent / "narrower_hand.json"
+NARROWER_HAND_KEYS = {"medicine_id", "disease_id", "subtype", "source", "date", "quote"}
+NARROWER_HAND_SETTING = "NARROWER_HAND_LIST_ENABLED"
+NARROWER_HAND_SOURCE = "https://dailymed.nlm.nih.gov/"  # every source is a DailyMed label
+NARROWER_QUOTE_MOST_WORDS = 15
 # Ticket 2.42. Approvals the database has, confirmed by hand from the
 # official label. Nothing in Moonlight writes here.
 CONFIRMED_FILE = pathlib.Path(__file__).resolve().parent / "confirmed.json"
@@ -528,6 +551,16 @@ class HandCardNote:
     disease_id: str  # the disease whose list the note is about, or CARD_NOTE_EVERYWHERE
     note: str  # the sentence the card shows
     source: str  # the label (an https link) the sentence was read from
+
+
+@dataclass(frozen=True)
+class HandNarrower:
+    """One entry of the hand-written narrower list (ticket NARROW1)."""
+
+    medicine_id: str  # the main Approved card's id
+    disease_id: str  # the page the card leaves the main list of
+    subtype: str  # the narrower form, in the label's own words
+    source: str  # the DailyMed label a person read
 
 
 @dataclass(frozen=True)
@@ -812,6 +845,14 @@ def parent_label(names: List[str]) -> str:
         f"{NOT_THIS_EXACT_DISEASE} The database lists it as approved for {group}. "
         "The label may name a narrower type."
     )
+
+
+def narrower_hand_label(subtype: str) -> str:
+    """Ticket NARROW1. The label of a card moved into the narrower box by
+    narrower_hand.json. The subtype is the label's own words."""
+    # UNSIGNED: new words, until Kashish signs them.
+    return (f"The database lists it as approved for this disease, "
+            f"but its label names a narrower form: {subtype}.")
 
 
 def evidence_ids(target: Target) -> Tuple[str, ...]:
@@ -2511,6 +2552,71 @@ def card_notes(
             if shown[medicine_id].source_record == entry.source:
                 notes.setdefault(medicine_id, entry.note)
     return notes
+
+
+def narrower_hand_on() -> bool:
+    """True while NARROWER_HAND_LIST_ENABLED is on, False otherwise (ticket NARROW1). Off by default."""
+    return os.environ.get(NARROWER_HAND_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def _read_narrower_hand() -> list:
+    """The one place the narrower list is read. Tests replace this."""
+    return json.loads(NARROWER_HAND_FILE.read_text(encoding="utf-8"))
+
+
+def narrower_by_hand() -> List[HandNarrower]:
+    """The hand-written narrower list, in the file's order (ticket NARROW1).
+
+    Each entry holds exactly six things: the medicine's id, the disease's id,
+    the subtype (the label's own words), the source (the DailyMed label a
+    person read), the date it was read and a quote of the label of at most
+    NARROWER_QUOTE_MOST_WORDS words. An entry not written this way raises
+    ValueError, and the list is never half read. The same medicine and
+    disease twice is refused. Written by hand; no code adds to it.
+    """
+    entries = _read_narrower_hand()
+    if not isinstance(entries, list):
+        raise ValueError("narrower_hand.json must hold a list.")
+    found: Dict[Tuple[str, str], HandNarrower] = {}
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != NARROWER_HAND_KEYS:
+            raise ValueError(f"A narrower entry must hold exactly {sorted(NARROWER_HAND_KEYS)}: {entry!r}")
+        if not all(isinstance(entry[key], str) and entry[key] and entry[key] == entry[key].strip()
+                   for key in NARROWER_HAND_KEYS):
+            raise ValueError(f"A narrower entry needs every field, with no space at either end: {entry!r}")
+        datetime.date.fromisoformat(entry["date"])  # ValueError if it is not a real date
+        if not entry["source"].startswith(NARROWER_HAND_SOURCE):
+            raise ValueError(f"A narrower entry needs the DailyMed label as its source: {entry!r}")
+        if len(entry["quote"].split()) > NARROWER_QUOTE_MOST_WORDS:
+            raise ValueError(f"A narrower entry quotes at most {NARROWER_QUOTE_MOST_WORDS} words: {entry!r}")
+        pair = (entry["medicine_id"], entry["disease_id"])
+        if pair in found:
+            raise ValueError(f"A narrower entry is written twice: {entry!r}")
+        found[pair] = HandNarrower(entry["medicine_id"], entry["disease_id"], entry["subtype"], entry["source"])
+    return list(found.values())
+
+
+def move_to_narrower(tabs: Tabs, disease_id: str) -> Tabs:
+    """Ticket NARROW1. With NARROWER_HAND_LIST_ENABLED on, each main Approved
+    card that narrower_hand.json lists for this disease leaves the main list
+    and goes in the folded box "Approved for a narrower disease", the same
+    card with narrower_hand_label(subtype) as its label. The box stays A to Z.
+    The card no longer counts as approved for this disease. Off (the default),
+    the file is not read and tabs comes back as it was, the same object."""
+    if not narrower_hand_on():
+        return tabs
+    wanted = {entry.medicine_id: entry for entry in narrower_by_hand() if entry.disease_id == disease_id}
+    moving = [card for card in tabs.approved if card.id in wanted]
+    if not moving:
+        return tabs
+    moved_ids = {card.id for card in moving}
+    narrower = tabs.narrower + [replace(card, label=narrower_hand_label(wanted[card.id].subtype))
+                                for card in moving]
+    narrower.sort(key=_a_to_z)
+    return replace(tabs,
+                   approved=[card for card in tabs.approved if card.id not in moved_ids],
+                   narrower=narrower,
+                   returned=[card_id for card_id in tabs.returned if card_id not in moved_ids])
 
 
 def _read_corrections() -> list:

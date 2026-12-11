@@ -187,6 +187,7 @@ from moonlight.engine import (hidden_description_ids, wider_label_notes, wider_l
 from moonlight.engine import withdrawals_by_hand
 from moonlight.engine import discontinued_by_hand, discontinued_notes  # ticket 2.65
 from moonlight.engine import card_notes, card_notes_by_hand  # ticket LBL1
+from moonlight.engine import move_to_narrower, narrower_by_hand, narrower_hand_on  # ticket NARROW1
 from moonlight.engine import DIAGNOSTIC_TAG, diagnostic_ids
 from moonlight.engine import evidence_ids
 from moonlight.engine import studies_for_this_disease
@@ -420,6 +421,8 @@ async def _check_hand_lists(_app: FastAPI):
     # also on corrections.json stops the app here.
     wider_labels_by_hand()
     card_notes_by_hand()  # ticket LBL1: the hand-written card notes
+    if narrower_hand_on():
+        narrower_by_hand()  # ticket NARROW1: read while its switch is on, never otherwise
     hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
     pmda_summaries()
     # Ticket 2.66. The public corrections page, built once from the lists.
@@ -816,6 +819,9 @@ class _Found:
         tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand,
                               confirmed_moved=confirmed_through_moves(disease.id),
                               disease_id=disease.id)  # ticket TRIALGAP3
+        # Ticket NARROW1. With NARROWER_HAND_LIST_ENABLED on, a main card whose label names a
+        # narrower form (narrower_hand.json) goes in the narrower box. Off: tabs as it was.
+        tabs = move_to_narrower(tabs, disease.id)
         # A to Z. Not clues: no rank, never explained. Ticket 2.42: a card on
         # the hand-written list of confirmed approvals for this disease shows
         # its label as source and has no grey line. No card moves by it.
