@@ -35,7 +35,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "trials1"))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
-from moonlight import api, data_json, mcp_server, protein_page, protein_shape, trials  # noqa: E402
+from moonlight import api, data_json, fetch, mcp_server, protein_page, protein_shape, trials  # noqa: E402
 
 pytestmark = helper.MARKS
 
@@ -118,6 +118,8 @@ def serve(built, monkeypatch, on=(), data_on=True, pages_on=True, proteins=None)
     for name in SWITCHES:  # none of the machine's own settings: _site and the case below set what is needed
         monkeypatch.delenv(name, raising=False)
     client = ag3._site(built, monkeypatch, data_on=data_on)
+    monkeypatch.setattr(fetch, "_send", ag3.P4.refuse_http)  # no outside network, as the other pin tests (MAIN 12)
+    monkeypatch.setattr(fetch, "_post_json", ag3.P4.refuse_http)
     monkeypatch.setattr(api, "_trials", trials.Trials.open(built["trials"]))
     monkeypatch.setenv(protein_page.SHAPE_IDS_ENV, str(protein_page.SHAPE_IDS_FILE))
     if proteins is not None:
