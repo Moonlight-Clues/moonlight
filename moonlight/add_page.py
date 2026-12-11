@@ -47,7 +47,7 @@ PLACEHOLDER = "https://example.invalid/mcp"
 NOT_WORDS = ("SETTING", "PATH", "OLD_PATH", "ROOT", "REGISTRY", "WORDS_FILE", "PRIVACY_PATH", "CITATION_URL",
              "CONTACT", "REGISTRY_NAME", "PLACEHOLDER", "NOT_WORDS", "EXTRA_CSS", "SCRIPT", "TRIANGLE_SVG",
              "BRAND", "SITE", "COPY_EVENTS", "STEPS_WORDS", "TOOLS", "PROMPTS", "SAFETY", "STEP_NAME",
-             "TRIALS_TOOL_SETTING", "TRIALS_TOOL")
+             "TRIALS_TOOL_SETTING", "TRIALS_TOOL", "DA2_CSS")
 
 # ---------------------------------------------------------------- the words
 # Every line in this block is UNSIGNED. New words. Kashish signs them first.
@@ -150,6 +150,13 @@ EXTRA_CSS = """
 .add-safety{font-weight:700}
 """
 
+# Ticket DA2 / DA1-02 and DA1-03. Break the address at punctuation; at 1024 px line the column up with the header.
+DA2_CSS = (
+    ".add-address{overflow-wrap:break-word;word-break:normal}"
+    "@media(min-width:1024px){body[data-page=\"add\"] main.wrap{max-width:760px}}"
+)
+EXTRA_CSS += DA2_CSS
+
 # Copying, and counting the copy. No call leaves the page: the browser's own clipboard, then the site's Umami
 # tag, which asks its before-send (moonlightVisit, wrapped here) what it may send.
 SCRIPT = """<script>
@@ -206,6 +213,19 @@ def address() -> str:
     return document["remotes"][0]["url"]
 
 
+def _breakable_address(url: str) -> str:
+    """The address with breaks only after punctuation, so a word such as com stays whole (DA2 / DA1-02)."""
+    pieces, buf = [], []
+    for ch in url:
+        buf.append(ch)
+        if ch in ".:/":
+            pieces.append(esc("".join(buf)) + "<wbr>")
+            buf = []
+    if buf:
+        pieces.append(esc("".join(buf)))
+    return "".join(pieces)
+
+
 def is_placeholder() -> bool:
     return address() == PLACEHOLDER
 
@@ -258,7 +278,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
     main = (
         f'<div class="intro"><h1>{esc(HEADING)}</h1><p>{esc(INTRO)}</p></div>\n'
         f'<section class="add-block"><h2>{esc(ADDRESS_HEADING)}</h2>\n{note}'
-        f'<div class="add-row"><p class="add-address" id="agent-address">{esc(url)}</p>'
+        f'<div class="add-row"><p class="add-address" id="agent-address">{_breakable_address(url)}</p>'
         f'{_copy_button(url, COPY_EVENTS[0], COPY_ADDRESS_LABEL)}</div>\n'
         f'<p class="add-note">{esc(REGISTRY_LABEL)}: <code class="add-name">{esc(REGISTRY_NAME)}</code></p>\n'
         f'<p class="add-note">{esc(LISTING)}</p></section>\n'
