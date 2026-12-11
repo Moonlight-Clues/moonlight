@@ -207,7 +207,7 @@ place of any other withdrawal line and even where there was none. Clue and
 In trials cards are never named. A medicine on both lists stops the app.
 
 Ticket NARROW1. Some cards sit on the main Approved list although their
-official label names only a narrower form of the disease (open-angle
+official label names just a narrower form of the disease (open-angle
 glaucoma on the glaucoma page). narrower_by_hand() reads
 moonlight/narrower_hand.json, a list written by hand after a person read
 each label on DailyMed: the medicine, the disease, the subtype in the
@@ -453,7 +453,7 @@ CARD_NOTE_KEYS = {"medicine_id", "disease_id", "date", "source", "note"}
 CARD_NOTE_EVERYWHERE = "*"
 # Ticket NARROW1. Cards whose official label names a narrower form of the
 # disease, and not the disease as a whole, written by hand after a person read
-# the label on DailyMed. Append-only. Read only while the switch below is on.
+# the label on DailyMed. Append-only. Read while the switch below is on, never otherwise.
 # Nothing in Moonlight writes here.
 NARROWER_HAND_FILE = pathlib.Path(__file__).resolve().parent / "narrower_hand.json"
 NARROWER_HAND_KEYS = {"medicine_id", "disease_id", "subtype", "source", "date", "quote"}
@@ -2490,7 +2490,7 @@ def card_notes(
 
 
 def narrower_hand_on() -> bool:
-    """True only while NARROWER_HAND_LIST_ENABLED is on (ticket NARROW1). Off by default."""
+    """True while NARROWER_HAND_LIST_ENABLED is on, False otherwise (ticket NARROW1). Off by default."""
     return os.environ.get(NARROWER_HAND_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
 
 

@@ -422,7 +422,7 @@ async def _check_hand_lists(_app: FastAPI):
     wider_labels_by_hand()
     card_notes_by_hand()  # ticket LBL1: the hand-written card notes
     if narrower_hand_on():
-        narrower_by_hand()  # ticket NARROW1: read only while its switch is on
+        narrower_by_hand()  # ticket NARROW1: read while its switch is on, never otherwise
     hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
     pmda_summaries()
     # Ticket 2.66. The public corrections page, built once from the lists.
