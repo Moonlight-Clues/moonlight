@@ -26,5 +26,14 @@ def test_both_switches_are_set_before_the_page_build():
         assert _index(lines, arg) < build, f"{arg} must come before the page build"
 
 
-def test_family_fix_switch_stays_out():
-    assert "TRIALS_FAMILY_FIX" not in (ROOT / "Dockerfile").read_text(encoding="utf-8")
+def test_deploy3_args_come_before_the_page_build():
+    # Ticket DEPLOY3: Shreshth approved these two; the DEPLOY2 "stays out" test is replaced.
+    lines = _lines()
+    build = _index(lines, BUILD_LINE)
+    for arg in ("ARG NARROWER_HAND_LIST_ENABLED=1", "ARG TRIALS_FAMILY_FIX_ENABLED=1"):
+        assert _index(lines, arg) < build, f"{arg} must come before the page build"
+
+
+def test_description_credits_is_not_an_arg():
+    # It is read when a page is shown, so a build ARG would do nothing.
+    assert "DESCRIPTION_CREDITS" not in (ROOT / "Dockerfile").read_text(encoding="utf-8")
