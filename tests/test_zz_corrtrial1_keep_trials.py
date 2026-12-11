@@ -74,13 +74,8 @@ UNCLEAR = (
     ("C-119", HYDROCHLOROTHIAZIDE, "MONDO_0005081"),  # preeclampsia; title does not name it
 )
 
-HOME_PATHS = (
-    "web/",
-    "moonlight/home_page.py",
-    "moonlight/site_chrome.py",
-    "moonlight/guide_page.py",
-    "moonlight/protein_page.py",
-)
+# Guide and protein pages are not the homepage (MAIN 12, SRC1).
+HOME_PATHS = ("web/", "moonlight/home_page.py", "moonlight/site_chrome.py")
 
 P4 = helper.load_script("build_pages")
 
