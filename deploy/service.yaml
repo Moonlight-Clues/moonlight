@@ -17,6 +17,7 @@
 # Env names the code reads (names only, no values). Set on the live service below:
 #   CANONICAL_HOST, PROXIES_IN_FRONT, DISEASE_ADDRESS_REDIRECTS, SITEMAP_ENABLED,
 #   STRUCTURED_DATA_ENABLED, GEMINI_API_KEY (a Secret Manager reference).
+# Ticket DEPLOY1 adds the 12 switches Shreshth turned on by hand, as read live on 11 Dec 2026 (moonlight-00375-s6r): MEDICINE_PAGES, ONE_SEARCH, PROTEIN_PAGES, GUIDE_PAGE, HOME_V2, HOME_SKY, AGENTS_PAGE, TRIALS_PAGE, MCP_TRIALS_TOOL, CORRECTIONS_KEEP_TRIALS, TRIALS_SYNONYMS and MCP_TRIAL_DETAIL (each _ENABLED).
 # Not set live: PREVIEW_MODE, FIRESTORE_DB, MOONLIGHT_FIRESTORE_CACHE.
 apiVersion: serving.knative.dev/v1
 kind: Service
@@ -88,6 +89,30 @@ spec:
           value: "on"
         - name: STRUCTURED_DATA_ENABLED
           value: "on"
+        - name: MEDICINE_PAGES_ENABLED
+          value: "on"
+        - name: ONE_SEARCH_ENABLED
+          value: "on"
+        - name: PROTEIN_PAGES_ENABLED
+          value: "on"
+        - name: GUIDE_PAGE_ENABLED
+          value: "on"
+        - name: HOME_V2_ENABLED
+          value: "on"
+        - name: HOME_SKY_ENABLED
+          value: "on"
+        - name: AGENTS_PAGE_ENABLED
+          value: "1"
+        - name: TRIALS_PAGE_ENABLED
+          value: "1"
+        - name: MCP_TRIALS_TOOL_ENABLED
+          value: "1"
+        - name: CORRECTIONS_KEEP_TRIALS_ENABLED
+          value: "1"
+        - name: TRIALS_SYNONYMS_ENABLED
+          value: "1"
+        - name: MCP_TRIAL_DETAIL_ENABLED
+          value: "1"
         - name: GEMINI_API_KEY
           valueFrom:
             secretKeyRef:
