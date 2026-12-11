@@ -49,6 +49,10 @@ COPY scripts/build_pages.py scripts/build_pages.py
 # not in the running image). With it, the pages build also writes each page's
 # New clue link rows to that file, never into pages.sqlite.
 ARG MOONLIGHT_CLUE_LINKS=/tmp/clue_links.jsonl
+# Ticket DEPLOY2. Cloud Run switches reach the running app, not this build step,
+# so the two switches that are on live are set here for the page build too.
+ARG CORRECTIONS_KEEP_TRIALS_ENABLED=1
+ARG TRIALS_SYNONYMS_ENABLED=1
 RUN python scripts/build_pages.py build --out moonlight/pages.sqlite
 # Ticket MED3. The medicine pages' file, read backwards from the disease pages
 # just built and from that clue file. Served only when MEDICINE_PAGES_ENABLED
