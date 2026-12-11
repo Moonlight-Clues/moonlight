@@ -93,6 +93,12 @@ spec:
           value: "1"
         - name: MCP_TRIAL_DETAIL_ENABLED
           value: "1"
+        - name: DESCRIPTION_CREDITS_ENABLED
+          value: "1"
+        - name: NARROWER_HAND_LIST_ENABLED
+          value: "1"
+        - name: TRIALS_FAMILY_FIX_ENABLED
+          value: "1"
         - name: MCP_CLIENT_NAMES_ENABLED
           value: "1"
         resources:
