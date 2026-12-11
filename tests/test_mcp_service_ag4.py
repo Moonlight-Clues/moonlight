@@ -433,8 +433,9 @@ def test_runbook_has_the_domain_steps_and_the_exact_dns_record():
 
 # ---------- the main service settings are unchanged ----------
 
-# sha256 of deploy/service.yaml on main at 2a94778 (the snapshot of the live service).
-MAIN_SERVICE_SHA256 = "4106dec7d2c5a260ee515c741a9f91f24ba18e0d4bc7d1679a806c4af7e3d5b5"
+# sha256 of deploy/service.yaml (the snapshot of the live service), as of ticket DEPLOY1,
+# which added the 12 switches already on live (11 Dec 2026). Was 4106dec7... at 2a94778.
+MAIN_SERVICE_SHA256 = "aec27ba51c8c3040c706fd70e0024d8e7d6d271b15a863741d3d70128bb445b2"
 
 
 def test_main_service_snapshot_is_unchanged():
