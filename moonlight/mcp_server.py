@@ -123,7 +123,7 @@ from mcp.types import (
 )
 from pydantic import Field, WithJsonSchema
 
-from moonlight import (api, corrections_page, data_json, description_credits, disease_page, mcp_counts,
+from moonlight import (api, claim_check, corrections_page, data_json, description_credits, disease_page, mcp_counts,
                        medicine_page, one_search, ot_copy, protein_page, protein_shape, trials, trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
@@ -176,6 +176,10 @@ def description(tool: str) -> str:
     With that switch off, the description is the file's sentences, the same words main serves.
 
     Ticket MCP5-D. While that switch is on, the sibling sentence sits before the safety line, not after it.
+
+    Ticket CHECK1. While MCP_CLAIM_CHECK_ENABLED is on, moonlight_get_disease's argument sentence ends by naming
+    moonlight_check_claim (its "breast cancer" example goes, to stay within MCP5-A's 100 words), so its last
+    three sentences stay where MCP5-A keeps them. With the switch off, it is main's sentences.
     """
     if tool == STATUS_TOOL:
         return " ".join(STATUS_WORDS["description"])  # MCP5-C: its own short shape, not the five's assembler
@@ -183,6 +187,9 @@ def description(tool: str) -> str:
     parts = list(said["sentences"])
     if tool == TRIALS_TOOL and trial_detail_enabled():
         parts = parts[:-1] + [said["sibling"]] + [parts[-1]]
+    if tool == "moonlight_get_disease" and claim_check.enabled():
+        said = WORDS["claim_check"]
+        parts = [said["sibling_sentence"] if part == said["sibling_replaces"] else part for part in parts]
     return " ".join(parts)
 
 
@@ -680,7 +687,8 @@ def _listed_diseases() -> int:
 
 
 def tools_switched_off() -> List[str]:
-    """Tool names that will refuse a call on this server right now, in TOOL_NAMES order, then find_trials, then get_trial."""
+    """Tool names that will refuse a call on this server right now, in TOOL_NAMES order, then find_trials, then get_trial,
+    then check_claim (CHECK1: only while its own switch is on)."""
     off: List[str] = []
     names = api._one_search if api._one_search_on() else None
     if names is None:
@@ -693,6 +701,8 @@ def tools_switched_off() -> List[str]:
         off.append(TRIALS_TOOL)
     if not trial_detail_enabled():
         off.append(DETAIL_TOOL)
+    if claim_check.enabled() and not claim_check.needs_on():  # CHECK1: named only while its own switch is on
+        off.append(claim_check.TOOL)
     return off
 
 
@@ -948,7 +958,7 @@ def build() -> MCPServer:
     for tool in (moonlight_search, moonlight_get_disease, moonlight_get_medicine, moonlight_get_protein,
                  moonlight_list_corrections):
         name = tool.__name__
-        made.add_tool(tool, title=TOOLS[name]["title"], description=DESCRIPTIONS[name],
+        made.add_tool(tool, title=TOOLS[name]["title"], description=description(name),  # CHECK1: as built
                       annotations=TOOL_NOTE, structured_output=True)
         _publish_output_schema(made, name)
 
@@ -982,6 +992,8 @@ def build() -> MCPServer:
 
         made.add_tool(moonlight_get_trial, title=asked["title"], description=asked["description"],
                       annotations=TOOL_NOTE, structured_output=True)
+    if claim_check.enabled():  # ticket CHECK1: one pair on one page, registered when its switch is on
+        claim_check.register(made)
     # The six example prompts (the Add page shows the same six), served as MCP prompts with no arguments,
     # word for word from the file, named by what each does (ticket ADD2), in the file's order.
     for name, text in zip(PROMPT_NAMES, WORDS["prompts"], strict=True):
