@@ -56,6 +56,7 @@ import helper  # noqa: E402  (tests/med3/helper.py)
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (tests/chrome.py: the pins hash each page without its header and footer)
 import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
+import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
 import corr3_restore  # ticket CORR3: the newest change, undone first
 import title1_restore  # ticket TITLE1: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
@@ -103,7 +104,7 @@ def test_every_pinned_page_on_26_12_is_drawn_as_pinned(built, monkeypatch, no_hi
     title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text))))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text)))))))))
     found = draw(built, monkeypatch)
     if os.environ.get("OT2_RECORD") == "1":
         PINS.parent.mkdir(parents=True, exist_ok=True)
@@ -120,7 +121,7 @@ def test_chg1_taking_out_the_box_and_the_link_restores_the_26_12_pins(built, mon
     title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # the same undo steps as the pin test above; CHG1 is the newest, so its pieces come out first
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text))))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text)))))))))
     found = draw(built, monkeypatch, alter=chg1_pages.without_what_changed)
     raw = draw(built, monkeypatch)
     old = json.loads((pathlib.Path(__file__).resolve().parent / "ot2" / "disease_pages_26_12_before_chg1.json").read_text())
