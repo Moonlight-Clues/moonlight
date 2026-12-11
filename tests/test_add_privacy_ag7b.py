@@ -164,7 +164,8 @@ def test_the_add_page_top_to_bottom(monkeypatch):
     assert page.count("<h1") == 1
     assert "<h1>Add Moonlight to your AI assistant.</h1>" in main
     assert '<link rel="canonical" href="https://moonlightclues.com/add">' in page
-    order = [add_page.INTRO, ADDRESS, NAME, "Set up", "The five tools", "Example prompts",
+    order = [add_page.INTRO, ADDRESS, NAME, "Set up", add_page.tools_heading_text(len(add_page.tools())),
+             "Example prompts",
              add_page.NOT_HEADING, add_page.COUNT_HEADING, add_page.SOURCES_HEADING,
              add_page.INDEPENDENCE, add_page.CITE_HEADING, add_page.MISTAKE_HEADING, SAFETY]
     at = [words.index(item) for item in order]
@@ -189,7 +190,7 @@ def test_six_folded_steps_one_open_at_a_time(monkeypatch):
     assert [_plain(summary) for _, summary in steps] == CLIENTS
     assert all('name="add-setup"' in attrs for attrs, _ in steps)  # one name: the browser keeps one open
     assert all(" open" not in attrs for attrs, _ in steps)
-    body = main[main.index("Set up"):main.index("The five tools")]
+    body = main[main.index("Set up"):main.index(add_page.tools_heading_text(len(add_page.tools())))]
     assert body.count(ADDRESS) >= 5
     assert "claude mcp add --transport http moonlight " + ADDRESS in _plain(body)
     body = html_.unescape(body)

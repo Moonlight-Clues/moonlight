@@ -391,20 +391,21 @@ def add_text():
     return add_page.render(fingerprint="abcdef012345")
 
 
-def test_add_page_lists_five_tools_while_the_switch_is_off(site):
+def test_add_page_lists_six_tools_while_the_switch_is_off(site):
     page = add_text()
-    assert "The five tools" in page and TOOL not in page and "The six tools" not in page
+    assert "The six tools" in page and TOOL not in page and "The seven tools" not in page
+    assert "moonlight_get_status" in page
 
 
-def test_add_page_lists_the_sixth_only_while_on(site, monkeypatch):
+def test_add_page_lists_find_trials_only_while_on(site, monkeypatch):
     off = add_text()
     monkeypatch.setenv(ON, "1")
     on = add_text()
     line = mcp_server.OPTIONAL_TOOLS[TOOL]["line"]
-    assert f"<li><b>{TOOL}.</b> {line}</li>" in on and "The six tools" in on and "The five tools" not in on
+    assert f"<li><b>{TOOL}.</b> {line}</li>" in on and "The seven tools" in on and "The six tools" not in on
     for name, five in add_page.TOOLS:  # the five lines are word for word what they were
         assert f"<li><b>{name}.</b> {five}</li>" in off and f"<li><b>{name}.</b> {five}</li>" in on
-    assert on.replace(f"<li><b>{TOOL}.</b> {line}</li>", "").replace("The six tools", "The five tools") == off
+    assert on.replace(f"<li><b>{TOOL}.</b> {line}</li>", "").replace("The seven tools", "The six tools") == off
 
 
 def test_service_page_lists_the_sixth_only_while_on(site, monkeypatch):
