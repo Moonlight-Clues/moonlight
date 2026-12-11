@@ -50,6 +50,14 @@ IMAGE = "MCP_SHAPE_IMAGE_ENABLED"
 TRIALS = "MCP_TRIALS_TOOL_ENABLED"
 DETAIL = "MCP_TRIAL_DETAIL_ENABLED"
 OTHERS = ("MCP_CLAIM_CHECK_ENABLED",)
+# Every switch the site and the server read. serve() clears them all and sets the ones a case needs itself, so a
+# machine's own settings (MAIN 12: a clean machine with none set) never decide what a test sees.
+SWITCHES = ("AGENTS_PAGE_ENABLED", "CORRECTIONS_KEEP_TRIALS_ENABLED", "DATA_JSON_ENABLED",
+            "DESCRIPTION_CREDITS_ENABLED", "GUIDE_PAGE_ENABLED", "HOME_SKY_ENABLED", "HOME_V2_ENABLED",
+            "MCP_CLAIM_CHECK_ENABLED", "MCP_CLIENT_NAMES_ENABLED", VIEW, IMAGE, TRIALS, DETAIL,
+            "MEDICINE_PAGES_ENABLED", "NARROWER_HAND_LIST_ENABLED", "ONE_SEARCH_ENABLED", "PROTEIN_PAGES_ENABLED",
+            "SEARCH_JSON_ENABLED", "SITEMAP_ENABLED", "STRUCTURED_DATA_ENABLED", "TRIALS_FAMILY_FIX_ENABLED",
+            "TRIALS_PAGE_ENABLED", "TRIALS_SYNONYMS_ENABLED")
 SAFETY = "For research and learning, not medical advice."
 NOT_A_PROTEIN = "NOT-A-PROTEIN-SHAPE3"
 APP = ("ENSG00000142192", "app", "APP", "P05067", "Amyloid beta precursor protein")
@@ -105,8 +113,10 @@ def built(tmp_path_factory):
 
 def serve(built, monkeypatch, on=(), data_on=True, pages_on=True, proteins=None):
     """The small site with the real protein_shape_ids.json and the trials file; the switches in on set, every other
-    tool switch unset; proteins: another proteins.sqlite to read instead of the site's."""
+    switch in SWITCHES unset whatever the machine has set; proteins: another proteins.sqlite to read instead."""
     import test_mcp_server_ag3 as ag3
+    for name in SWITCHES:  # none of the machine's own settings: _site and the case below set what is needed
+        monkeypatch.delenv(name, raising=False)
     client = ag3._site(built, monkeypatch, data_on=data_on)
     monkeypatch.setattr(api, "_trials", trials.Trials.open(built["trials"]))
     monkeypatch.setenv(protein_page.SHAPE_IDS_ENV, str(protein_page.SHAPE_IDS_FILE))
@@ -194,6 +204,8 @@ def test_both_shape_switches_off_is_main_byte_for_byte(built, clean, case):
         GOLDEN.parent.mkdir(exist_ok=True)
         GOLDEN.write_text(json.dumps(saved, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         return
+    assert [t["name"] for t in seen["tools"]] == [t["name"] for t in golden(case)["tools"]]  # the tools first
+    assert sorted(seen["answers"]) == sorted(golden(case)["answers"])
     assert seen == golden(case)
 
 

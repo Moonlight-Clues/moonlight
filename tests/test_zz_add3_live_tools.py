@@ -11,7 +11,7 @@ EXAMPLE:
 - With today's live switches (trials and trial-detail on, SHAPE and CHECK off) the page heading
   is "The eight tools" and the eight lines are the live MCP's. The rest of the page (prompts,
   setup, sources) does not change when those two trial switches flip.
-- "Show me the shape of the TAFAZZIN protein." only while MCP_SHAPE_VIEW_ENABLED or
+- "Show me the shape of the PDE5A protein." only while MCP_SHAPE_VIEW_ENABLED or
   MCP_SHAPE_IMAGE_ENABLED is on.
 - "Is atomoxetine approved for Alzheimer disease? Check it with Moonlight." only while
   MCP_CLAIM_CHECK_ENABLED is on.
@@ -39,7 +39,7 @@ SHAPE_VIEW = "MCP_SHAPE_VIEW_ENABLED"
 SHAPE_IMAGE = "MCP_SHAPE_IMAGE_ENABLED"
 CLAIM = "MCP_CLAIM_CHECK_ENABLED"
 SWITCHES = (TRIALS, DETAIL, SHAPE_VIEW, SHAPE_IMAGE, CLAIM)
-SHAPE_PROMPT = "Show me the shape of the TAFAZZIN protein."
+SHAPE_PROMPT = "Show me the shape of the PDE5A protein."
 CLAIM_PROMPT = "Is atomoxetine approved for Alzheimer disease? Check it with Moonlight."
 TODAY_EIGHT = (
     "moonlight_search",
