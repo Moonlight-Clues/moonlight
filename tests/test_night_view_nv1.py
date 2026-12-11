@@ -198,8 +198,10 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     # CORR4a appended 3 source-override rows (valsartan/CHF, atorvastatin/MI, ezetimibe/familial
     # hypercholesterolemia) and edited benzoyl peroxide/acne in place, so 98 + 3 = 101; COMBO2 left
     # 17 notes and CORR4a removed salmeterol-on-COPD, so 101 + 16 = 117.
+    # CORR4c appended 3 source-override rows (omeprazole/duodenal ulcer, omeprazole/gastric ulcer,
+    # diphenhydramine/motion sickness), so 117 + 3 = 120.
     now, rows = re.subn(r'<tr class="row"><td class="ident"></td>.*?</tr>\n?', "", now, flags=re.S)
-    assert rows == 117
+    assert rows == 120
     # CL6: the recording stays as it was (links in --teal, AA fail). The day sheet now links in
     # --teal-text; the same two changes are made to the recording as it is loaded.
     before = (FIX / "corrections_before.html").read_text(encoding="utf-8")
