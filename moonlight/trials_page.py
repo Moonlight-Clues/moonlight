@@ -521,6 +521,10 @@ body[data-page="trials"] .main:has(.t-band){padding-bottom:0}
 @media print{.t-live,.t-go,.t-band a{display:none!important}}
 """
 
+# Ticket DA2 / DA1-01: 5px above the Country label, matching the other 5px gaps in this box.
+DA2_CSS = ".t-chips{margin-bottom:5px}"
+CSS += DA2_CSS
+
 # The night view's own touches, written for the sun and moon button too: it sets html[data-mode=dark] and the
 # night style element's media, and a phone in dark mode matches (prefers-color-scheme: dark) on its own.
 NIGHT_CSS = """

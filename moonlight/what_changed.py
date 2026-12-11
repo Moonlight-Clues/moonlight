@@ -38,6 +38,8 @@ ALL_CHANGES = "All changes"
 # "All changes" measures 19 px. 12.5 px of padding on each side makes a 44 px tap,
 # and the same negative margin gives that padding back, as the footer does.
 ALL_CHANGES_STYLE = "display:inline;min-height:0;padding:12.5px 0;margin:-12.5px 0"
+# Ticket DA2 / DA1-04: at least 8 px between entries on /changes.
+DA2_CSS = "body[data-page=changes] .about-text{margin:0 0 8px}"
 # "Open Targets {to} compared with {from}: newly in trials for this disease: {names}."
 # "Open Targets {to} compared with {from}: no longer in trials for this disease: {names}."
 # "Open Targets {to} compared with {from}: newly listed as approved for this disease: {names}."

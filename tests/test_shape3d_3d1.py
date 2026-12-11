@@ -30,6 +30,7 @@ import pytest
 
 import chrome  # ticket CHROME1: the pins hash each page without its header and footer
 import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
+import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
 import first1_restore  # ticket FIRST1 (tests/first1_restore.py)
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import test_protein_pages_pp2 as pp2
@@ -90,7 +91,7 @@ def test_the_pins_are_the_four_pages_drawn_before_3d1():
 
 def test_taking_out_the_three_pieces_gives_back_every_page_as_it_was(pages):
     for address, wanted in PINS.items():
-        page = chg2_restore.restore(first1_restore.restore(ui3_restore.restore(pages["pages"][address])))  # ticket UI3 first, then FIRST1: its one CSS rule
+        page = da2_restore.restore(chg2_restore.restore(first1_restore.restore(ui3_restore.restore(pages["pages"][address]))))  # ticket UI3 first, then FIRST1: its one CSS rule
         if address == "/protein/nr3c1":
             assert chrome.sha(page) != wanted              # the button is there ...
             assert chrome.sha(without_3d(page)) == wanted  # ... and it is the only change

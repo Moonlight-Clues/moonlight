@@ -3,12 +3,13 @@
 Kashish's decision (23 Nov 2026, signed paper): a clue card says in one
 sentence what its protein does. 200 letters or less. One credit line in the
 guide. It must never read as which way the disease needs the protein turned.
+Ticket PROT3 (Shreshth, MAIN 12) raises that limit to 300 characters.
 
 The sentence is UniProt's. Moonlight reads it through Open Targets, on a
 question it already asks (TARGETS_QUERY gains "functionDescriptions").
 UniProt itself is never asked. moonlight/protein.py takes the packaging off
 and keeps the first sentence. It changes no word, adds no word and reorders
-nothing. A sentence longer than 200 characters is not shown at all. It is
+nothing. A sentence longer than 300 characters is not shown at all. It is
 never cut short.
 
 Her example: Graves disease (MONDO_0005364), New clues, the first card:
@@ -44,7 +45,7 @@ PAGE = PAGE_FILE.read_text(encoding="utf-8")
 
 GRAVES = "MONDO_0005364"
 KEY = "function"  # the one new key on a protein of a clue card
-LIMIT = 200
+LIMIT = 300
 
 # What the saved answer gives for CTLA4, read from
 # fixtures/protein_sentence/associated_targets/MONDO_0005364.response.json.
@@ -224,27 +225,27 @@ def test_other_round_brackets_are_not_touched():
 
 def test_new_step_exactly_200_characters_is_shown_whole():
     whole = "A" + "b" * 198 + "."
-    assert len(whole) == LIMIT
+    assert len(whole) == 200
     assert protein.sentence([whole]) == whole
 
 
-def test_new_step_201_characters_gives_nothing():
-    whole = "A" + "b" * 199 + "."
+def test_new_step_301_characters_gives_nothing():
+    whole = "A" + "b" * 299 + "."
     assert len(whole) == LIMIT + 1
     assert protein.sentence([whole]) is None
     assert protein.sentence([whole + " A short second sentence."]) is None
 
 
 def test_the_length_is_measured_after_the_pubmed_brackets_are_gone():
-    whole = "A" + "b" * 198 + "."
+    whole = "A" + "b" * (LIMIT - 2) + "."
     with_citations = whole[:-1] + " (PubMed:11279501, PubMed:11279502)."
     assert len(with_citations) > LIMIT
     assert protein.sentence([with_citations]) == whole
 
 
 def test_a_sentence_is_never_cut_and_never_gets_dots():
-    """Every length from 150 to 260: the whole sentence or nothing."""
-    for length in range(150, 261):
+    """Every length from 150 to 350: the whole sentence or nothing."""
+    for length in range(150, 351):
         whole = "A" + "b" * (length - 2) + "."
         got = protein.sentence([whole + " Another sentence follows it."])
         if length <= LIMIT:
@@ -278,8 +279,9 @@ def test_example_the_other_graves_proteins_on_cards():
 
 
 def test_example_what_the_25_saved_proteins_give():
-    """Counted from the saved answer: 21 get a sentence, 3 are too long
-    (CLNK, NFKB1, PTPN22) and 1 (C1QTNF6) has no text."""
+    """Counted from the saved answer: 23 get a sentence, 1 is too long
+    (NFKB1, 317) and 1 (C1QTNF6) has no text. CLNK (221) and PTPN22 (223)
+    fit under PROT3's 300-character limit."""
     texts = saved_texts()
     assert len(texts) == 25
     got = {symbol: protein.sentence(found) for symbol, found in texts.items()}
@@ -287,11 +289,11 @@ def test_example_what_the_25_saved_proteins_give():
     with_one = sorted(symbol for symbol, sentence in got.items() if sentence)
     without = sorted(symbol for symbol, sentence in got.items() if sentence is None)
     assert len(with_one) + len(without) == 25
-    assert without == ["C1QTNF6", "CLNK", "NFKB1", "PTPN22"]
-    assert len(with_one) == 21
-    # the three that are too long have a text; they are not cut to fit
-    for symbol in ("CLNK", "NFKB1", "PTPN22"):
-        assert texts[symbol] and texts[symbol][0]
+    assert without == ["C1QTNF6", "NFKB1"]
+    assert len(with_one) == 23
+    # the one that is still too long has a text; it is not cut to fit
+    assert texts["NFKB1"] and texts["NFKB1"][0]
+    assert len(got["CLNK"]) == 221 and len(got["PTPN22"]) == 223
 
 
 def test_no_saved_sentence_contains_words_moonlight_added():
@@ -308,7 +310,7 @@ def test_no_saved_sentence_contains_words_moonlight_added():
         assert sentence == sentence.strip() and "  " not in sentence
         for packaging in ("{", "}", "ECO:", "PubMed", "...", "…"):
             assert packaging not in sentence, (symbol, packaging)
-    assert seen == 21
+    assert seen == 23
 
 
 # ---- 2. fetch.py and api.py, from the saved answers ----
@@ -404,7 +406,7 @@ NO_TEXT = Target("ENSG00000000002", "ABC2", "test protein two", 0.7)
 EXACTLY_200 = Target("ENSG00000000003", "ABC3", "test protein three", 0.6,
                      function_texts=("A" + "b" * 198 + ". A second sentence.",))
 ONE_OVER = Target("ENSG00000000004", "ABC4", "test protein four", 0.5,
-                  function_texts=("A" + "b" * 199 + ". A second sentence.",))
+                  function_texts=("A" + "b" * 299 + ". A second sentence.",))
 DOWN = ("ANTAGONIST",)
 
 
@@ -452,7 +454,7 @@ def test_guard_curly_tags_and_pubmed_brackets_never_reach_the_answer(made):
     assert "PubMed" not in sent and "ECO:" not in sent and "{ECO" not in sent
 
 
-def test_guard_200_characters_is_sent_whole_and_201_is_not_sent(made):
+def test_guard_200_characters_is_sent_whole_and_301_is_not_sent(made):
     assert proteins_of(made)["ABC3"][KEY] == "A" + "b" * 198 + "."
     assert KEY not in proteins_of(made)["ABC4"]
 

@@ -17,6 +17,7 @@ import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (ticket CHROME1: the pins hash each page with its header and footer taken out)
 import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
+import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
 import corr3_restore  # ticket CORR3: the newest change, undone first
 import title1_restore  # ticket TITLE1: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
@@ -335,7 +336,7 @@ def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site
     for address, wanted in before.items():
         r = site_off.get(address)
         assert r.status_code == 200
-        assert chrome.sha(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(r.text))))))) == wanted, address  # CHROME1: the page without its chrome (tests/chrome.py checks that)
+        assert chrome.sha(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(r.text)))))))) == wanted, address  # CHROME1: the page without its chrome (tests/chrome.py checks that)
         assert "/medicine/" not in r.text
 
 
@@ -398,7 +399,7 @@ def test_on_a_disease_page_differs_from_before_only_by_its_links(site, built):
     # Taking the links (and the two parts that go with them) out again gives the page as it was.
     plain = re.sub(r'(<h3 data-slot="medicine-name"[^>]*>)<a href="/medicine/[^"]+">(.*?)</a></h3>', r"\1\2</h3>", page)
     plain = plain.replace(disease_page.LINK_CSS, "").replace(disease_page.link_script(), "")
-    plain = chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(plain))))))  # ticket CHG2, then TITLE1, then FIRST1: its one CSS rule
+    plain = da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(plain)))))))  # ticket CHG2, then TITLE1, then FIRST1: its one CSS rule
     assert chrome.sha(plain) == before["/disease/pulmonary-arterial-hypertension"]
 
 
@@ -908,7 +909,7 @@ def test_chg1_taking_out_the_box_and_the_link_restores_the_old_pins(site_off, no
     import chg1_pages
     title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # the same undo steps as the pin test above; CHG1 is the newest, so its pieces come out first
-    undo = lambda text: chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text))))))
+    undo = lambda text: da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text)))))))
     old = json.loads((pathlib.Path(__file__).resolve().parent / "med3" / "disease_pages_before_chg1.json").read_text())
     assert len(old) == 18 * len(helper.VIEWS)
     for address, wanted in old.items():
