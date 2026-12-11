@@ -55,7 +55,7 @@ def test_the_new_sentences_are_the_approved_ones_and_keep_the_banned_words_out()
     assert description_credits.NCIT_LINE == (
         "Description by the NCI Thesaurus. CC BY 4.0. National Cancer Institute.")
     assert description_credits.ORPHANET_AI == (
-        "Based on Orphanet data. Orphanet is not responsible for this answer.")
+        "Based on Orphanet data; may not be a true reflection of it. Orphanet is not responsible for this answer.")
     for sentence in (description_credits.ORPHANET_LINE, description_credits.NCIT_LINE,
                      description_credits.ORPHANET_AI):
         lowered = sentence.lower()

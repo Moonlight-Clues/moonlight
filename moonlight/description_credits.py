@@ -26,7 +26,7 @@ AUTHORS = ("orphanet", "ncit", "other")
 ORPHANET_LINE = ("Description by Orphanet, a rare-disease database. "
                  "© INSERM 1999. CC BY 4.0. http://www.orpha.net.")
 NCIT_LINE = "Description by the NCI Thesaurus. CC BY 4.0. National Cancer Institute."
-ORPHANET_AI = "Based on Orphanet data. Orphanet is not responsible for this answer."
+ORPHANET_AI = "Based on Orphanet data; may not be a true reflection of it. Orphanet is not responsible for this answer."
 
 _AUTHORS: Optional[dict] = None
 
