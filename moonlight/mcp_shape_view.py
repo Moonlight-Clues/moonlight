@@ -26,7 +26,7 @@ The switch works only while PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED are on t
 itself requires. It is read when the server is built, like the other MCP switches. The moonlight-mcp service only:
 the website does not import this file.
 
-Words: mcp_shape_words.json, the two new panel lines, UNSIGNED. Every other word on the panel is already on the
+Words: mcp_shape_words.json, the two new panel lines, signed (approved by Shreshth, 11 Dec 2026). Every other word on the panel is already on the
 protein page (protein_page.P10 and W84, shape3d_words.json, protein_shape_words.json).
 """
 
@@ -235,7 +235,7 @@ def body_html() -> str:
         f'<p class="ml-line" id="ml-full"><span class="lab">{esc(protein_page.W84)}</span> <span id="ml-full-text"></span></p>'
         f'<p class="ml-line"><span class="lab">{esc(protein_page.P10)}</span> <span id="ml-acc"></span></p>'
         '<div class="ml-still" id="ml-still"></div>'
-        f'<p class="s3d-note" id="shape-3d-note">{esc(WORDS["loads"])}</p>'  # UNSIGNED (SHAPE2)
+        f'<p class="s3d-note" id="shape-3d-note">{esc(WORDS["loads"])}</p>'  # signed (SHAPE2)
         '<div class="s3d" id="shape-3d">'
         '<button type="button" class="s3d-open" id="shape-3d-open" aria-haspopup="dialog" '
         'aria-describedby="shape-3d-note">'
@@ -243,7 +243,7 @@ def body_html() -> str:
         + f'{esc(shape3d.WORDS["button"]["text"])}</span></button>'
         '<p class="s3d-msg" role="status"></p>'
         '<p class="ml-fail" id="ml-fail" hidden><a id="ml-fail-link"></a></p></div>'
-        f'<p class="ml-credit"><a id="ml-entry">{esc(WORDS["credit"])}</a></p>'  # UNSIGNED (SHAPE2)
+        f'<p class="ml-credit"><a id="ml-entry">{esc(WORDS["credit"])}</a></p>'  # signed (SHAPE2)
         '</main>')
 
 

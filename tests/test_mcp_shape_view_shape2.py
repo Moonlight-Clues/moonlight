@@ -7,8 +7,8 @@ refused, and mcp's in-process Client (no socket, no HTTP).
 Switch off, the server must be main's, byte for byte. tests/shape2/off_before.json holds what main's server
 answered (tools/list, the capabilities, resources/list, and every get_protein answer of the small site, as
 sha256 of the exact JSON), for three cases: get_protein's switches on, DATA_JSON_ENABLED off, and
-PROTEIN_PAGES_ENABLED off. It was written on main (fee0e762, and again on 3df28512: the same bytes) by copying
-this file into a checkout of main and running there:
+PROTEIN_PAGES_ENABLED off. It was written on main fee0e762, and again on 3df28512 and 6c77b140 (the same bytes),
+by copying this file into a checkout of main and running there:
     SHAPE2_RECORD_OFF=1 python -m pytest tests/test_mcp_shape_view_shape2.py -k switch_off_is_main
 This branch only compares with it and never writes it.
 """
@@ -432,12 +432,12 @@ def test_every_listed_id_has_its_file_and_the_count_difference_is_three_shared_a
     assert [acc for acc in sorted(set(ids.values())) if protein_shape.load(acc) is None] == []
 
 
-def test_the_two_new_lines_are_unsigned_and_on_the_panel():
+def test_the_two_new_lines_are_signed_and_on_the_panel():
     v = view()
     words = json.loads((ROOT / "moonlight" / "mcp_shape_words.json").read_text(encoding="utf-8"))
     assert [(w["key"], w["text"], w["signed"]) for w in words["words"]] == [
-        ("loads", "The 3D model loads from AlphaFold DB (EMBL-EBI) when you tap.", False),
-        ("credit", "AlphaFold DB, CC BY 4.0", False)]
+        ("loads", "The 3D model loads from AlphaFold DB (EMBL-EBI) when you tap.", True),
+        ("credit", "AlphaFold DB, CC BY 4.0", True)]
     body = v.body_html()
     for w in words["words"]:
         assert w["text"] in body
