@@ -16,15 +16,19 @@ WEBSITE_ON = {
     "GUIDE_PAGE_ENABLED": "on", "HOME_V2_ENABLED": "on", "HOME_SKY_ENABLED": "on",
     "AGENTS_PAGE_ENABLED": "1", "TRIALS_PAGE_ENABLED": "1", "MCP_TRIALS_TOOL_ENABLED": "1",
     "CORRECTIONS_KEEP_TRIALS_ENABLED": "1", "TRIALS_SYNONYMS_ENABLED": "1", "MCP_TRIAL_DETAIL_ENABLED": "1",
+    # Ticket DEPLOY3.
+    "DESCRIPTION_CREDITS_ENABLED": "1", "NARROWER_HAND_LIST_ENABLED": "1", "TRIALS_FAMILY_FIX_ENABLED": "1",
 }
 # The MCP: the 4 it had plus the 4 DEPLOY1 adds (live on moonlight-mcp-00014-m5p, 11 Dec 2026).
 MCP_ON = {
     "DATA_JSON_ENABLED": "1", "MEDICINE_PAGES_ENABLED": "1", "ONE_SEARCH_ENABLED": "1",
     "PROTEIN_PAGES_ENABLED": "1", "MCP_TRIALS_TOOL_ENABLED": "1", "CORRECTIONS_KEEP_TRIALS_ENABLED": "1",
     "TRIALS_SYNONYMS_ENABLED": "1", "MCP_TRIAL_DETAIL_ENABLED": "1",
+    # Ticket DEPLOY3.
+    "DESCRIPTION_CREDITS_ENABLED": "1", "NARROWER_HAND_LIST_ENABLED": "1", "TRIALS_FAMILY_FIX_ENABLED": "1",
 }
 # Off live, and must stay out of both files.
-OFF = ("TRIALS_FAMILY_FIX_ENABLED", "SEARCH_JSON_ENABLED", "MCP_CLIENT_NAMES_ENABLED")
+OFF = ("SEARCH_JSON_ENABLED", "MCP_CLIENT_NAMES_ENABLED")
 
 
 def env_of(path):
@@ -32,21 +36,21 @@ def env_of(path):
     return dict(re.findall(r'- name: ([A-Z0-9_]+)\n\s+value: "([^"]*)"', path.read_text(encoding="utf-8")))
 
 
-def test_website_has_its_14_switches_on():
+def test_website_has_its_17_switches_on():
     env = env_of(MAIN_YAML)
-    assert len(WEBSITE_ON) == 14
+    assert len(WEBSITE_ON) == 17
     for name, value in WEBSITE_ON.items():
         assert env.get(name) == value, name
 
 
-def test_mcp_has_its_8_switches_on():
+def test_mcp_has_its_11_switches_on():
     env = env_of(MCP_YAML)
-    assert len(MCP_ON) == 8
+    assert len(MCP_ON) == 11
     for name, value in MCP_ON.items():
         assert env.get(name) == value, name
 
 
-def test_the_three_off_switches_are_in_neither_file():
+def test_the_two_off_switches_are_in_neither_file():
     for path in (MAIN_YAML, MCP_YAML):
         text = path.read_text(encoding="utf-8")
         for name in OFF:

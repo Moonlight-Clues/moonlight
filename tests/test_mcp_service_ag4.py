@@ -435,7 +435,8 @@ def test_runbook_has_the_domain_steps_and_the_exact_dns_record():
 
 # sha256 of deploy/service.yaml (the snapshot of the live service), as of ticket DEPLOY1,
 # which added the 12 switches already on live (11 Dec 2026). Was 4106dec7... at 2a94778.
-MAIN_SERVICE_SHA256 = "aec27ba51c8c3040c706fd70e0024d8e7d6d271b15a863741d3d70128bb445b2"
+# Ticket DEPLOY3 added DESCRIPTION_CREDITS, NARROWER_HAND_LIST and TRIALS_FAMILY_FIX; was aec27ba5... before.
+MAIN_SERVICE_SHA256 = "2110c90c57a3b61c6beacce0ef9aa33bcfa498187c1035152b6ad2c9e55730f5"
 
 
 def test_main_service_snapshot_is_unchanged():

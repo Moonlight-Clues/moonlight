@@ -132,8 +132,9 @@ from mcp.types import (
 )
 from pydantic import Field, WithJsonSchema
 
-from moonlight import (api, corrections_page, data_json, disease_page, mcp_counts, mcp_shape_view, medicine_page,
-                       one_search, ot_copy, protein_page, protein_shape, trials, trials_page, version)
+from moonlight import (api, corrections_page, data_json, description_credits, disease_page, mcp_counts,
+                       mcp_shape_view, medicine_page, one_search, ot_copy, protein_page, protein_shape, trials,
+                       trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -445,7 +446,8 @@ def _page_answer(key: str, text: str, section: str = "", detail: str = "", curso
 
 def disease_answer(name_or_id: str, section: str = "", detail: str = "", cursor: str = "",
                    limit: Any = DEFAULT_ROWS) -> dict:
-    return _page_answer("disease", name_or_id, section, detail, cursor, limit)[0]
+    # Ticket DEF1. With DESCRIPTION_CREDITS_ENABLED off, attach returns this dict unchanged.
+    return description_credits.attach(_page_answer("disease", name_or_id, section, detail, cursor, limit)[0])
 
 
 def medicine_answer(name: str, section: str = "", detail: str = "", cursor: str = "",

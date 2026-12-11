@@ -53,6 +53,9 @@ ARG MOONLIGHT_CLUE_LINKS=/tmp/clue_links.jsonl
 # so the two switches that are on live are set here for the page build too.
 ARG CORRECTIONS_KEEP_TRIALS_ENABLED=1
 ARG TRIALS_SYNONYMS_ENABLED=1
+# Ticket DEPLOY3. Same reason: these two are read when the disease pages are built.
+ARG NARROWER_HAND_LIST_ENABLED=1
+ARG TRIALS_FAMILY_FIX_ENABLED=1
 RUN python scripts/build_pages.py build --out moonlight/pages.sqlite
 # Ticket MED3. The medicine pages' file, read backwards from the disease pages
 # just built and from that clue file. Served only when MEDICINE_PAGES_ENABLED
