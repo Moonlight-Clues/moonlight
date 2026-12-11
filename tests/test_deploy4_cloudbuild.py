@@ -9,7 +9,8 @@ EXAMPLE (from the ticket):
 - Always --update-env-vars: never --set-env-vars, never "services replace".
 - scripts/env_from_deploy.py prints exactly the *_ENABLED pairs of each file. The ticket said
   website 15, MCP 12, "check the counts against the files": the website file holds 17
-  (SITEMAP_ENABLED and STRUCTURED_DATA_ENABLED as well, see test_deploy1_switches.py), the MCP 12.
+  (SITEMAP_ENABLED and STRUCTURED_DATA_ENABLED as well, see test_deploy1_switches.py), the MCP 12,
+  then 15 once Shreshth turned on MCP_CLAIM_CHECK, MCP_SHAPE_VIEW and MCP_SHAPE_IMAGE (18:23 IST).
 
 No network, no gcloud, no git. PyYAML is not installed in CI, so cloudbuild.yaml is written in
 YAML's JSON-style form (comment lines on top, then one {...}) and read here with json.
@@ -52,6 +53,7 @@ MCP_ON = {
     "TRIALS_SYNONYMS_ENABLED": "1", "MCP_TRIAL_DETAIL_ENABLED": "1",
     "DESCRIPTION_CREDITS_ENABLED": "1", "NARROWER_HAND_LIST_ENABLED": "1", "TRIALS_FAMILY_FIX_ENABLED": "1",
     "MCP_CLIENT_NAMES_ENABLED": "1",
+    "MCP_CLAIM_CHECK_ENABLED": "1", "MCP_SHAPE_VIEW_ENABLED": "1", "MCP_SHAPE_IMAGE_ENABLED": "1",
 }
 
 
@@ -212,10 +214,10 @@ def test_website_file_gives_its_17_switches():
     assert len(line.split(",")) == 17
 
 
-def test_mcp_file_gives_its_12_switches():
+def test_mcp_file_gives_its_15_switches():
     line = efd.switches_line(MCP_YAML.read_text(encoding="utf-8"))
     assert _pairs(line) == MCP_ON
-    assert len(line.split(",")) == 12
+    assert len(line.split(",")) == 15
 
 
 def test_only_enabled_names_are_printed():

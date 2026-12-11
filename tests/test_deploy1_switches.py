@@ -27,6 +27,8 @@ MCP_ON = {
     # Ticket DEPLOY3.
     "DESCRIPTION_CREDITS_ENABLED": "1", "NARROWER_HAND_LIST_ENABLED": "1", "TRIALS_FAMILY_FIX_ENABLED": "1",
     "MCP_CLIENT_NAMES_ENABLED": "1",  # ticket COUNT2: the MCP service alone
+    # Ticket DEPLOY4: turned on live on moonlight-mcp by Shreshth, 18:23 IST, 11 Dec 2026.
+    "MCP_CLAIM_CHECK_ENABLED": "1", "MCP_SHAPE_VIEW_ENABLED": "1", "MCP_SHAPE_IMAGE_ENABLED": "1",
 }
 # Off live, and must stay out of both files.
 OFF = ("SEARCH_JSON_ENABLED",)
@@ -46,9 +48,9 @@ def test_website_has_its_17_switches_on():
         assert env.get(name) == value, name
 
 
-def test_mcp_has_its_12_switches_on():
+def test_mcp_has_its_15_switches_on():
     env = env_of(MCP_YAML)
-    assert len(MCP_ON) == 12
+    assert len(MCP_ON) == 15
     for name, value in MCP_ON.items():
         assert env.get(name) == value, name
 
