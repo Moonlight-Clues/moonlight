@@ -111,7 +111,9 @@ def serve(built, monkeypatch, shape=None, data_on=True, pages_on=True, proteins=
 
 @pytest.fixture
 def clean(monkeypatch):
-    yield monkeypatch
+    import src2_restore  # SRC2: pins drawn with main's sources
+    with src2_restore.main_sources():
+        yield monkeypatch
     import test_mcp_server_ag3 as ag3
     ag3.ot_copy.forget()
     mcp_server.forget()
