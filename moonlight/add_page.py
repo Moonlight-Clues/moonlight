@@ -4,9 +4,10 @@ Moved from /agents. Behind AGENTS_PAGE_ENABLED, off. Off, /add and /agents are t
 site never had. On, /agents answers 302 to /add and /add is drawn here.
 
 Top to bottom: the heading and one sentence; the address with a copy button and the registry name; six folded
-setup steps, one open at a time (one shared name on the <details>, so the browser closes the others); the five
-tools and six example prompts, read from moonlight/mcp_words.json (AG3's file; until AG3 merges that file is a
-stub with the same keys: tools and prompts); what Moonlight does not do; what we count, with the privacy link;
+setup steps, one open at a time (one shared name on the <details>, so the browser closes the others); the tools
+the MCP lists for the current switches (ticket ADD3: heading and list from mcp_server.listed_tool_names, no
+hand count) and the example prompts (the six in moonlight/mcp_words.json, plus one SHAPE prompt and one CHECK
+prompt while those switches are on); what Moonlight does not do; what we count, with the privacy link;
 the sources with the release and the independence sentence; how to cite; how to report a mistake; the safety
 line in full.
 
@@ -47,7 +48,8 @@ PLACEHOLDER = "https://example.invalid/mcp"
 NOT_WORDS = ("SETTING", "PATH", "OLD_PATH", "ROOT", "REGISTRY", "WORDS_FILE", "PRIVACY_PATH", "CITATION_URL",
              "CONTACT", "REGISTRY_NAME", "PLACEHOLDER", "NOT_WORDS", "EXTRA_CSS", "SCRIPT", "TRIANGLE_SVG",
              "BRAND", "SITE", "COPY_EVENTS", "STEPS_WORDS", "TOOLS", "PROMPTS", "SAFETY", "STEP_NAME",
-             "TRIALS_TOOL_SETTING", "TRIALS_TOOL", "DA2_CSS")
+             "TRIALS_TOOL_SETTING", "TRIALS_TOOL", "DA2_CSS",
+             "SHAPE_VIEW_SETTING", "SHAPE_IMAGE_SETTING", "CLAIM_CHECK_SETTING", "_SCRIPT")
 
 # ---------------------------------------------------------------- the words
 # Every line in this block is UNSIGNED. New words. Kashish signs them first.
@@ -76,7 +78,18 @@ STEPS_WORDS = {
 }
 TOOLS_HEADING = "The five tools"  # UNSIGNED
 TOOLS_HEADING_SIX = "The six tools"  # UNSIGNED (ticket MCPTRIALS1: only while MCP_TRIALS_TOOL_ENABLED is on)
+TOOLS_HEADING_SEVEN = "The seven tools"  # UNSIGNED (ticket ADD3: from the live count, no hand number)
+TOOLS_HEADING_EIGHT = "The eight tools"  # UNSIGNED (ticket ADD3)
+TOOLS_HEADING_NINE = "The nine tools"  # UNSIGNED (ticket ADD3)
+TOOLS_HEADING_TEN = "The ten tools"  # UNSIGNED (ticket ADD3)
+TOOLS_HEADING_ELEVEN = "The eleven tools"  # UNSIGNED (ticket ADD3)
+TOOLS_HEADING_TWELVE = "The twelve tools"  # UNSIGNED (ticket ADD3)
 TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # the same name as mcp_server.TRIALS_TOOL_SETTING (a test holds them equal)
+SHAPE_VIEW_SETTING = "MCP_SHAPE_VIEW_ENABLED"  # the same name as mcp_server.SHAPE_VIEW_SETTING (a test holds them equal)
+SHAPE_IMAGE_SETTING = "MCP_SHAPE_IMAGE_ENABLED"  # the same name as mcp_server.SHAPE_IMAGE_SETTING (a test holds them equal)
+CLAIM_CHECK_SETTING = "MCP_CLAIM_CHECK_ENABLED"  # the same name as mcp_server.CLAIM_CHECK_SETTING (a test holds them equal)
+SHAPE_PROMPT = "Show me the shape of the TAFAZZIN protein."  # UNSIGNED (ticket ADD3: only while MCP_SHAPE_VIEW_ENABLED or MCP_SHAPE_IMAGE_ENABLED is on)
+CLAIM_PROMPT = "Is atomoxetine approved for Alzheimer disease? Check it with Moonlight."  # UNSIGNED (ticket ADD3: only while MCP_CLAIM_CHECK_ENABLED is on)
 PROMPTS_HEADING = "Example prompts"  # UNSIGNED
 NOT_HEADING = "What Moonlight does not do"  # UNSIGNED
 NOT_LINES = (
@@ -118,11 +131,45 @@ PROMPTS = tuple(_FILE["prompts"])
 TRIALS_TOOL = tuple((tool["name"], tool["line"]) for tool in _FILE["optional_tools"])  # ticket MCPTRIALS1
 
 
+def _on(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "on", "yes")
+
+
 def tools() -> tuple:
-    """The tools the page lists: the five, and the sixth only while MCP_TRIALS_TOOL_ENABLED is on."""
-    on = os.environ.get(TRIALS_TOOL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
-    return TOOLS + TRIALS_TOOL if on else TOOLS
-COPY_EVENTS = ["copy-address"] + [f"copy-prompt-{number}" for number in range(1, len(PROMPTS) + 1)]
+    """The tools the page lists: exactly mcp_server.listed_tool_names() for the current switches."""
+    from moonlight import mcp_server
+    return tuple((name, mcp_server.tool_line(name)) for name in mcp_server.listed_tool_names())
+
+
+def tools_heading_text(count: int) -> str:
+    """'The N tools' from the live count. Ticket ADD3: no hand number."""
+    return {
+        5: TOOLS_HEADING,
+        6: TOOLS_HEADING_SIX,
+        7: TOOLS_HEADING_SEVEN,
+        8: TOOLS_HEADING_EIGHT,
+        9: TOOLS_HEADING_NINE,
+        10: TOOLS_HEADING_TEN,
+        11: TOOLS_HEADING_ELEVEN,
+        12: TOOLS_HEADING_TWELVE,
+    }[count]
+
+
+def shown_prompts() -> tuple:
+    """The six in the file, plus ADD3's SHAPE and CHECK prompts while those switches are on."""
+    extra = []
+    if _on(SHAPE_VIEW_SETTING) or _on(SHAPE_IMAGE_SETTING):
+        extra.append(SHAPE_PROMPT)
+    if _on(CLAIM_CHECK_SETTING):
+        extra.append(CLAIM_PROMPT)
+    return PROMPTS + tuple(extra)
+
+
+def copy_events(prompt_count: int) -> list:
+    return ["copy-address"] + [f"copy-prompt-{number}" for number in range(1, prompt_count + 1)]
+
+
+COPY_EVENTS = copy_events(len(PROMPTS))
 
 EXTRA_CSS = """
 .add-block{margin:0 0 28px;max-width:68ch}
@@ -159,7 +206,7 @@ EXTRA_CSS += DA2_CSS
 
 # Copying, and counting the copy. No call leaves the page: the browser's own clipboard, then the site's Umami
 # tag, which asks its before-send (moonlightVisit, wrapped here) what it may send.
-SCRIPT = """<script>
+_SCRIPT = """<script>
 (function () {
   var COPY_EVENTS = %s;
   var COPY = %s, COPIED = %s;
@@ -200,7 +247,14 @@ SCRIPT = """<script>
   });
 })();
 </script>
-""" % (json.dumps(COPY_EVENTS), json.dumps(COPY_WORD), json.dumps(COPIED_WORD))
+"""
+
+
+def _script(events: list) -> str:
+    return _SCRIPT % (json.dumps(events), json.dumps(COPY_WORD), json.dumps(COPIED_WORD))
+
+
+SCRIPT = _script(COPY_EVENTS)
 
 
 def enabled() -> bool:
@@ -267,11 +321,13 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
     note = f'<p class="add-note">{esc(ADDRESS_NOTE)}</p>\n' if url == PLACEHOLDER else ""
     steps = "\n".join(_step(client, url) for client in STEPS_WORDS)
     listed = tools()
-    tools_heading = TOOLS_HEADING_SIX if len(listed) > len(TOOLS) else TOOLS_HEADING
+    tools_heading = tools_heading_text(len(listed))
+    shown = shown_prompts()
+    events = copy_events(len(shown))
     tools_html = "".join(f"<li><b>{esc(name)}.</b> {esc(line)}</li>" for name, line in listed)
     prompts = "".join(
-        f'<li><span class="add-prompt">{esc(line)}</span>{_copy_button(line, COPY_EVENTS[number], COPY_PROMPT_LABEL)}</li>'
-        for number, line in enumerate(PROMPTS, 1))
+        f'<li><span class="add-prompt">{esc(line)}</span>{_copy_button(line, events[number], COPY_PROMPT_LABEL)}</li>'
+        for number, line in enumerate(shown, 1))
     nots = "".join(f"<li>{esc(line)}</li>" for line in NOT_LINES)
     cite = "".join(f"<p>{esc(line)}</p>" for line in CITE_LINES)
     mistake = "".join(f"<p>{esc(line)}</p>" for line in MISTAKE_LINES)
@@ -279,7 +335,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
         f'<div class="intro"><h1>{esc(HEADING)}</h1><p>{esc(INTRO)}</p></div>\n'
         f'<section class="add-block"><h2>{esc(ADDRESS_HEADING)}</h2>\n{note}'
         f'<div class="add-row"><p class="add-address" id="agent-address">{_breakable_address(url)}</p>'
-        f'{_copy_button(url, COPY_EVENTS[0], COPY_ADDRESS_LABEL)}</div>\n'
+        f'{_copy_button(url, events[0], COPY_ADDRESS_LABEL)}</div>\n'
         f'<p class="add-note">{esc(REGISTRY_LABEL)}: <code class="add-name">{esc(REGISTRY_NAME)}</code></p>\n'
         f'<p class="add-note">{esc(LISTING)}</p></section>\n'
         f'<section class="add-block"><h2>{esc(SETUP_HEADING)}</h2>\n<p class="add-note">{esc(SETUP_NOTE)}</p>\n{steps}</section>\n'
@@ -301,5 +357,5 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
     found = re.findall(r"<script defer[^>]*data-before-send=[^>]*></script>", tail)  # the site's one counter tag
     if len(found) != 1:
         raise RuntimeError("the page's Umami tag is not where the Add page expects it")
-    tail = tail.replace(found[0], SCRIPT + found[0], 1)
+    tail = tail.replace(found[0], _script(events) + found[0], 1)
     return disease_page._shell(head, main, footer, ' data-page="add"', tail)

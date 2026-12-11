@@ -218,7 +218,7 @@ def test_the_switch_reads_like_the_others(built, clean, value):
 def test_the_switch_name_is_the_ticket_s_and_the_website_never_reads_it():
     assert image().SETTING == SETTING
     readers = sorted(p.name for p in (ROOT / "moonlight").glob("*.py") if SETTING in p.read_text(encoding="utf-8"))
-    assert readers == ["mcp_server.py", "mcp_shape_image.py"]
+    assert readers == ["add_page.py", "mcp_server.py", "mcp_shape_image.py"]  # ADD3 (merged): the Add page's prompt
     assert SETTING not in (ROOT / "moonlight" / "api.py").read_text(encoding="utf-8")
     for name in ("service.yaml", "mcp-service.yaml"):  # no switch change: it is set on neither service
         assert SETTING not in (ROOT / "deploy" / name).read_text(encoding="utf-8")
@@ -280,6 +280,27 @@ def test_tafazzin_has_no_pinned_shape_and_gets_no_picture(built, clean):
     off = off_call(built, clean, "TAFAZZIN")
     assert exact(on) == exact(off)
     assert [c.type for c in on.content] == ["text"]
+
+
+def test_with_shape2_s_panel_on_too_one_answer_carries_the_picture_and_the_panel_keys(built, clean):
+    """SHAPE1 merged with SHAPE2 (PR 443): both switches on, PDE5A's answer is SHAPE2's (same text, structured
+    content and _meta) with SHAPE1's picture and credit line after the text. TAFAZZIN gets neither."""
+    from moonlight import mcp_shape_view
+
+    def both(symbol, picture):
+        serve(built, clean, shape="1" if picture else None, proteins=built["one"][symbol])
+        clean.setenv(mcp_shape_view.SETTING, "1")
+        return calls(mcp_server.build(), [symbol])[symbol]
+
+    panel_only, together = both("PDE5A", False), both("PDE5A", True)
+    assert panel_only.meta and mcp_shape_view.DATA_KEY in panel_only.meta
+    assert together.meta == panel_only.meta
+    assert [c.type for c in together.content] == ["text", "image", "text"]
+    assert together.content[0].text == panel_only.content[0].text
+    assert together.structured_content == panel_only.structured_content
+    assert together.content[2].text == CREDIT
+    assert picture_of(together) == image().png("O76074")
+    assert exact(both("TAFAZZIN", True)) == exact(both("TAFAZZIN", False))
 
 
 def test_a_pinned_id_whose_file_is_missing_gets_no_picture(built, clean, tmp_path):

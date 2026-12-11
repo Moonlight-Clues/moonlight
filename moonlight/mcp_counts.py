@@ -46,6 +46,7 @@ Ticket D8 adds to this:
 - The client's name is written only when MCP_CLIENT_NAMES_ENABLED is set
   (off until Kashish signs), and only on session lines.
 - weekly_report() adds up the study's five numbers, outside traffic only.
+  Ticket COUNT2: and the outside session openings by client name (no name is "unknown").
 
 scripts/mcp_counts.py reads the lines back and adds them up by day and tool,
 or, with --weekly, prints the weekly report.
@@ -108,7 +109,12 @@ TEAM_VALUE = "1"
 
 # The client's name is recorded only when this variable is set. Off until Kashish signs.
 CLIENT_NAMES_ENV = "MCP_CLIENT_NAMES_ENABLED"
-_CLIENT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}\Z")
+# Ticket COUNT2: the short safe form. Letters, digits, dot and dash, at most 40 characters, starting with a
+# letter or digit, checked after lowercasing and making each run of spaces or underscores one dash.
+# Anything else (a sentence, a second line, a long name) is "unknown".
+_CLIENT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,39}\Z", re.ASCII)
+# Before that rule: lowercase, and each run of spaces or underscores becomes one dash.
+_SPACES = re.compile(r"[ _]+")
 
 # The five tools whose calls the weekly report adds up.
 SEARCH_TOOL = "moonlight_search"
@@ -231,15 +237,19 @@ def client_names_enabled():
 def _client_name(source):
     """The MCP client's name from its opening handshake, or "unknown".
 
-    Read only from session.client_params.clientInfo.name, and kept only when
-    it is a short plain name. Anything else becomes "unknown".
+    Read only from session.client_params.clientInfo.name. Ticket COUNT2: lowercased, each run of
+    spaces or underscores made one dash ("Visual Studio Code" -> "visual-studio-code"), then kept
+    only when it is a short plain name. Anything else becomes "unknown".
     """
     try:
         name = source.session.client_params.clientInfo.name
     except Exception:
         return "unknown"
-    if isinstance(name, str) and _CLIENT_NAME.fullmatch(name.strip()):
-        return name.strip()
+    if not isinstance(name, str):
+        return "unknown"
+    name = _SPACES.sub("-", name.strip().lower())
+    if _CLIENT_NAME.fullmatch(name):
+        return name
     return "unknown"
 
 
@@ -476,7 +486,7 @@ def week_of(day):
 def weekly_numbers(lines, day):
     """The study's numbers for the UTC week holding `day`. Outside traffic only."""
     first, last = week_of(day)
-    sessions, tools = {}, {}
+    sessions, clients, tools = {}, {}, {}
     ok = failed = empty = 0
     for line in lines:
         record = _record(line)
@@ -484,6 +494,8 @@ def weekly_numbers(lines, day):
             continue
         if record["kind"] == "mcp_session":
             sessions[record["country"]] = sessions.get(record["country"], 0) + 1
+            client = record.get("client") or "unknown"
+            clients[client] = clients.get(client, 0) + 1
             continue
         tools[record["tool"]] = tools.get(record["tool"], 0) + 1
         if record["status"] == "ok":
@@ -499,6 +511,7 @@ def weekly_numbers(lines, day):
         "first": first,
         "last": last,
         "sessions": sessions,
+        "clients": clients,
         "tools": tools,
         "follow_through": (follows / searches) if searches else None,
         "clean_share": (ok / calls) if calls else None,
@@ -522,6 +535,14 @@ def weekly_report(lines, day):
         for country in sorted(n["sessions"]):
             out.append("   {:<8}{:>5}".format(country or "unknown", n["sessions"][country]))
         out.append("   {:<8}{:>5}".format("total", sum(n["sessions"].values())))
+    else:
+        out.append("   none")
+    # Ticket COUNT2. The same outside sessions, by the name the app gave itself.
+    out += ["", "   Outside sessions by client name (\"unknown\": none given, or names switched off)"]
+    if n["clients"]:
+        for client in sorted(n["clients"]):
+            out.append("   {:<40}{:>5}".format(client, n["clients"][client]))
+        out.append("   {:<40}{:>5}".format("total", sum(n["clients"].values())))
     else:
         out.append("   none")
     out += ["", "2. Tool calls by tool"]

@@ -38,7 +38,7 @@ import os
 import re
 from typing import List
 
-from moonlight import approval_years, disease_page, drawings, medicine_page
+from moonlight import approval_years, description_credits, disease_page, drawings, medicine_page
 from moonlight.disease_page import BRAND, SITE, esc
 
 SETTING = "GUIDE_PAGE_ENABLED"
@@ -148,6 +148,14 @@ SOURCES = (
      "Medical Devices Agency (PMDA) website, linked on each card."),
 )
 PROTEIN_ONLY_SOURCES = ("HGNC", "AlphaFold")
+# Ticket SRC1. Description authors, drawn on /guide only, and only while
+# description_credits.enabled() is on. Not in SOURCES: /add and every MCP
+# answer read that tuple and must stay as they were.
+# UNSIGNED: the two descriptors. The credit lines are imported, never retyped.
+DESCRIPTION_SOURCES = (
+    ("Orphanet", "Rare disease descriptions", description_credits.ORPHANET_LINE),  # UNSIGNED
+    ("NCI Thesaurus", "Disease descriptions", description_credits.NCIT_LINE),  # UNSIGNED
+)
 
 # AF3 F, G. Sources is the one LIST of sources. The rows of "Where the facts come from" that named one
 # (Facts, Trials, Protein descriptions) are gone, and "Recruiting now" is not moved anywhere: what it said is on
@@ -349,8 +357,14 @@ def _typed() -> str:
 
 
 def _sources(proteins_on: bool) -> str:
+    items = []
+    for name, what, credit in SOURCES:
+        if proteins_on or name not in PROTEIN_ONLY_SOURCES:
+            items.append((name, what, credit))
+        if name == "Open Targets" and description_credits.enabled():
+            items.extend(DESCRIPTION_SOURCES)
     rows = "".join(f'<li><b>{name}</b> <span class="gp-what">{what}</span><small>{credit}</small></li>'
-                   for name, what, credit in SOURCES if proteins_on or name not in PROTEIN_ONLY_SOURCES)
+                   for name, what, credit in items)
     return _part("sources", SOURCES_TITLE, f'<ul class="gp-sources">{rows}</ul>')
 
 
