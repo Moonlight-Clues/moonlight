@@ -1,10 +1,11 @@
 """Ticket DEPLOY4. Every merge deploys the MCP too, and the switches come from the deploy files.
 
 EXAMPLE (from the ticket):
-- cloudbuild.yaml builds and deploys the site exactly as the trigger does today (image
-  asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/
-  moonlight:$COMMIT_SHA, service "moonlight", region asia-south1), then, only after that:
-  the MCP gets the same image, then each service gets the *_ENABLED switches from its file.
+- cloudbuild.yaml is the trigger's four inline steps word for word (Build, Push, "Is this
+  main's newest commit", Deploy; image asia-south1-docker.pkg.dev/gen-lang-client-0778260408/
+  cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA, service "moonlight", region
+  asia-south1), with the website's *_ENABLED switches in Deploy's own command, then a step MCP
+  with the same deploy-ok guard: the same image and the MCP's switches on moonlight-mcp.
 - Always --update-env-vars: never --set-env-vars, never "services replace".
 - scripts/env_from_deploy.py prints exactly the *_ENABLED pairs of each file. The ticket said
   website 15, MCP 12, "check the counts against the files": the website file holds 17
@@ -55,6 +56,24 @@ MCP_ON = {
 
 
 # ---------- cloudbuild.yaml ----------
+#
+# Steps 1 to 4 are the trigger's own inline steps, as read in Cloud Shell on 11 Dec 2026 (the
+# ticket's follow-up): Build, Push, "Is this main's newest commit", Deploy. DEPLOY4 adds the
+# website's switches to Deploy's own command and a fifth step, MCP.
+
+# The trigger keeps these; the file only names them.
+TRIGGER_SUBSTITUTIONS = {
+    "_AR_HOSTNAME": "asia-south1-docker.pkg.dev", "_AR_PROJECT_ID": "gen-lang-client-0778260408",
+    "_AR_REPOSITORY": "cloud-run-source-deploy", "_DEPLOY_REGION": "asia-south1",
+    "_PLATFORM": "managed", "_SERVICE_NAME": "moonlight", "_TRIGGER_ID": "the-trigger",
+}
+BUILT_IN = {"COMMIT_SHA": "$COMMIT_SHA", "BUILD_ID": "$BUILD_ID", "REPO_NAME": "moonlight"}
+IMAGE_WORDS = "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA"
+SDK = "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+GUARD = 'if [ ! -f /workspace/deploy-ok ]; then echo "Not deploying: a newer commit is on main."; exit 0; fi'
+LABELS = ("--labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,"
+          "gcb-build-id=$BUILD_ID,gcb-trigger-id=$_TRIGGER_ID")
+
 
 def _build():
     text = CLOUDBUILD.read_text(encoding="utf-8")
@@ -66,98 +85,110 @@ def _steps():
     return _build()["steps"]
 
 
-def _ids():
-    return [step["id"] for step in _steps()]
+def _step(step_id):
+    return {step["id"]: step for step in _steps()}[step_id]
 
 
-def _words(step):
-    """Everything a step runs, as one string."""
-    return " ".join([step.get("entrypoint", "")] + list(step.get("args", [])))
+def _script(step_id):
+    step = _step(step_id)
+    assert step["entrypoint"] == "bash" and step["args"][0] == "-c" and len(step["args"]) == 2
+    return step["args"][1]
 
 
-def test_cloudbuild_parses_and_every_step_has_its_own_name():
-    steps = _steps()
-    assert steps
-    ids = _ids()
-    assert all(ids) and len(ids) == len(set(ids))
+def _as_cloud_build_fills_it(words):
+    """Replace $NAME the way Cloud Build does with the trigger's values; $$ stays one $."""
+    values = {**TRIGGER_SUBSTITUTIONS, **BUILT_IN}
+    words = words.replace("$$", "\0")
+    words = re.sub(r"\$([A-Za-z_][A-Za-z0-9_]*)", lambda m: values[m.group(1)], words)
+    return words.replace("\0", "$")
+
+
+def test_cloudbuild_parses_into_the_five_steps_in_order():
+    assert [step["id"] for step in _steps()] == [
+        "Build", "Push", "Is this main's newest commit", "Deploy", "MCP"]
 
 
 def test_the_steps_run_one_after_another():
-    # No waitFor anywhere: Cloud Build then runs each step after the one before has
-    # succeeded, and stops at the first that fails (the build fails, naming that step).
+    # No waitFor: each step starts when the one before has succeeded; the first failure
+    # fails the build and Cloud Build names that step.
     for step in _steps():
         assert "waitFor" not in step, step["id"]
 
 
-def test_the_site_steps_build_push_and_deploy_todays_image_and_service():
-    steps = {step["id"]: step for step in _steps()}
-    build = steps["site-build"]
-    assert build["name"] == "gcr.io/cloud-builders/docker"
-    assert build["args"] == ["build", "--no-cache", "-t", IMAGE, ".", "-f", "Dockerfile"]
-    push = steps["site-push"]
-    assert push["name"] == "gcr.io/cloud-builders/docker"
-    assert push["args"] == ["push", IMAGE]
-    deploy = steps["site-deploy"]
-    assert deploy["entrypoint"] == "gcloud"
-    args = deploy["args"]
-    assert args[:4] == ["run", "services", "update", "moonlight"]
-    assert f"--image={IMAGE}" in args
-    assert "--region=asia-south1" in args
-    assert _build()["images"] == [IMAGE]
+def test_options_and_timeout_are_the_triggers_plus_one_hour():
+    build = _build()
+    assert build["options"] == {"machineType": "E2_HIGHCPU_32", "logging": "CLOUD_LOGGING_ONLY",
+                                "substitutionOption": "ALLOW_LOOSE"}
+    assert build["timeout"] == "3600s"
+    # The trigger keeps its substitutions; the file does not override them.
+    assert "substitutions" not in build
 
 
-def test_the_build_has_time_for_the_pages_build():
-    # check-deploy.yml waits up to 35 minutes; Cloud Build's own default is 10 minutes.
-    seconds = int(_build()["timeout"].rstrip("s"))
-    assert seconds >= 2100
+def test_build_and_push_are_the_triggers_steps():
+    assert _step("Build") == {"id": "Build", "name": "gcr.io/cloud-builders/docker",
+                              "args": ["build", "--no-cache", "-t", IMAGE_WORDS, ".", "-f", "Dockerfile"]}
+    assert _step("Push") == {"id": "Push", "name": "gcr.io/cloud-builders/docker",
+                             "args": ["push", IMAGE_WORDS]}
 
 
-def test_the_mcp_steps_come_after_the_site_deploy():
-    ids = _ids()
-    deploy = ids.index("site-deploy")
-    for later in ("mcp-image", "site-switches", "mcp-switches"):
-        assert ids.index(later) > deploy, later
-    assert ids[-3:] == ["mcp-image", "site-switches", "mcp-switches"]
+def test_the_image_is_todays_path_and_tag():
+    assert _as_cloud_build_fills_it(IMAGE_WORDS) == IMAGE
 
 
-def test_the_mcp_gets_the_same_image():
-    step = {s["id"]: s for s in _steps()}["mcp-image"]
-    assert step["entrypoint"] == "gcloud"
-    assert step["args"][:4] == ["run", "services", "update", "moonlight-mcp"]
-    assert f"--image={IMAGE}" in step["args"]
-    assert "--region=asia-south1" in step["args"]
+def test_the_newest_commit_step_writes_deploy_ok_only_for_mains_newest_commit():
+    step = _step("Is this main's newest commit")
+    assert step["name"] == "gcr.io/cloud-builders/git"
+    script = _script("Is this main's newest commit")
+    assert ("head=$$(git ls-remote https://github.com/Moonlight-Clues/moonlight.git refs/heads/main "
+            "| cut -f1)") in script
+    assert re.search(r'if \[ -z "\$\$head" \]; then echo "[^"]*"; exit 1; fi', script)
+    assert re.search(r'if \[ "\$\$head" = "\$COMMIT_SHA" \]; then\n\s+touch /workspace/deploy-ok\nelse\n'
+                     r'\s+echo "Skipping the deploy[^"]*The newer build deploys\."\nfi', script)
 
 
-def test_each_service_gets_the_switches_from_its_own_file():
-    steps = {s["id"]: s for s in _steps()}
-    read = _words(steps["read-switches"])
-    assert "scripts/env_from_deploy.py deploy/service.yaml" in read
-    assert "scripts/env_from_deploy.py deploy/mcp-service.yaml" in read
-    site = _words(steps["site-switches"])
-    mcp = _words(steps["mcp-switches"])
-    assert "gcloud run services update moonlight --region asia-south1 --update-env-vars" in site
-    assert "gcloud run services update moonlight-mcp --region asia-south1 --update-env-vars" in mcp
-    assert "moonlight-mcp" not in site
+def test_deploy_is_the_triggers_command_with_the_websites_switches_in_it():
+    step = _step("Deploy")
+    assert step["name"] == SDK
+    script = _script("Deploy")
+    lines = script.strip().splitlines()
+    assert lines[0] == "set -euo pipefail"
+    assert lines[1] == GUARD
+    assert lines[2] == "SWITCHES=$$(python3 scripts/env_from_deploy.py deploy/service.yaml)"
+    assert lines[3] == ("gcloud run services update $_SERVICE_NAME --platform=managed --image=" + IMAGE_WORDS
+                        + " " + LABELS + ' --update-env-vars="$$SWITCHES" --region=$_DEPLOY_REGION --quiet')
+    assert len(lines) == 4  # one gcloud command: one revision, not two
+    assert _as_cloud_build_fills_it(lines[3]).startswith("gcloud run services update moonlight --platform")
+    assert "--region=asia-south1" in _as_cloud_build_fills_it(lines[3])
 
 
-def test_the_switches_are_read_before_anything_is_built_or_deployed():
-    # A broken deploy file stops the build before the site or the MCP changes.
-    assert _ids()[0] == "read-switches"
+def test_the_mcp_step_comes_after_deploy_with_the_same_guard_and_image():
+    step = _step("MCP")
+    assert step["name"] == SDK
+    lines = _script("MCP").strip().splitlines()
+    assert lines == [
+        "set -euo pipefail",
+        GUARD,
+        "SWITCHES=$$(python3 scripts/env_from_deploy.py deploy/mcp-service.yaml)",
+        "gcloud run services update moonlight-mcp --platform=managed --image=" + IMAGE_WORDS
+        + ' --update-env-vars="$$SWITCHES" --region=$_DEPLOY_REGION --quiet',
+    ]
+    assert f"--image={IMAGE}" in _as_cloud_build_fills_it(lines[3])
 
 
 def test_no_step_sets_or_replaces():
     text = CLOUDBUILD.read_text(encoding="utf-8")
     for banned in ("--set-env-vars", "services replace", "--clear-env-vars", "--remove-env-vars",
-                   "--env-vars-file", "add-iam-policy-binding", "allUsers", "--allow-unauthenticated"):
+                   "--env-vars-file", "add-iam-policy-binding", "allUsers", "--allow-unauthenticated",
+                   "volumes"):
         assert banned not in text, banned
     for step in _steps():
         args = step.get("args", [])
         assert not (len(args) >= 3 and args[:3] == ["run", "services", "replace"]), step["id"]
 
 
-def test_shell_variables_are_escaped_from_cloud_build():
+def test_every_substitution_is_the_triggers_or_cloud_builds_own():
     # Cloud Build replaces $NAME itself; a shell variable must be written $$NAME.
-    allowed = {"COMMIT_SHA", "BUILD_ID", "_TRIGGER_ID"}
+    allowed = set(TRIGGER_SUBSTITUTIONS) | set(BUILT_IN)
     text = CLOUDBUILD.read_text(encoding="utf-8").replace("$$", "")
     for name in re.findall(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)", text):
         assert name in allowed, name
@@ -244,7 +275,7 @@ def test_runbook_says_how_it_works_now_and_has_the_one_command_rollback():
     assert "### Updating it to a newer commit" not in text
     assert "The main site's trigger does not deploy this service." not in text
     for needle in ("cloudbuild.yaml", "scripts/env_from_deploy.py", "--update-env-vars",
-                   "mcp-image", "site-switches", "mcp-switches"):
+                   "deploy-ok", "Is this main's newest commit", "`MCP`", "one revision"):
         assert needle in text, needle
     assert ("gcloud run services update moonlight-mcp --region asia-south1 --image "
             "asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/"

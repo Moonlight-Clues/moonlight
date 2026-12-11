@@ -123,24 +123,29 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Authorization: Bearer $(gcl
 ### How it is deployed now (ticket DEPLOY4)
 
 Section 1 is for creating the service once. After that, nobody updates it by hand: every
-push to main runs `cloudbuild.yaml` (the main site's trigger reads that file), one step
-after another, and each step starts only if the one before succeeded:
+push to main runs `cloudbuild.yaml` (the main site's trigger reads that file, with its own
+substitutions, ignored files and branch). Steps run one after another, and each starts only
+if the one before succeeded:
 
-1. `read-switches`: `scripts/env_from_deploy.py` reads every `*_ENABLED` name and value
-   from `deploy/service.yaml` and from `deploy/mcp-service.yaml`. If a file cannot be read
-   (no switch, a switch twice, no plain value, a comma in a value), the build stops here and
-   nothing is built or deployed.
-2. `site-build`, `site-push`, `site-deploy`: the main site's image
-   `asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA`
-   is built, pushed and put on the service `moonlight`, as before.
-3. `mcp-image`: the same image is put on `moonlight-mcp`
-   (`gcloud run services update moonlight-mcp --region asia-south1 --image ...`).
-4. `site-switches`, then `mcp-switches`: each service gets its file's switches with
-   `gcloud run services update <service> --region asia-south1 --update-env-vars <the list>`.
+1. `Build`, `Push`: the main site's image
+   `asia-south1-docker.pkg.dev/gen-lang-client-0778260408/cloud-run-source-deploy/moonlight/moonlight:$COMMIT_SHA`,
+   as the trigger built it before.
+2. `Is this main's newest commit`: writes `/workspace/deploy-ok` only if this commit is still
+   main's newest. If not, it says so and the newer build deploys.
+3. `Deploy`: without `deploy-ok`, it says "Not deploying: a newer commit is on main." and
+   stops, successfully. With it, `scripts/env_from_deploy.py` reads every `*_ENABLED` name and
+   value from `deploy/service.yaml`, and one `gcloud run services update` puts the image and
+   those switches (`--update-env-vars`) on `moonlight`: one revision, not two.
+4. `MCP`: the same guard, then `gcloud run services update moonlight-mcp --platform=managed
+   --image=<the same image> --update-env-vars=<the switches in deploy/mcp-service.yaml>`.
 
-If a step fails, the build fails and its page in Cloud Build names the step. Steps before it
-have already happened: if `mcp-image` fails, the site is on the new commit and the MCP stays
-on the one before.
+If a step fails, the build fails and its page in Cloud Build names the step. If a deploy file
+cannot be read (no switch, a switch twice, no plain value, a comma in a value), its step fails
+before gcloud runs, so that service does not change. Steps before it have already happened:
+if `MCP` fails, the site is on the new commit and the MCP stays on the one before.
+
+The trigger ignores pushes that change only `**/*.md`, `docs/**`, `tests/**` or
+`fixtures/**`. A change to `deploy/*.yaml` is not ignored, so it builds and deploys.
 
 **To turn a switch on, or change its value:** change it in the deploy file in a pull request.
 The merge applies it. `--update-env-vars` only adds or changes the names it is given;
@@ -153,8 +158,7 @@ Only `*_ENABLED` names are applied. Anything else in `deploy/mcp-service.yaml` (
 memory, the service account, the command, `PROXIES_IN_FRONT`) is not applied by the build;
 changing those is still section 1, step 3, by a person.
 
-Each merge makes two new revisions of each service (one for the image, one for the switches).
-`/version` on the MCP shows the commit's fingerprint once `mcp-image` has run.
+`/version` on the MCP shows the commit's fingerprint once `MCP` has run.
 
 **Roll back the MCP alone (one command).** Put the image of the last commit you trust back
 on the service. `PREVIOUS_SHA` is that commit's full sha (the revisions list in section 3
