@@ -35,14 +35,14 @@ def test_every_line_is_pinned_with_double_equals():
 
 def test_the_six_packages_are_in_the_constraints_with_the_same_version():
     req = _lines("requirements.txt")
-    assert len(req) == 8  # ticket AG3: mcp added (was 7)
+    assert len(req) == 9  # ticket SHAPE1: pillow added (was 8; ticket AG3: mcp added, was 7)
     assert set(req) <= set(_lines("constraints.txt"))
 
 
 def test_constraints_hold_all_39_packages_once():
     lines = _lines("constraints.txt")
-    assert len(lines) == 53  # ticket AG3: mcp and its 12 packages added (was 40)
-    assert len(_names("constraints.txt")) == 53
+    assert len(lines) == 54  # ticket SHAPE1: pillow added (was 53; ticket AG3: mcp and its 12 packages, was 40)
+    assert len(_names("constraints.txt")) == 54
     assert "opentelemetry-api" in _names("constraints.txt")
 
 

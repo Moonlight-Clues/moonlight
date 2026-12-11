@@ -463,8 +463,9 @@ def test_main_service_settings_unchanged_in_the_dockerfile_and_requirements():
     assert "mcp_service" not in text and "moonlight-mcp" not in text
     requirements = {line.split("==")[0] for line in
                     (ROOT / "requirements.txt").read_text(encoding="utf-8").split() if line}
-    # The main site's seven, untouched; AG3 may add the MCP SDK (mcp). Nothing else.
-    assert requirements - {"mcp"} == {"fastapi", "google-cloud-firestore", "httpx", "pytest",
+    # The main site's seven, untouched; AG3 may add the MCP SDK (mcp), SHAPE1 the MCP's picture library (pillow).
+    # Nothing else.
+    assert requirements - {"mcp", "pillow"} == {"fastapi", "google-cloud-firestore", "httpx", "pytest",
                                       "pytest-timeout", "requests", "uvicorn"}
 
 

@@ -94,6 +94,15 @@ Ticket MCP5-B2a (one trial, off unless MCP_TRIAL_DETAIL_ENABLED is set when the 
     An NCT number the file does not hold answers with the existing no_match shape. Its words are under
     "trial_detail", UNSIGNED. Off, the tool is not listed, and moonlight_find_trials keeps the description
     main serves.
+
+Ticket SHAPE1 (a still picture of the protein's shape, for assistants without MCP Apps, off unless
+MCP_SHAPE_IMAGE_ENABLED is set when the server is built, with PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED):
+    - moonlight_get_protein's answer for a protein with a pinned AlphaFold file gets, after the answer's own text,
+      one image item (image/png, moonlight/mcp_shape_image.py) and one text line (UNSIGNED) with the credit and the
+      protein page's address. The text and structuredContent are the answer the tool gives without the picture.
+    - The answer, picture and line included, stays under TOKEN_CAP: the picture counts as
+      mcp_shape_image.IMAGE_TOKENS. When it would pass, the rows of each list are cut further, as the cap does.
+    - Off, every get_protein answer is main's, byte for byte. SCHEMA is unchanged.
 """
 
 import argparse
@@ -114,17 +123,20 @@ from fastapi import HTTPException
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.prompts.base import Prompt
 from mcp.types import (
+    ImageContent,
     SubscriptionFilter,
     SubscriptionsAcknowledgedNotification,
     SubscriptionsAcknowledgedNotificationParams,
     SubscriptionsListenRequestParams,
     SubscriptionsListenResult,
+    TextContent,
     ToolAnnotations,
 )
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, corrections_page, data_json, description_credits, disease_page, mcp_counts,
-                       medicine_page, one_search, ot_copy, protein_page, protein_shape, trials, trials_page, version)
+                       mcp_shape_image, medicine_page, one_search, ot_copy, protein_page, protein_shape, trials,
+                       trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -450,6 +462,39 @@ def protein_answer(symbol: str, section: str = "", detail: str = "", cursor: str
     """AG1's answer carries the protein page's New clues box itself (tabs.new_clues: one row per disease,
     A to Z, the medicines inside A to Z, each with whether it turns the protein up or down)."""
     return _page_answer("protein", symbol, section, detail, cursor, limit)[0]
+
+
+def protein_with_picture(symbol: str, section: str = "", detail: str = "", cursor: str = "",
+                         limit: Any = DEFAULT_ROWS) -> Tuple[dict, Optional[str], Optional[str]]:
+    """Ticket SHAPE1. (the answer as the tool serves it, the picture as base64 PNG or None, the credit line or None).
+    The answer is protein_answer's; when its tokens and the picture's would pass TOKEN_CAP together, the rows of
+    each list are cut further (as data_json.shaped cuts them at the cap), and a picture that still does not fit
+    is left out."""
+    answer, slug = _page_answer("protein", symbol, section, detail, cursor, limit)
+    proteins = api._proteins
+    row = proteins.by_slug(slug) if slug and proteins is not None else None
+    picture = mcp_shape_image.for_protein(row["id"]) if row is not None else None
+    if picture is None:
+        return _safe(answer), None, None
+    line = mcp_shape_image.credit(answer.get("url") or f"{SITE}/protein/{slug}")
+    room = TOKEN_CAP - mcp_shape_image.IMAGE_TOKENS - data_json.token_count(line)
+    rows = _rows(limit)
+    while answer.get("tokens", 0) > room and rows is not None and rows > 1:
+        rows = max(1, min(rows - 1, int(rows * room / answer["tokens"] * 0.9)))
+        answer, slug = _page_answer("protein", symbol, section, detail, cursor, rows)
+    if slug is None or answer.get("tokens", 0) > room:
+        return _safe(answer), None, None
+    return _safe(answer), picture, line
+
+
+def _with_picture(made: MCPServer, tool: str, answer: dict, picture: Optional[str], line: Optional[str]):
+    """Ticket SHAPE1. The answer as the SDK would hand it back, then the picture and its credit line. The answer
+    is converted by the tool's own converter, so its text and structuredContent are unchanged."""
+    if picture is None:
+        return answer
+    converted = made._tool_manager.get_tool(tool).fn_metadata.convert_result(answer)
+    extra = [ImageContent(data=picture, mime_type=mcp_shape_image.MIME), TextContent(text=line)]
+    return converted.model_copy(update={"content": [*converted.content, *extra]})
 
 
 def _sized(answer: dict) -> dict:
@@ -913,6 +958,8 @@ def build() -> MCPServer:
     def moonlight_search(q: Annotated[str, _arg("q")]) -> dict[str, Any]:
         return _safe(search_answer(q))
 
+    picture_on = mcp_shape_image.enabled()  # ticket SHAPE1: read once, when the server is built
+
     # AG3b: section, detail and cursor go straight to the .json route; AG3e: limit, the rows of each list.
     @counted
     def moonlight_get_disease(name_or_id: Annotated[str, _arg("name_or_id")],
@@ -936,6 +983,9 @@ def build() -> MCPServer:
                               detail: Annotated[str, _arg("detail")] = "",
                               cursor: Annotated[str, _arg("cursor")] = "",
                               limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
+        if picture_on:  # ticket SHAPE1: the same answer, then the still picture and its credit line
+            return _with_picture(made, "moonlight_get_protein", *protein_with_picture(symbol, section, detail,
+                                                                                       cursor, limit))
         return _safe(protein_answer(symbol, section, detail, cursor, limit))
 
     @counted
