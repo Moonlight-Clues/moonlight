@@ -141,8 +141,8 @@ def test_today_s_switches_show_the_eight_live_tools(monkeypatch):
     assert "The five tools" not in page and "The six tools" not in page
     words = _plain(_main(page))
     assert mcp_server.tool_line("moonlight_get_status") in words
-    assert mcp_server.tool_line("moonlight_get_trial") == "Get one clinical trial."
-    assert "Get one clinical trial." in words
+    assert mcp_server.tool_line("moonlight_get_trial") == "Find the clinical trial with the NCT number."
+    assert "Find the clinical trial with the NCT number." in words
     assert SHAPE_PROMPT not in page
     assert CLAIM_PROMPT not in page
     assert page.count("<h2>Example prompts</h2>") == 1
@@ -171,11 +171,19 @@ def test_with_shape_and_check_off_only_the_heading_and_list_change(monkeypatch):
 
 def test_new_tool_lines_come_from_the_file_title_when_there_is_no_line():
     words = json.loads((ROOT / "moonlight" / "mcp_words.json").read_text(encoding="utf-8"))
-    assert "line" not in words["trial_detail"]
     assert words["trial_detail"]["title"] == "Get one clinical trial"
-    assert mcp_server.tool_line("moonlight_get_trial") == words["trial_detail"]["title"] + "."
+    assert words["trial_detail"]["line"] == "Find the clinical trial with the NCT number."
+    assert mcp_server.tool_line("moonlight_get_trial") == words["trial_detail"]["line"]
     assert mcp_server.tool_line("moonlight_get_status") == words["status_tool"]["line"]
     assert mcp_server.tool_line("moonlight_search") == words["tools"][0]["line"]
+
+
+def test_a_tool_with_no_line_falls_back_to_its_title_plus_a_full_stop(monkeypatch):
+    """Every live tool now has a line; a made-up record still gets the title plus a full stop."""
+    monkeypatch.setattr(
+        mcp_server, "tool_record",
+        lambda name: {"name": name, "title": "A made-up tool title"})
+    assert mcp_server.tool_line("made_up_tool") == "A made-up tool title."
 
 
 def test_every_add_page_tool_line_ends_with_a_full_stop(monkeypatch):
