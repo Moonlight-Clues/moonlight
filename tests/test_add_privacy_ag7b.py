@@ -88,7 +88,8 @@ def test_privacy_says_what_the_agent_service_records_and_what_it_does_not():
     for must in ("tool", "country", "whether it worked", "how long it took", "the day",
                  "never record the words asked", "your address", "any account"):
         assert must in text, must
-    assert "session" not in text.lower()  # session_opened() is not wired into the live service
+    # Ticket COUNT2: session_opened() is wired in (MCPCOUNT1), and the sentence now says a session is counted once.
+    assert "opens a session" in text
 
 
 def test_the_mcp_sentence_names_result_duration_and_day_as_the_counting_line_writes_them(monkeypatch):
@@ -116,7 +117,8 @@ def test_privacy_has_the_umami_line_as_it_is_today_and_the_contact():
 
 def test_every_new_privacy_sentence_is_unsigned_and_clean():
     source = (ROOT / "moonlight" / "privacy_page.py").read_text(encoding="utf-8")
-    shown = [privacy_page.TITLE, privacy_page.DESCRIPTION, privacy_page.AGENT_HEADING, privacy_page.AGENT_RECORDS,
+    # Ticket COUNT2: AGENT_RECORDS is signed (Shreshth approved it as drafted, 11 Dec 2026), so it is not listed here.
+    shown = [privacy_page.TITLE, privacy_page.DESCRIPTION, privacy_page.AGENT_HEADING,
              privacy_page.AGENT_NOT_STORED, privacy_page.SITE_HEADING, privacy_page.UMAMI_LINE,
              privacy_page.ADD_PAGE_LINE, privacy_page.CONTACT_HEADING, privacy_page.CONTACT_LINE]
     for line in shown:

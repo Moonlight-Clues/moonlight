@@ -59,6 +59,8 @@ def test_count_line_is_the_privacy_sentence():
     assert add_page.COUNT_LINE == (
         "Each call an assistant makes through the MCP address is counted with one line: which tool was used, "
         "a two-letter country code, whether it worked, how long it took, and the day. "
+        "When an assistant app opens a session, that is counted once, with the name the app gives itself when it "
+        "is short and plain (letters, digits, dots and dashes), a two-letter country code and the day. "  # COUNT2
         "We never record the words asked, your address or any account.")
     assert add_page.COUNT_LINE.replace("'", "&#x27;") in add_page.render() or add_page.COUNT_LINE in add_page.render()
 
