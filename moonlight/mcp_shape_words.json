@@ -1,0 +1,8 @@
+{
+ "ticket": "SHAPE2",
+ "note": "The two new lines on the protein-shape panel that an AI chat shows when it calls moonlight_get_protein (moonlight/mcp_shape_view.py, behind MCP_SHAPE_VIEW_ENABLED on the MCP service only). Both UNSIGNED: Kashish signs them before the switch goes on. Every other word on the panel is already on the protein page: the symbol, Full name (W84), UniProt id (P10), View in 3D, and 3D1's loading, error, key and close words.",
+ "words": [
+  {"key": "loads", "text": "The 3D model loads from AlphaFold DB (EMBL-EBI) when you tap.", "signed": false},
+  {"key": "credit", "text": "AlphaFold DB, CC BY 4.0", "signed": false}
+ ]
+}

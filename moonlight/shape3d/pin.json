@@ -17,5 +17,18 @@
   "model": "https://alphafold.ebi.ac.uk/files/AF-{acc}-F1-model_v{version}",
   "api": "https://alphafold.ebi.ac.uk/api/prediction/{acc}",
   "sample": ["P05067", "P04150", "P00533", "P35354", "Q13873", "O14561"]
+ },
+ "mcp_apps_bridge": {
+  "ticket": "SHAPE2",
+  "note": "The official MCP Apps client, inlined in the MCP panel (moonlight/mcp_shape_view.py), never loaded from a CDN. The file below is package/dist/src/app-with-deps.js unchanged from the npm package; it bundles zod, whose MIT licence is kept beside it. The package's licence file is MIT and Apache-2.0 (the MCP project's licence move).",
+  "name": "@modelcontextprotocol/ext-apps",
+  "version": "2.0.4",
+  "file": "ext-apps-2.0.4-app-with-deps.js",
+  "from": "https://registry.npmjs.org/@modelcontextprotocol/ext-apps/-/ext-apps-2.0.4.tgz (package/dist/src/app-with-deps.js)",
+  "npm_integrity": "sha512-B+PcbuGiaf0e5I3uy4iO5tS3Abo+5w8JvZFzHMzQdq9yVwP836zJkw2+KCGOQ0r4TM1fuQi4JdnbuWjkS4aBvg==",
+  "sha256": "d24b6ae50dbc989539db8287e217f41f0833f2b0a81ac4c6dbde444715ef5cd0",
+  "bytes": 541828,
+  "licence": "MIT and Apache-2.0 (the package's LICENSE); zod 4.6.6 inside it, MIT",
+  "licence_files": ["LICENSE-ext-apps.txt", "LICENSE-zod.txt"]
  }
 }
