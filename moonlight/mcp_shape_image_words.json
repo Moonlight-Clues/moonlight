@@ -1,6 +1,6 @@
 {
  "ticket": "SHAPE1",
- "note": "The one text line after the still picture in moonlight_get_protein's MCP answer (MCP_SHAPE_IMAGE_ENABLED). UNSIGNED: Kashish signs it before the switch goes on. {url} is the protein page's address.",
+ "note": "The one text line after the still picture in moonlight_show_protein_shape's MCP answer (ticket SHAPE3; SHAPE1 put it in moonlight_get_protein's) (MCP_SHAPE_IMAGE_ENABLED). UNSIGNED: Kashish signs it before the switch goes on. {url} is the protein page's address.",
  "credit": {
   "text": "Shape: AlphaFold DB model, CC BY 4.0. Turn it in 3D: {url}.",
   "signed": false

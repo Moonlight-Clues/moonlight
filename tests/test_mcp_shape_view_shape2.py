@@ -1,5 +1,6 @@
-"""Ticket SHAPE2. The protein's shape inside an AI chat: an MCP Apps panel on moonlight_get_protein, behind
-MCP_SHAPE_VIEW_ENABLED (off by default).
+"""Ticket SHAPE2. The protein's shape inside an AI chat: an MCP Apps panel, behind MCP_SHAPE_VIEW_ENABLED (off by
+default). Ticket SHAPE3 moved the panel from moonlight_get_protein to moonlight_show_protein_shape; the two tests
+that read the panel now call that tool, and get_protein is main's bytes with the switch on too.
 
 No network: the small site MED3's, PP-2's and AG3's tests build (tests/med3/helper.py), with every outside request
 refused, and mcp's in-process Client (no socket, no HTTP).
@@ -246,23 +247,27 @@ def read(made, uri):
     return anyio.run(go)
 
 
-def call(made, name):
+def call(made, name, tool="moonlight_get_protein"):
     async def go():
         async with Client(made) as client:
-            return await client.call_tool("moonlight_get_protein", {"symbol": name})
+            return await client.call_tool(tool, {"symbol": name})
     return anyio.run(go)
 
 
-def test_get_protein_names_the_panel_and_nothing_else_in_tools_list_changes(on):
+def test_the_shape_tool_names_the_panel_and_nothing_else_in_tools_list_changes(on):
+    """Ticket SHAPE3 moved the panel from moonlight_get_protein to moonlight_show_protein_shape: main's tools are
+    main's bytes, get_protein included, and the shape tool comes last with the panel's link."""
     v = view()
     tools, caps, _resources = listed(on["made"])
     before = {t["name"]: t for t in golden()["both_on"]["tools"]}
-    assert [t.name for t in tools] == list(before)
+    assert [t.name for t in tools] == list(before) + [v.TOOL]
     for tool in tools:
         seen = json.loads(exact(tool))
         if tool.name == v.TOOL:
-            assert seen.pop("_meta") == {"ui": {"resourceUri": v.URI}, "ui/resourceUri": v.URI}
+            assert seen["_meta"] == {"ui": {"resourceUri": v.URI}, "ui/resourceUri": v.URI}
+            continue
         assert seen == before[tool.name], tool.name
+    assert v.TOOL == "moonlight_show_protein_shape"
     assert v.URI == "ui://moonlight/shape3d.html"
 
 
@@ -368,10 +373,11 @@ def test_the_view_script_asks_for_the_cif_never_bcif():
     assert view().panel_js().count("alphafold.ebi.ac.uk/files/") == 1
 
 
-def test_a_protein_with_a_pinned_shape_gets_the_panel_s_data_and_the_same_answer(on, built):
+def test_a_protein_with_a_pinned_shape_gets_the_panel_s_data_and_get_protein_stays_main_s(on, built):
+    """Ticket SHAPE3: the panel's data comes with moonlight_show_protein_shape; get_protein is main's bytes."""
     v = view()
     pid, slug, symbol = on["protein"]
-    result = call(on["made"], symbol)
+    result = call(on["made"], symbol, v.TOOL)
     assert not result.is_error
     meta = result.meta
     assert v.DATA_KEY == PANEL_KEYS[1]
@@ -384,10 +390,9 @@ def test_a_protein_with_a_pinned_shape_gets_the_panel_s_data_and_the_same_answer
     assert data["model"] == f"https://alphafold.ebi.ac.uk/files/AF-{acc}-F1-model_v6"
     assert data["entry"] == f"https://alphafold.ebi.ac.uk/entry/{acc}"
     assert data["still_svg"].startswith("<svg") and "<script" not in data["still_svg"]
-    without = json.loads(exact(result))
-    for key in PANEL_KEYS:
-        without["_meta"].pop(key)
-    assert sha(json.dumps(without, sort_keys=True)) == golden()["both_on"]["get_protein"][symbol]
+    got = call(on["made"], symbol)
+    assert not set(got.meta or {}) & set(PANEL_KEYS)
+    assert sha(exact(got)) == golden()["both_on"]["get_protein"][symbol]
 
 
 def test_a_protein_outside_the_ids_list_gets_no_panel_and_the_same_bytes(on, built):

@@ -1,13 +1,14 @@
 """Ticket SHAPE2. The protein's shape inside an AI chat, as an MCP App panel (off unless MCP_SHAPE_VIEW_ENABLED).
 
 An assistant that supports MCP Apps (the io.modelcontextprotocol/ui extension) shows a small panel when it calls
-moonlight_get_protein: PV-1's still drawing of the protein, its symbol, full name and UniProt id, one line saying
-where the 3D model comes from, a "View in 3D" button and AlphaFold DB's credit. Only the tap loads anything:
+moonlight_show_protein_shape (ticket SHAPE3 moved the panel there from moonlight_get_protein, which is text only):
+PV-1's still drawing of the protein, its symbol, full name and UniProt id, one line saying where the 3D model comes
+from, a "View in 3D" button and AlphaFold DB's credit. Only the tap loads anything:
 3D1's view (shape3d/view.js, the same code and words as the protein page) asks AlphaFold DB for the model's .cif,
 at the address pinned in shape3d/pin.json, and draws it coloured by AlphaFold's confidence, as the site does.
 
 How it is wired (the MCP Apps specification, SEP-1865, 2026-01-26):
-    1. moonlight_get_protein's entry in tools/list carries _meta.ui.resourceUri = URI (and the older flat
+    1. moonlight_show_protein_shape's entry in tools/list carries _meta.ui.resourceUri = URI (and the older flat
        "ui/resourceUri" key, which the official ext-apps server helper also sets for older hosts).
     2. URI is a resource, mime type MIME: one self-contained HTML file, made once when the server is built.
        Its _meta.ui.csp lets the panel connect to alphafold.ebi.ac.uk and nowhere else.
@@ -22,8 +23,8 @@ script, and the official MCP Apps client (@modelcontextprotocol/ext-apps, app-wi
 "mcp_apps_bridge" in the same pin file, its sha256 checked), with their licence notices. A file whose hash does not
 match is never served: html() raises, and the server is then built with no panel at all. No CDN, ever.
 
-The switch works only while PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED are on too, as moonlight_get_protein
-itself requires. It is read when the server is built, like the other MCP switches. The moonlight-mcp service only:
+The switch works only while PROTEIN_PAGES_ENABLED and DATA_JSON_ENABLED are on too, as the protein pages
+themselves require. It is read when the server is built, like the other MCP switches. The moonlight-mcp service only:
 the website does not import this file.
 
 Words: mcp_shape_words.json, the two new panel lines, signed (approved by Shreshth, 11 Dec 2026). Every other word on the panel is already on the
@@ -44,7 +45,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SETTING = "MCP_SHAPE_VIEW_ENABLED"
 URI = "ui://moonlight/shape3d.html"
 MIME = "text/html;profile=mcp-app"
-TOOL = "moonlight_get_protein"
+TOOL = "moonlight_show_protein_shape"  # ticket SHAPE3: the shape's own tool (was moonlight_get_protein)
 DATA_KEY = "moonlight/shape"  # the panel's data, in the tool result's _meta
 ALPHAFOLD_ORIGIN = "https://alphafold.ebi.ac.uk"
 ENTRY = ALPHAFOLD_ORIGIN + "/entry/{acc}"  # AlphaFold DB's page for the model (the credit links to it)

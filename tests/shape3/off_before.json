@@ -1,0 +1,1072 @@
+{
+ "today": {
+  "answers": {
+   "moonlight_find_trials {\"disease\": \"NOT-A-PROTEIN-SHAPE3\"}": "58c89eb8b6dba6997d4c8c34334def44503354a12eaa794f858f4cd34f5d5315",
+   "moonlight_get_disease {\"id\": \"NOT-A-PROTEIN-SHAPE3\"}": "95c643faa5bcf0243cd614df4a40a9b83169bdd74e982385c9ab79d75c2ce9e3",
+   "moonlight_get_medicine {\"id\": \"NOT-A-PROTEIN-SHAPE3\"}": "70aacbb843067f2a334aaf7ebec2e98eb1bd814b5adc6fa7c7778a1041a058c1",
+   "moonlight_get_protein {\"symbol\": \"NOT-A-PROTEIN-SHAPE3\"}": "3cf809fe69cd78d5495d17868bad154f94f57df785186fd80f48f6b9d05806db",
+   "moonlight_get_protein {\"symbol\": \"PDE5A\"}": "5e1165a945e5a4c34cd244b15711e9e4ef40e5a5e308399e3055998ad84c2ee5",
+   "moonlight_get_status {}": "cf9dc3f98910e7105eaf421c175cbcf5ef272deba05172ca34c9711f79508e44",
+   "moonlight_get_trial {\"nct_id\": \"NCT00000000\"}": "b56ed3ffaca326a390e4beb3ab09791eaa5132ad67e49d2547ad8450e77afc33",
+   "moonlight_list_corrections {}": "29e36d160cbf42205e1d606652a20097ca9740cf7043bb37815041a772699e4c",
+   "moonlight_search {\"q\": \"NOT-A-PROTEIN-SHAPE3\"}": "8a1e7d277d5cc411b749fb4ef1e53f028cab060b426641e4ed3d8251bf307908",
+   "moonlight_search {\"q\": \"PDE5A\"}": "d5de163adedffb1b11926b65c9d4112108c2a2862a847421ec0e16a9532c0c3d"
+  },
+  "tools": [
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns disease, medicine and protein pages in the order Moonlight's search page shows them. Use it when the page id is not known, or another tool found no match. Do not use it when you already have the page; use moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein instead. q takes several words as one search, such as \"type 2 diabetes\". Example: moonlight_search with q \"asthma\". It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and it has no next_cursor. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "q": {
+       "description": "The words to look for: a name, other name, short form or id.",
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     "required": [
+      "q"
+     ],
+     "title": "moonlight_searchArguments",
+     "type": "object"
+    },
+    "name": "moonlight_search",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "error": {
+       "description": "When the call cannot be answered, error, message and how_to_fix say what to do."
+      },
+      "goes_to": {
+       "description": "goes_to is the page the search page opens by itself, when there is one."
+      },
+      "more": {
+       "description": "How many further pages of a kind were not listed."
+      },
+      "note": {
+       "description": "Set when nothing matched."
+      },
+      "query": {
+       "description": "The words that were searched."
+      },
+      "results": {
+       "description": "Each of the pages has its kind, its tag, id, name and address (url), and exact true on a whole-name match. The tag says Disease, Medicine or Protein, or Process, Trait or Label for an unlisted entry that is not a disease. Whole-name matches (exact true) come first, then the diseases, medicines and proteins whose names hold the words, up to 25 of each kind; when every whole-name match is a process, trait, label or measurement and a listed disease holds the words, those diseases come first. Hand a page's id to moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "sections": {
+       "description": "sections says, for each kind, rows_total and shown (such as \"shown 25 of 40\"), and cut_short when more pages of that kind match than are listed: the rest are on the search page at url, so never state the rows listed as a total."
+      },
+      "sources": {
+       "description": "its sources and their licences."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url) of the search page."
+      }
+     },
+     "title": "moonlight_searchDictOutput",
+     "type": "object"
+    },
+    "title": "Search diseases, medicines and proteins"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns one disease page: approved medicines, trials and new clues. Use it when you have the disease name or Open Targets id. Do not use it when the name or id is not known; use moonlight_search first. name_or_id takes several words, such as \"breast cancer\"; section is approved, in_trials or new_clues. Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "detail": {
+       "default": "",
+       "description": "Optional. \"full\" gives every field of each row.",
+       "title": "Detail",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out.",
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "name_or_id": {
+       "description": "A disease name, or its Open Targets id such as MONDO_0005148.",
+       "title": "Name Or Id",
+       "type": "string"
+      },
+      "section": {
+       "default": "",
+       "description": "Optional. One list of the page, by its name in tabs, such as in_trials. Give it with cursor to read on.",
+       "title": "Section",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name_or_id"
+     ],
+     "title": "moonlight_get_diseaseArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_disease",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "counts": {
+       "description": "The counts of its lists (approved for this disease, in trials, new clues) and the boxes the page shows (narrower, wider group, no regulator record, looks like a mistake), each with what it means. Medicines in trials are a separate research category, not a prediction of effectiveness."
+      },
+      "error": {
+       "description": "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty, switched_off or moved_no_page, beside message and how_to_fix in words."
+      },
+      "id": {
+       "description": "The disease id."
+      },
+      "moved_from": {
+       "description": "moved_from names the id that was asked."
+      },
+      "name": {
+       "description": "its name."
+      },
+      "research": {
+       "description": "New clues are unranked research leads: medicines approved for some other disease that act on a linked protein. They are connections worth reading about, never treatments, and never a sign a medicine works."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "sources": {
+       "description": "its sources with their licences."
+      },
+      "tabs": {
+       "description": "rows of each list in tabs. Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row. Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total. Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor. To read on, call again with section and cursor (that next_cursor)."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url)."
+      }
+     },
+     "title": "moonlight_get_diseaseDictOutput",
+     "type": "object"
+    },
+    "title": "Disease page: medicines, trials and clues"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns one medicine page: approved diseases, trials and target proteins. Use it when you have the medicine name or ChEMBL id. Do not use it when the name or id is not known; use moonlight_search first. name takes several words, such as \"insulin glargine\"; section is approved, in_trials or new_clues. Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "detail": {
+       "default": "",
+       "description": "Optional. \"full\" gives every field of each row.",
+       "title": "Detail",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out.",
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "name": {
+       "description": "A medicine name, or its ChEMBL id such as CHEMBL192.",
+       "title": "Name",
+       "type": "string"
+      },
+      "section": {
+       "default": "",
+       "description": "Optional. One list of the page, by its name in tabs, such as in_trials. Give it with cursor to read on.",
+       "title": "Section",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "moonlight_get_medicineArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_medicine",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "boxed_warning": {
+       "description": "boxed-warning, when the medicine has one."
+      },
+      "counts": {
+       "description": "diseases it is approved for, diseases it is in trials for, proteins it acts on, each with what it means. Medicines in trials are a separate research category, not a prediction of effectiveness."
+      },
+      "error": {
+       "description": "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty or switched_off, beside message and how_to_fix in words."
+      },
+      "id": {
+       "description": "The medicine id."
+      },
+      "name": {
+       "description": "its name."
+      },
+      "research": {
+       "description": "New clues are unranked research leads: medicines approved for some other disease that act on a linked protein. They are connections worth reading about, never treatments, and never a sign a medicine works."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "sources": {
+       "description": "its sources with their licences."
+      },
+      "tabs": {
+       "description": "rows of each list in tabs. Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row. Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total. Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor. To read on, call again with section and cursor (that next_cursor)."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url)."
+      },
+      "withdrawal": {
+       "description": "withdrawal, when the medicine has one."
+      }
+     },
+     "title": "moonlight_get_medicineDictOutput",
+     "type": "object"
+    },
+    "title": "Medicine page: diseases, trials and proteins"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns one protein page: medicines that act on it and diseases linked to it. Use it when you have a gene symbol or an Open Targets id. Do not use it when the symbol or id is not known; use moonlight_search first. section is medicines, diseases or new_clues. Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "detail": {
+       "default": "",
+       "description": "Optional. \"full\" gives every field of each row.",
+       "title": "Detail",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out.",
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "section": {
+       "default": "",
+       "description": "Optional. One list of the page, by its name in tabs, such as in_trials. Give it with cursor to read on.",
+       "title": "Section",
+       "type": "string"
+      },
+      "symbol": {
+       "description": "A gene symbol such as PDE5A, or an Open Targets id such as ENSG00000138735.",
+       "title": "Symbol",
+       "type": "string"
+      }
+     },
+     "required": [
+      "symbol"
+     ],
+     "title": "moonlight_get_proteinArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_protein",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "counts": {
+       "description": "medicines that act on it, diseases linked to it, each with what it means."
+      },
+      "error": {
+       "description": "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty or switched_off, beside message and how_to_fix in words."
+      },
+      "full_name": {
+       "description": "full name."
+      },
+      "id": {
+       "description": "The protein id."
+      },
+      "name": {
+       "description": "its symbol."
+      },
+      "research": {
+       "description": "New clues are unranked research leads: medicines approved for some other disease that act on a linked protein. They are connections worth reading about, never treatments, and never a sign a medicine works."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "sources": {
+       "description": "its sources with their licences."
+      },
+      "tabs": {
+       "description": "rows of each list in tabs. Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total. Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor. To read on, call again with section and cursor (that next_cursor). and new research clues that go through it, listed A to Z. Each clue names the medicines inside it and whether each turns the protein up or down. Every row comes with all its fields, so detail \"full\" changes nothing here."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url)."
+      }
+     },
+     "title": "moonlight_get_proteinDictOutput",
+     "type": "object"
+    },
+    "title": "Protein page: medicines and diseases"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns Moonlight's hand corrections to the database, newest first, each with its source. Use it when you want why a disease or medicine page differs from the database. Do not use it when you want the page itself; use moonlight_get_disease or moonlight_get_medicine instead. Give a disease or a medicine, not both. Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "disease": {
+       "default": "",
+       "description": "Optional. A disease name or id, to list the changes for that disease.",
+       "title": "Disease",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out.",
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "medicine": {
+       "default": "",
+       "description": "Optional. A medicine name or ChEMBL id, to list the changes for that medicine.",
+       "title": "Medicine",
+       "type": "string"
+      }
+     },
+     "title": "moonlight_list_correctionsArguments",
+     "type": "object"
+    },
+    "name": "moonlight_list_corrections",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "error": {
+       "description": "When the call cannot be answered, error, message and how_to_fix say what to do."
+      },
+      "next_cursor": {
+       "description": "next_cursor is where the next call starts."
+      },
+      "note": {
+       "description": "Set when a disease or medicine has no hand change."
+      },
+      "rows": {
+       "description": "each with the medicine, the disease, the date, a short note and its source link. Each answer says shown (such as \"shown 186 of 377\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total. Up to limit rows come at once (25 when limit is left out, at most 200), fewer when they would pass 20,000 tokens, with rows_total and next_cursor; to read on, call again with cursor (that next_cursor) and the same disease or medicine."
+      },
+      "rows_total": {
+       "description": "rows_total is how many changes match."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "shown": {
+       "description": "shown says how many rows this answer holds."
+      },
+      "sources": {
+       "description": "its sources."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url) of the corrections page."
+      }
+     },
+     "title": "moonlight_list_correctionsDictOutput",
+     "type": "object"
+    },
+    "title": "Hand corrections, with sources"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns this Moonlight build's Open Targets release, build fingerprint, trials-register read date, page counts, and which tools are switched off. Use it when you need to know which copy this server is serving, how many pages it holds, or which tools will refuse a call. Do not use it when you want a disease, medicine, protein or trial page; use moonlight_search instead. This call writes nothing. It takes no arguments. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {},
+     "title": "moonlight_get_statusArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_status",
+    "outputSchema": {
+     "additionalProperties": true,
+     "title": "moonlight_get_statusDictOutput",
+     "type": "object"
+    },
+    "title": "Moonlight build, counts and switches"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns recruiting and by-invitation trials for one disease. Use it when you want trials recruiting for a disease, in one country or in all. Do not use it for medicines being tested for a disease; use moonlight_get_disease. If the disease name is not known, use moonlight_search first. disease takes several words, such as \"multiple sclerosis\". Example: moonlight_find_trials with disease \"multiple sclerosis\", country \"France\". It changes nothing, stops at 20,000 tokens, you follow page_after, and zero trials is not an error. For one trial's details, use moonlight_get_trial. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "country": {
+       "default": "",
+       "description": "Optional. A country, spelled as ClinicalTrials.gov spells it, such as France or United States, to keep the trials that name it.",
+       "title": "Country",
+       "type": "string"
+      },
+      "disease": {
+       "description": "A disease name, or its Open Targets id such as MONDO_0005148.",
+       "title": "Disease",
+       "type": "string"
+      },
+      "page": {
+       "default": 1,
+       "description": "Optional. The page of 50 trials to read, a whole number from 1; 1 when left out. Use the page_after of the answer before.",
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "disease"
+     ],
+     "title": "moonlight_find_trialsArguments",
+     "type": "object"
+    },
+    "name": "moonlight_find_trials",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "caution": {
+       "description": "A trial is not a prediction that a medicine works."
+      },
+      "checked_on": {
+       "description": "the date the register was checked."
+      },
+      "count": {
+       "description": "count is how many trials match."
+      },
+      "country": {
+       "description": "The country asked for, when one was given."
+      },
+      "disease": {
+       "description": "The disease the trials are for."
+      },
+      "error": {
+       "description": "When the call cannot be answered, error, message and how_to_fix say what to do."
+      },
+      "note": {
+       "description": "Set when no trial is recruiting, which is not an error."
+      },
+      "page_after": {
+       "description": "page_after is the next page, or null on the last page."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "shown": {
+       "description": "shown says how many trials this answer holds."
+      },
+      "sources": {
+       "description": "its sources."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "trials": {
+       "description": "Each trial has its trial id, title, phase (\"Phase not given\" when the register gives none), start year, countries, its ClinicalTrials.gov record link and its address on Moonlight's trials page. Up to 50 trials come in an answer, recruiting ones first and by-invitation ones after, the newest start first inside each, with count, shown and the date the register was checked. To read on, call again with page (the answer's page_after) and the same disease and country, and read to the last page before you state any total."
+      },
+      "url": {
+       "description": "The trials page address."
+      }
+     },
+     "title": "moonlight_find_trialsDictOutput",
+     "type": "object"
+    },
+    "title": "Recruiting trials for one disease"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns one trial from Moonlight's pinned trials file: its NCT number, brief title, overall status, phases, start and completion dates, countries, intervention names, linked Moonlight diseases, the ClinicalTrials.gov link and the register read date. It does not return the sponsor, eligibility or results yet. Use it when you have an NCT number and want that one trial. Do not use it when you want the trials recruiting for a disease; use moonlight_find_trials instead. Writes nothing; answers stop at 20,000 tokens; follow next_cursor. For learning and research exploration, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "The next_cursor of an earlier answer, to read the rest of a long trial. Leave it out to start at the beginning.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "nct_id": {
+       "description": "An NCT number, such as NCT01234567. Lower case is accepted.",
+       "title": "Nct Id",
+       "type": "string"
+      }
+     },
+     "required": [
+      "nct_id"
+     ],
+     "title": "moonlight_get_trialArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_trial",
+    "outputSchema": {
+     "additionalProperties": true,
+     "title": "moonlight_get_trialDictOutput",
+     "type": "object"
+    },
+    "title": "Get one clinical trial"
+   }
+  ]
+ },
+ "trials_off": {
+  "answers": {
+   "moonlight_get_disease {\"id\": \"NOT-A-PROTEIN-SHAPE3\"}": "95c643faa5bcf0243cd614df4a40a9b83169bdd74e982385c9ab79d75c2ce9e3",
+   "moonlight_get_medicine {\"id\": \"NOT-A-PROTEIN-SHAPE3\"}": "70aacbb843067f2a334aaf7ebec2e98eb1bd814b5adc6fa7c7778a1041a058c1",
+   "moonlight_get_protein {\"symbol\": \"NOT-A-PROTEIN-SHAPE3\"}": "3cf809fe69cd78d5495d17868bad154f94f57df785186fd80f48f6b9d05806db",
+   "moonlight_get_protein {\"symbol\": \"PDE5A\"}": "5e1165a945e5a4c34cd244b15711e9e4ef40e5a5e308399e3055998ad84c2ee5",
+   "moonlight_get_status {}": "f3202e8b236ab612568d3eb909aaed07dd9b71ab36102f606d011d08820ab89b",
+   "moonlight_list_corrections {}": "29e36d160cbf42205e1d606652a20097ca9740cf7043bb37815041a772699e4c",
+   "moonlight_search {\"q\": \"NOT-A-PROTEIN-SHAPE3\"}": "8a1e7d277d5cc411b749fb4ef1e53f028cab060b426641e4ed3d8251bf307908",
+   "moonlight_search {\"q\": \"PDE5A\"}": "d5de163adedffb1b11926b65c9d4112108c2a2862a847421ec0e16a9532c0c3d"
+  },
+  "tools": [
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns disease, medicine and protein pages in the order Moonlight's search page shows them. Use it when the page id is not known, or another tool found no match. Do not use it when you already have the page; use moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein instead. q takes several words as one search, such as \"type 2 diabetes\". Example: moonlight_search with q \"asthma\". It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and it has no next_cursor. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "q": {
+       "description": "The words to look for: a name, other name, short form or id.",
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     "required": [
+      "q"
+     ],
+     "title": "moonlight_searchArguments",
+     "type": "object"
+    },
+    "name": "moonlight_search",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "error": {
+       "description": "When the call cannot be answered, error, message and how_to_fix say what to do."
+      },
+      "goes_to": {
+       "description": "goes_to is the page the search page opens by itself, when there is one."
+      },
+      "more": {
+       "description": "How many further pages of a kind were not listed."
+      },
+      "note": {
+       "description": "Set when nothing matched."
+      },
+      "query": {
+       "description": "The words that were searched."
+      },
+      "results": {
+       "description": "Each of the pages has its kind, its tag, id, name and address (url), and exact true on a whole-name match. The tag says Disease, Medicine or Protein, or Process, Trait or Label for an unlisted entry that is not a disease. Whole-name matches (exact true) come first, then the diseases, medicines and proteins whose names hold the words, up to 25 of each kind; when every whole-name match is a process, trait, label or measurement and a listed disease holds the words, those diseases come first. Hand a page's id to moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "sections": {
+       "description": "sections says, for each kind, rows_total and shown (such as \"shown 25 of 40\"), and cut_short when more pages of that kind match than are listed: the rest are on the search page at url, so never state the rows listed as a total."
+      },
+      "sources": {
+       "description": "its sources and their licences."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url) of the search page."
+      }
+     },
+     "title": "moonlight_searchDictOutput",
+     "type": "object"
+    },
+    "title": "Search diseases, medicines and proteins"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns one disease page: approved medicines, trials and new clues. Use it when you have the disease name or Open Targets id. Do not use it when the name or id is not known; use moonlight_search first. name_or_id takes several words, such as \"breast cancer\"; section is approved, in_trials or new_clues. Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "detail": {
+       "default": "",
+       "description": "Optional. \"full\" gives every field of each row.",
+       "title": "Detail",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out.",
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "name_or_id": {
+       "description": "A disease name, or its Open Targets id such as MONDO_0005148.",
+       "title": "Name Or Id",
+       "type": "string"
+      },
+      "section": {
+       "default": "",
+       "description": "Optional. One list of the page, by its name in tabs, such as in_trials. Give it with cursor to read on.",
+       "title": "Section",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name_or_id"
+     ],
+     "title": "moonlight_get_diseaseArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_disease",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "counts": {
+       "description": "The counts of its lists (approved for this disease, in trials, new clues) and the boxes the page shows (narrower, wider group, no regulator record, looks like a mistake), each with what it means. Medicines in trials are a separate research category, not a prediction of effectiveness."
+      },
+      "error": {
+       "description": "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty, switched_off or moved_no_page, beside message and how_to_fix in words."
+      },
+      "id": {
+       "description": "The disease id."
+      },
+      "moved_from": {
+       "description": "moved_from names the id that was asked."
+      },
+      "name": {
+       "description": "its name."
+      },
+      "research": {
+       "description": "New clues are unranked research leads: medicines approved for some other disease that act on a linked protein. They are connections worth reading about, never treatments, and never a sign a medicine works."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "sources": {
+       "description": "its sources with their licences."
+      },
+      "tabs": {
+       "description": "rows of each list in tabs. Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row. Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total. Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor. To read on, call again with section and cursor (that next_cursor)."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url)."
+      }
+     },
+     "title": "moonlight_get_diseaseDictOutput",
+     "type": "object"
+    },
+    "title": "Disease page: medicines, trials and clues"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns one medicine page: approved diseases, trials and target proteins. Use it when you have the medicine name or ChEMBL id. Do not use it when the name or id is not known; use moonlight_search first. name takes several words, such as \"insulin glargine\"; section is approved, in_trials or new_clues. Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "detail": {
+       "default": "",
+       "description": "Optional. \"full\" gives every field of each row.",
+       "title": "Detail",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out.",
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "name": {
+       "description": "A medicine name, or its ChEMBL id such as CHEMBL192.",
+       "title": "Name",
+       "type": "string"
+      },
+      "section": {
+       "default": "",
+       "description": "Optional. One list of the page, by its name in tabs, such as in_trials. Give it with cursor to read on.",
+       "title": "Section",
+       "type": "string"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "title": "moonlight_get_medicineArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_medicine",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "boxed_warning": {
+       "description": "boxed-warning, when the medicine has one."
+      },
+      "counts": {
+       "description": "diseases it is approved for, diseases it is in trials for, proteins it acts on, each with what it means. Medicines in trials are a separate research category, not a prediction of effectiveness."
+      },
+      "error": {
+       "description": "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty or switched_off, beside message and how_to_fix in words."
+      },
+      "id": {
+       "description": "The medicine id."
+      },
+      "name": {
+       "description": "its name."
+      },
+      "research": {
+       "description": "New clues are unranked research leads: medicines approved for some other disease that act on a linked protein. They are connections worth reading about, never treatments, and never a sign a medicine works."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "sources": {
+       "description": "its sources with their licences."
+      },
+      "tabs": {
+       "description": "rows of each list in tabs. Without detail a row holds its name, id, address, sources, hand corrections and box, and an in_trials row its trial phase too; detail \"full\" gives every field of each row. Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total. Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor. To read on, call again with section and cursor (that next_cursor)."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url)."
+      },
+      "withdrawal": {
+       "description": "withdrawal, when the medicine has one."
+      }
+     },
+     "title": "moonlight_get_medicineDictOutput",
+     "type": "object"
+    },
+    "title": "Medicine page: diseases, trials and proteins"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns one protein page: medicines that act on it and diseases linked to it. Use it when you have a gene symbol or an Open Targets id. Do not use it when the symbol or id is not known; use moonlight_search first. section is medicines, diseases or new_clues. Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "detail": {
+       "default": "",
+       "description": "Optional. \"full\" gives every field of each row.",
+       "title": "Detail",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out.",
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "section": {
+       "default": "",
+       "description": "Optional. One list of the page, by its name in tabs, such as in_trials. Give it with cursor to read on.",
+       "title": "Section",
+       "type": "string"
+      },
+      "symbol": {
+       "description": "A gene symbol such as PDE5A, or an Open Targets id such as ENSG00000138735.",
+       "title": "Symbol",
+       "type": "string"
+      }
+     },
+     "required": [
+      "symbol"
+     ],
+     "title": "moonlight_get_proteinArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_protein",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "counts": {
+       "description": "medicines that act on it, diseases linked to it, each with what it means."
+      },
+      "error": {
+       "description": "The error field is machine-readable: when a call goes wrong it holds one of the codes no_match, no_match_choices, bad_argument, empty or switched_off, beside message and how_to_fix in words."
+      },
+      "full_name": {
+       "description": "full name."
+      },
+      "id": {
+       "description": "The protein id."
+      },
+      "name": {
+       "description": "its symbol."
+      },
+      "research": {
+       "description": "New clues are unranked research leads: medicines approved for some other disease that act on a linked protein. They are connections worth reading about, never treatments, and never a sign a medicine works."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "sources": {
+       "description": "its sources with their licences."
+      },
+      "tabs": {
+       "description": "rows of each list in tabs. Each list in tabs says shown (such as \"shown 200 of 263\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total. Each list in tabs holds up to limit rows (25 when limit is left out, at most 200), fewer when the answer would pass 20,000 tokens, with rows_total and next_cursor. To read on, call again with section and cursor (that next_cursor). and new research clues that go through it, listed A to Z. Each clue names the medicines inside it and whether each turns the protein up or down. Every row comes with all its fields, so detail \"full\" changes nothing here."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url)."
+      }
+     },
+     "title": "moonlight_get_proteinDictOutput",
+     "type": "object"
+    },
+    "title": "Protein page: medicines and diseases"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns Moonlight's hand corrections to the database, newest first, each with its source. Use it when you want why a disease or medicine page differs from the database. Do not use it when you want the page itself; use moonlight_get_disease or moonlight_get_medicine instead. Give a disease or a medicine, not both. Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {
+      "cursor": {
+       "default": "",
+       "description": "Optional. The next_cursor of the answer before, to read on from there. A page tool needs its section with it.",
+       "title": "Cursor",
+       "type": "string"
+      },
+      "disease": {
+       "default": "",
+       "description": "Optional. A disease name or id, to list the changes for that disease.",
+       "title": "Disease",
+       "type": "string"
+      },
+      "limit": {
+       "default": 25,
+       "description": "Optional. The most rows of each list in this answer, a whole number from 1 to 200; 25 when left out.",
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      },
+      "medicine": {
+       "default": "",
+       "description": "Optional. A medicine name or ChEMBL id, to list the changes for that medicine.",
+       "title": "Medicine",
+       "type": "string"
+      }
+     },
+     "title": "moonlight_list_correctionsArguments",
+     "type": "object"
+    },
+    "name": "moonlight_list_corrections",
+    "outputSchema": {
+     "additionalProperties": true,
+     "properties": {
+      "error": {
+       "description": "When the call cannot be answered, error, message and how_to_fix say what to do."
+      },
+      "next_cursor": {
+       "description": "next_cursor is where the next call starts."
+      },
+      "note": {
+       "description": "Set when a disease or medicine has no hand change."
+      },
+      "rows": {
+       "description": "each with the medicine, the disease, the date, a short note and its source link. Each answer says shown (such as \"shown 186 of 377\") and, when its rows are not the whole list, cut_short: follow next_cursor until it is null before you state any total. Up to limit rows come at once (25 when limit is left out, at most 200), fewer when they would pass 20,000 tokens, with rows_total and next_cursor; to read on, call again with cursor (that next_cursor) and the same disease or medicine."
+      },
+      "rows_total": {
+       "description": "rows_total is how many changes match."
+      },
+      "safety": {
+       "description": "The safety line every result starts with, word for word. Keep it with the answer."
+      },
+      "shown": {
+       "description": "shown says how many rows this answer holds."
+      },
+      "sources": {
+       "description": "its sources."
+      },
+      "token_method": {
+       "description": "How tokens was estimated."
+      },
+      "tokens": {
+       "description": "tokens is the answer's own size, estimated as token_method says, and no answer passes 20,000 tokens."
+      },
+      "url": {
+       "description": "address (url) of the corrections page."
+      }
+     },
+     "title": "moonlight_list_correctionsDictOutput",
+     "type": "object"
+    },
+    "title": "Hand corrections, with sources"
+   },
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": true,
+     "readOnlyHint": true
+    },
+    "description": "Returns this Moonlight build's Open Targets release, build fingerprint, trials-register read date, page counts, and which tools are switched off. Use it when you need to know which copy this server is serving, how many pages it holds, or which tools will refuse a call. Do not use it when you want a disease, medicine, protein or trial page; use moonlight_search instead. This call writes nothing. It takes no arguments. For research and learning, not medical advice.",
+    "inputSchema": {
+     "properties": {},
+     "title": "moonlight_get_statusArguments",
+     "type": "object"
+    },
+    "name": "moonlight_get_status",
+    "outputSchema": {
+     "additionalProperties": true,
+     "title": "moonlight_get_statusDictOutput",
+     "type": "object"
+    },
+    "title": "Moonlight build, counts and switches"
+   }
+  ]
+ }
+}
