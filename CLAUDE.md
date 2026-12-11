@@ -35,7 +35,11 @@ Where things really live today (the six steps above are the idea; this is the co
 - Other modules in moonlight/: abbreviations.py (search abbreviations),
   brand_names.py (ticket MEDS1: a brand from an openFDA label brand_name field,
   UNSIGNED, in brand_names.json; a brand shared by two medicines is left out),
-  approval_years.py (first-approved year), data_json.py (ticket DATA1: /disease/<slug>.json,
+  approval_years.py (first-approved year), claim_check.py (ticket CHECK1: moonlight_check_claim, one medicine
+  and one disease, read from the same built page answer as moonlight_get_disease, with the row's sources and
+  every hand-list row for the pair; reports, never judges; off unless MCP_CLAIM_CHECK_ENABLED is set, and it
+  answers only while DATA_JSON, MEDICINE_PAGES and ONE_SEARCH are on; words in mcp_words.json, UNSIGNED),
+  data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,
   disk, Firestore), correction_ids.py (ids for the hand lists),
