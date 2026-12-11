@@ -88,7 +88,8 @@ def test_privacy_says_what_the_agent_service_records_and_what_it_does_not():
     for must in ("tool", "country", "whether it worked", "how long it took", "the day",
                  "never record the words asked", "your address", "any account"):
         assert must in text, must
-    assert "session" not in text.lower()  # session_opened() is not wired into the live service
+    # Ticket COUNT2: session_opened() is wired in (MCPCOUNT1), and the sentence now says a session is counted once.
+    assert "opens a session" in text
 
 
 def test_the_mcp_sentence_names_result_duration_and_day_as_the_counting_line_writes_them(monkeypatch):

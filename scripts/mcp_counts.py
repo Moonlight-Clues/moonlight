@@ -14,6 +14,9 @@ UTC week, Monday to Sunday; any date in the week picks it, default today):
 
     python3 scripts/mcp_counts.py --weekly [YYYY-MM-DD] [log-file]
 
+Ticket COUNT2: the weekly report also adds up the outside session openings by
+client name (the app's name, as moonlight/mcp_counts.py cut it to a safe form).
+
 Read-only.
 """
 
