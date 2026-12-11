@@ -49,9 +49,11 @@ These are the sources Moonlight reads, the same list as the site's Sources part 
 - **ClinicalTrials.gov**: Trials and recruiting status. Terms: [ClinicalTrials.gov terms and conditions](https://clinicaltrials.gov/about-site/terms-conditions).
 - **ChEMBL**: Molecule structures for drawings. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0).
 - **UniProt**: What each protein does. Written by UniProt, read through Open Targets. CC BY 4.0.
-- **HGNC**: Protein symbols and names. CC0.
+- **HGNC**: Protein symbols and names. CC0 1.0.
 - **AlphaFold**: Predicted protein shapes. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.
-- **FDA, EMA, PMDA**: Approvals and boxed warnings. FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.
+- **FDA**: Approvals and boxed warnings, United States. openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.
+- **EMA**: Approvals, European Union. Source: European Medicines Agency.
+- **PMDA**: Approvals, Japan. Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.
 
 Moonlight is independent of every source above.
 

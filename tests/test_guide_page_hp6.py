@@ -219,6 +219,12 @@ def source_rows(page):
     return re.findall(r'<li><b>(.*?)</b> <span class="gp-what">(.*?)</span><small>(.*?)</small></li>', part)
 
 
+def source_text(credit):
+    """SRC2: a Sources credit as a reader reads it. A licence name's no-break spaces and non-breaking
+    hyphen (U+00A0, U+2011) are read as a space and a hyphen."""
+    return plain(credit).replace("\u00a0", " ").replace("\u2011", "-")
+
+
 def test_sources_rows_are_name_descriptor_and_small_type_with_main_8s_descriptors():
     rows = source_rows(guide_page.render(medicines_on=True, proteins_on=True))
     assert [(name, what) for name, what, _ in rows] == [
@@ -228,26 +234,28 @@ def test_sources_rows_are_name_descriptor_and_small_type_with_main_8s_descriptor
         ("UniProt", "What each protein does"),
         ("HGNC", "Protein symbols and names"),
         ("AlphaFold", "Predicted protein shapes"),
-        ("FDA, EMA, PMDA", "Approvals and boxed warnings"),
+        ("FDA", "Approvals and boxed warnings, United States"),  # SRC2: one row per regulator
+        ("EMA", "Approvals, European Union"),
+        ("PMDA", "Approvals, Japan"),
     ]
 
 
-def test_alphafold_and_hgnc_only_with_protein_pages_on():  # AF3: HGNC has its row, CC0
+def test_alphafold_and_hgnc_only_with_protein_pages_on():  # AF3: HGNC has its row, CC0 1.0 (SRC2)
     names = [name for name, _, _ in source_rows(guide_page.render())]
     assert "AlphaFold" not in names and "HGNC" not in names
-    rows = {name: plain(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
-    assert rows["HGNC"].rstrip(".") == "CC0"
+    rows = {name: source_text(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
+    assert rows["HGNC"].rstrip(".") == "CC0 1.0"
 
 
 def test_sources_credits_are_the_existing_credit_lines():
-    rows = {name: plain(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
+    rows = {name: source_text(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
     assert rows["Open Targets"] == "CC0 1.0."
     assert drawings_credit() in rows["ChEMBL"]
     assert "Written by UniProt, read through Open Targets." in rows["UniProt"] and "CC BY 4.0" in rows["UniProt"]
     assert alphafold_credit() in rows["AlphaFold"]
-    assert "Source: European Medicines Agency." in rows["FDA, EMA, PMDA"]
-    assert "Public Data License 1.0" in rows["FDA, EMA, PMDA"]
-    assert "Source: National Library of Medicine." in rows["FDA, EMA, PMDA"]
+    assert "Source: European Medicines Agency." in rows["EMA"]  # SRC2: one row per regulator
+    assert "Public Data License 1.0" in rows["PMDA"]
+    assert "Source: National Library of Medicine." in rows["FDA"]
     assert "licen" not in rows["ClinicalTrials.gov"].lower()  # not read yet: no licence is claimed
 
 
@@ -469,13 +477,13 @@ def test_af3_d_the_protein_part_says_which_diseases_and_drops_how_found():
 
 
 def test_af3_e_each_source_row_names_its_licence_once_in_the_signed_words():
-    rows = {name: plain(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
+    rows = {name: source_text(credit) for name, _, credit in source_rows(guide_page.render(proteins_on=True))}
     assert rows["ChEMBL"] == "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."
     assert rows["AlphaFold"] == "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."
     assert rows["UniProt"] == "Written by UniProt, read through Open Targets. CC BY 4.0."
-    assert rows["HGNC"].rstrip(".") == "CC0"
+    assert rows["HGNC"].rstrip(".") == "CC0 1.0"  # SRC2
     assert list(rows) == ["Open Targets", "ClinicalTrials.gov", "ChEMBL", "UniProt", "HGNC", "AlphaFold",
-                          "FDA, EMA, PMDA"]
+                          "FDA", "EMA", "PMDA"]  # SRC2
     for name in ("ChEMBL", "AlphaFold", "UniProt"):
         licence = "CC BY-SA 3.0" if name == "ChEMBL" else "CC BY 4.0"
         assert rows[name].count(licence) == 1, name

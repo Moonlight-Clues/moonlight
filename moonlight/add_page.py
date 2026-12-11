@@ -306,7 +306,7 @@ def _step(client: str, url: str) -> str:
 
 
 def _sources(proteins_on: bool, release: str) -> str:
-    rows = "".join(f'<li><b>{name}</b> <span class="add-what">{what}</span><small>{credit}</small></li>'
+    rows = "".join(guide_page.source_row(name, what, credit, "add-what")
                    for name, what, credit in guide_page.SOURCES
                    if proteins_on or name not in guide_page.PROTEIN_ONLY_SOURCES)
     line = f'<p class="add-note">{esc(site_chrome.RELEASE_LINE.format(release=release))}</p>' if release else ""

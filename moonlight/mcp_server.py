@@ -561,7 +561,7 @@ def corrections_answer(disease: str = "", medicine: str = "", cursor: str = "", 
                                 WORDS["reading_on"]["again_corrections"].format(cursor=after))  # AG3d
         answer = {"kind": "corrections", "url": SITE + "/corrections", "rows_total": len(every), **told,
                   "cursor": str(start), "rows": part, "next_cursor": str(after) if after < len(every) else None,
-                  "sources": [dict(data_json.OPEN_TARGETS), dict(data_json.REGULATORS)]}
+                  "sources": [dict(data_json.OPEN_TARGETS), *(dict(s) for s in data_json.REGULATORS)]}
         if (disease or medicine) and not every:
             answer["note"] = WORDS["notes"]["no_corrections"].format(typed=disease or medicine)
         answer = _sized(answer)

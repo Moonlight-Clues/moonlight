@@ -131,7 +131,8 @@ MISSING_LINES = (
 #                  website (relevant page URL)" (pmda.go.jp/english/0013.html). Each card links its page.
 # The regulators named are the three the hand lists and approval_years.json cite for approvals and
 # boxed warnings.
-#   HGNC           the protein symbols and names (protein pages only). CC0, as AF3 states it.
+#   HGNC           the protein symbols and names (protein pages only). CC0, as AF3 states it; SRC2 writes it
+#                  CC0 1.0, its full name.
 SOURCES_TITLE = "Sources"
 SOURCES = (
     ("Open Targets", "Diseases, medicines, proteins, links", "CC0 1.0."),
@@ -139,15 +140,36 @@ SOURCES = (
      'Terms: <a href="https://clinicaltrials.gov/about-site/terms-conditions">ClinicalTrials.gov terms and conditions</a>.'),
     ("ChEMBL", "Molecule structures for drawings", "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."),
     ("UniProt", "What each protein does", "Written by UniProt, read through Open Targets. CC BY 4.0."),
-    ("HGNC", "Protein symbols and names", "CC0."),
+    ("HGNC", "Protein symbols and names", "CC0 1.0."),  # SRC2: the licence's full name
     ("AlphaFold", "Predicted protein shapes",
      "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."),
-    ("FDA, EMA, PMDA", "Approvals and boxed warnings",
-     "FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. "
-     "EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and "
-     "Medical Devices Agency (PMDA) website, linked on each card."),
+    # SRC2: one row per regulator, where the one "FDA, EMA, PMDA" row was. UNSIGNED: the three descriptors.
+    ("FDA", "Approvals and boxed warnings, United States",
+     "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine."),
+    ("EMA", "Approvals, European Union", "Source: European Medicines Agency."),
+    ("PMDA", "Approvals, Japan",
+     "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, "
+     "linked on each card."),
 )
 PROTEIN_ONLY_SOURCES = ("HGNC", "AlphaFold")
+# Ticket SRC2. A licence name is never broken across a line on /guide and /add: its spaces become
+# no-break spaces (U+00A0) and its hyphen a non-breaking hyphen (U+2011), as the characters themselves,
+# never as entity codes. unbroken() is the one helper both pages call when they draw a Sources row.
+# The MCP's plain text (data_json) keeps plain spaces.
+LICENCE_NAMES = ("CC BY-SA 3.0", "CC BY 4.0", "CC0 1.0", "Public Data License 1.0")
+
+
+def unbroken(text: str) -> str:
+    """The text with every licence name in LICENCE_NAMES held together on one line."""
+    for name in LICENCE_NAMES:
+        text = text.replace(name, name.replace(" ", "\u00a0").replace("-", "\u2011"))
+    return text
+
+
+def source_row(name: str, what: str, credit: str, what_class: str) -> str:
+    """One Sources row, the markup /guide (gp-what) and /add (add-what) have always drawn."""
+    return f'<li><b>{name}</b> <span class="{what_class}">{what}</span><small>{unbroken(credit)}</small></li>'
+
 # Ticket SRC1. Description authors, drawn on /guide only, and only while
 # description_credits.enabled() is on. Not in SOURCES: /add and every MCP
 # answer read that tuple and must stay as they were.
@@ -363,8 +385,7 @@ def _sources(proteins_on: bool) -> str:
             items.append((name, what, credit))
         if name == "Open Targets" and description_credits.enabled():
             items.extend(DESCRIPTION_SOURCES)
-    rows = "".join(f'<li><b>{name}</b> <span class="gp-what">{what}</span><small>{credit}</small></li>'
-                   for name, what, credit in items)
+    rows = "".join(source_row(name, what, credit, "gp-what") for name, what, credit in items)
     return _part("sources", SOURCES_TITLE, f'<ul class="gp-sources">{rows}</ul>')
 
 

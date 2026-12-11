@@ -29,7 +29,7 @@ ANSWER_SOURCES = {
     "search_answer": "b680299e612fea4a2a5a71541355a5a962073c6f4e06530460c770514b66ac17",
     "_search_row": "26162160fc35f84c32c358d3c69bb0fc2460f1ab454a776a784729eef14bf43c",
     "_search_section": "f993aaaa1ca775dc19434b7a9866cf7739050a7ce8c152df39ea5b0df8304022",
-    "corrections_answer": "e40c789cd9b3410a8ac3ac5d7cdee0f09264122db46c6e80f2761d8b956e38a8",
+    "corrections_answer": "9cf0de26ad3a3801696f026b5afb02428d2a1f63cc5d9caccba17acbc0f06523",  # SRC2: three regulators
     "trials_answer": "ffac5647a3d25838de5dac3d59cd981f4aac6fd0cfb8a6fbb3564f5d2159ad4d",
     "_safe": "56d5df637dcf8d513a4c622b5041722b4a2cd833cdd24aa1d8f8a96d44cc8574",
     "_sized": "a503e54f6e77b6518938d9ff214539dea0470ee96cc3f23998890c5556b86584",
