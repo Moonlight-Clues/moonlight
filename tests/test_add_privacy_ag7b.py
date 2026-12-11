@@ -44,6 +44,8 @@ def _client():
 
 
 def _plain(text):
+    # DA2: <wbr> is a break hint in the address, not a word; drop it before tags become spaces.
+    text = re.sub(r"<wbr\s*/?>", "", text, flags=re.I)
     return re.sub(r"\s+", " ", html_.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
 
 

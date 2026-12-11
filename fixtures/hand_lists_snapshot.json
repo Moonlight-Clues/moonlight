@@ -566,7 +566,10 @@
     {"medicine_id": "CHEMBL1201360", "disease_id": "MONDO_0043839"},
     {"medicine_id": "CHEMBL1069", "disease_id": "MONDO_0005009"},
     {"medicine_id": "CHEMBL1487", "disease_id": "MONDO_0005068"},
-    {"medicine_id": "CHEMBL1138", "disease_id": "MONDO_0005439"}
+    {"medicine_id": "CHEMBL1138", "disease_id": "MONDO_0005439"},
+    {"medicine_id": "CHEMBL1503", "disease_id": "MONDO_0005412"},
+    {"medicine_id": "CHEMBL1503", "disease_id": "MONDO_0001126"},
+    {"medicine_id": "CHEMBL657", "disease_id": "EFO_0006928"}
   ],
   "broad_groups": [
     {"disease_id": "MONDO_0005240"},

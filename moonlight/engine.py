@@ -1148,6 +1148,7 @@ def sort_into_tabs(
     on_list: Iterable[OnList] = (),
     by_hand: Iterable[HandApproval] = (),
     confirmed_moved: Iterable[str] = (),
+    disease_id: Optional[str] = None,
 ) -> Tabs:
     """The tray from find_clues and the disease's own list -> the three tabs.
 
@@ -1275,6 +1276,15 @@ def sort_into_tabs(
     on another card of the same disease: the same trial filed under two ids.
     Withdrawn medicines, the corrections list and left_out.json are not
     touched: those checks still run, here and after.
+
+    Ticket TRIALGAP3, same switch. disease_id is the page's own disease. With
+    the switch on, a card the two TRIALGAP2 seats add is shown only when
+    (disease_id, its id) is on moonlight/trialgap_allow.json, the cards a hand
+    read of each trial marked right. Like a guest list at a door: a new guest
+    comes in only if the name is on it. Cards already shown with the switch
+    off are not on the door's list and are never asked. With no disease_id
+    (the seat rules tested on their own) the list is not read. The switch off
+    never reads the list, so every page is the one main draws.
     """
     withdrawn_listed = list(withdrawn_listed)
     # Ticket 2.40. The flagged families that come back, from the disease's own list.
@@ -1479,6 +1489,9 @@ def sort_into_tabs(
             held_links.update(_register_links(entry))
     more_in_trials = _without_shared_trials(more_rows, held_links)
     new_in_trials = _without_shared_trials(new_rows, held_links)
+    if fetch.family_fix_on() and disease_id is not None:  # ticket TRIALGAP3
+        more_in_trials = _on_the_allow_list(more_in_trials, more_rows, disease_id)
+        new_in_trials = _on_the_allow_list(new_in_trials, new_rows, disease_id)
 
     return Tabs(
         approved=approved,
@@ -1612,6 +1625,58 @@ def _without_shared_trials(rows, held: Set[str]) -> List[TrialMedicine]:
             held.update(links)
         kept.append(card)
     return kept
+
+
+# Ticket TRIALGAP3. The TRIALGAP2 cards a hand read marked right, one row each.
+TRIALGAP_ALLOW_FILE = pathlib.Path(__file__).with_name("trialgap_allow.json")
+TRIALGAP_ALLOW_KEYS = {"disease_id", "medicine_id", "nct_ids", "phase", "reason"}
+_trialgap_allow: Optional[Set[Tuple[str, str]]] = None
+
+
+def _read_trialgap_allow() -> dict:
+    """The one place the TRIALGAP3 allow list is read. Tests replace this."""
+    return json.loads(TRIALGAP_ALLOW_FILE.read_text(encoding="utf-8"))
+
+
+def trialgap_allowed() -> Set[Tuple[str, str]]:
+    """(disease id, medicine id) for every card on trialgap_allow.json (ticket TRIALGAP3).
+
+    Each row holds exactly disease_id, medicine_id, nct_ids, phase and reason.
+    A row written any other way raises ValueError: the list is never half read.
+    """
+    global _trialgap_allow
+    if _trialgap_allow is None:
+        data = _read_trialgap_allow()
+        rows = data.get("cards") if isinstance(data, dict) else None
+        if not isinstance(rows, list):
+            raise ValueError("trialgap_allow.json must hold a list under \"cards\".")
+        pairs = set()
+        for row in rows:
+            if not (isinstance(row, dict) and set(row) == TRIALGAP_ALLOW_KEYS
+                    and all(isinstance(row[key], str) and row[key]
+                            for key in ("disease_id", "medicine_id", "phase", "reason"))
+                    and isinstance(row["nct_ids"], list) and row["nct_ids"]
+                    and all(isinstance(nct, str) and nct.startswith("NCT") for nct in row["nct_ids"])):
+                raise ValueError(f"A trialgap_allow.json row is not written as agreed: {row!r}")
+            pairs.add((row["disease_id"], row["medicine_id"]))
+        _trialgap_allow = pairs
+    return _trialgap_allow
+
+
+def forget_trialgap_allow() -> None:
+    """Drop the cached allow list. Tests that point the file elsewhere call this."""
+    global _trialgap_allow
+    _trialgap_allow = None
+
+
+def _on_the_allow_list(cards: List[TrialMedicine], rows, disease_id: str) -> List[TrialMedicine]:
+    """Ticket TRIALGAP3. Keep a card the TRIALGAP2 seats add only when it is on
+    the allow list for this disease. rows are (card, fresh, entry); a card that
+    is not fresh was already shown with the switch off and is always kept."""
+    fresh_ids = {card.id for card, fresh, _entry in rows if fresh}
+    allowed = trialgap_allowed()
+    return [card for card in cards
+            if card.id not in fresh_ids or (disease_id, card.id) in allowed]
 
 
 def _register_stage(entry: OnList) -> Optional[str]:

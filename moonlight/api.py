@@ -817,7 +817,8 @@ class _Found:
         # Ticket OT2 (MAIN 9, 7 Dec): a confirmed entry keyed by a retired id puts its medicine on
         # this successor's main Approved list (engine.confirmed_through_moves).
         tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand,
-                              confirmed_moved=confirmed_through_moves(disease.id))
+                              confirmed_moved=confirmed_through_moves(disease.id),
+                              disease_id=disease.id)  # ticket TRIALGAP3
         # Ticket NARROW1. With NARROWER_HAND_LIST_ENABLED on, a main card whose label names a
         # narrower form (narrower_hand.json) goes in the narrower box. Off: tabs as it was.
         tabs = move_to_narrower(tabs, disease.id)

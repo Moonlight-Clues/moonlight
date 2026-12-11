@@ -12,8 +12,12 @@ more than 5 conditions is not shown. The In trials tab number does not change.
 import datetime
 import hashlib
 import pathlib
+import sys
 
-from moonlight import api, disease_page, trials
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
+
+from moonlight import api, disease_page, trials  # noqa: E402
 
 FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures" / "trialsyn1"
 PAGES = FIXTURES / "two_pages.sqlite"
@@ -57,7 +61,7 @@ def _page(on: bool, slug: str, disease_id: str):
 
 
 def _sha(html: str) -> str:
-    return hashlib.sha256(html.encode()).hexdigest()
+    return hashlib.sha256(da2_restore.restore(html).encode()).hexdigest()
 
 
 def test_the_switch_off_barth_page_matches_main(monkeypatch):

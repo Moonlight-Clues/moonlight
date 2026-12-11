@@ -30,6 +30,7 @@ import helper  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import chrome  # noqa: E402
 import chg2_restore  # noqa: E402
+import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
 import corr2a_restore  # noqa: E402
 import corr3_restore  # noqa: E402
 import title3_restore  # noqa: E402  (ticket TITLE3/TITLE4: tests/title3_restore.py)
@@ -383,8 +384,8 @@ def test_with_the_switch_off_the_pinned_pages_match_main(pinned, monkeypatch, no
     real = chrome.sha
     monkeypatch.setattr(
         chrome, "sha",
-        lambda text: real(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(
-            ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text))))))))
+        lambda text: real(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(
+            ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text)))))))))
     found = ot2.draw(pinned, monkeypatch)
     pins = __import__("json").loads(ot2.PINS.read_text(encoding="utf-8"))
     assert found == pins
