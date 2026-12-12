@@ -715,3 +715,15 @@ def test_d1_and_d2_over_stdio_from_a_separate_process():
     served_matches_the_file(tools, prompts, instructions)
     assert got == json.loads(json.dumps(mcp_server._safe(mcp_server.corrections_answer())))
     assert got["safety"] == SAFETY
+
+
+# ------------------------------------------------------------------ ANN1: annotations.title is the tool's title
+
+def test_ann1_every_tool_annotations_title_equals_its_title():
+    tools = tools_listed()
+    assert tools
+    for tool in tools:
+        note = tool.annotations
+        assert tool.title and note.title == tool.title, tool.name
+        assert (note.read_only_hint, note.destructive_hint, note.idempotent_hint, note.open_world_hint) == (
+            True, False, True, True), tool.name

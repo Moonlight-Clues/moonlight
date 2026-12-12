@@ -1233,6 +1233,8 @@ def build() -> MCPServer:
     # word for word from the file, named by what each does (ticket ADD2), in the file's order.
     for name, text in zip(PROMPT_NAMES, WORDS["prompts"], strict=True):
         made.add_prompt(Prompt.from_function(lambda text=text: text, name=name, description=text))
+    for tool in made._tool_manager.list_tools():  # ticket ANN1: annotations.title is the tool's own title, no new words
+        tool.annotations = TOOL_NOTE.model_copy(update={"title": tool.title})
     return made
 
 
