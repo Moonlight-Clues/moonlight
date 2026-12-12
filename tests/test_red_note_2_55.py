@@ -76,7 +76,8 @@ def old_entries():
 
 def test_the_third_note_is_kashishs_sentence_word_for_word():
     assert engine.THIRD_NOTE == THIRD_NOTE
-    assert engine.CORRECTION_NOTES == (FIRST_NOTE, SECOND_NOTE, THIRD_NOTE)
+    # Ticket CORR7 (12 Dec 2026, approved by Shreshth) adds a fourth note after these three.
+    assert engine.CORRECTION_NOTES == (FIRST_NOTE, SECOND_NOTE, THIRD_NOTE, engine.COMBINATION_NOTE)
     assert engine.RED_WORDS[THIRD_NOTE] == THIRD_NOTE  # the card shows the note itself
 
 

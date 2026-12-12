@@ -91,7 +91,7 @@ with no entry keeps JAPAN_LINE.
 
 Ticket 2.18, a second red warning, and clues left out by hand. A
 corrections entry's note is one of two sentences (CORRECTION_NOTES);
-ticket 2.55 added a third, THIRD_NOTE.
+ticket 2.55 added a third, THIRD_NOTE, and ticket CORR7 a fourth, COMBINATION_NOTE.
 warning_words(disease_id) says which red words each listed card shows: its
 own entry's. pushes_wrong_way(disease_id) reads moonlight/left_out.json, a
 list written by hand: for that disease those medicines are not shown in
@@ -314,8 +314,16 @@ SECOND_NOTE = (
 # third note an entry may carry. A card with this note shows these same words
 # in red. Changing them needs her approval.
 THIRD_NOTE = "A blood thinner cannot be a treatment for a bleeding disease."
+# Ticket CORR7 (MAIN 13, 12 Dec 2026). The fourth note, for a combination or kit label
+# whose indication belongs to another medicine in it. Worded in CORR7 and approved by
+# Shreshth on 12 Dec 2026. A card with this note shows these same words in red.
+COMBINATION_NOTE = (
+    "This looks like a mistake in the database. The official label is for a "
+    "combination or kit, and another medicine in it treats this disease."
+)
 # An entry's note is exactly one of these. Note -> the red words on the card.
-RED_WORDS = {CORRECTION_NOTE: WRONG_WARNING, SECOND_NOTE: SECOND_NOTE, THIRD_NOTE: THIRD_NOTE}
+RED_WORDS = {CORRECTION_NOTE: WRONG_WARNING, SECOND_NOTE: SECOND_NOTE, THIRD_NOTE: THIRD_NOTE,
+             COMBINATION_NOTE: COMBINATION_NOTE}
 CORRECTION_NOTES = tuple(RED_WORDS)
 # Ticket 2.21, Kashish's words of 22 Nov, exactly. The label of the folded
 # box under the In trials list. Changing them needs her approval.
@@ -2802,7 +2810,7 @@ def warning_words(disease_id: str) -> Dict[str, str]:
 
     Ticket 2.18. A card shows what its own entry carries: WRONG_WARNING
     for the first note, as before, and SECOND_NOTE itself for the second.
-    Ticket 2.55: THIRD_NOTE itself for the third.
+    Ticket 2.55: THIRD_NOTE itself for the third. Ticket CORR7: COMBINATION_NOTE itself.
     The ids are the same ones looks_wrong gives (ticket FOLD1: a folded
     medicine shows its salt's words, unless it has an entry of its own).
     """
