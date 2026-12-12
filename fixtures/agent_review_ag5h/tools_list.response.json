@@ -78,7 +78,8 @@
           "readOnlyHint": true,
           "destructiveHint": false,
           "idempotentHint": true,
-          "openWorldHint": true
+          "openWorldHint": true,
+          "title": "Search diseases, medicines and proteins"
         }
       },
       {
@@ -172,7 +173,8 @@
           "readOnlyHint": true,
           "destructiveHint": false,
           "idempotentHint": true,
-          "openWorldHint": true
+          "openWorldHint": true,
+          "title": "Disease page: medicines, trials and clues"
         }
       },
       {
@@ -269,7 +271,8 @@
           "readOnlyHint": true,
           "destructiveHint": false,
           "idempotentHint": true,
-          "openWorldHint": true
+          "openWorldHint": true,
+          "title": "Medicine page: diseases, trials and proteins"
         }
       },
       {
@@ -363,7 +366,8 @@
           "readOnlyHint": true,
           "destructiveHint": false,
           "idempotentHint": true,
-          "openWorldHint": true
+          "openWorldHint": true,
+          "title": "Protein page: medicines and diseases"
         }
       },
       {
@@ -446,7 +450,8 @@
           "readOnlyHint": true,
           "destructiveHint": false,
           "idempotentHint": true,
-          "openWorldHint": true
+          "openWorldHint": true,
+          "title": "Hand corrections, with sources"
         }
       }
     ],

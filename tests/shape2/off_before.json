@@ -850,7 +850,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Search diseases, medicines and proteins"
     },
     "description": "Returns disease, medicine and protein pages in the order Moonlight's search page shows them. Use it when the page id is not known, or another tool found no match. Do not use it when you already have the page; use moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein instead. q takes several words as one search, such as \"type 2 diabetes\". Example: moonlight_search with q \"asthma\". It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and it has no next_cursor. For research and learning, not medical advice.",
     "inputSchema": {
@@ -918,7 +919,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Disease page: medicines, trials and clues"
     },
     "description": "Returns one disease page: approved medicines, trials and new clues. Use it when you have the disease name or Open Targets id. Do not use it when the name or id is not known; use moonlight_search first. name_or_id takes several words, such as \"breast cancer\"; section is approved, in_trials or new_clues. Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -1012,7 +1014,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Medicine page: diseases, trials and proteins"
     },
     "description": "Returns one medicine page: approved diseases, trials and target proteins. Use it when you have the medicine name or ChEMBL id. Do not use it when the name or id is not known; use moonlight_search first. name takes several words, such as \"insulin glargine\"; section is approved, in_trials or new_clues. Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -1109,7 +1112,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Protein page: medicines and diseases"
     },
     "description": "Returns one protein page: medicines that act on it and diseases linked to it. Use it when you have a gene symbol or an Open Targets id. Do not use it when the symbol or id is not known; use moonlight_search first. section is medicines, diseases or new_clues. Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -1203,7 +1207,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Hand corrections, with sources"
     },
     "description": "Returns Moonlight's hand corrections to the database, newest first, each with its source. Use it when you want why a disease or medicine page differs from the database. Do not use it when you want the page itself; use moonlight_get_disease or moonlight_get_medicine instead. Give a disease or a medicine, not both. Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
     "inputSchema": {
@@ -1286,7 +1291,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Moonlight build, counts and switches"
     },
     "description": "Returns this Moonlight build's Open Targets release, build fingerprint, trials-register read date, page counts, and which tools are switched off. Use it when you need to know which copy this server is serving, how many pages it holds, or which tools will refuse a call. Do not use it when you want a disease, medicine, protein or trial page; use moonlight_search instead. This call writes nothing. It takes no arguments. For research and learning, not medical advice.",
     "inputSchema": {
@@ -2155,7 +2161,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Search diseases, medicines and proteins"
     },
     "description": "Returns disease, medicine and protein pages in the order Moonlight's search page shows them. Use it when the page id is not known, or another tool found no match. Do not use it when you already have the page; use moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein instead. q takes several words as one search, such as \"type 2 diabetes\". Example: moonlight_search with q \"asthma\". It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and it has no next_cursor. For research and learning, not medical advice.",
     "inputSchema": {
@@ -2223,7 +2230,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Disease page: medicines, trials and clues"
     },
     "description": "Returns one disease page: approved medicines, trials and new clues. Use it when you have the disease name or Open Targets id. Do not use it when the name or id is not known; use moonlight_search first. name_or_id takes several words, such as \"breast cancer\"; section is approved, in_trials or new_clues. Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -2317,7 +2325,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Medicine page: diseases, trials and proteins"
     },
     "description": "Returns one medicine page: approved diseases, trials and target proteins. Use it when you have the medicine name or ChEMBL id. Do not use it when the name or id is not known; use moonlight_search first. name takes several words, such as \"insulin glargine\"; section is approved, in_trials or new_clues. Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -2414,7 +2423,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Protein page: medicines and diseases"
     },
     "description": "Returns one protein page: medicines that act on it and diseases linked to it. Use it when you have a gene symbol or an Open Targets id. Do not use it when the symbol or id is not known; use moonlight_search first. section is medicines, diseases or new_clues. Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -2508,7 +2518,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Hand corrections, with sources"
     },
     "description": "Returns Moonlight's hand corrections to the database, newest first, each with its source. Use it when you want why a disease or medicine page differs from the database. Do not use it when you want the page itself; use moonlight_get_disease or moonlight_get_medicine instead. Give a disease or a medicine, not both. Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
     "inputSchema": {
@@ -2591,7 +2602,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Moonlight build, counts and switches"
     },
     "description": "Returns this Moonlight build's Open Targets release, build fingerprint, trials-register read date, page counts, and which tools are switched off. Use it when you need to know which copy this server is serving, how many pages it holds, or which tools will refuse a call. Do not use it when you want a disease, medicine, protein or trial page; use moonlight_search instead. This call writes nothing. It takes no arguments. For research and learning, not medical advice.",
     "inputSchema": {
@@ -3460,7 +3472,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Search diseases, medicines and proteins"
     },
     "description": "Returns disease, medicine and protein pages in the order Moonlight's search page shows them. Use it when the page id is not known, or another tool found no match. Do not use it when you already have the page; use moonlight_get_disease, moonlight_get_medicine or moonlight_get_protein instead. q takes several words as one search, such as \"type 2 diabetes\". Example: moonlight_search with q \"asthma\". It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and it has no next_cursor. For research and learning, not medical advice.",
     "inputSchema": {
@@ -3528,7 +3541,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Disease page: medicines, trials and clues"
     },
     "description": "Returns one disease page: approved medicines, trials and new clues. Use it when you have the disease name or Open Targets id. Do not use it when the name or id is not known; use moonlight_search first. name_or_id takes several words, such as \"breast cancer\"; section is approved, in_trials or new_clues. Example: moonlight_get_disease with name_or_id \"asthma\", section \"in_trials\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -3622,7 +3636,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Medicine page: diseases, trials and proteins"
     },
     "description": "Returns one medicine page: approved diseases, trials and target proteins. Use it when you have the medicine name or ChEMBL id. Do not use it when the name or id is not known; use moonlight_search first. name takes several words, such as \"insulin glargine\"; section is approved, in_trials or new_clues. Example: moonlight_get_medicine with name \"sildenafil\", section \"approved\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -3719,7 +3734,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Protein page: medicines and diseases"
     },
     "description": "Returns one protein page: medicines that act on it and diseases linked to it. Use it when you have a gene symbol or an Open Targets id. Do not use it when the symbol or id is not known; use moonlight_search first. section is medicines, diseases or new_clues. Example: moonlight_get_protein with symbol \"PDE5A\", section \"medicines\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. New clues are unranked research leads, never treatments; a trial is not a sign a medicine works. For research and learning, not medical advice.",
     "inputSchema": {
@@ -3813,7 +3829,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Hand corrections, with sources"
     },
     "description": "Returns Moonlight's hand corrections to the database, newest first, each with its source. Use it when you want why a disease or medicine page differs from the database. Do not use it when you want the page itself; use moonlight_get_disease or moonlight_get_medicine instead. Give a disease or a medicine, not both. Example: moonlight_list_corrections with medicine \"dexamethasone\", limit 50. It changes nothing and needs no sign-in, answers stop at 20,000 tokens, and you follow next_cursor. For research and learning, not medical advice.",
     "inputSchema": {
@@ -3896,7 +3913,8 @@
      "destructiveHint": false,
      "idempotentHint": true,
      "openWorldHint": true,
-     "readOnlyHint": true
+     "readOnlyHint": true,
+     "title": "Moonlight build, counts and switches"
     },
     "description": "Returns this Moonlight build's Open Targets release, build fingerprint, trials-register read date, page counts, and which tools are switched off. Use it when you need to know which copy this server is serving, how many pages it holds, or which tools will refuse a call. Do not use it when you want a disease, medicine, protein or trial page; use moonlight_search instead. This call writes nothing. It takes no arguments. For research and learning, not medical advice.",
     "inputSchema": {
