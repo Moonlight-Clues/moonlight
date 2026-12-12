@@ -1,0 +1,22 @@
+{
+ "words": "UNSIGNED. The department names are new words on the site (ticket DOCTOR1a): Kashish signs them before they go live.",
+ "source": "DOCTOR1a, 12 Dec 2026 (Shreshth, MAIN 12): 16 departments, ENT the 16th, no emergency department. Area ids and their names read from Moonlight's Open Targets 26.12 copy.",
+ "departments": [
+  {"slug": "cardiology", "name": "Cardiology", "areas": [{"id": "MONDO_0004995", "open_targets_name": "cardiovascular disorder"}]},
+  {"slug": "neurology", "name": "Neurology", "areas": [{"id": "MONDO_0005071", "open_targets_name": "nervous system disorder"}]},
+  {"slug": "psychiatry", "name": "Psychiatry", "areas": [{"id": "MONDO_0002025", "open_targets_name": "psychiatric disorder"}]},
+  {"slug": "nephrology-urology", "name": "Nephrology and urology", "areas": [{"id": "MONDO_0002118", "open_targets_name": "urinary system disorder"}]},
+  {"slug": "haematology", "name": "Haematology", "areas": [{"id": "MONDO_0005570", "open_targets_name": "hematologic disorder"}]},
+  {"slug": "immunology", "name": "Immunology", "areas": [{"id": "MONDO_0005046", "open_targets_name": "immune system disorder"}]},
+  {"slug": "endocrinology-metabolism", "name": "Endocrinology and metabolism", "areas": [{"id": "MONDO_0005151", "open_targets_name": "endocrine system disorder"}, {"id": "OTAR_0000020", "open_targets_name": "nutritional or metabolic disease"}]},
+  {"slug": "gastroenterology-hepatology", "name": "Gastroenterology and hepatology", "areas": [{"id": "EFO_0010282", "open_targets_name": "gastrointestinal disease"}, {"id": "MONDO_0002515", "open_targets_name": "hepatobiliary disorder"}]},
+  {"slug": "pulmonology", "name": "Pulmonology", "areas": [{"id": "OTAR_0000010", "open_targets_name": "respiratory or thoracic disease"}]},
+  {"slug": "dermatology", "name": "Dermatology", "areas": [{"id": "MONDO_0002051", "open_targets_name": "integumentary system disorder"}]},
+  {"slug": "oncology", "name": "Oncology", "areas": [{"id": "MONDO_0045024", "open_targets_name": "cancer or benign tumor"}]},
+  {"slug": "infectious-diseases", "name": "Infectious diseases", "areas": [{"id": "MONDO_0005550", "open_targets_name": "infectious disease"}]},
+  {"slug": "ophthalmology", "name": "Ophthalmology", "areas": [{"id": "MONDO_0024458", "open_targets_name": "disorder of visual system"}]},
+  {"slug": "rheumatology-orthopaedics", "name": "Rheumatology and orthopaedics", "areas": [{"id": "OTAR_0000006", "open_targets_name": "musculoskeletal or connective tissue disease"}]},
+  {"slug": "obstetrics-gynaecology", "name": "Obstetrics and gynaecology", "areas": [{"id": "OTAR_0000014", "open_targets_name": "pregnancy or perinatal disease"}, {"id": "OTAR_0000017", "open_targets_name": "reproductive system or breast disease"}]},
+  {"slug": "ear-nose-throat", "name": "Ear, nose and throat", "areas": [{"id": "MONDO_0021205", "open_targets_name": "disorder of ear"}]}
+ ]
+}
