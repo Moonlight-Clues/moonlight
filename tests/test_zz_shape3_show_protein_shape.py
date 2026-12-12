@@ -463,16 +463,18 @@ def test_the_description_is_mcp5a_s_shape_and_unsigned():
     assert words["line"].endswith(".")
 
 
-def test_the_add_page_lists_it_while_it_is_listed(built, clean):
+def test_the_add_page_lists_it_as_the_mcp_service_serves_it(built, clean):
+    """ADD4: /add follows mcp_service_tools.json, so it lists the shape tool whatever this site's switches say."""
     from moonlight import add_page
     serve(built, clean, on=CASES["today"])
-    assert TOOL not in [name for name, _line in add_page.tools()]
+    assert TOOL not in mcp_server.listed_tool_names()
+    assert TOOL in [name for name, _line in add_page.tools()]
     clean.setenv(VIEW, "1")
     assert TOOL in mcp_server.listed_tool_names()
     listed = dict(add_page.tools())
     assert listed[TOOL] == mcp_server.tool_line(TOOL) == "See a protein's 3D shape from AlphaFold DB, in the chat."
     page = add_page.render(fingerprint="abcdef012345")
-    assert "<h2>The nine tools</h2>" in page and f"<b>{TOOL}.</b>" in page
+    assert "<h2>The ten tools</h2>" in page and f"<b>{TOOL}.</b>" in page
 
 
 def test_the_website_never_imports_the_shape_tool():

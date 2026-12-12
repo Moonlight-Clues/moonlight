@@ -49,7 +49,7 @@ NOT_WORDS = ("SETTING", "PATH", "OLD_PATH", "ROOT", "REGISTRY", "WORDS_FILE", "P
              "CONTACT", "REGISTRY_NAME", "PLACEHOLDER", "NOT_WORDS", "EXTRA_CSS", "SCRIPT", "TRIANGLE_SVG",
              "BRAND", "SITE", "COPY_EVENTS", "STEPS_WORDS", "TOOLS", "PROMPTS", "SAFETY", "STEP_NAME",
              "TRIALS_TOOL_SETTING", "TRIALS_TOOL", "DA2_CSS",
-             "SHAPE_VIEW_SETTING", "SHAPE_IMAGE_SETTING", "CLAIM_CHECK_SETTING", "_SCRIPT")
+             "SHAPE_VIEW_SETTING", "SHAPE_IMAGE_SETTING", "CLAIM_CHECK_SETTING", "_SCRIPT", "SERVED_TOOLS")
 
 # ---------------------------------------------------------------- the words
 # Every line in this block is UNSIGNED. New words. Kashish signs them first.
@@ -131,14 +131,19 @@ PROMPTS = tuple(_FILE["prompts"])
 TRIALS_TOOL = tuple((tool["name"], tool["line"]) for tool in _FILE["optional_tools"])  # ticket MCPTRIALS1
 
 
+SERVED_TOOLS = tuple(json.loads((pathlib.Path(__file__).resolve().parent / "mcp_service_tools.json")
+                                .read_text(encoding="utf-8"))["tools"])  # ticket ADD4
+
+
 def _on(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in ("1", "true", "on", "yes")
 
 
 def tools() -> tuple:
-    """The tools the page lists: exactly mcp_server.listed_tool_names() for the current switches."""
+    """The tools the page lists: the ones the MCP service serves (ticket ADD4), from mcp_service_tools.json, not
+    the website's own switches. Each line is mcp_server.tool_line's."""
     from moonlight import mcp_server
-    return tuple((name, mcp_server.tool_line(name)) for name in mcp_server.listed_tool_names())
+    return tuple((name, mcp_server.tool_line(name)) for name in SERVED_TOOLS)
 
 
 def tools_heading_text(count: int) -> str:

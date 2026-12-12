@@ -86,8 +86,8 @@ MAIN_GUIDE = {
     (True, True, True): "ef34c89a65cab8b8c5b86a755d2e143fc19e3fe6b2a01fd337c0c7f0826ee663",
 }
 MAIN_ADD = {  # keyed proteins_on; the credits switch never changes /add (SRC1)
-    False: "90a49e44df886fee649ed03ea593e3c78d7a70b3ce0e9716477c1ac9ec9dc6e3",
-    True: "ff6764c68cf4676eb1d360a29dc0e887922d08524f776661bcc150e419070d56",
+    False: "29ace670615c33d8e8ac68984fbf49f34807ffb3b5f937dd981ef433066078ec",
+    True: "7eb0971c39cd9debbf1117ffaf9d01d068d6f20c92c87bf419b960c766d2cbbe",
 }
 COMBOS = sorted(MAIN_GUIDE)
 

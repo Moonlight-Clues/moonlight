@@ -1,0 +1,15 @@
+{
+  "note": "Ticket ADD4. The tools the MCP service moonlight-mcp serves, in tools/list order, as set by deploy/mcp-service.yaml. /add lists these, not the website's own switches. A test builds the server with that file's switches and holds this list equal. Names only; no words.",
+  "tools": [
+    "moonlight_search",
+    "moonlight_get_disease",
+    "moonlight_get_medicine",
+    "moonlight_get_protein",
+    "moonlight_list_corrections",
+    "moonlight_get_status",
+    "moonlight_find_trials",
+    "moonlight_get_trial",
+    "moonlight_check_claim",
+    "moonlight_show_protein_shape"
+  ]
+}
