@@ -47,6 +47,11 @@ GLAUCOMA_ROWS = {"CHEMBL1051": "open-angle glaucoma",  # latanoprost
                  "CHEMBL1201237": "chronic open-angle glaucoma",  # levobunolol
                  "CHEMBL499": "open-angle glaucoma",  # timolol
                  "CHEMBL218490": "open-angle glaucoma"}  # dorzolamide
+# Ticket CORR6 (MAIN 13, 12 Dec 2026). Box words MAIN 13 chose that are not the label's own words.
+MAIN13_WORDED = {("CHEMBL701", "MONDO_0002545"),  # baclofen: "spasticity from spinal cord injury or disease"
+                 ("CHEMBL41", "MONDO_0004985"),  # fluoxetine: the box must say "with olanzapine"
+                 ("CHEMBL1628227", "MONDO_0004985"),  # doxepin: Shreshth's words, 12 Dec 2026
+                 ("CHEMBL2105395", "EFO_1000096")}  # ospemifene: Shreshth's words, 12 Dec 2026
 VIEWS = ("", "?tab=approved&order=az", "?tab=trials")
 COUNT_COLUMNS = ("approved_rows", "approved_main", "approved_red_main", "approved_narrower",
                  "approved_wider", "approved_red", "approved_no_regulator", "trials_tab", "level")
@@ -85,14 +90,19 @@ def test_the_switch_is_off_unless_it_is_set(monkeypatch):
 def test_every_row_is_written_the_right_way():
     rows = _rows()
     assert rows, "narrower_hand.json is empty"
-    assert {tuple(sorted(row)) for row in rows} == {
-        ("date", "disease_id", "medicine_id", "quote", "source", "subtype")}
+    # CORR6 (MAIN 13, 12 Dec 2026): a row may also carry who signed its box words and when, both or neither.
+    assert {tuple(sorted(row)) for row in rows} <= {
+        ("date", "disease_id", "medicine_id", "quote", "source", "subtype"),
+        ("date", "disease_id", "medicine_id", "quote", "signed_by", "signed_on", "source", "subtype")}
     pairs = [(row["medicine_id"], row["disease_id"]) for row in rows]
     assert len(pairs) == len(set(pairs))
     for row in rows:
         assert row["source"].startswith("https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="), row
         assert 1 <= len(row["quote"].split()) <= 15, row
         # The subtype is the label's own words, so it sits in the quote (the quote may be in capitals).
+        # Ticket CORR6: MAIN 13 wrote the box words for two rows itself; those two are skipped here.
+        if (row["medicine_id"], row["disease_id"]) in MAIN13_WORDED:
+            continue
         assert row["subtype"].casefold() in row["quote"].casefold(), row
     assert len(narrower_by_hand()) == len(rows)
 

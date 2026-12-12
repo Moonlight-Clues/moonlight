@@ -35,6 +35,8 @@ SWAPPED = (
     ("CHEMBL657", "EFO_0006928", DIMENHYDRINATE_B, DIPHENHYDRAMINE_INJ),  # diphenhydramine / motion sickness
 )
 # (medicine id, disease id, the link it keeps): no own label names the disease.
+# Ticket CORR6 (MAIN 13, 12 Dec 2026) later gave five of the six a new link (LATER_LINKED).
+# They stay in UNCHANGED for the corr4_list.md check; the link tests read STILL_UNCHANGED.
 UNCHANGED = (
     ("CHEMBL1503", "MONDO_0005178", VIMOVO),  # omeprazole / osteoarthritis
     ("CHEMBL998", "MONDO_0024332", DESLORATADINE),  # loratadine / perennial allergic rhinitis
@@ -43,6 +45,15 @@ UNCHANGED = (
     ("CHEMBL657", "HP_0002018", DIMENHYDRINATE_B),  # diphenhydramine / nausea
     ("CHEMBL657", "HP_0002013", DIMENHYDRINATE_B),  # diphenhydramine / vomiting
 )
+CORR6_DIPHENHYDRAMINE = SET + "6d1aa0e2-036d-4382-a458-fc0300dba7cb"  # diphenhydramine injection
+LATER_LINKED = {
+    ("CHEMBL998", "MONDO_0024332"): "https://medicines.org.uk/emc/product/8911/xpil/print",
+    ("CHEMBL1201544", "EFO_0004272"): SET + "94b01b1e-794b-4bea-8e24-2e54683fc023",  # INFeD
+    ("CHEMBL657", "EFO_0009847"): CORR6_DIPHENHYDRAMINE,
+    ("CHEMBL657", "HP_0002018"): CORR6_DIPHENHYDRAMINE,
+    ("CHEMBL657", "HP_0002013"): CORR6_DIPHENHYDRAMINE,
+}
+STILL_UNCHANGED = tuple(row for row in UNCHANGED if (row[0], row[1]) not in LATER_LINKED)
 LIST = ROOT / "docs" / "reports" / "corr4_list.md"
 NOTES = ROOT / "moonlight" / "card_notes.json"
 OVERRIDES = ROOT / "moonlight" / "source_overrides.json"
@@ -131,9 +142,12 @@ def test_the_three_swapped_rows_are_on_the_real_list_with_the_own_label():
 
 def test_the_six_cards_with_no_own_label_have_no_override():
     links = engine.source_overrides()
-    for medicine_id, disease_id, _kept in UNCHANGED:
+    for medicine_id, disease_id, _kept in STILL_UNCHANGED:
         assert (medicine_id, disease_id) not in links
         assert (medicine_id, engine.EVERY_PAGE) not in links
+    # Ticket CORR6: five of the six now open the link MAIN 13 chose.
+    for pair, link in LATER_LINKED.items():
+        assert links[pair] == link
 
 
 def test_an_override_changes_only_the_source_link():
@@ -143,7 +157,7 @@ def test_an_override_changes_only_the_source_link():
         after, = engine.override_sources([before], disease_id)
         assert after.source_record == new
         assert after.label == before.label and after.proof_note == before.proof_note
-    for medicine_id, disease_id, kept in UNCHANGED:
+    for medicine_id, disease_id, kept in STILL_UNCHANGED:
         after, = engine.override_sources([_approved(medicine_id, "x", kept)], disease_id)
         assert after.source_record == kept
 
@@ -169,10 +183,11 @@ def test_the_whole_motion_sickness_page_shows_diphenhydramines_own_label(monkeyp
 
 
 def test_the_whole_dizziness_page_keeps_its_link(monkeypatch):
+    # Ticket CORR6 (MAIN 13) later gave this card diphenhydramine's own injection label.
     html = _page(monkeypatch, "EFO_0009847", "dizziness", "dizziness", [
         ("CHEMBL657", "DIPHENHYDRAMINE", DIMENHYDRINATE_A),
     ])
-    assert source_links(one_card(html, "Diphenhydramine")) == [DIMENHYDRINATE_A]
+    assert source_links(one_card(html, "Diphenhydramine")) == [CORR6_DIPHENHYDRAMINE]
 
 
 def test_none_of_the_nine_cards_has_a_card_note():
