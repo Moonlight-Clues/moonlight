@@ -76,7 +76,42 @@ def test_disease_names_start_with_a_capital():
 
 
 def test_a_gap_under_the_hero_on_a_phone():
-    assert "@media(max-width:759px){.dv-kind{display:none}.t-sky.dv-hero{margin-bottom:20px}}" in dp.CSS
+    assert ".dv-not{margin:20px 0;" in dp.CSS
+
+
+# ---------------------------------------------------------------- Shreshth's fix round on PR 464
+
+def test_the_title_does_not_take_the_heros_280px_column_on_a_desktop():
+    for page in (_index(), _dept()):
+        h1 = re.search(r'<h1 class="([^"]+)" id="dv-h1">', page).group(1).split()
+        assert "t-big" not in h1 and "dv-h1" in h1
+
+
+def test_20px_between_hero_box_tiles_cards_and_note():
+    assert ".dv-not{margin:20px 0;" in dp.CSS
+    assert "list-style:none;margin:0 0 20px;padding:0}" in dp.CSS and ".dx-grid+.dv-shown{margin-top:0}" in dp.CSS
+    page = _index()
+    assert re.search(r'</ul>\n<p class="dv-shown">', page)
+
+
+def test_links_inside_paragraphs_are_inline():
+    assert 'body[data-page="departments"] .main p a{display:inline;min-height:0;padding:13px 0}' in dp.CSS
+    assert "line-height:44px" not in dp.CSS
+
+
+def test_the_order_menu_takes_its_own_line_at_320px():
+    assert "@media(max-width:379px){.dv-listhead{flex-direction:column;align-items:flex-start;gap:4px}}" in dp.CSS
+
+
+def test_the_heading_count_follows_the_filter():
+    assert "getElementById('dv-count').textContent=n+' '+(n==1?W.one:W.many)" in dp.SCRIPT
+    assert "inL.length+' '" not in dp.SCRIPT
+
+
+def test_0_to_9_opens_only_when_no_letter_has_a_disease():
+    view = dv.build(LISTED[4:], {"D5": (HEART,)}, RECRUITING, "26.12", "2026-12-07", DEPTS, {})
+    page = dp.department_page(view, view.page("cardiology"), None, EXTRAS)
+    assert 'data-l="0-9" aria-current="true"' in page
 
 
 @pytest.mark.parametrize("draw", [_index, _dept])
@@ -134,12 +169,13 @@ def test_no_count_is_written_into_the_module():
 
 # ---------------------------------------------------------------- letters, chips, and no script
 
-def test_it_opens_on_the_first_letter_and_shows_only_that_letter():
+def test_it_opens_on_the_first_letter_a_to_z_and_shows_only_that_letter():
     page = _dept()
-    assert 'data-l="0-9" aria-current="true"' in page
+    assert 'data-l="A" aria-current="true"' in page
     shown = re.findall(r'<li class="dv-row" data-l="([^"]+)"[^>]*?(?: hidden)?>', page)
     hidden = re.findall(r'<li class="dv-row" data-l="([^"]+)"[^>]* hidden>', page)
-    assert sorted(set(shown) - set(hidden)) == ["0-9"]
+    assert sorted(set(shown) - set(hidden)) == ["A"]
+    assert '<b id="dv-letter">A</b><span id="dv-count">2 diseases</span>' in page
 
 
 def test_each_letter_is_a_plain_link_so_it_works_without_the_script():
@@ -155,7 +191,8 @@ def test_only_letters_with_a_disease_get_a_tile():
 
 
 def test_a_letter_with_nothing_opens_the_first():
-    assert 'data-l="0-9" aria-current="true"' in _dept(letter="Z")
+    assert 'data-l="A" aria-current="true"' in _dept(letter="Z")
+    assert 'data-l="0-9" aria-current="true"' in _dept(letter="0-9")
 
 
 def test_the_chips_and_order_menu_wait_for_the_script():

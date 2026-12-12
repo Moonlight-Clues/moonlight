@@ -111,7 +111,7 @@ body[data-page="departments"] .main:has(.t-band){padding-bottom:0}
 .dv-strip svg{display:block;width:100%;height:28px}
 .dv-strip .m-a{fill:var(--teal)}.dv-strip .m-t{fill:#E9B45B}.dv-strip .m-n{fill:#22385A}
 .dv-strip figcaption{font-size:12px;line-height:1.4;color:#C4D2D9}
-.dv-not{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:10px 14px}
+.dv-not{margin:20px 0;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:10px 14px}
 .dv-not h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:16px;letter-spacing:-.01em;margin:0 0 4px}
 .dv-not ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.45}
 .dv-scroll{display:flex;gap:6px;overflow-x:auto;margin:0;padding:2px 0 4px;list-style:none;scrollbar-width:thin;min-width:0}
@@ -144,8 +144,9 @@ body[data-page="departments"] .main:has(.t-band){padding-bottom:0}
 .dv-row span{text-align:right;font-variant-numeric:tabular-nums;font-size:15px;font-weight:650;color:var(--navy)}
 .dv-row span.z{color:var(--muted);font-weight:400}
 .dv-shown{margin:8px 0 0;font-size:13px;color:var(--muted)}
-.dv-shown a{display:inline-block;min-height:44px;line-height:44px}
-.dx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;list-style:none;margin:0;padding:0}
+body[data-page="departments"] .main p a{display:inline;min-height:0;padding:13px 0}
+.dx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;list-style:none;margin:0 0 20px;padding:0}
+.dx-grid+.dv-shown{margin-top:0}
 .dx-card{display:flex;flex-direction:column;gap:8px;height:100%;min-height:44px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--navy);box-sizing:border-box;min-width:0}
 a.dx-card:hover{border-color:var(--teal)}a.dx-card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .dx-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
@@ -154,7 +155,8 @@ a.dx-card:hover{border-color:var(--teal)}a.dx-card:focus-visible{outline:3px sol
 .dx-n small{display:block;font-family:system-ui,sans-serif;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
 .dx-facts{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
 .dx-facts b{font-variant-numeric:tabular-nums}
-@media(max-width:759px){.dv-kind{display:none}.t-sky.dv-hero{margin-bottom:20px}}
+@media(max-width:759px){.dv-kind{display:none}}
+@media(max-width:379px){.dv-listhead{flex-direction:column;align-items:flex-start;gap:4px}}
 @media(min-width:620px){.dx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:760px){
 .t-sky.dv-hero{padding:36px 0 32px;gap:20px 48px}
@@ -188,7 +190,7 @@ function draw(){
  inL.forEach(function(r){var k=r.dataset.k;c[k]++;if(k=='both'){c.approved++;c.recruiting++;}});
  [].forEach.call(document.querySelectorAll('[data-c]'),function(e){e.textContent=c[e.dataset.c];});
  document.getElementById('dv-letter').textContent=cur;
- document.getElementById('dv-count').textContent=inL.length+' '+(inL.length==1?W.one:W.many);
+ document.getElementById('dv-count').textContent=n+' '+(n==1?W.one:W.many);
  var what=W.chip[f]||'';
  document.getElementById('dv-shown').textContent=W.showing.replace('{n}',n).replace('{d}',n==1?W.one:W.many).replace('{letter}',cur).replace(/\\.$/,(what?' '+what:'')+'.');
 }
@@ -267,7 +269,7 @@ def index_page(view: doctor_view.View, extras: Mapping[str, str]) -> str:
 <div class="t-lead">
 {_crumb(("/", CRUMB_HOME))}
 {_tags()}
-<h1 class="t-big dv-h1 dx-h1" id="dv-h1">{esc(INDEX_TITLE)}</h1>
+<h1 class="dv-h1 dx-h1" id="dv-h1">{esc(INDEX_TITLE)}</h1>
 <p class="t-line">{esc(INDEX_LINE)}</p>
 </div>
 <div class="dv-nums dx-nums"><p class="dv-num big"><b>{_n(len(index.departments))}</b><span>{esc(DEPARTMENTS)}</span></p></div>
@@ -307,9 +309,12 @@ def _figure(page: doctor_view.DepartmentPage) -> str:
 
 
 def start_letter(page: doctor_view.DepartmentPage, letter: Optional[str]) -> Optional[str]:
-    """The letter a page opens on: the one asked for if the department has a disease under it, else its first."""
-    have = {key for key, n in page.letters if n}
-    return letter if letter in have else page.first_letter()
+    """The letter a page opens on: the one asked for if the department has a disease under it, else the
+    first letter A to Z with a disease, and 0-9 only when no letter has one."""
+    have = [key for key, n in page.letters if n]
+    if letter in have:
+        return letter
+    return next((key for key in have if key != "0-9"), have[0] if have else None)
 
 
 def department_page(view: doctor_view.View, page: doctor_view.DepartmentPage, letter: Optional[str],
@@ -361,7 +366,7 @@ def department_page(view: doctor_view.View, page: doctor_view.DepartmentPage, le
 <div class="t-lead">
 {_crumb(("/", CRUMB_HOME), (PATH, INDEX_TITLE))}
 {_tags(KIND)}
-<h1 class="t-big dv-h1" id="dv-h1">{esc(page.name)}</h1>{plain_line}
+<h1 class="dv-h1" id="dv-h1">{esc(page.name)}</h1>{plain_line}
 </div>
 <div class="dv-nums">
 <p class="dv-num big"><b>{_n(c.diseases)}</b><span>{esc(DISEASES)}</span></p>
