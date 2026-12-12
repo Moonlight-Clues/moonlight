@@ -2653,6 +2653,13 @@ def privacy():
     return _disease_answer(privacy_page.render(**_index_extras()))
 
 
+# Ticket TERMS1. One page for privacy and terms: /terms goes to its Terms of use section.
+@app.get(privacy_page.TERMS_PATHS[0])
+@app.get(privacy_page.TERMS_PATHS[1])
+def terms():
+    return RedirectResponse(privacy_page.PATH + "#terms", status_code=301)
+
+
 @app.get("/api/medicine-clues")
 def medicine_clues(id: str = "") -> dict:
     """The New clues tab of a medicine page: link rows to the disease pages that list this
