@@ -2790,6 +2790,24 @@ def glama_claim() -> Response:
     return _discovery_answer(GLAMA_CLAIM, "application/json")
 
 
+# Ticket OAI1. OpenAI Apps domain verification: plain text from OPENAI_APPS_CHALLENGE, 404 when unset.
+OPENAI_APPS_CHALLENGE_PATH = "/.well-known/openai-apps-challenge"
+OPENAI_APPS_CHALLENGE_SETTING = "OPENAI_APPS_CHALLENGE"
+
+
+def _openai_apps_challenge() -> Optional[str]:
+    value = os.environ.get(OPENAI_APPS_CHALLENGE_SETTING, "").strip()
+    return value or None
+
+
+@app.get(OPENAI_APPS_CHALLENGE_PATH, include_in_schema=False)
+def openai_apps_challenge() -> PlainTextResponse:
+    value = _openai_apps_challenge()
+    if value is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return PlainTextResponse(value)
+
+
 # Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,
 # the sitemaps, the sources with licences, how to cite release v1.5.0, and the safety line.
 # The words are moonlight/llms.txt; Shreshth clears them; Kashish signs for the record.
