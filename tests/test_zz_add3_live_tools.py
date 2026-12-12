@@ -113,9 +113,9 @@ def _add(fingerprint="abcdef012345"):
 def test_the_add_page_lists_the_same_tools_the_mcp_lists(monkeypatch, on):
     names = _mcp_names(monkeypatch, on)
     assert mcp_server.listed_tool_names() == names
-    assert _page_names() == names
+    assert _page_names() == add_page.SERVED_TOOLS  # ADD4: /add follows mcp_service_tools.json, not the switches
     page = _add()
-    heading = HEADINGS[len(names)]
+    heading = HEADINGS[len(add_page.SERVED_TOOLS)]
     assert f"<h2>{heading}</h2>" in page
     assert "The five tools" not in page or heading == "The five tools"
     words = _plain(_main(page))
@@ -135,9 +135,9 @@ def test_listed_tool_names_is_the_one_source_with_no_hand_count():
 def test_today_s_switches_show_the_eight_live_tools(monkeypatch):
     _set_switches(monkeypatch, (TRIALS, DETAIL))
     assert mcp_server.listed_tool_names() == TODAY_EIGHT
-    assert _page_names() == TODAY_EIGHT
+    assert _page_names() == add_page.SERVED_TOOLS  # ADD4: the MCP service's ten, whatever this site's switches say
     page = _add()
-    assert "<h2>The eight tools</h2>" in page
+    assert "<h2>The ten tools</h2>" in page
     assert "The five tools" not in page and "The six tools" not in page
     words = _plain(_main(page))
     assert mcp_server.tool_line("moonlight_get_status") in words
@@ -151,22 +151,19 @@ def test_today_s_switches_show_the_eight_live_tools(monkeypatch):
 
 
 def test_with_shape_and_check_off_only_the_heading_and_list_change(monkeypatch):
-    """Re-pin: flipping today's trial switches changes only the tools heading and the <ul> list."""
+    """Re-pin (ADD4): flipping this site's trial switches changes nothing on /add; it follows mcp_service_tools.json."""
     _set_switches(monkeypatch, ())
     six = _add()
     _set_switches(monkeypatch, (TRIALS,))
     seven = _add()
     _set_switches(monkeypatch, (TRIALS, DETAIL))
     eight = _add()
-    assert _rest(six) == _rest(seven) == _rest(eight)
-    assert "<h2>The six tools</h2>" in six
-    assert "<h2>The seven tools</h2>" in seven
-    assert "<h2>The eight tools</h2>" in eight
-    assert _page_names() == TODAY_EIGHT
-    for name in CORE_SIX:
-        assert f"<li><b>{name}.</b> " in six
-    assert "moonlight_find_trials" in seven and "moonlight_find_trials" not in six
-    assert "moonlight_get_trial" in eight and "moonlight_get_trial" not in seven
+    assert six == seven == eight
+    for page in (six, seven, eight):
+        assert "<h2>The ten tools</h2>" in page
+        for name in add_page.SERVED_TOOLS:
+            assert f"<li><b>{name}.</b> " in page
+    assert _page_names() == add_page.SERVED_TOOLS
 
 
 def test_new_tool_lines_come_from_the_file_title_when_there_is_no_line():
@@ -268,11 +265,11 @@ def test_homepage_header_and_footer_do_not_change(monkeypatch):
 def test_the_claim_tool_is_listed_only_while_its_switch_is_on(monkeypatch):
     _set_switches(monkeypatch, (TRIALS, DETAIL))
     assert "moonlight_check_claim" not in mcp_server.listed_tool_names()
-    assert "moonlight_check_claim" not in _page_names()
+    assert "moonlight_check_claim" in _page_names()  # ADD4: /add lists what the MCP service serves
     names = _mcp_names(monkeypatch, (TRIALS, DETAIL, CLAIM))
     assert names == TODAY_EIGHT + ("moonlight_check_claim",)
     assert mcp_server.listed_tool_names() == names
-    assert _page_names() == names
+    assert _page_names() == add_page.SERVED_TOOLS
     page = _add()
-    assert "<h2>The nine tools</h2>" in page
+    assert "<h2>The ten tools</h2>" in page
     assert "moonlight_check_claim. Check a medicine and disease pair." in _plain(_main(page))

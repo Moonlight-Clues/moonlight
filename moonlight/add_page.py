@@ -163,9 +163,9 @@ def tools_heading_text(count: int) -> str:
 def shown_prompts() -> tuple:
     """The six in the file, plus ADD3's SHAPE and CHECK prompts while those switches are on."""
     extra = []
-    if "moonlight_show_protein_shape" in SERVED_TOOLS:  # ticket ADD4: what the MCP service serves
+    if _on(SHAPE_VIEW_SETTING) or _on(SHAPE_IMAGE_SETTING):
         extra.append(SHAPE_PROMPT)
-    if "moonlight_check_claim" in SERVED_TOOLS:
+    if _on(CLAIM_CHECK_SETTING):
         extra.append(CLAIM_PROMPT)
     return PROMPTS + tuple(extra)
 
