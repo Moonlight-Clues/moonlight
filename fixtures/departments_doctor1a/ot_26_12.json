@@ -1,0 +1,3261 @@
+{
+ "what": "Read from Moonlight's Open Targets 26.12 copy (moonlight_ot.sqlite, sha256 below) for ticket DOCTOR1a, 12 Dec 2026. Tests read this file; they never touch the network.",
+ "release": "26.12",
+ "sha256": "b654ac4c238f35ba7476cac73a8939aa6ec9e1e1be12572fb73ed04551e33644",
+ "therapeutic_areas": [
+  {
+   "id": "EFO_0000651",
+   "name": "phenotype",
+   "diseases": 6635
+  },
+  {
+   "id": "EFO_0001444",
+   "name": "measurement",
+   "diseases": 25457
+  },
+  {
+   "id": "EFO_0002571",
+   "name": "medical procedure",
+   "diseases": 61
+  },
+  {
+   "id": "EFO_0010282",
+   "name": "gastrointestinal disease",
+   "diseases": 1331
+  },
+  {
+   "id": "GO_0008150",
+   "name": "biological_process",
+   "diseases": 811
+  },
+  {
+   "id": "MONDO_0002025",
+   "name": "psychiatric disorder",
+   "diseases": 315
+  },
+  {
+   "id": "MONDO_0002051",
+   "name": "integumentary system disorder",
+   "diseases": 1370
+  },
+  {
+   "id": "MONDO_0002118",
+   "name": "urinary system disorder",
+   "diseases": 675
+  },
+  {
+   "id": "MONDO_0002515",
+   "name": "hepatobiliary disorder",
+   "diseases": 277
+  },
+  {
+   "id": "MONDO_0004995",
+   "name": "cardiovascular disorder",
+   "diseases": 1237
+  },
+  {
+   "id": "MONDO_0005046",
+   "name": "immune system disorder",
+   "diseases": 1169
+  },
+  {
+   "id": "MONDO_0005071",
+   "name": "nervous system disorder",
+   "diseases": 4308
+  },
+  {
+   "id": "MONDO_0005151",
+   "name": "endocrine system disorder",
+   "diseases": 1457
+  },
+  {
+   "id": "MONDO_0005550",
+   "name": "infectious disease",
+   "diseases": 882
+  },
+  {
+   "id": "MONDO_0005570",
+   "name": "hematologic disorder",
+   "diseases": 1107
+  },
+  {
+   "id": "MONDO_0005583",
+   "name": "non-human animal disease",
+   "diseases": 71
+  },
+  {
+   "id": "MONDO_0021205",
+   "name": "disorder of ear",
+   "diseases": 189
+  },
+  {
+   "id": "MONDO_0024458",
+   "name": "disorder of visual system",
+   "diseases": 1410
+  },
+  {
+   "id": "MONDO_0045024",
+   "name": "cancer or benign tumor",
+   "diseases": 3691
+  },
+  {
+   "id": "OTAR_0000006",
+   "name": "musculoskeletal or connective tissue disease",
+   "diseases": 3117
+  },
+  {
+   "id": "OTAR_0000009",
+   "name": "injury, poisoning or other complication",
+   "diseases": 154
+  },
+  {
+   "id": "OTAR_0000010",
+   "name": "respiratory or thoracic disease",
+   "diseases": 553
+  },
+  {
+   "id": "OTAR_0000014",
+   "name": "pregnancy or perinatal disease",
+   "diseases": 76
+  },
+  {
+   "id": "OTAR_0000017",
+   "name": "reproductive system or breast disease",
+   "diseases": 1323
+  },
+  {
+   "id": "OTAR_0000018",
+   "name": "genetic, familial or congenital disease",
+   "diseases": 10606
+  },
+  {
+   "id": "OTAR_0000020",
+   "name": "nutritional or metabolic disease",
+   "diseases": 1958
+  }
+ ],
+ "hand_list_ids": {
+  "HP_0003270": {
+   "name": "Abdominal distention",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002027": {
+   "name": "Abdominal pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012332": {
+   "name": "Abnormal autonomic nervous system physiology",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0008066": {
+   "name": "Abnormal blistering of the skin",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003119": {
+   "name": "Abnormal circulating lipid concentration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100851": {
+   "name": "Abnormal emotional state",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001760": {
+   "name": "Abnormal foot morphology",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0002546": {
+   "name": "abnormal glucose tolerance",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002242": {
+   "name": "Abnormal intestine morphology",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003549": {
+   "name": "Abnormality of connective tissue",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000464": {
+   "name": "Abnormality of the neck",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000924": {
+   "name": "Abnormality of the skeletal system",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000820": {
+   "name": "Abnormality of the thyroid gland",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002571": {
+   "name": "Achalasia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012388": {
+   "name": "Acute bronchitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000371": {
+   "name": "Acute otitis media",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004729": {
+   "name": "Acute tubulointerstitial nephritis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0004347": {
+   "name": "addictive behaviour",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0009720": {
+   "name": "Adenoma sebaceum",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000846": {
+   "name": "Adrenal insufficiency",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010865": {
+   "name": "Age-inappropriate oppositional behavior",
+   "therapeutic_areas": [
+    "GO_0008150",
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0003015": {
+   "name": "aggressive behavior",
+   "therapeutic_areas": [
+    "GO_0008150",
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000713": {
+   "name": "Agitation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0006536": {
+   "name": "Airway obstruction",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0004285": {
+   "name": "albuminuria",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001948": {
+   "name": "Alkalosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012393": {
+   "name": "Allergy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0006804": {
+   "name": "alloimmunization",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "MONDO_0008763": {
+   "name": "Alstrom syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0009632": {
+   "name": "amputation",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "HP_0012390": {
+   "name": "Anal fissure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010447": {
+   "name": "Anal fistula",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0004272": {
+   "name": "anemia (phenotype)",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0003913": {
+   "name": "angina pectoris",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0020925": {
+   "name": "angina unstable",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010615": {
+   "name": "Angiofibromas",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002039": {
+   "name": "Anorexia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000458": {
+   "name": "Anosmia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0025328": {
+   "name": "Antepartum hemorrhage",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001659": {
+   "name": "Aortic regurgitation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002616": {
+   "name": "Aortic root aneurysm",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000741": {
+   "name": "Apathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002104": {
+   "name": "Apnea",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011675": {
+   "name": "Arrhythmia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0005294": {
+   "name": "Arterial dissection",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100545": {
+   "name": "Arterial stenosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004420": {
+   "name": "Arterial thrombosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002829": {
+   "name": "Arthralgia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001369": {
+   "name": "Arthritis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001541": {
+   "name": "Ascites",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0007625": {
+   "name": "asthenia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000483": {
+   "name": "Astigmatism",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001251": {
+   "name": "Ataxia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1000096": {
+   "name": "Atrophy",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0000708": {
+   "name": "Atypical behavior",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0002409": {
+   "name": "auditory system disorder",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "HP_0002960": {
+   "name": "Autoimmunity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000027": {
+   "name": "Azoospermia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003418": {
+   "name": "Back pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0015229": {
+   "name": "Bardet-Biedl syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0002069": {
+   "name": "Bilateral tonic-clonic seizure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000618": {
+   "name": "Blindness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0020988": {
+   "name": "blood transfusion",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "MONDO_0005315": {
+   "name": "bone fracture",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0005528": {
+   "name": "Bone marrow hypocellularity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0020989": {
+   "name": "bone marrow transplantation",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "EFO_0009870": {
+   "name": "bone metastasis",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0002653": {
+   "name": "Bone pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "GO_0045453": {
+   "name": "bone resorption",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0001662": {
+   "name": "Bradycardia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001623": {
+   "name": "Breech presentation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009836": {
+   "name": "bronchoconstriction",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "EFO_0009516": {
+   "name": "burn",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0004326": {
+   "name": "Cachexia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0801084": {
+   "name": "cancer pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0800373": {
+   "name": "carbon monoxide poisoning",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "MONDO_0100347": {
+   "name": "carcinoid syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0002503": {
+   "name": "cardiac hypertrophy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002524": {
+   "name": "Cataplexy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0100039": {
+   "name": "CDKL5 disorder",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0000863": {
+   "name": "Central diabetes insipidus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0800031": {
+   "name": "central hypoventilation syndrome, congenital",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0002637": {
+   "name": "Cerebral ischemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009636": {
+   "name": "cesarean section",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "EFO_0006911": {
+   "name": "Chemotherapy-induced nausea and vomiting",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100749": {
+   "name": "Chest pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0019040": {
+   "name": "chromosomal disorder",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0022861": {
+   "name": "chronic back pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0008496": {
+   "name": "chronic hepatitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0022195": {
+   "name": "chronic musculoskeletal pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012532": {
+   "name": "Chronic pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0001920": {
+   "name": "chronic purulent otitis media",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "EFO_0007066": {
+   "name": "chronic ulcer of skin",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0010099": {
+   "name": "chronic widespread pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0043230": {
+   "name": "ciguatera fish poisoning",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0001394": {
+   "name": "Cirrhosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012199": {
+   "name": "Cluster headache",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001680": {
+   "name": "Coarctation of aorta",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100543": {
+   "name": "Cognitive impairment",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1000871": {
+   "name": "colonic pseudo-obstruction",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001259": {
+   "name": "Coma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0014556": {
+   "name": "congenital contractures of the limbs and face, hypotonia, and developmental delay",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0009520": {
+   "name": "contraception",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "EFO_0009853": {
+   "name": "convulsion",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0007957": {
+   "name": "Corneal opacity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000559": {
+   "name": "Corneal scarring",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0016033": {
+   "name": "Cornelia de Lange syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0004723": {
+   "name": "coronary artery calcification",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012735": {
+   "name": "Cough",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0031292": {
+   "name": "Cutaneous abscess",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0007620": {
+   "name": "Cutaneous leiomyoma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000992": {
+   "name": "Cutaneous photosensitivity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0001063": {
+   "name": "deafness",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "HP_0002928": {
+   "name": "Decreased activity of the pyruvate dehydrogenase complex",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003233": {
+   "name": "Decreased circulating HDL-C concentration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004313": {
+   "name": "Decreased circulating immunoglobulin concentration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001882": {
+   "name": "Decreased total leukocyte count",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0007067": {
+   "name": "decubitus ulcer",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0003907": {
+   "name": "deep vein thrombosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000689": {
+   "name": "Dental malocclusion",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010750": {
+   "name": "Dermatochalasis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012276": {
+   "name": "Digital flexor tenosynovitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "Orphanet_79161": {
+   "name": "Disorder of carbohydrate metabolism",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "MONDO_0021205": {
+   "name": "disorder of ear",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "HP_0005521": {
+   "name": "Disseminated intravascular coagulation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009847": {
+   "name": "dizziness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002307": {
+   "name": "Drooling",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002329": {
+   "name": "Drowsiness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0020003": {
+   "name": "drug toxicity",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0000958": {
+   "name": "Dry skin",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100660": {
+   "name": "Dyskinesia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100607": {
+   "name": "Dysmenorrhea",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0030016": {
+   "name": "Dyspareunia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002015": {
+   "name": "Dysphagia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001618": {
+   "name": "Dysphonia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002094": {
+   "name": "Dyspnea",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0003901": {
+   "name": "dysuria",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0030766": {
+   "name": "Ear pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0020066": {
+   "name": "Ehlers-Danlos syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0002910": {
+   "name": "Elevated circulating hepatic transaminase concentration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001298": {
+   "name": "Encephalopathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0040183": {
+   "name": "Encopresis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0009172": {
+   "name": "enterocolitis",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0200134": {
+   "name": "Epileptic encephalopathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0009926": {
+   "name": "Epiphora",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010783": {
+   "name": "Erythema",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010450": {
+   "name": "Esophageal stenosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000565": {
+   "name": "Esotropia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003546": {
+   "name": "Exercise intolerance",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1001788": {
+   "name": "Eye Burns",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "EFO_0005752": {
+   "name": "eye inflammation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009625": {
+   "name": "facial pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010628": {
+   "name": "Facial palsy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0009762": {
+   "name": "Facial wrinkling",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002527": {
+   "name": "Falls",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0018637": {
+   "name": "familial chylomicronemia syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0012378": {
+   "name": "Fatigue",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002373": {
+   "name": "Febrile seizure (within the age range of 3 months to 6 years)",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1001792": {
+   "name": "femoral neck fracture",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0025116": {
+   "name": "Fetal distress",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001945": {
+   "name": "Fever",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0030436": {
+   "name": "Fibrofolliculoma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0031284": {
+   "name": "Flushing",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0032046": {
+   "name": "Focal cortical dysplasia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002384": {
+   "name": "Focal impaired awareness seizure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0007359": {
+   "name": "Focal-onset seizure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0009168": {
+   "name": "Fowler syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "MONDO_0010383": {
+   "name": "fragile X syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0003963": {
+   "name": "freckles",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001480": {
+   "name": "Freckling",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009527": {
+   "name": "frostbite",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0004448": {
+   "name": "Fulminant hepatic failure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001288": {
+   "name": "Gait disturbance",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002020": {
+   "name": "Gastroesophageal reflux",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000471": {
+   "name": "Gastrointestinal angiodysplasia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002579": {
+   "name": "Gastrointestinal dysmotility",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002239": {
+   "name": "Gastrointestinal hemorrhage",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004386": {
+   "name": "Gastrointestinal inflammation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1001891": {
+   "name": "gastrointestinal mucositis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0009264": {
+   "name": "gastroschisis",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0002121": {
+   "name": "Generalized non-motor (absence) seizure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002197": {
+   "name": "Generalized-onset seizure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003249": {
+   "name": "Genital ulcers",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000225": {
+   "name": "Gingival bleeding",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "Orphanet_711": {
+   "name": "Glycogen storage disease due to phosphoglucomutase deficiency",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0008213": {
+   "name": "Gonadotropin deficiency",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001510": {
+   "name": "Growth delay",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000771": {
+   "name": "Gynecomastia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000738": {
+   "name": "Hallucinations",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0025004": {
+   "name": "Hallux rigidus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001822": {
+   "name": "Hallux valgus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009505": {
+   "name": "head injury",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0002315": {
+   "name": "Headache",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0021945": {
+   "name": "hearing disorder",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "MONDO_0005365": {
+   "name": "hearing loss disorder",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "EFO_0003046": {
+   "name": "heart transplant rejection",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "MONDO_0023305": {
+   "name": "heavy metal poisoning",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "EFO_0010680": {
+   "name": "hematoma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000790": {
+   "name": "Hematuria",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001269": {
+   "name": "Hemiparesis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1001797": {
+   "name": "Hemoglobin SC Disease",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0009473": {
+   "name": "hemolysis",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0002105": {
+   "name": "Hemoptysis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MP_0001914": {
+   "name": "hemorrhage",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001407": {
+   "name": "Hepatic cysts",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001399": {
+   "name": "Hepatic failure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001395": {
+   "name": "Hepatic fibrosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0031207": {
+   "name": "Hepatic hemangioma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012115": {
+   "name": "Hepatitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100790": {
+   "name": "Hernia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0030838": {
+   "name": "Hip pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001007": {
+   "name": "Hirsutism",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100727": {
+   "name": "Histiocytosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0004595": {
+   "name": "HIV mother to child transmission",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "EFO_0007948": {
+   "name": "HIV-associated neurocognitive disorder",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0031217": {
+   "name": "Hot flashes",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000238": {
+   "name": "Hydrocephalus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000752": {
+   "name": "Hyperactivity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001987": {
+   "name": "Hyperammonemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002904": {
+   "name": "Hyperbilirubinemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002150": {
+   "name": "Hypercalciuria",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011423": {
+   "name": "Hyperchloremia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003124": {
+   "name": "Hypercholesterolemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003074": {
+   "name": "Hyperglycemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000975": {
+   "name": "Hyperhidrosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002153": {
+   "name": "Hyperkalemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000540": {
+   "name": "Hypermetropia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003228": {
+   "name": "Hypernatremia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003159": {
+   "name": "Hyperoxaluria",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011105": {
+   "name": "Hypervolemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003073": {
+   "name": "Hypoalbuminemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002901": {
+   "name": "Hypocalcemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0033748": {
+   "name": "Hypoesthesia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011900": {
+   "name": "Hypofibrinogenemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001943": {
+   "name": "Hypoglycemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002917": {
+   "name": "Hypomagnesemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002902": {
+   "name": "Hyponatremia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012418": {
+   "name": "Hypoxemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009444": {
+   "name": "hypoxia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0010681": {
+   "name": "ileostomy",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "HP_0002721": {
+   "name": "Immunodeficiency",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0040270": {
+   "name": "Impaired glucose tolerance",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004872": {
+   "name": "Incisional hernia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004324": {
+   "name": "Increased body weight",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000859": {
+   "name": "Increased circulating aldosterone concentration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003750": {
+   "name": "Increased muscle fatiguability",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001880": {
+   "name": "Increased total eosinophil count",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001974": {
+   "name": "Increased total leukocyte count",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0000544": {
+   "name": "infection",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0000789": {
+   "name": "Infertility",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MP_0001845": {
+   "name": "inflammation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000023": {
+   "name": "Inguinal hernia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0021178": {
+   "name": "injury",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0000855": {
+   "name": "Insulin resistance",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001249": {
+   "name": "Intellectual disability",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0006515": {
+   "name": "Interstitial pneumonitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0008419": {
+   "name": "Intervertebral disk degeneration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0005632": {
+   "name": "intestinal necrosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1000988": {
+   "name": "intestinal pseudo-obstruction",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002576": {
+   "name": "Intussusception",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0020101": {
+   "name": "Invasive fungal infection",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0800385": {
+   "name": "iron poisoning",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0000858": {
+   "name": "Irregular menstruation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000737": {
+   "name": "Irritability",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0000556": {
+   "name": "ischemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0005203": {
+   "name": "ischemia reperfusion injury",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0500106": {
+   "name": "Isolated systolic hypertension",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001382": {
+   "name": "Joint hypermobility",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001387": {
+   "name": "Joint stiffness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009833": {
+   "name": "kidney injury",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "EFO_0010134": {
+   "name": "kidney transplant",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "EFO_0009507": {
+   "name": "knee injury",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0030839": {
+   "name": "Knee pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0021106": {
+   "name": "laminopathy",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0001520": {
+   "name": "Large for gestational age",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001601": {
+   "name": "Laryngomalacia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0025425": {
+   "name": "Laryngospasm",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0025168": {
+   "name": "Left ventricular diastolic dysfunction",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0003896": {
+   "name": "left ventricular hypertrophy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100523": {
+   "name": "Liver abscess",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0010682": {
+   "name": "liver transplant",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "HP_0003419": {
+   "name": "Low back pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002061": {
+   "name": "Lower limb spasticity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0008008": {
+   "name": "lower urinary tract symptom",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0010721": {
+   "name": "lung transplantation",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "EFO_0007634": {
+   "name": "major depressive episode",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002024": {
+   "name": "Malabsorption",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1001366": {
+   "name": "mastodynia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000265": {
+   "name": "Mastoiditis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0001072": {
+   "name": "memory impairment",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0007972": {
+   "name": "Meniere disease",
+   "therapeutic_areas": [
+    "OTAR_0000018",
+    "MONDO_0021205"
+   ]
+  },
+  "GO_0042697": {
+   "name": "menopause",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0000132": {
+   "name": "Menorrhagia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001268": {
+   "name": "Mental deterioration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0018020": {
+   "name": "mercury poisoning",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "EFO_0009708": {
+   "name": "metastasis",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0000616": {
+   "name": "Miosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0044970": {
+   "name": "mitochondrial disease",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0001653": {
+   "name": "Mitral regurgitation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012594": {
+   "name": "Moderate albuminuria",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0006928": {
+   "name": "motion sickness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000733": {
+   "name": "Motor stereotypy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1001898": {
+   "name": "mucositis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0006775": {
+   "name": "Multiple myeloma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0043726": {
+   "name": "multiple organ dysfunction syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018",
+    "OTAR_0000009"
+   ]
+  },
+  "EFO_0009851": {
+   "name": "muscle atrophy",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "EFO_0009846": {
+   "name": "muscle cramp",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003394": {
+   "name": "Muscle spasm",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003552": {
+   "name": "Muscle stiffness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0010686": {
+   "name": "muscle strain",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0001324": {
+   "name": "Muscle weakness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003326": {
+   "name": "Myalgia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011499": {
+   "name": "Mydriasis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002196": {
+   "name": "Myelopathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0007053": {
+   "name": "myelosuppression",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001685": {
+   "name": "Myocardial fibrosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001700": {
+   "name": "Myocardial necrosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002486": {
+   "name": "Myotonia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000160": {
+   "name": "Narrow mouth",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001742": {
+   "name": "Nasal congestion",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100582": {
+   "name": "Nasal polyposis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000579": {
+   "name": "Nasolacrimal duct obstruction",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002018": {
+   "name": "Nausea",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002017": {
+   "name": "Nausea and vomiting",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009476": {
+   "name": "neck injury",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0030833": {
+   "name": "Neck pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0022985": {
+   "name": "neonatal encephalopathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001998": {
+   "name": "Neonatal hypoglycemia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0032807": {
+   "name": "Neonatal seizure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0040187": {
+   "name": "Neonatal sepsis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002896": {
+   "name": "Neoplasm of the liver",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100526": {
+   "name": "Neoplasm of the lung",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002894": {
+   "name": "Neoplasm of the pancreas",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000112": {
+   "name": "Nephropathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002180": {
+   "name": "Neurodegeneration",
+   "therapeutic_areas": [
+    "GO_0008150",
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0005762": {
+   "name": "neuropathic pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009844": {
+   "name": "nightmare",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000017": {
+   "name": "Nocturia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0013098": {
+   "name": "noise induced hearing loss",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "HP_0011961": {
+   "name": "Non-obstructive azoospermia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0200026": {
+   "name": "Ocular pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000876": {
+   "name": "Oligomenorrhea",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0031690": {
+   "name": "Opportunistic infection",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000155": {
+   "name": "Oral ulcer",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0200136": {
+   "name": "Oral-pharyngeal dysphagia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0010581": {
+   "name": "organophosphate poisoning",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0002797": {
+   "name": "Osteolysis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "Orphanet_91088": {
+   "name": "Other metabolic disease",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "MONDO_0005441": {
+   "name": "otitis media",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "MONDO_0005892": {
+   "name": "otitis media with effusion",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "MONDO_0005349": {
+   "name": "otosclerosis",
+   "therapeutic_areas": [
+    "MONDO_0021205",
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0006951": {
+   "name": "ototoxicity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000138": {
+   "name": "Ovarian cyst",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0019716": {
+   "name": "overgrowth syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0025502": {
+   "name": "Overweight",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012531": {
+   "name": "Pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000982": {
+   "name": "Palmoplantar keratoderma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001737": {
+   "name": "Pancreatic cysts",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0005206": {
+   "name": "Pancreatic pseudocyst",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003470": {
+   "name": "Paralysis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002590": {
+   "name": "Paralytic ileus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003401": {
+   "name": "Paresthesia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001300": {
+   "name": "Parkinsonism",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004757": {
+   "name": "Paroxysmal atrial fibrillation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001643": {
+   "name": "Patent ductus arteriosus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0010797": {
+   "name": "Pearson syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0001106": {
+   "name": "Periorbital hyperpigmentation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0004900": {
+   "name": "peripheral vertigo",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "MONDO_0005907": {
+   "name": "persian gulf syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "MONDO_0011652": {
+   "name": "Phelan-McDermid syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0000613": {
+   "name": "Photophobia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009146": {
+   "name": "pik3ca related overgrowth spectrum",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "MONDO_1040002": {
+   "name": "PIK3CA-related overgrowth spectrum",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0700135": {
+   "name": "PIK3CA-related overgrowth syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0010769": {
+   "name": "Pilonidal sinus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0012589": {
+   "name": "Pitt-Hopkins syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0006767": {
+   "name": "Pituitary prolactin cell adenoma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0029000": {
+   "name": "poisoning",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0001959": {
+   "name": "Polydipsia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002591": {
+   "name": "Polyphagia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0025569": {
+   "name": "Polypoidal choroidal vasculopathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000103": {
+   "name": "Polyuria",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0004888": {
+   "name": "post operative nausea and vomiting",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0019088": {
+   "name": "post-transplant lymphoproliferative disease",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0002172": {
+   "name": "Postural instability",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0002950": {
+   "name": "pregnancy",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0006699": {
+   "name": "Premature atrial contractions",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0003917": {
+   "name": "premature birth",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0008209": {
+   "name": "Premature ovarian insufficiency",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001788": {
+   "name": "Premature rupture of membranes",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0006682": {
+   "name": "Premature ventricular contraction",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0200023": {
+   "name": "Priapism",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011736": {
+   "name": "Primary hyperaldosteronism",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000832": {
+   "name": "Primary hypothyroidism",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0015333": {
+   "name": "progeroid syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0002344": {
+   "name": "Progressive neurologic deterioration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001657": {
+   "name": "Prolonged QT interval",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002243": {
+   "name": "Protein-losing enteropathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000093": {
+   "name": "Proteinuria",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000989": {
+   "name": "Pruritus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0040223": {
+   "name": "Pulmonary hemorrhage",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012410": {
+   "name": "Pure red cell aplasia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0001031": {
+   "name": "purulent acute otitis media",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "MONDO_0043458": {
+   "name": "radiation injury",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "EFO_0006912": {
+   "name": "Radiation-induced nausea and vomiting",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0005325": {
+   "name": "radius fracture",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "Orphanet_220489": {
+   "name": "Rare hereditary hemochromatosis",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0002035": {
+   "name": "Rectal prolapse",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011107": {
+   "name": "Recurrent aphthous stomatitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002783": {
+   "name": "Recurrent lower respiratory tract infections",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004419": {
+   "name": "Recurrent thrombophlebitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011110": {
+   "name": "Recurrent tonsillitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002788": {
+   "name": "Recurrent upper respiratory tract infections",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004372": {
+   "name": "Reduced consciousness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012207": {
+   "name": "Reduced sperm motility",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1001412": {
+   "name": "renal colic",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0010690": {
+   "name": "renal dialysis",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "HP_0000083": {
+   "name": "Renal insufficiency",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0009726": {
+   "name": "Renal neoplasm",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009842": {
+   "name": "respiratory depression",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002098": {
+   "name": "Respiratory distress",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002093": {
+   "name": "Respiratory insufficiency",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002747": {
+   "name": "Respiratory insufficiency due to muscle weakness",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011947": {
+   "name": "Respiratory tract infection",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002322": {
+   "name": "Resting tremor",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000573": {
+   "name": "Retinal hemorrhage",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000488": {
+   "name": "Retinopathy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002063": {
+   "name": "Rigidity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100699": {
+   "name": "Scarring",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011868": {
+   "name": "Sciatica",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011706": {
+   "name": "Second degree atrioventricular block",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009868": {
+   "name": "sedation",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "HP_0001250": {
+   "name": "Seizure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100716": {
+   "name": "Self-injurious behavior",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000742": {
+   "name": "Self-mutilation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0020678": {
+   "name": "sensorineural hearing loss disorder",
+   "therapeutic_areas": [
+    "MONDO_0021205",
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100806": {
+   "name": "Sepsis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0006834": {
+   "name": "septic shock",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003510": {
+   "name": "Severe short stature",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0004714": {
+   "name": "sexual dysfunction",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0031273": {
+   "name": "Shock",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004322": {
+   "name": "Short stature",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0030834": {
+   "name": "Shoulder pain",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0009833": {
+   "name": "Shwachman-Diamond syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0003202": {
+   "name": "Skeletal muscle atrophy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0003712": {
+   "name": "Skeletal muscle hypertrophy",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0005422": {
+   "name": "skin aging",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0200042": {
+   "name": "Skin ulcer",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0005756": {
+   "name": "skin wound",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002360": {
+   "name": "Sleep disturbance",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001518": {
+   "name": "Small for gestational age",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0025095": {
+   "name": "Sneeze",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0025267": {
+   "name": "Snoring",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0045075": {
+   "name": "Sparse eyebrow",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002313": {
+   "name": "Spastic paraparesis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001257": {
+   "name": "Spasticity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0022932": {
+   "name": "spinal fusion",
+   "therapeutic_areas": [
+    "EFO_0002571"
+   ]
+  },
+  "HP_0009735": {
+   "name": "Spinal neurofibroma",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002503": {
+   "name": "Spinocerebellar tract degeneration",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001744": {
+   "name": "Splenomegaly",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009582": {
+   "name": "sprain",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0000486": {
+   "name": "Strabismus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010992": {
+   "name": "Stress urinary incontinence",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001065": {
+   "name": "Striae distensae",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0010307": {
+   "name": "Stridor",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0025268": {
+   "name": "Stuttering",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001607": {
+   "name": "Subglottic stenosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0043373": {
+   "name": "sudden sensorineural hearing loss",
+   "therapeutic_areas": [
+    "MONDO_0021205",
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0004320": {
+   "name": "suicidal ideation",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "EFO_0007624": {
+   "name": "suicide",
+   "therapeutic_areas": [
+    "GO_0008150"
+   ]
+  },
+  "HP_0001279": {
+   "name": "Syncope",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "Orphanet_90642": {
+   "name": "Syndromic genetic deafness",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0920000": {
+   "name": "systemic inflammation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1001478": {
+   "name": "systemic inflammatory response syndrome",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001649": {
+   "name": "Tachycardia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002789": {
+   "name": "Tachypnea",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0010096": {
+   "name": "tardive dyskinesia",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "HP_0001009": {
+   "name": "Telangiectasia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012228": {
+   "name": "Tension-type headache",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0020910": {
+   "name": "thermal burn",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0001873": {
+   "name": "Thrombocytopenia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001894": {
+   "name": "Thrombocytosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001907": {
+   "name": "Thromboembolism",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004418": {
+   "name": "Thrombophlebitis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100033": {
+   "name": "Tics",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000360": {
+   "name": "Tinnitus",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0010072": {
+   "name": "toothache",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_1010185": {
+   "name": "transplant rejection",
+   "therapeutic_areas": [
+    "OTAR_0000009"
+   ]
+  },
+  "HP_0001337": {
+   "name": "Tremor",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0005180": {
+   "name": "Tricuspid regurgitation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0009472": {
+   "name": "tympanic membrane perforation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0011147": {
+   "name": "Typical absence seizure",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0006986": {
+   "name": "Upper limb spasticity",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012227": {
+   "name": "Urethral stricture",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_0006865": {
+   "name": "urgency urinary incontinence",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000020": {
+   "name": "Urinary incontinence",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000016": {
+   "name": "Urinary retention",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0019501": {
+   "name": "Usher syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_1001923": {
+   "name": "varicose ulcer",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002619": {
+   "name": "Varicose veins",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012668": {
+   "name": "Vasovagal syncope",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0012721": {
+   "name": "Venous malformation",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004936": {
+   "name": "Venous thrombosis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0004308": {
+   "name": "Ventricular arrhythmia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002321": {
+   "name": "Vertigo",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0002643": {
+   "name": "vestibular disorder",
+   "therapeutic_areas": [
+    "MONDO_0021205"
+   ]
+  },
+  "HP_0002367": {
+   "name": "Visual hallucination",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000505": {
+   "name": "Visual impairment",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0000572": {
+   "name": "Visual loss",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0100832": {
+   "name": "Vitreous floaters",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001605": {
+   "name": "Vocal cord paralysis",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0002013": {
+   "name": "Vomiting",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0001824": {
+   "name": "Weight loss",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "HP_0030828": {
+   "name": "Wheezing",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0023880": {
+   "name": "WHIM syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "MONDO_0018105": {
+   "name": "Wolfram syndrome",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "MONDO_0011502": {
+   "name": "Wolfram syndrome 2",
+   "therapeutic_areas": [
+    "OTAR_0000018"
+   ]
+  },
+  "EFO_0009869": {
+   "name": "xerostomia",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  },
+  "EFO_1000003": {
+   "name": "Zinc deficiency",
+   "therapeutic_areas": [
+    "EFO_0000651"
+   ]
+  }
+ }
+}

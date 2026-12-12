@@ -39,6 +39,11 @@ Where things really live today (the six steps above are the idea; this is the co
   and one disease, read from the same built page answer as moonlight_get_disease, with the row's sources and
   every hand-list row for the pair; reports, never judges; off unless MCP_CLAIM_CHECK_ENABLED is set, and it
   answers only while DATA_JSON, MEDICINE_PAGES and ONE_SEARCH are on; words in mcp_words.json, UNSIGNED),
+  departments.py (ticket DOCTOR1a: Doctor View's 16 hospital departments as data only, no page reads it yet;
+  departments.json holds each department's Open Targets 26.12 area ids and its name, UNSIGNED;
+  department_hand_list.json is PREP2's 519 rows for listed diseases in no department, each signed
+  by Shreshth in signed_by and signed_on; an unsigned place row adds nothing, and a leave out,
+  unsure or emergency row keeps its disease out; behind DOCTOR_VIEW_ENABLED),
   data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,
