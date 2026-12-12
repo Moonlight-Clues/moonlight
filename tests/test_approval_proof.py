@@ -351,6 +351,7 @@ def test_the_corrections_file_is_the_one_the_engine_reads():
     assert REAL_READ_CORRECTIONS() == json.loads(file.read_text(encoding="utf-8"))
 
 
+@pytest.mark.corr5  # ticket CORR5: this test reads the real list, CORR5's rows included
 def test_every_entry_in_the_real_file_has_the_four_things_and_names_no_doctor():
     # True today because the file is empty. It guards every later pull request.
     for entry in REAL_READ_CORRECTIONS():

@@ -148,6 +148,7 @@ def test_the_real_file_is_in_date_order():
     assert dates == sorted(dates)
 
 
+@pytest.mark.corr5  # ticket CORR5: this test reads the real list, CORR5's rows included
 def test_the_file_holds_24_entries():
     # Ticket 2.41 added fourteen after these, dated 2026-11-24. Ticket 2.40
     # added one more the same day. Ticket 2.45 added 62, dated 2026-11-25.
