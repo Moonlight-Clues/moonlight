@@ -8,8 +8,8 @@ Linked from the footer of every page and from the Add page. What it says:
 - the website's own Umami counting, in one line, as it is today (DECISIONS, 16 Nov and 4 Dec);
 - the contact, hello@moonlightclues.com.
 
-Every sentence marked UNSIGNED is new. Kashish signs them; the page is live in the meantime because it describes
-what already happens, and she can change any word.
+Every line is signed by Shreshth (ticket PRIV2, 12 Dec 2026; Kashish's sheets are retired). The page describes
+what already happens, and a word changes only with his signature.
 """
 
 from moonlight import add_page, disease_page
@@ -19,23 +19,32 @@ PATH = "/privacy"
 CONTACT = "hello@moonlightclues.com"
 
 # ---------------------------------------------------------------- the words
-# Every line in this block marked UNSIGNED is new words. Kashish signs them.
+# Every line in this block is signed by Shreshth, 2026-12-12 (ticket PRIV2).
 # AGENT_RECORDS is signed: Shreshth approved it as drafted (ticket COUNT2, 11 Dec 2026, 11:31 IST).
-TITLE = "Privacy"  # UNSIGNED
-DESCRIPTION = "What Moonlight counts when you visit the site, and what its agent service records."  # UNSIGNED
-AGENT_HEADING = "What the agent service records"  # UNSIGNED
+TITLE = "Privacy"  # signed Shreshth 2026-12-12
+DESCRIPTION = "What Moonlight counts when you visit the site, and what its agent service records."  # signed Shreshth 2026-12-12
+AGENT_HEADING = "What the agent service records"  # signed Shreshth 2026-12-12
 AGENT_RECORDS = "Each call an assistant makes through the MCP address is counted with one line: which tool was used, a two-letter country code, whether it worked, how long it took, and the day. When an assistant app opens a session, that is counted once, with the name the app gives itself when it is short and plain (letters, digits, dots and dashes), a two-letter country code and the day."
-AGENT_NOT_STORED = "We never record the words asked, your address or any account."  # UNSIGNED
-SITE_HEADING = "What the website counts"  # UNSIGNED
-UMAMI_LINE = "The website counts visits with Umami, which sets no cookies: it receives the site's name, your screen size and language, the name of the site you came from and the first part of the page address, and it works out your country from your IP address, but it never receives the disease or anything you type."  # UNSIGNED
-ADD_PAGE_LINE = "On the Add page, a tap on a copy button is counted by the button's name, with no words."  # UNSIGNED
-CONTACT_HEADING = "Contact"  # UNSIGNED
-CONTACT_LINE = "Questions about this page, or something you want removed or corrected:"  # UNSIGNED
+AGENT_NOT_STORED = "We never record the words asked, your address or any account."  # signed Shreshth 2026-12-12
+RETENTION_LINE = "Each line the agent service writes is deleted after 30 days. Umami keeps its visit counts under its own privacy policy."  # signed Shreshth 2026-12-12
+RETENTION_LINK_TEXT = "privacy policy"
+RETENTION_LINK_URL = "https://umami.is/privacy"
+SITE_HEADING = "What the website counts"  # signed Shreshth 2026-12-12
+UMAMI_LINE = "The website counts visits with Umami, which sets no cookies: it receives the site's name, your screen size and language, the name of the site you came from and the first part of the page address, and it works out your country from your IP address, but it never receives the disease or anything you type."  # signed Shreshth 2026-12-12
+ADD_PAGE_LINE = "On the Add page, a tap on a copy button is counted by the button's name, with no words."  # signed Shreshth 2026-12-12
+CONTACT_HEADING = "Contact"  # signed Shreshth 2026-12-12
+CONTACT_LINE = "Questions about this page, or something you want removed or corrected:"  # signed Shreshth 2026-12-12
 
 EXTRA_CSS = """
 .pv-block{margin:0 0 28px;max-width:68ch}
 .pv-block a{display:inline-flex;align-items:center;min-height:44px}
 """
+
+
+def _retention() -> str:
+    """RETENTION_LINE, with its words 'privacy policy' linked to Umami's own page."""
+    before, after = esc(RETENTION_LINE).split(esc(RETENTION_LINK_TEXT))
+    return f'{before}<a href="{RETENTION_LINK_URL}">{esc(RETENTION_LINK_TEXT)}</a>{after}'
 
 
 def render(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
@@ -45,7 +54,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "") -> str
     main = (
         f'<div class="intro"><h1>{esc(TITLE)}</h1></div>\n'
         f'<section class="pv-block"><h2>{esc(AGENT_HEADING)}</h2>\n<p>{esc(AGENT_RECORDS)}</p>\n'
-        f'<p>{esc(AGENT_NOT_STORED)}</p></section>\n'
+        f'<p>{esc(AGENT_NOT_STORED)}</p>\n<p>{_retention()}</p></section>\n'
         f'<section class="pv-block"><h2>{esc(SITE_HEADING)}</h2>\n<p>{esc(UMAMI_LINE)}</p>\n{add}</section>\n'
         f'<section class="pv-block"><h2>{esc(CONTACT_HEADING)}</h2>\n<p>{esc(CONTACT_LINE)} '
         f'<a href="mailto:{CONTACT}">{CONTACT}</a></p></section>\n'

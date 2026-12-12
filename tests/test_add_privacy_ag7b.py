@@ -115,16 +115,46 @@ def test_privacy_has_the_umami_line_as_it_is_today_and_the_contact():
     assert privacy_page.UMAMI_LINE.count(".") == 1  # one line, one sentence
 
 
-def test_every_new_privacy_sentence_is_unsigned_and_clean():
+def test_every_privacy_sentence_is_signed_and_clean():
+    # Ticket PRIV2: Shreshth signed all of them on 2026-12-12 (Kashish's sheets are retired).
     source = (ROOT / "moonlight" / "privacy_page.py").read_text(encoding="utf-8")
-    # Ticket COUNT2: AGENT_RECORDS is signed (Shreshth approved it as drafted, 11 Dec 2026), so it is not listed here.
     shown = [privacy_page.TITLE, privacy_page.DESCRIPTION, privacy_page.AGENT_HEADING,
-             privacy_page.AGENT_NOT_STORED, privacy_page.SITE_HEADING, privacy_page.UMAMI_LINE,
-             privacy_page.ADD_PAGE_LINE, privacy_page.CONTACT_HEADING, privacy_page.CONTACT_LINE]
+             privacy_page.AGENT_NOT_STORED, privacy_page.RETENTION_LINE, privacy_page.SITE_HEADING,
+             privacy_page.UMAMI_LINE, privacy_page.ADD_PAGE_LINE, privacy_page.CONTACT_HEADING,
+             privacy_page.CONTACT_LINE]
     for line in shown:
         hits = [row for row in source.splitlines() if line in row]
-        assert hits and all("UNSIGNED" in row for row in hits), line
+        assert hits and all(row.rstrip().endswith("# signed Shreshth 2026-12-12") for row in hits), line
+    assert "UNSIGNED" not in source
     _banned(_plain(_main(privacy_page.render())) + " " + privacy_page.DESCRIPTION)
+
+
+def test_the_ten_privacy_lines_are_pinned_word_for_word():
+    assert privacy_page.TITLE == "Privacy"
+    assert privacy_page.DESCRIPTION == "What Moonlight counts when you visit the site, and what its agent service records."
+    assert privacy_page.AGENT_HEADING == "What the agent service records"
+    assert privacy_page.AGENT_NOT_STORED == "We never record the words asked, your address or any account."
+    assert privacy_page.RETENTION_LINE == ("Each line the agent service writes is deleted after 30 days. "
+                                           "Umami keeps its visit counts under its own privacy policy.")
+    assert privacy_page.SITE_HEADING == "What the website counts"
+    assert privacy_page.UMAMI_LINE == (
+        "The website counts visits with Umami, which sets no cookies: it receives the site's name, your screen size "
+        "and language, the name of the site you came from and the first part of the page address, and it works out "
+        "your country from your IP address, but it never receives the disease or anything you type.")
+    assert privacy_page.ADD_PAGE_LINE == "On the Add page, a tap on a copy button is counted by the button's name, with no words."
+    assert privacy_page.CONTACT_HEADING == "Contact"
+    assert privacy_page.CONTACT_LINE == "Questions about this page, or something you want removed or corrected:"
+
+
+def test_the_retention_sentence_follows_the_not_stored_line_and_links_the_umami_policy():
+    page = privacy_page.render()
+    main = _main(page)
+    words = re.sub(r"\s+", " ", html_.unescape(re.sub(r"</?a\b[^>]*>", "", main)))  # drop the link tags, keep the words
+    words = re.sub(r"<[^>]+>", " ", words)
+    assert words.index(privacy_page.AGENT_NOT_STORED) < words.index(privacy_page.RETENTION_LINE)
+    assert words.count(privacy_page.RETENTION_LINE) == 1
+    assert main.count('<a href="https://umami.is/privacy">privacy policy</a>') == 1
+    assert "https://umami.is/privacy" not in main.replace('<a href="https://umami.is/privacy">', "")
 
 
 # CHROME1: "the footer links Privacy on every kind of page" is in tests/test_chrome.py, with every other check of the
