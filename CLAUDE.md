@@ -41,9 +41,14 @@ Where things really live today (the six steps above are the idea; this is the co
   answers only while DATA_JSON, MEDICINE_PAGES and ONE_SEARCH are on; words in mcp_words.json, UNSIGNED),
   departments.py (ticket DOCTOR1a: Doctor View's 16 hospital departments as data only, no page reads it yet;
   departments.json holds each department's Open Targets 26.12 area ids and its name, UNSIGNED;
-  department_hand_list.json is PREP2's 519 rows for listed diseases in no department, each signed
-  by Shreshth in signed_by and signed_on; an unsigned place row adds nothing, and a leave out,
-  unsure or emergency row keeps its disease out; behind DOCTOR_VIEW_ENABLED),
+  department_hand_list.json is PREP2's 519 rows for listed diseases in no department, plus DOCTOR1c's
+  HP_0002086 in Pulmonology (520), each signed by Shreshth in signed_by and signed_on; an unsigned place
+  row adds nothing, and a leave out, unsure or emergency row keeps its disease out; behind DOCTOR_VIEW_ENABLED),
+  doctor_view.py (ticket DOCTOR1c: Doctor View's page builder, records only, no HTML and no words: each
+  department's listed diseases A to Z with the disease page's Approved count (approved_main) and the trials
+  index's recruiting count, the letters, filters, orders and counts, and the departments index's counts;
+  every count worked out from pages.sqlite, the copy and the trials index, never stored; current() answers
+  None unless DOCTOR_VIEW_ENABLED is set; no page reads it yet),
   data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,
