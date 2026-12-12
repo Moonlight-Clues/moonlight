@@ -205,6 +205,7 @@ from moonlight import add_page, privacy_page  # tickets AG7, AG7b
 from moonlight import moon  # ticket HP-8
 from moonlight import data_json  # ticket DATA1
 from moonlight import trials_page  # ticket TRIALS1
+from moonlight import department_pages, doctor_view  # tickets DOCTOR1b, DOCTOR1c
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -2024,6 +2025,44 @@ def diseases_letter(letter: str):
         return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low), status_code=301)
     key = low.upper() if low != "0-9" else disease_index.DIGITS
     return _disease_answer(disease_index.letter_page(_index, key, own_search=not _home_v2_on(), **_index_extras()))
+
+
+# Ticket DOCTOR1b. Doctor View's pages: /departments and /departments/<slug>, drawn by department_pages.py from
+# DOCTOR1c's builder (doctor_view.py). OFF unless DOCTOR_VIEW_ENABLED is 1, true, on or yes: off, both are the plain
+# 404 of an address the site never had and every other page is byte for byte what it was. On, every page is noindex
+# (header and meta), is in no sitemap, and nothing else on the site links to it yet; the homepage is untouched. An
+# unknown department is the not-found page.
+def _doctor_view() -> doctor_view.View:
+    """The view, or the plain 404 of an address the site never had (switch off, or no pages.sqlite or copy)."""
+    view = doctor_view.current(_pages, ot_copy.current(), _trials_index())  # None when DOCTOR_VIEW_ENABLED is off
+    if view is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return view
+
+
+def _no_department_page() -> HTMLResponse:
+    return _disease_answer(disease_page.not_found_page(**_index_extras()), status=404, noindex=True)
+
+
+@app.get("/departments/", include_in_schema=False)
+def to_departments():
+    _doctor_view()
+    return RedirectResponse(department_pages.PATH, status_code=301)
+
+
+@app.get("/departments", response_class=HTMLResponse, include_in_schema=False)
+def departments_index():
+    view = _doctor_view()
+    return _disease_answer(department_pages.index_page(view, _index_extras()), noindex=True)
+
+
+@app.get("/departments/{slug}", response_class=HTMLResponse, include_in_schema=False)
+def department(slug: str, letter: str = ""):
+    page = (view := _doctor_view()).page(slug)
+    if page is None:
+        return _no_department_page()
+    return _disease_answer(department_pages.department_page(view, page, letter or None, _index_extras()),
+                           noindex=True)
 
 
 # Ticket MED3. The medicine pages (spec MP1). OFF unless MEDICINE_PAGES_ENABLED is 1, true, on
