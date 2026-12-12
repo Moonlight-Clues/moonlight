@@ -130,7 +130,7 @@ def test_every_privacy_sentence_is_signed_and_clean():
 
 
 def test_the_ten_privacy_lines_are_pinned_word_for_word():
-    assert privacy_page.TITLE == "Privacy"
+    assert privacy_page.TITLE == "Privacy and terms"  # TERMS1, signed Shreshth 2026-12-12
     assert privacy_page.DESCRIPTION == "What Moonlight counts when you visit the site, and what its agent service records."
     assert privacy_page.AGENT_HEADING == "What the agent service records"
     assert privacy_page.AGENT_NOT_STORED == "We never record the words asked, your address or any account."
