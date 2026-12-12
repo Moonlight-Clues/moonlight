@@ -128,6 +128,7 @@ def test_no_pair_is_written_twice():
     assert len(set(pairs)) == len(pairs)
 
 
+@pytest.mark.corr5  # ticket CORR5: this test reads the real list, CORR5's rows included
 def test_every_card_using_the_older_notes_keeps_its_words():
     with patch.object(engine, "_read_corrections", return_value=old_entries()):
         before = {d: engine.warning_words(d) for d in {e["disease_id"] for e in old_entries()}}

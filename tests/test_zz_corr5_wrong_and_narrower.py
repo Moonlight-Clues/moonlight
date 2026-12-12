@@ -29,6 +29,10 @@ from moonlight import engine
 from moonlight.engine import (NARROWER_HAND_SETTING, ApprovedMedicine, Tabs, move_to_narrower,
                               narrower_by_hand, narrower_hand_label, source_unlinks, unlink_sources)
 
+import corr5_restore  # noqa: E402  (tests/corr5_restore.py)
+
+pytestmark = pytest.mark.corr5  # CORR5's rows are on for this file; tests/conftest.py sets them aside elsewhere
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORRECTIONS = ROOT / "moonlight" / "corrections.json"
 NARROWER = ROOT / "moonlight" / "narrower_hand.json"
@@ -243,3 +247,15 @@ def test_the_homepage_is_untouched():
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
     assert diff == ""
+
+
+def test_older_tests_see_the_lists_without_corr5s_rows():
+    """tests/conftest.py sets aside exactly these 38 rows for unmarked tests: menthol on asthma (a pinned proof
+    page) and deferiprone on sickle cell disease (a saved page) are among them."""
+    rows = json.loads((ROOT / "moonlight" / "corrections.json").read_text(encoding="utf-8"))
+    kept = corr5_restore.without_corr5(rows)
+    assert len(rows) - len(kept) == 38
+    assert {row["id"] for row in rows} - {row["id"] for row in kept} == corr5_restore.CORR5_IDS
+    gone = {(row["medicine_id"], row["disease_id"]) for row in rows if row["id"] in corr5_restore.CORR5_IDS}
+    assert ("CHEMBL256087", "MONDO_0004979") in gone and ("CHEMBL70927", "MONDO_0011382") in gone
+    assert ("CHEMBL256087", "MONDO_0004979") in engine.corrections()  # this file is marked corr5

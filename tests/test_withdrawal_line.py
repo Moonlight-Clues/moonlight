@@ -33,6 +33,7 @@ fixtures/MONDO_0015924/. No network.
 
 import copy
 import json
+from corr5_restore import without_corr5  # ticket CORR5
 import pathlib
 import shutil
 import subprocess
@@ -213,6 +214,7 @@ def page_answer(disease_id=HEM_A, post_json=saved_post_json, approvals=None, wro
         # about the withdrawal line, so they read the corrections file without
         # that entry. tests/test_red_note_2_55.py holds the new entry.
         entries = json.loads((ROOT / "moonlight" / "corrections.json").read_text(encoding="utf-8"))
+        entries = without_corr5(entries)  # ticket CORR5 (MAIN 13): its rows came after the saved pages
         wrong = [e for e in entries
                  if (e["medicine_id"], e["disease_id"]) != ("CHEMBL1466", HEM_A)]
     guards.append(patch.object(engine, "_read_corrections", return_value=wrong))

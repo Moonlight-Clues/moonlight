@@ -700,6 +700,7 @@ def test_an_http_call_is_counted_with_the_country_the_front_door_wrote(site, cap
         ("moonlight_list_corrections", "FR", "ok")]
 
 
+@pytest.mark.corr5  # ticket CORR5: the child process reads the real list, CORR5's rows included
 def test_d1_and_d2_over_stdio_from_a_separate_process():
     """python -m moonlight.mcp_server (AG5H): the same names, titles, hints and words; corrections answers."""
     async def go():
