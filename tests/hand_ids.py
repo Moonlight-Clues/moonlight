@@ -62,6 +62,7 @@ IDENTITY.update({
     "protein_symbols": ("ensembl_id",),  # ticket PP-1b
     "card_notes": ("medicine_id", "disease_id"),  # ticket LBL1
     "narrower_hand": ("medicine_id", "disease_id"),  # ticket NARROW1
+    "source_unlinks": ("medicine_id", "disease_id", "url"),  # ticket CORR5
 })
 IDENTITY["salt_parents"] = ("id",)
 

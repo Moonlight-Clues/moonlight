@@ -174,7 +174,7 @@ from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
 from moonlight.engine import confirm_by_label, confirmed_through_moves, no_regulator_box, wrong_approvals_box
-from moonlight.engine import override_sources, source_overrides
+from moonlight.engine import override_sources, source_overrides, source_unlinks, unlink_sources
 from moonlight.engine import (earliest_first_approved, folded_first_years, join_list_records, link_pmda_summaries,
                               pmda_original_approvals, pmda_summaries, skip_boxed_pmda_summaries)
 from moonlight.engine import leave_out, pushes_wrong_way, warning_words, wrong_way_line
@@ -417,6 +417,7 @@ async def _check_hand_lists(_app: FastAPI):
     discontinued_by_hand()
     diagnostic_ids("")  # ticket 3.10: the hand-written list of scan medicines
     source_overrides()
+    source_unlinks()  # ticket CORR5: the hand-written list of links to take off a card
     # Ticket 2.63: the hand-written list of wider labels. A pair that is
     # also on corrections.json stops the app here.
     wider_labels_by_hand()
@@ -822,6 +823,9 @@ class _Found:
         # Ticket NARROW1. With NARROWER_HAND_LIST_ENABLED on, a main card whose label names a
         # narrower form (narrower_hand.json) goes in the narrower box. Off: tabs as it was.
         tabs = move_to_narrower(tabs, disease.id)
+        # Ticket CORR5. A card on source_unlinks.json for this page stops showing a link that
+        # is another medicine's label. Only that link comes off. No card moves by it.
+        tabs = unlink_sources(tabs, disease.id)
         # A to Z. Not clues: no rank, never explained. Ticket 2.42: a card on
         # the hand-written list of confirmed approvals for this disease shows
         # its label as source and has no grey line. No card moves by it.

@@ -22,6 +22,7 @@ is not in this ticket: it waits for Kashish, as ticket 3.20. No network.
 import json
 
 from hand_ids import without_correction_id, by_id
+from corr5_restore import without_corr5  # ticket CORR5
 import pathlib
 from unittest.mock import patch
 
@@ -207,7 +208,7 @@ def test_sickle_cell_saved_answers_give_the_saved_page():
         answer = hem_a_page.page_answer(
             SICKLE_CELL, approvals=load(ROOT / "moonlight" / "approvals.json"),
             limits=load(ROOT / "moonlight" / "limits.json"),
-            wrong=load(ROOT / "moonlight" / "corrections.json"),
+            wrong=without_correction_id(without_corr5(json.loads((ROOT / "moonlight" / "corrections.json").read_text(encoding="utf-8")))),  # ticket CORR5: its rows set aside
             withdrawals=load(FILE))
     assert {k: v for k, v in answer.items() if k != "recruiting"} == saved  # ticket R2: recruiting is set aside
 

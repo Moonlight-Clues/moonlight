@@ -307,6 +307,7 @@ def test_the_real_file_holds_todays_ten_with_the_new_note_and_no_other():
     assert all(entry["disease_id"] != "EFO_0004251" for entry in real_corrections())
 
 
+@pytest.mark.corr5  # ticket CORR5: this test reads the real list, CORR5's rows included
 def test_the_real_file_holds_mondays_twelve_and_todays_ten_and_nothing_else():
     entries = real_corrections()
     # Ticket 2.19 added one: deferoxamine, hemochromatosis. Ticket 2.25 added

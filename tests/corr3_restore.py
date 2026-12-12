@@ -14,6 +14,7 @@ import pathlib
 import re
 
 from moonlight import hand_list_moves
+from corr5_restore import without_corr5  # ticket CORR5: its rows came after every pin
 
 MOONLIGHT = pathlib.Path(__file__).resolve().parent.parent / "moonlight"
 COUNT = re.compile(r"(Hand corrections on this page: )(\d+)(\.)")
@@ -28,7 +29,7 @@ def _disease_of(slug: str):
 
 def old_count(disease_id: str) -> int:
     """What the page said before CORR3: corrections.json's entries for this disease, moves included."""
-    rows = json.loads((MOONLIGHT / "corrections.json").read_text(encoding="utf-8"))
+    rows = without_corr5(json.loads((MOONLIGHT / "corrections.json").read_text(encoding="utf-8")))  # CORR5: set aside
     return sum(1 for row in rows if disease_id in hand_list_moves.applies_to(row["disease_id"]))
 
 

@@ -482,6 +482,13 @@ DIAGNOSTIC_TAG = "DIAGNOSTIC"
 # writes here.
 SOURCE_OVERRIDES_FILE = pathlib.Path(__file__).resolve().parent / "source_overrides.json"
 SOURCE_OVERRIDE_KEYS = {"medicine_id", "disease_id", "url", "date", "note", "evidence_file"}
+# Ticket CORR5. A link a card must stop showing on one disease's page, because a
+# person read it and it is another medicine's label. Only that link comes off the
+# card: it stays where it was, approved as before, and keeps its other links.
+# reason is words for the record; the page does not show them. Nothing in
+# Moonlight writes here.
+SOURCE_UNLINKS_FILE = pathlib.Path(__file__).resolve().parent / "source_unlinks.json"
+SOURCE_UNLINK_KEYS = {"medicine_id", "disease_id", "url", "date", "reason"}
 # Ticket 2.68. PMDA's English summaries, found by hand (part A): for a
 # medicine and a disease, the summary's approval date (YYYY-MM-DD) and the
 # https link on pmda.go.jp. Nothing in Moonlight writes here.
@@ -3016,6 +3023,67 @@ def override_sources(approved: Iterable[ApprovedMedicine],
         link = links.get((medicine.id, disease_id)) or links.get((medicine.id, EVERY_PAGE))
         out.append(replace(medicine, source_override=link) if link else medicine)
     return out
+
+
+def _read_source_unlinks() -> list:
+    """The one place the source unlinks file is read. Tests replace this."""
+    return json.loads(SOURCE_UNLINKS_FILE.read_text(encoding="utf-8"))
+
+
+def source_unlinks() -> Dict[Tuple[str, str], Set[str]]:
+    """The hand-written list of links to take off a card (ticket CORR5), as
+    (medicine id, disease id) -> the links to drop.
+
+    Each entry holds exactly five things: the medicine's id, the disease's id,
+    the url (an https link), the date and the reason (words, never empty).
+    An entry not written this way raises ValueError, and the list is never
+    half read. The same pair and link twice is refused. Written by hand; no
+    code adds to it.
+    """
+    entries = _read_source_unlinks()
+    if not isinstance(entries, list):
+        raise ValueError("source_unlinks.json must hold a list.")
+    found: Dict[Tuple[str, str], Set[str]] = {}
+    for entry in entries:
+        pair = _checked_pair(entry, SOURCE_UNLINK_KEYS, "A source unlink")
+        url = entry["url"]
+        if not isinstance(url, str) or not url.startswith("https://"):
+            raise ValueError(f"A source unlink needs the https link it takes off: {entry!r}")
+        if not isinstance(entry["reason"], str) or not entry["reason"].strip():
+            raise ValueError(f"A source unlink needs a reason: {entry!r}")
+        links = found.setdefault(pair, set())
+        if url in links:
+            raise ValueError(f"A source unlink is written twice: {entry!r}")
+        links.add(url)
+    return found
+
+
+def _unlinked(medicine: ApprovedMedicine, drop: Set[str]) -> ApprovedMedicine:
+    """The same card without the links in drop, in its three lists of links."""
+    return replace(
+        medicine,
+        listed_sources=tuple(link for link in medicine.listed_sources if link not in drop),
+        approval_sources=tuple(link for link in medicine.approval_sources if link not in drop),
+        regulator_sources=tuple(link for link in medicine.regulator_sources if link not in drop),
+    )
+
+
+def unlink_sources(tabs: Tabs, disease_id: str) -> Tabs:
+    """Ticket CORR5. Each Approved card (main list and both folded boxes) that
+    source_unlinks.json names for this page loses those links from its lists of
+    links, so its Source record opens its next link. Nothing else changes: no
+    card moves, no line is added, regulator_record is as it was. With no entry
+    for this page, tabs comes back as it was, the same object."""
+    wanted = {medicine_id: links for (medicine_id, listed_for), links in source_unlinks().items()
+              if listed_for == disease_id}
+    if not wanted:
+        return tabs
+
+    def drop(cards: List[ApprovedMedicine]) -> List[ApprovedMedicine]:
+        return [_unlinked(card, wanted[card.id]) if card.id in wanted else card for card in cards]
+
+    return replace(tabs, approved=drop(tabs.approved), narrower=drop(tabs.narrower),
+                   wider_group=drop(tabs.wider_group))
 
 
 def pmda_line(year: str) -> str:

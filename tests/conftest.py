@@ -44,6 +44,7 @@ tests later saw release "26.09" in a full run.
 
 import os
 import pathlib
+import sys
 
 FROZEN_TRIALS_FILE = pathlib.Path(__file__).resolve().parent / "fixtures" / "trials_2026-11-30.sqlite"
 os.environ["MOONLIGHT_TRIALS_FILE"] = str(FROZEN_TRIALS_FILE)
@@ -124,6 +125,9 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "card_notes: use the real moonlight/card_notes.json "
                    "(ticket LBL1). Without it the list is empty.")
+    config.addinivalue_line(
+        "markers", "corr5: use CORR5's rows of moonlight/corrections.json and the real "
+                   "moonlight/source_unlinks.json (ticket CORR5). Without it they are set aside.")
 
 
 _real_load = approval_years.load
@@ -207,6 +211,46 @@ def pytest_runtest_setup(item):
         started = patch.object(engine, "_read_card_notes", return_value=[])
         started.start()
         _salt_parents_patch.append(started)
+    # Ticket CORR5 (MAIN 13). The same for CORR5's rows: C-387 to C-424 of moonlight/corrections.json and
+    # moonlight/source_unlinks.json are set aside for every test, so every older test sees the pages as they
+    # were before them (tests/corr5_restore.py). A test that needs them opts in with @pytest.mark.corr5.
+    if not item.get_closest_marker("corr5"):
+        from moonlight import engine, what_changed
+        from corr5_restore import without_corr5
+        for target, name, value in (
+                (engine, "_read_corrections", without_corr5(engine._read_corrections())),
+                (engine, "_read_source_unlinks", [])):
+            started = patch.object(target, name, return_value=value)
+            started.start()
+            _salt_parents_patch.append(started)
+        from moonlight import corrections_page
+        _real_read = corrections_page._read
+        started = patch.object(corrections_page, "_read",
+                               lambda name, _real=_real_read: without_corr5(_real(name)) if name == "corrections" else _real(name))
+        started.start()
+        _salt_parents_patch.append(started)
+        from moonlight import data_json
+        from corr5_restore import CORR5_IDS
+
+        def _hand_lists_without_corr5(_real=data_json._hand_lists):
+            pairs, everywhere, salts = _real()
+            kept = {pair: [e for e in held if e.get("id") not in CORR5_IDS] for pair, held in pairs.items()}
+            return {pair: held for pair, held in kept.items() if held}, everywhere, salts
+        started = patch.object(data_json, "_hand_lists", _hand_lists_without_corr5)
+        started.start()
+        _salt_parents_patch.append(started)
+        _real_changes = what_changed.load_corrections
+        started = patch.object(what_changed, "load_corrections", lambda: without_corr5(_real_changes()))
+        started.start()
+        _salt_parents_patch.append(started)
+        for module in [m for m in list(sys.modules.values())
+                       if str(getattr(m, "__file__", "") or "").endswith(os.path.join("scripts", "build_pages.py"))
+                       and hasattr(m, "_read_list")]:
+            _real_list = module._read_list
+            started = patch.object(module, "_read_list",
+                                   lambda name, _real=_real_list: without_corr5(_real(name)) if name == "corrections" else _real(name))
+            started.start()
+            _salt_parents_patch.append(started)
 
 
 def _salt_parents_stop():

@@ -311,6 +311,7 @@ def test_real_every_row_has_a_link():
     assert not missing, f"entries with no link: {missing}"
 
 
+@pytest.mark.corr5  # ticket CORR5: this test reads the real list, CORR5's rows included
 def test_real_row_count_equals_the_lists_entries():
     lists = real_lists()
     assert len(corrections_page.rows()) == len(corrections_page.entries_of(lists))
@@ -392,6 +393,7 @@ def test_a_bad_id_or_report_stops_the_build(numbered):
         corrections_page.rows()
 
 
+@pytest.mark.corr5  # ticket CORR5: this test reads the real list, CORR5's rows included
 def test_every_real_entry_with_an_id_shows_it():
     lists = real_lists()
     page = corrections_page.page_html()
