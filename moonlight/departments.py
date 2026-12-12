@@ -1,4 +1,5 @@
-"""Ticket DOCTOR1a. Doctor View's departments, as data only. No page reads this yet.
+"""Ticket DOCTOR1a. Doctor View's departments, as data only. No page reads this yet; DOCTOR1c's page
+builder is its one reader.
 
 Two hand-written files, read here and nowhere else:
 
@@ -9,12 +10,13 @@ Moonlight's Open Targets 26.12 copy has it. The names are new words on the site:
 until Kashish signs them.
 
 moonlight/department_hand_list.json: PREP2's hand list, one row for each listed disease that
-Open Targets files in no department (519 rows, judged row by row, never by keyword). Each row:
+Open Targets files in no department (519 rows, judged row by row, never by keyword; ticket DOCTOR1c
+added a 520th, HP_0002086, a Pulmonology place row, Shreshth, MAIN 13). Each row:
 
     id           the Open Targets id
     name         the name, for the person reading the list
     decision     "place"      add the disease to the departments named (416 rows from PREP2,
-                              and PREP2's 34 ENT rows, placed in Ear, nose and throat)
+                              PREP2's 34 ENT rows, placed in Ear, nose and throat, and DOCTOR1c's one)
                  "leave out"  a procedure, normal state, lab finding or body process (30 rows)
                  "unsure"     out of the beta until a clinician decides (18 rows)
                  "emergency"  no emergency department, so it stays out (21 rows)

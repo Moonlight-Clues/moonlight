@@ -86,16 +86,17 @@ def _counts():
     return found
 
 
-def test_the_hand_list_has_prep2s_519_rows():
-    assert len(dep.hand_list()) == 519
-    assert _counts() == {"place": 450, "leave out": 30, "unsure": 18, "emergency": 21}
+def test_the_hand_list_has_prep2s_519_rows_and_doctor1cs_one():
+    # DOCTOR1c (Shreshth, MAIN 13, 12 Dec 2026): HP_0002086 joins as a Pulmonology place row, unsigned.
+    assert len(dep.hand_list()) == 520
+    assert _counts() == {"place": 451, "leave out": 30, "unsure": 18, "emergency": 21}
 
 
 def test_416_placements_plus_34_ent_rows():
     place = [r for r in dep.hand_list().values() if r.decision == dep.PLACE]
     ent_only = [r for r in place if r.departments == (ENT,)]
     assert len(ent_only) == 34
-    assert len([r for r in place if ENT not in r.departments]) == 416
+    assert len([r for r in place if ENT not in r.departments]) == 417  # 416 + DOCTOR1c's HP_0002086
 
 
 def test_every_hand_list_id_exists_in_open_targets_26_12():
@@ -280,7 +281,7 @@ def test_the_switch_is_off_unless_set(monkeypatch):
 def test_no_page_reads_the_departments_yet():
     """Data only: no module, script or page uses it, so the homepage and every page are untouched."""
     for path in list((ROOT / "moonlight").glob("*.py")) + list((ROOT / "scripts").glob("*.py")):
-        if path.name == "departments.py":
+        if path.name in ("departments.py", "doctor_view.py"):  # DOCTOR1c: the page builder reads it; no page reads that
             continue
         text = path.read_text(encoding="utf-8")
         assert "import departments" not in text and "departments as" not in text, path.name
