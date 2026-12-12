@@ -272,8 +272,10 @@ def test_older_tests_see_the_lists_without_corr5s_rows():
     among them. Deferiprone on sickle cell disease (a saved page) was C-396; CORR7 took it off the list."""
     rows = json.loads((ROOT / "moonlight" / "corrections.json").read_text(encoding="utf-8"))
     kept = corr5_restore.without_corr5(rows)
-    assert len(rows) - len(kept) == 37
-    assert {row["id"] for row in rows} - {row["id"] for row in kept} == corr5_restore.CORR5_IDS - {CORR7_GONE}
+    # CORR7 also sets aside its four new rows, C-426 to C-429: 37 + 4.
+    assert len(rows) - len(kept) == 41
+    assert {row["id"] for row in rows} - {row["id"] for row in kept} == \
+        (corr5_restore.CORR5_IDS - {CORR7_GONE}) | corr5_restore.CORR7_IDS
     gone = {(row["medicine_id"], row["disease_id"]) for row in rows if row["id"] in corr5_restore.CORR5_IDS}
     assert ("CHEMBL256087", "MONDO_0004979") in gone
     assert ("CHEMBL70927", "MONDO_0011382") not in {(row["medicine_id"], row["disease_id"]) for row in rows}

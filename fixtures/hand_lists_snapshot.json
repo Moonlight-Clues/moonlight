@@ -171,7 +171,6 @@
     {"id": "C-393"},
     {"id": "C-394"},
     {"id": "C-395"},
-    {"id": "C-396"},
     {"id": "C-397"},
     {"id": "C-398"},
     {"id": "C-399"},
@@ -199,7 +198,11 @@
     {"id": "C-421"},
     {"id": "C-422"},
     {"id": "C-423"},
-    {"id": "C-424"}
+    {"id": "C-424"},
+    {"id": "C-426"},
+    {"id": "C-427"},
+    {"id": "C-428"},
+    {"id": "C-429"}
   ],
   "approvals": [
     {"id": "C-025"},
@@ -1416,7 +1419,6 @@
     {"medicine_id": "CHEMBL1201583", "disease_id": "MONDO_0005401"},
     {"medicine_id": "CHEMBL1773", "disease_id": "MONDO_0005401"},
     {"medicine_id": "CHEMBL4297723", "disease_id": "MONDO_0005096"},
-    {"medicine_id": "CHEMBL777", "disease_id": "MONDO_0024355"},
     {"medicine_id": "CHEMBL1499", "disease_id": "MONDO_0005178"},
     {"medicine_id": "CHEMBL1499", "disease_id": "MONDO_0002400"},
     {"medicine_id": "CHEMBL2110563", "disease_id": "EFO_0004272"},
@@ -1459,7 +1461,8 @@
     {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0002406"},
     {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0005178"},
     {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0007004"},
-    {"medicine_id": "CHEMBL638", "disease_id": "MONDO_0002026"}
+    {"medicine_id": "CHEMBL638", "disease_id": "MONDO_0002026"},
+    {"medicine_id": "CHEMBL70927", "disease_id": "MONDO_0011382"}
   ],
   "source_unlinks": [
     {"medicine_id": "CHEMBL998", "disease_id": "MONDO_0024332", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a90b899-7746-43dc-ac8a-e754428eb30c"}
