@@ -47,6 +47,9 @@ GLAUCOMA_ROWS = {"CHEMBL1051": "open-angle glaucoma",  # latanoprost
                  "CHEMBL1201237": "chronic open-angle glaucoma",  # levobunolol
                  "CHEMBL499": "open-angle glaucoma",  # timolol
                  "CHEMBL218490": "open-angle glaucoma"}  # dorzolamide
+# Ticket CORR6 (MAIN 13, 12 Dec 2026). Box words MAIN 13 chose that are not the label's own words.
+MAIN13_WORDED = {("CHEMBL701", "MONDO_0002545"),  # baclofen: "spasticity from spinal cord injury or disease"
+                 ("CHEMBL41", "MONDO_0004985")}  # fluoxetine: the box must say "with olanzapine"
 VIEWS = ("", "?tab=approved&order=az", "?tab=trials")
 COUNT_COLUMNS = ("approved_rows", "approved_main", "approved_red_main", "approved_narrower",
                  "approved_wider", "approved_red", "approved_no_regulator", "trials_tab", "level")
@@ -93,6 +96,9 @@ def test_every_row_is_written_the_right_way():
         assert row["source"].startswith("https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="), row
         assert 1 <= len(row["quote"].split()) <= 15, row
         # The subtype is the label's own words, so it sits in the quote (the quote may be in capitals).
+        # Ticket CORR6: MAIN 13 wrote the box words for two rows itself; those two are skipped here.
+        if (row["medicine_id"], row["disease_id"]) in MAIN13_WORDED:
+            continue
         assert row["subtype"].casefold() in row["quote"].casefold(), row
     assert len(narrower_by_hand()) == len(rows)
 

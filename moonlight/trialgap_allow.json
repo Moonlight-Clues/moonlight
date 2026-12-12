@@ -1,12 +1,12 @@
 {
-  "about": "Hand-read allow list for TRIALGAP3. With TRIALS_FAMILY_FIX_ENABLED on, a card the TRIALGAP2 seats add is shown only if its disease_id and medicine_id are listed here. Right cards only, from Claude Duet's D1 read of each card's source trial on ClinicalTrials.gov. Cards whose shown name is a bare id or a placeholder are left out.",
+  "about": "Hand-read allow list for TRIALGAP3. With TRIALS_FAMILY_FIX_ENABLED on, a card the TRIALGAP2 seats add is shown only if its disease_id and medicine_id are listed here. Right cards only, from Claude Duet's D1 read of each card's source trial on ClinicalTrials.gov. Cards whose shown name is a bare id or a placeholder are left out. CORR6 (MAIN 13, 12 Dec 2026): READ2's second read of 14 unsure cards adds 6 right ones; the other 8 stay off.",
   "counts": {
     "read": 1342,
-    "right": 1145,
-    "wrong": 58,
-    "unsure": 139,
+    "right": 1151,
+    "wrong": 66,
+    "unsure": 125,
     "needs_a_display_name": 15,
-    "allowed": 1130
+    "allowed": 1136
   },
   "cards": [
     {
@@ -513,6 +513,15 @@
       ],
       "phase": "Phase 1",
       "reason": "DS-3032b (milademetan) in relapsed or refractory multiple myeloma"
+    },
+    {
+      "disease_id": "HP_0006775",
+      "medicine_id": "CHEMBL4650261",
+      "nct_ids": [
+        "NCT04398485"
+      ],
+      "phase": "Phase 1",
+      "reason": "NCI Thesaurus lists ION251 as a synonym of frenlosirsen; multiple myeloma (READ2)"
     },
     {
       "disease_id": "HP_0006775",
@@ -4574,6 +4583,15 @@
       "reason": "BGC20-1531 in migraine"
     },
     {
+      "disease_id": "MONDO_0005277",
+      "medicine_id": "CHEMBL6068765",
+      "nct_ids": [
+        "NCT02322333"
+      ],
+      "phase": "Phase 2/3",
+      "reason": "Protocol: MLD10 is magnesium L-lactate dihydrate, for migraine prevention (READ2)"
+    },
+    {
       "disease_id": "MONDO_0005279",
       "medicine_id": "CHEMBL5314801",
       "nct_ids": [
@@ -4960,6 +4978,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Denufosol in rhegmatogenous retinal detachment"
+    },
+    {
+      "disease_id": "MONDO_0005468",
+      "medicine_id": "CHEMBL4301787",
+      "nct_ids": [
+        "NCT01672008"
+      ],
+      "phase": "Phase 2",
+      "reason": "NOX-100 is norathiol, for intradialytic hypotension (READ2)"
     },
     {
       "disease_id": "MONDO_0005485",
@@ -6866,6 +6893,16 @@
     },
     {
       "disease_id": "MONDO_0008383",
+      "medicine_id": "CHEMBL1852164",
+      "nct_ids": [
+        "NCT00903383",
+        "NCT01417052"
+      ],
+      "phase": "Phase 2",
+      "reason": "The trial's identifiers list LX2931 alongside LX3305 in active rheumatoid arthritis (READ2)"
+    },
+    {
+      "disease_id": "MONDO_0008383",
       "medicine_id": "CHEMBL3301625",
       "nct_ids": [
         "NCT01975610"
@@ -8252,6 +8289,15 @@
       "reason": "RTA 744 (berubicin) in recurrent high-grade gliomas"
     },
     {
+      "disease_id": "MONDO_0016743",
+      "medicine_id": "CHEMBL2110580",
+      "nct_ids": [
+        "NCT00527410"
+      ],
+      "phase": "Phase 1",
+      "reason": "RTA 744 is berubicin; neoplastic meningitis, a tumour of the meninges (READ2)"
+    },
+    {
       "disease_id": "MONDO_0016755",
       "medicine_id": "CHEMBL491473",
       "nct_ids": [
@@ -9335,6 +9381,15 @@
       ],
       "phase": "Phase 1/2",
       "reason": "ASN002 (gusacitinib) in lymphomas incl. DLBCL, MCL, FL, CLL, PTCL and myelofibrosis"
+    },
+    {
+      "disease_id": "MONDO_0018905",
+      "medicine_id": "CHEMBL5095034",
+      "nct_ids": [
+        "NCT02857998"
+      ],
+      "phase": "Phase 1",
+      "reason": "HMPL-523 (sovleplenib); the full description lists DLBCL among the dose-expansion tumour types (READ2)"
     },
     {
       "disease_id": "MONDO_0018905",

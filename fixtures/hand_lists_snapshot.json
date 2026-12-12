@@ -160,7 +160,8 @@
     {"id": "C-378"},
     {"id": "C-379"},
     {"id": "C-380"},
-    {"id": "C-381"}
+    {"id": "C-381"},
+    {"id": "C-425"}
   ],
   "approvals": [
     {"id": "C-025"},
@@ -569,7 +570,14 @@
     {"medicine_id": "CHEMBL1138", "disease_id": "MONDO_0005439"},
     {"medicine_id": "CHEMBL1503", "disease_id": "MONDO_0005412"},
     {"medicine_id": "CHEMBL1503", "disease_id": "MONDO_0001126"},
-    {"medicine_id": "CHEMBL657", "disease_id": "EFO_0006928"}
+    {"medicine_id": "CHEMBL657", "disease_id": "EFO_0006928"},
+    {"medicine_id": "CHEMBL1201544", "disease_id": "EFO_0004272"},
+    {"medicine_id": "CHEMBL657", "disease_id": "EFO_0009847"},
+    {"medicine_id": "CHEMBL657", "disease_id": "HP_0002018"},
+    {"medicine_id": "CHEMBL657", "disease_id": "HP_0002013"},
+    {"medicine_id": "CHEMBL1168", "disease_id": "MONDO_0005010"},
+    {"medicine_id": "CHEMBL25", "disease_id": "HP_0003326"},
+    {"medicine_id": "CHEMBL998", "disease_id": "MONDO_0024332"}
   ],
   "broad_groups": [
     {"disease_id": "MONDO_0005240"},
@@ -1347,6 +1355,19 @@
     {"medicine_id": "CHEMBL34259", "disease_id": "MONDO_0005207"},
     {"medicine_id": "CHEMBL715", "disease_id": "MONDO_0004985"},
     {"medicine_id": "CHEMBL3989986", "disease_id": "MONDO_0001549"},
-    {"medicine_id": "CHEMBL1657", "disease_id": "MONDO_0005083"}
+    {"medicine_id": "CHEMBL1657", "disease_id": "MONDO_0005083"},
+    {"medicine_id": "CHEMBL600", "disease_id": "MONDO_0021178"},
+    {"medicine_id": "CHEMBL2355051", "disease_id": "MONDO_0008487"},
+    {"medicine_id": "CHEMBL59", "disease_id": "MONDO_0005009"},
+    {"medicine_id": "CHEMBL1628227", "disease_id": "MONDO_0004985"},
+    {"medicine_id": "CHEMBL41", "disease_id": "MONDO_0004985"},
+    {"medicine_id": "CHEMBL1760", "disease_id": "MONDO_0003781"},
+    {"medicine_id": "CHEMBL2105395", "disease_id": "EFO_1000096"},
+    {"medicine_id": "CHEMBL701", "disease_id": "MONDO_0002545"},
+    {"medicine_id": "CHEMBL1201544", "disease_id": "EFO_0004272"},
+    {"medicine_id": "CHEMBL657", "disease_id": "EFO_0009847"},
+    {"medicine_id": "CHEMBL657", "disease_id": "HP_0002018"},
+    {"medicine_id": "CHEMBL657", "disease_id": "HP_0002013"},
+    {"medicine_id": "CHEMBL1168", "disease_id": "MONDO_0005010"}
   ]
 }
