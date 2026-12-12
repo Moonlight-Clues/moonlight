@@ -8,7 +8,7 @@
    "moonlight_get_protein {\"symbol\": \"PDE5A\"}": "5e1165a945e5a4c34cd244b15711e9e4ef40e5a5e308399e3055998ad84c2ee5",
    "moonlight_get_status {}": "cf9dc3f98910e7105eaf421c175cbcf5ef272deba05172ca34c9711f79508e44",
    "moonlight_get_trial {\"nct_id\": \"NCT00000000\"}": "b56ed3ffaca326a390e4beb3ab09791eaa5132ad67e49d2547ad8450e77afc33",
-   "moonlight_list_corrections {}": "29e36d160cbf42205e1d606652a20097ca9740cf7043bb37815041a772699e4c",
+   "moonlight_list_corrections {}": "6a1baad8ec91bfc5a0878cfc98a50cab655e6cde3e68f5fcdbfbb54545bb710f",
    "moonlight_search {\"q\": \"NOT-A-PROTEIN-SHAPE3\"}": "8a1e7d277d5cc411b749fb4ef1e53f028cab060b426641e4ed3d8251bf307908",
    "moonlight_search {\"q\": \"PDE5A\"}": "d5de163adedffb1b11926b65c9d4112108c2a2862a847421ec0e16a9532c0c3d"
   },
@@ -605,7 +605,7 @@
    "moonlight_get_protein {\"symbol\": \"NOT-A-PROTEIN-SHAPE3\"}": "3cf809fe69cd78d5495d17868bad154f94f57df785186fd80f48f6b9d05806db",
    "moonlight_get_protein {\"symbol\": \"PDE5A\"}": "5e1165a945e5a4c34cd244b15711e9e4ef40e5a5e308399e3055998ad84c2ee5",
    "moonlight_get_status {}": "f3202e8b236ab612568d3eb909aaed07dd9b71ab36102f606d011d08820ab89b",
-   "moonlight_list_corrections {}": "29e36d160cbf42205e1d606652a20097ca9740cf7043bb37815041a772699e4c",
+   "moonlight_list_corrections {}": "6a1baad8ec91bfc5a0878cfc98a50cab655e6cde3e68f5fcdbfbb54545bb710f",
    "moonlight_search {\"q\": \"NOT-A-PROTEIN-SHAPE3\"}": "8a1e7d277d5cc411b749fb4ef1e53f028cab060b426641e4ed3d8251bf307908",
    "moonlight_search {\"q\": \"PDE5A\"}": "d5de163adedffb1b11926b65c9d4112108c2a2862a847421ec0e16a9532c0c3d"
   },
