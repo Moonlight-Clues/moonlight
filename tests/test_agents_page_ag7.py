@@ -279,7 +279,7 @@ def test_server_json_is_one_remote_at_the_moonlight_address():
     document = _server()
     assert document["$schema"] == SCHEMA_URL
     assert document["name"] == NAMESPACE  # DNS-verified namespace, not the GitHub one
-    assert document["version"] == "1.0.0"  # MAIN 9 (HOME1): set by Kashish's decision; publishing is still a person's step
+    assert document["version"] == "1.1.0"  # ADD5: Shreshth signed, 12 Dec 2026 (was 1.0.0, MAIN 9); publishing is still a person's step
     assert "packages" not in document
     assert [remote["type"] for remote in document["remotes"]] == ["streamable-http"]
     assert document["remotes"][0]["url"] == ADDRESS

@@ -2741,8 +2741,8 @@ MCP_SERVER_CARD = {
     "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
     "name": "com.moonlightclues/moonlight",
     "title": "Moonlight",
-    "description": "Look up a disease, medicine or protein on Moonlight: what's approved, in trials, and new clues.",
-    "version": "1.0.0",
+    "description": "Search diseases, medicines and proteins, find recruiting trials, and see a medicine's sources.",
+    "version": "1.1.0",
     "websiteUrl": "https://moonlightclues.com",
     "repository": {
         "url": "https://github.com/Moonlight-Clues/moonlight",
