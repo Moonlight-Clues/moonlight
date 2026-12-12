@@ -120,6 +120,12 @@ spec:
           value: "1"
         - name: TRIALS_FAMILY_FIX_ENABLED
           value: "1"
+        - name: MCP_CLAIM_CHECK_ENABLED
+          value: "1"
+        - name: MCP_SHAPE_VIEW_ENABLED
+          value: "1"
+        - name: MCP_SHAPE_IMAGE_ENABLED
+          value: "1"
         - name: GEMINI_API_KEY
           valueFrom:
             secretKeyRef:

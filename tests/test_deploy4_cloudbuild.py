@@ -46,6 +46,7 @@ WEBSITE_ON = {
     "AGENTS_PAGE_ENABLED": "1", "TRIALS_PAGE_ENABLED": "1", "MCP_TRIALS_TOOL_ENABLED": "1",
     "CORRECTIONS_KEEP_TRIALS_ENABLED": "1", "TRIALS_SYNONYMS_ENABLED": "1", "MCP_TRIAL_DETAIL_ENABLED": "1",
     "DESCRIPTION_CREDITS_ENABLED": "1", "NARROWER_HAND_LIST_ENABLED": "1", "TRIALS_FAMILY_FIX_ENABLED": "1",
+    "MCP_CLAIM_CHECK_ENABLED": "1", "MCP_SHAPE_VIEW_ENABLED": "1", "MCP_SHAPE_IMAGE_ENABLED": "1",
 }
 MCP_ON = {
     "DATA_JSON_ENABLED": "1", "MEDICINE_PAGES_ENABLED": "1", "ONE_SEARCH_ENABLED": "1",
@@ -208,10 +209,10 @@ def _pairs(line):
     return dict(item.split("=", 1) for item in line.split(","))
 
 
-def test_website_file_gives_its_17_switches():
+def test_website_file_gives_its_20_switches():
     line = efd.switches_line(MAIN_YAML.read_text(encoding="utf-8"))
     assert _pairs(line) == WEBSITE_ON
-    assert len(line.split(",")) == 17
+    assert len(line.split(",")) == 20
 
 
 def test_mcp_file_gives_its_15_switches():

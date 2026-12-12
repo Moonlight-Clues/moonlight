@@ -225,9 +225,8 @@ def test_the_switch_name_is_the_ticket_s_and_the_website_never_reads_it():
     readers = sorted(p.name for p in (ROOT / "moonlight").glob("*.py") if SETTING in p.read_text(encoding="utf-8"))
     assert readers == ["add_page.py", "mcp_server.py", "mcp_shape_image.py"]  # ADD3 (merged): the Add page's prompt
     assert SETTING not in (ROOT / "moonlight" / "api.py").read_text(encoding="utf-8")
-    # DEPLOY4: the MCP service now carries it (Shreshth, 11 Dec);
-    # the website never does.
-    assert SETTING not in (ROOT / "deploy" / "service.yaml").read_text(encoding="utf-8")
+    # TOOLS1: both services carry it, so /add lists 10 tools.
+    assert SETTING in (ROOT / "deploy" / "service.yaml").read_text(encoding="utf-8")
 
 
 def test_main_s_tools_and_schema_do_not_change_with_the_switch_on(built, clean):
