@@ -24,7 +24,8 @@ have no count sentence, so theirs are new words in mcp_words.json, UNSIGNED.
 
 hand_checks: every row of the hand lists in HAND_LISTS that touches this pair, list order, then file order: the
 list's name, its C-id where it has one, the date it was read, its link, and its label quote where the list holds
-one (source_overrides' note, narrower_hand's quote). A salt form's entry counts for its medicine, as the pages
+one (source_overrides' note, narrower_hand's quote). source_overrides.json date is the label's version date;
+hand_checks takes the read date from source_override_reads.json by evidence_file (ticket DATE1). A salt form's entry counts for its medicine, as the pages
 fold a form into its medicine. corrections and confirmed follow a retired disease id to its successor
 (hand_list_moves). A card note for every disease ("*") and a withdrawal with a region (every page of that
 medicine, as data_json.hand_entries files it) count too. The two trial allow lists have no date; their link is
@@ -77,6 +78,7 @@ QUOTE_KEY = {"source_overrides": "note", "narrower_hand": "quote"}
 BANNED = ("verified", "safe", "correct", "confirmed true", "recommended", "free", "only", "broadest")
 BANNED_RE = re.compile(r"(?i)\b(" + "|".join(re.escape(word) for word in BANNED) + r")\b")
 NCT_RE = re.compile(r"NCT\d{8}")
+_SOURCE_OVERRIDE_READS: Optional[dict] = None
 
 
 def enabled() -> bool:
@@ -128,10 +130,31 @@ def _quote(text: Optional[str]) -> Tuple[Optional[str], bool]:
     return (None, True) if BANNED_RE.search(text) else (text, False)
 
 
+def _source_override_reads() -> dict:
+    """Ticket DATE1. When the label was read for each source_overrides evidence_file (not label_date)."""
+    global _SOURCE_OVERRIDE_READS
+    if _SOURCE_OVERRIDE_READS is None:
+        held = json.loads((HERE / "source_override_reads.json").read_text(encoding="utf-8"))
+        if not isinstance(held, dict):
+            raise ValueError("source_override_reads.json must hold an object.")
+        _SOURCE_OVERRIDE_READS = held
+    return _SOURCE_OVERRIDE_READS
+
+
+def hand_check_date(list_name: str, entry: dict) -> Optional[str]:
+    """The date a hand-list row was read. source_overrides.json holds label_date in date; reads map by evidence_file."""
+    if list_name == "source_overrides":
+        file = entry.get("evidence_file")
+        if file not in _source_override_reads():
+            raise ValueError(f"No read date for source override evidence {file!r}")
+        return _source_override_reads()[file]
+    return entry.get("date")
+
+
 def _check(name: str, entry: dict) -> dict:
     nct_ids = list(entry.get("nct_ids") or ([entry["nct_id"]] if entry.get("nct_id") else []))
     link = entry.get(LINK_KEY.get(name, "")) or (trials.study_url(nct_ids[0]) if nct_ids else None)
-    out = {"list": name, "id": entry.get("id"), "date": entry.get("date"), "link": link}
+    out = {"list": name, "id": entry.get("id"), "date": hand_check_date(name, entry), "link": link}
     if nct_ids:
         out["nct_ids"] = nct_ids
     if name in QUOTE_KEY:

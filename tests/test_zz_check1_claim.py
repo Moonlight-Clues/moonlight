@@ -350,7 +350,7 @@ def test_every_hand_list_row_for_a_pair_is_found():
             else:
                 found = claim_check.hand_checks([entry["medicine_id"]], entry["disease_id"], [])
             mine = [c for c in found if c["list"] == name and c["id"] == entry.get("id")
-                    and c["date"] == entry.get("date")]
+                    and c["date"] == claim_check.hand_check_date(name, entry)]
             assert mine, (name, entry)
             for check in mine:
                 assert set(check) >= {"list", "id", "date", "link"}
