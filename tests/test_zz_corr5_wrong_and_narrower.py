@@ -121,8 +121,11 @@ def test_loratadine_omeprazole_and_iron_dextran_are_not_corrections():
     for pair in ((LORATADINE, PERENNIAL_RHINITIS), (OMEPRAZOLE, DUODENAL_ULCER),
                  (OMEPRAZOLE, GASTRIC_ULCER), (IRON_DEXTRAN, ANAEMIA)):
         assert pair not in pairs, pair
-    narrower = {(row["medicine_id"], row["disease_id"]) for row in _load(NARROWER)}
-    assert (IRON_DEXTRAN, ANAEMIA) not in narrower  # left for READ2
+    # Iron dextran on anaemia was left for READ2. CORR6 placed it (dated 2026-12-12, "documented
+    # iron deficiency"); CORR5 adds no row for it either way.
+    iron = [row for row in _load(NARROWER) if (row["medicine_id"], row["disease_id"]) == (IRON_DEXTRAN, ANAEMIA)]
+    assert len(iron) <= 1
+    assert all(row["subtype"] == "documented iron deficiency" for row in iron)
 
 
 def test_a_wrong_card_goes_in_the_red_box():
@@ -193,7 +196,7 @@ def test_the_same_unlink_twice_is_refused(monkeypatch):
 
 def test_the_narrower_list_reads_and_holds_the_new_rows():
     entries = {(entry.medicine_id, entry.disease_id): entry for entry in narrower_by_hand()}
-    assert len(entries) == 88  # NARROW1's 35 and CORR5's 53
+    assert len(entries) == 101  # NARROW1's 35, CORR6's 13 and CORR5's 53
     for medicine, disease, subtype in NEW_NARROWER:
         assert entries[(medicine, disease)].subtype == subtype
     for pair in NARROWER_LEFT_OUT:

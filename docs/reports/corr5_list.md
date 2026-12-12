@@ -52,7 +52,7 @@ Each entry uses the sentence already on the corrections list: "This looks like a
 - Isopropyl alcohol (CHEMBL582) on ankylosing spondylitis: already C-379. Skipped. Its psoriatic arthritis partner is in the table above.
 - Loratadine (CHEMBL998) on perennial allergic rhinitis (MONDO_0024332): not a mistake. The card stops showing the desloratadine label [2a90b899-7746-43dc-ac8a-e754428eb30c](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a90b899-7746-43dc-ac8a-e754428eb30c) (new hand list `moonlight/source_unlinks.json`). It stays approved and keeps its other link, FDA application 019658.
 - Omeprazole (CHEMBL1503) on duodenal ulcer and gastric ulcer: stay approved (CORR4c already points them at the omeprazole label).
-- Iron dextran (CHEMBL1201544) on anaemia (EFO_0004272): left for READ2.
+- Iron dextran (CHEMBL1201544) on anaemia (EFO_0004272): left for READ2. CORR6 then placed it on the narrower list ("documented iron deficiency"); CORR5 adds no row for it.
 
 ## 3. Approved for a narrower disease (narrower_hand.json)
 
