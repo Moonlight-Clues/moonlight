@@ -457,6 +457,8 @@ CARD_NOTE_EVERYWHERE = "*"
 # Nothing in Moonlight writes here.
 NARROWER_HAND_FILE = pathlib.Path(__file__).resolve().parent / "narrower_hand.json"
 NARROWER_HAND_KEYS = {"medicine_id", "disease_id", "subtype", "source", "date", "quote"}
+# Ticket CORR6 (MAIN 13, 12 Dec 2026): an entry may also say who signed its box words and when. Both or neither.
+NARROWER_SIGNED_KEYS = {"signed_by", "signed_on"}
 NARROWER_HAND_SETTING = "NARROWER_HAND_LIST_ENABLED"
 NARROWER_HAND_SOURCE = "https://dailymed.nlm.nih.gov/"  # every source is a DailyMed label
 NARROWER_QUOTE_MOST_WORDS = 15
@@ -2570,7 +2572,8 @@ def narrower_by_hand() -> List[HandNarrower]:
     Each entry holds exactly six things: the medicine's id, the disease's id,
     the subtype (the label's own words), the source (the DailyMed label a
     person read), the date it was read and a quote of the label of at most
-    NARROWER_QUOTE_MOST_WORDS words. An entry not written this way raises
+    NARROWER_QUOTE_MOST_WORDS words. Ticket CORR6: it may also hold signed_by
+    and signed_on (who signed the box words, and the day), both or neither. An entry not written this way raises
     ValueError, and the list is never half read. The same medicine and
     disease twice is refused. Written by hand; no code adds to it.
     """
@@ -2579,12 +2582,16 @@ def narrower_by_hand() -> List[HandNarrower]:
         raise ValueError("narrower_hand.json must hold a list.")
     found: Dict[Tuple[str, str], HandNarrower] = {}
     for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != NARROWER_HAND_KEYS:
-            raise ValueError(f"A narrower entry must hold exactly {sorted(NARROWER_HAND_KEYS)}: {entry!r}")
+        keys = set(entry) if isinstance(entry, dict) else set()
+        if keys not in (NARROWER_HAND_KEYS, NARROWER_HAND_KEYS | NARROWER_SIGNED_KEYS):
+            raise ValueError(f"A narrower entry must hold exactly {sorted(NARROWER_HAND_KEYS)}, "
+                             f"and may add both of {sorted(NARROWER_SIGNED_KEYS)}: {entry!r}")
         if not all(isinstance(entry[key], str) and entry[key] and entry[key] == entry[key].strip()
-                   for key in NARROWER_HAND_KEYS):
+                   for key in keys):
             raise ValueError(f"A narrower entry needs every field, with no space at either end: {entry!r}")
         datetime.date.fromisoformat(entry["date"])  # ValueError if it is not a real date
+        if "signed_on" in entry:
+            datetime.date.fromisoformat(entry["signed_on"])
         if not entry["source"].startswith(NARROWER_HAND_SOURCE):
             raise ValueError(f"A narrower entry needs the DailyMed label as its source: {entry!r}")
         if len(entry["quote"].split()) > NARROWER_QUOTE_MOST_WORDS:

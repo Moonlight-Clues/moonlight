@@ -1,6 +1,6 @@
 # CORR6: READ2's 36 verdicts, applied (12 Dec 2026)
 
-Ticket CORR6 from MAIN 13, run on branch ticket-CORR6-read2-verdicts. Source: READ2's corr6_list.csv. Words new to the site here are UNSIGNED until Kashish signs them.
+Ticket CORR6 from MAIN 13, run on branch ticket-CORR6-read2-verdicts. Source: READ2's corr6_list.csv. The new box words are signed by Shreshth, 12 Dec 2026 (see Sign-off).
 
 ## What changed
 
@@ -9,6 +9,10 @@ Ticket CORR6 from MAIN 13, run on branch ticket-CORR6-read2-verdicts. Source: RE
 - 2 rows stay approved and open a new link: aspirin on myalgia, loratadine on perennial allergic rhinitis. A card shows one Source link, so loratadine's card opens the UK leaflet; the US label is the second link in this log.
 - 1 row is "This looks like a mistake": intrinsic factor on anaemia, correction C-425 (CORR5 holds C-387 to C-424).
 - 6 trial cards go on the TRIALGAP3 allow list (moonlight/trialgap_allow.json). 8 stay off it. None of the 8 was on the list. No remaps in this ticket.
+
+## Sign-off
+
+Shreshth approved the box words on 12 Dec 2026 (MAIN 13), with two changes: doxepin and ospemifene. The linked ospemifene label (OSPHENA, revised 3/2023) names both moderate to severe dyspareunia and moderate to severe vaginal dryness, so his ospemifene wording is used. Each of the 13 new rows in narrower_hand.json carries signed_by "Shreshth" and signed_on "2026-12-12".
 
 ## Live re-read of the 11 rows READ2 marked "no" (12 Dec 2026)
 
@@ -29,7 +33,7 @@ Ticket CORR6 from MAIN 13, run on branch ticket-CORR6-read2-verdicts. Source: RE
 | 8 | approval | Nausea | Diphenhydramine |  | NARROWER_RELINK | Narrower box: motion sickness. New link: diphenhydramine's own label. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d1aa0e2-036d-4382-a458-fc0300dba7cb |
 | 9 | approval | Vomiting | Diphenhydramine |  | NARROWER_RELINK | Narrower box: motion sickness. New link: diphenhydramine's own label. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d1aa0e2-036d-4382-a458-fc0300dba7cb |
 | 10 | approval | congestive heart failure | Dopamine |  | NARROWER | Narrower box (MAIN 13 words): cardiac decompensation. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=763d2b07-9cea-782e-e053-2a91aa0adc01 |
-| 11 | approval | bipolar disorder | Doxepin |  | NARROWER | Narrower box: psychotic depressive disorders with associated anxiety. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1edc1fca-9ac7-4adf-b894-bf8ca392ce4d |
+| 11 | approval | bipolar disorder | Doxepin |  | NARROWER | Narrower box (Shreshth's words): depression and/or anxiety in manic-depressive disorders. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1edc1fca-9ac7-4adf-b894-bf8ca392ce4d |
 | 12 | approval | bipolar disorder | Fluoxetine |  | NARROWER | Narrower box (MAIN 13): acute depressive episodes in bipolar I disorder, with olanzapine. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f6ceda3-3edc-4427-98a6-23e3c930c44d |
 | 13 | approval | anemia (phenotype) | Intrinsic Factor |  | OFF | Looks like a mistake: C-425. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5e273c62-e582-4a40-90aa-c7c723cbcdf1 |
 | 14 | approval | coronary artery disorder | Ramipril |  | NARROWER_RELINK | Narrower box: risk reduction with a history of coronary artery disease. New link. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3806abdc-6aec-4252-bd79-e2c115b849aa |
@@ -40,7 +44,7 @@ Ticket CORR6 from MAIN 13, run on branch ticket-CORR6-read2-verdicts. Source: RE
 | 19 | approval | Atrophy | ESTROGENS, Esterified |  | NARROWER | Already in the narrower box from NARROW1 (vulvar and vaginal atrophy). Unchanged. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e0141598-0bb2-4cf0-c9b8-6867b34bbb17 |
 | 20 | approval | Atrophy | Estrone Sulfuric Acid |  | NARROWER | Already in the narrower box from NARROW1 (vulvar and vaginal atrophy). Unchanged. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03cdbf5b-b572-448f-80e9-b3e812959901 |
 | 21 | approval | Atrophy | Synthetic Conjugated ESTROGENS, B |  | NARROWER | Already in the narrower box from NARROW1 (vulvar and vaginal atrophy). Unchanged. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c0625060-29c7-4cda-b6f9-cfa15e59775e |
-| 22 | approval | Atrophy | Ospemifene |  | NARROWER | Narrower box: dyspareunia, a symptom of vulvar and vaginal atrophy, due to menopause. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8462d6ab-e3cd-4efa-a360-75bf8f917287 |
+| 22 | approval | Atrophy | Ospemifene |  | NARROWER | Narrower box (Shreshth's words; the label names both): dyspareunia or vaginal dryness, symptoms of vulvar and vaginal atrophy, due to menopause. | https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8462d6ab-e3cd-4efa-a360-75bf8f917287 |
 | 23 | trial | glioblastoma | Agatolimod | NCT00190424 | OFF | Stays off the allow list: the record names only CpG-ODN. | https://clinicaltrials.gov/study/NCT00190424 |
 | 24 | trial | breast cancer | Samarium | NCT00429507 | OFF | Stays off the allow list: the trial uses samarium lexidronam (153Sm-EDTMP), a separate ingredient. | https://clinicaltrials.gov/study/NCT00429507 ; https://moonlightclues.com/medicine/samarium-lexidronam-pentasodium |
 | 25 | trial | tumor of meninges | Berubicin | NCT00527410 | KEEP | On the allow list. | https://clinicaltrials.gov/study/NCT00527410 ; https://veri.larvol.com/associations/berubicin-rta-744/drug ; https://ctv.veeva.com/study/a-safety-study-of-rta-744-in-recurrent-progressive-or-refractory-neoplastic-meningitis |

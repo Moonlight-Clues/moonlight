@@ -48,10 +48,11 @@ NEW_NARROWER = {
                                     "potentially hepatotoxic quantity of acetaminophen",  # acetylcysteine / injury
     ("CHEMBL2355051", "MONDO_0008487"): "ovulatory dysfunction in women desiring pregnancy",  # clomiphene / PCOS
     ("CHEMBL59", "MONDO_0005009"): "cardiac decompensation",  # dopamine / congestive heart failure
-    ("CHEMBL1628227", "MONDO_0004985"): "psychotic depressive disorders with associated anxiety",  # doxepin
+    ("CHEMBL1628227", "MONDO_0004985"): "depression and/or anxiety in manic-depressive disorders",  # doxepin
     ("CHEMBL41", "MONDO_0004985"): "acute depressive episodes in bipolar I disorder, with olanzapine",
     ("CHEMBL1760", "MONDO_0003781"): "reversible bronchospasm associated with bronchitis",  # terbutaline
-    ("CHEMBL2105395", "EFO_1000096"): "dyspareunia, a symptom of vulvar and vaginal atrophy, due to menopause",
+    ("CHEMBL2105395", "EFO_1000096"): "dyspareunia or vaginal dryness, symptoms of vulvar and vaginal atrophy, "
+                                      "due to menopause",  # ospemifene: Shreshth's words; the label names both
     ("CHEMBL701", "MONDO_0002545"): "spasticity from spinal cord injury or disease",  # baclofen
     ("CHEMBL1201544", "EFO_0004272"): "documented iron deficiency",  # iron dextran / anaemia
     ("CHEMBL657", "EFO_0009847"): "motion sickness",  # diphenhydramine / dizziness
@@ -106,15 +107,36 @@ def test_the_thirteen_new_narrower_rows_are_on_the_list_once_with_their_box_word
     for row in rows:
         assert row["subtype"] == NEW_NARROWER[(row["medicine_id"], row["disease_id"])]
         assert row["date"] == "2026-12-12"
+        assert (row["signed_by"], row["signed_on"]) == ("Shreshth", "2026-12-12")  # MAIN 13, 12 Dec 2026
         assert 1 <= len(row["quote"].split()) <= 15
         new = NEW_LINKS.get((row["medicine_id"], row["disease_id"]))
         if new:
             assert row["source"] == new
 
 
+def test_only_this_tickets_rows_carry_a_signature():
+    signed = {(row["medicine_id"], row["disease_id"]) for row in _json("narrower_hand.json") if "signed_by" in row}
+    assert signed == set(NEW_NARROWER)
+
+
+def test_a_signature_comes_whole(tmp_path, monkeypatch):
+    row = {"medicine_id": "CHEMBL1", "disease_id": "MONDO_1", "subtype": "a form", "source": SET + "x",
+           "date": "2026-12-12", "quote": "a form"}
+    for extra, ok in (({}, True), ({"signed_by": "Shreshth", "signed_on": "2026-12-12"}, True),
+                      ({"signed_by": "Shreshth"}, False), ({"signed_on": "2026-12-12"}, False),
+                      ({"signed_by": "Shreshth", "signed_on": "12 Dec"}, False)):
+        monkeypatch.setattr(engine, "_read_narrower_hand", lambda extra=extra: [{**row, **extra}])
+        if ok:
+            assert len(engine.narrower_by_hand()) == 1
+        else:
+            with pytest.raises(ValueError):
+                engine.narrower_by_hand()
+
+
 def test_main13_box_words():
     assert NEW_NARROWER[("CHEMBL59", "MONDO_0005009")] == "cardiac decompensation"
     assert "with olanzapine" in NEW_NARROWER[("CHEMBL41", "MONDO_0004985")]
+    assert NEW_NARROWER[("CHEMBL1628227", "MONDO_0004985")] == "depression and/or anxiety in manic-depressive disorders"
     assert NEW_NARROWER[("CHEMBL701", "MONDO_0002545")] == "spasticity from spinal cord injury or disease"
 
 
