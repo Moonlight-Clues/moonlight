@@ -73,8 +73,12 @@ def test_section_order():
     assert main.count('id="terms"') == 1
 
 
-def test_terms_redirects_permanently_to_the_section():
-    a = TestClient(api.app, follow_redirects=False).get("/terms")
+import pytest
+
+
+@pytest.mark.parametrize("path", ["/terms", "/term"])
+def test_terms_and_term_redirect_permanently_to_the_section(path):
+    a = TestClient(api.app, follow_redirects=False).get(path)
     assert a.status_code == 301 and a.headers["location"] == "/privacy#terms"
 
 

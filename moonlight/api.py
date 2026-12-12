@@ -2654,7 +2654,8 @@ def privacy():
 
 
 # Ticket TERMS1. One page for privacy and terms: /terms goes to its Terms of use section.
-@app.get(privacy_page.TERMS_PATH)
+@app.get(privacy_page.TERMS_PATHS[0])
+@app.get(privacy_page.TERMS_PATHS[1])
 def terms():
     return RedirectResponse(privacy_page.PATH + "#terms", status_code=301)
 

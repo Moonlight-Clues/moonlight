@@ -49,6 +49,7 @@ TERMS_4_LINK_TEXT = "Sources page"
 TERMS_5 = "Moonlight is provided as it is, with no promise that it is complete, correct or always available. As far as the law allows, Moonlight is not responsible for any loss that comes from using it."  # signed Shreshth 2026-12-12
 TERMS_6 = "These terms may change, and the date at the top shows the current version. Questions: hello@moonlightclues.com"  # signed Shreshth 2026-12-12
 TERMS_PATH = "/terms"  # answers 301 to /privacy#terms
+TERMS_PATHS = (TERMS_PATH, "/term")  # both answer 301 to /privacy#terms
 
 EXTRA_CSS = """
 .pv-block{margin:0 0 28px;max-width:68ch}
