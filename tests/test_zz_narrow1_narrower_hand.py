@@ -51,7 +51,8 @@ GLAUCOMA_ROWS = {"CHEMBL1051": "open-angle glaucoma",  # latanoprost
 MAIN13_WORDED = {("CHEMBL701", "MONDO_0002545"),  # baclofen: "spasticity from spinal cord injury or disease"
                  ("CHEMBL41", "MONDO_0004985"),  # fluoxetine: the box must say "with olanzapine"
                  ("CHEMBL1628227", "MONDO_0004985"),  # doxepin: Shreshth's words, 12 Dec 2026
-                 ("CHEMBL2105395", "EFO_1000096")}  # ospemifene: Shreshth's words, 12 Dec 2026
+                 ("CHEMBL2105395", "EFO_1000096"),  # ospemifene: Shreshth's words, 12 Dec 2026
+                 ("CHEMBL70927", "MONDO_0011382")}  # deferiprone: MAIN 13's words in ticket CORR7, 12 Dec 2026
 VIEWS = ("", "?tab=approved&order=az", "?tab=trials")
 COUNT_COLUMNS = ("approved_rows", "approved_main", "approved_red_main", "approved_narrower",
                  "approved_wider", "approved_red", "approved_no_regulator", "trials_tab", "level")

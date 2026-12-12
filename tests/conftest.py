@@ -230,11 +230,11 @@ def pytest_runtest_setup(item):
         started.start()
         _salt_parents_patch.append(started)
         from moonlight import data_json
-        from corr5_restore import CORR5_IDS
+        from corr5_restore import SET_ASIDE  # CORR5's rows and CORR7's new ones
 
         def _hand_lists_without_corr5(_real=data_json._hand_lists):
             pairs, everywhere, salts = _real()
-            kept = {pair: [e for e in held if e.get("id") not in CORR5_IDS] for pair, held in pairs.items()}
+            kept = {pair: [e for e in held if e.get("id") not in SET_ASIDE] for pair, held in pairs.items()}
             return {pair: held for pair, held in kept.items() if held}, everywhere, salts
         started = patch.object(data_json, "_hand_lists", _hand_lists_without_corr5)
         started.start()

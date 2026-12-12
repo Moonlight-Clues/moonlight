@@ -115,8 +115,10 @@ def test_the_thirteen_new_narrower_rows_are_on_the_list_once_with_their_box_word
 
 
 def test_only_this_tickets_rows_carry_a_signature():
+    # Ticket CORR7 (12 Dec 2026) signs CORR5's rows and adds deferiprone, all with signed_on 2026-12-12;
+    # tests/test_zz_corr7_kit_rows.py checks those. Every row signed here is still signed.
     signed = {(row["medicine_id"], row["disease_id"]) for row in _json("narrower_hand.json") if "signed_by" in row}
-    assert signed == set(NEW_NARROWER)
+    assert set(NEW_NARROWER) <= signed
 
 
 def test_a_signature_comes_whole(tmp_path, monkeypatch):

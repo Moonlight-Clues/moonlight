@@ -329,9 +329,11 @@ def test_each_new_entry_has_exactly_the_four_keys_and_the_note_already_used():
     # Ticket 2.55: dicumarol (Kashish's signed Q10) carries the third note.
     third = [e for e in entries[24:] if e["note"] == engine.THIRD_NOTE]
     assert [(e["medicine_id"], e["disease_id"]) for e in third] == [("CHEMBL1466", "MONDO_0010602")]
+    # Ticket CORR7 (approved by Shreshth, 12 Dec 2026): combination and kit rows carry the fourth note.
+    combination = [e for e in entries[24:] if e["note"] == engine.COMBINATION_NOTE]
     for entry in entries[24:]:
         assert list(entry) == ["medicine_id", "disease_id", "date", "note", "label"]
-        if entry not in third:
+        if entry not in third and entry not in combination:
             assert entry["note"] == NOTE
 
 

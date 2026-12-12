@@ -129,7 +129,8 @@ def test_the_two_notes_and_the_old_red_words_are_kashishs_words_exactly():
     assert engine.SECOND_NOTE == SECOND_NOTE
     # Ticket 2.55, Kashish's signed Q10: a third note, after these two.
     assert engine.CORRECTION_NOTES[:2] == (FIRST_NOTE, SECOND_NOTE)
-    assert engine.CORRECTION_NOTES == (FIRST_NOTE, SECOND_NOTE, engine.THIRD_NOTE)
+    # Ticket CORR7 (12 Dec 2026, approved by Shreshth): a fourth note, the combination sentence, after these.
+    assert engine.CORRECTION_NOTES == (FIRST_NOTE, SECOND_NOTE, engine.THIRD_NOTE, engine.COMBINATION_NOTE)
     assert "doctor" not in SECOND_NOTE.lower()  # no doctor is named, or even mentioned
 
 
@@ -344,6 +345,7 @@ def test_the_real_file_holds_mondays_twelve_and_todays_ten_and_nothing_else():
     text = re.sub(r'"\d{4}-\d{2}-\d{2}"', "", text)
     for known in ["medicine_id", "disease_id", "date", "note", "label", FIRST_NOTE, SECOND_NOTE,
                   engine.THIRD_NOTE,  # ticket 2.55, Kashish's signed Q10
+                  engine.COMBINATION_NOTE,  # ticket CORR7, approved by Shreshth on 12 Dec 2026
                   MONDAY, TODAY, TICKET_2_19_DAY, "2026-11-23", "2026-11-24", "2026-11-25",
                   "2026-11-26",  # ticket 2.58
                   "2026-11-30",  # ticket 3.49 (desk batch A)

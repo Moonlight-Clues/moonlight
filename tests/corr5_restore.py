@@ -10,10 +10,15 @@ that setting them aside gives the asthma page back as pinned.
 """
 
 CORR5_IDS = frozenset(f"C-{n}" for n in range(387, 425))
+# Ticket CORR7 (MAIN 13, 12 Dec): CORR7's four new corrections, C-426 to C-429, are set aside the same way, for
+# the same reason: older tests pin pages and answers recorded before them. tests/test_zz_corr7_kit_rows.py is
+# marked corr5 and checks them.
+CORR7_IDS = frozenset(f"C-{n}" for n in range(426, 430))
+SET_ASIDE = CORR5_IDS | CORR7_IDS
 
 
 def without_corr5(rows):
-    """The corrections list without CORR5's 38 rows. Anything else is returned as it is."""
+    """The corrections list without CORR5's rows and CORR7's new rows. Anything else is returned as it is."""
     if not isinstance(rows, list):
         return rows
-    return [row for row in rows if not (isinstance(row, dict) and row.get("id") in CORR5_IDS)]
+    return [row for row in rows if not (isinstance(row, dict) and row.get("id") in SET_ASIDE)]

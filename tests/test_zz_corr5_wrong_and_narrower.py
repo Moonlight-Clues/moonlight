@@ -16,6 +16,12 @@ row, is docs/reports/corr5_list.md.
    Three are left out because the label's indication belongs to another ingredient.
 
 No new public sentence. No network. Homepage untouched.
+
+Ticket CORR7 (12 Dec 2026, approved by Shreshth) changed three things checked here, and
+tests/test_zz_corr7_kit_rows.py checks them in full: 29 of the 38 rows now carry the
+combination sentence (engine.COMBINATION_NOTE); C-396, deferiprone on sickle cell disease,
+left the corrections for the narrower box; and clavulanic acid on lower respiratory tract
+infection left the narrower box for the corrections (C-429).
 """
 
 import csv
@@ -76,6 +82,11 @@ NEW_NARROWER = (
     ("CHEMBL1463", "MONDO_0002026", "serious infections caused by susceptible strains of Candida"),
 )
 HOME_PATHS = ("web/", "moonlight/home_page.py", "moonlight/site_chrome.py")
+# Ticket CORR7: what moved after CORR5.
+CORR7_GONE = "C-396"  # deferiprone on sickle cell disease: now in the narrower box
+CORR7_COMBINATION = {f"C-{n}" for n in (387, 388, 389, 390, 391, 393, 395, 397, 398, 399, 400, 401, 402, 403,
+                                        405, 406, 411, 412, 413, 414, 416, 417, 418, 419, 420, 421, 422, 423, 424)}
+CORR7_TO_CORRECTIONS = {("CHEMBL777", "MONDO_0024355")}  # clavulanic acid: C-429
 
 
 def _load(path):
@@ -91,14 +102,14 @@ def _ours():
 
 def test_the_38_rows_are_corrections_with_the_existing_sentence_and_the_label_read():
     ours = _ours()
-    assert [row["id"] for row in ours] == [f"C-{n}" for n in range(FIRST_ID, LAST_ID + 1)]
-    assert len(ours) == 38
+    assert [row["id"] for row in ours] == [f"C-{n}" for n in range(FIRST_ID, LAST_ID + 1) if f"C-{n}" != CORR7_GONE]
+    assert len(ours) == 37  # CORR7 moved C-396 to the narrower box
     for row in ours:
         assert set(row) == {"id", "medicine_id", "disease_id", "date", "note", "label"}
         assert row["date"] == THE_DAY
-        assert row["note"] == NOTE
+        assert row["note"] == (engine.COMBINATION_NOTE if row["id"] in CORR7_COMBINATION else NOTE)
         assert row["label"].startswith(SET), row
-        assert engine.warning_words(row["disease_id"])[row["medicine_id"]] == NOTE
+        assert engine.warning_words(row["disease_id"])[row["medicine_id"]] == row["note"]
     by_id = {row["id"]: row for row in ours}
     for cid, medicine, disease, setid in WRONG:
         assert (by_id[cid]["medicine_id"], by_id[cid]["disease_id"], by_id[cid]["label"]) == (
@@ -196,7 +207,8 @@ def test_the_same_unlink_twice_is_refused(monkeypatch):
 
 def test_the_narrower_list_reads_and_holds_the_new_rows():
     entries = {(entry.medicine_id, entry.disease_id): entry for entry in narrower_by_hand()}
-    assert len(entries) == 101  # NARROW1's 35, CORR6's 13 and CORR5's 53
+    # NARROW1's 35, CORR6's 13 and CORR5's 53. CORR7 took one out (clavulanic acid) and put one in (deferiprone).
+    assert len(entries) == 101
     for medicine, disease, subtype in NEW_NARROWER:
         assert entries[(medicine, disease)].subtype == subtype
     for pair in NARROWER_LEFT_OUT:
@@ -211,6 +223,9 @@ def test_every_ticket_row_marked_right_is_on_the_list_or_left_out_by_name():
     listed = {(entry.medicine_id, entry.disease_id) for entry in narrower_by_hand()}
     for row in rows:
         pair = (row["medicine_id"], row["disease_id"])
+        if pair in CORR7_TO_CORRECTIONS:
+            assert pair not in listed, row
+            continue
         assert (pair in listed) != (pair in NARROWER_LEFT_OUT), row
 
 
@@ -253,12 +268,15 @@ def test_the_homepage_is_untouched():
 
 
 def test_older_tests_see_the_lists_without_corr5s_rows():
-    """tests/conftest.py sets aside exactly these 38 rows for unmarked tests: menthol on asthma (a pinned proof
-    page) and deferiprone on sickle cell disease (a saved page) are among them."""
+    """tests/conftest.py sets aside CORR5's rows for unmarked tests: menthol on asthma (a pinned proof page) is
+    among them. Deferiprone on sickle cell disease (a saved page) was C-396; CORR7 took it off the list."""
     rows = json.loads((ROOT / "moonlight" / "corrections.json").read_text(encoding="utf-8"))
     kept = corr5_restore.without_corr5(rows)
-    assert len(rows) - len(kept) == 38
-    assert {row["id"] for row in rows} - {row["id"] for row in kept} == corr5_restore.CORR5_IDS
+    # CORR7 also sets aside its four new rows, C-426 to C-429: 37 + 4.
+    assert len(rows) - len(kept) == 41
+    assert {row["id"] for row in rows} - {row["id"] for row in kept} == \
+        (corr5_restore.CORR5_IDS - {CORR7_GONE}) | corr5_restore.CORR7_IDS
     gone = {(row["medicine_id"], row["disease_id"]) for row in rows if row["id"] in corr5_restore.CORR5_IDS}
-    assert ("CHEMBL256087", "MONDO_0004979") in gone and ("CHEMBL70927", "MONDO_0011382") in gone
+    assert ("CHEMBL256087", "MONDO_0004979") in gone
+    assert ("CHEMBL70927", "MONDO_0011382") not in {(row["medicine_id"], row["disease_id"]) for row in rows}
     assert ("CHEMBL256087", "MONDO_0004979") in engine.corrections()  # this file is marked corr5
