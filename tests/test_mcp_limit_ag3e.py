@@ -75,8 +75,10 @@ def served_tokens(answer):
 
 def test_the_default_gives_25_rows_a_list_with_shown_and_cut_short(site):
     asthma = ask("moonlight_get_disease", name_or_id="asthma")
-    assert asthma["tabs"]["approved"]["rows_total"] > 25 and asthma["tabs"]["in_trials"]["rows_total"] > 25
-    for name, tab in asthma["tabs"].items():
+    assert list(asthma["tabs"]) == ["approved"]  # MCP2: no section is the counts and the Approved list
+    tabs = {**asthma["tabs"], **ask("moonlight_get_disease", name_or_id="asthma", section="in_trials")["tabs"]}
+    assert tabs["approved"]["rows_total"] > 25 and tabs["in_trials"]["rows_total"] > 25
+    for name, tab in tabs.items():
         if tab is not None:
             check_tab(name, tab, 25)
     approved = asthma["tabs"]["approved"]
@@ -131,14 +133,15 @@ def test_limit_5_gives_5_rows_a_list(site, built):
 
 
 def test_limit_200_is_the_json_routes_own_answer_and_stays_under_the_cap(site, built):
-    _status, want = route(site, "/disease/asthma.json")
-    got = ask("moonlight_get_disease", name_or_id="asthma", limit=200)
-    assert got == want
+    # MCP2: no section is the Approved list only; the cut list, In trials, is asked for by its section.
+    _status, want = route(site, "/disease/asthma.json?section=in_trials")
+    got = ask("moonlight_get_disease", name_or_id="asthma", section="in_trials", limit=200)
+    assert ag3.plain(got) == ag3.plain(want)
     assert got["tabs"]["in_trials"]["rows_total"] > len(got["tabs"]["in_trials"]["rows"]) > 25  # the cap cut it
     assert got["tokens"] <= data_json.TOKEN_CAP
     medicine = first_of(built, "medicine")
-    _status, want = route(site, f"/medicine/{medicine}.json")
-    assert ask("moonlight_get_medicine", name=medicine, limit=200) == want
+    _status, want = ag3.default_route(site, f"/medicine/{medicine}.json")
+    assert ag3.plain(ask("moonlight_get_medicine", name=medicine, limit=200)) == ag3.plain(want)
     protein = first_of(built, "protein")
     _status, want = route(site, f"/protein/{protein}.json?detail=full")
     assert ask("moonlight_get_protein", symbol=protein, limit=200) == want

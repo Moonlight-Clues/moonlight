@@ -48,7 +48,7 @@ import os
 import pathlib
 from typing import Dict, Iterable, List, Optional, Tuple
 
-from moonlight import correction_ids, corrections_page, disease_page, medicine_page, protein_page, version
+from moonlight import correction_ids, corrections_page, disease_page, engine, medicine_page, protein_page, version
 
 SETTING = "DATA_JSON_ENABLED"
 SAFETY_LINE = corrections_page.SAFETY_LINE  # the safety band of every page, word for word
@@ -111,6 +111,12 @@ DISEASE_COUNTS = {
     "left_out_not_approved": "Left out of the page: not approved anywhere, according to the database.",
     "left_out_no_test_in_people": "Left out of the page: no test in people yet for this disease.",
 }
+
+# Ticket MCP2. The count of the New clues tab's folded box, right after new_clues. Its means line is the website's
+# own heading over that box (engine.OPPOSITE_BOX_LABEL), word for word. Only the MCP asks for it
+# (disease_answer(box_count=True)); the .json routes' answers are as they were.
+BOX_COUNT_KEY = "new_clues_opposite_way"
+BOX_COUNT_WORDS = engine.OPPOSITE_BOX_LABEL
 
 MEDICINE_COUNTS = {
     "approved": "Diseases it is approved for in at least one country, according to the database.",
@@ -361,6 +367,7 @@ def disease_numbers(row: dict) -> Dict[str, Optional[int]]:
     return {"approved": len(main), "approved_narrower": len(narrower), "approved_wider_group": len(wider),
             "no_regulator_record": len(no_regulator), "looks_like_a_mistake": len(wrong),
             "in_trials": in_trials, "new_clues": row.get("clues_main"),
+            BOX_COUNT_KEY: row.get("clues_opposite"),  # None on a pages.sqlite built before MCP2
             "left_out_not_approved": int(left_out.get("not_approved", 0) or 0),
             "left_out_no_test_in_people": int(left_out.get("unclear_link", 0) or 0)}
 
@@ -496,11 +503,19 @@ def disease_clue_rows(clues: dict, disease_id: str, links: Optional[Dict[str, st
 
 
 def disease_answer(row: dict, clues: Optional[dict] = None, links: Optional[Dict[str, str]] = None,
-                   read_on: str = "") -> dict:
-    """Every row of every tab; shaped() makes the answer that is sent. read_on: pages.sqlite's copy_built."""
+                   read_on: str = "", box_count: bool = False) -> dict:
+    """Every row of every tab; shaped() makes the answer that is sent. read_on: pages.sqlite's copy_built.
+    box_count (ticket MCP2): also count the New clues tab's folded box, right after new_clues."""
+    words = dict(DISEASE_COUNTS)
+    numbers = disease_numbers(row)
+    if box_count:
+        words = {k: v for key, text in DISEASE_COUNTS.items() for k, v in
+                 ((key, text),) + (((BOX_COUNT_KEY, BOX_COUNT_WORDS),) if key == "new_clues" else ())}
+    else:
+        numbers.pop(BOX_COUNT_KEY, None)
     answer = _answer("disease", row["id"], disease_page.display_name(row["id"], row["facts"]["disease"]["name"]),
                      f"/disease/{row['slug']}", row["level"] == disease_page.LISTED, row.get("release") or "",
-                     _counts(DISEASE_COUNTS, disease_numbers(row)), read_on)
+                     _counts(words, numbers), read_on)
     answer["tabs"] = disease_tabs(row, clues, links)
     return answer
 

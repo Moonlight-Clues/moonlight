@@ -128,7 +128,7 @@ def pages_file(tmp_path_factory):
     for disease_id, slug in P4.pages_wanted(ADDRESSES):
         facts = {"disease": {"id": disease_id, "name": disease_id}, "approved": [], "being_studied": [],
                  "about_disease": {"description": "", "source": None, "also_called": []}}
-        lite.execute("insert into page values (?,?,?,?,?,0,0,0,0,0,0,0,0,0,0,0,?,'[]')",
+        lite.execute("insert into page values (?,?,?,?,?,0,0,0,0,0,0,0,0,0,0,0,0,?,'[]')",
                      (disease_id, slug or disease_id, disease_page.LISTED, disease_id, "26.12", json.dumps(facts)))
     lite.commit()
     lite.close()

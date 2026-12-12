@@ -77,6 +77,15 @@ Ticket MCP2 (the MCP service only; the website is unchanged):
       _lowlevel_server. A test fails if that hook is gone or a public one appears.
     - An empty input says "Nothing was given; {tool} needs {what}." Those words are UNSIGNED.
 
+Ticket MCP2 (counts by section; the website's .json routes are unchanged):
+    - moonlight_get_disease and moonlight_get_medicine with no section (and no cursor) answer the counts and the
+      Approved list only. in_trials and new_clues come only when asked for by section, so the clues are not
+      asked for either. A page with no tabs (a withdrawn medicine's short page) is answered as before.
+    - A disease's counts hold new_clues_opposite_way, right after new_clues (new_clues stays the main list's
+      number): the clues in the folded opposite-way box, read from pages.sqlite's clues_opposite. Its means line
+      is the website's own heading over that box (engine.OPPOSITE_BOX_LABEL). new_clues + new_clues_opposite_way
+      is tabs.new_clues.rows_total. No new words.
+
 Ticket MCPTRIALS1 (a sixth tool, off unless MCP_TRIALS_TOOL_ENABLED is set when the server is built):
     moonlight_find_trials(disease, country=, page=)   the trials /trials lists for one disease, 50 an answer
     The same file, freshness rule, hide list and order as /trials (trials_page.index_for). The disease is found the way
@@ -317,11 +326,11 @@ def _bad_limit(limit: Any, tool: str) -> dict:
 # ---------------------------------------------------------------- the answers
 
 def _body(route: Callable[..., Any], slug: str, section: str = "", detail: str = "",
-          cursor: str = "", rows: int = DEFAULT_ROWS) -> Tuple[int, Optional[dict]]:
+          cursor: str = "", rows: int = DEFAULT_ROWS, **more: Any) -> Tuple[int, Optional[dict]]:
     """A .json route's own answer and status, called in this process with the same arguments (AG3b), and
     rows a list (AG3e). (404, None) for its 404; (400, its refusal) for an argument it does not take."""
     try:
-        answer = route(slug, section, detail, cursor, rows)
+        answer = route(slug, section, detail, cursor, rows, **more)
         return answer.status_code, json.loads(answer.body)  # AG1: its 404 and 400 are responses
     except HTTPException as refused:
         if refused.status_code != 404:
@@ -472,8 +481,16 @@ def _page_answer(key: str, text: str, section: str = "", detail: str = "", curso
     candidates: List[dict] = []
     if slug is None:
         slug, candidates = _by_name(key, text)
-    status, answer = (_body(kind.route, slug, section or "", detail or "", cursor or "", rows) if slug
-                      else (404, None))
+    more = {"box_count": True} if key == "disease" else {}  # ticket MCP2: the folded box's own count
+    status, answer = 404, None
+    if slug:
+        # Ticket MCP2. No section is the counts and the Approved list; in_trials and new_clues by section. A page
+        # with no tabs (a withdrawn medicine's short page) refuses "approved", and is then asked as it was.
+        small = key in ("disease", "medicine") and not section and not cursor
+        status, answer = _body(kind.route, slug, "approved" if small else section or "", detail or "",
+                               cursor or "", rows, **more)
+        if small and status == 400:
+            status, answer = _body(kind.route, slug, "", detail or "", "", rows, **more)
     if status == 400 and answer is not None:  # an argument the route does not take: its own words
         return _error("bad_argument", words=answer["error"], tool=kind.tool), None
     if status != 200:

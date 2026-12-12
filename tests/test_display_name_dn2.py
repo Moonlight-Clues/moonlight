@@ -49,8 +49,8 @@ def _pages(path):
         lite.execute(
             "insert into page (id, slug, level, name, release, corrections, approved_rows, approved_main, "
             "approved_red_main, approved_narrower, approved_wider, approved_red, approved_no_regulator, "
-            "trials_tab, clues_main, proteins_total, facts, proteins) "
-            "values (?,?, 'listed', ?, '26.12', 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, ?, '[]')",
+            "trials_tab, clues_main, clues_opposite, proteins_total, facts, proteins) "
+            "values (?,?, 'listed', ?, '26.12', 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, ?, '[]')",
             (disease_id, slug, name, json.dumps(facts)))
     lite.commit()
     lite.close()

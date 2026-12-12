@@ -105,7 +105,7 @@ def _names():
             (SLEEP_DISORDER, "sleep-disorder", "sleep disorder", {"approved_main": 2, "trials_tab": 3}),
             (SLEEP_WAKE, "sleep-wake-disorder", "sleep-wake disorder", TRIALS_ONLY),
             (SHORT_SLEEP, "short-sleep", "short sleep", TRIALS_ONLY)):
-        lite.execute("insert into page values (?,?,?,?,'26.12',0,0,0,0,0,0,0,0,0,0,0,'{}','[]')",
+        lite.execute("insert into page values (?,?,?,?,'26.12',0,0,0,0,0,0,0,0,0,0,0,0,'{}','[]')",
                      (disease_id, slug, P4.level_of(disease_id, counts), name))
 
     class Pages:

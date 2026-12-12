@@ -184,6 +184,24 @@ def route(site, path):
     return answer.status_code, answer.json()
 
 
+BOX_COUNT = "new_clues_opposite_way"
+
+
+def plain(answer):
+    """Ticket MCP2. An answer as its .json route gives it: without "tokens" (the box count's words change the
+    count) and, on a disease, without the one count the MCP adds (counts.new_clues_opposite_way)."""
+    out = {key: value for key, value in answer.items() if key != "tokens"}
+    if out.get("kind") == "disease" and "counts" in out:
+        out["counts"] = {key: value for key, value in out["counts"].items() if key != BOX_COUNT}
+    return out
+
+
+def default_route(site, path):
+    """Ticket MCP2. The route's answer for what the MCP gives with no section: the counts and the Approved tab."""
+    status, answer = route(site, path + ("&" if "?" in path else "?") + "section=approved")
+    return (status, answer) if status != 400 else route(site, path)  # a page with no tabs refuses the section
+
+
 def rows_of(built, file, sql):
     lite = sqlite3.connect(built[file])
     found = lite.execute(sql).fetchall()
@@ -367,17 +385,17 @@ def test_every_disease_is_the_same_answer_as_its_json_route(site, built):
              for v in (slug, disease_id)]
     got = call(calls)
     for (slug, _disease_id, _name), by_slug, by_id in zip(pages, got[0::2], got[1::2]):
-        status, want = route(site, f"/disease/{slug}.json")
+        status, want = default_route(site, f"/disease/{slug}.json")
         assert status == 200
-        assert by_slug == want, slug
-        assert by_id == want, slug
+        assert plain(by_slug) == plain(want), slug
+        assert plain(by_id) == plain(want), slug
 
 
 def test_a_disease_by_its_name_is_the_same_answer(site, built):
-    status, want = route(site, "/disease/rheumatoid-arthritis.json")
+    status, want = default_route(site, "/disease/rheumatoid-arthritis.json")
     assert status == 200
     for typed in ("rheumatoid arthritis", "Rheumatoid Arthritis", want["id"].replace("_", ":")):
-        assert one("moonlight_get_disease", typed, limit=ROUTE_ROWS) == want, typed
+        assert plain(one("moonlight_get_disease", typed, limit=ROUTE_ROWS)) == plain(want), typed
 
 
 def test_every_medicine_is_the_same_answer_as_its_json_route(site, built):
@@ -387,17 +405,17 @@ def test_every_medicine_is_the_same_answer_as_its_json_route(site, built):
              for v in (slug, medicine_id)]
     got = call(calls)
     for (slug, _id), by_slug, by_id in zip(medicines, got[0::2], got[1::2]):
-        status, want = route(site, f"/medicine/{slug}.json")
+        status, want = default_route(site, f"/medicine/{slug}.json")
         assert status == 200
-        assert by_slug == want, slug
-        assert by_id == want, slug
+        assert plain(by_slug) == plain(want), slug
+        assert plain(by_id) == plain(want), slug
 
 
 def test_a_medicine_by_its_name_is_the_same_answer(site, built):
     slug, name = rows_of(built, "medicines", "select slug, name from medicine where page = 'full' order by slug")[0]
-    _status, want = route(site, f"/medicine/{slug}.json")
-    assert one("moonlight_get_medicine", name, limit=ROUTE_ROWS) == want
-    assert one("moonlight_get_medicine", name.upper(), limit=ROUTE_ROWS) == want
+    _status, want = default_route(site, f"/medicine/{slug}.json")
+    assert plain(one("moonlight_get_medicine", name, limit=ROUTE_ROWS)) == plain(want)
+    assert plain(one("moonlight_get_medicine", name.upper(), limit=ROUTE_ROWS)) == plain(want)
 
 
 def test_every_protein_is_the_same_answer_as_its_json_route_clues_and_all(site, built):
@@ -659,13 +677,13 @@ def rpc(http, method, params, number=1, headers=None):
 
 def test_streamable_http_is_stateless_and_answers_the_same(site, built, monkeypatch):
     slug = rows_of(built, "pages", "select slug from page where slug is not null limit 1")[0][0]
-    _status, want = route(site, f"/disease/{slug}.json")
+    _status, want = default_route(site, f"/disease/{slug}.json")
     start = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}
     with http_client(monkeypatch) as http:
         rpc(http, "initialize", start)
         result = rpc(http, "tools/call", {"name": "moonlight_get_disease",
                                           "arguments": {"name_or_id": slug, "limit": ROUTE_ROWS}}, 2)
-        assert unversioned(result["structuredContent"]) == want
+        assert plain(unversioned(result["structuredContent"])) == plain(want)
 
 
 def test_d1_and_d2_over_streamable_http(site, monkeypatch):

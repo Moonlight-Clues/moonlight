@@ -247,11 +247,11 @@ def test_existing_tool_answers_stay_the_same_as_the_json_routes(site, built):
     medicine = ag3.rows_of(built, "medicines", "select slug from medicine where page = 'full' order by slug")[0][0]
     protein = ag3.rows_of(built, "proteins", "select slug from protein order by slug")[0][0]
     disease = call("moonlight_get_disease", {"name_or_id": slug, "limit": ag3.ROUTE_ROWS})
-    status, want = ag3.route(site, f"/disease/{slug}.json")
-    assert status == 200 and disease == want
+    status, want = ag3.default_route(site, f"/disease/{slug}.json")  # MCP2: no section is the Approved tab
+    assert status == 200 and ag3.plain(disease) == ag3.plain(want)
     got_med = call("moonlight_get_medicine", {"name": medicine, "limit": ag3.ROUTE_ROWS})
-    status, want_med = ag3.route(site, f"/medicine/{medicine}.json")
-    assert status == 200 and got_med == want_med
+    status, want_med = ag3.default_route(site, f"/medicine/{medicine}.json")
+    assert status == 200 and ag3.plain(got_med) == ag3.plain(want_med)
     got_prot = call("moonlight_get_protein", {"symbol": protein, "limit": ag3.ROUTE_ROWS})
     status, want_prot = ag3.route(site, f"/protein/{protein}.json?detail=full")
     assert status == 200 and got_prot == want_prot

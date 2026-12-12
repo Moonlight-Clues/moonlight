@@ -208,12 +208,12 @@ def _with_pages(built, folder):
         facts = _facts(disease_id, name, cards)
         counts = P4.counts_of(facts)
         counts["clues_main"] = 0
-        lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             disease_id, slug, "listed", name, ot_copy.release(), 0,
             counts["approved_rows"], counts["approved_main"], counts["approved_red_main"],
             counts["approved_narrower"], counts["approved_wider"], counts["approved_red"],
             counts["approved_no_regulator"], counts["trials_tab"],
-            counts["clues_main"], 0,
+            counts["clues_main"], 0, 0,
             json.dumps(facts, ensure_ascii=False, separators=(",", ":")),
             json.dumps([], ensure_ascii=False, separators=(",", ":"))))
     lite.commit()

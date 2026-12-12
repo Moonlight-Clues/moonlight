@@ -154,7 +154,9 @@ def follow(tool, argument, value, section, detail=""):
 
 def test_the_largest_disease_is_read_to_its_last_row_by_following_next_cursor(site, built):
     slug = largest_disease(site, built)
-    first = one("moonlight_get_disease", slug)
+    # MCP2: with no section only the Approved list is there; each list is asked for by its section.
+    first = {"tabs": {section: one("moonlight_get_disease", slug, section=section)["tabs"][section]
+                      for section in ("approved", "in_trials", "new_clues")}}
     assert any(tab and tab["next_cursor"] for tab in first["tabs"].values()), slug  # it is cut
     for section, tab in first["tabs"].items():
         if tab is None:
@@ -168,7 +170,7 @@ def test_the_largest_disease_is_read_to_its_last_row_by_following_next_cursor(si
             cursor = ""
             for answer in answers:
                 _status, want = route(site, f"/disease/{slug}.json?section={section}&detail={detail}&cursor={cursor}")
-                assert answer == want
+                assert ag3.plain(answer) == ag3.plain(want)
                 cursor = answer["tabs"][section]["next_cursor"]
             _status, last = route(site, f"/disease/{slug}.json?section={section}&detail={detail}"
                                         f"&cursor={total - 1}")
@@ -178,7 +180,7 @@ def test_the_largest_disease_is_read_to_its_last_row_by_following_next_cursor(si
 
 def test_the_largest_disease_has_more_rows_than_one_answer_holds(site, built):
     slug = largest_disease(site, built)
-    first = one("moonlight_get_disease", slug)
+    first = one("moonlight_get_disease", slug, section="in_trials")
     trials = first["tabs"]["in_trials"]
     assert len(trials["rows"]) < trials["rows_total"] and trials["next_cursor"] == str(len(trials["rows"]))
 
@@ -275,13 +277,13 @@ def test_an_old_id_goes_to_its_page_as_the_disease_address_does_and_says_where_f
         redirect = site.get(f"/disease/{old}")
         assert redirect.status_code in (301, 302)
         slug = redirect.headers["location"].split("/disease/", 1)[1].split("?")[0]
-        _status, want = route(site, f"/disease/{slug}.json")
+        _status, want = ag3.default_route(site, f"/disease/{slug}.json")
         for typed in (old, old.replace("_", ":")):
             got = one("moonlight_get_disease", typed, limit=ag3.ROUTE_ROWS)
             assert got["moved_from"] == old, typed
             assert list(got)[:2] == ["safety", "moved_from"]
-            rest = {k: v for k, v in got.items() if k not in ("moved_from", "tokens")}
-            assert rest == {k: v for k, v in want.items() if k != "tokens"}
+            rest = ag3.plain({k: v for k, v in got.items() if k != "moved_from"})
+            assert rest == ag3.plain(want)
             assert got["tokens"] == data_json.token_count(data_json.body_of(got)) <= data_json.TOKEN_CAP
 
 
@@ -295,11 +297,10 @@ def test_a_retired_id_of_moved_addresses_is_followed_as_the_address_does(site, b
     real = api._pages.slug_of
     monkeypatch.setattr(api._pages, "slug_of", lambda i: slug if i == to else real(i))  # a cut that has it
     assert site.get(f"/disease/{old}").headers["location"] == f"/disease/{slug}"
-    _status, want = route(site, f"/disease/{slug}.json")
+    _status, want = ag3.default_route(site, f"/disease/{slug}.json")
     got = one("moonlight_get_disease", old, limit=ag3.ROUTE_ROWS)
     assert got["moved_from"] == old and got["id"] == want["id"]
-    assert {k: v for k, v in got.items() if k not in ("moved_from", "tokens")} == {
-        k: v for k, v in want.items() if k != "tokens"}
+    assert ag3.plain({k: v for k, v in got.items() if k != "moved_from"}) == ag3.plain(want)
 
 
 def test_efo_0000384_is_followed_through_obsolete_ids(site):

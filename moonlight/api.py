@@ -1844,9 +1844,10 @@ def disease_data(slug: str, section: str = "", detail: str = "", cursor: str = "
 
 
 def disease_json(slug: str, section: str = "", detail: str = "", cursor: str = "",
-                 rows: int = data_json.MAX_ROWS) -> Response:
+                 rows: int = data_json.MAX_ROWS, box_count: bool = False) -> Response:
     """/disease/<slug>.json's answer, with rows a tab (ticket AG3e: the MCP's limit; the route keeps MAX_ROWS
-    and takes no limit)."""
+    and takes no limit), and box_count (ticket MCP2: the MCP's extra count of the New clues folded box; the
+    route never sets it)."""
     _data_or_404()
     row = _pages.by_slug(slug) if _pages is not None and disease_page.SLUG.fullmatch(slug) else None
     if row is None:
@@ -1854,7 +1855,7 @@ def disease_json(slug: str, section: str = "", detail: str = "", cursor: str = "
     links = _page_medicine_links()  # as the page: indexable medicine pages only (ticket LINK1)
     wanted = section in ("", "new_clues")  # one tab only: /api/clues is asked only when its rows are sent
     answer = data_json.disease_answer(row, _copy_clues(row["id"]) if wanted else None, links,
-                                      _pages.record.get("copy_built", ""))
+                                      _pages.record.get("copy_built", ""), box_count)
     return _data_shaped(answer, section, detail, cursor, rows)
 
 
