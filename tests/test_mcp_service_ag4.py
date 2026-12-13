@@ -18,7 +18,6 @@ EXAMPLE (from the ticket, and MAIN 9's amendment):
 - The runbook names the exact DNS record a person adds. No bot changes DNS.
 """
 import hashlib
-import html
 import importlib
 import json
 import pathlib
@@ -27,9 +26,10 @@ import subprocess
 import sys
 import textwrap
 
+import pytest
 from fastapi.testclient import TestClient
 
-from moonlight import corrections_page, mcp_service, version
+from moonlight import mcp_service, version
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MCP_YAML = ROOT / "deploy" / "mcp-service.yaml"
@@ -199,43 +199,20 @@ def test_version_gives_the_same_fingerprint_as_the_main_site():
     assert body["revision"] == version.REVISION
 
 
-# ---------- the page at / ----------
+# ---------- / redirects to the Add page (ticket HUMAN1) ----------
 
-def _page() -> str:
-    answer = _client().get("/")
-    assert answer.status_code == 200
-    assert answer.headers["content-type"] == "text/html; charset=utf-8"
-    return answer.text
+ADD_PAGE = "https://moonlightclues.com/add"
 
 
-def test_home_page_says_what_this_is_names_the_five_tools_and_links_the_agents_page():
-    page = _page()
-    assert html.escape(mcp_service.PAGE_TITLE) in page
-    five = ("moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
-            "moonlight_list_corrections")  # AG3's names (D1)
-    for tool in five:
-        assert f"<code>{tool}</code>" in page, tool
-    assert mcp_service.TOOLS == five
-    assert '<a href="https://moonlightclues.com/add">' in page  # AG7b's address
-    assert "/agents" not in page
-    assert "https://mcp.moonlightclues.com/mcp" in page
-
-
-def test_home_page_carries_the_safety_line_word_for_word():
-    assert corrections_page.SAFETY_LINE in _page()
-
-
-def test_home_page_has_no_only_broadest_or_free():
-    text = re.sub(r"<[^>]+>", " ", _page()).lower()
-    for word in ("only", "broadest", "free"):
-        assert word not in text, word
-
-
-def test_home_page_words_are_marked_unsigned():
-    source = (ROOT / "moonlight" / "mcp_service.py").read_text(encoding="utf-8")
-    block = source.split("# ---- the page's words (UNSIGNED", 1)[1].split("# ---- end of the page's words", 1)[0]
-    for name in ("PAGE_TITLE", "PAGE_WHAT", "PAGE_ADDRESS", "PAGE_TOOLS_HEADING", "PAGE_TOOLS", "PAGE_MORE"):
-        assert f"\n{name} = " in block, name
+@pytest.mark.parametrize("method", ["get", "head"])
+def test_the_site_root_redirects_permanently_to_the_add_page(method):
+    client = _client()
+    answer = getattr(client, method)("/", follow_redirects=False)
+    assert answer.status_code == 301
+    assert answer.headers["location"] == ADD_PAGE
+    assert answer.headers["cache-control"] == "no-store"
+    if method == "get":
+        assert answer.text == ""
 
 
 def test_home_page_tools_match_the_mcp_server_when_it_is_built():
@@ -247,11 +224,11 @@ def test_home_page_tools_match_the_mcp_server_when_it_is_built():
     assert tuple(mcp_server.TOOL_NAMES) == mcp_service.TOOLS
 
 
-def test_home_page_and_version_are_not_counted(monkeypatch):
+def test_root_redirect_and_version_are_not_counted(monkeypatch):
     monkeypatch.setattr(mcp_service, "_now", lambda: 1000.0)
     client = _client()
     for _ in range(70):
-        assert client.get("/", headers={"x-forwarded-for": CALLER}).status_code == 200
+        assert client.get("/", headers={"x-forwarded-for": CALLER}, follow_redirects=False).status_code == 301
         assert client.get("/version", headers={"x-forwarded-for": CALLER}).status_code == 200
     assert _call(client, CALLER).status_code != 429
 
@@ -527,17 +504,6 @@ def test_runbook_checks_from_two_networks_that_one_clients_429_does_not_limit_an
 def test_runbook_says_when_the_add_link_works():
     text = RUNBOOK.read_text(encoding="utf-8")
     assert "AG7b is merged" in text and "535e22d6" in text and "AGENTS_PAGE_ENABLED" in text
-
-
-def test_the_page_promises_no_example_prompts_it_does_not_show():
-    text = re.sub(r"<[^>]+>", " ", mcp_service.home_page()).lower()
-    assert "example prompts" not in text
-    assert "UNSIGNED" in (ROOT / "moonlight" / "mcp_service.py").read_text(encoding="utf-8").split(
-        "PAGE_MORE = ", 1)[0].rsplit("# ---- the page's words", 1)[1].splitlines()[0]
-
-
-def test_the_page_points_to_the_setup_page_by_a_link():
-    assert mcp_service.PAGE_MORE == "How to point an assistant here, with a link to the setup page:"
 
 
 def test_the_startup_probe_stays_a_tcp_socket_and_the_runbook_says_why():

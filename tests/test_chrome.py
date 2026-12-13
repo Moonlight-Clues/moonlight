@@ -55,7 +55,7 @@ FOOTER_WORDS = ("Found something wrong or have any feedback? Contact hello@moonl
                 "For AI Assistants: MCP Server . Build 0123456789ab Data: Open Targets release 26.12")
 FOOTER_LINKS = [("hello@moonlightclues.com", "mailto:hello@moonlightclues.com"), ("Sources", "/?guide=1"),
                 ("Corrections", "/corrections"), ("Privacy", "/privacy"), ("Paper", "https://example.org/paper"),
-                ("Dataset", "https://doi.org/10.5281/zenodo.24960362"), ("MCP Server", "https://mcp.moonlightclues.com/")]
+                ("Dataset", "https://doi.org/10.5281/zenodo.24960362"), ("MCP Server", "/add")]
 
 
 def _links(text):
@@ -96,7 +96,7 @@ def test_site_chrome_draws_the_pieces_for_every_switch(switches, monkeypatch, on
 def test_the_addresses_are_the_dictated_ones():
     """FTR2: Paper, Dataset and MCP Server go to Shreshth's addresses."""
     assert version.DATA_URL == chrome.DATA_URL == "https://doi.org/10.5281/zenodo.24960362"
-    assert version.MCP_PAGE_URL == chrome.MCP_URL == "https://mcp.moonlightclues.com/"
+    assert version.MCP_PAGE_URL == chrome.MCP_URL == "/add"
     assert version.PAPER_URL == chrome.PAPER_URL == "https://doi.org/10.5281/zenodo.24549100"
 
 
@@ -157,7 +157,8 @@ def test_one_page_of_every_type_has_byte_identical_header_and_footer(switches, m
     for name, page in pages.items():
         home = name == "home"
         assert chrome.header_of(page) == chrome.header(home=home, guide="/guide", search=label), name
-        assert chrome.footer_of(page) == chrome.footer(FIXED, hp1.PAPER, "26.09", "/guide#sources"), name
+        omit = name == "privacy"
+        assert chrome.footer_of(page) == chrome.footer(FIXED, hp1.PAPER, "26.09", "/guide#sources", omit_contact=omit), name
     assert "search-btn" not in chrome.header_of(pages["home"])  # SRCH1: the home page's own box is the search
     assert chrome.TAGLINE in pages["home"] and chrome.TAGLINE not in pages["disease"]
 
@@ -205,13 +206,14 @@ def test_the_header_reads_wordmark_guide_search_and_theme_in_that_order():
 
 
 def test_the_chrome_links_outside_only_to_its_own_addresses():
-    """The one outside address the chrome always writes is the MCP Server link; Paper and Dataset come with a Paper
-    address. Every other test checks pages without their chrome (tests/chrome.py)."""
+    """Paper and Dataset are outside links when a Paper address is given; the MCP Server link is /add (ticket HUMAN1).
+    Every other test checks pages without their chrome (tests/chrome.py)."""
     for text in (chrome.header(home=True), chrome.header(search="x"), chrome.footer(), chrome.footer(sources="/guide#sources")):
-        assert re.findall(r'<a [^>]*href="https?:[^>]*>.*?</a>', text) == list(chrome.OUTSIDE_ANCHORS * ("<footer" in text))
+        assert re.findall(r'<a [^>]*href="https?:[^>]*>.*?</a>', text) == []
     with_paper = chrome.footer(paper=chrome.PAPER_URL)
-    assert [h for _w, h in _links(with_paper) if h.startswith("http")] == [chrome.PAPER_URL, chrome.DATA_URL, chrome.MCP_URL]
-    assert with_paper.count('target="_blank"') == 3 and with_paper.count('rel="noopener noreferrer"') == 3
+    assert [h for _w, h in _links(with_paper) if h.startswith("http")] == [chrome.PAPER_URL, chrome.DATA_URL]
+    assert with_paper.count('target="_blank"') == 2 and with_paper.count('rel="noopener noreferrer"') == 2
+    assert f'<a href="{chrome.MCP_URL}">MCP Server</a>' in with_paper
 
 
 def test_no_footer_says_zenodo_and_home1s_row_is_gone():

@@ -157,12 +157,12 @@ def sources_href() -> str:
 
 
 # FTR2: Shreshth's words, "For AI Assistants: MCP Server." The same line is in web/index.html's footer.
-AI_LINE = (f'<div class="footer-note footer-ai">For AI Assistants: <a href="{version.MCP_PAGE_URL}" target="_blank" '
-           f'rel="noopener noreferrer">MCP Server</a>.</div>')
+AI_LINE = (f'<div class="footer-note footer-ai">For AI Assistants: <a href="{version.MCP_PAGE_URL}">'
+           f'MCP Server</a>.</div>')
 
 
 def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "", release: str = "",
-                sources: str = OLD_GUIDE) -> str:
+                sources: str = OLD_GUIDE, omit_contact: bool = False) -> str:
     esc = html.escape
     note = found["footer_note"].replace(SOURCES_LINK, f'<a href="{esc(sources)}">Sources</a>', 1)
     # FTR2: "Paper & Dataset", Shreshth's words; the word Zenodo is nowhere in the footer.
@@ -175,7 +175,8 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
     if paper:  # FTR1: Paper joins the group of links, inside its span
         assert note.endswith("</span>"), "the footer note ends in its links' group"
         note = note[:-len("</span>")] + paper + "</span>"
-    return (f'<footer class="site-footer"><div class="wrap">\n  {found["footer_row"]}\n'
+    row = "" if omit_contact else f'  {found["footer_row"]}\n'
+    return (f'<footer class="site-footer"><div class="wrap">\n{row}'
             f'  <div class="footer-note">{note}</div>\n'
             f'  {AI_LINE}\n'
             f'  <div class="build-line" id="build-line">{build}</div>\n'
@@ -183,8 +184,9 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
             f"</div></footer>")
 
 
-def footer(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+def footer(fingerprint: str = "", paper_url: str = "", release: str = "", omit_contact: bool = False) -> str:
     """The one footer: the contact line, the note (with Paper when there is a paper), the build line and the
     data line ("Data: Open Targets release ..."). The same three facts on every page make every footer the
-    same bytes. A disease page's "Trial details checked" line is page content, above the footer (MAIN 8)."""
-    return footer_from(parts(), fingerprint, paper_url, release, sources_href())
+    same bytes. A disease page's "Trial details checked" line is page content, above the footer (MAIN 8).
+    On /privacy alone the contact line is left out (ticket HUMAN1)."""
+    return footer_from(parts(), fingerprint, paper_url, release, sources_href(), omit_contact=omit_contact)

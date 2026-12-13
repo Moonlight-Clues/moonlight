@@ -1,0 +1,112 @@
+"""Ticket HUMAN1 (MAIN 13, signed Shreshth 13 Dec 2026). Deletions and links only."""
+
+import html as html_
+import pathlib
+import re
+import subprocess
+
+import pytest
+from fastapi.testclient import TestClient
+
+import chrome
+from test_header_footer_hp1 import built, every_page, switches, with_disease_pages  # noqa: F401
+
+from moonlight import api, mcp_service, privacy_page, site_chrome, version
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+PAGE_FILE = ROOT / "web" / "index.html"
+EMAIL = "hello@moonlightclues.com"
+CONTACT_SNIPPET = "Found something wrong or have any feedback? Contact"
+MCP_OLD = 'href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer"'
+MCP_NEW = 'href="/add">MCP Server</a>'
+ADD = "https://moonlightclues.com/add"
+PUBLIC = "mcp.moonlightclues.com"
+
+
+def _plain(text):
+    return re.sub(r"\s+", " ", html_.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
+
+
+def _footer(page):
+    return page[page.index("<footer"):page.index("</footer>")]
+
+
+def _main(page):
+    return page[page.index("<main"):page.index("</main>")]
+
+
+def test_terms_6_is_exact_and_signed():
+    want = "These terms may change, and the date at the top shows the current version."
+    assert privacy_page.TERMS_6 == want
+    hits = [line for line in (ROOT / "moonlight" / "privacy_page.py").read_text(encoding="utf-8").splitlines()
+            if want in line]
+    assert len(hits) == 1 and hits[0].rstrip().endswith("# signed Shreshth 2026-12-13")
+
+
+def test_privacy_body_has_the_email_once_and_footer_leaves_out_the_contact_line():
+    page = TestClient(api.app).get("/privacy").text
+    assert _plain(_main(page)).count(EMAIL) == 1
+    assert _main(page).count(f"mailto:{EMAIL}") == 1
+    foot = _footer(page)
+    assert EMAIL not in foot
+    assert CONTACT_SNIPPET not in _plain(foot)
+
+
+def test_home_disease_and_add_keep_the_footer_contact_line(switches, monkeypatch, with_disease_pages):
+    switches()
+    client = TestClient(api.app)
+    pages = {"home": client.get("/").text, "disease": every_page(monkeypatch)["disease"]}
+    monkeypatch.setenv("AGENTS_PAGE_ENABLED", "1")
+    pages["add"] = client.get("/add").text
+    for name, text in pages.items():
+        foot = _plain(_footer(text))
+        assert foot.count(EMAIL) == 1, name
+        assert CONTACT_SNIPPET in foot, name
+
+
+def test_footer_mcp_link_is_add_in_site_chrome_and_index_html():
+    assert version.MCP_PAGE_URL == "/add"
+    assert f'<a href="/add">MCP Server</a>' in site_chrome.AI_LINE
+    assert "target=" not in site_chrome.AI_LINE and 'rel="' not in site_chrome.AI_LINE
+    file = PAGE_FILE.read_text(encoding="utf-8")
+    assert MCP_NEW in file
+    assert MCP_OLD not in file
+    assert file.count(MCP_NEW) == 1
+
+
+def test_web_index_html_diff_against_main_is_only_the_mcp_footer_link():
+    diff = subprocess.run(
+        ["git", "diff", "origin/main", "--", "web/index.html"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout
+    lines = diff.splitlines()
+    assert len([line for line in lines if line.startswith("@@")]) == 1
+    changed = [line for line in lines if line.startswith("+") and not line.startswith("+++")]
+    removed = [line for line in lines if line.startswith("-") and not line.startswith("---")]
+    assert len(changed) == len(removed) == 1
+    assert "mcp.moonlightclues.com" in removed[0] and "/add" in changed[0]
+    assert "MCP Server" in changed[0] and "MCP Server" in removed[0]
+
+
+@pytest.mark.parametrize("method", ["get", "head"])
+def test_mcp_host_root_redirects_permanently_to_add(method):
+    async def inner(scope, receive, send):
+        if scope["type"] == "http":
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b""})
+
+    client = TestClient(mcp_service.McpService(inner), base_url=f"https://{PUBLIC}", follow_redirects=False)
+    answer = getattr(client, method)("/", follow_redirects=False)
+    assert answer.status_code == 301
+    assert answer.headers["location"] == ADD
+
+
+def test_mcp_version_and_mcp_path_are_untouched_by_the_root_redirect():
+    async def inner(scope, receive, send):
+        if scope["type"] == "http":
+            await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
+            await send({"type": "http.response.body", "body": b"{}"})
+
+    client = TestClient(mcp_service.McpService(inner), base_url=f"https://{PUBLIC}", follow_redirects=False)
+    assert client.get("/version").status_code == 200
+    assert client.post("/mcp", json={}).status_code == 200

@@ -176,11 +176,10 @@ def test_the_paper_address_is_the_one_in_the_readme():
 
 def test_index_html_has_no_http_and_no_target_attribute():
     page = PAGE_FILE.read_text(encoding="utf-8")
-    # Ticket FTR2: the footer's "For AI Assistants: MCP Server." line holds one outside link; only that exact anchor is taken out
-    # (CHROME1: the anchor's words live in tests/chrome.py).
-    (row,) = chrome.OUTSIDE_ANCHORS
-    assert page.count(row) == 1
-    page = page.replace(row, "", 1)
+    # Ticket HUMAN1: the MCP Server link is /add on the same site; take it out before checking for http.
+    mcp = f'<a href="{chrome.MCP_URL}">MCP Server</a>'
+    assert page.count(mcp) == 1
+    page = page.replace(mcp, "", 1)
     assert "http" not in page.replace("https://cloud.umami.is/script.js", "")
     assert "target=" not in page
     assert "paper_url" in page  # it reads the address from /api/version

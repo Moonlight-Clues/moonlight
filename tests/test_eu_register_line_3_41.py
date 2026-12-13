@@ -107,11 +107,9 @@ def test_no_recruiting_block_means_no_address_anywhere():
 
 def test_the_page_never_writes_the_address_or_target_in_its_text():
     page = PAGE_FILE.read_text()
-    # Ticket FTR2: the footer's "For AI Assistants: MCP Server." line holds one outside link; only that exact anchor is taken out
-    # (CHROME1: the anchor's words live in tests/chrome.py).
-    (row,) = chrome.OUTSIDE_ANCHORS
-    assert page.count(row) == 1
-    page = page.replace(row, "", 1)
+    mcp = f'<a href="{chrome.MCP_URL}">MCP Server</a>'
+    assert page.count(mcp) == 1
+    page = page.replace(mcp, "", 1)
     assert "euclinicaltrials" not in page.lower()
     assert "http" not in page.lower().replace("https://cloud.umami.is/script.js", "")
     assert "target=" not in page
