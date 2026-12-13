@@ -67,8 +67,9 @@ CONFIRMED_LINE = "Source record opens the label we read."
 # Ticket CORR3. New words, for Kashish's sheet (UNSIGNED): the card line of the two newer lists.
 SOURCE_CHANGED_LINE = "Source record link changed"
 NOTE_ADDED_LINE = "Note added to the card"
-# Ticket REMAP1. New words, for Kashish's sheet (UNSIGNED).
-TRIAL_REMAP_LINE = "Trial medicine remapped"
+# Ticket REMAP1. Signed by Shreshth, 13 Dec 2026 (Kashish's sheets are retired).
+TRIAL_REMAP_LINE = "Trial moved to the medicine it tests"  # signed Shreshth 2026-12-13
+TRIAL_REMAP_REASON = "The trial uses samarium lexidronam (153Sm-EDTMP), not plain samarium."  # signed Shreshth 2026-12-13
 # Kashish, 27 Nov (decision C). The disease column of a row for every page.
 ALL_PAGES = "All pages"
 EVERY_PAGE = "*"  # card_notes.json's disease_id for a note on every page

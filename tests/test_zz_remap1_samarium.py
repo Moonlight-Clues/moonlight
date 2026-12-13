@@ -29,6 +29,8 @@ NCT_BREAST = "NCT00429507"
 NCT_OSTEO = "NCT01886105"
 LINK_BREAST = f"https://clinicaltrials.gov/study/{NCT_BREAST}"
 LINK_OSTEO = f"https://clinicaltrials.gov/study/{NCT_OSTEO}"
+REASON = "The trial uses samarium lexidronam (153Sm-EDTMP), not plain samarium."
+MARK = "# signed Shreshth 2026-12-13"
 SALT = dict(all_seen=False, missing_ids=("CHEMBL_SALT",), missing_stages=(("CHEMBL_SALT", "UNKNOWN"),))
 
 
@@ -70,6 +72,16 @@ def test_the_two_remap_rows_are_on_trial_remaps_json_once():
     pairs = {(row["disease_id"], row["nct_id"]) for row in rows}
     assert pairs == {(BREAST, NCT_BREAST), (OSTEO, NCT_OSTEO)}
     assert {row["id"] for row in rows} == {"C-430", "C-431"}
+    assert all(row["reason"] == REASON for row in rows)
+
+
+def test_the_remap_line_and_reason_are_pinned_and_signed():
+    assert corrections_page.TRIAL_REMAP_LINE == "Trial moved to the medicine it tests"
+    assert corrections_page.TRIAL_REMAP_REASON == REASON
+    source = (MOON / "corrections_page.py").read_text(encoding="utf-8")
+    for line in (corrections_page.TRIAL_REMAP_LINE, corrections_page.TRIAL_REMAP_REASON):
+        hits = [row for row in source.splitlines() if line in row]
+        assert hits and all(row.rstrip().endswith(MARK) for row in hits), line
 
 
 def test_each_remap_row_appears_on_the_corrections_log():
