@@ -90,6 +90,18 @@ const MEASURE = `(() => {
                              - li.getBoundingClientRect().bottom; })(),
     button: vis(document.getElementById('home-3d-open')),
     trust: trust.map(box), trustIcons: trust.map(li => !!li.querySelector('svg')),
+    // Each trust line's words: their height against the line height (a tall link would add to it), their middle
+    // against the icon's, and how many lines the link and its full stop take.
+    trustRows: trust.map(li => { const span = li.querySelector(':scope > span'), icon = li.querySelector('svg');
+      const s = span.getBoundingClientRect(), i = icon.getBoundingClientRect(), nw = li.querySelector('.h3-nw');
+      const a = li.querySelector('a');
+      return { textHeight: s.height, lineHeight: parseFloat(getComputedStyle(span).lineHeight),
+               textMid: s.top + s.height / 2, iconMid: i.top + i.height / 2,
+               keptLines: nw ? nw.getClientRects().length : null, linkHeight: a ? a.getBoundingClientRect().height : null }; }),
+    // The disease card's rows: height, middle, and the number's middle.
+    disRows: [...home.querySelectorAll('.h3-dis .h3-ls li')].map(li => { const r = li.getBoundingClientRect(),
+      b = li.querySelector('b').getBoundingClientRect();
+      return { height: r.height, mid: r.top + r.height / 2, numberMid: b.top + b.height / 2 }; }),
     gapToFooter: box(footer).top - box(home.querySelector('.h3-sec:last-child')).bottom,
     numbers: [...home.querySelectorAll('.h3-br span, .h3-ls b')].map(el => getComputedStyle(el).fontVariantNumeric),
     touchNone: [...home.querySelectorAll('*')].filter(el => getComputedStyle(el).touchAction === 'none').map(el => el.id || el.className),

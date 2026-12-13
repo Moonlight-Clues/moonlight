@@ -11,6 +11,8 @@ EXAMPLE (each line below is a test; saved files only, no network):
 - ERBB2's card: only when ERBB2 is on breast cancer's list and has a shape file, and protein pages are on.
 - From 760 px the two example cards are one height: the drawing is capped, centred, as large as fits (MAIN 13).
 - The words the page reuses from the protein page are marked signed in their files (MAIN 13, 13 Dec).
+- Trust lines at normal spacing with each full stop kept by its link; from 760 px the disease card's three rows
+  share its height, each number centred (MAIN 13's polish, 13 Dec).
 - Before the tap the page asks for nothing new: no script file, no AlphaFold DB request.
 - The tap's script reuses the protein page's own loading and drawing code, word for word.
 - In a real browser (skipped without node and playwright), at 320, 390, 760, 1280 and 1440 px, day and night,
@@ -560,6 +562,31 @@ def test_in_a_browser_the_trust_lines_rows_then_three_columns(drawn):
         t = r["before"]["trust"]
         assert all(r["before"]["trustIcons"]) and len(t) == 3
         assert (len({round(x["top"]) for x in t}) == 1) is (r["width"] >= 760), r["name"]
+
+
+def test_in_a_browser_the_trust_lines_wrap_at_normal_spacing_and_keep_each_full_stop_with_its_link(drawn):
+    """MAIN 13's polish (13 Dec): the link keeps its 44 px target without making its line taller, the words sit
+    centred against the icon, and "Corrections." and "GitHub." never break before the full stop."""
+    for r in _pages(drawn):
+        for i, row in enumerate(r["before"]["trustRows"]):
+            lines = row["textHeight"] / row["lineHeight"]
+            assert abs(lines - round(lines)) * row["lineHeight"] <= 1, (r["name"], i, row)
+            assert abs(row["textMid"] - row["iconMid"]) <= 1, (r["name"], i, row)
+            if i:
+                assert row["keptLines"] == 1 and row["linkHeight"] >= 43.5, (r["name"], i, row)
+
+
+def test_in_a_browser_from_760_the_disease_rows_share_the_height_with_each_number_centred(drawn):
+    seen = set()
+    for r in _pages(drawn, ("after-",)):
+        rows = r["before"]["disRows"]
+        assert len(rows) == 3
+        if r["width"] < 760:
+            continue
+        seen.add(r["width"])
+        assert max(x["height"] for x in rows) - min(x["height"] for x in rows) <= 1, (r["name"], rows)
+        assert all(abs(x["mid"] - x["numberMid"]) <= 1 for x in rows), (r["name"], rows)
+    assert seen == {760, 1280, 1440}
 
 
 def test_in_a_browser_28_px_before_the_footer_and_no_tabular_numbers(drawn):

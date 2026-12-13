@@ -314,7 +314,11 @@ def _examples(disease: Optional[dict], protein: Optional[dict]) -> str:
 def _trust() -> str:
     corrections = f'<a href="{home_page.CORRECTIONS_PATH}">{home_page.H11_LINK}</a>'
     code = f'<a href="{home_page.CODE_URL}">{home_page.H12_LINK}</a>'
-    lines = (home_page.H10, home_page.H11.format(link=corrections), home_page.H12.format(link=code))
+    # The full stop after "Corrections" and "GitHub" never wraps alone: the link and its full stop share one
+    # unbreakable span (MAIN 13, 13 Dec). The words are HP-4's, unchanged.
+    def kept(line: str, link: str) -> str:
+        return line.replace("{link}.", '<span class="h3-nw">{link}.</span>').format(link=link)
+    lines = (home_page.H10, kept(home_page.H11, corrections), kept(home_page.H12, code))
     items = "".join(f"<li>{_icon(icon)}<span>{line}</span></li>" for icon, line in zip(TRUST_ICONS, lines))
     return f'<div class="h3-sec"><ul class="h3-tr">{items}</ul></div>'
 
@@ -410,10 +414,12 @@ __COLOURS__
 @keyframes h3-turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.h3-3d .s3d-spin{animation-duration:4s}}
 .h3-tr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);background:var(--paper);border:1px solid var(--line);border-radius:14px}
-.h3-tr li{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:48px;font-size:14px;line-height:1.45;color:var(--navy);border-top:1px solid var(--line)}
+.h3-tr li{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:48px;font-size:14px;line-height:1.4;color:var(--navy);border-top:1px solid var(--line)}
 .h3-tr li:first-child{border-top:0}
 .h3-tr svg{flex:none;color:var(--teal-text)}
-.h3-tr a{display:inline-flex;align-items:center;min-height:44px}
+/* The link keeps a 44 px target without making its line taller than the others (MAIN 13, 13 Dec). */
+.h3-tr a{display:inline-block;padding:12px 0;margin:-12px 0}
+.h3-nw{white-space:nowrap}
 @media (max-width:380px){.h3-try{gap:6px}.h3-try a{padding:0 10px}}
 @media (hover:hover){.h3-br a:hover,a.h3-card:hover{border-color:var(--teal)}}
 @media (min-width:760px){
@@ -429,7 +435,9 @@ __COLOURS__
 .h3-ex.h3-two .h3-card{display:flex;flex-direction:column}
 .h3-ex.h3-two .h3-pic:not([hidden]){flex:1 1 0;min-height:160px;contain:size;display:flex;align-items:center;justify-content:center}
 .h3-ex.h3-two .h3-pic .ps-still{width:auto;height:100%;max-width:100%}
-.h3-ex.h3-two .h3-ls{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
+.h3-ex.h3-two .h3-ls{flex:1 1 auto;display:flex;flex-direction:column}
+/* The three rows share the card's height equally, each number centred beside its label (MAIN 13, 13 Dec). */
+.h3-ex.h3-two .h3-ls li{flex:1 1 0;align-items:center}
 .h3-tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 .h3-tr li{border-top:0;border-left:1px solid var(--line);min-height:64px}
 .h3-tr li:first-child{border-left:0}
