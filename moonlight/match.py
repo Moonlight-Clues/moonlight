@@ -221,7 +221,7 @@ def _index(drugs: Iterable[dict]):
     families: Dict[str, str] = {}
     for drug in drugs:
         family = _family(drug)
-        records = [drug] + list(drug.get("childMolecules") or [])
+        records = [drug] + list(fetch._children(drug) or [])  # ticket DEUT1
         for record in records:
             families[record["id"]] = family
             for label in _labels(record):

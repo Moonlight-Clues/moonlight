@@ -1,0 +1,47 @@
+{
+  "about": "Ticket DEUT1 (Shreshth, MAIN 13, 13 Dec 2026). SOURCES.md: deuterated forms are separate ingredients. Open Targets 26.12 files each form below as a form (childMolecule) of the plain medicine named in open_targets_parent, so Moonlight folded it into that medicine. Each id here is its own medicine: it has no parent, and is never a form of open_targets_parent. Names are Open Targets 26.12's. source shows the form is deuterated. Read by moonlight/fetch.py (own_ingredient). See docs/reports/deut1_list.md.",
+  "forms": {
+    "CHEMBL4297371": {
+      "name": "PCS-499",
+      "open_targets_parent": "CHEMBL4300766",
+      "parent_name": "LISOFYLLINE, (S)-",
+      "source": "https://clinicaltrials.gov/study/NCT03698864",
+      "date": "2026-12-13"
+    },
+    "CHEMBL4776719": {
+      "name": "TEBIDEUTOREXANT",
+      "open_targets_parent": "CHEMBL4802293",
+      "parent_name": "TEBITOREXANT",
+      "source": "https://go.drugbank.com/drugs/DB21562",
+      "date": "2026-12-13"
+    },
+    "CHEMBL5095059": {
+      "name": "DEUCRICTIBANT",
+      "open_targets_parent": "CHEMBL5095506",
+      "parent_name": "CRICTIBANT",
+      "source": "https://searchusan.ama-assn.org/finder/usan/search/DEUCRICTIBANT/relevant/1/",
+      "date": "2026-12-13"
+    },
+    "CHEMBL5314608": {
+      "name": "LOMEDEUCITINIB",
+      "open_targets_parent": "CHEMBL5316168",
+      "parent_name": "LOMECITINIB",
+      "source": "https://www.ebi.ac.uk/chebi/CHEBI:759305",
+      "date": "2026-12-13"
+    },
+    "CHEMBL5314972": {
+      "name": "DEUREMIDEVIR HYDROBROMIDE",
+      "open_targets_parent": "CHEMBL4876167",
+      "parent_name": "REMIDEVIR",
+      "source": "https://clinicaltrials.gov/study/NCT05279235",
+      "date": "2026-12-13"
+    },
+    "CHEMBL5415395": {
+      "name": "ENVUDEUCITINIB",
+      "open_targets_parent": "CHEMBL5499275",
+      "parent_name": "ENVUCITINIB",
+      "source": "https://www.who.int/publications/m/item/inn-pl-130",
+      "date": "2026-12-13"
+    }
+  }
+}

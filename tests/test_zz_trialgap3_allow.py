@@ -206,15 +206,20 @@ def test_alzheimer_shows_neramexane_with_the_switch_on(on_pages, monkeypatch):
 def test_psoriasis_keeps_tacrolimus_and_leaves_out_the_cards_not_on_the_list(
         on_pages, open_door_pages, monkeypatch):
     """Lomecitinib (unsure: the record names only BMS-986322) and the card named
-    "CHEMBL4301607" (needs a display name) are TRIALGAP2 cards that stay out."""
+    "CHEMBL4301607" (needs a display name) are TRIALGAP2 cards that stay out.
+    Ticket DEUT1 (Shreshth, 13 Dec 2026): the trial is lomedeucitinib's, now its
+    own medicine, so Lomecitinib is not a card even with the door open, and
+    Lomedeucitinib shows whatever the list says."""
     opened = tg2._page(open_door_pages, monkeypatch, "psoriasis")
     opened_new = tg2._between(opened, 'id="new-trials-cards"', 'id="ctgov-only-box"')
-    assert "Lomecitinib" in opened_new and "CHEMBL4301607" in opened_new
+    assert "CHEMBL4301607" in opened_new
+    assert "Lomecitinib" not in opened_new and "Lomedeucitinib" in opened_new  # ticket DEUT1
     html = tg2._page(on_pages, monkeypatch, "psoriasis")
     more = tg2._between(html, 'id="more-trials-cards"', 'id="new-trials-box"')
     new = tg2._between(html, 'id="new-trials-cards"', 'id="ctgov-only-box"')
     assert "Tacrolimus" in more
     assert "Lomecitinib" not in new
+    assert "Lomedeucitinib" in new  # ticket DEUT1
     assert "CHEMBL4301607" not in new
     assert "Hypericin" in new  # right in the D1 read
 

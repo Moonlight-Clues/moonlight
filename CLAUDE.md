@@ -135,6 +135,10 @@ Where things really live today (the six steps above are the idea; this is the co
 ## Kashish's rules for medicines
 - A medicine and its tablet (salt) forms are one item, with all forms
   shown inside it. The item takes the strongest stage of its forms.
+- A deuterated form on moonlight/deuterated_forms.json is its own medicine,
+  never a form of the plain medicine Open Targets files it under (ticket DEUT1,
+  Shreshth, 13 Dec 2026; moonlight/SOURCES.md; read through fetch.own_ingredient).
+  A deuterated form not on the list still folds into its parent until a ticket adds it.
 - "Approved" means approved for at least one disease. A medicine that
   is not approved anywhere is left out.
 - A medicine withdrawn in any country does not count as approved, unless
