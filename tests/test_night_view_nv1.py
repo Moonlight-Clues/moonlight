@@ -182,6 +182,7 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     now = re.sub(r'<script>\n\(function\(\)\{var d=document.*?</script>\n', "", now, flags=re.S)
     # CX1: the meta description is new (cleared under the sprint rule); set aside like the tags.
     now = re.sub(r'<meta name="description" content="[^"]*">\n', "", now, count=1)
+    now = now.replace('<aside class="safety-band" data-nosnippet>', '<aside class="safety-band">')
     now = _strip_new_parts(now)
     # CHROME1: the header and footer and their CSS (AG7b, SRCH1, FTR1, FTR2 and any later change) are compared once, in
     # tests/test_chrome.py; here both sides are compared without them.

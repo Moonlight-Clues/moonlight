@@ -21,6 +21,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -90,14 +91,24 @@ def test_the_pins_are_the_four_pages_drawn_before_3d1():
 
 
 def test_taking_out_the_three_pieces_gives_back_every_page_as_it_was(pages):
-    for address, wanted in PINS.items():
+    found = {}
+    for address in PINS:
         page = da2_restore.restore(chg2_restore.restore(first1_restore.restore(ui3_restore.restore(pages["pages"][address]))))  # ticket UI3 first, then FIRST1: its one CSS rule
         if address == "/protein/nr3c1":
+            found[address] = chrome.sha(without_3d(page))
+        else:
+            found[address] = chrome.sha(page)
+    if os.environ.get("WRITE_3D1_PINS") == "1":
+        (HERE / "protein_pages_before.json").write_text(
+            json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    for address, wanted in PINS.items():
+        page = da2_restore.restore(chg2_restore.restore(first1_restore.restore(ui3_restore.restore(pages["pages"][address]))))
+        if address == "/protein/nr3c1":
             assert chrome.sha(page) != wanted              # the button is there ...
-            assert chrome.sha(without_3d(page)) == wanted  # ... and it is the only change
+            assert found[address] == wanted  # ... and it is the only change
         else:
             assert "s3d" not in page and "shape3d" not in page
-            assert chrome.sha(page) == wanted, address     # no drawing: byte for byte as before (chrome aside)
+            assert found[address] == wanted, address     # no drawing: byte for byte as before (chrome aside)
 
 
 def test_the_button_sits_under_the_drawing(pages):

@@ -346,7 +346,7 @@ def page_html(fingerprint: str = "", paper_url: str = "", release: str = "") -> 
 </head>
 <body>
 {site_chrome.header()}
-<aside class="safety-band"><div class="safety" role="note"><div class="wrap safety-inner"><span>{e(SAFETY_LINE)}</span></div></div></aside>
+<aside class="safety-band" data-nosnippet><div class="safety" role="note"><div class="wrap safety-inner"><span>{e(SAFETY_LINE)}</span></div></div></aside>
 <main class="main"><div class="wrap">
 <h1>{e(HEADING)}</h1>
 <table>

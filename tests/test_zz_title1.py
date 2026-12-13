@@ -44,8 +44,8 @@ def _subsequence(short, full):
 def test_an_approved_disease_title_drops_boilerplate_until_it_fits():
     old = _old(PAH)
     title, _description = disease_page.title_and_description(_row(PAH))
-    assert old == "Pulmonary arterial hypertension: approved medicines and trials | Moonlight"
-    assert len(old) == 74 and len(title) == 51 and len(title) <= LIMIT
+    assert old == "Pulmonary arterial hypertension: approved medicines and clinical trials | Moonlight"
+    assert len(old) == 83 and len(title) == 51 and len(title) <= LIMIT
     assert title == "Pulmonary arterial hypertension: approved medicines"
     assert _subsequence(title, old)
 
@@ -53,17 +53,16 @@ def test_an_approved_disease_title_drops_boilerplate_until_it_fits():
 def test_a_trials_only_disease_title_keeps_the_name_and_the_site_suffix():
     old = _old(HPAH, approved=0)
     title, _description = disease_page.title_and_description(_row(HPAH, approved_main=0, trials_tab=1))
-    assert len(old) == 74 and len(title) == 53 and len(title) <= LIMIT
+    assert len(old) == 83 and len(title) == 53 and len(title) <= LIMIT
     assert title == "Heritable pulmonary arterial hypertension | Moonlight"
     assert _subsequence(title, old)
 
 
 def test_a_title_of_60_or_fewer_is_unchanged():
     asthma = _old("Asthma")
-    assert len(asthma) == 49
+    assert len(asthma) == 58
     assert disease_page.title_and_description(_row("Asthma"))[0] == asthma
-    exact = "X" * 17
-    # 17 + ": approved medicines and trials | Moonlight" (43) = 60
+    exact = "X" * 8
     assert len(_old(exact)) == LIMIT
     assert disease_page.title_and_description(_row(exact))[0] == _old(exact)
 

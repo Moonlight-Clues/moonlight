@@ -70,18 +70,16 @@ def test_a_listed_page_with_only_box_approvals_has_a_description(pages, red, no_
                  approved_wider=wider)
     row["name"] = row["facts"]["disease"]["name"] = "inflammatory bowel disease"
     _, description = title_and_description(row)
-    assert description == ("57 medicines in trials for inflammatory bowel disease, according to Open Targets and "
-                           "ClinicalTrials.gov. Not medical advice.")
-    assert NOT_TRUE_HERE not in description          # the old words stay untrue here
-    assert "approved" not in description.lower()     # and the new ones claim nothing about approvals
+    assert description == disease_page.SEO4_T.format(name="Inflammatory bowel disease")
+    assert NOT_TRUE_HERE not in description
+    assert "approved for" not in description.lower()
     assert "clue" not in description.lower()
 
 
 def test_one_medicine_in_trials_reads_singular(pages):
     _, description = title_and_description(shaped(pages, approved_no_regulator=1, trials_tab=1))
-    assert description == disease_page.W209_ONE.format(name="heritable pulmonary arterial hypertension")
-    assert description.startswith("1 medicine in trials for ")
-    assert " medicines " not in description
+    assert description == disease_page.SEO4_T.format(name="Heritable pulmonary arterial hypertension")
+    assert description.startswith("Explore medicines in clinical trials for ")
 
 
 def test_the_page_writes_both_tags_with_the_same_words(built, pages):
@@ -99,25 +97,16 @@ def test_the_page_writes_both_tags_with_the_same_words(built, pages):
 
 
 def test_every_other_shape_keeps_its_words_exactly(pages):
-    name = "heritable pulmonary arterial hypertension"
-    # SEO2: an empty main list names the disease. Trials lead. The wider-group words end with a period.
-    # SEO2b: this sentence is over 155 characters, so that clause is left out.
+    shown = "Heritable pulmonary arterial hypertension"
     assert title_and_description(shaped(pages, approved_wider=13, trials_tab=1))[1] == (
-        "1 medicine in trials for heritable pulmonary arterial hypertension. "
-        "No medicine is listed as approved for this exact name in Open Targets. "
-        "Not medical advice.")
-    assert title_and_description(shaped(pages))[1] == (
-        "57 medicines in trials for heritable pulmonary arterial hypertension. "
-        "No medicine is listed as approved for this exact name in Open Targets. Not medical advice.")
+        disease_page.SEO4_T.format(name=shown))
+    assert title_and_description(shaped(pages))[1] == disease_page.SEO4_T.format(name=shown)
     assert title_and_description(shaped(pages, approved_main=11, trials_tab=79))[1] == (
-        f"11 medicines approved for {name} and 79 in trials, according to Open Targets and ClinicalTrials.gov. "
-        "Not medical advice.")
+        disease_page.SEO4_A_T.format(name=shown))
     assert title_and_description(shaped(pages, approved_main=1, trials_tab=4))[1] == (
-        f"1 medicine approved for {name} and 4 in trials, according to Open Targets and ClinicalTrials.gov. "
-        "Not medical advice.")
-    # A page with a main approval is not touched even when it has boxes too.
-    assert title_and_description(shaped(pages, approved_main=2, approved_red=1, approved_no_regulator=1))[1] \
-        .startswith("2 medicines approved for ")
+        disease_page.SEO4_A_T.format(name=shown))
+    assert title_and_description(shaped(pages, approved_main=2, approved_red=1, approved_no_regulator=1))[1] == (
+        disease_page.SEO4_A_T.format(name=shown))
 
 
 def test_a_kept_but_unlisted_page_still_has_no_description(pages):

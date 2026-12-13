@@ -204,6 +204,18 @@ a.dx-card:hover{border-color:var(--teal)}a.dx-card:focus-visible{outline:3px sol
 .dv-two .dv-cols,.dv-two .dv-row{grid-template-columns:minmax(0,1fr) 150px}
 }
 @media(min-width:960px){.dx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* DVA1-FIX: phones and the largest text size, from DA's audit as amended by MAIN 13. */
+@media(max-width:759px){.t-sky.dv-hero{flex-wrap:nowrap}}
+@media(max-width:759px){.dv-scroll{padding-bottom:12px}.dv-tools{margin-bottom:12px}}
+@media(max-width:759px){.dv-cols,.dv-row{grid-template-columns:minmax(0,1fr) 4.4em 4.4em}.dv-two .dv-cols,.dv-two .dv-row{grid-template-columns:minmax(0,1fr) 4.4em}}
+body[data-page="departments"] .site-header .brandline{flex-wrap:wrap;row-gap:4px}
+body[data-page="departments"] .t-sky h1.dv-h1,body[data-page="departments"] .t-sky h1.dx-h1{overflow-wrap:break-word;hyphens:auto}
+body[data-page="departments"] .dv-listhead{flex-wrap:wrap}
+body[data-page="departments"] .dv-sort{flex-wrap:wrap;min-width:0;max-width:100%}
+body[data-page="departments"] .dv-sort select{max-width:100%}
+body[data-page="departments"] .footer-links{flex-wrap:wrap}
+body[data-page="departments"] .al-row input[type=email]{min-width:0;max-width:100%}
+body[data-page="departments"] .safety-inner span{text-wrap:pretty}
 """
 
 SCRIPT = """<script>(function(){
@@ -317,7 +329,7 @@ def sitemap_text(view: doctor_view.View) -> str:
 # "Departments · {n} specialties · A to Z" signed Shreshth 2026-12-13. The one new row, second in "Or browse", in the
 # same markup as the other rows; added here so home_page.py stays untouched.
 HOME_ROW = ('<li><a class="home-row" href="/departments"><span><b>Departments</b> '
-            '<span class="home-count">· {n} specialties · A to Z</span></span></a></li>')
+            '<span class="home-count">· {n} specialties · A\u00a0to\u00a0Z</span></span></a></li>')
 _HOME_ROWS = '<ul class="home-rows">'
 
 

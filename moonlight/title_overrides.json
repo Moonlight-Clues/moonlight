@@ -1,40 +1,40 @@
 {
  "MONDO_0016030": {
   "page": "evans-syndrome",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0010543": {
   "page": "barth-syndrome",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0010789": {
   "page": "melas-syndrome",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0010580": {
   "page": "immune-dysregulation-polyendocrinopathy-enteropathy-x-linked-syndrome",
-  "title": "IPEX: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for IPEX, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "IPEX: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for IPEX.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0004975": {
   "page": "alzheimer-disease",
-  "title": "{name}: approved medicines and trials | Moonlight",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials | Moonlight",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -42,8 +42,8 @@
  },
  "MONDO_0016537": {
   "page": "lymphoproliferative-syndrome",
-  "title": "{name}: approved medicines and trials",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -52,7 +52,7 @@
  "MONDO_0010619": {
   "page": "x-linked-dominant-hypophosphatemic-rickets",
   "title": "{name}: medicines",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -61,15 +61,15 @@
  "MONDO_0007818": {
   "page": "hyper-ige-recurrent-infection-syndrome-1-autosomal-dominant",
   "title": "{name}",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0021107": {
   "page": "narcolepsy",
-  "title": "{name}: approved medicines and trials | Moonlight",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials | Moonlight",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -78,39 +78,39 @@
  "MONDO_0007964": {
   "page": "dysplastic-nevus",
   "title": "{name}",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0009994": {
   "page": "alveolar-rhabdomyosarcoma",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0019344": {
   "page": "antisynthetase-syndrome",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0010079": {
   "page": "canavan-disease",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0016239": {
   "page": "cystinosis",
-  "title": "{name}: approved medicines and trials | Moonlight",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials | Moonlight",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -118,8 +118,8 @@
  },
  "EFO_0006928": {
   "page": "motion-sickness",
-  "title": "{name}: approved medicines and trials | Moonlight",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials | Moonlight",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -127,8 +127,8 @@
  },
  "MONDO_0005207": {
   "page": "choriocarcinoma",
-  "title": "{name}: approved medicines and trials | Moonlight",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials | Moonlight",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -136,8 +136,8 @@
  },
  "MONDO_0018944": {
   "page": "gestational-trophoblastic-neoplasm",
-  "title": "{name}: medicines in trials",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
@@ -145,39 +145,39 @@
  "Orphanet_95157": {
   "page": "acute-hepatic-porphyria",
   "title": "{name}: approved medicines | Moonlight",
-  "description": "{n} {medicine_n} approved for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore the medicines approved for {name}.",
   "needs": [
    "approved"
   ]
  },
  "MONDO_0018910": {
   "page": "oculocutaneous-albinism",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0015243": {
   "page": "allergic-bronchopulmonary-aspergillosis",
-  "title": "{name}: medicines in trials",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0008297": {
   "page": "variegate-porphyria",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0006021": {
   "page": "prinzmetal-angina",
-  "title": "{name}: approved medicines and trials | Moonlight",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials | Moonlight",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -185,8 +185,8 @@
  },
  "MONDO_0100151": {
   "page": "nephropathic-cystinosis",
-  "title": "{name}: approved medicines and trials",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -195,31 +195,31 @@
  "MONDO_0010138": {
   "page": "thyrotoxicosis",
   "title": "{name}: approved medicines | Moonlight",
-  "description": "{n} {medicine_n} approved for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore the medicines approved for {name}.",
   "needs": [
    "approved"
   ]
  },
  "MONDO_0005761": {
   "page": "filarial-elephantiasis",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0044765": {
   "page": "steroid-resistant-nephrotic-syndrome",
-  "title": "{name}: medicines in trials",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "EFO_0000768": {
   "page": "idiopathic-pulmonary-fibrosis",
-  "title": "{name}: approved medicines and trials",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -227,8 +227,8 @@
  },
  "MONDO_0005180": {
   "page": "parkinson-disease",
-  "title": "{name}: approved medicines and trials | Moonlight",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials | Moonlight",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -236,8 +236,8 @@
  },
  "MONDO_0000704": {
   "page": "lymphocytic-colitis",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
@@ -245,15 +245,15 @@
  "MONDO_0006710": {
   "page": "complex-partial-epilepsy",
   "title": "{name}: approved medicines | Moonlight",
-  "description": "{n} {medicine_n} approved for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore the medicines approved for {name}.",
   "needs": [
    "approved"
   ]
  },
  "MONDO_0004990": {
   "page": "breast-tumor-luminal-a-or-b",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
@@ -261,15 +261,15 @@
  "MONDO_0031332": {
   "page": "glanzmann-thrombasthenia-1",
   "title": "{name}: approved medicines | Moonlight",
-  "description": "{n} {medicine_n} approved for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore the medicines approved for {name}.",
   "needs": [
    "approved"
   ]
  },
  "MONDO_0015691": {
   "page": "hypereosinophilic-syndrome",
-  "title": "{name}: approved medicines and trials",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -278,23 +278,23 @@
  "MONDO_0019212": {
   "page": "disseminated-superficial-actinic-porokeratosis",
   "title": "{name}: medicines",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0008457": {
   "page": "spinocerebellar-ataxia-type-6",
-  "title": "{name}: medicines in trials",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0016684": {
   "page": "anaplastic-astrocytoma",
-  "title": "{name}: approved medicines and trials",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -302,16 +302,16 @@
  },
  "MONDO_0005283": {
   "page": "retinal-disorder",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0002244": {
   "page": "factor-vii-deficiency",
-  "title": "{name}: approved medicines and trials",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -320,15 +320,15 @@
  "MONDO_0002013": {
   "page": "lymphangioma",
   "title": "{name}: approved medicines | Moonlight",
-  "description": "{n} {medicine_n} approved for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore the medicines approved for {name}.",
   "needs": [
    "approved"
   ]
  },
  "MONDO_0018312": {
   "page": "histoplasmosis",
-  "title": "{name}: approved medicines and trials | Moonlight",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials | Moonlight",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -336,24 +336,24 @@
  },
  "MONDO_0005810": {
   "page": "infectious-mononucleosis",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0019019": {
   "page": "osteogenesis-imperfecta",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0005265": {
   "page": "inflammatory-bowel-disease",
-  "title": "{name}: approved medicines and trials",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -362,7 +362,7 @@
  "MONDO_0001909": {
   "page": "renal-tubular-acidosis",
   "title": "{name}: approved medicines | Moonlight",
-  "description": "{n} {medicine_n} approved for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore the medicines approved for {name}.",
   "needs": [
    "approved"
   ]
@@ -370,31 +370,31 @@
  "MONDO_0021023": {
   "page": "complete-androgen-insensitivity-syndrome",
   "title": "{name}: medicines",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0006913": {
   "page": "pneumococcal-meningitis",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0005960": {
   "page": "silicosis",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0008294": {
   "page": "acute-intermittent-porphyria",
-  "title": "{name}: approved medicines and trials",
-  "description": "{n} {medicine_n} approved for {name} and {t} in trials, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: approved medicines and clinical trials",
+  "description": "Explore medicines approved for {name}, and medicines in clinical trials.",
   "needs": [
    "approved",
    "trials"
@@ -402,16 +402,16 @@
  },
  "MONDO_0017612": {
   "page": "junctional-epidermolysis-bullosa",
-  "title": "{name}: medicines in trials",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]
  },
  "MONDO_0005563": {
   "page": "nut-midline-carcinoma",
-  "title": "{name}: medicines in trials | Moonlight",
-  "description": "{t} {medicine_t} in trials for {name}, per Open Targets and ClinicalTrials.gov. Not medical advice.",
+  "title": "{name}: medicines in clinical trials | Moonlight",
+  "description": "Explore medicines in clinical trials for {name}.",
   "needs": [
    "trials"
   ]

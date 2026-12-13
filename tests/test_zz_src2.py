@@ -76,18 +76,18 @@ LICENCES = ("CC BY 4.0", "CC BY-SA 3.0", "CC0 1.0", "Public Data License 1.0")
 # release="26.12", proteins_on). Keyed (credits, medicines, proteins). Taken under pytest, where conftest's
 # approval_years.load() is {} (ticket 3.22), so the medicine example shows no first-approved year.
 MAIN_GUIDE = {
-    (False, False, False): "7b533530de318fee3d772f602becf4533082fb0bbec4c529b993b81a21be12ea",
-    (False, False, True): "8b022de60c7c87c70d9dc408df30a6cd18f2c616f422a0dd6c686554e4cf9477",
-    (False, True, False): "ae365f2ecc64a4e6e0a5a94437a420966522b048fc73f8ced574b9eda65eb841",
-    (False, True, True): "68bea88e67cea3f265deedf3b9835ce05308d42e9a7d8fadcdbf08f523024296",
-    (True, False, False): "1a30e1530da4b1c392f6eb6be0b48085da785b69d35a620e3c7d764f70637b0f",
-    (True, False, True): "d7d23f24ec50dcb0d1586911cfeb8e6bc4994b5adc6d545b8274abddcb81ec4e",
-    (True, True, False): "29214a20feb1885c57bca85b9dab019f43118aa00270226015adfd9ca66bdbe4",
-    (True, True, True): "ef34c89a65cab8b8c5b86a755d2e143fc19e3fe6b2a01fd337c0c7f0826ee663",
+    (False, False, False): "b5d275f0b79b9770b642b9b1b7b07c5e16d376382c33f9b5eea604e6f347f0f1",
+    (False, False, True): "6985b8a5ebb613502f6f5bd2bcc5f5c4014e4658e62f95f7a801ef048379b787",
+    (False, True, False): "6d5e8438edc778bd06b3f4145b3a529cf7fea869ce8555343ed4558c3823e610",
+    (False, True, True): "aae26ecba15c2487af2c5531e2c509fa84c8076d5c7b2e5006691e9c0ea63874",
+    (True, False, False): "1b7ebc6f611c30f0795b28782725b73a74d8ef1ba8d86095bd2a018d8348cddc",
+    (True, False, True): "a8c86d3216ff6d9f9a3f5950c8c1c67797ee21856c98d8ffb26fba7c6b68e1b4",
+    (True, True, False): "0a10807ad7c82d8dc56698e002396f02db638be7f9eb429c045cf3eb941b2c1f",
+    (True, True, True): "daaee4cbefcf868c5a785cb1305856ea62609e390bb2aa262c18c462395a5f15",
 }
 MAIN_ADD = {  # keyed proteins_on; the credits switch never changes /add (SRC1)
-    False: "29ace670615c33d8e8ac68984fbf49f34807ffb3b5f937dd981ef433066078ec",
-    True: "7eb0971c39cd9debbf1117ffaf9d01d068d6f20c92c87bf419b960c766d2cbbe",
+    False: "5e570c096d9d9b1d7f9002f6f01e80f6de485b1679067dfff063a9438a29d1f5",
+    True: "d7d862dbb8aa6ecfea52e28e1f43cd5e29e156ae252cc1e51936aae516315e25",
 }
 COMBOS = sorted(MAIN_GUIDE)
 
