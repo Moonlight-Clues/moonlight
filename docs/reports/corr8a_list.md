@@ -6,6 +6,8 @@ The corrections log for ticket CORR8a. Source: `CORR8 proposal.csv` from MAIN 13
 
 Each entry uses the sentence already on the corrections list (wrong disease, or combination/kit). No new public sentence.
 
+**Note choice (MAIN 13 review):** C-434, C-464–C-466, C-507–C-509, C-512–C-513, and C-515 use the **wrong-disease** sentence (EnLyte and DermaNIC-type medical foods; nothing in the product treats the listed disease). C-436, C-447, C-461, and C-462 keep the **combination/kit** sentence (iron and vitamin supplement labels).
+
 | Id | Medicine | Disease | Label | Why |
 |---|---|---|---|---|
 | C-434 | Folic Acid (CHEMBL1622) | acne (MONDO_0011438) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e25686be-d652-4ac5-8d52-4d9de03eec3b) | DermaNIC / folate products are medical foods or supplements | DermaNIC™ is not a drug, but may be used as monotherapy In patients with suboptimal folate levels - and as determined by your licensed medical practitioner, DermaNIC™ may be administered as rescue or adjunctive folate-therapy to provide a protective effect in reducing the risk of secondary/endpoints |
