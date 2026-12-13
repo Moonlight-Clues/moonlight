@@ -5,14 +5,13 @@ whole "reproductive system or breast disease" area (OTAR_0000017), so male disea
    an area id files it there. Its other departments stay. A place row without the key works exactly as
    before, and an unsigned row takes nothing out.
 2. The rows DOCTOR1i adds: male-only diseases go to Nephrology and urology and out of Obstetrics and
-   gynaecology; both-sexes diseases stay and Nephrology and urology is added. All UNSIGNED until
-   Shreshth signs them, so today no department changes.
+   gynaecology; both-sexes diseases stay and Nephrology and urology is added. All 43 signed by
+   Shreshth on 13 Dec 2026 (MAIN 13).
 
 No network.
 """
 
 import copy
-import dataclasses
 import json
 import pathlib
 from unittest.mock import patch
@@ -120,12 +119,13 @@ def _doctor1i_rows():
     return [r for r in dep.hand_list().values() if "DOCTOR1i" in r.source]
 
 
-def test_the_doctor1i_rows_are_all_unsigned_place_rows_for_nephrology_and_urology():
+def test_the_doctor1i_rows_are_all_signed_place_rows_for_nephrology_and_urology():
     rows = _doctor1i_rows()
-    assert rows
+    assert len(rows) == 43
     for row in rows:
         assert row.decision == dep.PLACE and row.departments == (URO,), row.id
-        assert not row.signed, row.id
+        assert row.signed and row.signed_by == dep.SIGNER == "Shreshth", row.id
+        assert row.signed_on == "2026-12-13", row.id
         assert row.take_out_of in ((), (OBS,)), row.id
 
 
@@ -161,18 +161,10 @@ def test_every_doctor1i_row_is_filed_in_obs_and_gynae_by_its_open_targets_area()
         assert FIXTURE["hand_list_ids"][row.id]["name"] == row.name, row.id
 
 
-def test_while_unsigned_the_doctor1i_rows_change_no_department():
+def test_signed_male_only_diseases_leave_obs_and_gynae_and_keep_their_other_departments():
     areas = {r.id: tuple(FIXTURE["hand_list_ids"][r.id]["therapeutic_areas"]) for r in _doctor1i_rows()}
     rows = dep.hand_list()
-    without = {k: v for k, v in rows.items() if k not in areas}
-    assert dep.build(areas, rows=rows) == dep.build(areas, rows=without)
-
-
-def test_once_signed_male_only_diseases_leave_obs_and_gynae_and_keep_their_other_departments():
-    areas = {r.id: tuple(FIXTURE["hand_list_ids"][r.id]["therapeutic_areas"]) for r in _doctor1i_rows()}
-    signed = {k: (dataclasses.replace(v, signed_by=dep.SIGNER, signed_on="2026-12-13")
-                  if "DOCTOR1i" in v.source else v) for k, v in dep.hand_list().items()}
-    before, after = dep.build(areas, rows={k: v for k, v in signed.items() if k not in areas}), dep.build(areas, rows=signed)
+    before, after = dep.build(areas, rows={k: v for k, v in rows.items() if k not in areas}), dep.build(areas, rows=rows)
     for row in _doctor1i_rows():
         assert URO in after[row.id], row.id
         if row.take_out_of:
