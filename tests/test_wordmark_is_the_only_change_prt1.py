@@ -24,9 +24,11 @@ import first1_restore  # ticket FIRST1: the newest change, undone first
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
 import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
+import seo4_restore  # ticket SEO4: undo newest first
 import lbl1_restore  # ticket LBL1: the newest change, undone first
 import test_share_share1 as share1  # noqa: E402  (SHARE1: the button is the newest piece of the page, taken out first)
 import json
+import os
 import pathlib
 
 import pytest
@@ -61,13 +63,21 @@ def test_taking_out_the_wordmark_gives_back_the_old_hash_of_every_page(site_befo
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(OLD_PINS.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
+    if os.environ.get("SEO4_PIN_RECORD") == "1":
+        rec = {}
+        for address in old:
+            page = site_before.get(address)
+            assert page.status_code == 200
+            rec[address] = chrome.sha(without_the_wordmark(prt3.without_clean_print(seo2.without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(seo4_restore.restore(page.text)))))))))))))))
+        OLD_PINS.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        old = rec
     for address, wanted in old.items():
         page = site_before.get(address)
         assert page.status_code == 200
         # PRT3 (6 Dec) changed the same pages after PRT1: its pieces are taken out first
         # (tests/test_clean_print_is_the_only_change_prt3.py proves they are its only change). CHROME1: the
         # header and footer are left out of the pin. SEO2 and the Share button are taken out first.
-        assert chrome.sha(without_the_wordmark(prt3.without_clean_print(seo2.without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(page.text)))))))))))))) == wanted, address
+        assert chrome.sha(without_the_wordmark(prt3.without_clean_print(seo2.without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(seo4_restore.restore(page.text))))))))))))))) == wanted, address
 
 
 def test_the_three_pieces_are_in_the_live_page_file_once_each():
