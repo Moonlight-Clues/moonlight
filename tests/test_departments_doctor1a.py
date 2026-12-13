@@ -87,16 +87,42 @@ def _counts():
 
 
 def test_the_hand_list_has_prep2s_519_rows_and_doctor1cs_one():
-    # DOCTOR1c (Shreshth, MAIN 13, 12 Dec 2026): HP_0002086 joins as a Pulmonology place row, unsigned.
+    # HAND1 (Shreshth, 13 Dec 2026): Gingival bleeding moves to unsure; everything else unchanged in count.
     assert len(dep.hand_list()) == 520
-    assert _counts() == {"place": 451, "leave out": 30, "unsure": 18, "emergency": 21}
+    assert _counts() == {"place": 450, "leave out": 30, "unsure": 19, "emergency": 21}
 
 
 def test_416_placements_plus_34_ent_rows():
     place = [r for r in dep.hand_list().values() if r.decision == dep.PLACE]
     ent_only = [r for r in place if r.departments == (ENT,)]
     assert len(ent_only) == 34
-    assert len([r for r in place if ENT not in r.departments]) == 417  # 416 + DOCTOR1c's HP_0002086
+    assert len([r for r in place if ENT not in r.departments]) == 411  # HAND1: five more place rows name ENT
+
+
+def test_hand1_shreshth_signed_the_list_on_13_dec_except_fowler_syndrome():
+    # HAND1: every row signed on 2026-12-13 except Fowler syndrome (MONDO_0009168), still an unsigned place row.
+    rows = dep.hand_list()
+    assert rows["MONDO_0009168"].decision == dep.PLACE and not rows["MONDO_0009168"].signed
+    for row in rows.values():
+        if row.id == "MONDO_0009168":
+            continue
+        assert row.signed_by == dep.SIGNER and row.signed_on == "2026-12-13", row.id
+    assert [r.id for r in dep.unsigned_place_rows()] == ["MONDO_0009168"]
+
+
+def test_hand1_the_changed_rows():
+    rows = dep.hand_list()
+    assert rows["HP_0002321"].departments == ("neurology", ENT)
+    assert rows["EFO_0009847"].departments == ("neurology", ENT)
+    assert rows["HP_0010307"].departments == ("pulmonology", ENT)
+    assert rows["MONDO_0019501"].departments == ("ophthalmology", ENT)
+    assert rows["HP_0000155"].departments == (ENT, "dermatology")
+    assert rows["EFO_0004714"].departments == ("nephrology-urology", "obstetrics-gynaecology", "psychiatry")
+    assert rows["MONDO_0018105"].departments == ("endocrinology-metabolism", "ophthalmology", "neurology")
+    assert rows["MONDO_0011502"].departments == ("endocrinology-metabolism", "ophthalmology", "neurology")
+    assert rows["HP_0000225"].decision == "unsure" and rows["HP_0000225"].departments == ()
+    assert rows["HP_0000225"].reason == "Mostly dental; no dental department."
+    assert rows["MONDO_0002409"].reason == "Ear disorder; ENT."
 
 
 def test_every_hand_list_id_exists_in_open_targets_26_12():
@@ -220,6 +246,8 @@ def test_listed_from_files(tmp_path):
 
 def _bad_hand(change):
     data = copy.deepcopy(HAND_DATA[:3])
+    for row in data:
+        row["signed_by"] = row["signed_on"] = ""
     change(data)
     with pytest.raises(dep.ListError):
         dep.parse_hand_list(data, [d.slug for d in dep.departments()])
@@ -250,6 +278,7 @@ def test_a_badly_made_hand_list_row_stops_the_build(change):
 
 def test_a_signed_row_by_shreshth_parses():
     data = copy.deepcopy(HAND_DATA[:1])
+    data[0]["signed_by"] = data[0]["signed_on"] = ""
     data[0].update(signed_by="Shreshth", signed_on="2026-12-12")
     rows = dep.parse_hand_list(data, [d.slug for d in dep.departments()])
     assert next(iter(rows.values())).signed

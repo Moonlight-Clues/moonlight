@@ -176,24 +176,24 @@ def test_an_out_row_keeps_a_disease_out_of_every_page():
     assert view.index.in_none == 2
 
 
-def test_hp_0002086_is_an_unsigned_pulmonology_place_row():
+def test_hp_0002086_is_a_signed_pulmonology_place_row_after_hand1():
     row = dep.hand_list()["HP_0002086"]
     assert row.name == "Abnormality of the respiratory system"
     assert (row.decision, row.departments) == ("place", ("pulmonology",))
-    assert (row.signed_by, row.signed_on) == ("", "")
+    assert (row.signed_by, row.signed_on) == (dep.SIGNER, "2026-12-13")
     assert "MAIN 13" in row.source and "DOCTOR1c" in row.source
 
 
-def test_hp_0002086_waits_for_shreshths_signature():
+def test_hp_0002086_is_on_pulmonology_when_the_hand_list_is_signed():
     listed = (_listed("HP_0002086", "Abnormality of the respiratory system", approved=0),)
     areas = {"HP_0002086": (PHENOTYPE,)}  # Open Targets 26.12 files it only under phenotype
     real = dep.departments()
-    off = dv.build(listed, areas, {}, depts=real)
+    view = dv.build(listed, areas, {}, depts=real)
+    assert [d.id for d in view.page("pulmonology").diseases] == ["HP_0002086"]
+    unsigned = dict(dep.hand_list())
+    unsigned["HP_0002086"] = dep.Row(**dict(unsigned["HP_0002086"].__dict__, signed_by="", signed_on=""))
+    off = dv.build(listed, areas, {}, depts=real, rows=unsigned)
     assert off.page("pulmonology").diseases == ()
-    signed = dict(dep.hand_list())
-    signed["HP_0002086"] = dep.Row(**dict(signed["HP_0002086"].__dict__, signed_by=dep.SIGNER, signed_on="2026-12-12"))
-    on = dv.build(listed, areas, {}, depts=real, rows=signed)
-    assert [d.id for d in on.page("pulmonology").diseases] == ["HP_0002086"]
 
 
 def test_the_real_departments_all_get_a_page():
