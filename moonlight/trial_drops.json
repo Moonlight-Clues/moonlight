@@ -1,0 +1,13 @@
+[
+ {
+  "id": "C-433",
+  "disease_id": "MONDO_0009168",
+  "nct_id": "NCT02428881",
+  "medicine_id": "CHEMBL1201574",
+  "date": "2026-12-13",
+  "source": "https://clinicaltrials.gov/study/NCT02428881",
+  "reason": "The trial is onabotulinumtoxinA (Botox) for urinary retention in Fowler's syndrome (arms: complete retention, obstructed voiding), not the fetal brain vasculopathy of the same name. It stays on Urinary retention (HP_0000016).",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ }
+]
