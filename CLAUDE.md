@@ -61,6 +61,14 @@ Where things really live today (the six steps above are the idea; this is the co
   location from DOCTOR_ALERTS_FIRESTORE_PROJECT, _DATABASE and _LOCATION, the location checked against the
   database; off unless DOCTOR_ALERTS_ENABLED is set), alerts_privacy.py (ticket DOCTOR2: the privacy page's
   Alerts section, drawn only while DOCTOR_ALERTS_ENABLED is on, words UNSIGNED),
+  alerts.py (ticket DOCTOR3: the sign-up form on each department page, /alerts/signup, /alerts/confirm and
+  /alerts/stop, the confirm and weekly emails; confirm and stop links open a page with one button, and a mail
+  app's one-click unsubscribe POSTs to the stop address; words UNSIGNED; off, the plain 404 and pages byte for
+  byte as before, unless DOCTOR_ALERTS_ENABLED is set), alerts_mail.py (ticket DOCTOR3: the small mailer;
+  ResendMailer, key from RESEND_API_KEY only, sender "Moonlight alerts" <alerts@moonlightclues.com>),
+  alerts_job.py (ticket DOCTOR3: python -m moonlight.alerts_job sends each department's weekly email and runs
+  delete_expired; "new this week" is a diff against the Firestore collection doctor_alert_weeks, which holds ids
+  only; the first run keeps what it sees and sends nothing; no schedule set),
   data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,

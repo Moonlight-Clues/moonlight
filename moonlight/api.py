@@ -206,6 +206,7 @@ from moonlight import moon  # ticket HP-8
 from moonlight import data_json  # ticket DATA1
 from moonlight import trials_page  # ticket TRIALS1
 from moonlight import department_pages, departments, doctor_view  # tickets DOCTOR1b, DOCTOR1c
+from moonlight import alerts  # ticket DOCTOR3
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -2066,8 +2067,97 @@ def department(slug: str, letter: str = ""):
     page = (view := _doctor_view()).page(slug)
     if page is None:
         return _no_department_page()
-    return _disease_answer(department_pages.department_page(view, page, letter or None, _index_extras()),
-                           noindex=True)
+    body = department_pages.department_page(view, page, letter or None, _index_extras())
+    if alerts.enabled():  # ticket DOCTOR3: the weekly alert form; off, byte for byte
+        body = alerts.with_signup_form(body, page.slug, page.name)
+    return _disease_answer(body, noindex=True)
+
+
+# Ticket DOCTOR3. Weekly department alerts: sign up, confirm and stop. OFF unless DOCTOR_ALERTS_ENABLED is 1, true, on
+# or yes: off, every /alerts/ address is the plain 404 and no department page carries the form. Sign-up also needs
+# Doctor View (the department must be one of its pages). Confirm and stop change something only on a POST, so a mail
+# scanner opening a link changes nothing; a mail app's one-click unsubscribe (RFC 8058) POSTs to the stop address.
+# Every answer here is noindex, never cached and has no visit counter, because its address may hold a token; the
+# site's own Referrer-Policy (strict-origin-when-cross-origin) already sends no path or token to another site.
+ALERT_BODY_LIMIT = 2048
+
+
+def _alerts_on() -> None:
+    if not alerts.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
+def _alert_answer(body: str, status: int = 200) -> HTMLResponse:
+    answer = HTMLResponse(body, status_code=status)
+    answer.headers["Cache-Control"] = "no-store"
+    answer.headers["X-Robots-Tag"] = "noindex"
+    return answer
+
+
+async def _form_fields(request: Request) -> dict:
+    """A small form post, read by hand (no form library): the first value of each field."""
+    raw = await request.body()
+    if len(raw) > ALERT_BODY_LIMIT:
+        raise HTTPException(status_code=413, detail="Too large.")
+    try:
+        found = urllib.parse.parse_qs(raw.decode("utf-8"), keep_blank_values=True, max_num_fields=10)
+    except (UnicodeDecodeError, ValueError):
+        raise HTTPException(status_code=400, detail="A form could not be read.") from None
+    return {key: values[0] for key, values in found.items() if values}
+
+
+@app.post(alerts.SIGNUP_PATH, response_class=HTMLResponse, include_in_schema=False)
+async def alerts_signup(request: Request):
+    _alerts_on()
+    fields = await _form_fields(request)
+    page = _doctor_view().page(str(fields.get("department", "")))
+    if page is None:
+        return _alert_answer(alerts.answer_page(alerts.BAD_EMAIL, _index_extras()), status=400)
+    if fields.get(alerts.HONEYPOT):  # a robot: the same answer, nothing kept, nothing sent
+        return _alert_answer(alerts.answer_page(alerts.SENT, _index_extras()))
+    if not alerts.take_signup_place(_visitor(request)):
+        return _alert_answer(alerts.answer_page("slow", _index_extras()), status=429)
+    outcome = alerts.sign_up(fields.get("email"), page.slug, page.name)
+    status = {alerts.SENT: 200, alerts.BAD_EMAIL: 400, alerts.DOWN: 503}[outcome]
+    return _alert_answer(alerts.answer_page(outcome, _index_extras()), status=status)
+
+
+@app.get(alerts.CONFIRM_PATH, response_class=HTMLResponse, include_in_schema=False)
+def alerts_confirm_page(t: str = ""):
+    _alerts_on()
+    return _alert_answer(alerts.confirm_page(t, _index_extras()))
+
+
+@app.post(alerts.CONFIRM_PATH, response_class=HTMLResponse, include_in_schema=False)
+def alerts_confirm(t: str = ""):
+    _alerts_on()
+    try:
+        done = alerts.confirm(t)
+    except alerts.StoreDown:
+        return _alert_answer(alerts.down_page(_index_extras()), status=503)
+    if not done:
+        return _alert_answer(alerts.dead_page(alerts.CONFIRM_PATH, _index_extras()), status=410)
+    return _alert_answer(alerts.confirmed_page(_index_extras()))
+
+
+@app.get(alerts.STOP_PATH, response_class=HTMLResponse, include_in_schema=False)
+def alerts_stop_page(t: str = ""):
+    _alerts_on()
+    return _alert_answer(alerts.stop_page(t, _index_extras()))
+
+
+@app.post(alerts.STOP_PATH, response_class=HTMLResponse, include_in_schema=False)
+def alerts_stop(t: str = ""):
+    """The Stop button, and a mail app's one-click unsubscribe. A token already used is answered 200 with the dead
+    page, so a mail app that asks twice is not told it failed."""
+    _alerts_on()
+    try:
+        done = alerts.stop(t)
+    except alerts.StoreDown:
+        return _alert_answer(alerts.down_page(_index_extras()), status=503)
+    if not done:
+        return _alert_answer(alerts.dead_page(alerts.STOP_PATH, _index_extras()))
+    return _alert_answer(alerts.stopped_page(_index_extras()))
 
 
 # Ticket MED3. The medicine pages (spec MP1). OFF unless MEDICINE_PAGES_ENABLED is 1, true, on
