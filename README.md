@@ -24,7 +24,7 @@ Records of approvals, trials and research are public, but they are scattered and
 We checked 4,631 of Moonlight's "Approved" cards, on 1,313 disease pages, against official medicine labels. Where a label could be read (3,934 cards), it at least partly supports the card in 83.2% of cases and fully matches in 25.3%. A computer program read the labels; no doctor has checked its work yet. These figures show how far the database agrees with the labels, not whether any medicine works. The report, data and code are public: [doi.org/10.5281/zenodo.24549100](https://doi.org/10.5281/zenodo.24549100).
 
 **2. Corrections confirmed by Open Targets.**
-We reported seven records that listed a medicine as approved for a disease it is not approved for. Open Targets confirmed all seven and will correct them in release 26.12 ([thread 2105](https://community.opentargets.org/t/2105)). This is a correction to their data, not an endorsement of Moonlight.
+We reported seven records that listed a medicine as approved for a disease it is not approved for. Open Targets confirmed all seven and corrected them in release 26.12 ([thread 2105](https://community.opentargets.org/t/2105)). This is a correction to their data, not an endorsement of Moonlight.
 
 ## Found a wrong medicine?
 
@@ -62,9 +62,9 @@ Moonlight is independent of every source above.
 Moonlight has a read-only agent service, so an AI assistant can read its pages.
 
 - **Address:** `https://mcp.moonlightclues.com/mcp` (streamable HTTP).
-- **Registry name:** `com.moonlightclues/moonlight`, the one real listing.
-- **Tools:** `moonlight_search`, `moonlight_get_disease`, `moonlight_get_medicine`, `moonlight_get_protein` and `moonlight_list_corrections`. <!-- UNSIGNED (AG3): tool names, D1 -->
-- **The Add page:** [/add](https://moonlightclues.com/add) shows the setup steps for Claude, Claude Code, ChatGPT, VS Code, Cursor and any other assistant, and six example prompts. It is switched off until the registry listing exists.
+- **Registry name:** `com.moonlightclues/moonlight` v1.1.0, the one real listing.
+- **Tools:** `moonlight_search`, `moonlight_get_disease`, `moonlight_get_medicine`, `moonlight_get_protein`, `moonlight_list_corrections`, `moonlight_get_status`, `moonlight_find_trials`, `moonlight_get_trial`, `moonlight_check_claim` and `moonlight_show_protein_shape`. <!-- UNSIGNED (AG3): tool names, D1 -->
+- **The Add page:** [/add](https://moonlightclues.com/add) shows the setup steps for Claude, Claude Code, ChatGPT, VS Code, Cursor and any other assistant, lists the ten tools, and six example prompts.
 
 The registry file is [server.json](server.json). CI checks it with `mcp-publisher validate`. Nothing in this repository publishes it: a person does, after Kashish signs ([docs/REGISTRY_PUBLISH.md](docs/REGISTRY_PUBLISH.md)).
 
