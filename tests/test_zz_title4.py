@@ -27,97 +27,97 @@ FORBIDDEN = ("free", "only", "broadest", "clue", "wider")
 # Counts are the live page's own numbers on 10 Dec 2026; the file holds no digits.
 PAGES = (
     (21, "variegate-porphyria", "MONDO_0008297", "variegate porphyria", 0, 1,
-     "Variegate porphyria: medicines in trials | Moonlight",
-     "1 medicine in trials for variegate porphyria, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Variegate porphyria: medicines in clinical trials",
+     "Explore medicines in clinical trials for Variegate porphyria."),
     (22, "prinzmetal-angina", "MONDO_0006021", "Prinzmetal angina", 1, 2,
-     "Prinzmetal angina: approved medicines and trials | Moonlight",
-     "1 medicine approved for Prinzmetal angina and 2 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Prinzmetal angina: approved medicines and clinical trials",
+     "Explore medicines approved for Prinzmetal angina, and medicines in clinical trials."),
     (23, "nephropathic-cystinosis", "MONDO_0100151", "nephropathic cystinosis", 1, 1,
-     "Nephropathic cystinosis: approved medicines and trials",
-     "1 medicine approved for nephropathic cystinosis and 1 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Nephropathic cystinosis: approved medicines",
+     "Explore medicines approved for Nephropathic cystinosis, and medicines in clinical trials."),
     (24, "thyrotoxicosis", "MONDO_0010138", "thyrotoxicosis", 1, 0,
      "Thyrotoxicosis: approved medicines | Moonlight",
-     "1 medicine approved for thyrotoxicosis, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Explore the medicines approved for Thyrotoxicosis."),
     (25, "filarial-elephantiasis", "MONDO_0005761", "filarial elephantiasis", 0, 4,
-     "Filarial elephantiasis: medicines in trials | Moonlight",
-     "4 medicines in trials for filarial elephantiasis, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Filarial elephantiasis: medicines in clinical trials",
+     "Explore medicines in clinical trials for Filarial elephantiasis."),
     (26, "steroid-resistant-nephrotic-syndrome", "MONDO_0044765", "steroid-resistant nephrotic syndrome", 0, 1,
-     "Steroid-resistant nephrotic syndrome: medicines in trials",
-     "1 medicine in trials for steroid-resistant nephrotic syndrome, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Steroid-resistant nephrotic syndrome | Moonlight",
+     "Explore medicines in clinical trials for Steroid-resistant nephrotic syndrome."),
     (27, "idiopathic-pulmonary-fibrosis", "EFO_0000768", "idiopathic pulmonary fibrosis", 4, 85,
-     "Idiopathic pulmonary fibrosis: approved medicines and trials",
-     "4 medicines approved for idiopathic pulmonary fibrosis and 85 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Idiopathic pulmonary fibrosis: approved medicines",
+     "Explore medicines approved for Idiopathic pulmonary fibrosis, and medicines in clinical trials."),
     (28, "parkinson-disease", "MONDO_0005180", "Parkinson disease", 21, 165,
-     "Parkinson disease: approved medicines and trials | Moonlight",
-     "21 medicines approved for Parkinson disease and 165 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Parkinson disease: approved medicines and clinical trials",
+     "Explore medicines approved for Parkinson disease, and medicines in clinical trials."),
     (29, "lymphocytic-colitis", "MONDO_0000704", "lymphocytic colitis", 0, 2,
-     "Lymphocytic colitis: medicines in trials | Moonlight",
-     "2 medicines in trials for lymphocytic colitis, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Lymphocytic colitis: medicines in clinical trials",
+     "Explore medicines in clinical trials for Lymphocytic colitis."),
     (30, "complex-partial-epilepsy", "MONDO_0006710", "complex partial epilepsy", 2, 0,
      "Complex partial epilepsy: approved medicines | Moonlight",
-     "2 medicines approved for complex partial epilepsy, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Explore the medicines approved for Complex partial epilepsy."),
     (31, "breast-tumor-luminal-a-or-b", "MONDO_0004990", "breast tumor luminal A or B", 0, 7,
-     "Breast tumor luminal A or B: medicines in trials | Moonlight",
-     "7 medicines in trials for breast tumor luminal A or B, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Breast tumor luminal A or B: medicines in clinical trials",
+     "Explore medicines in clinical trials for Breast tumor luminal A or B."),
     (32, "glanzmann-thrombasthenia-1", "MONDO_0031332", "Glanzmann thrombasthenia 1", 1, 0,
      "Glanzmann thrombasthenia 1: approved medicines | Moonlight",
-     "1 medicine approved for Glanzmann thrombasthenia 1, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Explore the medicines approved for Glanzmann thrombasthenia 1."),
     (33, "hypereosinophilic-syndrome", "MONDO_0015691", "hypereosinophilic syndrome", 3, 7,
-     "Hypereosinophilic syndrome: approved medicines and trials",
-     "3 medicines approved for hypereosinophilic syndrome and 7 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Hypereosinophilic syndrome: approved medicines",
+     "Explore medicines approved for Hypereosinophilic syndrome, and medicines in clinical trials."),
     (34, "disseminated-superficial-actinic-porokeratosis", "MONDO_0019212",
      "disseminated superficial actinic porokeratosis", 0, 2,
-     "Disseminated superficial actinic porokeratosis: medicines",
-     "2 medicines in trials for disseminated superficial actinic porokeratosis, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Disseminated superficial actinic porokeratosis | Moonlight",
+     "Explore medicines in clinical trials for Disseminated superficial actinic porokeratosis."),
     (35, "spinocerebellar-ataxia-type-6", "MONDO_0008457", "spinocerebellar ataxia type 6", 0, 1,
-     "Spinocerebellar ataxia type 6: medicines in trials",
-     "1 medicine in trials for spinocerebellar ataxia type 6, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Spinocerebellar ataxia type 6: medicines in clinical trials",
+     "Explore medicines in clinical trials for Spinocerebellar ataxia type 6."),
     (36, "anaplastic-astrocytoma", "MONDO_0016684", "anaplastic astrocytoma", 1, 42,
-     "Anaplastic astrocytoma: approved medicines and trials",
-     "1 medicine approved for anaplastic astrocytoma and 42 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Anaplastic astrocytoma: approved medicines",
+     "Explore medicines approved for Anaplastic astrocytoma, and medicines in clinical trials."),
     (37, "retinal-disorder", "MONDO_0005283", "retinal disorder", 0, 5,
-     "Retinal disorder: medicines in trials | Moonlight",
-     "5 medicines in trials for retinal disorder, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Retinal disorder: medicines in clinical trials | Moonlight",
+     "Explore medicines in clinical trials for Retinal disorder."),
     (38, "factor-vii-deficiency", "MONDO_0002244", "factor VII deficiency", 1, 1,
-     "Factor VII deficiency: approved medicines and trials",
-     "1 medicine approved for factor VII deficiency and 1 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Factor VII deficiency: approved medicines",
+     "Explore medicines approved for Factor VII deficiency, and medicines in clinical trials."),
     (39, "lymphangioma", "MONDO_0002013", "lymphangioma", 1, 0,
      "Lymphangioma: approved medicines | Moonlight",
-     "1 medicine approved for lymphangioma, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Explore the medicines approved for Lymphangioma."),
     (40, "histoplasmosis", "MONDO_0018312", "histoplasmosis", 1, 3,
-     "Histoplasmosis: approved medicines and trials | Moonlight",
-     "1 medicine approved for histoplasmosis and 3 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Histoplasmosis: approved medicines and clinical trials",
+     "Explore medicines approved for Histoplasmosis, and medicines in clinical trials."),
     (41, "infectious-mononucleosis", "MONDO_0005810", "infectious mononucleosis", 0, 2,
-     "Infectious mononucleosis: medicines in trials | Moonlight",
-     "2 medicines in trials for infectious mononucleosis, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Infectious mononucleosis: medicines in clinical trials",
+     "Explore medicines in clinical trials for Infectious mononucleosis."),
     (42, "osteogenesis-imperfecta", "MONDO_0019019", "osteogenesis imperfecta", 0, 8,
-     "Osteogenesis imperfecta: medicines in trials | Moonlight",
-     "8 medicines in trials for osteogenesis imperfecta, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Osteogenesis imperfecta: medicines in clinical trials",
+     "Explore medicines in clinical trials for Osteogenesis imperfecta."),
     (43, "inflammatory-bowel-disease", "MONDO_0005265", "inflammatory bowel disease", 1, 35,
-     "Inflammatory bowel disease: approved medicines and trials",
-     "1 medicine approved for inflammatory bowel disease and 35 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Inflammatory bowel disease: approved medicines",
+     "Explore medicines approved for Inflammatory bowel disease, and medicines in clinical trials."),
     (44, "renal-tubular-acidosis", "MONDO_0001909", "renal tubular acidosis", 2, 0,
      "Renal tubular acidosis: approved medicines | Moonlight",
-     "2 medicines approved for renal tubular acidosis, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Explore the medicines approved for Renal tubular acidosis."),
     (45, "complete-androgen-insensitivity-syndrome", "MONDO_0021023",
      "complete androgen insensitivity syndrome", 0, 2,
-     "Complete androgen insensitivity syndrome: medicines",
-     "2 medicines in trials for complete androgen insensitivity syndrome, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Complete androgen insensitivity syndrome | Moonlight",
+     "Explore medicines in clinical trials for Complete androgen insensitivity syndrome."),
     (46, "pneumococcal-meningitis", "MONDO_0006913", "pneumococcal meningitis", 0, 1,
-     "Pneumococcal meningitis: medicines in trials | Moonlight",
-     "1 medicine in trials for pneumococcal meningitis, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Pneumococcal meningitis: medicines in clinical trials",
+     "Explore medicines in clinical trials for Pneumococcal meningitis."),
     (47, "silicosis", "MONDO_0005960", "silicosis", 0, 2,
-     "Silicosis: medicines in trials | Moonlight",
-     "2 medicines in trials for silicosis, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Silicosis: medicines in clinical trials | Moonlight",
+     "Explore medicines in clinical trials for Silicosis."),
     (48, "acute-intermittent-porphyria", "MONDO_0008294", "acute intermittent porphyria", 1, 1,
-     "Acute intermittent porphyria: approved medicines and trials",
-     "1 medicine approved for acute intermittent porphyria and 1 in trials, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Acute intermittent porphyria: approved medicines",
+     "Explore medicines approved for Acute intermittent porphyria, and medicines in clinical trials."),
     (49, "junctional-epidermolysis-bullosa", "MONDO_0017612", "junctional epidermolysis bullosa", 0, 3,
-     "Junctional epidermolysis bullosa: medicines in trials",
-     "3 medicines in trials for junctional epidermolysis bullosa, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Junctional epidermolysis bullosa | Moonlight",
+     "Explore medicines in clinical trials for Junctional epidermolysis bullosa."),
     (50, "nut-midline-carcinoma", "MONDO_0005563", "nut midline carcinoma", 0, 8,
-     "Nut midline carcinoma: medicines in trials | Moonlight",
-     "8 medicines in trials for nut midline carcinoma, per Open Targets and ClinicalTrials.gov. Not medical advice."),
+     "Nut midline carcinoma: medicines in clinical trials",
+     "Explore medicines in clinical trials for Nut midline carcinoma."),
 )
 
 TITLE3_PAGES = (
@@ -170,8 +170,8 @@ def test_each_of_the_30_pages_shows_its_override(row):
     assert got == (title, description)
     assert len(got[0]) <= LIMIT_TITLE and len(got[1]) < LIMIT_DESCRIPTION
     shown = disease_page.display_name(disease_id, name)
-    assert shown in got[0] and name in got[1]
-    assert "Not medical advice" in got[1]
+    assert shown in got[0] and shown in got[1]
+    assert got[1].startswith("Explore ")
     assert rank >= 21
 
 
@@ -185,20 +185,18 @@ def test_a_new_override_is_plain_text_with_no_count_written_in(disease_id, entry
         assert not re.search(r"\d", text), "a count comes from the row, never from the file"
         for word in FORBIDDEN:
             assert word not in text.lower(), (disease_id, key, word)
-    assert entry["description"].endswith("Not medical advice.")
+    assert entry["description"].startswith("Explore ")
     assert set(entry) == {"page", "title", "description", "needs"}
     assert DRAFT.read_text(encoding="utf-8")  # TITLE3's draft is still there, unread as a source of new words
 
 
-def test_the_numbers_are_filled_from_the_row_not_the_file():
+def test_override_descriptions_ignore_row_counts():
     disease_id, _entry = BY_PAGE["parkinson-disease"]
     one = disease_page.title_and_description(_row(disease_id, "Parkinson disease", approved_main=1, trials_tab=1))
     many = disease_page.title_and_description(_row(disease_id, "Parkinson disease", approved_main=21, trials_tab=1234))
-    assert one[1] == ("1 medicine approved for Parkinson disease and 1 in trials, per Open Targets and "
-                      "ClinicalTrials.gov. Not medical advice.")
-    assert many[1] == ("21 medicines approved for Parkinson disease and 1,234 in trials, per Open Targets and "
-                       "ClinicalTrials.gov. Not medical advice.")
-    assert one[0] == many[0] == "Parkinson disease: approved medicines and trials | Moonlight"
+    explore = disease_page.SEO4_A_T.format(name="Parkinson disease")
+    assert one[1] == many[1] == explore
+    assert one[0] == many[0] == "Parkinson disease: approved medicines and clinical trials"
 
 
 def test_an_override_id_on_an_unlisted_page_gets_the_standard_words():
@@ -212,9 +210,8 @@ def test_when_a_list_the_words_rely_on_is_empty_the_standard_words_stand():
     disease_id, _entry = BY_PAGE["parkinson-disease"]
     title, description = disease_page.title_and_description(
         _row(disease_id, "Parkinson disease", approved_main=0, trials_tab=5))
-    assert title == "Parkinson disease: medicines in trials | Moonlight"
-    assert description.startswith("5 medicines in trials for Parkinson disease.")
-    assert "per Open Targets" not in description
+    assert title == "Parkinson disease: medicines in clinical trials | Moonlight"
+    assert description == disease_page.SEO4_T.format(name="Parkinson disease")
 
 
 def test_prinzmetal_is_no_longer_in_the_words_before_title3_lock():
@@ -225,9 +222,11 @@ def test_prinzmetal_is_no_longer_in_the_words_before_title3_lock():
 
 
 def test_title3_restore_off_still_turns_title4_words_off(monkeypatch):
-    disease_id, _entry = BY_PAGE["variegate-porphyria"]
-    row = _row(disease_id, "variegate porphyria", trials_tab=1)
+    disease_id, _entry = BY_PAGE["immune-dysregulation-polyendocrinopathy-enteropathy-x-linked-syndrome"]
+    row = _row(disease_id, "Immune dysregulation-polyendocrinopathy-enteropathy-X-linked syndrome", trials_tab=3)
     new = disease_page.title_and_description(row)
     title3_restore.off(monkeypatch)
     old = disease_page.title_and_description(row)
-    assert old != new and "per Open Targets" in new[1] and "per Open Targets" not in (old[1] or "")
+    assert old != new
+    assert new[0].startswith("IPEX:")
+    assert "IPEX" not in old[0]

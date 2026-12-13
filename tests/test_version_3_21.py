@@ -233,7 +233,7 @@ def seen(tmp_path_factory):
 def test_the_footer_line_shows_the_build(seen):
     ok = seen["ok"]
     assert ok["text"] == "Build abc123def456"
-    # ticket HUMAN1: web/index.html has no AI line while AGENTS_PAGE_ENABLED is off; build follows the note
+    # ticket HUMAN1: /add off drops the AI line at draw time; the static file still has it above the build line
     assert ok["lineAfterNote"]
     assert ok["size"] == "11px"
     assert ok["color"] == ok["noteColor"]  # the same muted style as the footer note

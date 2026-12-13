@@ -127,7 +127,9 @@ def parts() -> Dict[str, str]:
         raise RuntimeError("web/index.html's header has no Guide link")
     if SOURCES_LINK not in found["footer_note"]:
         raise RuntimeError("web/index.html's footer note has no Sources link")
-    if found["footer"] != footer_from(found):
+    found["footer_ai"] = _one(r'(<div class="footer-note footer-ai">.*?</div>)', page)
+    expected = found["footer"] if agents_page_on() else found["footer"].replace(f"  {found['footer_ai']}\n", "", 1)
+    if expected != footer_from(found):
         raise RuntimeError("web/index.html's footer is not the one footer site_chrome.py draws")
     return found
 
@@ -161,10 +163,7 @@ def sources_href() -> str:
     return SOURCES_ON_GUIDE_PAGE if guide_page_on() else OLD_GUIDE
 
 
-# FTR2 / HUMAN1: Shreshth's words, "For AI Assistants: MCP Server." Drawn only while AGENTS_PAGE_ENABLED is on
-# (web/index.html is the home with every switch off, so it has no AI line).
-AI_LINE = (f'<div class="footer-note footer-ai">For AI Assistants: <a href="{version.MCP_PAGE_URL}">'
-           f'MCP Server</a>.</div>')
+# FTR2 / HUMAN1: Shreshth's words live in web/index.html. footer_from drops the line when /add is off.
 
 
 def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "", release: str = "",
@@ -182,7 +181,7 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
         assert note.endswith("</span>"), "the footer note ends in its links' group"
         note = note[:-len("</span>")] + paper + "</span>"
     row = "" if omit_contact else f'  {found["footer_row"]}\n'
-    ai = f"  {AI_LINE}\n" if agents_page_on() else ""
+    ai = f"  {found['footer_ai']}\n" if agents_page_on() else ""
     return (f'<footer class="site-footer"><div class="wrap">\n{row}'
             f'  <div class="footer-note">{note}</div>\n'
             f'{ai}'

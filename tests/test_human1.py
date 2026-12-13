@@ -67,16 +67,18 @@ def test_home_disease_and_add_keep_the_footer_contact_line(switches, monkeypatch
 
 def test_footer_mcp_link_is_add_in_site_chrome_when_the_add_page_is_on(monkeypatch):
     monkeypatch.setenv("AGENTS_PAGE_ENABLED", "1")
+    site_chrome.parts.cache_clear()
     assert version.MCP_PAGE_URL == "/add"
-    assert f'<a href="/add">MCP Server</a>' in site_chrome.AI_LINE
-    assert "target=" not in site_chrome.AI_LINE and 'rel="' not in site_chrome.AI_LINE
+    ai = site_chrome.parts()["footer_ai"]
+    assert MCP_NEW in ai
+    assert "target=" not in ai and 'rel="' not in ai
     assert MCP_NEW in site_chrome.footer()
     file = PAGE_FILE.read_text(encoding="utf-8")
-    assert MCP_NEW not in file and MCP_OLD not in file
-    assert 'class="footer-note footer-ai"' not in file
+    assert MCP_NEW in file and MCP_OLD not in file
+    assert 'class="footer-note footer-ai"' in file
 
 
-def test_web_index_html_diff_against_main_only_removes_the_stale_mcp_footer_line():
+def test_web_index_html_diff_against_main_only_changes_the_mcp_footer_href():
     diff = subprocess.run(
         ["git", "diff", "origin/main", "--", "web/index.html"],
         cwd=ROOT, capture_output=True, text=True, check=True,
@@ -85,8 +87,20 @@ def test_web_index_html_diff_against_main_only_removes_the_stale_mcp_footer_line
     assert len([line for line in lines if line.startswith("@@")]) == 1
     changed = [line for line in lines if line.startswith("+") and not line.startswith("+++")]
     removed = [line for line in lines if line.startswith("-") and not line.startswith("---")]
-    assert len(changed) == 0 and len(removed) == 1
+    assert len(changed) == 1 and len(removed) == 1
     assert "mcp.moonlightclues.com" in removed[0] and "footer-note footer-ai" in removed[0]
+    assert 'href="/add">' in changed[0] and "target=" not in changed[0]
+
+
+def test_home_and_privacy_show_footer_add_link_when_agents_on(monkeypatch):
+    monkeypatch.setenv("AGENTS_PAGE_ENABLED", "1")
+    site_chrome.parts.cache_clear()
+    client = TestClient(api.app)
+    for path in ("/", "/privacy"):
+        answer = client.get(path)
+        assert answer.status_code == 200, path
+        foot = _footer(answer.text)
+        assert 'href="/add">MCP Server</a>' in foot, path
 
 
 def test_agents_off_no_page_links_add_or_shows_the_footer_ai_line(monkeypatch):

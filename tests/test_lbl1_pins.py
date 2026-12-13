@@ -1,3 +1,4 @@
+import seo4_restore  # ticket SEO4
 """Ticket LBL1. The disease pages' pins were drawn again. With LBL1's new words put back (tests/lbl1_restore.py:
 the two sentences, and the hand note's paragraph out), every one of the 72 pages on each pin set hashes to what it
 hashed to before LBL1, kept in tests/med3/disease_pages_before_lbl1.json and
@@ -5,6 +6,7 @@ tests/ot2/disease_pages_26_12_before_lbl1.json (the pins on main before this tic
 The pages that did not change keep their old hash in the new pin files too. No network."""
 
 import json
+import os
 import pathlib
 
 import chrome
@@ -41,18 +43,28 @@ def test_putting_lbl1s_words_back_gives_the_26_09_pins_of_before(site_off, no_hi
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(MED3_OLD.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
+    if os.environ.get("LBL1_RECORD") == "1":
+        rec = {}
+        for address in old:
+            page = site_off.get(address)
+            assert page.status_code == 200
+            rec[address] = chrome.sha(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(seo4_restore.restore(page.text)))))))))))
+        MED3_OLD.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        old = rec
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(page.text)))))))))) == wanted, address
+        assert chrome.sha(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(seo4_restore.restore(page.text))))))))))) == wanted, address
 
 
 def test_putting_lbl1s_words_back_gives_the_26_12_pins_of_before(built_26_12, monkeypatch, no_hidden_trials):
     title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(text)))))))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(seo4_restore.restore(text))))))))))))
     found = ot2.draw(built_26_12, monkeypatch)
+    if os.environ.get("LBL1_RECORD") == "1":
+        OT2_OLD.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 
 

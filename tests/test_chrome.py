@@ -74,7 +74,7 @@ def test_the_home_file_is_the_pieces():
         assert pattern.findall(file) == [piece], name
     assert file.count("SRCH1") == 1 and file.count("Ticket FTR1") == 1 and file.count("FTR2") == 2
     assert site_chrome.parts()["header"] == chrome.header(home=True)
-    assert site_chrome.parts()["footer"] == chrome.footer()
+    assert site_chrome.parts()["footer"] == chrome.footer(agents_page=True)
 
 
 @pytest.mark.parametrize("on", [(), (SEARCH,), (GUIDE,), (SEARCH, GUIDE), (SEARCH, GUIDE, site_chrome.PROTEIN_PAGES_SETTING)])

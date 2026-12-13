@@ -176,10 +176,9 @@ def test_the_paper_address_is_the_one_in_the_readme():
 
 def test_index_html_has_no_http_and_no_target_attribute():
     page = PAGE_FILE.read_text(encoding="utf-8")
-    # Ticket HUMAN1: the MCP Server link is /add on the same site; take it out before checking for http.
-    # ticket HUMAN1: the home file is switches-off; the AI line is not in the file
+    # Ticket HUMAN1: the home file carries the AI line with /add; runtime drops it when /add is off.
     mcp = f'<a href="{chrome.MCP_URL}">MCP Server</a>'
-    assert page.count(mcp) == 0
+    assert page.count(mcp) == 1
     assert "http" not in page.replace("https://cloud.umami.is/script.js", "")
     assert "target=" not in page
     assert "paper_url" in page  # it reads the address from /api/version

@@ -1,4 +1,4 @@
-"""Tickets BATCH1 and BATCH1b: scripts/batch_second_read.py — gather, submit, collect. No network, no keys."""
+"""Tickets BATCH1, BATCH1b and BATCH1c: scripts/batch_second_read.py — gather, submit, collect. No network, no keys."""
 
 import importlib.util
 import json
@@ -167,6 +167,8 @@ def test_quote_check_collapses_spaces():
     assert bsr.effective_verdict("match", "for asthma prophylaxis", label) == "match"
     assert bsr.effective_verdict("match", "not in label", label) == bsr.NO_QUOTE_VERDICT
     assert bsr.effective_verdict("unclear", "", label) == "unclear"
+    assert bsr.effective_verdict("not_covered", "", label) == "not_covered"
+    assert bsr.effective_verdict("not_covered", "missing from label", label) == "not_covered"
 
 
 def test_disagrees_no_quote_never_disagrees_but_unclear_on_main_can():
@@ -174,6 +176,9 @@ def test_disagrees_no_quote_never_disagrees_but_unclear_on_main_can():
     assert not bsr.disagrees("main", "match", "missing quote", label)
     assert bsr.disagrees("main", "unclear", "", label)
     assert not bsr.disagrees("main", "match", "for asthma", label)
+    assert not bsr.disagrees("wider", "match", "", label)
+    assert not bsr.disagrees("narrower", "narrower", "synonym only", label)
+    assert bsr.disagrees("main", "not_covered", "", label)
 
 
 def test_collect_writes_disagreements_only(tmp_path, monkeypatch):
@@ -214,9 +219,10 @@ def test_collect_writes_disagreements_only(tmp_path, monkeypatch):
     assert bsr.cmd_collect(["msgbatch_x", "--index", str(index), "--out", str(out),
                             "--report", str(report_path)]) == 0
     lines = out.read_text().strip().splitlines()
-    assert lines[0] == "disease,medicine,box,verdict,quote,label link"
-    assert sum(1 for line in lines if line.startswith("Asthma")) == 1
+    assert lines[0] == "rank,disease,medicine,box,verdict,quote,label link"
+    assert sum(1 for line in lines if "Asthma" in line) == 1
     assert "DrugB" in lines[1] and "wider" in lines[1]
+    assert lines[1].startswith("rest,")
     report = json.loads(report_path.read_text())
     assert report["no_label"] == 1
     assert report["truncated"] == 1
@@ -225,34 +231,73 @@ def test_collect_writes_disagreements_only(tmp_path, monkeypatch):
     assert report["verdict_counts_by_box"]["narrower"]["wider"] == 1
 
 
-def test_collect_bad_quote_counts_unclear_no_quote_not_disagreement(tmp_path, monkeypatch):
+def _pilot_index_row(custom_id, disease, medicine, box, label_text, status="sent"):
+    return {"custom_id": custom_id, "disease": disease, "medicine": medicine, "box": box,
+            "label_link": LINK, "status": status, "label_text": label_text}
+
+
+def _pilot_result(custom_id, verdict, quote=""):
+    return {"custom_id": custom_id,
+            "result": {"type": "succeeded", "message": {"stop_reason": "end_turn", "content": [
+                {"type": "text", "text": json.dumps({"verdict": verdict, "quote": quote})}]}}}
+
+
+def test_collect_not_covered_without_quote_is_disagreement_not_unclear_no_quote(tmp_path):
     batch = tmp_path / "batch"
     batch.mkdir()
     out = tmp_path / "disagreements.csv"
     report_path = tmp_path / "report.json"
     index = batch / "index.jsonl"
-    index.write_text(json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main", "disease": "Asthma",
-                                 "medicine": "DrugA", "box": "main", "label_link": LINK, "status": "sent",
-                                 "label_text": "only text on label"}) + "\n")
-    results = json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main",
-                          "result": {"type": "succeeded", "message": {"stop_reason": "end_turn", "content": [
-                              {"type": "text", "text": '{"verdict":"not_covered","quote":""}'}]}}}) + "\n"
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "secret")
-
-    def fake_http(method, url, body=None, raw=False):
-        if method == "GET" and raw:
-            return results.encode()
-        if method == "GET":
-            return {"processing_status": "ended"}
-        raise AssertionError(method)
-
-    monkeypatch.setattr(bsr, "anthropic_http", fake_http)
-    assert bsr.cmd_collect(["b", "--index", str(index), "--out", str(out), "--report", str(report_path)]) == 0
-    assert out.read_text().strip().splitlines() == [
-        "disease,medicine,box,verdict,quote,label link"]
+    results_path = batch / "results.jsonl"
+    index.write_text(json.dumps(_pilot_index_row(
+        "MONDO_1__CHEMBL_2__main", "Asthma", "DrugA", "main", "only text on label")) + "\n")
+    results_path.write_text(json.dumps(_pilot_result("MONDO_1__CHEMBL_2__main", "not_covered", "")) + "\n")
+    assert bsr.cmd_collect(["--index", str(index), "--results", str(results_path),
+                            "--out", str(out), "--report", str(report_path)]) == 0
+    lines = out.read_text().strip().splitlines()
+    assert len(lines) == 2
+    assert lines[1].startswith("A,Asthma,DrugA,main,not_covered,")
     report = json.loads(report_path.read_text())
-    assert report["unclear_no_quote"] == 1
-    assert report["verdict_counts_by_box"]["main"][bsr.NO_QUOTE_VERDICT] == 1
+    assert report["unclear_no_quote"] == 0
+    assert report["verdict_counts_by_box"]["main"]["not_covered"] == 1
+    assert report["disagreement_ranks"]["A"] == 1
+
+
+def test_collect_offline_ranks_disagreements_most_serious_first(tmp_path):
+    batch = tmp_path / "batch"
+    batch.mkdir()
+    out = tmp_path / "disagreements.csv"
+    report_path = tmp_path / "report.json"
+    index = batch / "index.jsonl"
+    results_path = batch / "results.jsonl"
+    rows = [
+        _pilot_index_row("MONDO_1__CHEMBL_A__main", "Zebra", "MedA", "main", "label a"),
+        _pilot_index_row("MONDO_1__CHEMBL_B__narrower", "Alpha", "MedB", "narrower", "label b"),
+        _pilot_index_row("MONDO_1__CHEMBL_C__wider", "Beta", "MedC", "wider", "label c"),
+        _pilot_index_row("MONDO_1__CHEMBL_D__main", "Gamma", "MedD", "main", "only a narrower illness"),
+        _pilot_index_row("MONDO_1__CHEMBL_E__wider", "Delta", "MedE", "wider", "also narrower illness"),
+        _pilot_index_row("MONDO_1__CHEMBL_F__narrower", "Epsilon", "MedF", "narrower", "covers wider illness"),
+        _pilot_index_row("MONDO_1__CHEMBL_G__wider", "Eta", "MedG", "wider", "covers broader illness"),
+    ]
+    index.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    results = [
+        _pilot_result("MONDO_1__CHEMBL_A__main", "not_covered"),
+        _pilot_result("MONDO_1__CHEMBL_B__narrower", "not_covered"),
+        _pilot_result("MONDO_1__CHEMBL_C__wider", "not_covered"),
+        _pilot_result("MONDO_1__CHEMBL_D__main", "narrower", "narrower illness"),
+        _pilot_result("MONDO_1__CHEMBL_E__wider", "narrower", "narrower illness"),
+        _pilot_result("MONDO_1__CHEMBL_F__narrower", "wider", "wider illness"),
+        _pilot_result("MONDO_1__CHEMBL_G__wider", "match", "broader illness"),
+    ]
+    results_path.write_text("".join(json.dumps(row) + "\n" for row in results))
+    assert bsr.cmd_collect(["--index", str(index), "--results", str(results_path),
+                            "--out", str(out), "--report", str(report_path)]) == 0
+    lines = out.read_text().strip().splitlines()[1:]
+    ranks = [line.split(",", 1)[0] for line in lines]
+    assert ranks == ["A", "B", "C", "D", "E", "rest"]
+    assert "MedG" not in out.read_text()
+    report = json.loads(report_path.read_text())
+    assert report["disagreement_ranks"] == {"A": 1, "B": 1, "C": 1, "D": 1, "E": 1, "rest": 1}
 
 
 def test_custom_id_pattern_and_length_limit():

@@ -28,6 +28,7 @@ HAND_LISTS = (
     "pmda_summaries",
     "salt_parents",
     "trial_remaps",
+    "trial_drops",  # ticket OBS34
 )
 
 # At least three digits: C-001, and C-1000 when the sequence passes 999.
@@ -90,8 +91,8 @@ def identities():
                 continue
             if name == "salt_parents":
                 key = f"salt_parents|{salt}"
-            elif name == "trial_remaps":
-                key = f"trial_remaps|{row['disease_id']}|{row['nct_id']}"
+            elif name in ("trial_remaps", "trial_drops"):
+                key = f"{name}|{row['disease_id']}|{row['nct_id']}"
             else:
                 key = f"{name}|{row['medicine_id']}|{row['disease_id']}"
             found[key] = row["id"]

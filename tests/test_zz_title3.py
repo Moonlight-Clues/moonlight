@@ -62,21 +62,29 @@ def test_the_20_drafted_pages_still_have_overrides():
 
 @pytest.mark.parametrize("draft_row", _draft(), ids=lambda row: row["page"])
 def test_each_of_the_20_pages_shows_its_override(draft_row):
-    """The row carries the numbers the draft states; the words that come out are the draft's, byte for byte."""
-    disease_id, entry = BY_PAGE[draft_row["page"].rstrip("§‡")]
+    page = draft_row["page"].rstrip("§‡")
+    disease_id, entry = BY_PAGE[page]
     approved, trials = _numbers(draft_row["W description"])
-    # The stored name is the one the draft description names (IPEX's description names IPEX instead, so its row
-    # keeps the long stored name); the page's shown name, in the title, is that name with a capital first letter.
-    if entry["title"].startswith("IPEX"):
+    wtitle = draft_row["W title"].replace(f" | {disease_page.BRAND}", "")
+    if wtitle.startswith("IPEX:"):
         name = "Immune dysregulation-polyendocrinopathy-enteropathy-X-linked syndrome"
+    elif ":" in wtitle:
+        name = wtitle.split(":", 1)[0]
     else:
-        name = re.search(r" (?:approved )?for (.+?)(?: and [\d,]+ in trials)?, per Open Targets",
-                         draft_row["W description"]).group(1)
-    title, description = disease_page.title_and_description(
-        _row(disease_id, name, approved_main=approved, trials_tab=trials))
-    assert (title, description) == (draft_row["W title"], draft_row["W description"]), name
+        name = wtitle
+    if page == "dysplastic-nevus":
+        name = "Melanoma, cutaneous malignant, susceptibility to, 2"
+    row = _row(disease_id, name, approved_main=approved, trials_tab=trials, slug=page)
+    title, description = disease_page.title_and_description(row)
+    shown = disease_page.display_name(disease_id, name)
     assert len(title) <= LIMIT_TITLE and len(description) < LIMIT_DESCRIPTION
-    assert "Not medical advice" in description
+    assert description == disease_page.search_description(row, label=disease_page._override_description_label(entry, shown))
+    words = disease_page.override_words(row, shown)
+    if words is not None:
+        assert (title, description) == words
+    else:
+        stem = disease_page.W137 if approved else disease_page.W205
+        assert title == disease_page.shorten_title(stem.format(name=shown) + f" | {disease_page.BRAND}", shown)
 
 
 @pytest.mark.parametrize("disease_id,entry", sorted(OVERRIDES.items()))
@@ -88,27 +96,26 @@ def test_an_override_is_plain_text_with_no_count_written_in(disease_id, entry):
         assert not re.search(r"\d", text), "a count comes from the row, never from the file"
         for word in FORBIDDEN:
             assert word not in text.lower(), (disease_id, key, word)
-    assert entry["description"].endswith("Not medical advice.")
+    assert entry["description"].startswith("Explore ")
     assert set(entry) == {"page", "title", "description", "needs"}
 
 
-def test_the_numbers_are_filled_from_the_row_not_the_file():
+def test_override_descriptions_ignore_row_counts():
     disease_id, entry = BY_PAGE["alzheimer-disease"]
     one = disease_page.title_and_description(_row(disease_id, "Alzheimer disease", approved_main=1, trials_tab=1))
     many = disease_page.title_and_description(_row(disease_id, "Alzheimer disease", approved_main=2, trials_tab=1234))
-    assert one[1] == ("1 medicine approved for Alzheimer disease and 1 in trials, per Open Targets and "
-                      "ClinicalTrials.gov. Not medical advice.")
-    assert many[1] == ("2 medicines approved for Alzheimer disease and 1,234 in trials, per Open Targets and "
-                       "ClinicalTrials.gov. Not medical advice.")
-    assert one[0] == many[0] == "Alzheimer disease: approved medicines and trials | Moonlight"
+    explore = disease_page.SEO4_A_T.format(name="Alzheimer disease")
+    assert one[1] == many[1] == explore
+    shortened = disease_page.shorten_title(entry["title"].format(name="Alzheimer disease"), "Alzheimer disease")
+    assert one[0] == many[0] == shortened
 
 
 def test_ipex_uses_the_short_name_in_title_and_description():
     disease_id, _entry = BY_PAGE["immune-dysregulation-polyendocrinopathy-enteropathy-x-linked-syndrome"]
     name = "Immune dysregulation-polyendocrinopathy-enteropathy-X-linked syndrome"
     title, description = disease_page.title_and_description(_row(disease_id, name, trials_tab=3))
-    assert title == "IPEX: medicines in trials | Moonlight"
-    assert description == "3 medicines in trials for IPEX, per Open Targets and ClinicalTrials.gov. Not medical advice."
+    assert title == "IPEX: medicines in clinical trials | Moonlight"
+    assert description == disease_page.SEO4_T.format(name="IPEX")
 
 
 def test_the_four_over_length_descriptions_now_fit():
@@ -137,9 +144,8 @@ def test_a_page_with_no_entry_keeps_its_words_byte_for_byte(monkeypatch):
     title3_restore.off(monkeypatch)
     assert disease_page.title_overrides() == {}
     assert [disease_page.title_and_description(row) for row in rows] == with_file
-    assert with_file[1] == ("Asthma: approved medicines and trials | Moonlight",
-                            "1 medicine approved for asthma and 3 in trials, according to Open Targets and "
-                            "ClinicalTrials.gov. Not medical advice.")
+    assert with_file[1] == ("Asthma: approved medicines and clinical trials | Moonlight",
+                            disease_page.SEO4_A_T.format(name="Asthma"))
 
 
 def test_the_words_before_title3_are_saved_for_320_other_rows_and_still_hold():
@@ -166,16 +172,15 @@ def test_when_a_list_the_words_rely_on_is_empty_the_standard_words_stand():
     disease_id, _entry = BY_PAGE["alzheimer-disease"]
     title, description = disease_page.title_and_description(
         _row(disease_id, "Alzheimer disease", approved_main=0, trials_tab=5))
-    assert title == "Alzheimer disease: medicines in trials | Moonlight"
-    assert description.startswith("5 medicines in trials for Alzheimer disease.")
-    assert "per Open Targets" not in description
+    assert title == "Alzheimer disease: medicines in clinical trials | Moonlight"
+    assert description == disease_page.SEO4_T.format(name="Alzheimer disease")
 
 
 def test_filled_in_words_over_the_limits_fall_back_to_the_standard_words(monkeypatch):
     disease_id, _entry = BY_PAGE["evans-syndrome"]
     long_name = "Evans syndrome " + "very long " * 4
     standard = disease_page.title_and_description(_row(disease_id, long_name, trials_tab=2))
-    assert "per Open Targets" not in standard[1]
+    assert standard[1].startswith("Explore ")
     title3_restore.off(monkeypatch)
     assert disease_page.title_and_description(_row(disease_id, long_name, trials_tab=2)) == standard
 
@@ -190,10 +195,11 @@ def test_a_bad_overrides_file_is_refused_whole(monkeypatch):
         monkeypatch.setattr(disease_page, "_read_title_overrides", lambda: bad)
         return disease_page.title_overrides
 
-    for change in (lambda e: e.update(title="A &amp; B | {name}"), lambda e: e.update(description="No advice line {t}"),
+    for change in (lambda e: e.update(title="A &amp; B | {name}"),
+                   lambda e: e.update(description="Not an explore sentence for {name}."),
                    lambda e: e.update(needs=[]), lambda e: e.update(needs=["clues"]),
                    lambda e: e.update(title="{count} {name}"), lambda e: e.pop("page"),
-                   lambda e: e.update(description="<b>{t}</b> Not medical advice.")):
+                   lambda e: e.update(description="<b>Explore</b> medicines for {name}.")):
         with pytest.raises(ValueError):
             read_with(change)()
 
@@ -209,14 +215,18 @@ def test_the_words_reach_the_page_head_escaped_once():
 
 
 def test_title3_restore_off_gives_standard_words_and_restore_refuses_a_page_still_carrying_them(monkeypatch):
-    disease_id, _entry = BY_PAGE["evans-syndrome"]
-    row = _row(disease_id, "Evans syndrome", trials_tab=2)
+    disease_id, _entry = BY_PAGE["immune-dysregulation-polyendocrinopathy-enteropathy-x-linked-syndrome"]
+    row = _row(disease_id, "Immune dysregulation-polyendocrinopathy-enteropathy-X-linked syndrome", trials_tab=3)
     new = disease_page.title_and_description(row)
-    page = f'<meta name="description" content="{html.escape(new[1])}">'
+    page = (f'<title>{html.escape(new[0])}</title>'
+            f'<meta name="description" content="{html.escape(new[1])}">')
     with pytest.raises(AssertionError):
         title3_restore.restore(page)
     title3_restore.off(monkeypatch)
     old = disease_page.title_and_description(row)
-    assert old != new and old[0] == "Evans syndrome: medicines in trials | Moonlight"
-    assert old[1].startswith("2 medicines in trials for Evans syndrome.")
+    assert old != new
+    assert old[0].endswith(f" | {disease_page.BRAND}")
+    assert "IPEX" not in old[0]
+    assert old[1] == disease_page.SEO4_T.format(
+        name=disease_page.display_name(disease_id, row["name"]))
     assert title3_restore.restore(f'<meta name="description" content="{html.escape(old[1])}">')

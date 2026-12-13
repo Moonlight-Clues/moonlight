@@ -123,10 +123,10 @@ def test_11_the_safety_line_sits_in_a_landmark_on_every_page_kind():
              "medicine": medicine_page.render(_molecule(SILDENAFIL, "Sildenafil"), med3.RECORD),
              "short": medicine_page.not_found_page()}
     for kind, page in pages.items():
-        assert re.search(r'<aside class="safety-band"><div class="safety" data-slot="safety-line" role="note">', page), kind
+        assert re.search(r'<aside class="safety-band"(?: data-nosnippet)?><div class="safety" data-slot="safety-line" role="note">', page), kind
         assert page.count('<div class="safety" data-slot="safety-line"') == 1, kind
     # /corrections draws its own band: the same landmark
-    assert '<aside class="safety-band"><div class="safety" role="note">' in corrections_page.page_html()
+    assert '<aside class="safety-band" data-nosnippet><div class="safety" role="note">' in corrections_page.page_html()
 
 
 # CHROME1: where the recording's header words end and its footer words start (the recording never changes).

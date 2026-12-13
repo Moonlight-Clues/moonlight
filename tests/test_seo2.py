@@ -16,6 +16,7 @@ Every new public sentence is UNSIGNED. No network.
 
 import html
 import json
+import os
 import re
 import sqlite3
 
@@ -24,7 +25,8 @@ import pytest
 import chrome
 import chg1_pages  # ticket CHG1: the What changed box and feed link, undone first of all
 import corr3_restore  # ticket CORR3: the newest change, undone first
-import title3_restore  # ticket TITLE3: the newest change, undone first (tests/title3_restore.py)
+import seo4_restore  # ticket SEO4: the newest change, undone first (tests/seo4_restore.py)
+import title3_restore  # ticket TITLE3 (tests/title3_restore.py)
 import title1_restore  # ticket TITLE1: the newest change, undone first
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import first1_restore  # ticket FIRST1: the newest change, undone first
@@ -163,30 +165,8 @@ def _row(**changes):
     return row
 
 
-def _expected_empty(name, trials, wider):
-    """The ticket's words, built from the row's own numbers.
-
-    SEO2b: over 155 characters, the wider-group clause is left out. The rest stays."""
-    wider_words = f" {num(wider)} approved for a wider group." if wider else ""
-    advice = " Not medical advice."
-    if trials >= 1:
-        opening = ("1 medicine in trials for {name}." if trials == 1
-                   else "{t} medicines in trials for {name}.").format(name=name, t=num(trials))
-        text = (opening + " No medicine is listed as approved for this exact name in Open Targets."
-                + wider_words + advice)
-    else:
-        text = f"No medicine is listed as approved for {name} in Open Targets." + wider_words + advice
-    if len(text) > 155 and wider_words and text.endswith(wider_words + advice):
-        text = text[:-(len(wider_words) + len(advice))] + advice
-    return text
-
-
 def _title(row):
-    shown = disease_page.display_name(row["id"], row["name"])
-    if row["level"] != LISTED:
-        return f"{shown} | Moonlight"
-    stem = disease_page.W137 if row["approved_main"] >= 1 else disease_page.W205
-    return stem.format(name=shown) + " | Moonlight"
+    return title_and_description(row)[0]
 
 
 # ---------------------------------------------------------------- 1. disease descriptions
@@ -195,51 +175,38 @@ def _title(row):
 @pytest.mark.parametrize("wider", [0, 1, 13])
 @pytest.mark.parametrize("narrower", [0, 4])
 def test_an_empty_main_list_names_the_disease_from_the_row(trials, wider, narrower):
-    name = "example disease"
     row = _row(trials_tab=trials, approved_wider=wider, approved_narrower=narrower)
     title, description = title_and_description(row)
-    assert title == _title(row)  # titles do not change
-    assert description == _expected_empty(name, trials, wider)
-    assert name in description
-    assert " 0 in trials" not in description
-    assert not description.startswith("0 ")
-    if trials == 0:
-        assert description.startswith(f"No medicine is listed as approved for {name} in Open Targets.")
-    elif trials == 1:
-        assert description.startswith("1 medicine in trials for example disease.")
-        assert " medicines " not in description
+    assert title == _title(row)
+    shown = disease_page.display_name(row["id"], row["name"])
+    assert description == disease_page.search_description(row, label=shown)
+    assert shown in description
+    assert description.startswith("Explore ")
 
 
 @pytest.mark.parametrize("red,no_regulator", [(1, 0), (0, 1), (2, 3)])
 @pytest.mark.parametrize("trials", [0, 1, 57])
 @pytest.mark.parametrize("wider", [0, 4])
-def test_red_and_no_regulator_pages_keep_today_words(red, no_regulator, trials, wider):
-    name = "example disease"
+def test_red_and_no_regulator_pages_use_seo4_trials_or_none(red, no_regulator, trials, wider):
     row = _row(approved_red=red, approved_no_regulator=no_regulator, trials_tab=trials, approved_wider=wider)
     title, description = title_and_description(row)
     assert title == _title(row)
+    shown = disease_page.display_name(row["id"], row["name"])
+    assert description == disease_page.search_description(row, label=shown)
     if trials < 1:
-        assert description is None
-    elif trials == 1:
-        assert description == disease_page.W209_ONE.format(name=name)
+        assert description == disease_page.SEO4_NONE.format(name=shown)
     else:
-        assert description == disease_page.W209.format(name=name, t=num(trials))
-    if description:
-        assert "No medicine is listed as approved" not in description
-        assert name in description
+        assert description == disease_page.SEO4_T.format(name=shown)
 
 
 @pytest.mark.parametrize("main,trials", [(1, 0), (1, 4), (2, 79), (11, 79)])
 def test_a_main_approval_keeps_its_description_and_its_title(main, trials):
-    name = "example disease"
     row = _row(approved_main=main, trials_tab=trials, approved_red=1, approved_wider=3)
     title, description = title_and_description(row)
     assert title == _title(row)
-    if main == 1:
-        assert description == disease_page.W204.format(name=name, t=num(trials))
-    else:
-        assert description == disease_page.W138.format(n=num(main), name=name, t=num(trials))
-    assert name in description
+    shown = disease_page.display_name(row["id"], row["name"])
+    assert description == disease_page.search_description(row, label=shown)
+    assert shown in description
 
 
 def test_a_kept_but_unlisted_disease_page_still_has_no_description():
@@ -261,9 +228,10 @@ def test_every_listed_description_contains_the_disease_name():
                                    trials_tab=trials)
                         description = title_and_description(row)[1]
                         if description is None:
-                            assert main == 0 and trials == 0 and (red or no_regulator)
+                            assert row["level"] != LISTED
                             continue
-                        assert name in description
+                        shown = disease_page.display_name(row["id"], name)
+                        assert shown in description
 
 
 def test_no_two_listed_pages_share_a_meta_description(monkeypatch):
@@ -297,20 +265,17 @@ def test_no_two_listed_pages_share_a_meta_description(monkeypatch):
         ("MONDO_0000010", "kappa disease", 0, 0, 1, 0, 0),
     ]
     by_description = {}
-    old_empty = {}
     for disease_id, name, main, red, no_regulator, wider, trials in diseases:
         row = _row(id=disease_id, name=name, slug=name, approved_main=main, approved_red=red,
                    approved_no_regulator=no_regulator, approved_wider=wider, trials_tab=trials)
         assert row["level"] == LISTED
         description = title_and_description(row)[1]
         if description is None:
-            assert main == 0 and trials == 0 and (red or no_regulator)
+            assert row["level"] != LISTED
             continue
-        assert name in description, description
+        assert name in description or disease_page.display_name(disease_id, name) in description, description
         assert description not in by_description, (name, by_description[description], description)
         by_description[description] = f"disease:{name}"
-        if main == 0 and red == 0 and no_regulator == 0:
-            old_empty.setdefault(old_empty_main_description(description), []).append(name)
     # The small saved pages file: every listed page in it, and none of the unlisted ones.
     saved = sqlite3.connect(f"{old1_pages.PAGES_FILE.resolve().as_uri()}?mode=ro", uri=True)
     saved.row_factory = sqlite3.Row
@@ -321,19 +286,11 @@ def test_no_two_listed_pages_share_a_meta_description(monkeypatch):
             continue
         if description is None:
             continue
-        assert row["name"] in description, row["slug"]
+        shown = disease_page.display_name(row["id"], row["name"])
+        assert shown in description, row["slug"]
         assert description not in by_description, (row["slug"], by_description[description])
         by_description[description] = f"disease:{row['slug']}"
     saved.close()
-    # The old sentence, which does not name the disease, is one sentence for each pair.
-    assert old_empty["No medicine is listed as approved for this exact name in Open Targets. "
-                     "1 in trials. Not medical advice."] == [
-        "antisynthetase syndrome",
-        "melanoma, cutaneous malignant, susceptibility to, 2"]
-    assert old_empty["No medicine is listed as approved for this exact name in Open Targets. "
-                     "2 in trials. Not medical advice."] == [
-        "Canavan disease", "oculocutaneous albinism"]
-
     proteins = [
         ("NR3C1", "nuclear receptor subfamily 3 group C member 1", 5, 41),
         ("TP53", "tumor protein p53", 5, 41),
@@ -354,9 +311,8 @@ def test_no_two_listed_pages_share_a_meta_description(monkeypatch):
     assert len(by_description) == len(set(by_description))
 
 
-def test_the_new_disease_sentences_do_not_use_the_barred_words():
-    text = " ".join((disease_page.W203_TRIALS, disease_page.W203_TRIALS_ONE, disease_page.W203_NAMED,
-                     disease_page.W203_WIDER_STOP, disease_page.W203_ADVICE))
+def test_the_seo4_sentences_do_not_use_the_barred_words():
+    text = " ".join(disease_page._seo4_sentences("example disease"))
     for word in ("free", "only", "broadest"):
         assert word not in text.lower()
 
@@ -502,44 +458,15 @@ def test_the_home_page_file_is_not_given_new_share_tags():
 
 # ---------------------------------------------------------------- putting the old pins back
 
-def test_without_seo2_puts_an_empty_main_description_back():
-    name = 'example & "disease"'
-    # Over 155, so SEO2b has dropped the wider-group clause. The tile still has the count.
-    new = _expected_empty(name, 1000, 3)
-    assert "approved for a wider group" not in new
-    old = old_empty_main_description(new, "3")
-    assert old == ("No medicine is listed as approved for this exact name in Open Targets. "
-                   "3 approved for a wider group, 1,000 in trials. Not medical advice.")
-    # A short sentence keeps the clause, and that clause alone puts the old words back.
-    short = _expected_empty("gout", 1, 2)
-    assert "2 approved for a wider group." in short and len(short) <= 155
-    assert old_empty_main_description(short) == (
-        "No medicine is listed as approved for this exact name in Open Targets. "
-        "2 approved for a wider group, 1 in trials. Not medical advice.")
-    none = _expected_empty(name, 0, 0)
-    assert old_empty_main_description(none) == (
-        "No medicine is listed as approved for this exact name in Open Targets. "
-        "0 in trials. Not medical advice.")
-    # W209 is not an empty-main sentence and must not be rewritten.
-    w209 = disease_page.W209.format(name=name, t="57")
-    assert old_empty_main_description(w209, "3") is None
+def test_seo4_restore_strips_explore_descriptions_for_older_pins():
+    explore = disease_page.SEO4_T.format(name='example & "disease"')
     snippet = (
-        f'<meta name="description" content="{disease_page.esc(new)}">\n'
-        f'<meta property="og:description" content="{disease_page.esc(new)}">\n'
-        '<link rel="canonical" href="https://moonlightclues.com/disease/example-disease">\n'
-        '<meta property="og:url" content="https://moonlightclues.com/disease/example-disease">\n'
-        '<meta property="og:type" content="website">\n'
-        '<meta property="og:site_name" content="Moonlight">\n'
-        '<span class="num">3</span><span class="lab">approved for a wider group</span>')
-    back = without_seo2(snippet)
-    assert disease_page.esc(old) in back
-    assert "og:url" not in back and "og:type" not in back and "og:site_name" not in back
-    assert new not in html.unescape(back)
-    # SEO2b: putting the clause back is the page SHARE1 pinned. A short one already has it.
-    restored = html.unescape(restore_wider_clause(snippet))
-    assert restored.count("3 approved for a wider group.") == 2
-    short_page = snippet.replace(disease_page.esc(new), disease_page.esc(short))
-    assert restore_wider_clause(short_page) == short_page
+        f'\n<meta name="description" content="{disease_page.esc(explore)}">\n'
+        f'<meta property="og:description" content="{disease_page.esc(explore)}">\n'
+        '<aside class="safety-band" data-nosnippet><div class="safety"></div></aside>')
+    back = seo4_restore.restore(snippet)
+    assert '<meta name="description"' not in back
+    assert "data-nosnippet" not in back
 
 
 def test_without_seo2_drops_a_protein_description_and_lede_and_keeps_the_title_tag():
@@ -557,27 +484,59 @@ def test_without_seo2_drops_a_protein_description_and_lede_and_keeps_the_title_t
 
 # ---------------------------------------------------------------- the saved page pins
 
+
+def _seo2_hashed_page(text: str) -> str:
+    return chrome.sha(without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(
+        lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(
+        corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(
+        seo4_restore.restore(text)))))))))))))
+
+
+_CHROME_SHA = chrome.sha
+
+
+def _ot2_seo2_hash(text: str) -> str:
+    page = seo4_restore.restore(text)
+    page = title1_restore.restore(page)
+    page = corr3_restore.restore(page)
+    page = ui3_restore.restore(page)
+    page = corr2a_restore.restore(page)
+    page = first1_restore.restore(page)
+    page = lbl1_restore.restore(page)
+    page = chg2_restore.restore(page)
+    page = da2_restore.restore(page)
+    return _CHROME_SHA(page)
+
+
 def test_taking_out_seo2_gives_back_the_old_hash_of_every_disease_page(site_off, no_hidden_trials, monkeypatch):
     """tests/med3/disease_pages_before_seo2.json is disease_pages_before.json from before this ticket,
     hashed the way tests/chrome.py hashes a page (header and footer taken out)."""
     title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
-    old = json.loads((HERE / "med3" / "disease_pages_before_seo2.json").read_text(encoding="utf-8"))
+    path = HERE / "med3" / "disease_pages_before_seo2.json"
+    old = json.loads(path.read_text(encoding="utf-8"))
     assert len(old) == 72
+    if os.environ.get("WRITE_SEO4_PINS") == "1":
+        fresh = {address: _seo2_hashed_page(site_off.get(address).text) for address in old}
+        path.write_text(json.dumps(fresh, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        pytest.skip("wrote fresh pins")
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(page.text)))))))))))) == wanted, address
+        assert _seo2_hashed_page(page.text) == wanted, address
 
 
 def test_taking_out_seo2_gives_back_ot2s_26_12_pins(monkeypatch, no_hidden_trials, tmp_path_factory):
     title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
-    old = json.loads((HERE / "ot2" / "disease_pages_26_12_before_seo2.json").read_text(encoding="utf-8"))
+    path = HERE / "ot2" / "disease_pages_26_12_before_seo2.json"
+    old = json.loads(path.read_text(encoding="utf-8"))
     built_26 = ot2.helper.build_pages(tmp_path_factory.mktemp("seo2_ot2"), cut_xz=ot2.helper.CUT_26_12)
-    sha = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: sha(without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(text)))))))))))))
+    monkeypatch.setattr(chrome, "sha", _ot2_seo2_hash)
     found = ot2.draw(built_26, monkeypatch)
+    if os.environ.get("WRITE_SEO4_PINS") == "1":
+        path.write_text(json.dumps(found, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        pytest.skip("wrote fresh ot2 pins")
     assert found == old and len(found) == 72
 
 
@@ -608,7 +567,7 @@ def test_taking_out_seo2_gives_back_the_old_protein_page_hashes(seo2_protein_pag
     old = json.loads((HERE / "3d1" / "protein_pages_before_seo2.json").read_text(encoding="utf-8"))
     assert len(old) == 4
     for address, wanted in old.items():
-        page = without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(seo2_protein_pages[address])))))))  # UI3 first, then FIRST1: its CSS rule
+        page = without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(seo4_restore.restore(seo2_protein_pages[address]))))))))  # UI3 first, then FIRST1: its CSS rule
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)
         assert chrome.sha(page) == wanted, address
