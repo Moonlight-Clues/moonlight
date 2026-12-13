@@ -43,7 +43,11 @@ Where things really live today (the six steps above are the idea; this is the co
   departments.json holds each department's Open Targets 26.12 area ids and its name, UNSIGNED;
   department_hand_list.json is PREP2's 519 rows for listed diseases in no department, plus DOCTOR1c's
   HP_0002086 in Pulmonology (520), each signed by Shreshth in signed_by and signed_on; an unsigned place
-  row adds nothing, and a leave out, unsure or emergency row keeps its disease out; behind DOCTOR_VIEW_ENABLED),
+  row adds nothing, and a leave out, unsure or emergency row keeps its disease out; ticket DOCTOR1i: a signed
+  place row's optional take_out_of takes the disease out of the departments named there while its others stay,
+  and its 43 rows, signed by Shreshth, move 29 male-only diseases from Obstetrics and gynaecology to Nephrology
+  and urology and add Nephrology and urology to 14 both-sexes ones (26.12 build: Obstetrics and gynaecology 216,
+  Nephrology and urology 189); behind DOCTOR_VIEW_ENABLED),
   doctor_view.py (ticket DOCTOR1c: Doctor View's page builder, records only, no HTML and no words: each
   department's listed diseases A to Z with the disease page's Approved count (approved_main) and the trials
   index's recruiting count, the letters, filters, orders and counts, and the departments index's counts;

@@ -11,7 +11,10 @@ until Kashish signs them.
 
 moonlight/department_hand_list.json: PREP2's hand list, one row for each listed disease that
 Open Targets files in no department (519 rows, judged row by row, never by keyword; ticket DOCTOR1c
-added a 520th, HP_0002086, a Pulmonology place row, Shreshth, MAIN 13). Each row:
+added a 520th, HP_0002086, a Pulmonology place row, Shreshth, MAIN 13). Ticket DOCTOR1i (MAIN 13,
+13 Dec 2026) added place rows for diseases Open Targets already files, on its Obstetrics and
+gynaecology page: male-only diseases move to Nephrology and urology, and both-sexes ones are added
+there too. Each row:
 
     id           the Open Targets id
     name         the name, for the person reading the list
@@ -21,6 +24,9 @@ added a 520th, HP_0002086, a Pulmonology place row, Shreshth, MAIN 13). Each row
                  "unsure"     out of the beta until a clinician decides (18 rows)
                  "emergency"  no emergency department, so it stays out (21 rows)
     departments  the slugs a "place" row adds; empty for every other decision
+    take_out_of  optional, a "place" row only (ticket DOCTOR1i): the slugs a signed row takes the
+                 disease out of, even when an area id files it there; its other departments stay.
+                 A row without this key works exactly as before.
     reason       one line: why
     source       who decided, and where
     signed_by    empty until Shreshth signs the row: then "Shreshth"
@@ -29,12 +35,14 @@ added a 520th, HP_0002086, a Pulmonology place row, Shreshth, MAIN 13). Each row
 How a row counts. Shreshth signs a row by writing "Shreshth" in signed_by and the day in
 signed_on, both at once. Only a signed "place" row adds a disease to a department: an
 unsigned one adds nothing, so the disease stays out of every department until he signs it.
+Only a signed "place" row takes a disease out of the departments in its take_out_of: an unsigned
+one takes nothing out, so the area ids still file the disease where they did.
 A "leave out", "unsure" or "emergency" row keeps its disease out of every department, signed
 or not, even when an area id would file it somewhere; staying out is the safe side.
 
 A department lists a disease when Moonlight lists the disease (pages.sqlite level "listed")
 and its Open Targets areas hold one of the department's area ids, or a signed "place" row
-names the department. A disease can sit in more than one department. Symptoms with an organ
+names the department, unless a signed "place" row names the department in take_out_of. A disease can sit in more than one department. Symptoms with an organ
 home stay where PREP2 placed them (MAIN 12). Every count is computed from the build files at
 request time, never stored. A hand-list row keyed by a retired id applies to its successor
 too (ticket OT2, hand_list_moves.applies_to).
@@ -65,6 +73,7 @@ DECISIONS = (PLACE, LEAVE_OUT, UNSURE, EMERGENCY)
 OUT = (LEAVE_OUT, UNSURE, EMERGENCY)
 SIGNER = "Shreshth"
 ROW_KEYS = {"id", "name", "decision", "departments", "reason", "source", "signed_by", "signed_on"}
+TAKE_OUT_OF = "take_out_of"  # ticket DOCTOR1i: optional on a place row
 _ID = re.compile(r"[A-Za-z]+_[0-9A-Za-z]+")
 _SLUG = re.compile(r"[a-z]+(-[a-z]+)*")
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -95,6 +104,7 @@ class Row:
     source: str
     signed_by: str
     signed_on: str
+    take_out_of: Tuple[str, ...] = ()
 
     @property
     def signed(self) -> bool:
@@ -147,8 +157,9 @@ def parse_hand_list(data: object, slugs: Iterable[str]) -> Dict[str, Row]:
         raise ListError("department_hand_list.json must be a list")
     found: Dict[str, Row] = {}
     for at, row in enumerate(data):
-        if not isinstance(row, dict) or set(row) != ROW_KEYS:
-            raise ListError(f"row {at}: must have exactly the keys {sorted(ROW_KEYS)}")
+        if not isinstance(row, dict) or set(row) - {TAKE_OUT_OF} != ROW_KEYS:
+            raise ListError(f"row {at}: must have exactly the keys {sorted(ROW_KEYS)}, "
+                            f"and {TAKE_OUT_OF} only if it takes a disease out")
         for key in ROW_KEYS - {"departments", "signed_by", "signed_on"}:
             if not isinstance(row[key], str) or not row[key].strip():
                 raise ListError(f"row {at}: {key} must be words")
@@ -170,6 +181,20 @@ def parse_hand_list(data: object, slugs: Iterable[str]) -> Dict[str, Row]:
             raise ListError(f"row {at}: a place row names at least one department")
         if row["decision"] != PLACE and depts:
             raise ListError(f"row {at}: only a place row names departments")
+        take_out = row.get(TAKE_OUT_OF, [])
+        if TAKE_OUT_OF in row:
+            if row["decision"] != PLACE:
+                raise ListError(f"row {at}: only a place row takes a disease out of a department")
+            if not isinstance(take_out, list) or not take_out or not all(isinstance(d, str) for d in take_out):
+                raise ListError(f"row {at}: {TAKE_OUT_OF} must be a list of one or more slugs")
+            if len(set(take_out)) != len(take_out):
+                raise ListError(f"row {at}: a department is taken out of twice")
+            unknown = [d for d in take_out if d not in known]
+            if unknown:
+                raise ListError(f"row {at}: {unknown} are not departments")
+            both = [d for d in take_out if d in depts]
+            if both:
+                raise ListError(f"row {at}: {both} are both added and taken out")
         signed_by, signed_on = row["signed_by"], row["signed_on"]
         if not isinstance(signed_by, str) or not isinstance(signed_on, str):
             raise ListError(f"row {at}: signed_by and signed_on are words, or empty")
@@ -186,7 +211,7 @@ def parse_hand_list(data: object, slugs: Iterable[str]) -> Dict[str, Row]:
                 raise ListError(f"row {at}: {signed_on} is not a day") from None
         found[row["id"]] = Row(id=row["id"], name=row["name"], decision=row["decision"],
                                departments=tuple(depts), reason=row["reason"], source=row["source"],
-                               signed_by=signed_by, signed_on=signed_on)
+                               signed_by=signed_by, signed_on=signed_on, take_out_of=tuple(take_out))
     return found
 
 
@@ -206,11 +231,13 @@ def by_slug(slug: str) -> Optional[Department]:
 
 # ---------------------------------------------------------------- the map
 
-def _rules(rows: Mapping[str, Row]) -> Tuple[Dict[str, Tuple[str, ...]], set]:
-    """(disease id -> departments its signed place row adds, ids kept out), each row also
-    keyed by its successor when the release retired its id (OT2)."""
+def _rules(rows: Mapping[str, Row]) -> Tuple[Dict[str, Tuple[str, ...]], set, Dict[str, set]]:
+    """(disease id -> departments its signed place row adds, ids kept out, disease id -> departments
+    its signed place row takes it out of (DOCTOR1i)), each row also keyed by its successor when the
+    release retired its id (OT2)."""
     added: Dict[str, Tuple[str, ...]] = {}
     kept_out = set()
+    taken_out: Dict[str, set] = {}
     for row in rows.values():
         for disease_id in hand_list_moves.applies_to(row.id):
             if disease_id != row.id and disease_id in rows:
@@ -219,7 +246,8 @@ def _rules(rows: Mapping[str, Row]) -> Tuple[Dict[str, Tuple[str, ...]], set]:
                 kept_out.add(disease_id)
             elif row.signed:
                 added[disease_id] = tuple(dict.fromkeys(added.get(disease_id, ()) + row.departments))
-    return added, kept_out
+                taken_out.setdefault(disease_id, set()).update(row.take_out_of)
+    return added, kept_out, taken_out
 
 
 def departments_of(disease_id: str, areas: Iterable[str],
@@ -236,7 +264,7 @@ def build(listed: Mapping[str, Iterable[str]],
     Returns disease id -> the slugs of its departments, for each disease in one or more."""
     depts = departments() if depts is None else depts
     rows = hand_list() if rows is None else rows
-    added, kept_out = _rules(rows)
+    added, kept_out, taken_out = _rules(rows)
     found: Dict[str, Tuple[str, ...]] = {}
     for disease_id, areas in listed.items():
         if disease_id in kept_out:
@@ -244,6 +272,7 @@ def build(listed: Mapping[str, Iterable[str]],
         have = set(areas)
         slugs = {d.slug for d in depts if have.intersection(d.area_ids)}
         slugs.update(added.get(disease_id, ()))
+        slugs.difference_update(taken_out.get(disease_id, ()))
         if slugs:
             found[disease_id] = tuple(d.slug for d in depts if d.slug in slugs)
     return found
