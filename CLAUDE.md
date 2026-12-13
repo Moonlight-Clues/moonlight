@@ -54,6 +54,13 @@ Where things really live today (the six steps above are the idea; this is the co
   words (signed 2026-12-12), the other words UNSIGNED; letter tiles are plain links (?letter=), the chips and
   Order menu need the script; A to Z by default; noindex, in no sitemap, linked from nowhere yet; off (the
   plain 404) unless DOCTOR_VIEW_ENABLED is set),
+  alerts_store.py (ticket DOCTOR2: Doctor View's weekly-alert subscribers in the Firestore collection
+  doctor_alerts; a record holds only email, department slugs, status, single-use random confirm and stop tokens,
+  created and confirmed dates; unconfirmed records go after 7 days (delete_expired), stop deletes the address at
+  once; DOCTOR3's interface add_pending, confirm, stop, confirmed_for, delete_expired; project, database and
+  location from DOCTOR_ALERTS_FIRESTORE_PROJECT, _DATABASE and _LOCATION, the location checked against the
+  database; off unless DOCTOR_ALERTS_ENABLED is set), alerts_privacy.py (ticket DOCTOR2: the privacy page's
+  Alerts section, drawn only while DOCTOR_ALERTS_ENABLED is on, words UNSIGNED),
   data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,

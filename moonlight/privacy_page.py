@@ -10,9 +10,12 @@ Linked from the footer of every page and from the Add page. What it says:
 
 Every line is signed by Shreshth (ticket PRIV2, 12 Dec 2026; Kashish's sheets are retired). The page describes
 what already happens, and a word changes only with his signature.
+
+Ticket DOCTOR2: alerts_privacy.section() adds an Alerts section only while DOCTOR_ALERTS_ENABLED is on; its
+words live in alerts_privacy.py until Shreshth signs them. Off, the page is exactly as before.
 """
 
-from moonlight import add_page, disease_page
+from moonlight import add_page, alerts_privacy, disease_page
 from moonlight.disease_page import BRAND, SITE, esc
 
 PATH = "/privacy"
@@ -98,6 +101,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "") -> str
         f'<section class="pv-block" id="privacy"><h2>{esc(AGENT_HEADING)}</h2>\n<p>{esc(AGENT_RECORDS)}</p>\n'
         f'<p>{esc(AGENT_NOT_STORED)}</p>\n<p>{_retention()}</p></section>\n'
         f'<section class="pv-block"><h2>{esc(SITE_HEADING)}</h2>\n<p>{esc(UMAMI_LINE)}</p>\n{add}</section>\n'
+        f'{alerts_privacy.section()}'
         f'{_terms()}'
         f'<section class="pv-block"><h2>{esc(CONTACT_HEADING)}</h2>\n<p>{esc(CONTACT_LINE)} '
         f'<a href="mailto:{CONTACT}">{CONTACT}</a></p></section>\n'
