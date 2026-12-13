@@ -21,10 +21,10 @@ from moonlight.alerts_store import (AlertsStore, BadSignup, CONFIRMED, MemoryBac
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ON = alerts_store.SETTING
 START = datetime.datetime(2026, 12, 13, 10, 0, tzinfo=datetime.timezone.utc)
-WORDS = ("If you sign up for a weekly alert, Moonlight keeps your email address and the departments you chose, "
-         "nothing else. An address you never confirm is deleted after 7 days. Pressing stop in any alert deletes "
-         "your address straight away. Moonlight never shares your address. Because a department you follow can "
-         "hint at a health condition, we keep nothing more than this.")
+# Shreshth's signed words (13 Dec 2026, PR 482), pinned exactly.
+WORDS = ("Moonlight keeps only your email address and the departments you chose, and sends the alerts through "
+         "Resend. An unconfirmed address is deleted after 7 days, and pressing stop deletes yours at once. "
+         "Your address is never used for anything else.")
 
 
 class Clock:
@@ -296,6 +296,15 @@ def test_a_database_in_another_location_is_refused(monkeypatch):
         alerts_store.add_pending("a@example.org", ["cardiology"])
 
 
+def test_a_database_whose_location_cannot_be_read_is_refused(monkeypatch):
+    _env(monkeypatch)
+    monkeypatch.setattr(alerts_store, "_database_location", lambda chosen: None)
+    monkeypatch.setattr(alerts_store, "_get_client", lambda chosen: pytest.fail("client made"))
+    with pytest.raises(StoreUnavailable, match="location"):
+        alerts_store.add_pending("a@example.org", ["cardiology"])
+    assert alerts_store._store is None  # nothing kept: the next call checks again
+
+
 def test_nothing_hard_coded_and_no_keys():
     source = (ROOT / "moonlight" / "alerts_store.py").read_text(encoding="utf-8")
     for word in ("gen-lang-client", "asia-south1", "api_key", "private_key", "credentials.json"):
@@ -365,13 +374,18 @@ def test_privacy_page_alerts_section_while_the_switch_is_on(monkeypatch):
     assert answer.status_code == 200 and section in answer.text
 
 
-def test_the_alerts_words_are_marked_unsigned():
+def test_the_alerts_words_are_shreshths_signed_words_exactly():
+    assert alerts_privacy.HEADING == "Alerts"
+    assert alerts_privacy.LINE == (
+        "Moonlight keeps only your email address and the departments you chose, and sends the alerts through "
+        "Resend. An unconfirmed address is deleted after 7 days, and pressing stop deletes yours at once. "
+        "Your address is never used for anything else.")
     source = (ROOT / "moonlight" / "alerts_privacy.py").read_text(encoding="utf-8")
     rows = source.splitlines()
-    assert any(r.startswith("HEADING = ") and r.rstrip().endswith("# UNSIGNED") for r in rows)
-    end = next(r for r in rows if "we keep nothing more than this." in r)
-    assert end.rstrip().endswith("# UNSIGNED")
-    assert "signed Shreshth" not in source
+    assert any(r.startswith("HEADING = ") and r.rstrip().endswith("# signed Shreshth 2026-12-13") for r in rows)
+    end = next(r for r in rows if "never used for anything else." in r)
+    assert end.rstrip().endswith("# signed Shreshth 2026-12-13")
+    assert "UNSIGNED" not in source
 
 
 def test_the_choosable_departments_are_doctor1as_sixteen():

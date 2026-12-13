@@ -59,8 +59,10 @@ Where things really live today (the six steps above are the idea; this is the co
   created and confirmed dates; unconfirmed records go after 7 days (delete_expired), stop deletes the address at
   once; DOCTOR3's interface add_pending, confirm, stop, confirmed_for, delete_expired; project, database and
   location from DOCTOR_ALERTS_FIRESTORE_PROJECT, _DATABASE and _LOCATION, the location checked against the
-  database; off unless DOCTOR_ALERTS_ENABLED is set), alerts_privacy.py (ticket DOCTOR2: the privacy page's
-  Alerts section, drawn only while DOCTOR_ALERTS_ENABLED is on, words UNSIGNED),
+  database, a database whose location cannot be read refused too (the account needs datastore.databases.get,
+  docs/DOCTOR_ALERTS_SETUP.md); off unless DOCTOR_ALERTS_ENABLED is set), alerts_privacy.py (ticket DOCTOR2: the
+  privacy page's Alerts section, drawn only while DOCTOR_ALERTS_ENABLED is on, words signed by Shreshth
+  2026-12-13),
   alerts.py (ticket DOCTOR3: the sign-up form on each department page, /alerts/signup, /alerts/confirm and
   /alerts/stop, the confirm and weekly emails; confirm and stop links open a page with one button, and a mail
   app's one-click unsubscribe POSTs to the stop address; words UNSIGNED; off, the plain 404 and pages byte for

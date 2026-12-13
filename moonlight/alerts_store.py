@@ -31,7 +31,8 @@ The interface DOCTOR3 builds on (module-level, using the Firestore store):
 Firestore: the project, database and location come from the environment (PROJECT_SETTING, DATABASE_SETTING,
 LOCATION_SETTING below). Nothing is written into the code and no key is kept in the repo: on Cloud Run the
 service's own account signs in. The database's location is checked against LOCATION_SETTING the first time
-the store is used; a database somewhere else is refused. Tests use MemoryBackend, never the network.
+the store is used; a database somewhere else, or one whose location cannot be read, is refused. Reading the
+location needs the permission datastore.databases.get on the service's account (docs/DOCTOR_ALERTS_SETUP.md). Tests use MemoryBackend, never the network.
 """
 
 import datetime
@@ -392,7 +393,10 @@ def store() -> AlertsStore:
         if _store is None:
             chosen = settings()
             where = _database_location(chosen)
-            if where is not None and where.lower() != chosen.location.lower():
+            if where is None:  # not read: refuse rather than use a database whose location is unknown
+                _log.warning("Alerts store refused: the database's location could not be read.")
+                raise StoreUnavailable("location")
+            if where.lower() != chosen.location.lower():
                 _log.warning("Alerts store refused: the database is not in %s.", LOCATION_SETTING)
                 raise StoreUnavailable("location")
             _store = AlertsStore(FirestoreBackend(_get_client(chosen)))
