@@ -224,6 +224,11 @@ _lock = threading.Lock()
 _kept: Optional[Tuple[tuple, View]] = None
 
 
+def department_slugs() -> Tuple[str, ...]:
+    """Ticket DOCTOR1h: the 16 slugs from departments.json, the clean addresses; reads no build file."""
+    return tuple(d.slug for d in departments.departments())
+
+
 def current(pages, copy, trials_index=None) -> Optional[View]:
     """The view for the files in use, worked out once for each set of files. None when DOCTOR_VIEW_ENABLED is
     off, or when pages.sqlite or the copy is missing."""
