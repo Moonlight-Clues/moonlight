@@ -1,8 +1,10 @@
-"""Ticket BATCH1 (parts 1 and 2) and BATCH1b (MAIN 13). Report tooling: a second read of Approved-tab labels via Anthropic batches.
+"""Ticket BATCH1 (parts 1 and 2), BATCH1b and BATCH1c (MAIN 13). Report tooling: a second read of Approved-tab labels via Anthropic batches.
 
     python3 scripts/batch_second_read.py gather [--limit N]
     python3 scripts/batch_second_read.py submit [--model MODEL] --yes
-    python3 scripts/batch_second_read.py collect BATCH_ID
+    python3 scripts/batch_second_read.py collect [BATCH_ID] [--results RESULTS.jsonl]
+
+    BATCH1c: collect can re-sort saved index and results offline (--results); no extra HTTP when that file is used.
 
 Reuses scripts/label_check.py for Approved-tab rows, the openFDA fetcher and
 .label_check_cache/. Indications text stays in the cache and in .batch/ only;
@@ -24,6 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BATCH_DIR = ROOT / ".batch"
 REQUESTS = BATCH_DIR / "requests.jsonl"
 INDEX = BATCH_DIR / "index.jsonl"
+RESULTS = BATCH_DIR / "results.jsonl"
 OUT_CSV = ROOT / "docs" / "reports" / "batch1_disagreements.csv"
 OUT_REPORT = ROOT / "docs" / "reports" / "batch1_report.json"
 
@@ -36,7 +39,14 @@ DEFAULT_MODEL = "claude-sonnet-5-5"
 MAX_TOKENS = 1024
 
 VERDICTS = frozenset({"match", "narrower", "wider", "not_covered", "unclear"})
-EXPECTED = {"main": "match", "narrower": "narrower", "wider": "wider"}
+AGREEMENTS = frozenset({
+    ("main", "match"),
+    ("narrower", "narrower"),
+    ("wider", "wider"),
+    ("wider", "match"),
+})
+RANK_ORDER = ("A", "B", "C", "D", "E", "rest")
+RANK_SORT_KEY = {name: index for index, name in enumerate(RANK_ORDER)}
 BOX_MEANINGS = {
     "main": "approved for this disease",
     "narrower": "approved for part of this disease",
@@ -305,6 +315,8 @@ def quote_in_label(quote: str, label_text: str) -> bool:
 def effective_verdict(verdict: Optional[str], quote: str, label_text: str) -> Optional[str]:
     if verdict is None or verdict == "unclear":
         return verdict
+    if verdict == "not_covered":
+        return verdict
     if not quote_in_label(quote, label_text):
         return NO_QUOTE_VERDICT
     return verdict
@@ -318,13 +330,89 @@ def is_truncated(result: dict) -> bool:
 
 
 def disagrees(box: str, verdict: Optional[str], quote: str, label_text: str) -> bool:
-    verdict = effective_verdict(verdict, quote, label_text)
-    if verdict is None or verdict == NO_QUOTE_VERDICT:
+    final = effective_verdict(verdict, quote, label_text)
+    if final is None or final == NO_QUOTE_VERDICT:
         return False
-    expected = EXPECTED.get(box)
-    if expected is None:
-        return True
-    return verdict != expected
+    return (box, final) not in AGREEMENTS
+
+
+def disagreement_rank(box: str, verdict: str) -> str:
+    if verdict == "not_covered":
+        if box == "main":
+            return "A"
+        if box == "narrower":
+            return "B"
+        if box == "wider":
+            return "C"
+    if verdict == "narrower":
+        if box == "main":
+            return "D"
+        if box == "wider":
+            return "E"
+    return "rest"
+
+
+def sort_disagreement_rows(rows: List[dict]) -> List[dict]:
+    return sorted(
+        rows,
+        key=lambda row: (
+            RANK_SORT_KEY.get(row.get("rank") or "rest", len(RANK_ORDER)),
+            row.get("disease") or "",
+            row.get("medicine") or "",
+            row.get("box") or "",
+        ),
+    )
+
+
+def results_by_id_from_jsonl(path: pathlib.Path) -> Dict[str, dict]:
+    results_by_id: Dict[str, dict] = {}
+    for row in read_jsonl(path):
+        cid = row.get("custom_id")
+        if cid:
+            results_by_id[cid] = row.get("result") or {}
+    return results_by_id
+
+
+def fetch_batch_results(batch_id: str) -> Dict[str, dict]:
+    batch = anthropic_http("GET", f"{ANTHROPIC_BASE}/v1/messages/batches/{batch_id}")
+    if batch.get("processing_status") != "ended":
+        raise SystemExit(f"batch not finished: {batch.get('processing_status')}")
+    url = batch.get("results_url") or f"{ANTHROPIC_BASE}/v1/messages/batches/{batch_id}/results"
+    raw = anthropic_http("GET", url, raw=True)
+    results_by_id: Dict[str, dict] = {}
+    for line in raw.decode().splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        cid = row.get("custom_id")
+        if cid:
+            results_by_id[cid] = row.get("result") or {}
+    return results_by_id
+
+
+def collect_disagreements(meta: Dict[str, dict], results_by_id: Dict[str, dict]) -> List[dict]:
+    rows_out: List[dict] = []
+    for info in meta.values():
+        if info.get("status") == "no_label":
+            continue
+        cid = info["custom_id"]
+        result = results_by_id.get(cid, {})
+        verdict, quote = parse_model_json(result)
+        label_text = info.get("label_text") or ""
+        final = effective_verdict(verdict, quote, label_text)
+        if not disagrees(info["box"], verdict, quote, label_text):
+            continue
+        shown = final or verdict or ""
+        rows_out.append({
+            "rank": disagreement_rank(info["box"], shown),
+            "disease": info["disease"],
+            "medicine": info["medicine"],
+            "box": info["box"],
+            "verdict": shown,
+            "quote": quote,
+            "label link": info["label_link"],
+        })
+    return sort_disagreement_rows(rows_out)
 
 
 def build_collect_report(meta: Dict[str, dict], results_by_id: Dict[str, dict]) -> dict:
@@ -354,17 +442,22 @@ def build_collect_report(meta: Dict[str, dict], results_by_id: Dict[str, dict]) 
         elif final == NO_QUOTE_VERDICT:
             no_quote += 1
         verdict_by_box[box][final] += 1
+    disagreements = collect_disagreements(meta, results_by_id)
+    rank_counts = Counter(row["rank"] for row in disagreements)
     return {
         "verdict_counts_by_box": {box: dict(counts) for box, counts in verdict_by_box.items()},
         "no_label": no_label,
         "unclear_no_quote": no_quote,
         "truncated": truncated,
+        "disagreement_ranks": {name: rank_counts.get(name, 0) for name in RANK_ORDER},
     }
 
 
 def cmd_collect(argv: Sequence[str]) -> int:
-    ap = argparse.ArgumentParser(description="Fetch batch results and write disagreement rows.")
-    ap.add_argument("batch_id", help="Anthropic Message Batches id")
+    ap = argparse.ArgumentParser(description="Sort batch results into ranked disagreement rows.")
+    ap.add_argument("batch_id", nargs="?", default=None, help="Anthropic Message Batches id (omit with --results)")
+    ap.add_argument("--results", type=pathlib.Path, default=None,
+                    help="saved results.jsonl (offline re-sort; no Anthropic requests)")
     ap.add_argument("--index", type=pathlib.Path, default=INDEX)
     ap.add_argument("--out", type=pathlib.Path, default=OUT_CSV)
     ap.add_argument("--report", type=pathlib.Path, default=OUT_REPORT)
@@ -373,41 +466,24 @@ def cmd_collect(argv: Sequence[str]) -> int:
         print(f"missing {args.index}: run gather first (or pass --index)")
         return 2
     meta = index_by_id(args.index)
-    batch = anthropic_http("GET", f"{ANTHROPIC_BASE}/v1/messages/batches/{args.batch_id}")
-    if batch.get("processing_status") != "ended":
-        print(f"batch not finished: {batch.get('processing_status')}")
+    results_path = args.results
+    if results_path is None and args.batch_id is None:
+        results_path = RESULTS
+    if results_path is not None:
+        if not results_path.exists():
+            print(f"missing {results_path}: pass --results or collect after downloading a batch")
+            return 2
+        results_by_id = results_by_id_from_jsonl(results_path)
+    elif args.batch_id:
+        results_by_id = fetch_batch_results(args.batch_id)
+    else:
+        print("pass a batch id or --results")
         return 2
-    url = batch.get("results_url") or f"{ANTHROPIC_BASE}/v1/messages/batches/{args.batch_id}/results"
-    raw = anthropic_http("GET", url, raw=True)
-    results_by_id: Dict[str, dict] = {}
-    for line in raw.decode().splitlines():
-        if not line.strip():
-            continue
-        row = json.loads(line)
-        cid = row.get("custom_id")
-        if cid:
-            results_by_id[cid] = row.get("result") or {}
-    rows_out = []
-    for info in meta.values():
-        if info.get("status") == "no_label":
-            continue
-        cid = info["custom_id"]
-        result = results_by_id.get(cid, {})
-        verdict, quote = parse_model_json(result)
-        label_text = info.get("label_text") or ""
-        final = effective_verdict(verdict, quote, label_text)
-        if disagrees(info["box"], verdict, quote, label_text):
-            rows_out.append({
-                "disease": info["disease"],
-                "medicine": info["medicine"],
-                "box": info["box"],
-                "verdict": final or verdict or "",
-                "quote": quote,
-                "label link": info["label_link"],
-            })
+    rows_out = collect_disagreements(meta, results_by_id)
+    csv_fields = ["rank", "disease", "medicine", "box", "verdict", "quote", "label link"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["disease", "medicine", "box", "verdict", "quote", "label link"])
+        writer = csv.DictWriter(handle, fieldnames=csv_fields)
         writer.writeheader()
         writer.writerows(rows_out)
     report = build_collect_report(meta, results_by_id)
