@@ -4,7 +4,7 @@ import re
 
 from fastapi.testclient import TestClient
 
-from moonlight import api
+from moonlight import api, guide_page
 
 SAFETY = ("For learning and research exploration, not medical advice. "
           "Never start, stop or change any medicine without a doctor.")
@@ -38,10 +38,9 @@ def test_seven_sources_each_with_a_licence_line():
     t = _get().text
     part = t.split("## Sources")[1].split("## How to cite")[0]
     rows = [l for l in part.splitlines() if l.startswith("- ")]
-    assert len(rows) == 7
-    names = ("Open Targets", "ClinicalTrials.gov", "ChEMBL", "UniProt", "AlphaFold DB", "HGNC", "FDA, EMA, PMDA")
-    for row, name in zip(rows, names):
-        assert row.startswith(f"- {name}:")
+    assert len(rows) == len(guide_page.SOURCES)
+    for row, (name, what, credit) in zip(rows, guide_page.SOURCES):
+        assert row == f"- {name}: {what}. {guide_page.credit_plain(credit)}"
     for lic in ("CC0 1.0", "CC BY-SA 3.0", "CC BY 4.0", "Public Data License 1.0"):
         assert lic in part
 

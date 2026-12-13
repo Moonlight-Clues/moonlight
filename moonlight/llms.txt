@@ -25,13 +25,7 @@ A to Z lists: /diseases, /medicines and /proteins. Search for diseases, medicine
 
 These are the data sources behind this release, each with its licence or credit line as the site gives it.
 
-- Open Targets: diseases, medicines, proteins, links. CC0 1.0.
-- ClinicalTrials.gov: trials and recruiting status. Credit line: ClinicalTrials.gov (U.S. National Library of Medicine). Moonlight claims no licence for it; its terms are at https://clinicaltrials.gov/about-site/terms-conditions
-- ChEMBL: molecule structures for drawings. CC BY-SA 3.0. Drawn by Moonlight from ChEMBL data.
-- UniProt: what each protein does. CC BY 4.0. Written by UniProt, read through Open Targets.
-- AlphaFold DB: predicted protein shapes. CC BY 4.0. Shape from AlphaFold DB, EMBL-EBI. Picture drawn by Moonlight.
-- HGNC: names for proteins the Open Targets copy leaves unnamed. CC0.
-- FDA, EMA, PMDA: approvals and boxed warnings. FDA (openFDA): CC0 1.0. FDA labels, read on DailyMed: Source: National Library of Medicine. EMA: Source: European Medicines Agency. PMDA: Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.
+{sources}
 
 ## How to cite
 

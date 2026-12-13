@@ -34,6 +34,7 @@ switch goes on.
 """
 
 import functools
+import html
 import os
 import re
 from typing import List
@@ -164,6 +165,17 @@ def unbroken(text: str) -> str:
     for name in LICENCE_NAMES:
         text = text.replace(name, name.replace(" ", "\u00a0").replace("-", "\u2011"))
     return text
+
+
+def credit_plain(credit: str) -> str:
+    """A Sources credit as plain text: a link is its words, then its address in brackets."""
+    credit = re.sub(r'<a href="([^"]+)">([^<]*)</a>', r"\2 (\1)", credit)
+    return html.unescape(re.sub(r"<[^>]+>", "", credit))
+
+
+def llms_sources_block() -> str:
+    """Ticket SRC3: llms.txt Sources bullets, one per SOURCES row."""
+    return "\n".join(f"- {name}: {what}. {credit_plain(credit)}" for name, what, credit in SOURCES)
 
 
 def source_row(name: str, what: str, credit: str, what_class: str) -> str:
