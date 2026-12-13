@@ -113,6 +113,7 @@
   "CHEMBL1201828": "ECULIZUMAB",
   "CHEMBL1201865": "VELAGLUCERASE ALFA",
   "CHEMBL121": "ROSIGLITAZONE",
+  "CHEMBL1215": "PHENYLEPHRINE",
   "CHEMBL1229": "OSELTAMIVIR",
   "CHEMBL1231574": "LEVOMEFOLIC ACID",
   "CHEMBL1237": "LISINOPRIL ANHYDROUS",
@@ -188,6 +189,7 @@
   "CHEMBL1650443": "TRELAGLIPTIN",
   "CHEMBL1676": "FLUTICASONE FUROATE",
   "CHEMBL1683": "HYDROCORTISONE BUTYRATE",
+  "CHEMBL1684": "BENDROFLUMETHIAZIDE",
   "CHEMBL1697782": "METHYLPREDNISOLONE ACEPONATE",
   "CHEMBL1742986": "ATACICEPT",
   "CHEMBL1742996": "BRODALUMAB",
@@ -492,6 +494,7 @@
   "EFO_0009104": "hyperuricemia",
   "EFO_0009373": "edema",
   "EFO_0009847": "dizziness",
+  "EFO_0010072": "toothache",
   "EFO_0011048": "dermatological toxicity",
   "EFO_0022954": "chronic thromboembolic pulmonary hypertension",
   "EFO_0700065": "hereditary ATTR amyloidosis",
@@ -629,6 +632,7 @@
   "MONDO_0005556": "lupus nephritis",
   "MONDO_0005570": "hematologic disorder",
   "MONDO_0005575": "colorectal cancer",
+  "MONDO_0005578": "arthritic joint disease",
   "MONDO_0005594": "severe cutaneous adverse reaction",
   "MONDO_0005609": "herpes zoster",
   "MONDO_0005619": "typhoid fever",
@@ -740,9 +744,5 @@
   "MONDO_0100313": "focal segmental glomerulosclerosis",
   "MONDO_0100339": "Friedreich ataxia",
   "MP_0001914": "hemorrhage",
-  "Orphanet_95157": "Acute hepatic porphyria",
-  "CHEMBL1215": "PHENYLEPHRINE",
-  "CHEMBL1684": "BENDROFLUMETHIAZIDE",
-  "EFO_0010072": "toothache",
-  "MONDO_0005578": "arthritic joint disease"
+  "Orphanet_95157": "Acute hepatic porphyria"
 }

@@ -13,3 +13,10 @@ CORR8_IDS = frozenset(f"C-{n}" for n in range(434, 581))
 def without_corr8(rows):
     """The corrections list without CORR8a's rows. Anything else is returned as it is."""
     return [row for row in rows if not (isinstance(row, dict) and row.get("id") in CORR8_IDS)]
+
+
+def without_corr5_and_corr8(rows):
+    """For older tests that load moonlight/corrections.json directly (not engine._read_corrections)."""
+    from corr5_restore import without_corr5
+
+    return without_corr8(without_corr5(rows))
