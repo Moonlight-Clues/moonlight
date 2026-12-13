@@ -1,0 +1,455 @@
+"""Ticket DOCTOR3. Doctor View's weekly department alerts: the sign-up form, the confirm and stop pages, and the
+two emails (confirm, weekly).
+
+Behind DOCTOR_ALERTS_ENABLED (alerts_mail.enabled), off by default. Off: the department pages are byte for byte
+what they were, every /alerts/ address is the plain 404, and nothing is sent. The form shows only on a department
+page, so it also needs DOCTOR_VIEW_ENABLED. The homepage is untouched.
+
+The subscribers live in DOCTOR2's store (Firestore). This module talks to it only through the five calls DOCTOR2
+names: add_pending, confirm, stop, confirmed_for(department) and delete_expired. Mail goes through
+alerts_mail's mailer (Resend in the deployed app, a fake one in tests).
+
+How a sign-up goes:
+    1. The form on a department page posts an email address and that department to /alerts/signup.
+    2. The store keeps it as pending, and one confirm email goes out. Nothing else is sent until it is confirmed.
+       The answer page is the same whether or not the address was already signed up, so it tells nobody that.
+    3. The confirm link opens a page with a Confirm button. Only pressing it (a POST) confirms, so a mail
+       scanner that opens links cannot confirm anyone.
+    4. Every weekly email carries a stop link and the List-Unsubscribe headers (RFC 8058). The stop page has one
+       Stop button; a mail app's one-click unsubscribe POSTs to the same address. Either way the store's stop()
+       deletes the address at once. No sign-in.
+
+These pages carry no visit counter and are never cached, because their addresses hold a token.
+
+Words: every word constant below is NEW and UNSIGNED. Shreshth signs them before the switch goes on. The safety
+line and the two trial lines reused from other pages are signed where they live.
+"""
+
+import dataclasses
+import html
+import re
+import threading
+import time
+import urllib.parse
+from collections import deque
+from typing import Dict, Iterable, Optional, Protocol, Sequence, Tuple
+
+from moonlight import alerts_mail, alerts_store, department_pages, disease_page, trials_page
+
+esc = html.escape
+enabled = alerts_mail.enabled
+
+SITE = disease_page.SITE
+SIGNUP_PATH = "/alerts/signup"
+CONFIRM_PATH = "/alerts/confirm"
+STOP_PATH = "/alerts/stop"
+EMAIL_LIMIT = 254
+TOKEN = re.compile(r"[A-Za-z0-9_\-]{16,128}")
+EMAIL = re.compile(r"[^@\s<>\"',;:()\[\]\\]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?"
+                   r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?)+")
+HONEYPOT = "website"   # a field people never see; a filled one is a robot, quietly given the same answer
+MAX_SIGNUPS = 5        # per visitor, in SIGNUP_WINDOW_SECONDS, in memory (per instance)
+SIGNUP_WINDOW_SECONDS = 3600
+LIST_CAP = 40          # lines of each kind in one weekly email; the rest is "and {n} more"
+
+# The one line every page carries (signed, as add_page.SAFETY).
+SAFETY = ("For learning and research exploration, not medical advice. "
+          "Never start, stop or change any medicine without a doctor.")
+
+# ---------------------------------------------------------------- words: the form (UNSIGNED)
+
+FORM_TITLE = "Weekly alert for {department}"  # UNSIGNED
+FORM_LINE = ("One email a week with this department's newly listed approvals and newly recruiting trials. "  # UNSIGNED
+             "No email in a week with nothing new.")
+FORM_LABEL = "Your email address"  # UNSIGNED
+FORM_BUTTON = "Sign up"  # UNSIGNED
+FORM_SMALL = ("We send one email to confirm. Nothing else comes until you confirm. "  # UNSIGNED
+              "Every alert has a link that stops it and deletes your address.")
+FORM_PRIVACY = "How we keep your address"  # UNSIGNED
+
+# ---------------------------------------------------------------- words: the pages (UNSIGNED)
+
+SENT_TITLE = "Check your inbox"  # UNSIGNED
+SENT_LINE = ("If the address is right, an email is on its way. Open it and press Confirm to start your "  # UNSIGNED
+             "weekly alert. The link works for 7 days.")
+BAD_EMAIL_TITLE = "That email address does not look right"  # UNSIGNED
+BAD_EMAIL_LINE = "Go back and check it, then sign up again."  # UNSIGNED
+SLOW_TITLE = "Please try again later"  # UNSIGNED
+SLOW_LINE = "We have had a lot of sign-ups from here in the last hour."  # UNSIGNED
+DOWN_TITLE = "Sign-up is not working just now"  # UNSIGNED
+DOWN_LINE = "Please try again later."  # UNSIGNED
+CONFIRM_TITLE = "Confirm your weekly alert"  # UNSIGNED
+CONFIRM_LINE = "Press Confirm to start your weekly alert."  # UNSIGNED
+CONFIRM_BUTTON = "Confirm"  # UNSIGNED
+CONFIRMED_TITLE = "Your alert is on"  # UNSIGNED
+CONFIRMED_LINE = ("You will get an email in any week with something new in your department. "  # UNSIGNED
+                  "Every email has a link that stops it.")
+STOP_TITLE = "Stop your weekly alert"  # UNSIGNED
+STOP_LINE = "Press Stop and we delete your address straight away."  # UNSIGNED
+STOP_BUTTON = "Stop"  # UNSIGNED
+STOPPED_TITLE = "Your alert is stopped"  # UNSIGNED
+STOPPED_LINE = "We have deleted your address. You will get no more alerts."  # UNSIGNED
+DEAD_TITLE = "This link no longer works"  # UNSIGNED
+DEAD_CONFIRM_LINE = ("It may be more than 7 days old, or already used. "  # UNSIGNED
+                     "You can sign up again on any department page.")
+DEAD_STOP_LINE = "If you pressed stop before, your address is already deleted."  # UNSIGNED
+
+# ---------------------------------------------------------------- words: the confirm email (UNSIGNED)
+
+CONFIRM_SUBJECT = "Confirm your Moonlight alert for {department}"  # UNSIGNED
+CONFIRM_MAIL_LINES = (  # UNSIGNED
+    "Someone asked for a weekly Moonlight alert for {department} to be sent to this address.",  # UNSIGNED
+    "To start it, open this link and press Confirm:",  # UNSIGNED
+)
+CONFIRM_MAIL_IGNORE = ("If it was not you, do nothing. We send nothing more, and the address is deleted "  # UNSIGNED
+                       "after 7 days.")
+
+# ---------------------------------------------------------------- words: the weekly email (UNSIGNED)
+
+WEEKLY_SUBJECT = "{department}: new on Moonlight this week"  # UNSIGNED
+WEEKLY_INTRO = "New on Moonlight this week in {department}."  # UNSIGNED
+APPROVED_HEAD = "Newly listed as approved"  # UNSIGNED
+APPROVED_ITEM = "{medicine}, for {disease}"  # UNSIGNED
+APPROVED_NOTE = ("Approved means approved in at least one country, according to the database. "  # UNSIGNED
+                 "A new listing is not always a new approval.")
+TRIALS_HEAD = "Newly recruiting trials"  # UNSIGNED
+TRIALS_ITEM = "{title} ({nct}), for {disease}"  # UNSIGNED
+MORE = "and {n} more on the department page"  # UNSIGNED
+DEPARTMENT_LINK = "See the {department} page"  # UNSIGNED
+WHY_YOU_GET_THIS = "You get this because you signed up for {department} alerts on Moonlight."  # UNSIGNED
+STOP_LINK = "Stop these alerts and delete your address"  # UNSIGNED
+# Reused, signed where they live: a trial is not a prediction; not every trial is listed.
+TRIAL_LINES = (trials_page.FOOT, disease_page.RECRUITING_CAUTION)
+
+
+# ---------------------------------------------------------------- the store (DOCTOR2) and the mailer
+
+class Subscriber(Protocol):
+    email: str
+    stop_token: str
+
+
+class Pending(Protocol):
+    email: str
+    confirm_token: str
+
+
+class Store(Protocol):
+    """DOCTOR2's subscriber store (moonlight/alerts_store.py): its five module-level calls."""
+
+    def add_pending(self, email: str, departments: Sequence[str]) -> Optional[Pending]: ...  # None: send nothing
+    def confirm(self, token: str) -> object: ...  # the subscriber, or None
+    def stop(self, token: str) -> bool: ...
+    def confirmed_for(self, department: str) -> Iterable[Subscriber]: ...
+    def delete_expired(self) -> int: ...
+
+
+class StoreDown(RuntimeError):
+    """The store could not be reached."""
+
+
+_store: Optional[Store] = None
+_mailer: Optional[alerts_mail.Mailer] = None
+
+
+def store() -> Store:
+    """DOCTOR2's store: the alerts_store module's own calls, which use Firestore. Tests replace this function."""
+    global _store
+    if _store is None:
+        _store = alerts_store
+    return _store
+
+
+def mailer() -> alerts_mail.Mailer:
+    """The mailer, made once. Tests replace this function."""
+    global _mailer
+    if _mailer is None:
+        _mailer = alerts_mail.ResendMailer()
+    return _mailer
+
+
+# ---------------------------------------------------------------- small checks
+
+def clean_email(text) -> Optional[str]:
+    """The address as kept: spaces off the ends, the domain in small letters. None when it does not look like one."""
+    if not isinstance(text, str):
+        return None
+    text = text.strip()
+    if not text or len(text) > EMAIL_LIMIT or EMAIL.fullmatch(text) is None:
+        return None
+    local, _, domain = text.rpartition("@")
+    return local + "@" + domain.lower()
+
+
+def good_token(text) -> bool:
+    return isinstance(text, str) and TOKEN.fullmatch(text) is not None
+
+
+def confirm_url(token: str) -> str:
+    return f"{SITE}{CONFIRM_PATH}?" + urllib.parse.urlencode({"t": token})
+
+
+def stop_url(token: str) -> str:
+    return f"{SITE}{STOP_PATH}?" + urllib.parse.urlencode({"t": token})
+
+
+def department_url(slug: str) -> str:
+    return SITE + department_pages.href(slug)
+
+
+_signups: Dict[str, deque] = {}
+_signups_lock = threading.Lock()
+
+
+def take_signup_place(visitor: str, now: Optional[float] = None) -> bool:
+    """False when this visitor already signed up MAX_SIGNUPS times in the last hour (in memory, per instance)."""
+    now = time.monotonic() if now is None else now
+    oldest = now - SIGNUP_WINDOW_SECONDS
+    with _signups_lock:
+        for key in [k for k, times in _signups.items() if times[-1] <= oldest]:
+            del _signups[key]
+        times = _signups.setdefault(visitor, deque())
+        while times and times[0] <= oldest:
+            times.popleft()
+        if len(times) >= MAX_SIGNUPS:
+            return False
+        times.append(now)
+        return True
+
+
+def forget() -> None:
+    """Tests use it."""
+    global _store, _mailer
+    with _signups_lock:
+        _signups.clear()
+    _store = _mailer = None
+
+
+# ---------------------------------------------------------------- the flow
+
+SENT, BAD_EMAIL, DOWN = "sent", "bad-email", "down"
+
+
+def sign_up(email_text, department_slug: str, department_name: str) -> str:
+    """Keep the address as pending for one department and send the confirm email. Answers SENT, BAD_EMAIL or DOWN.
+    The answer is SENT whether or not the address was already there: the page must not tell anyone that."""
+    email = clean_email(email_text)
+    if email is None:
+        return BAD_EMAIL
+    try:
+        pending = store().add_pending(email, [department_slug])
+    except alerts_store.BadSignup:
+        return BAD_EMAIL
+    except Exception:
+        return DOWN
+    if pending is None:    # already confirmed for this department: send nothing, say the same
+        return SENT
+    try:
+        mailer().send(confirm_message(pending.email, department_name, pending.confirm_token))
+    except Exception:
+        return DOWN
+    return SENT
+
+
+def confirm(token) -> bool:
+    if not good_token(token):
+        return False
+    try:
+        return store().confirm(token) is not None
+    except Exception as problem:
+        raise StoreDown(type(problem).__name__) from None
+
+
+def stop(token) -> bool:
+    if not good_token(token):
+        return False
+    try:
+        return bool(store().stop(token))
+    except Exception as problem:
+        raise StoreDown(type(problem).__name__) from None
+
+
+# ---------------------------------------------------------------- the emails
+
+_MAIL_STYLE = ("font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.5;"
+               "color:#14213D;max-width:600px")
+
+
+def _mail_html(body: str) -> str:
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"></head>'
+            f'<body><div style="{_MAIL_STYLE}">{body}</div></body></html>')
+
+
+def confirm_message(email: str, department: str, token: str) -> alerts_mail.Message:
+    url = confirm_url(token)
+    lines = [line.format(department=department) for line in CONFIRM_MAIL_LINES]
+    text = "\n\n".join([lines[0], lines[1] + "\n" + url, CONFIRM_MAIL_IGNORE, SAFETY]) + "\n"
+    body = (f"<p>{esc(lines[0])}</p><p>{esc(lines[1])}<br>"
+            f'<a href="{esc(url)}">{esc(url)}</a></p>'
+            f"<p>{esc(CONFIRM_MAIL_IGNORE)}</p><p><small>{esc(SAFETY)}</small></p>")
+    return alerts_mail.Message(email, CONFIRM_SUBJECT.format(department=department), text, _mail_html(body))
+
+
+@dataclasses.dataclass(frozen=True)
+class NewApproval:
+    medicine: str
+    disease: str
+    disease_slug: str
+
+
+@dataclasses.dataclass(frozen=True)
+class NewTrial:
+    nct: str
+    title: str
+    url: str
+    disease: str
+    disease_slug: str
+
+
+@dataclasses.dataclass(frozen=True)
+class Week:
+    """What is new in one department this week. Empty: no email."""
+    slug: str
+    name: str
+    approvals: Tuple[NewApproval, ...]
+    trials: Tuple[NewTrial, ...]
+
+    @property
+    def empty(self) -> bool:
+        return not self.approvals and not self.trials
+
+
+def weekly_message(email: str, stop_token: str, week: Week) -> alerts_mail.Message:
+    dept = week.name
+    stop = stop_url(stop_token)
+    page = department_url(week.slug)
+    text = [WEEKLY_INTRO.format(department=dept)]
+    body = [f"<p>{esc(WEEKLY_INTRO.format(department=dept))}</p>"]
+
+    def more_line(n: int) -> Tuple[str, str]:
+        words = MORE.format(n=n)
+        return words + ": " + page, f'<li><a href="{esc(page)}">{esc(words)}</a></li>'
+
+    if week.approvals:
+        shown = week.approvals[:LIST_CAP]
+        text.append(APPROVED_HEAD + "\n" + "\n".join(
+            "- " + APPROVED_ITEM.format(medicine=a.medicine, disease=a.disease) + ": " + f"{SITE}/disease/{a.disease_slug}"
+            for a in shown))
+        items = "".join(
+            f'<li>{esc(a.medicine)}, for <a href="{esc(f"{SITE}/disease/{a.disease_slug}")}">{esc(a.disease)}</a></li>'
+            for a in shown)
+        if len(week.approvals) > LIST_CAP:
+            t, h = more_line(len(week.approvals) - LIST_CAP)
+            text[-1] += "\n- " + t
+            items += h
+        text.append(APPROVED_NOTE)
+        body.append(f"<h2 style=\"font-size:17px;margin:20px 0 6px\">{esc(APPROVED_HEAD)}</h2><ul>{items}</ul>"
+                    f"<p><small>{esc(APPROVED_NOTE)}</small></p>")
+    if week.trials:
+        shown_t = week.trials[:LIST_CAP]
+        text.append(TRIALS_HEAD + "\n" + "\n".join(
+            "- " + TRIALS_ITEM.format(title=t.title, nct=t.nct, disease=t.disease) + ": " + t.url for t in shown_t))
+        items = "".join(
+            f'<li><a href="{esc(t.url)}">{esc(t.title)}</a> ({esc(t.nct)}), for '
+            f'<a href="{esc(f"{SITE}/disease/{t.disease_slug}")}">{esc(t.disease)}</a></li>' for t in shown_t)
+        if len(week.trials) > LIST_CAP:
+            t, h = more_line(len(week.trials) - LIST_CAP)
+            text[-1] += "\n- " + t
+            items += h
+        text.append(" ".join(TRIAL_LINES))
+        body.append(f"<h2 style=\"font-size:17px;margin:20px 0 6px\">{esc(TRIALS_HEAD)}</h2><ul>{items}</ul>"
+                    f"<p><small>{esc(' '.join(TRIAL_LINES))}</small></p>")
+    link_words = DEPARTMENT_LINK.format(department=dept)
+    why = WHY_YOU_GET_THIS.format(department=dept)
+    text += [link_words + ": " + page, SAFETY, why + "\n" + STOP_LINK + ": " + stop]
+    body.append(f'<p><a href="{esc(page)}">{esc(link_words)}</a></p>'
+                f"<p><small>{esc(SAFETY)}</small></p>"
+                f'<p><small>{esc(why)}<br><a href="{esc(stop)}">{esc(STOP_LINK)}</a></small></p>')
+    headers = {"List-Unsubscribe": f"<{stop}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
+    return alerts_mail.Message(email, WEEKLY_SUBJECT.format(department=dept), "\n\n".join(text) + "\n",
+                               _mail_html("".join(body)), headers)
+
+
+# ---------------------------------------------------------------- the form, on a department page
+
+FORM_CSS = ('<style>.al-box{margin:20px 0;background:var(--paper);border:1px solid var(--line);border-radius:12px;'
+            'padding:14px 16px}.al-box h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:18px;'
+            'margin:0 0 4px}.al-box p{margin:4px 0;font-size:14px;line-height:1.45}.al-row{display:flex;'
+            'flex-wrap:wrap;gap:8px;margin:10px 0 6px}.al-row label{flex-basis:100%;font-size:13px;font-weight:600}'
+            '.al-row input[type=email]{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:9px;'
+            'padding:0 10px;font-size:15px;background:var(--paper);color:var(--navy)}.al-row button{min-height:44px;'
+            'padding:0 18px;border:0;border-radius:9px;background:var(--night-fill,#287D7C);'
+            'color:var(--night-fill-text,#fff);font-size:15px;font-weight:650}.al-hp{position:absolute;left:-9999px;'
+            'width:1px;height:1px;overflow:hidden}.al-box small{font-size:12.5px;color:var(--muted)}</style>')
+_FORM_SPOT = '<script type="application/json" id="dv-words">'
+
+
+def signup_form(slug: str, name: str) -> str:
+    return (f'<section class="al-box" aria-labelledby="al-h"><h2 id="al-h">{esc(FORM_TITLE.format(department=name))}'
+            f'</h2><p>{esc(FORM_LINE)}</p>'
+            f'<form method="post" action="{SIGNUP_PATH}"><input type="hidden" name="department" value="{esc(slug)}">'
+            f'<div class="al-hp" aria-hidden="true"><label>Website <input type="text" name="{HONEYPOT}" '
+            f'tabindex="-1" autocomplete="off"></label></div>'
+            f'<div class="al-row"><label for="al-email">{esc(FORM_LABEL)}</label>'
+            f'<input type="email" id="al-email" name="email" required maxlength="{EMAIL_LIMIT}" autocomplete="email">'
+            f'<button type="submit">{esc(FORM_BUTTON)}</button></div></form>'
+            f'<p><small>{esc(FORM_SMALL)} <a href="/privacy">{esc(FORM_PRIVACY)}</a>.</small></p></section>')
+
+
+def with_signup_form(page: str, slug: str, name: str) -> str:
+    """A department page with the form near its foot. api.py calls this only while DOCTOR_ALERTS_ENABLED is on."""
+    if _FORM_SPOT not in page:
+        return page
+    page = page.replace(_FORM_SPOT, signup_form(slug, name) + "\n" + _FORM_SPOT, 1)
+    return page.replace("</head>", FORM_CSS + "</head>", 1)
+
+
+# ---------------------------------------------------------------- the small pages
+
+def _page(title: str, lines: Sequence[str], extras: dict, form: str = "") -> str:
+    """A small noindex page with no visit counter: its address may hold a token."""
+    body = "".join(f"<p>{esc(line)}</p>" for line in lines) + form
+    main = (f'<section id="results" class="results"><div id="found"><h1 id="disease-title">{esc(title)}</h1>'
+            f"{body}</div></section>")
+    head = disease_page._head(f"{title} | Moonlight", None, None, "noindex", extra_css=FORM_CSS[7:-8])
+    return disease_page._shell(head, main, disease_page._footer(**extras), ' data-page="small"')
+
+
+def _button(path: str, token: str, words: str) -> str:
+    action = esc(f"{path}?" + urllib.parse.urlencode({"t": token}))
+    return (f'<form method="post" action="{action}"><div class="al-row">'
+            f'<button type="submit">{esc(words)}</button></div></form>')
+
+
+def answer_page(which: str, extras: dict) -> str:
+    title, line = {SENT: (SENT_TITLE, SENT_LINE), BAD_EMAIL: (BAD_EMAIL_TITLE, BAD_EMAIL_LINE),
+                   DOWN: (DOWN_TITLE, DOWN_LINE), "slow": (SLOW_TITLE, SLOW_LINE)}[which]
+    return _page(title, (line,), extras)
+
+
+def confirm_page(token: str, extras: dict) -> str:
+    if not good_token(token):
+        return dead_page(CONFIRM_PATH, extras)
+    return _page(CONFIRM_TITLE, (CONFIRM_LINE,), extras, _button(CONFIRM_PATH, token, CONFIRM_BUTTON))
+
+
+def confirmed_page(extras: dict) -> str:
+    return _page(CONFIRMED_TITLE, (CONFIRMED_LINE,), extras)
+
+
+def stop_page(token: str, extras: dict) -> str:
+    if not good_token(token):
+        return dead_page(STOP_PATH, extras)
+    return _page(STOP_TITLE, (STOP_LINE,), extras, _button(STOP_PATH, token, STOP_BUTTON))
+
+
+def stopped_page(extras: dict) -> str:
+    return _page(STOPPED_TITLE, (STOPPED_LINE,), extras)
+
+
+def dead_page(path: str, extras: dict) -> str:
+    return _page(DEAD_TITLE, (DEAD_STOP_LINE if path == STOP_PATH else DEAD_CONFIRM_LINE,), extras)
+
+
+def down_page(extras: dict) -> str:
+    return _page(DOWN_TITLE, (DOWN_LINE,), extras)
