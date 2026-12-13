@@ -114,7 +114,8 @@ def test_each_plain_line_is_drawn_under_its_title(slug):
     assert f'<p class="t-line">{PLAIN[slug]}</p>' in page
 
 
-def test_below_380px_the_title_is_small_and_never_breaks_inside_a_word():
-    rule = "@media(max-width:379px){.t-sky h1.dv-h1{font-size:27px;overflow-wrap:normal}}"
+def test_the_title_size_follows_the_viewport_and_never_breaks_inside_a_word():
+    rule = (".t-sky h1.dv-h1{font-size:min(clamp(36px,12vw,88px),calc((100vw - 40px) / 8.8));"
+            "letter-spacing:-.045em;line-height:1.02;overflow-wrap:normal}")
     assert rule in dp.CSS
-    assert dp.CSS.index(rule) > dp.CSS.index(".t-sky h1.dv-h1{font-size:clamp(")
+    assert "max-width:379px){.t-sky h1.dv-h1" not in dp.CSS
