@@ -13,6 +13,8 @@ With TRIALS_FAMILY_FIX_ENABLED on, TRIALGAP2 adds 1,342 In-trials cards. Claude 
 | UNSURE: other | 29 |
 | **All** | **197** |
 
+Later second reads (this list is kept as D1 left it): CORR6 (12 Dec 2026) settled 14 of the UNSURE cards, 6 on the allow list and 8 off (docs/reports/corr6_list.md). GAP4 (13 Dec 2026) settled the other 125: 111 RIGHT, of which 107 are on the allow list and 4 named only by an element stay off, and 14 WRONG (docs/reports/gap4_list.md, docs/reports/trial_unsure_second_read.csv).
+
 ## WRONG: prevention or healthy-volunteer trials (the disease is only an outcome) (29)
 
 - acute graft versus host disease (MONDO_0020546) / Ivarmacitinib (CHEMBL5095398), NCT07570745, Phase 2: Ivarmacitinib for acute GVHD prevention after transplant; GVHD is the outcome

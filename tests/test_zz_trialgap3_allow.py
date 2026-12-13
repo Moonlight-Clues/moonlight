@@ -3,8 +3,10 @@
 With TRIALS_FAMILY_FIX_ENABLED on, TRIALGAP2 adds 1,342 In-trials cards. A hand
 read of each card's source trial (Claude Duet's D1 read) marked 1,145 right,
 58 wrong and 139 unsure. moonlight/trialgap_allow.json holds the right ones,
-less 15 whose shown name is a bare id or a placeholder. A card the TRIALGAP2
-seats add is shown only when its (disease id, medicine id) is on that list.
+less 15 whose shown name is a bare id or a placeholder. CORR6 and GAP4 add the
+unsure cards a second read marked right (GAP4 leaves out 4 more named only by an
+element). A card the TRIALGAP2 seats add is shown only when its (disease id,
+medicine id) is on that list.
 Like a guest list at a door: a new guest comes in only if the name is on it.
 Cards already shown with the switch off are never asked.
 
@@ -14,6 +16,7 @@ The two pages are drawn from TRIALGAP2's own cut of the pinned 26.12 copy
 (tests/fixtures/trialgap2/alzheimer_psoriasis.sqlite.xz). No network.
 """
 
+import csv
 import json
 import pathlib
 import sys
@@ -32,6 +35,17 @@ pytestmark = tg2.helper.MARKS
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ALLOW = ROOT / "moonlight" / "trialgap_allow.json"
+SECOND_READ = ROOT / "docs" / "reports" / "trial_unsure_second_read.csv"  # ticket GAP4
+# CORR6's six still-unsure cards kept on the list (berubicin, LX-2931, NOX-100, magnesium lactate,
+# sovleplenib, frenlosirsen); its other eight stay off.
+CORR6_KEPT = {
+    ("HP_0006775", "CHEMBL4650261"),
+    ("MONDO_0005277", "CHEMBL6068765"),
+    ("MONDO_0005468", "CHEMBL4301787"),
+    ("MONDO_0008383", "CHEMBL1852164"),
+    ("MONDO_0016743", "CHEMBL2110580"),
+    ("MONDO_0018905", "CHEMBL5095034"),
+}
 ALZHEIMER = tg2.ALZHEIMER
 PSORIASIS = tg2.PSORIASIS
 NERAMEXANE = "CHEMBL2110954"
@@ -58,6 +72,11 @@ NEEDS_A_DISPLAY_NAME = {
     ("MONDO_0018874", "CHEMBL3688339"),  # "Melk Inhibitor"
     ("MONDO_0018881", "CHEMBL3688339"),  # "Melk Inhibitor"
     ("MONDO_0020076", "CHEMBL3688339"),  # "Melk Inhibitor"
+    # Ticket GAP4: right in the second read, but named only by an element.
+    ("MONDO_0002158", "CHEMBL4300465"),  # "Radium", fallopian tube cancer
+    ("MONDO_0006206", "CHEMBL4300465"),  # "Radium"
+    ("MONDO_0015686", "CHEMBL4300465"),  # "Radium"
+    ("MONDO_0018177", "CHEMBL4302507"),  # "Cesium" (GammaTile), glioblastoma
 }
 
 
@@ -82,9 +101,11 @@ def test_the_allow_list_has_one_row_per_right_card_with_a_real_name():
     data = json.loads(ALLOW.read_text(encoding="utf-8"))
     rows = data["cards"]
     # Ticket CORR6 (MAIN 13): READ2's second read of 14 unsure cards, 6 right and 8 off.
-    assert len(rows) == 1138 == data["counts"]["allowed"]
-    assert data["counts"] == {"read": 1342, "right": 1153, "wrong": 66, "unsure": 123,
-                              "needs_a_display_name": 15, "allowed": 1138}
+    # Ticket GAP4 (MAIN 13): the second read of the other 125, 111 right (107 added) and 14 wrong.
+    # Ticket REMAP1: two samarium lexidronam cards on the list (CORR6 had their samarium cards off).
+    assert len(rows) == 1245 == data["counts"]["allowed"]
+    assert data["counts"] == {"read": 1342, "right": 1264, "wrong": 78, "unsure": 0,
+                              "needs_a_display_name": 19, "allowed": 1245}
     pairs = [(row["disease_id"], row["medicine_id"]) for row in rows]
     assert len(set(pairs)) == len(pairs)
     for row in rows:
@@ -93,10 +114,34 @@ def test_the_allow_list_has_one_row_per_right_card_with_a_real_name():
         assert row["nct_ids"] and all(nct.startswith("NCT") for nct in row["nct_ids"])
         assert row["reason"].strip()
     assert not NEEDS_A_DISPLAY_NAME & set(pairs)
-    assert len(NEEDS_A_DISPLAY_NAME) == 15
+    assert len(NEEDS_A_DISPLAY_NAME) == 19
     assert engine.trialgap_allowed() == set(pairs)
     assert (ALZHEIMER, NERAMEXANE) in engine.trialgap_allowed()
     assert not {(disease, TAURO) for disease in TAURO_DISEASES} & engine.trialgap_allowed()
+
+
+def test_gap4_follows_the_second_read_of_the_unsure_cards():
+    """Ticket GAP4. Every RIGHT card of docs/reports/trial_unsure_second_read.csv is on the list
+    unless named only by an element; every WRONG card stays off; the 14 still unsure follow CORR6
+    (docs/reports/corr6_list.md: 6 kept, 8 off)."""
+    with SECOND_READ.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 139
+    verdict = {(row["disease_id"], row["medicine_id"]): row["new_verdict"] for row in rows}
+    assert len(verdict) == 139
+    allowed = engine.trialgap_allowed()
+    right = {pair for pair, said in verdict.items() if said == "RIGHT"}
+    wrong = {pair for pair, said in verdict.items() if said == "WRONG"}
+    unsure = {pair for pair, said in verdict.items() if said == "STILL_UNSURE"}
+    assert (len(right), len(wrong), len(unsure)) == (111, 14, 14)
+    assert right - allowed == right & NEEDS_A_DISPLAY_NAME
+    assert len(right & allowed) == 107
+    assert not wrong & allowed
+    assert unsure & allowed == CORR6_KEPT
+    for pair in right & allowed:
+        row = next(card for card in json.loads(ALLOW.read_text(encoding="utf-8"))["cards"]
+                   if (card["disease_id"], card["medicine_id"]) == pair)
+        assert row["reason"].endswith("(GAP4)")
 
 
 def test_a_row_written_another_way_is_refused(monkeypatch):

@@ -1,12 +1,12 @@
 {
-  "about": "Hand-read allow list for TRIALGAP3. With TRIALS_FAMILY_FIX_ENABLED on, a card the TRIALGAP2 seats add is shown only if its disease_id and medicine_id are listed here. Right cards only, from Claude Duet's D1 read of each card's source trial on ClinicalTrials.gov. Cards whose shown name is a bare id or a placeholder are left out. CORR6 (MAIN 13, 12 Dec 2026): READ2's second read of 14 unsure cards adds 6 right ones; the other 8 stay off. REMAP1 (MAIN 13, 13 Dec 2026): two samarium lexidronam trials remapped from plain samarium and allowed.",
+  "about": "Hand-read allow list for TRIALGAP3. With TRIALS_FAMILY_FIX_ENABLED on, a card the TRIALGAP2 seats add is shown only if its disease_id and medicine_id are listed here. Right cards only, from Claude Duet's D1 read of each card's source trial on ClinicalTrials.gov. Cards whose shown name is a bare id or a placeholder are left out. CORR6 (MAIN 13, 12 Dec 2026): READ2's second read of 14 unsure cards adds 6 right ones; the other 8 stay off. REMAP1 (MAIN 13, 13 Dec 2026): two samarium lexidronam trials remapped from plain samarium and allowed. GAP4 (MAIN 13, 13 Dec 2026): Claude Duet's second read of the other 125 unsure cards (docs/reports/trial_unsure_second_read.csv) marks 111 right and 14 wrong; 107 right ones are added, and 4 named only by an element (radium, cesium) stay off. REMAP1's two samarium cards are counted as moving from wrong (CORR6 had them off), not from unsure.",
   "counts": {
     "read": 1342,
-    "right": 1153,
-    "wrong": 66,
-    "unsure": 123,
-    "needs_a_display_name": 15,
-    "allowed": 1138
+    "right": 1264,
+    "wrong": 78,
+    "unsure": 0,
+    "needs_a_display_name": 19,
+    "allowed": 1245
   },
   "cards": [
     {
@@ -17,6 +17,15 @@
       ],
       "phase": "Phase 2",
       "reason": "GS-9131 (rovafovir etalafenamide) in HIV-1 infected adults with NRTI resistance"
+    },
+    {
+      "disease_id": "EFO_0000180",
+      "medicine_id": "CHEMBL6067965",
+      "nct_ids": [
+        "NCT06061081"
+      ],
+      "phase": "Phase 2",
+      "reason": "HIV-1 trial; ChEBI lists VH3739937 under zegruvirimat. (GAP4)"
     },
     {
       "disease_id": "EFO_0000180",
@@ -111,6 +120,15 @@
       ],
       "phase": "Phase 2",
       "reason": "CCX140-B in type 2 diabetes with albuminuria"
+    },
+    {
+      "disease_id": "EFO_0005762",
+      "medicine_id": "CHEMBL4297611",
+      "nct_ids": [
+        "NCT05206773"
+      ],
+      "phase": "Phase 3",
+      "reason": "Official title and summary: \"effect of venglustat on neuropathic and abdominal pain symptoms of Fabry disease\". (GAP4)"
     },
     {
       "disease_id": "EFO_0005762",
@@ -212,6 +230,16 @@
       "reason": "ASN002 (gusacitinib) in chronic hand eczema"
     },
     {
+      "disease_id": "EFO_1000653",
+      "medicine_id": "CHEMBL305906",
+      "nct_ids": [
+        "NCT02297997",
+        "NCT02575235"
+      ],
+      "phase": "Early Phase 1",
+      "reason": "Prevention of sarcopenia in presarcopenic adults over 60; listed condition is sarcopenia. (GAP4)"
+    },
+    {
       "disease_id": "EFO_1001012",
       "medicine_id": "CHEMBL4297258",
       "nct_ids": [
@@ -222,6 +250,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Furmonertinib in leptomeningeal metastases from EGFR-mutant NSCLC"
+    },
+    {
+      "disease_id": "EFO_1001459",
+      "medicine_id": "CHEMBL5316166",
+      "nct_ids": [
+        "NCT02241811"
+      ],
+      "phase": "Phase 1",
+      "reason": "Official title \"Deep Diabetic Foot Wound\"; keyword Diabetic Foot. (GAP4)"
     },
     {
       "disease_id": "EFO_1001480",
@@ -361,6 +398,15 @@
       "reason": "DDP225 in chronic functional vomiting"
     },
     {
+      "disease_id": "HP_0002027",
+      "medicine_id": "CHEMBL4297611",
+      "nct_ids": [
+        "NCT05206773"
+      ],
+      "phase": "Phase 3",
+      "reason": "Official title and summary: \"effect of venglustat on neuropathic and abdominal pain symptoms of Fabry disease\". (GAP4)"
+    },
+    {
       "disease_id": "HP_0002086",
       "medicine_id": "CHEMBL220808",
       "nct_ids": [
@@ -395,6 +441,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Camostat in protein-losing enteropathy after Fontan operation"
+    },
+    {
+      "disease_id": "HP_0002315",
+      "medicine_id": "CHEMBL1628698",
+      "nct_ids": [
+        "NCT00957983"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Listed condition \"Headache, Migraine\". Caveat: healthy volunteers in a PGE2-induced headache model. (GAP4)"
     },
     {
       "disease_id": "HP_0002591",
@@ -598,6 +653,15 @@
     },
     {
       "disease_id": "HP_0100543",
+      "medicine_id": "CHEMBL1229093",
+      "nct_ids": [
+        "NCT06191965"
+      ],
+      "phase": "Phase 2/3",
+      "reason": "Listed condition \"Cognitive Impairment\". (GAP4)"
+    },
+    {
+      "disease_id": "HP_0100543",
       "medicine_id": "CHEMBL2151439",
       "nct_ids": [
         "NCT00604760"
@@ -625,6 +689,24 @@
       "reason": "DAR-0100A (dihydrexidine) for cognitive impairment in schizotypal personality disorder"
     },
     {
+      "disease_id": "HP_0100543",
+      "medicine_id": "CHEMBL4205783",
+      "nct_ids": [
+        "NCT02466685"
+      ],
+      "phase": "Phase 2",
+      "reason": "Inclusion criterion 16 requires \"substantive cognitive deficit\". (GAP4)"
+    },
+    {
+      "disease_id": "HP_0100660",
+      "medicine_id": "CHEMBL220808",
+      "nct_ids": [
+        "NCT00009048"
+      ],
+      "phase": "Phase 2",
+      "reason": "Summary and keyword cover dyskinesias; EMD 128130 is sarizotan (EMD-128,130), tested for levodopa dyskinesias. (GAP4)"
+    },
+    {
       "disease_id": "HP_0100660",
       "medicine_id": "CHEMBL282614",
       "nct_ids": [
@@ -645,6 +727,17 @@
     },
     {
       "disease_id": "MONDO_0000430",
+      "medicine_id": "CHEMBL4173974",
+      "nct_ids": [
+        "NCT02503423",
+        "NCT05403450",
+        "NCT04362007"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Keywords cervical cancer, HNSCC, CTCL, PTCL, DLBCL. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0000430",
       "medicine_id": "CHEMBL4297615",
       "nct_ids": [
         "NCT05238064",
@@ -662,6 +755,24 @@
       ],
       "phase": "Phase 1/2",
       "reason": "ASN002 (gusacitinib) in lymphomas incl. DLBCL, MCL, FL, CLL, PTCL and myelofibrosis"
+    },
+    {
+      "disease_id": "MONDO_0000430",
+      "medicine_id": "CHEMBL5095034",
+      "nct_ids": [
+        "NCT03779113"
+      ],
+      "phase": "Phase 1",
+      "reason": "Dose expansion includes \"peripheral T- cell lymphoma\" and \"waldenstrom's macroglobulinemia/lymphoplasmacytic lymphoma\" (HMPL-523 = sovleplenib). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0000432",
+      "medicine_id": "CHEMBL5095034",
+      "nct_ids": [
+        "NCT03779113"
+      ],
+      "phase": "Phase 1",
+      "reason": "Dose expansion includes \"peripheral T- cell lymphoma\" and \"waldenstrom's macroglobulinemia/lymphoplasmacytic lymphoma\" (HMPL-523 = sovleplenib). (GAP4)"
     },
     {
       "disease_id": "MONDO_0000448",
@@ -718,6 +829,16 @@
       ],
       "phase": "Phase 3",
       "reason": "SGX301 synthetic hypericin in cutaneous T-cell lymphoma"
+    },
+    {
+      "disease_id": "MONDO_0000607",
+      "medicine_id": "CHEMBL4173974",
+      "nct_ids": [
+        "NCT02503423",
+        "NCT04362007"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Keywords cervical cancer, HNSCC, CTCL, PTCL, DLBCL. (GAP4)"
     },
     {
       "disease_id": "MONDO_0000607",
@@ -906,6 +1027,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Ifetroban in hepatorenal syndrome"
+    },
+    {
+      "disease_id": "MONDO_0001416",
+      "medicine_id": "CHEMBL4847260",
+      "nct_ids": [
+        "NCT03520075"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Phase 2: Cohort A NRAS-mutant melanoma, Cohort B KRAS NSCLC, Cohort E gynaecological cancers. ChEBI lists ASTX029 under beroterkib. (GAP4)"
     },
     {
       "disease_id": "MONDO_0001475",
@@ -1152,6 +1282,15 @@
       "reason": "TRC102 (methoxyamine) with temozolomide incl. colon carcinoma and granulosa cell ovarian cancer"
     },
     {
+      "disease_id": "MONDO_0002039",
+      "medicine_id": "CHEMBL25856",
+      "nct_ids": [
+        "NCT02507206"
+      ],
+      "phase": "Phase 2",
+      "reason": "Keywords \"cognitive impairment\", \"Cognition Disorders\". Caveat: healthyVolunteers true. (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0002050",
       "medicine_id": "CHEMBL10316",
       "nct_ids": [
@@ -1196,6 +1335,26 @@
       ],
       "phase": "Phase 2",
       "reason": "Exatecan in ovarian, fallopian tube or peritoneal cancer"
+    },
+    {
+      "disease_id": "MONDO_0002087",
+      "medicine_id": "CHEMBL2107832",
+      "nct_ids": [
+        "NCT01936363"
+      ],
+      "phase": "Phase 2",
+      "reason": "Eligibility \"low-grade serous ovarian or peritoneal carcinoma... or serous borderline ovarian or peritoneal tumor\"; condition Ovarian Cancer. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0002087",
+      "medicine_id": "CHEMBL491473",
+      "nct_ids": [
+        "NCT03278717",
+        "NCT01116648",
+        "NCT00278343"
+      ],
+      "phase": "Phase 3",
+      "reason": "Eligibility \"Ovary, Fallopian tube or peritoneum\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0002108",
@@ -1248,6 +1407,15 @@
       "reason": "Iadademstat with paclitaxel in SCLC and extrapulmonary neuroendocrine carcinoma"
     },
     {
+      "disease_id": "MONDO_0002120",
+      "medicine_id": "CHEMBL4651180",
+      "nct_ids": [
+        "NCT02875223"
+      ],
+      "phase": "Phase 1",
+      "reason": "Summary: \"enriched for grade 2 NENs, grade 2 NETs and NECs\" and R/R NHL \"MZL, including extranodal MZL, splenic MZL, nodal MZL\" (CC-90011 = pulrodemstat). (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0002158",
       "medicine_id": "CHEMBL1614650",
       "nct_ids": [
@@ -1255,6 +1423,18 @@
       ],
       "phase": "Phase 2",
       "reason": "Exatecan in ovarian, fallopian tube or peritoneal cancer"
+    },
+    {
+      "disease_id": "MONDO_0002158",
+      "medicine_id": "CHEMBL491473",
+      "nct_ids": [
+        "NCT00532194",
+        "NCT04739800",
+        "NCT03278717",
+        "NCT03314740"
+      ],
+      "phase": "Phase 3",
+      "reason": "Keyword \"fallopian tube cancer\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0002158",
@@ -1329,6 +1509,15 @@
       ],
       "phase": "Phase 3",
       "reason": "Reltecimod in sepsis-associated acute kidney injury"
+    },
+    {
+      "disease_id": "MONDO_0002492",
+      "medicine_id": "CHEMBL4650894",
+      "nct_ids": [
+        "NCT05758896"
+      ],
+      "phase": "Phase 2",
+      "reason": "Prevention; condition \"Contrast Induced Acute Kidney Injury\"; record gives APX-115 as isuzinaxib. (GAP4)"
     },
     {
       "disease_id": "MONDO_0002492",
@@ -1434,6 +1623,15 @@
     },
     {
       "disease_id": "MONDO_0002974",
+      "medicine_id": "CHEMBL2158051",
+      "nct_ids": [
+        "NCT04122625"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Part B cohorts: SCLC, SCCHN, GI, and \"platinum-resistant epithelial ovarian cancer, endometrial cancer, primary peritoneal cancer (PPC) or cervical cancer\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0002974",
       "medicine_id": "CHEMBL3186534",
       "nct_ids": [
         "NCT03546855",
@@ -1490,6 +1688,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Denufosol in uveitis-associated macular edema"
+    },
+    {
+      "disease_id": "MONDO_0003005",
+      "medicine_id": "CHEMBL565612",
+      "nct_ids": [
+        "NCT00615693"
+      ],
+      "phase": "Phase 2",
+      "reason": "Official title \"Macular Edema Associated With Non-infectious... Uveitis\"; keyword \"Macular Edema\"; AEB071 is sotrastaurin. (GAP4)"
     },
     {
       "disease_id": "MONDO_0003060",
@@ -1669,6 +1876,15 @@
     },
     {
       "disease_id": "MONDO_0004948",
+      "medicine_id": "CHEMBL3979920",
+      "nct_ids": [
+        "NCT02000934"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion cohorts in CLL, DLBCL, iNHL, MCL, PTLD (TAK-659 = mivavotinib). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0004948",
       "medicine_id": "CHEMBL4068108",
       "nct_ids": [
         "NCT00073489",
@@ -1730,6 +1946,17 @@
       ],
       "phase": "Phase 2",
       "reason": "Cediranib in B-cell CLL"
+    },
+    {
+      "disease_id": "MONDO_0004948",
+      "medicine_id": "CHEMBL5095034",
+      "nct_ids": [
+        "NCT02503033",
+        "NCT03779113",
+        "NCT02857998"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion restricted to \"CLL/SLL, MCL, FL (Grade 1-3a), MZL and WM/LPL\" (HMPL-523 = sovleplenib). (GAP4)"
     },
     {
       "disease_id": "MONDO_0004948",
@@ -2675,6 +2902,16 @@
     },
     {
       "disease_id": "MONDO_0005061",
+      "medicine_id": "CHEMBL3545154",
+      "nct_ids": [
+        "NCT01718847",
+        "NCT02979821"
+      ],
+      "phase": "Phase 2",
+      "reason": "Official title \"Lung Adenocarcinoma Patients\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005061",
       "medicine_id": "CHEMBL4297258",
       "nct_ids": [
         "NCT05503667",
@@ -3275,6 +3512,15 @@
       "reason": "Rigosertib in squamous cell carcinoma with recessive dystrophic EB"
     },
     {
+      "disease_id": "MONDO_0005097",
+      "medicine_id": "CHEMBL4594428",
+      "nct_ids": [
+        "NCT02038673"
+      ],
+      "phase": "Phase 1",
+      "reason": "Arms \"Expansion part Urothelial Carcinoma / Hepatocellular Carcinoma / Squamous Cell Lung Carcinoma\". (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0005098",
       "medicine_id": "CHEMBL3338326",
       "nct_ids": [
@@ -3493,6 +3739,33 @@
     },
     {
       "disease_id": "MONDO_0005105",
+      "medicine_id": "CHEMBL4209157",
+      "nct_ids": [
+        "NCT03641586"
+      ],
+      "phase": "Phase 1",
+      "reason": "Stage II \"melanoma subjects\" (BGB-283 = lifirafenib). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "medicine_id": "CHEMBL4218271",
+      "nct_ids": [
+        "NCT02903914"
+      ],
+      "phase": "Phase 1",
+      "reason": "Keywords MEL, NSCLC, SCCHN (INCB001158 = numidargistat). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "medicine_id": "CHEMBL4292264",
+      "nct_ids": [
+        "NCT01877382"
+      ],
+      "phase": "Phase 1",
+      "reason": "Part 2 arm \"advanced melanoma and diffuse large B cell lymphoma\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005105",
       "medicine_id": "CHEMBL4297586",
       "nct_ids": [
         "NCT04899921"
@@ -3512,12 +3785,48 @@
     },
     {
       "disease_id": "MONDO_0005105",
+      "medicine_id": "CHEMBL4650331",
+      "nct_ids": [
+        "NCT03873883"
+      ],
+      "phase": "Phase 1",
+      "reason": "Arm 2B \"melanoma and CRPC\", arm 2D \"TNBC\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "medicine_id": "CHEMBL4847260",
+      "nct_ids": [
+        "NCT03520075"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Phase 2: Cohort A NRAS-mutant melanoma, Cohort B KRAS NSCLC, Cohort E gynaecological cancers. ChEBI lists ASTX029 under beroterkib. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005105",
       "medicine_id": "CHEMBL491473",
       "nct_ids": [
         "NCT00243061"
       ],
       "phase": "Phase 2",
       "reason": "Cediranib in stage IV melanoma"
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "medicine_id": "CHEMBL5095233",
+      "nct_ids": [
+        "NCT04144140"
+      ],
+      "phase": "Phase 1",
+      "reason": "Keywords Melanoma, Breast Cancer, Colorectal Cancer, SCCHN. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005105",
+      "medicine_id": "CHEMBL5314471",
+      "nct_ids": [
+        "NCT05487235"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion NSCLC, HNSCC, BRAF WT melanoma (GDC-1971 = migoprotafib). (GAP4)"
     },
     {
       "disease_id": "MONDO_0005105",
@@ -3546,6 +3855,15 @@
       ],
       "phase": "Phase 1",
       "reason": "Kybella (deoxycholic acid) arm in superficial lipoma"
+    },
+    {
+      "disease_id": "MONDO_0005106",
+      "medicine_id": "CHEMBL5316162",
+      "nct_ids": [
+        "NCT04229030"
+      ],
+      "phase": "Phase 2",
+      "reason": "Record names RZL-012 (obesity / lipedema / Dercum's disease lipomas); NCI Thesaurus lists RZL-012 under utenpanium chloride. (GAP4)"
     },
     {
       "disease_id": "MONDO_0005109",
@@ -3625,6 +3943,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Belotecan in cervical carcinoma"
+    },
+    {
+      "disease_id": "MONDO_0005131",
+      "medicine_id": "CHEMBL4173974",
+      "nct_ids": [
+        "NCT02503423"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Keywords cervical cancer, HNSCC, CTCL, PTCL, DLBCL. (GAP4)"
     },
     {
       "disease_id": "MONDO_0005133",
@@ -4340,6 +4667,15 @@
     },
     {
       "disease_id": "MONDO_0005233",
+      "medicine_id": "CHEMBL4218271",
+      "nct_ids": [
+        "NCT02903914"
+      ],
+      "phase": "Phase 1",
+      "reason": "Keywords MEL, NSCLC, SCCHN (INCB001158 = numidargistat). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005233",
       "medicine_id": "CHEMBL4297163",
       "nct_ids": [
         "NCT00097851",
@@ -4362,6 +4698,15 @@
     },
     {
       "disease_id": "MONDO_0005233",
+      "medicine_id": "CHEMBL4297615",
+      "nct_ids": [
+        "NCT02646748"
+      ],
+      "phase": "Phase 1",
+      "reason": "Part 2: INCB050465 (parsaclisib) + pembrolizumab in SCLC, NSCLC and UC. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005233",
       "medicine_id": "CHEMBL4650331",
       "nct_ids": [
         "NCT05403385",
@@ -4370,6 +4715,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Inupadenant with chemotherapy in nonsquamous NSCLC"
+    },
+    {
+      "disease_id": "MONDO_0005233",
+      "medicine_id": "CHEMBL4847260",
+      "nct_ids": [
+        "NCT03520075"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Phase 2: Cohort A NRAS-mutant melanoma, Cohort B KRAS NSCLC, Cohort E gynaecological cancers. ChEBI lists ASTX029 under beroterkib. (GAP4)"
     },
     {
       "disease_id": "MONDO_0005233",
@@ -4405,6 +4759,15 @@
     },
     {
       "disease_id": "MONDO_0005233",
+      "medicine_id": "CHEMBL5095497",
+      "nct_ids": [
+        "NCT03780517"
+      ],
+      "phase": "Phase 1",
+      "reason": "Official title and keywords name NSCLC and MTC. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005233",
       "medicine_id": "CHEMBL51483",
       "nct_ids": [
         "NCT01977209",
@@ -4412,6 +4775,16 @@
       ],
       "phase": "Phase 3",
       "reason": "Gossypol with docetaxel and cisplatin in advanced NSCLC"
+    },
+    {
+      "disease_id": "MONDO_0005233",
+      "medicine_id": "CHEMBL5314471",
+      "nct_ids": [
+        "NCT05487235",
+        "NCT05954871"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion NSCLC, HNSCC, BRAF WT melanoma (GDC-1971 = migoprotafib). (GAP4)"
     },
     {
       "disease_id": "MONDO_0005233",
@@ -4527,6 +4900,15 @@
       "reason": "Radezolid in community-acquired pneumonia"
     },
     {
+      "disease_id": "MONDO_0005249",
+      "medicine_id": "CHEMBL5314595",
+      "nct_ids": [
+        "NCT05212818"
+      ],
+      "phase": "Phase 2",
+      "reason": "Intervention text names ARDS and pneumonia; ChEBI lists TF0023 under aspirin trelamine. (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0005252",
       "medicine_id": "CHEMBL2111081",
       "nct_ids": [
@@ -4535,6 +4917,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Alagebrium in chronic heart failure"
+    },
+    {
+      "disease_id": "MONDO_0005252",
+      "medicine_id": "CHEMBL321582",
+      "nct_ids": [
+        "NCT00000560"
+      ],
+      "phase": "Phase 3",
+      "reason": "Detailed description: \"Patients were assigned to standard therapy plus the addition of a beta-blocker (bucindolol) versus a placebo\"; congestive heart failure. (GAP4)"
     },
     {
       "disease_id": "MONDO_0005252",
@@ -4889,6 +5280,15 @@
       "reason": "Anaprazole in duodenal ulcer"
     },
     {
+      "disease_id": "MONDO_0005416",
+      "medicine_id": "CHEMBL5095417",
+      "nct_ids": [
+        "NCT05008835"
+      ],
+      "phase": "Phase 2",
+      "reason": "Knee osteoarthritis pain; ACP-044 is listed as a name for ebaresdax. (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0005417",
       "medicine_id": "CHEMBL1206232",
       "nct_ids": [
@@ -5026,6 +5426,15 @@
     },
     {
       "disease_id": "MONDO_0005494",
+      "medicine_id": "CHEMBL2158051",
+      "nct_ids": [
+        "NCT01930292"
+      ],
+      "phase": "Phase 1",
+      "reason": "Official title names squamous NSCLC, platinum-refractory ovarian and TNBC (Debio 1143 = xevinapant). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005494",
       "medicine_id": "CHEMBL3186534",
       "nct_ids": [
         "NCT06889688",
@@ -5047,12 +5456,39 @@
     },
     {
       "disease_id": "MONDO_0005494",
+      "medicine_id": "CHEMBL3924132",
+      "nct_ids": [
+        "NCT03328494"
+      ],
+      "phase": "Phase 1",
+      "reason": "Keyword \"triple-negative breast cancer\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005494",
       "medicine_id": "CHEMBL3979920",
       "nct_ids": [
         "NCT02834247"
       ],
       "phase": "Phase 1",
       "reason": "TAK-659 (mivavotinib) with nivolumab in TNBC, NSCLC and HNSCC"
+    },
+    {
+      "disease_id": "MONDO_0005494",
+      "medicine_id": "CHEMBL4297488",
+      "nct_ids": [
+        "NCT03363893"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Module 1B-1 TNBC and 1B-2 CRPC expansions (CT7001 = samuraciclib). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005494",
+      "medicine_id": "CHEMBL4650331",
+      "nct_ids": [
+        "NCT03873883"
+      ],
+      "phase": "Phase 1",
+      "reason": "Arm 2B \"melanoma and CRPC\", arm 2D \"TNBC\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0005494",
@@ -5268,6 +5704,15 @@
     },
     {
       "disease_id": "MONDO_0005575",
+      "medicine_id": "CHEMBL5095233",
+      "nct_ids": [
+        "NCT04144140"
+      ],
+      "phase": "Phase 1",
+      "reason": "Keywords Melanoma, Breast Cancer, Colorectal Cancer, SCCHN. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0005575",
       "medicine_id": "CHEMBL5095236",
       "nct_ids": [
         "NCT04449874"
@@ -5283,6 +5728,15 @@
       ],
       "phase": "Phase 1",
       "reason": "GDC-1971 (migoprotafib) with cetuximab in metastatic colorectal cancer"
+    },
+    {
+      "disease_id": "MONDO_0005575",
+      "medicine_id": "CHEMBL6067966",
+      "nct_ids": [
+        "NCT04420884"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Part 2 SCCHN and Part 3 CRC expansions. (GAP4)"
     },
     {
       "disease_id": "MONDO_0005575",
@@ -5618,6 +6072,15 @@
       "reason": "Fosbretabulin with bevacizumab in recurrent ovarian, fallopian tube or peritoneal cancer"
     },
     {
+      "disease_id": "MONDO_0006206",
+      "medicine_id": "CHEMBL2105763",
+      "nct_ids": [
+        "NCT02948075"
+      ],
+      "phase": "Phase 2",
+      "reason": "Official title \"Epithelial Ovarian Cancer, Primarily Peritoneal or Fallopian Tube Carcinoma\". (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0006244",
       "medicine_id": "CHEMBL2103842",
       "nct_ids": [
@@ -5645,6 +6108,15 @@
       "reason": "Cediranib in malignant mesothelioma"
     },
     {
+      "disease_id": "MONDO_0006311",
+      "medicine_id": "CHEMBL4847260",
+      "nct_ids": [
+        "NCT06284460"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Eligibility: \"Diagnosis of MDS or MDS/MPN (including CMML, aCML, MDS/MPN-U)\"; ChEBI lists ASTX029 under beroterkib. (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0006325",
       "medicine_id": "CHEMBL118841",
       "nct_ids": [
@@ -5670,6 +6142,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Zanzalintinib in metastatic olfactory neuroblastoma"
+    },
+    {
+      "disease_id": "MONDO_0006382",
+      "medicine_id": "CHEMBL5314428",
+      "nct_ids": [
+        "NCT06959511"
+      ],
+      "phase": "Phase 2",
+      "reason": "Eligibility: \"differentiated thyroid cancer, non-RET-mutated medullary thyroid cancer, or poorly differentiated thyroid cancer\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0006451",
@@ -5727,6 +6208,15 @@
       ],
       "phase": "Phase 3",
       "reason": "LEAF-4L6715 (liposomal transcrocetin) in ARDS"
+    },
+    {
+      "disease_id": "MONDO_0006502",
+      "medicine_id": "CHEMBL5314595",
+      "nct_ids": [
+        "NCT05212818"
+      ],
+      "phase": "Phase 2",
+      "reason": "Intervention text names ARDS and pneumonia; ChEBI lists TF0023 under aspirin trelamine. (GAP4)"
     },
     {
       "disease_id": "MONDO_0006507",
@@ -5792,6 +6282,15 @@
       "reason": "AT-101 (R-gossypol) in adrenocortical carcinoma"
     },
     {
+      "disease_id": "MONDO_0006712",
+      "medicine_id": "CHEMBL559147",
+      "nct_ids": [
+        "NCT05309135"
+      ],
+      "phase": "Phase 1",
+      "reason": "Summary: \"administered with varying concentrations of Rho kinase inhibitor (Y-27632)\"; arms are Y-27632 doses. (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0006727",
       "medicine_id": "CHEMBL2111081",
       "nct_ids": [
@@ -5846,6 +6345,15 @@
       ],
       "phase": "Phase 3",
       "reason": "Oral L-citrulline in COPD patients with malnutrition"
+    },
+    {
+      "disease_id": "MONDO_0006901",
+      "medicine_id": "CHEMBL2107832",
+      "nct_ids": [
+        "NCT01936363"
+      ],
+      "phase": "Phase 2",
+      "reason": "Eligibility \"low-grade serous ovarian or peritoneal carcinoma... or serous borderline ovarian or peritoneal tumor\"; condition Ovarian Cancer. (GAP4)"
     },
     {
       "disease_id": "MONDO_0007027",
@@ -5971,6 +6479,15 @@
       ],
       "phase": "Phase 2",
       "reason": "ASLAN001 (varlitinib) with capecitabine in metastatic breast cancer"
+    },
+    {
+      "disease_id": "MONDO_0007254",
+      "medicine_id": "CHEMBL2110561",
+      "nct_ids": [
+        "NCT00429507"
+      ],
+      "phase": "Phase 2",
+      "reason": "Samarium lexidronam (153Sm-EDTMP) in breast cancer with bone metastases"
     },
     {
       "disease_id": "MONDO_0007254",
@@ -6173,6 +6690,15 @@
     },
     {
       "disease_id": "MONDO_0007254",
+      "medicine_id": "CHEMBL5095233",
+      "nct_ids": [
+        "NCT04144140"
+      ],
+      "phase": "Phase 1",
+      "reason": "Keywords Melanoma, Breast Cancer, Colorectal Cancer, SCCHN. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0007254",
       "medicine_id": "CHEMBL5315324",
       "nct_ids": [
         "NCT01199367"
@@ -6217,6 +6743,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Palifosfamide with Ad-RTS-hIL-12 in metastatic breast cancer"
+    },
+    {
+      "disease_id": "MONDO_0007256",
+      "medicine_id": "CHEMBL118841",
+      "nct_ids": [
+        "NCT00003714"
+      ],
+      "phase": "Phase 2",
+      "reason": "Official title \"Previously Untreated Hepatocellular Carcinoma\"; keyword \"adult primary hepatocellular carcinoma\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0007256",
@@ -6340,6 +6875,15 @@
       ],
       "phase": "Phase 1/2",
       "reason": "BMS-986205 (linrodostat) with nivolumab in hepatocellular carcinoma"
+    },
+    {
+      "disease_id": "MONDO_0007256",
+      "medicine_id": "CHEMBL4594428",
+      "nct_ids": [
+        "NCT02038673"
+      ],
+      "phase": "Phase 1",
+      "reason": "Arms \"Expansion part Urothelial Carcinoma / Hepatocellular Carcinoma / Squamous Cell Lung Carcinoma\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0007256",
@@ -6540,6 +7084,15 @@
     },
     {
       "disease_id": "MONDO_0008170",
+      "medicine_id": "CHEMBL2107832",
+      "nct_ids": [
+        "NCT01936363"
+      ],
+      "phase": "Phase 2",
+      "reason": "Eligibility \"low-grade serous ovarian or peritoneal carcinoma... or serous borderline ovarian or peritoneal tumor\"; condition Ovarian Cancer. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0008170",
       "medicine_id": "CHEMBL2111029",
       "nct_ids": [
         "NCT00017303",
@@ -6547,6 +7100,16 @@
       ],
       "phase": "Phase 2",
       "reason": "IM-862 (oglufanide) in ovarian or primary peritoneal cancer"
+    },
+    {
+      "disease_id": "MONDO_0008170",
+      "medicine_id": "CHEMBL2158051",
+      "nct_ids": [
+        "NCT04122625",
+        "NCT01930292"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Part B cohorts: SCLC, SCCHN, GI, and \"platinum-resistant epithelial ovarian cancer, endometrial cancer, primary peritoneal cancer (PPC) or cervical cancer\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0008170",
@@ -6783,6 +7346,15 @@
     },
     {
       "disease_id": "MONDO_0008315",
+      "medicine_id": "CHEMBL4297488",
+      "nct_ids": [
+        "NCT03363893"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Module 1B-1 TNBC and 1B-2 CRPC expansions (CT7001 = samuraciclib). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0008315",
       "medicine_id": "CHEMBL441687",
       "nct_ids": [
         "NCT06378346"
@@ -6807,6 +7379,15 @@
       ],
       "phase": "Phase 1",
       "reason": "131I-MIP-1095 in metastatic castration-resistant prostate cancer"
+    },
+    {
+      "disease_id": "MONDO_0008315",
+      "medicine_id": "CHEMBL4650331",
+      "nct_ids": [
+        "NCT03873883"
+      ],
+      "phase": "Phase 1",
+      "reason": "Arm 2B \"melanoma and CRPC\", arm 2D \"TNBC\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0008315",
@@ -6874,12 +7455,31 @@
     },
     {
       "disease_id": "MONDO_0008315",
+      "medicine_id": "CHEMBL5316158",
+      "nct_ids": [
+        "NCT05268666"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Keywords SCLC, \"neuroendocrine prostate cancer\", neuroendocrine. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0008315",
       "medicine_id": "CHEMBL5316161",
       "nct_ids": [
         "NCT05633160"
       ],
       "phase": "Phase 1/2",
       "reason": "64Cu/67Cu-SAR-BBN in GRPR-expressing metastatic castration-resistant prostate cancer"
+    },
+    {
+      "disease_id": "MONDO_0008315",
+      "medicine_id": "CHEMBL6068768",
+      "nct_ids": [
+        "NCT05413850",
+        "NCT06516510"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "NCI Thesaurus lists 177Lu-rhPSMA-10.1 as lutetium (177Lu) tezuvotide tetraxetan; the card spelling is a contraction of that name. Prostate cancer is named. (GAP4)"
     },
     {
       "disease_id": "MONDO_0008315",
@@ -6976,6 +7576,15 @@
     },
     {
       "disease_id": "MONDO_0008433",
+      "medicine_id": "CHEMBL2158051",
+      "nct_ids": [
+        "NCT04122625"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Part B cohorts: SCLC, SCCHN, GI, and \"platinum-resistant epithelial ovarian cancer, endometrial cancer, primary peritoneal cancer (PPC) or cervical cancer\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0008433",
       "medicine_id": "CHEMBL305666",
       "nct_ids": [
         "NCT00046787"
@@ -7045,6 +7654,37 @@
     },
     {
       "disease_id": "MONDO_0008433",
+      "medicine_id": "CHEMBL4297615",
+      "nct_ids": [
+        "NCT02646748"
+      ],
+      "phase": "Phase 1",
+      "reason": "Part 2: INCB050465 (parsaclisib) + pembrolizumab in SCLC, NSCLC and UC. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0008433",
+      "medicine_id": "CHEMBL4651180",
+      "nct_ids": [
+        "NCT04350463",
+        "NCT03850067"
+      ],
+      "phase": "Phase 2",
+      "reason": "Keywords name SCLC and squamous NSCLC. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0008433",
+      "medicine_id": "CHEMBL491473",
+      "nct_ids": [
+        "NCT00245063",
+        "NCT02899728",
+        "NCT02498613",
+        "NCT02484404"
+      ],
+      "phase": "Phase 2",
+      "reason": "Summary and eligibility say small cell lung cancer; the NSCLC condition entry is the record's own slip. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0008433",
       "medicine_id": "CHEMBL51483",
       "nct_ids": [
         "NCT00773955",
@@ -7052,6 +7692,15 @@
       ],
       "phase": "Phase 2",
       "reason": "AT-101 (R-gossypol) in recurrent extensive-stage SCLC"
+    },
+    {
+      "disease_id": "MONDO_0008433",
+      "medicine_id": "CHEMBL5316158",
+      "nct_ids": [
+        "NCT05268666"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Keywords SCLC, \"neuroendocrine prostate cancer\", neuroendocrine. (GAP4)"
     },
     {
       "disease_id": "MONDO_0008433",
@@ -7157,6 +7806,15 @@
       ],
       "phase": "Phase 1",
       "reason": "Cediranib with chemo in first-line lung cancer"
+    },
+    {
+      "disease_id": "MONDO_0008977",
+      "medicine_id": "CHEMBL5314428",
+      "nct_ids": [
+        "NCT07193550"
+      ],
+      "phase": "Phase 2",
+      "reason": "Eligibility: \"Cohort C - Chondrosarcoma (conventional, grades 2-3)\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0008977",
@@ -7316,6 +7974,15 @@
       ],
       "phase": "Phase 1/2",
       "reason": "KW-2478 with bortezomib in relapsed multiple myeloma"
+    },
+    {
+      "disease_id": "MONDO_0009807",
+      "medicine_id": "CHEMBL2110561",
+      "nct_ids": [
+        "NCT01886105"
+      ],
+      "phase": "Phase 2",
+      "reason": "Samarium lexidronam (153Sm-EDTMP) with radiotherapy in osteosarcoma"
     },
     {
       "disease_id": "MONDO_0009807",
@@ -7487,6 +8154,24 @@
     },
     {
       "disease_id": "MONDO_0010150",
+      "medicine_id": "CHEMBL4173974",
+      "nct_ids": [
+        "NCT02503423"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Keywords cervical cancer, HNSCC, CTCL, PTCL, DLBCL. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0010150",
+      "medicine_id": "CHEMBL4218271",
+      "nct_ids": [
+        "NCT02903914"
+      ],
+      "phase": "Phase 1",
+      "reason": "Keywords MEL, NSCLC, SCCHN (INCB001158 = numidargistat). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0010150",
       "medicine_id": "CHEMBL4297598",
       "nct_ids": [
         "NCT03386838",
@@ -7516,6 +8201,15 @@
     },
     {
       "disease_id": "MONDO_0010150",
+      "medicine_id": "CHEMBL5095233",
+      "nct_ids": [
+        "NCT04144140"
+      ],
+      "phase": "Phase 1",
+      "reason": "Keywords Melanoma, Breast Cancer, Colorectal Cancer, SCCHN. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0010150",
       "medicine_id": "CHEMBL51483",
       "nct_ids": [
         "NCT01285635"
@@ -7532,6 +8226,25 @@
       ],
       "phase": "Phase 2/3",
       "reason": "Zanzalintinib with pembrolizumab in head and neck squamous cell carcinoma"
+    },
+    {
+      "disease_id": "MONDO_0010150",
+      "medicine_id": "CHEMBL5314471",
+      "nct_ids": [
+        "NCT05487235"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion NSCLC, HNSCC, BRAF WT melanoma (GDC-1971 = migoprotafib). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0010150",
+      "medicine_id": "CHEMBL6067966",
+      "nct_ids": [
+        "NCT04420884",
+        "NCT04879849"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Part 2 SCCHN and Part 3 CRC expansions. (GAP4)"
     },
     {
       "disease_id": "MONDO_0010434",
@@ -7598,6 +8311,18 @@
       ],
       "phase": "Phase 2",
       "reason": "ARD-101 (denatonium acetate) in obesity"
+    },
+    {
+      "disease_id": "MONDO_0011122",
+      "medicine_id": "CHEMBL5316162",
+      "nct_ids": [
+        "NCT03171415",
+        "NCT05763160",
+        "NCT04867434",
+        "NCT04086823"
+      ],
+      "phase": "Phase 2",
+      "reason": "Record names RZL-012 (obesity / lipedema / Dercum's disease lipomas); NCI Thesaurus lists RZL-012 under utenpanium chloride. (GAP4)"
     },
     {
       "disease_id": "MONDO_0011377",
@@ -7733,6 +8458,15 @@
       ],
       "phase": "Phase 2",
       "reason": "MDMA-assisted therapy for anxiety in advanced cancer"
+    },
+    {
+      "disease_id": "MONDO_0011962",
+      "medicine_id": "CHEMBL2158051",
+      "nct_ids": [
+        "NCT04122625"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Part B cohorts: SCLC, SCCHN, GI, and \"platinum-resistant epithelial ovarian cancer, endometrial cancer, primary peritoneal cancer (PPC) or cervical cancer\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0011962",
@@ -7895,6 +8629,15 @@
       "reason": "Seclidemstat in Ewing-related sarcomas incl. myxoid liposarcoma and DSRCT"
     },
     {
+      "disease_id": "MONDO_0013577",
+      "medicine_id": "CHEMBL5316162",
+      "nct_ids": [
+        "NCT03492840"
+      ],
+      "phase": "Phase 2",
+      "reason": "Record names RZL-012 (obesity / lipedema / Dercum's disease lipomas); NCI Thesaurus lists RZL-012 under utenpanium chloride. (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0013600",
       "medicine_id": "CHEMBL1366933",
       "nct_ids": [
@@ -7956,6 +8699,24 @@
       "reason": "DF-003 in ROSAH syndrome"
     },
     {
+      "disease_id": "MONDO_0015277",
+      "medicine_id": "CHEMBL5095497",
+      "nct_ids": [
+        "NCT03780517"
+      ],
+      "phase": "Phase 1",
+      "reason": "Official title and keywords name NSCLC and MTC. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0015277",
+      "medicine_id": "CHEMBL5314428",
+      "nct_ids": [
+        "NCT06959511"
+      ],
+      "phase": "Phase 2",
+      "reason": "Eligibility: \"differentiated thyroid cancer, non-RET-mutated medullary thyroid cancer, or poorly differentiated thyroid cancer\". (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0015447",
       "medicine_id": "CHEMBL3186534",
       "nct_ids": [
@@ -7966,6 +8727,16 @@
       ],
       "phase": "Phase 2",
       "reason": "Apatinib in differentiated thyroid cancer"
+    },
+    {
+      "disease_id": "MONDO_0015447",
+      "medicine_id": "CHEMBL5314428",
+      "nct_ids": [
+        "NCT06959511",
+        "NCT06959641"
+      ],
+      "phase": "Phase 2",
+      "reason": "Eligibility: \"differentiated thyroid cancer, non-RET-mutated medullary thyroid cancer, or poorly differentiated thyroid cancer\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0015459",
@@ -7989,12 +8760,30 @@
     },
     {
       "disease_id": "MONDO_0015686",
+      "medicine_id": "CHEMBL2105763",
+      "nct_ids": [
+        "NCT02948075"
+      ],
+      "phase": "Phase 2",
+      "reason": "Official title \"Epithelial Ovarian Cancer, Primarily Peritoneal or Fallopian Tube Carcinoma\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0015686",
       "medicine_id": "CHEMBL2111029",
       "nct_ids": [
         "NCT00017303"
       ],
       "phase": "Phase 2",
       "reason": "IM-862 (oglufanide) in ovarian or primary peritoneal cancer"
+    },
+    {
+      "disease_id": "MONDO_0015686",
+      "medicine_id": "CHEMBL2158051",
+      "nct_ids": [
+        "NCT04122625"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Part B cohorts: SCLC, SCCHN, GI, and \"platinum-resistant epithelial ovarian cancer, endometrial cancer, primary peritoneal cancer (PPC) or cervical cancer\". (GAP4)"
     },
     {
       "disease_id": "MONDO_0015686",
@@ -8344,6 +9133,17 @@
     },
     {
       "disease_id": "MONDO_0017604",
+      "medicine_id": "CHEMBL3979920",
+      "nct_ids": [
+        "NCT02954406",
+        "NCT03772288",
+        "NCT03238651"
+      ],
+      "phase": "Phase 1",
+      "reason": "Safety expansion \"only participants with advanced FL or MZL\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0017604",
       "medicine_id": "CHEMBL4297615",
       "nct_ids": [
         "NCT04796922",
@@ -8352,6 +9152,26 @@
       ],
       "phase": "Phase 3",
       "reason": "Parsaclisib with rituximab or obinutuzumab in follicular and marginal zone lymphoma"
+    },
+    {
+      "disease_id": "MONDO_0017604",
+      "medicine_id": "CHEMBL4651180",
+      "nct_ids": [
+        "NCT02875223"
+      ],
+      "phase": "Phase 1",
+      "reason": "Summary: \"enriched for grade 2 NENs, grade 2 NETs and NECs\" and R/R NHL \"MZL, including extranodal MZL, splenic MZL, nodal MZL\" (CC-90011 = pulrodemstat). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0017604",
+      "medicine_id": "CHEMBL5095034",
+      "nct_ids": [
+        "NCT02503033",
+        "NCT03779113",
+        "NCT02857998"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion restricted to \"CLL/SLL, MCL, FL (Grade 1-3a), MZL and WM/LPL\" (HMPL-523 = sovleplenib). (GAP4)"
     },
     {
       "disease_id": "MONDO_0017720",
@@ -8564,6 +9384,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Lucanthone with temozolomide and radiation in glioblastoma"
+    },
+    {
+      "disease_id": "MONDO_0018177",
+      "medicine_id": "CHEMBL3186534",
+      "nct_ids": [
+        "NCT03660761"
+      ],
+      "phase": "Phase 2",
+      "reason": "Official title \"Recurrent Glioblastoma\"; apatinib = rivoceranib. (GAP4)"
     },
     {
       "disease_id": "MONDO_0018177",
@@ -9097,6 +9926,16 @@
     },
     {
       "disease_id": "MONDO_0018876",
+      "medicine_id": "CHEMBL3979920",
+      "nct_ids": [
+        "NCT02000934",
+        "NCT03772288"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion cohorts in CLL, DLBCL, iNHL, MCL, PTLD (TAK-659 = mivavotinib). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0018876",
       "medicine_id": "CHEMBL408194",
       "nct_ids": [
         "NCT00407303"
@@ -9132,6 +9971,27 @@
       ],
       "phase": "Phase 1",
       "reason": "LY3214996 (temuterkib) with ibrutinib in CLL, WM, MCL and MZL"
+    },
+    {
+      "disease_id": "MONDO_0018876",
+      "medicine_id": "CHEMBL5095034",
+      "nct_ids": [
+        "NCT02503033",
+        "NCT03779113",
+        "NCT02857998"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion restricted to \"CLL/SLL, MCL, FL (Grade 1-3a), MZL and WM/LPL\" (HMPL-523 = sovleplenib). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0018876",
+      "medicine_id": "CHEMBL5095226",
+      "nct_ids": [
+        "NCT05283720",
+        "NCT07578077"
+      ],
+      "phase": "Phase 2",
+      "reason": "Keyword \"Mantle Cell Lymhoma\" (sic); CC-99282 = golcadomide. (GAP4)"
     },
     {
       "disease_id": "MONDO_0018881",
@@ -9279,6 +10139,15 @@
     },
     {
       "disease_id": "MONDO_0018881",
+      "medicine_id": "CHEMBL4847260",
+      "nct_ids": [
+        "NCT06284460"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Eligibility: \"Diagnosis of MDS or MDS/MPN (including CMML, aCML, MDS/MPN-U)\"; ChEBI lists ASTX029 under beroterkib. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0018881",
       "medicine_id": "CHEMBL491473",
       "nct_ids": [
         "NCT00475150"
@@ -9363,6 +10232,24 @@
     },
     {
       "disease_id": "MONDO_0018905",
+      "medicine_id": "CHEMBL4173974",
+      "nct_ids": [
+        "NCT02503423"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Keywords cervical cancer, HNSCC, CTCL, PTCL, DLBCL. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0018905",
+      "medicine_id": "CHEMBL4292264",
+      "nct_ids": [
+        "NCT01877382"
+      ],
+      "phase": "Phase 1",
+      "reason": "Part 2 arm \"advanced melanoma and diffuse large B cell lymphoma\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0018905",
       "medicine_id": "CHEMBL4297615",
       "nct_ids": [
         "NCT02998476",
@@ -9423,6 +10310,18 @@
     },
     {
       "disease_id": "MONDO_0018906",
+      "medicine_id": "CHEMBL3979920",
+      "nct_ids": [
+        "NCT02954406",
+        "NCT03772288",
+        "NCT03357627",
+        "NCT03238651"
+      ],
+      "phase": "Phase 1",
+      "reason": "Safety expansion \"only participants with advanced FL or MZL\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0018906",
       "medicine_id": "CHEMBL3989934",
       "nct_ids": [
         "NCT02417285"
@@ -9458,6 +10357,17 @@
       ],
       "phase": "Phase 1/2",
       "reason": "ASN002 (gusacitinib) in lymphomas incl. DLBCL, MCL, FL, CLL, PTCL and myelofibrosis"
+    },
+    {
+      "disease_id": "MONDO_0018906",
+      "medicine_id": "CHEMBL5095034",
+      "nct_ids": [
+        "NCT02503033",
+        "NCT03779113",
+        "NCT02857998"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion restricted to \"CLL/SLL, MCL, FL (Grade 1-3a), MZL and WM/LPL\" (HMPL-523 = sovleplenib). (GAP4)"
     },
     {
       "disease_id": "MONDO_0018906",
@@ -9607,6 +10517,15 @@
       "reason": "LY3410738 (crelosidenib) in IDH-mutant cholangiocarcinoma, chondrosarcoma and glioma"
     },
     {
+      "disease_id": "MONDO_0019088",
+      "medicine_id": "CHEMBL3979920",
+      "nct_ids": [
+        "NCT02000934"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion cohorts in CLL, DLBCL, iNHL, MCL, PTLD (TAK-659 = mivavotinib). (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0019127",
       "medicine_id": "CHEMBL4297468",
       "nct_ids": [
@@ -9682,6 +10601,24 @@
       "reason": "Alvespimycin in relapsed CLL and B-cell prolymphocytic leukemia"
     },
     {
+      "disease_id": "MONDO_0019462",
+      "medicine_id": "CHEMBL4651180",
+      "nct_ids": [
+        "NCT02875223"
+      ],
+      "phase": "Phase 1",
+      "reason": "Summary: \"enriched for grade 2 NENs, grade 2 NETs and NECs\" and R/R NHL \"MZL, including extranodal MZL, splenic MZL, nodal MZL\" (CC-90011 = pulrodemstat). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0019465",
+      "medicine_id": "CHEMBL4651180",
+      "nct_ids": [
+        "NCT02875223"
+      ],
+      "phase": "Phase 1",
+      "reason": "Summary: \"enriched for grade 2 NENs, grade 2 NETs and NECs\" and R/R NHL \"MZL, including extranodal MZL, splenic MZL, nodal MZL\" (CC-90011 = pulrodemstat). (GAP4)"
+    },
+    {
       "disease_id": "MONDO_0019469",
       "medicine_id": "CHEMBL160",
       "nct_ids": [
@@ -9741,6 +10678,15 @@
     },
     {
       "disease_id": "MONDO_0019496",
+      "medicine_id": "CHEMBL4651180",
+      "nct_ids": [
+        "NCT02875223"
+      ],
+      "phase": "Phase 1",
+      "reason": "Summary: \"enriched for grade 2 NENs, grade 2 NETs and NECs\" and R/R NHL \"MZL, including extranodal MZL, splenic MZL, nodal MZL\" (CC-90011 = pulrodemstat). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0019496",
       "medicine_id": "CHEMBL5314428",
       "nct_ids": [
         "NCT06943755",
@@ -9748,6 +10694,15 @@
       ],
       "phase": "Phase 2/3",
       "reason": "Zanzalintinib vs everolimus in neuroendocrine tumours"
+    },
+    {
+      "disease_id": "MONDO_0019496",
+      "medicine_id": "CHEMBL5316158",
+      "nct_ids": [
+        "NCT05268666"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Keywords SCLC, \"neuroendocrine prostate cancer\", neuroendocrine. (GAP4)"
     },
     {
       "disease_id": "MONDO_0019496",
@@ -9909,6 +10864,15 @@
     },
     {
       "disease_id": "MONDO_0020311",
+      "medicine_id": "CHEMBL4847260",
+      "nct_ids": [
+        "NCT06284460"
+      ],
+      "phase": "Phase 1/2",
+      "reason": "Eligibility: \"Diagnosis of MDS or MDS/MPN (including CMML, aCML, MDS/MPN-U)\"; ChEBI lists ASTX029 under beroterkib. (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0020311",
       "medicine_id": "CHEMBL6000618",
       "nct_ids": [
         "NCT04603001"
@@ -9969,6 +10933,15 @@
       ],
       "phase": "Phase 2",
       "reason": "Myramistin spray in acute pharyngitis"
+    },
+    {
+      "disease_id": "MONDO_0020662",
+      "medicine_id": "CHEMBL2107832",
+      "nct_ids": [
+        "NCT01936363"
+      ],
+      "phase": "Phase 2",
+      "reason": "Eligibility \"low-grade serous ovarian or peritoneal carcinoma... or serous borderline ovarian or peritoneal tumor\"; condition Ovarian Cancer. (GAP4)"
     },
     {
       "disease_id": "MONDO_0020743",
@@ -10319,6 +11292,15 @@
     },
     {
       "disease_id": "MONDO_0040679",
+      "medicine_id": "CHEMBL4594428",
+      "nct_ids": [
+        "NCT02038673"
+      ],
+      "phase": "Phase 1",
+      "reason": "Arms \"Expansion part Urothelial Carcinoma / Hepatocellular Carcinoma / Squamous Cell Lung Carcinoma\". (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0040679",
       "medicine_id": "CHEMBL5314428",
       "nct_ids": [
         "NCT07185945"
@@ -10447,6 +11429,24 @@
       ],
       "phase": "Phase 2",
       "reason": "Oral rigosertib in squamous cell carcinomas of these sites"
+    },
+    {
+      "disease_id": "MONDO_0056806",
+      "medicine_id": "CHEMBL2158051",
+      "nct_ids": [
+        "NCT01930292"
+      ],
+      "phase": "Phase 1",
+      "reason": "Official title names squamous NSCLC, platinum-refractory ovarian and TNBC (Debio 1143 = xevinapant). (GAP4)"
+    },
+    {
+      "disease_id": "MONDO_0056806",
+      "medicine_id": "CHEMBL4651180",
+      "nct_ids": [
+        "NCT04350463"
+      ],
+      "phase": "Phase 2",
+      "reason": "Keywords name SCLC and squamous NSCLC. (GAP4)"
     },
     {
       "disease_id": "MONDO_0100081",
@@ -10586,6 +11586,17 @@
       ],
       "phase": "Phase 1",
       "reason": "LY3214996 (temuterkib) with ibrutinib in CLL, WM, MCL and MZL"
+    },
+    {
+      "disease_id": "MONDO_0100280",
+      "medicine_id": "CHEMBL5095034",
+      "nct_ids": [
+        "NCT02503033",
+        "NCT03779113",
+        "NCT02857998"
+      ],
+      "phase": "Phase 1",
+      "reason": "Expansion restricted to \"CLL/SLL, MCL, FL (Grade 1-3a), MZL and WM/LPL\" (HMPL-523 = sovleplenib). (GAP4)"
     },
     {
       "disease_id": "MONDO_0100313",
@@ -10770,6 +11781,15 @@
       "reason": "Nerinetide in acute cerebral ischemia (FRONTIER)"
     },
     {
+      "disease_id": "MONDO_1060198",
+      "medicine_id": "CHEMBL5314595",
+      "nct_ids": [
+        "NCT02785120"
+      ],
+      "phase": "Phase 2",
+      "reason": "Ischemic stroke trial of TF0023; ChEBI lists TF0023 as a synonym of aspirin trelamine. (GAP4)"
+    },
+    {
       "disease_id": "MONDO_1060199",
       "medicine_id": "CHEMBL464792",
       "nct_ids": [
@@ -10777,24 +11797,6 @@
       ],
       "phase": "Phase 2",
       "reason": "Trans sodium crocetinate in suspected acute stroke"
-    },
-    {
-      "disease_id": "MONDO_0007254",
-      "medicine_id": "CHEMBL2110561",
-      "nct_ids": [
-        "NCT00429507"
-      ],
-      "phase": "Phase 2",
-      "reason": "Samarium lexidronam (153Sm-EDTMP) in breast cancer with bone metastases"
-    },
-    {
-      "disease_id": "MONDO_0009807",
-      "medicine_id": "CHEMBL2110561",
-      "nct_ids": [
-        "NCT01886105"
-      ],
-      "phase": "Phase 2",
-      "reason": "Samarium lexidronam (153Sm-EDTMP) with radiotherapy in osteosarcoma"
     }
   ]
 }
