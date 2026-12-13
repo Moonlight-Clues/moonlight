@@ -130,6 +130,7 @@ body[data-page="departments"] .main:has(.t-band){padding-bottom:0}
 .dv-kind{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:#E9B45B;margin:0}
 .t-sky p.dv-beta{margin:0;padding:6px 12px;border:1px solid #E9B45B;border-radius:10px;font-size:13px;line-height:1.4;color:#F5F0E8;align-self:flex-start;max-width:100%;box-sizing:border-box}
 .t-sky h1.dv-h1{font-size:clamp(36px,12vw,88px);letter-spacing:-.045em;line-height:1.02;overflow-wrap:anywhere}
+@media(max-width:379px){.t-sky h1.dv-h1{font-size:27px;overflow-wrap:normal}}
 .t-sky h1.dx-h1{font-size:clamp(34px,10.5vw,88px)}
 .t-sky .t-line{font-size:15px;line-height:1.45}
 .dv-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin:0}

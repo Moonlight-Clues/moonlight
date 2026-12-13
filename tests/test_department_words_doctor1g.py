@@ -112,3 +112,9 @@ def test_each_plain_line_is_drawn_under_its_title(slug):
                     "2026-12-07", (dep.Department(slug, slug.title(), ("A",)),), {})
     page = dp.department_page(view, view.page(slug), None, EXTRAS)
     assert f'<p class="t-line">{PLAIN[slug]}</p>' in page
+
+
+def test_below_380px_the_title_is_small_and_never_breaks_inside_a_word():
+    rule = "@media(max-width:379px){.t-sky h1.dv-h1{font-size:27px;overflow-wrap:normal}}"
+    assert rule in dp.CSS
+    assert dp.CSS.index(rule) > dp.CSS.index(".t-sky h1.dv-h1{font-size:clamp(")
