@@ -19,6 +19,7 @@ import json
 
 from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 from corr5_restore import without_corr5  # ticket CORR5
+from corr8_restore import without_corr8  # ticket CORR8a
 import pathlib
 from unittest.mock import patch
 
@@ -107,7 +108,7 @@ def row_id(row):
 
 
 def read(path):
-    return without_correction_id(without_corr5(json.loads(path.read_text(encoding="utf-8"))))  # CORR5: its rows set aside
+    return without_correction_id(without_corr8(without_corr5(json.loads(path.read_text(encoding="utf-8")))))
 
 
 # ---- the saved answers ----
