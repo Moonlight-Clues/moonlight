@@ -34,6 +34,8 @@ import test_narrower_box
 from test_family import AMYLOIDOSIS, ECZEMA, PRE_B_ALL, child, parent
 from test_narrower_box import ALL, listed, names, saved_post_json, whole_search
 
+pytestmark = pytest.mark.corr8c  # ALL's labels are read after the CLL and NHL steps are cut
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
 BEFORE = json.loads(
@@ -114,7 +116,7 @@ def test_example_1_a_wider_group_card_carries_the_new_label_exactly():
 
 
 def test_example_1_the_api_sends_the_new_wider_group_label(all_json):
-    assert len(all_json["wider_group"]) == 12
+    assert len(all_json["wider_group"]) == 2  # CORR8c: the non-Hodgkin lymphoma parent was cut
     for item in all_json["wider_group"]:
         assert item["label"].startswith(FIRST + "The database lists it as approved for ")
         assert item["label"].endswith(" The label may name a narrower type.")
@@ -135,7 +137,10 @@ def test_example_1_with_two_wider_groups_only_the_first_sentence_is_new():
 
 def test_example_2_a_narrower_card_carries_the_new_label_exactly():
     tabs = narrower_box_tabs(ALL.id)
-    assert test_family.named(tabs.narrower, "IBRUTINIB").label == NARROWER_CLL
+    # CORR8c cut the B-cell CLL child, so ibrutinib and the CLL label leave this page.
+    assert "IBRUTINIB" not in names(tabs.narrower)
+    assert all(NARROWER_CLL not in (medicine.label or "")
+               for medicine in tabs.narrower + tabs.wider_group)
 
 
 def test_example_2_two_names_are_joined_with_and_as_today():
@@ -144,13 +149,12 @@ def test_example_2_two_names_are_joined_with_and_as_today():
 
 
 def test_example_2_every_narrower_card_has_the_new_first_sentence_once(all_json):
-    assert len(all_json["narrower"]) == 13
+    assert len(all_json["narrower"]) == 2  # CORR8c: nelarabine and obecabtagene
     for item in all_json["narrower"]:
         assert item["label"].startswith(FIRST + "Approved for ")
         assert item["label"].endswith(", which the database lists under this disease.")
         assert item["label"].count(FIRST) == 1
     labels = {item["medicine"].upper(): item["label"] for item in all_json["narrower"]}
-    assert labels["IBRUTINIB"] == NARROWER_CLL
     assert labels["NELARABINE"] == NARROWER_TWO_NAMES
 
 
@@ -187,12 +191,25 @@ def test_example_3_the_new_first_sentence_is_only_ever_on_a_boxed_card():
 @pytest.mark.parametrize("disease_id", sorted(BEFORE))
 def test_example_5_no_card_moved(disease_id):
     before, tabs = BEFORE[disease_id], tabs_of(disease_id)
-    assert names(tabs.approved) == before["approved"]
-    assert names(tabs.narrower) == before["narrower"]
-    assert names(tabs.wider_group) == before["wider_group"]
+    approved, narrower, wider = before["approved"], before["narrower"], before["wider_group"]
+    studied = before["being_studied"]
+    new = before["new_clues"]
+    if disease_id == ALL.id:
+        # CORR8c. The two cut steps take their cards off this page. The clues
+        # those steps had held come back onto New clues. Nothing else moves.
+        cut = {name for _, name in test_narrower_box.CUT_FROM_ALL}
+        narrower = [name for name in narrower if name not in cut]
+        wider = [name for name in wider if name not in cut]
+        now_new = [clue.medicine.name for clue in tabs.new_clues]
+        assert [name for name in now_new if name not in cut] == new
+        assert set(now_new) - set(new) <= cut
+        new = now_new
+    assert names(tabs.approved) == approved
+    assert names(tabs.narrower) == narrower
+    assert names(tabs.wider_group) == wider
     # In trials and New clues, in their ranked order, too.
-    assert [clue.medicine.name for clue in tabs.being_studied] == before["being_studied"]
-    assert [clue.medicine.name for clue in tabs.new_clues] == before["new_clues"]
+    assert [clue.medicine.name for clue in tabs.being_studied] == studied
+    assert [clue.medicine.name for clue in tabs.new_clues] == new
 
 
 def test_example_5_the_before_picture_holds_all_seven_saved_diseases():

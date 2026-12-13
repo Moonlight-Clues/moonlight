@@ -34,7 +34,11 @@ What each list's row says it shows (Kashish, 27 Nov, decision C):
                     The file's own "note" and "evidence_file" are internal and never shown.
     card_notes      NOTE_ADDED_LINE, then the note itself (ticket CORR3, unsigned); a note for
                     "*" shows on every page, so ALL_PAGES
-Neither of the last two has permanent ids, so their rows have no "Correction C-..." line.
+    tree_cuts       the row's own reason and nothing in front of it (ticket CORR8c). A heading
+                    would be new words, and none has been signed. The Disease column is the
+                    parent and the Medicine column is the child: the row names two diseases.
+Neither of source_overrides and card_notes has permanent ids, so their rows have no
+"Correction C-..." line. A tree_cuts row does: C-581 and on.
 """
 
 import datetime
@@ -45,7 +49,7 @@ import re
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Set, Tuple
 
-from moonlight import correction_ids, engine, explain, site_chrome
+from moonlight import correction_ids, engine, explain, fetch, site_chrome
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -53,7 +57,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 # follows this order, then the entry's place in its file.
 LISTS = ("corrections", "approvals", "limits", "confirmed", "withdrawals",
          "salt_parents", "discontinued", "pmda_summaries", "source_overrides", "card_notes",
-         "trial_remaps", "trial_drops")
+         "trial_remaps", "trial_drops", "tree_cuts")
 LINK_FIELD = {"corrections": "label", "approvals": "label", "limits": "label",
               "confirmed": "label", "withdrawals": "source", "salt_parents": "source",
               "discontinued": "source", "pmda_summaries": "link",
@@ -136,12 +140,20 @@ def entries_of(lists: Dict[str, object]) -> List[Tuple[str, dict, int]]:
             for place, entry in enumerate(held):
                 if name == "trial_drops" and not entry.get("signed_by"):
                     continue  # ticket OBS34: an unsigned drop changes no page, so it is not listed
+                if name == "tree_cuts" and not entry.get("signed_by"):
+                    continue  # ticket CORR8c: an unsigned cut changes no page, so it is not listed
                 found.append((name, entry, place))
     return found
 
 
 def link_of(name: str, entry: dict) -> Optional[str]:
     """The entry's https link, or None."""
+    if name == "tree_cuts":
+        # The parent's Open Targets page. No new words: the cell still says SOURCE_LINK.
+        parent = entry.get("parent_id")
+        if isinstance(parent, str) and parent:
+            return f"https://platform.opentargets.org/disease/{parent}"
+        return None
     link = entry.get(LINK_FIELD[name])
     if isinstance(link, str) and link.startswith("https://"):
         return link
@@ -160,6 +172,9 @@ def ids_needing_names(lists: Dict[str, object]) -> Set[str]:
             needed.add(entry["medicine_id"])
             needed.add(entry["disease_id"])
             continue
+        if name == "tree_cuts":
+            continue  # the row carries both names; names.json is not asked
+
         needed.add(entry["medicine_id"])
         if name == "salt_parents":
             needed.add(entry["parent"])
@@ -178,6 +193,8 @@ def _shows(name: str, entry: dict, medicine: str, names: Dict[str, str]) -> Tupl
         return (TRIAL_REMAP_LINE, entry["reason"])
     if name == "trial_drops":
         return (TRIAL_DROP_LINE, entry["reason"])
+    if name == "tree_cuts":
+        return (entry["reason"],)  # no heading: a heading would be new words
     return (_one_line(name, entry, medicine, names),)
 
 
@@ -210,6 +227,8 @@ def rows() -> List[Row]:
     """Every row of the page, newest first. ValueError if an ID has no name
     or an entry has no link: no ID and no empty link is ever shown."""
     lists = {name: _read(name) for name in LISTS}
+    if lists.get("tree_cuts"):
+        fetch.check_tree_cuts(lists["tree_cuts"])  # a bad file stops the page, and the app
     names = _read("names") or {}
     missing = sorted(i for i in ids_needing_names(lists)
                      if not isinstance(names.get(i), str) or not names[i].strip())
@@ -231,6 +250,9 @@ def rows() -> List[Row]:
         elif name == "trial_drops":
             medicine = explain._display(names[entry["medicine_id"]])
             disease = names[entry["disease_id"]]
+        elif name == "tree_cuts":
+            medicine = entry["child_name"]
+            disease = entry["parent_name"]
         else:
             medicine = explain._display(names[entry["medicine_id"]])
             # Kashish, 27 Nov: a withdrawal with a region shows on every page
@@ -238,12 +260,13 @@ def rows() -> List[Row]:
             on_every_page = (name == "discontinued" or (name == "withdrawals" and entry.get("region"))
                              or (name == "card_notes" and entry["disease_id"] == EVERY_PAGE))
             disease = ALL_PAGES if on_every_page else names[entry["disease_id"]]
-        datetime.date.fromisoformat(entry["date"])  # ValueError if not a real date
+        when = entry["signed_on"] if name == "tree_cuts" else entry["date"]
+        datetime.date.fromisoformat(when)  # ValueError if not a real date
         if "id" in entry:
             correction_ids.check_id(entry["id"])  # ValueError unless like C-014
         if "report" in entry:
             correction_ids.check_report(entry["report"])  # ValueError unless like E36
-        found.append((entry["date"], order, Row(entry["date"], disease, medicine,
+        found.append((when, order, Row(when, disease, medicine,
                                                 _shows(name, entry, medicine, names),
                                                 link_of(name, entry),
                                                 entry.get("id"), entry.get("report"))))

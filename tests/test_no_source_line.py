@@ -57,6 +57,8 @@ from test_red_warnings_2_62 import RED_ROWS, page as page_2_62  # noqa: E402
 import test_narrower_box
 from test_narrower_box import saved_post_json
 
+pytestmark = pytest.mark.corr8c  # leukemia's eight places are counted after the tree cuts
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 PAGE = PAGE_FILE.read_text(encoding="utf-8")
@@ -80,12 +82,14 @@ PLACES = ["approved", "narrower", "wider_group",
           "being_studied", "more_in_trials", "new_in_trials", "new_clues",
           "opposite_way_box"]
 # How many cards acute lymphoblastic leukemia has in each place.
-# Its 21 new clues are 20 in the list and 1 in the opposite-way box.
+# Its 24 new clues are 23 in the list and 1 in the opposite-way box.
 # Ticket 2.45 put red warnings on two of its 15 saved approved cards. They sit
 # in the red-warning box, not the main list.
-LEUKEMIA_CARDS = {"approved": 13, "narrower": 13, "wider_group": 12,
-                  "being_studied": 16, "more_in_trials": 150, "new_in_trials": 80,
-                  "new_clues": 20, "opposite_way_box": 1}
+# CORR8c cut B-cell CLL and non-Hodgkin lymphoma, so the narrower box is 2
+# and the wider box is 2. The clues those steps had held are back in New clues.
+LEUKEMIA_CARDS = {"approved": 13, "narrower": 2, "wider_group": 2,
+                  "being_studied": 16, "more_in_trials": 160, "new_in_trials": 80,
+                  "new_clues": 23, "opposite_way_box": 1}
 
 
 def cards_in(answer, place):
@@ -164,7 +168,7 @@ def test_no_other_asthma_card_is_without_a_link(answers):
 def test_leukemia_has_cards_in_all_eight_places(answers):
     """EXAMPLE 2 is the right size before any link is taken away."""
     every_place = answers["every_place"]
-    assert len(every_place["new_clues"]) == 21  # the list and the box together
+    assert len(every_place["new_clues"]) == 24  # the list and the box together
     assert {place: len(cards_in(every_place, place)) for place in PLACES} == LEUKEMIA_CARDS
     for place in PLACES:
         cards = cards_in(every_place, place)

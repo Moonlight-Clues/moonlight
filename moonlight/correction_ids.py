@@ -29,6 +29,7 @@ HAND_LISTS = (
     "salt_parents",
     "trial_remaps",
     "trial_drops",  # ticket OBS34
+    "tree_cuts",  # ticket CORR8c
 )
 
 # At least three digits: C-001, and C-1000 when the sequence passes 999.
@@ -93,6 +94,8 @@ def identities():
                 key = f"salt_parents|{salt}"
             elif name in ("trial_remaps", "trial_drops"):
                 key = f"{name}|{row['disease_id']}|{row['nct_id']}"
+            elif name == "tree_cuts":
+                key = f"tree_cuts|{row['child_id']}|{row['parent_id']}"
             else:
                 key = f"{name}|{row['medicine_id']}|{row['disease_id']}"
             found[key] = row["id"]

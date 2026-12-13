@@ -1,0 +1,92 @@
+[
+  {
+    "id": "C-581",
+    "child_id": "MONDO_0004948",
+    "parent_id": "MONDO_0004967",
+    "child_name": "B-cell chronic lymphocytic leukemia",
+    "parent_name": "acute lymphoblastic leukemia",
+    "reason": "B-cell CLL is not acute lymphoblastic leukemia. The copy lists it as a direct child, so CLL approvals fill ALL's narrower box and ALL approvals fill CLL's wider box.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  },
+  {
+    "id": "C-582",
+    "child_id": "MONDO_0018935",
+    "parent_id": "MONDO_0004948",
+    "child_name": "hairy cell leukemia",
+    "parent_name": "B-cell chronic lymphocytic leukemia",
+    "reason": "The copy's own hairy-cell description says \"It is a slowly progressive chronic lymphocytic leukemia (CLL).\" The proposal still marks the three labels as the hairy-cell disease, not B-CLL.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  },
+  {
+    "id": "C-583",
+    "child_id": "MONDO_0004947",
+    "parent_id": "MONDO_0015759",
+    "child_name": "B-cell acute lymphoblastic leukemia",
+    "parent_name": "B-cell non-Hodgkin lymphoma",
+    "reason": "B-cell ALL approvals sit on a mature B-cell lymphoma page, and mature B-cell non-Hodgkin lymphoma approvals sit on the B-cell ALL page. B-cell ALL's description says the blood form is leukemia and the tissue form is lymphoma. The medicines' filings are the ALL entry.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  },
+  {
+    "id": "C-584",
+    "child_id": "MONDO_0004967",
+    "parent_id": "MONDO_0018908",
+    "child_name": "acute lymphoblastic leukemia",
+    "parent_name": "non-Hodgkin lymphoma",
+    "reason": "The acute lymphoblastic leukemia approvals are not on B-cell non-Hodgkin lymphoma or T-cell non-Hodgkin lymphoma, which are the children that hold the real lymphoma approvals.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  },
+  {
+    "id": "C-585",
+    "child_id": "MONDO_0005083",
+    "parent_id": "MONDO_0002406",
+    "child_name": "psoriasis",
+    "parent_name": "dermatitis",
+    "reason": "Psoriasis approvals sit on the dermatitis page only as approved for psoriasis. Psoriasis's own page keeps its own approved list. Dermatitis's description names contact dermatitis, atopic dermatitis, and seborrheic dermatitis as the examples.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  },
+  {
+    "id": "C-586",
+    "child_id": "MONDO_0009693",
+    "parent_id": "MONDO_0005170",
+    "child_name": "plasma cell myeloma",
+    "parent_name": "myeloid neoplasm",
+    "reason": "The myeloid parent is the false step. Plasma cell myeloma's description is a plasma-cell neoplasm with bone lesions. Myeloid neoplasm's description is proliferation of myeloid cells originating from a primitive stem cell.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  },
+  {
+    "id": "C-587",
+    "child_id": "MONDO_0011849",
+    "parent_id": "MONDO_0008383",
+    "child_name": "psoriatic arthritis",
+    "parent_name": "rheumatoid arthritis",
+    "reason": "Psoriatic arthritis has one parent in the copy: rheumatoid arthritis. Its description is joint inflammation associated with psoriasis.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  },
+  {
+    "id": "C-588",
+    "child_id": "MONDO_0007254",
+    "parent_id": "MONDO_0003274",
+    "child_name": "breast cancer",
+    "parent_name": "thoracic cancer",
+    "reason": "The copy's thoracic cancer description is a primary or metastatic malignant neoplasm affecting the tissues of the thorax. The copy uses that broad sentence to put breast cancer underneath.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  },
+  {
+    "id": "C-589",
+    "child_id": "MONDO_0011438",
+    "parent_id": "MONDO_0002406",
+    "child_name": "acne",
+    "parent_name": "dermatitis",
+    "reason": "Acne comes off the dermatitis page. The description is comedones, nodules, papules, and pustules. It does not call acne dermatitis.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-13"
+  }
+]

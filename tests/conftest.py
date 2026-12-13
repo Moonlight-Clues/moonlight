@@ -131,6 +131,9 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "deut2: use DEUT2's four deuterated forms and their salt row (ticket DEUT2). "
                    "Without it they are set aside.")
+    config.addinivalue_line(
+        "markers", "corr8c: apply the signed rows of moonlight/tree_cuts.json (ticket CORR8c). "
+                   "Without it the nine cuts are set aside, so pages pinned before them stay as pinned.")
 
 
 _real_load = approval_years.load
@@ -255,6 +258,16 @@ def pytest_runtest_setup(item):
             started.start()
             _salt_parents_patch.append(started)
 
+    # Ticket CORR8c (MAIN 13). The nine signed disease-tree cuts are set aside for every test, so every
+    # older test still sees the pages as they were before the cuts (rheumatoid arthritis is one of the
+    # 18 proof diseases). A test that needs the cuts opts in with @pytest.mark.corr8c. There is no
+    # environment switch: a signed row is in force wherever this patch is not applied.
+    if not item.get_closest_marker("corr8c"):
+        fetch.forget_tree_cuts()
+        started = patch.object(fetch, "_read_tree_cuts", return_value=[])
+        started.start()
+        _salt_parents_patch.append(started)
+
     # Ticket DEUT2 (MAIN 13). The same for DEUT2's rows: the four approved deuterated forms on
     # moonlight/deuterated_forms.json and deuruxolitinib phosphate's salt row (C-432) are set aside for
     # every test, so every older test sees the pages as they were before them (tests/deut2_back.py).
@@ -276,6 +289,8 @@ def pytest_runtest_teardown(item, nextitem):
     # A module-scoped fixture is torn down inside the last test's teardown;
     # the list goes back after that, so nothing else sees the patch.
     _salt_parents_stop()
+    from moonlight import fetch
+    fetch.forget_tree_cuts()  # a cached cut list must not leak into the next test
 
 
 @pytest.fixture
