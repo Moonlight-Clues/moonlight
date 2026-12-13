@@ -139,6 +139,9 @@ Where things really live today (the six steps above are the idea; this is the co
   never a form of the plain medicine Open Targets files it under (ticket DEUT1,
   Shreshth, 13 Dec 2026; moonlight/SOURCES.md; read through fetch.own_ingredient).
   A deuterated form not on the list still folds into its parent until a ticket adds it.
+  Ticket DEUT2 added the approved ones (deutetrabenazine, deucravacitinib, deutivacaftor,
+  deuruxolitinib); a salt of a listed form still folds into it through salt_parents.json,
+  and its trial card shows a ClinicalTrials.gov link for its phase first.
 - "Approved" means approved for at least one disease. A medicine that
   is not approved anywhere is left out.
 - A medicine withdrawn in any country does not count as approved, unless

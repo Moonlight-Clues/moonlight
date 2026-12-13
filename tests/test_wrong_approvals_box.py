@@ -167,6 +167,13 @@ def huntington():
 
 
 @pytest.fixture(scope="module")
+def huntington_deut2():
+    """Ticket DEUT2: her example today, with deutetrabenazine on its own card.
+    Built in a test marked deut2, so DEUT2's forms are on (tests/conftest.py)."""
+    return page_answer(HUNTINGTON, huntington_files.saved_post_json)
+
+
+@pytest.fixture(scope="module")
 def amyloidosis():
     return page_answer(AL_AMYLOIDOSIS, amyloidosis_files._from_the_saved_files)
 
@@ -509,6 +516,26 @@ def test_guard_a_hand_added_approval_with_a_corrections_entry_is_not_added_at_al
 def test_guard_sort_into_tabs_still_puts_the_four_on_the_approved_list(huntington):
     # The ticket does not change sort_into_tabs: the tab's list is as it was.
     assert ids(huntington["approved"])[:4] == [card_id for card_id, _ in HUNTINGTON_BOX_4]
+
+
+# ---- ticket DEUT2 (13 Dec): deutetrabenazine on its own card ----
+
+DEUTETRABENAZINE = ("CHEMBL3137326", "Deutetrabenazine")
+
+
+@pytest.mark.deut2
+def test_deut2_the_main_list_holds_deutetrabenazine_tetrabenazine_and_valbenazine(huntington_deut2):
+    assert [(card["id"], card["medicine"]) for card in main_list(huntington_deut2)] == \
+        [DEUTETRABENAZINE] + HUNTINGTON_MAIN_2
+    assert not any("warning" in card for card in main_list(huntington_deut2))
+    assert f"Approved ({len(main_list(huntington_deut2))})" == "Approved (3)"
+
+
+@pytest.mark.deut2
+def test_deut2_the_box_and_the_wider_group_box_are_as_before(huntington_deut2):
+    assert huntington_deut2[KEY] == [card_id for card_id, _ in HUNTINGTON_BOX_4]
+    assert [card["warning"] for card in box(huntington_deut2)] == [DOCTOR_WARNING] * 4
+    assert names(huntington_deut2["wider_group"]) == HUNTINGTON_WIDER_4
 
 
 # ---- DECISIONS.md ----

@@ -52,7 +52,8 @@ CARDS = [
 ]
 LOMEDEUCITINIB, LOMECITINIB = "CHEMBL5314608", "CHEMBL5316168"
 DEUCRICTIBANT, CRICTIBANT = "CHEMBL5095059", "CHEMBL5095506"
-DEUTETRABENAZINE, TETRABENAZINE = "CHEMBL3137326", "CHEMBL117785"  # not on the list
+# Not on the list. DEUT1 used deutetrabenazine here; DEUT2 put it on the list.
+DEUTENZALUTAMIDE, ENZALUTAMIDE = "CHEMBL4594421", "CHEMBL1082407"  # deutenzalutamide, enzalutamide
 
 
 def _load(name):
@@ -80,7 +81,7 @@ def own_list(monkeypatch, tmp_path):
 def test_the_list_holds_the_six_deuterated_forms_with_a_source_each():
     fetch.forget_deuterated_forms()
     forms = json.loads(LIST_FILE.read_text(encoding="utf-8"))["forms"]
-    assert set(forms) == set(FORMS)
+    assert set(FORMS) <= set(forms)  # DEUT2 adds five more (tests/test_deut2_approved_forms.py)
     for drug_id, (name, parent) in FORMS.items():
         row = forms[drug_id]
         assert set(row) == fetch.DEUTERATED_ROW_KEYS
@@ -143,8 +144,8 @@ def test_a_deuterated_form_on_the_list_is_its_own_family():
 
 
 def test_a_deuterated_form_off_the_list_still_folds_into_its_parent():
-    drug = _drug(DEUTETRABENAZINE, "DEUTETRABENAZINE", parent=_ref(TETRABENAZINE, "TETRABENAZINE"))
-    assert fetch._parent_of(drug)["id"] == TETRABENAZINE
+    drug = _drug(DEUTENZALUTAMIDE, "DEUTENZALUTAMIDE", parent=_ref(ENZALUTAMIDE, "ENZALUTAMIDE"))
+    assert fetch._parent_of(drug)["id"] == ENZALUTAMIDE
 
 
 def test_the_walk_stops_at_a_deuterated_form(own_list):
@@ -176,9 +177,9 @@ def test_a_withdrawn_parent_does_not_mark_the_deuterated_form_withdrawn():
 def test_the_drug_fact_of_a_deuterated_form_names_no_parent():
     fact = fetch._drug_fact(_drug(DEUCRICTIBANT, "DEUCRICTIBANT", parent=_ref(CRICTIBANT, "CRICTIBANT")))
     assert fact.parent_id is None and fact.parent_name is None
-    salt = fetch._drug_fact(_drug(DEUTETRABENAZINE, "DEUTETRABENAZINE",
-                                  parent=_ref(TETRABENAZINE, "TETRABENAZINE"), stage="APPROVAL"))
-    assert salt.parent_id == TETRABENAZINE
+    salt = fetch._drug_fact(_drug(DEUTENZALUTAMIDE, "DEUTENZALUTAMIDE",
+                                  parent=_ref(ENZALUTAMIDE, "ENZALUTAMIDE"), stage="APPROVAL"))
+    assert salt.parent_id == ENZALUTAMIDE
 
 
 def test_the_copy_relatives_leave_the_deuterated_form_alone(monkeypatch):
@@ -196,8 +197,8 @@ def test_the_medicine_families_keep_the_deuterated_form_apart(tmp_path):
     lite.executemany("insert into drug values (?,?,?,?,?)", [
         (LOMECITINIB, "LOMECITINIB", "PHASE_2", None, json.dumps([LOMEDEUCITINIB])),
         (LOMEDEUCITINIB, "LOMEDEUCITINIB", "PHASE_2", LOMECITINIB, "[]"),
-        (TETRABENAZINE, "TETRABENAZINE", "APPROVAL", None, json.dumps([DEUTETRABENAZINE])),
-        (DEUTETRABENAZINE, "DEUTETRABENAZINE", "APPROVAL", TETRABENAZINE, "[]"),
+        (ENZALUTAMIDE, "ENZALUTAMIDE", "APPROVAL", None, json.dumps([DEUTENZALUTAMIDE])),
+        (DEUTENZALUTAMIDE, "DEUTENZALUTAMIDE", "APPROVAL", ENZALUTAMIDE, "[]"),
     ])
     lite.commit()
     lite.close()
@@ -205,7 +206,7 @@ def test_the_medicine_families_keep_the_deuterated_form_apart(tmp_path):
     assert LOMEDEUCITINIB in families and LOMECITINIB in families
     assert families[LOMECITINIB]["form_ids"] == [LOMECITINIB]
     assert families[LOMEDEUCITINIB]["form_ids"] == [LOMEDEUCITINIB]
-    assert DEUTETRABENAZINE not in families  # off the list: still a form of tetrabenazine
+    assert DEUTENZALUTAMIDE not in families  # off the list: still a form of enzalutamide
 
 
 # ---------------------------------------------------------------- a built page

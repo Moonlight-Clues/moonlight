@@ -1892,6 +1892,11 @@ def _trial_medicine(entry: OnList, *, fresh: bool = False) -> TrialMedicine:
     while the switch is on, takes its phase from a ClinicalTrials.gov report
     and lists that register link before a TTD page. A card already shown
     keeps the phase and the link order it has with the switch off.
+
+    A card for a deuterated form on deuterated_forms.json lists a
+    ClinicalTrials.gov link for its phase first, whatever the switch (ticket
+    DEUT2). Its phase stays as before, and a register link for another
+    phase keeps its place.
     """
     medicine = entry.medicine
     stage = medicine.disease_stage  # the strongest of its forms
@@ -1902,12 +1907,19 @@ def _trial_medicine(entry: OnList, *, fresh: bool = False) -> TrialMedicine:
     # The receipt for the stage on the card first, then the other links.
     links = [link for link, said in entry.reports if said == stage]
     links += [link for link, _ in entry.reports if link not in links]
+    family = _family_id(medicine)
     if fresh and fetch.family_fix_on():
         # MAIN 12: the register link is the one the new card shows, ahead of TTD.
         links = ([link for link in links if _register_host(link)]
                  + [link for link in links if not _register_host(link)])
+    elif fetch.own_ingredient(family):
+        # Ticket DEUT2: a deuterated form on deuterated_forms.json shows a register
+        # link for the card's phase ahead of TTD (tebideutorexant, PCS-499).
+        first = list(dict.fromkeys(link for link, said in entry.reports
+                                   if said == stage and _register_host(link)))
+        links = first + [link for link in links if link not in first]
     return TrialMedicine(
-        id=_family_id(medicine),
+        id=family,
         name=medicine.name,
         forms=tuple(form.name for form in medicine.forms),
         stage=stage,

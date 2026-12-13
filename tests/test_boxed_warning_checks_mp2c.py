@@ -33,16 +33,17 @@ def _checks():
     return json.loads(CHECKS.read_text(encoding="utf-8"))["medicines"]
 
 
-def test_the_file_has_513_entries_each_with_a_result_and_a_source():
+def test_the_file_has_518_entries_each_with_a_result_and_a_source():
+    """513 from BW1/BW1b, and DEUT2's five deuterated forms (four "yes", deucravacitinib "no")."""
     found = _checks()
-    assert len(found) == 513
+    assert len(found) == 518
     for medicine_id, entry in found.items():
         assert entry.get("result") in ("yes", "no"), medicine_id
         assert entry.get("source"), medicine_id
         assert entry.get("setid"), medicine_id
         assert entry.get("label_version_date") and entry.get("date_checked"), medicine_id
     results = [e["result"] for e in found.values()]
-    assert (results.count("yes"), results.count("no")) == (501, 12)
+    assert (results.count("yes"), results.count("no")) == (505, 13)
 
 
 def test_chenodiol_is_no_until_a_hand_read():
@@ -91,20 +92,23 @@ def test_the_line_renders_for_yes_with_its_link_and_not_otherwise():
     assert BOXED not in hidden
 
 
-def test_the_whole_file_gives_492_lines_and_none_for_the_12(tmp_path):
+@pytest.mark.deut2  # ticket DEUT2: its forms on, as the file now counts them
+def test_the_whole_file_gives_495_lines_and_none_for_the_13(tmp_path):
     """FOLD1 (MAIN 8, 4 Dec): the line follows a medicine's folded forms. Before FOLD1 each of the
     501 "yes" ids was its own medicine: 501 lines. FOLD1 folds 11 of them into their medicine:
     9 of those medicines have their own "yes" and keep their own label; Enoxaparin (CHEMBL1201685)
     and Ziconotide (CHEMBL4594214) have no check of their own and take their salt's label.
-    501 - 11 + 2 = 492 lines, and every "yes" is behind one of them."""
+    501 - 11 + 2 = 492 lines, and every "yes" is behind one of them. DEUT2 (13 Dec) adds four
+    "yes": deutetrabenazine, deutivacaftor and deuruxolitinib are their own medicines, and
+    deuruxolitinib phosphate folds into deuruxolitinib, which has its own "yes": 495 lines."""
     from moonlight import fetch
     ids = sorted(_checks())
     rows = MP2.rows_for(MP2.invert([]), _tiny(tmp_path, ids), [], [], boxed_checks=_checks())
     shown = {i for i, r in rows.items() if r["extra"]["boxed_warning_source"]}
     yes = {i for i, e in _checks().items() if e["result"] == "yes"}
     folded = {i: fetch._hand_top(i) for i in yes if i not in rows}
-    assert len(folded) == 11 and all(top in rows for top in folded.values())
-    assert shown == (yes - set(folded)) | set(folded.values()) and len(shown) == 492
+    assert len(folded) == 12 and all(top in rows for top in folded.values())
+    assert shown == (yes - set(folded)) | set(folded.values()) and len(shown) == 495
     assert shown - yes == {"CHEMBL1201685", "CHEMBL4594214"}
     assert CHENODIOL not in shown
     assert not any(_checks().get(i, {}).get("result") == "no" for i in shown)

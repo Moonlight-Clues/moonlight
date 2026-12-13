@@ -603,6 +603,18 @@ def gone_rows(pinned: Dict[str, str], rows: Dict[str, dict], names: Dict[str, st
     return gone
 
 
+def deuterated_parent_aliases(rows: Dict[str, dict]) -> Dict[str, str]:
+    """Ticket DEUT2. The address of a deuterated form's Open Targets parent -> the form, when the form has
+    a page and the parent has a row but no page: everything the parent's page showed was the form's
+    (cravacitinib's page was all deucravacitinib's), so its old address goes there for good."""
+    aliases: Dict[str, str] = {}
+    for form_id, entry in sorted(fetch._deuterated_forms().items()):
+        form, parent = rows.get(form_id), rows.get(entry["open_targets_parent"])
+        if form is not None and form["page"] and parent is not None and not parent["page"]:
+            aliases[parent["slug"]] = form_id
+    return aliases
+
+
 def aliases_of(rows: Dict[str, dict]) -> Tuple[Dict[str, str], Dict[str, int]]:
     """slug of a form's name -> the medicine it redirects to, for medicines with a page.
     A medicine's own address wins over a form's name; a name two medicines share goes nowhere.
@@ -620,6 +632,7 @@ def aliases_of(rows: Dict[str, dict]) -> Tuple[Dict[str, str], Dict[str, int]]:
     for slug, medicine_id in medicine_names.old_slugs().items():
         if medicine_id in rows and rows[medicine_id]["page"] and slug not in own:
             aliases[slug] = medicine_id
+    aliases.update(deuterated_parent_aliases(rows))
     return aliases, {"lost_to_a_medicine": sum(1 for s in claims if s in own),
                      "shared": sum(1 for s, ids in claims.items() if len(ids) > 1 and s not in own)}
 

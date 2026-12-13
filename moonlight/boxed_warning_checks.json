@@ -305,12 +305,13 @@
       "version_number": "26"
     },
     "CHEMBL117785": {
-      "date_checked": "2026-12-04",
-      "label_version_date": "2025-02-28",
+      "date_checked": "2026-12-13",
+      "label_version_date": "2026-11-06",
       "result": "yes",
-      "setid": "7ea3c60a-45c7-44cc-afc2-d87fa53993c0",
-      "source": "spl_xml",
-      "version_number": "36"
+      "setid": "ac768bab-8afa-4446-bc7f-caeeffec0cda",
+      "source": "dailymed_page",
+      "version_number": "22",
+      "note": "DEUT2: Xenazine (tetrabenazine); WARNING: DEPRESSION AND SUICIDALITY. Was the Austedo label, which is deutetrabenazine"
     },
     "CHEMBL118": {
       "date_checked": "2026-12-04",
@@ -2219,6 +2220,15 @@
       "source": "spl_xml",
       "version_number": "6"
     },
+    "CHEMBL3137326": {
+      "date_checked": "2026-12-13",
+      "label_version_date": "2025-02-28",
+      "result": "yes",
+      "setid": "7ea3c60a-45c7-44cc-afc2-d87fa53993c0",
+      "source": "dailymed_page",
+      "version_number": "36",
+      "note": "DEUT2: Austedo and Austedo XR (deutetrabenazine); WARNING: DEPRESSION AND SUICIDALITY IN PATIENTS WITH HUNTINGTON'S DISEASE"
+    },
     "CHEMBL3137342": {
       "date_checked": "2026-12-04",
       "label_version_date": "2026-07-06",
@@ -2708,6 +2718,15 @@
       "source": "spl_xml",
       "version_number": "11"
     },
+    "CHEMBL4297603": {
+      "date_checked": "2026-12-13",
+      "label_version_date": "2026-08-26",
+      "result": "yes",
+      "setid": "7e635909-c6fd-4f0d-ae77-cdff03653a20",
+      "source": "dailymed_page",
+      "version_number": "9",
+      "note": "DEUT2: Alyftrek (vanzacaftor, tezacaftor and deutivacaftor); WARNING: DRUG-INDUCED LIVER INJURY AND LIVER FAILURE"
+    },
     "CHEMBL4297770": {
       "date_checked": "2026-12-04",
       "label_version_date": "2024-01-25",
@@ -2804,6 +2823,15 @@
       "source": "dailymed_page",
       "version_number": "7"
     },
+    "CHEMBL4435170": {
+      "date_checked": "2026-12-13",
+      "label_version_date": "2026-06-30",
+      "result": "no",
+      "setid": "ff4d7258-5068-4cdf-9692-8cae04c3198e",
+      "source": "dailymed_page",
+      "version_number": "3",
+      "note": "DEUT2: Sotyktu (deucravacitinib); no boxed warning section"
+    },
     "CHEMBL445": {
       "date_checked": "2026-12-04",
       "label_version_date": "2024-07-19",
@@ -2859,6 +2887,24 @@
       "setid": "80eb3c9c-01d3-44fe-90ef-81df101b954d",
       "source": "spl_xml",
       "version_number": "4"
+    },
+    "CHEMBL4594381": {
+      "date_checked": "2026-12-13",
+      "label_version_date": "2026-09-28",
+      "result": "yes",
+      "setid": "a603f231-d09e-4bad-ad5e-b55f865da095",
+      "source": "dailymed_page",
+      "version_number": "",
+      "note": "DEUT2: Leqselvi (deuruxolitinib); WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, AND THROMBOSIS; version number not shown on the page read"
+    },
+    "CHEMBL4594382": {
+      "date_checked": "2026-12-13",
+      "label_version_date": "2026-09-28",
+      "result": "yes",
+      "setid": "a603f231-d09e-4bad-ad5e-b55f865da095",
+      "source": "dailymed_page",
+      "version_number": "",
+      "note": "DEUT2: Leqselvi (deuruxolitinib); WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, AND THROMBOSIS; version number not shown on the page read"
     },
     "CHEMBL4594505": {
       "date_checked": "2026-12-04",
@@ -4113,12 +4159,13 @@
     "bw1_boxed_csv_sha256": "944a2b849eac8448f1f17c852236fb1d2a723c06ca66199f2590592866c87396",
     "bw1b_boxed_csv_sha256": "74d49facfc0e08599dda2fa943e8f3ad16ba813a3e28c3cfb6b10aa4eb747941",
     "counts": {
-      "no": 12,
-      "total": 513,
-      "yes": 501
+      "no": 13,
+      "total": 518,
+      "yes": 505
     },
     "generated_date": "2026-12-04",
     "method": "Each medicine was checked on DailyMed SPL XML for a Boxed Warning section (LOINC 34066-1). When the XML service returned 404, remaining listed setids were tried in order, then the first setid's DailyMed HTML page.",
-    "source_commit": "3ed7a92507318100b2dc4499d34fb84688d895ff"
+    "source_commit": "3ed7a92507318100b2dc4499d34fb84688d895ff",
+    "deut2_note": "DEUT2 (2026-12-13): five deuterated-form entries added and tetrabenazine moved to Xenazine, each read by hand on its DailyMed page."
   }
 }

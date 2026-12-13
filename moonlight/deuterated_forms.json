@@ -1,11 +1,46 @@
 {
-  "about": "Ticket DEUT1 (Shreshth, MAIN 13, 13 Dec 2026). SOURCES.md: deuterated forms are separate ingredients. Open Targets 26.12 files each form below as a form (childMolecule) of the plain medicine named in open_targets_parent, so Moonlight folded it into that medicine. Each id here is its own medicine: it has no parent, and is never a form of open_targets_parent. Names are Open Targets 26.12's. source shows the form is deuterated. Read by moonlight/fetch.py (own_ingredient). See docs/reports/deut1_list.md.",
+  "about": "Tickets DEUT1 and DEUT2 (Shreshth, MAIN 13, 13 Dec 2026). SOURCES.md: deuterated forms are separate ingredients. Open Targets 26.12 files each form below as a form (childMolecule) of the plain medicine named in open_targets_parent, so Moonlight folded it into that medicine. Each id here is its own medicine: it has no parent, and is never a form of open_targets_parent. Names are Open Targets 26.12's. source shows the form is deuterated. Read by moonlight/fetch.py (own_ingredient). DEUT2 added the four approved deuterated forms (deuruxolitinib with its phosphate, which salt_parents.json joins to it); their source is the US label. See docs/reports/deut1_list.md and docs/reports/deut2_list.md.",
   "forms": {
+    "CHEMBL3137326": {
+      "name": "DEUTETRABENAZINE",
+      "open_targets_parent": "CHEMBL117785",
+      "parent_name": "TETRABENAZINE",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7ea3c60a-45c7-44cc-afc2-d87fa53993c0",
+      "date": "2026-12-13"
+    },
     "CHEMBL4297371": {
       "name": "PCS-499",
       "open_targets_parent": "CHEMBL4300766",
       "parent_name": "LISOFYLLINE, (S)-",
       "source": "https://clinicaltrials.gov/study/NCT03698864",
+      "date": "2026-12-13"
+    },
+    "CHEMBL4297603": {
+      "name": "DEUTIVACAFTOR",
+      "open_targets_parent": "CHEMBL2010601",
+      "parent_name": "IVACAFTOR",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7e635909-c6fd-4f0d-ae77-cdff03653a20",
+      "date": "2026-12-13"
+    },
+    "CHEMBL4435170": {
+      "name": "DEUCRAVACITINIB",
+      "open_targets_parent": "CHEMBL4596392",
+      "parent_name": "CRAVACITINIB",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ff4d7258-5068-4cdf-9692-8cae04c3198e",
+      "date": "2026-12-13"
+    },
+    "CHEMBL4594381": {
+      "name": "DEURUXOLITINIB",
+      "open_targets_parent": "CHEMBL1789941",
+      "parent_name": "RUXOLITINIB",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a603f231-d09e-4bad-ad5e-b55f865da095",
+      "date": "2026-12-13"
+    },
+    "CHEMBL4594382": {
+      "name": "DEURUXOLITINIB PHOSPHATE",
+      "open_targets_parent": "CHEMBL1789941",
+      "parent_name": "RUXOLITINIB",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a603f231-d09e-4bad-ad5e-b55f865da095",
       "date": "2026-12-13"
     },
     "CHEMBL4776719": {
