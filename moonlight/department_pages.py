@@ -11,12 +11,13 @@ link (?letter=C) so the page works without its script. The chips and the Order m
 start hidden and the script shows them. The default order is A to Z.
 
 Words: every new sentence here is from the mockups and is UNSIGNED until Shreshth signs it (Kashish's sheets
-are retired, 12 Dec 2026). BETA is Shreshth's own sentence, signed 12 Dec 2026. British spelling for Moonlight's own
+are retired, 12 Dec 2026). BETA is Shreshth's own sentence, signed 12 Dec 2026; so are the two ways-in lines (DOCTOR1f, signed 13 Dec 2026). British spelling for Moonlight's own
 words; disease names stay as Open Targets writes them, with only the first letter made a capital.
 """
 
 import html
 import json
+import re
 from typing import Dict, Mapping, Optional, Sequence, Tuple
 
 from moonlight import disease_page, doctor_view, trials_page
@@ -247,6 +248,59 @@ def _page(title: str, main: str, extras: Mapping[str, str], script: str = "") ->
     footer = disease_page._footer(**extras)
     tail = disease_page._umami_only() + script
     return disease_page._shell(head, main, footer, ' data-page="departments"', tail)
+
+
+# ---------------------------------------------------------------- ways in (ticket DOCTOR1f)
+# Two lines in Shreshth's words, signed 13 Dec 2026. api.py adds them only while DOCTOR_VIEW_ENABLED is on; off,
+# neither page is touched. The disease line is worked out from the same view the department pages use, so it can
+# never name a department whose page does not list the disease.
+TRIALS_LINE = (f'<p class="dv-way">Browse diseases by <a href="{PATH}">hospital department</a> (beta).</p>')
+way_css = ('<style>.dv-way{margin:8px 0;font-size:15px;line-height:1.5;color:inherit}'
+           '.dv-way a{color:inherit;text-decoration:underline}</style>')
+_TRIALS_H1 = re.compile(r'(<h1 id="t-h1">.*?</h1>)', re.S)
+_DISEASE_H1 = re.compile(r'(<h1 id="disease-title">.*?</h1>)', re.S)
+_names: Dict[int, Tuple[doctor_view.View, Dict[str, Tuple[Tuple[str, str], ...]]]] = {}
+
+
+def _departments_by_disease(view: doctor_view.View) -> Dict[str, Tuple[Tuple[str, str], ...]]:
+    """disease id -> ((slug, name), ...) A to Z by name, from the view's own department pages (kept for a view)."""
+    kept = _names.get(id(view))
+    if kept is not None and kept[0] is view:
+        return kept[1]
+    found: Dict[str, list] = {}
+    for page in view.pages.values():
+        for disease in page.diseases:
+            found.setdefault(disease.id, []).append((page.slug, page.name))
+    made = {i: tuple(sorted(pairs, key=lambda p: (p[1].casefold(), p[0]))) for i, pairs in found.items()}
+    _names.clear()
+    _names[id(view)] = (view, made)
+    return made
+
+
+def disease_line(view: Optional[doctor_view.View], disease_id: str) -> str:
+    """"In Doctor View: <names> (beta)." or "" when the disease is in no department."""
+    pairs = _departments_by_disease(view).get(disease_id, ()) if view is not None else ()
+    if not pairs:
+        return ""
+    links = ", ".join(f'<a href="{href(slug)}">{esc(name)}</a>' for slug, name in pairs)
+    return f'<p class="dv-way">In Doctor View: {links} (beta).</p>'
+
+
+def _put_under(page: str, heading: "re.Pattern[str]", line: str) -> str:
+    if not line or not heading.search(page):
+        return page
+    page = heading.sub(lambda m: m.group(1) + line, page, count=1)
+    return page.replace("</head>", way_css + "</head>", 1)
+
+
+def with_trials_line(page: str) -> str:
+    """The /trials landing page, with its line under the heading."""
+    return _put_under(page, _TRIALS_H1, TRIALS_LINE)
+
+
+def with_disease_line(page: str, view: Optional[doctor_view.View], disease_id: str) -> str:
+    """A disease page, with its line under the disease name; unchanged when the disease is in no department."""
+    return _put_under(page, _DISEASE_H1, disease_line(view, disease_id))
 
 
 # ---------------------------------------------------------------- /departments

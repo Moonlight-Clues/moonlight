@@ -205,7 +205,7 @@ from moonlight import add_page, privacy_page  # tickets AG7, AG7b
 from moonlight import moon  # ticket HP-8
 from moonlight import data_json  # ticket DATA1
 from moonlight import trials_page  # ticket TRIALS1
-from moonlight import department_pages, doctor_view  # tickets DOCTOR1b, DOCTOR1c
+from moonlight import department_pages, departments, doctor_view  # tickets DOCTOR1b, DOCTOR1c
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -1966,6 +1966,9 @@ def disease(request: Request, slug: str, tab: str = "", order: str = ""):
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     if trials_page.enabled():
         body = trials_page.with_back_link(body, request.query_params, _listed_for_trials())  # ticket TRIALS1: off, byte for byte
+    if departments.enabled():  # ticket DOCTOR1f: "In Doctor View: ..." under the name; off, byte for byte
+        body = department_pages.with_disease_line(body, doctor_view.current(_pages, ot_copy.current(), _trials_index()),
+                                                  row["id"])
     return _disease_answer(body, noindex=disease_page.serves_noindex(row))
 
 
@@ -2540,6 +2543,8 @@ def trials_route(request: Request):
         return _disease_answer(body, noindex=True)
     plain = not request.query_params   # ticket TRIALS1d: /trials with nothing after it is the one indexed address
     body = trials_page.landing(index, site, query, country, indexable=plain)
+    if departments.enabled():  # ticket DOCTOR1f: "Browse diseases by hospital department (beta)."; off, byte for byte
+        body = department_pages.with_trials_line(body)
     return _disease_answer(body, noindex=not plain)
 
 
