@@ -12,6 +12,8 @@ CORR8_IDS = frozenset(f"C-{n}" for n in range(434, 581))
 
 def without_corr8(rows):
     """The corrections list without CORR8a's rows. Anything else is returned as it is."""
+    if not isinstance(rows, list):
+        return rows
     return [row for row in rows if not (isinstance(row, dict) and row.get("id") in CORR8_IDS)]
 
 
