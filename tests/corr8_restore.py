@@ -1,13 +1,13 @@
 """Ticket CORR8a (MAIN 13, 13 Dec). Set CORR8a's hand-list rows aside for older tests.
 
-CORR8a appended C-434 to C-565 to moonlight/corrections.json (132 UNSIGNED wrong-approval
+CORR8a appended C-434 to C-580 to moonlight/corrections.json (147 UNSIGNED wrong-approval
 rows). Older tests pin pages and answers recorded before them.
 
 tests/conftest.py sets these rows aside for every test that is not marked corr8; a test
 that needs them opts in with @pytest.mark.corr8.
 """
 
-CORR8_IDS = frozenset(f"C-{n}" for n in range(434, 566))
+CORR8_IDS = frozenset(f"C-{n}" for n in range(434, 581))
 
 
 def without_corr8(rows):

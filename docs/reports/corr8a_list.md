@@ -1,8 +1,8 @@
-# CORR8a: 132 wrong approvals to corrections (13 Dec 2026)
+# CORR8a: 147 wrong approvals to corrections (13 Dec 2026)
 
 The corrections log for ticket CORR8a. Source: `CORR8 proposal.csv` from MAIN 13. Every link is the DailyMed label the row was judged on. All rows are UNSIGNED.
 
-## C-434 to C-565 (132 rows)
+## C-434 to C-580 (147 rows)
 
 Each entry uses the sentence already on the corrections list (wrong disease, or combination/kit). No new public sentence.
 
@@ -140,3 +140,18 @@ Each entry uses the sentence already on the corrections list (wrong disease, or 
 | C-563 | Triamcinolone Acetonide (CHEMBL1504) | Pain (HP_0012531) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08990ac8-3215-4b84-b2be-23298edbddf4) | the source is a kit label (MLK KIT F2); triamcinolone is not a pain medicine |
 | C-564 | Selinexor (CHEMBL3545185) | aggressive B-cell non-Hodgkin lymphoma (MONDO_0017595) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f6dd2682-75a6-4863-90a8-a3197f6f78a8) | the label says the DLBCL accelerated approval was removed 4/2026 |
 | C-565 | Betamethasone (CHEMBL632) | skin infection (MONDO_0021201) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1addcff1-1c03-44d9-b751-5c2ffbec7520) | a steroid; the label does not cover skin infection |
+| C-566 | Omeprazole (CHEMBL1503) | arthritic joint disease (MONDO_0005578) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=baa47781-7151-4c75-a9a2-d2eac0a7d55e) | VIMOVO: esomeprazole only prevents naproxen ulcers |
+| C-567 | Diclofenac (CHEMBL139) | duodenal ulcer (MONDO_0005412) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cdede45-4e2b-490a-bd22-eca5315af316) | ARTHROTEC: diclofenac treats arthritis; misoprostol protects the stomach |
+| C-568 | Amlodipine (CHEMBL1491) | familial hypercholesterolemia (MONDO_0005439) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=909fad96-a941-443a-a39f-4f93607410fb) | Caduet: atorvastatin lowers cholesterol, not amlodipine |
+| C-569 | Aspirin (CHEMBL25) | Muscle spasm (HP_0003394) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03cdc2f8-78d1-11dc-8314-0800200c9a66) | Soma Compound: carisoprodol is the muscle relaxant |
+| C-570 | Naproxen (CHEMBL154) | peptic ulcer disease (MONDO_0004247) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=baa47781-7151-4c75-a9a2-d2eac0a7d55e) | VIMOVO: naproxen does not treat ulcers |
+| C-571 | Omeprazole (CHEMBL1503) | spondylitis (MONDO_0003937) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=baa47781-7151-4c75-a9a2-d2eac0a7d55e) | VIMOVO: esomeprazole only prevents naproxen ulcers |
+| C-572 | Atenolol (CHEMBL24) | stroke disorder (MONDO_0005098) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c7b43e9-d6f1-45e6-5699-5f5f2d075449) | blood-pressure combinations; stroke is not an indication |
+| C-573 | Bendroflumethiazide (CHEMBL1684) | stroke disorder (MONDO_0005098) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d226ea-1624-47ee-82bf-e9660b75029f) | blood-pressure combinations; stroke is not an indication |
+| C-574 | Chlorthalidone (CHEMBL1055) | stroke disorder (MONDO_0005098) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c7b43e9-d6f1-45e6-5699-5f5f2d075449) | blood-pressure combinations; stroke is not an indication |
+| C-575 | Hydrochlorothiazide (CHEMBL435) | stroke disorder (MONDO_0005098) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d3a966f-f937-05a8-a90f-5aa52ebbd613) | blood-pressure combinations; stroke is not an indication |
+| C-576 | Lisinopril (CHEMBL1237) | stroke disorder (MONDO_0005098) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d3a966f-f937-05a8-a90f-5aa52ebbd613) | blood-pressure combinations; stroke is not an indication |
+| C-577 | Nadolol (CHEMBL521606) | stroke disorder (MONDO_0005098) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d226ea-1624-47ee-82bf-e9660b75029f) | blood-pressure combinations; stroke is not an indication |
+| C-578 | Phenylephrine (CHEMBL1215) | toothache (EFO_0010072) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f172d58-4050-424b-9743-130d8e618fe8) | cold-and-pain combination; phenylephrine is the decongestant |
+| C-579 | Bendroflumethiazide (CHEMBL1684) | cerebrovascular disorder (MONDO_0011057) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d226ea-1624-47ee-82bf-e9660b75029f) | blood-pressure combinations; stroke is not an indication |
+| C-580 | Diclofenac (CHEMBL139) | peptic ulcer disease (MONDO_0004247) | [label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cdede45-4e2b-490a-bd22-eca5315af316) | ARTHROTEC: diclofenac treats arthritis; misoprostol protects the stomach |

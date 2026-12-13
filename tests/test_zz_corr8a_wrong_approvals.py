@@ -1,4 +1,4 @@
-"""Ticket CORR8a (MAIN 13, 13 Dec 2026). 132 UNSIGNED wrong-approval rows on corrections.json.
+"""Ticket CORR8a (MAIN 13, 13 Dec 2026). 147 UNSIGNED wrong-approval rows on corrections.json.
 
 Source: tests/fixtures/corr8a/CORR8_proposal.csv. The full list is docs/reports/corr8a_list.md.
 """
@@ -21,7 +21,7 @@ CORRECTIONS = ROOT / "moonlight" / "corrections.json"
 CSV = ROOT / "tests" / "fixtures" / "corr8a" / "CORR8_proposal.csv"
 LOG = ROOT / "docs" / "reports" / "corr8a_list.md"
 MOONLIGHT_JSON = ROOT / "moonlight"
-FIRST_ID, LAST_ID = 434, 565
+FIRST_ID, LAST_ID = 434, 580
 THE_DAY = "2026-12-13"
 
 COMBO = engine.COMBINATION_NOTE
@@ -46,12 +46,12 @@ def _ours():
     return [row for row in _load(CORRECTIONS) if FIRST_ID <= int(row["id"].split("-")[1]) <= LAST_ID]
 
 
-def test_every_csv_pair_is_one_correction_with_c434_through_c565():
+def test_every_csv_pair_is_one_correction_with_c434_through_c580():
     csv_rows = _csv_rows()
-    assert len(csv_rows) == 132
+    assert len(csv_rows) == 147
     ours = _ours()
     assert [row["id"] for row in ours] == [f"C-{n}" for n in range(FIRST_ID, LAST_ID + 1)]
-    assert len(ours) == 132
+    assert len(ours) == 147
     by_pair = {(row["medicine_id"], row["disease_id"]): row for row in ours}
     for row in csv_rows:
         pair = (row["medicine_id"], row["disease_id"])
@@ -69,7 +69,7 @@ def test_every_csv_pair_is_one_correction_with_c434_through_c565():
 def test_older_tests_see_the_list_without_corr8as_rows():
     kept = corr8_restore.without_corr8(_load(CORRECTIONS))
     assert not any(row.get("id") in corr8_restore.CORR8_IDS for row in kept)
-    assert len(_load(CORRECTIONS)) - len(kept) == 132
+    assert len(_load(CORRECTIONS)) - len(kept) == 147
 
 
 def test_no_other_hand_list_file_changed_except_corrections_and_names():
@@ -83,7 +83,7 @@ def test_no_other_hand_list_file_changed_except_corrections_and_names():
         assert path.read_bytes() == main_bytes, path.name
 
 
-def test_corr8a_log_lists_all_132_rows():
+def test_corr8a_log_lists_all_147_rows():
     text = LOG.read_text(encoding="utf-8")
     for cid in (f"C-{n}" for n in range(FIRST_ID, LAST_ID + 1)):
         assert cid in text
