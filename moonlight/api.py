@@ -190,7 +190,7 @@ from moonlight.engine import card_notes, card_notes_by_hand  # ticket LBL1
 from moonlight.engine import move_to_narrower, narrower_by_hand, narrower_hand_on  # ticket NARROW1
 from moonlight.engine import DIAGNOSTIC_TAG, diagnostic_ids
 from moonlight.engine import evidence_ids
-from moonlight.engine import apply_trial_remaps, studies_for_this_disease
+from moonlight.engine import apply_trial_drops, apply_trial_remaps, studies_for_this_disease
 from moonlight import corrections_page  # ticket 2.66
 from moonlight import ot_copy  # ticket P3
 from moonlight import fetch  # ticket SR1 (fetch.Match)
@@ -821,6 +821,7 @@ class _Found:
         # Ticket OT2 (MAIN 9, 7 Dec): a confirmed entry keyed by a retired id puts its medicine on
         # this successor's main Approved list (engine.confirmed_through_moves).
         on_list = apply_trial_remaps(on_list, disease.id)  # ticket REMAP1
+        on_list = apply_trial_drops(on_list, disease.id)  # ticket OBS34: signed rows only
         tabs = sort_into_tabs(tray, listed, withdrawn_listed, neighbours, on_list, by_hand,
                               confirmed_moved=confirmed_through_moves(disease.id),
                               disease_id=disease.id)  # ticket TRIALGAP3

@@ -208,7 +208,7 @@ def _hand_lists() -> Tuple[Dict[Tuple[str, str], List[dict]], Dict[str, List[dic
         everywhere: Dict[str, List[dict]] = {}
         salts: Dict[str, str] = {}
         for name in correction_ids.HAND_LISTS:
-            if name == "trial_remaps":  # ticket REMAP1: NCT links, not medicine cards
+            if name in ("trial_remaps", "trial_drops"):  # tickets REMAP1, OBS34: NCT links, not medicine cards
                 continue
             held = json.loads((HERE / f"{name}.json").read_text(encoding="utf-8"))
             if name == "salt_parents":
