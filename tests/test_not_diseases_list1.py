@@ -114,7 +114,7 @@ def _pages(path, rows):
     lite = sqlite3.connect(path)
     lite.executescript(P4.SCHEMA)
     for disease_id, slug, name, counts in rows:
-        lite.execute("insert into page values (?,?,?,?,'26.12',0,0,?,0,0,0,0,0,?,0,0,'{}','[]')",
+        lite.execute("insert into page values (?,?,?,?,'26.12',0,0,?,0,0,0,0,0,?,0,0,0,'{}','[]')",
                      (disease_id, slug, P4.level_of(disease_id, counts), name,
                       counts["approved_main"], counts["trials_tab"]))
     lite.commit()
@@ -213,7 +213,7 @@ def test_search_reads_the_kind_from_the_list_for_unlisted_entries_only():
     for disease_id, slug, name, level in ((MEMORY, "memory", "memory", "unlisted"),
                                           (COMPLICATION, "complication", "complication", "listed"),
                                           ("EFO_0001072", "memory-impairment", "memory impairment", "listed")):
-        lite.execute("insert into page values (?,?,?,?,'26.12',0,0,0,0,0,0,0,0,0,0,0,'{}','[]')",
+        lite.execute("insert into page values (?,?,?,?,'26.12',0,0,0,0,0,0,0,0,0,0,0,0,'{}','[]')",
                      (disease_id, slug, level, name))
 
     class Pages:

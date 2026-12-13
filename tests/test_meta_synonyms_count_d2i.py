@@ -202,11 +202,13 @@ def test_the_pages_file_holds_the_main_clue_count_and_nothing_else_about_clues(b
     lite = sqlite3.connect(built["pages"])
     columns = [r[1] for r in lite.execute("pragma table_info(page)")]
     lite.close()
-    assert [c for c in columns if "clue" in c] == ["clues_main"]
+    # Ticket MCP2 (decision: Shreshth, 12 Dec 2026, to be confirmed by Kashish): the folded box's number is stored too.
+    assert [c for c in columns if "clue" in c] == ["clues_main", "clues_opposite"]
     assert not [c for c in columns if "point" in c or "score" in c]
     for disease_id, row in rows.items():
         main, everything = _main_clues(site, disease_id)
         assert row["clues_main"] == main, disease_id
+        assert row["clues_opposite"] == everything - main, disease_id
         assert main <= everything
     assert any(row["clues_main"] for row in rows.values()) and any(
         _main_clues(site, i)[0] < _main_clues(site, i)[1] for i in rows)  # a page with a folded box was seen

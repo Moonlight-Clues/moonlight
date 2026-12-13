@@ -46,17 +46,18 @@ def _with_bipolar_ii(built, folder):
     facts = P4.facts_of(answer)
     counts = P4.counts_of(facts)
     counts["clues_main"] = P4.clues_main_of(answer)
+    counts["clues_opposite"] = P4.clues_opposite_of(answer)
     row = {"id": saved.BIPOLAR_II, "slug": SLUG, "level": P4.level_of(saved.BIPOLAR_II, counts),
            "name": facts["disease"]["name"], "release": ot_copy.release(), "corrections": 0, **counts,
            "proteins_total": 0, "facts": facts, "proteins": []}
     out = folder / "pages_with_bipolar_ii.sqlite"
     shutil.copy(built["pages"], out)
     lite = sqlite3.connect(out)
-    lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+    lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
         row["id"], row["slug"], row["level"], row["name"], row["release"], row["corrections"],
         row["approved_rows"], row["approved_main"], row["approved_red_main"], row["approved_narrower"],
         row["approved_wider"], row["approved_red"], row["approved_no_regulator"], row["trials_tab"],
-        row["clues_main"], row["proteins_total"],
+        row["clues_main"], row["clues_opposite"], row["proteins_total"],
         json.dumps(row["facts"], ensure_ascii=False, separators=(",", ":")),
         json.dumps(row["proteins"], ensure_ascii=False, separators=(",", ":"))))
     lite.commit()

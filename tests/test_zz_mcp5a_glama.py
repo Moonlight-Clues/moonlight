@@ -34,8 +34,8 @@ ANSWER_SOURCES = {
     "_safe": "56d5df637dcf8d513a4c622b5041722b4a2cd833cdd24aa1d8f8a96d44cc8574",
     "_sized": "a503e54f6e77b6518938d9ff214539dea0470ee96cc3f23998890c5556b86584",
     "_error": "ce989692bd5c12c1a29c41afedfaffb1fd2d11a4cfd7efaa9358da807c99bc3d",
-    "_page_answer": "6c6d57fee7c75e40fa38ea83bcd14df1e96ba67bbf5f8db795a8bdd68cae2920",
-    "_body": "d55a5ac50b41a9bb2b273b89775318264f0a0da163c1fb659b7b1a1114c3f47f",
+    "_page_answer": "393c6a544138534df2634931e4f72b81238bbbe6b68f3f57464864e1b00e6818",  # MCP2: no section is the Approved tab, and a disease carries the box count
+    "_body": "45228622de37a3f35c07e238e403b6a945d28b01fb7225b297fea112dacabf6e",  # MCP2: **more, the disease route's box_count
     "disease_answer": "a9430777d97fdd96aeb5c266e493d2868df1aa42fef9ef86bdc9473cf516d87f",
     "medicine_answer": "7d1043fc32966dda27a0fefd47bb80c983e7e0e8253b4b78ac526261afe33a5b",
     "protein_answer": "87023b0e0595c1f8cc0a6b7945cd0c1417128555340c93963ff4a529e9cd431f",
