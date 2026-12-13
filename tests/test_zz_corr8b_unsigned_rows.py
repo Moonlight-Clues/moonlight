@@ -72,6 +72,8 @@ ALLOWED_DIFF = frozenset({
     "tests/test_zz_combo2_combination_notes.py",
     "tests/test_zz_corr5_wrong_and_narrower.py",
     "tests/test_zz_corr7_kit_rows.py",
+    "tests/test_night_view_nv1.py",
+    "tests/shape3/off_before.json",
 })
 
 
