@@ -47,13 +47,14 @@ def test_prompt_and_custom_id_exact_wording():
     p = bsr.prompt_for("Asthma", "DrugA", "for asthma")
     assert p.startswith("Disease: Asthma. Medicine: DrugA. Label indications: for asthma.")
     assert 'Answer only JSON: {"verdict":"match|narrower|wider|not_covered|unclear","quote":"' in p
-    assert bsr.custom_id("MONDO_1", "CHEMBL_2", "main") == "MONDO_1|CHEMBL_2|main"
+    assert bsr.custom_id("MONDO_1", "CHEMBL_2", "main") == "MONDO_1__CHEMBL_2__main"
+    assert bsr.parse_custom_id("MONDO_1__CHEMBL_2__main") == ("MONDO_1", "CHEMBL_2", "main")
 
 
 def test_batch_request_uses_max_tokens_300():
     row = bsr.batch_request("D", "M", "text", "claude-sonnet-5-5", "MONDO_1", "CHEMBL_2", "narrower")
     assert row["params"]["max_tokens"] == 300
-    assert row["custom_id"] == "MONDO_1|CHEMBL_2|narrower"
+    assert row["custom_id"] == "MONDO_1__CHEMBL_2__narrower"
 
 
 def test_gather_writes_requests_and_index(tmp_path, monkeypatch):
@@ -112,7 +113,7 @@ def test_submit_prints_batch_id(tmp_path, monkeypatch, capsys):
     batch = tmp_path / "batch"
     batch.mkdir()
     path = batch / "requests.jsonl"
-    path.write_text(json.dumps({"custom_id": "MONDO_1|CHEMBL_2|main",
+    path.write_text(json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main",
                                 "params": {"model": "claude-sonnet-5-5", "max_tokens": 300,
                                            "messages": [{"role": "user", "content": "hi"}]}}) + "\n")
     monkeypatch.setattr(bsr, "REQUESTS", path)
@@ -129,16 +130,16 @@ def test_collect_writes_disagreements_only(tmp_path, monkeypatch):
     out = tmp_path / "disagreements.csv"
     index = batch / "index.jsonl"
     index.write_text(
-        json.dumps({"custom_id": "MONDO_1|CHEMBL_2|main", "disease": "Asthma", "medicine": "DrugA",
+        json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main", "disease": "Asthma", "medicine": "DrugA",
                     "box": "main", "label_link": LINK}) + "\n"
-        + json.dumps({"custom_id": "MONDO_1|CHEMBL_3|narrower", "disease": "Asthma", "medicine": "DrugB",
+        + json.dumps({"custom_id": "MONDO_1__CHEMBL_3__narrower", "disease": "Asthma", "medicine": "DrugB",
                       "box": "narrower", "label_link": LINK}) + "\n"
     )
     results = (
-        json.dumps({"custom_id": "MONDO_1|CHEMBL_2|main",
+        json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main",
                     "result": {"type": "succeeded", "message": {"content": [
                         {"type": "text", "text": '{"verdict":"match","quote":"for asthma"}'}]}}}) + "\n"
-        + json.dumps({"custom_id": "MONDO_1|CHEMBL_3|narrower",
+        + json.dumps({"custom_id": "MONDO_1__CHEMBL_3__narrower",
                       "result": {"type": "succeeded", "message": {"content": [
                           {"type": "text", "text": '{"verdict":"wider","quote":"covers all lung disease"}'}]}}}) + "\n"
     )
@@ -162,6 +163,41 @@ def test_collect_writes_disagreements_only(tmp_path, monkeypatch):
 
 def test_disagrees_empty_quote_always():
     assert bsr.disagrees("main", "match", "")
+
+
+def test_custom_id_pattern_and_length_limit():
+    assert bsr.CUSTOM_ID_PATTERN.fullmatch("MONDO_1__CHEMBL_2__main")
+    assert not bsr.CUSTOM_ID_PATTERN.fullmatch("MONDO_1|CHEMBL_2|main")
+    assert not bsr.CUSTOM_ID_PATTERN.fullmatch("")
+    too_long = "A" * 65
+    assert not bsr.CUSTOM_ID_PATTERN.fullmatch(too_long)
+    assert len(bsr.custom_id("MONDO_1", "CHEMBL_2", "main")) <= 64
+    with pytest.raises(bsr.CustomIdError, match="at most 64"):
+        bsr.validate_custom_id("A" * 65)
+    with pytest.raises(bsr.CustomIdError, match=r"\^\[a-zA-Z0-9_-\]"):
+        bsr.validate_custom_id("bad.id__CHEMBL__main")
+
+
+def test_gather_fails_on_custom_id_that_breaks_anthropic_rules(tmp_path, monkeypatch, capsys):
+    cache = tmp_path / "cache"
+    batch = tmp_path / "batch"
+    pages = tmp_path / "pages.sqlite"
+    card = {"id": "CHEMBL9", "medicine": "Examplamine", "source": LINK, "forms": []}
+    _pages(pages, _facts(approved=[card]), disease_id="MONDO.bad")
+    cache.mkdir()
+    (cache / f"{SET_ID}.json").write_text(json.dumps({"status": "found", "indications": ["x"]}))
+    monkeypatch.setattr(bsr, "BATCH_DIR", batch)
+    monkeypatch.setattr(bsr, "REQUESTS", batch / "requests.jsonl")
+    monkeypatch.setattr(bsr, "INDEX", batch / "index.jsonl")
+    assert bsr.cmd_gather(["--pages", str(pages), "--cache", str(cache), "--cache-only"]) == 2
+    captured = capsys.readouterr()
+    assert "custom_id" in (captured.out + captured.err).lower()
+    assert not (batch / "requests.jsonl").exists()
+
+
+def test_batch_directory_is_gitignored():
+    lines = (ROOT / ".gitignore").read_text().splitlines()
+    assert ".batch/" in lines
 
 
 def test_parse_model_json_takes_last_object():

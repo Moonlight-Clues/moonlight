@@ -36,6 +36,12 @@ DEFAULT_MODEL = "claude-sonnet-5-5"
 
 VERDICTS = frozenset({"match", "narrower", "wider", "not_covered", "unclear"})
 EXPECTED = {"main": "match", "narrower": "narrower", "wider": "wider"}
+CUSTOM_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
+ID_SEP = "__"
+
+
+class CustomIdError(Exception):
+    """A disease_id, medicine_id and box cannot form a valid Anthropic batch custom_id."""
 
 _spec = importlib.util.spec_from_file_location("label_check", ROOT / "scripts" / "label_check.py")
 lc = importlib.util.module_from_spec(_spec)
@@ -43,11 +49,23 @@ _spec.loader.exec_module(lc)
 
 
 def custom_id(disease_id: str, medicine_id: str, box: str) -> str:
-    return f"{disease_id}|{medicine_id}|{box}"
+    return f"{disease_id}{ID_SEP}{medicine_id}{ID_SEP}{box}"
+
+
+def validate_custom_id(cid: str) -> None:
+    if len(cid) > 64:
+        raise CustomIdError(
+            f"custom_id is {len(cid)} characters; Anthropic allows at most 64 "
+            f"(disease_id__medicine_id__box): {cid[:48]}..."
+        )
+    if not CUSTOM_ID_PATTERN.fullmatch(cid):
+        raise CustomIdError(
+            f"custom_id must match ^[a-zA-Z0-9_-]{{1,64}}$ (disease_id__medicine_id__box): {cid!r}"
+        )
 
 
 def parse_custom_id(cid: str) -> Tuple[str, str, str]:
-    parts = cid.split("|")
+    parts = cid.split(ID_SEP)
     if len(parts) != 3:
         raise ValueError(f"bad custom_id: {cid!r}")
     return parts[0], parts[1], parts[2]
@@ -63,8 +81,10 @@ def prompt_for(disease: str, medicine: str, indications: str) -> str:
 
 def batch_request(disease: str, medicine: str, indications: str, model: str, disease_id: str,
                   medicine_id: str, box: str) -> dict:
+    cid = custom_id(disease_id, medicine_id, box)
+    validate_custom_id(cid)
     return {
-        "custom_id": custom_id(disease_id, medicine_id, box),
+        "custom_id": cid,
         "params": {
             "model": model,
             "max_tokens": 300,
@@ -149,7 +169,11 @@ def cmd_gather(argv: Sequence[str]) -> int:
     pages = lc.load_pages(args.pages, [], args.limit)
     fetcher = lc.Fetcher(args.cache, key, **({"get": lc._no_request, "spl": lc._no_request}
                                                if args.cache_only else {}))
-    requests, index, stopped = gather_cards(pages, fetcher, args.model)
+    try:
+        requests, index, stopped = gather_cards(pages, fetcher, args.model)
+    except CustomIdError as problem:
+        print(problem)
+        return 2
     write_jsonl(REQUESTS, requests)
     write_jsonl(INDEX, index)
     print(f"{len(requests)} requests on {len(pages)} pages -> {REQUESTS}")
