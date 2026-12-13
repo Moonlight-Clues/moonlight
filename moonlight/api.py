@@ -2877,7 +2877,7 @@ def llms_txt() -> str:
     # The release every footer names (_site_release); with no pages loaded, the copy's pin (ot_fetch.PIN_FILE).
     release = _site_release() or json.loads((LLMS_TXT.parent / "ot_pin.json").read_text(encoding="utf-8"))["release"]
     return (LLMS_TXT.read_text(encoding="utf-8").replace("{a_to_z}", _llms_a_to_z())
-            .replace("{ot_release}", release))
+            .replace("{ot_release}", release).replace("{sources}", guide_page.llms_sources_block()))
 
 
 @app.get("/sitemap.xml")
