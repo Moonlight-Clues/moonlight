@@ -65,7 +65,8 @@ Where things really live today (the six steps above are the idea; this is the co
   2026-12-13),
   alerts.py (ticket DOCTOR3: the sign-up form on each department page, /alerts/signup, /alerts/confirm and
   /alerts/stop, the confirm and weekly emails; confirm and stop links open a page with one button, and a mail
-  app's one-click unsubscribe POSTs to the stop address; words UNSIGNED; off, the plain 404 and pages byte for
+  app's one-click unsubscribe POSTs to the stop address; ticket DOCTOR3b: at most 3 confirm emails to one
+  address in 24 hours, in memory per instance, over that nothing sent and the same answer; words UNSIGNED; off, the plain 404 and pages byte for
   byte as before, unless DOCTOR_ALERTS_ENABLED is set), alerts_mail.py (ticket DOCTOR3: the small mailer;
   ResendMailer, key from RESEND_API_KEY only, sender "Moonlight alerts" <alerts@moonlightclues.com>),
   alerts_job.py (ticket DOCTOR3: python -m moonlight.alerts_job sends each department's weekly email and runs

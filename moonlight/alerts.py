@@ -50,6 +50,8 @@ EMAIL = re.compile(r"[^@\s<>\"',;:()\[\]\\]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9\-]{0,
 HONEYPOT = "website"   # a field people never see; a filled one is a robot, quietly given the same answer
 MAX_SIGNUPS = 5        # per visitor, in SIGNUP_WINDOW_SECONDS, in memory (per instance)
 SIGNUP_WINDOW_SECONDS = 3600
+MAX_CONFIRM_EMAILS = 3  # ticket DOCTOR3b: per address, in CONFIRM_WINDOW_SECONDS, in memory (per instance)
+CONFIRM_WINDOW_SECONDS = 24 * 3600
 LIST_CAP = 40          # lines of each kind in one weekly email; the rest is "and {n} more"
 
 # The one line every page carries (signed, as add_page.SAFETY).
@@ -197,31 +199,61 @@ def department_url(slug: str) -> str:
     return SITE + department_pages.href(slug)
 
 
-_signups: Dict[str, deque] = {}
-_signups_lock = threading.Lock()
+_clock = time.monotonic  # tests replace it
+
+
+class _Window:
+    """At most `limit` uses per key in the last `seconds`, kept in memory (per instance, gone on restart)."""
+
+    def __init__(self, limit: int, seconds: float):
+        self.limit, self.seconds = limit, seconds
+        self.uses: Dict[str, deque] = {}
+        self.lock = threading.Lock()
+
+    def take(self, key: str, now: Optional[float] = None) -> Optional[float]:
+        """Takes a place and hands back its stamp, or None when the key has used them all."""
+        now = _clock() if now is None else now
+        oldest = now - self.seconds
+        with self.lock:
+            for k in [k for k, times in self.uses.items() if times[-1] <= oldest]:
+                del self.uses[k]
+            times = self.uses.setdefault(key, deque())
+            while times and times[0] <= oldest:
+                times.popleft()
+            if len(times) >= self.limit:
+                return None
+            times.append(now)
+            return now
+
+    def give_back(self, key: str, stamp: float) -> None:
+        with self.lock:
+            times = self.uses.get(key)
+            if times is not None and stamp in times:
+                times.remove(stamp)
+                if not times:
+                    del self.uses[key]
+
+    def clear(self) -> None:
+        with self.lock:
+            self.uses.clear()
+
+
+_signups = _Window(MAX_SIGNUPS, SIGNUP_WINDOW_SECONDS)
+# Ticket DOCTOR3b: confirm emails per address. The key is the cleaned, lower-cased address; it lives only in
+# this dictionary, for at most 24 hours, and is never logged.
+_confirm_emails = _Window(MAX_CONFIRM_EMAILS, CONFIRM_WINDOW_SECONDS)
 
 
 def take_signup_place(visitor: str, now: Optional[float] = None) -> bool:
     """False when this visitor already signed up MAX_SIGNUPS times in the last hour (in memory, per instance)."""
-    now = time.monotonic() if now is None else now
-    oldest = now - SIGNUP_WINDOW_SECONDS
-    with _signups_lock:
-        for key in [k for k, times in _signups.items() if times[-1] <= oldest]:
-            del _signups[key]
-        times = _signups.setdefault(visitor, deque())
-        while times and times[0] <= oldest:
-            times.popleft()
-        if len(times) >= MAX_SIGNUPS:
-            return False
-        times.append(now)
-        return True
+    return _signups.take(visitor, now) is not None
 
 
 def forget() -> None:
     """Tests use it."""
     global _store, _mailer
-    with _signups_lock:
-        _signups.clear()
+    _signups.clear()
+    _confirm_emails.clear()
     _store = _mailer = None
 
 
@@ -232,21 +264,33 @@ SENT, BAD_EMAIL, DOWN = "sent", "bad-email", "down"
 
 def sign_up(email_text, department_slug: str, department_name: str) -> str:
     """Keep the address as pending for one department and send the confirm email. Answers SENT, BAD_EMAIL or DOWN.
-    The answer is SENT whether or not the address was already there: the page must not tell anyone that."""
+    The answer is SENT whether or not the address was already there: the page must not tell anyone that.
+
+    Ticket DOCTOR3b: at most MAX_CONFIRM_EMAILS confirm emails to one address in 24 hours. Over that, nothing is
+    sent and the store is not touched (so the last link sent still works), and the answer is still SENT. A
+    place is taken only for an email that goes out: when nothing is sent, it is given back."""
     email = clean_email(email_text)
     if email is None:
         return BAD_EMAIL
+    key = email.lower()
+    stamp = _confirm_emails.take(key)
+    if stamp is None:      # over the cap: send nothing, say the same
+        return SENT
     try:
         pending = store().add_pending(email, [department_slug])
     except alerts_store.BadSignup:
+        _confirm_emails.give_back(key, stamp)
         return BAD_EMAIL
     except Exception:
+        _confirm_emails.give_back(key, stamp)
         return DOWN
     if pending is None:    # already confirmed for this department: send nothing, say the same
+        _confirm_emails.give_back(key, stamp)
         return SENT
     try:
         mailer().send(confirm_message(pending.email, department_name, pending.confirm_token))
     except Exception:
+        _confirm_emails.give_back(key, stamp)
         return DOWN
     return SENT
 
