@@ -35,6 +35,7 @@ PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html
 ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
 SEARCH_JSON_SETTING = "SEARCH_JSON_ENABLED"  # ticket AG2
 GUIDE_PAGE_SETTING = "GUIDE_PAGE_ENABLED"
+AGENTS_PAGE_SETTING = "AGENTS_PAGE_ENABLED"  # ticket AG7b: /add; FTR2's MCP line only while on
 OLD_GUIDE = "/?guide=1"   # today's guide, opened on the home page
 GUIDE_PAGE = "/guide"     # the guide's own page, once GUIDE_PAGE_ENABLED is on
 SEARCH_PAGE = "/search"
@@ -91,6 +92,10 @@ def guide_page_on() -> bool:
     return _switch(GUIDE_PAGE_SETTING)
 
 
+def agents_page_on() -> bool:
+    return _switch(AGENTS_PAGE_SETTING)
+
+
 def guide_href() -> str:
     return GUIDE_PAGE if guide_page_on() else OLD_GUIDE
 
@@ -122,7 +127,9 @@ def parts() -> Dict[str, str]:
         raise RuntimeError("web/index.html's header has no Guide link")
     if SOURCES_LINK not in found["footer_note"]:
         raise RuntimeError("web/index.html's footer note has no Sources link")
-    if found["footer"] != footer_from(found):
+    found["footer_ai"] = _one(r'(<div class="footer-note footer-ai">.*?</div>)', page)
+    expected = found["footer"] if agents_page_on() else found["footer"].replace(f"  {found['footer_ai']}\n", "", 1)
+    if expected != footer_from(found):
         raise RuntimeError("web/index.html's footer is not the one footer site_chrome.py draws")
     return found
 
@@ -156,13 +163,11 @@ def sources_href() -> str:
     return SOURCES_ON_GUIDE_PAGE if guide_page_on() else OLD_GUIDE
 
 
-# FTR2: Shreshth's words, "For AI Assistants: MCP Server." The same line is in web/index.html's footer.
-AI_LINE = (f'<div class="footer-note footer-ai">For AI Assistants: <a href="{version.MCP_PAGE_URL}" target="_blank" '
-           f'rel="noopener noreferrer">MCP Server</a>.</div>')
+# FTR2 / HUMAN1: Shreshth's words live in web/index.html. footer_from drops the line when /add is off.
 
 
 def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "", release: str = "",
-                sources: str = OLD_GUIDE) -> str:
+                sources: str = OLD_GUIDE, omit_contact: bool = False) -> str:
     esc = html.escape
     note = found["footer_note"].replace(SOURCES_LINK, f'<a href="{esc(sources)}">Sources</a>', 1)
     # FTR2: "Paper & Dataset", Shreshth's words; the word Zenodo is nowhere in the footer.
@@ -175,16 +180,19 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
     if paper:  # FTR1: Paper joins the group of links, inside its span
         assert note.endswith("</span>"), "the footer note ends in its links' group"
         note = note[:-len("</span>")] + paper + "</span>"
-    return (f'<footer class="site-footer"><div class="wrap">\n  {found["footer_row"]}\n'
+    row = "" if omit_contact else f'  {found["footer_row"]}\n'
+    ai = f"  {found['footer_ai']}\n" if agents_page_on() else ""
+    return (f'<footer class="site-footer"><div class="wrap">\n{row}'
             f'  <div class="footer-note">{note}</div>\n'
-            f'  {AI_LINE}\n'
+            f'{ai}'
             f'  <div class="build-line" id="build-line">{build}</div>\n'
             f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
             f"</div></footer>")
 
 
-def footer(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+def footer(fingerprint: str = "", paper_url: str = "", release: str = "", omit_contact: bool = False) -> str:
     """The one footer: the contact line, the note (with Paper when there is a paper), the build line and the
     data line ("Data: Open Targets release ..."). The same three facts on every page make every footer the
-    same bytes. A disease page's "Trial details checked" line is page content, above the footer (MAIN 8)."""
-    return footer_from(parts(), fingerprint, paper_url, release, sources_href())
+    same bytes. A disease page's "Trial details checked" line is page content, above the footer (MAIN 8).
+    On /privacy alone the contact line is left out (ticket HUMAN1)."""
+    return footer_from(parts(), fingerprint, paper_url, release, sources_href(), omit_contact=omit_contact)

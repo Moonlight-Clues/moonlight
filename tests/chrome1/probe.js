@@ -116,26 +116,36 @@ const measure = () => {
   // ---- the footer's lines and tap areas (FTR2's probe)
   const footer = document.querySelector(".site-footer");
   const lineTops = el => [...new Set(wordRects(el).map(b => Math.round(b.top)))];
-  const contact = footer.querySelector(".contact");
-  const email = contact.querySelector("a");
-  const text = contact.firstChild.textContent;  // "Found something wrong ... Contact "
-  const rc = document.createRange(); const i = text.lastIndexOf("Contact");
-  rc.setStart(contact.firstChild, i); rc.setEnd(contact.firstChild, i + "Contact".length);
-  const contactWord = rc.getBoundingClientRect();
-  const emailWords = wordRects(email.firstChild);
-  const ai = footer.querySelector(".footer-ai");
-  const mcp = ai.querySelector("a");
-  const noteWords = wordRects(note), aiWords = wordRects(ai);
   const lineBox = el => { const b = el.getBoundingClientRect(); return { top: r2(b.top), bottom: r2(b.bottom), height: r2(b.height), width: r2(b.width) }; };
+  const contact = footer ? footer.querySelector(".contact") : null;
+  const ai = footer ? footer.querySelector(".footer-ai") : null;
   const lines = {
     fits, groupText: group ? group.textContent : null, groupLineTops: group ? lineTops(group) : [],
-    aiText: ai.textContent, aiLineTops: lineTops(ai),
-    email: lineBox(email), mcp: lineBox(mcp), aiBox: lineBox(ai),
-    contactBottom: r2(contactWord.bottom), contactTop: r2(contactWord.top),
-    emailTop: r2(Math.min(...emailWords.map(b => b.top))),
-    noteBottom: r2(Math.max(...noteWords.map(b => b.bottom))), aiTop: r2(Math.min(...aiWords.map(b => b.top))),
-    contactFont: parseFloat(getComputedStyle(contact).fontSize), aiFont: parseFloat(getComputedStyle(ai).fontSize),
+    hasContact: !!contact, hasAi: !!ai,
+    aiText: ai ? ai.textContent : null, aiLineTops: ai ? lineTops(ai) : [],
+    email: null, mcp: null, aiBox: ai ? lineBox(ai) : null,
+    contactBottom: null, contactTop: null, emailTop: null,
+    noteBottom: note ? r2(Math.max(...wordRects(note).map(b => b.bottom))) : null,
+    aiTop: ai ? r2(Math.min(...wordRects(ai).map(b => b.top))) : null,
+    contactFont: contact ? parseFloat(getComputedStyle(contact).fontSize) : null,
+    aiFont: ai ? parseFloat(getComputedStyle(ai).fontSize) : null,
   };
+  if (contact) {
+    const email = contact.querySelector("a");
+    const text = contact.firstChild.textContent;  // "Found something wrong ... Contact "
+    const rc = document.createRange(); const i = text.lastIndexOf("Contact");
+    rc.setStart(contact.firstChild, i); rc.setEnd(contact.firstChild, i + "Contact".length);
+    const contactWord = rc.getBoundingClientRect();
+    const emailWords = wordRects(email.firstChild);
+    lines.email = lineBox(email);
+    lines.contactBottom = r2(contactWord.bottom);
+    lines.contactTop = r2(contactWord.top);
+    lines.emailTop = r2(Math.min(...emailWords.map(b => b.top)));
+  }
+  if (ai) {
+    const mcp = ai.querySelector("a");
+    if (mcp) lines.mcp = lineBox(mcp);
+  }
   return { header, links, lines };
 };
 

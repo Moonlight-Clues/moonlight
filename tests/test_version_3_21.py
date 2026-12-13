@@ -233,7 +233,8 @@ def seen(tmp_path_factory):
 def test_the_footer_line_shows_the_build(seen):
     ok = seen["ok"]
     assert ok["text"] == "Build abc123def456"
-    assert ok["lineAfterAiLine"]  # FTR2: straight after the AI line, which is straight after the note
+    # ticket HUMAN1: the static file keeps the AI line between the note and the build line
+    assert ok["lineAfterAiLine"]
     assert ok["size"] == "11px"
     assert ok["color"] == ok["noteColor"]  # the same muted style as the footer note
     assert not ok["errors"]
