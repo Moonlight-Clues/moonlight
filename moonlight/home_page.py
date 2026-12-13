@@ -155,7 +155,7 @@ def _row(kind: str, n: int, href: str) -> str:
     if href == "/trials":  # ticket TRIALS1
         rest = f"· {num(n)} recruiting · by disease and country"
     if href == "/departments":  # ticket DOCTOR1h
-        rest = f"· {num(n)} {'specialty' if n == 1 else 'specialties'} · A to Z"
+        rest = f"· {num(n)} specialties · A to Z"  # "Departments · {n} specialties · A to Z", signed Shreshth 2026-12-13
     return (f'<li><a class="home-row" href="{esc(href)}"><span><b>{esc(kind)}</b> '
             f'<span class="home-count">{esc(rest)}</span></span></a></li>')
 

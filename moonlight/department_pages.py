@@ -68,7 +68,7 @@ PLAIN: Dict[str, str] = {  # signed Shreshth 2026-12-13
     "cardiology": "Diseases of the heart and blood vessels.",
     "neurology": "Diseases of the brain, spinal cord and nerves.",
     "psychiatry": "Conditions of mood, thought and behaviour.",
-    "nephrology-urology": "Diseases of the kidneys and urinary tract.",
+    "nephrology-urology": "Diseases of the kidneys, urinary tract and male reproductive system.",  # signed Shreshth 2026-12-13
     "haematology": "Diseases of the blood and bone marrow.",
     "immunology": "Diseases of the immune system.",
     "endocrinology-metabolism": "Diseases of the hormone glands, nutrition and metabolism.",
@@ -79,7 +79,7 @@ PLAIN: Dict[str, str] = {  # signed Shreshth 2026-12-13
     "infectious-diseases": "Infections caused by bacteria, viruses, fungi and parasites.",
     "ophthalmology": "Diseases of the eye and vision.",
     "rheumatology-orthopaedics": "Diseases of the joints, muscles, bones and connective tissue.",
-    "obstetrics-gynaecology": "Pregnancy, and diseases of the reproductive system and breast.",
+    "obstetrics-gynaecology": "Diseases of pregnancy, the female reproductive system and the breast.",  # signed Shreshth 2026-12-13
     "ear-nose-throat": "Diseases of the ear, nose and throat.",
 }
 
@@ -315,6 +315,7 @@ def sitemap_text(view: doctor_view.View) -> str:
             + body + "</urlset>\n")
 
 
+# "Browse diseases by department." signed Shreshth 2026-12-13
 DISEASES_LINE = f'<p class="dv-way">Browse diseases by <a href="{PATH}">department</a>.</p>'
 _DISEASES_H1 = re.compile(r'(<h1[^>]*>.*?</h1>)', re.S)
 

@@ -186,8 +186,20 @@ def test_the_home_row_is_the_only_home_change():
     assert withrow.replace(home_page._row(*home_page.departments_row(16)), "") == plain
 
 
-def test_one_specialty_is_singular():
-    assert "1 specialty" in home_page._row(*home_page.departments_row(1))
+def test_the_signed_row_text_is_pinned():  # signed Shreshth 2026-12-13
+    row = home_page._row(*home_page.departments_row(16))
+    assert re.sub(r"<[^>]+>", "", row.replace("</b> ", "</b> ")).split() == "Departments · 16 specialties · A to Z".split()
+
+
+def test_the_home_diff_is_that_one_new_line_and_nothing_else(site):
+    on = site(True).get("/").text.splitlines(keepends=True)
+    off = site(False).get("/").text.splitlines(keepends=True)
+    import difflib
+    changed = [l for l in difflib.unified_diff(off, on, n=0) if l[:1] in "+-" and l[:3] not in ("+++", "---")]
+    assert len(changed) == 2 and changed[0].startswith("-") and changed[1].startswith("+"), changed
+    added = changed[1][1:]
+    assert added.count('<li><a class="home-row"') == 1 + changed[0].count('<li><a class="home-row"')
+    assert added.replace(home_page._row(*home_page.departments_row(16)), "") == changed[0][1:]
 
 
 # ---------------------------------------------------------------- /diseases
@@ -200,3 +212,14 @@ def test_on_the_diseases_page_has_the_one_line(site):
 
 def test_off_the_diseases_page_is_unchanged(site):
     assert "Browse diseases by" not in site(False).get("/diseases").text
+
+
+# signed Shreshth 2026-12-13
+def test_the_signed_diseases_line_is_pinned():
+    assert dp.DISEASES_LINE == '<p class="dv-way">Browse diseases by <a href="/departments">department</a>.</p>'
+    assert re.sub(r"<[^>]+>", "", dp.DISEASES_LINE) == "Browse diseases by department."
+
+
+def test_the_two_signed_department_lines_are_pinned():  # signed Shreshth 2026-12-13
+    assert dp.PLAIN["nephrology-urology"] == "Diseases of the kidneys, urinary tract and male reproductive system."
+    assert dp.PLAIN["obstetrics-gynaecology"] == "Diseases of pregnancy, the female reproductive system and the breast."
