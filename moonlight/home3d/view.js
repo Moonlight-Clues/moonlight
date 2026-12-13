@@ -34,8 +34,10 @@ window.MoonlightHome3D=function(button){
   var box=button.parentNode,msg=box.querySelector(".s3d-msg"),base=button.getAttribute("data-model"),
       symbol=button.getAttribute("data-symbol")||"",still=document.getElementById(button.getAttribute("aria-controls"));
   if(button.getAttribute("aria-busy")==="true"||!still)return;
-  function show(v){var pic=still.querySelector("svg"),r=pic&&pic.getBoundingClientRect();
-    if(r&&r.width){v.stage.style.width=Math.round(r.width)+"px";v.stage.style.margin="0 auto"}
+  // The drawing's size at rest, read before the loading line shows: that line takes height from the drawing.
+  var pic=still.querySelector("svg"),rest=pic?pic.getBoundingClientRect().width:0;
+  function show(v){
+    if(rest){v.stage.style.width=Math.round(rest)+"px";v.stage.style.margin="0 auto"}
     still.hidden=true;box.hidden=true;v.live.hidden=false;v.controls.hidden=false;
     if(v.viewer){v.viewer.resize();v.viewer.render()}v.close.focus()}
   function hide(v){v.live.hidden=true;v.controls.hidden=true;still.hidden=false;box.hidden=false;button.focus()}
