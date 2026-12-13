@@ -1,5 +1,6 @@
 """Ticket DOCTOR3. The weekly alerts job: one email per department to each confirmed subscriber of it, with that
-week's newly listed approvals and newly recruiting trials, and DOCTOR2's delete_expired.
+week's newly listed approvals and newly recruiting trials, and DOCTOR2's delete_expired. With --expire-only
+(ticket DOCTOR3b) it runs delete_expired alone: the daily clean-up.
 
 Run it with: python -m moonlight.alerts_job
 It is made to be started by Cloud Scheduler (for example as a Cloud Run job) after the weekly trials file is
@@ -218,11 +219,30 @@ def run_weekly(view: doctor_view.View, approved: Mapping[str, Tuple[Medicine, ..
     return report
 
 
+EXPIRE_ONLY = "--expire-only"
+
+
+def expire_only(store: alerts.Store) -> int:
+    """Ticket DOCTOR3b: the daily clean-up. DOCTOR2's delete_expired and nothing else: no mail, no ledger, no
+    site files. How many unconfirmed records it deleted."""
+    return int(store.delete_expired() or 0)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """Opens the site's own files, DOCTOR2's store, Resend and the ledger, and runs one week."""
+    """Opens the site's own files, DOCTOR2's store, Resend and the ledger, and runs one week.
+    With --expire-only (ticket DOCTOR3b, the daily run): delete_expired and nothing else."""
     logging.basicConfig(level=logging.INFO)
+    args = list(sys.argv[1:] if argv is None else argv)
+    unknown = [a for a in args if a != EXPIRE_ONLY]
+    if unknown:
+        print(f"Unknown argument: {unknown[0]}. The only one is {EXPIRE_ONLY}.")
+        return 2
     if not alerts_mail.enabled():
-        print("DOCTOR_ALERTS_ENABLED is off: nothing sent.")
+        print("DOCTOR_ALERTS_ENABLED is off: nothing sent." if EXPIRE_ONLY not in args
+              else "DOCTOR_ALERTS_ENABLED is off: nothing deleted.")
+        return 0
+    if EXPIRE_ONLY in args:
+        print(f"Unconfirmed sign-ups deleted: {expire_only(alerts.store())}")
         return 0
     from moonlight import api, disease_page, ot_copy, trials
     today = datetime.date.today()

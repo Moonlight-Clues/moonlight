@@ -21,8 +21,8 @@ How a sign-up goes:
 
 These pages carry no visit counter and are never cached, because their addresses hold a token.
 
-Words: every word constant below is NEW and UNSIGNED. Shreshth signs them before the switch goes on. The safety
-line and the two trial lines reused from other pages are signed where they live.
+Words: every word constant below is signed by Shreshth (13 Dec 2026, ticket DOCTOR3b). The safety line and the
+two trial lines reused from other pages are signed where they live.
 """
 
 import dataclasses
@@ -50,74 +50,78 @@ EMAIL = re.compile(r"[^@\s<>\"',;:()\[\]\\]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9\-]{0,
 HONEYPOT = "website"   # a field people never see; a filled one is a robot, quietly given the same answer
 MAX_SIGNUPS = 5        # per visitor, in SIGNUP_WINDOW_SECONDS, in memory (per instance)
 SIGNUP_WINDOW_SECONDS = 3600
+MAX_CONFIRM_EMAILS = 3  # ticket DOCTOR3b: per address, in CONFIRM_WINDOW_SECONDS, in memory (per instance)
+CONFIRM_WINDOW_SECONDS = 24 * 3600
 LIST_CAP = 40          # lines of each kind in one weekly email; the rest is "and {n} more"
 
 # The one line every page carries (signed, as add_page.SAFETY).
 SAFETY = ("For learning and research exploration, not medical advice. "
           "Never start, stop or change any medicine without a doctor.")
 
-# ---------------------------------------------------------------- words: the form (UNSIGNED)
+# ---------------------------------------------------------------- words: the form (signed Shreshth 2026-12-13)
 
-FORM_TITLE = "Weekly alert for {department}"  # UNSIGNED
-FORM_LINE = ("One email a week with this department's newly listed approvals and newly recruiting trials. "  # UNSIGNED
+FORM_TITLE = "Weekly alert for {department}"  # signed Shreshth 2026-12-13
+FORM_LINE = ("One email a week with this department's newly listed approvals and newly recruiting trials. "  # signed Shreshth 2026-12-13
              "No email in a week with nothing new.")
-FORM_LABEL = "Your email address"  # UNSIGNED
-FORM_BUTTON = "Sign up"  # UNSIGNED
-FORM_SMALL = ("We send one email to confirm. Nothing else comes until you confirm. "  # UNSIGNED
+FORM_LABEL = "Your email address"  # signed Shreshth 2026-12-13
+FORM_BUTTON = "Sign up"  # signed Shreshth 2026-12-13
+FORM_SMALL = ("Moonlight sends one email to confirm, and nothing else until you confirm. "  # signed Shreshth 2026-12-13
               "Every alert has a link that stops it and deletes your address.")
-FORM_PRIVACY = "How we keep your address"  # UNSIGNED
+FORM_PRIVACY = "How Moonlight keeps your address"  # signed Shreshth 2026-12-13
 
-# ---------------------------------------------------------------- words: the pages (UNSIGNED)
+# ---------------------------------------------------------------- words: the pages (signed Shreshth 2026-12-13)
 
-SENT_TITLE = "Check your inbox"  # UNSIGNED
-SENT_LINE = ("If the address is right, an email is on its way. Open it and press Confirm to start your "  # UNSIGNED
-             "weekly alert. The link works for 7 days.")
-BAD_EMAIL_TITLE = "That email address does not look right"  # UNSIGNED
-BAD_EMAIL_LINE = "Go back and check it, then sign up again."  # UNSIGNED
-SLOW_TITLE = "Please try again later"  # UNSIGNED
-SLOW_LINE = "We have had a lot of sign-ups from here in the last hour."  # UNSIGNED
-DOWN_TITLE = "Sign-up is not working just now"  # UNSIGNED
-DOWN_LINE = "Please try again later."  # UNSIGNED
-CONFIRM_TITLE = "Confirm your weekly alert"  # UNSIGNED
-CONFIRM_LINE = "Press Confirm to start your weekly alert."  # UNSIGNED
-CONFIRM_BUTTON = "Confirm"  # UNSIGNED
-CONFIRMED_TITLE = "Your alert is on"  # UNSIGNED
-CONFIRMED_LINE = ("You will get an email in any week with something new in your department. "  # UNSIGNED
+SENT_TITLE = "Check your inbox"  # signed Shreshth 2026-12-13
+SENT_LINE = ("If the address is right and not already signed up, an email is on its way. "  # signed Shreshth 2026-12-13
+             "Open it and press Confirm to start your weekly alert. The link works for 7 days.")
+BAD_EMAIL_TITLE = "That email address does not look right"  # signed Shreshth 2026-12-13
+BAD_EMAIL_LINE = "Go back and check it, then sign up again."  # signed Shreshth 2026-12-13
+SLOW_TITLE = "Please try again later"  # signed Shreshth 2026-12-13
+SLOW_LINE = "There have been many sign-ups from here in the last hour."  # signed Shreshth 2026-12-13
+DOWN_TITLE = "Sign-up is not working just now"  # signed Shreshth 2026-12-13
+DOWN_LINE = "Please try again later."  # signed Shreshth 2026-12-13
+NOT_WORKING_TITLE = "This is not working just now"  # signed Shreshth 2026-12-13
+NOT_WORKING_LINE = "Nothing has changed. Please try again later."  # signed Shreshth 2026-12-13
+CONFIRM_TITLE = "Confirm your weekly alert"  # signed Shreshth 2026-12-13
+CONFIRM_LINE = "Press Confirm to start your weekly alert."  # signed Shreshth 2026-12-13
+CONFIRM_BUTTON = "Confirm"  # signed Shreshth 2026-12-13
+CONFIRMED_TITLE = "Your alert is on"  # signed Shreshth 2026-12-13
+CONFIRMED_LINE = ("You will get an email in any week with something new in your department. "  # signed Shreshth 2026-12-13
                   "Every email has a link that stops it.")
-STOP_TITLE = "Stop your weekly alert"  # UNSIGNED
-STOP_LINE = "Press Stop and we delete your address straight away."  # UNSIGNED
-STOP_BUTTON = "Stop"  # UNSIGNED
-STOPPED_TITLE = "Your alert is stopped"  # UNSIGNED
-STOPPED_LINE = "We have deleted your address. You will get no more alerts."  # UNSIGNED
-DEAD_TITLE = "This link no longer works"  # UNSIGNED
-DEAD_CONFIRM_LINE = ("It may be more than 7 days old, or already used. "  # UNSIGNED
+STOP_TITLE = "Stop your weekly alert"  # signed Shreshth 2026-12-13
+STOP_LINE = "Press Stop and Moonlight deletes your address straight away. All your alerts stop."  # signed Shreshth 2026-12-13
+STOP_BUTTON = "Stop"  # signed Shreshth 2026-12-13
+STOPPED_TITLE = "Your alert is stopped"  # signed Shreshth 2026-12-13
+STOPPED_LINE = "Moonlight has deleted your address. You will get no more alerts."  # signed Shreshth 2026-12-13
+DEAD_TITLE = "This link no longer works"  # signed Shreshth 2026-12-13
+DEAD_CONFIRM_LINE = ("It may be more than 7 days old, or already used. "  # signed Shreshth 2026-12-13
                      "You can sign up again on any department page.")
-DEAD_STOP_LINE = "If you pressed stop before, your address is already deleted."  # UNSIGNED
+DEAD_STOP_LINE = "If you pressed stop before, your address is already deleted."  # signed Shreshth 2026-12-13
 
-# ---------------------------------------------------------------- words: the confirm email (UNSIGNED)
+# ---------------------------------------------------------------- words: the confirm email (signed Shreshth 2026-12-13)
 
-CONFIRM_SUBJECT = "Confirm your Moonlight alert for {department}"  # UNSIGNED
-CONFIRM_MAIL_LINES = (  # UNSIGNED
-    "Someone asked for a weekly Moonlight alert for {department} to be sent to this address.",  # UNSIGNED
-    "To start it, open this link and press Confirm:",  # UNSIGNED
+CONFIRM_SUBJECT = "Confirm your Moonlight alert for {department}"  # signed Shreshth 2026-12-13
+CONFIRM_MAIL_LINES = (  # signed Shreshth 2026-12-13
+    "Someone asked for a weekly Moonlight alert for {department} to be sent to this address.",  # signed Shreshth 2026-12-13
+    "To start it, open this link and press Confirm:",  # signed Shreshth 2026-12-13
 )
-CONFIRM_MAIL_IGNORE = ("If it was not you, do nothing. We send nothing more, and the address is deleted "  # UNSIGNED
+CONFIRM_MAIL_IGNORE = ("If it was not you, do nothing. This alert does not start, and the request is deleted "  # signed Shreshth 2026-12-13
                        "after 7 days.")
 
-# ---------------------------------------------------------------- words: the weekly email (UNSIGNED)
+# ---------------------------------------------------------------- words: the weekly email (signed Shreshth 2026-12-13)
 
-WEEKLY_SUBJECT = "{department}: new on Moonlight this week"  # UNSIGNED
-WEEKLY_INTRO = "New on Moonlight this week in {department}."  # UNSIGNED
-APPROVED_HEAD = "Newly listed as approved"  # UNSIGNED
-APPROVED_ITEM = "{medicine}, for {disease}"  # UNSIGNED
-APPROVED_NOTE = ("Approved means approved in at least one country, according to the database. "  # UNSIGNED
+WEEKLY_SUBJECT = "{department}: new on Moonlight this week"  # signed Shreshth 2026-12-13
+WEEKLY_INTRO = "New on Moonlight this week in {department}."  # signed Shreshth 2026-12-13
+APPROVED_HEAD = "Newly listed as approved"  # signed Shreshth 2026-12-13
+APPROVED_ITEM = "{medicine}, for {disease}"  # signed Shreshth 2026-12-13
+APPROVED_NOTE = ("Approved means approved in at least one country, according to the database. "  # signed Shreshth 2026-12-13
                  "A new listing is not always a new approval.")
-TRIALS_HEAD = "Newly recruiting trials"  # UNSIGNED
-TRIALS_ITEM = "{title} ({nct}), for {disease}"  # UNSIGNED
-MORE = "and {n} more on the department page"  # UNSIGNED
-DEPARTMENT_LINK = "See the {department} page"  # UNSIGNED
-WHY_YOU_GET_THIS = "You get this because you signed up for {department} alerts on Moonlight."  # UNSIGNED
-STOP_LINK = "Stop these alerts and delete your address"  # UNSIGNED
+TRIALS_HEAD = "Newly recruiting trials"  # signed Shreshth 2026-12-13
+TRIALS_ITEM = "{title} ({nct}), for {disease}"  # signed Shreshth 2026-12-13
+MORE = "and {n} more on the department page"  # signed Shreshth 2026-12-13
+DEPARTMENT_LINK = "See the {department} page"  # signed Shreshth 2026-12-13
+WHY_YOU_GET_THIS = "You get this because you signed up for {department} alerts on Moonlight."  # signed Shreshth 2026-12-13
+STOP_LINK = "Stop all your Moonlight alerts and delete your address"  # signed Shreshth 2026-12-13
 # Reused, signed where they live: a trial is not a prediction; not every trial is listed.
 TRIAL_LINES = (trials_page.FOOT, disease_page.RECRUITING_CAUTION)
 
@@ -197,31 +201,61 @@ def department_url(slug: str) -> str:
     return SITE + department_pages.href(slug)
 
 
-_signups: Dict[str, deque] = {}
-_signups_lock = threading.Lock()
+_clock = time.monotonic  # tests replace it
+
+
+class _Window:
+    """At most `limit` uses per key in the last `seconds`, kept in memory (per instance, gone on restart)."""
+
+    def __init__(self, limit: int, seconds: float):
+        self.limit, self.seconds = limit, seconds
+        self.uses: Dict[str, deque] = {}
+        self.lock = threading.Lock()
+
+    def take(self, key: str, now: Optional[float] = None) -> Optional[float]:
+        """Takes a place and hands back its stamp, or None when the key has used them all."""
+        now = _clock() if now is None else now
+        oldest = now - self.seconds
+        with self.lock:
+            for k in [k for k, times in self.uses.items() if times[-1] <= oldest]:
+                del self.uses[k]
+            times = self.uses.setdefault(key, deque())
+            while times and times[0] <= oldest:
+                times.popleft()
+            if len(times) >= self.limit:
+                return None
+            times.append(now)
+            return now
+
+    def give_back(self, key: str, stamp: float) -> None:
+        with self.lock:
+            times = self.uses.get(key)
+            if times is not None and stamp in times:
+                times.remove(stamp)
+                if not times:
+                    del self.uses[key]
+
+    def clear(self) -> None:
+        with self.lock:
+            self.uses.clear()
+
+
+_signups = _Window(MAX_SIGNUPS, SIGNUP_WINDOW_SECONDS)
+# Ticket DOCTOR3b: confirm emails per address. The key is the cleaned, lower-cased address; it lives only in
+# this dictionary, for at most 24 hours, and is never logged.
+_confirm_emails = _Window(MAX_CONFIRM_EMAILS, CONFIRM_WINDOW_SECONDS)
 
 
 def take_signup_place(visitor: str, now: Optional[float] = None) -> bool:
     """False when this visitor already signed up MAX_SIGNUPS times in the last hour (in memory, per instance)."""
-    now = time.monotonic() if now is None else now
-    oldest = now - SIGNUP_WINDOW_SECONDS
-    with _signups_lock:
-        for key in [k for k, times in _signups.items() if times[-1] <= oldest]:
-            del _signups[key]
-        times = _signups.setdefault(visitor, deque())
-        while times and times[0] <= oldest:
-            times.popleft()
-        if len(times) >= MAX_SIGNUPS:
-            return False
-        times.append(now)
-        return True
+    return _signups.take(visitor, now) is not None
 
 
 def forget() -> None:
     """Tests use it."""
     global _store, _mailer
-    with _signups_lock:
-        _signups.clear()
+    _signups.clear()
+    _confirm_emails.clear()
     _store = _mailer = None
 
 
@@ -232,21 +266,33 @@ SENT, BAD_EMAIL, DOWN = "sent", "bad-email", "down"
 
 def sign_up(email_text, department_slug: str, department_name: str) -> str:
     """Keep the address as pending for one department and send the confirm email. Answers SENT, BAD_EMAIL or DOWN.
-    The answer is SENT whether or not the address was already there: the page must not tell anyone that."""
+    The answer is SENT whether or not the address was already there: the page must not tell anyone that.
+
+    Ticket DOCTOR3b: at most MAX_CONFIRM_EMAILS confirm emails to one address in 24 hours. Over that, nothing is
+    sent and the store is not touched (so the last link sent still works), and the answer is still SENT. A
+    place is taken only for an email that goes out: when nothing is sent, it is given back."""
     email = clean_email(email_text)
     if email is None:
         return BAD_EMAIL
+    key = email.lower()
+    stamp = _confirm_emails.take(key)
+    if stamp is None:      # over the cap: send nothing, say the same
+        return SENT
     try:
         pending = store().add_pending(email, [department_slug])
     except alerts_store.BadSignup:
+        _confirm_emails.give_back(key, stamp)
         return BAD_EMAIL
     except Exception:
+        _confirm_emails.give_back(key, stamp)
         return DOWN
     if pending is None:    # already confirmed for this department: send nothing, say the same
+        _confirm_emails.give_back(key, stamp)
         return SENT
     try:
         mailer().send(confirm_message(pending.email, department_name, pending.confirm_token))
     except Exception:
+        _confirm_emails.give_back(key, stamp)
         return DOWN
     return SENT
 
@@ -453,3 +499,8 @@ def dead_page(path: str, extras: dict) -> str:
 
 def down_page(extras: dict) -> str:
     return _page(DOWN_TITLE, (DOWN_LINE,), extras)
+
+
+def not_working_page(extras: dict) -> str:
+    """Confirm or Stop could not reach the store (ticket DOCTOR3b). Sign-up keeps down_page."""
+    return _page(NOT_WORKING_TITLE, (NOT_WORKING_LINE,), extras)
