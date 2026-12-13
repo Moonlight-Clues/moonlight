@@ -79,21 +79,28 @@ def test_the_real_copy_agrees_when_it_is_here():
 
 # ---------------------------------------------------------------- the hand list
 
+def _older_rows():
+    """The rows before ticket DOCTOR1i (MAIN 13, 13 Dec 2026), which added 43 unsigned place rows at the end;
+    tests/test_departments_doctor1i.py checks those."""
+    return {k: r for k, r in dep.hand_list().items() if "DOCTOR1i" not in r.source}
+
+
 def _counts():
     found = {}
-    for row in dep.hand_list().values():
+    for row in _older_rows().values():
         found[row.decision] = found.get(row.decision, 0) + 1
     return found
 
 
 def test_the_hand_list_has_prep2s_519_rows_and_doctor1cs_one():
     # HAND1 (Shreshth, 13 Dec 2026): Gingival bleeding moves to unsure; everything else unchanged in count.
-    assert len(dep.hand_list()) == 520
+    assert len(_older_rows()) == 520
+    assert len(dep.hand_list()) == 520 + 43  # DOCTOR1i
     assert _counts() == {"place": 450, "leave out": 30, "unsure": 19, "emergency": 21}
 
 
 def test_416_placements_plus_34_ent_rows():
-    place = [r for r in dep.hand_list().values() if r.decision == dep.PLACE]
+    place = [r for r in _older_rows().values() if r.decision == dep.PLACE]
     ent_only = [r for r in place if r.departments == (ENT,)]
     assert len(ent_only) == 34
     assert len([r for r in place if ENT not in r.departments]) == 411  # HAND1: five more place rows name ENT
@@ -101,13 +108,13 @@ def test_416_placements_plus_34_ent_rows():
 
 def test_hand1_shreshth_signed_the_list_on_13_dec_except_fowler_syndrome():
     # HAND1: every row signed on 2026-12-13 except Fowler syndrome (MONDO_0009168), still an unsigned place row.
-    rows = dep.hand_list()
+    rows = _older_rows()
     assert rows["MONDO_0009168"].decision == dep.PLACE and not rows["MONDO_0009168"].signed
     for row in rows.values():
         if row.id == "MONDO_0009168":
             continue
         assert row.signed_by == dep.SIGNER and row.signed_on == "2026-12-13", row.id
-    assert [r.id for r in dep.unsigned_place_rows()] == ["MONDO_0009168"]
+    assert [r.id for r in dep.unsigned_place_rows(rows)] == ["MONDO_0009168"]
 
 
 def test_hand1_the_changed_rows():

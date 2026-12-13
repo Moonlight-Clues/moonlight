@@ -1,5 +1,5 @@
 {
- "what": "Read from Moonlight's Open Targets 26.12 copy (moonlight_ot.sqlite, sha256 below) for ticket DOCTOR1a, 12 Dec 2026. Tests read this file; they never touch the network.",
+ "what": "Read from Moonlight's Open Targets 26.12 copy (moonlight_ot.sqlite, sha256 below) for ticket DOCTOR1a, 12 Dec 2026. Tests read this file; they never touch the network. Ticket DOCTOR1i (13 Dec 2026) added its 43 hand-list ids, read from the same copy.",
  "release": "26.12",
  "sha256": "b654ac4c238f35ba7476cac73a8939aa6ec9e1e1be12572fb73ed04551e33644",
  "therapeutic_areas": [
@@ -3261,6 +3261,315 @@
    "name": "Zinc deficiency",
    "therapeutic_areas": [
     "EFO_0000651"
+   ]
+  },
+  "MONDO_0010811": {
+   "name": "benign prostatic hyperplasia",
+   "therapeutic_areas": [
+    "MONDO_0045024",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0022103": {
+   "name": "chronic prostatitis",
+   "therapeutic_areas": [
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0003105": {
+   "name": "prostate disorder",
+   "therapeutic_areas": [
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005280": {
+   "name": "prostatitis",
+   "therapeutic_areas": [
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005082": {
+   "name": "prostate adenocarcinoma",
+   "therapeutic_areas": [
+    "MONDO_0045024",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0008315": {
+   "name": "prostate cancer",
+   "therapeutic_areas": [
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0005159": {
+   "name": "prostate carcinoma",
+   "therapeutic_areas": [
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0021259": {
+   "name": "prostate neoplasm",
+   "therapeutic_areas": [
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0002477": {
+   "name": "prostate neuroendocrine neoplasm",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0003758": {
+   "name": "childhood testicular germ cell tumor",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "MONDO_0045024",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0003510": {
+   "name": "malignant testicular germ cell tumor",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "MONDO_0045024",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005447": {
+   "name": "testicular cancer",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0010108": {
+   "name": "testicular germ cell tumor",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0006447": {
+   "name": "testicular non-seminomatous germ cell tumor",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0003669": {
+   "name": "testicular seminoma",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "MONDO_0045024",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0006882": {
+   "name": "orchitis",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0001325": {
+   "name": "penile cancer",
+   "therapeutic_areas": [
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0006360": {
+   "name": "penile carcinoma",
+   "therapeutic_areas": [
+    "MONDO_0045024",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0006895": {
+   "name": "penile neoplasm",
+   "therapeutic_areas": [
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0018352": {
+   "name": "squamous cell carcinoma of penis",
+   "therapeutic_areas": [
+    "MONDO_0045024",
+    "OTAR_0000017"
+   ]
+  },
+  "EFO_1000466": {
+   "name": "Penile Fibromatosis",
+   "therapeutic_areas": [
+    "OTAR_0000006",
+    "OTAR_0000018",
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0008231": {
+   "name": "Peyronie disease",
+   "therapeutic_areas": [
+    "OTAR_0000006",
+    "OTAR_0000018",
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0005362": {
+   "name": "erectile dysfunction",
+   "therapeutic_areas": [
+    "OTAR_0000017",
+    "EFO_0000651"
+   ]
+  },
+  "MONDO_0002649": {
+   "name": "scrotum Paget disease",
+   "therapeutic_areas": [
+    "MONDO_0045024",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005372": {
+   "name": "male infertility",
+   "therapeutic_areas": [
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0850098": {
+   "name": "oligoasthenoteratozoospermia",
+   "therapeutic_areas": [
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0001913": {
+   "name": "oligospermia",
+   "therapeutic_areas": [
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0004983": {
+   "name": "spermatogenic failure",
+   "therapeutic_areas": [
+    "OTAR_0000018",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0006823": {
+   "name": "Klinefelter syndrome",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "OTAR_0000018",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0002146": {
+   "name": "hypogonadism",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0018555": {
+   "name": "hypogonadotropic hypogonadism",
+   "therapeutic_areas": [
+    "OTAR_0000018",
+    "EFO_0000651",
+    "MONDO_0005151",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005047": {
+   "name": "infertility disorder",
+   "therapeutic_areas": [
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0002134": {
+   "name": "physiological sexual disorder",
+   "therapeutic_areas": [
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0001967": {
+   "name": "gonadal dysgenesis",
+   "therapeutic_areas": [
+    "MONDO_0005151",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0006055": {
+   "name": "sex cord-stromal tumor",
+   "therapeutic_areas": [
+    "OTAR_0000017",
+    "MONDO_0045024"
+   ]
+  },
+  "MONDO_0005647": {
+   "name": "anogenital human papillomavirus infection",
+   "therapeutic_areas": [
+    "MONDO_0005550",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005701": {
+   "name": "chlamydia trachomatis infectious disease",
+   "therapeutic_areas": [
+    "MONDO_0005550",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005770": {
+   "name": "genital herpes",
+   "therapeutic_areas": [
+    "MONDO_0005550",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0004277": {
+   "name": "gonorrhea",
+   "therapeutic_areas": [
+    "MONDO_0005550",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005777": {
+   "name": "granuloma inguinale",
+   "therapeutic_areas": [
+    "MONDO_0005550",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005834": {
+   "name": "lymphogranuloma venereum",
+   "therapeutic_areas": [
+    "MONDO_0005570",
+    "MONDO_0005046",
+    "MONDO_0005550",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0005976": {
+   "name": "syphilis",
+   "therapeutic_areas": [
+    "MONDO_0005550",
+    "OTAR_0000017"
+   ]
+  },
+  "MONDO_0021681": {
+   "name": "sexually transmitted disease",
+   "therapeutic_areas": [
+    "MONDO_0005550",
+    "OTAR_0000017"
    ]
   }
  }
