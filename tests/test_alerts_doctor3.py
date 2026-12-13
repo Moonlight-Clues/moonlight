@@ -179,10 +179,10 @@ def test_off_the_department_page_is_byte_for_byte_what_it_was(monkeypatch, clien
     view = _view()
     monkeypatch.setattr(dv, "current", lambda *a, **k: view)
     monkeypatch.delenv(alerts_mail.SETTING, raising=False)
-    off = client.get("/departments/cardiology").text
+    off = client.get("/cardiology").text
     assert 'class="al-box"' not in off and alerts.SIGNUP_PATH not in off
     monkeypatch.setenv(alerts_mail.SETTING, "1")
-    on = client.get("/departments/cardiology").text
+    on = client.get("/cardiology").text
     assert on != off and alerts.with_signup_form(off, "cardiology", "Cardiology") == on
 
 
@@ -207,7 +207,7 @@ def test_off_the_mailer_sends_nothing(monkeypatch):
 # ---------------------------------------------------------------- the form
 
 def test_the_form_is_on_the_department_page_with_that_department(on, client):
-    page = client.get("/departments/haematology").text
+    page = client.get("/haematology").text
     assert page.count('class="al-box"') == 1
     assert f'action="{alerts.SIGNUP_PATH}"' in page and 'method="post"' in page
     assert '<input type="hidden" name="department" value="haematology">' in page
@@ -382,7 +382,7 @@ def test_a_long_list_is_cut_with_a_link_to_the_department_page():
     many = tuple(alerts.NewApproval(f"medicine {n}", "Heart failure", "heart-failure") for n in range(alerts.LIST_CAP + 7))
     mail = alerts.weekly_message("d@example.org", "s" * 32, alerts.Week("cardiology", "Cardiology", many, ()))
     assert mail.text.count("- medicine ") == alerts.LIST_CAP
-    assert alerts.MORE.format(n=7) in mail.text and "https://moonlightclues.com/departments/cardiology" in mail.text
+    assert alerts.MORE.format(n=7) in mail.text and "https://moonlightclues.com/cardiology" in mail.text
 
 
 # ---------------------------------------------------------------- the weekly job

@@ -42,14 +42,14 @@ def _view():
 
 def test_one_department_one_link():
     assert dp.disease_line(_view(), "D1") == (
-        '<p class="dv-way">In Doctor View: <a href="/departments/cardiology">Cardiology</a> (beta).</p>')
+        '<p class="dv-way">In Doctor View: <a href="/cardiology">Cardiology</a> (beta).</p>')
 
 
 def test_several_departments_a_to_z_comma_separated_each_linked():
     # the file's order is Cardiology, Haematology, Anaesthetics; the line is A to Z
     assert dp.disease_line(_view(), "D3") == (
-        '<p class="dv-way">In Doctor View: <a href="/departments/anaesthetics">Anaesthetics &amp; pain</a>, '
-        '<a href="/departments/cardiology">Cardiology</a>, <a href="/departments/haematology">Haematology</a> '
+        '<p class="dv-way">In Doctor View: <a href="/anaesthetics">Anaesthetics &amp; pain</a>, '
+        '<a href="/cardiology">Cardiology</a>, <a href="/haematology">Haematology</a> '
         '(beta).</p>')
 
 
@@ -142,8 +142,8 @@ def test_on_the_disease_page_names_its_departments(site, monkeypatch):
     page = site.get("/disease/multiple-sclerosis").text
     assert page.count('class="dv-way"') == 1
     assert re.search(r'<h1 id="disease-title">[^<]*</h1><p class="dv-way">In Doctor View: '
-                     r'<a href="/departments/cardiology">Cardiology</a>, '
-                     r'<a href="/departments/haematology">Haematology</a> \(beta\)\.</p>', page)
+                     r'<a href="/cardiology">Cardiology</a>, '
+                     r'<a href="/haematology">Haematology</a> \(beta\)\.</p>', page)
 
 
 def test_the_line_is_not_on_other_trials_pages(site, monkeypatch):
