@@ -1857,7 +1857,8 @@ def apply_trial_remaps(on_list: Iterable[OnList], disease_id: str) -> List[OnLis
 # linked it. Every other disease the trial is filed under keeps it. A row keyed by a retired disease
 # id applies to its successor too (ticket OT2).
 TRIAL_DROPS_FILE = pathlib.Path(__file__).with_name("trial_drops.json")
-TRIAL_DROP_KEYS = {"id", "disease_id", "nct_id", "date", "source", "reason", "signed_by", "signed_on"}
+TRIAL_DROP_KEYS = {"id", "disease_id", "nct_id", "medicine_id", "date", "source", "reason", "signed_by", "signed_on"}
+# medicine_id: the medicine the trial tests, for the row on /corrections (ticket OBS34, MAIN 13).
 TRIAL_DROP_SIGNER = "Shreshth"
 _trial_drops: Optional[List[dict]] = None
 
@@ -1880,8 +1881,9 @@ def trial_drops() -> List[dict]:
             if not (isinstance(row, dict) and set(row) == TRIAL_DROP_KEYS
                     and all(isinstance(row[key], str) for key in TRIAL_DROP_KEYS)
                     and all(row[key] and row[key] == row[key].strip()
-                            for key in ("disease_id", "nct_id", "date", "source", "reason"))
+                            for key in ("disease_id", "nct_id", "medicine_id", "date", "source", "reason"))
                     and re.fullmatch(r"NCT\d{8}", row["nct_id"])
+                    and re.fullmatch(r"CHEMBL\d+", row["medicine_id"])
                     and row["source"].startswith("https://clinicaltrials.gov/study/")):
                 raise ValueError(f"A trial_drops.json row is not written as agreed: {row!r}")
             correction_ids.check_id(row["id"])

@@ -47,10 +47,12 @@ Where things really live today (the six steps above are the idea; this is the co
   place row's optional take_out_of takes the disease out of the departments named there while its others stay,
   and its 43 rows, signed by Shreshth, move 29 male-only diseases from Obstetrics and gynaecology to Nephrology
   and urology and add Nephrology and urology to 14 both-sexes ones (26.12 build: Obstetrics and gynaecology 216,
-  Nephrology and urology 189); ticket OBS34 (MAIN 13, 13 Dec 2026) adds 34 UNSIGNED place rows for the
-  diseases on Obstetrics and gynaecology that are not reproductive (18 endocrine, 9 infectious, 5 nervous
-  system, 2 urinary): each takes the disease out of Obstetrics and gynaecology and names a home its own areas already
-  give; unsigned they change nothing; behind DOCTOR_VIEW_ENABLED),
+  Nephrology and urology 189); ticket OBS34 (MAIN 13, 13 Dec 2026) adds 34 place rows, signed by Shreshth,
+  for diseases on Obstetrics and gynaecology that are not reproductive (18 endocrine, 9 infectious, 5 nervous
+  system, 2 urinary), each naming a home its own areas already give: 29 take the disease out of Obstetrics
+  and gynaecology; the 3 precocious puberty rows, classic CAH and hyperprolactinemia have no take_out_of and
+  stay there with Endocrinology and metabolism (26.12 build: Obstetrics and gynaecology 187, every other
+  department unchanged); behind DOCTOR_VIEW_ENABLED),
   doctor_view.py (ticket DOCTOR1c: Doctor View's page builder, records only, no HTML and no words: each
   department's listed diseases A to Z with the disease page's Approved count (approved_main) and the trials
   index's recruiting count, the letters, filters, orders and counts, and the departments index's counts;
@@ -89,8 +91,10 @@ Where things really live today (the six steps above are the idea; this is the co
   disk, Firestore), correction_ids.py (ids for the hand lists),
   trial_drops.json (ticket OBS34: a C-numbered hand list, one trial taken off one disease page when Open
   Targets files it under the wrong disease; a row acts only once Shreshth signs signed_by and signed_on;
-  engine.apply_trial_drops runs after apply_trial_remaps; C-433, UNSIGNED, takes NCT02428881, a urinary
-  retention trial, off Fowler syndrome MONDO_0009168 and keeps it on HP_0000016; not on /corrections yet),
+  engine.apply_trial_drops runs after apply_trial_remaps; C-433, signed by Shreshth 13 Dec 2026, takes
+  NCT02428881, a urinary retention trial, off Fowler syndrome MONDO_0009168 and keeps it on HP_0000016;
+  medicine_id names the medicine the trial tests; a signed row is listed on /corrections like a trial_remaps
+  row, with the line "Trial taken off this disease" (UNSIGNED) and the row's reason; an unsigned row is not),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), disease_index.py (/diseases), disease_page.py

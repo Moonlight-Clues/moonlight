@@ -5,8 +5,9 @@ other Fowler's syndrome of the same name. Open Targets links the trial to MONDO_
 condition links it to Urinary retention (HP_0000016, Nephrology and urology).
 
 moonlight/trial_drops.json is a new hand list in the correction number sequence. Row C-433 takes the
-trial off MONDO_0009168 only and keeps it on HP_0000016. It is UNSIGNED: until Shreshth signs it, no
-page changes. Signed, the Fowler page's In trials goes from 1 to 0. No network.
+trial off MONDO_0009168 only and keeps it on HP_0000016. Shreshth signed it (MAIN 13, 13 Dec 2026):
+the Botox card on the Fowler page shows 0 trials, not 1. An unsigned row changes no page and is not
+listed on /corrections. A signed row is listed there like a trial_remaps row. No network.
 """
 
 import json
@@ -15,7 +16,7 @@ from unittest.mock import patch
 
 import pytest
 
-from moonlight import correction_ids, departments as dep, engine
+from moonlight import correction_ids, corrections_page, departments as dep, engine
 from moonlight.fetch import OnList
 from moonlight.records import Medicine, MedicineForm
 
@@ -48,16 +49,24 @@ def _signed(rows=None):
     return [dict(row, signed_by="Shreshth", signed_on="2026-12-13") for row in rows]
 
 
-def test_the_file_holds_one_unsigned_row_c433_for_fowler_and_nct02428881():
+def _unsigned(rows=None):
+    rows = rows if rows is not None else _file()
+    return [dict(row, signed_by="", signed_on="") for row in rows]
+
+
+def test_the_file_holds_one_row_c433_for_fowler_and_nct02428881_signed_by_shreshth():
     rows = _file()
     assert len(rows) == 1
     row = rows[0]
     assert row["id"] == "C-433"
     assert (row["disease_id"], row["nct_id"]) == (FOWLER, NCT)
+    assert row["medicine_id"] == "CHEMBL1201574"  # onabotulinumtoxinA, as Open Targets files the trial
     assert row["source"] == LINK
-    assert row["signed_by"] == "" and row["signed_on"] == ""
+    assert (row["signed_by"], row["signed_on"]) == ("Shreshth", "2026-12-13")
     assert "HP_0000016" in row["reason"]
     assert engine.trial_drops() == rows
+    assert engine.dropped_trials(FOWLER) == frozenset({NCT})
+    assert engine.dropped_trials(RETENTION) == frozenset()
 
 
 def test_c433_is_in_the_correction_number_sequence_and_the_next_number_is_c434():
@@ -68,9 +77,10 @@ def test_c433_is_in_the_correction_number_sequence_and_the_next_number_is_c434()
 
 
 def test_unsigned_nothing_changes():
-    assert engine.dropped_trials(FOWLER) == frozenset()
-    raw = [_entry(LINK)]
-    assert engine.apply_trial_drops(raw, FOWLER) == raw
+    with patch.object(engine, "_read_trial_drops", return_value=_unsigned()):
+        assert engine.dropped_trials(FOWLER) == frozenset()
+        raw = [_entry(LINK)]
+        assert engine.apply_trial_drops(raw, FOWLER) == raw
 
 
 def test_signed_the_trial_leaves_fowler_and_stays_on_urinary_retention():
@@ -112,6 +122,8 @@ def test_urinary_retention_sits_in_nephrology_and_urology():
     {"source": "https://example.org/NCT02428881"},
     {"id": "433"},
     {"reason": ""},
+    {"medicine_id": "botox"},
+    {"medicine_id": ""},
     {"extra": "x"},
 ])
 def test_a_badly_made_row_stops_the_build(change):
@@ -125,3 +137,43 @@ def test_the_same_trial_twice_stops_the_build():
     with patch.object(engine, "_read_trial_drops", return_value=[row, dict(row, id="C-999")]):
         with pytest.raises(ValueError):
             engine.trial_drops()
+
+
+def _page_rows(drops):
+    real = corrections_page._read
+
+    def read(name):
+        return drops if name == "trial_drops" else real(name)
+    with patch.object(corrections_page, "_read", side_effect=read):
+        return corrections_page.rows()
+
+
+def test_corrections_lists_the_signed_drop_like_a_trial_remap():
+    assert "trial_drops" in corrections_page.LISTS
+    assert corrections_page.LINK_FIELD["trial_drops"] == "source"
+    row = _file()[0]
+    match = [r for r in corrections_page.rows() if r.correction_id == "C-433"]
+    assert len(match) == 1
+    shown = match[0]
+    assert shown.disease == "Fowler syndrome"
+    assert shown.medicine == "Onabotulinumtoxina"
+    assert shown.lines == (corrections_page.TRIAL_DROP_LINE, row["reason"])
+    assert shown.source == LINK
+    assert shown.date == "2026-12-13"
+    assert corrections_page.TRIAL_DROP_LINE == "Trial taken off this disease"
+
+
+def test_corrections_leaves_out_an_unsigned_drop():
+    assert "C-433" not in {r.correction_id for r in _page_rows(_unsigned())}
+    assert "C-433" in {r.correction_id for r in _page_rows(_file())}
+
+
+def test_names_json_names_the_drop_rows_ids():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_names", ROOT / "scripts" / "build_names.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    assert "trial_drops.json" in builder.ROOT_LISTS
+    names = json.loads((ROOT / "moonlight" / "names.json").read_text(encoding="utf-8"))
+    assert names["CHEMBL1201574"] == "ONABOTULINUMTOXINA"
+    assert names[FOWLER] == "Fowler syndrome"
