@@ -114,8 +114,9 @@ def test_each_plain_line_is_drawn_under_its_title(slug):
     assert f'<p class="t-line">{PLAIN[slug]}</p>' in page
 
 
-def test_the_title_size_follows_the_viewport_and_never_breaks_inside_a_word():
-    rule = (".t-sky h1.dv-h1{font-size:min(clamp(36px,12vw,88px),calc((100vw - 40px) / 8.8));"
-            "letter-spacing:-.045em;line-height:1.02;overflow-wrap:normal}")
+def test_the_title_is_sized_by_its_own_column_and_never_breaks_inside_a_word():
+    assert ".t-lead{container-type:inline-size}" in dp.CSS
+    rule = (".t-sky h1.dv-h1,.t-sky h1.dx-h1{font-size:min(88px,calc(100cqi / 8.8));letter-spacing:-.045em;"
+            "line-height:1.02;overflow-wrap:normal}")
     assert rule in dp.CSS
-    assert "max-width:379px){.t-sky h1.dv-h1" not in dp.CSS
+    assert "100vw" not in dp.CSS.split(".t-lead{container-type")[1].split("}")[1]
