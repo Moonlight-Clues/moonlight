@@ -33,7 +33,7 @@ import json
 import pathlib
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from moonlight import disease_page, home_page, protein_page, protein_shape, shape3d
+from moonlight import department_pages, disease_page, home_page, protein_page, protein_shape, shape3d
 from moonlight.disease_page import num
 
 SETTING = "HOME_V3_ENABLED"
@@ -52,9 +52,10 @@ SPECIALTIES = "{n} specialties"  # signed Shreshth 2026-12-13
 RECRUITING = "{n} recruiting"  # signed Shreshth 2026-12-13
 PAGE_ONE = "{n} " + home_page.H9_PAGE  # HP-4's own word, for a list of one page (never the case on the live site)
 
-# The cards' names: the same words as HP-4's rows, TRIALS1's card and DOCTOR1h's row.
+# The cards' names: the same words as HP-4's rows, TRIALS1's card and DOCTOR1h's row (Departments takes its own
+# path from department_pages, as DOCTOR1h's row does).
 KINDS = (("diseases", "Diseases", "/diseases"), ("medicines", "Medicines", "/medicines"),
-         ("proteins", "Proteins", "/proteins"), ("departments", "Departments", "/departments"),
+         ("proteins", "Proteins", "/proteins"), ("departments", "Departments", department_pages.PATH),
          ("trials", "Clinical trials", "/trials"))
 
 # The worked examples and the three "Try" links (canvas HOME3, signed with the words).
