@@ -207,8 +207,9 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     # CORR6 appended 7 source-override rows (iron dextran/anaemia, diphenhydramine on dizziness, nausea and
     # vomiting, ramipril/coronary artery disorder, aspirin/myalgia, loratadine/perennial allergic rhinitis),
     # so 120 + 7 = 127.
+    # CORR8b appended 2 unsigned diagnostic card notes (mannitol and methacholine on asthma), so 127 + 2 = 129.
     now, rows = re.subn(r'<tr class="row"><td class="ident"></td>.*?</tr>\n?', "", now, flags=re.S)
-    assert rows == 127
+    assert rows == 129
     # CL6: the recording stays as it was (links in --teal, AA fail). The day sheet now links in
     # --teal-text; the same two changes are made to the recording as it is loaded.
     before = (FIX / "corrections_before.html").read_text(encoding="utf-8")

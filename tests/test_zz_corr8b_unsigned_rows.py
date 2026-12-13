@@ -1,10 +1,9 @@
-"""Ticket CORR8b (MAIN 13). Twenty-three unsigned hand-list rows from CORR8 proposal.csv.
+"""Ticket CORR8b (MAIN 13). Eight unsigned hand-list rows from CORR8 proposal.csv.
 
-15 combination card notes (card_notes.json), like COMBO1/COMBO2's five-field rows, naming
-the product and the ingredient that carries the approval. 2 diagnostic card notes on asthma
-(NEW words, UNSIGNED). 5 move-to-narrower rows (narrower_hand.json, CORR4/NARROW1 shape).
-1 move-to-wider row (wider_labels.json, ticket 2.63 shape). No C-numbers. No signed_by.
-Eight "Read label first" and seven "Your call" rows wait for MAIN 13 in the same PR later.
+2 diagnostic card notes on asthma (NEW words, UNSIGNED). 5 move-to-narrower rows
+(narrower_hand.json, CORR4/NARROW1 shape). 1 move-to-wider row (wider_labels.json,
+ticket 2.63 shape). Fifteen combination rows moved to CORR8a (red box). No C-numbers.
+No signed_by. Eight "Read label first" and seven "Your call" rows wait for MAIN 13.
 
 No network. Homepage untouched.
 """
@@ -27,49 +26,13 @@ THE_DAY = "2026-12-13"
 SET = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
 HOME_PATHS = ("web/", "moonlight/home_page.py", "moonlight/site_chrome.py")
 
-# (medicine_id, disease_id, source, note): fifteen combination card notes.
-COMBINATION = (
-    ("CHEMBL1503", "MONDO_0005578", SET + "baa47781-7151-4c75-a9a2-d2eac0a7d55e",
-     "This approval is for VIMOVO. Naproxen carries the arthritis approval."),
-    ("CHEMBL139", "MONDO_0005412", SET + "1cdede45-4e2b-490a-bd22-eca5315af316",
-     "This approval is for ARTHROTEC. Misoprostol protects the stomach; diclofenac treats arthritis."),
-    ("CHEMBL1491", "MONDO_0005439", SET + "909fad96-a941-443a-a39f-4f93607410fb",
-     "This approval is for Caduet. Atorvastatin carries the cholesterol approval."),
-    ("CHEMBL25", "HP_0003394", SET + "03cdc2f8-78d1-11dc-8314-0800200c9a66",
-     "This approval is for Soma Compound. Carisoprodol carries the muscle-relaxant approval."),
-    ("CHEMBL154", "MONDO_0004247", SET + "baa47781-7151-4c75-a9a2-d2eac0a7d55e",
-     "This approval is for VIMOVO. Naproxen does not treat ulcers."),
-    ("CHEMBL1503", "MONDO_0003937", SET + "baa47781-7151-4c75-a9a2-d2eac0a7d55e",
-     "This approval is for VIMOVO. Naproxen carries the arthritis approval."),
-    ("CHEMBL24", "MONDO_0005098", SET + "4c7b43e9-d6f1-45e6-5699-5f5f2d075449",
-     "This approval is for TENORETIC. The label is for hypertension, not stroke."),
-    ("CHEMBL1684", "MONDO_0005098", SET + "d2d226ea-1624-47ee-82bf-e9660b75029f",
-     "This approval is for a blood-pressure combination. The label is for hypertension, not stroke."),
-    ("CHEMBL1055", "MONDO_0005098", SET + "4c7b43e9-d6f1-45e6-5699-5f5f2d075449",
-     "This approval is for TENORETIC. The label is for hypertension, not stroke."),
-    ("CHEMBL435", "MONDO_0005098", SET + "0d3a966f-f937-05a8-a90f-5aa52ebbd613",
-     "This approval is for ZESTORETIC. The label is for hypertension, not stroke."),
-    ("CHEMBL1237", "MONDO_0005098", SET + "0d3a966f-f937-05a8-a90f-5aa52ebbd613",
-     "This approval is for ZESTORETIC. The label is for hypertension, not stroke."),
-    ("CHEMBL521606", "MONDO_0005098", SET + "d2d226ea-1624-47ee-82bf-e9660b75029f",
-     "This approval is for a blood-pressure combination. The label is for hypertension, not stroke."),
-    ("CHEMBL1215", "EFO_0010072", SET + "1f172d58-4050-424b-9743-130d8e618fe8",
-     "This approval is for a cold-and-pain combination. Phenylephrine is the decongestant."),
-    ("CHEMBL1684", "MONDO_0011057", SET + "d2d226ea-1624-47ee-82bf-e9660b75029f",
-     "This approval is for a blood-pressure combination. The label is for hypertension, not stroke."),
-    ("CHEMBL139", "MONDO_0004247", SET + "1cdede45-4e2b-490a-bd22-eca5315af316",
-     "This approval is for ARTHROTEC. Misoprostol protects the stomach; diclofenac treats arthritis."),
-)
-
-# (medicine_id, disease_id, source, note): two diagnostic card notes, UNSIGNED wording.
+# UNSIGNED diagnostic card notes (CSV nos. 7 and 8).
 DIAGNOSTIC_NOTES = (
     ("CHEMBL689", "MONDO_0004979", SET + "5387a4fb-b894-4cba-88a3-a947217d34da",
      "This approval is for a diagnostic test: mannitol bronchial challenge, not asthma treatment."),
     ("CHEMBL978", "MONDO_0004979", SET + "e8983096-65e6-41f2-8b6f-bbf0a7227307",
      "This approval is for a diagnostic test: methacholine challenge, not asthma treatment."),
 )
-
-CARD_NOTE_ROWS = COMBINATION + DIAGNOSTIC_NOTES
 
 # (medicine_id, disease_id, subtype, source, quote): five narrower rows, no signed_by.
 NARROWER = (
@@ -87,15 +50,16 @@ NARROWER = (
      SET + "df60f030-866b-4374-a31f-8ae3f6b45c38", "Type 1 or Type 3 Gaucher disease"),
 )
 
-# (medicine_id, disease_id, group, label): one wider row.
 WIDER = (
     ("CHEMBL53463", "MONDO_0016982", "soft tissue sarcoma",
      SET + "1c153e9e-4cf2-4ac7-9cf9-16f9b48d7dce"),
 )
 
-ALL_PAIRS = tuple((medicine, disease) for medicine, disease, *_rest in CARD_NOTE_ROWS) + tuple(
-    (medicine, disease) for medicine, disease, *_rest in NARROWER) + tuple(
-    (medicine, disease) for medicine, disease, *_rest in WIDER)
+ALL_PAIRS = (
+    tuple((medicine, disease) for medicine, disease, *_ in DIAGNOSTIC_NOTES)
+    + tuple((medicine, disease) for medicine, disease, *_ in NARROWER)
+    + tuple((medicine, disease) for medicine, disease, *_ in WIDER)
+)
 
 LISTS_TOUCHED = frozenset({"card_notes", "narrower_hand", "wider_labels"})
 ALLOWED_DIFF = frozenset({
@@ -115,13 +79,9 @@ def _rows(name):
     return json.loads((MOON / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def _card_notes_tail():
-    return _rows("card_notes")[-len(CARD_NOTE_ROWS):]
-
-
-def test_every_corr8b_pair_appears_once_and_only_these_lists_grew():
-    assert len(ALL_PAIRS) == 23
-    assert len(set(ALL_PAIRS)) == 23
+def test_every_corr8b_pair_appears_once():
+    assert len(ALL_PAIRS) == 8
+    assert len(set(ALL_PAIRS)) == 8
     for pair in ALL_PAIRS:
         hits = sum(1 for name in LISTS_TOUCHED
                    for entry in hand_list_entries(name)
@@ -129,28 +89,16 @@ def test_every_corr8b_pair_appears_once_and_only_these_lists_grew():
         assert hits == 1, pair
 
 
-def test_fifteen_combination_and_two_diagnostic_card_notes_are_appended_unsigned():
-    tail = _card_notes_tail()
-    assert len(tail) == 17
+def test_two_unsigned_diagnostic_card_notes_are_appended():
+    tail = _rows("card_notes")[-2:]
     assert [(row["medicine_id"], row["disease_id"], row["source"], row["note"]) for row in tail] == list(
-        CARD_NOTE_ROWS)
+        DIAGNOSTIC_NOTES)
     for row in tail:
         assert row["date"] == THE_DAY
         assert set(row) == {"medicine_id", "disease_id", "date", "source", "note"}
-        assert "signed_by" not in row
-
-
-def test_combo_notes_name_a_product_and_start_like_lbl1():
-    for _medicine, _disease, _source, note in COMBINATION:
-        assert note.startswith("This approval is for ")
-        assert note.endswith(".")
 
 
 def test_five_narrower_rows_are_unsigned_and_read_back():
-    for medicine, disease, subtype, source, quote in NARROWER:
-        hit = [entry for entry in narrower_by_hand()
-               if (entry.medicine_id, entry.disease_id) == (medicine, disease)]
-        assert len(hit) == 1
     rows = own_in_order("narrower_hand", [(m, d) for m, d, *_ in NARROWER])
     for row, (_m, _d, subtype, source, quote) in zip(rows, NARROWER):
         assert set(row.keys()) == {"medicine_id", "disease_id", "subtype", "source", "date", "quote"}
@@ -159,14 +107,14 @@ def test_five_narrower_rows_are_unsigned_and_read_back():
         assert row["source"] == source
         assert row["quote"] == quote
         assert "signed_by" not in row
+    assert len([e for e in narrower_by_hand()
+                if (e.medicine_id, e.disease_id) in {(m, d) for m, d, *_ in NARROWER}]) == 5
 
 
 def test_the_wider_row_is_unsigned():
     rows = own_in_order("wider_labels", [(WIDER[0][0], WIDER[0][1])])
-    assert len(rows) == 1
-    row = rows[0]
     medicine, disease, group, label = WIDER[0]
-    assert row == {
+    assert rows[0] == {
         "medicine_id": medicine,
         "disease_id": disease,
         "group": group,
