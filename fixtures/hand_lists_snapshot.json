@@ -202,7 +202,8 @@
     {"id": "C-426"},
     {"id": "C-427"},
     {"id": "C-428"},
-    {"id": "C-429"}
+    {"id": "C-429"},
+    {"id": "C-590"}
   ],
   "approvals": [
     {"id": "C-025"},
@@ -1467,11 +1468,9 @@
     {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0007004"},
     {"medicine_id": "CHEMBL638", "disease_id": "MONDO_0002026"},
     {"medicine_id": "CHEMBL70927", "disease_id": "MONDO_0011382"},
-    {"medicine_id": "CHEMBL428880", "disease_id": "MONDO_0005642"},
     {"medicine_id": "CHEMBL384467", "disease_id": "MONDO_0004496"},
     {"medicine_id": "CHEMBL131", "disease_id": "MONDO_0004496"},
-    {"medicine_id": "CHEMBL635", "disease_id": "MONDO_0004496"},
-    {"medicine_id": "CHEMBL1201632", "disease_id": "HP_0001873"}
+    {"medicine_id": "CHEMBL635", "disease_id": "MONDO_0004496"}
   ],
   "source_unlinks": [
     {"medicine_id": "CHEMBL998", "disease_id": "MONDO_0024332", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a90b899-7746-43dc-ac8a-e754428eb30c"}

@@ -171,7 +171,7 @@ def test_corr5s_52_remaining_narrower_rows_are_signed_by_shreshth():
     assert len(corr5) == 52
     for pair in corr5:
         assert (rows[pair]["signed_by"], rows[pair]["signed_on"]) == ("Shreshth", THE_DAY), pair
-    assert len(narrower_by_hand()) == 106  # CORR8b added five narrower rows (unsigned)
+    assert len(narrower_by_hand()) == 104  # CORR8b added three myocarditis narrower rows (unsigned)
 
 
 def test_the_three_left_out_rows_are_still_not_in_the_narrower_box():
