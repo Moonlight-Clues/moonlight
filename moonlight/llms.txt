@@ -2,7 +2,7 @@
 
 Moonlight is a place to look up diseases, medicines and proteins, built from public research data. It is for learning and research exploration, never treatment advice.
 
-This file describes release v1.5.0 (released 2026-12-06). {a_to_z}The data behind it is Open Targets release {ot_release}.
+This file describes release v{release_version} (released {release_date}). {a_to_z}The data behind it is Open Targets release {ot_release}.
 
 Moonlight shows connections worth reading about. A connection is not a treatment. When you use a page, keep its source credit with it and keep the safety line below with it.
 
@@ -29,11 +29,11 @@ These are the data sources behind this release, each with its licence or credit 
 
 ## How to cite
 
-Release v1.5.0, released 2026-12-06.
+Release v{release_version}, released {release_date}.
 
-The SMAKS Project. Moonlight, version 1.5.0, 2026-12-06. https://moonlightclues.com
+The SMAKS Project. Moonlight, version {release_version}, {release_date}. https://moonlightclues.com
 
-Code: https://github.com/Moonlight-Clues/moonlight (MIT licence). Author details are in CITATION.cff in that repository. No DOI has been assigned yet.
+Code: https://github.com/Moonlight-Clues/moonlight (MIT licence). Author details are in CITATION.cff in that repository. Paper DOI: {paper_doi}
 
 ## Safety line
 

@@ -26,6 +26,7 @@ scripts/fingerprint.py prints the same 12 characters for a checkout.
 import hashlib
 import os
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LENGTH = 12
@@ -50,6 +51,9 @@ BUILD_FILES = ("Dockerfile", ".dockerignore", "requirements.txt", "constraints.t
 # Ticket AG7. The MCP registry file at the repo root. The image copies it and the agents page
 # reads the address from it. It is not a hand list (those are moonlight/*.json).
 REGISTRY_FILE = "server.json"
+# Ticket ZEN1. CITATION.cff at the repo root: llms.txt's "How to cite" reads the release version and
+# date from it. The image copies it, so it is in the fingerprint like server.json.
+CITATION_FILE = "CITATION.cff"
 _CACHES = ("__pycache__", ".pytest_cache", ".moonlight-cache")
 
 
@@ -63,7 +67,7 @@ def served_files(root: pathlib.Path) -> list:
     found = [*root.glob("moonlight/*.json"), *root.glob("moonlight/*.py"),
              *root.glob("moonlight/*.sqlite"), *(root / "web").rglob("*"),
              *(root / "moonlight" / "drawings").rglob("*"),
-             *(root / name for name in (*BUILD_FILES, REGISTRY_FILE))]
+             *(root / name for name in (*BUILD_FILES, REGISTRY_FILE, CITATION_FILE))]
     names = {path.relative_to(root).as_posix() for path in found if path.is_file()}
     return sorted(rel for rel in names if rel not in BUILT_IN_IMAGE and _not_cache(rel))
 
@@ -73,6 +77,21 @@ def fingerprint(root: pathlib.Path = ROOT) -> str:
     for rel in served_files(root):
         feed.update(rel.encode("utf-8") + b"\n" + (pathlib.Path(root) / rel).read_bytes() + b"\n")
     return feed.hexdigest()[:LENGTH]
+
+
+def release_info(root: pathlib.Path = ROOT) -> tuple:
+    """Ticket ZEN1. (version, date-released) as CITATION.cff says them, e.g. ("1.5.0", "2026-12-06").
+    ValueError if either line is missing: llms.txt never names a release the file does not."""
+    text = (pathlib.Path(root) / CITATION_FILE).read_text(encoding="utf-8")
+    found = [re.search(rf'^{key}: "([^"]+)"\s*$', text, re.M) for key in ("version", "date-released")]
+    if not all(found):
+        raise ValueError("CITATION.cff has no version or date-released line")
+    return found[0].group(1), found[1].group(1)
+
+
+def paper_doi() -> str:
+    """Ticket ZEN1. The paper's DOI, read from PAPER_URL, the address the footer's Paper link uses."""
+    return PAPER_URL.removeprefix("https://doi.org/")
 
 
 def read_revision() -> str:

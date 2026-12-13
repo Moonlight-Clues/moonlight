@@ -134,6 +134,9 @@ COPY Dockerfile .dockerignore ./
 # here publishes it.
 COPY server.json server.json
 
+# Ticket ZEN1. CITATION.cff is where llms.txt reads the release version and date.
+COPY CITATION.cff CITATION.cff
+
 # Run as an ordinary user, not root.
 RUN useradd --no-create-home --uid 10001 moonlight
 USER moonlight
