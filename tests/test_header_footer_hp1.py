@@ -155,7 +155,10 @@ def test_with_every_switch_off_the_home_page_is_the_file_with_the_footers_facts(
     assert served == api._with_canonical(api._with_og_title(with_facts, api._og_title("")), "http://testserver", "")
     assert site_chrome.header(home=True) == site_chrome.parts()["header"]
     ai = site_chrome.parts()["footer_ai"]
-    assert site_chrome.with_home_chrome(file) == file.replace(f"  {ai}\n", "", 1)
+    if site_chrome.agents_page_on():
+        assert site_chrome.with_home_chrome(file) == file
+    else:
+        assert site_chrome.with_home_chrome(file) == file.replace(f"  {ai}\n", "", 1)
 
 
 # ---------------------------------------------------------- HP-2: the lists link to each other
