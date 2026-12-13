@@ -5,7 +5,7 @@
    Nothing here runs before the tap: the card's small script loads this file on the tap, then calls
    window.MoonlightHome3D(button).
    1. The library and the .cif load side by side; the button shows the loading line, as on the protein page.
-   2. The live model takes the still drawing's place in the card, at the same size. The credit line stays under
+   2. The live model takes the still drawing's place in the card, at the same size (measured on each tap). The credit line stays under
       it; the hint, the colour key and Close take the button's place. Drag or touch to turn, pinch or scroll to
       zoom, arrow keys and + and - too. Only the live model takes touch, and only after the tap. Focus starts on
       Close. Close or Escape puts the still drawing back and focus goes back to the button.
@@ -34,7 +34,9 @@ window.MoonlightHome3D=function(button){
   var box=button.parentNode,msg=box.querySelector(".s3d-msg"),base=button.getAttribute("data-model"),
       symbol=button.getAttribute("data-symbol")||"",still=document.getElementById(button.getAttribute("aria-controls"));
   if(button.getAttribute("aria-busy")==="true"||!still)return;
-  function show(v){still.hidden=true;box.hidden=true;v.live.hidden=false;v.controls.hidden=false;
+  function show(v){var pic=still.querySelector("svg"),r=pic&&pic.getBoundingClientRect();
+    if(r&&r.width){v.stage.style.width=Math.round(r.width)+"px";v.stage.style.margin="0 auto"}
+    still.hidden=true;box.hidden=true;v.live.hidden=false;v.controls.hidden=false;
     if(v.viewer){v.viewer.resize();v.viewer.render()}v.close.focus()}
   function hide(v){v.live.hidden=true;v.controls.hidden=true;still.hidden=false;box.hidden=false;button.focus()}
   if(view&&view.viewer){show(view);return}

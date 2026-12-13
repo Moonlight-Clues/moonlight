@@ -24,7 +24,9 @@ The section, in the canvas's order:
 
 Words: the new words below are marked "# signed Shreshth 2026-12-13" (MAIN 13's HOME3 ticket) and pinned in
 tests/test_home3.py. Reused as they stand, and signed in the same ticket: protein_page.W84 ("Full name:"),
-disease_page.W107 and W108, shape3d's button, note and view words, and protein_shape's credit line.
+disease_page.W107 and W108, shape3d's button, note and view words, and protein_shape's credit line. The last two
+are marked "signed": true in shape3d_words.json and protein_shape_words.json (title, credit and close there).
+From 760 px the two example cards are one height: the drawing is capped, centred and as large as fits.
 """
 
 import hashlib
@@ -420,6 +422,14 @@ __COLOURS__
 .h3-sec{padding-top:28px}
 .h3-br{display:flex}.h3-br li{flex:1 1 0;min-width:0}
 .h3-ex.h3-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Side by side the two cards are one height: the drawing takes only the height the disease card leaves
+   (contain:size keeps it from setting the height), centred and as large as fits, never under 160 px; if that
+   floor makes the protein card the taller, the disease card's rows share the difference, so it has no empty
+   foot either (MAIN 13, 13 Dec). */
+.h3-ex.h3-two .h3-card{display:flex;flex-direction:column}
+.h3-ex.h3-two .h3-pic:not([hidden]){flex:1 1 0;min-height:160px;contain:size;display:flex;align-items:center;justify-content:center}
+.h3-ex.h3-two .h3-pic .ps-still{width:auto;height:100%;max-width:100%}
+.h3-ex.h3-two .h3-ls{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
 .h3-tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 .h3-tr li{border-top:0;border-left:1px solid var(--line);min-height:64px}
 .h3-tr li:first-child{border-left:0}

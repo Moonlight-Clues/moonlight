@@ -82,6 +82,12 @@ const MEASURE = `(() => {
     cards, cardCount: cards.length,
     examples: [...home.querySelectorAll('.h3-ex > .h3-card')].map(box),
     pro: box(pro), still: box(still), stillVisible: vis(still), credit: box(home.querySelector('.h3-credit')),
+    pic: box(home.querySelector('.h3-pic')),
+    // The space under the disease card's last row, inside its padding: none when the two cards are one height.
+    disFoot: (() => { const d = home.querySelector('.h3-dis'), li = d && d.querySelector('.h3-ls li:last-child');
+                      if (!li) return null; const cs = getComputedStyle(d);
+                      return d.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth)
+                             - li.getBoundingClientRect().bottom; })(),
     button: vis(document.getElementById('home-3d-open')),
     trust: trust.map(box), trustIcons: trust.map(li => !!li.querySelector('svg')),
     gapToFooter: box(footer).top - box(home.querySelector('.h3-sec:last-child')).bottom,

@@ -9,6 +9,8 @@ EXAMPLE (each line below is a test; saved files only, no network):
 - Cards: one per section that is on, in the signed order, each count read from the build.
 - Breast cancer's card: the same three numbers as the breast cancer page itself.
 - ERBB2's card: only when ERBB2 is on breast cancer's list and has a shape file, and protein pages are on.
+- From 760 px the two example cards are one height: the drawing is capped, centred, as large as fits (MAIN 13).
+- The words the page reuses from the protein page are marked signed in their files (MAIN 13, 13 Dec).
 - Before the tap the page asks for nothing new: no script file, no AlphaFold DB request.
 - The tap's script reuses the protein page's own loading and drawing code, word for word.
 - In a real browser (skipped without node and playwright), at 320, 390, 760, 1280 and 1440 px, day and night,
@@ -172,6 +174,14 @@ def test_the_new_words_are_exactly_as_signed_and_marked():
     for name, text in WORDS.items():
         assert getattr(home_v3, name) == text, name
         assert name in marked, name
+
+
+def test_the_reused_words_this_page_shows_are_signed_in_their_files():
+    three_d = json.loads(shape3d.WORDS_FILE.read_text(encoding="utf-8"))["words"]
+    assert all(w["signed"] is True for w in three_d) and {w["key"] for w in three_d} >= set(home_v3.VIEW_WORDS)
+    shape = {w["key"]: w["signed"] for w in json.loads((ROOT / "moonlight" / "protein_shape_words.json")
+                                                       .read_text(encoding="utf-8"))["words"]}
+    assert shape == {"title": True, "caption": False, "credit": True, "open": False, "close": True}
 
 
 def test_the_reused_words_stand_as_they_are():
@@ -520,9 +530,29 @@ def test_in_a_browser_the_examples_side_by_side_from_760_and_the_drawing_fills_i
         ex = b["examples"]
         assert len(ex) == 2
         assert (abs(ex[0]["top"] - ex[1]["top"]) < 1) is (r["width"] >= 760), r["name"]
-        assert b["still"]["width"] >= b["pro"]["width"] - 2 * 15 - 1, r["name"]   # the card's padding and border only
+        if r["width"] < 760:
+            assert b["still"]["width"] >= b["pro"]["width"] - 2 * 15 - 1, r["name"]   # the card's padding and border only
         assert b["credit"]["top"] >= b["still"]["bottom"], r["name"]
         assert b["button"] is r["js"], r["name"]
+
+
+def test_in_a_browser_from_760_the_two_cards_are_one_height_and_the_drawing_is_as_large_as_fits(drawn):
+    """MAIN 13's fix (13 Dec): at 760, 1280 and 1440 the disease card has no empty foot; the drawing is capped,
+    centred and as large as its space allows."""
+    seen = set()
+    for r in _pages(drawn, ("after-",)):
+        if r["width"] < 760:
+            continue
+        seen.add(r["width"])
+        b, (dis, pro) = r["before"], r["before"]["examples"]
+        assert abs(dis["height"] - pro["height"]) <= 2, (r["name"], dis["height"], pro["height"])
+        assert b["disFoot"] <= 2, (r["name"], b["disFoot"])
+        pic, still = b["pic"], b["still"]
+        assert abs((still["left"] + still["right"]) - (pic["left"] + pic["right"])) <= 2, r["name"]
+        assert abs((still["top"] + still["bottom"]) - (pic["top"] + pic["bottom"])) <= 2, r["name"]
+        assert still["height"] >= pic["height"] - 1 or still["width"] >= pic["width"] - 1, r["name"]
+        assert min(still["height"], still["width"]) >= 159, (r["name"], still)
+    assert seen == {760, 1280, 1440}
 
 
 def test_in_a_browser_the_trust_lines_rows_then_three_columns(drawn):
