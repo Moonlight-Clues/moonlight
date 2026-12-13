@@ -72,8 +72,8 @@ NOTE_ADDED_LINE = "Note added to the card"
 TRIAL_REMAP_LINE = "Trial moved to the medicine it tests"  # signed Shreshth 2026-12-13
 TRIAL_REMAP_REASON = "The trial uses samarium lexidronam (153Sm-EDTMP), not plain samarium."  # signed Shreshth 2026-12-13
 # Ticket OBS34 (MAIN 13). The card line of a trial_drops.json row; its second line is the row's own reason,
-# signed with the row. New words, UNSIGNED.
-TRIAL_DROP_LINE = "Trial taken off this disease"
+# signed with the row.
+TRIAL_DROP_LINE = "Trial taken off this disease"  # signed Shreshth 2026-12-13
 # Kashish, 27 Nov (decision C). The disease column of a row for every page.
 ALL_PAGES = "All pages"
 EVERY_PAGE = "*"  # card_notes.json's disease_id for a note on every page

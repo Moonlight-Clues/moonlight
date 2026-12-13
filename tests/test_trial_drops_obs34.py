@@ -163,6 +163,11 @@ def test_corrections_lists_the_signed_drop_like_a_trial_remap():
     assert corrections_page.TRIAL_DROP_LINE == "Trial taken off this disease"
 
 
+def test_the_drop_line_is_signed_by_shreshth_and_pinned_word_for_word():
+    source = (ROOT / "moonlight" / "corrections_page.py").read_text(encoding="utf-8")
+    assert 'TRIAL_DROP_LINE = "Trial taken off this disease"  # signed Shreshth 2026-12-13\n' in source
+
+
 def test_corrections_leaves_out_an_unsigned_drop():
     assert "C-433" not in {r.correction_id for r in _page_rows(_unsigned())}
     assert "C-433" in {r.correction_id for r in _page_rows(_file())}

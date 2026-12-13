@@ -94,7 +94,7 @@ Where things really live today (the six steps above are the idea; this is the co
   engine.apply_trial_drops runs after apply_trial_remaps; C-433, signed by Shreshth 13 Dec 2026, takes
   NCT02428881, a urinary retention trial, off Fowler syndrome MONDO_0009168 and keeps it on HP_0000016;
   medicine_id names the medicine the trial tests; a signed row is listed on /corrections like a trial_remaps
-  row, with the line "Trial taken off this disease" (UNSIGNED) and the row's reason; an unsigned row is not),
+  row, with the line "Trial taken off this disease" (signed by Shreshth 13 Dec 2026) and the row's reason; an unsigned row is not),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), disease_index.py (/diseases), disease_page.py
