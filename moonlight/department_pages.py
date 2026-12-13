@@ -280,12 +280,11 @@ SHORT_NAMES: Dict[str, str] = {
     "orthopaedics": "rheumatology-orthopaedics", "obstetrics": "obstetrics-gynaecology",
     "gynaecology": "obstetrics-gynaecology"}
 
-# Descriptions, in the style Shreshth set on 13 Dec 2026 (general, action-oriented, no counts, no sources, no
-# disclaimer). UNSIGNED until he signs them; the titles are the signed INDEX_TITLE and department names.
-INDEX_DESCRIPTION = ("Browse diseases by hospital department and explore approved medicines, including trials "
-                     "currently recruiting.")  # UNSIGNED
-DEPARTMENT_DESCRIPTION = ("Explore {name} diseases, with their approved medicines and trials currently "
-                          "recruiting.")  # UNSIGNED
+# Descriptions, signed Shreshth 2026-12-13. The titles are the signed INDEX_TITLE and the department names.
+INDEX_DESCRIPTION = ("Browse diseases by speciality, with their approved medicines and trials recruiting "
+                     "now.")  # signed Shreshth 2026-12-13
+DEPARTMENT_DESCRIPTION = ("Explore diseases in {name}, with their approved medicines and trials recruiting "
+                          "now.")  # signed Shreshth 2026-12-13
 
 
 def clean_slugs() -> Tuple[str, ...]:

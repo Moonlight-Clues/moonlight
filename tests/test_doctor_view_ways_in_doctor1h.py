@@ -18,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.routing import Route
 
-from moonlight import api, department_pages as dp, departments as dep, disease_index, doctor_view as dv
+from moonlight import alerts, alerts_mail, api, department_pages as dp, departments as dep, disease_index, doctor_view as dv
 from moonlight import home_page, protein_shape
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -87,6 +87,25 @@ def test_no_department_slug_or_short_name_clashes_with_any_other_route():
     assert not (web & {a.strip("/") for a in ours})
 
 
+def test_the_alerts_addresses_are_not_department_names_and_are_registered_once():
+    """Ticket DOCTOR3's /alerts/... routes sit beside the clean addresses: no department slug or short name is
+    "alerts", and each alerts address has exactly one handler per method."""
+    assert "alerts" not in SLUGS and "alerts" not in SHORT
+    for path in (alerts.SIGNUP_PATH, alerts.CONFIRM_PATH, alerts.STOP_PATH):
+        assert path.startswith("/alerts/") and path.count("/") == 2
+        methods = [m for r in api.app.routes if getattr(r, "path", "") == path for m in r.methods]
+        assert sorted(methods) == sorted(set(methods)), path
+
+
+def test_alerts_on_the_clean_address_keeps_the_signup_form_and_stays_indexable(site, monkeypatch):
+    monkeypatch.setenv(alerts_mail.SETTING, "1")
+    page = site(True).get("/cardiology")
+    assert page.status_code == 200 and "X-Robots-Tag" not in page.headers
+    assert alerts.SIGNUP_PATH in page.text and "noindex" not in page.text
+    monkeypatch.delenv(alerts_mail.SETTING)
+    assert alerts.SIGNUP_PATH not in site(True).get("/cardiology").text
+
+
 def test_off_every_clean_and_short_address_is_the_plain_404(site):
     client = site(False)
     for path in ["/" + s for s in SLUGS] + ["/" + n for n in SHORT] + ["/sitemap-departments.xml"]:
@@ -130,6 +149,13 @@ def test_a_department_page_has_its_own_title_and_description(site):
     text = site(True).get("/cardiology").text
     assert "<title>Cardiology | Departments | Moonlight</title>" in text
     assert re.search(r'<meta name="description" content="[^"]*Cardiology[^"]*">', text)
+
+
+def test_the_two_signed_descriptions_are_pinned():  # signed Shreshth 2026-12-13
+    assert dp.INDEX_DESCRIPTION == ("Browse diseases by speciality, with their approved medicines and trials "
+                                    "recruiting now.")
+    assert dp.DEPARTMENT_DESCRIPTION.format(name="Cardiology") == (
+        "Explore diseases in Cardiology, with their approved medicines and trials recruiting now.")
 
 
 def test_descriptions_carry_no_counts_sources_or_disclaimer():
