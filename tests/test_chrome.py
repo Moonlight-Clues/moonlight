@@ -177,7 +177,7 @@ def test_the_corrections_page_has_the_build_line_and_paper_link_like_every_page(
 def test_the_footer_reads_in_this_order_with_these_links():
     """FTR2's dictated words ("Paper & Dataset", then "For AI Assistants: MCP Server." on the next line), AG7b's
     Privacy, HP-1's Sources and data line, 2.66's order: contact line, note, links, build line."""
-    footer = chrome.footer("0123456789ab", "https://example.org/paper", "26.12")
+    footer = chrome.footer("0123456789ab", "https://example.org/paper", "26.12", agents_page=True)
     assert chrome.plain(footer) == FOOTER_WORDS
     assert _links(footer) == FOOTER_LINKS
     group = re.search(r'<span class="footer-links">(.*?)</span></div>', footer, re.S).group(1)
@@ -188,7 +188,7 @@ def test_the_footer_reads_in_this_order_with_these_links():
              footer.index('class="footer-note footer-ai"'), footer.index('id="build-line"'), footer.index('id="release-line"')]
     assert order == sorted(order)
     assert ' &amp; <a id="data-link"' in footer and " & " not in footer  # " & " is plain text, written as HTML
-    without = chrome.footer()
+    without = chrome.footer(agents_page=True)
     assert chrome.plain(without) == FOOTER_WORDS.replace(" · Paper & Dataset", "").replace(" Build 0123456789ab", "").replace(
         " Data: Open Targets release 26.12", "")
     assert 'id="release-line" hidden></div>' in without and 'id="build-line"></div>' in without
@@ -213,7 +213,7 @@ def test_the_chrome_links_outside_only_to_its_own_addresses():
     with_paper = chrome.footer(paper=chrome.PAPER_URL)
     assert [h for _w, h in _links(with_paper) if h.startswith("http")] == [chrome.PAPER_URL, chrome.DATA_URL]
     assert with_paper.count('target="_blank"') == 2 and with_paper.count('rel="noopener noreferrer"') == 2
-    assert f'<a href="{chrome.MCP_URL}">MCP Server</a>' in with_paper
+    assert f'<a href="{chrome.MCP_URL}">MCP Server</a>' in chrome.footer(paper=chrome.PAPER_URL, agents_page=True)
 
 
 def test_no_footer_says_zenodo_and_home1s_row_is_gone():
@@ -322,7 +322,7 @@ def seen(built, medicines_file, tmp_path_factory):
         mp.setattr(api, "_trials", hp1.trials.Trials.open())
         mp.setattr(api, "_today", lambda: hp1.med3.TODAY)
         mp.setattr(version, "FINGERPRINT", FIXED)
-        for name in hp1.SWITCHES + (home_page.SETTING,):
+        for name in hp1.SWITCHES + (home_page.SETTING, "AGENTS_PAGE_ENABLED"):
             mp.setenv(name, "1")
         api.forget_answers()
         for name, page in hp1.every_page(mp).items():
@@ -338,6 +338,7 @@ def seen(built, medicines_file, tmp_path_factory):
         mp.delenv(GUIDE)
         mp.setenv(home_page.SETTING, "1")
         mp.setenv("HOME_SKY_ENABLED", "1")
+        mp.setenv("AGENTS_PAGE_ENABLED", "1")
         api.forget_answers()
         client = TestClient(api.app, follow_redirects=False)
         pages["ftr2:home"], pages["ftr2:corrections"] = (client.get("/").text, FTR2_WIDTHS), (client.get("/corrections").text, FTR2_WIDTHS)

@@ -54,27 +54,29 @@ def test_privacy_body_has_the_email_once_and_footer_leaves_out_the_contact_line(
 
 def test_home_disease_and_add_keep_the_footer_contact_line(switches, monkeypatch, with_disease_pages):
     switches()
-    client = TestClient(api.app)
-    pages = {"home": client.get("/").text, "disease": every_page(monkeypatch)["disease"]}
     monkeypatch.setenv("AGENTS_PAGE_ENABLED", "1")
-    pages["add"] = client.get("/add").text
+    client = TestClient(api.app)
+    pages = {"home": client.get("/").text, "disease": every_page(monkeypatch)["disease"],
+             "add": client.get("/add").text}
     for name, text in pages.items():
         foot = _plain(_footer(text))
         assert foot.count(EMAIL) == 1, name
         assert CONTACT_SNIPPET in foot, name
+        assert 'class="footer-note footer-ai"' in text, name
 
 
-def test_footer_mcp_link_is_add_in_site_chrome_and_index_html():
+def test_footer_mcp_link_is_add_in_site_chrome_when_the_add_page_is_on(monkeypatch):
+    monkeypatch.setenv("AGENTS_PAGE_ENABLED", "1")
     assert version.MCP_PAGE_URL == "/add"
     assert f'<a href="/add">MCP Server</a>' in site_chrome.AI_LINE
     assert "target=" not in site_chrome.AI_LINE and 'rel="' not in site_chrome.AI_LINE
+    assert MCP_NEW in site_chrome.footer()
     file = PAGE_FILE.read_text(encoding="utf-8")
-    assert MCP_NEW in file
-    assert MCP_OLD not in file
-    assert file.count(MCP_NEW) == 1
+    assert MCP_NEW not in file and MCP_OLD not in file
+    assert 'class="footer-note footer-ai"' not in file
 
 
-def test_web_index_html_diff_against_main_is_only_the_mcp_footer_link():
+def test_web_index_html_diff_against_main_only_removes_the_stale_mcp_footer_line():
     diff = subprocess.run(
         ["git", "diff", "origin/main", "--", "web/index.html"],
         cwd=ROOT, capture_output=True, text=True, check=True,
@@ -83,9 +85,17 @@ def test_web_index_html_diff_against_main_is_only_the_mcp_footer_link():
     assert len([line for line in lines if line.startswith("@@")]) == 1
     changed = [line for line in lines if line.startswith("+") and not line.startswith("+++")]
     removed = [line for line in lines if line.startswith("-") and not line.startswith("---")]
-    assert len(changed) == len(removed) == 1
-    assert "mcp.moonlightclues.com" in removed[0] and "/add" in changed[0]
-    assert "MCP Server" in changed[0] and "MCP Server" in removed[0]
+    assert len(changed) == 0 and len(removed) == 1
+    assert "mcp.moonlightclues.com" in removed[0] and "footer-note footer-ai" in removed[0]
+
+
+def test_agents_off_no_page_links_add_or_shows_the_footer_ai_line(monkeypatch):
+    monkeypatch.delenv("AGENTS_PAGE_ENABLED", raising=False)
+    client = TestClient(api.app)
+    for path in ("/", "/privacy", "/corrections"):
+        page = client.get(path).text
+        assert 'href="/add"' not in page, path
+        assert 'class="footer-note footer-ai"' not in page, path
 
 
 @pytest.mark.parametrize("method", ["get", "head"])

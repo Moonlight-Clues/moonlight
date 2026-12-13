@@ -235,7 +235,8 @@ def test_on_renders_the_safety_line_and_the_address(monkeypatch):
         assert f"{name}. {line}" in words  # one line each: the name, then its sentence
     _banned(words + " " + add_page.DESCRIPTION)
     home = _client().get("/").text
-    assert 'href="/add"' not in home  # the switch does not add a link on other pages
+    assert home.count('href="/add"') == 1  # ticket HUMAN1: the footer MCP line only while /add is on
+    assert 'class="footer-note footer-ai"' in home
 
 
 def test_a_placeholder_address_gets_the_note_and_noindex(monkeypatch):

@@ -241,11 +241,20 @@ def header(home=False, guide=OLD_GUIDE, search=None, tagline=TAGLINE):
     return "".join(out)
 
 
-def footer(fingerprint="", paper="", release="", sources=OLD_GUIDE, omit_contact=False):
+def _agents_page_on() -> bool:
+    import os
+    return os.environ.get("AGENTS_PAGE_ENABLED", "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def footer(fingerprint="", paper="", release="", sources=OLD_GUIDE, omit_contact=False, agents_page=None):
     """The footer for a page's facts: the build's fingerprint, the Paper address, the release, the Sources address."""
     skip = {"no_build" if fingerprint else "build", "no_release" if release else "release"}
     if omit_contact:
         skip.add("contact")
+    if agents_page is None:
+        agents_page = _agents_page_on()
+    if not agents_page:
+        skip.add("ai")
     if not paper:
         skip.add("paper")
     return "".join(piece.replace("{sources}", html.escape(sources)).replace("{paper}", html.escape(paper))
@@ -319,8 +328,9 @@ def check(page):
     assert header_of(page) == header(home, facts["guide"], facts["search"], facts["tagline"] if home else TAGLINE), \
         "the header is not the pieces'"
     omit_contact = 'data-page="privacy"' in page
+    agents_page = 'class="footer-note footer-ai"' in footer_of(page)
     assert footer_of(page) == footer(facts["fingerprint"], facts["paper"], facts["release"], facts["sources"],
-                                    omit_contact=omit_contact), "the footer is not the pieces'"
+                                    omit_contact=omit_contact, agents_page=agents_page), "the footer is not the pieces'"
     for name, piece, pattern in REGIONS:
         for found in pattern.findall(page):
             assert found == piece, f"the {name} is not tests/chrome.py's"

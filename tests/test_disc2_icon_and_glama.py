@@ -14,7 +14,7 @@ from moonlight import api, mcp_service
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ICON = ROOT / "moonlight" / "apple-touch-icon.png"
-HOME_SHA256 = "8e4db63269f4c1917a6491c042d8ff310bd04a89bc4e03ad98179b9798fb1e91"  # web/index.html before DISC2
+HOME_SHA256 = "885990d0ea253637770d419e26a0c0db7aed02c923f2b4d30c7d3f2539ed50e5"  # web/index.html after HUMAN1
 client = TestClient(api.app)
 
 

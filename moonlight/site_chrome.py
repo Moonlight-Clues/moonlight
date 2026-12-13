@@ -35,6 +35,7 @@ PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html
 ONE_SEARCH_SETTING = "ONE_SEARCH_ENABLED"
 SEARCH_JSON_SETTING = "SEARCH_JSON_ENABLED"  # ticket AG2
 GUIDE_PAGE_SETTING = "GUIDE_PAGE_ENABLED"
+AGENTS_PAGE_SETTING = "AGENTS_PAGE_ENABLED"  # ticket AG7b: /add; FTR2's MCP line only while on
 OLD_GUIDE = "/?guide=1"   # today's guide, opened on the home page
 GUIDE_PAGE = "/guide"     # the guide's own page, once GUIDE_PAGE_ENABLED is on
 SEARCH_PAGE = "/search"
@@ -89,6 +90,10 @@ def search_button() -> str:
 
 def guide_page_on() -> bool:
     return _switch(GUIDE_PAGE_SETTING)
+
+
+def agents_page_on() -> bool:
+    return _switch(AGENTS_PAGE_SETTING)
 
 
 def guide_href() -> str:
@@ -156,7 +161,8 @@ def sources_href() -> str:
     return SOURCES_ON_GUIDE_PAGE if guide_page_on() else OLD_GUIDE
 
 
-# FTR2: Shreshth's words, "For AI Assistants: MCP Server." The same line is in web/index.html's footer.
+# FTR2 / HUMAN1: Shreshth's words, "For AI Assistants: MCP Server." Drawn only while AGENTS_PAGE_ENABLED is on
+# (web/index.html is the home with every switch off, so it has no AI line).
 AI_LINE = (f'<div class="footer-note footer-ai">For AI Assistants: <a href="{version.MCP_PAGE_URL}">'
            f'MCP Server</a>.</div>')
 
@@ -176,9 +182,10 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
         assert note.endswith("</span>"), "the footer note ends in its links' group"
         note = note[:-len("</span>")] + paper + "</span>"
     row = "" if omit_contact else f'  {found["footer_row"]}\n'
+    ai = f"  {AI_LINE}\n" if agents_page_on() else ""
     return (f'<footer class="site-footer"><div class="wrap">\n{row}'
             f'  <div class="footer-note">{note}</div>\n'
-            f'  {AI_LINE}\n'
+            f'{ai}'
             f'  <div class="build-line" id="build-line">{build}</div>\n'
             f'  <div class="build-line" id="release-line"{_hidden(not release_words)}>{release_words}</div>\n'
             f"</div></footer>")

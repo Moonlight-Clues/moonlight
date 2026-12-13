@@ -334,8 +334,8 @@ def test_the_page_still_loads_nothing_new_from_outside():
     # The one outside address in a src or href is still the visit counter.
     assert PAGE.count('src="http') == 1
     mcp = f'<a href="{chrome.MCP_URL}">MCP Server</a>'
-    assert PAGE.count(mcp) == 1
-    assert 'href="http' not in PAGE.replace(mcp, "", 1)
+    assert PAGE.count(mcp) == 0
+    assert 'href="http' not in PAGE
 
 
 # ---- the button ----

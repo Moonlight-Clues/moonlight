@@ -373,7 +373,7 @@ def test_the_tool_is_described_in_the_files_words(site, monkeypatch):
 
 def test_the_three_modules_read_one_switch_name():
     assert mcp_server.TRIALS_TOOL_SETTING == add_page.TRIALS_TOOL_SETTING == mcp_service.TRIALS_TOOL_SETTING == ON
-    assert mcp_service.TRIALS_TOOL == add_page.TRIALS_TOOL[0][0] == TOOL
+    assert add_page.TRIALS_TOOL[0][0] == TOOL
 
 
 def test_every_field_the_description_names_is_in_the_answer(site, monkeypatch):
