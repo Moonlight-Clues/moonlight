@@ -10,8 +10,8 @@ page shows one letter at a time: the letter tiles change the list on the page, a
 link (?letter=C) so the page works without its script. The chips and the Order menu need the script, so they
 start hidden and the script shows them. The default order is A to Z.
 
-Words: every new sentence here is from the mockups and is UNSIGNED until Shreshth signs it (Kashish's sheets
-are retired, 12 Dec 2026). BETA is Shreshth's own sentence, signed 12 Dec 2026; so are the two ways-in lines (DOCTOR1f, signed 13 Dec 2026). British spelling for Moonlight's own
+Words: every word constant here is signed by Shreshth, 13 Dec 2026 (DOCTOR1g), each marked "signed Shreshth 2026-12-13"; BETA keeps
+its 12 Dec 2026 mark, and so are the two ways-in lines (DOCTOR1f, signed 13 Dec 2026). British spelling for Moonlight's own
 words; disease names stay as Open Targets writes them, with only the first letter made a capital.
 """
 
@@ -27,45 +27,67 @@ esc = html.escape
 PATH = "/departments"
 BRAND = "Moonlight"
 
-# ---------------------------------------------------------------- words (UNSIGNED unless marked)
+# ---------------------------------------------------------------- words (each marked with its signature)
 
 BETA = "Beta: these lists are subject to review and change."  # Shreshth, signed 2026-12-12 (DOCTOR1b)
-KIND = "Hospital department"
-INDEX_TITLE = "Departments"
-INDEX_LINE = ("Diseases grouped by hospital department, with how many medicines are approved for each "
-              "and how many trials are recruiting now.")
-DEPARTMENTS = "departments"
-DISEASES = "diseases"
-A_LABEL = "with an approved medicine"
-T_LABEL = "with a trial recruiting"
-A_COL = "Approved medicines"
-T_COL = "Trials recruiting"
-NAME_COL = "Disease"
-NOT_TITLE = "What this does not mean"
-STRIP_KEY = "Each column is a disease, A to Z. Top half: " + A_LABEL + ". Bottom half: " + T_LABEL + "."
-STRIP_LABEL = "{n} diseases, A to Z. {a} " + A_LABEL + ". {t} " + T_LABEL + "."
-LETTERS_LABEL = "Diseases by first letter"
-CHIPS_LABEL = "Show"
-CHIPS = ((doctor_view.ALL, "All"), (doctor_view.APPROVED, "With an approved medicine"),
+KIND = "Hospital department"  # signed Shreshth 2026-12-13
+INDEX_TITLE = "Departments"  # signed Shreshth 2026-12-13
+INDEX_LINE = ("Diseases grouped by hospital department. Each shows how many of its diseases have an "  # signed Shreshth 2026-12-13
+              "approved medicine and how many have a trial recruiting.")
+DEPARTMENTS = "departments"  # signed Shreshth 2026-12-13
+DISEASES = "diseases"  # signed Shreshth 2026-12-13
+A_LABEL = "with an approved medicine"  # signed Shreshth 2026-12-13
+T_LABEL = "with a trial recruiting"  # signed Shreshth 2026-12-13
+A_COL = "Approved medicines"  # signed Shreshth 2026-12-13
+T_COL = "Trials recruiting"  # signed Shreshth 2026-12-13
+NAME_COL = "Disease"  # signed Shreshth 2026-12-13
+NOT_TITLE = "What this does not mean"  # signed Shreshth 2026-12-13
+STRIP_KEY = "Each column is a disease, A to Z. Top half: " + A_LABEL + ". Bottom half: " + T_LABEL + "."  # signed Shreshth 2026-12-13
+STRIP_LABEL = "{n} diseases, A to Z. {a} " + A_LABEL + ". {t} " + T_LABEL + "."  # signed Shreshth 2026-12-13
+LETTERS_LABEL = "Diseases by first letter"  # signed Shreshth 2026-12-13
+CHIPS_LABEL = "Show"  # signed Shreshth 2026-12-13
+CHIPS = ((doctor_view.ALL, "All"), (doctor_view.APPROVED, "With an approved medicine"),  # signed Shreshth 2026-12-13
          (doctor_view.RECRUITING, "With a trial recruiting"), (doctor_view.BOTH, "Both"),
          (doctor_view.NEITHER, "Neither"))
-ORDER = "Order"
-ORDERS = ((doctor_view.A_TO_Z, "A to Z"), (doctor_view.MOST_APPROVED, A_COL),
+ORDER = "Order"  # signed Shreshth 2026-12-13
+ORDERS = ((doctor_view.A_TO_Z, "A to Z"), (doctor_view.MOST_APPROVED, A_COL),  # signed Shreshth 2026-12-13
           (doctor_view.MOST_RECRUITING, T_COL))
-SHOWING = "Showing {n} {d} starting with {letter}."
-CHIP_WORDS = {doctor_view.APPROVED: A_LABEL, doctor_view.RECRUITING: T_LABEL, doctor_view.BOTH: "with both",
-              doctor_view.NEITHER: "with neither", doctor_view.ALL: ""}
-GAP = "Some diseases are not in any department yet, so a disease may be missing here. Every disease is in the A to Z."
-GAP_LINK = "Diseases A to Z"
-INDEX_GAP = "A disease can sit in more than one department. Some diseases are not in any department yet; every disease is in the"
-MEDICINES_SOURCE = "Medicines from Open Targets {release}."
-CRUMB_HOME = "Moonlight"
-# One plain line under a department's title. Only Cardiology's is written (mockup v4); the other 15 are
-# still to be written, so their pages show none until they are.
-PLAIN: Dict[str, str] = {"cardiology": "Diseases of the heart and blood vessels."}
+SHOWING = "Showing {n} {d} starting with {letter}."  # signed Shreshth 2026-12-13
+CHIP_WORDS = {doctor_view.APPROVED: A_LABEL, doctor_view.RECRUITING: T_LABEL,  # signed Shreshth 2026-12-13
+              doctor_view.BOTH: "with an approved medicine and a trial recruiting",
+              doctor_view.NEITHER: "with no approved medicine and no trial recruiting", doctor_view.ALL: ""}
+JOIN = ", "  # signed Shreshth 2026-12-13  # the filter words follow "Showing ..." after this, in the page and the script
+GAP = "Some diseases are not in any department yet, so one may be missing here. The full list is in"  # signed Shreshth 2026-12-13
+GAP_LINK = "Diseases A to Z"  # signed Shreshth 2026-12-13
+INDEX_GAP = ("A disease can sit in more than one department. Some are not in any department yet; "  # signed Shreshth 2026-12-13
+             "the full list is in")
+MEDICINES_SOURCE = "Medicines from Open Targets {release}."  # signed Shreshth 2026-12-13
+CRUMB_HOME = "Moonlight"  # signed Shreshth 2026-12-13
+# One plain line under each department's title (DOCTOR1g, Shreshth).
+PLAIN: Dict[str, str] = {  # signed Shreshth 2026-12-13
+    "cardiology": "Diseases of the heart and blood vessels.",
+    "neurology": "Diseases of the brain, spinal cord and nerves.",
+    "psychiatry": "Conditions of mood, thought and behaviour.",
+    "nephrology-urology": "Diseases of the kidneys and urinary tract.",
+    "haematology": "Diseases of the blood and bone marrow.",
+    "immunology": "Diseases of the immune system.",
+    "endocrinology-metabolism": "Diseases of the hormone glands, nutrition and metabolism.",
+    "gastroenterology-hepatology": "Diseases of the digestive system, liver and bile ducts.",
+    "pulmonology": "Diseases of the lungs, airways and chest.",
+    "dermatology": "Diseases of the skin, hair and nails.",
+    "oncology": "Cancers and benign tumours.",
+    "infectious-diseases": "Infections caused by bacteria, viruses, fungi and parasites.",
+    "ophthalmology": "Diseases of the eye and vision.",
+    "rheumatology-orthopaedics": "Diseases of the joints, muscles, bones and connective tissue.",
+    "obstetrics-gynaecology": "Pregnancy, and diseases of the reproductive system and breast.",
+    "ear-nose-throat": "Diseases of the ear, nose and throat.",
+}
 
-# Signed sentences reused as they stand (PREP5, section D).
-NOT_LINES = (disease_page.APPROVED_WORDS.replace(" Listed A to Z.", ""), trials_page.FOOT, disease_page.RECRUITING_CAUTION)
+# "What this does not mean": the first bullet is Shreshth's, on these pages only (the disease page keeps its own);
+# the other two are signed sentences reused as they stand (PREP5, section D).
+NOT_FIRST = ("Approved means approved in at least one country, according to the database. "  # signed Shreshth 2026-12-13
+             "Nothing here says how well any medicine works.")
+NOT_LINES = (NOT_FIRST, trials_page.FOOT, disease_page.RECRUITING_CAUTION)
 
 
 # ---------------------------------------------------------------- small helpers
@@ -73,6 +95,13 @@ NOT_LINES = (disease_page.APPROVED_WORDS.replace(" Listed A to Z.", ""), trials_
 def href(slug: str = "", letter: str = "") -> str:
     path = PATH + ("/" + slug if slug else "")
     return path + (f"?letter={letter}" if letter else "")
+
+
+def showing_line(n: int, letter: str, chip: str = doctor_view.ALL) -> str:
+    """"Showing 3 diseases starting with C." and, under a filter, the filter words after JOIN (the script does the same)."""
+    line = SHOWING.format(n=n, d="disease" if n == 1 else "diseases", letter=letter)
+    what = CHIP_WORDS.get(chip, "")
+    return line[:-1] + JOIN + what + "." if what else line
 
 
 def _n(x: Optional[int]) -> str:
@@ -193,7 +222,7 @@ function draw(){
  document.getElementById('dv-letter').textContent=cur;
  document.getElementById('dv-count').textContent=n+' '+(n==1?W.one:W.many);
  var what=W.chip[f]||'';
- document.getElementById('dv-shown').textContent=W.showing.replace('{n}',n).replace('{d}',n==1?W.one:W.many).replace('{letter}',cur).replace(/\\.$/,(what?' '+what:'')+'.');
+ document.getElementById('dv-shown').textContent=W.showing.replace('{n}',n).replace('{d}',n==1?W.one:W.many).replace('{letter}',cur).replace(/\\.$/,(what?W.join+what:'')+'.');
 }
 L.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;e.preventDefault();
  [].forEach.call(L.querySelectorAll('a'),function(x){x.removeAttribute('aria-current');});a.setAttribute('aria-current','true');cur=a.dataset.l;draw();
@@ -238,7 +267,7 @@ def _band() -> str:
 
 
 def _sources(checked: Optional[str], release: str) -> str:
-    trials_line = esc(trials_page.SOURCE_LINE.format(date=checked)) + " " if checked else ""
+    trials_line = esc(trials_page.SOURCE_LINE.format(date=disease_page.day_words(checked))) + " " if checked else ""
     return f'<p class="dv-shown">{trials_line}{esc(MEDICINES_SOURCE.format(release=release))}</p>'
 
 
@@ -406,8 +435,8 @@ def department_page(view: doctor_view.View, page: doctor_view.DepartmentPage, le
         for i, d in enumerate(page.diseases))
     one, many = "disease", "diseases"
     n_here = here.diseases
-    showing = SHOWING.format(n=n_here, d=one if n_here == 1 else many, letter=start or "")
-    words = {"one": one, "many": many, "showing": SHOWING, "chip": CHIP_WORDS}
+    showing = showing_line(n_here, start or "")
+    words = {"one": one, "many": many, "showing": SHOWING, "chip": CHIP_WORDS, "join": JOIN}
     words_json = json.dumps(words, ensure_ascii=False).replace("<", "\\u003c")
     plain = PLAIN.get(page.slug)
     plain_line = f'\n<p class="t-line">{esc(plain)}</p>' if plain else ""
@@ -439,7 +468,7 @@ def department_page(view: doctor_view.View, page: doctor_view.DepartmentPage, le
 <div class="dv-cols" aria-hidden="true"><span>{esc(NAME_COL)}</span><span>{esc(A_COL)}</span>{t_col}</div>
 <ul class="dv-list" id="dv-ul">{items}</ul>
 <p class="dv-shown" id="dv-shown" aria-live="polite">{esc(showing)}</p>
-<p class="dv-shown">{esc(GAP)} <a href="/diseases">{esc(GAP_LINK)}</a></p>
+<p class="dv-shown">{esc(GAP)} <a href="/diseases">{esc(GAP_LINK)}</a>.</p>
 {_sources(view.checked, view.release)}
 </section>
 {_band()}
