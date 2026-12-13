@@ -60,7 +60,7 @@ spec:
         run.googleapis.com/cpu-throttling: "true"
         run.googleapis.com/startup-cpu-boost: "true"
     spec:
-      containerConcurrency: 80
+      containerConcurrency: 10
       timeoutSeconds: 30
       serviceAccountName: moonlight-mcp@PROJECT_ID.iam.gserviceaccount.com
       containers:
