@@ -1057,7 +1057,7 @@ class Family:
 # sqlite is not rewritten. sort_into_tabs is not changed. An unsigned row cuts nothing.
 TREE_CUTS_FILE = pathlib.Path(__file__).resolve().parent / "tree_cuts.json"
 TREE_CUT_KEYS = {"id", "child_id", "parent_id", "child_name", "parent_name",
-                 "reason", "signed_by", "signed_on"}
+                 "reason", "public", "signed_by", "signed_on"}
 TREE_CUT_SIGNER = "Shreshth"
 _tree_cuts: Optional[List[dict]] = None
 
@@ -1081,7 +1081,8 @@ def check_tree_cuts(rows) -> List[dict]:
         if not all(isinstance(row[key], str) for key in TREE_CUT_KEYS):
             raise ValueError(f"A tree cut's fields must be text: {row!r}")
         if not all(row[key] and row[key] == row[key].strip() for key in required):
-            raise ValueError(f"A tree cut needs an id, both diseases, both names and a reason: {row!r}")
+            raise ValueError(
+                f"A tree cut needs an id, both diseases, both names, a reason and a public line: {row!r}")
         if row["signed_by"] != row["signed_by"].strip() or row["signed_on"] != row["signed_on"].strip():
             raise ValueError(f"A tree cut's signature has stray spaces: {row!r}")
         correction_ids.check_id(row["id"])

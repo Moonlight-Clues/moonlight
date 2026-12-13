@@ -39,6 +39,20 @@ PAIRS = (
 )
 KEPT = ("MONDO_0000873", "MONDO_0018908")  # lymphoblastic lymphoma under NHL
 
+# Signed by Shreshth, 2026-12-14. The page and the MCP list show these, never "reason".
+HEADING = "Disease link removed"
+PUBLIC = (
+    "B-cell chronic lymphocytic leukemia is not a kind of acute lymphoblastic leukemia.",
+    "Hairy cell leukemia is a separate disease from chronic lymphocytic leukemia, with its own medicines.",
+    "Medicines approved for B-cell acute lymphoblastic leukemia no longer show under B-cell non-Hodgkin lymphoma.",
+    "Medicines approved for acute lymphoblastic leukemia no longer show under non-Hodgkin lymphoma. Lymphoblastic lymphoma stays there.",
+    "Psoriasis is not a kind of dermatitis.",
+    "Plasma cell myeloma is a plasma cell cancer, not a myeloid neoplasm.",
+    "Psoriatic arthritis is not a kind of rheumatoid arthritis.",
+    "Breast cancer is not grouped with thoracic cancers such as lung cancer.",
+    "Acne is not a kind of dermatitis.",
+)
+
 # The 45 proposal pairs. 44 leave the page's narrower box. Row 189 stays.
 PROPOSAL = (
     [("MONDO_0004967", med) for med in (
@@ -84,6 +98,7 @@ def _row(child, parent, **over):
         "child_name": "Child",
         "parent_name": "Parent",
         "reason": "a signed cut",
+        "public": "A public line.",
         "signed_by": "Shreshth",
         "signed_on": "2026-12-13",
     }
@@ -165,6 +180,12 @@ def test_a_bad_row_refuses_the_whole_list():
             with patch.object(fetch, "_ask", side_effect=ask):
                 fetch.fetch_family(parent)
     with _use([dict(good, reason=""), other]):
+        with pytest.raises(ValueError):
+            fetch.signed_tree_cuts()
+    with _use([dict(good, public=""), other]):
+        with pytest.raises(ValueError):
+            fetch.signed_tree_cuts()
+    with _use([dict(good, public="  "), other]):
         with pytest.raises(ValueError):
             fetch.signed_tree_cuts()
     # The same pair twice: the other pair in the file is not applied either.
@@ -253,30 +274,51 @@ def test_the_pages_own_approved_list_stays():
 def test_the_file_holds_the_nine_pairs_and_not_the_lymphoblastic_lymphoma_pair():
     rows = fetch.tree_cuts()
     assert [(row["child_id"], row["parent_id"]) for row in rows] == list(PAIRS)
-    assert all(row["signed_by"] == "Shreshth" and row["signed_on"] == "2026-12-13" for row in rows)
+    assert all(row["signed_by"] == "Shreshth" and row["signed_on"] == "2026-12-14" for row in rows)
     assert [row["id"] for row in rows] == [f"C-{n}" for n in range(581, 590)]
+    assert [row["public"] for row in rows] == list(PUBLIC)
     assert KEPT not in {(row["child_id"], row["parent_id"]) for row in rows}
     hairy = rows[1]
     assert hairy["child_id"] == "MONDO_0018935"
     assert "It is a slowly progressive chronic lymphocytic leukemia (CLL)." in hairy["reason"]
+    assert hairy["reason"] != hairy["public"]
 
     shown = [row for row in corrections_page.rows() if row.correction_id and row.correction_id >= "C-581"]
     nine = [row for row in shown if row.correction_id <= "C-589"]
     assert [row.correction_id for row in nine] == [f"C-{n}" for n in range(581, 590)]
-    assert [row.lines for row in nine] == [(row["reason"],) for row in rows]
+    assert corrections_page.TREE_CUT_LINE == HEADING
+    assert [row.lines for row in nine] == [(HEADING, row["public"]) for row in rows]
+    assert [row.date for row in nine] == ["2026-12-14"] * 9
+    for page_row, row in zip(nine, rows):
+        assert row["reason"] not in page_row.shows
     assert [(row.disease, row.medicine) for row in nine] == [
         (row["parent_name"], row["child_name"]) for row in rows]
     assert [row.source for row in nine] == [
         f"https://platform.opentargets.org/disease/{row['parent_id']}" for row in rows]
-    found, cursor = [], ""
+    page = corrections_page.page_html()
+    for line in PUBLIC:
+        assert line in page
+    assert "The copy lists it as a direct child" not in page
+    found, notes, cursor = [], {}, ""
+    wanted = {f"C-{n}" for n in range(581, 590)}
     while True:
         answer = mcp_server.corrections_answer(cursor=cursor)
-        found += [row["correction_id"] for row in answer["rows"]
-                  if row["correction_id"] in {f"C-{n}" for n in range(581, 590)}]
+        for row in answer["rows"]:
+            if row["correction_id"] in wanted:
+                found.append(row["correction_id"])
+                notes[row["correction_id"]] = row["note"]
         if not answer["next_cursor"]:
             break
         cursor = answer["next_cursor"]
     assert found == [f"C-{n}" for n in range(581, 590)]
+    assert [notes[f"C-{n}"] for n in range(581, 590)] == [f"{HEADING} {line}" for line in PUBLIC]
+    for row in rows:
+        assert row["reason"] not in notes[row["id"]]
+
+
+def test_the_heading_is_signed_by_shreshth_and_pinned_word_for_word():
+    source = (ROOT / "moonlight" / "corrections_page.py").read_text(encoding="utf-8")
+    assert 'TREE_CUT_LINE = "Disease link removed"  # signed Shreshth 2026-12-14\n' in source
 
 
 def test_the_proposal_rows():

@@ -34,9 +34,9 @@ What each list's row says it shows (Kashish, 27 Nov, decision C):
                     The file's own "note" and "evidence_file" are internal and never shown.
     card_notes      NOTE_ADDED_LINE, then the note itself (ticket CORR3, unsigned); a note for
                     "*" shows on every page, so ALL_PAGES
-    tree_cuts       the row's own reason and nothing in front of it (ticket CORR8c). A heading
-                    would be new words, and none has been signed. The Disease column is the
-                    parent and the Medicine column is the child: the row names two diseases.
+    tree_cuts       TREE_CUT_LINE, then the row's public line (ticket CORR8c). The row's reason
+                    stays in the file and is never shown. The Disease column is the parent and
+                    the Medicine column is the child: the row names two diseases.
 Neither of source_overrides and card_notes has permanent ids, so their rows have no
 "Correction C-..." line. A tree_cuts row does: C-581 and on.
 """
@@ -78,6 +78,9 @@ TRIAL_REMAP_REASON = "The trial uses samarium lexidronam (153Sm-EDTMP), not plai
 # Ticket OBS34 (MAIN 13). The card line of a trial_drops.json row; its second line is the row's own reason,
 # signed with the row.
 TRIAL_DROP_LINE = "Trial taken off this disease"  # signed Shreshth 2026-12-13
+# Ticket CORR8c (MAIN 13). The card line of a tree_cuts.json row; its second line is the row's
+# public field. The row's reason is the internal record and is never shown.
+TREE_CUT_LINE = "Disease link removed"  # signed Shreshth 2026-12-14
 # Kashish, 27 Nov (decision C). The disease column of a row for every page.
 ALL_PAGES = "All pages"
 EVERY_PAGE = "*"  # card_notes.json's disease_id for a note on every page
@@ -194,7 +197,7 @@ def _shows(name: str, entry: dict, medicine: str, names: Dict[str, str]) -> Tupl
     if name == "trial_drops":
         return (TRIAL_DROP_LINE, entry["reason"])
     if name == "tree_cuts":
-        return (entry["reason"],)  # no heading: a heading would be new words
+        return (TREE_CUT_LINE, entry["public"])  # the reason stays in the file and is never shown
     return (_one_line(name, entry, medicine, names),)
 
 
