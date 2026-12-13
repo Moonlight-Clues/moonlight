@@ -26,7 +26,7 @@ TODAY = datetime.date(2026, 12, 10)
 # The Barth page rendered from these fixtures on main, before this ticket, with
 # the fingerprint below. Header and footer are included; the fingerprint is fixed
 # so the footer does not move.
-OFF_SHA = "5d091bcbeb90c5ca2b94ce9664d3ec64ea886e7740aa4171a226a93cdf7bfe73"
+OFF_SHA = "20a0f966b63b25608642947a2d25aa1468140753f64ca6f7dc30427bd80c6d55"
 BARTH = "MONDO_0010543"
 BARTH_DIRECT = "NCT07531251"
 # Observational, matched by the disease's own name. Not a synonym link.

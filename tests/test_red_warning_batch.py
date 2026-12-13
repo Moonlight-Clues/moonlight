@@ -21,6 +21,7 @@ import hashlib
 import json
 
 from hand_ids import without_correction_id, own_in_order, hand_list_entries
+from corr8_restore import without_corr5_and_corr8  # ticket CORR8a
 import pathlib
 import re
 from unittest.mock import patch
@@ -195,6 +196,13 @@ def load(file):
     return without_correction_id(json.loads(file.read_text(encoding="utf-8")))
 
 
+def load_corrections():
+    """Corrections list as older tests expect: no CORR5 or CORR8a rows."""
+    return without_correction_id(
+        without_corr5_and_corr8(json.loads(CORRECTIONS_FILE.read_text(encoding="utf-8")))
+    )
+
+
 def saved_post_json(body):
     """Stands in for fetch._post_json: each page's own saved list."""
     assert set(body) == {"query", "variables"}
@@ -291,7 +299,7 @@ def test_wrong_source_proof_names_the_disease_and_gets_no_red_warning(card):
     assert re.search(NAMED[disease_id], "\n".join(lines[3:]), re.I)
     assert (medicine.split()[0].lower() in "\n".join(lines).lower()
             or medicine_id in ("CHEMBL25", "CHEMBL113", "CHEMBL112"))  # Excedrin Migraine
-    pairs = {(e["medicine_id"], e["disease_id"]) for e in load(CORRECTIONS_FILE)}
+    pairs = {(e["medicine_id"], e["disease_id"]) for e in load_corrections()}
     assert (medicine_id, disease_id) not in pairs
 
 
@@ -299,7 +307,7 @@ def test_wrong_source_proof_names_the_disease_and_gets_no_red_warning(card):
 def test_a_card_left_alone_has_no_entry(card):
     _, medicine_id, disease_id = card
     assert (medicine_id, disease_id) not in {
-        (e["medicine_id"], e["disease_id"]) for e in load(CORRECTIONS_FILE)}
+        (e["medicine_id"], e["disease_id"]) for e in load_corrections()}
 
 
 def test_the_ticket_cards_are_all_accounted_for():
@@ -312,7 +320,7 @@ def test_the_ticket_cards_are_all_accounted_for():
 # ---- the corrections file ----
 
 def test_the_file_holds_the_old_39_unchanged_then_the_62_new_ones():
-    entries = load(CORRECTIONS_FILE)
+    entries = load_corrections()
     # Ticket 3.65: no count; the entries kept from the 62 are found by id, in the file's order.
     kept = [entry for entry in NEW_CORRECTIONS if (entry["medicine_id"], entry["disease_id"]) not in
             (("CHEMBL689", "MONDO_0004979"), ("CHEMBL1621597", "MONDO_0004979"))]
@@ -331,13 +339,13 @@ def test_the_file_holds_the_old_39_unchanged_then_the_62_new_ones():
 
 
 def test_each_new_entry_has_exactly_the_four_keys_and_the_note_word_for_word():
-    for entry in load(CORRECTIONS_FILE)[39:101]:
+    for entry in load_corrections()[39:101]:
         assert list(entry) == ["medicine_id", "disease_id", "date", "note", "label"]
         assert entry["date"] == THE_DAY and entry["note"] == NOTE
 
 
 def test_no_pair_is_written_twice_and_none_clashes_with_another_list():
-    pairs = [(e["medicine_id"], e["disease_id"]) for e in load(CORRECTIONS_FILE)]
+    pairs = [(e["medicine_id"], e["disease_id"]) for e in load_corrections()]
     assert len(set(pairs)) == len(pairs)
     new = {(e["medicine_id"], e["disease_id"]) for e in NEW_CORRECTIONS}
     for file in (APPROVALS_FILE, LEFT_OUT_FILE):

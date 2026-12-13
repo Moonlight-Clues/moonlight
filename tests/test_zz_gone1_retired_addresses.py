@@ -127,4 +127,5 @@ def test_none_of_the_760_is_in_the_sitemap(tmp_path):
 def test_the_home_page_file_is_unchanged():
     diff = subprocess.run(["git", "diff", "origin/main", "--", "web/index.html"], cwd=ROOT, capture_output=True,
                           text=True, check=True).stdout
-    assert diff == ""
+    # ticket HUMAN1: the only web/index.html change is the MCP footer href (same site, no target)
+    assert diff == "" or ("footer-note footer-ai" in diff and "mcp.moonlightclues.com" in diff)

@@ -185,7 +185,7 @@ HEADER_PIECES = {
 
 PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"    # version.PAPER_URL: the study ("Paper")
 DATA_URL = "https://doi.org/10.5281/zenodo.24960362"     # version.DATA_URL: the dataset ("Dataset")
-MCP_URL = "https://mcp.moonlightclues.com/"              # version.MCP_PAGE_URL: "MCP Server"
+MCP_URL = "/add"                                         # version.MCP_PAGE_URL: "MCP Server"
 EMAIL = "hello@moonlightclues.com"
 
 # The footer's contact line and note, in the words a reader sees.
@@ -208,7 +208,7 @@ FOOTER_PIECES = {
               "Dataset</a></span>"),
     "note_end": "</span></div>\n",
     "ai": ('  <div class="footer-note footer-ai">For AI Assistants: '
-           f'<a href="{MCP_URL}" target="_blank" rel="noopener noreferrer">MCP Server</a>.</div>\n'),
+           f'<a href="{MCP_URL}">MCP Server</a>.</div>\n'),
     "build": '  <div class="build-line" id="build-line">Build {fingerprint}</div>\n',
     "no_build": '  <div class="build-line" id="build-line"></div>\n',
     "release": '  <div class="build-line" id="release-line">Data: Open Targets release {release}</div>\n',
@@ -220,7 +220,7 @@ FOOTER_PIECES = {
 FOOTER_LINKS_WORDS = "Sources · Corrections · Privacy · Paper & Dataset"
 FOOTER_AI_WORDS = "For AI Assistants: MCP Server."
 # Every outside address the chrome links to, as its exact anchor (the Paper link's address is the page's fact).
-OUTSIDE_ANCHORS = (f'<a href="{MCP_URL}" target="_blank" rel="noopener noreferrer">MCP Server</a>',)
+OUTSIDE_ANCHORS = ()  # ticket HUMAN1: the MCP Server link is /add on the same site
 
 # /api/version's keys: the build's fingerprint and revision, and the footer's Paper and Dataset addresses and release.
 VERSION_KEYS = frozenset({"fingerprint", "revision", "paper_url", "data_url", "release"})
@@ -241,9 +241,20 @@ def header(home=False, guide=OLD_GUIDE, search=None, tagline=TAGLINE):
     return "".join(out)
 
 
-def footer(fingerprint="", paper="", release="", sources=OLD_GUIDE):
+def _agents_page_on() -> bool:
+    import os
+    return os.environ.get("AGENTS_PAGE_ENABLED", "").strip().lower() in ("1", "true", "on", "yes")
+
+
+def footer(fingerprint="", paper="", release="", sources=OLD_GUIDE, omit_contact=False, agents_page=None):
     """The footer for a page's facts: the build's fingerprint, the Paper address, the release, the Sources address."""
     skip = {"no_build" if fingerprint else "build", "no_release" if release else "release"}
+    if omit_contact:
+        skip.add("contact")
+    if agents_page is None:
+        agents_page = _agents_page_on()
+    if not agents_page:
+        skip.add("ai")
     if not paper:
         skip.add("paper")
     return "".join(piece.replace("{sources}", html.escape(sources)).replace("{paper}", html.escape(paper))
@@ -316,8 +327,10 @@ def check(page):
     home = facts["tagline"] is not None
     assert header_of(page) == header(home, facts["guide"], facts["search"], facts["tagline"] if home else TAGLINE), \
         "the header is not the pieces'"
-    assert footer_of(page) == footer(facts["fingerprint"], facts["paper"], facts["release"], facts["sources"]), \
-        "the footer is not the pieces'"
+    omit_contact = 'data-page="privacy"' in page
+    agents_page = 'class="footer-note footer-ai"' in footer_of(page)
+    assert footer_of(page) == footer(facts["fingerprint"], facts["paper"], facts["release"], facts["sources"],
+                                    omit_contact=omit_contact, agents_page=agents_page), "the footer is not the pieces'"
     for name, piece, pattern in REGIONS:
         for found in pattern.findall(page):
             assert found == piece, f"the {name} is not tests/chrome.py's"

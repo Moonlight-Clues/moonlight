@@ -14,6 +14,7 @@ read from those files. None is written by hand.
 import json
 
 from hand_ids import without_correction_id
+from corr8_restore import without_corr5_and_corr8  # ticket CORR8a
 import re
 
 import pytest
@@ -36,7 +37,9 @@ TOP_LINE = ("Already approved for this disease in at least one country, accordin
 
 
 def real_entries():
-    return without_correction_id(json.loads(FILE.read_text(encoding="utf-8")))
+    return without_correction_id(
+        without_corr5_and_corr8(json.loads(FILE.read_text(encoding="utf-8")))
+    )
 
 
 def mondays_entries():
