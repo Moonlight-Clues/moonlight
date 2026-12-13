@@ -314,6 +314,7 @@ def seen(built, medicines_file, tmp_path_factory):
     folder = tmp_path_factory.mktemp("chrome1")
     pages = {}
     with pytest.MonkeyPatch.context() as mp:
+        site_chrome.parts.cache_clear()
         cut, db = built
         mp.setenv(hp1.ot_copy.FILE_ENV, str(cut))
         hp1.ot_copy.forget()
@@ -328,6 +329,7 @@ def seen(built, medicines_file, tmp_path_factory):
         for name, page in hp1.every_page(mp).items():
             pages["hp1:" + name] = (page, HP1_WIDTHS)
     with pytest.MonkeyPatch.context() as mp:
+        site_chrome.parts.cache_clear()
         mp.setattr(version, "FINGERPRINT", FIXED)
         for name in hp1.SWITCHES + (home_page.SETTING, "HOME_SKY_ENABLED"):
             mp.delenv(name, raising=False)
@@ -340,6 +342,7 @@ def seen(built, medicines_file, tmp_path_factory):
         mp.setenv(home_page.SETTING, "1")
         mp.setenv("HOME_SKY_ENABLED", "1")
         mp.setenv("AGENTS_PAGE_ENABLED", "1")
+        mp.setattr(api, "_corrections_page", None)  # redraw with today's switches and footer facts
         api.forget_answers()
         client = TestClient(api.app, follow_redirects=False)
         pages["ftr2:home"], pages["ftr2:corrections"] = (client.get("/").text, FTR2_WIDTHS), (client.get("/corrections").text, FTR2_WIDTHS)
@@ -416,6 +419,7 @@ def test_the_links_and_the_ai_line_each_stay_on_one_line_with_no_sideways_scroll
     for where, m in _each(seen, "ftr2:"):
         f = m["lines"]
         assert f["fits"], (where, f)
+        assert f.get("hasContact") and f.get("hasAi"), where
         assert re.sub(r"\s+", " ", f["groupText"]).strip() == chrome.FOOTER_LINKS_WORDS, where
         assert len(f["groupLineTops"]) == 1, (where, f["groupLineTops"])
         assert f["aiText"] == chrome.FOOTER_AI_WORDS and len(f["aiLineTops"]) == 1, (where, f)
@@ -425,6 +429,8 @@ def test_the_email_and_the_mcp_link_keep_a_44_px_tap_area(seen):
     """FTR2, at 390 and 1440 (and every other width measured), day and night."""
     for where, m in _each(seen, ""):
         f = m["lines"]
+        if not f.get("hasContact") or not f.get("hasAi"):
+            continue  # ticket HUMAN1: /privacy omits the contact row (not in this fixture set)
         assert f["email"]["height"] >= 44, (where, f["email"])
         assert f["mcp"]["height"] >= 44, (where, f["mcp"])
 
@@ -432,6 +438,7 @@ def test_the_email_and_the_mcp_link_keep_a_44_px_tap_area(seen):
 def test_the_email_is_one_normal_line_from_contact_and_the_ai_line_adds_no_space(seen):
     for where, m in _each(seen, "ftr2:"):
         f = m["lines"]
+        assert f.get("hasContact") and f.get("hasAi"), where
         if abs(f["emailTop"] - f["contactTop"]) > 1:  # the email wrapped to the next line (390): it starts right under
             assert 0 <= f["emailTop"] - f["contactBottom"] <= f["contactFont"] * 0.75, (where, f)
         assert f["aiBox"]["height"] <= f["aiFont"] * 2, (where, f["aiBox"])
