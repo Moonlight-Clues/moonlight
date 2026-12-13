@@ -104,7 +104,8 @@ Where things really live today (the six steps above are the idea; this is the co
   https://mcp.moonlightclues.com/mcp, checked in CI by mcp-publisher validate, and a bot does not publish it or
   change DNS), privacy_page.py (/privacy, ticket AG7b, live with no switch: what the agent service records and
   what the website counts, linked from every footer), corrections_page.py (/corrections), home_page.py (home as design A,
-  off unless HOME_V2_ENABLED is set), mcp_service.py (ticket AG4: the front door of the MCP's own
+  off unless HOME_V2_ENABLED is set), home_v3.py and home3d/view.js (ticket HOME3: the new home page, off unless
+  HOME_V3_ENABLED is set; ERBB2's 3D view opens in its card, loaded only on the tap, served at /home3d/), mcp_service.py (ticket AG4: the front door of the MCP's own
   Cloud Run service moonlight-mcp, /version and 60 calls a minute per client; deploy/mcp-service.yaml,
   docs/MCP_SERVICE.md), match.py (matches a
   trial's medicine name), not_diseases.py (ticket LIST1: processes, traits and broad labels
