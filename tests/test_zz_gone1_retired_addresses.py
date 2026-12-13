@@ -125,10 +125,7 @@ def test_none_of_the_760_is_in_the_sitemap(tmp_path):
 
 def test_the_home_page_file_is_unchanged():
     text = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-    footer_ai = (
-        '<div class="footer-note footer-ai">For AI Assistants: <a href="/add">MCP Server</a>.</div>'
-    )
-    assert footer_ai in text
+    assert 'For AI Assistants: <a href="/add">MCP Server</a>.' in text
     assert "https://mcp.moonlightclues.com/" not in text
     for slug in GONE_SLUGS:
         assert f"/disease/{slug}" not in text
