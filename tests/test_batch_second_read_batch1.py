@@ -1,4 +1,4 @@
-"""Ticket BATCH1: scripts/batch_second_read.py — gather, submit, collect. No network, no keys."""
+"""Tickets BATCH1 and BATCH1b: scripts/batch_second_read.py — gather, submit, collect. No network, no keys."""
 
 import importlib.util
 import json
@@ -43,18 +43,34 @@ def _facts(approved=None, narrower=None, wider=None):
     }
 
 
-def test_prompt_and_custom_id_exact_wording():
-    p = bsr.prompt_for("Asthma", "DrugA", "for asthma")
-    assert p.startswith("Disease: Asthma. Medicine: DrugA. Label indications: for asthma.")
+def test_prompt_mentions_box_meaning_and_support_question():
+    p = bsr.prompt_for("Asthma", "DrugA", "main", "for asthma")
+    assert "Moonlight's box for this card: main (approved for this disease)" in p
+    assert "Label indications: for asthma" in p
+    assert "Does this label support that box?" in p
+    assert "close synonym" in p
     assert 'Answer only JSON: {"verdict":"match|narrower|wider|not_covered|unclear","quote":"' in p
+    p2 = bsr.prompt_for("X", "M", "narrower", "text")
+    assert "approved for part of this disease" in p2
+    p3 = bsr.prompt_for("X", "M", "wider", "text")
+    assert "broader disease that includes this disease" in p3
+
+
+def test_custom_id_round_trip():
     assert bsr.custom_id("MONDO_1", "CHEMBL_2", "main") == "MONDO_1__CHEMBL_2__main"
     assert bsr.parse_custom_id("MONDO_1__CHEMBL_2__main") == ("MONDO_1", "CHEMBL_2", "main")
 
 
-def test_batch_request_uses_max_tokens_300():
-    row = bsr.batch_request("D", "M", "text", "claude-sonnet-5-5", "MONDO_1", "CHEMBL_2", "narrower")
-    assert row["params"]["max_tokens"] == 300
+def test_batch_request_uses_max_tokens_1024_and_turns_thinking_off():
+    row = bsr.batch_request("D", "M", "narrower", "text", "claude-sonnet-5-5", "MONDO_1", "CHEMBL_2")
+    assert row["params"]["max_tokens"] == 1024
+    assert row["params"]["thinking"] == {"type": "between_tools"}
     assert row["custom_id"] == "MONDO_1__CHEMBL_2__narrower"
+
+
+def test_thinking_disabled_for_non_sonnet_55():
+    row = bsr.batch_request("D", "M", "main", "text", "claude-sonnet-5", "MONDO_1", "CHEMBL_2")
+    assert row["params"]["thinking"] == {"type": "disabled"}
 
 
 def test_gather_writes_requests_and_index(tmp_path, monkeypatch):
@@ -75,9 +91,30 @@ def test_gather_writes_requests_and_index(tmp_path, monkeypatch):
     reqs = bsr.read_jsonl(batch / "requests.jsonl")
     assert len(reqs) == 1
     user = reqs[0]["params"]["messages"][0]["content"]
-    assert "Label indications: indicated for asthma" in user
+    assert "approved for this disease" in user
     idx = bsr.read_jsonl(batch / "index.jsonl")
     assert idx[0]["medicine"] == "Examplamine" and idx[0]["box"] == "main"
+    assert idx[0]["status"] == "sent"
+    assert "label_text" in idx[0]
+
+
+def test_gather_no_label_in_index_not_in_requests(tmp_path, monkeypatch):
+    cache = tmp_path / "cache"
+    batch = tmp_path / "batch"
+    pages = tmp_path / "pages.sqlite"
+    card = {"id": "CHEMBL9", "medicine": "SodiumChloride", "source": LINK, "forms": []}
+    _pages(pages, _facts(approved=[card]))
+    cache.mkdir()
+    (cache / f"{SET_ID}.json").write_text(json.dumps({"status": "found", "indications": []}))
+    monkeypatch.setattr(bsr, "BATCH_DIR", batch)
+    monkeypatch.setattr(bsr, "REQUESTS", batch / "requests.jsonl")
+    monkeypatch.setattr(bsr, "INDEX", batch / "index.jsonl")
+    assert bsr.cmd_gather(["--pages", str(pages), "--cache", str(cache), "--cache-only"]) == 0
+    assert bsr.read_jsonl(batch / "requests.jsonl") == []
+    idx = bsr.read_jsonl(batch / "index.jsonl")
+    assert len(idx) == 1
+    assert idx[0]["status"] == "no_label"
+    assert "label_text" not in idx[0]
 
 
 def test_gather_skips_non_dailymed_and_not_found(tmp_path, monkeypatch):
@@ -102,7 +139,7 @@ def test_submit_refuses_without_yes(tmp_path, monkeypatch):
     batch = tmp_path / "batch"
     batch.mkdir()
     path = batch / "requests.jsonl"
-    path.write_text(json.dumps({"custom_id": "x", "params": {"model": "m", "max_tokens": 300,
+    path.write_text(json.dumps({"custom_id": "x", "params": {"model": "m", "max_tokens": 1024,
                                                               "messages": [{"role": "user", "content": "hi"}]}})
                     + "\n")
     monkeypatch.setattr(bsr, "REQUESTS", path)
@@ -114,7 +151,7 @@ def test_submit_prints_batch_id(tmp_path, monkeypatch, capsys):
     batch.mkdir()
     path = batch / "requests.jsonl"
     path.write_text(json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main",
-                                "params": {"model": "claude-sonnet-5-5", "max_tokens": 300,
+                                "params": {"model": "claude-sonnet-5-5", "max_tokens": 1024,
                                            "messages": [{"role": "user", "content": "hi"}]}}) + "\n")
     monkeypatch.setattr(bsr, "REQUESTS", path)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "secret-not-printed")
@@ -124,24 +161,44 @@ def test_submit_prints_batch_id(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out.strip() == "msgbatch_test123"
 
 
+def test_quote_check_collapses_spaces():
+    label = "Indicated   for\nasthma prophylaxis"
+    assert bsr.quote_in_label("for asthma prophylaxis", label)
+    assert bsr.effective_verdict("match", "for asthma prophylaxis", label) == "match"
+    assert bsr.effective_verdict("match", "not in label", label) == bsr.NO_QUOTE_VERDICT
+    assert bsr.effective_verdict("unclear", "", label) == "unclear"
+
+
+def test_disagrees_no_quote_never_disagrees_but_unclear_on_main_can():
+    label = "for asthma"
+    assert not bsr.disagrees("main", "match", "missing quote", label)
+    assert bsr.disagrees("main", "unclear", "", label)
+    assert not bsr.disagrees("main", "match", "for asthma", label)
+
+
 def test_collect_writes_disagreements_only(tmp_path, monkeypatch):
     batch = tmp_path / "batch"
     batch.mkdir()
     out = tmp_path / "disagreements.csv"
+    report_path = tmp_path / "report.json"
     index = batch / "index.jsonl"
+    label_a = "DrugA is for asthma"
+    label_b = "DrugB treats narrow lung illness only"
     index.write_text(
         json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main", "disease": "Asthma", "medicine": "DrugA",
-                    "box": "main", "label_link": LINK}) + "\n"
+                    "box": "main", "label_link": LINK, "status": "sent", "label_text": label_a}) + "\n"
         + json.dumps({"custom_id": "MONDO_1__CHEMBL_3__narrower", "disease": "Asthma", "medicine": "DrugB",
-                      "box": "narrower", "label_link": LINK}) + "\n"
+                      "box": "narrower", "label_link": LINK, "status": "sent", "label_text": label_b}) + "\n"
+        + json.dumps({"custom_id": "MONDO_1__CHEMBL_4__main", "disease": "Asthma", "medicine": "DrugC",
+                      "box": "main", "label_link": LINK, "status": "no_label"}) + "\n"
     )
     results = (
         json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main",
-                    "result": {"type": "succeeded", "message": {"content": [
+                    "result": {"type": "succeeded", "message": {"stop_reason": "end_turn", "content": [
                         {"type": "text", "text": '{"verdict":"match","quote":"for asthma"}'}]}}}) + "\n"
         + json.dumps({"custom_id": "MONDO_1__CHEMBL_3__narrower",
-                      "result": {"type": "succeeded", "message": {"content": [
-                          {"type": "text", "text": '{"verdict":"wider","quote":"covers all lung disease"}'}]}}}) + "\n"
+                      "result": {"type": "succeeded", "message": {"stop_reason": "max_tokens", "content": [
+                          {"type": "text", "text": '{"verdict":"wider","quote":"narrow lung illness only"}'}]}}}) + "\n"
     )
     monkeypatch.setattr(bsr, "INDEX", index)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "secret")
@@ -154,15 +211,48 @@ def test_collect_writes_disagreements_only(tmp_path, monkeypatch):
         raise AssertionError((method, url, raw))
 
     monkeypatch.setattr(bsr, "anthropic_http", fake_http)
-    assert bsr.cmd_collect(["msgbatch_x", "--index", str(index), "--out", str(out)]) == 0
+    assert bsr.cmd_collect(["msgbatch_x", "--index", str(index), "--out", str(out),
+                            "--report", str(report_path)]) == 0
     lines = out.read_text().strip().splitlines()
     assert lines[0] == "disease,medicine,box,verdict,quote,label link"
-    assert "DrugB" in lines[1] and "wider" in lines[1]
     assert sum(1 for line in lines if line.startswith("Asthma")) == 1
+    assert "DrugB" in lines[1] and "wider" in lines[1]
+    report = json.loads(report_path.read_text())
+    assert report["no_label"] == 1
+    assert report["truncated"] == 1
+    assert report["unclear_no_quote"] == 0
+    assert report["verdict_counts_by_box"]["main"]["match"] == 1
+    assert report["verdict_counts_by_box"]["narrower"]["wider"] == 1
 
 
-def test_disagrees_empty_quote_always():
-    assert bsr.disagrees("main", "match", "")
+def test_collect_bad_quote_counts_unclear_no_quote_not_disagreement(tmp_path, monkeypatch):
+    batch = tmp_path / "batch"
+    batch.mkdir()
+    out = tmp_path / "disagreements.csv"
+    report_path = tmp_path / "report.json"
+    index = batch / "index.jsonl"
+    index.write_text(json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main", "disease": "Asthma",
+                                 "medicine": "DrugA", "box": "main", "label_link": LINK, "status": "sent",
+                                 "label_text": "only text on label"}) + "\n")
+    results = json.dumps({"custom_id": "MONDO_1__CHEMBL_2__main",
+                          "result": {"type": "succeeded", "message": {"stop_reason": "end_turn", "content": [
+                              {"type": "text", "text": '{"verdict":"not_covered","quote":""}'}]}}}) + "\n"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "secret")
+
+    def fake_http(method, url, body=None, raw=False):
+        if method == "GET" and raw:
+            return results.encode()
+        if method == "GET":
+            return {"processing_status": "ended"}
+        raise AssertionError(method)
+
+    monkeypatch.setattr(bsr, "anthropic_http", fake_http)
+    assert bsr.cmd_collect(["b", "--index", str(index), "--out", str(out), "--report", str(report_path)]) == 0
+    assert out.read_text().strip().splitlines() == [
+        "disease,medicine,box,verdict,quote,label link"]
+    report = json.loads(report_path.read_text())
+    assert report["unclear_no_quote"] == 1
+    assert report["verdict_counts_by_box"]["main"][bsr.NO_QUOTE_VERDICT] == 1
 
 
 def test_custom_id_pattern_and_length_limit():
