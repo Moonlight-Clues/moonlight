@@ -1,4 +1,4 @@
-"""Ticket BATCH1 (parts 1 and 2). Report tooling: a second read of Approved-tab labels via Anthropic batches.
+"""Ticket BATCH1 (parts 1 and 2) and BATCH1b (MAIN 13). Report tooling: a second read of Approved-tab labels via Anthropic batches.
 
     python3 scripts/batch_second_read.py gather [--limit N]
     python3 scripts/batch_second_read.py submit [--model MODEL] --yes
@@ -7,8 +7,6 @@
 Reuses scripts/label_check.py for Approved-tab rows, the openFDA fetcher and
 .label_check_cache/. Indications text stays in the cache and in .batch/ only;
 nothing commits label text. The disagreements CSV has no label text.
-
-It changes no page, no .json, no MCP answer and no test. Nothing in moonlight/ imports it.
 """
 
 import argparse
@@ -19,6 +17,7 @@ import os
 import pathlib
 import re
 import sys
+from collections import Counter
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -26,6 +25,7 @@ BATCH_DIR = ROOT / ".batch"
 REQUESTS = BATCH_DIR / "requests.jsonl"
 INDEX = BATCH_DIR / "index.jsonl"
 OUT_CSV = ROOT / "docs" / "reports" / "batch1_disagreements.csv"
+OUT_REPORT = ROOT / "docs" / "reports" / "batch1_report.json"
 
 PAGES = ROOT / "moonlight" / "pages.sqlite"
 CACHE_DIR = ROOT / ".label_check_cache"
@@ -33,15 +33,23 @@ CACHE_DIR = ROOT / ".label_check_cache"
 ANTHROPIC_BASE = "https://api.anthropic.com"
 ANTHROPIC_VERSION = "2026-10-21"
 DEFAULT_MODEL = "claude-sonnet-5-5"
+MAX_TOKENS = 1024
 
 VERDICTS = frozenset({"match", "narrower", "wider", "not_covered", "unclear"})
 EXPECTED = {"main": "match", "narrower": "narrower", "wider": "wider"}
+BOX_MEANINGS = {
+    "main": "approved for this disease",
+    "narrower": "approved for part of this disease",
+    "wider": "approved for a broader disease that includes this disease",
+}
+NO_QUOTE_VERDICT = "unclear (no quote)"
 CUSTOM_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 ID_SEP = "__"
 
 
 class CustomIdError(Exception):
     """A disease_id, medicine_id and box cannot form a valid Anthropic batch custom_id."""
+
 
 _spec = importlib.util.spec_from_file_location("label_check", ROOT / "scripts" / "label_check.py")
 lc = importlib.util.module_from_spec(_spec)
@@ -71,45 +79,65 @@ def parse_custom_id(cid: str) -> Tuple[str, str, str]:
     return parts[0], parts[1], parts[2]
 
 
-def prompt_for(disease: str, medicine: str, indications: str) -> str:
+def thinking_off(model: str) -> dict:
+    """Thinking tokens counted against max_tokens in the pilot; turn up-front thinking off."""
+    if "sonnet-5-5" in model:
+        return {"type": "between_tools"}
+    return {"type": "disabled"}
+
+
+def prompt_for(disease: str, medicine: str, box: str, indications: str) -> str:
+    meaning = BOX_MEANINGS.get(box, box)
     return (
-        f"Disease: {disease}. Medicine: {medicine}. Label indications: {indications}. "
-        "Does this label's indication cover this disease? Answer only JSON: "
+        f"Disease: {disease}. Medicine: {medicine}. "
+        f"Moonlight's box for this card: {box} ({meaning}). "
+        f"Label indications: {indications}. "
+        "Does this label support that box? A label for a close synonym or the usual clinical name counts as support. "
+        "Answer only JSON: "
         '{"verdict":"match|narrower|wider|not_covered|unclear","quote":"<the exact sentence from the label, or empty>"}'
     )
 
 
-def batch_request(disease: str, medicine: str, indications: str, model: str, disease_id: str,
-                  medicine_id: str, box: str) -> dict:
+def batch_request(disease: str, medicine: str, box: str, indications: str, model: str, disease_id: str,
+                  medicine_id: str) -> dict:
     cid = custom_id(disease_id, medicine_id, box)
     validate_custom_id(cid)
     return {
         "custom_id": cid,
         "params": {
             "model": model,
-            "max_tokens": 300,
-            "messages": [{"role": "user", "content": prompt_for(disease, medicine, indications)}],
+            "max_tokens": MAX_TOKENS,
+            "thinking": thinking_off(model),
+            "messages": [{"role": "user", "content": prompt_for(disease, medicine, box, indications)}],
         },
     }
+
+
+def collapse_spaces(text: str) -> str:
+    return re.sub(r"\s+", " ", (text or "").strip())
 
 
 def indications_text(record: dict) -> str:
     return " ".join(record.get("indications") or [])
 
 
-def index_row(page: dict, box: str, card: dict) -> dict:
-    return {
+def index_row(page: dict, box: str, card: dict, status: str, label_text: str = "") -> dict:
+    row = {
         "custom_id": custom_id(page["id"], card["id"], box),
         "disease": page["name"],
         "medicine": card["medicine"],
         "box": box,
         "label_link": card.get("source") or "",
+        "status": status,
     }
+    if label_text:
+        row["label_text"] = label_text
+    return row
 
 
 def gather_cards(pages: Sequence[dict], fetcher: lc.Fetcher, model: str,
                  log=print) -> Tuple[List[dict], List[dict], Optional[lc.Stop]]:
-    """(batch requests, index rows, stop reason). One request per DailyMed card with a readable label."""
+    """(batch requests, index rows, stop reason). One request per DailyMed card with readable label text."""
     stopped: Optional[lc.Stop] = None
     requests: List[dict] = []
     index: List[dict] = []
@@ -130,9 +158,12 @@ def gather_cards(pages: Sequence[dict], fetcher: lc.Fetcher, model: str,
             if record.get("status") == "not_found":
                 continue
             text = indications_text(record)
-            requests.append(batch_request(page["name"], card["medicine"], text, model,
-                                          page["id"], card["id"], box))
-            index.append(index_row(page, box, card))
+            if not collapse_spaces(text):
+                index.append(index_row(page, box, card, "no_label"))
+                continue
+            requests.append(batch_request(page["name"], card["medicine"], box, text, model,
+                                          page["id"], card["id"]))
+            index.append(index_row(page, box, card, "sent", text))
     return requests, index, stopped
 
 
@@ -176,7 +207,8 @@ def cmd_gather(argv: Sequence[str]) -> int:
         return 2
     write_jsonl(REQUESTS, requests)
     write_jsonl(INDEX, index)
-    print(f"{len(requests)} requests on {len(pages)} pages -> {REQUESTS}")
+    no_label = sum(1 for row in index if row.get("status") == "no_label")
+    print(f"{len(requests)} requests, {no_label} no_label, {len(index)} index rows on {len(pages)} pages -> {REQUESTS}")
     if stopped and stopped.reason == "network":
         print(f"network blocked or refused: {stopped.detail}")
         return 2
@@ -263,13 +295,71 @@ def index_by_id(path: pathlib.Path) -> Dict[str, dict]:
     return {row["custom_id"]: row for row in read_jsonl(path)}
 
 
-def disagrees(box: str, verdict: Optional[str], quote: str) -> bool:
-    if not quote:
-        return True
+def quote_in_label(quote: str, label_text: str) -> bool:
+    q = collapse_spaces(quote)
+    if not q:
+        return False
+    return q in collapse_spaces(label_text)
+
+
+def effective_verdict(verdict: Optional[str], quote: str, label_text: str) -> Optional[str]:
+    if verdict is None or verdict == "unclear":
+        return verdict
+    if not quote_in_label(quote, label_text):
+        return NO_QUOTE_VERDICT
+    return verdict
+
+
+def is_truncated(result: dict) -> bool:
+    if result.get("type") != "succeeded":
+        return False
+    message = result.get("message") or {}
+    return message.get("stop_reason") == "max_tokens"
+
+
+def disagrees(box: str, verdict: Optional[str], quote: str, label_text: str) -> bool:
+    verdict = effective_verdict(verdict, quote, label_text)
+    if verdict is None or verdict == NO_QUOTE_VERDICT:
+        return False
     expected = EXPECTED.get(box)
     if expected is None:
         return True
     return verdict != expected
+
+
+def build_collect_report(meta: Dict[str, dict], results_by_id: Dict[str, dict]) -> dict:
+    verdict_by_box: Dict[str, Counter] = {box: Counter() for box in BOX_MEANINGS}
+    no_label = 0
+    no_quote = 0
+    truncated = 0
+    for info in meta.values():
+        status = info.get("status", "sent")
+        if status == "no_label":
+            no_label += 1
+            continue
+        box = info.get("box", "")
+        if box not in verdict_by_box:
+            verdict_by_box[box] = Counter()
+        result = results_by_id.get(info["custom_id"])
+        if result is None:
+            verdict_by_box[box]["missing"] += 1
+            continue
+        if is_truncated(result):
+            truncated += 1
+        raw_verdict, quote = parse_model_json(result)
+        label_text = info.get("label_text") or ""
+        final = effective_verdict(raw_verdict, quote, label_text)
+        if final is None:
+            final = "unparsed"
+        elif final == NO_QUOTE_VERDICT:
+            no_quote += 1
+        verdict_by_box[box][final] += 1
+    return {
+        "verdict_counts_by_box": {box: dict(counts) for box, counts in verdict_by_box.items()},
+        "no_label": no_label,
+        "unclear_no_quote": no_quote,
+        "truncated": truncated,
+    }
 
 
 def cmd_collect(argv: Sequence[str]) -> int:
@@ -277,6 +367,7 @@ def cmd_collect(argv: Sequence[str]) -> int:
     ap.add_argument("batch_id", help="Anthropic Message Batches id")
     ap.add_argument("--index", type=pathlib.Path, default=INDEX)
     ap.add_argument("--out", type=pathlib.Path, default=OUT_CSV)
+    ap.add_argument("--report", type=pathlib.Path, default=OUT_REPORT)
     args = ap.parse_args(argv)
     if not args.index.exists():
         print(f"missing {args.index}: run gather first (or pass --index)")
@@ -288,22 +379,29 @@ def cmd_collect(argv: Sequence[str]) -> int:
         return 2
     url = batch.get("results_url") or f"{ANTHROPIC_BASE}/v1/messages/batches/{args.batch_id}/results"
     raw = anthropic_http("GET", url, raw=True)
-    rows_out = []
+    results_by_id: Dict[str, dict] = {}
     for line in raw.decode().splitlines():
         if not line.strip():
             continue
         row = json.loads(line)
         cid = row.get("custom_id")
-        info = meta.get(cid)
-        if info is None:
+        if cid:
+            results_by_id[cid] = row.get("result") or {}
+    rows_out = []
+    for info in meta.values():
+        if info.get("status") == "no_label":
             continue
-        verdict, quote = parse_model_json(row.get("result") or {})
-        if disagrees(info["box"], verdict, quote):
+        cid = info["custom_id"]
+        result = results_by_id.get(cid, {})
+        verdict, quote = parse_model_json(result)
+        label_text = info.get("label_text") or ""
+        final = effective_verdict(verdict, quote, label_text)
+        if disagrees(info["box"], verdict, quote, label_text):
             rows_out.append({
                 "disease": info["disease"],
                 "medicine": info["medicine"],
                 "box": info["box"],
-                "verdict": verdict or "",
+                "verdict": final or verdict or "",
                 "quote": quote,
                 "label link": info["label_link"],
             })
@@ -312,7 +410,11 @@ def cmd_collect(argv: Sequence[str]) -> int:
         writer = csv.DictWriter(handle, fieldnames=["disease", "medicine", "box", "verdict", "quote", "label link"])
         writer.writeheader()
         writer.writerows(rows_out)
+    report = build_collect_report(meta, results_by_id)
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{len(rows_out)} disagreements -> {args.out}")
+    print(json.dumps(report, sort_keys=True))
     return 0
 
 
