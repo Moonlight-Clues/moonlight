@@ -13,7 +13,7 @@ Approval rows (22):
 - 1 becomes "This looks like a mistake": intrinsic factor on anaemia (C-425; CORR5 holds
   C-387 to C-424).
 
-Trial cards (14): 6 go on trialgap_allow.json, 8 stay off it. No remaps.
+Trial cards (14): 6 go on trialgap_allow.json in CORR6, 8 stay off it then. REMAP1 remaps two samarium trials onto the allow list.
 
 Like moving library books: some go to a smaller shelf, some get a new label on the spine,
 one goes back to the returns desk. No network. The file sorts among zz.
@@ -78,9 +78,10 @@ STAYS_APPROVED = (("CHEMBL25", "HP_0003326"), ("CHEMBL998", "MONDO_0024332"))
 MISTAKE = ("CHEMBL1201645", "EFO_0004272")  # intrinsic factor / anaemia
 TRIALS_ON = (("MONDO_0016743", "CHEMBL2110580"), ("MONDO_0008383", "CHEMBL1852164"),
              ("MONDO_0005468", "CHEMBL4301787"), ("MONDO_0005277", "CHEMBL6068765"),
-             ("MONDO_0018905", "CHEMBL5095034"), ("HP_0006775", "CHEMBL4650261"))
+             ("MONDO_0018905", "CHEMBL5095034"), ("HP_0006775", "CHEMBL4650261"),
+             # Ticket REMAP1 (MAIN 13, 13 Dec 2026): samarium lexidronam after remap from plain samarium.
+             ("MONDO_0007254", "CHEMBL2110561"), ("MONDO_0009807", "CHEMBL2110561"))
 TRIALS_OFF = (("MONDO_0018177", "CHEMBL2103792"),  # agatolimod
-              ("MONDO_0007254", "CHEMBL4300244"), ("MONDO_0009807", "CHEMBL4300244"),  # samarium x2
               ("MONDO_0004169", "CHEMBL286494"),  # hypericin
               ("MONDO_0008094", "CHEMBL2111186"),  # talaporfin
               ("MONDO_0002009", "CHEMBL4802293"),  # tebitorexant
@@ -166,7 +167,7 @@ def test_intrinsic_factor_on_anaemia_is_a_mistake_c425():
     assert MISTAKE not in {(row["medicine_id"], row["disease_id"]) for row in _json("narrower_hand.json")}
 
 
-def test_six_trial_cards_go_on_the_allow_list_and_eight_stay_off():
+def test_eight_trial_cards_are_on_the_allow_list_and_six_stay_off():
     engine.forget_trialgap_allow()
     allowed = engine.trialgap_allowed()
     for pair in TRIALS_ON:

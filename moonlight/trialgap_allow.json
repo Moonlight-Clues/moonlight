@@ -1,12 +1,12 @@
 {
-  "about": "Hand-read allow list for TRIALGAP3. With TRIALS_FAMILY_FIX_ENABLED on, a card the TRIALGAP2 seats add is shown only if its disease_id and medicine_id are listed here. Right cards only, from Claude Duet's D1 read of each card's source trial on ClinicalTrials.gov. Cards whose shown name is a bare id or a placeholder are left out. CORR6 (MAIN 13, 12 Dec 2026): READ2's second read of 14 unsure cards adds 6 right ones; the other 8 stay off.",
+  "about": "Hand-read allow list for TRIALGAP3. With TRIALS_FAMILY_FIX_ENABLED on, a card the TRIALGAP2 seats add is shown only if its disease_id and medicine_id are listed here. Right cards only, from Claude Duet's D1 read of each card's source trial on ClinicalTrials.gov. Cards whose shown name is a bare id or a placeholder are left out. CORR6 (MAIN 13, 12 Dec 2026): READ2's second read of 14 unsure cards adds 6 right ones; the other 8 stay off. REMAP1 (MAIN 13, 13 Dec 2026): two samarium lexidronam trials remapped from plain samarium and allowed.",
   "counts": {
     "read": 1342,
-    "right": 1151,
+    "right": 1153,
     "wrong": 66,
-    "unsure": 125,
+    "unsure": 123,
     "needs_a_display_name": 15,
-    "allowed": 1136
+    "allowed": 1138
   },
   "cards": [
     {
@@ -10777,6 +10777,24 @@
       ],
       "phase": "Phase 2",
       "reason": "Trans sodium crocetinate in suspected acute stroke"
+    },
+    {
+      "disease_id": "MONDO_0007254",
+      "medicine_id": "CHEMBL2110561",
+      "nct_ids": [
+        "NCT00429507"
+      ],
+      "phase": "Phase 2",
+      "reason": "Samarium lexidronam (153Sm-EDTMP) in breast cancer with bone metastases"
+    },
+    {
+      "disease_id": "MONDO_0009807",
+      "medicine_id": "CHEMBL2110561",
+      "nct_ids": [
+        "NCT01886105"
+      ],
+      "phase": "Phase 2",
+      "reason": "Samarium lexidronam (153Sm-EDTMP) with radiotherapy in osteosarcoma"
     }
   ]
 }

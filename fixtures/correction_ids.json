@@ -305,5 +305,7 @@
   "withdrawals|CHEMBL41355|MONDO_0007191": "C-292",
   "withdrawals|CHEMBL4297579|MONDO_0010602": "C-186",
   "withdrawals|CHEMBL782|MONDO_0005148": "C-223",
-  "withdrawals|CHEMBL817|MONDO_0005148": "C-222"
+  "withdrawals|CHEMBL817|MONDO_0005148": "C-222",
+  "trial_remaps|MONDO_0007254|NCT00429507": "C-430",
+  "trial_remaps|MONDO_0009807|NCT01886105": "C-431"
 }

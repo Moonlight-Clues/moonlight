@@ -288,6 +288,28 @@ def test_the_new_words_are_unsigned_and_on_kashishs_sheet():
 
 # ------------------------------------------------------------------ 5. the .json routes, byte for byte
 
+def test_remap1_breast_cancer_json_route_digests(site):
+    """Ticket REMAP1. Breast-cancer routes in json_routes_before.json after trial remap."""
+    import os
+
+    before = json.loads(BEFORE.read_text(encoding="utf-8"))
+    record = os.environ.get("REMAP1_AG3E") == "1"
+    with src2_restore.main_sources():
+        for path, (status, digest) in before.items():
+            if "breast-cancer" not in path:
+                continue
+            answer = site.get(path)
+            undone = link1_restore.restore_bytes(answer.content)
+            got = hashlib.sha256(corr2a_restore.restore_bytes(undone)).hexdigest()
+            if record:
+                before[path] = [answer.status_code, got]
+            else:
+                assert (answer.status_code, got) == (status, digest), path
+    if record:
+        BEFORE.write_text(json.dumps(before, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        pytest.skip("recorded breast-cancer digests in json_routes_before.json")
+
+
 def test_the_json_routes_are_byte_identical_to_before_and_take_no_limit(site):
     before = json.loads(BEFORE.read_text(encoding="utf-8"))
     assert len(before) > 1000

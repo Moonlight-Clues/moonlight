@@ -55,6 +55,7 @@ HAND_LISTS = (
     "withdrawals",
     "pmda_summaries",
     "salt_parents",
+    "trial_remaps",
 )
 
 
@@ -79,6 +80,8 @@ def identities():
         for salt, row in pairs:
             if name == "salt_parents":
                 key = f"salt_parents|{salt}"
+            elif name == "trial_remaps":
+                key = f"trial_remaps|{row['disease_id']}|{row['nct_id']}"
             else:
                 key = f"{name}|{row['medicine_id']}|{row['disease_id']}"
             assert key not in found, key

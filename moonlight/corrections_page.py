@@ -52,11 +52,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 # The lists, in the ticket's order. A row's place among rows of the same date
 # follows this order, then the entry's place in its file.
 LISTS = ("corrections", "approvals", "limits", "confirmed", "withdrawals",
-         "salt_parents", "discontinued", "pmda_summaries", "source_overrides", "card_notes")
+         "salt_parents", "discontinued", "pmda_summaries", "source_overrides", "card_notes",
+         "trial_remaps")
 LINK_FIELD = {"corrections": "label", "approvals": "label", "limits": "label",
               "confirmed": "label", "withdrawals": "source", "salt_parents": "source",
               "discontinued": "source", "pmda_summaries": "link",
-              "source_overrides": "url", "card_notes": "source"}
+              "source_overrides": "url", "card_notes": "source", "trial_remaps": "source"}
 
 # Kashish's signed words (ticket 2.66). Changing them needs her approval.
 HEADING = ("Every change we made by hand to the database's list, with the label we "
@@ -66,6 +67,8 @@ CONFIRMED_LINE = "Source record opens the label we read."
 # Ticket CORR3. New words, for Kashish's sheet (UNSIGNED): the card line of the two newer lists.
 SOURCE_CHANGED_LINE = "Source record link changed"
 NOTE_ADDED_LINE = "Note added to the card"
+# Ticket REMAP1. New words, for Kashish's sheet (UNSIGNED).
+TRIAL_REMAP_LINE = "Trial medicine remapped"
 # Kashish, 27 Nov (decision C). The disease column of a row for every page.
 ALL_PAGES = "All pages"
 EVERY_PAGE = "*"  # card_notes.json's disease_id for a note on every page
@@ -142,6 +145,10 @@ def ids_needing_names(lists: Dict[str, object]) -> Set[str]:
     """Every medicine and disease ID the rows name."""
     needed: Set[str] = set()
     for name, entry, _ in entries_of(lists):
+        if name == "trial_remaps":
+            needed.add(entry["to_medicine_id"])
+            needed.add(entry["disease_id"])
+            continue
         needed.add(entry["medicine_id"])
         if name == "salt_parents":
             needed.add(entry["parent"])
@@ -156,6 +163,8 @@ def _shows(name: str, entry: dict, medicine: str, names: Dict[str, str]) -> Tupl
         return (engine.ADDED_LINE, engine.LIMITED_LINE)  # both, as the card shows them
     if name == "card_notes":
         return (NOTE_ADDED_LINE, entry["note"])  # the note is the card's own words, shown
+    if name == "trial_remaps":
+        return (TRIAL_REMAP_LINE, entry["reason"])
     return (_one_line(name, entry, medicine, names),)
 
 
@@ -203,6 +212,9 @@ def rows() -> List[Row]:
         if name == "salt_parents":
             medicine = explain._display(names[entry["parent"]])
             disease = ALL_PAGES
+        elif name == "trial_remaps":
+            medicine = explain._display(names[entry["to_medicine_id"]])
+            disease = names[entry["disease_id"]]
         else:
             medicine = explain._display(names[entry["medicine_id"]])
             # Kashish, 27 Nov: a withdrawal with a region shows on every page

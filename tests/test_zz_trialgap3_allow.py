@@ -82,9 +82,9 @@ def test_the_allow_list_has_one_row_per_right_card_with_a_real_name():
     data = json.loads(ALLOW.read_text(encoding="utf-8"))
     rows = data["cards"]
     # Ticket CORR6 (MAIN 13): READ2's second read of 14 unsure cards, 6 right and 8 off.
-    assert len(rows) == 1136 == data["counts"]["allowed"]
-    assert data["counts"] == {"read": 1342, "right": 1151, "wrong": 66, "unsure": 125,
-                              "needs_a_display_name": 15, "allowed": 1136}
+    assert len(rows) == 1138 == data["counts"]["allowed"]
+    assert data["counts"] == {"read": 1342, "right": 1153, "wrong": 66, "unsure": 123,
+                              "needs_a_display_name": 15, "allowed": 1138}
     pairs = [(row["disease_id"], row["medicine_id"]) for row in rows]
     assert len(set(pairs)) == len(pairs)
     for row in rows:
