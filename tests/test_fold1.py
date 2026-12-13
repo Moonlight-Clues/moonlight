@@ -29,6 +29,8 @@ from unittest.mock import patch
 
 import pytest
 
+from deut2_back import DEUT2_SALTS  # ticket DEUT2: its one later salt row
+
 from moonlight import engine, explain, fetch, match, ot_copy
 from moonlight.filter import BEING_STUDIED, NEW_CLUE, sort_paths
 from moonlight.records import Disease, Medicine, MedicineForm, Path, Target
@@ -225,7 +227,8 @@ def test_no_dont_fold_or_unsure_row_has_an_entry_and_ulipristal_acetate_is_held_
 
 
 def test_the_new_rows_take_the_next_ids_in_sf1_order_dexamethasone_first():
-    held = real_list()
+    # Ticket DEUT2 (13 Dec) appended one later row (C-432): set aside here.
+    held = {salt: row for salt, row in real_list().items() if salt not in DEUT2_SALTS}
     fold = [row["id"] for row in sf1_rows() if row["verdict"] == "fold" and row["id"] not in HELD_BACK]
     order = [DEXA_PHOSPHORIC_ACID] + [salt for salt in fold if salt != DEXA_PHOSPHORIC_ACID]
     assert len(order) == 66
@@ -236,7 +239,7 @@ def test_the_new_rows_take_the_next_ids_in_sf1_order_dexamethasone_first():
 def test_the_real_list_reads_and_every_new_salt_and_parent_has_a_name():
     fetch._SALT_PARENTS = None
     try:
-        assert len(fetch._salt_parents()) == 76
+        assert len(fetch._salt_parents()) == 76 + len(DEUT2_SALTS)  # ticket DEUT2: one later row
     finally:
         fetch._SALT_PARENTS = None
     names = json.loads((ROOT / "moonlight" / "names.json").read_text(encoding="utf-8"))

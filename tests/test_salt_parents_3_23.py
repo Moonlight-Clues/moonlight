@@ -103,12 +103,18 @@ def test_the_list_holds_the_ten_pairs():
     assert found["CHEMBL6068441"] == "CHEMBL6068440"
 
 
+# Rows added after FOLD1, with the day each was made.
+LATER_ROWS = {"CHEMBL4594382": "2026-12-13"}  # ticket DEUT2
+
+
 def test_every_row_has_a_source_and_the_build_date():
     for salt, row in real_list().items():
         assert set(row) - {"id", "report"} == {"parent", "parent_name", "source", "date"}, salt  # ticket 3.24; id and report are set aside
         assert row["source"].strip(), salt
-        # ticket 3.24: the ten are dated 26 Nov; FOLD1's rows the day they were made (4 Dec)
-        assert row["date"] == ("2026-11-26" if salt in PAIRS else "2026-12-04"), salt
+        # ticket 3.24: the ten are dated 26 Nov; FOLD1's rows the day they were made (4 Dec);
+        # ticket DEUT2's one row (deuruxolitinib phosphate) the day it was made (13 Dec)
+        made = LATER_ROWS.get(salt, "2026-11-26" if salt in PAIRS else "2026-12-04")
+        assert row["date"] == made, salt
         assert row["source"].startswith("https://"), salt  # Product's 26 Nov evidence URL
 
 

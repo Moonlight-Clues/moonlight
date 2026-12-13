@@ -177,8 +177,9 @@ def test_every_row_has_parent_name_as_the_label_writes_it():
 
 
 def test_every_row_is_dated_the_day_it_was_made_and_merged():
-    # FOLD1 (MAIN 8): its rows are dated the day they were made, 4 Dec
-    assert {row["date"] for row in real_list().values()} == {"2026-11-26", "2026-12-04"}
+    # FOLD1 (MAIN 8): its rows are dated the day they were made, 4 Dec;
+    # DEUT2 (MAIN 13): its one row (deuruxolitinib phosphate) the day it was made, 13 Dec
+    assert {row["date"] for row in real_list().values()} == {"2026-11-26", "2026-12-04", "2026-12-13"}
 
 
 def test_the_engine_refuses_a_row_without_parent_name(tmp_path, monkeypatch):

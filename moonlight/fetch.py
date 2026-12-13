@@ -269,12 +269,18 @@ def _parent_of(drug: dict) -> Optional[dict]:
     list: the ester's parent). A parent already met stops the walk, so a
     loop in the list never hangs. A step met with no row of its own carries
     no parentMolecule, so after Open Targets' one step only the list is read.
+    A deuterated form on deuterated_forms.json skips Open Targets' parent and
+    takes only the hand list's (tickets DEUT1, DEUT2).
     """
-    if own_ingredient(drug["id"]):
-        return None  # ticket DEUT1: a deuterated form on the list is its own medicine
     seen = {drug["id"]}
     top = None
-    step = drug["parentMolecule"] or _hand_step(drug["id"])
+    if own_ingredient(drug["id"]):
+        # Ticket DEUT1: a deuterated form on the list is never a form of its Open
+        # Targets parent. Ticket DEUT2: it is still joined by the hand list of
+        # salt parents, so deuruxolitinib phosphate is a form of deuruxolitinib.
+        step = _hand_step(drug["id"])
+    else:
+        step = drug["parentMolecule"] or _hand_step(drug["id"])
     while step and step["id"] not in seen:
         seen.add(step["id"])
         top = step

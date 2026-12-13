@@ -128,6 +128,9 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "corr5: use CORR5's rows of moonlight/corrections.json and the real "
                    "moonlight/source_unlinks.json (ticket CORR5). Without it they are set aside.")
+    config.addinivalue_line(
+        "markers", "deut2: use DEUT2's four deuterated forms and their salt row (ticket DEUT2). "
+                   "Without it they are set aside.")
 
 
 _real_load = approval_years.load
@@ -249,6 +252,16 @@ def pytest_runtest_setup(item):
             _real_list = module._read_list
             started = patch.object(module, "_read_list",
                                    lambda name, _real=_real_list: without_corr5(_real(name)) if name == "corrections" else _real(name))
+            started.start()
+            _salt_parents_patch.append(started)
+
+    # Ticket DEUT2 (MAIN 13). The same for DEUT2's rows: the four approved deuterated forms on
+    # moonlight/deuterated_forms.json and deuruxolitinib phosphate's salt row (C-432) are set aside for
+    # every test, so every older test sees the pages as they were before them (tests/deut2_back.py).
+    # A test that needs them opts in with @pytest.mark.deut2.
+    if not item.get_closest_marker("deut2"):
+        from deut2_back import deut2_patches
+        for started in deut2_patches():
             started.start()
             _salt_parents_patch.append(started)
 

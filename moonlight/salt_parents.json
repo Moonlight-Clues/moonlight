@@ -74,5 +74,6 @@
   "CHEMBL1200878": {"id": "C-374", "parent": "CHEMBL1451", "parent_name": "Triamcinolone", "source": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL1200878", "date": "2026-12-04"},
   "CHEMBL5315073": {"id": "C-375", "parent": "CHEMBL1201334", "parent_name": "Triptorelin", "source": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL5315073", "date": "2026-12-04"},
   "CHEMBL2105845": {"id": "C-376", "parent": "CHEMBL2107301", "parent_name": "Valomaciclovir", "source": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL2105845", "date": "2026-12-04"},
-  "CHEMBL1795072": {"id": "C-377", "parent": "CHEMBL4594214", "parent_name": "Ziconotide", "source": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL1795072", "date": "2026-12-04"}
+  "CHEMBL1795072": {"id": "C-377", "parent": "CHEMBL4594214", "parent_name": "Ziconotide", "source": "https://www.ebi.ac.uk/chembl/explore/compound/CHEMBL1795072", "date": "2026-12-04"},
+  "CHEMBL4594382": {"id": "C-432", "parent": "CHEMBL4594381", "parent_name": "Deuruxolitinib", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a603f231-d09e-4bad-ad5e-b55f865da095", "date": "2026-12-13"}
 }

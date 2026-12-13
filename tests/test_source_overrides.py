@@ -238,6 +238,9 @@ def test_macitentan_on_pah_opens_opsumit():
 def test_tetrabenazine_on_essential_tremor_opens_xenazine():
     # It is on essential tremor's page only through its parent, movement
     # disorder: the folded box "Approved for a wider group".
+    # Ticket DEUT2: that approval was deutetrabenazine's, folded into
+    # tetrabenazine. DEUT2's forms are set aside here (tests/conftest.py);
+    # the two deut2 tests at the end show the page today.
     medicine = from_saved_list(
         ROOT / "fixtures" / "no_regulator" / "disease_drugs" / f"{MOVEMENT_DISORDER}.response.json",
         Disease(id=MOVEMENT_DISORDER, name="movement disorder"), TETRABENAZINE)
@@ -324,3 +327,30 @@ def test_on_that_page_only_the_listed_card_changes(offline):
                 assert new == old
     assert {key: value for key, value in after.items() if key != "wider_group"} == \
         {key: value for key, value in before.items() if key != "wider_group"}
+
+
+# ---- ticket DEUT2 (13 Dec): deutetrabenazine stands on its own ----
+
+DEUTETRABENAZINE = "CHEMBL3137326"
+AUSTEDO_EMA = "https://www.ema.europa.eu/en/medicines/human/EPAR/austedo"
+
+
+@pytest.mark.deut2
+def test_deut2_on_movement_disorder_the_approval_is_deutetrabenazines_own():
+    with patch("moonlight.fetch._post_json", return_value=load(
+            ROOT / "fixtures" / "no_regulator" / "disease_drugs" / f"{MOVEMENT_DISORDER}.response.json")):
+        by_id = {one.id: one for one in fetch.fetch_approved(
+            Disease(id=MOVEMENT_DISORDER, name="movement disorder"))}
+    assert TETRABENAZINE not in by_id  # its own row there is a Phase 3 trial
+    medicine = engine._approved_medicine(DEUTETRABENAZINE, None, [by_id[DEUTETRABENAZINE]])
+    assert medicine.source_record == AUSTEDO_EMA  # Austedo is deutetrabenazine's own
+    # The Xenazine row names tetrabenazine, so it changes nothing here.
+    assert engine.override_sources([medicine], TREMOR.id) == [medicine]
+
+
+@pytest.mark.deut2
+def test_deut2_the_essential_tremor_page_shows_deutetrabenazine_in_the_wider_box(offline):
+    page = tremor_page()
+    assert TETRABENAZINE not in [one["id"] for one in page["wider_group"]]
+    (deutetrabenazine,) = [one for one in page["wider_group"] if one["id"] == DEUTETRABENAZINE]
+    assert deutetrabenazine["source"] == AUSTEDO_EMA
