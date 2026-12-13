@@ -1,103 +1,982 @@
 [
-  {"medicine_id": "CHEMBL1201823", "disease_id": "MONDO_0011429", "subtype": "polyarticular juvenile idiopathic arthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0836c6ac-ee37-5640-2fed-a3185a0b16eb", "date": "2026-12-11", "quote": "moderately to severely active polyarticular juvenile idiopathic arthritis (pJIA)"},
-  {"medicine_id": "CHEMBL477", "disease_id": "EFO_0009493", "subtype": "paroxysmal supraventricular tachycardia", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=356dac0f-258b-48a4-b7de-528ba2d241c8", "date": "2026-12-11", "quote": "paroxysmal supraventricular tachycardia (PSVT)"},
-  {"medicine_id": "CHEMBL1110", "disease_id": "MONDO_0005052", "subtype": "severe diarrhea-predominant irritable bowel syndrome", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=35cbb9d5-639b-207a-e054-00144ff88e88", "date": "2026-12-11", "quote": "severe diarrhea-predominant irritable bowel syndrome (IBS)"},
-  {"medicine_id": "CHEMBL1201593", "disease_id": "MONDO_0005098", "subtype": "acute ischemic stroke", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c669f77c-fa48-478b-a14b-80b20a0139c2", "date": "2026-12-11", "quote": "Acute Ischemic Stroke (AIS)"},
-  {"medicine_id": "CHEMBL1112", "disease_id": "MONDO_0004985", "subtype": "bipolar I disorder", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0424faf3-202f-438a-b65e-2a228790b8f9", "date": "2026-12-11", "quote": "Maintenance treatment of bipolar I disorder"},
-  {"medicine_id": "CHEMBL4297862", "disease_id": "MONDO_0005277", "subtype": "chronic migraine", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33d066a9-34ff-4a1a-b38b-d10983df3300", "date": "2026-12-11", "quote": "Prophylaxis of headaches in adult patients with chronic migraine"},
-  {"medicine_id": "CHEMBL1742994", "disease_id": "MONDO_0004952", "subtype": "classical Hodgkin lymphoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3904f8dd-1aef-3490-e48f-bd55f32ed67f", "date": "2026-12-11", "quote": "classical Hodgkin lymphoma (cHL)"},
-  {"medicine_id": "CHEMBL1201834", "disease_id": "MONDO_0011429", "subtype": "Systemic Juvenile Idiopathic Arthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7d271f3b-e4f9-4d80-8dcf-28d49123f80e", "date": "2026-12-11", "quote": "Systemic Juvenile Idiopathic Arthritis (SJIA)"},
-  {"medicine_id": "CHEMBL2028019", "disease_id": "MONDO_0004985", "subtype": "bipolar I disorder", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5f7c65-aa2d-452a-b3db-bc85c06ff12f", "date": "2026-12-11", "quote": "manic or mixed episodes associated with bipolar I disorder"},
-  {"medicine_id": "CHEMBL161", "disease_id": "MONDO_0024355", "subtype": "lower respiratory tract infections", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1781fc07-5a2a-4b31-aad9-d0457eb704f4", "date": "2026-12-11", "quote": "LOWER RESPIRATORY TRACT INFECTIONS"},
-  {"medicine_id": "CHEMBL1753", "disease_id": "MONDO_0024355", "subtype": "lower respiratory tract infections", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00088ecd-e45d-4080-b124-e66376ad7694", "date": "2026-12-11", "quote": "Lower respiratory tract infections including pneumonia, empyema, and lung abscess"},
-  {"medicine_id": "CHEMBL1499", "disease_id": "MONDO_0043579", "subtype": "regional enteritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=85cfed58-e5f1-4170-8d83-60e6bebd3610", "date": "2026-12-11", "quote": "Regional enteritis"},
-  {"medicine_id": "CHEMBL160", "disease_id": "MONDO_0004768", "subtype": "keratoconjunctivitis sicca", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=48c3d8a3-4289-4b52-9189-58b48596095c", "date": "2026-12-11", "quote": "keratoconjunctivitis sicca (dry eye)"},
-  {"medicine_id": "CHEMBL1429", "disease_id": "MONDO_0024574", "subtype": "von Willebrand's disease (Type I)", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=651f6fee-a2c7-431b-8d5d-58b156c72244", "date": "2026-12-11", "quote": "mild to moderate von Willebrand's disease (Type I)"},
-  {"medicine_id": "CHEMBL1201863", "disease_id": "MONDO_0001409", "subtype": "erosive esophagitis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a957692-7f20-4752-b29a-53cff9325dd2", "date": "2026-12-11", "quote": "Healing of all grades of erosive esophagitis (EE)"},
-  {"medicine_id": "CHEMBL1201320", "disease_id": "MONDO_0001409", "subtype": "erosive esophagitis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=adaf210b-9a04-42f0-8887-2e1252efd1e2", "date": "2026-12-11", "quote": "diagnostically confirmed erosive esophagitis"},
-  {"medicine_id": "CHEMBL1502", "disease_id": "MONDO_0001409", "subtype": "erosive esophagitis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09deec82-47ce-4126-b1a2-3cc8dd0ec2ae", "date": "2026-12-11", "quote": "Maintenance of Healing of Erosive Esophagitis"},
-  {"medicine_id": "CHEMBL135", "disease_id": "EFO_1000096", "subtype": "vulvar and vaginal atrophy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0178a92c-62b1-d5cf-cf54-2c85af88a74a", "date": "2026-12-11", "quote": "vulvar and vaginal atrophy due to menopause"},
-  {"medicine_id": "CHEMBL1201649", "disease_id": "EFO_1000096", "subtype": "vulvar and vaginal atrophy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=751b6213-92d8-40f8-a2d5-83e8dad086dd", "date": "2026-12-11", "quote": "vulvar and vaginal atrophy due to menopause"},
-  {"medicine_id": "CHEMBL1201466", "disease_id": "EFO_1000096", "subtype": "vulvar and vaginal atrophy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cd07b54-f66f-4040-9058-462324267196", "date": "2026-12-11", "quote": "vulvar and vaginal atrophy associated with the menopause"},
-  {"medicine_id": "CHEMBL1201468", "disease_id": "EFO_1000096", "subtype": "vulvar and vaginal atrophy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e0141598-0bb2-4cf0-c9b8-6867b34bbb17", "date": "2026-12-11", "quote": "vulvar and vaginal atrophy associated with the menopause"},
-  {"medicine_id": "CHEMBL494753", "disease_id": "EFO_1000096", "subtype": "vulval and vaginal atrophy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03cdbf5b-b572-448f-80e9-b3e812959901", "date": "2026-12-11", "quote": "vulval and vaginal atrophy associated with the menopause"},
-  {"medicine_id": "CHEMBL1201467", "disease_id": "EFO_1000096", "subtype": "vulvar and vaginal atrophy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c0625060-29c7-4cda-b6f9-cfa15e59775e", "date": "2026-12-11", "quote": "symptoms of vulvar and vaginal atrophy, associated with menopause"},
-  {"medicine_id": "CHEMBL34259", "disease_id": "MONDO_0011429", "subtype": "polyarticular-course juvenile rheumatoid arthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4767fe9f-aa42-46cd-8101-9df7101f55e1", "date": "2026-12-11", "quote": "active polyarticular-course juvenile rheumatoid arthritis"},
-  {"medicine_id": "CHEMBL421", "disease_id": "MONDO_0011429", "subtype": "polyarticular-course juvenile rheumatoid arthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=257cee60-b68f-4c2b-b57d-8e4d73d17e09", "date": "2026-12-11", "quote": "in the treatment of pediatric patients with polyarticular-course juvenile rheumatoid arthritis"},
-  {"medicine_id": "CHEMBL1757", "disease_id": "MONDO_0100338", "subtype": "uncomplicated urinary tract infections (acute cystitis)", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad155d62-9b49-4a50-a2ae-d3aad8155936", "date": "2026-12-11", "quote": "uncomplicated urinary tract infections (acute cystitis) in women"},
-  {"medicine_id": "CHEMBL6067487", "disease_id": "MONDO_0005974", "subtype": "strongyloidiasis of the intestinal tract", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=104a5045-94b1-4022-bc49-719521f30f0d", "date": "2026-12-11", "quote": "Strongyloidiasis of the intestinal tract"},
-  {"medicine_id": "CHEMBL1051", "disease_id": "MONDO_0005041", "subtype": "open-angle glaucoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45a335f1-363a-46f8-951c-55e4ae6e7267", "date": "2026-12-11", "quote": "open-angle glaucoma"},
-  {"medicine_id": "CHEMBL1201237", "disease_id": "MONDO_0005041", "subtype": "chronic open-angle glaucoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a32c0e8-7d10-447e-a7c4-252c98b629bd", "date": "2026-12-11", "quote": "chronic open-angle glaucoma"},
-  {"medicine_id": "CHEMBL499", "disease_id": "MONDO_0005041", "subtype": "open-angle glaucoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c20b537-88c6-4ec7-a359-e0ba67afe431", "date": "2026-12-11", "quote": "open-angle glaucoma"},
-  {"medicine_id": "CHEMBL218490", "disease_id": "MONDO_0005041", "subtype": "open-angle glaucoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45a7e3c2-8527-4447-90fe-07ce688f25d3", "date": "2026-12-11", "quote": "open-angle glaucoma"},
-  {"medicine_id": "CHEMBL34259", "disease_id": "MONDO_0005207", "subtype": "gestational choriocarcinoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=68623ad0-a395-4847-88d4-48413c1f4fcf", "date": "2026-12-11", "quote": "gestational choriocarcinoma"},
-  {"medicine_id": "CHEMBL715", "disease_id": "MONDO_0004985", "subtype": "bipolar I disorder", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=028aa88e-fa50-7aa8-cc0b-97c0c9a0357c", "date": "2026-12-11", "quote": "maintenance treatment of bipolar I disorder"},
-  {"medicine_id": "CHEMBL3989986", "disease_id": "MONDO_0001549", "subtype": "atypical hemolytic uremic syndrome", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a9a590d9-0217-43c7-908d-e62a71279791", "date": "2026-12-11", "quote": "atypical hemolytic uremic syndrome (aHUS)"},
-  {"medicine_id": "CHEMBL1657", "disease_id": "MONDO_0005083", "subtype": "plaque psoriasis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=75145c21-6ef2-455a-8a67-d48ddd4181a4", "date": "2026-12-11", "quote": "plaque psoriasis of up to 20% body surface area involvement"},
-  {"medicine_id": "CHEMBL600", "disease_id": "MONDO_0021178", "subtype": "hepatic injury which may occur following the ingestion of a potentially hepatotoxic quantity of acetaminophen", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5558a5f5-e821-473b-7d8a-5d33d09f0586", "date": "2026-12-12", "quote": "hepatic injury which may occur following the ingestion of a potentially hepatotoxic quantity of acetaminophen", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL2355051", "disease_id": "MONDO_0008487", "subtype": "ovulatory dysfunction in women desiring pregnancy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=834802c8-911f-55e7-e053-2a91aa0a5c7d", "date": "2026-12-12", "quote": "Clomiphene citrate is indicated for the treatment of ovulatory dysfunction in women desiring pregnancy.", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL59", "disease_id": "MONDO_0005009", "subtype": "cardiac decompensation", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=763d2b07-9cea-782e-e053-2a91aa0adc01", "date": "2026-12-12", "quote": "and chronic cardiac decompensation as in congestive failure", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1628227", "disease_id": "MONDO_0004985", "subtype": "depression and/or anxiety in manic-depressive disorders", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1edc1fca-9ac7-4adf-b894-bf8ca392ce4d", "date": "2026-12-12", "quote": "Psychotic depressive disorders with associated anxiety including involutional depression and manic-depressive disorders", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL41", "disease_id": "MONDO_0004985", "subtype": "acute depressive episodes in bipolar I disorder, with olanzapine", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f6ceda3-3edc-4427-98a6-23e3c930c44d", "date": "2026-12-12", "quote": "Acute depressive episodes in Bipolar I Disorder", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1760", "disease_id": "MONDO_0003781", "subtype": "reversible bronchospasm associated with bronchitis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a95bc4f-34d3-4b5e-841b-6839e1c1e0c7", "date": "2026-12-12", "quote": "with asthma and reversible bronchospasm associated with bronchitis and emphysema", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL2105395", "disease_id": "EFO_1000096", "subtype": "dyspareunia or vaginal dryness, symptoms of vulvar and vaginal atrophy, due to menopause", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8462d6ab-e3cd-4efa-a360-75bf8f917287", "date": "2026-12-12", "quote": "moderate to severe dyspareunia, a symptom of vulvar and vaginal atrophy, due to menopause", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL701", "disease_id": "MONDO_0002545", "subtype": "spasticity from spinal cord injury or disease", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ffcc6de3-ecea-4c7b-b850-13b45563ca9e", "date": "2026-12-12", "quote": "of some value in patients with spinal cord injuries and other spinal cord diseases", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1201544", "disease_id": "EFO_0004272", "subtype": "documented iron deficiency", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94b01b1e-794b-4bea-8e24-2e54683fc023", "date": "2026-12-12", "quote": "patients of age 4 months and older with documented iron deficiency", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL657", "disease_id": "EFO_0009847", "subtype": "motion sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d1aa0e2-036d-4382-a458-fc0300dba7cb", "date": "2026-12-12", "quote": "Motion Sickness: For active treatment of motion sickness.", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL657", "disease_id": "HP_0002018", "subtype": "motion sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d1aa0e2-036d-4382-a458-fc0300dba7cb", "date": "2026-12-12", "quote": "Motion Sickness: For active treatment of motion sickness.", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL657", "disease_id": "HP_0002013", "subtype": "motion sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d1aa0e2-036d-4382-a458-fc0300dba7cb", "date": "2026-12-12", "quote": "Motion Sickness: For active treatment of motion sickness.", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1168", "disease_id": "MONDO_0005010", "subtype": "risk of developing a major cardiovascular event because of a history of coronary artery disease", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3806abdc-6aec-4252-bd79-e2c115b849aa", "date": "2026-12-12", "quote": "risk of developing a major cardiovascular event because of a history of coronary artery disease", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL267345", "disease_id": "MONDO_0002026", "subtype": "invasive fungal infections", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5587db37-f21a-4a39-a319-e1077032ced9", "date": "2026-12-11", "quote": "treatment of invasive fungal infections", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1471", "disease_id": "HP_0002018", "subtype": "postoperative nausea and vomiting", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d72e0e10-4557-41b0-b65d-d395468cad19", "date": "2026-12-11", "quote": "prevention of postoperative nausea and vomiting", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL487253", "disease_id": "MONDO_0004949", "subtype": "chronic lymphocytic leukemia", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39d53698-57fa-7c99-fc5b-f52a55684826", "date": "2026-12-11", "quote": "indicated for the treatment of patients with chronic lymphocytic leukemia", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL487253", "disease_id": "MONDO_0018908", "subtype": "indolent B-cell non-Hodgkin lymphoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39d53698-57fa-7c99-fc5b-f52a55684826", "date": "2026-12-11", "quote": "indolent B-cell non-Hodgkin lymphoma that has progressed during or within six months", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL632", "disease_id": "MONDO_0002406", "subtype": "atopic dermatitis, contact dermatitis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1addcff1-1c03-44d9-b751-5c2ffbec7520", "date": "2026-12-11", "quote": "in asthma, atopic dermatitis, contact dermatitis, drug hypersensitivity reactions", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL632", "disease_id": "MONDO_0007004", "subtype": "serum sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1addcff1-1c03-44d9-b751-5c2ffbec7520", "date": "2026-12-11", "quote": "serum sickness, transfusion reactions", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1201583", "disease_id": "MONDO_0005401", "subtype": "metastatic colorectal cancer", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=939b5d1f-9fb2-4499-80ef-0607aa6b114e", "date": "2026-12-11", "quote": "the first-or second-line treatment of patients with metastatic colorectal cancer (mCRC)", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1773", "disease_id": "MONDO_0005401", "subtype": "Dukes’ C colon cancer", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03dd3301-e9ce-40af-84e1-7b70fc6557b0", "date": "2026-12-11", "quote": "adjuvant treatment in patients with Dukes’ C colon cancer", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL4297723", "disease_id": "MONDO_0005096", "subtype": "metastatic cutaneous squamous cell carcinoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4347ae1f-d397-4f18-8b70-03897e1c054a", "date": "2026-12-11", "quote": "treatment of adult patients with metastatic cutaneous squamous cell carcinoma (mCSCC)", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1499", "disease_id": "MONDO_0005178", "subtype": "post-traumatic osteoarthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=85cfed58-e5f1-4170-8d83-60e6bebd3610", "date": "2026-12-11", "quote": "Post-traumatic osteoarthritis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1499", "disease_id": "MONDO_0002400", "subtype": "synovitis of osteoarthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=85cfed58-e5f1-4170-8d83-60e6bebd3610", "date": "2026-12-11", "quote": "Synovitis of osteoarthritis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL2110563", "disease_id": "EFO_0004272", "subtype": "Addisonian (pernicious) anemia", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00bdb9f4-94b3-46dc-a6fb-56dd7b7f768a", "date": "2026-12-11", "quote": "Addisonian (pernicious) anemia", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1201566", "disease_id": "EFO_0004272", "subtype": "anemia due to chronic kidney disease", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fd36cb9-c4f6-4167-93c9-8530865db3f9", "date": "2026-12-11", "quote": "indicated for the treatment of anemia due to chronic kidney disease (CKD),", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL12", "disease_id": "HP_0000713", "subtype": "acute agitation", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0744670f-b72b-4bee-93a4-56385199dff7", "date": "2026-12-11", "quote": "symptomatic relief of acute agitation", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL53463", "disease_id": "MONDO_0005089", "subtype": "metastatic soft tissue sarcoma", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00634b2b-4e48-4178-8877-28582af894ad", "date": "2026-12-11", "quote": "metastatic soft tissue sarcoma", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL465", "disease_id": "HP_0002039", "subtype": "anorexia associated with weight loss in patients with AIDS", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5050ed63-c6bc-4761-9a81-ef8e5f3f378e", "date": "2026-12-11", "quote": "anorexia associated with weight loss in patients with AIDS", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL465", "disease_id": "HP_0002017", "subtype": "nausea and vomiting associated with cancer chemotherapy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5050ed63-c6bc-4761-9a81-ef8e5f3f378e", "date": "2026-12-11", "quote": "nausea and vomiting associated with cancer chemotherapy", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1175", "disease_id": "HP_0012532", "subtype": "neuropathic pain (DPNP) associated with diabetic peripheral neuropathy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=800192cd-c01e-4790-a2d0-5005c1326b04", "date": "2026-12-11", "quote": "the management of neuropathic pain (DPNP) associated with diabetic peripheral neuropathy", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL679", "disease_id": "MONDO_0005271", "subtype": "allergic reactions (Type I), including anaphylaxis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b7a4364-668d-4eb2-a20c-04adc35aabe4", "date": "2026-12-11", "quote": "Emergency treatment of allergic reactions (Type I), including anaphylaxis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1201320", "disease_id": "MONDO_0001126", "subtype": "NSAID-associated gastric ulcer", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61a5a84e-0194-4f11-91f8-83d7ac404932", "date": "2026-12-11", "quote": "Risk reduction of NSAID-associated gastric ulcer", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1201572", "disease_id": "MONDO_0011429", "subtype": "polyarticular juvenile idiopathic arthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a002b40c-097d-47a5-957f-7a7b1807af7f", "date": "2026-12-11", "quote": "Polyarticular Juvenile Idiopathic Arthritis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1908360", "disease_id": "MONDO_0006499", "subtype": "renal angiomyolipoma and TSC", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45d54974-3fc4-4237-a2fa-3158ca1a8105", "date": "2026-12-11", "quote": "adult patients with renal angiomyolipoma and TSC, not requiring immediate surgery", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL902", "disease_id": "MONDO_0001409", "subtype": "esophagitis due to GERD", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4f1a0b58-f7c8-485e-a317-432e1c374d2f", "date": "2026-12-11", "quote": "erosive esophagitis due to GERD, diagnosed by biopsy", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL3991443", "disease_id": "EFO_0004272", "subtype": "anemias that are responsive to oral iron therapy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=878e22cc-9f69-3074-3212-2b36763b2a65", "date": "2026-12-11", "quote": "treatment of all anemias that are responsive to oral iron therapy", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1463", "disease_id": "MONDO_0002026", "subtype": "serious infections caused by susceptible strains of Candida", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aea0df00-a88c-4a16-abcf-750f3ff2004e", "date": "2026-12-12", "quote": "serious infections caused by susceptible strains of Candida and/or Cryptococcus", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL289469", "disease_id": "HP_0002018", "subtype": "nausea and vomiting associated with radiation", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d31bc7-c6a6-4515-8e3a-93e0754540b2", "date": "2026-12-11", "quote": "Nausea and vomiting associated with radiation, including total body irradiation", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL389621", "disease_id": "MONDO_0002406", "subtype": "atopic dermatitis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65eefd58-b166-4d71-ade6-45c8fdf86922", "date": "2026-12-11", "quote": "atopic dermatitis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL389621", "disease_id": "MONDO_0005178", "subtype": "post-traumatic osteoarthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2596b87c-de70-4bfa-b2fc-cc5ad47093ce", "date": "2026-12-11", "quote": "Post-traumatic osteoarthritis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL389621", "disease_id": "MONDO_0007004", "subtype": "serum sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65eefd58-b166-4d71-ade6-45c8fdf86922", "date": "2026-12-11", "quote": "serum sickness", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1201471", "disease_id": "MONDO_0004768", "subtype": "keratoconjunctivitis sicca", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cc7a6a52-0b77-4df7-8403-dd21c1334f6c", "date": "2026-12-11", "quote": "keratoconjunctivitis sicca", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1623", "disease_id": "HP_0002018", "subtype": "nausea, vomiting, or dizziness associated with motion sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02e21ae8-bbc9-456a-88ff-27b83b374ec4", "date": "2026-12-11", "quote": "prevention and treatment of nausea, vomiting, or dizziness associated with motion sickness", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1623", "disease_id": "HP_0002013", "subtype": "nausea, vomiting, or dizziness associated with motion sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02e21ae8-bbc9-456a-88ff-27b83b374ec4", "date": "2026-12-11", "quote": "prevention and treatment of nausea, vomiting, or dizziness associated with motion sickness", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL3707314", "disease_id": "EFO_0004272", "subtype": "anemia associated with chronic kidney disease", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c6b7448-152f-435f-a672-7404b1bfe7eb", "date": "2026-12-11", "quote": "indicated for the treatment of anemia associated with chronic kidney disease", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL650", "disease_id": "MONDO_0002406", "subtype": "atopic dermatitis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1447b82-9e72-4e93-97c3-51fe7484517f", "date": "2026-12-11", "quote": "atopic dermatitis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL650", "disease_id": "MONDO_0005178", "subtype": "synovitis of osteoarthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d7c3b1f-d60e-43f3-8d7d-fb0cd6036350", "date": "2026-12-11", "quote": "Synovitis of osteoarthritis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL650", "disease_id": "MONDO_0007004", "subtype": "serum sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1447b82-9e72-4e93-97c3-51fe7484517f", "date": "2026-12-11", "quote": "serum sickness", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL86", "disease_id": "HP_0002013", "subtype": "vomiting associated with emetogenic cancer chemotherapy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94e5acdf-f19c-749a-e053-2995a90ae451", "date": "2026-12-11", "quote": "prophylaxis of vomiting associated with emetogenic cancer chemotherapy", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL4", "disease_id": "MONDO_0003085", "subtype": "corneal ulcers", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ef145ece-56d8-4dea-a136-ec462b335641", "date": "2026-12-11", "quote": "CORNEAL ULCERS:", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL46", "disease_id": "HP_0002018", "subtype": "postoperative nausea and/or vomiting", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b9c2d9f-62a8-4d26-a041-a598bc59e300", "date": "2026-12-11", "quote": "prevention of postoperative nausea and/or vomiting", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL46", "disease_id": "HP_0002013", "subtype": "postoperative nausea and/or vomiting", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b658a68-eb03-48dc-bf0b-bbc417f318fc", "date": "2026-12-11", "quote": "Prevention of postoperative nausea and/or vomiting", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL428647", "disease_id": "MONDO_0004993", "subtype": "advanced carcinoma of the ovary", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ca3c0d4-e629-4d89-a969-3515a62886c6", "date": "2026-12-11", "quote": "advanced carcinoma of the ovary", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1189679", "disease_id": "HP_0002018", "subtype": "nausea and vomiting associated with initial and repeat courses of emetogenic cancer chemotherapy", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b93fae8e-2b76-421e-95bc-ba08c211a7ea", "date": "2026-12-12", "quote": "acute nausea and vomiting associated with initial and repeat courses of emetogenic cancer chemotherapy,", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL615", "disease_id": "MONDO_0006669", "subtype": "prophylaxis against bacterial endocarditis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=86e6f050-92c9-7b28-e053-2991aa0a9754", "date": "2026-12-11", "quote": "prophylaxis against bacterial endocarditis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL2111101", "disease_id": "HP_0000738", "subtype": "hallucinations and delusions associated with Parkinson's disease psychosis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e6bea44-57d6-4bac-9328-46e1ee59f83b", "date": "2026-12-11", "quote": "hallucinations and delusions associated with Parkinson's disease psychosis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1743068", "disease_id": "MONDO_0005095", "subtype": "non-radiographic axial spondyloarthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77c4b13e-7df3-42d4-81db-3d0cddb7f67a", "date": "2026-12-11", "quote": "active non-radiographic axial spondyloarthritis (nr-axSpA) in adult patients", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL671", "disease_id": "MONDO_0004970", "subtype": "adenocarcinoma of the breast or ovary", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6cd6ae89-c553-4328-9262-4363610a1f19", "date": "2026-12-11", "quote": "treatment of adenocarcinoma of the breast or ovary", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1237022", "disease_id": "MONDO_0011429", "subtype": "polyarticular juvenile idiopathic arthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e5365ff-cb2a-4b16-b2c7-e35c6bf2de13", "date": "2026-12-11", "quote": "Polyarticular Juvenile Idiopathic Arthritis (PJIA)", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1451", "disease_id": "MONDO_0005178", "subtype": "synovitis of osteoarthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f280d8f5-4224-4f3b-be1b-ceb7587b15c3", "date": "2026-12-11", "quote": "synovitis of osteoarthritis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0002406", "subtype": "atopic dermatitis, contact dermatitis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c798561-a746-4176-80b3-94e5f1210271", "date": "2026-12-11", "quote": "asthma, atopic dermatitis, contact dermatitis, drug hypersensitivity reactions", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0005178", "subtype": "synovitis of osteoarthritis", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=179c5bbf-fc7f-43af-b817-a5b7633710ae", "date": "2026-12-11", "quote": "synovitis of osteoarthritis", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0007004", "subtype": "serum sickness", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c798561-a746-4176-80b3-94e5f1210271", "date": "2026-12-11", "quote": "perennial or seasonal allergic rhinitis, serum sickness, transfusion reactions", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL638", "disease_id": "MONDO_0002026", "subtype": "candidemia in non-neutropenic patients", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08d08721-1f4c-478a-8abf-d9c402d50553", "date": "2026-12-11", "quote": "treatment of candidemia in non-neutropenic patients", "signed_by": "Shreshth", "signed_on": "2026-12-12"},
-  {"medicine_id": "CHEMBL70927", "disease_id": "MONDO_0011382", "subtype": "transfusional iron overload in sickle cell disease", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=946718ff-df43-1baa-74d1-e5bcfbe8ad86", "date": "2026-12-12", "quote": "indicated for the treatment of transfusional iron overload in adult and pediatric patients", "signed_by": "Shreshth", "signed_on": "2026-12-12"}
+  {
+    "medicine_id": "CHEMBL1201823",
+    "disease_id": "MONDO_0011429",
+    "subtype": "polyarticular juvenile idiopathic arthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0836c6ac-ee37-5640-2fed-a3185a0b16eb",
+    "date": "2026-12-11",
+    "quote": "moderately to severely active polyarticular juvenile idiopathic arthritis (pJIA)"
+  },
+  {
+    "medicine_id": "CHEMBL477",
+    "disease_id": "EFO_0009493",
+    "subtype": "paroxysmal supraventricular tachycardia",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=356dac0f-258b-48a4-b7de-528ba2d241c8",
+    "date": "2026-12-11",
+    "quote": "paroxysmal supraventricular tachycardia (PSVT)"
+  },
+  {
+    "medicine_id": "CHEMBL1110",
+    "disease_id": "MONDO_0005052",
+    "subtype": "severe diarrhea-predominant irritable bowel syndrome",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=35cbb9d5-639b-207a-e054-00144ff88e88",
+    "date": "2026-12-11",
+    "quote": "severe diarrhea-predominant irritable bowel syndrome (IBS)"
+  },
+  {
+    "medicine_id": "CHEMBL1201593",
+    "disease_id": "MONDO_0005098",
+    "subtype": "acute ischemic stroke",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c669f77c-fa48-478b-a14b-80b20a0139c2",
+    "date": "2026-12-11",
+    "quote": "Acute Ischemic Stroke (AIS)"
+  },
+  {
+    "medicine_id": "CHEMBL1112",
+    "disease_id": "MONDO_0004985",
+    "subtype": "bipolar I disorder",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0424faf3-202f-438a-b65e-2a228790b8f9",
+    "date": "2026-12-11",
+    "quote": "Maintenance treatment of bipolar I disorder"
+  },
+  {
+    "medicine_id": "CHEMBL4297862",
+    "disease_id": "MONDO_0005277",
+    "subtype": "chronic migraine",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=33d066a9-34ff-4a1a-b38b-d10983df3300",
+    "date": "2026-12-11",
+    "quote": "Prophylaxis of headaches in adult patients with chronic migraine"
+  },
+  {
+    "medicine_id": "CHEMBL1742994",
+    "disease_id": "MONDO_0004952",
+    "subtype": "classical Hodgkin lymphoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3904f8dd-1aef-3490-e48f-bd55f32ed67f",
+    "date": "2026-12-11",
+    "quote": "classical Hodgkin lymphoma (cHL)"
+  },
+  {
+    "medicine_id": "CHEMBL1201834",
+    "disease_id": "MONDO_0011429",
+    "subtype": "Systemic Juvenile Idiopathic Arthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7d271f3b-e4f9-4d80-8dcf-28d49123f80e",
+    "date": "2026-12-11",
+    "quote": "Systemic Juvenile Idiopathic Arthritis (SJIA)"
+  },
+  {
+    "medicine_id": "CHEMBL2028019",
+    "disease_id": "MONDO_0004985",
+    "subtype": "bipolar I disorder",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5f7c65-aa2d-452a-b3db-bc85c06ff12f",
+    "date": "2026-12-11",
+    "quote": "manic or mixed episodes associated with bipolar I disorder"
+  },
+  {
+    "medicine_id": "CHEMBL161",
+    "disease_id": "MONDO_0024355",
+    "subtype": "lower respiratory tract infections",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1781fc07-5a2a-4b31-aad9-d0457eb704f4",
+    "date": "2026-12-11",
+    "quote": "LOWER RESPIRATORY TRACT INFECTIONS"
+  },
+  {
+    "medicine_id": "CHEMBL1753",
+    "disease_id": "MONDO_0024355",
+    "subtype": "lower respiratory tract infections",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00088ecd-e45d-4080-b124-e66376ad7694",
+    "date": "2026-12-11",
+    "quote": "Lower respiratory tract infections including pneumonia, empyema, and lung abscess"
+  },
+  {
+    "medicine_id": "CHEMBL1499",
+    "disease_id": "MONDO_0043579",
+    "subtype": "regional enteritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=85cfed58-e5f1-4170-8d83-60e6bebd3610",
+    "date": "2026-12-11",
+    "quote": "Regional enteritis"
+  },
+  {
+    "medicine_id": "CHEMBL160",
+    "disease_id": "MONDO_0004768",
+    "subtype": "keratoconjunctivitis sicca",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=48c3d8a3-4289-4b52-9189-58b48596095c",
+    "date": "2026-12-11",
+    "quote": "keratoconjunctivitis sicca (dry eye)"
+  },
+  {
+    "medicine_id": "CHEMBL1429",
+    "disease_id": "MONDO_0024574",
+    "subtype": "von Willebrand's disease (Type I)",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=651f6fee-a2c7-431b-8d5d-58b156c72244",
+    "date": "2026-12-11",
+    "quote": "mild to moderate von Willebrand's disease (Type I)"
+  },
+  {
+    "medicine_id": "CHEMBL1201863",
+    "disease_id": "MONDO_0001409",
+    "subtype": "erosive esophagitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8a957692-7f20-4752-b29a-53cff9325dd2",
+    "date": "2026-12-11",
+    "quote": "Healing of all grades of erosive esophagitis (EE)"
+  },
+  {
+    "medicine_id": "CHEMBL1201320",
+    "disease_id": "MONDO_0001409",
+    "subtype": "erosive esophagitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=adaf210b-9a04-42f0-8887-2e1252efd1e2",
+    "date": "2026-12-11",
+    "quote": "diagnostically confirmed erosive esophagitis"
+  },
+  {
+    "medicine_id": "CHEMBL1502",
+    "disease_id": "MONDO_0001409",
+    "subtype": "erosive esophagitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=09deec82-47ce-4126-b1a2-3cc8dd0ec2ae",
+    "date": "2026-12-11",
+    "quote": "Maintenance of Healing of Erosive Esophagitis"
+  },
+  {
+    "medicine_id": "CHEMBL135",
+    "disease_id": "EFO_1000096",
+    "subtype": "vulvar and vaginal atrophy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0178a92c-62b1-d5cf-cf54-2c85af88a74a",
+    "date": "2026-12-11",
+    "quote": "vulvar and vaginal atrophy due to menopause"
+  },
+  {
+    "medicine_id": "CHEMBL1201649",
+    "disease_id": "EFO_1000096",
+    "subtype": "vulvar and vaginal atrophy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=751b6213-92d8-40f8-a2d5-83e8dad086dd",
+    "date": "2026-12-11",
+    "quote": "vulvar and vaginal atrophy due to menopause"
+  },
+  {
+    "medicine_id": "CHEMBL1201466",
+    "disease_id": "EFO_1000096",
+    "subtype": "vulvar and vaginal atrophy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cd07b54-f66f-4040-9058-462324267196",
+    "date": "2026-12-11",
+    "quote": "vulvar and vaginal atrophy associated with the menopause"
+  },
+  {
+    "medicine_id": "CHEMBL1201468",
+    "disease_id": "EFO_1000096",
+    "subtype": "vulvar and vaginal atrophy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e0141598-0bb2-4cf0-c9b8-6867b34bbb17",
+    "date": "2026-12-11",
+    "quote": "vulvar and vaginal atrophy associated with the menopause"
+  },
+  {
+    "medicine_id": "CHEMBL494753",
+    "disease_id": "EFO_1000096",
+    "subtype": "vulval and vaginal atrophy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03cdbf5b-b572-448f-80e9-b3e812959901",
+    "date": "2026-12-11",
+    "quote": "vulval and vaginal atrophy associated with the menopause"
+  },
+  {
+    "medicine_id": "CHEMBL1201467",
+    "disease_id": "EFO_1000096",
+    "subtype": "vulvar and vaginal atrophy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c0625060-29c7-4cda-b6f9-cfa15e59775e",
+    "date": "2026-12-11",
+    "quote": "symptoms of vulvar and vaginal atrophy, associated with menopause"
+  },
+  {
+    "medicine_id": "CHEMBL34259",
+    "disease_id": "MONDO_0011429",
+    "subtype": "polyarticular-course juvenile rheumatoid arthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4767fe9f-aa42-46cd-8101-9df7101f55e1",
+    "date": "2026-12-11",
+    "quote": "active polyarticular-course juvenile rheumatoid arthritis"
+  },
+  {
+    "medicine_id": "CHEMBL421",
+    "disease_id": "MONDO_0011429",
+    "subtype": "polyarticular-course juvenile rheumatoid arthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=257cee60-b68f-4c2b-b57d-8e4d73d17e09",
+    "date": "2026-12-11",
+    "quote": "in the treatment of pediatric patients with polyarticular-course juvenile rheumatoid arthritis"
+  },
+  {
+    "medicine_id": "CHEMBL1757",
+    "disease_id": "MONDO_0100338",
+    "subtype": "uncomplicated urinary tract infections (acute cystitis)",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ad155d62-9b49-4a50-a2ae-d3aad8155936",
+    "date": "2026-12-11",
+    "quote": "uncomplicated urinary tract infections (acute cystitis) in women"
+  },
+  {
+    "medicine_id": "CHEMBL6067487",
+    "disease_id": "MONDO_0005974",
+    "subtype": "strongyloidiasis of the intestinal tract",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=104a5045-94b1-4022-bc49-719521f30f0d",
+    "date": "2026-12-11",
+    "quote": "Strongyloidiasis of the intestinal tract"
+  },
+  {
+    "medicine_id": "CHEMBL1051",
+    "disease_id": "MONDO_0005041",
+    "subtype": "open-angle glaucoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45a335f1-363a-46f8-951c-55e4ae6e7267",
+    "date": "2026-12-11",
+    "quote": "open-angle glaucoma"
+  },
+  {
+    "medicine_id": "CHEMBL1201237",
+    "disease_id": "MONDO_0005041",
+    "subtype": "chronic open-angle glaucoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a32c0e8-7d10-447e-a7c4-252c98b629bd",
+    "date": "2026-12-11",
+    "quote": "chronic open-angle glaucoma"
+  },
+  {
+    "medicine_id": "CHEMBL499",
+    "disease_id": "MONDO_0005041",
+    "subtype": "open-angle glaucoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3c20b537-88c6-4ec7-a359-e0ba67afe431",
+    "date": "2026-12-11",
+    "quote": "open-angle glaucoma"
+  },
+  {
+    "medicine_id": "CHEMBL218490",
+    "disease_id": "MONDO_0005041",
+    "subtype": "open-angle glaucoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45a7e3c2-8527-4447-90fe-07ce688f25d3",
+    "date": "2026-12-11",
+    "quote": "open-angle glaucoma"
+  },
+  {
+    "medicine_id": "CHEMBL34259",
+    "disease_id": "MONDO_0005207",
+    "subtype": "gestational choriocarcinoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=68623ad0-a395-4847-88d4-48413c1f4fcf",
+    "date": "2026-12-11",
+    "quote": "gestational choriocarcinoma"
+  },
+  {
+    "medicine_id": "CHEMBL715",
+    "disease_id": "MONDO_0004985",
+    "subtype": "bipolar I disorder",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=028aa88e-fa50-7aa8-cc0b-97c0c9a0357c",
+    "date": "2026-12-11",
+    "quote": "maintenance treatment of bipolar I disorder"
+  },
+  {
+    "medicine_id": "CHEMBL3989986",
+    "disease_id": "MONDO_0001549",
+    "subtype": "atypical hemolytic uremic syndrome",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a9a590d9-0217-43c7-908d-e62a71279791",
+    "date": "2026-12-11",
+    "quote": "atypical hemolytic uremic syndrome (aHUS)"
+  },
+  {
+    "medicine_id": "CHEMBL1657",
+    "disease_id": "MONDO_0005083",
+    "subtype": "plaque psoriasis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=75145c21-6ef2-455a-8a67-d48ddd4181a4",
+    "date": "2026-12-11",
+    "quote": "plaque psoriasis of up to 20% body surface area involvement"
+  },
+  {
+    "medicine_id": "CHEMBL600",
+    "disease_id": "MONDO_0021178",
+    "subtype": "hepatic injury which may occur following the ingestion of a potentially hepatotoxic quantity of acetaminophen",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5558a5f5-e821-473b-7d8a-5d33d09f0586",
+    "date": "2026-12-12",
+    "quote": "hepatic injury which may occur following the ingestion of a potentially hepatotoxic quantity of acetaminophen",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL2355051",
+    "disease_id": "MONDO_0008487",
+    "subtype": "ovulatory dysfunction in women desiring pregnancy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=834802c8-911f-55e7-e053-2a91aa0a5c7d",
+    "date": "2026-12-12",
+    "quote": "Clomiphene citrate is indicated for the treatment of ovulatory dysfunction in women desiring pregnancy.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL59",
+    "disease_id": "MONDO_0005009",
+    "subtype": "cardiac decompensation",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=763d2b07-9cea-782e-e053-2a91aa0adc01",
+    "date": "2026-12-12",
+    "quote": "and chronic cardiac decompensation as in congestive failure",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1628227",
+    "disease_id": "MONDO_0004985",
+    "subtype": "depression and/or anxiety in manic-depressive disorders",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1edc1fca-9ac7-4adf-b894-bf8ca392ce4d",
+    "date": "2026-12-12",
+    "quote": "Psychotic depressive disorders with associated anxiety including involutional depression and manic-depressive disorders",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL41",
+    "disease_id": "MONDO_0004985",
+    "subtype": "acute depressive episodes in bipolar I disorder, with olanzapine",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f6ceda3-3edc-4427-98a6-23e3c930c44d",
+    "date": "2026-12-12",
+    "quote": "Acute depressive episodes in Bipolar I Disorder",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1760",
+    "disease_id": "MONDO_0003781",
+    "subtype": "reversible bronchospasm associated with bronchitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a95bc4f-34d3-4b5e-841b-6839e1c1e0c7",
+    "date": "2026-12-12",
+    "quote": "with asthma and reversible bronchospasm associated with bronchitis and emphysema",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL2105395",
+    "disease_id": "EFO_1000096",
+    "subtype": "dyspareunia or vaginal dryness, symptoms of vulvar and vaginal atrophy, due to menopause",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8462d6ab-e3cd-4efa-a360-75bf8f917287",
+    "date": "2026-12-12",
+    "quote": "moderate to severe dyspareunia, a symptom of vulvar and vaginal atrophy, due to menopause",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL701",
+    "disease_id": "MONDO_0002545",
+    "subtype": "spasticity from spinal cord injury or disease",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ffcc6de3-ecea-4c7b-b850-13b45563ca9e",
+    "date": "2026-12-12",
+    "quote": "of some value in patients with spinal cord injuries and other spinal cord diseases",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1201544",
+    "disease_id": "EFO_0004272",
+    "subtype": "documented iron deficiency",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94b01b1e-794b-4bea-8e24-2e54683fc023",
+    "date": "2026-12-12",
+    "quote": "patients of age 4 months and older with documented iron deficiency",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL657",
+    "disease_id": "EFO_0009847",
+    "subtype": "motion sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d1aa0e2-036d-4382-a458-fc0300dba7cb",
+    "date": "2026-12-12",
+    "quote": "Motion Sickness: For active treatment of motion sickness.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL657",
+    "disease_id": "HP_0002018",
+    "subtype": "motion sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d1aa0e2-036d-4382-a458-fc0300dba7cb",
+    "date": "2026-12-12",
+    "quote": "Motion Sickness: For active treatment of motion sickness.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL657",
+    "disease_id": "HP_0002013",
+    "subtype": "motion sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d1aa0e2-036d-4382-a458-fc0300dba7cb",
+    "date": "2026-12-12",
+    "quote": "Motion Sickness: For active treatment of motion sickness.",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1168",
+    "disease_id": "MONDO_0005010",
+    "subtype": "risk of developing a major cardiovascular event because of a history of coronary artery disease",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3806abdc-6aec-4252-bd79-e2c115b849aa",
+    "date": "2026-12-12",
+    "quote": "risk of developing a major cardiovascular event because of a history of coronary artery disease",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL267345",
+    "disease_id": "MONDO_0002026",
+    "subtype": "invasive fungal infections",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5587db37-f21a-4a39-a319-e1077032ced9",
+    "date": "2026-12-11",
+    "quote": "treatment of invasive fungal infections",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1471",
+    "disease_id": "HP_0002018",
+    "subtype": "postoperative nausea and vomiting",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d72e0e10-4557-41b0-b65d-d395468cad19",
+    "date": "2026-12-11",
+    "quote": "prevention of postoperative nausea and vomiting",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL487253",
+    "disease_id": "MONDO_0004949",
+    "subtype": "chronic lymphocytic leukemia",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39d53698-57fa-7c99-fc5b-f52a55684826",
+    "date": "2026-12-11",
+    "quote": "indicated for the treatment of patients with chronic lymphocytic leukemia",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL487253",
+    "disease_id": "MONDO_0018908",
+    "subtype": "indolent B-cell non-Hodgkin lymphoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=39d53698-57fa-7c99-fc5b-f52a55684826",
+    "date": "2026-12-11",
+    "quote": "indolent B-cell non-Hodgkin lymphoma that has progressed during or within six months",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL632",
+    "disease_id": "MONDO_0002406",
+    "subtype": "atopic dermatitis, contact dermatitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1addcff1-1c03-44d9-b751-5c2ffbec7520",
+    "date": "2026-12-11",
+    "quote": "in asthma, atopic dermatitis, contact dermatitis, drug hypersensitivity reactions",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL632",
+    "disease_id": "MONDO_0007004",
+    "subtype": "serum sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1addcff1-1c03-44d9-b751-5c2ffbec7520",
+    "date": "2026-12-11",
+    "quote": "serum sickness, transfusion reactions",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1201583",
+    "disease_id": "MONDO_0005401",
+    "subtype": "metastatic colorectal cancer",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=939b5d1f-9fb2-4499-80ef-0607aa6b114e",
+    "date": "2026-12-11",
+    "quote": "the first-or second-line treatment of patients with metastatic colorectal cancer (mCRC)",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1773",
+    "disease_id": "MONDO_0005401",
+    "subtype": "Dukes\u2019 C colon cancer",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03dd3301-e9ce-40af-84e1-7b70fc6557b0",
+    "date": "2026-12-11",
+    "quote": "adjuvant treatment in patients with Dukes\u2019 C colon cancer",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL4297723",
+    "disease_id": "MONDO_0005096",
+    "subtype": "metastatic cutaneous squamous cell carcinoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4347ae1f-d397-4f18-8b70-03897e1c054a",
+    "date": "2026-12-11",
+    "quote": "treatment of adult patients with metastatic cutaneous squamous cell carcinoma (mCSCC)",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1499",
+    "disease_id": "MONDO_0005178",
+    "subtype": "post-traumatic osteoarthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=85cfed58-e5f1-4170-8d83-60e6bebd3610",
+    "date": "2026-12-11",
+    "quote": "Post-traumatic osteoarthritis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1499",
+    "disease_id": "MONDO_0002400",
+    "subtype": "synovitis of osteoarthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=85cfed58-e5f1-4170-8d83-60e6bebd3610",
+    "date": "2026-12-11",
+    "quote": "Synovitis of osteoarthritis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL2110563",
+    "disease_id": "EFO_0004272",
+    "subtype": "Addisonian (pernicious) anemia",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00bdb9f4-94b3-46dc-a6fb-56dd7b7f768a",
+    "date": "2026-12-11",
+    "quote": "Addisonian (pernicious) anemia",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1201566",
+    "disease_id": "EFO_0004272",
+    "subtype": "anemia due to chronic kidney disease",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0fd36cb9-c4f6-4167-93c9-8530865db3f9",
+    "date": "2026-12-11",
+    "quote": "indicated for the treatment of anemia due to chronic kidney disease (CKD),",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL12",
+    "disease_id": "HP_0000713",
+    "subtype": "acute agitation",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0744670f-b72b-4bee-93a4-56385199dff7",
+    "date": "2026-12-11",
+    "quote": "symptomatic relief of acute agitation",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL53463",
+    "disease_id": "MONDO_0005089",
+    "subtype": "metastatic soft tissue sarcoma",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00634b2b-4e48-4178-8877-28582af894ad",
+    "date": "2026-12-11",
+    "quote": "metastatic soft tissue sarcoma",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL465",
+    "disease_id": "HP_0002039",
+    "subtype": "anorexia associated with weight loss in patients with AIDS",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5050ed63-c6bc-4761-9a81-ef8e5f3f378e",
+    "date": "2026-12-11",
+    "quote": "anorexia associated with weight loss in patients with AIDS",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL465",
+    "disease_id": "HP_0002017",
+    "subtype": "nausea and vomiting associated with cancer chemotherapy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5050ed63-c6bc-4761-9a81-ef8e5f3f378e",
+    "date": "2026-12-11",
+    "quote": "nausea and vomiting associated with cancer chemotherapy",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1175",
+    "disease_id": "HP_0012532",
+    "subtype": "neuropathic pain (DPNP) associated with diabetic peripheral neuropathy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=800192cd-c01e-4790-a2d0-5005c1326b04",
+    "date": "2026-12-11",
+    "quote": "the management of neuropathic pain (DPNP) associated with diabetic peripheral neuropathy",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL679",
+    "disease_id": "MONDO_0005271",
+    "subtype": "allergic reactions (Type I), including anaphylaxis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b7a4364-668d-4eb2-a20c-04adc35aabe4",
+    "date": "2026-12-11",
+    "quote": "Emergency treatment of allergic reactions (Type I), including anaphylaxis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1201320",
+    "disease_id": "MONDO_0001126",
+    "subtype": "NSAID-associated gastric ulcer",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=61a5a84e-0194-4f11-91f8-83d7ac404932",
+    "date": "2026-12-11",
+    "quote": "Risk reduction of NSAID-associated gastric ulcer",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1201572",
+    "disease_id": "MONDO_0011429",
+    "subtype": "polyarticular juvenile idiopathic arthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a002b40c-097d-47a5-957f-7a7b1807af7f",
+    "date": "2026-12-11",
+    "quote": "Polyarticular Juvenile Idiopathic Arthritis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1908360",
+    "disease_id": "MONDO_0006499",
+    "subtype": "renal angiomyolipoma and TSC",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=45d54974-3fc4-4237-a2fa-3158ca1a8105",
+    "date": "2026-12-11",
+    "quote": "adult patients with renal angiomyolipoma and TSC, not requiring immediate surgery",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL902",
+    "disease_id": "MONDO_0001409",
+    "subtype": "esophagitis due to GERD",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4f1a0b58-f7c8-485e-a317-432e1c374d2f",
+    "date": "2026-12-11",
+    "quote": "erosive esophagitis due to GERD, diagnosed by biopsy",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL3991443",
+    "disease_id": "EFO_0004272",
+    "subtype": "anemias that are responsive to oral iron therapy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=878e22cc-9f69-3074-3212-2b36763b2a65",
+    "date": "2026-12-11",
+    "quote": "treatment of all anemias that are responsive to oral iron therapy",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1463",
+    "disease_id": "MONDO_0002026",
+    "subtype": "serious infections caused by susceptible strains of Candida",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=aea0df00-a88c-4a16-abcf-750f3ff2004e",
+    "date": "2026-12-12",
+    "quote": "serious infections caused by susceptible strains of Candida and/or Cryptococcus",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL289469",
+    "disease_id": "HP_0002018",
+    "subtype": "nausea and vomiting associated with radiation",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d31bc7-c6a6-4515-8e3a-93e0754540b2",
+    "date": "2026-12-11",
+    "quote": "Nausea and vomiting associated with radiation, including total body irradiation",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL389621",
+    "disease_id": "MONDO_0002406",
+    "subtype": "atopic dermatitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65eefd58-b166-4d71-ade6-45c8fdf86922",
+    "date": "2026-12-11",
+    "quote": "atopic dermatitis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL389621",
+    "disease_id": "MONDO_0005178",
+    "subtype": "post-traumatic osteoarthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2596b87c-de70-4bfa-b2fc-cc5ad47093ce",
+    "date": "2026-12-11",
+    "quote": "Post-traumatic osteoarthritis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL389621",
+    "disease_id": "MONDO_0007004",
+    "subtype": "serum sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65eefd58-b166-4d71-ade6-45c8fdf86922",
+    "date": "2026-12-11",
+    "quote": "serum sickness",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1201471",
+    "disease_id": "MONDO_0004768",
+    "subtype": "keratoconjunctivitis sicca",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cc7a6a52-0b77-4df7-8403-dd21c1334f6c",
+    "date": "2026-12-11",
+    "quote": "keratoconjunctivitis sicca",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1623",
+    "disease_id": "HP_0002018",
+    "subtype": "nausea, vomiting, or dizziness associated with motion sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02e21ae8-bbc9-456a-88ff-27b83b374ec4",
+    "date": "2026-12-11",
+    "quote": "prevention and treatment of nausea, vomiting, or dizziness associated with motion sickness",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1623",
+    "disease_id": "HP_0002013",
+    "subtype": "nausea, vomiting, or dizziness associated with motion sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02e21ae8-bbc9-456a-88ff-27b83b374ec4",
+    "date": "2026-12-11",
+    "quote": "prevention and treatment of nausea, vomiting, or dizziness associated with motion sickness",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL3707314",
+    "disease_id": "EFO_0004272",
+    "subtype": "anemia associated with chronic kidney disease",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c6b7448-152f-435f-a672-7404b1bfe7eb",
+    "date": "2026-12-11",
+    "quote": "indicated for the treatment of anemia associated with chronic kidney disease",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL650",
+    "disease_id": "MONDO_0002406",
+    "subtype": "atopic dermatitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1447b82-9e72-4e93-97c3-51fe7484517f",
+    "date": "2026-12-11",
+    "quote": "atopic dermatitis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL650",
+    "disease_id": "MONDO_0005178",
+    "subtype": "synovitis of osteoarthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d7c3b1f-d60e-43f3-8d7d-fb0cd6036350",
+    "date": "2026-12-11",
+    "quote": "Synovitis of osteoarthritis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL650",
+    "disease_id": "MONDO_0007004",
+    "subtype": "serum sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b1447b82-9e72-4e93-97c3-51fe7484517f",
+    "date": "2026-12-11",
+    "quote": "serum sickness",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL86",
+    "disease_id": "HP_0002013",
+    "subtype": "vomiting associated with emetogenic cancer chemotherapy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=94e5acdf-f19c-749a-e053-2995a90ae451",
+    "date": "2026-12-11",
+    "quote": "prophylaxis of vomiting associated with emetogenic cancer chemotherapy",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL4",
+    "disease_id": "MONDO_0003085",
+    "subtype": "corneal ulcers",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ef145ece-56d8-4dea-a136-ec462b335641",
+    "date": "2026-12-11",
+    "quote": "CORNEAL ULCERS:",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL46",
+    "disease_id": "HP_0002018",
+    "subtype": "postoperative nausea and/or vomiting",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b9c2d9f-62a8-4d26-a041-a598bc59e300",
+    "date": "2026-12-11",
+    "quote": "prevention of postoperative nausea and/or vomiting",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL46",
+    "disease_id": "HP_0002013",
+    "subtype": "postoperative nausea and/or vomiting",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0b658a68-eb03-48dc-bf0b-bbc417f318fc",
+    "date": "2026-12-11",
+    "quote": "Prevention of postoperative nausea and/or vomiting",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL428647",
+    "disease_id": "MONDO_0004993",
+    "subtype": "advanced carcinoma of the ovary",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2ca3c0d4-e629-4d89-a969-3515a62886c6",
+    "date": "2026-12-11",
+    "quote": "advanced carcinoma of the ovary",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1189679",
+    "disease_id": "HP_0002018",
+    "subtype": "nausea and vomiting associated with initial and repeat courses of emetogenic cancer chemotherapy",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b93fae8e-2b76-421e-95bc-ba08c211a7ea",
+    "date": "2026-12-12",
+    "quote": "acute nausea and vomiting associated with initial and repeat courses of emetogenic cancer chemotherapy,",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL615",
+    "disease_id": "MONDO_0006669",
+    "subtype": "prophylaxis against bacterial endocarditis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=86e6f050-92c9-7b28-e053-2991aa0a9754",
+    "date": "2026-12-11",
+    "quote": "prophylaxis against bacterial endocarditis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL2111101",
+    "disease_id": "HP_0000738",
+    "subtype": "hallucinations and delusions associated with Parkinson's disease psychosis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e6bea44-57d6-4bac-9328-46e1ee59f83b",
+    "date": "2026-12-11",
+    "quote": "hallucinations and delusions associated with Parkinson's disease psychosis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1743068",
+    "disease_id": "MONDO_0005095",
+    "subtype": "non-radiographic axial spondyloarthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77c4b13e-7df3-42d4-81db-3d0cddb7f67a",
+    "date": "2026-12-11",
+    "quote": "active non-radiographic axial spondyloarthritis (nr-axSpA) in adult patients",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL671",
+    "disease_id": "MONDO_0004970",
+    "subtype": "adenocarcinoma of the breast or ovary",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6cd6ae89-c553-4328-9262-4363610a1f19",
+    "date": "2026-12-11",
+    "quote": "treatment of adenocarcinoma of the breast or ovary",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1237022",
+    "disease_id": "MONDO_0011429",
+    "subtype": "polyarticular juvenile idiopathic arthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2e5365ff-cb2a-4b16-b2c7-e35c6bf2de13",
+    "date": "2026-12-11",
+    "quote": "Polyarticular Juvenile Idiopathic Arthritis (PJIA)",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1451",
+    "disease_id": "MONDO_0005178",
+    "subtype": "synovitis of osteoarthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f280d8f5-4224-4f3b-be1b-ceb7587b15c3",
+    "date": "2026-12-11",
+    "quote": "synovitis of osteoarthritis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1504",
+    "disease_id": "MONDO_0002406",
+    "subtype": "atopic dermatitis, contact dermatitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c798561-a746-4176-80b3-94e5f1210271",
+    "date": "2026-12-11",
+    "quote": "asthma, atopic dermatitis, contact dermatitis, drug hypersensitivity reactions",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1504",
+    "disease_id": "MONDO_0005178",
+    "subtype": "synovitis of osteoarthritis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=179c5bbf-fc7f-43af-b817-a5b7633710ae",
+    "date": "2026-12-11",
+    "quote": "synovitis of osteoarthritis",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL1504",
+    "disease_id": "MONDO_0007004",
+    "subtype": "serum sickness",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9c798561-a746-4176-80b3-94e5f1210271",
+    "date": "2026-12-11",
+    "quote": "perennial or seasonal allergic rhinitis, serum sickness, transfusion reactions",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL638",
+    "disease_id": "MONDO_0002026",
+    "subtype": "candidemia in non-neutropenic patients",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08d08721-1f4c-478a-8abf-d9c402d50553",
+    "date": "2026-12-11",
+    "quote": "treatment of candidemia in non-neutropenic patients",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL70927",
+    "disease_id": "MONDO_0011382",
+    "subtype": "transfusional iron overload in sickle cell disease",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=946718ff-df43-1baa-74d1-e5bcfbe8ad86",
+    "date": "2026-12-12",
+    "quote": "indicated for the treatment of transfusional iron overload in adult and pediatric patients",
+    "signed_by": "Shreshth",
+    "signed_on": "2026-12-12"
+  },
+  {
+    "medicine_id": "CHEMBL428880",
+    "disease_id": "MONDO_0005642",
+    "subtype": "vernal keratoconjunctivitis, vernal conjunctivitis, and vernal keratitis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9616c0b9-c22a-4b0a-b379-376fa51beb05",
+    "date": "2026-12-13",
+    "quote": "vernal keratoconjunctivitis, vernal conjunctivitis, and vernal keratitis"
+  },
+  {
+    "medicine_id": "CHEMBL384467",
+    "disease_id": "MONDO_0004496",
+    "subtype": "acute rheumatic carditis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=320747b3-5cf1-4e0c-b670-c6a9e72a8845",
+    "date": "2026-12-13",
+    "quote": "acute rheumatic carditis"
+  },
+  {
+    "medicine_id": "CHEMBL131",
+    "disease_id": "MONDO_0004496",
+    "subtype": "acute rheumatic carditis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=863ad743-eec0-46f0-beba-c1556384c636",
+    "date": "2026-12-13",
+    "quote": "acute rheumatic carditis"
+  },
+  {
+    "medicine_id": "CHEMBL635",
+    "disease_id": "MONDO_0004496",
+    "subtype": "acute rheumatic carditis",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0016c77a-64fa-45a1-8721-4fd3a826a885",
+    "date": "2026-12-13",
+    "quote": "acute rheumatic carditis"
+  },
+  {
+    "medicine_id": "CHEMBL1201632",
+    "disease_id": "HP_0001873",
+    "subtype": "Type 1 or Type 3 Gaucher disease",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=df60f030-866b-4374-a31f-8ae3f6b45c38",
+    "date": "2026-12-13",
+    "quote": "Type 1 or Type 3 Gaucher disease"
+  }
 ]

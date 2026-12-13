@@ -1,18 +1,233 @@
 [
-  {"medicine_id": "CHEMBL41", "disease_id": "*", "date": "2026-12-09", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f6ceda3-3edc-4427-98a6-23e3c930c44d", "note": "This approval is for a combination: olanzapine and fluoxetine."},
-  {"medicine_id": "CHEMBL1201170", "disease_id": "*", "date": "2026-12-09", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a04cc23-61fa-455b-9718-2cdcf54036e0", "note": "This label covers lithium carbonate and lithium citrate."},
-  {"medicine_id": "CHEMBL129", "disease_id": "MONDO_0021094", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1bc4c6c8-7e75-494e-810b-8f83135a3204", "note": "This approval is for a combination: lamivudine and zidovudine."},
-  {"medicine_id": "CHEMBL108545", "disease_id": "MONDO_0004857", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a497698-9a99-404c-aac8-cf48ffc43eb3", "note": "This approval is for a combination: methyl salicylate and menthol."},
-  {"medicine_id": "CHEMBL256087", "disease_id": "MONDO_0004857", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a497698-9a99-404c-aac8-cf48ffc43eb3", "note": "This approval is for a combination: methyl salicylate and menthol."},
-  {"medicine_id": "CHEMBL404", "disease_id": "MONDO_0000918", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5", "note": "This approval is for a combination: piperacillin and tazobactam."},
-  {"medicine_id": "CHEMBL702", "disease_id": "MONDO_0000918", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5", "note": "This approval is for a combination: piperacillin and tazobactam."},
-  {"medicine_id": "CHEMBL389621", "disease_id": "MONDO_0004609", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b6ac164-0f1e-4f36-94a1-1fdb07d710f5", "note": "This approval is for a combination: acyclovir and hydrocortisone."},
-  {"medicine_id": "CHEMBL1138", "disease_id": "MONDO_0005311", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6", "note": "This approval is for a combination: bempedoic acid and ezetimibe."},
-  {"medicine_id": "CHEMBL3545313", "disease_id": "MONDO_0005311", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6", "note": "This approval is for a combination: bempedoic acid and ezetimibe."},
-  {"medicine_id": "CHEMBL1201396", "disease_id": "MONDO_0005002", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577", "note": "This approval is for a combination: fluticasone and salmeterol."},
-  {"medicine_id": "CHEMBL1200865", "disease_id": "MONDO_0005642", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3dd9b060-5355-404d-bdf1-09ee8b52a9f5", "note": "This approval is for a combination: loteprednol etabonate and tobramycin."},
-  {"medicine_id": "CHEMBL1747", "disease_id": "MONDO_0005642", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3dd9b060-5355-404d-bdf1-09ee8b52a9f5", "note": "This approval is for a combination: loteprednol etabonate and tobramycin."},
-  {"medicine_id": "CHEMBL3137301", "disease_id": "MONDO_0005009", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=000dc81d-ab91-450c-8eae-8eb74e72296f", "note": "This approval is for a combination: sacubitril and valsartan."},
-  {"medicine_id": "CHEMBL1162", "disease_id": "MONDO_0011438", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01765e76-e656-4539-8112-8b7709597c79", "note": "This approval is for a combination: norethindrone and ethinyl estradiol."},
-  {"medicine_id": "CHEMBL1200934", "disease_id": "MONDO_0011438", "date": "2026-12-10", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=384e7a40-dcbd-4908-bf5e-65abc9932973", "note": "This approval is for a combination: norgestimate and ethinyl estradiol."}
+  {
+    "medicine_id": "CHEMBL41",
+    "disease_id": "*",
+    "date": "2026-12-09",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2f6ceda3-3edc-4427-98a6-23e3c930c44d",
+    "note": "This approval is for a combination: olanzapine and fluoxetine."
+  },
+  {
+    "medicine_id": "CHEMBL1201170",
+    "disease_id": "*",
+    "date": "2026-12-09",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1a04cc23-61fa-455b-9718-2cdcf54036e0",
+    "note": "This label covers lithium carbonate and lithium citrate."
+  },
+  {
+    "medicine_id": "CHEMBL129",
+    "disease_id": "MONDO_0021094",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1bc4c6c8-7e75-494e-810b-8f83135a3204",
+    "note": "This approval is for a combination: lamivudine and zidovudine."
+  },
+  {
+    "medicine_id": "CHEMBL108545",
+    "disease_id": "MONDO_0004857",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a497698-9a99-404c-aac8-cf48ffc43eb3",
+    "note": "This approval is for a combination: methyl salicylate and menthol."
+  },
+  {
+    "medicine_id": "CHEMBL256087",
+    "disease_id": "MONDO_0004857",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a497698-9a99-404c-aac8-cf48ffc43eb3",
+    "note": "This approval is for a combination: methyl salicylate and menthol."
+  },
+  {
+    "medicine_id": "CHEMBL404",
+    "disease_id": "MONDO_0000918",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5",
+    "note": "This approval is for a combination: piperacillin and tazobactam."
+  },
+  {
+    "medicine_id": "CHEMBL702",
+    "disease_id": "MONDO_0000918",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2cd82553-79dc-45f0-9755-2c08df524ed5",
+    "note": "This approval is for a combination: piperacillin and tazobactam."
+  },
+  {
+    "medicine_id": "CHEMBL389621",
+    "disease_id": "MONDO_0004609",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3b6ac164-0f1e-4f36-94a1-1fdb07d710f5",
+    "note": "This approval is for a combination: acyclovir and hydrocortisone."
+  },
+  {
+    "medicine_id": "CHEMBL1138",
+    "disease_id": "MONDO_0005311",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6",
+    "note": "This approval is for a combination: bempedoic acid and ezetimibe."
+  },
+  {
+    "medicine_id": "CHEMBL3545313",
+    "disease_id": "MONDO_0005311",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3fa2108c-0300-47b8-9d34-f762af7c93c6",
+    "note": "This approval is for a combination: bempedoic acid and ezetimibe."
+  },
+  {
+    "medicine_id": "CHEMBL1201396",
+    "disease_id": "MONDO_0005002",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0bfe9d76-1b0e-47a4-831d-097168d66577",
+    "note": "This approval is for a combination: fluticasone and salmeterol."
+  },
+  {
+    "medicine_id": "CHEMBL1200865",
+    "disease_id": "MONDO_0005642",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3dd9b060-5355-404d-bdf1-09ee8b52a9f5",
+    "note": "This approval is for a combination: loteprednol etabonate and tobramycin."
+  },
+  {
+    "medicine_id": "CHEMBL1747",
+    "disease_id": "MONDO_0005642",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3dd9b060-5355-404d-bdf1-09ee8b52a9f5",
+    "note": "This approval is for a combination: loteprednol etabonate and tobramycin."
+  },
+  {
+    "medicine_id": "CHEMBL3137301",
+    "disease_id": "MONDO_0005009",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=000dc81d-ab91-450c-8eae-8eb74e72296f",
+    "note": "This approval is for a combination: sacubitril and valsartan."
+  },
+  {
+    "medicine_id": "CHEMBL1162",
+    "disease_id": "MONDO_0011438",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=01765e76-e656-4539-8112-8b7709597c79",
+    "note": "This approval is for a combination: norethindrone and ethinyl estradiol."
+  },
+  {
+    "medicine_id": "CHEMBL1200934",
+    "disease_id": "MONDO_0011438",
+    "date": "2026-12-10",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=384e7a40-dcbd-4908-bf5e-65abc9932973",
+    "note": "This approval is for a combination: norgestimate and ethinyl estradiol."
+  },
+  {
+    "medicine_id": "CHEMBL1503",
+    "disease_id": "MONDO_0005578",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=baa47781-7151-4c75-a9a2-d2eac0a7d55e",
+    "note": "This approval is for VIMOVO. Naproxen carries the arthritis approval."
+  },
+  {
+    "medicine_id": "CHEMBL139",
+    "disease_id": "MONDO_0005412",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cdede45-4e2b-490a-bd22-eca5315af316",
+    "note": "This approval is for ARTHROTEC. Misoprostol protects the stomach; diclofenac treats arthritis."
+  },
+  {
+    "medicine_id": "CHEMBL1491",
+    "disease_id": "MONDO_0005439",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=909fad96-a941-443a-a39f-4f93607410fb",
+    "note": "This approval is for Caduet. Atorvastatin carries the cholesterol approval."
+  },
+  {
+    "medicine_id": "CHEMBL25",
+    "disease_id": "HP_0003394",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=03cdc2f8-78d1-11dc-8314-0800200c9a66",
+    "note": "This approval is for Soma Compound. Carisoprodol carries the muscle-relaxant approval."
+  },
+  {
+    "medicine_id": "CHEMBL154",
+    "disease_id": "MONDO_0004247",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=baa47781-7151-4c75-a9a2-d2eac0a7d55e",
+    "note": "This approval is for VIMOVO. Naproxen does not treat ulcers."
+  },
+  {
+    "medicine_id": "CHEMBL1503",
+    "disease_id": "MONDO_0003937",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=baa47781-7151-4c75-a9a2-d2eac0a7d55e",
+    "note": "This approval is for VIMOVO. Naproxen carries the arthritis approval."
+  },
+  {
+    "medicine_id": "CHEMBL24",
+    "disease_id": "MONDO_0005098",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c7b43e9-d6f1-45e6-5699-5f5f2d075449",
+    "note": "This approval is for TENORETIC. The label is for hypertension, not stroke."
+  },
+  {
+    "medicine_id": "CHEMBL1684",
+    "disease_id": "MONDO_0005098",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d226ea-1624-47ee-82bf-e9660b75029f",
+    "note": "This approval is for a blood-pressure combination. The label is for hypertension, not stroke."
+  },
+  {
+    "medicine_id": "CHEMBL1055",
+    "disease_id": "MONDO_0005098",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4c7b43e9-d6f1-45e6-5699-5f5f2d075449",
+    "note": "This approval is for TENORETIC. The label is for hypertension, not stroke."
+  },
+  {
+    "medicine_id": "CHEMBL435",
+    "disease_id": "MONDO_0005098",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d3a966f-f937-05a8-a90f-5aa52ebbd613",
+    "note": "This approval is for ZESTORETIC. The label is for hypertension, not stroke."
+  },
+  {
+    "medicine_id": "CHEMBL1237",
+    "disease_id": "MONDO_0005098",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0d3a966f-f937-05a8-a90f-5aa52ebbd613",
+    "note": "This approval is for ZESTORETIC. The label is for hypertension, not stroke."
+  },
+  {
+    "medicine_id": "CHEMBL521606",
+    "disease_id": "MONDO_0005098",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d226ea-1624-47ee-82bf-e9660b75029f",
+    "note": "This approval is for a blood-pressure combination. The label is for hypertension, not stroke."
+  },
+  {
+    "medicine_id": "CHEMBL1215",
+    "disease_id": "EFO_0010072",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1f172d58-4050-424b-9743-130d8e618fe8",
+    "note": "This approval is for a cold-and-pain combination. Phenylephrine is the decongestant."
+  },
+  {
+    "medicine_id": "CHEMBL1684",
+    "disease_id": "MONDO_0011057",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d2d226ea-1624-47ee-82bf-e9660b75029f",
+    "note": "This approval is for a blood-pressure combination. The label is for hypertension, not stroke."
+  },
+  {
+    "medicine_id": "CHEMBL139",
+    "disease_id": "MONDO_0004247",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1cdede45-4e2b-490a-bd22-eca5315af316",
+    "note": "This approval is for ARTHROTEC. Misoprostol protects the stomach; diclofenac treats arthritis."
+  },
+  {
+    "medicine_id": "CHEMBL689",
+    "disease_id": "MONDO_0004979",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5387a4fb-b894-4cba-88a3-a947217d34da",
+    "note": "This approval is for a diagnostic test: mannitol bronchial challenge, not asthma treatment."
+  },
+  {
+    "medicine_id": "CHEMBL978",
+    "disease_id": "MONDO_0004979",
+    "date": "2026-12-13",
+    "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e8983096-65e6-41f2-8b6f-bbf0a7227307",
+    "note": "This approval is for a diagnostic test: methacholine challenge, not asthma treatment."
+  }
 ]
