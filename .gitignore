@@ -24,6 +24,9 @@ key.pem
 .env.*
 *.local.png
 
+# Ticket BATCH1: batch requests and label text in prompts stay out of git.
+.batch/
+
 # Ticket LABEL1: the saved openFDA answers and the --first list stay out of git.
 .label_check_cache/
 label_check_first*
