@@ -26,6 +26,8 @@
 !.dockerignore
 # Ticket AG7. The registry file the agents page reads. Not a hand list.
 !server.json
+# Ticket ZEN1. The release version and date llms.txt reads.
+!CITATION.cff
 
 # This leaves out tests/, fixtures/, docs/, .git, tickets/, any .env file
 # and scripts/ (except those three build steps). Caches are left out even

@@ -89,3 +89,34 @@ def test_with_no_pages_llms_txt_names_the_release_of_the_pin():
     import json, pathlib
     pin = json.loads((pathlib.Path(api.__file__).parent / "ot_pin.json").read_text(encoding="utf-8"))
     assert f"Open Targets release {pin['release']}." in _get().text
+
+
+# Ticket ZEN1: the cite block reads the release from CITATION.cff (shipped in the image, in the
+# fingerprint) and the paper DOI from version.PAPER_URL, the address the footer's Paper link uses.
+
+def test_cite_block_reads_version_and_date_from_citation_cff(monkeypatch):
+    from moonlight import version
+    monkeypatch.setattr(version, "release_info", lambda root=version.ROOT: ("9.8.7", "2030-01-02"))
+    t = _get().text
+    assert "Release v9.8.7, released 2030-01-02." in t
+    assert "Moonlight, version 9.8.7, 2030-01-02." in t
+    assert "release v9.8.7 (released 2030-01-02)" in t
+    assert "1.5.0" not in t and "{" not in t
+
+
+def test_release_info_is_what_citation_cff_says():
+    from moonlight import version
+    text = (version.ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    v = re.search(r'^version: "([^"]+)"', text, re.M).group(1)
+    d = re.search(r'^date-released: "([^"]+)"', text, re.M).group(1)
+    assert version.release_info() == (v, d)
+    assert version.CITATION_FILE in version.served_files(version.ROOT)
+
+
+def test_paper_doi_is_given_and_matches_the_footer_paper_link():
+    from moonlight import version
+    t = _get().text
+    assert version.paper_doi() == "10.5281/zenodo.24549100"
+    assert "Paper DOI: 10.5281/zenodo.24549100" in t
+    assert version.PAPER_URL == "https://doi.org/10.5281/zenodo.24549100"
+    assert "No DOI has been assigned yet" not in t

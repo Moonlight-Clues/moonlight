@@ -2862,7 +2862,7 @@ def openai_apps_challenge() -> PlainTextResponse:
 
 
 # Ticket LLM1. One plain llms.txt at the site root for agents: what Moonlight is, the addresses,
-# the sitemaps, the sources with licences, how to cite release v1.5.0, and the safety line.
+# the sitemaps, the sources with licences, how to cite the release (ZEN1: read from CITATION.cff), and the safety line.
 # The words are moonlight/llms.txt; Shreshth clears them; Kashish signs for the record.
 LLMS_TXT = pathlib.Path(__file__).resolve().parent / "llms.txt"
 
@@ -2882,8 +2882,11 @@ def _llms_a_to_z() -> str:
 def llms_txt() -> str:
     # The release every footer names (_site_release); with no pages loaded, the copy's pin (ot_fetch.PIN_FILE).
     release = _site_release() or json.loads((LLMS_TXT.parent / "ot_pin.json").read_text(encoding="utf-8"))["release"]
+    number, released = version.release_info()  # ticket ZEN1: CITATION.cff, shipped in the image
     return (LLMS_TXT.read_text(encoding="utf-8").replace("{a_to_z}", _llms_a_to_z())
-            .replace("{ot_release}", release).replace("{sources}", guide_page.llms_sources_block()))
+            .replace("{ot_release}", release).replace("{sources}", guide_page.llms_sources_block())
+            .replace("{release_version}", number).replace("{release_date}", released)
+            .replace("{paper_doi}", version.paper_doi()))
 
 
 @app.get("/sitemap.xml")
