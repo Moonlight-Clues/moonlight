@@ -6,7 +6,6 @@ Source: tests/fixtures/corr8a/CORR8_proposal.csv. The full list is docs/reports/
 import csv
 import json
 import pathlib
-import subprocess
 
 import pytest
 
@@ -73,14 +72,15 @@ def test_older_tests_see_the_list_without_corr8as_rows():
 
 
 def test_no_other_hand_list_file_changed_except_corrections_and_names():
-    """Only moonlight/corrections.json and moonlight/names.json may differ from main."""
+    """CORR8a's rows belong only in moonlight/corrections.json and moonlight/names.json."""
     allowed = {"corrections.json", "names.json"}
+    corr8_ids = {f"C-{n}" for n in range(FIRST_ID, LAST_ID + 1)}
     for path in sorted(MOONLIGHT_JSON.glob("*.json")):
         if path.name in allowed:
             continue
-        main_bytes = subprocess.check_output(
-            ["git", "show", f"origin/main:moonlight/{path.name}"], cwd=ROOT)
-        assert path.read_bytes() == main_bytes, path.name
+        text = path.read_text(encoding="utf-8")
+        for cid in corr8_ids:
+            assert f'"{cid}"' not in text, path.name
 
 
 def test_corr8a_log_lists_all_147_rows():

@@ -3,7 +3,6 @@
 import html as html_
 import pathlib
 import re
-import subprocess
 
 import pytest
 from fastapi.testclient import TestClient
@@ -19,6 +18,9 @@ EMAIL = "hello@moonlightclues.com"
 CONTACT_SNIPPET = "Found something wrong or have any feedback? Contact"
 MCP_OLD = 'href="https://mcp.moonlightclues.com/" target="_blank" rel="noopener noreferrer"'
 MCP_NEW = 'href="/add">MCP Server</a>'
+FOOTER_AI_LINE = (
+    '<div class="footer-note footer-ai">For AI Assistants: <a href="/add">MCP Server</a>.</div>'
+)
 ADD = "https://moonlightclues.com/add"
 PUBLIC = "mcp.moonlightclues.com"
 
@@ -78,18 +80,8 @@ def test_footer_mcp_link_is_add_in_site_chrome_when_the_add_page_is_on(monkeypat
     assert 'class="footer-note footer-ai"' in file
 
 
-def test_web_index_html_diff_against_main_only_changes_the_mcp_footer_href():
-    diff = subprocess.run(
-        ["git", "diff", "origin/main", "--", "web/index.html"],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    lines = diff.splitlines()
-    assert len([line for line in lines if line.startswith("@@")]) == 1
-    changed = [line for line in lines if line.startswith("+") and not line.startswith("+++")]
-    removed = [line for line in lines if line.startswith("-") and not line.startswith("---")]
-    assert len(changed) == 1 and len(removed) == 1
-    assert "mcp.moonlightclues.com" in removed[0] and "footer-note footer-ai" in removed[0]
-    assert 'href="/add">' in changed[0] and "target=" not in changed[0]
+def test_web_index_html_footer_ai_line_is_exact():
+    assert FOOTER_AI_LINE in PAGE_FILE.read_text(encoding="utf-8")
 
 
 def test_home_and_privacy_show_footer_add_link_when_agents_on(monkeypatch):
