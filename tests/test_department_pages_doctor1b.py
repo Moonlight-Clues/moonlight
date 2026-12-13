@@ -115,8 +115,10 @@ def test_0_to_9_opens_only_when_no_letter_has_a_disease():
 
 
 @pytest.mark.parametrize("draw", [_index, _dept])
-def test_noindex(draw):
-    assert '<meta name="robots" content="noindex">' in draw()
+def test_indexable_with_a_canonical_link(draw):
+    page = draw()  # ticket DOCTOR1h: noindex is gone, the canonical link names the clean address
+    assert '<meta name="robots" content="index">' in page and "noindex" not in page
+    assert '<link rel="canonical" href="https://moonlightclues.com/' in page and '<meta name="description"' in page
 
 
 def test_a_to_z_is_the_default_order():
@@ -158,7 +160,7 @@ def test_counts_are_the_builders():
     assert f'<b>{c.with_recruiting}</b><span>{dp.T_LABEL}</span>' in page
     index = _index()
     for slug, name, counts in view.index.departments:
-        assert f'href="/departments/{slug}"' in index
+        assert f'href="/{slug}"' in index
         assert f'<span class="dx-name">{name}</span><span class="dx-n">{counts.diseases}<small>' in index
 
 
@@ -180,14 +182,14 @@ def test_it_opens_on_the_first_letter_a_to_z_and_shows_only_that_letter():
 
 def test_each_letter_is_a_plain_link_so_it_works_without_the_script():
     page = _dept(letter="B")
-    assert 'href="/departments/cardiology?letter=A#dv-list"' in page
-    assert 'href="/departments/cardiology?letter=B#dv-list" data-l="B" aria-current="true"' in page
+    assert 'href="/cardiology?letter=A#dv-list"' in page
+    assert 'href="/cardiology?letter=B#dv-list" data-l="B" aria-current="true"' in page
     assert 'data-l="B" data-k="neither"' in page and '<b id="dv-letter">B</b>' in page
 
 
 def test_only_letters_with_a_disease_get_a_tile():
     page = _dept()
-    assert re.findall(r'<li><a href="/departments/cardiology\?letter=([^"#]+)#dv-list"', page) == ["0-9", "A", "B", "H"]
+    assert re.findall(r'<li><a href="/cardiology\?letter=([^"#]+)#dv-list"', page) == ["0-9", "A", "B", "H"]
 
 
 def test_a_letter_with_nothing_opens_the_first():
@@ -205,7 +207,7 @@ def test_with_no_trials_index_no_trial_counts_are_shown():
     page = _dept(recruiting=None)
     assert dp.T_LABEL not in _text(page) and dp.T_COL not in _text(page)
     assert 'data-f="recruiting"' not in page and 'value="recruiting"' not in page
-    assert 'href="/departments/cardiology"' in _index(recruiting=None)
+    assert 'href="/cardiology"' in _index(recruiting=None)
     assert dp.T_LABEL not in _text(_index(recruiting=None))
 
 
@@ -231,21 +233,23 @@ def client():
 
 def test_off_the_addresses_are_the_plain_404(monkeypatch, client):
     monkeypatch.delenv(dep.SETTING, raising=False)
-    for path in ("/departments", "/departments/", "/departments/cardiology"):
+    for path in ("/departments", "/departments/", "/cardiology"):
         answer = client.get(path, follow_redirects=False)
         assert answer.status_code == 404 and answer.json() == {"detail": "Not Found"}, path
 
 
-def test_on_the_pages_answer_noindex(monkeypatch, client):
+def test_on_the_pages_answer_indexable(monkeypatch, client):
     monkeypatch.setenv(dep.SETTING, "1")
     view = _view()
     monkeypatch.setattr(dv, "current", lambda *a, **k: view)
     index = client.get("/departments")
-    assert index.status_code == 200 and index.headers["X-Robots-Tag"] == "noindex" and BETA in index.text
-    page = client.get("/departments/cardiology?letter=A")
-    assert page.status_code == 200 and page.headers["X-Robots-Tag"] == "noindex"
+    assert index.status_code == 200 and "X-Robots-Tag" not in index.headers and BETA in index.text
+    page = client.get("/cardiology?letter=A")  # ticket DOCTOR1h: the clean address
+    assert page.status_code == 200 and "X-Robots-Tag" not in page.headers
     assert 'data-l="A" aria-current="true"' in page.text
     assert client.get("/departments/", follow_redirects=False).headers["location"] == "/departments"
+    old = client.get("/departments/cardiology?letter=A", follow_redirects=False)
+    assert old.status_code == 301 and old.headers["location"] == "/cardiology?letter=A"
     gone = client.get("/departments/no-such-department")
     assert gone.status_code == 404 and gone.headers["X-Robots-Tag"] == "noindex"
 
@@ -253,7 +257,7 @@ def test_on_the_pages_answer_noindex(monkeypatch, client):
 def test_the_homepage_and_sitemaps_do_not_name_the_pages():
     assert "departments" not in (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     for path in (ROOT / "moonlight").glob("*.py"):
-        if path.name not in ("department_pages.py", "api.py", "departments.py", "doctor_view.py"):
+        if path.name not in ("department_pages.py", "api.py", "departments.py", "doctor_view.py", "home_page.py"):
             assert "/departments" not in path.read_text(encoding="utf-8"), path.name
     api_source = (ROOT / "moonlight" / "api.py").read_text(encoding="utf-8")
     sitemap = api_source[api_source.index("def _sitemap"):] if "def _sitemap" in api_source else ""

@@ -1710,7 +1710,8 @@ def page(request: Request, disease: str = ""):
     if _home_v2_on():
         sky = moon.svg(_now_utc()) if _home_sky_on() else None  # ticket HP-8: the moon at this request
         text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled(), moon_svg=sky,
-                                trials=_trials_home_count())  # ticket HP-4; TRIALS1
+                                trials=_trials_home_count(),
+                                departments=_departments_home_count())  # ticket HP-4; TRIALS1; DOCTOR1h
     elif _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     if guide_page.enabled():
@@ -1743,6 +1744,17 @@ def _home_sky_on() -> bool:
 
 def _now_utc() -> datetime.datetime:
     return datetime.datetime.now(datetime.timezone.utc)
+
+
+def _departments_home_count() -> Optional[int]:
+    """Ticket DOCTOR1h: how many departments the Doctor View index counts; None (no row) while the switch is off."""
+    if not departments.enabled():
+        return None
+    try:
+        view = doctor_view.current(_pages, ot_copy.current(), _trials_index())
+    except Exception:  # the home page never fails for a row
+        return None
+    return len(view.index.departments) if view is not None else None
 
 
 def _home_rows() -> list:
@@ -2008,8 +2020,11 @@ def to_the_index() -> RedirectResponse:
 def diseases():
     if _index is None:
         return _no_index_page()
-    return _disease_answer(disease_index.landing(_index, own_search=not _home_v2_on(), other=_medicine_pages_on(),
-                                                 **_index_extras()))
+    body = disease_index.landing(_index, own_search=not _home_v2_on(), other=_medicine_pages_on(),
+                                 **_index_extras())
+    if departments.enabled():  # ticket DOCTOR1h: "Browse diseases by department."; off, byte for byte
+        body = department_pages.with_diseases_line(body)
+    return _disease_answer(body)
 
 
 @app.get("/diseases/search", response_class=HTMLResponse)
@@ -2053,24 +2068,64 @@ def _no_department_page() -> HTMLResponse:
 @app.get("/departments/", include_in_schema=False)
 def to_departments():
     _doctor_view()
-    return RedirectResponse(department_pages.PATH, status_code=301)
+    return RedirectResponse(_public_url(department_pages.PATH), status_code=301)
 
 
 @app.get("/departments", response_class=HTMLResponse, include_in_schema=False)
 def departments_index():
     view = _doctor_view()
-    return _disease_answer(department_pages.index_page(view, _index_extras()), noindex=True)
+    return _disease_answer(department_pages.index_page(view, _index_extras()))
 
 
-@app.get("/departments/{slug}", response_class=HTMLResponse, include_in_schema=False)
-def department(slug: str, letter: str = ""):
+def _department_answer(slug: str, letter: str) -> HTMLResponse:
     page = (view := _doctor_view()).page(slug)
     if page is None:
         return _no_department_page()
     body = department_pages.department_page(view, page, letter or None, _index_extras())
     if alerts.enabled():  # ticket DOCTOR3: the weekly alert form; off, byte for byte
         body = alerts.with_signup_form(body, page.slug, page.name)
-    return _disease_answer(body, noindex=True)
+    return _disease_answer(body)  # ticket DOCTOR1h: indexable
+
+
+
+@app.get("/departments/{slug}", include_in_schema=False)
+def old_department(slug: str, letter: str = ""):
+    """Ticket DOCTOR1h: the old address 301s to the clean one (the letter kept)."""
+    if _doctor_view().page(slug) is None:
+        return _no_department_page()
+    return RedirectResponse(_public_url(department_pages.href(slug, letter)), status_code=301)
+
+
+def _register_department_routes() -> None:
+    """Ticket DOCTOR1h: each department at /<slug>, each short name a 301 to it. Fixed addresses read from
+    departments.json, so no catch-all route can swallow another page; tests/test_department_routes_doctor1h.py
+    fails if one clashes with any other route. Off (the switch), each answers the plain 404."""
+    def clean(slug: str):
+        def answer(letter: str = ""):
+            return _department_answer(slug, letter)
+        return answer
+
+    def short(slug: str):
+        def answer(letter: str = ""):
+            _doctor_view()
+            return RedirectResponse(_public_url(department_pages.href(slug, letter)), status_code=301)
+        return answer
+
+    for slug in department_pages.clean_slugs():
+        app.add_api_route("/" + slug, clean(slug), methods=["GET"], response_class=HTMLResponse,
+                          include_in_schema=False)
+    for name, slug in department_pages.SHORT_NAMES.items():
+        app.add_api_route("/" + name, short(slug), methods=["GET"], include_in_schema=False)
+
+
+_register_department_routes()
+
+
+@app.get("/sitemap-departments.xml", include_in_schema=False)
+def sitemap_departments() -> Response:
+    if not (_sitemap_on() and departments.enabled()):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(department_pages.sitemap_text(_doctor_view()).encode("utf-8"), media_type="application/xml")
 
 
 # Ticket DOCTOR3. Weekly department alerts: sign up, confirm and stop. OFF unless DOCTOR_ALERTS_ENABLED is 1, true, on
@@ -2989,6 +3044,8 @@ def sitemap_index() -> Response:
         parts.append(_PROTEINS_SITEMAP)  # ticket PP-3: drawn here from the same rows as /proteins
     if trials_page.enabled() and _trials_index() is not None:
         parts.append(_TRIALS_SITEMAP)  # ticket TRIALS1d: /trials only
+    if departments.enabled():
+        parts.append("sitemap-departments.xml")  # ticket DOCTOR1h: /departments and the 16 clean addresses
     body = answer.body.decode("utf-8")
     if parts and "</sitemapindex>" in body:
         entries = "".join(f"<sitemap><loc>{disease_page.SITE}/{part}</loc></sitemap>\n"

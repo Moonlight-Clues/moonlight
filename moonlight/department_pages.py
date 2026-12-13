@@ -2,8 +2,8 @@
 
 Built from the v4 mockups (PREP6 design freeze: mockup-cardiology-v4.html and mockup-index-v2.html) with
 Shreshth's three fixes (MAIN 13, 12 Dec 2026): no "For doctors" label; disease names start with a capital;
-a gap under the hero on a phone. Every Doctor View page carries the Beta label. Each page is noindex and in
-no sitemap. Off unless DOCTOR_VIEW_ENABLED is set (departments.enabled()); the homepage is untouched.
+a gap under the hero on a phone. Every Doctor View page carries the Beta label. Ticket DOCTOR1h: each page is indexable,
+with a canonical link to its clean address, and in sitemap-departments.xml. Off unless DOCTOR_VIEW_ENABLED is set (departments.enabled()); the homepage is untouched.
 
 The rows and every count come from DOCTOR1c's builder; nothing here counts or stores a number. A department
 page shows one letter at a time: the letter tiles change the list on the page, and each tile is also a plain
@@ -93,7 +93,8 @@ NOT_LINES = (NOT_FIRST, trials_page.FOOT, disease_page.RECRUITING_CAUTION)
 # ---------------------------------------------------------------- small helpers
 
 def href(slug: str = "", letter: str = "") -> str:
-    path = PATH + ("/" + slug if slug else "")
+    """The clean address (ticket DOCTOR1h): /<slug> for a department, /departments for the index."""
+    path = ("/" + slug) if slug else PATH
     return path + (f"?letter={letter}" if letter else "")
 
 
@@ -271,12 +272,56 @@ def _sources(checked: Optional[str], release: str) -> str:
     return f'<p class="dv-shown">{trials_line}{esc(MEDICINES_SOURCE.format(release=release))}</p>'
 
 
-def _page(title: str, main: str, extras: Mapping[str, str], script: str = "") -> str:
-    head = disease_page._head(title, None, None, "noindex",
-                              extra_css=trials_page.CSS + trials_page.NIGHT_CSS + CSS)
+# Ticket DOCTOR1h. The short names that 301 to a department's clean address (Shreshth, 13 Dec 2026).
+SHORT_NAMES: Dict[str, str] = {
+    "nephrology": "nephrology-urology", "urology": "nephrology-urology", "ent": "ear-nose-throat",
+    "gastroenterology": "gastroenterology-hepatology", "hepatology": "gastroenterology-hepatology",
+    "endocrinology": "endocrinology-metabolism", "rheumatology": "rheumatology-orthopaedics",
+    "orthopaedics": "rheumatology-orthopaedics", "obstetrics": "obstetrics-gynaecology",
+    "gynaecology": "obstetrics-gynaecology"}
+
+# Descriptions, in the style Shreshth set on 13 Dec 2026 (general, action-oriented, no counts, no sources, no
+# disclaimer). UNSIGNED until he signs them; the titles are the signed INDEX_TITLE and department names.
+INDEX_DESCRIPTION = ("Browse diseases by hospital department and explore approved medicines, including trials "
+                     "currently recruiting.")  # UNSIGNED
+DEPARTMENT_DESCRIPTION = ("Explore {name} diseases, with their approved medicines and trials currently "
+                          "recruiting.")  # UNSIGNED
+
+
+def clean_slugs() -> Tuple[str, ...]:
+    """The 16 department slugs from departments.json (the clean addresses), without reading any build file."""
+    return doctor_view.department_slugs()
+
+
+def canonical(slug: str = "") -> str:
+    return disease_page.SITE + href(slug)
+
+
+def _page(title: str, main: str, extras: Mapping[str, str], script: str = "", description: str = "",
+          canonical_url: str = "") -> str:
+    head = disease_page._head(title, description or None, canonical_url or None, "index",
+                              extra_css=trials_page.CSS + trials_page.NIGHT_CSS + CSS, share=True)
     footer = disease_page._footer(**extras)
     tail = disease_page._umami_only() + script
     return disease_page._shell(head, main, footer, ' data-page="departments"', tail)
+
+
+def sitemap_text(view: doctor_view.View) -> str:
+    """sitemap-departments.xml (ticket DOCTOR1h): /departments and each department's clean address."""
+    slugs = sorted(view.pages)
+    urls = [canonical()] + [canonical(slug) for slug in slugs]
+    body = "".join(f"<url><loc>{esc(u)}</loc></url>\n" for u in urls)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + body + "</urlset>\n")
+
+
+DISEASES_LINE = f'<p class="dv-way">Browse diseases by <a href="{PATH}">department</a>.</p>'
+_DISEASES_H1 = re.compile(r'(<h1[^>]*>.*?</h1>)', re.S)
+
+
+def with_diseases_line(page: str) -> str:
+    """The /diseases landing, with its one line under the heading (ticket DOCTOR1h)."""
+    return _put_under(page, _DISEASES_H1, DISEASES_LINE)
 
 
 # ---------------------------------------------------------------- ways in (ticket DOCTOR1f)
@@ -362,7 +407,8 @@ def index_page(view: doctor_view.View, extras: Mapping[str, str]) -> str:
 <p class="dv-shown">{esc(INDEX_GAP)} <a href="/diseases">{esc(GAP_LINK)}</a>.</p>
 {_sources(view.checked, view.release)}
 {_band()}"""
-    return _page(f"{INDEX_TITLE} | {BRAND}", main, extras)
+    return _page(f"{INDEX_TITLE} | {BRAND}", main, extras, description=INDEX_DESCRIPTION,
+                 canonical_url=canonical())
 
 
 # ---------------------------------------------------------------- /departments/<slug>
@@ -473,4 +519,5 @@ def department_page(view: doctor_view.View, page: doctor_view.DepartmentPage, le
 </section>
 {_band()}
 <script type="application/json" id="dv-words">{words_json}</script>"""
-    return _page(f"{page.name} | {INDEX_TITLE} | {BRAND}", main, extras, SCRIPT)
+    return _page(f"{page.name} | {INDEX_TITLE} | {BRAND}", main, extras, SCRIPT,
+                 DEPARTMENT_DESCRIPTION.format(name=page.name), canonical(page.slug))
