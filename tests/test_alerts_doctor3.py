@@ -4,7 +4,7 @@ Shreshth (13 Dec 2026): a sign-up form on each department page (email + that dep
 nothing else until confirmed; a weekly email per department with that week's new approvals and new recruiting
 trials, empty weeks skipped; a one-click stop link in every email, no sign-in; a small mailer interface (Resend,
 key from RESEND_API_KEY, sender "Moonlight alerts" <alerts@moonlightclues.com>); a job that sends the weekly email
-and runs delete_expired, with no schedule set. Every new word UNSIGNED. Homepage untouched.
+and runs delete_expired, with no schedule set. Every new word UNSIGNED (signed in DOCTOR3b). Homepage untouched.
 
 No network: a fake store (DOCTOR2's five calls) and a fake mailer. The Resend mailer's one HTTP call is replaced.
 """
@@ -551,13 +551,15 @@ def test_no_key_in_the_repo():
 
 # ---------------------------------------------------------------- the words wait for a signature
 
-def test_every_new_word_is_marked_unsigned():
+def test_every_word_is_marked_signed():
+    """Ticket DOCTOR3b: Shreshth signed every word (13 Dec 2026). Each constant is marked so, none UNSIGNED."""
     source = (ROOT / "moonlight" / "alerts.py").read_text(encoding="utf-8")
     words = re.findall(r"^([A-Z_]+) = .*$", source[source.index("# ---------------------------------------------------------------- words: the form"):source.index("# Reused, signed")], re.M)
     assert len(words) >= 30
     for name in words:
         line = next(l for l in source.splitlines() if l.startswith(name + " = "))
-        assert "# UNSIGNED" in line, name
+        assert "# signed Shreshth 2026-12-13" in line, name
+    assert "UNSIGNED" not in source
 
 
 # ---------------------------------------------------------------- on DOCTOR2's own store

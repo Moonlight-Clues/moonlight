@@ -32,3 +32,11 @@ before the switch goes on.
 
 `python -m moonlight.alerts_job` sends each department's weekly email and runs `delete_expired`. No schedule is
 set in the repo; a Cloud Scheduler job can run it later. The first run keeps what it sees and sends nothing.
+
+## The daily clean-up (ticket DOCTOR3b)
+
+`python -m moonlight.alerts_job --expire-only` runs `delete_expired` and nothing else: it sends no mail, writes
+no weekly record and reads no site files. It deletes unconfirmed sign-ups older than 7 days, so the privacy
+line holds even in a week the weekly job doesn't run. Set it up as a daily Cloud Scheduler run, with the same
+settings and service account as the weekly job. No schedule is set in the repo. With `DOCTOR_ALERTS_ENABLED`
+off it deletes nothing.

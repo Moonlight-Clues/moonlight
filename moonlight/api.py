@@ -2134,7 +2134,7 @@ def alerts_confirm(t: str = ""):
     try:
         done = alerts.confirm(t)
     except alerts.StoreDown:
-        return _alert_answer(alerts.down_page(_index_extras()), status=503)
+        return _alert_answer(alerts.not_working_page(_index_extras()), status=503)  # ticket DOCTOR3b
     if not done:
         return _alert_answer(alerts.dead_page(alerts.CONFIRM_PATH, _index_extras()), status=410)
     return _alert_answer(alerts.confirmed_page(_index_extras()))
@@ -2154,7 +2154,7 @@ def alerts_stop(t: str = ""):
     try:
         done = alerts.stop(t)
     except alerts.StoreDown:
-        return _alert_answer(alerts.down_page(_index_extras()), status=503)
+        return _alert_answer(alerts.not_working_page(_index_extras()), status=503)  # ticket DOCTOR3b
     if not done:
         return _alert_answer(alerts.dead_page(alerts.STOP_PATH, _index_extras()))
     return _alert_answer(alerts.stopped_page(_index_extras()))
