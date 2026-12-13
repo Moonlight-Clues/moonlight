@@ -372,3 +372,9 @@ def test_the_alerts_words_are_marked_unsigned():
     end = next(r for r in rows if "we keep nothing more than this." in r)
     assert end.rstrip().endswith("# UNSIGNED")
     assert "signed Shreshth" not in source
+
+
+def test_the_choosable_departments_are_doctor1as_sixteen():
+    from moonlight import departments
+    assert alerts_store.department_slugs() == {d.slug for d in departments.departments()}
+    assert len(alerts_store.department_slugs()) == 16

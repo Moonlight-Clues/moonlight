@@ -9,7 +9,7 @@ AlertsOff and nothing reaches Firestore.
 
 One subscriber record holds only (field names as kept):
     email          the address, stripped and lower-cased
-    departments    the chosen department slugs (from departments.json), sorted
+    departments    the chosen department slugs (from departments.json, DEPARTMENTS_FILE), sorted
     status         "pending" or "confirmed"
     confirm_token  random (secrets.token_urlsafe), single-use: cleared once used; None once confirmed
     stop_token     random, single-use: using it deletes the address
@@ -35,16 +35,20 @@ the store is used; a database somewhere else is refused. Tests use MemoryBackend
 """
 
 import datetime
+import json
 import logging
 import os
+import pathlib
 import re
 import secrets
 import threading
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
-from moonlight import departments as departments_module
 
+# The department slugs a subscriber can choose: read straight from DOCTOR1a's file, so the store needs no page code.
+DEPARTMENTS_FILE = pathlib.Path(__file__).resolve().parent / "departments.json"
 SETTING = "DOCTOR_ALERTS_ENABLED"
 PROJECT_SETTING = "DOCTOR_ALERTS_FIRESTORE_PROJECT"
 DATABASE_SETTING = "DOCTOR_ALERTS_FIRESTORE_DATABASE"
@@ -195,6 +199,12 @@ def _token() -> str:
     return secrets.token_urlsafe(32)
 
 
+@lru_cache(maxsize=1)
+def department_slugs() -> frozenset:
+    data = json.loads(DEPARTMENTS_FILE.read_text(encoding="utf-8"))
+    return frozenset(d["slug"] for d in data["departments"])
+
+
 def clean_email(email) -> str:
     """The address as kept: stripped and lower-cased. Raises BadSignup if it does not look like one."""
     if not isinstance(email, str):
@@ -211,7 +221,7 @@ def clean_departments(slugs) -> Tuple[str, ...]:
         raise BadSignup("departments")
     found = set()
     for slug in slugs:
-        if not isinstance(slug, str) or departments_module.by_slug(slug) is None:
+        if not isinstance(slug, str) or slug not in department_slugs():
             raise BadSignup("departments")
         found.add(slug)
     if not found:
