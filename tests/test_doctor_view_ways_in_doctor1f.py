@@ -77,7 +77,7 @@ def test_the_trials_line_goes_straight_under_the_heading():
 
 
 def test_the_two_lines_are_styled_and_the_link_is_not_a_surprise():
-    assert ".dv-way{" in dp.WAY_CSS
+    assert ".dv-way{" in dp.way_css
 
 
 # ---------------------------------------------------------------- the routes
@@ -113,8 +113,8 @@ def test_off_both_pages_are_byte_for_byte_what_they_were(site, monkeypatch):
     assert "dv-way" not in page and "In Doctor View" not in page
     monkeypatch.setenv(dep.SETTING, "1")
     on_trials, on_disease = site.get("/trials").text, site.get("/disease/multiple-sclerosis").text
-    assert on_trials.replace(TRIALS_LINE, "").replace(dp.WAY_CSS, "") == site_off(site, monkeypatch, "/trials")
-    assert on_disease.replace(dp.disease_line(_view_for_ms(), helper.MS), "").replace(dp.WAY_CSS, "") == \
+    assert on_trials.replace(TRIALS_LINE, "").replace(dp.way_css, "") == site_off(site, monkeypatch, "/trials")
+    assert on_disease.replace(dp.disease_line(_view_for_ms(), helper.MS), "").replace(dp.way_css, "") == \
         site_off(site, monkeypatch, "/disease/multiple-sclerosis")
 
 

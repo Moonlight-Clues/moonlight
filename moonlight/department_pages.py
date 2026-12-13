@@ -255,7 +255,7 @@ def _page(title: str, main: str, extras: Mapping[str, str], script: str = "") ->
 # neither page is touched. The disease line is worked out from the same view the department pages use, so it can
 # never name a department whose page does not list the disease.
 TRIALS_LINE = (f'<p class="dv-way">Browse diseases by <a href="{PATH}">hospital department</a> (beta).</p>')
-WAY_CSS = ('<style>.dv-way{margin:8px 0;font-size:15px;line-height:1.5;color:inherit}'
+way_css = ('<style>.dv-way{margin:8px 0;font-size:15px;line-height:1.5;color:inherit}'
            '.dv-way a{color:inherit;text-decoration:underline}</style>')
 _TRIALS_H1 = re.compile(r'(<h1 id="t-h1">.*?</h1>)', re.S)
 _DISEASE_H1 = re.compile(r'(<h1 id="disease-title">.*?</h1>)', re.S)
@@ -290,7 +290,7 @@ def _put_under(page: str, heading: "re.Pattern[str]", line: str) -> str:
     if not line or not heading.search(page):
         return page
     page = heading.sub(lambda m: m.group(1) + line, page, count=1)
-    return page.replace("</head>", WAY_CSS + "</head>", 1)
+    return page.replace("</head>", way_css + "</head>", 1)
 
 
 def with_trials_line(page: str) -> str:
