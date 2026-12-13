@@ -147,10 +147,11 @@ def test_male_only_rows_take_out_of_obs_and_gynae_and_both_sexes_rows_do_not():
 
 
 def test_the_doctor1i_rows_sit_at_the_end_after_the_520_older_rows():
+    # Ticket OBS34 (MAIN 13, 13 Dec 2026) adds 34 rows after them: the 43 sit at places 520 to 562.
     ids = [row["id"] for row in HAND_DATA]
     doctor1i = [r.id for r in _doctor1i_rows()]
-    assert ids[-len(doctor1i):] == doctor1i
-    assert len(ids) - len(doctor1i) == 520
+    assert ids[520:520 + len(doctor1i)] == doctor1i
+    assert len(doctor1i) == 43
 
 
 def test_every_doctor1i_row_is_filed_in_obs_and_gynae_by_its_open_targets_area():
