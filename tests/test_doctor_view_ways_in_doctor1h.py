@@ -202,7 +202,7 @@ def test_on_the_row_is_second_with_a_counted_n(site):
     text = site(True).get("/").text
     rows = re.findall(r'<a class="home-row" href="([^"]+)"><span><b>([^<]+)</b> <span class="home-count">([^<]*)', text)
     assert [r[0] for r in rows][:2] == ["/diseases", "/departments"]
-    assert rows[1] == ("/departments", "Departments", "· 16 specialties · A to Z")
+    assert rows[1] == ("/departments", "Departments", "· 16 specialties · A\u00a0to\u00a0Z")  # DVA1-FIX: non-breaking
 
 
 def test_the_row_is_added_after_the_first_row_and_nothing_else_changes():
