@@ -44,10 +44,10 @@ _ID_PIN = _ROOT / "fixtures" / "correction_ids.json"
 
 # The seven lists whose entries carry a permanent id, in the documented order.
 HAND_LISTS_WITH_IDS = ("corrections", "approvals", "limits", "confirmed",
-                       "withdrawals", "pmda_summaries", "salt_parents")
+                       "withdrawals", "pmda_summaries", "salt_parents", "trial_remaps")
 
-# The fields that name an entry. The first seven are the id; the rest carry no id.
-IDENTITY = {name: ("id",) for name in HAND_LISTS_WITH_IDS}
+# The fields that name an entry. Lists with a C-id first; trial_remaps is last in the snapshot.
+IDENTITY = {name: ("id",) for name in HAND_LISTS_WITH_IDS if name != "trial_remaps"}
 IDENTITY.update({
     "left_out": ("medicine_id", "disease_id"),
     "source_overrides": ("medicine_id", "disease_id"),
@@ -63,6 +63,7 @@ IDENTITY.update({
     "card_notes": ("medicine_id", "disease_id"),  # ticket LBL1
     "narrower_hand": ("medicine_id", "disease_id"),  # ticket NARROW1
     "source_unlinks": ("medicine_id", "disease_id", "url"),  # ticket CORR5
+    "trial_remaps": ("disease_id", "nct_id"),  # ticket REMAP1
 })
 IDENTITY["salt_parents"] = ("id",)
 

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "C-430",
+    "disease_id": "MONDO_0007254",
+    "nct_id": "NCT00429507",
+    "from_medicine_id": "CHEMBL4300244",
+    "to_medicine_id": "CHEMBL2110561",
+    "date": "2026-12-13",
+    "source": "https://clinicaltrials.gov/study/NCT00429507",
+    "reason": "The trial uses samarium lexidronam (153Sm-EDTMP), not plain samarium."
+  },
+  {
+    "id": "C-431",
+    "disease_id": "MONDO_0009807",
+    "nct_id": "NCT01886105",
+    "from_medicine_id": "CHEMBL4300244",
+    "to_medicine_id": "CHEMBL2110561",
+    "date": "2026-12-13",
+    "source": "https://clinicaltrials.gov/study/NCT01886105",
+    "reason": "The trial uses samarium lexidronam (153Sm-EDTMP), not plain samarium."
+  }
+]

@@ -255,7 +255,10 @@ from moonlight.filter import (
     sort_paths,
 )
 from moonlight.rank import Clue, rank_clues
-from moonlight.records import STAGE_ORDER, Disease, Medicine, Path, Target, stronger_stage
+from moonlight.records import (
+    STAGE_ORDER, Disease, Medicine, MedicineForm, Path, Target, stronger_stage,
+)
+from moonlight import trials
 
 _log = logging.getLogger("moonlight.engine")
 
@@ -1684,6 +1687,163 @@ def forget_trialgap_allow() -> None:
     """Drop the cached allow list. Tests that point the file elsewhere call this."""
     global _trialgap_allow
     _trialgap_allow = None
+
+
+# Ticket REMAP1. A hand remap moves one trial on a disease page from the
+# wrong Open Targets medicine id to the right one. Each row names disease_id,
+# nct_id, from_medicine_id and to_medicine_id. apply_trial_remaps() rewrites
+# on_list before sort_into_tabs: the named reports leave the from family and
+# join the to family (making a to row when Open Targets has none).
+TRIAL_REMAPS_FILE = pathlib.Path(__file__).with_name("trial_remaps.json")
+TRIAL_REMAP_KEYS = {"id", "disease_id", "nct_id", "from_medicine_id", "to_medicine_id",
+                    "date", "source", "reason"}
+_trial_remaps: Optional[List[dict]] = None
+
+
+def _read_trial_remaps() -> List[dict]:
+    """The one place trial_remaps.json is read. Tests replace this."""
+    return json.loads(TRIAL_REMAPS_FILE.read_text(encoding="utf-8"))
+
+
+def trial_remaps() -> List[dict]:
+    """Every row of moonlight/trial_remaps.json."""
+    global _trial_remaps
+    if _trial_remaps is None:
+        rows = _read_trial_remaps()
+        if not isinstance(rows, list):
+            raise ValueError("trial_remaps.json must hold a list.")
+        seen = set()
+        for row in rows:
+            if not (isinstance(row, dict) and set(row) == TRIAL_REMAP_KEYS
+                    and all(isinstance(row[key], str) and row[key]
+                            for key in ("disease_id", "nct_id", "from_medicine_id", "to_medicine_id",
+                                        "date", "source", "reason"))
+                    and row["nct_id"].startswith("NCT")):
+                raise ValueError(f"A trial_remaps.json row is not written as agreed: {row!r}")
+            correction_ids.check_id(row["id"])
+            pair = (row["disease_id"], row["nct_id"])
+            if pair in seen:
+                raise ValueError(f"trial_remaps.json names the same trial twice: {pair!r}")
+            seen.add(pair)
+        _trial_remaps = rows
+    return _trial_remaps
+
+
+def forget_trial_remaps() -> None:
+    """Drop the cached remap list. Tests that point the file elsewhere call this."""
+    global _trial_remaps
+    _trial_remaps = None
+
+
+def _link_matches_nct(link: str, nct_id: str) -> bool:
+    if not link or not nct_id:
+        return False
+    return nct_id.upper() in link.upper()
+
+
+def _dedupe_pairs(pairs: Iterable[Tuple[str, Optional[str]]]) -> Tuple[Tuple[str, Optional[str]], ...]:
+    seen = set()
+    found = []
+    for pair in pairs:
+        if pair not in seen:
+            seen.add(pair)
+            found.append(pair)
+    return tuple(found)
+
+
+def _without_trial_link_stage(entry: OnList) -> OnList:
+    """Drop trial-only disease stages when every register link for them is gone."""
+    forms = tuple(
+        replace(form, disease_stage=None) if _is_a_trial(form.disease_stage) else form
+        for form in entry.medicine.forms
+    )
+    return replace(entry, medicine=replace(entry.medicine, forms=forms))
+
+
+def _dedupe_strings(items: Iterable[str]) -> Tuple[str, ...]:
+    seen = set()
+    found = []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            found.append(item)
+    return tuple(found)
+
+
+def _split_reports_for_remaps(
+    entry: OnList, rows: List[dict],
+) -> Tuple[OnList, List[Tuple[dict, Tuple[Tuple[str, Optional[str]], ...]]]]:
+    """Take remap rows for one from entry. Return the entry without those trials, and what moved."""
+    wanted = {row["nct_id"].upper() for row in rows}
+    kept_reports: List[Tuple[str, Optional[str]]] = []
+    moved: Dict[str, List[Tuple[str, Optional[str]]]] = {nct: [] for nct in wanted}
+    for report in entry.reports:
+        nct = next((n for n in wanted if _link_matches_nct(report[0], n)), None)
+        if nct is None:
+            kept_reports.append(report)
+        else:
+            moved[nct].append(report)
+    kept_links = tuple(link for link in entry.study_links
+                       if not any(_link_matches_nct(link, nct) for nct in wanted))
+    trimmed = replace(entry, reports=tuple(kept_reports), study_links=kept_links)
+    if not kept_links:
+        trimmed = _without_trial_link_stage(trimmed)
+    lifted = []
+    for row in rows:
+        reports = tuple(moved[row["nct_id"].upper()])
+        if reports:
+            lifted.append((row, reports))
+    return trimmed, lifted
+
+
+def _merge_to_entry(existing: Optional[OnList], row: dict,
+                    reports: Tuple[Tuple[str, Optional[str]], ...]) -> OnList:
+    """One to_medicine row after a remap, joined into any existing on_list entry."""
+    to_id = row["to_medicine_id"]
+    disease_stage = next((stage for _link, stage in reports if stage), None) or "PHASE_2"
+    links = _dedupe_strings(link for link, _stage in reports if link)
+    if existing is not None:
+        return replace(
+            existing,
+            reports=_dedupe_pairs(existing.reports + reports),
+            study_links=_dedupe_strings((*existing.study_links, *links)),
+        )
+    facts = fetch.fetch_drug_facts((to_id,))
+    fact = facts.get(to_id)
+    name = (fact.parent_name or fact.name) if fact is not None else to_id
+    best = fact.best_stage if fact is not None and fact.best_stage in STAGE_ORDER else "APPROVAL"
+    form = MedicineForm(id=to_id, name=name, best_stage=best, disease_stage=disease_stage)
+    return OnList(medicine=Medicine(name=name, forms=(form,)),
+                  reports=reports, study_links=links, all_seen=False)
+
+
+def apply_trial_remaps(on_list: Iterable[OnList], disease_id: str) -> List[OnList]:
+    """Rewrite on_list for hand remaps on this disease (ticket REMAP1)."""
+    rows = [row for row in trial_remaps() if row["disease_id"] == disease_id]
+    if not rows:
+        return list(on_list)
+    by_from: Dict[str, List[dict]] = {}
+    for row in rows:
+        by_from.setdefault(row["from_medicine_id"], []).append(row)
+    answer = list(on_list)
+    for from_id, from_rows in by_from.items():
+        index = next((i for i, entry in enumerate(answer)
+                      if _family_id(entry.medicine) == from_id), None)
+        if index is None:
+            continue
+        trimmed, lifted = _split_reports_for_remaps(answer[index], from_rows)
+        answer[index] = trimmed
+        for row, reports in lifted:
+            to_id = row["to_medicine_id"]
+            to_index = next((i for i, entry in enumerate(answer)
+                             if _family_id(entry.medicine) == to_id), None)
+            existing = answer[to_index] if to_index is not None else None
+            merged = _merge_to_entry(existing, row, reports)
+            if to_index is None:
+                answer.append(merged)
+            else:
+                answer[to_index] = merged
+    return answer
 
 
 def _on_the_allow_list(cards: List[TrialMedicine], rows, disease_id: str) -> List[TrialMedicine]:

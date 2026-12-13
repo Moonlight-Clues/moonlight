@@ -1466,5 +1466,9 @@
   ],
   "source_unlinks": [
     {"medicine_id": "CHEMBL998", "disease_id": "MONDO_0024332", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a90b899-7746-43dc-ac8a-e754428eb30c"}
+  ],
+  "trial_remaps": [
+    {"id": "C-430", "disease_id": "MONDO_0007254", "nct_id": "NCT00429507"},
+    {"id": "C-431", "disease_id": "MONDO_0009807", "nct_id": "NCT01886105"}
   ]
 }
