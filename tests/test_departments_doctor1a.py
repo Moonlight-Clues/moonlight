@@ -82,7 +82,8 @@ def test_the_real_copy_agrees_when_it_is_here():
 def _older_rows():
     """The rows before ticket DOCTOR1i (MAIN 13, 13 Dec 2026), which added 43 unsigned place rows at the end;
     tests/test_departments_doctor1i.py checks those."""
-    return {k: r for k, r in dep.hand_list().items() if "DOCTOR1i" not in r.source}
+    return {k: r for k, r in dep.hand_list().items()
+            if "DOCTOR1i" not in r.source and not r.source.startswith("OBS34")}  # OBS34: tests/test_departments_obs34.py
 
 
 def _counts():
@@ -95,7 +96,7 @@ def _counts():
 def test_the_hand_list_has_prep2s_519_rows_and_doctor1cs_one():
     # HAND1 (Shreshth, 13 Dec 2026): Gingival bleeding moves to unsure; everything else unchanged in count.
     assert len(_older_rows()) == 520
-    assert len(dep.hand_list()) == 520 + 43  # DOCTOR1i
+    assert len(dep.hand_list()) == 520 + 43 + 34  # DOCTOR1i, OBS34
     assert _counts() == {"place": 450, "leave out": 30, "unsure": 19, "emergency": 21}
 
 

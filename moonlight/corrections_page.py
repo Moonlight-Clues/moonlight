@@ -53,11 +53,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 # follows this order, then the entry's place in its file.
 LISTS = ("corrections", "approvals", "limits", "confirmed", "withdrawals",
          "salt_parents", "discontinued", "pmda_summaries", "source_overrides", "card_notes",
-         "trial_remaps")
+         "trial_remaps", "trial_drops")
 LINK_FIELD = {"corrections": "label", "approvals": "label", "limits": "label",
               "confirmed": "label", "withdrawals": "source", "salt_parents": "source",
               "discontinued": "source", "pmda_summaries": "link",
-              "source_overrides": "url", "card_notes": "source", "trial_remaps": "source"}
+              "source_overrides": "url", "card_notes": "source", "trial_remaps": "source",
+              "trial_drops": "source"}
 
 # Kashish's signed words (ticket 2.66). Changing them needs her approval.
 HEADING = ("Every change we made by hand to the database's list, with the label we "
@@ -70,6 +71,9 @@ NOTE_ADDED_LINE = "Note added to the card"
 # Ticket REMAP1. Signed by Shreshth, 13 Dec 2026 (Kashish's sheets are retired).
 TRIAL_REMAP_LINE = "Trial moved to the medicine it tests"  # signed Shreshth 2026-12-13
 TRIAL_REMAP_REASON = "The trial uses samarium lexidronam (153Sm-EDTMP), not plain samarium."  # signed Shreshth 2026-12-13
+# Ticket OBS34 (MAIN 13). The card line of a trial_drops.json row; its second line is the row's own reason,
+# signed with the row.
+TRIAL_DROP_LINE = "Trial taken off this disease"  # signed Shreshth 2026-12-13
 # Kashish, 27 Nov (decision C). The disease column of a row for every page.
 ALL_PAGES = "All pages"
 EVERY_PAGE = "*"  # card_notes.json's disease_id for a note on every page
@@ -130,6 +134,8 @@ def entries_of(lists: Dict[str, object]) -> List[Tuple[str, dict, int]]:
                 found.append((name, dict(row, medicine_id=salt), place))
         else:
             for place, entry in enumerate(held):
+                if name == "trial_drops" and not entry.get("signed_by"):
+                    continue  # ticket OBS34: an unsigned drop changes no page, so it is not listed
                 found.append((name, entry, place))
     return found
 
@@ -150,6 +156,10 @@ def ids_needing_names(lists: Dict[str, object]) -> Set[str]:
             needed.add(entry["to_medicine_id"])
             needed.add(entry["disease_id"])
             continue
+        if name == "trial_drops":
+            needed.add(entry["medicine_id"])
+            needed.add(entry["disease_id"])
+            continue
         needed.add(entry["medicine_id"])
         if name == "salt_parents":
             needed.add(entry["parent"])
@@ -166,6 +176,8 @@ def _shows(name: str, entry: dict, medicine: str, names: Dict[str, str]) -> Tupl
         return (NOTE_ADDED_LINE, entry["note"])  # the note is the card's own words, shown
     if name == "trial_remaps":
         return (TRIAL_REMAP_LINE, entry["reason"])
+    if name == "trial_drops":
+        return (TRIAL_DROP_LINE, entry["reason"])
     return (_one_line(name, entry, medicine, names),)
 
 
@@ -215,6 +227,9 @@ def rows() -> List[Row]:
             disease = ALL_PAGES
         elif name == "trial_remaps":
             medicine = explain._display(names[entry["to_medicine_id"]])
+            disease = names[entry["disease_id"]]
+        elif name == "trial_drops":
+            medicine = explain._display(names[entry["medicine_id"]])
             disease = names[entry["disease_id"]]
         else:
             medicine = explain._display(names[entry["medicine_id"]])
