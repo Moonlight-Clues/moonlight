@@ -435,8 +435,10 @@ __COLOURS__
 .h3-ex.h3-two .h3-card{display:flex;flex-direction:column}
 .h3-ex.h3-two .h3-pic:not([hidden]){flex:1 1 0;min-height:160px;contain:size;display:flex;align-items:center;justify-content:center}
 .h3-ex.h3-two .h3-pic .ps-still{width:auto;height:100%;max-width:100%}
-.h3-ex.h3-two .h3-ls{flex:1 1 auto;display:flex;flex-direction:column}
-/* The three rows share the card's height equally, each number centred beside its label (MAIN 13, 13 Dec). */
+/* The three rows share the card's height equally, each number centred beside its label (MAIN 13, 13 Dec).
+   A grid of 1fr rows, not flex: at 760 the third row's words need more than a third of the list, and flex
+   rows cannot shrink below their words, so equal rows take the tallest row's height. */
+.h3-ex.h3-two .h3-ls{flex:1 1 auto;display:grid;grid-auto-rows:1fr}
 .h3-ex.h3-two .h3-ls li{flex:1 1 0;align-items:center}
 .h3-tr{grid-template-columns:repeat(3,minmax(0,1fr))}
 .h3-tr li{border-top:0;border-left:1px solid var(--line);min-height:64px}
