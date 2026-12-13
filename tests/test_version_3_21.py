@@ -233,8 +233,8 @@ def seen(tmp_path_factory):
 def test_the_footer_line_shows_the_build(seen):
     ok = seen["ok"]
     assert ok["text"] == "Build abc123def456"
-    # ticket HUMAN1: /add off drops the AI line at draw time; the static file still has it above the build line
-    assert ok["lineAfterNote"]
+    # ticket HUMAN1: the static file keeps the AI line between the note and the build line
+    assert ok["lineAfterAiLine"]
     assert ok["size"] == "11px"
     assert ok["color"] == ok["noteColor"]  # the same muted style as the footer note
     assert not ok["errors"]

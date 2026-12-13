@@ -331,6 +331,7 @@ def seen(built, medicines_file, tmp_path_factory):
         mp.setattr(version, "FINGERPRINT", FIXED)
         for name in hp1.SWITCHES + (home_page.SETTING, "HOME_SKY_ENABLED"):
             mp.delenv(name, raising=False)
+        mp.setenv("AGENTS_PAGE_ENABLED", "1")  # FTR2: FTR1 pages carry the footer-ai line while /add is on
         mp.setenv(GUIDE, "1")
         api.forget_answers()
         client = TestClient(api.app, follow_redirects=False)
