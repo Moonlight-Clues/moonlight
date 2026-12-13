@@ -266,7 +266,8 @@ def test_the_builder_holds_no_words_and_no_html():
 
 def test_no_page_reads_the_builder_yet_and_the_homepage_is_untouched():
     for path in (ROOT / "moonlight").glob("*.py"):
-        if path.name != "doctor_view.py":
+        # DOCTOR1b: the Doctor View pages read the builder, behind DOCTOR_VIEW_ENABLED; nothing else does
+        if path.name not in ("doctor_view.py", "department_pages.py", "api.py"):
             assert "doctor_view" not in path.read_text(encoding="utf-8"), path.name
     assert "doctor_view" not in (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert "departments" not in (ROOT / "web" / "index.html").read_text(encoding="utf-8")

@@ -48,7 +48,12 @@ Where things really live today (the six steps above are the idea; this is the co
   department's listed diseases A to Z with the disease page's Approved count (approved_main) and the trials
   index's recruiting count, the letters, filters, orders and counts, and the departments index's counts;
   every count worked out from pages.sqlite, the copy and the trials index, never stored; current() answers
-  None unless DOCTOR_VIEW_ENABLED is set; no page reads it yet),
+  None unless DOCTOR_VIEW_ENABLED is set; only department_pages.py reads it),
+  department_pages.py (ticket DOCTOR1b: Doctor View's pages, /departments and /departments/<slug>, drawn on
+  the server from doctor_view.py's records, after the v4 mockups; the Beta label on every page in Shreshth's
+  words (signed 2026-12-12), the other words UNSIGNED; letter tiles are plain links (?letter=), the chips and
+  Order menu need the script; A to Z by default; noindex, in no sitemap, linked from nowhere yet; off (the
+  plain 404) unless DOCTOR_VIEW_ENABLED is set),
   data_json.py (ticket DATA1: /disease/<slug>.json,
   /medicine/<slug>.json, /protein/<slug>.json, counts read from the prebuilt files; off unless
   DATA_JSON_ENABLED is set), cache.py (saved answers: memory,

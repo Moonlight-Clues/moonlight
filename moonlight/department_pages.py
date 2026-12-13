@@ -1,0 +1,393 @@
+"""Ticket DOCTOR1b. Doctor View's pages, drawn on the server: /departments and /departments/<slug>.
+
+Built from the v4 mockups (PREP6 design freeze: mockup-cardiology-v4.html and mockup-index-v2.html) with
+Shreshth's three fixes (MAIN 13, 12 Dec 2026): no "For doctors" label; disease names start with a capital;
+a gap under the hero on a phone. Every Doctor View page carries the Beta label. Each page is noindex and in
+no sitemap. Off unless DOCTOR_VIEW_ENABLED is set (departments.enabled()); the homepage is untouched.
+
+The rows and every count come from DOCTOR1c's builder; nothing here counts or stores a number. A department
+page shows one letter at a time: the letter tiles change the list on the page, and each tile is also a plain
+link (?letter=C) so the page works without its script. The chips and the Order menu need the script, so they
+start hidden and the script shows them. The default order is A to Z.
+
+Words: every new sentence here is from the mockups and is UNSIGNED until Shreshth signs it (Kashish's sheets
+are retired, 12 Dec 2026). BETA is Shreshth's own sentence, signed 12 Dec 2026. British spelling for Moonlight's own
+words; disease names stay as Open Targets writes them, with only the first letter made a capital.
+"""
+
+import html
+import json
+from typing import Dict, Mapping, Optional, Sequence, Tuple
+
+from moonlight import disease_page, doctor_view, trials_page
+
+esc = html.escape
+
+PATH = "/departments"
+BRAND = "Moonlight"
+
+# ---------------------------------------------------------------- words (UNSIGNED unless marked)
+
+BETA = "Beta: these lists are subject to review and change."  # Shreshth, signed 2026-12-12 (DOCTOR1b)
+KIND = "Hospital department"
+INDEX_TITLE = "Departments"
+INDEX_LINE = ("Diseases grouped by hospital department, with how many medicines are approved for each "
+              "and how many trials are recruiting now.")
+DEPARTMENTS = "departments"
+DISEASES = "diseases"
+A_LABEL = "with an approved medicine"
+T_LABEL = "with a trial recruiting"
+A_COL = "Approved medicines"
+T_COL = "Trials recruiting"
+NAME_COL = "Disease"
+NOT_TITLE = "What this does not mean"
+STRIP_KEY = "Each column is a disease, A to Z. Top half: " + A_LABEL + ". Bottom half: " + T_LABEL + "."
+STRIP_LABEL = "{n} diseases, A to Z. {a} " + A_LABEL + ". {t} " + T_LABEL + "."
+LETTERS_LABEL = "Diseases by first letter"
+CHIPS_LABEL = "Show"
+CHIPS = ((doctor_view.ALL, "All"), (doctor_view.APPROVED, "With an approved medicine"),
+         (doctor_view.RECRUITING, "With a trial recruiting"), (doctor_view.BOTH, "Both"),
+         (doctor_view.NEITHER, "Neither"))
+ORDER = "Order"
+ORDERS = ((doctor_view.A_TO_Z, "A to Z"), (doctor_view.MOST_APPROVED, A_COL),
+          (doctor_view.MOST_RECRUITING, T_COL))
+SHOWING = "Showing {n} {d} starting with {letter}."
+CHIP_WORDS = {doctor_view.APPROVED: A_LABEL, doctor_view.RECRUITING: T_LABEL, doctor_view.BOTH: "with both",
+              doctor_view.NEITHER: "with neither", doctor_view.ALL: ""}
+GAP = "Some diseases are not in any department yet, so a disease may be missing here. Every disease is in the A to Z."
+GAP_LINK = "Diseases A to Z"
+INDEX_GAP = "A disease can sit in more than one department. Some diseases are not in any department yet; every disease is in the"
+MEDICINES_SOURCE = "Medicines from Open Targets {release}."
+CRUMB_HOME = "Moonlight"
+# One plain line under a department's title. Only Cardiology's is written (mockup v4); the other 15 are
+# still to be written, so their pages show none until they are.
+PLAIN: Dict[str, str] = {"cardiology": "Diseases of the heart and blood vessels."}
+
+# Signed sentences reused as they stand (PREP5, section D).
+NOT_LINES = (disease_page.APPROVED_WORDS.replace(" Listed A to Z.", ""), trials_page.FOOT, disease_page.RECRUITING_CAUTION)
+
+
+# ---------------------------------------------------------------- small helpers
+
+def href(slug: str = "", letter: str = "") -> str:
+    path = PATH + ("/" + slug if slug else "")
+    return path + (f"?letter={letter}" if letter else "")
+
+
+def _n(x: Optional[int]) -> str:
+    return f"{x:,}" if x is not None else ""
+
+
+def _kind(d: doctor_view.Disease) -> str:
+    """Which chip a row answers to: the builder's own filters."""
+    if d.has_approved and d.has_recruiting:
+        return doctor_view.BOTH
+    if d.has_approved:
+        return doctor_view.APPROVED
+    if d.has_recruiting:
+        return doctor_view.RECRUITING
+    return doctor_view.NEITHER
+
+
+# ---------------------------------------------------------------- the pieces
+
+CSS = """
+/* DOCTOR1b: Doctor View pages, from the v4 mockups. Built on /trials (TRIALS-D1). */
+body[data-page="departments"] .main:has(.t-band){padding-bottom:0}
+.t-sky.dv-hero{padding:16px 0 20px;gap:12px;flex-wrap:wrap}
+.dv-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:0;padding:0;list-style:none;font-size:13px;color:#C4D2D9}
+.dv-crumb a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#C4D2D9}
+.dv-kind{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;color:#E9B45B;margin:0}
+.t-sky p.dv-beta{margin:0;padding:6px 12px;border:1px solid #E9B45B;border-radius:10px;font-size:13px;line-height:1.4;color:#F5F0E8;align-self:flex-start;max-width:100%;box-sizing:border-box}
+.t-sky h1.dv-h1{font-size:clamp(36px,12vw,88px);letter-spacing:-.045em;line-height:1.02;overflow-wrap:anywhere}
+.t-sky h1.dx-h1{font-size:clamp(34px,10.5vw,88px)}
+.t-sky .t-line{font-size:15px;line-height:1.45}
+.dv-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin:0}
+.dx-nums{flex:0 0 auto}
+.dv-num{display:flex;flex-direction:column;gap:2px;min-width:0;margin:0}
+.dv-num b{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:28px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:#F5F0E8}
+.dv-num span{font-size:12px;line-height:1.3;color:#C4D2D9}
+.dv-strip{flex-basis:100%;margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dv-strip svg{display:block;width:100%;height:28px}
+.dv-strip .m-a{fill:var(--teal)}.dv-strip .m-t{fill:#E9B45B}.dv-strip .m-n{fill:#22385A}
+.dv-strip figcaption{font-size:12px;line-height:1.4;color:#C4D2D9}
+.dv-not{margin:20px 0;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;padding:10px 14px}
+.dv-not h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:16px;letter-spacing:-.01em;margin:0 0 4px}
+.dv-not ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.45}
+.dv-scroll{display:flex;gap:6px;overflow-x:auto;margin:0;padding:2px 0 4px;list-style:none;scrollbar-width:thin;min-width:0}
+.dv-scroll li{flex:none}
+.dv-letters a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;min-height:48px;padding:0 6px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--teal-text);text-decoration:none;box-sizing:border-box}
+.dv-letters b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:17px;font-weight:650;line-height:1.1}
+.dv-letters small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dv-letters a[aria-current]{background:var(--night-fill,#287D7C);border-color:var(--night-fill,#287D7C);color:var(--night-fill-text,#fff)}
+.dv-letters a[aria-current] small{color:inherit}
+.dv-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--navy);font-size:14px;font-weight:600;white-space:nowrap}
+.dv-chip .t-n{color:var(--muted);font-weight:400}
+.dv-chip[aria-pressed=true]{background:var(--night-fill,#287D7C);border-color:var(--night-fill,#287D7C);color:var(--night-fill-text,#fff)}
+.dv-chip[aria-pressed=true] .t-n{color:inherit}
+.dv-tools{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dv-scroll[hidden],.dv-sort[hidden]{display:none}
+.dv-listhead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--teal);padding:0 2px 2px}
+.dv-listhead h2{margin:0;font-size:24px}
+.dv-listhead h2 span{font-family:system-ui,sans-serif;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:6px}
+.dv-sort{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dv-sort select{min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--navy);font-size:14px;padding:0 8px}
+.dv-cols,.dv-row{display:grid;grid-template-columns:minmax(0,1fr) 68px 68px;gap:8px;align-items:center}
+.dv-cols{font-size:11px;line-height:1.25;color:var(--muted);font-weight:650;padding:8px 2px 4px;text-align:right}
+.dv-cols span:first-child{text-align:left}
+.dv-list{list-style:none;margin:0;padding:0}
+.dv-row{border-bottom:1px solid var(--line);padding:0 2px}
+.dv-row[hidden]{display:none}
+.dv-two .dv-cols,.dv-two .dv-row{grid-template-columns:minmax(0,1fr) 68px}
+.dv-row a{display:flex;align-items:center;min-height:48px;padding:6px 0;font-size:15.5px;font-weight:500;line-height:1.3;color:var(--teal-text);text-decoration:none;overflow-wrap:anywhere}
+.dv-row a:hover{text-decoration:underline;text-underline-offset:3px}
+.dv-row span{text-align:right;font-variant-numeric:tabular-nums;font-size:15px;font-weight:650;color:var(--navy)}
+.dv-row span.z{color:var(--muted);font-weight:400}
+.dv-shown{margin:8px 0 0;font-size:13px;color:var(--muted)}
+body[data-page="departments"] .main p a{display:inline;min-height:0;padding:13px 0}
+.dx-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;list-style:none;margin:0 0 20px;padding:0}
+.dx-grid+.dv-shown{margin-top:0}
+.dx-card{display:flex;flex-direction:column;gap:8px;height:100%;min-height:44px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--navy);box-sizing:border-box;min-width:0}
+a.dx-card:hover{border-color:var(--teal)}a.dx-card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.dx-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.dx-name{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:650;font-size:18px;letter-spacing:-.02em;line-height:1.2;color:var(--teal-text);overflow-wrap:anywhere;min-width:0}
+.dx-n{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:30px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;text-align:right}
+.dx-n small{display:block;font-family:system-ui,sans-serif;font-size:12px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.dx-facts{display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.dx-facts b{font-variant-numeric:tabular-nums}
+@media(max-width:759px){.dv-kind{display:none}}
+@media(max-width:379px){.dv-listhead{flex-direction:column;align-items:flex-start;gap:4px}}
+@media(min-width:620px){.dx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:760px){
+.t-sky.dv-hero{padding:36px 0 32px;gap:20px 48px}
+.dv-nums{display:flex;flex-direction:column;gap:12px;flex:0 0 300px;width:auto}
+.dx-nums{flex:0 0 auto}
+.dv-num{flex-direction:row;align-items:baseline;gap:12px}
+.dv-num b{font-size:44px}.dv-num.big b{font-size:96px}
+.dv-num span{font-size:14px}
+.dv-strip svg{height:36px}
+.dv-not{padding:14px 18px}.dv-not h2{font-size:18px}.dv-not ul{font-size:14px}
+.dv-scroll{flex-wrap:wrap;overflow:visible}
+.dv-cols,.dv-row{grid-template-columns:minmax(0,1fr) 150px 150px;gap:14px}
+.dv-cols{font-size:12px}
+.dv-two .dv-cols,.dv-two .dv-row{grid-template-columns:minmax(0,1fr) 150px}
+}
+@media(min-width:960px){.dx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+"""
+
+SCRIPT = """<script>(function(){
+var L=document.getElementById('dv-letters');if(!L)return;
+var on=L.querySelector('a[aria-current]');if(!on)return;
+var cur=on.dataset.l,f='all';
+var rows=[].slice.call(document.querySelectorAll('.dv-row')),ul=document.getElementById('dv-ul');
+var W=JSON.parse(document.getElementById('dv-words').textContent);
+[].forEach.call(document.querySelectorAll('[data-dv-js]'),function(e){e.hidden=false;});
+function ok(r){var k=r.dataset.k;return f=='all'||k==f||((f=='approved'||f=='recruiting')&&k=='both');}
+function draw(){
+ var inL=rows.filter(function(r){return r.dataset.l==cur;}),n=0;
+ rows.forEach(function(r){var s=r.dataset.l==cur&&ok(r);r.hidden=!s;if(s)n++;});
+ var c={all:inL.length,approved:0,recruiting:0,both:0,neither:0};
+ inL.forEach(function(r){var k=r.dataset.k;c[k]++;if(k=='both'){c.approved++;c.recruiting++;}});
+ [].forEach.call(document.querySelectorAll('[data-c]'),function(e){e.textContent=c[e.dataset.c];});
+ document.getElementById('dv-letter').textContent=cur;
+ document.getElementById('dv-count').textContent=n+' '+(n==1?W.one:W.many);
+ var what=W.chip[f]||'';
+ document.getElementById('dv-shown').textContent=W.showing.replace('{n}',n).replace('{d}',n==1?W.one:W.many).replace('{letter}',cur).replace(/\\.$/,(what?' '+what:'')+'.');
+}
+L.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;e.preventDefault();
+ [].forEach.call(L.querySelectorAll('a'),function(x){x.removeAttribute('aria-current');});a.setAttribute('aria-current','true');cur=a.dataset.l;draw();
+ if(history.replaceState)history.replaceState(null,'',a.getAttribute('href'));});
+[].forEach.call(document.querySelectorAll('.dv-chip'),function(b){b.addEventListener('click',function(){
+ [].forEach.call(document.querySelectorAll('.dv-chip'),function(x){x.setAttribute('aria-pressed','false');});b.setAttribute('aria-pressed','true');f=b.dataset.f;draw();});});
+var S=document.getElementById('dv-sort');
+if(S)S.addEventListener('change',function(){var v=this.value;
+ rows.sort(function(a,b){if(v=='a-z')return a.dataset.i-b.dataset.i;var d=(+b.dataset[v])-(+a.dataset[v]);return d||a.dataset.i-b.dataset.i;});
+ rows.forEach(function(r){ul.appendChild(r);});});
+draw();
+})();</script>"""
+
+
+def _crumb(*links: Tuple[str, str]) -> str:
+    parts = []
+    for i, (url, words) in enumerate(links):
+        if i:
+            parts.append('<li aria-hidden="true">›</li>')
+        parts.append(f'<li><a href="{esc(url)}">{esc(words)}</a></li>')
+    return f'<nav aria-label="Breadcrumb"><ol class="dv-crumb">{"".join(parts)}</ol></nav>'
+
+
+def _tags(kind: str = "") -> str:
+    """The kind label (a department page only) and the Beta label, on every Doctor View page."""
+    k = f'\n<p class="dv-kind">{esc(kind)}</p>' if kind else ""
+    return f'{k}\n<p class="dv-beta">{esc(BETA)}</p>'
+
+
+def _not_box() -> str:
+    items = "".join(f"<li>{esc(line)}</li>" for line in NOT_LINES)
+    return (f'<aside class="dv-not" aria-labelledby="dv-not"><h2 id="dv-not">{esc(NOT_TITLE)}</h2>'
+            f"<ul>{items}</ul></aside>")
+
+
+def _band() -> str:
+    """The /trials band, only while /trials answers."""
+    if not trials_page.enabled():
+        return ""
+    return (f'<section class="t-band"><div>{trials_page.BAND}</div><a href="{trials_page.PATH}">'
+            f'{esc(trials_page.BAND_BUTTON)} <span aria-hidden="true">→</span></a></section>')
+
+
+def _sources(checked: Optional[str], release: str) -> str:
+    trials_line = esc(trials_page.SOURCE_LINE.format(date=checked)) + " " if checked else ""
+    return f'<p class="dv-shown">{trials_line}{esc(MEDICINES_SOURCE.format(release=release))}</p>'
+
+
+def _page(title: str, main: str, extras: Mapping[str, str], script: str = "") -> str:
+    head = disease_page._head(title, None, None, "noindex",
+                              extra_css=trials_page.CSS + trials_page.NIGHT_CSS + CSS)
+    footer = disease_page._footer(**extras)
+    tail = disease_page._umami_only() + script
+    return disease_page._shell(head, main, footer, ' data-page="departments"', tail)
+
+
+# ---------------------------------------------------------------- /departments
+
+def index_page(view: doctor_view.View, extras: Mapping[str, str]) -> str:
+    """Every department, A to Z by name, each with the builder's counts."""
+    index = view.index
+    trials = view.checked is not None
+    tiles = []
+    for slug, name, counts in sorted(index.departments, key=lambda d: (d[1].casefold(), d[0])):
+        t_line = (f'<span><b>{_n(counts.with_recruiting)}</b> {esc(T_LABEL)}</span>'
+                  if trials and counts.with_recruiting is not None else "")
+        tiles.append(
+            f'<li><a class="dx-card" href="{esc(href(slug))}"><span class="dx-top">'
+            f'<span class="dx-name">{esc(name)}</span>'
+            f'<span class="dx-n">{_n(counts.diseases)}<small>{esc(DISEASES)}</small></span></span>'
+            f'<span class="dx-facts"><span><b>{_n(counts.with_approved)}</b> {esc(A_LABEL)}</span>'
+            f'{t_line}</span></a></li>')
+    main = f"""<section class="t-sky dv-hero" aria-labelledby="dv-h1">
+<div class="t-lead">
+{_crumb(("/", CRUMB_HOME))}
+{_tags()}
+<h1 class="dv-h1 dx-h1" id="dv-h1">{esc(INDEX_TITLE)}</h1>
+<p class="t-line">{esc(INDEX_LINE)}</p>
+</div>
+<div class="dv-nums dx-nums"><p class="dv-num big"><b>{_n(len(index.departments))}</b><span>{esc(DEPARTMENTS)}</span></p></div>
+</section>
+{_not_box()}
+<ul class="dx-grid">{"".join(tiles)}</ul>
+<p class="dv-shown">{esc(INDEX_GAP)} <a href="/diseases">{esc(GAP_LINK)}</a>.</p>
+{_sources(view.checked, view.release)}
+{_band()}"""
+    return _page(f"{INDEX_TITLE} | {BRAND}", main, extras)
+
+
+# ---------------------------------------------------------------- /departments/<slug>
+
+def _strip(rows: Sequence[doctor_view.Disease], trials: bool) -> str:
+    w = 4
+    if trials:
+        cols = "".join(
+            f'<rect x="{i * w}" y="0" width="3" height="13" class="{"m-a" if r.has_approved else "m-n"}"/>'
+            f'<rect x="{i * w}" y="15" width="3" height="13" class="{"m-t" if r.has_recruiting else "m-n"}"/>'
+            for i, r in enumerate(rows))
+    else:
+        cols = "".join(f'<rect x="{i * w}" y="0" width="3" height="28" class="{"m-a" if r.has_approved else "m-n"}"/>'
+                       for i, r in enumerate(rows))
+    return (f'<svg viewBox="0 0 {max(len(rows), 1) * w} 28" preserveAspectRatio="none" aria-hidden="true">'
+            f'{cols}</svg>')
+
+
+def _figure(page: doctor_view.DepartmentPage) -> str:
+    """The A to Z strip. With no trials index there is no bottom half, so no key is shown for it."""
+    if not page.trials_known:
+        return f'<figure class="dv-strip" aria-hidden="true">{_strip(page.diseases, False)}</figure>'
+    c = page.counts
+    label = STRIP_LABEL.format(n=_n(c.diseases), a=_n(c.with_approved), t=_n(c.with_recruiting))
+    svg = _strip(page.diseases, True).replace('aria-hidden="true"', f'role="img" aria-label="{esc(label)}"', 1)
+    return f'<figure class="dv-strip">{svg}<figcaption>{esc(STRIP_KEY)}</figcaption></figure>'
+
+
+def start_letter(page: doctor_view.DepartmentPage, letter: Optional[str]) -> Optional[str]:
+    """The letter a page opens on: the one asked for if the department has a disease under it, else the
+    first letter A to Z with a disease, and 0-9 only when no letter has one."""
+    have = [key for key, n in page.letters if n]
+    if letter in have:
+        return letter
+    return next((key for key in have if key != "0-9"), have[0] if have else None)
+
+
+def department_page(view: doctor_view.View, page: doctor_view.DepartmentPage, letter: Optional[str],
+                    extras: Mapping[str, str]) -> str:
+    """One department, open on one letter. Every row is on the page; rows under other letters start hidden,
+    so the letter tiles, the chips and the Order menu work without asking the server again."""
+    trials = page.trials_known
+    start = start_letter(page, letter)
+    tiles = "".join(
+        f'<li><a href="{esc(href(page.slug, key))}#dv-list" data-l="{esc(key)}"'
+        + (' aria-current="true"' if key == start else "")
+        + f'><b>{esc(key)}</b><small>{n}</small></a></li>'
+        for key, n in page.letters if n)
+    here = page.counts_under(start) if start else page.counts_under(None)
+    shown_counts = {doctor_view.ALL: here.diseases, doctor_view.APPROVED: here.with_approved,
+                    doctor_view.RECRUITING: here.with_recruiting, doctor_view.BOTH: here.both,
+                    doctor_view.NEITHER: here.neither}
+    chips = "".join(
+        f'<li><button type="button" class="dv-chip" data-f="{f}" '
+        f'aria-pressed="{"true" if f == doctor_view.ALL else "false"}">{esc(w)} '
+        f'<span class="t-n" data-c="{f}">{shown_counts[f]}</span></button></li>'
+        for f, w in CHIPS if trials or f in (doctor_view.ALL, doctor_view.APPROVED))
+    orders = "".join(
+        f'<option value="{v}"' + (" selected" if v == doctor_view.DEFAULT_ORDER else "") + f'>{esc(w)}</option>'
+        for v, w in ORDERS if trials or v != doctor_view.MOST_RECRUITING)
+
+    def num(v: Optional[int]) -> str:
+        return f'<span class="{"" if v else "z"}">{v}</span>'
+
+    items = "".join(
+        f'<li class="dv-row" data-l="{esc(d.letter)}" data-k="{_kind(d)}" data-approved="{d.approved}" '
+        f'data-recruiting="{d.recruiting or 0}" data-i="{i}"' + ("" if d.letter == start else " hidden") + '>'
+        f'<a href="/disease/{esc(d.slug)}">{esc(d.name)}</a>{num(d.approved)}'
+        + (num(d.recruiting) if trials else "") + '</li>'
+        for i, d in enumerate(page.diseases))
+    one, many = "disease", "diseases"
+    n_here = here.diseases
+    showing = SHOWING.format(n=n_here, d=one if n_here == 1 else many, letter=start or "")
+    words = {"one": one, "many": many, "showing": SHOWING, "chip": CHIP_WORDS}
+    words_json = json.dumps(words, ensure_ascii=False).replace("<", "\\u003c")
+    plain = PLAIN.get(page.slug)
+    plain_line = f'\n<p class="t-line">{esc(plain)}</p>' if plain else ""
+    c = page.counts
+    t_num = (f'\n<p class="dv-num"><b>{_n(c.with_recruiting)}</b><span>{esc(T_LABEL)}</span></p>'
+             if trials else "")
+    t_col = f"<span>{esc(T_COL)}</span>" if trials else ""
+    two = "" if trials else " dv-two"
+    main = f"""<section class="t-sky dv-hero" aria-labelledby="dv-h1">
+<div class="t-lead">
+{_crumb(("/", CRUMB_HOME), (PATH, INDEX_TITLE))}
+{_tags(KIND)}
+<h1 class="dv-h1" id="dv-h1">{esc(page.name)}</h1>{plain_line}
+</div>
+<div class="dv-nums">
+<p class="dv-num big"><b>{_n(c.diseases)}</b><span>{esc(DISEASES)}</span></p>
+<p class="dv-num"><b>{_n(c.with_approved)}</b><span>{esc(A_LABEL)}</span></p>{t_num}
+</div>
+{_figure(page)}
+</section>
+{_not_box()}
+<div class="dv-tools">
+<nav aria-label="{esc(LETTERS_LABEL)}"><ul class="dv-scroll dv-letters" id="dv-letters">{tiles}</ul></nav>
+<ul class="dv-scroll" aria-label="{esc(CHIPS_LABEL)}" data-dv-js hidden>{chips}</ul>
+</div>
+<section id="dv-list" class="{two.strip()}" aria-labelledby="dv-lh">
+<div class="dv-listhead"><h2 id="dv-lh"><b id="dv-letter">{esc(start or "")}</b><span id="dv-count">{n_here} {one if n_here == 1 else many}</span></h2>
+<label class="dv-sort" data-dv-js hidden>{esc(ORDER)} <select id="dv-sort">{orders}</select></label></div>
+<div class="dv-cols" aria-hidden="true"><span>{esc(NAME_COL)}</span><span>{esc(A_COL)}</span>{t_col}</div>
+<ul class="dv-list" id="dv-ul">{items}</ul>
+<p class="dv-shown" id="dv-shown" aria-live="polite">{esc(showing)}</p>
+<p class="dv-shown">{esc(GAP)} <a href="/diseases">{esc(GAP_LINK)}</a></p>
+{_sources(view.checked, view.release)}
+</section>
+{_band()}
+<script type="application/json" id="dv-words">{words_json}</script>"""
+    return _page(f"{page.name} | {INDEX_TITLE} | {BRAND}", main, extras, SCRIPT)
