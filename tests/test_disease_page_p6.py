@@ -343,8 +343,8 @@ def test_title_description_canonical_and_robots_of_a_listed_page(site):
     # TITLE1: the old title was 74 characters. The name and ": approved medicines" stay.
     assert "<title>Pulmonary arterial hypertension: approved medicines</title>" in page
     assert _meta(page, "description") == (
-        "11 medicines approved for pulmonary arterial hypertension and 79 in trials, according to Open "
-        "Targets and ClinicalTrials.gov. Not medical advice.")
+        "Explore medicines approved for Pulmonary arterial hypertension, medicines in clinical trials, "
+        "and trials recruiting now.")
     assert '<link rel="canonical" href="https://moonlightclues.com/disease/pulmonary-arterial-hypertension">' in page
     assert _meta(page, "robots") == "index"
     assert "x-robots-tag" not in r.headers
@@ -356,9 +356,8 @@ def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
     assert "<title>Heritable pulmonary arterial hypertension | Moonlight</title>" in page
     # SEO2b: this sentence is over 155 characters, so the wider-group clause is left out.
     assert _meta(page, "description") == (
-        "1 medicine in trials for heritable pulmonary arterial hypertension. "
-        "No medicine is listed as approved for this exact name in Open Targets. "
-        "Not medical advice.")
+        "Explore medicines in clinical trials for Heritable pulmonary arterial hypertension, "
+        "and trials recruiting now.")
     assert '<meta property="og:url" content="https://moonlightclues.com/disease/heritable-pulmonary-arterial-hypertension">' in page
     assert '<meta property="og:type" content="website">' in page
     assert '<meta property="og:site_name" content="Moonlight">' in page
@@ -368,11 +367,13 @@ def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
 def test_c3g_and_ra_descriptions(site):
     _, c3g = get(site, "/disease/complement-3-glomerulopathy")
     assert _meta(c3g, "description") == (
-        "2 medicines approved for complement 3 glomerulopathy and 7 in trials, according to Open Targets "
-        "and ClinicalTrials.gov. Not medical advice.")
+        "Explore medicines approved for Complement 3 glomerulopathy, medicines in clinical trials, "
+        "and trials recruiting now.")
     _, ra = get(site, "/disease/rheumatoid-arthritis")
     # FOLD1 (MAIN 8): 51 -> 48 approved and 310 -> 308 in trials, salt and ester cards folded
-    assert _meta(ra, "description").startswith("48 medicines approved for rheumatoid arthritis and 308 in trials")
+    assert _meta(ra, "description") == (
+        "Explore medicines approved for Rheumatoid arthritis, medicines in clinical trials, "
+        "and trials recruiting now.")
 
 
 def test_a_kept_but_unlisted_page_is_noindex_with_no_description(site):

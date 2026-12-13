@@ -158,7 +158,7 @@ W108_ONE = "medicine in trials for it"
 W109_ONE = "protein linked to it"
 W111 = "Show more proteins"
 W121 = "approved for a wider group"
-W137 = "{name}: approved medicines and trials"
+W137 = "{name}: approved medicines and clinical trials"
 W138 = ("{n} medicines approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
         "Not medical advice.")
 # D-1 words W200 to W208 (DISEASE_PAGE_REVIEW.md section 11). Unsigned: they
@@ -180,7 +180,16 @@ W203_WIDER_STOP = " {w} approved for a wider group."  # UNSIGNED
 W203_ADVICE = " Not medical advice."  # UNSIGNED
 W204 = ("1 medicine approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
         "Not medical advice.")
-W205 = "{name}: medicines in trials"
+W205 = "{name}: medicines in clinical trials"
+# Ticket SEO4 (Shreshth, 13 Dec 2026). Listed disease meta descriptions: one sentence from A/T/R on the page.
+SEO4_A_T_R = "Explore medicines approved for {name}, medicines in clinical trials, and trials recruiting now."
+SEO4_A_T = "Explore medicines approved for {name}, and medicines in clinical trials."
+SEO4_A_R = "Explore medicines approved for {name}, and trials recruiting now."
+SEO4_A = "Explore the medicines approved for {name}."
+SEO4_T_R = "Explore medicines in clinical trials for {name}, and trials recruiting now."
+SEO4_T = "Explore medicines in clinical trials for {name}."
+SEO4_R = "Explore trials recruiting now for {name}."
+SEO4_NONE = "Explore research leads for {name}, from public data."
 # Ticket FIRST1. The line above the tabs on a page that opens on In trials. UNSIGNED: goes into the next
 # blog post. The ticket's words, word for word.
 W_FIRST1 = ("No medicine is listed as approved for this exact name in Open Targets. "
@@ -1309,8 +1318,8 @@ _SITE_SUFFIX = f" | {BRAND}"
 # Chunks that may follow a name, in the order the title already uses them.
 # A shorter title is a prefix of these chunks, or the name plus the site suffix.
 _TITLE_CHUNKS = (
-    (": approved medicines", " and trials", _SITE_SUFFIX),  # W137
-    (": medicines", " in trials", _SITE_SUFFIX),  # W205
+    (": approved medicines", " and clinical trials", _SITE_SUFFIX),  # W137
+    (": medicines", " in clinical trials", _SITE_SUFFIX),  # W205
     (" protein", ": linked diseases", " and medicines", _SITE_SUFFIX),  # W135
     (_SITE_SUFFIX,),
 )
@@ -1348,7 +1357,8 @@ def shorten_title(title: str, name: str) -> str:
 # there is not touched.
 TITLE_OVERRIDES_FILE = pathlib.Path(__file__).resolve().parent / "title_overrides.json"
 _OVERRIDE_KEYS = {"page", "title", "description", "needs"}
-_OVERRIDE_FIELDS = {"name", "n", "t", "medicine_n", "medicine_t"}
+_OVERRIDE_TITLE_FIELDS = {"name"}
+_OVERRIDE_DESCRIPTION_FIELDS = {"name"}
 _OVERRIDE_NEEDS = {"approved": "approved_main", "trials": "trials_tab"}
 
 
@@ -1364,9 +1374,9 @@ def title_overrides() -> Dict[str, dict]:
     """Disease id -> {"page", "title", "description", "needs"}, read once per reader.
 
     "needs" lists the lists ("approved", "trials") that must hold a medicine for the words to be true.
-    The words are plain text, never HTML: no & < > or quote. They may use only {name}, {n}, {t},
-    {medicine_n} and {medicine_t}, and the description keeps "Not medical advice". An entry written any
-    other way raises ValueError: the file is never half read. The answer is kept until a test swaps the
+    The words are plain text, never HTML: no & < > or quote. Titles may use only {name}; descriptions
+    may use only {name} and must be SEO4 explore sentences (ticket SEO4). An entry written any other way
+    raises ValueError: the file is never half read. The answer is kept until a test swaps the
     reader (_read_title_overrides), so swapping it and putting it back both read again."""
     reader = _read_title_overrides
     if _overrides_seen[0] is not reader:
@@ -1392,16 +1402,69 @@ def _checked_title_overrides(found) -> Dict[str, dict]:
                 raise ValueError(f"{disease_id}: {key} must be non-empty text")
             if any(char in text for char in '&<>"\\') or any(ord(char) < 32 for char in text):
                 raise ValueError(f"{disease_id}: {key} must be plain text, not escaped or HTML")
-        if "Not medical advice" not in entry["description"]:
-            raise ValueError(f"{disease_id}: the description must keep 'Not medical advice'")
-        for key in ("title", "description"):
-            fields = {field for _, field, _, _ in formatter.parse(entry[key]) if field is not None}
-            if not fields <= _OVERRIDE_FIELDS:
-                raise ValueError(f"{disease_id}: {key} uses {sorted(fields - _OVERRIDE_FIELDS)}")
+        desc = (entry["description"].format(name="Example disease")
+                if "{name}" in entry["description"] else entry["description"])
+        if desc not in _seo4_sentences("Example disease") and desc not in _seo4_sentences("IPEX"):
+            raise ValueError(f"{disease_id}: the description must be one of SEO4's explore sentences")
+        fields = {field for _, field, _, _ in formatter.parse(entry["title"]) if field is not None}
+        if not fields <= _OVERRIDE_TITLE_FIELDS:
+            raise ValueError(f"{disease_id}: title uses {sorted(fields - _OVERRIDE_TITLE_FIELDS)}")
+        fields = {field for _, field, _, _ in formatter.parse(entry["description"]) if field is not None}
+        if not fields <= _OVERRIDE_DESCRIPTION_FIELDS:
+            raise ValueError(f"{disease_id}: description uses {sorted(fields - _OVERRIDE_DESCRIPTION_FIELDS)}")
     return found
 
 
-def override_words(row: dict, shown: str) -> Optional[Tuple[str, str]]:
+def _override_description_label(entry: dict, shown: str) -> str:
+    """The disease name SEO4's sentence uses for this override (IPEX, not the stored long name)."""
+    text = entry["description"]
+    if "{name}" in text:
+        return shown
+    found = re.match(r"^Explore .+ for (.+)\.$", text)
+    if not found:
+        raise ValueError(f"{entry['page']}: override description is not an SEO4 explore sentence")
+    return found.group(1)
+
+
+def _recruiting_now(recruiting: Optional[dict]) -> bool:
+    """Ticket SEO4. R: at least one trial recruiting now, when the page could know it (api._recruiting)."""
+    return isinstance(recruiting, dict) and (recruiting.get("total") or 0) >= 1
+
+
+def _seo4_sentences(name: str) -> Tuple[str, ...]:
+    return (SEO4_A_T_R.format(name=name), SEO4_A_T.format(name=name), SEO4_A_R.format(name=name),
+            SEO4_A.format(name=name), SEO4_T_R.format(name=name), SEO4_T.format(name=name),
+            SEO4_R.format(name=name), SEO4_NONE.format(name=name))
+
+
+def search_description(row: dict, recruiting: Optional[dict] = None, *, label: Optional[str] = None) -> Optional[str]:
+    """Ticket SEO4. One listed disease meta description from the page's own A/T/R flags.
+
+    A: approved_main >= 1. T: trials_tab >= 1. R: recruiting['total'] >= 1 when recruiting is the
+    trials file answer (None when it cannot be known: no file, stale checked date, or unreadable file).
+    The name is the page's shown name (display_name), as in the title."""
+    if row["level"] != LISTED:
+        return None
+    name = label if label is not None else display_name(row["id"], row["name"])
+    a, t, r = row["approved_main"] >= 1, row["trials_tab"] >= 1, _recruiting_now(recruiting)
+    if a and t and r:
+        return SEO4_A_T_R.format(name=name)
+    if a and t:
+        return SEO4_A_T.format(name=name)
+    if a and r:
+        return SEO4_A_R.format(name=name)
+    if a:
+        return SEO4_A.format(name=name)
+    if t and r:
+        return SEO4_T_R.format(name=name)
+    if t:
+        return SEO4_T.format(name=name)
+    if r:
+        return SEO4_R.format(name=name)
+    return SEO4_NONE.format(name=name)
+
+
+def override_words(row: dict, shown: str, recruiting: Optional[dict] = None) -> Optional[Tuple[str, str]]:
     """Ticket TITLE3. This listed page's override, with its numbers filled in from the row, or None.
 
     None (so the standard words stand) when the id has no entry, when a list the words rely on is empty
@@ -1409,47 +1472,33 @@ def override_words(row: dict, shown: str) -> Optional[Tuple[str, str]]:
     entry = title_overrides().get(row["id"])
     if entry is None or any(row[_OVERRIDE_NEEDS[need]] < 1 for need in entry["needs"]):
         return None
-    main, trials = row["approved_main"], row["trials_tab"]
-    fields = {"n": num(main), "t": num(trials),
-              "medicine_n": "medicine" if main == 1 else "medicines",
-              "medicine_t": "medicine" if trials == 1 else "medicines"}
-    title = entry["title"].format(name=shown, **fields)
-    description = entry["description"].format(name=row["name"], **fields)  # the stored name, as every other description
-    if len(title) > TITLE_LIMIT or len(description) >= SEARCH_DESCRIPTION_LIMIT:
+    raw_title = entry["title"].format(name=shown)
+    if not raw_title.endswith(_SITE_SUFFIX):
+        raw_title += _SITE_SUFFIX
+    title = shorten_title(raw_title, shown)
+    label = _override_description_label(entry, shown)
+    description = search_description(row, recruiting, label=label)
+    if len(title) > TITLE_LIMIT or description is None or len(description) >= SEARCH_DESCRIPTION_LIMIT:
         return None
     return title, description
 
 
-def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
+def title_and_description(row: dict, recruiting: Optional[dict] = None) -> Tuple[str, Optional[str]]:
     """D-1 section 7. Built only from the row's own numbers; never a clue.
-    Ticket SEO2: an empty main list names the disease. Titles do not change. The red box and
-    the no-regulator box stay on W209.
-    Ticket SEO2b: over 155 characters, the wider-group clause is dropped. Nothing else.
+    Ticket SEO4: listed meta descriptions are one SEO4 sentence from A/T/R; recruiting comes from the
+    trials file at request time (api._recruiting), the same source as the Recruiting now panel.
     Ticket TITLE1: over 60 characters, boilerplate already in the title is dropped. The name stays whole.
     Ticket TITLE3 and TITLE4: a listed page whose id is in moonlight/title_overrides.json gets
-    those words (see override_words). A page with no entry gets exactly what it got before."""
-    name = row["name"]
-    shown = display_name(row["id"], name)
-    main, trials = row["approved_main"], row["trials_tab"]
+    its title from the file and the same SEO4 description as other listed pages (see override_words)."""
+    shown = display_name(row["id"], row["name"])
+    main = row["approved_main"]
     if row["level"] != LISTED:
         return shorten_title(f"{shown} | {BRAND}", shown), None
-    words = override_words(row, shown)  # ticket TITLE3/TITLE4: only the pages with an entry
+    words = override_words(row, shown, recruiting)  # ticket TITLE3/TITLE4: only the pages with an entry
     if words is not None:
         return words
     title = shorten_title((W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}", shown)
-    if main >= 2:
-        description: Optional[str] = W138.format(n=num(main), name=name, t=num(trials))
-    elif main == 1:
-        description = W204.format(name=name, t=num(trials))
-    elif row["approved_red"] or row["approved_no_regulator"]:
-        # D-1: W203's empty words would be untrue here. Ticket D2-I: W209 says only the trials.
-        if trials < 1:
-            description = None  # never "0 medicines in trials": with none, there is nothing true to add
-        else:
-            description = (W209_ONE if trials == 1 else W209).format(name=name, t=num(trials))
-    else:
-        description = empty_main_description(name, trials, row["approved_wider"])
-    return title, _drop_wider_clause_when_long(description, row["approved_wider"])
+    return title, search_description(row, recruiting, label=shown)
 
 
 def structured_data(row: dict, canonical: str) -> str:
@@ -1531,9 +1580,14 @@ def _trials_checked(line: str) -> str:
 
 
 
+def _safety_banner() -> str:
+    """The sticky safety line from web/index.html, with data-nosnippet (ticket SEO4). The home file stays unchanged."""
+    banner = live_parts()["safety"]
+    return banner.replace('<aside class="safety-band">', '<aside class="safety-band" data-nosnippet>', 1)
+
+
 def _shell(head: str, main: str, footer: str, body_attrs: str = "", tail: str = "") -> str:
-    parts = live_parts()
-    return (f"{head}\n<body{body_attrs}>\n\n{site_chrome.header()}\n\n{parts['safety']}\n\n"
+    return (f"{head}\n<body{body_attrs}>\n\n{site_chrome.header()}\n\n{_safety_banner()}\n\n"
             f'<main class="wrap main">\n{main}\n</main>\n\n{footer}\n{tail}</body>\n</html>\n')
 
 
@@ -1710,7 +1764,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     shown_name = display_name(facts["disease"]["id"], name)
     # The crumb repeats the stored name, unless a display-name row replaces it.
     crumb_name = name if shown_name == capital(name) else shown_name
-    title, description = title_and_description(row)
+    title, description = title_and_description(row, recruiting)
     listed_page = row["level"] == LISTED
     approved, numbers = approved_panel(facts, shown_name, order, tab == "approved")
     studied, trials_count = trials_panel(facts, shown_name, tab == "trials")

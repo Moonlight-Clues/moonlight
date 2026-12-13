@@ -273,7 +273,8 @@ def test_with_the_switch_off_atomoxetine_and_guanfacine_stay_out_of_in_trials(of
 
 
 def test_with_the_switch_off_pages_match_main(off_pages):
-    found = {address: chrome.sha(da2_restore.restore(html)) for address, html in off_pages.items()}
+    import seo4_restore  # ticket SEO4: undo newest first
+    found = {address: chrome.sha(da2_restore.restore(seo4_restore.restore(html))) for address, html in off_pages.items()}
     if os.environ.get("CORRTRIAL1_RECORD") == "1":
         PINS.parent.mkdir(parents=True, exist_ok=True)
         PINS.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")

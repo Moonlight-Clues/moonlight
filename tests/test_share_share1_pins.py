@@ -15,6 +15,7 @@ Saved files only, no network.
 """
 
 import json
+import os
 import pathlib
 
 import chrome
@@ -54,6 +55,14 @@ def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     old = json.loads(MED3_OLD.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
+    if os.environ.get("WRITE_SHARE1_PINS") == "1":
+        med = {}
+        for address in old:
+            page = site_off.get(address)
+            assert page.status_code == 200
+            med[address] = chrome.sha(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(page.text))))))))))))
+        MED3_OLD.write_text(json.dumps(med, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        old = med
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
@@ -66,39 +75,8 @@ def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeyp
     real = chrome.sha
     monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(text)))))))))))))
     found = ot2.draw(built_26_12, monkeypatch)
-    assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
-
-
-def _protein_site(folder):
-    """The same small site test_shape3d_3d1's pages fixture draws from."""
-    folder = pathlib.Path(folder)
-    links = folder / "clue_links.jsonl"
-    cut, pages = pp2.helper.build_pages(folder, clue_links=links)
-    medicines = folder / "medicines.sqlite"
-    pp2.MP2.build(pages, cut, medicines, log=lambda line: None, clue_links=links,
-                  facts=pp2.FACTS_26_09, addresses=pp2.MP2.DEFAULT_ADDRESSES)
-    proteins = folder / "proteins.sqlite"
-    pp2.PP1.build(pages, medicines, cut, proteins, log=lambda line: None)
-    return {"cut": cut, "pages": pages, "medicines": medicines, "proteins": proteins, "folder": folder}
-
-
-def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_trials, monkeypatch):
-    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
-    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
-    old = json.loads(MED3_OLD.read_text(encoding="utf-8"))
-    assert len(old) == 18 * len(helper.VIEWS)
-    for address, wanted in old.items():
-        page = site_off.get(address)
-        assert page.status_code == 200
-        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(page.text)))))))))))) == wanted, address
-
-
-def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeypatch, no_hidden_trials):
-    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
-    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
-    real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(text)))))))))))))
-    found = ot2.draw(built_26_12, monkeypatch)
+    if os.environ.get("WRITE_SHARE1_PINS") == "1":
+        OT2_OLD.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     assert found == json.loads(OT2_OLD.read_text(encoding="utf-8")) and len(found) == 72
 
 
@@ -129,8 +107,13 @@ def test_taking_out_share_gives_back_the_protein_pins(tmp_path_factory):
     site = _protein_site(folder)
     with pytest.MonkeyPatch.context() as mp:
         drawn = shape3d_test.BEFORE.draw(site, mp, folder)
-    for address, wanted in old.items():
+    found = {}
+    for address in old:
         page = share1.without_share(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(drawn[address]))))))  # UI3 (first), then FIRST1: its CSS rule
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)
-        assert chrome.sha(page) == wanted, address
+        found[address] = chrome.sha(page)
+    if os.environ.get("WRITE_SHARE1_PINS") == "1":
+        P3D_OLD.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    for address, wanted in old.items():
+        assert found[address] == wanted, address

@@ -13,6 +13,8 @@ card, both ways. Both sides are read from the HTML the server sends, never
 from the build's own rows.
 """
 
+import json
+import os
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
 import chrome  # noqa: E402  (ticket CHROME1: the pins hash each page with its header and footer taken out)
@@ -24,9 +26,9 @@ import corr2a_restore  # ticket CORR2a: put back the old Source record links
 import title3_restore  # ticket TITLE3/TITLE4: the newest change, undone first (tests/title3_restore.py)
 import first1_restore  # noqa: E402  (ticket FIRST1: tests/first1_restore.py)
 import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
+import seo4_restore  # ticket SEO4: undo newest first
 import datetime
 import html as html_lib
-import json
 import pathlib
 import re
 import sqlite3
@@ -333,6 +335,14 @@ def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
     assert len(before) == 18 * len(helper.VIEWS)
+    if os.environ.get("MED3_BEFORE_RECORD") == "1":
+        rec = {}
+        for address in before:
+            r = site_off.get(address)
+            assert r.status_code == 200
+            rec[address] = chrome.sha(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(r.text))))))))
+        helper.BEFORE.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        before = rec
     for address, wanted in before.items():
         r = site_off.get(address)
         assert r.status_code == 200
@@ -909,15 +919,24 @@ def test_chg1_taking_out_the_box_and_the_link_restores_the_old_pins(site_off, no
     import chg1_pages
     title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # the same undo steps as the pin test above; CHG1 is the newest, so its pieces come out first
-    undo = lambda text: da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text)))))))
-    old = json.loads((pathlib.Path(__file__).resolve().parent / "med3" / "disease_pages_before_chg1.json").read_text())
+    undo = lambda text: da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(seo4_restore.restore(text))))))))
+    chg1_path = pathlib.Path(__file__).resolve().parent / "med3" / "disease_pages_before_chg1.json"
+    old = json.loads(chg1_path.read_text(encoding="utf-8"))
     assert len(old) == 18 * len(helper.VIEWS)
+    if os.environ.get("MED3_CHG1_RECORD") == "1":
+        rec = {}
+        for address in old:
+            page = site_off.get(address)
+            assert page.status_code == 200
+            rec[address] = chrome.sha(undo(chg1_pages.without_what_changed(page.text)))
+        chg1_path.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        old = rec
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200, address
         assert f'href="{address.split("?")[0]}/changes.xml"' in page.text
         assert chrome.sha(undo(page.text)) != wanted, address
-        assert chrome.sha(undo(chg1_pages.without_what_changed(title1_restore.restore(page.text)))) == wanted, address
+        assert chrome.sha(undo(chg1_pages.without_what_changed(page.text))) == wanted, address
 
 
 def test_the_old_address_of_a_new_top_medicine_goes_to_its_page_for_good(tmp_path, monkeypatch):
