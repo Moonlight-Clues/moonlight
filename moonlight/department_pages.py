@@ -315,6 +315,23 @@ def sitemap_text(view: doctor_view.View) -> str:
             + body + "</urlset>\n")
 
 
+# "Departments · {n} specialties · A to Z" signed Shreshth 2026-12-13. The one new row, second in "Or browse", in the
+# same markup as the other rows; added here so home_page.py stays untouched.
+HOME_ROW = ('<li><a class="home-row" href="/departments"><span><b>Departments</b> '
+            '<span class="home-count">· {n} specialties · A to Z</span></span></a></li>')
+_HOME_ROWS = '<ul class="home-rows">'
+
+
+def with_home_row(page: str, n: int) -> str:
+    """The home page with the Departments row after its first row; unchanged if the rows are not there."""
+    start = page.find(_HOME_ROWS)
+    end = page.find("</li>", start) if start >= 0 else -1
+    if end < 0:
+        return page
+    end += len("</li>")
+    return page[:end] + HOME_ROW.format(n=disease_page.num(n)) + page[end:]
+
+
 # "Browse diseases by department." signed Shreshth 2026-12-13
 DISEASES_LINE = f'<p class="dv-way">Browse diseases by <a href="{PATH}">department</a>.</p>'
 _DISEASES_H1 = re.compile(r'(<h1[^>]*>.*?</h1>)', re.S)

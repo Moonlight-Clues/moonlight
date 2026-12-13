@@ -179,16 +179,16 @@ def test_on_the_row_is_second_with_a_counted_n(site):
     assert rows[1] == ("/departments", "Departments", "· 16 specialties · A to Z")
 
 
-def test_the_home_row_is_the_only_home_change():
-    rows = home_page.rows(3, 2, 1)
-    plain = home_page.section(rows, True)
-    withrow = home_page.section(rows, True, departments=16)
-    assert withrow.replace(home_page._row(*home_page.departments_row(16)), "") == plain
+def test_the_row_is_added_after_the_first_row_and_nothing_else_changes():
+    page = home_page.section(home_page.rows(3, 2, 1), True)
+    withrow = dp.with_home_row(page, 16)
+    assert withrow.replace(dp.HOME_ROW.format(n="16"), "") == page
+    assert dp.with_home_row("<p>no rows</p>", 16) == "<p>no rows</p>"
 
 
 def test_the_signed_row_text_is_pinned():  # signed Shreshth 2026-12-13
-    row = home_page._row(*home_page.departments_row(16))
-    assert re.sub(r"<[^>]+>", "", row.replace("</b> ", "</b> ")).split() == "Departments · 16 specialties · A to Z".split()
+    row = dp.HOME_ROW.format(n="16")
+    assert " ".join(re.sub(r"<[^>]+>", " ", row).split()) == "Departments · 16 specialties · A to Z"
 
 
 def test_the_home_diff_is_that_one_new_line_and_nothing_else(site):
@@ -199,7 +199,7 @@ def test_the_home_diff_is_that_one_new_line_and_nothing_else(site):
     assert len(changed) == 2 and changed[0].startswith("-") and changed[1].startswith("+"), changed
     added = changed[1][1:]
     assert added.count('<li><a class="home-row"') == 1 + changed[0].count('<li><a class="home-row"')
-    assert added.replace(home_page._row(*home_page.departments_row(16)), "") == changed[0][1:]
+    assert added.replace(dp.HOME_ROW.format(n="16"), "") == changed[0][1:]
 
 
 # ---------------------------------------------------------------- /diseases

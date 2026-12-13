@@ -257,7 +257,7 @@ def test_on_the_pages_answer_indexable(monkeypatch, client):
 def test_the_homepage_and_sitemaps_do_not_name_the_pages():
     assert "departments" not in (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     for path in (ROOT / "moonlight").glob("*.py"):
-        if path.name not in ("department_pages.py", "api.py", "departments.py", "doctor_view.py", "home_page.py"):
+        if path.name not in ("department_pages.py", "api.py", "departments.py", "doctor_view.py"):
             assert "/departments" not in path.read_text(encoding="utf-8"), path.name
     api_source = (ROOT / "moonlight" / "api.py").read_text(encoding="utf-8")
     sitemap = api_source[api_source.index("def _sitemap"):] if "def _sitemap" in api_source else ""

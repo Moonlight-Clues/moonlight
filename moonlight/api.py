@@ -1710,8 +1710,10 @@ def page(request: Request, disease: str = ""):
     if _home_v2_on():
         sky = moon.svg(_now_utc()) if _home_sky_on() else None  # ticket HP-8: the moon at this request
         text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled(), moon_svg=sky,
-                                trials=_trials_home_count(),
-                                departments=_departments_home_count())  # ticket HP-4; TRIALS1; DOCTOR1h
+                                trials=_trials_home_count())  # ticket HP-4; TRIALS1
+        departments_n = _departments_home_count()
+        if departments_n is not None:  # ticket DOCTOR1h: one new row, second in "Or browse"; off, byte for byte
+            text = department_pages.with_home_row(text, departments_n)
     elif _medicine_pages_on():
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     if guide_page.enabled():
