@@ -191,6 +191,65 @@ def _salt_parents() -> Dict[str, dict]:
     return _SALT_PARENTS
 
 
+# Ticket DEUT1 (Shreshth, MAIN 13, 13 Dec 2026). moonlight/SOURCES.md: "Deuterated forms
+# are separate ingredients." Open Targets 26.12 files some deuterated forms as
+# a form (childMolecule) of the plain medicine, so they were folded into it:
+# deucrictibant's trials showed under crictibant. moonlight/deuterated_forms.json
+# is a hand list of the deuterated forms that stand on their own:
+# {"<deuterated id>": {"name": "...", "open_targets_parent": "<id>",
+#                      "parent_name": "...", "source": "...", "date": "..."}}.
+# An id on it has no parent, and is never counted as a form of its Open Targets
+# parent. Like a twin with their own seat in class: same family tree, own desk.
+DEUTERATED_FILE = pathlib.Path(__file__).resolve().parent / "deuterated_forms.json"
+_DEUTERATED: Optional[Dict[str, dict]] = None
+DEUTERATED_ROW_KEYS = {"name", "open_targets_parent", "parent_name", "source", "date"}
+
+
+def _deuterated_forms() -> Dict[str, dict]:
+    """The one place the deuterated list is read. Tests replace this."""
+    global _DEUTERATED
+    if _DEUTERATED is None:
+        found = json.loads(DEUTERATED_FILE.read_text(encoding="utf-8"))
+        forms = found.get("forms") if isinstance(found, dict) else None
+        if not isinstance(forms, dict):
+            raise ValueError("deuterated_forms.json must hold an object under \"forms\".")
+        for drug_id, row in forms.items():
+            if not (isinstance(drug_id, str) and drug_id.startswith("CHEMBL")
+                    and isinstance(row, dict) and set(row) == DEUTERATED_ROW_KEYS
+                    and all(isinstance(row[key], str) and row[key].strip() for key in row)):
+                raise ValueError(f"A deuterated_forms.json row is not written as agreed: {drug_id!r}")
+        _DEUTERATED = forms
+    return _DEUTERATED
+
+
+def forget_deuterated_forms() -> None:
+    """Drop the cached list. Tests that point the list elsewhere call this."""
+    global _DEUTERATED
+    _DEUTERATED = None
+
+
+def own_ingredient(drug_id: Optional[str]) -> bool:
+    """True for a deuterated form on deuterated_forms.json (ticket DEUT1)."""
+    return bool(drug_id) and drug_id in _deuterated_forms()
+
+
+def _children(drug: dict) -> Optional[list]:
+    """A drug's childMolecules without the deuterated forms that stand on their
+    own (ticket DEUT1). None stays None: the answer did not say its forms."""
+    children = drug.get("childMolecules")
+    if children is None:
+        return None
+    return [child for child in children if not own_ingredient((child or {}).get("id"))]
+
+
+def _parent_molecule(drug: dict) -> Optional[dict]:
+    """Open Targets' parentMolecule, or None for a deuterated form on the
+    list (ticket DEUT1): it is its own medicine."""
+    if own_ingredient(drug.get("id")):
+        return None
+    return drug.get("parentMolecule") or None
+
+
 def _hand_step(drug_id: str) -> Optional[dict]:
     """The hand list's parent of one id, named as its label writes it (ticket 3.24)."""
     row = _salt_parents().get(drug_id)
@@ -211,12 +270,16 @@ def _parent_of(drug: dict) -> Optional[dict]:
     loop in the list never hangs. A step met with no row of its own carries
     no parentMolecule, so after Open Targets' one step only the list is read.
     """
+    if own_ingredient(drug["id"]):
+        return None  # ticket DEUT1: a deuterated form on the list is its own medicine
     seen = {drug["id"]}
     top = None
     step = drug["parentMolecule"] or _hand_step(drug["id"])
     while step and step["id"] not in seen:
         seen.add(step["id"])
         top = step
+        if own_ingredient(step["id"]):
+            break  # ticket DEUT1: the walk stops at a deuterated form
         step = step.get("parentMolecule") or _hand_step(step["id"])
     return top
 
@@ -1157,7 +1220,8 @@ def _was_withdrawn(drug: dict) -> Optional[bool]:
     told_everything = True
     if drug.get("childMolecules") is None:
         told_everything = False  # no word about its tablet forms
-    molecules = [drug, drug.get("parentMolecule")] + list(drug.get("childMolecules") or [])
+    # Ticket DEUT1: a deuterated form on the list is neither parent nor child here.
+    molecules = [drug, _parent_molecule(drug)] + list(_children(drug) or [])
     for molecule in molecules:
         if molecule is None:
             continue  # it is not a form of another medicine
@@ -1349,7 +1413,7 @@ def _list_families(disease: Disease) -> Dict[str, dict]:
             family["named"].add(parent["id"])
         if drug.get("childMolecules") is None:
             family["told"] = False
-        for child in drug.get("childMolecules") or []:
+        for child in _children(drug) or []:  # ticket DEUT1: not a deuterated form on the list
             family["named"].add(child["id"])
         # Ticket 2.21. The same form as a record: how far it got for any
         # disease, and how far for THIS disease (the row's own stage).
@@ -1622,13 +1686,16 @@ def _raw_relatives(drug_ids: Sequence[str]) -> Dict[str, Tuple[str, ...]]:
     found: Dict[str, Tuple[str, ...]] = {}
     for drug_id, parent, children in _copy_rows(
             "select id, parent_id, children from drug where id in ({marks})", drug_ids):
+        if own_ingredient(drug_id):
+            parent = None  # ticket DEUT1: its own medicine, no parent
         ids = [parent] if parent else []
         try:
             listed = json.loads(children or "[]")
         except ValueError:
             listed = []
         if isinstance(listed, list):
-            ids.extend(item for item in listed if isinstance(item, str) and item)
+            ids.extend(item for item in listed
+                       if isinstance(item, str) and item and not own_ingredient(item))
         found[drug_id] = tuple(ids)
     return found
 
@@ -1798,7 +1865,7 @@ def _drug_fact(drug: Optional[dict]) -> Optional[DrugFact]:
     stage = drug.get("maximumClinicalStage")
     if stage not in STAGE_ORDER:
         return None
-    parent = drug.get("parentMolecule") or None
+    parent = _parent_molecule(drug)  # ticket DEUT1
     return DrugFact(
         id=drug["id"],
         name=drug["name"],

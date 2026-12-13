@@ -38,6 +38,8 @@ from (the build stops if pages.sqlite names another copy or other hand lists):
                 folds them (fetch._parent_of): Open Targets' parent, else
                 salt_parents.json, repeated to the top (FOLD1), as the engine.
                 Mirror-image medicines have no parent link, so stay apart.
+                A deuterated form on deuterated_forms.json (ticket DEUT1) has
+                no parent: it is its own medicine.
     type        None. The 26.09 copy holds no medicine type (its drug table
                 is id, name, max_stage, parent_id, children). Not guessed.
     proteins    every form's mechanism rows, in order: each protein once,
@@ -289,6 +291,8 @@ def families_from_copy(copy: ot_copy.Copy) -> Dict[str, dict]:
         root, seen = drug_id, {drug_id}
         while True:
             parent = drugs[root][2] if root in drugs else None
+            if fetch.own_ingredient(root):
+                parent = None  # ticket DEUT1: a deuterated form on the list is its own medicine
             if parent and parent in drugs:
                 step = parent
             elif root in salts:
