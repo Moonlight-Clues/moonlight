@@ -232,6 +232,7 @@ import json
 import logging
 import os
 import pathlib
+import re
 import sys
 import threading
 import urllib.parse
@@ -1843,6 +1844,97 @@ def apply_trial_remaps(on_list: Iterable[OnList], disease_id: str) -> List[OnLis
                 answer.append(merged)
             else:
                 answer[to_index] = merged
+    return answer
+
+
+# Ticket OBS34 (MAIN 13, 13 Dec 2026). A hand drop takes one trial off one disease page when Open
+# Targets files the trial under the wrong disease, as when two diseases share a name. Each row names
+# id (a permanent correction number, the C-sequence of correction_ids), disease_id, nct_id, date,
+# source (the trial's ClinicalTrials.gov page), reason, and signed_by and signed_on: empty until
+# Shreshth signs the row, then "Shreshth" and the day, both at once. An unsigned row changes nothing.
+# A signed row makes apply_trial_drops() take that trial's reports and links out of the disease's
+# on_list; a medicine left with no report and no link leaves on_list, as if Open Targets had never
+# linked it. Every other disease the trial is filed under keeps it. A row keyed by a retired disease
+# id applies to its successor too (ticket OT2).
+TRIAL_DROPS_FILE = pathlib.Path(__file__).with_name("trial_drops.json")
+TRIAL_DROP_KEYS = {"id", "disease_id", "nct_id", "medicine_id", "date", "source", "reason", "signed_by", "signed_on"}
+# medicine_id: the medicine the trial tests, for the row on /corrections (ticket OBS34, MAIN 13).
+TRIAL_DROP_SIGNER = "Shreshth"
+_trial_drops: Optional[List[dict]] = None
+
+
+def _read_trial_drops() -> List[dict]:
+    """The one place trial_drops.json is read. Tests replace this."""
+    return json.loads(TRIAL_DROPS_FILE.read_text(encoding="utf-8"))
+
+
+def trial_drops() -> List[dict]:
+    """Every row of moonlight/trial_drops.json, signed or not. A row not written as agreed raises
+    ValueError, and the list is never half read."""
+    global _trial_drops
+    if _trial_drops is None:
+        rows = _read_trial_drops()
+        if not isinstance(rows, list):
+            raise ValueError("trial_drops.json must hold a list.")
+        seen = set()
+        for row in rows:
+            if not (isinstance(row, dict) and set(row) == TRIAL_DROP_KEYS
+                    and all(isinstance(row[key], str) for key in TRIAL_DROP_KEYS)
+                    and all(row[key] and row[key] == row[key].strip()
+                            for key in ("disease_id", "nct_id", "medicine_id", "date", "source", "reason"))
+                    and re.fullmatch(r"NCT\d{8}", row["nct_id"])
+                    and re.fullmatch(r"CHEMBL\d+", row["medicine_id"])
+                    and row["source"].startswith("https://clinicaltrials.gov/study/")):
+                raise ValueError(f"A trial_drops.json row is not written as agreed: {row!r}")
+            correction_ids.check_id(row["id"])
+            datetime.date.fromisoformat(row["date"])
+            if bool(row["signed_by"]) != bool(row["signed_on"]):
+                raise ValueError(f"A trial_drops.json row is signed with both a name and a day: {row!r}")
+            if row["signed_by"]:
+                if row["signed_by"] != TRIAL_DROP_SIGNER:
+                    raise ValueError(f"Only {TRIAL_DROP_SIGNER} signs trial_drops.json: {row!r}")
+                datetime.date.fromisoformat(row["signed_on"])
+            pair = (row["disease_id"], row["nct_id"])
+            if pair in seen:
+                raise ValueError(f"trial_drops.json names the same trial twice: {pair!r}")
+            seen.add(pair)
+        _trial_drops = rows
+    return _trial_drops
+
+
+def forget_trial_drops() -> None:
+    """Drop the cached drop list. Tests that point the file elsewhere call this."""
+    global _trial_drops
+    _trial_drops = None
+
+
+def dropped_trials(disease_id: str) -> frozenset:
+    """The NCT numbers a SIGNED trial_drops.json row takes off this disease page (ticket OBS34)."""
+    return frozenset(row["nct_id"].upper() for row in trial_drops()
+                     if row["signed_by"] and disease_id in hand_list_moves.applies_to(row["disease_id"]))
+
+
+def apply_trial_drops(on_list: Iterable[OnList], disease_id: str) -> List[OnList]:
+    """Take the signed dropped trials out of on_list for this disease (ticket OBS34). With none,
+    on_list comes back as it was, entry for entry."""
+    gone = dropped_trials(disease_id)
+    if not gone:
+        return list(on_list)
+    answer = []
+    for entry in on_list:
+        def hit(link: str) -> bool:
+            return any(_link_matches_nct(link, nct) for nct in gone)
+        if not any(hit(link) for link, _stage in entry.reports) and not any(hit(link) for link in entry.study_links):
+            answer.append(entry)
+            continue
+        reports = tuple(report for report in entry.reports if not hit(report[0]))
+        links = tuple(link for link in entry.study_links if not hit(link))
+        if not reports and not links:
+            continue  # nothing else links this medicine to the disease
+        trimmed = replace(entry, reports=reports, study_links=links)
+        if not links:
+            trimmed = _without_trial_link_stage(trimmed)
+        answer.append(trimmed)
     return answer
 
 
