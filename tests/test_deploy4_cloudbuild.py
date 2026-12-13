@@ -1,4 +1,7 @@
-"""Ticket DEPLOY4. Every merge deploys the MCP too, and the switches come from the deploy files.
+"""Tickets DEPLOY4 and DEPLOY5. Every merge deploys the MCP too; switches come from deploy files.
+
+DEPLOY5: a Switches step on python:3.13-slim writes /workspace/site_switches and
+/workspace/mcp_switches; Deploy and MCP read them (cloud-sdk:slim has no python3).
 
 EXAMPLE (from the ticket):
 - cloudbuild.yaml is the trigger's four inline steps word for word (Build, Push, "Is this
@@ -60,9 +63,9 @@ MCP_ON = {
 
 # ---------- cloudbuild.yaml ----------
 #
-# Steps 1 to 4 are the trigger's own inline steps, as read in Cloud Shell on 11 Dec 2026 (the
-# ticket's follow-up): Build, Push, "Is this main's newest commit", Deploy. DEPLOY4 adds the
-# website's switches to Deploy's own command and a fifth step, MCP.
+# Steps 1 to 3 are the trigger's inline steps: Build, Push, "Is this main's newest commit".
+# DEPLOY4 added switches in Deploy and step MCP; DEPLOY5 adds Switches (python image) before
+# Deploy so cloud-sdk:slim never calls python3.
 
 # The trigger keeps these; the file only names them.
 TRIGGER_SUBSTITUTIONS = {
@@ -73,7 +76,12 @@ TRIGGER_SUBSTITUTIONS = {
 BUILT_IN = {"COMMIT_SHA": "$COMMIT_SHA", "BUILD_ID": "$BUILD_ID", "REPO_NAME": "moonlight"}
 IMAGE_WORDS = "$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA"
 SDK = "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+PYTHON_SLIM = "python:3.13-slim"
 GUARD = 'if [ ! -f /workspace/deploy-ok ]; then echo "Not deploying: a newer commit is on main."; exit 0; fi'
+SITE_SWITCHES_CMD = ("python3 scripts/env_from_deploy.py deploy/service.yaml > "
+                     "/workspace/site_switches")
+MCP_SWITCHES_CMD = ("python3 scripts/env_from_deploy.py deploy/mcp-service.yaml > "
+                    "/workspace/mcp_switches")
 LABELS = ("--labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,"
           "gcb-build-id=$BUILD_ID,gcb-trigger-id=$_TRIGGER_ID")
 
@@ -106,9 +114,9 @@ def _as_cloud_build_fills_it(words):
     return words.replace("\0", "$")
 
 
-def test_cloudbuild_parses_into_the_five_steps_in_order():
+def test_cloudbuild_parses_into_the_six_steps_in_order():
     assert [step["id"] for step in _steps()] == [
-        "Build", "Push", "Is this main's newest commit", "Deploy", "MCP"]
+        "Build", "Push", "Is this main's newest commit", "Switches", "Deploy", "MCP"]
 
 
 def test_the_steps_run_one_after_another():
@@ -138,6 +146,17 @@ def test_the_image_is_todays_path_and_tag():
     assert _as_cloud_build_fills_it(IMAGE_WORDS) == IMAGE
 
 
+def test_the_switches_step_writes_both_switch_files_on_python_slim():
+    step = _step("Switches")
+    assert step["name"] == PYTHON_SLIM
+    lines = _script("Switches").strip().splitlines()
+    assert lines == [
+        "set -euo pipefail",
+        SITE_SWITCHES_CMD,
+        MCP_SWITCHES_CMD,
+    ]
+
+
 def test_the_newest_commit_step_writes_deploy_ok_only_for_mains_newest_commit():
     step = _step("Is this main's newest commit")
     assert step["name"] == "gcr.io/cloud-builders/git"
@@ -156,7 +175,7 @@ def test_deploy_is_the_triggers_command_with_the_websites_switches_in_it():
     lines = script.strip().splitlines()
     assert lines[0] == "set -euo pipefail"
     assert lines[1] == GUARD
-    assert lines[2] == "SWITCHES=$$(python3 scripts/env_from_deploy.py deploy/service.yaml)"
+    assert lines[2] == "SWITCHES=$$(cat /workspace/site_switches)"
     assert lines[3] == ("gcloud run services update $_SERVICE_NAME --platform=managed --image=" + IMAGE_WORDS
                         + " " + LABELS + ' --update-env-vars="$$SWITCHES" --region=$_DEPLOY_REGION --quiet')
     assert len(lines) == 4  # one gcloud command: one revision, not two
@@ -171,7 +190,7 @@ def test_the_mcp_step_comes_after_deploy_with_the_same_guard_and_image():
     assert lines == [
         "set -euo pipefail",
         GUARD,
-        "SWITCHES=$$(python3 scripts/env_from_deploy.py deploy/mcp-service.yaml)",
+        "SWITCHES=$$(cat /workspace/mcp_switches)",
         "gcloud run services update moonlight-mcp --platform=managed --image=" + IMAGE_WORDS
         + ' --update-env-vars="$$SWITCHES" --region=$_DEPLOY_REGION --quiet',
     ]
