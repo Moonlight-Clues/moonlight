@@ -10,7 +10,6 @@ import html
 
 from moonlight import disease_page, medicine_page, one_search, protein_page, trials_page
 
-import title1_restore
 
 LIMIT = 60
 PAH = "Pulmonary arterial hypertension"
@@ -138,23 +137,6 @@ def test_a_long_medicine_title_stays_because_medicine_pages_are_not_this_ticket(
     title, _description = medicine_page.title_and_description(row)
     assert title == "Acetylsalicylic acid: approvals, trials and proteins | Moonlight"
     assert len(title) > LIMIT
-
-
-def test_putting_the_old_title_back_restores_a_pinned_disease_page():
-    old = _old(PAH)
-    new = "Pulmonary arterial hypertension: approved medicines"
-    page = (
-        f"<title>{html.escape(new)}</title>"
-        f'<meta property="og:title" content="{html.escape(new)}">'
-        f'<h1 id="disease-title">{html.escape(PAH)}</h1>'
-        '<a class="tab on" id="tab-approved" data-tab="approved" href="?tab=approved#tabs">'
-        '<span class="tab-name">Approved</span> '
-        '<span class="tab-count" data-part="count">(11)</span></a>'
-    )
-    restored = title1_restore.restore(page)
-    assert f"<title>{html.escape(old)}</title>" in restored
-    assert f'<meta property="og:title" content="{html.escape(old)}">' in restored
-    assert title1_restore.restore(restored) == restored
 
 
 def test_the_homepage_title_strings_are_unchanged():

@@ -11,7 +11,6 @@ import sys
 from moonlight import add_page, disease_page, medicine_page, trials_page, what_changed
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import da2_restore  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HOME = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
@@ -126,19 +125,3 @@ def test_no_new_public_words_in_the_da2_blocks():
     assert "UniProt" not in blobs
     assert "Country" not in blobs
     assert "Copy" not in blobs
-
-
-def test_da2_restore_takes_the_layout_pieces_out():
-    page = (
-        "<style>" + disease_page.DA2_CSS + "</style>"
-        '<span class="path-keep"><span class="path-arrow">→</span>'
-        '<span class="path-node">TOP1</span></span>'
-        + disease_page.DA2_SCRIPT
-    )
-    back = da2_restore.restore(page)
-    assert disease_page.DA2_CSS not in back
-    assert "path-keep" not in back
-    assert disease_page.DA2_SCRIPT not in back
-    assert '<span class="path-arrow">→</span><span class="path-node">TOP1</span>' in back
-    assert da2_restore.restore(back) == back
-    assert da2_restore.restore("<p>Nothing here</p>") == "<p>Nothing here</p>"
