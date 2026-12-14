@@ -53,8 +53,9 @@ PUBLIC_HOST = "mcp.moonlightclues.com"
 PUBLIC_ADDRESS = f"https://{PUBLIC_HOST}/mcp"
 AGENTS_PAGE = "https://moonlightclues.com/add"  # AG7b's address; live with the launch (AGENTS_PAGE_ENABLED)
 # The service's own run.app names: moonlight-mcp-<project number>.asia-south1.run.app
-# and moonlight-mcp-<hash>-el.a.run.app.
-RUN_APP_HOST = re.compile(r"moonlight-mcp-[a-z0-9-]+\.(?:asia-south1\.run\.app|a\.run\.app)")
+# and moonlight-mcp-<hash>-el.a.run.app, and (ticket HOST1) a tagged revision's
+# <tag>---moonlight-mcp-<hash>-el.a.run.app, the tag being lowercase letters, digits and hyphens.
+RUN_APP_HOST = re.compile(r"(?:[a-z0-9-]+---)?moonlight-mcp-[a-z0-9-]+\.(?:asia-south1\.run\.app|a\.run\.app)")
 # A local run (uvicorn on a laptop, gcloud run services proxy). Cloud Run never routes these names here.
 LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]", "testserver")
 WRONG_HOST = "This address does not serve Moonlight's MCP."  # UNSIGNED: new visitor-readable words
