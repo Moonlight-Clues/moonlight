@@ -3,8 +3,8 @@
 # - Tests the PR merged onto main (the default merge ref), full history.
 # - Also runs on every push to main (ticket CL3), so a bad merge shows up at once.
 #   A push never skips the suite.
-# - The suite runs as four parallel jobs (ticket CI1): every fourth file of the
-#   sorted tests/test_*.py files, so the four parts are about the same size.
+# - The suite runs as four parallel parts plus one browser job (tickets CI1, CI1b): files split by
+#   recorded run time (scripts/split_tests.py), run with pytest-xdist.
 # - Each test has a 5-minute limit (pytest-timeout), so a hung test fails fast;
 #   the job limit stays at 60 minutes.
 # - The outside network is blocked for the tests (dead proxy), so a test
@@ -94,6 +94,9 @@ jobs:
       - name: Validate server.json (any error fails)
         run: ./mcp-publisher validate
 
+  # Ticket CI1b. The files that never open a browser, in four parts split by recorded run time
+  # (scripts/split_tests.py and scripts/test_times.json). Each part runs its files on every CPU
+  # with pytest-xdist, one file to a worker (--dist loadfile), so a file's tests keep their order.
   suite:
     name: suite (part ${{ matrix.part }} of 4)
     needs: changes
@@ -115,6 +118,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements.txt
+            requirements-build.txt
             constraints.txt
 
       - run: pip install -r requirements.txt -c constraints.txt
@@ -133,29 +137,14 @@ jobs:
           fi
 
       # Ticket DR1. RDKit, so the drawings' chemistry check really runs here (it is skipped without it).
+      # Ticket CI1b. And pytest-xdist, pinned there, installed after the check above.
       - run: pip install -r requirements-build.txt
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Install Playwright with Chromium
-        run: |
-          npm install -g playwright axe-core
-          npx playwright install --with-deps chromium
-          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
-
-      - name: Check the browser tests can really run (not skip)
-        run: |
-          node -e "require('playwright'); console.log('playwright found')"
-          node -e "console.log(require.resolve('axe-core/axe.min.js'))"
 
       - name: Pick this half of the sorted test files
         run: |
-          ls tests/test_*.py | LC_ALL=C sort > all_tests.txt
-          total=$(wc -l < all_tests.txt)
-          awk -v part="${{ matrix.part }}" '(NR - 1) % 4 == part - 1' all_tests.txt > half.txt
-          echo "$total test files in all; this part (${{ matrix.part }} of 4) has $(wc -l < half.txt):"
+          python3 scripts/split_tests.py check 4
+          python3 scripts/split_tests.py plain "${{ matrix.part }}" 4 > half.txt
+          echo "This part (${{ matrix.part }} of 4) has $(wc -l < half.txt) plain test files:"
           cat half.txt
 
       - name: Run the tests (outside network blocked)
@@ -163,8 +152,98 @@ jobs:
           HTTPS_PROXY: http://127.0.0.1:9
           HTTP_PROXY: http://127.0.0.1:9
           NO_PROXY: localhost,127.0.0.1
-        run: python3 -m pytest $(cat half.txt) -q -rfEs --durations=10 --timeout=300
+        run: python3 -m pytest $(cat half.txt) -n auto --dist loadfile -q -rfEs --durations=10 --timeout=300 --junitxml=junit.xml
 
       - name: Build fingerprint
         if: always()
         run: python3 scripts/fingerprint.py
+
+      - name: Keep the run times
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-plain-${{ matrix.part }}
+          path: junit.xml
+
+  # Ticket CI1b. The files that open a real browser, in their own job. The browser is cached
+  # between runs by its version; the system libraries are installed every time.
+  browser:
+    name: browser tests
+    needs: changes
+    if: needs.changes.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-build.txt
+            constraints.txt
+
+      - run: pip install -r requirements.txt -c constraints.txt
+
+      - name: Check the installed set equals constraints.txt
+        run: |
+          pip check
+          pip freeze | tr 'A-Z_' 'a-z-' | sort > frozen.txt
+          grep -v -e '^#' -e '^$' constraints.txt | tr 'A-Z_' 'a-z-' | sort > pinned.txt
+          if ! comm -3 frozen.txt pinned.txt > pin_diff.txt || [ -s pin_diff.txt ]; then
+            echo "Installed set differs from constraints.txt (left: installed only, right: pinned only):"
+            cat pin_diff.txt
+            exit 1
+          fi
+
+      - run: pip install -r requirements-build.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install the npm packages
+        run: |
+          npm install -g playwright axe-core
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+          echo "PW_VERSION=$(playwright --version | awk '{print $2}')" >> "$GITHUB_ENV"
+
+      - name: Cache the Chromium browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PW_VERSION }}
+
+      - name: Install Playwright with Chromium
+        run: |
+          npx playwright install --with-deps chromium
+
+      - name: Check the browser tests can really run (not skip)
+        run: |
+          node -e "require('playwright'); console.log('playwright found')"
+          node -e "console.log(require.resolve('axe-core/axe.min.js'))"
+
+      - name: Pick the browser test files
+        run: |
+          python3 scripts/split_tests.py check 4
+          python3 scripts/split_tests.py browser > browser.txt
+          echo "$(wc -l < browser.txt) browser test files:"
+          cat browser.txt
+
+      - name: Run the browser tests (outside network blocked)
+        env:
+          HTTPS_PROXY: http://127.0.0.1:9
+          HTTP_PROXY: http://127.0.0.1:9
+          NO_PROXY: localhost,127.0.0.1
+        run: python3 -m pytest $(cat browser.txt) -n auto --dist loadfile -q -rfEs --durations=10 --timeout=300 --junitxml=junit.xml
+
+      - name: Keep the run times
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-browser
+          path: junit.xml

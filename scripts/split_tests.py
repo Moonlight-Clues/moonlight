@@ -1,0 +1,96 @@
+"""Ticket CI1b. Split the test files into CI parts by their recorded run time.
+
+    python3 scripts/split_tests.py plain <part> <parts>   # print one part of the plain files
+    python3 scripts/split_tests.py browser                # print the files that open a real browser
+    python3 scripts/split_tests.py record JUNIT.xml...    # rewrite scripts/test_times.json from junit files
+    python3 scripts/split_tests.py check                  # fail unless plain parts + browser = every file once
+
+Every tests/test_*.py file is in exactly one place: the browser job (a file whose text
+mentions playwright, axe-core or chromium) or one of the plain parts. Nothing is dropped.
+A part is filled greedily, longest recorded file first, into the lightest part so far; a
+file with no recorded time counts as the median, so a new file still lands somewhere.
+scripts/test_times.json is plain data: file name -> seconds, from a past run. It only
+decides which job a file goes to, never whether it runs.
+"""
+
+import json
+import pathlib
+import statistics
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TIMES = ROOT / "scripts" / "test_times.json"
+BROWSER_WORDS = ("playwright", "axe-core", "axe.min.js", "chromium")
+
+
+def all_files():
+    return sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "tests").glob("test_*.py"))
+
+
+def is_browser(path):
+    text = (ROOT / path).read_text(encoding="utf-8", errors="replace").lower()
+    return any(word in text for word in BROWSER_WORDS)
+
+
+def browser_files():
+    return [f for f in all_files() if is_browser(f)]
+
+
+def plain_files():
+    browser = set(browser_files())
+    return [f for f in all_files() if f not in browser]
+
+
+def load_times():
+    return json.loads(TIMES.read_text(encoding="utf-8")) if TIMES.exists() else {}
+
+
+def split(files, parts, times):
+    known = [times[f] for f in files if f in times]
+    fallback = statistics.median(known) if known else 1.0
+    weight = {f: times.get(f, fallback) for f in files}
+    bins = [[] for _ in range(parts)]
+    load = [0.0] * parts
+    for f in sorted(files, key=lambda f: (-weight[f], f)):
+        i = min(range(parts), key=lambda k: (load[k], k))
+        bins[i].append(f)
+        load[i] += weight[f]
+    return [sorted(b) for b in bins]
+
+
+def record(junit_paths):
+    seconds = {}
+    for junit in junit_paths:
+        for case in ET.parse(junit).getroot().iter("testcase"):
+            name = case.get("classname", "").split(".")
+            # classname is tests.test_x or tests.test_x.TestClass
+            module = next((p for p in name if p.startswith("test_")), None)
+            if module:
+                key = f"tests/{module}.py"
+                seconds[key] = seconds.get(key, 0.0) + float(case.get("time", 0))
+    out = {k: round(v, 2) for k, v in sorted(seconds.items())}
+    TIMES.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(f"recorded {len(out)} files, {sum(out.values()):.0f} s of test time")
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else ""
+    if cmd == "plain":
+        part, parts = int(argv[2]), int(argv[3])
+        print("\n".join(split(plain_files(), parts, load_times())[part - 1]))
+    elif cmd == "browser":
+        print("\n".join(browser_files()))
+    elif cmd == "record":
+        record(argv[2:])
+    elif cmd == "check":
+        parts = int(argv[2]) if len(argv) > 2 else 4
+        placed = browser_files() + [f for b in split(plain_files(), parts, load_times()) for f in b]
+        assert sorted(placed) == all_files(), "a test file is missing or in two places"
+        print(f"{len(placed)} files: {len(browser_files())} browser, {len(placed) - len(browser_files())} plain in {parts} parts")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(sys.argv)
