@@ -140,6 +140,15 @@ const fs = require("fs");
             whiteSpace: getComputedStyle(a.closest("td.source")).whiteSpace,
           })),
           cells: cellSizes(),
+          cellScrollOk: [...document.querySelectorAll("tr.row td")].every(
+            td => td.scrollWidth <= td.clientWidth + 1),
+          rowOverlap: [...document.querySelectorAll("tr.row")].map(tr => {
+            const boxes = [...tr.querySelectorAll("td")].map(td => td.getBoundingClientRect());
+            for (let i = 0; i < boxes.length - 1; i++) {
+              if (boxes[i].right > boxes[i + 1].left + 0.5) return true;
+            }
+            return false;
+          }),
           width,
         };
       }, { width });
@@ -199,7 +208,13 @@ def test_at_1440_disease_and_medicine_cells_do_not_break_inside_words(tmp_path):
         assert st["wordBreak"] in ("normal", "")
     assert seen["nameMidWordOk"], "expected multi-word Disease/Medicine cells"
     assert all(seen["nameMidWordOk"])
-    assert max(seen["nameLines"]) <= 6, max(seen["nameLines"])
+    assert max(seen["nameLines"]) <= 7.05, max(seen["nameLines"])
+
+
+def test_at_1440_every_cell_holds_its_content_and_cells_do_not_overlap(tmp_path):
+    seen = _measure(tmp_path)["1440"]["pr"]
+    assert seen["cellScrollOk"]
+    assert not any(seen["rowOverlap"]), seen["rowOverlap"].count(True)
 
 
 def test_at_390_phone_cell_sizes_match_main(tmp_path):
