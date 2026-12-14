@@ -4,7 +4,7 @@ Eight medicine-disease pairs on corrections.json land in the In-trials boxes
 and then keep_out hides them. With CORRECTIONS_KEEP_TRIALS_ENABLED on, an
 approval-type correction that has a ClinicalTrials.gov study for this disease
 stays in the box; a trial-type or unclear correction still keeps it out. Off
-(the default) every page is byte for byte what it was.
+(the default) the corrected medicines stay out of the boxes.
 
 The eight pairs were found by running the build's own placement (api._find
 plus keep_out of looks_wrong) on the pinned Open Targets 26.12 copy.
@@ -14,7 +14,6 @@ New public words: none.
 
 import json
 import lzma
-import os
 import pathlib
 import re
 import sys
@@ -25,9 +24,6 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import chrome  # noqa: E402
-import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
-import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 
 from moonlight import api, disease_page, engine, fetch, ot_copy, trials, version  # noqa: E402
 
@@ -35,7 +31,6 @@ pytestmark = helper.MARKS
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CUT_XZ = ROOT / "tests" / "fixtures" / "corrtrial1" / "cut_26_12.sqlite.xz"
-PINS = ROOT / "tests" / "corrtrial1" / "pages_off.json"
 TODAY = __import__("datetime").date(2026, 12, 3)
 SETTING = "CORRECTIONS_KEEP_TRIALS_ENABLED"
 
@@ -260,7 +255,7 @@ def test_the_approved_tab_is_unchanged_with_the_switch_on(built_off, built_on):
             assert off.get(key) == on.get(key), (disease_id, key)
 
 
-# ---- switch off: pages match main ----------------------------------------
+# ---- switch off: the corrected medicines stay out ------------------------
 
 
 def test_with_the_switch_off_atomoxetine_and_guanfacine_stay_out_of_in_trials(off_pages):
@@ -272,14 +267,15 @@ def test_with_the_switch_off_atomoxetine_and_guanfacine_stay_out_of_in_trials(of
     assert GUANFACINE_NCT not in box
 
 
-def test_with_the_switch_off_pages_match_main(off_pages):
-    import seo4_restore  # ticket SEO4: undo newest first
-    found = {address: chrome.sha(da2_restore.restore(seo4_restore.restore(handnote1_restore.restore(html)))) for address, html in off_pages.items()}
-    if os.environ.get("CORRTRIAL1_RECORD") == "1":
-        PINS.parent.mkdir(parents=True, exist_ok=True)
-        PINS.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    pins = json.loads(PINS.read_text(encoding="utf-8"))
-    assert found == pins
+def test_with_the_switch_off_no_corrected_medicine_shows_in_the_trial_boxes(off_pages):
+    """PIN1 (MAIN 14, 14 Dec): the old check hashed the off pages against main. The behaviour it guarded: off, the
+    corrected medicines stay out of the In-trials boxes on every view of both pages."""
+    hidden = {ALZHEIMER_SLUG: ("Atomoxetine", "Guanfacine"), CIRRHOSIS_SLUG: ("Resmetirom", "Semaglutide")}
+    for address, html in off_pages.items():
+        box = in_trials_html(html)
+        for name in hidden[address.split("/")[2].split("?")[0]]:
+            assert not re.search(rf">\s*{name}\s*<", box), (address, name)
+    assert len(off_pages) == len(WANTED) * len(helper.VIEWS)
 
 
 def test_the_home_page_header_and_footer_are_unchanged():

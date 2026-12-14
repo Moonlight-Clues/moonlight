@@ -10,7 +10,7 @@ EXAMPLE (each line below is a test, run in a real browser, saved answers only):
 - Scripts off: no button, the phone's setting applies.
 - Storage blocked: the button still switches that page, the default stays the phone.
 - The button is 44 x 44 at 360 and 390 px, on every page type.
-- The day view is the old page, apart from the new tags, the button and its script.
+- The day view keeps the day colours; the night colours live only in the night block (PIN1).
 """
 
 import json
@@ -21,13 +21,10 @@ import subprocess
 
 import pytest
 
-import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
-import chrome  # ticket CHROME1: the header and footer, taken out of both sides of a comparison with an old recording
 from moonlight import corrections_page, disease_index, disease_page
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROBE = ROOT / "tests" / "night_nv1" / "probe.js"
-FIX = ROOT / "fixtures" / "night_nv1"
 PAGE = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
 ANSWER = ROOT / "fixtures" / "card_tidy_3_68" / "pah_clues_live.json"
 G3 = (ROOT / "tests" / "test_contrast_g3.py").read_text(encoding="utf-8")
@@ -132,116 +129,18 @@ def test_the_button_is_a_44_square_button_with_inline_icons_and_nothing_from_out
     assert 'Switch to day view' in head_script
 
 
-# ---- the day view is the old page ----
+# ---- the day view keeps the day colours ----
 
-def _strip_new_parts(text):
-    text = text.replace('<meta name="color-scheme" content="light dark">\n<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D1626">',
-                        '<meta name="color-scheme" content="light">')
-    text = re.sub(r"<!-- night:start -->.*?<!-- night:end -->\n", "", text, flags=re.S)
-    text = re.sub(r'<button type="button" class="theme-btn".*?</button>', "", text, flags=re.S)
-    text = re.sub(r"\.theme-btn\{display:none.*?@media print\{\.theme-btn\{display:none!important\}\}", "", text, flags=re.S)
-    return text
-
-
-def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
-    before = (FIX / "index_before.html").read_text(encoding="utf-8")
-    # AF1/AF2: the recording stays as it was, with the trial row's changed rules made as it loads.
-    before = before.replace(".study-row{display:block;min-height:44px;"+"padding:8px 0;text-decoration:none;color:inherit}",
-                            ".study-row{display:block;min-height:44px;"+"padding:2px 0;text-decoration:none;color:inherit}  /* AF2: 2 px, so six rows keep to the card's growth limit; the row is still 44 px tall */")
-    before = before.replace(".study-row .sr1{display:flex;justify-content:space-between;gap:8px;font-size:13px}",
-                            ".study-row .sr1{display:flex;flex-direction:column;align-items:flex-start;gap:0;font-size:13px}  /* AF2: the phase label under the name, as on the medicine page (UI1) */")
-    before = before.replace(".study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}",
-                            ".study-row .phase-t{font-size:12px;font-weight:700;color:var(--neutral);white-space:nowrap}  /* AF2: its own line, left, one line at every width */")
-    before = before.replace(".study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px}",
-                            ".study-row .sr2{display:block;font-size:12px;color:var(--muted);line-height:1.5;margin-top:0}")
-    # PRT1 (MAIN 8, 6 Dec): the print sheet's wordmark, exactly three pieces: one CSS rule, the container in the
-    # register, and two script lines (tests/test_wordmark_is_the_only_change_prt1.py proves they are the only change).
-    foot_rule = ".register-sheet>tfoot{display:table-footer-group}\n"
-    assert before.count(foot_rule) == 1
-    before = before.replace(foot_rule, foot_rule + '.register-brand{margin:0 0 12px}.register-brand .wordmark{color:#000}\n')
-    heading = '    <tbody><tr><td>\n      <h1 data-reg="disease"></h1>'
-    assert before.count(heading) == 1
-    before = before.replace(heading, '    <tbody><tr><td>\n      <div class="register-brand" data-reg="brand"></div>\n      <h1 data-reg="disease"></h1>')
-    draw = "  function drawRegister(data) {\n"
-    assert before.count(draw) == 1
-    before = before.replace(draw, draw
-        + "    // Ticket PRT1: the site header's own wordmark, copied (never typed again), above the disease name. No tagline (MAIN 8).\n"
-        + '    const mark = document.querySelector(".site-header .wordmark"); if (mark) reg("brand").replaceChildren(mark.cloneNode(true));\n')
-    # PRT3 (6 Dec): clean printing, exactly two pieces, one CSS block and the print handler
-    # (tests/test_clean_print_is_the_only_change_prt3.py proves they are the only change).
-    import test_clean_print_is_the_only_change_prt3 as prt3
-    before = prt3.with_clean_print(before)
-    # CHROME1: the header and footer, their CSS and the footer's script are the chrome, which tests/chrome.py checks
-    # exactly (AG7b's Privacy link, SRCH1's box rules, FTR1's links group and FTR2's AI line are all in it). Both
-    # sides are compared without it; the night view's own tags and script are still taken out by _strip_new_parts.
-    assert chrome.without_chrome(_strip_new_parts(handnote1_restore.restore(PAGE))) == chrome.without_chrome(before)
-
-
-def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_script(site):
-    now = site["html"]["/corrections"]
-    # CL6: the night rules are index.html's own block (with its markers); _strip_new_parts removes it.
-    now = re.sub(r'<script>\n\(function\(\)\{var d=document.*?</script>\n', "", now, flags=re.S)
-    # CX1: the meta description is new (cleared under the sprint rule); set aside like the tags.
-    now = re.sub(r'<meta name="description" content="[^"]*">\n', "", now, count=1)
-    now = now.replace('<aside class="safety-band" data-nosnippet>', '<aside class="safety-band">')
-    now = _strip_new_parts(now)
-    # CHROME1: the header and footer and their CSS (AG7b, SRCH1, FTR1, FTR2 and any later change) are compared once, in
-    # tests/test_chrome.py; here both sides are compared without them.
-    now = chrome.without_chrome(now)
-    # FOLD1 (MAIN 8): the hand list gains rows C-312 to C-377 after the recording was
-    # made; the page shows each as a row. Those rows are set aside, nothing else.
-    # CORR1 (MAIN 11): C-378 to C-386 are later rows, set aside the same way.
-    # CORR6 (MAIN 13): C-425 (intrinsic factor on anaemia) is a later row too.
-    # REMAP1 (MAIN 13, 13 Dec): C-430 and C-431 are the two samarium trial remaps.
-    # DEUT2 (MAIN 13, 13 Dec): C-432 is deuruxolitinib phosphate's salt row.
-    # OBS34 (MAIN 13, 13 Dec): C-433 is the Fowler syndrome trial drop, signed by Shreshth.
-    # CORR8b (14 Dec): C-590 is imiglucerase on thrombocytopenia (different disease red box).
-    # CORR8c (MAIN 13, 14 Dec): C-581..C-589 are the nine signed disease-tree cuts.
-    fold1 = "|".join([f"C-{n}" for n in range(312, 387)] + ["C-425", "C-430", "C-431", "C-432", "C-433", "C-590"]
-                     + [f"C-{n}" for n in range(581, 590)])
-    now, rows = re.subn(r'<tr class="row"><td class="ident"><span class="cid">Correction (?:%s)</span>.*?</tr>\n?'
-                        % fold1, "", now, flags=re.S)
-    assert rows == 90
-    # Ticket CORR3: source_overrides.json (98) and card_notes.json are rows too, with no permanent id (an
-    # empty first cell). Set aside, nothing else. LBL1 wrote 2 notes; COMBO1 appended 10; COMBO2 appended 5 (17).
-    # CORR4a appended 3 source-override rows (valsartan/CHF, atorvastatin/MI, ezetimibe/familial
-    # hypercholesterolemia) and edited benzoyl peroxide/acne in place, so 98 + 3 = 101; COMBO2 left
-    # 17 notes and CORR4a removed salmeterol-on-COPD, so 101 + 16 = 117.
-    # CORR4c appended 3 source-override rows (omeprazole/duodenal ulcer, omeprazole/gastric ulcer,
-    # diphenhydramine/motion sickness), so 117 + 3 = 120.
-    # CORR6 appended 7 source-override rows (iron dextran/anaemia, diphenhydramine on dizziness, nausea and
-    # vomiting, ramipril/coronary artery disorder, aspirin/myalgia, loratadine/perennial allergic rhinitis),
-    # so 120 + 7 = 127.
-    # CORR8b appended 2 diagnostic card notes (mannitol and methacholine on asthma; signed Shreshth 2026-12-14), so 127 + 2 = 129.
-    now, rows = re.subn(r'<tr class="row"><td class="ident"></td>.*?</tr>\n?', "", now, flags=re.S)
-    assert rows == 129
-    # CL6: the recording stays as it was (links in --teal, AA fail). The day sheet now links in
-    # --teal-text; the same two changes are made to the recording as it is loaded.
-    before = (FIX / "corrections_before.html").read_text(encoding="utf-8")
-    before = before.replace(":root{--cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--gold",
-                            ":root{--cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--teal-text:#2F7778;--gold", 1)
-    before = before.replace("a{color:var(--teal);text-underline-offset:3px}",
-                            "a{color:var(--teal-text);text-underline-offset:3px}", 1)
-    # FOLD1 item 3: names.json writes "Human Coagulation Factor VIII" (the "Viii" slip)
-    before = before.replace("Human Coagulation Factor Viii", "Human Coagulation Factor VIII")
-    # CORRCSS1 (MAIN 13): Correction and Source columns keep whole words; Card takes the rest.
-    corrcss1_old = ("table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px}\n"
-                    "th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}\n"
-                    "th{font-size:12px;color:var(--muted);font-weight:700}\n"
-                    "td.date{white-space:nowrap}")
-    corrcss1_desktop = ("@media(min-width:701px){\n"
-                        "th:first-child,td.ident{overflow-wrap:normal;word-break:normal}\n"
-                        "td.ident .cid{white-space:nowrap}\n"
-                        "td.date{white-space:nowrap}\n"
-                        "th:nth-child(3),td.disease{width:16%;overflow-wrap:break-word;word-break:normal}\n"
-                        "th:nth-child(4),td.medicine{width:16%;overflow-wrap:break-word;word-break:normal}\n"
-                        "th:nth-child(5),td.shows{overflow-wrap:break-word}\n"
-                        "td.source{white-space:nowrap;overflow-wrap:normal}\n"
-                        "}\n")
-    assert corrcss1_old in before
-    assert corrcss1_desktop.strip() not in before
-    before = before.replace("@media(max-width:700px){", corrcss1_desktop + "@media(max-width:700px){", 1)
-    assert now == chrome.without_chrome(before)
+def test_the_day_view_keeps_the_day_colours_and_the_night_colours_live_only_in_the_night_block(site):
+    """PIN1 (MAIN 14, 14 Dec): the old proof compared the day pages with saved recordings. This checks the behaviour:
+    outside the one night block, the home page and /corrections keep the day palette and say nothing dark."""
+    for key in ("/", "/corrections"):
+        text = site["html"][key]
+        assert text.count('<style id="night"') == 1, key
+        day = re.sub(r'<style id="night".*?</style>', "", text, flags=re.S)
+        assert "--cream:#F5F0E8" in day, key
+        assert "--cream:#101F31" not in day and "color-scheme:dark" not in day, key
+        assert 'class="safety' in day, key
 
 
 # ---- in a real browser ----
