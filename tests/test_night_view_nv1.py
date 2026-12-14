@@ -228,19 +228,19 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
                     "th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}\n"
                     "th{font-size:12px;color:var(--muted);font-weight:700}\n"
                     "td.date{white-space:nowrap}")
-    corrcss1_new = ("table{width:100%;table-layout:fixed;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px}\n"
-                    "th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}\n"
-                    "th{font-size:12px;color:var(--muted);font-weight:700}\n"
-                    "th:first-child,td.ident{width:12em;overflow-wrap:normal;word-break:normal}\n"
-                    "th:nth-child(2),td.date{width:7em}\n"
-                    "th:nth-child(3),td.disease{width:9%}\n"
-                    "th:nth-child(4),td.medicine{width:9%}\n"
-                    "th:nth-child(5),td.shows{overflow-wrap:anywhere}\n"
-                    "th:last-child,td.source{width:7.5em;white-space:nowrap;overflow-wrap:normal}\n"
-                    "td.disease,td.medicine{overflow-wrap:anywhere}\n"
-                    "td.date{white-space:nowrap}")
+    corrcss1_desktop = ("@media(min-width:701px){\n"
+                        "table{table-layout:fixed}\n"
+                        "th:first-child,td.ident{width:9em;overflow-wrap:normal;word-break:normal}\n"
+                        "td.ident .cid,.from{white-space:nowrap}\n"
+                        "th:nth-child(2),td.date{width:7em}\n"
+                        "th:nth-child(3),td.disease{width:16%;overflow-wrap:break-word;word-break:normal}\n"
+                        "th:nth-child(4),td.medicine{width:16%;overflow-wrap:break-word;word-break:normal}\n"
+                        "th:nth-child(5),td.shows{overflow-wrap:anywhere}\n"
+                        "th:last-child,td.source{width:7.5em;white-space:nowrap;overflow-wrap:normal}\n"
+                        "}\n")
     assert corrcss1_old in before
-    before = before.replace(corrcss1_old, corrcss1_new, 1)
+    assert corrcss1_desktop.strip() not in before
+    before = before.replace("@media(max-width:700px){", corrcss1_desktop + "@media(max-width:700px){", 1)
     assert now == chrome.without_chrome(before)
 
 
