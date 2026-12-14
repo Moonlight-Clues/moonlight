@@ -270,10 +270,10 @@ def test_panels_are_found_by_scanning_the_folder():
 def test_every_words_file_is_unsigned_and_not_in_words1():
     folder = ROOT / "moonlight" / "app" / "words"
     files = sorted(folder.glob("*.json"))
-    assert [f.name for f in files] == ["frame.json", "protein.json", "trials.json"]  # APP2 added trials.json
+    assert [f.name for f in files] == ["frame.json", "protein.json"]
     for path in files:
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["signed"] is False and data["ticket"] in ("APP1", "APP2")
+        assert data["signed"] is False and data["ticket"] == "APP1"
         assert data["words"] and all(w["signed"] is False for w in data["words"])
     words1 = HERE / "test_words_words1.py"
     if words1.exists():
