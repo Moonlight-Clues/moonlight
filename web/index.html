@@ -1031,6 +1031,8 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     <p class="proof-note" data-slot="withdrawal-note" hidden></p>
     <!-- Ticket 2.63 (W1). The API's words, under the card's other lines. -->
     <p class="proof-note" data-slot="wider-label-note" hidden></p>
+    <!-- Ticket HANDNOTE1. A hand note from card_notes.json, the API's words, last of the grey lines. -->
+    <p class="proof-note" data-slot="hand-note" hidden></p>
     <p class="wrong-warning" data-slot="warning" hidden><svg role="img" aria-label="Warning" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v5"/><path d="M12 17.6v.4"/></svg><span data-part="warning-words"></span></p>
     <p class="card-subhead" data-part="path-head">Research pathway</p>
     <div class="path" data-slot="path"></div>
@@ -2298,6 +2300,10 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
       slot(el, "wider-label-note").textContent = medicine.wider_label_note;
       slot(el, "wider-label-note").hidden = false;
     }
+    if (medicine.hand_note) {  // ticket HANDNOTE1: a hand note on this card. The API's words
+      slot(el, "hand-note").textContent = medicine.hand_note;
+      slot(el, "hand-note").hidden = false;
+    }
     if (medicine.warning) {  // on the corrections list for this disease
       part(slot(el, "warning"), "warning-words").textContent = medicine.warning;
       slot(el, "warning").hidden = false;
@@ -2489,7 +2495,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     const el = copyOf("card-template");
     slot(el, "medicine-name").textContent = medicine.medicine;
     drawForms(el, medicine.medicine, medicine.forms);
-    for (const name of ["rank", "reports", "label", "proof-note", "limit-note", "withdrawal-note", "wider-label-note", "warning", "path", "points-line", "ending"])
+    for (const name of ["rank", "reports", "label", "proof-note", "limit-note", "withdrawal-note", "wider-label-note", "hand-note", "warning", "path", "points-line", "ending"])
       slot(el, name).remove();
     for (const name of ["path-head", "proteins", "machines", "no-path"]) part(el, name).remove();
     el.querySelector(".direction-note").remove();
@@ -2637,7 +2643,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   function ctgovOnlyCard(item, line) {
     const el = copyOf("card-template");
     slot(el, "medicine-name").textContent = item.name;
-    for (const name of ["rank", "reports", "forms", "first-year", "label", "proof-note", "limit-note", "withdrawal-note", "wider-label-note", "warning", "path", "points-line", "ending", "studies", "phase", "source"]) {
+    for (const name of ["rank", "reports", "forms", "first-year", "label", "proof-note", "limit-note", "withdrawal-note", "wider-label-note", "hand-note", "warning", "path", "points-line", "ending", "studies", "phase", "source"]) {
       const node = slot(el, name);
       if (node) node.remove();
     }
