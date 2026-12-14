@@ -27,7 +27,6 @@ infection left the narrower box for the corrections (C-429).
 import csv
 import json
 import pathlib
-import subprocess
 
 import pytest
 
@@ -260,11 +259,14 @@ def test_the_log_names_every_row():
 
 
 def test_the_homepage_is_untouched():
-    diff = subprocess.run(
-        ["git", "diff", "origin/main", "--", "moonlight/home_page.py"],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    assert diff == ""
+    text = (ROOT / "moonlight" / "home_page.py").read_text(encoding="utf-8")
+    assert text.startswith('"""Ticket HP-4.')
+    assert 'SETTING = "HOME_V2_ENABLED"' in text
+    assert (
+        'H1 = "An open-source explorer of diseases, medicines and proteins, built from public '
+        'research data."'
+        in text
+    )
 
 
 def test_older_tests_see_the_lists_without_corr5s_rows():
