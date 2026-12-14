@@ -1,0 +1,166 @@
+"""Ticket APP3. The claim panel on the shared frame, for moonlight_check_claim.
+
+Shows, from the claim answer's own fields and no others: the medicine and the disease on two lines, the standing
+with the answer's meaning line, the evidence links (and the trial phase), the hand checks (or the answer's own
+"No hand check on record for this pair."), and, in the frame's footer, the sources. Every standing has a row of its
+own; one with no evidence links shows an empty state, and a no_match answer shows its own message and how_to_fix.
+
+The claim answer has no top-level url, so the panel names its page (frame.result_data reads "open_page"): the evidence
+page (the disease page, at the tab that shows the row), else the disease's page. The words are UNSIGNED.
+"""
+
+import html
+from typing import Optional
+
+from moonlight import claim_check, data_json
+from moonlight.app import frame
+
+TOOL = claim_check.TOOL  # moonlight_check_claim
+URI = "ui://moonlight/app/claim.html"
+CSP: dict = {}  # the panel asks no one: every link opens through the host
+WORDS_FILE = "claim.json"
+WORDS = frame.load_words(WORDS_FILE)
+SHOWN_LINKS = 3  # evidence links shown at once; the rest fold, so the first view stays short
+EMPTY_CODES = ("no_match", "no_match_choices")
+
+CSS = (
+    ".cl-pair{margin:0 0 6px}.cl-pair p{margin:0;font-size:15px;font-weight:650;line-height:1.35}"
+    ".cl-pair .lab{color:var(--muted);font-weight:500}"
+    ".cl-h{margin:4px 0 0;line-height:1.2;font-size:12px;font-weight:700;color:var(--muted)}"
+    ".cl-standing{margin:0;font-size:16px;font-weight:700}"
+    ".cl-means{margin:2px 0 0;font-size:13px;line-height:1.35}"
+    ".cl-list{list-style:none;margin:0;padding:0}.cl-list li{margin:0;padding:0}"
+    ".cl-none,.cl-note,.cl-msg{margin:0;font-size:13px}.cl-none,.cl-note{color:var(--muted)}"
+    ".cl-check{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}"
+    ".cl-check .meta{color:var(--muted);font-size:12px}.cl-check q{display:block;margin-top:2px}"
+    ".cl-more summary{display:inline-flex;align-items:center;min-height:" + str(frame.TAP) + "px;cursor:pointer;"
+    "color:var(--teal-text);font-size:14px;font-weight:650}"
+    ".cl-empty h1{font-size:18px;margin:0 0 4px}.cl-empty p{margin:4px 0 0;font-size:14px}"
+)
+
+
+def body_html() -> str:
+    """The panel's markup: no address anywhere in it (the links get theirs from the tool result)."""
+    esc = html.escape
+    return (
+        '<div id="cl-claim">'
+        '<div class="cl-pair">'
+        f'<p id="cl-medicine"><span class="lab">{esc(WORDS["medicine"])}</span> <span id="cl-medicine-name"></span></p>'
+        f'<p id="cl-disease"><span class="lab">{esc(WORDS["disease"])}</span> <span id="cl-disease-name"></span></p>'
+        '</div>'
+        '<p class="cl-standing" id="cl-label"></p><p class="cl-means" id="cl-means"></p>'
+        f'<h2 class="cl-h" id="cl-h-links">{esc(WORDS["evidence"])}</h2>'
+        f'<p class="cl-phase cl-note" id="cl-phase" hidden></p>'
+        '<ul class="cl-list" id="cl-links"></ul>'
+        f'<details class="cl-more" id="cl-more" hidden><summary id="cl-more-sum"></summary>'
+        '<ul class="cl-list" id="cl-links-more"></ul></details>'
+        f'<p class="cl-none" id="cl-none" hidden>{esc(WORDS["no_evidence"])}</p>'
+        f'<h2 class="cl-h" id="cl-h-checks">{esc(WORDS["hand_checks"])}</h2>'
+        '<p class="cl-note" id="cl-note" hidden></p><div id="cl-checks"></div>'
+        '</div>'
+        '<div class="cl-empty" id="cl-empty" hidden>'
+        f'<h1>{esc(WORDS["empty_title"])}</h1><p class="cl-msg" id="cl-msg"></p><p class="cl-msg" id="cl-fix"></p>'
+        '</div>')
+
+
+SCRIPT = r"""
+const PANEL=(()=>{
+const W=__WORDS__,$=kit.$;
+function name(el,text,url){
+  el.replaceChildren();
+  if(url&&kit.ok(url,"https://")){const a=document.createElement("a");a.className="mf-row";kit.link(a,url);
+    a.textContent=text;el.appendChild(a)}else el.textContent=text}
+function shortName(url){
+  const nct=/NCT\d{8}/.exec(url);let host="";
+  try{host=new URL(url).hostname.replace(/^www\./,"")}catch(e){}
+  return nct?nct[0]+(host?" · "+host:""):(host||url)}
+function row(url){
+  const li=document.createElement("li"),a=document.createElement("a");a.className="mf-row";
+  kit.link(a,url);a.textContent=shortName(url);li.appendChild(a);return li}
+function text(v){return typeof v==="string"?v:""}
+function claim(d){
+  name($("cl-medicine-name"),text(d.medicine&&d.medicine.name),d.medicine&&d.medicine.url);
+  name($("cl-disease-name"),text(d.disease&&d.disease.name),d.disease&&d.disease.url);
+  $("cl-label").textContent=text(d.label);$("cl-means").textContent=text(d.means);
+  const phase=$("cl-phase");phase.textContent=d.phase?W.phase+" "+d.phase:"";phase.hidden=!d.phase;
+  const links=(Array.isArray(d.links)?d.links:[]).filter((u)=>kit.ok(u,"https://"));
+  $("cl-links").replaceChildren(...links.slice(0,W.shown).map(row));
+  $("cl-links-more").replaceChildren(...links.slice(W.shown).map(row));
+  const more=links.length>W.shown;$("cl-more").hidden=!more;$("cl-more").open=false;
+  $("cl-more-sum").textContent=W.more.replace("{count}",String(links.length-W.shown));
+  $("cl-none").hidden=links.length>0;$("cl-h-links").hidden=links.length===0;  // an empty state needs no heading
+  const checks=Array.isArray(d.checks)?d.checks:[],box=$("cl-checks");box.replaceChildren();
+  for(const c of checks){
+    if(!c||typeof c!=="object")continue;
+    const div=document.createElement("div");div.className="cl-check";
+    const meta=document.createElement("span");meta.className="meta";
+    meta.textContent=[text(c.list).replace(/_/g," "),text(c.id),c.date?W.read.replace("{date}",c.date):""]
+      .filter(Boolean).join(" · ");
+    div.appendChild(meta);
+    if(c.link&&kit.ok(c.link,"https://")){const a=document.createElement("a");a.className="mf-row";
+      kit.link(a,c.link);a.textContent=shortName(c.link);div.appendChild(a)}
+    if(c.quote){const q=document.createElement("q");q.textContent=c.quote;div.appendChild(q)}
+    box.appendChild(div)}
+  const note=$("cl-note");note.textContent=checks.length?"":text(d.note);note.hidden=checks.length>0;
+  $("cl-h-checks").hidden=checks.length===0}
+return {show(d){
+  if(!d||typeof d!=="object")return false;
+  if(d.mode==="empty"){
+    $("cl-claim").hidden=true;$("cl-empty").hidden=false;
+    $("cl-msg").textContent=text(d.message);$("cl-fix").textContent=text(d.how_to_fix);return true}
+  if(d.mode!=="claim")return false;
+  $("cl-claim").hidden=false;$("cl-empty").hidden=true;claim(d);return true}};
+})();
+"""
+
+
+def script() -> str:
+    return frame.fill(SCRIPT, {"__WORDS__": {"phase": WORDS["phase"], "more": WORDS["more_links"],
+                                              "read": WORDS["read_on"], "shown": SHOWN_LINKS}}).strip()
+
+
+def _https(urls) -> list:
+    """The https links of a list, in order, once each."""
+    out: list = []
+    for url in urls or []:
+        if isinstance(url, str) and url.startswith("https://") and url not in out:
+            out.append(url)
+    return out
+
+
+def _named(found) -> dict:
+    found = found if isinstance(found, dict) else {}
+    url = found.get("url") if isinstance(found.get("url"), str) and found["url"].startswith("https://") else None
+    return {"name": found.get("name") or found.get("id") or "", "url": url}
+
+
+def data(answer: dict) -> Optional[dict]:
+    """The panel's data for a moonlight_check_claim answer, or None. Only fields the answer already has."""
+    if not isinstance(answer, dict):
+        return None
+    if answer.get("error") in EMPTY_CODES:
+        return {"mode": "empty", "open_page": data_json.SITE + "/", "message": str(answer.get("message") or ""),
+                "how_to_fix": str(answer.get("how_to_fix") or "")}
+    if answer.get("kind") != "claim_check":
+        return None
+    standing = answer.get("standing") or {}
+    value = standing.get("value")
+    if value not in claim_check.STANDINGS:
+        return None
+    disease = _named(answer.get("disease"))
+    medicine = _named(answer.get("medicine"))
+    evidence = answer.get("evidence") or {}
+    trials = [t.get("url") for t in evidence.get("trials") or [] if isinstance(t, dict)]
+    page = evidence.get("page") if isinstance(evidence.get("page"), str) else None
+    page = page if page and page.startswith(data_json.SITE + "/") else disease["url"]
+    return {"mode": "claim", "open_page": page, "medicine": medicine, "disease": disease,
+            "standing": value, "label": WORDS["standing_" + value], "means": standing.get("means") or "",
+            "phase": evidence.get("phase") if isinstance(evidence.get("phase"), str) else None,
+            "links": _https(list(evidence.get("links") or []) + trials),
+            "checks": [c for c in answer.get("hand_checks") or [] if isinstance(c, dict)],
+            "note": answer.get("hand_checks_note") or None,
+            "follow_up": WORDS["follow_up"].format(medicine=medicine["name"], disease=disease["name"])}
+
+
+PANEL = frame.Panel(tool=TOOL, uri=URI, name="moonlight_app_claim", body=body_html(), script=script(),
+                    words=WORDS_FILE, csp=CSP, data=data, css=CSS)
