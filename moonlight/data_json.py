@@ -201,14 +201,16 @@ _HAND: Optional[Tuple[Dict[Tuple[str, str], List[dict]], Dict[str, List[dict]], 
 
 def _hand_lists() -> Tuple[Dict[Tuple[str, str], List[dict]], Dict[str, List[dict]], Dict[str, str]]:
     """(medicine id, disease id) -> entries; medicine id -> entries for every page (a withdrawal with a
-    region, a salt row); salt id -> its parent. Read once from the seven hand lists of correction_ids."""
+    region, a salt row); salt id -> its parent. Read once from the hand lists of correction_ids.
+    Trial links and tree cuts are not medicine cards, so they are left out."""
     global _HAND
     if _HAND is None:
         pairs: Dict[Tuple[str, str], List[dict]] = {}
         everywhere: Dict[str, List[dict]] = {}
         salts: Dict[str, str] = {}
         for name in correction_ids.HAND_LISTS:
-            if name in ("trial_remaps", "trial_drops"):  # tickets REMAP1, OBS34: NCT links, not medicine cards
+            if name in ("trial_remaps", "trial_drops", "tree_cuts"):
+                # REMAP1, OBS34: NCT links. CORR8c: a disease-to-disease step, not a medicine card.
                 continue
             held = json.loads((HERE / f"{name}.json").read_text(encoding="utf-8"))
             if name == "salt_parents":
