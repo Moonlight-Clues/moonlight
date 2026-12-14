@@ -156,7 +156,7 @@ def data(answer: dict) -> Optional[dict]:
     found = mcp_shape_view.panel_data(url[len(PAGE):])
     if found is None:
         return None
-    return {**found, "follow_up": WORDS["follow_up"].format(symbol=found["symbol"])}
+    return {**found, "follow_up": WORDS["follow_up"].format(name=found["symbol"])}
 
 
 PANEL = frame.Panel(tool=TOOL, uri=URI, name="moonlight_app_protein", body=body_html(), script=script(),

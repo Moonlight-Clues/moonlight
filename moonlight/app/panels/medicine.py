@@ -12,7 +12,9 @@ What it shows, top to bottom (the frame's header and safety line above it, its f
     boxed warning   medicine_page.BOXED_WARNING_LINE, red, with the official label's link (the medicine's
                     boxed_warning_source), named DailyMed when it is a DailyMed address, else the page's "Source record"
     withdrawal      the answer's own withdrawal line, when it has one (as the medicine page shows it)
-    approved        the answer's Approved rows in the main box (the exact diseases), folded, each its own 44px row
+    approved        the answer's Approved rows in the main box (the exact diseases), folded under medicine_page.W52,
+                    each its own 44px row; a list cut short ends with protein_page.P9 "Showing {k} of {n}." beside
+                    a Full page link to the medicine page's Approved tab (ticket APP6)
 
 The panel's data goes only in the result's _meta (frame.DATA_KEY): the text answer is unchanged. The drawing is
 inline in that data: the panel loads nothing, so its CSP names no origin.
@@ -32,6 +34,7 @@ WORDS_FILE = "medicine.json"
 WORDS = frame.load_words(WORDS_FILE)
 PAGE = data_json.SITE + "/medicine/"
 DAILYMED = "https://dailymed.nlm.nih.gov/"
+TAB = "?tab=approved#tabs"  # the medicine page's Approved tab, as its tile links it (medicine_page)
 UNKNOWN_TYPE = "Unknown"  # Open Targets' own word for a medicine of no known type: no type line
 DRAWING = 112  # px, the drawing beside the name, so the first view stays short
 # The page's tiles, in the page's order: (count key, the word for 1, the word for any other number).
@@ -63,7 +66,7 @@ CSS = (
     ".md-list ul{list-style:none;margin:0;padding:0}"
     ".md-list li{margin:0;padding:0;border-top:1px solid var(--line)}"
     f".md-plain{{display:flex;align-items:center;min-height:{frame.TAP}px}}"
-    ".md-more{margin:4px 0 0;font-size:12px;color:var(--muted)}"
+    ".md-list .mf-cut{border-top:1px solid var(--line)}"
 )
 
 
@@ -78,15 +81,15 @@ def body_html() -> str:
         '<ul class="md-tiles" id="md-tiles" hidden></ul>'
         '<p class="md-warn" id="md-warn" hidden><span id="md-warn-line"></span> <a id="md-warn-link"></a></p>'
         '<p class="md-note" id="md-withdrawal" hidden></p>'
-        f'<details class="md-list" id="md-list" hidden><summary>{esc(WORDS["approved_list"])}</summary>'
-        '<ul id="md-rows"></ul><p class="md-more" id="md-more" hidden></p></details>')
+        f'<details class="md-list" id="md-list" hidden><summary>{esc(medicine_page.W52)}</summary>'
+        '<ul id="md-rows"></ul><div id="md-more"></div></details>')
 
 
 # The panel's script. It draws only what the frame hands it from the result's _meta. The drawing is taken in only
 # when it is the plain shapes DR1 draws: no script, no link, no style, nothing that could reach out.
 SCRIPT = r"""
 const PANEL=(()=>{
-const $=kit.$;
+const PAGE=__PAGE__,$=kit.$;
 const PARTS=["svg","g","path","text","tspan","circle","title"];
 function drawing(svg){
   if(typeof svg!=="string"||!svg)return null;
@@ -123,7 +126,8 @@ return {show(d){
     if(r.url&&kit.ok(r.url,"https://")){el=document.createElement("a");el.className="mf-row";kit.link(el,r.url)}
     else{el=document.createElement("span");el.className="md-plain"}
     el.textContent=r.name;li.appendChild(el);ul.appendChild(li)}
-  $("md-more").textContent=text(d.more);$("md-more").hidden=!text(d.more);
+  const m=d.more,box=$("md-more");box.replaceChildren();
+  if(m&&Number.isInteger(m.k)&&Number.isInteger(m.n)&&m.k<m.n&&kit.ok(m.page,PAGE))box.appendChild(kit.cut(m.k,m.n,m.page));
   $("md-list").hidden=!ul.children.length;
   return true}};
 })();
@@ -131,7 +135,7 @@ return {show(d){
 
 
 def script() -> str:
-    return frame.fill(SCRIPT, {}).strip()
+    return frame.fill(SCRIPT, {"__PAGE__": PAGE}).strip()
 
 
 def type_line(row: dict) -> Optional[str]:
@@ -182,8 +186,9 @@ def warning(answer: dict, row: dict) -> Optional[dict]:
 
 
 def approved(answer: dict) -> tuple:
-    """(the Approved tab's rows in its main box, each {name, url}, the "Showing" line or None). Only from the first
-    row of the tab: an answer that starts further down shows no list."""
+    """(the Approved tab's rows in its main box, each {name, url}, and {k, n, page} when the list is cut short, else
+    None: k rows shown of the n the medicine is approved for, and the medicine page's Approved tab, where all n are).
+    Only from the first row of the tab: an answer that starts further down shows no list."""
     tab = (answer.get("tabs") or {}).get("approved")
     if not isinstance(tab, dict) or str(tab.get("cursor", "0")) != "0":
         return [], None
@@ -194,7 +199,9 @@ def approved(answer: dict) -> tuple:
         url = row.get("url")
         rows.append({"name": row["name"], "url": url if isinstance(url, str) and url.startswith("https://") else None})
     n = ((answer.get("counts") or {}).get("approved") or {}).get("n")
-    more = WORDS["more"].format(shown=len(rows), n=n) if rows and isinstance(n, int) and len(rows) < n else None
+    url = answer.get("url")
+    more = ({"k": len(rows), "n": n, "page": url + TAB} if rows and isinstance(n, int) and not isinstance(n, bool)
+            and len(rows) < n and isinstance(url, str) and url.startswith(PAGE) else None)
     return rows, more
 
 

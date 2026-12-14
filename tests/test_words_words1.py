@@ -22,7 +22,10 @@ PY = ("department_pages alerts alerts_privacy home_v3 site_chrome disease_page d
       "medicine_page one_search protein_page guide_page home_page add_page trials_page privacy_page engine "
       "data_json description_credits what_changed").split()
 JSONS = ["departments.json", "mcp_words.json", "mcp_shape_words.json", "mcp_shape_image_words.json",
-         "shape3d_words.json", "protein_shape_words.json"]
+         "shape3d_words.json", "protein_shape_words.json",
+         # ticket APP6: the MCP app's words, signed by Shreshth on 2026-12-14 (drawing_words.json stays out)
+         "app/words/claim.json", "app/words/disease.json", "app/words/frame.json", "app/words/medicine.json",
+         "app/words/protein.json", "app/words/trials.json"]
 SKIP_NAME = re.compile(r"(^|_)(JS|SCRIPT|CSS|STYLE|QUERY|QUERIES|SVG|MAGNIFIER|ROTATE|SHARE|FILE|TOOLS|PROMPTS|"
                        r"PROMPT|DOT|TRIALS_TOOL|CACHE_CONTROL)(_|$)")
 SKIP_JSON_KEY = {"_about", "signed", "ticket", "note", "key", "n", "element", "id"}

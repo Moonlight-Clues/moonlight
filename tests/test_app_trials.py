@@ -24,7 +24,8 @@ from mcp import Client
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "trials1"))
 import trials1_helper as helper  # noqa: E402
 
-from moonlight import data_json, disease_page, mcp_server, trials_page  # noqa: E402
+from moonlight import data_json, disease_page, mcp_server, medicine_page, trials_page  # noqa: E402
+from test_app_frame_app1 import first_view_limit  # noqa: E402
 from test_zz_mcptrials1_find_trials import (ON, TOOL, find, made, run, shown_of, site,  # noqa: E402,F401
                                               switch_on)
 
@@ -77,6 +78,33 @@ def test_the_count_line_has_the_count_the_invitations_and_the_checked_date(site,
     assert panel_data(one)["count_line"] == f"1 trial is recruiting. Checked on {DATE}."
 
 
+def test_the_count_line_changes_when_a_country_is_picked(site, monkeypatch):
+    """Ticket APP6: each country in the filter carries its own count line, worked out from the whole trials file
+    (here from the file itself), so picking a country changes the line; All countries keeps the answer's own."""
+    rows = site
+    answer = find(switch_on(monkeypatch), "multiple sclerosis")
+    data = panel_data(answer)
+    scopes = {s["name"]: s for s in data["scopes"]}
+    assert data["scopes"][0]["name"] == "" and scopes[""]["line"] == data["count_line"]
+    assert scopes[""]["n"] == len(shown_of(rows, MS))
+    countries = sorted({c for n in shown_of(rows, MS) for c in rows[n]["countries"]})
+    assert sorted(k for k in scopes if k) == countries
+    differs = 0
+    for country in countries:
+        there = shown_of(rows, MS, country)
+        invited = [n for n in there if "by invitation" in rows[n]["title"]]
+        recruiting = len(there) - len(invited)
+        say = "1 trial is recruiting." if recruiting == 1 else f"{recruiting} trials are recruiting."
+        more = ("" if not invited else "1 more is by invitation only. " if len(invited) == 1
+                else f"{len(invited)} more are by invitation only. ")
+        assert scopes[country]["n"] == len(there)
+        assert scopes[country]["line"] == f"{say} {more}Checked on {DATE}.", country
+        assert scopes[country]["page"].startswith(data_json.SITE + "/trials/")
+        differs += scopes[country]["line"] != data["count_line"]
+    assert differs  # at least one country's line is not the whole list's
+    assert scopes["France"]["line"] != data["count_line"]
+
+
 def test_the_empty_state_is_the_answers_own_note(site, monkeypatch):
     answer = find(switch_on(monkeypatch), EMPTY)
     assert answer["trials"] == [] and answer["note"].startswith("No trials are recruiting for ")
@@ -92,14 +120,17 @@ def test_no_panel_data_for_an_error_or_an_answer_it_cannot_read(site, monkeypatc
     assert panel_data({k: v for k, v in answer.items() if k != "caution"}) is None
 
 
-def test_every_new_word_is_in_the_words_file_unsigned_and_the_rest_is_reused():
+def test_every_new_word_is_in_the_words_file_signed_and_the_rest_is_reused():
+    """Ticket APP6: signed by Shreshth on 14 Dec 2026; "Country" and "Show all {n}" are the site's own now."""
     frame, _panels, trials = modules()
     path = pathlib.Path(__file__).resolve().parent.parent / "moonlight" / "app" / "words" / "trials.json"
     said = json.loads(path.read_text(encoding="utf-8"))
-    assert said["signed"] is False and all(w["signed"] is False for w in said["words"])
+    assert said["signed"] is True and all(w["signed"] is True for w in said["words"])
     page = frame.html_text(trials.PANEL)
-    for key in ("country_label", "show_all", "show_fewer", "country_option"):
+    for key in ("show_fewer", "country_option"):
         assert said["words"] and trials.WORDS[key] in page
+    assert "country_label" not in trials.WORDS and "show_all" not in trials.WORDS
+    assert f">{trials_page.COUNTRY_LABEL}</label>" in page and json.dumps(medicine_page.SHOW_ALL) in page
     assert trials_page.ALL_COUNTRIES in page and trials_page.STARTED not in page  # the year is worked out on the server
 
 
@@ -122,7 +153,8 @@ def test_the_switch_on_the_panel_is_served_and_the_text_answer_is_unchanged(site
     assert got.content == off.content and got.structured_content == off.structured_content
     meta = got.meta[frame.DATA_KEY]
     assert meta["panel"]["trials"] and meta["page"] == got.structured_content["url"]
-    assert meta["follow_up"] == f"Tell me more about the trials for {got.structured_content['disease']['name']}."
+    assert meta["follow_up"] == ("What else does Moonlight show about trials for "
+                                 f"{got.structured_content['disease']['name']}?")
 
 
 def test_the_switch_off_nothing_is_added(site, monkeypatch):
@@ -167,6 +199,7 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
       metas:[...document.querySelectorAll(".tp-meta span")].map((a)=>a.textContent),
       titles:[...document.querySelectorAll(".tp-title")].map((a)=>a.textContent),
       more:document.getElementById("tp-more").hidden?"":document.getElementById("tp-more").textContent,
+      cut:[...document.querySelectorAll("#tp-cut .mf-cut > *")].map((e)=>e.textContent),
       note:document.getElementById("tp-note").hidden?"":document.getElementById("tp-note").textContent,
       caution:document.getElementById("tp-caution").textContent,
       scrollW:document.documentElement.scrollWidth,clientW:document.documentElement.clientWidth,
@@ -232,11 +265,12 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     one, narrow, empty, breast = out
     assert all(r["outside"] == [] for r in out)
 
-    # the first view: the count line, the filter, the first trial, Show all, the caution; at most 480 px at 390 wide
+    # the first view: the count line, the filter, the first trial, Show all, the caution; at most 460 px at 390 wide (CI: +20)
     first = one["first"]
     assert first["count"] == f"5 trials are recruiting. 1 more is by invitation only. Checked on {DATE}."
     assert len(first["ids"]) == 1 and len(first["titles"]) == 1 and first["more"] == "Show all 6"
-    assert first["height"] <= 480 and breast["first"]["height"] <= 480
+    limit = first_view_limit()
+    assert first["height"] <= limit and breast["first"]["height"] <= limit, (first["height"], breast["first"]["height"])
     assert first["options"][0] == f"All countries ({len(ms)})"
     by_country = {}
     for r in ms:
@@ -254,6 +288,10 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
 
     # the filter: France's own trials, and its own Show all
     assert len(one["filtered"]["ids"]) == min(1, len(france))
+    # ticket APP6: picking a country changes the count line to that country's own
+    france_line = panel_data(find(switch_on(monkeypatch), "multiple sclerosis"))["scopes"]
+    france_line = next(s["line"] for s in france_line if s["name"] == "France")
+    assert one["filtered"]["count"] == france_line != first["count"]
     assert one["filtered"]["more"] == (f"Show all {len(france)}" if len(france) > 1 else "")
 
     # taps open the right places, through the host, and the panel never navigates
@@ -270,3 +308,6 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     # 1,205 trials: only the answer's 50 are read, and Show all stops at 10
     assert len(breast["first"]["ids"]) == 1 and breast["first"]["more"] == "Show all 10"
     assert len(breast["all"]["ids"]) == 10
+    # ticket APP6: past 10 of 1,205, "Showing 10 of 1,205." beside the Full page link (protein_page.P9)
+    assert breast["first"]["cut"] == [] and breast["all"]["cut"] == ["Showing 10 of 1,205.", "Full page"]
+    assert one["all"]["cut"] == []  # all 6 shown: nothing cut short

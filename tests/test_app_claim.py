@@ -74,13 +74,23 @@ def test_the_panel_is_found_and_is_the_claim_tool_s():
     assert text.count(frame.SAFETY_LINE) == 1 and "https://cdn" not in text
 
 
-def test_the_words_file_is_unsigned_ticket_app3():
+def test_the_words_file_is_signed_ticket_app6():
+    """Ticket APP6: every word signed by Shreshth on 14 Dec 2026, and no standing_* word: the five standings the
+    disease page has a title for show that title, the other four the answer's means line alone."""
+    from moonlight import disease_page
     data = json.loads((ROOT / "moonlight/app/words/claim.json").read_text(encoding="utf-8"))
-    assert data["ticket"] == "APP3" and data["signed"] is False
-    assert data["words"] and all(w["signed"] is False for w in data["words"])
+    assert data["ticket"] == "APP3" and data["signed"] is True
+    assert data["words"] and all(w["signed"] is True for w in data["words"])
     _frame, claim = mods()
-    for standing in claim_check.STANDINGS:
-        assert claim.WORDS["standing_" + standing]
+    assert not [k for k in claim.WORDS if k.startswith("standing_")]
+    assert claim.WORDS["source_links"] == "Source links"
+    assert claim.WORDS["no_source_links"] == "No source links for this pair."
+    assert claim.TITLES == {"approved": disease_page.TAB_NAMES["approved"],
+                            "approved_narrower": disease_page.NARROWER_TITLE,
+                            "approved_wider_group": disease_page.WIDER_TITLE,
+                            "in_trials": disease_page.TAB_NAMES["trials"],
+                            "new_clue": disease_page.TAB_NAMES["clues"]}
+    assert set(claim.TITLES) < set(claim_check.STANDINGS)
 
 
 @pytest.mark.parametrize("standing", claim_check.STANDINGS)
@@ -89,7 +99,7 @@ def test_every_standing_has_panel_data_with_its_meaning_line(standing):
     got = claim.data(answer(standing))
     assert got["mode"] == "claim"
     assert got["standing"] == standing and got["means"] == claim_check.means(standing)
-    assert got["label"] == claim.WORDS["standing_" + standing]
+    assert got["label"] == claim.TITLES.get(standing, "")  # the other four: the means line alone
     assert got["medicine"] == {"name": "Sorafenib", "url": MEDICINE["url"]}
     assert got["disease"] == {"name": DISEASE["name"], "url": DISEASE["url"]}
     assert got["open_page"] == DISEASE["url"]
@@ -218,11 +228,12 @@ def test_browser_every_standing_shows_both_lines_its_meaning_and_the_no_hand_che
         run = browsed[standing]
         assert [i.replace("\n", " ") for i in run["ids"]] == [claim.WORDS["medicine"] + " Sorafenib",
                                                               claim.WORDS["disease"] + " " + DISEASE["name"]]
-        assert run["height"] <= 480, (standing, run["height"])  # the frame's first view
-        assert claim.WORDS["standing_" + standing] in run["text"]
+        assert run["height"] <= first_view_limit(), (standing, run["height"])  # the frame's first view
+        if standing in claim.TITLES:
+            assert claim.TITLES[standing] in run["text"]
         assert claim_check.means(standing) in run["text"]
         assert NO_CHECK in run["text"]
-        assert claim.WORDS["no_evidence"] in run["text"]  # these have no links: an empty state, not a blank
+        assert claim.WORDS["no_source_links"] in run["text"]  # these have no links: an empty state, not a blank
         assert run["scrollW"] <= run["clientW"] and run["outside"] == []
 
 
@@ -245,6 +256,7 @@ def test_browser_no_match_is_an_empty_state(browsed):
 # ---------------------------------------------------------------- the real frame, on a real answer
 sys.path.insert(0, str(HERE / "med3"))
 import test_mcp_server_ag3 as ag3  # noqa: E402  (its small site)
+from test_app_frame_app1 import first_view_limit  # noqa: E402
 from test_zz_check1_claim import call, on, site  # noqa: E402,F401  (call and on: helpers; site: the fixture)
 
 built = ag3.built

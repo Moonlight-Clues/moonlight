@@ -5,8 +5,9 @@ The page, top to bottom:
     safety      the safety line, directly under the header, baked into the HTML: data_json.SAFETY_LINE, the same
                 constant every tool answer starts with (mcp_server.SAFETY_LINE). Red and bold, by day and night.
     body        the panel's own markup (the body slot), hidden until the tool result hands it data.
-    footer      "Sources" (folded: the answer's sources, each link with a 44px tap area), the release, and
-                "Ask a follow-up", shown only when the host says it accepts messages (hostCapabilities.message).
+    footer      "Sources" (folded: the answer's sources, each link with a 44px tap area), the release name alone
+                ("Open Targets 26.12", ticket APP6), and "Ask a follow-up", shown only when the host says it accepts
+                messages (hostCapabilities.message).
 
 Shared script (one inline module, after the pinned MCP Apps client, as mcp_shape_view.py inlines it):
     - theme: the host's (hostContext.theme, and its changes), else prefers-color-scheme; the frame's own light and
@@ -17,7 +18,9 @@ Shared script (one inline module, after the pinned MCP Apps client, as mcp_shape
     - the panel's data comes only from the tool result's _meta[DATA_KEY]; the model never sees it.
 
 Tap rule: a row link (a.mf-row) fills its 44px row; a source link has a 44px tap area and spacing between links.
-First view: at most FIRST_VIEW px tall at 390px wide.
+First view: at most FIRST_VIEW px tall at 390px wide, measured locally (ticket APP6); CI's fonts draw about
+CI_FONT_EXTRA px taller, so the browser tests, which run only in CI, allow FIRST_VIEW + CI_FONT_EXTRA.
+A list cut short (ticket APP6): protein_page.P9 "Showing {k} of {n}." beside a "Full page" link (kit.cut).
 
 No CDN, ever: every script is inline. A pinned file whose hash is not pin.json's is never served (NotServed).
 """
@@ -29,7 +32,7 @@ import pathlib
 import re
 from typing import Callable, Optional, Sequence, Tuple
 
-from moonlight import data_json, mcp_shape_view, shape3d
+from moonlight import data_json, mcp_shape_view, protein_page, shape3d
 
 HERE = pathlib.Path(__file__).resolve().parent
 WORDS_DIR = HERE / "words"
@@ -39,7 +42,8 @@ SAFETY_LINE = data_json.SAFETY_LINE  # the same constant the tools return
 SITE = data_json.SITE
 HEADER = 44
 TAP = 44
-FIRST_VIEW = 480  # px, at 390px wide
+FIRST_VIEW = 460  # px, at 390px wide, measured locally (ticket APP6)
+CI_FONT_EXTRA = 20  # px: CI's fonts run about 17 px taller than local, so CI allows FIRST_VIEW + this (480)
 
 # The frame's own palettes. A host's CSS variables never reach here, so both are spelled out. The names are the
 # site's (web/index.html), so 3D1's view and PV-1's drawing read them as they do on the site.
@@ -129,6 +133,8 @@ CSS = (
     f".mf-ask{{min-height:{TAP}px;padding:0 14px;border:1px solid var(--teal);border-radius:999px;"
     "background:transparent;color:var(--teal-text);font:inherit;font-size:13px;font-weight:650;cursor:pointer}"
     ".mf-rel{margin-left:auto;color:var(--muted);font-size:12px}"
+    ".mf-cut{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0;font-size:13px;color:var(--muted)}"
+    ".mf .mf-cut a.mf-row{display:inline-flex;font-weight:650}"
 )
 
 # Set before the first paint, from the device's own setting; the module then follows the host's theme.
@@ -153,7 +159,13 @@ function link(a,url){if(!ok(url,"https://")){a.removeAttribute("href");a.removeA
 function stop(e){const a=e.target&&e.target.closest?e.target.closest("a"):null;if(!a)return;e.preventDefault();
   const url=a.getAttribute("data-url");if(e.type==="click"&&ok(url,"https://"))app.openLink({url:url}).catch(()=>{})}
 document.addEventListener("click",stop,true);document.addEventListener("auxclick",stop,true);
-const kit={$:$,ok:ok,link:link};
+// A list cut short: "Showing {k} of {n}." beside a Full page link to where the whole list is (ticket APP6).
+const num=(n)=>Number(n).toLocaleString("en-US");
+function cut(k,n,url){const p=document.createElement("p");p.className="mf-cut";
+  const s=document.createElement("span");s.textContent=FW.showing.replace("{k}",num(k)).replace("{n}",num(n));
+  p.appendChild(s);const a=document.createElement("a");a.className="mf-row";a.textContent=FW.full_page;
+  if(link(a,url))p.appendChild(a);return p}
+const kit={$:$,ok:ok,link:link,cut:cut,num:num};
 """
 
 FRAME_START = r"""
@@ -180,7 +192,7 @@ function show(d){
   link($("mf-full"),d.page);$("mf-full").hidden=false;
   sources(d.sources);
   const rel=typeof d.release==="string"?d.release:"";
-  $("mf-rel").textContent=rel?FW.release.replace("{release}",rel):"";$("mf-rel").hidden=!rel;
+  $("mf-rel").textContent=rel;$("mf-rel").hidden=!rel;
   followUp=typeof d.follow_up==="string"?d.follow_up:"";askState();
   $("mf-body").hidden=false;$("mf-foot").hidden=false}
 app.ontoolresult=(result)=>show(result&&result._meta&&result._meta[KEY]);
@@ -220,7 +232,8 @@ def bridge() -> Tuple[str, str]:
 
 
 def frame_js() -> str:
-    return fill(FRAME_JS, {"__FRAME_WORDS__": {"release": WORDS["release"]}, "__KEY__": DATA_KEY,
+    return fill(FRAME_JS, {"__FRAME_WORDS__": {"showing": protein_page.P9, "full_page": WORDS["full_page"]},
+                           "__KEY__": DATA_KEY,
                            "__SITE__": SITE}).strip()
 
 

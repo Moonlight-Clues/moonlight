@@ -12,7 +12,7 @@ Behaviour:
     - in a real browser (Playwright, a small host page that speaks the MCP Apps protocol) at 320, 390 and 768 px,
       light and dark: three tabs with the page's counts, 3 rows, "Show all {n}" shows up to 10 and then the full
       page, the red mistake line in red, "1 new clue" in the singular, no sideways scroll, the first view at most
-      480 px tall at 390, every link at least 44 px tall and opened only through the host.
+      460 px tall at 390 (CI: +20, its fonts), every link at least 44 px tall and opened only through the host.
 
 No network: the small site of tests/med3/helper.py with every outside request refused, mcp's in-process Client,
 the TRIALSYN1 pages file for Barth syndrome, and a browser that answers every request itself.
@@ -31,9 +31,9 @@ from mcp import Client
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
-from moonlight import api, data_json, disease_page, engine, mcp_server  # noqa: E402
+from moonlight import api, data_json, disease_page, engine, mcp_server, medicine_page  # noqa: E402
 from test_mcp_shape_view_shape2 import built, clean, exact, serve  # noqa: E402,F401
-from test_app_frame_app1 import _node  # noqa: E402
+from test_app_frame_app1 import _node, first_view_limit  # noqa: E402
 
 pytestmark = helper.MARKS
 
@@ -114,15 +114,13 @@ def test_the_panel_is_found_by_scanning_and_reaches_nothing():
     assert "const PANEL=" in disease.PANEL.script
 
 
-def test_the_words_file_is_unsigned_and_not_in_words1():
+def test_the_words_file_is_signed_and_in_words1():
+    """Ticket APP6: signed by Shreshth on 14 Dec 2026; "Show all {n}" is medicine_page.SHOW_ALL now."""
     data = json.loads((ROOT / "moonlight" / "app" / "words" / "disease.json").read_text(encoding="utf-8"))
-    assert data["ticket"] == "APP4" and data["signed"] is False
-    assert [w["key"] for w in data["words"]] == ["show_all", "new_clues_one", "new_clues_many", "clues_link",
-                                                 "follow_up"]
-    assert all(w["signed"] is False for w in data["words"])
-    words1 = HERE / "test_words_words1.py"
-    if words1.exists():
-        assert "disease.json" not in words1.read_text(encoding="utf-8")
+    assert data["ticket"] == "APP4" and data["signed"] is True
+    assert [w["key"] for w in data["words"]] == ["new_clues_one", "new_clues_many", "clues_link", "follow_up"]
+    assert all(w["signed"] is True for w in data["words"])
+    assert "app/words/disease.json" in (HERE / "test_words_words1.py").read_text(encoding="utf-8")
 
 
 def test_the_page_s_own_words_are_reused_not_retyped():
@@ -136,12 +134,12 @@ def test_the_page_s_own_words_are_reused_not_retyped():
     assert w["approved_empty"] == disease_page.APPROVED_EMPTY  # Barth syndrome's empty state
     assert w["boxes"]["looks_like_a_mistake"] == disease_page.WRONG_TITLE
     assert w["trials"] == disease_page.TRIALS_WORDS and w["not_studied"] == disease_page.NOT_STUDIED
-    assert w["full_page"] == frame.WORDS["full_page"]
+    assert "full_page" not in w  # a list cut short: the frame's own "Showing k of n." and Full page (kit.cut)
     page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert f'<p class="tab-words">{w["clues"]}</p>' in page  # the New clues tab's own line
     assert "of 1 new clue." in page and " new clues." in page  # singular and plural, as the site writes them (G15)
     assert w["clues_one"] == "1 new clue" and w["clues_many"] == "{n} new clues"
-    assert w["show_all"] == "Show all {n}"
+    assert w["show_all"] == medicine_page.SHOW_ALL == "Show all {n}"
     text = frame.html_text(disease.PANEL)
     for key in ("approved", "approved_newest", "order_note", "approved_empty", "trials", "not_studied", "clues"):
         assert json.dumps(w[key]) in text, key
@@ -195,7 +193,7 @@ def test_the_data_is_the_same_whatever_section_or_limit_only_the_open_tab_follow
         assert on["calls"][name]["_meta"]["ui"] == {"resourceUri": disease.URI}
         same = {k: v for k, v in got["panel"].items() if k != "open"}
         assert same == {k: v for k, v in first["panel"].items() if k != "open"}, name
-        assert got["follow_up"] == first["follow_up"] == "Tell me more about the disease Acute myeloid leukemia."
+        assert got["follow_up"] == first["follow_up"] == "What else does Moonlight show about Acute myeloid leukemia?"
     assert panels_of["in trials"]["panel"]["open"] == "in_trials"
     for name in ("plain", "limit 1", "approved from 3", "full", "by name"):
         assert panels_of[name]["panel"]["open"] == "approved", name
@@ -277,7 +275,7 @@ def test_barth_syndrome_gets_the_page_s_empty_state(monkeypatch):
     assert got["approved"]["main"] == 0 and got["approved"]["empty"] is True
     assert [r["box"] for r in got["approved"]["rows"]] == ["wider_group"]  # under the page's own box title
     assert got["in_trials"]["count"] == 1
-    assert got["follow_up"] == "Tell me more about the disease Barth syndrome."
+    assert got["follow_up"] == "What else does Moonlight show about Barth syndrome?"
 
 
 # ---------------------------------------------------------------- in a real browser
@@ -541,11 +539,11 @@ def test_browser_theme_no_sideways_scroll_and_44px_links(probe):
                 assert link["h"] >= 44, (run["name"], run["width"], run["mode"], state, link)
 
 
-def test_browser_first_view_at_most_480_at_390(probe):
+def test_browser_first_view_at_most_460_at_390(probe):
     at_390 = [r for r in _runs(probe) if r["width"] == 390 and r["name"] != "red"]  # a red line may add height
     assert at_390
     for run in at_390:
-        assert run["first"]["height"] <= 480, (run["name"], run["mode"], run["first"]["height"])
+        assert run["first"]["height"] <= first_view_limit(), (run["name"], run["mode"], run["first"]["height"])
 
 
 def test_browser_links_open_only_through_the_host(probe):

@@ -6,13 +6,17 @@ with the answer's meaning line, the evidence links (and the trial phase), the ha
 own; one with no evidence links shows an empty state, and a no_match answer shows its own message and how_to_fix.
 
 The claim answer has no top-level url, so the panel names its page (frame.result_data reads "open_page"): the evidence
-page (the disease page, at the tab that shows the row), else the disease's page. The words are UNSIGNED.
+page (the disease page, at the tab that shows the row), else the disease's page. The words are signed (ticket APP6).
+
+The standing (ticket APP6): the disease page's own short title for the five it has (Approved, Approved for a narrower
+disease, Approved for a wider group, In trials, New clues), then the answer's meaning line; for the other four, the
+meaning line alone.
 """
 
 import html
 from typing import Optional
 
-from moonlight import claim_check, data_json
+from moonlight import claim_check, data_json, disease_page
 from moonlight.app import frame
 
 TOOL = claim_check.TOOL  # moonlight_check_claim
@@ -22,6 +26,10 @@ WORDS_FILE = "claim.json"
 WORDS = frame.load_words(WORDS_FILE)
 SHOWN_LINKS = 3  # evidence links shown at once; the rest fold, so the first view stays short
 EMPTY_CODES = ("no_match", "no_match_choices")
+# The standings the disease page has a short title for, and that title (ticket APP6). The other four have none.
+TITLES = {"approved": disease_page.TAB_NAMES["approved"], "approved_narrower": disease_page.NARROWER_TITLE,
+          "approved_wider_group": disease_page.WIDER_TITLE, "in_trials": disease_page.TAB_NAMES["trials"],
+          "new_clue": disease_page.TAB_NAMES["clues"]}
 
 CSS = (
     ".cl-pair{margin:0 0 6px}.cl-pair p{margin:0;font-size:15px;font-weight:650;line-height:1.35}"
@@ -49,12 +57,12 @@ def body_html() -> str:
         f'<p id="cl-disease"><span class="lab">{esc(WORDS["disease"])}</span> <span id="cl-disease-name"></span></p>'
         '</div>'
         '<p class="cl-standing" id="cl-label"></p><p class="cl-means" id="cl-means"></p>'
-        f'<h2 class="cl-h" id="cl-h-links">{esc(WORDS["evidence"])}</h2>'
+        f'<h2 class="cl-h" id="cl-h-links">{esc(WORDS["source_links"])}</h2>'
         f'<p class="cl-phase cl-note" id="cl-phase" hidden></p>'
         '<ul class="cl-list" id="cl-links"></ul>'
         f'<details class="cl-more" id="cl-more" hidden><summary id="cl-more-sum"></summary>'
         '<ul class="cl-list" id="cl-links-more"></ul></details>'
-        f'<p class="cl-none" id="cl-none" hidden>{esc(WORDS["no_evidence"])}</p>'
+        f'<p class="cl-none" id="cl-none" hidden>{esc(WORDS["no_source_links"])}</p>'
         f'<h2 class="cl-h" id="cl-h-checks">{esc(WORDS["hand_checks"])}</h2>'
         '<p class="cl-note" id="cl-note" hidden></p><div id="cl-checks"></div>'
         '</div>'
@@ -81,7 +89,7 @@ function text(v){return typeof v==="string"?v:""}
 function claim(d){
   name($("cl-medicine-name"),text(d.medicine&&d.medicine.name),d.medicine&&d.medicine.url);
   name($("cl-disease-name"),text(d.disease&&d.disease.name),d.disease&&d.disease.url);
-  $("cl-label").textContent=text(d.label);$("cl-means").textContent=text(d.means);
+  $("cl-label").textContent=text(d.label);$("cl-label").hidden=!text(d.label);$("cl-means").textContent=text(d.means);
   const phase=$("cl-phase");phase.textContent=d.phase?W.phase+" "+d.phase:"";phase.hidden=!d.phase;
   const links=(Array.isArray(d.links)?d.links:[]).filter((u)=>kit.ok(u,"https://"));
   $("cl-links").replaceChildren(...links.slice(0,W.shown).map(row));
@@ -154,7 +162,7 @@ def data(answer: dict) -> Optional[dict]:
     page = evidence.get("page") if isinstance(evidence.get("page"), str) else None
     page = page if page and page.startswith(data_json.SITE + "/") else disease["url"]
     return {"mode": "claim", "open_page": page, "medicine": medicine, "disease": disease,
-            "standing": value, "label": WORDS["standing_" + value], "means": standing.get("means") or "",
+            "standing": value, "label": TITLES.get(value, ""), "means": standing.get("means") or "",
             "phase": evidence.get("phase") if isinstance(evidence.get("phase"), str) else None,
             "links": _https(list(evidence.get("links") or []) + trials),
             "checks": [c for c in answer.get("hand_checks") or [] if isinstance(c, dict)],
