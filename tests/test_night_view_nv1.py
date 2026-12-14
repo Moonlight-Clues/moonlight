@@ -21,6 +21,7 @@ import subprocess
 
 import pytest
 
+import chrome  # ticket CHROME1: the header and footer, checked whole on both day pages
 from moonlight import corrections_page, disease_index, disease_page
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -133,9 +134,11 @@ def test_the_button_is_a_44_square_button_with_inline_icons_and_nothing_from_out
 
 def test_the_day_view_keeps_the_day_colours_and_the_night_colours_live_only_in_the_night_block(site):
     """PIN1 (MAIN 14, 14 Dec): the old proof compared the day pages with saved recordings. This checks the behaviour:
-    outside the one night block, the home page and /corrections keep the day palette and say nothing dark."""
+    outside the one night block, the home page and /corrections keep the day palette and say nothing dark, and
+    both keep the chrome whole (tests/chrome.py)."""
     for key in ("/", "/corrections"):
         text = site["html"][key]
+        chrome.check(text)
         assert text.count('<style id="night"') == 1, key
         day = re.sub(r'<style id="night".*?</style>', "", text, flags=re.S)
         assert "--cream:#F5F0E8" in day, key
