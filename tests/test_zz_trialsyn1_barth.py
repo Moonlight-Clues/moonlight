@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
+import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 
 from moonlight import api, disease_page, trials  # noqa: E402
 
@@ -61,7 +62,7 @@ def _page(on: bool, slug: str, disease_id: str):
 
 
 def _sha(html: str) -> str:
-    return hashlib.sha256(da2_restore.restore(html).encode()).hexdigest()
+    return hashlib.sha256(da2_restore.restore(handnote1_restore.restore(html)).encode()).hexdigest()
 
 
 def test_the_switch_off_barth_page_matches_main(monkeypatch):

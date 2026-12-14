@@ -29,6 +29,7 @@ import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_res
 import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
 import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
 import lbl1_restore  # ticket LBL1: the newest change, undone first
+import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 import pytest
 import test_ot2_pinned_pages_26_12 as ot2
 import test_protein_pages_pp2 as pp2
@@ -60,20 +61,20 @@ def test_taking_out_share_gives_back_the_26_09_disease_pins(site_off, no_hidden_
         for address in old:
             page = site_off.get(address)
             assert page.status_code == 200
-            med[address] = chrome.sha(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(page.text))))))))))))
+            med[address] = chrome.sha(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(handnote1_restore.restore(page.text)))))))))))))
         MED3_OLD.write_text(json.dumps(med, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         old = med
     for address, wanted in old.items():
         page = site_off.get(address)
         assert page.status_code == 200
-        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(page.text)))))))))))) == wanted, address
+        assert chrome.sha(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(handnote1_restore.restore(page.text))))))))))))) == wanted, address
 
 
 def test_taking_out_share_gives_back_the_26_12_disease_pins(built_26_12, monkeypatch, no_hidden_trials):
     title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
     first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
     real = chrome.sha
-    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(text)))))))))))))
+    monkeypatch.setattr(chrome, "sha", lambda text: real(seo2.restore_wider_clause(share1.without_share(da2_restore.restore(chg2_restore.restore(lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(handnote1_restore.restore(text))))))))))))))
     found = ot2.draw(built_26_12, monkeypatch)
     if os.environ.get("WRITE_SHARE1_PINS") == "1":
         OT2_OLD.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -109,7 +110,7 @@ def test_taking_out_share_gives_back_the_protein_pins(tmp_path_factory):
         drawn = shape3d_test.BEFORE.draw(site, mp, folder)
     found = {}
     for address in old:
-        page = share1.without_share(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(drawn[address]))))))  # UI3 (first), then FIRST1: its CSS rule
+        page = share1.without_share(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(handnote1_restore.restore(drawn[address])))))))  # UI3 (first), then FIRST1: its CSS rule
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)
         found[address] = chrome.sha(page)

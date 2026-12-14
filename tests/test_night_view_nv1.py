@@ -21,6 +21,7 @@ import subprocess
 
 import pytest
 
+import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 import chrome  # ticket CHROME1: the header and footer, taken out of both sides of a comparison with an old recording
 from moonlight import corrections_page, disease_index, disease_page
 
@@ -173,7 +174,7 @@ def test_the_day_home_page_is_the_old_page_apart_from_tags_button_and_script():
     # CHROME1: the header and footer, their CSS and the footer's script are the chrome, which tests/chrome.py checks
     # exactly (AG7b's Privacy link, SRCH1's box rules, FTR1's links group and FTR2's AI line are all in it). Both
     # sides are compared without it; the night view's own tags and script are still taken out by _strip_new_parts.
-    assert chrome.without_chrome(_strip_new_parts(PAGE)) == chrome.without_chrome(before)
+    assert chrome.without_chrome(_strip_new_parts(handnote1_restore.restore(PAGE))) == chrome.without_chrome(before)
 
 
 def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_script(site):

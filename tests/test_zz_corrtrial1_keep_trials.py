@@ -27,6 +27,7 @@ import helper  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import chrome  # noqa: E402
 import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
+import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 
 from moonlight import api, disease_page, engine, fetch, ot_copy, trials, version  # noqa: E402
 
@@ -273,7 +274,7 @@ def test_with_the_switch_off_atomoxetine_and_guanfacine_stay_out_of_in_trials(of
 
 def test_with_the_switch_off_pages_match_main(off_pages):
     import seo4_restore  # ticket SEO4: undo newest first
-    found = {address: chrome.sha(da2_restore.restore(seo4_restore.restore(html))) for address, html in off_pages.items()}
+    found = {address: chrome.sha(da2_restore.restore(seo4_restore.restore(handnote1_restore.restore(html)))) for address, html in off_pages.items()}
     if os.environ.get("CORRTRIAL1_RECORD") == "1":
         PINS.parent.mkdir(parents=True, exist_ok=True)
         PINS.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")

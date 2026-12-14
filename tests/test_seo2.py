@@ -34,6 +34,7 @@ import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_res
 import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
 import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
 import lbl1_restore  # ticket LBL1: the newest change, undone first
+import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 import old1_pages
 import test_share_share1 as share1  # SHARE1 sits on these pages; its pieces come out before an older pin
 import test_ot2_pinned_pages_26_12 as ot2
@@ -489,14 +490,14 @@ def _seo2_hashed_page(text: str) -> str:
     return chrome.sha(without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(
         lbl1_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(
         corr3_restore.restore(chg1_pages.without_what_changed(title1_restore.restore(
-        seo4_restore.restore(text)))))))))))))
+        seo4_restore.restore(handnote1_restore.restore(text))))))))))))))
 
 
 _CHROME_SHA = chrome.sha
 
 
 def _ot2_seo2_hash(text: str) -> str:
-    page = seo4_restore.restore(text)
+    page = seo4_restore.restore(handnote1_restore.restore(text))
     page = title1_restore.restore(page)
     page = corr3_restore.restore(page)
     page = ui3_restore.restore(page)
@@ -567,7 +568,7 @@ def test_taking_out_seo2_gives_back_the_old_protein_page_hashes(seo2_protein_pag
     old = json.loads((HERE / "3d1" / "protein_pages_before_seo2.json").read_text(encoding="utf-8"))
     assert len(old) == 4
     for address, wanted in old.items():
-        page = without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(seo4_restore.restore(seo2_protein_pages[address]))))))))  # UI3 first, then FIRST1: its CSS rule
+        page = without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(seo4_restore.restore(handnote1_restore.restore(seo2_protein_pages[address])))))))))  # UI3 first, then FIRST1: its CSS rule
         if address == "/protein/nr3c1":
             page = shape3d_test.without_3d(page)
         assert chrome.sha(page) == wanted, address
