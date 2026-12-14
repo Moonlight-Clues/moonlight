@@ -5,7 +5,8 @@ Behaviour only, no pinned bytes:
       server gives with the hook taken out;
     - switch on: the protein panel moves onto the frame (its own ui:// resource, AlphaFold-only CSP), the shape
       tool names it, its result carries the panel's data, and the text answer is unchanged, byte for byte;
-    - the safety line is baked into the HTML, the same constant the tools return, directly under the header;
+    - the safety line is baked into the HTML, the same constant the tools return, inside the band under the header
+      row (ticket APP7 B3);
     - in a real browser (Playwright, a small host page that speaks the MCP Apps protocol) at 320, 390 and 768 px,
       light and dark: no sideways scroll, the first view at most 460 px tall at 390, every link at least 44 px tall,
       links open only through the host, "Ask a follow-up" only where the host accepts messages.
@@ -167,6 +168,7 @@ def test_switch_on_the_shape_tool_names_the_frame_and_its_text_is_unchanged(buil
             continue
         assert after["_meta"]["ui"]["resourceUri"] == protein.URI
         assert after["_meta"]["ui/resourceUri"] == protein.URI
+        assert after["_meta"]["openai/outputTemplate"] == protein.URI  # ticket APP7 A1
         assert {k: v for k, v in after.items() if k != "_meta"} == {k: v for k, v in before.items() if k != "_meta"}
 
     # the panel is a resource, with the frame's mime type and AlphaFold DB only
@@ -183,13 +185,19 @@ def test_switch_on_the_shape_tool_names_the_frame_and_its_text_is_unchanged(buil
     for key, after in on["calls"].items():
         before = off["calls"][key]
         assert {k: v for k, v in after.items() if k != "_meta"} == {k: v for k, v in before.items() if k != "_meta"}, key
-        if key.startswith("get ") or key != "shape " + rows[0][2]:
-            assert after == before, key  # get_protein, a protein with no pinned shape, no protein: all as before
+        if key == "shape " + rows[1][2]:  # a protein with no pinned shape: its no_shape message (ticket APP7 C1)
+            answer = after["structuredContent"]
+            assert answer["error"] == "no_shape"
+            assert after["_meta"][frame.DATA_KEY] == {
+                "page": answer["url"], "sources": [], "follow_up": "",
+                "panel": {"mode": "no_shape", "message": answer["message"]}}
+        elif key.startswith("get ") or key != "shape " + rows[0][2]:
+            assert after == before, key  # get_protein, no protein: all as before
     meta = on["calls"]["shape " + rows[0][2]]["_meta"]
     assert meta["ui"] == {"resourceUri": protein.URI}
     data = meta[frame.DATA_KEY]
     answer = on["calls"]["shape " + rows[0][2]]["structuredContent"]
-    assert data["page"] == answer["url"] and data["release"] == (answer["release"] or "")
+    assert data["page"] == answer["url"] and "release" not in data  # ticket APP7 B7: no release line
     assert [s["name"] for s in data["sources"]] == [s["name"] for s in answer["sources"]]
     assert data["panel"]["symbol"] == rows[0][2] and data["panel"]["uniprot"] == real_accession()
     assert data["follow_up"] and rows[0][2] in data["follow_up"]
@@ -221,13 +229,14 @@ def page():
     return frame.html_text(protein.PANEL)
 
 
-def test_the_safety_line_is_baked_in_directly_under_the_header_and_is_the_tools_own():
+def test_the_safety_line_is_baked_in_inside_the_band_and_is_the_tools_own():
+    """Ticket APP7 B3: one band, the header row then the safety line, word for word."""
     _app, frame, *_ = app_modules()
     text = page()
     assert frame.SAFETY_LINE == mcp_server.SAFETY_LINE == data_json.SAFETY_LINE
-    head_end = text.index("</header>")
-    after = text[head_end + len("</header>"):]
-    assert after.startswith('<p class="mf-safety" id="mf-safety" role="note">' + frame.SAFETY_LINE + "</p>")
+    band = text[text.index('<header class="mf-band"'):text.index("</header>")]
+    row_end = band.index("</div>") + len("</div>")
+    assert band[row_end:] == '<p class="mf-safety" id="mf-safety" role="note">' + frame.SAFETY_LINE + "</p>"
     assert text.count(frame.SAFETY_LINE) == 1
 
 
@@ -297,12 +306,14 @@ def test_every_words_file_is_signed_and_in_words1():
     assert '"drawing_words.json"' not in words1  # its other words stay out of WORDS1
 
 
-def test_the_footer_is_the_release_name_alone():
-    """Ticket APP6: "Open Targets 26.12", with no "Release" word before it."""
+def test_the_footer_has_no_release_line():
+    """Ticket APP7 B7: the release line and its data field are gone."""
     _app, frame, *_ = app_modules()
     assert "release" not in frame.WORDS
     text = page()
-    assert '$("mf-rel").textContent=rel' in text and "Release {release}" not in text
+    assert "mf-rel" not in text and "d.release" not in text
+    answer = {"url": data_json.SITE + "/protein/x", "release": "Open Targets 26.12", "sources": []}
+    assert "release" not in frame.result_data(answer, {"a": 1})
 
 
 def test_the_frame_s_words_are_on_the_page():
@@ -312,9 +323,17 @@ def test_the_frame_s_words_are_on_the_page():
         assert frame.WORDS[key] in text
 
 
-def test_an_error_answer_or_a_protein_with_no_shape_has_no_panel_data():
+def test_an_error_answer_has_no_panel_data_but_no_shape_has_its_message():
+    """Ticket APP7 C1: a protein with no pinned shape shows the answer's own no_shape message and its page."""
     _app, frame, _hook, _panels, protein = app_modules()
     assert protein.data({"error": "no_match"}) is None
+    page_url = data_json.SITE + "/protein/tp53"
+    said = {"error": "no_shape", "message": "Moonlight has no 3D shape pinned for TP53.", "how_to_fix": "x",
+            "url": page_url}
+    assert protein.data(said) == {"mode": "no_shape", "message": said["message"], "open_page": page_url}
+    assert frame.result_data(said, protein.data(said))["page"] == page_url
+    assert protein.data(dict(said, url="https://example.com/protein/tp53")) is None
+    assert protein.data(dict(said, message="")) is None
     assert protein.data({"kind": "protein_shape", "url": "https://example.com/protein/x"}) is None
     assert frame.result_data({"url": "https://example.com/x"}, {"a": 1}) is None
     assert frame.result_data({"url": data_json.SITE + "/protein/x"}, None) is None
@@ -362,7 +381,8 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
       return {theme:d.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,
         scrollW:d.scrollWidth,clientW:d.clientWidth,height:Math.ceil(document.getElementById("mf").getBoundingClientRect().height),
         header:box(document.querySelector(".mf-head")),safety:box(s),safetyText:s.textContent,
-        safetyColor:cs.color,safetyWeight:cs.fontWeight,shown:!document.getElementById("mf-body").hidden,
+        band:box(document.getElementById("mf-band")),bandBg:getComputedStyle(document.getElementById("mf-band")).backgroundColor,
+        safetyColor:cs.color,safetyWeight:cs.fontWeight,safetySize:cs.fontSize,shown:!document.getElementById("mf-body").hidden,
         ask:!document.getElementById("mf-ask").hidden,
         links:[...document.querySelectorAll("a")].filter(vis).map((a)=>({id:a.id,cls:a.className,href:a.getAttribute("href"),...box(a)}))}});
     // the sources, unfolded: each link a 44px tap area, with space between them
@@ -456,7 +476,9 @@ def _runs(probe, name=None):
 
 
 RED = {"light": "rgb(179, 38, 30)", "dark": "rgb(255, 138, 128)"}
-PAPER = {"light": "rgb(255, 255, 255)", "dark": "rgb(27, 42, 69)"}
+PAPER = {"light": "rgb(255, 255, 255)", "dark": "rgb(31, 31, 30)"}  # ticket APP7 B2: the host gives no surface
+BAND = {"light": "rgb(16, 31, 49)", "dark": "rgb(19, 35, 58)"}
+BAND_TEXT = "rgb(245, 240, 232)"
 
 
 def test_browser_theme_from_the_host_else_the_device(probe):
@@ -465,13 +487,16 @@ def test_browser_theme_from_the_host_else_the_device(probe):
         assert run["bg"] == PAPER[run["mode"]]
 
 
-def test_browser_safety_line_under_the_header_red_and_bold(probe):
+def test_browser_safety_line_inside_the_band_under_the_header_row(probe):
+    """Ticket APP7 B3: one navy band; the 44px row, then the safety line in the band's light text, weight 500."""
     for run in _runs(probe):
         assert run["safetyText"] == mcp_server.SAFETY_LINE
         assert run["header"]["h"] == 44
         assert abs(run["safety"]["t"] - run["header"]["b"]) < 1
-        assert run["safetyColor"] == RED[run["mode"]], (run["name"], run["mode"])
-        assert int(run["safetyWeight"]) >= 700
+        assert abs(run["band"]["b"] - run["safety"]["b"]) < 1 and abs(run["band"]["t"] - run["header"]["t"]) < 1
+        assert run["bandBg"] == BAND[run["mode"]], (run["name"], run["mode"])
+        assert run["safetyColor"] == BAND_TEXT, (run["name"], run["mode"])
+        assert int(run["safetyWeight"]) == 500 and run["safetySize"] == "12.5px"
 
 
 def test_browser_no_sideways_scroll(probe):

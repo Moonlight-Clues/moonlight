@@ -3,7 +3,8 @@
 With MCP_APP_ENABLED on, for each panel (panels/*.py) whose tool the server has:
     1. the panel's HTML is served as a resource at its ui:// address, mime type text/html;profile=mcp-app, with its
        CSP in _meta.ui (resources/list, templates and read are kept for it, as SHAPE2 keeps them);
-    2. the tool's tools/list entry carries _meta.ui.resourceUri (and the older flat "ui/resourceUri" key);
+    2. the tool's tools/list entry carries _meta.ui.resourceUri (and the older flat "ui/resourceUri" key), and
+       ChatGPT's "openai/outputTemplate" with the same address (ticket APP7 A1);
     3. the tool's result carries the panel's data in its _meta (frame.DATA_KEY, beside ui.resourceUri), only when
        the panel has something to show. The text answer (content and structuredContent) is the tool's own, byte for
        byte: the answer goes through the tool's own converter, and only _meta is added.
@@ -18,6 +19,8 @@ from mcp.types import CallToolResult, PaginatedRequestParams, ReadResourceReques
 
 from moonlight import app
 from moonlight.app import frame, panels
+
+OUTPUT_TEMPLATE = "openai/outputTemplate"
 
 
 def _keep_resources(made) -> None:
@@ -86,5 +89,6 @@ def attach(made) -> None:
         meta = dict(tool.meta or {})
         meta["ui"] = {**(meta.get("ui") or {}), "resourceUri": panel.uri}
         meta["ui/resourceUri"] = panel.uri
+        meta[OUTPUT_TEMPLATE] = panel.uri  # ticket APP7 A1: ChatGPT reads the panel's address from this key
         tool.meta = meta
         tool.fn = _wrapped(tool, panel)

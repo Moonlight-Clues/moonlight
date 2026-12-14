@@ -5,8 +5,10 @@ Data: the answer's own trials (at most 50, with their countries); no new field i
     a country filter inside the panel: "All countries ({n})", then "{Country} ({n})", most trials first. Ticket
     APP6: the counts are the disease's whole list in the trials file the tool reads (trials_page.counted), not only
     the 50 trials in the answer, and picking a country changes the count line to that country's own
-    the first trial: number, phase, start year, title; "Show all {n}" (medicine_page.SHOW_ALL) opens up to 10; a
-    list cut short ends with "Showing {k} of {n}." (protein_page.P9) beside a Full page link to the trials page
+    the first trial, one block (ticket APP7 C4): its title (a link, two lines at most), then one line: its number
+    (a link) · phase · start year; "Show all {n}" (medicine_page.SHOW_ALL, n the true total for the country picked)
+    opens up to 10; a list cut short ends with "Showing {k} of {n}." (protein_page.P9) beside a Full page link to
+    the trials page
     the caution line (the answer's own)
     the empty state: the answer's own note ("No trials are recruiting for ...")
 Taps: the trial number opens ClinicalTrials.gov; the title row opens the trial's place on the Moonlight trials page.
@@ -20,7 +22,7 @@ from moonlight import api, data_json, disease_page, mcp_server, medicine_page, t
 from moonlight.app import frame
 
 TOOL = mcp_server.TRIALS_TOOL  # moonlight_find_trials
-URI = "ui://moonlight/app/trials.html"
+URI = "ui://moonlight/app/trials-2.html"  # APP7 A2: a new address, since hosts cache by URI
 CSP: dict = {}  # nothing outside is reached
 WORDS_FILE = "trials.json"
 WORDS = frame.load_words(WORDS_FILE)
@@ -29,22 +31,25 @@ FIRST = 1  # trials in the first view (the frame's first view at 390 wide)
 MOST = 10  # trials "Show all" opens
 
 CSS = (
-    ".tp-count{margin:0 0 4px;font-size:14px}"
-    ".tp-pick{display:flex;align-items:center;gap:8px;margin:0 0 4px}"
+    ".tp-count{margin:0 0 4px;font-size:15px}"
+    ".tp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0 0 4px}"
     ".tp-pick label{font-size:13px;color:var(--muted)}"
-    ".tp-pick .tp-more{flex:none}"
-    f".tp-pick select{{flex:1;min-width:0;min-height:{frame.TAP}px;padding:0 8px;border:1px solid var(--line);"
-    "border-radius:8px;background:var(--paper);color:var(--navy);font:inherit;font-size:14px}"
+    ".tp-pick .tp-more{flex:none;margin-left:auto}"
+    f".tp-pick select{{flex:1;min-width:0;height:{frame.TAP}px;padding:0 8px;border:1px solid var(--line);"
+    f"border-radius:8px;background:{frame.SURFACE};color:var(--navy);font:inherit;font-size:14px}}"
     ".tp-list{list-style:none;margin:0;padding:0}"
-    ".tp-list li{border-top:1px solid var(--line)}"
-    ".tp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;font-size:13px;color:var(--muted)}"
-    f".mf .tp-nct{{display:inline-flex;align-items:center;min-height:{frame.TAP}px;font-weight:650}}"
-    ".mf a.tp-title{padding:0 0 4px;line-height:1.35}"
+    ".tp-list li{margin:0;padding:0;border-top:1px solid var(--line)}"
+    # The title and the meta line are each at least 44px tall and their links fill them, padding only sideways:
+    # no tap box crosses into a neighbour (APP7, MAIN 14's fix on PR 519)
+    f".mf a.tp-title{{display:flex;align-items:center;min-height:{frame.TAP}px;padding:0;font-size:15px;"
+    "line-height:1.45;font-weight:600}"
     ".tp-title span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
-    f".tp-more{{min-height:{frame.TAP}px;padding:0 14px;border:1px solid var(--teal);border-radius:999px;"
-    "background:transparent;color:var(--teal-text);font:inherit;font-size:14px;font-weight:650;cursor:pointer}"
-    ".tp-note{margin:4px 0 0;font-size:14px}"
-    ".tp-caution{margin:6px 0 0;font-size:12px;color:var(--muted)}"
+    f".tp-meta{{display:flex;flex-wrap:wrap;align-items:center;min-height:{frame.TAP}px;margin:0;font-size:13px;"
+    "line-height:1.45;color:var(--muted)}"
+    ".mf .tp-nct{align-self:stretch;display:flex;align-items:center;padding:0 2px;font-weight:600}"
+    ".tp-meta span::before{content:'\\00B7';margin:0 .4em}"
+    ".tp-note{margin:4px 0 0;font-size:15px}"
+    ".tp-caution{margin:12px 0 0;font-size:12px;color:var(--muted)}"
 )
 
 
@@ -54,7 +59,7 @@ def body_html() -> str:
         '<p class="tp-count" id="tp-count"></p>'
         f'<div class="tp-pick" id="tp-pick"><label for="tp-country">{esc(trials_page.COUNTRY_LABEL)}</label>'
         '<select id="tp-country"></select>'
-        '<button type="button" class="tp-more" id="tp-more" hidden></button></div>'
+        '<button type="button" class="tp-more mf-tb" id="tp-more" hidden></button></div>'
         '<ol class="tp-list" id="tp-list"></ol><div id="tp-cut"></div>'
         '<p class="tp-note" id="tp-note" hidden></p>'
         '<p class="tp-caution" id="tp-caution" role="note"></p>')
@@ -72,19 +77,20 @@ function scope(){return scopes.get($("tp-country").value)||null}
 function chosen(){const v=$("tp-country").value;return v===""?all:all.filter((t)=>t.countries.includes(v))}
 function line(){const v=$("tp-country").value,s=scope();
   $("tp-count").textContent=v===first.value?first.line:(s?s.line:first.line)}
+// One trial, one block (APP7 C4): its title, then one line: its number · phase · start year.
 function row(t){
-  const li=document.createElement("li"),meta=document.createElement("div");meta.className="tp-meta";
-  const n=document.createElement("a");n.className="tp-nct";n.textContent=t.nct_id;kit.link(n,t.url);
-  const m=document.createElement("span");m.textContent=t.meta;meta.append(n,m);
+  const li=document.createElement("li"),meta=document.createElement("p");meta.className="tp-meta";
   const a=document.createElement("a");a.className="mf-row tp-title";a.setAttribute("data-kind","title");
   const s=document.createElement("span");s.textContent=t.title;a.appendChild(s);kit.link(a,t.moonlight_url);
-  li.append(meta,a);return li}
+  const n=document.createElement("a");n.className="tp-nct";n.textContent=t.nct_id;kit.link(n,t.url);
+  meta.appendChild(n);if(t.meta){const m=document.createElement("span");m.textContent=t.meta;meta.appendChild(m)}
+  li.append(a,meta);return li}
 function draw(){
   const list=chosen(),more=$("tp-more"),shown=open?list.slice(0,MOST):list.slice(0,FIRST);
   $("tp-list").replaceChildren(...shown.map(row));
-  const room=Math.min(list.length,MOST);
+  const s0=scope(),total=s0&&s0.n>=list.length?s0.n:list.length;  // the true total, not only the trials carried
   more.hidden=list.length<=FIRST;
-  more.textContent=open?W.show_fewer:W.show_all.replace("{n}",cell(room));
+  more.textContent=open?W.show_fewer:W.show_all.replace("{n}",cell(total));
   more.setAttribute("aria-expanded",open?"true":"false");
   const s=scope(),box=$("tp-cut");box.replaceChildren();
   if(s&&(open||list.length<=FIRST)&&shown.length<s.n&&kit.ok(s.page,PAGE))box.appendChild(kit.cut(shown.length,s.n,s.page))}

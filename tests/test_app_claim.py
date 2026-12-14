@@ -59,7 +59,7 @@ def handed(a):
     url, so frame.result_data cannot make it yet (see the PR)."""
     frame, claim = mods()
     panel = claim.data(a)
-    return {"page": panel.pop("open_page"), "release": a.get("release", ""), "sources": frame._sources(a),
+    return {"page": panel.pop("open_page"), "sources": frame._sources(a),
             "follow_up": panel.pop("follow_up", ""), "panel": panel}
 
 
@@ -68,7 +68,7 @@ def test_the_panel_is_found_and_is_the_claim_tool_s():
     from moonlight.app import panels
     assert "claim" in panels.names()
     assert claim.PANEL.tool == claim_check.TOOL == "moonlight_check_claim"
-    assert claim.PANEL.uri == "ui://moonlight/app/claim.html" and claim.PANEL.csp == {}
+    assert claim.PANEL.uri == "ui://moonlight/app/claim-2.html" and claim.PANEL.csp == {}
     assert "const PANEL=" in claim.PANEL.script
     text = frame.html_text(claim.PANEL)
     assert text.count(frame.SAFETY_LINE) == 1 and "https://cdn" not in text
@@ -180,7 +180,7 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
       return {text:document.getElementById("mf-body").innerText,scrollW:d.scrollWidth,clientW:d.clientWidth,
         height:Math.ceil(document.getElementById("mf").getBoundingClientRect().height),
         links:[...document.querySelectorAll("#mf-body a")].filter(vis).map((a)=>({text:a.textContent,href:a.getAttribute("href"),h:a.getBoundingClientRect().height})),
-        ids:["cl-medicine","cl-disease"].map((i)=>document.getElementById(i).innerText)}});
+        ids:["cl-medicine","cl-disease"].map((i)=>document.getElementById(i).textContent)}});
     if(m.links.length){await frame.click("#mf-body a:visible");await page.waitForTimeout(100)}
     m.opened=await page.evaluate(()=>window.__opened);m.outside=outside;m.name=run.name;m.width=run.width;
     out.push(m);await ctx.close()}
@@ -280,7 +280,7 @@ def test_the_real_frame_hands_back_the_panels_data_for_a_real_claim_answer(site,
     assert out["page"] == panel["open_page"] and out["page"].startswith(data_json.SITE + "/disease/" + slug)
     assert out["panel"]["standing"] == got["standing"]["value"] and out["panel"]["means"] == got["standing"]["means"]
     assert out["panel"]["medicine"]["name"] == got["medicine"]["name"]
-    assert "open_page" not in out["panel"] and out["release"] == got["release"]
+    assert "open_page" not in out["panel"] and "release" not in out  # ticket APP7 B7: no release line
     assert [s["name"] for s in out["sources"]] == [s["name"] for s in got["sources"]]
     # an answer that has a url (the protein tool) still gives its url, and a panel's own "page" key is left alone
     assert frame.result_data({"url": data_json.SITE + "/protein/x"}, {"page": "p"})["panel"] == {"page": "p"}

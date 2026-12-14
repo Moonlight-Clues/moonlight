@@ -8,6 +8,9 @@ AlphaFold DB for the model's .cif. The CSP stays AlphaFold DB only.
 New on the frame: the safety line under the header, the dark palette (the still's colours worked out for night as
 for day), and the frame's header and footer. The symbol is not a link any more: the header's "Full page" is.
 mcp_shape_view.py itself is unchanged; with MCP_APP_ENABLED off its panel is served exactly as before.
+
+Ticket APP7 C1: a protein with no pinned shape (TP53) gets the panel too: the answer's own no_shape message, and the
+band's Full page link to the protein's page. Never the band with nothing under it.
 """
 
 import html
@@ -17,7 +20,7 @@ from moonlight import data_json, mcp_shape_view, protein_page, protein_shape, sh
 from moonlight.app import frame
 
 TOOL = mcp_shape_view.TOOL  # moonlight_show_protein_shape
-URI = "ui://moonlight/app/protein.html"
+URI = "ui://moonlight/app/protein-2.html"  # APP7 A2: a new address, since hosts cache by URI
 CSP = {"connectDomains": [mcp_shape_view.ALPHAFOLD_ORIGIN]}  # AlphaFold DB only, as SHAPE2
 WORDS_FILE = "protein.json"
 WORDS = frame.load_words(WORDS_FILE)
@@ -53,15 +56,16 @@ def still_css() -> str:
 CSS = (
     ".pp-top{display:flex;gap:12px;align-items:flex-start}"
     ".pp-id{flex:1;min-width:0}"
-    ".pp-id h1{font-size:20px;line-height:1.3;margin:0}"
-    ".pp-line{margin:2px 0 0;font-size:14px}.pp-line .lab{color:var(--muted)}"
+    ".pp-id h1{font-size:18px;line-height:1.3;margin:0;font-weight:650}"
+    ".pp-line{margin:4px 0 0;font-size:13px}.pp-line .lab{color:var(--muted)}"
+    ".pp-none{margin:0;font-size:15px;line-height:1.45}"
     f".pp-still{{flex:none;width:{STILL}px}}"
     ".pp-still svg{display:block;width:100%;height:auto;aspect-ratio:1}"
     "body.mf-open{min-height:600px}"
     + shape3d.CSS.strip()
     + ".s3d{margin:0}.mf .s3d-open{min-height:44px;align-items:center}.s3d-note{margin:8px 0 0}"
     ".pp-fail{margin:4px 0 0;font-size:14px}"
-    f".mf .pp-fail a,.mf .pp-credit a{{display:inline-flex;align-items:center;min-height:{frame.TAP}px}}"
+    f".mf .pp-fail a,.mf .pp-credit a{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
     ".pp-credit{margin:0;font-size:12px}.mf .pp-credit a{color:var(--muted)}"
     ".pp-act{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 16px}"
     + still_css()
@@ -73,7 +77,8 @@ def body_html() -> str:
     esc = html.escape
     words = mcp_shape_view.WORDS  # SHAPE2's two signed lines
     return (
-        '<div class="pp-top"><div class="pp-id">'
+        '<p class="pp-none" id="pp-none" hidden></p>'
+        '<div id="pp-shape"><div class="pp-top"><div class="pp-id">'
         '<h1 id="pp-symbol"></h1>'
         f'<p class="pp-line" id="pp-full"><span class="lab">{esc(protein_page.W84)}</span> '
         '<span id="pp-full-text"></span></p>'
@@ -87,7 +92,7 @@ def body_html() -> str:
         + f'{esc(shape3d.WORDS["button"]["text"])}</span></button>'
         '<p class="s3d-msg" role="status"></p>'
         '<p class="pp-fail" id="pp-fail" hidden><a id="pp-fail-link"></a></p></div>'
-        f'<p class="pp-credit"><a id="pp-entry">{esc(words["credit"])}</a></p></div>')
+        f'<p class="pp-credit"><a id="pp-entry">{esc(words["credit"])}</a></p></div></div>')
 
 
 # The panel's script. It draws only what the frame hands it from the result's _meta; the one way to AlphaFold DB is
@@ -114,6 +119,10 @@ function wire(){
   document.addEventListener("close",(e)=>{if(e.target&&e.target.id==="shape-3d-view")
     document.body.classList.remove("mf-open")},true)}
 return {show(d){
+  if(d&&typeof d==="object"&&d.mode==="no_shape"){
+    if(typeof d.message!=="string"||!d.message)return false;
+    $("pp-none").textContent=d.message;$("pp-none").hidden=false;$("pp-shape").hidden=true;return true}
+  $("pp-none").hidden=true;$("pp-shape").hidden=false;
   if(!d||typeof d!=="object"||!kit.ok(d.page,PAGE)||!kit.ok(d.model,MODEL)||!kit.ok(d.entry,ENTRY)||
      !/^[A-Z0-9]{6,10}$/.test(d.uniprot||"")||typeof d.symbol!=="string")return false;
   const pic=still(d.still_svg);if(!pic)return false;
@@ -145,9 +154,20 @@ def libraries():
     return ((notices, library), ("", shape3d.VIEW_JS))
 
 
+def no_shape(answer: dict) -> Optional[dict]:
+    """Ticket APP7 C1. A no_shape answer's panel: its own message, and its page (the band's Full page)."""
+    message, url = answer.get("message"), answer.get("url")
+    if not isinstance(message, str) or not message or not isinstance(url, str) or not url.startswith(PAGE):
+        return None
+    return {"mode": "no_shape", "message": message, "open_page": url}
+
+
 def data(answer: dict) -> Optional[dict]:
-    """The panel's data for a moonlight_show_protein_shape answer, or None: an error answer, or a protein with no
-    pinned AlphaFold file (as SHAPE2's panel_data)."""
+    """The panel's data for a moonlight_show_protein_shape answer, or None: any other error answer, or a protein
+    whose pinned AlphaFold file cannot be read (as SHAPE2's panel_data). A protein with no pinned shape shows its
+    no_shape message (APP7 C1)."""
+    if isinstance(answer, dict) and answer.get("error") == "no_shape":
+        return no_shape(answer)
     if not isinstance(answer, dict) or answer.get("kind") != "protein_shape":
         return None
     url = answer.get("url")
