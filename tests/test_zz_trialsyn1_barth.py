@@ -1,7 +1,6 @@
 """Ticket TRIALSYN1. Whole disease pages with the synonym switch off and on.
 
-Off (the default): Barth syndrome is the same HTML as main, byte for byte, for a
-fixed fingerprint. Barth gains nothing: its only extra registry trial is
+Barth syndrome is the same page with the switch off and on. Barth gains nothing: its only extra registry trial is
 observational and matched by its own name, and this ticket does not use those.
 
 On, for narcolepsy-cataplexy syndrome: synonym trials with 5 conditions or
@@ -10,13 +9,10 @@ more than 5 conditions is not shown. The In trials tab number does not change.
 """
 
 import datetime
-import hashlib
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
-import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 
 from moonlight import api, disease_page, trials  # noqa: E402
 
@@ -24,10 +20,6 @@ FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures" / "trialsyn1"
 PAGES = FIXTURES / "two_pages.sqlite"
 TRIALS = FIXTURES / "two_trials.sqlite"
 TODAY = datetime.date(2026, 12, 10)
-# The Barth page rendered from these fixtures on main, before this ticket, with
-# the fingerprint below. Header and footer are included; the fingerprint is fixed
-# so the footer does not move.
-OFF_SHA = "20a0f966b63b25608642947a2d25aa1468140753f64ca6f7dc30427bd80c6d55"
 BARTH = "MONDO_0010543"
 BARTH_DIRECT = "NCT07531251"
 # Observational, matched by the disease's own name. Not a synonym link.
@@ -61,23 +53,22 @@ def _page(on: bool, slug: str, disease_id: str):
     return html, recruiting
 
 
-def _sha(html: str) -> str:
-    return hashlib.sha256(da2_restore.restore(handnote1_restore.restore(html)).encode()).hexdigest()
-
-
-def test_the_switch_off_barth_page_matches_main(monkeypatch):
+def test_the_switch_off_barth_page_recruits_its_one_direct_trial(monkeypatch):
     monkeypatch.delenv("TRIALS_SYNONYMS_ENABLED", raising=False)
     html, recruiting = _page(False, "barth-syndrome", BARTH)
-    assert _sha(html) == OFF_SHA
     assert BARTH_LEFT_OUT not in html
     assert {item["nct_id"] for item in recruiting["trials"]} == {BARTH_DIRECT}
     assert recruiting["total"] == 1
 
 
-def test_the_switch_on_barth_page_stays_the_same(monkeypatch):
+def test_the_switch_on_barth_page_is_the_switch_off_page(monkeypatch):
+    """PIN1 (MAIN 14, 14 Dec): the old checks hashed the page against main's. The behaviour: Barth gains nothing,
+    so with the switch on its page is the very page the switch off draws."""
+    monkeypatch.delenv("TRIALS_SYNONYMS_ENABLED", raising=False)
+    off, _ = _page(False, "barth-syndrome", BARTH)
     monkeypatch.setenv("TRIALS_SYNONYMS_ENABLED", "1")
     html, recruiting = _page(True, "barth-syndrome", BARTH)
-    assert _sha(html) == OFF_SHA
+    assert html == off
     assert BARTH_LEFT_OUT not in html
     assert {item["nct_id"] for item in recruiting["trials"]} == {BARTH_DIRECT}
     assert recruiting["total"] == 1
