@@ -64,8 +64,8 @@ CSS = (
     "font-size:14px;font-weight:650;line-height:1.45}"
     f".mf .md-warn a{{padding:{frame.INLINE_PAD} 0}}"
     ".md-note{margin:12px 0 0;font-size:13px;color:var(--muted)}"
-    ".md-list{margin:12px 0 0}"
-    ".md-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}"
+    ".md-list{margin:16px 0 0}"
+    ".md-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px}"
     ".md-h{margin:0;font-size:13px;line-height:20px;font-weight:650;color:var(--muted)}"
 # Up to three names on a line, each a 44px tap in its own 44px row (never covering the next line's); Show all sits
     # at the right of the heading's row, so the names keep the whole width and stay on one line where they can
