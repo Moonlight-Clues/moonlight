@@ -1,12 +1,17 @@
 """Ticket CI1b. Split the test files into CI parts by their recorded run time.
 
-    python3 scripts/split_tests.py plain <part> <parts>   # print one part of the plain files
+    python3 scripts/split_tests.py plain <part> <parts>   # print one part of the plain files (all of them)
+    python3 scripts/split_tests.py serial <part> <parts>  # that part's SERIAL files: run with no -n, first
+    python3 scripts/split_tests.py parallel <part> <parts> # that part's other files: run with -n auto
     python3 scripts/split_tests.py browser                # print the files that open a real browser
     python3 scripts/split_tests.py record JUNIT.xml...    # rewrite scripts/test_times.json from junit files
     python3 scripts/split_tests.py check                  # fail unless plain parts + browser = every file once
 
 Every tests/test_*.py file is in exactly one place: the browser job (a file whose text
 mentions playwright, axe-core or chromium) or one of the plain parts. Nothing is dropped.
+A file on SERIAL holds one test that is too slow to share the CPUs (over 120 s alone in
+test_times.json; under -n auto it hits the 300 s limit). A part runs its SERIAL files first in a
+pytest call with no -n, then the rest with -n auto. A SERIAL file is still in exactly one part.
 A part is filled greedily, longest recorded file first, into the lightest part so far; a
 file with no recorded time counts as the median, so a new file still lands somewhere.
 scripts/test_times.json is plain data: file name -> seconds, from a past run. It only
@@ -21,6 +26,10 @@ import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TIMES = ROOT / "scripts" / "test_times.json"
+SERIAL = [
+    "tests/test_ot2_lost_protein_pages.py",  # one test, 213 s in the recorded run, about 245 s alone
+    "tests/test_ot2b_obsolete_ids.py",  # one test, 155 s in the recorded run
+]
 BROWSER_WORDS = ("playwright", "axe-core", "axe.min.js", "chromium")
 
 
@@ -74,18 +83,30 @@ def record(junit_paths):
     print(f"recorded {len(out)} files, {sum(out.values()):.0f} s of test time")
 
 
+def _part(kind, part, parts):
+    mine = split(plain_files(), parts, load_times())[part - 1]
+    return [f for f in mine if (f in SERIAL) == (kind == "serial")]
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
-    if cmd == "plain":
+    if cmd in ("plain", "serial", "parallel"):
         part, parts = int(argv[2]), int(argv[3])
-        print("\n".join(split(plain_files(), parts, load_times())[part - 1]))
+        mine = split(plain_files(), parts, load_times())[part - 1]
+        if cmd == "serial":
+            mine = [f for f in mine if f in SERIAL]
+        elif cmd == "parallel":
+            mine = [f for f in mine if f not in SERIAL]
+        print("\n".join(mine))
     elif cmd == "browser":
         print("\n".join(browser_files()))
     elif cmd == "record":
         record(argv[2:])
     elif cmd == "check":
         parts = int(argv[2]) if len(argv) > 2 else 4
-        placed = browser_files() + [f for b in split(plain_files(), parts, load_times()) for f in b]
+        assert set(SERIAL) <= set(plain_files()), "a SERIAL file is missing or is a browser file"
+        placed = browser_files() + [
+            f for n in range(1, parts + 1) for kind in ("serial", "parallel") for f in _part(kind, n, parts)]
         assert sorted(placed) == all_files(), "a test file is missing or in two places"
         print(f"{len(placed)} files: {len(browser_files())} browser, {len(placed) - len(browser_files())} plain in {parts} parts")
     else:

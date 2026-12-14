@@ -143,9 +143,21 @@ jobs:
       - name: Pick this half of the sorted test files
         run: |
           python3 scripts/split_tests.py check 4
-          python3 scripts/split_tests.py plain "${{ matrix.part }}" 4 > half.txt
-          echo "This part (${{ matrix.part }} of 4) has $(wc -l < half.txt) plain test files:"
-          cat half.txt
+          python3 scripts/split_tests.py serial "${{ matrix.part }}" 4 > serial.txt
+          python3 scripts/split_tests.py parallel "${{ matrix.part }}" 4 > half.txt
+          echo "This part (${{ matrix.part }} of 4) has $(wc -l < serial.txt) serial and $(wc -l < half.txt) parallel plain test files:"
+          cat serial.txt half.txt
+
+      # Ticket CI1b. The slow files (SERIAL in scripts/split_tests.py) run first, alone, with no -n.
+      - name: Run the slow tests alone (outside network blocked)
+        env:
+          HTTPS_PROXY: http://127.0.0.1:9
+          HTTP_PROXY: http://127.0.0.1:9
+          NO_PROXY: localhost,127.0.0.1
+        run: |
+          if [ -s serial.txt ]; then
+            python3 -m pytest $(cat serial.txt) -q -rfEs --durations=10 --timeout=300 --junitxml=junit-serial.xml
+          fi
 
       - name: Run the tests (outside network blocked)
         env:
@@ -163,7 +175,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: junit-plain-${{ matrix.part }}
-          path: junit.xml
+          path: junit*.xml
 
   # Ticket CI1b. The files that open a real browser, in their own job. The browser is cached
   # between runs by its version; the system libraries are installed every time.
