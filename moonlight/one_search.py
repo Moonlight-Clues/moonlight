@@ -56,6 +56,17 @@ Proteins: with PROTEIN_PAGES_ENABLED on, every protein page (proteins.sqlite) is
 symbol, so HP-7's protein rows (HER2 -> /protein/erbb2) have a page to open. With it off no protein
 entry is read, and no protein row is used.
 
+Ticket SEARCHP1 (MAIN 14, 14 Dec 2026): a protein is also found by its full name (proteins.sqlite's name)
+and by its Open Targets synonyms (moonlight/protein_synonyms.json, made by
+scripts/build_proteins.py synonyms; a missing file adds none). These names are found by, never shown:
+the row shows the symbol, as before. British and American spellings are one key for these names
+(haem/hem and ae/e, oe/e, -our/-or), so "haemoglobin" and "tumour protein p53" are found. They are used
+only when nothing else matched whole, so a disease or medicine search answers exactly as before.
+A family name, the first words of two or more proteins' names ("haemoglobin": hemoglobin subunit beta,
+alpha 1, ...), offers its members as exact matches, the list a visitor picks from (rule 5). A family of
+more than FAMILY_MOST members, a family met with a whole name, or one member alone, goes in the
+Proteins group instead.
+
 "Did you mean" keeps its side lane (api.py): the page never waits for it. On
 the nothing-found page only (rule 7), a small script asks
 /search/did-you-mean after the page is drawn. Gemini gives
@@ -67,8 +78,10 @@ The words H14 to H19 were cleared by MAIN 8 on 5 Dec. They are UNSIGNED:
 Kashish signs them before the switch goes on.
 """
 
+import bisect
 import dataclasses
 import json
+import pathlib
 import re
 import sqlite3
 import threading
@@ -122,6 +135,9 @@ _WORD = re.compile(r"[a-z0-9]+")
 QUERY_LONGEST = disease_index.QUERY_LONGEST
 MEASUREMENT_AREA = "EFO_0001444"  # Open Targets' "measurement" group (as api.py)
 DID_YOU_MEAN_PATH = "/search/did-you-mean"
+PROTEIN_SYNONYMS = pathlib.Path(__file__).resolve().parent / "protein_synonyms.json"  # SEARCHP1
+FAMILY_MOST = 25  # SEARCHP1: a family name with more members than this lists them in the Proteins group
+_BRITISH = ((re.compile(r"ae"), "e"), (re.compile(r"oe"), "e"), (re.compile(r"our(s?)\b"), r"or\1"))
 
 # "acid reflux (GERD)": a name with a second name in brackets after it.
 _TWO_NAMES = re.compile(r"\s*([^()]*?)\s*\(\s*([^()]*?)\s*\)\s*")
@@ -247,6 +263,28 @@ def _bounds_at(name: str, query: str, at: int) -> bool:
     return True
 
 
+def us_spelling(folded: str) -> str:
+    """SEARCHP1. One key for British and American spellings of a folded protein name: haem/hem (ae/e),
+    oe/e and -our/-or. "haemoglobin" -> "hemoglobin", "tumour protein p53" -> "tumor protein p53".
+    Both the names and what was typed go through it, so a word it changes on both sides still matches."""
+    for pattern, american in _BRITISH:
+        folded = pattern.sub(american, folded)
+    return folded
+
+
+def protein_synonyms(path: pathlib.Path = PROTEIN_SYNONYMS) -> Dict[str, List[str]]:
+    """SEARCHP1. Open Targets id -> the protein's synonyms (found by, never shown). {} with no file."""
+    try:
+        data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    found = data.get("synonyms") if isinstance(data, dict) else None
+    if not isinstance(found, dict):
+        raise ValueError(f"{path}: no synonyms object")
+    return {protein_id: [n for n in names if isinstance(n, str) and n.strip()]
+            for protein_id, names in found.items() if isinstance(names, list)}
+
+
 def id_key(text: str) -> str:
     """An id as it is looked up: "mondo:0005148" and "MONDO_0005148" are one id."""
     return text.strip().upper().replace(":", "_")
@@ -270,11 +308,13 @@ class Names:
                  ids: Optional[Dict[str, Tuple[str, str]]] = None,
                  short_forms: Optional[Dict[str, Tuple[str, str]]] = None,
                  everyday: Iterable["everyday_words.Row"] = (),
-                 classes: Optional[Dict[str, Sequence[str]]] = None):
+                 classes: Optional[Dict[str, Sequence[str]]] = None,
+                 protein_names: Optional[Dict[str, Sequence[str]]] = None):
         """other_names: (kind, id) -> names the page itself shows ("Also called", a medicine's forms).
         hidden_names: (kind, id) -> the copy's other exact synonyms: found by, never shown.
         ids: an extra id (a form's ChEMBL id) -> (kind, id). short_forms: SHORT -> (kind, id).
-        everyday: HP-7's rows. A row whose page is not here is ignored."""
+        everyday: HP-7's rows. A row whose page is not here is ignored.
+        protein_names: protein id -> its full name and synonyms (SEARCHP1): found by, never shown."""
         self.entries: List[Entry] = sorted(entries, key=lambda e: (natural_key(e.name), e.kind, e.slug))
         self._at: Dict[Tuple[str, str], int] = {(e.kind, e.id): at for at, e in enumerate(self.entries)}
         self._folded: List[str] = [fold(e.name) for e in self.entries]
@@ -309,6 +349,17 @@ class Names:
             at = self._at.get((row.kind, row.page_id))
             if at is not None and fold(row.typed):
                 self._everyday.setdefault(fold(row.typed), []).append(at)
+        # SEARCHP1: a protein's full name and synonyms, by their American-spelling key.
+        self._alias: Dict[str, List[int]] = {}
+        for protein_id, aliases in (protein_names or {}).items():
+            at = self._at.get(("protein", protein_id))
+            if at is None:
+                continue
+            for alias in aliases:
+                key = us_spelling(fold(alias))
+                if key and at not in self._alias.setdefault(key, []):
+                    self._alias[key].append(at)
+        self._alias_keys: List[str] = sorted(self._alias)
         self._classes: Dict[str, List[str]] = {}
         for words, medicine_ids in (classes or {}).items():
             key = fold(words)
@@ -362,7 +413,20 @@ class Names:
                 ordered.insert(0, ordered.pop(other))
         return ordered
 
-    def search(self, text: str) -> Found:
+    def _family(self, key: str) -> List[int]:
+        """SEARCHP1. Every protein with a name that starts with these whole words ("hemoglobin" ->
+        "hemoglobin subunit beta"), in A to Z order of the names."""
+        found: List[int] = []
+        start = key + " "
+        for name in self._alias_keys[bisect.bisect_left(self._alias_keys, start):]:
+            if not name.startswith(start):
+                break
+            for at in self._alias[name]:
+                if at not in found:
+                    found.append(at)
+        return found
+
+    def search(self, text: str, families: bool = True) -> Found:
         text = (text or "").strip()[:QUERY_LONGEST]
         q = fold(text)
         if not q:
@@ -394,6 +458,20 @@ class Names:
                     if at not in whole:
                         whole[at] = (step, also)
                         by_part = True
+        # SEARCHP1: a protein's full name or synonym, and a family name, only when nothing matched whole.
+        family_rows: List[Tuple[int, int, Optional[str]]] = []
+        if not whole and self._alias:
+            key = us_spelling(q)
+            named = self._alias.get(key, [])
+            for at in named:
+                whole[at] = (2, None)  # found by, never shown
+            family = [at for at in self._family(key) if at not in whole] \
+                if families and letters(q) >= WHOLE_ONLY_UNDER else []
+            if not named and 2 <= len(family) <= FAMILY_MOST:
+                for at in family:
+                    whole[at] = (3, None)  # the members to pick from
+            else:
+                family_rows = [(0, at, None) for at in family]
         exact: List[Hit] = []
         for kind in KINDS:  # rule 1: whatever its kind; SR1's order inside the diseases
             exact += self._order([(step, at, also) for at, (step, also) in whole.items()
@@ -416,6 +494,10 @@ class Names:
                         inside.setdefault(self.entries[at].kind, []).append((0, at, None))
                     elif disease_index._holds(name, q):
                         inside.setdefault(self.entries[at].kind, []).append((1, at, None))
+        if family_rows:  # SEARCHP1: the rest of a family goes in the Proteins group
+            bucket = inside.setdefault("protein", [])
+            seen = {row[1] for row in bucket}
+            bucket += [row for row in family_rows if row[1] not in seen]
         # A class word lists its medicines. They are not exact matches, so the
         # search cannot walk to just one of them.
         for medicine_id in self._classes.get(q, ()):
@@ -443,7 +525,7 @@ class Names:
 
     def whole_matches(self, name: str) -> List[Entry]:
         """Every page whose whole name, other name or short form is this. For "Did you mean"."""
-        return [hit.entry for hit in self.search(name).exact]
+        return [hit.entry for hit in self.search(name, families=False).exact]
 
     # ------------------------------------------------------------- the files
     @classmethod
@@ -458,6 +540,7 @@ class Names:
         other: Dict[Tuple[str, str], Sequence[str]] = {}
         hidden: Dict[Tuple[str, str], Sequence[str]] = {}
         ids: Dict[str, Tuple[str, str]] = {}
+        protein_names: Dict[str, List[str]] = {}
         try:
             rows = pages._all("select id, slug, name, level, json_extract(facts, '$.about_disease.also_called') "
                               "from page where slug is not null")
@@ -496,6 +579,14 @@ class Names:
                 for row in proteins._all("select id, slug, symbol, level from protein"):
                     entries.append(Entry("protein", row["id"], row["slug"], row["symbol"],
                                          listed=row["level"] == "listed"))
+                try:  # SEARCHP1: the full name, found by and never shown
+                    for row in proteins._all("select id, name from protein"):
+                        if isinstance(row["name"], str) and row["name"].strip():
+                            protein_names.setdefault(row["id"], []).append(row["name"])
+                except sqlite3.Error:
+                    pass
+                for protein_id, synonyms in protein_synonyms().items():
+                    protein_names.setdefault(protein_id, []).extend(synonyms)
         except (sqlite3.Error, ValueError, TypeError):
             return None
         short = {a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()}
@@ -506,7 +597,7 @@ class Names:
             if other_name not in bucket:
                 bucket.append(other_name)
         return cls(entries, other, hidden, ids, short, everyday_words.rows(proteins_on=proteins is not None),
-                   medicine_words.classes_for_search())
+                   medicine_words.classes_for_search(), protein_names)
 
 
 def _other_names_on() -> List[Tuple[str, str]]:
