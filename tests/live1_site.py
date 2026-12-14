@@ -25,7 +25,7 @@ MCP_SERVICE = ROOT / "deploy" / "mcp-service.yaml"
 # The ticket's three: on for the test, though neither deploy file sets them yet.
 EXTRAS = {"DOCTOR_VIEW_ENABLED": "1", "HOME_V3_ENABLED": "1", "DOCTOR_ALERTS_ENABLED": "1"}
 HAND_LIST_MARKERS = ("salt_parents", "wider_labels", "pmda_summaries", "approval_years", "card_notes",
-                     "corr5", "corr8", "deut2")
+                     "corr5", "corr8", "corr8c", "deut2")
 HAND_LIST_MARKS = [getattr(pytest.mark, name) for name in HAND_LIST_MARKERS]
 
 _PAIR = re.compile(r"^\s*- name: (\S+)\s*\n\s*value: (.*?)\s*$", re.M)

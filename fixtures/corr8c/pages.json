@@ -1,0 +1,103 @@
+{
+  "families": {
+    "MONDO_0004967": {
+      "name": "acute lymphoblastic leukemia",
+      "parents": [],
+      "children": [
+        {"id": "MONDO_0004948", "name": "B-cell chronic lymphocytic leukemia"},
+        {"id": "MONDO_0004963", "name": "T-cell acute lymphoblastic leukemia"},
+        {"id": "MONDO_0020512", "name": "precursor T-cell acute lymphoblastic leukemia"}
+      ]
+    },
+    "MONDO_0004948": {
+      "name": "B-cell chronic lymphocytic leukemia",
+      "parents": [],
+      "children": [
+        {"id": "MONDO_0018935", "name": "hairy cell leukemia"}
+      ]
+    },
+    "MONDO_0015759": {
+      "name": "B-cell non-Hodgkin lymphoma",
+      "parents": [],
+      "children": [
+        {"id": "MONDO_0004947", "name": "B-cell acute lymphoblastic leukemia"}
+      ]
+    },
+    "MONDO_0018908": {
+      "name": "non-Hodgkin lymphoma",
+      "parents": [],
+      "children": [
+        {"id": "MONDO_0004967", "name": "acute lymphoblastic leukemia"},
+        {"id": "MONDO_0000873", "name": "lymphoblastic lymphoma"}
+      ]
+    },
+    "MONDO_0002406": {
+      "name": "dermatitis",
+      "parents": [],
+      "children": [
+        {"id": "MONDO_0005083", "name": "psoriasis"},
+        {"id": "MONDO_0011438", "name": "acne"},
+        {"id": "MONDO_0004980", "name": "atopic eczema"}
+      ]
+    },
+    "MONDO_0005170": {
+      "name": "myeloid neoplasm",
+      "parents": [],
+      "children": [
+        {"id": "MONDO_0009693", "name": "plasma cell myeloma"},
+        {"id": "MONDO_0020076", "name": "myeloproliferative neoplasm"},
+        {"id": "MONDO_0019467", "name": "CD4+/CD56+ hematodermic neoplasm"}
+      ]
+    },
+    "MONDO_0008383": {
+      "name": "rheumatoid arthritis",
+      "parents": [],
+      "children": [
+        {"id": "MONDO_0011849", "name": "psoriatic arthritis"}
+      ]
+    },
+    "MONDO_0003274": {
+      "name": "thoracic cancer",
+      "parents": [],
+      "children": [
+        {"id": "MONDO_0007254", "name": "breast cancer"},
+        {"id": "MONDO_0008903", "name": "lung cancer"}
+      ]
+    }
+  },
+  "approved": {
+    "MONDO_0004948": [
+      "CHEMBL1201587", "CHEMBL487253", "CHEMBL3039502", "CHEMBL1096882",
+      "CHEMBL1873475", "CHEMBL2216870", "CHEMBL1743048", "CHEMBL1201836",
+      "CHEMBL3137309"
+    ],
+    "MONDO_0018935": ["CHEMBL1619", "CHEMBL1201558", "CHEMBL1580"],
+    "MONDO_0004947": ["CHEMBL5095440"],
+    "MONDO_0004967": [
+      "CHEMBL2108728", "CHEMBL1750", "CHEMBL803", "CHEMBL1425", "CHEMBL5095440",
+      "CHEMBL2108989", "CHEMBL1863514", "CHEMBL2108931"
+    ],
+    "MONDO_0000873": ["CHEMBL2108989", "CHEMBL1863514", "CHEMBL2108931"],
+    "MONDO_0004963": ["CHEMBL1201112"],
+    "MONDO_0020512": ["CHEMBL1201112"],
+    "MONDO_0005083": ["CHEMBL1200666", "CHEMBL1201835", "CHEMBL1657"],
+    "MONDO_0011438": [
+      "CHEMBL1265", "CHEMBL1200370", "CHEMBL1043", "CHEMBL532",
+      "CHEMBL691", "CHEMBL455", "CHEMBL38", "CHEMBL1657"
+    ],
+    "MONDO_0004980": ["CHEMBL131"],
+    "MONDO_0009693": [
+      "CHEMBL325041", "CHEMBL451887", "CHEMBL513", "CHEMBL53463",
+      "CHEMBL1743010", "CHEMBL2141296", "CHEMBL852", "CHEMBL483254",
+      "CHEMBL18442", "CHEMBL43452"
+    ],
+    "MONDO_0020076": ["CHEMBL1789941"],
+    "MONDO_0019467": ["CHEMBL4297573"],
+    "MONDO_0011849": ["CHEMBL514800", "CHEMBL2364648", "CHEMBL1743034", "CHEMBL1201835"],
+    "MONDO_0007254": [
+      "CHEMBL1773", "CHEMBL554", "CHEMBL189963", "CHEMBL3545262",
+      "CHEMBL3707227", "CHEMBL92", "CHEMBL34259"
+    ],
+    "MONDO_0008903": ["CHEMBL3707227", "CHEMBL92", "CHEMBL34259"]
+  }
+}

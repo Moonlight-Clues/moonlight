@@ -9,7 +9,6 @@ No network. Homepage untouched.
 
 import json
 import pathlib
-import subprocess
 
 import pytest
 
@@ -26,7 +25,6 @@ NARROWER_DAY = "2026-12-13"
 WIDER_DAY = "2026-12-13"
 CORRECTION_DAY = "2026-12-14"
 SET = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
-HOME_PATHS = ("web/", "moonlight/home_page.py", "moonlight/site_chrome.py")
 WRONG_DISEASE = "This looks like a mistake in the database. The official label is for a different disease."
 
 DIAGNOSTIC_NOTES = (
@@ -66,20 +64,6 @@ HAND_LIST_PAIRS = (
 )
 
 LISTS_TOUCHED = frozenset({"card_notes", "narrower_hand", "wider_labels", "corrections"})
-ALLOWED_DIFF = frozenset({
-    "moonlight/card_notes.json",
-    "moonlight/narrower_hand.json",
-    "moonlight/wider_labels.json",
-    "moonlight/names.json",
-    "moonlight/corrections.json",
-    "fixtures/hand_lists_snapshot.json",
-    "tests/test_zz_corr8b_unsigned_rows.py",
-    "tests/test_zz_combo2_combination_notes.py",
-    "tests/test_zz_corr5_wrong_and_narrower.py",
-    "tests/test_zz_corr7_kit_rows.py",
-    "tests/test_night_view_nv1.py",
-    "tests/shape3/off_before.json",
-})
 
 
 def _rows(name):
@@ -154,15 +138,7 @@ def test_imiglucerase_is_not_on_the_narrower_list():
                 if (one.medicine_id, one.disease_id) == ("CHEMBL1201632", "HP_0001873")]
 
 
-def test_no_extra_moonlight_files_changed_against_merge_base():
-    base = subprocess.run(
-        ["git", "merge-base", "origin/main", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout.strip()
-    diff = subprocess.run(
-        ["git", "diff", base, "--name-only", "moonlight/", "fixtures/hand_lists_snapshot.json"],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout.splitlines()
-    assert set(diff) <= ALLOWED_DIFF
+# Removed in CORR8c (MAIN 13): merge-base checks fail every later ticket; tests/test_frozen_files.py guards the homepage.
 
 
 def test_the_snapshot_matches_the_file_identities_in_order():
@@ -172,12 +148,4 @@ def test_the_snapshot_matches_the_file_identities_in_order():
         assert now == [tuple(entry[field] for field in IDENTITY[name]) for entry in pinned[name]]
 
 
-def test_the_homepage_is_untouched():
-    base = subprocess.run(
-        ["git", "merge-base", "origin/main", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout.strip()
-    diff = subprocess.run(
-        ["git", "diff", base, "--", *HOME_PATHS],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    assert diff == ""
+# Removed in CORR8c (MAIN 13): merge-base checks fail every later ticket; tests/test_frozen_files.py guards the homepage.
