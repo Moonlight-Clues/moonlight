@@ -427,15 +427,15 @@ def test_the_panel_draws_the_protein_page_s_own_still_drawing(on):
 def test_every_listed_id_has_its_file_and_the_count_difference_is_three_shared_accessions():
     """The ticket expected 2 ids without a file (970 ids, 968 files). There are none: 970 ids name 967 distinct
     accessions (three accessions are named by two ids each), and protein_shapes/ holds those 967 files and
-    CREDIT.txt."""
+    CREDIT.txt. Ticket SHAPEPIN1 (MAIN 14) adds TP53 (P04637): 971 ids, 968 distinct accessions, 968 files."""
     ids = json.loads((ROOT / "moonlight" / "protein_shape_ids.json").read_text(encoding="utf-8"))["ids"]
-    assert len(ids) == 970
+    assert len(ids) == 971
     shared = {acc: sorted(i for i, a in ids.items() if a == acc) for acc in set(ids.values())
               if list(ids.values()).count(acc) > 1}
     assert sorted(shared) == ["P26951", "P69905", "Q16637"]
-    assert len(set(ids.values())) == 967
+    assert len(set(ids.values())) == 968
     folder = ROOT / "moonlight" / "protein_shapes"
-    assert len(list(folder.iterdir())) == 968
+    assert len(list(folder.iterdir())) == 969
     assert [acc for acc in sorted(set(ids.values())) if protein_shape.load(acc) is None] == []
 
 

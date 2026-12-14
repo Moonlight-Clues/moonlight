@@ -226,7 +226,8 @@ def test_the_phone_rule_adds_padding_and_not_a_border():
 
 def test_no_model_no_button():
     assert shape3d.block_html(None, "X") == "" and shape3d.block_html("not an id", "X") == ""
-    for symbol, row_id in (("TP53", "ENSG00000141510"), ("INS", "ENSG00000254647"), ("NO MODEL", "ENSG00000053747")):
+    # Ticket SHAPEPIN1 (MAIN 14) pinned TP53, so it is no longer an example here (tests/test_shapepin1.py).
+    for symbol, row_id in (("INS", "ENSG00000254647"), ("NO MODEL", "ENSG00000053747")):
         assert row_id not in protein_page.shape_ids()
         assert protein_page.shape_figure({"id": row_id, "symbol": symbol}) == ""
 
@@ -249,7 +250,7 @@ NO_MODEL_26_12 = (
 
 def test_the_28_listed_proteins_without_an_alphafold_model_get_no_button():
     ids = protein_page.shape_ids()
-    assert len(NO_MODEL_26_12) == 28 and len(ids) == 970
+    assert len(NO_MODEL_26_12) == 28 and len(ids) == 971  # SHAPEPIN1 added TP53
     for row_id, symbol in NO_MODEL_26_12:
         assert row_id not in ids
         assert protein_page.shape_figure({"id": row_id, "symbol": symbol}) == ""
