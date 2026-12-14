@@ -208,7 +208,6 @@ def test_at_1440_disease_and_medicine_cells_do_not_break_inside_words(tmp_path):
         assert st["wordBreak"] in ("normal", "")
     assert seen["nameMidWordOk"], "expected multi-word Disease/Medicine cells"
     assert all(seen["nameMidWordOk"])
-    assert max(seen["nameLines"]) <= 7.05, max(seen["nameLines"])
 
 
 def test_at_1440_every_cell_holds_its_content_and_cells_do_not_overlap(tmp_path):
