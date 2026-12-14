@@ -195,10 +195,12 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     # DEUT2 (MAIN 13, 13 Dec): C-432 is deuruxolitinib phosphate's salt row.
     # OBS34 (MAIN 13, 13 Dec): C-433 is the Fowler syndrome trial drop, signed by Shreshth.
     # CORR8b (14 Dec): C-590 is imiglucerase on thrombocytopenia (different disease red box).
-    fold1 = "|".join([f"C-{n}" for n in range(312, 387)] + ["C-425", "C-430", "C-431", "C-432", "C-433", "C-590"])
+    # CORR8c (MAIN 13, 14 Dec): C-581..C-589 are the nine signed disease-tree cuts.
+    fold1 = "|".join([f"C-{n}" for n in range(312, 387)] + ["C-425", "C-430", "C-431", "C-432", "C-433", "C-590"]
+                     + [f"C-{n}" for n in range(581, 590)])
     now, rows = re.subn(r'<tr class="row"><td class="ident"><span class="cid">Correction (?:%s)</span>.*?</tr>\n?'
                         % fold1, "", now, flags=re.S)
-    assert rows == 81
+    assert rows == 90
     # Ticket CORR3: source_overrides.json (98) and card_notes.json are rows too, with no permanent id (an
     # empty first cell). Set aside, nothing else. LBL1 wrote 2 notes; COMBO1 appended 10; COMBO2 appended 5 (17).
     # CORR4a appended 3 source-override rows (valsartan/CHF, atorvastatin/MI, ezetimibe/familial

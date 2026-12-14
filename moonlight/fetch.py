@@ -73,6 +73,7 @@ a disease. Both are saved in fixtures/gene_evidence/.
 import collections
 import contextlib
 import contextvars
+import datetime
 import json
 import logging
 import os
@@ -80,7 +81,7 @@ import pathlib
 import threading
 import time
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import urlsplit, urlunsplit
 
 import requests
@@ -1051,6 +1052,87 @@ class Family:
     children: Tuple[Disease, ...]
 
 
+# Ticket CORR8c (MAIN 13, 13 Dec 2026). A signed row drops one direct step from the
+# Family after it comes back, for the saved copy and for a live answer alike. The
+# sqlite is not rewritten. sort_into_tabs is not changed. An unsigned row cuts nothing.
+TREE_CUTS_FILE = pathlib.Path(__file__).resolve().parent / "tree_cuts.json"
+TREE_CUT_KEYS = {"id", "child_id", "parent_id", "child_name", "parent_name",
+                 "reason", "public", "signed_by", "signed_on"}
+TREE_CUT_SIGNER = "Shreshth"
+_tree_cuts: Optional[List[dict]] = None
+
+
+def _read_tree_cuts() -> list:
+    """The one place tree_cuts.json is read. Tests replace this."""
+    return json.loads(TREE_CUTS_FILE.read_text(encoding="utf-8"))
+
+
+def check_tree_cuts(rows) -> List[dict]:
+    """Every row, signed or not. A row not written as agreed raises ValueError,
+    and the list is never half-read: a bad row means no pair from the file is used."""
+    if not isinstance(rows, list):
+        raise ValueError("tree_cuts.json must hold a list.")
+    seen_pairs = set()
+    seen_ids = set()
+    required = TREE_CUT_KEYS - {"signed_by", "signed_on"}
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != TREE_CUT_KEYS:
+            raise ValueError(f"A tree cut must hold exactly {sorted(TREE_CUT_KEYS)}: {row!r}")
+        if not all(isinstance(row[key], str) for key in TREE_CUT_KEYS):
+            raise ValueError(f"A tree cut's fields must be text: {row!r}")
+        if not all(row[key] and row[key] == row[key].strip() for key in required):
+            raise ValueError(
+                f"A tree cut needs an id, both diseases, both names, a reason and a public line: {row!r}")
+        if row["signed_by"] != row["signed_by"].strip() or row["signed_on"] != row["signed_on"].strip():
+            raise ValueError(f"A tree cut's signature has stray spaces: {row!r}")
+        correction_ids.check_id(row["id"])
+        if bool(row["signed_by"]) != bool(row["signed_on"]):
+            raise ValueError(f"A tree cut is signed with both a name and a day: {row!r}")
+        if row["signed_by"]:
+            if row["signed_by"] != TREE_CUT_SIGNER:
+                raise ValueError(f"Only {TREE_CUT_SIGNER} signs tree_cuts.json: {row!r}")
+            datetime.date.fromisoformat(row["signed_on"])
+        pair = (row["child_id"], row["parent_id"])
+        if pair in seen_pairs:
+            raise ValueError(f"tree_cuts.json names the same pair twice: {pair!r}")
+        if row["id"] in seen_ids:
+            raise ValueError(f"tree_cuts.json uses the same id twice: {row['id']!r}")
+        seen_pairs.add(pair)
+        seen_ids.add(row["id"])
+    return rows
+
+
+def tree_cuts() -> List[dict]:
+    """Every row of moonlight/tree_cuts.json. A bad file raises, and nothing is cached."""
+    global _tree_cuts
+    if _tree_cuts is None:
+        _tree_cuts = check_tree_cuts(_read_tree_cuts())
+    return _tree_cuts
+
+
+def forget_tree_cuts() -> None:
+    """Drop the cached cut list. Tests that point the reader elsewhere call this."""
+    global _tree_cuts
+    _tree_cuts = None
+
+
+def signed_tree_cuts() -> Set[Tuple[str, str]]:
+    """(child_id, parent_id) for each row Shreshth has signed. An empty signature adds nothing."""
+    return {(row["child_id"], row["parent_id"]) for row in tree_cuts() if row["signed_by"]}
+
+
+def _cut_family(disease_id: str, family: Family) -> Family:
+    """Drop a signed child from this parent's children, and a signed parent from this child's parents."""
+    cuts = signed_tree_cuts()
+    if not cuts:
+        return family
+    parents = tuple(entry for entry in family.parents if (disease_id, entry.id) not in cuts)
+    children = tuple(entry for entry in family.children if (entry.id, disease_id) not in cuts)
+    if len(parents) == len(family.parents) and len(children) == len(family.children):
+        return family
+    return Family(parents=parents, children=children)
+
+
 def fetch_family(disease: Disease) -> Family:
     """The entries one step up and one step down from the disease.
 
@@ -1058,6 +1140,11 @@ def fetch_family(disease: Disease) -> Family:
     one step: not grandparents, not grandchildren. No parents and no
     children if the disease is not known, or if the answer does not hold
     those lists. Nothing is guessed.
+
+    Ticket CORR8c: after the answer comes back, a signed row of tree_cuts.json
+    drops that child and that parent. The same drop for the copy and for a live
+    answer, because both return through here. The sqlite is left as Open Targets
+    wrote it.
     """
     data = _ask(FAMILY_QUERY, {"diseaseId": disease.id})
     record = data["disease"] or {}
@@ -1069,7 +1156,7 @@ def fetch_family(disease: Disease) -> Family:
                 found.setdefault(entry["id"], Disease(id=entry["id"], name=entry["name"]))
         return tuple(found.values())
 
-    return Family(parents=entries("parents"), children=entries("children"))
+    return _cut_family(disease.id, Family(parents=entries("parents"), children=entries("children")))
 
 
 def kind_scores_from_sources(source_scores: Dict[str, float],

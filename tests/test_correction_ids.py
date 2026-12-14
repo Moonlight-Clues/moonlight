@@ -57,6 +57,7 @@ HAND_LISTS = (
     "salt_parents",
     "trial_remaps",
     "trial_drops",  # ticket OBS34
+    "tree_cuts",  # ticket CORR8c
 )
 
 
@@ -83,6 +84,8 @@ def identities():
                 key = f"salt_parents|{salt}"
             elif name in ("trial_remaps", "trial_drops"):
                 key = f"{name}|{row['disease_id']}|{row['nct_id']}"
+            elif name == "tree_cuts":
+                key = f"tree_cuts|{row['child_id']}|{row['parent_id']}"
             else:
                 key = f"{name}|{row['medicine_id']}|{row['disease_id']}"
             assert key not in found, key

@@ -43,6 +43,8 @@ import test_fetch
 from test_family import AMYLOIDOSIS, ECZEMA, PRE_B_ALL, CHILD_WORDS, FIRST, PARENT_WORDS
 from test_family import child, made_up_path, parent
 
+pytestmark = pytest.mark.corr8c  # ALL's family loses the CLL and NHL steps
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAVED = ROOT / "fixtures" / "narrower_box"
 PAGE = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
@@ -51,15 +53,28 @@ ALL = Disease(id="MONDO_0004967", name="acute lymphoblastic leukemia")
 PAH = Disease(id="MONDO_0015924", name="pulmonary arterial hypertension")
 
 NARROWER_TITLE = "Approved for a narrower disease"
-CLL_LABEL = FIRST + "Approved for B-cell chronic lymphocytic leukemia" + CHILD_WORDS
 
 ALL_MAIN_15 = test_family.ALL_15  # the same 15 that Pre-B ALL shows as its wider group
-ALL_NARROWER_13 = [
-    "ACALABRUTINIB", "ALEMTUZUMAB", "BENDAMUSTINE", "DUVELISIB", "FLUDARABINE PHOSPHATE",
-    "IBRUTINIB", "IDELALISIB", "NELARABINE", "OBECABTAGENE AUTOLEUCEL", "OBINUTUZUMAB",
-    "OFATUMUMAB", "VENETOCLAX", "ZANUBRUTINIB",
-]
+# CORR8c. The signed cuts drop B-cell CLL as a child and non-Hodgkin lymphoma as a
+# parent. Eleven of the old narrower cards were CLL's, and ten of the old wider
+# cards were non-Hodgkin lymphoma's. Nelarabine and obecabtagene stay: other
+# children still carry them.
+ALL_NARROWER_2 = ["NELARABINE", "OBECABTAGENE AUTOLEUCEL"]
 THE_FOUR = ["ACALABRUTINIB", "IBRUTINIB", "VENETOCLAX", "ZANUBRUTINIB"]
+# The 21 cards those two steps were the only reason for (ticket 2.14's snapshot).
+CUT_FROM_ALL = {
+    ("CHEMBL1096882", "FLUDARABINE PHOSPHATE"), ("CHEMBL1201587", "ALEMTUZUMAB"),
+    ("CHEMBL1201604", "TOSITUMOMAB"), ("CHEMBL1201836", "OFATUMUMAB"),
+    ("CHEMBL167731", "PIXANTRONE"), ("CHEMBL1742994", "BRENTUXIMAB VEDOTIN"),
+    ("CHEMBL1743048", "OBINUTUZUMAB"), ("CHEMBL1873475", "IBRUTINIB"),
+    ("CHEMBL2104283", "FEBARBAMATE"), ("CHEMBL2216870", "IDELALISIB"),
+    ("CHEMBL3039502", "DUVELISIB"), ("CHEMBL3137309", "VENETOCLAX"),
+    ("CHEMBL3218576", "COPANLISIB"), ("CHEMBL3707348", "ACALABRUTINIB"),
+    ("CHEMBL3936761", "ZANUBRUTINIB"), ("CHEMBL462019", "TROFOSFAMIDE"),
+    ("CHEMBL4650485", "PIRTOBRUTINIB"), ("CHEMBL487253", "BENDAMUSTINE"),
+    ("CHEMBL513", "CARMUSTINE"), ("CHEMBL53463", "DOXORUBICIN"),
+    ("CHEMBL852", "MELPHALAN"),
+}
 AMYLOIDOSIS_NARROWER_6 = [
     "ACORAMIDIS", "DIFLUNISAL", "EPLONTERSEN", "EPLONTERSEN SODIUM", "VUTRISIRAN",
     "VUTRISIRAN SODIUM",
@@ -163,9 +178,15 @@ def test_the_saved_files_were_made_with_the_questions_fetch_asks():
 
 
 def test_the_database_lists_chronic_lymphocytic_leukemia_under_all():
-    children = fetch.fetch_family(ALL).children
-    assert ("MONDO_0004948", "B-cell chronic lymphocytic leukemia") in [
-        (entry.id, entry.name) for entry in children]
+    """The saved Open Targets answer still lists the two steps. The signed cuts drop them."""
+    saved = load(SAVED / "family" / f"{ALL.id}.response.json")["data"]["disease"]
+    assert {"id": "MONDO_0004948", "name": "B-cell chronic lymphocytic leukemia"} in saved["children"]
+    assert {"id": "MONDO_0018908", "name": "non-Hodgkin lymphoma"} in saved["parents"]
+    family = fetch.fetch_family(ALL)
+    assert ("MONDO_0004948", "B-cell chronic lymphocytic leukemia") not in [
+        (entry.id, entry.name) for entry in family.children]
+    assert ("MONDO_0018908", "non-Hodgkin lymphoma") not in [
+        (entry.id, entry.name) for entry in family.parents]
 
 
 # ---- EXAMPLE: acute lymphoblastic leukemia ----
@@ -173,20 +194,23 @@ def test_the_database_lists_chronic_lymphocytic_leukemia_under_all():
 def test_all_main_list_15_narrower_box_13_wider_box_12(saved_tabs):
     _, tabs = saved_tabs(ALL)
     assert names(tabs.approved) == ALL_MAIN_15
-    assert names(tabs.narrower) == ALL_NARROWER_13  # A to Z
-    assert len(tabs.wider_group) == 12
-    # The tab says 40. That is also the true total: no medicine is in two places.
-    assert in_tab(tabs) == 40
+    assert names(tabs.narrower) == ALL_NARROWER_2  # A to Z. CORR8c: the CLL cards left.
+    assert names(tabs.wider_group) == ["CRISANTASPASE", "DAUNORUBICIN"]
+    # 15 on the main list, 2 in the narrower box, 2 in the wider box.
+    assert in_tab(tabs) == 19
     ids = [m.id for m in tabs.approved + tabs.narrower + tabs.wider_group]
-    assert len(set(ids)) == 40
+    assert len(set(ids)) == 19
 
 
-def test_all_the_four_are_in_the_narrower_box_and_not_in_the_main_list(saved_tabs):
+def test_all_the_four_leave_when_the_cll_step_is_cut(saved_tabs):
+    """CORR8c. Acalabrutinib, ibrutinib, venetoclax and zanubrutinib were on this
+    page only because the copy lists B-cell CLL under it. The signed cut drops
+    that step, so the four are in no box."""
     _, tabs = saved_tabs(ALL)
     for name in THE_FOUR:
-        assert name in names(tabs.narrower)
+        assert name not in names(tabs.narrower)
         assert name not in names(tabs.approved)
-        assert test_family.named(tabs.narrower, name).label == CLL_LABEL
+        assert name not in names(tabs.wider_group)
 
 
 def test_all_the_main_list_is_exactly_the_own_entrys_list_with_no_label(saved_tabs):
@@ -208,12 +232,13 @@ def test_all_every_narrower_card_keeps_its_child_label(saved_tabs):
 def test_all_in_trials_is_unchanged_and_no_labelled_medicine_is_a_new_clue(saved_tabs):
     alone, tabs = saved_tabs(ALL)
     assert tabs.being_studied == alone.being_studied and len(tabs.being_studied) == 16
-    assert len(tabs.new_clues) == 21
+    # CORR8c. The clues the CLL and non-Hodgkin lymphoma steps had taken off this
+    # list are back, so New clues matches the page with no family at all.
+    assert tabs.new_clues == alone.new_clues and len(tabs.new_clues) == 24
     labelled = {m.id for m in tabs.narrower + tabs.wider_group}
     assert labelled & set(clue_ids(tabs.new_clues)) == set()
-    # Three narrower-box medicines are in trials for this exact disease: they stay there too.
     both = sorted(m.name for m in tabs.narrower if m.id in set(clue_ids(tabs.being_studied)))
-    assert both == ["FLUDARABINE PHOSPHATE", "IBRUTINIB", "VENETOCLAX"]
+    assert both == []
 
 
 # ---- EXAMPLES: amyloidosis, atopic eczema, Pre-B ALL ----
@@ -389,11 +414,11 @@ def clues_json(client, disease):
 def test_api_all_sends_the_three_parts_of_the_approved_tab(client):
     data = clues_json(client, ALL)
     assert [item["medicine"].upper() for item in names_back_to_before(data["approved"])] == ALL_MAIN_15  # NAME1
-    assert [item["medicine"].upper() for item in names_back_to_before(data["narrower"])] == ALL_NARROWER_13
-    assert len(data["wider_group"]) == 12
+    assert [item["medicine"].upper() for item in names_back_to_before(data["narrower"])] == ALL_NARROWER_2
+    assert [item["medicine"].upper() for item in data["wider_group"]] == ["CRISANTASPASE", "DAUNORUBICIN"]
     assert all("label" not in item for item in data["approved"])
     assert all(item["label"].endswith(CHILD_WORDS) for item in data["narrower"])
-    assert len(data["being_studied"]) == 16 and len(data["new_clues"]) == 21
+    assert len(data["being_studied"]) == 16 and len(data["new_clues"]) == 24
 
 
 def test_api_a_narrower_item_has_the_facts_of_an_approved_item_and_its_label(client):
@@ -415,7 +440,7 @@ def test_api_a_narrower_medicine_that_is_not_in_trials_cannot_be_explained(clien
     data = clues_json(client, ALL)
     in_trials = {item["id"] for item in data["being_studied"]}
     only_boxed = [item for item in data["narrower"] if item["id"] not in in_trials]
-    assert len(only_boxed) == 10
+    assert len(only_boxed) == 2  # CORR8c: nelarabine and obecabtagene, neither in trials
     for item in only_boxed:
         answer = client.get("/api/explain", params={"disease_id": ALL.id, "clue_id": item["id"]})
         assert answer.status_code == 404
@@ -463,7 +488,7 @@ def test_the_runner_never_prints_a_narrower_medicine_as_a_new_clue(saved_tabs):
     _, tabs = saved_tabs(ALL)
     for medicine in tabs.narrower + tabs.wider_group:
         assert f"- {medicine.name} (FORMS:" not in printed, medicine.name
-    assert sum(1 for line in new if "| protein" in line) == 21  # the page's New clues
+    assert sum(1 for line in new if "| protein" in line) == 24  # CORR8c: the page's New clues
 
 
 def test_the_runner_counts_a_narrower_medicine_apart_from_this_diseases_own(saved_tabs):
@@ -473,10 +498,11 @@ def test_the_runner_counts_a_narrower_medicine_apart_from_this_diseases_own(save
     # "already approved for this disease" counts only the disease's own entry.
     own = {m.name for m in tabs.approved if m.clue}
     assert f"- already approved for this disease: {len(own)}" in lines
-    assert lines[-1].startswith(f"- {cli.MOVED_LABEL}: ")
-    moved = int(lines[-1].rsplit(": ", 1)[1])
+    # CORR8c. The CLL and non-Hodgkin lymphoma steps were what had moved clues
+    # into the Approved tab. With those steps cut, nothing is moved.
+    assert not any(line.startswith(f"- {cli.MOVED_LABEL}: ") for line in lines)
     alone, _ = saved_tabs(ALL)
-    assert moved == len(alone.new_clues) - len(tabs.new_clues) > 0
+    assert len(alone.new_clues) == len(tabs.new_clues)
 
 
 # ---- the page ----
@@ -598,9 +624,9 @@ def more_line(tabs):
 def test_add_on_the_line_for_each_example(saved_tabs):
     assert more_line(saved_tabs(AMYLOIDOSIS)[1]) == (
         "6 more approved medicines are in the folded boxes below.")
-    # Acute lymphoblastic leukemia: both boxes together, 13 and 12.
+    # Acute lymphoblastic leukemia: both boxes together, 2 and 2 (CORR8c).
     assert more_line(saved_tabs(ALL)[1]) == (
-        "25 more approved medicines are in the folded boxes below.")
+        "4 more approved medicines are in the folded boxes below.")
     assert more_line(saved_tabs(PRE_B_ALL)[1]) is None  # main list empty: boxes already open
     asthma = saved_tabs(ASTHMA)[1]
     assert len(asthma.approved) == 70 and asthma.narrower == [] and asthma.wider_group == []
@@ -696,18 +722,18 @@ def test_add_on_2_tafamidis_on_the_own_entry_and_on_a_child_stays_in_the_main_li
 def test_add_on_2_on_the_own_entry_and_on_a_parent_stays_in_the_main_list(saved_tabs):
     own = fetch.fetch_approved(ALL)
     neighbours = engine.fetch_neighbours(ALL)
-    # The real case: approved on acute lymphoblastic leukemia's own entry AND
-    # on the parent non-Hodgkin lymphoma.
+    # CORR8c cut the parent non-Hodgkin lymphoma and the child B-cell CLL.
+    # Methotrexate and rituximab are on this disease's own entry, so they stay
+    # on the main list. Neither neighbour supplies them any more.
     assert "METHOTREXATE" in [entry.name for entry in own]
-    assert "non-Hodgkin lymphoma" in approved_on(neighbours, "parent", "METHOTREXATE")
+    assert approved_on(neighbours, "parent", "METHOTREXATE") == []
     _, tabs = saved_tabs(ALL)
     methotrexate = test_family.named(tabs.approved, "METHOTREXATE")
     assert methotrexate.label is None
     for box in (tabs.narrower, tabs.wider_group):
         assert methotrexate.id not in [m.id for m in box]
-    # Rituximab: own entry, a parent AND the child chronic lymphocytic leukemia.
-    assert approved_on(neighbours, "parent", "RITUXIMAB")
-    assert "B-cell chronic lymphocytic leukemia" in approved_on(neighbours, "child", "RITUXIMAB")
+    assert approved_on(neighbours, "parent", "RITUXIMAB") == []
+    assert approved_on(neighbours, "child", "RITUXIMAB") == []
     rituximab = test_family.named(tabs.approved, "RITUXIMAB")
     assert rituximab.label is None
     assert rituximab.id not in [m.id for m in tabs.narrower + tabs.wider_group]
@@ -726,15 +752,23 @@ def test_add_on_2_nobody_goes_missing(saved_tabs):
         _, tabs = saved_tabs(disease)
         now = [(m.id, m.name) for m in tabs.approved + tabs.narrower + tabs.wider_group]
         then = [tuple(pair) for pair in was["main_list"] + was["wider_group"]]
+        wider_then = [tuple(pair) for pair in was["wider_group"]]
+        main_then = [tuple(pair) for pair in was["main_list"]]
+        if disease.id == ALL.id:
+            # CORR8c. Exactly the 21 cards of the two cut steps leave. Nothing else.
+            assert set(then) - set(now) == CUT_FROM_ALL, disease.name
+            assert not (set(now) - set(then)), disease.name
+            then = [pair for pair in then if pair not in CUT_FROM_ALL]
+            wider_then = [pair for pair in wider_then if pair not in CUT_FROM_ALL]
+            main_then = [pair for pair in main_then if pair not in CUT_FROM_ALL]
         assert len(set(then)) == len(then) > 0, disease.name
         assert len({medicine_id for medicine_id, _ in now}) == len(now), disease.name  # none twice
         assert set(now) == set(then), disease.name  # none lost, none added
         # The wider-group box is exactly as it was, in the same order.
-        assert [(m.id, m.name) for m in tabs.wider_group] == [
-            tuple(pair) for pair in was["wider_group"]], disease.name
+        assert [(m.id, m.name) for m in tabs.wider_group] == wider_then, disease.name
         # The main list and the narrower box together are the old main list.
         assert sorted((m.id, m.name) for m in tabs.approved + tabs.narrower) == sorted(
-            tuple(pair) for pair in was["main_list"]), disease.name
+            main_then), disease.name
 
 
 def test_add_on_2_breast_cancer_and_asthma_boxes(saved_tabs):
