@@ -2,7 +2,7 @@
 
 Three tabs, as the disease page has them: Approved, In trials and New clues, each named as the page names it with
 the page's own count. Approved and In trials show their first 2 rows; "Show all {n}" (medicine_page.SHOW_ALL, n the
-open tab's own count: ticket APP7 C2) shows up to 10, and a list cut short ends with "Showing {k} of {n}."
+open tab's own count: ticket APP7 C2) shows up to 10, and a list cut short ends with "Showing {k} of {n}." (k and n the tab's own rows and count; folded boxes keep their own titles and counts: APP7 C2)
 (protein_page.P9) beside a Full page link to the tab's own address on the full page (ticket APP6). New clues shows its count (in the singular for one), the New clues tab's own
 line and a link to that tab on the full page, and no rows.
 
@@ -153,16 +153,24 @@ function list(t,shown){
     if(r.box!==box){box=r.box;if(W.boxes[box])ul.appendChild(el("li","dp-box",W.boxes[box]))}
     ul.appendChild(row(r))});
   return ul}
+// The open tab's own count (APP7 C2): "Show all {n}" and the cut line "Showing {k} of {n}." both count the tab's
+// own rows (box "main"); folded boxes keep their own titles and counts.
+function tabCount(t){return isNum(t.count)&&t.count>0?t.count:t.total}
+function cutLine(t,shown){
+  if(!(isNum(t.count)&&t.count>0))  // no count of its own: every row counts, as before
+    return t.total>t.rows.length&&kit.ok(t.page,PAGE)?kit.cut(shown,t.total,t.page):null;
+  const k=t.rows.slice(0,shown).filter((r)=>(r.box||"main")==="main").length;
+  return k<t.count&&kit.ok(t.page,PAGE)?kit.cut(k,t.count,t.page):null}
 function rowsPart(p,t,note){
   const holder=el("div");p.appendChild(holder);
   const draw=(shown)=>{holder.replaceChildren(list(t,shown));
     if(note&&shown>FIRST)holder.appendChild(el("p","dp-words",note));
-    if(shown<t.rows.length){const b=el("button","dp-all mf-tb",W.show_all.replace("{n}",num(isNum(t.count)&&t.count>0?t.count:t.total)));b.type="button";
+    if(shown<t.rows.length){const b=el("button","dp-all mf-tb",W.show_all.replace("{n}",num(tabCount(t))));b.type="button";
       b.addEventListener("click",()=>{draw(ROWS);const n=holder.querySelectorAll(".dp-row")[FIRST];
         const f=n&&n.querySelector("a");if(f)f.focus()});holder.appendChild(b)}
-    else if(shown>FIRST&&t.total>t.rows.length&&kit.ok(t.page,PAGE))holder.appendChild(kit.cut(shown,t.total,t.page))};
+    else if(shown>FIRST){const c=cutLine(t,shown);if(c)holder.appendChild(c)}};
   draw(Math.min(FIRST,t.rows.length));
-  if(t.rows.length<=FIRST&&t.total>t.rows.length&&kit.ok(t.page,PAGE))p.appendChild(kit.cut(t.rows.length,t.total,t.page))}
+  if(t.rows.length<=FIRST){const c=cutLine(t,t.rows.length);if(c)p.appendChild(c)}}
 function good(t){return t&&typeof t==="object"&&Array.isArray(t.rows)&&isNum(t.total)&&
   t.rows.every((r)=>r&&typeof r==="object"&&typeof r.name==="string")}
 function approved(p,t){

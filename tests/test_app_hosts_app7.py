@@ -24,7 +24,7 @@ import subprocess
 
 import pytest
 
-from moonlight import data_json, mcp_shape_view, medicine_page, shape3d
+from moonlight import data_json, disease_page, mcp_shape_view, medicine_page, shape3d
 from test_app_frame_app1 import _node
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -159,7 +159,8 @@ def cases():
             "mode": "no_shape", "message": "Moonlight has no 3D shape pinned for TP53."}},
         "disease": {"page": disease_page, "panel": {
             "open": "approved",
-            "approved": {"main": 11, "years": False, "empty": False, "total": 14, "rows": _rows(10, "Approved"),
+            "approved": {"main": 11, "years": False, "empty": False, "total": 14,
+                         "rows": _rows(8, "Approved") + [dict(r, box="narrower") for r in _rows(2, "Narrower")],
                          "page": disease_page},
             "in_trials": {"count": 26, "studied": True, "total": 26, "rows": _rows(10, "Trial"),
                           "page": disease_page + "?tab=trials"},
@@ -261,6 +262,7 @@ const LOOK=()=>{
     // C2
     tabs:all(".dp-tab").map((t)=>({text:t.textContent,on:t.getAttribute("aria-selected"),...box(t),...st(t,"fontWeight","borderBottomWidth","borderBottomColor")})),
     dpRows:all(".dp-panel:not([hidden]) .dp-row").length,
+    boxes:all(".dp-panel:not([hidden]) .dp-box").map((b)=>b.textContent),
     // C3
     tiles:all(".md-tile").map((t)=>({...box(t),...st(t,"borderTopWidth","borderTopLeftRadius"),n:st(t.querySelector(".md-n"),"fontSize","fontWeight"),lab:st(t.querySelector(".md-lab"),"fontSize","color")})),
     warn:q("#md-warn")&&!q("#md-warn").hidden?{...st(q("#md-warn"),"borderLeftWidth","borderLeftColor","color","fontSize","fontWeight","lineHeight"),line:box(q("#md-warn-line")),link:box(q("#md-warn-link"))}:null,
@@ -274,7 +276,18 @@ const LOOK=()=>{
     pair:["cl-medicine","cl-disease"].map((id)=>q("#"+id)?{text:q("#"+id).textContent,...box(q("#"+id)),
       lab:st(q("#"+id+" .lab"),"fontSize","color"),val:st(q("#"+id+" .cl-val"),"fontSize","fontWeight","color")}:null),
     standing:q("#cl-label")?st(q("#cl-label"),"fontSize","fontWeight"):null,
-    muted:st(document.body,"color")}};
+    muted:st(document.body,"color"),
+    // MAIN 14 on PR 519: a tap at the centre of each link opens that link, and no tap box crosses into another's
+    taps:(()=>{const els=all("#mf a, #mf button, #mf summary, #mf select").filter(vis),r=els.map((e)=>e.getBoundingClientRect());
+      const name=(e)=>e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+" "+e.textContent.trim().slice(0,30);
+      const miss=[],cross=[];
+      els.forEach((e,i)=>{if(e.tagName!=="A")return;const b=r[i],hit=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+        if(!(hit&&e.contains(hit)))miss.push(name(e)+" -> "+(hit?name(hit):"nothing"))});
+      for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){
+        if(els[i].contains(els[j])||els[j].contains(els[i]))continue;const a=r[i],b=r[j];
+        const x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+        if(x>0.5&&y>0.5)cross.push(name(els[i])+" x "+name(els[j]))}
+      return {miss:miss,cross:cross}})()}};
 (async()=>{
   const browser=await chromium.launch();const out=[];
   for(const run of plan.runs){
@@ -418,6 +431,16 @@ def test_browser_no_sideways_scroll_and_a_short_first_view(probe):
     assert wide == [] and tall == [], (wide, tall)
 
 
+def test_browser_a_tap_at_a_link_s_centre_opens_that_link_and_no_tap_box_crosses_another(probe):
+    """MAIN 14 on PR 519: in every panel, both hosts, every width and theme, first view and opened."""
+    bad = []
+    for run in probe["runs"]:
+        for part, look in (("first", run), ("opened", run.get("opened")), ("trials tab", run.get("trialsTab"))):
+            if look and (look["taps"]["miss"] or look["taps"]["cross"]):
+                bad.append((_where(run), part, look["taps"]))
+    assert bad == [], bad
+
+
 def test_browser_every_link_and_button_is_a_44px_tap(probe):
     for run in probe["runs"]:
         for look in (run, run.get("opened"), run.get("trialsTab")):
@@ -501,7 +524,11 @@ def test_browser_c2_disease_tabs_and_show_all_the_open_tab_s_count(probe):
         assert len(on) == 1 and on[0]["fontWeight"] == "650" and on[0]["borderBottomWidth"] == "2px"
         assert on[0]["borderBottomColor"] == LINK[run["mode"]]
         assert [b["text"] for b in run["textButtons"]] == ["Show all 11"], _where(run)
-        assert run["opened"]["dpRows"] == 10 and run["opened"]["cut"] == [["Showing 10 of 14.", "Full page"]]
+        # the cut line counts the open tab's own rows and count too (MAIN 14 on PR 519)
+        # 8 of the tab's own 11 rows, then its folded box under its own title (2 rows); the cut line counts the
+        # open tab's own rows and count (MAIN 14 on PR 519)
+        assert run["opened"]["dpRows"] == 10 and run["opened"]["boxes"] == [disease_page.NARROWER_TITLE]
+        assert run["opened"]["cut"] == [["Showing 8 of 11.", "Full page"]]
         assert [b["text"] for b in run["trialsTab"]["textButtons"]] == ["Show all 26"]
 
 

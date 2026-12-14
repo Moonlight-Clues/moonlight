@@ -38,12 +38,16 @@ CSS = (
     f".tp-pick select{{flex:1;min-width:0;height:{frame.TAP}px;padding:0 8px;border:1px solid var(--line);"
     f"border-radius:8px;background:{frame.SURFACE};color:var(--navy);font:inherit;font-size:14px}}"
     ".tp-list{list-style:none;margin:0;padding:0}"
-    ".tp-list li{margin:0;padding:0 0 8px;border-top:1px solid var(--line)}"
-    f".mf a.tp-title{{padding:calc({frame.TAP}px - 1.45em - 4px) 0 4px;font-size:15px;font-weight:600}}"
+    ".tp-list li{margin:0;padding:0;border-top:1px solid var(--line)}"
+    # The title and the meta line are each at least 44px tall and their links fill them, padding only sideways:
+    # no tap box crosses into a neighbour (APP7, MAIN 14's fix on PR 519)
+    f".mf a.tp-title{{display:flex;align-items:center;min-height:{frame.TAP}px;padding:0;font-size:15px;"
+    "line-height:1.45;font-weight:600}"
     ".tp-title span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
-    ".tp-meta{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}"
-    f".mf .tp-nct{{padding:{frame.INLINE_PAD} 0;font-weight:600}}"
-    ".tp-meta span::before{content:' \\00B7  '}"
+    f".tp-meta{{display:flex;flex-wrap:wrap;align-items:center;min-height:{frame.TAP}px;margin:0;font-size:13px;"
+    "line-height:1.45;color:var(--muted)}"
+    ".mf .tp-nct{align-self:stretch;display:flex;align-items:center;padding:0 2px;font-weight:600}"
+    ".tp-meta span::before{content:'\\00B7';margin:0 .4em}"
     ".tp-note{margin:4px 0 0;font-size:15px}"
     ".tp-caution{margin:12px 0 0;font-size:12px;color:var(--muted)}"
 )
