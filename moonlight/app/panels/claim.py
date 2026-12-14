@@ -33,7 +33,8 @@ TITLES = {"approved": disease_page.TAB_NAMES["approved"], "approved_narrower": d
 
 CSS = (
     # The pair (APP7 C5): one line each, the label 13 muted, the name 15/600 (a link where it has a page).
-    ".cl-pair{margin:0 0 12px}"
+    # The pair's 44px rows carry their own air, so no margin under them (keeps the first view under 460).
+    ".cl-pair{margin:0}"
     # One line each, its link a 44px tap in its own 44px row, so the two links never cover each other (APP7 C5)
     ".cl-pair p{display:flex;flex-wrap:wrap;align-items:center;column-gap:.3em;min-height:44px;margin:0;"
     "font-size:15px;line-height:1.45}"
@@ -43,9 +44,12 @@ CSS = (
     "padding:0 2px}"
     # The standing's line is the headline (16/650); with no short title, the meaning line takes its place.
     ".cl-standing{margin:0;font-size:16px;line-height:1.35;font-weight:650}"
-    ".cl-means{margin:4px 0 0;font-size:15px;line-height:1.45}"
+    ".cl-means{margin:2px 0 0;font-size:15px;line-height:1.45}"
     ".cl-standing[hidden]+.cl-means{margin:0;font-size:16px;line-height:1.35;font-weight:650}"
     ".cl-h{margin:12px 0 0;font-size:13px;line-height:1.45;font-weight:500;color:var(--muted)}"
+    # The phase sits at the right end of the source links' heading row, not on a line of its own.
+    ".cl-hrow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:12px;"
+    "margin:12px 0 0}.cl-hrow .cl-h{margin:0}"
     ".cl-list{list-style:none;margin:0;padding:0}.cl-list li{margin:0;padding:0}"
     ".cl-none,.cl-note,.cl-msg{margin:0;font-size:13px}.cl-none,.cl-note{color:var(--muted)}"
     ".cl-check{padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}"
@@ -66,8 +70,8 @@ def body_html() -> str:
         f'<p id="cl-disease"><span class="lab">{esc(WORDS["disease"])}</span> <span id="cl-disease-name"></span></p>'
         '</div>'
         '<p class="cl-standing" id="cl-label"></p><p class="cl-means" id="cl-means"></p>'
-        f'<h2 class="cl-h" id="cl-h-links">{esc(WORDS["source_links"])}</h2>'
-        f'<p class="cl-phase cl-note" id="cl-phase" hidden></p>'
+        f'<div class="cl-hrow"><h2 class="cl-h" id="cl-h-links">{esc(WORDS["source_links"])}</h2>'
+        f'<p class="cl-phase cl-note" id="cl-phase" hidden></p></div>'
         '<ul class="cl-list" id="cl-links"></ul>'
         f'<details class="cl-more" id="cl-more" hidden><summary id="cl-more-sum"></summary>'
         '<ul class="cl-list" id="cl-links-more"></ul></details>'
