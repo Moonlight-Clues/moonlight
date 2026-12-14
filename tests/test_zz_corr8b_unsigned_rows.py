@@ -67,6 +67,8 @@ HAND_LIST_PAIRS = (
 
 LISTS_TOUCHED = frozenset({"card_notes", "narrower_hand", "wider_labels", "corrections"})
 ALLOWED_DIFF = frozenset({
+    "moonlight/api.py",  # ticket FIXLIVE1 (MAIN 13, 14 Dec)
+    "moonlight/trials_page.py",  # ticket FIXLIVE1 (MAIN 13, 14 Dec)
     "moonlight/card_notes.json",
     "moonlight/narrower_hand.json",
     "moonlight/wider_labels.json",
