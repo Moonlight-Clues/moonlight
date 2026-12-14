@@ -1,102 +1,17 @@
 {
  "ticket": "APP3",
- "signed": false,
- "note": "The claim panel (moonlight/app/panels/claim.py), for moonlight_check_claim. UNSIGNED. The meaning line under each standing is the tool's own sentence (claim_check.means), the hand-check line is the answer's own hand_checks_note, and the no-match sentences are the answer's own message and how_to_fix; none is written again here. The words below are new.",
+ "signed": true,
+ "note": "Signed by Shreshth on 14 Dec 2026 (MAIN 14's APP6, the sheet \"Words for Shreshth to sign\"): every word below is in moonlight/words.json. The claim panel (moonlight/app/panels/claim.py), for moonlight_check_claim. The standing's short title is the disease page's own (disease_page.TAB_NAMES, NARROWER_TITLE, WIDER_TITLE) for approved, approved_narrower, approved_wider_group, in_trials and new_clue; the other four show the answer's meaning line alone (claim_check.means). The hand-check line is the answer's own hand_checks_note, and the no-match sentences are the answer's own message and how_to_fix.",
  "words": [
-  {
-   "key": "medicine",
-   "text": "Medicine:",
-   "signed": false
-  },
-  {
-   "key": "disease",
-   "text": "Disease:",
-   "signed": false
-  },
-  {
-   "key": "standing_approved",
-   "text": "Approved",
-   "signed": false
-  },
-  {
-   "key": "standing_approved_narrower",
-   "text": "Approved for a narrower disease",
-   "signed": false
-  },
-  {
-   "key": "standing_approved_wider_group",
-   "text": "Approved for a wider group",
-   "signed": false
-  },
-  {
-   "key": "standing_no_regulator_record",
-   "text": "Approved, no regulator record",
-   "signed": false
-  },
-  {
-   "key": "standing_looks_like_a_mistake",
-   "text": "Looks like a mistake",
-   "signed": false
-  },
-  {
-   "key": "standing_in_trials",
-   "text": "In trials",
-   "signed": false
-  },
-  {
-   "key": "standing_new_clue",
-   "text": "New clue",
-   "signed": false
-  },
-  {
-   "key": "standing_left_out",
-   "text": "Left out by hand",
-   "signed": false
-  },
-  {
-   "key": "standing_not_on_page",
-   "text": "Not on the page",
-   "signed": false
-  },
-  {
-   "key": "phase",
-   "text": "Trial phase:",
-   "signed": false
-  },
-  {
-   "key": "evidence",
-   "text": "Evidence links",
-   "signed": false
-  },
-  {
-   "key": "no_evidence",
-   "text": "No evidence links for this pair.",
-   "signed": false
-  },
-  {
-   "key": "more_links",
-   "text": "More links ({count})",
-   "signed": false
-  },
-  {
-   "key": "hand_checks",
-   "text": "Hand check",
-   "signed": false
-  },
-  {
-   "key": "read_on",
-   "text": "read {date}",
-   "signed": false
-  },
-  {
-   "key": "empty_title",
-   "text": "No match",
-   "signed": false
-  },
-  {
-   "key": "follow_up",
-   "text": "Tell me more about {medicine} for {disease}.",
-   "signed": false
-  }
+  {"key": "medicine", "text": "Medicine:", "signed": true},
+  {"key": "disease", "text": "Disease:", "signed": true},
+  {"key": "phase", "text": "Trial phase:", "signed": true},
+  {"key": "source_links", "text": "Source links", "signed": true},
+  {"key": "no_source_links", "text": "No source links for this pair.", "signed": true},
+  {"key": "more_links", "text": "More links ({count})", "signed": true},
+  {"key": "hand_checks", "text": "Hand check", "signed": true},
+  {"key": "read_on", "text": "read {date}", "signed": true},
+  {"key": "empty_title", "text": "No match", "signed": true},
+  {"key": "follow_up", "text": "What does Moonlight show about {medicine} and {disease}?", "signed": true}
  ]
 }

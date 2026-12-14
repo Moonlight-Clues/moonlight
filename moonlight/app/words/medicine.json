@@ -1,11 +1,9 @@
 {
  "ticket": "APP5",
- "signed": false,
- "note": "The medicine panel on the shared frame (moonlight/app/panels/medicine.py), for moonlight_get_medicine. UNSIGNED. Every other word on it is already in its own file and read from there: the drawing's alt (drawing_words.json M11, which APP5 calls signed but that file still marks unsigned), the three tiles' words (medicine_page W52/M1, W53/M2, W54/M3), the boxed-warning line (medicine_page.BOXED_WARNING_LINE), Source record (medicine_page.SOURCE_RECORD) and the withdrawal line (medicine_page.WITHDRAWAL_LINE). The type line is Open Targets' own drugType, shown as it comes.",
+ "signed": true,
+ "note": "Signed by Shreshth on 14 Dec 2026 (MAIN 14's APP6, the sheet \"Words for Shreshth to sign\"): every word below is in moonlight/words.json. The medicine panel on the shared frame (moonlight/app/panels/medicine.py), for moonlight_get_medicine. Every other word on it is already in its own file and read from there: the drawing's alt (drawing_words.json M11), the three tiles' words (medicine_page W52/M1, W53/M2, W54/M3), the approved list's title (medicine_page.W52), the boxed-warning line (medicine_page.BOXED_WARNING_LINE), Source record (medicine_page.SOURCE_RECORD), the withdrawal line (medicine_page.WITHDRAWAL_LINE), Showing (protein_page.P9) and the frame's Full page. The type line is Open Targets' own drugType, shown as it comes.",
  "words": [
-  {"key": "label_link", "text": "DailyMed", "signed": false},
-  {"key": "approved_list", "text": "Approved diseases", "signed": false},
-  {"key": "more", "text": "Showing {shown} of {n}. The full page lists every one.", "signed": false},
-  {"key": "follow_up", "text": "Tell me more about the medicine {name}.", "signed": false}
+  {"key": "label_link", "text": "DailyMed", "signed": true},
+  {"key": "follow_up", "text": "What else does Moonlight show about {name}?", "signed": true}
  ]
 }

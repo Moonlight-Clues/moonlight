@@ -1,8 +1,9 @@
 """Ticket APP4. The disease panel on the shared frame, for moonlight_get_disease.
 
 Three tabs, as the disease page has them: Approved, In trials and New clues, each named as the page names it with
-the page's own count. Approved and In trials show their first 3 rows; "Show all {n}" shows up to 10, and past 10 the
-tab's own address on the full page. New clues shows its count (in the singular for one), the New clues tab's own
+the page's own count. Approved and In trials show their first 2 rows; "Show all {n}" (medicine_page.SHOW_ALL) shows up to
+10, and a list cut short ends with "Showing {k} of {n}." (protein_page.P9) beside a Full page link to the tab's own
+address on the full page (ticket APP6). New clues shows its count (in the singular for one), the New clues tab's own
 line and a link to that tab on the full page, and no rows.
 
 A row is drawn as the page draws its card, from the .json route's own full rows: the medicine's name (a link to its
@@ -24,7 +25,7 @@ import json
 import re
 from typing import Optional
 
-from moonlight import api, data_json, disease_page
+from moonlight import api, data_json, disease_page, medicine_page
 from moonlight.app import frame
 
 TOOL = "moonlight_get_disease"
@@ -34,7 +35,7 @@ WORDS_FILE = "disease.json"
 WORDS = frame.load_words(WORDS_FILE)
 PAGE = data_json.SITE + "/disease/"
 MEDICINE = data_json.SITE + "/medicine/"
-FIRST = 3  # rows shown at first
+FIRST = 2  # rows shown at first (ticket APP6: 3 made the first view too tall)
 ROWS = 10  # rows "Show all" shows, and the rows a tab carries in _meta
 TABS = (("approved", "approved"), ("in_trials", "trials"), ("new_clues", "clues"))  # data key, page key
 
@@ -57,7 +58,7 @@ SCRIPT_WORDS = {
     "approved_empty": disease_page.APPROVED_EMPTY,
     "trials": disease_page.TRIALS_WORDS, "not_studied": disease_page.NOT_STUDIED,
     "clues": CLUES_LINE, "clues_one": WORDS["new_clues_one"], "clues_many": WORDS["new_clues_many"],
-    "clues_link": WORDS["clues_link"], "show_all": WORDS["show_all"], "full_page": frame.WORDS["full_page"],
+    "clues_link": WORDS["clues_link"], "show_all": medicine_page.SHOW_ALL,
     "sources": frame.WORDS["sources"],
     "boxes": {"narrower": disease_page.NARROWER_TITLE, "wider_group": disease_page.WIDER_TITLE,
               "no_regulator_record": disease_page.NO_REGULATOR_TITLE,
@@ -126,7 +127,7 @@ function label(url){try{const u=new URL(url),study=/^\/study\/(NCT\d{8})$/.exec(
   return study?study[1]:u.hostname.replace(/^www\./,"")}catch(e){return ""}}
 let made=0;
 // A row: its name (a link to its medicine page), its phase, and a Sources toggle on one line; its red line always
-// under it; its grey lines and source links folded under the toggle, so three rows fit the first view.
+// under it; its grey lines and source links folded under the toggle, so two rows fit the first view.
 function row(r){
   const li=el("li","dp-row"),top=el("div","dp-top");
   if(typeof r.url==="string"&&kit.ok(r.url,MEDICINE)){const a=el("a","dp-name",r.name);kit.link(a,r.url);top.appendChild(a)}
@@ -162,11 +163,9 @@ function rowsPart(p,t,note){
     if(shown<t.rows.length){const b=el("button","dp-all",W.show_all.replace("{n}",num(t.total)));b.type="button";
       b.addEventListener("click",()=>{draw(ROWS);const n=holder.querySelectorAll(".dp-row")[FIRST];
         const f=n&&n.querySelector("a");if(f)f.focus()});holder.appendChild(b)}
-    else if(shown>FIRST&&t.total>t.rows.length&&kit.ok(t.page,PAGE)){
-      const a=el("a","mf-row",W.full_page);kit.link(a,t.page);holder.appendChild(a)}};
+    else if(shown>FIRST&&t.total>t.rows.length&&kit.ok(t.page,PAGE))holder.appendChild(kit.cut(shown,t.total,t.page))};
   draw(Math.min(FIRST,t.rows.length));
-  if(t.rows.length<=FIRST&&t.total>t.rows.length&&kit.ok(t.page,PAGE)){
-    const a=el("a","mf-row",W.full_page);kit.link(a,t.page);p.appendChild(a)}}
+  if(t.rows.length<=FIRST&&t.total>t.rows.length&&kit.ok(t.page,PAGE))p.appendChild(kit.cut(t.rows.length,t.total,t.page))}
 function good(t){return t&&typeof t==="object"&&Array.isArray(t.rows)&&isNum(t.total)&&
   t.rows.every((r)=>r&&typeof r==="object"&&typeof r.name==="string")}
 function approved(p,t){

@@ -2,8 +2,11 @@
 
 Data: the answer's own trials (at most 50, with their countries); no new field is asked of anything. It shows:
     the count line, with the checked date (the website's own "Checked on {date}.")
-    a country filter inside the panel: "All countries ({n})", then "{Country} ({n})", most trials first
-    the first trial: number, phase, start year, title; "Show all {n}" opens up to 10
+    a country filter inside the panel: "All countries ({n})", then "{Country} ({n})", most trials first. Ticket
+    APP6: the counts are the disease's whole list in the trials file the tool reads (trials_page.counted), not only
+    the 50 trials in the answer, and picking a country changes the count line to that country's own
+    the first trial: number, phase, start year, title; "Show all {n}" (medicine_page.SHOW_ALL) opens up to 10; a
+    list cut short ends with "Showing {k} of {n}." (protein_page.P9) beside a Full page link to the trials page
     the caution line (the answer's own)
     the empty state: the answer's own note ("No trials are recruiting for ...")
 Taps: the trial number opens ClinicalTrials.gov; the title row opens the trial's place on the Moonlight trials page.
@@ -13,7 +16,7 @@ Every link goes through the frame's host-only link opener. The panel reads nothi
 import html
 from typing import Optional
 
-from moonlight import data_json, disease_page, mcp_server, trials_page
+from moonlight import api, data_json, disease_page, mcp_server, medicine_page, trials_page
 from moonlight.app import frame
 
 TOOL = mcp_server.TRIALS_TOOL  # moonlight_find_trials
@@ -22,13 +25,14 @@ CSP: dict = {}  # nothing outside is reached
 WORDS_FILE = "trials.json"
 WORDS = frame.load_words(WORDS_FILE)
 REGISTER = "https://clinicaltrials.gov/"
-FIRST = 1  # trials in the first view (the frame's 480 px first view at 390 wide)
+FIRST = 1  # trials in the first view (the frame's first view at 390 wide)
 MOST = 10  # trials "Show all" opens
 
 CSS = (
-    ".tp-count{margin:0 0 6px;font-size:14px}"
+    ".tp-count{margin:0 0 4px;font-size:14px}"
     ".tp-pick{display:flex;align-items:center;gap:8px;margin:0 0 4px}"
     ".tp-pick label{font-size:13px;color:var(--muted)}"
+    ".tp-pick .tp-more{flex:none}"
     f".tp-pick select{{flex:1;min-width:0;min-height:{frame.TAP}px;padding:0 8px;border:1px solid var(--line);"
     "border-radius:8px;background:var(--paper);color:var(--navy);font:inherit;font-size:14px}"
     ".tp-list{list-style:none;margin:0;padding:0}"
@@ -48,10 +52,10 @@ def body_html() -> str:
     esc = html.escape
     return (
         '<p class="tp-count" id="tp-count"></p>'
-        f'<div class="tp-pick" id="tp-pick"><label for="tp-country">{esc(WORDS["country_label"])}</label>'
-        '<select id="tp-country"></select></div>'
-        '<ol class="tp-list" id="tp-list"></ol>'
-        f'<button type="button" class="tp-more" id="tp-more" hidden></button>'
+        f'<div class="tp-pick" id="tp-pick"><label for="tp-country">{esc(trials_page.COUNTRY_LABEL)}</label>'
+        '<select id="tp-country"></select>'
+        '<button type="button" class="tp-more" id="tp-more" hidden></button></div>'
+        '<ol class="tp-list" id="tp-list"></ol><div id="tp-cut"></div>'
         '<p class="tp-note" id="tp-note" hidden></p>'
         '<p class="tp-caution" id="tp-caution" role="note"></p>')
 
@@ -60,12 +64,14 @@ def body_html() -> str:
 SCRIPT = r"""
 const PANEL=(()=>{
 const W=__WORDS__,PAGE=__PAGE__,REGISTER=__REGISTER__,FIRST=__FIRST__,MOST=__MOST__,$=kit.$;
-let all=[],open=false;
+let all=[],open=false,scopes=new Map(),first={value:"",line:""};
 const cell=(n)=>n.toLocaleString("en-US");
-function counts(){const by=new Map();
-  for(const t of all)for(const c of t.countries)by.set(c,(by.get(c)||0)+1);
-  return [...by].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))}
+// A scope: "" for all countries, else a country. Its n (trials there, recruiting or by invitation), its count line
+// and its trials page, all worked out on the server from the whole list, not only the trials in the answer.
+function scope(){return scopes.get($("tp-country").value)||null}
 function chosen(){const v=$("tp-country").value;return v===""?all:all.filter((t)=>t.countries.includes(v))}
+function line(){const v=$("tp-country").value,s=scope();
+  $("tp-count").textContent=v===first.value?first.line:(s?s.line:first.line)}
 function row(t){
   const li=document.createElement("li"),meta=document.createElement("div");meta.className="tp-meta";
   const n=document.createElement("a");n.className="tp-nct";n.textContent=t.nct_id;kit.link(n,t.url);
@@ -79,20 +85,24 @@ function draw(){
   const room=Math.min(list.length,MOST);
   more.hidden=list.length<=FIRST;
   more.textContent=open?W.show_fewer:W.show_all.replace("{n}",cell(room));
-  more.setAttribute("aria-expanded",open?"true":"false")}
-function pick(){const sel=$("tp-country"),keep=sel.value;sel.replaceChildren();
-  const first=document.createElement("option");first.value="";
-  first.textContent=W.all_countries.replace("{n}",cell(all.length));sel.appendChild(first);
-  for(const [name,n] of counts()){const o=document.createElement("option");o.value=name;
-    o.textContent=W.country_option.replace("{country}",name).replace("{n}",cell(n));sel.appendChild(o)}
-  sel.value=[...sel.options].some((o)=>o.value===keep)?keep:""}
+  more.setAttribute("aria-expanded",open?"true":"false");
+  const s=scope(),box=$("tp-cut");box.replaceChildren();
+  if(s&&(open||list.length<=FIRST)&&shown.length<s.n&&kit.ok(s.page,PAGE))box.appendChild(kit.cut(shown.length,s.n,s.page))}
+function pick(keep){const sel=$("tp-country");sel.replaceChildren();
+  for(const [name,s] of scopes){const o=document.createElement("option");o.value=name;
+    o.textContent=name===""?W.all_countries.replace("{n}",cell(s.n))
+      :W.country_option.replace("{country}",name).replace("{n}",cell(s.n));sel.appendChild(o)}
+  sel.value=scopes.has(keep)?keep:""}
 let wired=false;
 function wire(){if(wired)return;wired=true;
-  $("tp-country").addEventListener("change",()=>{open=false;draw()});
+  $("tp-country").addEventListener("change",()=>{open=false;line();draw()});
   $("tp-more").addEventListener("click",()=>{open=!open;draw()})}
 return {show(d){
   if(!d||typeof d!=="object"||typeof d.count_line!=="string"||!Array.isArray(d.trials)||
-     typeof d.caution!=="string")return false;
+     typeof d.caution!=="string"||!Array.isArray(d.scopes))return false;
+  const got=new Map();
+  for(const s of d.scopes){if(!s||typeof s.name!=="string"||!Number.isInteger(s.n)||typeof s.line!=="string"||
+     !kit.ok(s.page,PAGE))return false;got.set(s.name,{n:s.n,line:s.line,page:s.page})}
   const good=[];
   for(const t of d.trials){
     if(!t||typeof t.nct_id!=="string"||!/^NCT\d{8}$/.test(t.nct_id)||typeof t.title!=="string"||
@@ -100,13 +110,15 @@ return {show(d){
        !Array.isArray(t.countries))return false;
     good.push({nct_id:t.nct_id,title:t.title,meta:t.meta,url:t.url,moonlight_url:t.moonlight_url,
       countries:t.countries.filter((c)=>typeof c==="string")})}
-  all=good;open=false;
+  if(good.length&&!got.has(""))return false;
+  all=good;open=false;scopes=got;
+  first={value:typeof d.country==="string"&&got.has(d.country)?d.country:"",line:d.count_line};
   $("tp-count").textContent=d.count_line;
   $("tp-caution").textContent=d.caution;
   const note=$("tp-note");note.hidden=!d.note;note.textContent=d.note||"";
   const none=!all.length;$("tp-pick").hidden=none;
-  if(none){$("tp-list").replaceChildren();$("tp-more").hidden=true}
-  else{pick();wire();draw()}
+  if(none){$("tp-list").replaceChildren();$("tp-more").hidden=true;$("tp-cut").replaceChildren()}
+  else{pick(first.value);wire();draw()}
   return true}};
 })();
 """
@@ -115,8 +127,20 @@ return {show(d){
 def script() -> str:
     return frame.fill(SCRIPT, {
         "__WORDS__": {"all_countries": trials_page.ALL_COUNTRIES, "country_option": WORDS["country_option"],
-                      "show_all": WORDS["show_all"], "show_fewer": WORDS["show_fewer"]},
+                      "show_all": medicine_page.SHOW_ALL, "show_fewer": WORDS["show_fewer"]},
         "__PAGE__": data_json.SITE + "/", "__REGISTER__": REGISTER, "__FIRST__": FIRST, "__MOST__": MOST}).strip()
+
+
+def _line(n: int, invited: int, day: str) -> str:
+    say = WORDS["count_one"] if n == 1 else WORDS["count_many"].format(n=trials_page.num(n))
+    return f"{say} {disease_page._invitation_words(invited)}{trials_page.CHECKED.format(date=day)}"
+
+
+def _day(answer: dict) -> str:
+    day = disease_page.day_words(answer.get("checked_on") or "")
+    if not day:
+        raise ValueError("no checked date")
+    return day
 
 
 def _count_line(answer: dict) -> str:
@@ -127,11 +151,29 @@ def _count_line(answer: dict) -> str:
         raise ValueError("no count")
     invited = answer.get("by_invitation")
     invited = invited if isinstance(invited, int) and not isinstance(invited, bool) else 0
-    day = disease_page.day_words(answer.get("checked_on") or "")
-    if not day:
-        raise ValueError("no checked date")
-    say = WORDS["count_one"] if n == 1 else WORDS["count_many"].format(n=trials_page.num(n))
-    return f"{say} {disease_page._invitation_words(invited)}{trials_page.CHECKED.format(date=day)}"
+    return _line(n, invited, _day(answer))
+
+
+def _scopes(answer: dict) -> list:
+    """Ticket APP6. All countries, then each country, most trials first: its n (trials there, recruiting or by
+    invitation), its count line and its trials page. Counted from the disease's whole list in the trials file the
+    tool itself reads (the same index, the same hide list), not only the trials the answer carries."""
+    disease_id = answer["disease"]["id"]
+    index = trials_page.index_for(api._trials, api._today(), api.RECRUITING_USE_BY_DAYS, api._HIDDEN_TRIALS)
+    if index is None or index.checked != answer.get("checked_on"):
+        raise ValueError("not the file the answer was read from")
+    slug = api._listed_for_trials()[disease_id][0]
+    day = _day(answer)
+    recruiting, invited, here, there = trials_page.counted(index.of(disease_id))
+
+    def page(country: str = "") -> str:
+        return data_json.SITE + trials_page._href(slug, country)
+
+    out = [{"name": "", "n": recruiting + invited, "line": _line(recruiting, invited, day), "page": page()}]
+    for name in sorted(set(here) | set(there), key=lambda c: (-(here.get(c, 0) + there.get(c, 0)), c)):
+        n_here, n_there = here.get(name, 0), there.get(name, 0)
+        out.append({"name": name, "n": n_here + n_there, "line": _line(n_here, n_there, day), "page": page(name)})
+    return out
 
 
 def _trial(row: dict) -> dict:
@@ -149,7 +191,9 @@ def data(answer: dict) -> Optional[dict]:
     try:
         trials = [_trial(row) for row in answer["trials"]]
         out = {"count_line": _count_line(answer), "trials": trials, "caution": answer["caution"],
-               "note": answer.get("note") if isinstance(answer.get("note"), str) and not trials else ""}
+               "note": answer.get("note") if isinstance(answer.get("note"), str) and not trials else "",
+               "country": answer.get("country") if isinstance(answer.get("country"), str) else "",
+               "scopes": _scopes(answer) if trials else []}
         name = answer["disease"]["name"]
     except (KeyError, TypeError, ValueError):
         return None

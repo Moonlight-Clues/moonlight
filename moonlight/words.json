@@ -7859,5 +7859,187 @@
   "text": "Close",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-13"
+ },
+ {
+  "key": "app/words/claim.json/words/0/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Medicine:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/1/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Disease:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/2/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Trial phase:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/3/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Source links",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/4/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "No source links for this pair.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/5/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "More links ({count})",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/6/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Hand check",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/7/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "read {date}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/8/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "No match",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/claim.json/words/9/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "What does Moonlight show about {medicine} and {disease}?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/disease.json/words/0/text",
+  "file": "moonlight/app/words/disease.json",
+  "text": "1 new clue",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/disease.json/words/1/text",
+  "file": "moonlight/app/words/disease.json",
+  "text": "{n} new clues",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/disease.json/words/2/text",
+  "file": "moonlight/app/words/disease.json",
+  "text": "Read them on the full page",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/disease.json/words/3/text",
+  "file": "moonlight/app/words/disease.json",
+  "text": "What else does Moonlight show about {name}?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/frame.json/words/0/text",
+  "file": "moonlight/app/words/frame.json",
+  "text": "Moonlight",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/frame.json/words/1/text",
+  "file": "moonlight/app/words/frame.json",
+  "text": "Full page",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/frame.json/words/2/text",
+  "file": "moonlight/app/words/frame.json",
+  "text": "Sources",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/frame.json/words/3/text",
+  "file": "moonlight/app/words/frame.json",
+  "text": "Ask a follow-up",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/medicine.json/words/0/text",
+  "file": "moonlight/app/words/medicine.json",
+  "text": "DailyMed",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/medicine.json/words/1/text",
+  "file": "moonlight/app/words/medicine.json",
+  "text": "What else does Moonlight show about {name}?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/protein.json/words/0/text",
+  "file": "moonlight/app/words/protein.json",
+  "text": "What else does Moonlight show about {name}?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/trials.json/words/0/text",
+  "file": "moonlight/app/words/trials.json",
+  "text": "1 trial is recruiting.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/trials.json/words/1/text",
+  "file": "moonlight/app/words/trials.json",
+  "text": "{n} trials are recruiting.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/trials.json/words/2/text",
+  "file": "moonlight/app/words/trials.json",
+  "text": "{country} ({n})",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/trials.json/words/3/text",
+  "file": "moonlight/app/words/trials.json",
+  "text": "Show fewer",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
+  "key": "app/words/trials.json/words/4/text",
+  "file": "moonlight/app/words/trials.json",
+  "text": "What else does Moonlight show about trials for {disease}?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
  }
 ]

@@ -7,7 +7,7 @@ The ticket's example, as tests:
     - adalimumab: an antibody, so no drawing (and no gap where it would be), and its boxed warning;
     - abatacept: no drawing and no boxed warning;
     - the panel's data is in _meta only: the text answer is the tool's own, byte for byte;
-    - in a real browser at 320, 390 and 768 px, light and dark: no sideways scroll, the first view at most 480 px
+    - in a real browser at 320, 390 and 768 px, light and dark: no sideways scroll, the first view at most 460 px
       tall at 390, every link at least 44 px tall, the label link opens only through the host.
 
 No network: the small site of tests/med3/helper.py, mcp's in-process Client, and a browser that answers every
@@ -29,7 +29,7 @@ import helper  # noqa: E402  (tests/med3/helper.py)
 
 from moonlight import api, data_json, drawings, mcp_server, medicine_page  # noqa: E402
 from test_mcp_shape_view_shape2 import built, clean, exact, serve  # noqa: E402,F401
-from test_app_frame_app1 import _node  # noqa: E402
+from test_app_frame_app1 import _node, first_view_limit  # noqa: E402
 
 pytestmark = helper.MARKS
 
@@ -167,7 +167,7 @@ def test_albuterol_name_type_drawing_tiles_warning_and_approved_diseases(both):
     # approved diseases: the answer's Approved rows in the main box, in the answer's order
     rows = [r for r in answer["tabs"]["approved"]["rows"] if r["box"] == "main"]
     assert rows and shown["approved"] == [{"name": r["name"], "url": r["url"]} for r in rows]
-    assert data["follow_up"] == f"Tell me more about the medicine {answer['name']}."
+    assert data["follow_up"] == f"What else does Moonlight show about {answer['name']}?"
 
 
 def test_an_antibody_has_no_drawing_and_keeps_its_warning(both):
@@ -216,21 +216,26 @@ def test_a_list_cut_short_says_so_and_a_later_part_shows_no_list():
     _frame, medicine = panel_module()
     rows = [{"name": f"D{i}", "url": data_json.SITE + f"/disease/d{i}", "box": "main"} for i in range(3)]
     rows.append({"name": "Wide", "url": None, "box": "wider_group"})
-    answer = {"counts": {"approved": {"n": 5}}, "tabs": {"approved": {"cursor": "0", "rows": rows}}}
+    page = data_json.SITE + "/medicine/x"
+    answer = {"url": page, "counts": {"approved": {"n": 5}}, "tabs": {"approved": {"cursor": "0", "rows": rows}}}
     shown, more = medicine.approved(answer)
     assert [r["name"] for r in shown] == ["D0", "D1", "D2"]
-    assert more == "Showing 3 of 5. The full page lists every one."
+    # ticket APP6: protein_page.P9 "Showing 3 of 5." beside a Full page link to the page's Approved tab
+    assert more == {"k": 3, "n": 5, "page": page + "?tab=approved#tabs"}
+    assert medicine.approved(dict(answer, counts={"approved": {"n": 3}}))[1] is None  # not cut short: no line
     answer["tabs"]["approved"]["cursor"] = "25"
     assert medicine.approved(answer) == ([], None)
 
 
-def test_the_words_file_is_app5_s_and_unsigned():
+def test_the_words_file_is_app5_s_and_signed():
+    """Ticket APP6: signed by Shreshth on 14 Dec 2026; the approved list's heading is medicine_page.W52 now."""
     frame, medicine = panel_module()
     data = json.loads((frame.WORDS_DIR / "medicine.json").read_text(encoding="utf-8"))
-    assert data["ticket"] == "APP5" and data["signed"] is False
-    assert all(w["signed"] is False for w in data["words"])
+    assert data["ticket"] == "APP5" and data["signed"] is True
+    assert all(w["signed"] is True for w in data["words"])
+    assert "approved_list" not in medicine.WORDS and "more" not in medicine.WORDS
     text = frame.html_text(medicine.PANEL)
-    assert medicine.WORDS["approved_list"] in text
+    assert f"<summary>{medicine_page.W52}</summary>" in text
     assert frame.SAFETY_LINE in text
 
 
@@ -371,9 +376,9 @@ def test_browser_no_sideways_scroll(probe):
         assert run["scrollWOpen"] <= run["clientW"], (run["name"], run["width"], run["mode"])
 
 
-def test_browser_first_view_at_most_480_at_390(probe):
+def test_browser_first_view_at_most_460_at_390(probe):
     for run in [r for r in _runs(probe) if r["width"] == 390]:
-        assert run["height"] <= 480, (run["name"], run["mode"], run["height"])
+        assert run["height"] <= first_view_limit(), (run["name"], run["mode"], run["height"])
 
 
 def test_browser_every_link_is_a_44px_tap(probe):

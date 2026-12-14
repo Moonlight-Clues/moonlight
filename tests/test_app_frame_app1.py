@@ -7,7 +7,7 @@ Behaviour only, no pinned bytes:
       tool names it, its result carries the panel's data, and the text answer is unchanged, byte for byte;
     - the safety line is baked into the HTML, the same constant the tools return, directly under the header;
     - in a real browser (Playwright, a small host page that speaks the MCP Apps protocol) at 320, 390 and 768 px,
-      light and dark: no sideways scroll, the first view at most 480 px tall at 390, every link at least 44 px tall,
+      light and dark: no sideways scroll, the first view at most 460 px tall at 390, every link at least 44 px tall,
       links open only through the host, "Ask a follow-up" only where the host accepts messages.
 
 No network: the small site of tests/med3/helper.py with every outside request refused, mcp's in-process Client,
@@ -39,6 +39,12 @@ ROOT = HERE.parent
 SETTING = "MCP_APP_ENABLED"
 WIDTHS = (320, 390, 768)
 SERVER_INFO = "io.modelcontextprotocol/serverInfo"
+
+
+def first_view_limit():
+    """Ticket APP6: the first view at 390 wide is at most frame.FIRST_VIEW (460) px, here and in CI alike."""
+    from moonlight.app import frame
+    return frame.FIRST_VIEW
 
 
 def app_modules():
@@ -270,20 +276,33 @@ def test_panels_are_found_by_scanning_the_folder():
     assert protein.PANEL.csp == {"connectDomains": ["https://alphafold.ebi.ac.uk"]}
 
 
-def test_every_words_file_is_unsigned_and_not_in_words1():
+def test_every_words_file_is_signed_and_in_words1():
+    """Ticket APP6: every app word signed by Shreshth on 14 Dec 2026, each file in WORDS1's JSONS and each word a
+    row of moonlight/words.json."""
     folder = ROOT / "moonlight" / "app" / "words"
     files = sorted(folder.glob("*.json"))
     assert {"frame.json", "protein.json"} <= {f.name for f in files}
+    words1 = (HERE / "test_words_words1.py").read_text(encoding="utf-8")
+    rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
     for path in files:
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["signed"] is False
+        assert data["signed"] is True
         if path.name in ("frame.json", "protein.json"):
             assert data["ticket"] == "APP1"
-        assert data["words"] and all(w["signed"] is False for w in data["words"])
-    words1 = HERE / "test_words_words1.py"
-    if words1.exists():
-        assert "moonlight/app" not in words1.read_text(encoding="utf-8")
-        assert "frame.json" not in words1.read_text(encoding="utf-8")
+        assert data["words"] and all(w["signed"] is True for w in data["words"])
+        assert f'"app/words/{path.name}"' in words1
+        for i, w in enumerate(data["words"]):
+            row = rows[f"app/words/{path.name}/words/{i}/text"]
+            assert row["text"] == w["text"] and row["signed_by"] == "Shreshth" and row["signed_on"] == "2026-12-14"
+    assert '"drawing_words.json"' not in words1  # its other words stay out of WORDS1
+
+
+def test_the_footer_is_the_release_name_alone():
+    """Ticket APP6: "Open Targets 26.12", with no "Release" word before it."""
+    _app, frame, *_ = app_modules()
+    assert "release" not in frame.WORDS
+    text = page()
+    assert '$("mf-rel").textContent=rel' in text and "Release {release}" not in text
 
 
 def test_the_frame_s_words_are_on_the_page():
@@ -461,11 +480,11 @@ def test_browser_no_sideways_scroll(probe):
         assert run["scrollWOpen"] <= run["clientW"], (run["name"], run["width"], run["mode"])
 
 
-def test_browser_first_view_at_most_480_at_390(probe):
+def test_browser_first_view_at_most_460_at_390(probe):
     at_390 = [r for r in _runs(probe) if r["width"] == 390 and r["shown"]]
     assert at_390
     for run in at_390:
-        assert run["height"] <= 480, (run["name"], run["mode"], run["height"])
+        assert run["height"] <= first_view_limit(), (run["name"], run["mode"], run["height"])
 
 
 def test_browser_every_link_is_a_44px_tap(probe):
