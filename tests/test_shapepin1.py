@@ -58,3 +58,15 @@ def test_show_protein_shape_has_tp53s_panel(monkeypatch):
     assert data is not None
     assert data["uniprot"] == TP53_ACC and data["symbol"] == "TP53"
     assert data["still_svg"].startswith("<svg")
+
+
+def test_the_script_keeps_extra_even_when_unlisted():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pick_protein_shapes_shapepin1", ROOT / "scripts" / "pick_protein_shapes.py")
+    pick = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pick)
+    assert pick.EXTRA == {TP53["id"]: TP53_ACC}
+    # One listed protein ("A"), TP53 not listed: the kept set still holds every EXTRA protein whose file is there.
+    result = pick.pick(["A"], {"A": ["P00533"]}, {"P00533", TP53_ACC})
+    assert result["ids"] == {"A": "P00533", TP53["id"]: TP53_ACC}
+    assert set(pick.EXTRA.items()) <= set(result["ids"].items())
