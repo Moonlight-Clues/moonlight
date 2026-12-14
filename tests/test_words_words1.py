@@ -74,8 +74,11 @@ def live_words():
                 names = [node.target.id]
             else:
                 continue
+            if isinstance(node.value, ast.Constant) and node.value.value is None:
+                continue  # a cache that is empty until first use: data, not words
             for n in names:
-                if not re.fullmatch(r"_?[A-Z][A-Z0-9_]*", n) or SKIP_NAME.search(n) or not hasattr(mod, n):
+                # _HAND: data_json's rows built from the hand lists (corrections), not words; its content changes with the lists loaded
+                if not re.fullmatch(r"_?[A-Z][A-Z0-9_]*", n) or SKIP_NAME.search(n) or n == "_HAND" or not hasattr(mod, n):
                     continue
                 for ptr, t in _flat("", getattr(mod, n)):
                     if _is_word(t):
