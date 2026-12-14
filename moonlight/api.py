@@ -2005,8 +2005,7 @@ def disease(request: Request, slug: str, tab: str = "", order: str = ""):
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), medicine_links=links,
                               protein_links=_protein_links(),
-                              trials_href=trials_page.indexable_href(row["slug"]) if trials_page.enabled() else "",
-                              **extras)
+                              trials_href=trials_page.href(row["slug"]) if trials_page.enabled() else "", **extras)
     if guide_page.enabled():
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     if trials_page.enabled():

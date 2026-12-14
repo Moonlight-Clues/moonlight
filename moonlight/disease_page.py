@@ -1230,8 +1230,9 @@ def recruiting_panel(recruiting: Optional[dict], shown: bool, trials_href: str =
             f'aria-controls="recruiting-list">{toggle}</button></div>'
             f'<p class="r-caution" id="recruiting-eu" hidden></p>'
             f'<p class="r-caution" id="recruiting-caution">{RECRUITING_CAUTION}</p>'
-            + (f'<p class="r-caution"><a class="r-trials" href="{esc(trials_href)}" style="display:inline-flex;'
-               f'align-items:center;min-height:44px">{TRIALS_LINK}</a></p>' if trials_href and ok else "")
+            + (f'<p class="r-caution"><a class="r-trials" href="{esc(trials_href)}" rel="nofollow" '
+               f'style="display:inline-flex;align-items:center;min-height:44px">{TRIALS_LINK}</a></p>'
+               if trials_href and ok else "")
             + f'</div><div class="r-list" id="recruiting-list" hidden><ul class="r-rows" id="recruiting-rows"></ul></div>'
             f'</section>')
 

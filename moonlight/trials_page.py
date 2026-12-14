@@ -299,14 +299,6 @@ def href(slug: str = "", country: str = "") -> str:
     return _href(slug, country)
 
 
-def indexable_href(slug: str = "", country: str = "") -> str:
-    """The trials address another page may link to, or "". Ticket LINK1: like medicine_page.indexable_links, no link
-    to a page the site serves with noindex. Ticket TRIALS1d: only the plain /trials landing is indexable."""
-    if slug or country:
-        return ""
-    return href()
-
-
 def _href(slug: str = "", country: str = "", page: int = 1, q: str = "") -> str:
     """slug is a disease page's slug ("" for none). /trials/<slug>, /trials/<slug>/<country-slug>, ?page=N for page 2 on.
     Without a disease the country and the typed words are plain query parts, as before."""

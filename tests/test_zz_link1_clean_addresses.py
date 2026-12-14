@@ -24,6 +24,7 @@ _PAGE = re.compile(
 )
 _HREF = re.compile(r'href="([^"]*)"')
 _CROSS_TAB = re.compile(r'href="(/[^"]*\?[^"]*\btab=)')
+_R_TRIALS = re.compile(r'<a class="r-trials" href="(/trials/[^"]+)"([^>]*)>', re.I)
 
 
 def _entry(level, slug="asthma", name="asthma", disease_id="MONDO_0004979"):
@@ -38,6 +39,14 @@ def _body(page: str) -> str:
     page = re.sub(r"(?is)<header\b.*?</header>", " ", page)
     page = re.sub(r"(?is)<footer\b.*?</footer>", " ", page)
     return page
+
+
+def _anchor_has_nofollow(body: str, href: str) -> bool:
+    quoted = re.escape(href)
+    for tag in re.findall(rf"<a\b[^>]*\bhref=\"{quoted}\"[^>]*>", body, re.I):
+        if re.search(r'\brel="[^"]*nofollow', tag, re.I):
+            return True
+    return False
 
 
 def _noindex(response) -> bool:
@@ -115,7 +124,7 @@ def test_indexable_pages_use_clean_addresses_and_skip_noindex_pages(site, built)
                 continue
             if path not in checked:
                 checked[path] = _noindex(site.get(path))
-            if checked[path]:
+            if checked[path] and not _anchor_has_nofollow(body, href):
                 noindex_hits.append((address, href))
     assert not tab_hits, f"{len(tab_hits)} cross-page ?tab= links, e.g. {tab_hits[:8]}"
     assert not noindex_hits, f"{len(noindex_hits)} links to a noindex page, e.g. {noindex_hits[:8]}"
@@ -125,14 +134,14 @@ def test_no_disease_page_links_a_noindex_trials_page(built, monkeypatch):
     monkeypatch.setenv(trials_page.SETTING, "1")
     trials_page.forget()
     client = med3._client(built, monkeypatch, on=True)
-    trials_href = re.compile(r'href="(/trials/[^"]+)"')
     for _disease_id, slug in med3.helper.proof_slugs():
         row = disease_page.Pages.open(built["pages"]).by_slug(slug)
         if disease_page.serves_noindex(row):
             continue
         page = client.get(f"/disease/{slug}").text
-        for href in trials_href.findall(page):
+        for href, attrs in _R_TRIALS.findall(page):
             assert _noindex(client.get(href.split("?", 1)[0])), (slug, href)
+            assert 'rel="nofollow"' in attrs or "nofollow" in attrs, (slug, href, attrs)
 
 
 def test_a_noindex_medicine_is_not_among_the_links_a_disease_page_is_given(site, built):

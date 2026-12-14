@@ -446,7 +446,9 @@ def test_the_disease_pages_panel_links_to_the_trials_page():
     off = disease_page.recruiting_panel(recruiting, True)
     on = disease_page.recruiting_panel(recruiting, True, trials_href=addr(MS))
     assert "See these on the trials page →" not in off
-    assert re.search(r'<a class="r-trials" href="/trials/multiple-sclerosis"[^>]*>See these on the trials page →</a>', on)
+    assert re.search(
+        r'<a class="r-trials" href="/trials/multiple-sclerosis"[^>]*rel="nofollow"[^>]*>'
+        r'See these on the trials page →</a>', on)
     assert on.index("recruiting-caution") < on.index("See these on the trials page") < on.index('id="recruiting-list"')
 
 
@@ -488,7 +490,7 @@ def test_the_disease_route_passes_the_link_and_the_back_link_only_with_the_setti
     address = f"/disease/multiple-sclerosis?from=trials&td={MS}&tc=France"
     on = client.get(address).text
     assert "← Back to your trials list" in on and 'href="/trials/multiple-sclerosis/france"' in on
-    assert seen[-1] == ""
+    assert seen[-1] == "/trials/multiple-sclerosis"
     monkeypatch.delenv(ON)
     off = client.get(address).text
     assert "← Back to your trials list" not in off and seen[-1] == ""
