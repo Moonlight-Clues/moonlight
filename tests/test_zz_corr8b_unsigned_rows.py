@@ -1,9 +1,8 @@
-"""Ticket CORR8b (MAIN 13, Shreshth 14 Dec). Six approved rows from CORR8 proposal.csv.
+"""Ticket CORR8b (MAIN 13, Shreshth 14 Dec). Seven hand-list rows plus C-590.
 
-2 diagnostic card notes on asthma (signed Shreshth 2026-12-14). 3 myocarditis steroid
-rows in narrower_hand.json (unsigned). 1 wider_labels row (doxorubicin / angiosarcoma).
-Imiglucerase on thrombocytopenia is correction C-590 (red box, different disease).
-Cromolyn on atopic conjunctivitis held. C-581..C-589 reserved for CORR8c (PR 496).
+2 diagnostic card notes on asthma (signed Shreshth 2026-12-14). 4 narrower_hand rows
+(cromolyn on atopic conjunctivitis; 3 myocarditis steroids, unsigned). 1 wider_labels row.
+Imiglucerase on thrombocytopenia is C-590 (red box). C-581..C-589 reserved for CORR8c.
 
 No network. Homepage untouched.
 """
@@ -30,7 +29,6 @@ SET = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
 HOME_PATHS = ("web/", "moonlight/home_page.py", "moonlight/site_chrome.py")
 WRONG_DISEASE = "This looks like a mistake in the database. The official label is for a different disease."
 
-# Signed diagnostic card notes (CSV nos. 7 and 8), Shreshth 2026-12-14.
 DIAGNOSTIC_NOTES = (
     ("CHEMBL689", "MONDO_0004979", SET + "5387a4fb-b894-4cba-88a3-a947217d34da",
      "This approval is for a diagnostic test: mannitol bronchial challenge, not asthma treatment."),
@@ -39,6 +37,10 @@ DIAGNOSTIC_NOTES = (
 )
 
 NARROWER = (
+    ("CHEMBL428880", "MONDO_0005642",
+     "vernal keratoconjunctivitis, vernal conjunctivitis, and vernal keratitis",
+     SET + "9616c0b9-c22a-4b0a-b379-376fa51beb05",
+     "vernal keratoconjunctivitis, vernal conjunctivitis, and vernal keratitis"),
     ("CHEMBL384467", "MONDO_0004496", "acute rheumatic carditis",
      SET + "320747b3-5cf1-4e0c-b670-c6a9e72a8845", "acute rheumatic carditis"),
     ("CHEMBL131", "MONDO_0004496", "acute rheumatic carditis",
@@ -84,9 +86,9 @@ def _rows(name):
     return json.loads((MOON / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def test_six_hand_list_pairs_and_c590_appear_once():
-    assert len(HAND_LIST_PAIRS) == 6
-    assert len(set(HAND_LIST_PAIRS)) == 6
+def test_seven_hand_list_pairs_and_c590_appear_once():
+    assert len(HAND_LIST_PAIRS) == 7
+    assert len(set(HAND_LIST_PAIRS)) == 7
     for pair in HAND_LIST_PAIRS:
         hits = sum(1 for name in ("card_notes", "narrower_hand", "wider_labels")
                    for entry in hand_list_entries(name)
@@ -107,7 +109,7 @@ def test_two_signed_diagnostic_card_notes_are_appended():
         assert set(row) == {"medicine_id", "disease_id", "date", "source", "note"}
 
 
-def test_three_narrower_rows_are_unsigned_and_read_back():
+def test_four_narrower_rows_are_unsigned_and_read_back():
     rows = own_in_order("narrower_hand", [(m, d) for m, d, *_ in NARROWER])
     for row, (_m, _d, subtype, source, quote) in zip(rows, NARROWER):
         assert set(row.keys()) == {"medicine_id", "disease_id", "subtype", "source", "date", "quote"}
@@ -117,7 +119,7 @@ def test_three_narrower_rows_are_unsigned_and_read_back():
         assert row["quote"] == quote
         assert "signed_by" not in row
     assert len([e for e in narrower_by_hand()
-                if (e.medicine_id, e.disease_id) in {(m, d) for m, d, *_ in NARROWER}]) == 3
+                if (e.medicine_id, e.disease_id) in {(m, d) for m, d, *_ in NARROWER}]) == 4
 
 
 def test_the_wider_row_is_unsigned():
@@ -147,10 +149,9 @@ def test_imiglucerase_on_thrombocytopenia_is_c590_red_box():
     }
 
 
-def test_cromolyn_and_imiglucerase_narrower_rows_are_gone():
-    gone = {("CHEMBL428880", "MONDO_0005642"), ("CHEMBL1201632", "HP_0001873")}
-    for pair in gone:
-        assert not [one for one in narrower_by_hand() if (one.medicine_id, one.disease_id) == pair]
+def test_imiglucerase_is_not_on_the_narrower_list():
+    assert not [one for one in narrower_by_hand()
+                if (one.medicine_id, one.disease_id) == ("CHEMBL1201632", "HP_0001873")]
 
 
 def test_no_extra_moonlight_files_changed_against_merge_base():

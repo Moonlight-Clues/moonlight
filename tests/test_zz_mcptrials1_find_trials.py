@@ -373,7 +373,7 @@ def test_the_tool_is_described_in_the_files_words(site, monkeypatch):
 
 def test_the_three_modules_read_one_switch_name():
     assert mcp_server.TRIALS_TOOL_SETTING == add_page.TRIALS_TOOL_SETTING == mcp_service.TRIALS_TOOL_SETTING == ON
-    assert mcp_service.TRIALS_TOOL == add_page.TRIALS_TOOL[0][0] == TOOL
+    assert add_page.TRIALS_TOOL[0][0] == TOOL
 
 
 def test_every_field_the_description_names_is_in_the_answer(site, monkeypatch):
@@ -409,14 +409,19 @@ def test_add_page_does_not_follow_the_find_trials_switch(site, monkeypatch):
     assert on == off
 
 
-def test_service_page_lists_the_sixth_only_while_on(site, monkeypatch):
-    off = mcp_service.home_page()
-    assert TOOL not in off and "The five tools" in off
+def test_service_root_redirects_to_the_add_page_and_does_not_change_with_the_trials_switch(site, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    async def inner(scope, receive, send):
+        if scope["type"] == "http":
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b""})
+
+    client = TestClient(mcp_service.McpService(inner), base_url="https://mcp.moonlightclues.com",
+                        follow_redirects=False)
+    assert client.get("/").status_code == 301 and client.get("/").headers["location"] == mcp_service.AGENTS_PAGE
     monkeypatch.setenv(ON, "1")
-    on = mcp_service.home_page()
-    assert f"<code>{TOOL}</code>: {mcp_service.PAGE_TRIALS_TOOL}" in on and "The six tools" in on
-    for name in mcp_service.TOOLS:
-        assert f"<code>{name}</code>: {mcp_service.PAGE_TOOLS[name]}" in on
+    assert client.get("/").status_code == 301 and client.get("/").headers["location"] == mcp_service.AGENTS_PAGE
 
 
 def test_server_card_and_catalog_do_not_change(site, monkeypatch):

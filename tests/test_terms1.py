@@ -16,8 +16,9 @@ SIX = [
     "You may use the website and the agent service for any lawful purpose. Please don't overload the service; very heavy use is slowed down.",
     "Moonlight's code is open source under the MIT licence. The data keeps the licence of its source, listed on the Sources page.",
     "Moonlight is provided as it is, with no promise that it is complete, correct or always available. As far as the law allows, Moonlight is not responsible for any loss that comes from using it.",
-    "These terms may change, and the date at the top shows the current version. Questions: hello@moonlightclues.com",
+    "These terms may change, and the date at the top shows the current version.",
 ]
+TERMS_6_MARK = "# signed Shreshth 2026-12-13"
 
 
 def _page():
@@ -52,9 +53,11 @@ def test_the_six_paragraphs_and_heading_are_exact_and_signed():
     for line in SIX:
         assert words.count(line) == 1, line
     source = (ROOT / "moonlight" / "privacy_page.py").read_text(encoding="utf-8")
-    for line in SIX + ["Terms of use", "Privacy and terms", "Last changed 12 December 2026"]:
+    for line in SIX[:-1] + ["Terms of use", "Privacy and terms", "Last changed 12 December 2026"]:
         hits = [r for r in source.splitlines() if f'"{line}"' in r]
         assert hits and all(r.rstrip().endswith(MARK) for r in hits), line
+    hits = [r for r in source.splitlines() if f'"{SIX[-1]}"' in r]
+    assert hits and all(r.rstrip().endswith(TERMS_6_MARK) for r in hits)
 
 
 def test_links_in_the_terms():
@@ -62,7 +65,7 @@ def test_links_in_the_terms():
     terms = main[main.index('id="terms"'):]
     terms = terms[:terms.index("</section>")]
     assert f'<a href="{site_chrome.sources_href()}">Sources page</a>' in terms
-    assert '<a href="mailto:hello@moonlightclues.com">hello@moonlightclues.com</a>' in terms
+    assert "hello@moonlightclues.com" not in terms
 
 
 def test_section_order():

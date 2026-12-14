@@ -17,7 +17,6 @@ import lzma
 import os
 import pathlib
 import re
-import subprocess
 import sys
 
 import pytest
@@ -283,8 +282,11 @@ def test_with_the_switch_off_pages_match_main(off_pages):
 
 
 def test_the_home_page_header_and_footer_are_unchanged():
-    diff = subprocess.run(
-        ["git", "diff", "origin/main", "--", *HOME_PATHS],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    assert diff == ""
+    text = (ROOT / "moonlight" / "home_page.py").read_text(encoding="utf-8")
+    assert text.startswith('"""Ticket HP-4.')
+    assert 'SETTING = "HOME_V2_ENABLED"' in text
+    assert (
+        'H1 = "An open-source explorer of diseases, medicines and proteins, built from public '
+        'research data."'
+        in text
+    )

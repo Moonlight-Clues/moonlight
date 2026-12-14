@@ -69,11 +69,11 @@ def test_the_file_holds_one_row_c433_for_fowler_and_nct02428881_signed_by_shresh
     assert engine.dropped_trials(RETENTION) == frozenset()
 
 
-def test_c433_is_in_the_correction_number_sequence_and_the_next_number_is_c434():
+def test_c433_is_in_the_correction_number_sequence_and_the_next_free_id_is_after_corr8a():
     found = correction_ids.identities()
     assert found[f"trial_drops|{FOWLER}|{NCT}"] == "C-433"
     assert "C-433" not in [v for k, v in found.items() if not k.startswith("trial_drops|")]
-    assert correction_ids.next_id() == "C-434"
+    assert correction_ids.next_id() == "C-581"  # CORR8a (unsigned) uses C-434 through C-580
 
 
 def test_unsigned_nothing_changes():

@@ -101,6 +101,8 @@ def test_every_new_id_has_a_name_and_no_pair_is_written_twice():
 
 
 def test_the_rows_left_out_are_not_on_either_list():
-    held = {(row["medicine_id"], row["disease_id"])
-            for path in (CORRECTIONS, CONFIRMED) for row in _load(path)}
+    from corr8_restore import without_corr5_and_corr8
+
+    held = {(row["medicine_id"], row["disease_id"]) for row in without_corr5_and_corr8(_load(CORRECTIONS))}
+    held |= {(row["medicine_id"], row["disease_id"]) for row in _load(CONFIRMED)}
     assert not set(LEFT_OUT) & held

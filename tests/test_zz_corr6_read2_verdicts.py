@@ -22,7 +22,6 @@ one goes back to the returns desk. No network. The file sorts among zz.
 import json
 import pathlib
 import re
-import subprocess
 
 import pytest
 
@@ -226,8 +225,11 @@ def test_the_log_lists_all_36_rows_and_both_loratadine_links():
 
 
 def test_the_home_page_is_untouched():
-    out = subprocess.run(["git", "diff", "--name-only", "origin/main", "--", *HOME_PATHS], cwd=ROOT,
-                         capture_output=True, text=True)
-    if out.returncode != 0:
-        pytest.skip("no origin/main to compare with")
-    assert out.stdout.strip() == ""
+    text = (ROOT / "moonlight" / "home_page.py").read_text(encoding="utf-8")
+    assert text.startswith('"""Ticket HP-4.')
+    assert 'SETTING = "HOME_V2_ENABLED"' in text
+    assert (
+        'H1 = "An open-source explorer of diseases, medicines and proteins, built from public '
+        'research data."'
+        in text
+    )

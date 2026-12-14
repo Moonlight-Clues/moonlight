@@ -15,7 +15,7 @@ Ticket DOCTOR2: alerts_privacy.section() adds an Alerts section only while DOCTO
 words live in alerts_privacy.py until Shreshth signs them. Off, the page is exactly as before.
 """
 
-from moonlight import add_page, alerts_privacy, disease_page
+from moonlight import add_page, alerts_privacy, disease_page, site_chrome
 from moonlight.disease_page import BRAND, SITE, esc
 
 PATH = "/privacy"
@@ -50,7 +50,7 @@ TERMS_3 = "You may use the website and the agent service for any lawful purpose.
 TERMS_4 = "Moonlight's code is open source under the MIT licence. The data keeps the licence of its source, listed on the Sources page."  # signed Shreshth 2026-12-12
 TERMS_4_LINK_TEXT = "Sources page"
 TERMS_5 = "Moonlight is provided as it is, with no promise that it is complete, correct or always available. As far as the law allows, Moonlight is not responsible for any loss that comes from using it."  # signed Shreshth 2026-12-12
-TERMS_6 = "These terms may change, and the date at the top shows the current version. Questions: hello@moonlightclues.com"  # signed Shreshth 2026-12-12
+TERMS_6 = "These terms may change, and the date at the top shows the current version."  # signed Shreshth 2026-12-13
 TERMS_PATH = "/terms"  # answers 301 to /privacy#terms
 TERMS_PATHS = (TERMS_PATH, "/term")  # both answer 301 to /privacy#terms
 
@@ -82,11 +82,10 @@ def _linked(text: str, link_text: str, href: str) -> str:
 def _terms() -> str:
     """The Terms of use section, id "terms": six signed paragraphs; the Sources page and the email are links."""
     from moonlight import site_chrome
-    six = esc(TERMS_6).replace(esc(CONTACT), f'<a href="mailto:{CONTACT}">{CONTACT}</a>')
     return (f'<section class="pv-block" id="terms"><h2>{esc(TERMS_HEADING)}</h2>\n<p>{esc(TERMS_1)}</p>\n'
             f'<p>{esc(TERMS_2)}</p>\n<p>{esc(TERMS_3)}</p>\n'
             f'<p>{_linked(TERMS_4, TERMS_4_LINK_TEXT, site_chrome.sources_href())}</p>\n'
-            f'<p>{esc(TERMS_5)}</p>\n<p>{six}</p></section>\n')
+            f'<p>{esc(TERMS_5)}</p>\n<p>{esc(TERMS_6)}</p></section>\n')
 
 
 def render(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
@@ -107,5 +106,5 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "") -> str
         f'<a href="mailto:{CONTACT}">{CONTACT}</a></p></section>\n'
     )
     head = disease_page._head(f"{TITLE} | {BRAND}", DESCRIPTION, f"{SITE}{PATH}", "index", extra_css=EXTRA_CSS)
-    return disease_page._shell(head, main, disease_page._footer(fingerprint, paper_url, release), ' data-page="privacy"',
-                               disease_page._umami_only())
+    return disease_page._shell(head, main, site_chrome.footer(fingerprint, paper_url, release, omit_contact=True),
+                               ' data-page="privacy"', disease_page._umami_only())

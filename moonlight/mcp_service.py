@@ -9,8 +9,7 @@ service also answers on its own run.app names. Any other host name gets 421 and 
 words in WRONG_HOST.
 
 In this order:
-- GET / answers a short plain page: what this is, the five tools, the safety line
-  and a link to moonlightclues.com/add (AG7b's page, live with the launch). Never counted.
+- GET or HEAD on / (ticket HUMAN1) answers 301 to AGENTS_PAGE, moonlightclues.com/add. Never counted.
 - GET /version answers the build fingerprint, the same 12 characters as the main
   site's /api/version for the same commit (moonlight/version.py). Never counted.
 - A browser's GET or HEAD on /mcp or /mcp/ (ticket MCPHOME1: Accept names text/html and not
@@ -39,7 +38,6 @@ on the image repository, and no project role; MOONLIGHT_FIRESTORE_CACHE is "0" o
 """
 
 import collections
-import html
 import importlib
 import json
 import os
@@ -48,7 +46,7 @@ import threading
 import time
 from typing import Deque, Dict, List, Optional
 
-from moonlight import corrections_page, version
+from moonlight import version
 
 SERVICE_NAME = "moonlight-mcp"  # UNSIGNED: /version shows it (new visitor-readable words)
 PUBLIC_HOST = "mcp.moonlightclues.com"
@@ -82,32 +80,7 @@ NOT_BUILT = "The MCP tools are not in this build."  # UNSIGNED: new visitor-read
 TOOLS = ("moonlight_search", "moonlight_get_disease", "moonlight_get_medicine", "moonlight_get_protein",
          "moonlight_list_corrections")
 
-# ---- the page's words (UNSIGNED: new words, Kashish signs them before AG7 opens the address) ----
-PAGE_TITLE = "Moonlight's MCP server"
-PAGE_WHAT = ("This address lets an AI assistant read Moonlight through MCP, the Model Context Protocol. "
-             "The assistant reads the same pages as people do on moonlightclues.com: diseases, medicines, "
-             "proteins and the corrections made by hand.")
-PAGE_ADDRESS = "Address for an assistant:"
-PAGE_TOOLS_HEADING = "The five tools"
-PAGE_TOOLS_HEADING_SIX = "The six tools"  # UNSIGNED (ticket MCPTRIALS1: only while MCP_TRIALS_TOOL_ENABLED is on)
-TRIALS_TOOL = "moonlight_find_trials"
 TRIALS_TOOL_SETTING = "MCP_TRIALS_TOOL_ENABLED"  # the same name as mcp_server.TRIALS_TOOL_SETTING (a test holds them equal)
-PAGE_TRIALS_TOOL = "the trials recruiting for one disease."  # UNSIGNED
-PAGE_TOOLS = {
-    "moonlight_search": "finds pages of diseases, medicines and proteins that match the words typed.",
-    "moonlight_get_disease": "one disease page, as data.",
-    "moonlight_get_medicine": "one medicine page, as data.",
-    "moonlight_get_protein": "one protein page, as data.",
-    "moonlight_list_corrections": "every change made to the data by hand.",
-}
-
-
-def _trials_tool_on() -> bool:
-    return os.environ.get(TRIALS_TOOL_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
-
-
-PAGE_MORE = "How to point an assistant here, with a link to the setup page:"
-# ---- end of the page's words ----
 
 FORWARDING_HEADER = b"x-forwarded-for"
 _PROXIES_ALLOWED = range(1, 6)
@@ -195,40 +168,6 @@ def _allowed(client: str) -> bool:
         return True
 
 
-def home_page() -> str:
-    """The plain page at /. No script, no outside file."""
-    e = html.escape
-    on = _trials_tool_on()
-    rows = {**PAGE_TOOLS, TRIALS_TOOL: PAGE_TRIALS_TOOL} if on else PAGE_TOOLS
-    tools = "\n".join(f"<li><code>{e(name)}</code>: {e(rows[name])}</li>" for name in TOOLS + ((TRIALS_TOOL,) if on else ()))
-    heading = PAGE_TOOLS_HEADING_SIX if on else PAGE_TOOLS_HEADING
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(PAGE_TITLE)}</title>
-<style>
-body {{ font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a2e; }}
-.safety {{ border-left: 4px solid #1a1a2e; padding: 0.5rem 1rem; background: #f2f2f7; }}
-code {{ background: #f2f2f7; padding: 0 0.25rem; }}
-</style>
-</head>
-<body>
-<h1>{e(PAGE_TITLE)}</h1>
-<p class="safety">{e(corrections_page.SAFETY_LINE)}</p>
-<p>{e(PAGE_WHAT)}</p>
-<p>{e(PAGE_ADDRESS)} <code>{e(PUBLIC_ADDRESS)}</code></p>
-<h2>{e(heading)}</h2>
-<ul>
-{tools}
-</ul>
-<p>{e(PAGE_MORE)} <a href="{e(AGENTS_PAGE)}">{e(AGENTS_PAGE.removeprefix("https://"))}</a></p>
-</body>
-</html>
-"""
-
-
 async def _send(send, status: int, data: bytes, content_type: bytes, extra=(), head: bool = False) -> None:
     headers = [(b"content-type", content_type), (b"content-length", str(len(data)).encode()),
                (b"x-content-type-options", b"nosniff"), *extra]
@@ -283,9 +222,8 @@ class McpService:
             await _send_json(send, 421, {"error": WRONG_HOST}, head=head)
             return
         if scope.get("method") in ("GET", "HEAD") and scope.get("path") == HOME_PATH:
-            await _send(send, 200, home_page().encode("utf-8"), b"text/html; charset=utf-8",
-                        ((b"cache-control", b"public, max-age=300"),
-                         (b"content-security-policy", b"default-src 'none'; style-src 'unsafe-inline'")), head)
+            await _send(send, 301, b"", b"text/plain; charset=utf-8",
+                        ((b"location", AGENTS_PAGE.encode("ascii")), (b"cache-control", b"no-store")), head)
             return
         if scope.get("method") in ("GET", "HEAD") and scope.get("path") == VERSION_PATH:
             await _send_json(send, 200, {"service": SERVICE_NAME, "fingerprint": version.FINGERPRINT,

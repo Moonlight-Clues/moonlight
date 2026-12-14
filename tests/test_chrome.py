@@ -55,7 +55,7 @@ FOOTER_WORDS = ("Found something wrong or have any feedback? Contact hello@moonl
                 "For AI Assistants: MCP Server . Build 0123456789ab Data: Open Targets release 26.12")
 FOOTER_LINKS = [("hello@moonlightclues.com", "mailto:hello@moonlightclues.com"), ("Sources", "/?guide=1"),
                 ("Corrections", "/corrections"), ("Privacy", "/privacy"), ("Paper", "https://example.org/paper"),
-                ("Dataset", "https://doi.org/10.5281/zenodo.24960362"), ("MCP Server", "https://mcp.moonlightclues.com/")]
+                ("Dataset", "https://doi.org/10.5281/zenodo.24960362"), ("MCP Server", "/add")]
 
 
 def _links(text):
@@ -74,7 +74,7 @@ def test_the_home_file_is_the_pieces():
         assert pattern.findall(file) == [piece], name
     assert file.count("SRCH1") == 1 and file.count("Ticket FTR1") == 1 and file.count("FTR2") == 2
     assert site_chrome.parts()["header"] == chrome.header(home=True)
-    assert site_chrome.parts()["footer"] == chrome.footer()
+    assert site_chrome.parts()["footer"] == chrome.footer(agents_page=True)
 
 
 @pytest.mark.parametrize("on", [(), (SEARCH,), (GUIDE,), (SEARCH, GUIDE), (SEARCH, GUIDE, site_chrome.PROTEIN_PAGES_SETTING)])
@@ -96,7 +96,7 @@ def test_site_chrome_draws_the_pieces_for_every_switch(switches, monkeypatch, on
 def test_the_addresses_are_the_dictated_ones():
     """FTR2: Paper, Dataset and MCP Server go to Shreshth's addresses."""
     assert version.DATA_URL == chrome.DATA_URL == "https://doi.org/10.5281/zenodo.24960362"
-    assert version.MCP_PAGE_URL == chrome.MCP_URL == "https://mcp.moonlightclues.com/"
+    assert version.MCP_PAGE_URL == chrome.MCP_URL == "/add"
     assert version.PAPER_URL == chrome.PAPER_URL == "https://doi.org/10.5281/zenodo.24549100"
 
 
@@ -157,7 +157,8 @@ def test_one_page_of_every_type_has_byte_identical_header_and_footer(switches, m
     for name, page in pages.items():
         home = name == "home"
         assert chrome.header_of(page) == chrome.header(home=home, guide="/guide", search=label), name
-        assert chrome.footer_of(page) == chrome.footer(FIXED, hp1.PAPER, "26.09", "/guide#sources"), name
+        omit = name == "privacy"
+        assert chrome.footer_of(page) == chrome.footer(FIXED, hp1.PAPER, "26.09", "/guide#sources", omit_contact=omit), name
     assert "search-btn" not in chrome.header_of(pages["home"])  # SRCH1: the home page's own box is the search
     assert chrome.TAGLINE in pages["home"] and chrome.TAGLINE not in pages["disease"]
 
@@ -176,7 +177,7 @@ def test_the_corrections_page_has_the_build_line_and_paper_link_like_every_page(
 def test_the_footer_reads_in_this_order_with_these_links():
     """FTR2's dictated words ("Paper & Dataset", then "For AI Assistants: MCP Server." on the next line), AG7b's
     Privacy, HP-1's Sources and data line, 2.66's order: contact line, note, links, build line."""
-    footer = chrome.footer("0123456789ab", "https://example.org/paper", "26.12")
+    footer = chrome.footer("0123456789ab", "https://example.org/paper", "26.12", agents_page=True)
     assert chrome.plain(footer) == FOOTER_WORDS
     assert _links(footer) == FOOTER_LINKS
     group = re.search(r'<span class="footer-links">(.*?)</span></div>', footer, re.S).group(1)
@@ -187,7 +188,7 @@ def test_the_footer_reads_in_this_order_with_these_links():
              footer.index('class="footer-note footer-ai"'), footer.index('id="build-line"'), footer.index('id="release-line"')]
     assert order == sorted(order)
     assert ' &amp; <a id="data-link"' in footer and " & " not in footer  # " & " is plain text, written as HTML
-    without = chrome.footer()
+    without = chrome.footer(agents_page=True)
     assert chrome.plain(without) == FOOTER_WORDS.replace(" · Paper & Dataset", "").replace(" Build 0123456789ab", "").replace(
         " Data: Open Targets release 26.12", "")
     assert 'id="release-line" hidden></div>' in without and 'id="build-line"></div>' in without
@@ -205,13 +206,14 @@ def test_the_header_reads_wordmark_guide_search_and_theme_in_that_order():
 
 
 def test_the_chrome_links_outside_only_to_its_own_addresses():
-    """The one outside address the chrome always writes is the MCP Server link; Paper and Dataset come with a Paper
-    address. Every other test checks pages without their chrome (tests/chrome.py)."""
+    """Paper and Dataset are outside links when a Paper address is given; the MCP Server link is /add (ticket HUMAN1).
+    Every other test checks pages without their chrome (tests/chrome.py)."""
     for text in (chrome.header(home=True), chrome.header(search="x"), chrome.footer(), chrome.footer(sources="/guide#sources")):
-        assert re.findall(r'<a [^>]*href="https?:[^>]*>.*?</a>', text) == list(chrome.OUTSIDE_ANCHORS * ("<footer" in text))
+        assert re.findall(r'<a [^>]*href="https?:[^>]*>.*?</a>', text) == []
     with_paper = chrome.footer(paper=chrome.PAPER_URL)
-    assert [h for _w, h in _links(with_paper) if h.startswith("http")] == [chrome.PAPER_URL, chrome.DATA_URL, chrome.MCP_URL]
-    assert with_paper.count('target="_blank"') == 3 and with_paper.count('rel="noopener noreferrer"') == 3
+    assert [h for _w, h in _links(with_paper) if h.startswith("http")] == [chrome.PAPER_URL, chrome.DATA_URL]
+    assert with_paper.count('target="_blank"') == 2 and with_paper.count('rel="noopener noreferrer"') == 2
+    assert f'<a href="{chrome.MCP_URL}">MCP Server</a>' in chrome.footer(paper=chrome.PAPER_URL, agents_page=True)
 
 
 def test_no_footer_says_zenodo_and_home1s_row_is_gone():
@@ -312,6 +314,7 @@ def seen(built, medicines_file, tmp_path_factory):
     folder = tmp_path_factory.mktemp("chrome1")
     pages = {}
     with pytest.MonkeyPatch.context() as mp:
+        site_chrome.parts.cache_clear()
         cut, db = built
         mp.setenv(hp1.ot_copy.FILE_ENV, str(cut))
         hp1.ot_copy.forget()
@@ -320,15 +323,17 @@ def seen(built, medicines_file, tmp_path_factory):
         mp.setattr(api, "_trials", hp1.trials.Trials.open())
         mp.setattr(api, "_today", lambda: hp1.med3.TODAY)
         mp.setattr(version, "FINGERPRINT", FIXED)
-        for name in hp1.SWITCHES + (home_page.SETTING,):
+        for name in hp1.SWITCHES + (home_page.SETTING, "AGENTS_PAGE_ENABLED"):
             mp.setenv(name, "1")
         api.forget_answers()
         for name, page in hp1.every_page(mp).items():
             pages["hp1:" + name] = (page, HP1_WIDTHS)
     with pytest.MonkeyPatch.context() as mp:
+        site_chrome.parts.cache_clear()
         mp.setattr(version, "FINGERPRINT", FIXED)
         for name in hp1.SWITCHES + (home_page.SETTING, "HOME_SKY_ENABLED"):
             mp.delenv(name, raising=False)
+        mp.setenv("AGENTS_PAGE_ENABLED", "1")  # FTR2: FTR1 pages carry the footer-ai line while /add is on
         mp.setenv(GUIDE, "1")
         api.forget_answers()
         client = TestClient(api.app, follow_redirects=False)
@@ -336,6 +341,8 @@ def seen(built, medicines_file, tmp_path_factory):
         mp.delenv(GUIDE)
         mp.setenv(home_page.SETTING, "1")
         mp.setenv("HOME_SKY_ENABLED", "1")
+        mp.setenv("AGENTS_PAGE_ENABLED", "1")
+        mp.setattr(api, "_corrections_page", None)  # redraw with today's switches and footer facts
         api.forget_answers()
         client = TestClient(api.app, follow_redirects=False)
         pages["ftr2:home"], pages["ftr2:corrections"] = (client.get("/").text, FTR2_WIDTHS), (client.get("/corrections").text, FTR2_WIDTHS)
@@ -412,6 +419,7 @@ def test_the_links_and_the_ai_line_each_stay_on_one_line_with_no_sideways_scroll
     for where, m in _each(seen, "ftr2:"):
         f = m["lines"]
         assert f["fits"], (where, f)
+        assert f.get("hasContact") and f.get("hasAi"), where
         assert re.sub(r"\s+", " ", f["groupText"]).strip() == chrome.FOOTER_LINKS_WORDS, where
         assert len(f["groupLineTops"]) == 1, (where, f["groupLineTops"])
         assert f["aiText"] == chrome.FOOTER_AI_WORDS and len(f["aiLineTops"]) == 1, (where, f)
@@ -421,6 +429,8 @@ def test_the_email_and_the_mcp_link_keep_a_44_px_tap_area(seen):
     """FTR2, at 390 and 1440 (and every other width measured), day and night."""
     for where, m in _each(seen, ""):
         f = m["lines"]
+        if not f.get("hasContact") or not f.get("hasAi"):
+            continue  # ticket HUMAN1: /privacy omits the contact row (not in this fixture set)
         assert f["email"]["height"] >= 44, (where, f["email"])
         assert f["mcp"]["height"] >= 44, (where, f["mcp"])
 
@@ -428,6 +438,7 @@ def test_the_email_and_the_mcp_link_keep_a_44_px_tap_area(seen):
 def test_the_email_is_one_normal_line_from_contact_and_the_ai_line_adds_no_space(seen):
     for where, m in _each(seen, "ftr2:"):
         f = m["lines"]
+        assert f.get("hasContact") and f.get("hasAi"), where
         if abs(f["emailTop"] - f["contactTop"]) > 1:  # the email wrapped to the next line (390): it starts right under
             assert 0 <= f["emailTop"] - f["contactBottom"] <= f["contactFont"] * 0.75, (where, f)
         assert f["aiBox"]["height"] <= f["aiFont"] * 2, (where, f["aiBox"])

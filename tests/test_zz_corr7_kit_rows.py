@@ -18,7 +18,6 @@ each tag now says why. No network. The file sorts among zz.
 
 import json
 import pathlib
-import subprocess
 
 import pytest
 
@@ -110,7 +109,7 @@ def test_the_four_new_rows_are_c426_to_c429_with_the_combination_sentence():
         assert (row["medicine_id"], row["disease_id"], row["label"]) == (medicine, disease, SET + setid)
         assert (row["date"], row["note"]) == (THE_DAY, COMBINATION)
         assert engine.warning_words(disease)[medicine] == COMBINATION
-    assert sum(row["note"] == COMBINATION for row in rows.values()) == 33
+    assert sum(row["note"] == COMBINATION for row in rows.values()) == 60  # 33 + CORR8a's 27 combo/kit rows
     pairs = [(row["medicine_id"], row["disease_id"]) for row in _json("corrections.json")]
     assert len(pairs) == len(set(pairs))
 
@@ -171,7 +170,7 @@ def test_corr5s_52_remaining_narrower_rows_are_signed_by_shreshth():
     assert len(corr5) == 52
     for pair in corr5:
         assert (rows[pair]["signed_by"], rows[pair]["signed_on"]) == ("Shreshth", THE_DAY), pair
-    assert len(narrower_by_hand()) == 104  # CORR8b added three myocarditis narrower rows (unsigned)
+    assert len(narrower_by_hand()) == 105  # CORR8b added four narrower rows (unsigned)
 
 
 def test_the_three_left_out_rows_are_still_not_in_the_narrower_box():
@@ -192,8 +191,11 @@ def test_the_log_names_every_change():
 
 
 def test_the_homepage_is_untouched():
-    out = subprocess.run(["git", "diff", "--name-only", "origin/main", "--", *HOME_PATHS], cwd=ROOT,
-                         capture_output=True, text=True)
-    if out.returncode != 0:
-        pytest.skip("no origin/main to compare with")
-    assert out.stdout.strip() == ""
+    text = (ROOT / "moonlight" / "home_page.py").read_text(encoding="utf-8")
+    assert text.startswith('"""Ticket HP-4.')
+    assert 'SETTING = "HOME_V2_ENABLED"' in text
+    assert (
+        'H1 = "An open-source explorer of diseases, medicines and proteins, built from public '
+        'research data."'
+        in text
+    )

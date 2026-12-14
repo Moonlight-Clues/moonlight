@@ -129,6 +129,9 @@ def pytest_configure(config):
         "markers", "corr5: use CORR5's rows of moonlight/corrections.json and the real "
                    "moonlight/source_unlinks.json (ticket CORR5). Without it they are set aside.")
     config.addinivalue_line(
+        "markers", "corr8: use CORR8a's rows of moonlight/corrections.json (ticket CORR8a). "
+                   "Without it they are set aside.")
+    config.addinivalue_line(
         "markers", "deut2: use DEUT2's four deuterated forms and their salt row (ticket DEUT2). "
                    "Without it they are set aside.")
 
@@ -214,44 +217,95 @@ def pytest_runtest_setup(item):
         started = patch.object(engine, "_read_card_notes", return_value=[])
         started.start()
         _salt_parents_patch.append(started)
-    # Ticket CORR5 (MAIN 13). The same for CORR5's rows: C-387 to C-424 of moonlight/corrections.json and
-    # moonlight/source_unlinks.json are set aside for every test, so every older test sees the pages as they
-    # were before them (tests/corr5_restore.py). A test that needs them opts in with @pytest.mark.corr5.
-    if not item.get_closest_marker("corr5"):
+    # Ticket CORR5 (MAIN 13) and CORR8a (MAIN 13). CORR5's rows and source_unlinks.json,
+    # and CORR8a's rows, are set aside unless a test opts in with @pytest.mark.corr5 or
+    # @pytest.mark.corr8 (tests/corr5_restore.py, tests/corr8_restore.py).
+    if not item.get_closest_marker("corr5") or not item.get_closest_marker("corr8"):
         from moonlight import engine, what_changed
         from corr5_restore import without_corr5
-        for target, name, value in (
-                (engine, "_read_corrections", without_corr5(engine._read_corrections())),
-                (engine, "_read_source_unlinks", [])):
-            started = patch.object(target, name, return_value=value)
-            started.start()
-            _salt_parents_patch.append(started)
-        from moonlight import corrections_page
-        _real_read = corrections_page._read
-        started = patch.object(corrections_page, "_read",
-                               lambda name, _real=_real_read: without_corr5(_real(name)) if name == "corrections" else _real(name))
+        from corr8_restore import without_corr8
+
+        def _corrections_filtered(_real=engine._read_corrections):
+            rows = _real()
+            if not item.get_closest_marker("corr5"):
+                rows = without_corr5(rows)
+            # corr5-marked tests read the full post-CORR5 list, including CORR8a (as for CORR7).
+            if not item.get_closest_marker("corr8") and not item.get_closest_marker("corr5"):
+                rows = without_corr8(rows)
+            return rows
+
+        started = patch.object(engine, "_read_corrections", _corrections_filtered)
         started.start()
         _salt_parents_patch.append(started)
-        from moonlight import data_json
-        from corr5_restore import SET_ASIDE  # CORR5's rows and CORR7's new ones
+    if not item.get_closest_marker("corr5"):
+        from moonlight import engine
+        started = patch.object(engine, "_read_source_unlinks", return_value=[])
+        started.start()
+        _salt_parents_patch.append(started)
+    if not item.get_closest_marker("corr5") or not item.get_closest_marker("corr8"):
+        from moonlight import corrections_page, data_json, what_changed
+        from corr5_restore import SET_ASIDE
+        from corr8_restore import CORR8_IDS
 
-        def _hand_lists_without_corr5(_real=data_json._hand_lists):
+        def _aside_ids():
+            aside = set()
+            if not item.get_closest_marker("corr5"):
+                aside |= SET_ASIDE
+            if not item.get_closest_marker("corr8") and not item.get_closest_marker("corr5"):
+                aside |= CORR8_IDS
+            return aside
+
+        _real_read = corrections_page._read
+
+        def _corrections_page_read(name, _real=_real_read):
+            if name != "corrections":
+                return _real(name)
+            rows = _real(name)
+            aside = _aside_ids()
+            return [row for row in rows if row.get("id") not in aside]
+
+        started = patch.object(corrections_page, "_read", _corrections_page_read)
+        started.start()
+        _salt_parents_patch.append(started)
+
+        def _hand_lists_filtered(_real=data_json._hand_lists):
             pairs, everywhere, salts = _real()
-            kept = {pair: [e for e in held if e.get("id") not in SET_ASIDE] for pair, held in pairs.items()}
+            aside = _aside_ids()
+            kept = {pair: [e for e in held if e.get("id") not in aside] for pair, held in pairs.items()}
             return {pair: held for pair, held in kept.items() if held}, everywhere, salts
-        started = patch.object(data_json, "_hand_lists", _hand_lists_without_corr5)
+
+        started = patch.object(data_json, "_hand_lists", _hand_lists_filtered)
         started.start()
         _salt_parents_patch.append(started)
         _real_changes = what_changed.load_corrections
-        started = patch.object(what_changed, "load_corrections", lambda: without_corr5(_real_changes()))
+
+        def _changes_corrections():
+            rows = _real_changes()
+            if not item.get_closest_marker("corr5"):
+                rows = without_corr5(rows)
+            if not item.get_closest_marker("corr8") and not item.get_closest_marker("corr5"):
+                rows = without_corr8(rows)
+            return rows
+
+        started = patch.object(what_changed, "load_corrections", _changes_corrections)
         started.start()
         _salt_parents_patch.append(started)
         for module in [m for m in list(sys.modules.values())
                        if str(getattr(m, "__file__", "") or "").endswith(os.path.join("scripts", "build_pages.py"))
                        and hasattr(m, "_read_list")]:
             _real_list = module._read_list
-            started = patch.object(module, "_read_list",
-                                   lambda name, _real=_real_list: without_corr5(_real(name)) if name == "corrections" else _real(name))
+
+            def _build_pages_read(name, _real=_real_list, _item=item):
+                if name != "corrections":
+                    return _real(name)
+                rows = _real(name)
+                if not _item.get_closest_marker("corr5"):
+                    rows = without_corr5(rows)
+                if not _item.get_closest_marker("corr8") and not _item.get_closest_marker("corr5"):
+                    rows = without_corr8(rows)
+                return rows
+
+            started = patch.object(module, "_read_list", _build_pages_read)
             started.start()
             _salt_parents_patch.append(started)
 
