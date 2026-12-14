@@ -1,0 +1,12 @@
+{
+ "ticket": "APP1",
+ "signed": false,
+ "note": "The shared frame of every Moonlight MCP Apps panel (moonlight/app/frame.py, behind MCP_APP_ENABLED on the MCP service only). UNSIGNED: none of these is live until Shreshth signs. The safety line is not here: the frame bakes in data_json.SAFETY_LINE, the same constant every tool answer starts with.",
+ "words": [
+  {"key": "wordmark", "text": "Moonlight", "signed": false},
+  {"key": "full_page", "text": "Full page", "signed": false},
+  {"key": "sources", "text": "Sources", "signed": false},
+  {"key": "release", "text": "Release {release}", "signed": false},
+  {"key": "ask", "text": "Ask a follow-up", "signed": false}
+ ]
+}
