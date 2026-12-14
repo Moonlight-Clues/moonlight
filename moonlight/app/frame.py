@@ -276,17 +276,14 @@ def _sources(answer: dict) -> list:
 
 
 def result_data(answer: dict, panel_data: Optional[dict]) -> Optional[dict]:
-    """What the frame reads from the result's _meta[DATA_KEY]: the answer's page (its url, or the panel's own
-    "open_page"), release and sources, the follow-up the panel offers, and the panel's own data. None when the panel
-    has nothing to show."""
+    """What the frame reads from the result's _meta[DATA_KEY]: the answer's page, release and sources, the
+    follow-up the panel offers, and the panel's own data. None when the panel has nothing to show."""
     if not isinstance(answer, dict) or not isinstance(panel_data, dict):
         return None
-    panel_data = dict(panel_data)
-    # Ticket APP3: an answer with no top-level url (moonlight_check_claim) lets its panel name the page it opens.
-    # "open_page", not "page": the protein panel's own data already has a "page" that its script reads.
-    page = panel_data.pop("open_page", None) or answer.get("url")
+    page = answer.get("url")
     if not isinstance(page, str) or not page.startswith(SITE + "/"):
         return None
+    panel_data = dict(panel_data)
     follow_up = panel_data.pop("follow_up", "")
     release = answer.get("release")
     return {"page": page, "release": release if isinstance(release, str) else "", "sources": _sources(answer),

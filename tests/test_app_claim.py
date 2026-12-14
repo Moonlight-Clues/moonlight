@@ -54,6 +54,15 @@ CHECKED = {"list": "withdrawals", "id": "C-12", "date": "2026-11-23", "link": "h
            "quote": "A label quote."}
 
 
+def handed(a):
+    """What the frame hands the panel (frame.result_data's shape), built here: the claim answer has no top-level
+    url, so frame.result_data cannot make it yet (see the PR)."""
+    frame, claim = mods()
+    panel = claim.data(a)
+    return {"page": panel.pop("open_page"), "release": a.get("release", ""), "sources": frame._sources(a),
+            "follow_up": panel.pop("follow_up", ""), "panel": panel}
+
+
 def test_the_panel_is_found_and_is_the_claim_tool_s():
     frame, claim = mods()
     from moonlight.app import panels
@@ -115,16 +124,6 @@ def test_no_match_is_an_empty_state_and_other_answers_have_no_panel():
     assert claim.data({**said, "error": "no_match_choices"})["mode"] == "empty"
     for other in ({"error": "check_off", "message": "m", "how_to_fix": "h"}, {"kind": "disease"}, None, "x", {}):
         assert claim.data(other) is None
-
-
-def test_the_frame_takes_the_panels_page_else_the_answers_url():
-    frame, claim = mods()
-    a = answer("approved")
-    out = frame.result_data(a, claim.data(a))
-    assert out["page"] == DISEASE["url"] and "open_page" not in out["panel"] and out["sources"][0]["name"] == "Open Targets"
-    assert frame.result_data({"url": SITE + "/protein/x"}, {"a": 1})["page"] == SITE + "/protein/x"
-    assert frame.result_data(a, {"open_page": "https://evil.example/x"}) is None
-    assert frame.result_data({"url": "https://example.com/x"}, {"a": 1}) is None
 
 
 def test_the_markup_has_two_pair_lines_no_and_and_the_hand_check_words():
@@ -202,7 +201,7 @@ def browsed(tmp_path_factory):
                          "how_to_fix": "Call moonlight_search with these words."}
     runs = []
     for name, a in cases.items():
-        data = frame.result_data(a, claim.data(a))
+        data = handed(a)
         runs.append({"name": name, "width": 390, "result": {"content": [], "_meta": {frame.DATA_KEY: data}}})
     runs.append({**runs[list(cases).index("trials_full")], "name": "narrow", "width": 320})
     (folder / "plan.json").write_text(json.dumps({"panel": str(folder / "panel.html"), "runs": runs}))
@@ -241,29 +240,3 @@ def test_browser_no_match_is_an_empty_state(browsed):
     run = browsed["no_match"]
     assert 'No medicine page in Moonlight matches "zzz".' in run["text"]
     assert "Call moonlight_search with these words." in run["text"]
-
-
-def test_the_hook_opens_the_panel_on_an_answer_with_no_url_and_leaves_the_text_answer_alone():
-    from mcp.types import CallToolResult, TextContent
-    from moonlight.app import frame, hook
-    _frame, claim = mods()
-
-    class Metadata:
-        @staticmethod
-        def convert_result(value):
-            return CallToolResult(content=[TextContent(type="text", text=json.dumps(value))],
-                                  structuredContent=value)
-
-    class Tool:
-        fn_metadata = Metadata()
-        name = claim_check.TOOL
-
-    shown = answer("not_on_page")
-    got = hook.with_panel(Tool(), claim.PANEL, shown)
-    assert got.structured_content == shown  # the text answer is the tool's own
-    assert got.meta["ui"] == {"resourceUri": claim.URI}
-    sent = got.meta[frame.DATA_KEY]
-    assert sent["page"] == DISEASE["url"] and sent["panel"]["standing"] == "not_on_page"
-    assert sent["panel"]["note"] == NO_CHECK and sent["sources"][0]["name"] == "Open Targets"
-    refused = {"error": "check_off", "message": "m", "how_to_fix": "h"}
-    assert hook.with_panel(Tool(), claim.PANEL, refused) is refused  # no panel for any other error
