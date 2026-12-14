@@ -267,7 +267,7 @@ const LOOK=()=>{
     tiles:all(".md-tile").map((t)=>({...box(t),...st(t,"borderTopWidth","borderTopLeftRadius"),n:st(t.querySelector(".md-n"),"fontSize","fontWeight"),lab:st(t.querySelector(".md-lab"),"fontSize","color")})),
     warn:q("#md-warn")&&!q("#md-warn").hidden?{...st(q("#md-warn"),"borderLeftWidth","borderLeftColor","color","fontSize","fontWeight","lineHeight"),line:box(q("#md-warn-line")),link:box(q("#md-warn-link"))}:null,
     mdHead:q("#md-h")?{text:q("#md-h").textContent,...box(q("#md-h"))}:null,
-    mdRows:all("#md-rows li:not(.md-all-li)").map((li)=>li.textContent),
+    mdRows:all("#md-rows li").map((li)=>li.textContent),
     // C4
     trials:all("#tp-list li").map((li)=>({first:li.firstElementChild.className,title:st(li.querySelector(".tp-title"),"fontSize","fontWeight"),
       titleBox:box(li.querySelector(".tp-title span")),meta:li.querySelector(".tp-meta").textContent,metaSt:st(li.querySelector(".tp-meta"),"fontSize","color"),
@@ -277,6 +277,7 @@ const LOOK=()=>{
       lab:st(q("#"+id+" .lab"),"fontSize","color"),val:st(q("#"+id+" .cl-val"),"fontSize","fontWeight","color")}:null),
     standing:q("#cl-label")?st(q("#cl-label"),"fontSize","fontWeight"):null,
     muted:st(document.body,"color"),
+    parts:["mf-band","mf-foot",...all("#mf-body [id]").filter(vis).map((e)=>e.id)].map((id)=>id+":"+Math.round(q("#"+id).getBoundingClientRect().height)).join(" "),
     // MAIN 14 on PR 519: a tap at the centre of each link opens that link, and no tap box crosses into another's
     taps:(()=>{const els=all("#mf a, #mf button, #mf summary, #mf select").filter(vis),r=els.map((e)=>e.getBoundingClientRect());
       const name=(e)=>e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+" "+e.textContent.trim().slice(0,30);
@@ -427,7 +428,7 @@ def test_browser_no_sideways_scroll_and_a_short_first_view(probe):
             if look and look["scrollW"] > look["clientW"]:
                 wide.append(_where(run))
         if run["width"] == 390 and run["height"] > frame.FIRST_VIEW:
-            tall.append((_where(run), run["height"]))
+            tall.append((_where(run), run["height"], run["parts"]))
     assert wide == [] and tall == [], (wide, tall)
 
 

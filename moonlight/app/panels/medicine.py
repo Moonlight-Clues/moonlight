@@ -57,9 +57,9 @@ CSS = (
     ".md-pic svg path{stroke-width:1.1px}"
     ".md-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;"
     "list-style:none}"
-    ".md-tile{margin:0;padding:4px 8px;border:1px solid var(--line);border-radius:10px}"
+    ".md-tile{margin:0;padding:2px 8px;border:1px solid var(--line);border-radius:10px}"
     ".md-n{display:block;font-size:20px;font-weight:700;line-height:24px}"
-    ".md-lab{display:block;font-size:12px;line-height:16px;color:var(--muted)}"
+    ".md-lab{display:block;font-size:12px;line-height:15px;color:var(--muted)}"
     ".md-warn{margin:12px 0 0;padding:0 0 0 10px;border-left:3px solid var(--red);color:var(--red);"
     "font-size:14px;font-weight:650;line-height:1.45}"
     f".mf .md-warn a{{padding:{frame.INLINE_PAD} 0}}"
@@ -67,12 +67,12 @@ CSS = (
     ".md-list{margin:12px 0 0}"
     ".md-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}"
     ".md-h{margin:0;font-size:13px;line-height:20px;font-weight:650;color:var(--muted)}"
-# Up to three names on a line, each a 44px tap in its own 44px row (never covering the next line's), then Show all
+# Up to three names on a line, each a 44px tap in its own 44px row (never covering the next line's); Show all sits
+    # at the right of the heading's row, so the names keep the whole width and stay on one line where they can
     ".md-rows{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center}"
     ".md-rows li{display:flex;align-items:center;margin:0;padding:0;min-width:0}"
     ".md-rows li+li::before{content:'\\00B7';margin:0 .4em;color:var(--muted)}"
     f".mf .md-rows a.mf-row{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
-    ".md-rows li.md-all-li::before{content:none}.md-rows li.md-all-li{margin-left:12px}"
     ".md-rows.md-open li{display:block;flex:0 0 100%;border-top:1px solid var(--line)}"
     ".md-rows.md-open li::before{content:none}"
     f".mf .md-rows.md-open a.mf-row{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
@@ -95,8 +95,8 @@ def body_html() -> str:
         '<p class="md-note" id="md-withdrawal" hidden></p>'
         '<section class="md-list" id="md-list" hidden><div class="md-head">'
         f'<h2 class="md-h" id="md-h">{esc(medicine_page.W52)}</h2>'
-        '</div><ul class="md-rows" id="md-rows"></ul>'
-        '<button type="button" class="md-all mf-tb" id="md-all" aria-controls="md-rows" hidden></button><div id="md-more"></div></section>')
+        '<button type="button" class="md-all mf-tb" id="md-all" aria-controls="md-rows" hidden></button></div>'
+        '<ul class="md-rows" id="md-rows"></ul><div id="md-more"></div></section>')
 
 
 # The panel's script. It draws only what the frame hands it from the result's _meta. The drawing is taken in only
@@ -144,9 +144,7 @@ return {show(d){
       if(r.url&&kit.ok(r.url,"https://")){el=document.createElement("a");el.className="mf-row";kit.link(el,r.url)}
       else{el=document.createElement("span");el.className="md-plain"}
       el.textContent=r.name;li.appendChild(el);ul.appendChild(li)}
-    const hold=document.createElement("li");hold.className="md-all-li";hold.appendChild(all);
     all.hidden=open||total<=shown.length;
-    if(all.hidden)$("md-list").appendChild(all);else ul.appendChild(hold);
     all.textContent=SHOW_ALL.replace("{n}",kit.num(total));all.setAttribute("aria-expanded",open?"true":"false");
     const box=$("md-more");box.replaceChildren();
     if(cutOk&&(open||rows.length<=SHOWN)&&shown.length<m.n)box.appendChild(kit.cut(shown.length,m.n,m.page))};

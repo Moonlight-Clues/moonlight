@@ -283,7 +283,7 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
         idBox:box(q(".md-id")),topBox:box(q(".md-top")),
         tiles:[...document.querySelectorAll(".md-tile")].map((t)=>t.textContent),
         warn:!q("#md-warn").hidden,warnText:q("#md-warn").textContent,warnColor:getComputedStyle(q("#md-warn")).color,
-        list:!q("#md-list").hidden,rows:[...document.querySelectorAll("#md-rows li:not(.md-all-li)")].map((li)=>li.textContent),
+        list:!q("#md-list").hidden,rows:[...document.querySelectorAll("#md-rows li")].map((li)=>li.textContent),
         links:[...document.querySelectorAll("a")].filter(vis).map((a)=>({id:a.id,text:a.textContent,...box(a)}))}});
     const m=await measure();
     m.allText=await frame.evaluate(()=>{const b=document.getElementById("md-all");return b.hidden?"":b.textContent});
