@@ -75,7 +75,10 @@ def seen(made, symbols, uris=()):
 
 
 def site(built, clean, app_on, shape=None, picture=False, first_only=True):
-    """The small site with the first protein given a real pinned shape (all of them unless first_only)."""
+    """The small site with the first protein given a real pinned shape (all of them unless first_only). Only the
+    protein panel is attached: each later panel (APP4's disease panel, ...) is tested in its own file."""
+    _app, _frame, _hook, panels, protein = app_modules()
+    clean.setattr(panels, "all_panels", lambda: [protein.PANEL])
     rows = proteins_of(built)
     acc = real_accession()
     ids = {rows[0][0]: acc} if first_only else {pid: acc for pid, _s, _y in rows}
@@ -270,10 +273,12 @@ def test_panels_are_found_by_scanning_the_folder():
 def test_every_words_file_is_unsigned_and_not_in_words1():
     folder = ROOT / "moonlight" / "app" / "words"
     files = sorted(folder.glob("*.json"))
-    assert [f.name for f in files] == ["frame.json", "protein.json"]
+    assert {"frame.json", "protein.json"} <= {f.name for f in files}
     for path in files:
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["signed"] is False and data["ticket"] == "APP1"
+        assert data["signed"] is False
+        if path.name in ("frame.json", "protein.json"):
+            assert data["ticket"] == "APP1"
         assert data["words"] and all(w["signed"] is False for w in data["words"])
     words1 = HERE / "test_words_words1.py"
     if words1.exists():
