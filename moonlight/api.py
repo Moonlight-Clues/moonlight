@@ -2005,7 +2005,8 @@ def disease(request: Request, slug: str, tab: str = "", order: str = ""):
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), medicine_links=links,
                               protein_links=_protein_links(),
-                              trials_href=trials_page.href(row["slug"]) if trials_page.enabled() else "", **extras)
+                              trials_href=trials_page.indexable_href(row["slug"]) if trials_page.enabled() else "",
+                              **extras)
     if guide_page.enabled():
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     if trials_page.enabled():
@@ -3085,7 +3086,7 @@ def sitemap_index() -> Response:
         parts.append(_PROTEINS_SITEMAP)  # ticket PP-3: drawn here from the same rows as /proteins
     if trials_page.enabled() and _trials_index() is not None:
         parts.append(_TRIALS_SITEMAP)  # ticket TRIALS1d: /trials only
-    if departments.enabled():
+    if departments.enabled() and doctor_view.current(_pages, ot_copy.current(), _trials_index()) is not None:
         parts.append("sitemap-departments.xml")  # ticket DOCTOR1h: /departments and the 16 clean addresses
     body = answer.body.decode("utf-8")
     if parts and "</sitemapindex>" in body:

@@ -488,7 +488,7 @@ def test_the_disease_route_passes_the_link_and_the_back_link_only_with_the_setti
     address = f"/disease/multiple-sclerosis?from=trials&td={MS}&tc=France"
     on = client.get(address).text
     assert "← Back to your trials list" in on and 'href="/trials/multiple-sclerosis/france"' in on
-    assert seen[-1] == "/trials/multiple-sclerosis"
+    assert seen[-1] == ""
     monkeypatch.delenv(ON)
     off = client.get(address).text
     assert "← Back to your trials list" not in off and seen[-1] == ""

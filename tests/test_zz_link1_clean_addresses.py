@@ -11,7 +11,7 @@ import re
 import pytest
 
 import test_medicine_pages_med3 as med3
-from moonlight import disease_page, medicine_page
+from moonlight import disease_page, medicine_page, trials_page
 
 built, site = med3.built, med3.site  # the 18-disease proof site, medicine pages on
 
@@ -119,6 +119,20 @@ def test_indexable_pages_use_clean_addresses_and_skip_noindex_pages(site, built)
                 noindex_hits.append((address, href))
     assert not tab_hits, f"{len(tab_hits)} cross-page ?tab= links, e.g. {tab_hits[:8]}"
     assert not noindex_hits, f"{len(noindex_hits)} links to a noindex page, e.g. {noindex_hits[:8]}"
+
+
+def test_no_disease_page_links_a_noindex_trials_page(built, monkeypatch):
+    monkeypatch.setenv(trials_page.SETTING, "1")
+    trials_page.forget()
+    client = med3._client(built, monkeypatch, on=True)
+    trials_href = re.compile(r'href="(/trials/[^"]+)"')
+    for _disease_id, slug in med3.helper.proof_slugs():
+        row = disease_page.Pages.open(built["pages"]).by_slug(slug)
+        if disease_page.serves_noindex(row):
+            continue
+        page = client.get(f"/disease/{slug}").text
+        for href in trials_href.findall(page):
+            assert _noindex(client.get(href.split("?", 1)[0])), (slug, href)
 
 
 def test_a_noindex_medicine_is_not_among_the_links_a_disease_page_is_given(site, built):
