@@ -43,40 +43,39 @@ off it deletes nothing.
 
 ## The weekly Cloud Run job and its schedule (ticket ALERTS4)
 
-Cloud Build now moves both jobs, `moonlight-alerts-daily` and `moonlight-alerts-weekly`, to each new build's
+Cloud Build moves both jobs, `moonlight-alerts-daily` and `moonlight-alerts-weekly`, to each new build's
 image after the deploy (region `asia-south1`). A job that does not exist yet is skipped with a notice, so
-the build never fails for it. Create the weekly job once, in Cloud Shell. Names in capitals are yours to fill in.
-It copies the daily job's form: same image, service account, region and settings, with the weekly command.
+the build never fails for it. Create the weekly job once, in Cloud Shell, as a whole copy of the daily job:
+same image, service account, settings and secret reference (the secret is `resend-api-key`), with the one
+difference that the weekly job has no `--expire-only` argument. Never `cat` or print `weekly.yaml`.
 
 ```
 REGION=asia-south1
+
+# 1. Export the daily job.
+gcloud run jobs describe moonlight-alerts-daily --region=$REGION --format=export > weekly.yaml
+
+# 2. Rename it and delete the "--expire-only" argument line, then check: this must print 0.
+sed -i -e 's/moonlight-alerts-daily/moonlight-alerts-weekly/' -e '/expire-only/d' weekly.yaml
+grep -c expire-only weekly.yaml
+
+# 3. Create the weekly job from the copy, then remove the file.
+gcloud run jobs replace weekly.yaml --region=$REGION
+rm weekly.yaml
+```
+
+If the check in step 2 does not print 0, stop and do not run step 3. Nothing here sets or changes a setting by
+hand, so no key is typed or printed.
+
+Then the Cloud Scheduler entry, Mondays at 04:17 UTC. First read where the daily entry lives: run
+`gcloud scheduler jobs list --location=asia-south1`; if the daily entry is not there, try
+`--location=europe-west1`. Use that same location below as `SCHED_LOCATION`.
+
+```
+SCHED_LOCATION=asia-south1   # or europe-west1, whichever list showed the daily entry
 PROJECT_ID=$(gcloud config get-value project)
-
-# Read the daily job's form first (image, service account, env var NAMES). Values are not printed here.
-gcloud run jobs describe moonlight-alerts-daily --region=$REGION --format="yaml(spec.template.spec.template.spec.serviceAccountName,spec.template.spec.template.spec.containers[0].image,spec.template.spec.template.spec.containers[0].env[].name)"
-
-# Create the weekly job: the daily job's image and service account, the weekly command.
-IMAGE=$(gcloud run jobs describe moonlight-alerts-daily --region=$REGION --format="value(spec.template.spec.template.spec.containers[0].image)")
-SA=$(gcloud run jobs describe moonlight-alerts-daily --region=$REGION --format="value(spec.template.spec.template.spec.serviceAccountName)")
-gcloud run jobs create moonlight-alerts-weekly --region=$REGION --image="$IMAGE" --service-account="$SA" \
-  --command=python --args=-m,moonlight.alerts_job --max-retries=0 --task-timeout=900s
-```
-
-Give it the daily job's settings (`DOCTOR_ALERTS_ENABLED`, the Firestore project, database and location, and the
-rest). Change settings with `--update-env-vars` only, never `--set-env-vars`, so nothing already there is
-dropped. The Resend key comes from a secret, never typed here and never printed:
-
-```
-gcloud run jobs update moonlight-alerts-weekly --region=$REGION --update-env-vars=DOCTOR_ALERTS_ENABLED=1
-gcloud run jobs update moonlight-alerts-weekly --region=$REGION --update-secrets=RESEND_API_KEY=RESEND_API_KEY:latest
-```
-
-Copy the other variable names from the first command's list the same way (`--update-env-vars=NAME=value`).
-Then the Cloud Scheduler entry, Mondays at 04:17 UTC, calling the job as the daily entry's service account:
-
-```
-SCHED_SA=$(gcloud scheduler jobs describe moonlight-alerts-daily --location=$REGION --format="value(httpTarget.oauthToken.serviceAccountEmail)")
-gcloud scheduler jobs create http moonlight-alerts-weekly --location=$REGION --schedule="17 4 * * 1" --time-zone=UTC \
+SCHED_SA=$(gcloud scheduler jobs describe moonlight-alerts-daily --location=$SCHED_LOCATION --format="value(httpTarget.oauthToken.serviceAccountEmail)")
+gcloud scheduler jobs create http moonlight-alerts-weekly --location=$SCHED_LOCATION --schedule="17 4 * * 1" --time-zone=UTC \
   --uri="https://$REGION-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/$PROJECT_ID/jobs/moonlight-alerts-weekly:run" \
   --http-method=POST --oauth-service-account-email="$SCHED_SA"
 ```
