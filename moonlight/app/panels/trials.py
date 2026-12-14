@@ -3,7 +3,7 @@
 Data: the answer's own trials (at most 50, with their countries); no new field is asked of anything. It shows:
     the count line, with the checked date (the website's own "Checked on {date}.")
     a country filter inside the panel: "All countries ({n})", then "{Country} ({n})", most trials first
-    the first 2 trials: number, phase, start year, title; "Show all {n}" opens up to 10
+    the first trial: number, phase, start year, title; "Show all {n}" opens up to 10
     the caution line (the answer's own)
     the empty state: the answer's own note ("No trials are recruiting for ...")
 Taps: the trial number opens ClinicalTrials.gov; the title row opens the trial's place on the Moonlight trials page.
@@ -22,7 +22,7 @@ CSP: dict = {}  # nothing outside is reached
 WORDS_FILE = "trials.json"
 WORDS = frame.load_words(WORDS_FILE)
 REGISTER = "https://clinicaltrials.gov/"
-FIRST = 2  # trials in the first view
+FIRST = 1  # trials in the first view (the frame's 480 px first view at 390 wide)
 MOST = 10  # trials "Show all" opens
 
 CSS = (

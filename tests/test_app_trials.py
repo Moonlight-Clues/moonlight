@@ -6,7 +6,7 @@ here from the file (test_zz_mcptrials1_find_trials's own helpers), never read ba
 the real-browser check answers every request itself and refuses anything outside.
 
 The cases: the panel's data is the answer's own (no new field); the count line and its checked date; the filter's
-counts; the first 2, "Show all" up to 10; the caution; the empty state from the answer; the taps (a trial number
+counts; the first trial, "Show all" up to 10; the caution; the empty state from the answer; the taps (a trial number
 goes to ClinicalTrials.gov, a title to Moonlight, both through the host); the switch off changes nothing; and the
 text answer is byte for byte the tool's own with the switch on.
 """
@@ -232,10 +232,11 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     one, narrow, empty, breast = out
     assert all(r["outside"] == [] for r in out)
 
-    # the first view: the count line, the filter, the first 2, Show all, the caution
+    # the first view: the count line, the filter, the first trial, Show all, the caution; at most 480 px at 390 wide
     first = one["first"]
     assert first["count"] == f"5 trials are recruiting. 1 more is by invitation only. Checked on {DATE}."
-    assert len(first["ids"]) == 2 and len(first["titles"]) == 2 and first["more"] == "Show all 6"
+    assert len(first["ids"]) == 1 and len(first["titles"]) == 1 and first["more"] == "Show all 6"
+    assert first["height"] <= 480 and breast["first"]["height"] <= 480
     assert first["options"][0] == f"All countries ({len(ms)})"
     by_country = {}
     for r in ms:
@@ -247,13 +248,13 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     assert all(t["h"] >= 44 for t in first["taps"])
     assert first["scrollW"] <= first["clientW"] and narrow["first"]["scrollW"] <= narrow["first"]["clientW"]
 
-    # Show all opens the rest (6 here), Show fewer goes back to 2
+    # Show all opens the rest (6 here), Show fewer goes back to 1
     assert len(one["all"]["ids"]) == 6 and one["all"]["more"] == "Show fewer"
-    assert len(one["again"]["ids"]) == 2 and one["again"]["more"] == "Show all 6"
+    assert len(one["again"]["ids"]) == 1 and one["again"]["more"] == "Show all 6"
 
     # the filter: France's own trials, and its own Show all
-    assert len(one["filtered"]["ids"]) == min(2, len(france))
-    assert one["filtered"]["more"] == (f"Show all {len(france)}" if len(france) > 2 else "")
+    assert len(one["filtered"]["ids"]) == min(1, len(france))
+    assert one["filtered"]["more"] == (f"Show all {len(france)}" if len(france) > 1 else "")
 
     # taps open the right places, through the host, and the panel never navigates
     nct = one["first"]["ids"][0]
@@ -267,5 +268,5 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     assert empty["first"]["caution"]
 
     # 1,205 trials: only the answer's 50 are read, and Show all stops at 10
-    assert len(breast["first"]["ids"]) == 2 and breast["first"]["more"] == "Show all 10"
+    assert len(breast["first"]["ids"]) == 1 and breast["first"]["more"] == "Show all 10"
     assert len(breast["all"]["ids"]) == 10
