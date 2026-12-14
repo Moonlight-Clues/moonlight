@@ -49,13 +49,13 @@ def body_html() -> str:
         f'<p id="cl-disease"><span class="lab">{esc(WORDS["disease"])}</span> <span id="cl-disease-name"></span></p>'
         '</div>'
         '<p class="cl-standing" id="cl-label"></p><p class="cl-means" id="cl-means"></p>'
-        f'<h2 class="cl-h">{esc(WORDS["evidence"])}</h2>'
+        f'<h2 class="cl-h" id="cl-h-links">{esc(WORDS["evidence"])}</h2>'
         f'<p class="cl-phase cl-note" id="cl-phase" hidden></p>'
         '<ul class="cl-list" id="cl-links"></ul>'
         f'<details class="cl-more" id="cl-more" hidden><summary id="cl-more-sum"></summary>'
         '<ul class="cl-list" id="cl-links-more"></ul></details>'
         f'<p class="cl-none" id="cl-none" hidden>{esc(WORDS["no_evidence"])}</p>'
-        f'<h2 class="cl-h">{esc(WORDS["hand_checks"])}</h2>'
+        f'<h2 class="cl-h" id="cl-h-checks">{esc(WORDS["hand_checks"])}</h2>'
         '<p class="cl-note" id="cl-note" hidden></p><div id="cl-checks"></div>'
         '</div>'
         '<div class="cl-empty" id="cl-empty" hidden>'
@@ -88,7 +88,7 @@ function claim(d){
   $("cl-links-more").replaceChildren(...links.slice(W.shown).map(row));
   const more=links.length>W.shown;$("cl-more").hidden=!more;$("cl-more").open=false;
   $("cl-more-sum").textContent=W.more.replace("{count}",String(links.length-W.shown));
-  $("cl-none").hidden=links.length>0;
+  $("cl-none").hidden=links.length>0;$("cl-h-links").hidden=links.length===0;  // an empty state needs no heading
   const checks=Array.isArray(d.checks)?d.checks:[],box=$("cl-checks");box.replaceChildren();
   for(const c of checks){
     if(!c||typeof c!=="object")continue;
@@ -101,7 +101,8 @@ function claim(d){
       kit.link(a,c.link);a.textContent=shortName(c.link);div.appendChild(a)}
     if(c.quote){const q=document.createElement("q");q.textContent=c.quote;div.appendChild(q)}
     box.appendChild(div)}
-  const note=$("cl-note");note.textContent=checks.length?"":text(d.note);note.hidden=checks.length>0}
+  const note=$("cl-note");note.textContent=checks.length?"":text(d.note);note.hidden=checks.length>0;
+  $("cl-h-checks").hidden=checks.length===0}
 return {show(d){
   if(!d||typeof d!=="object")return false;
   if(d.mode==="empty"){
