@@ -38,7 +38,11 @@ def test_words_match_their_source_and_unsigned_live_words_are_named():
     wrong = []
     for r in rows:
         assert set(r) == {"key", "file", "text", "signed_by", "signed_on"}, r["key"]
-        assert (r["signed_by"] == "") == (r["signed_on"] == ""), f"{r['key']}: half a signature"
+        assert r["signed_by"] in ("", "Shreshth", "Kashish"), r["key"]
+        if r["signed_by"] != "Kashish":  # a Kashish comment may give no date
+            assert (r["signed_by"] == "") == (r["signed_on"] == ""), f"{r['key']}: half a signature"
+        else:
+            assert r["signed_on"] == "" or r["signed_on"][:2] == "20", r["key"]
         try:
             ok = _source(r["key"]) == r["text"]
         except (KeyError, IndexError, AttributeError, ValueError):

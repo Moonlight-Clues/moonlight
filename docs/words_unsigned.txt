@@ -1,6 +1,30 @@
-WORDS1: live words with no signature (959 of 982); 23 are signed.
-Live = on a page or MCP answer whose switch is on in deploy/service.yaml or deploy/mcp-service.yaml (or has no switch).
-Each line: key, then the text exactly as served (newlines shown as \n). Source: moonlight/words.json.
+WORDS1: live words with no signature (966 of 1122). Signed by Shreshth 145, by Kashish 11.
+Live = on a page or MCP answer whose switch is on in deploy/service.yaml or deploy/mcp-service.yaml (or has no switch), plus Doctor View, alerts and the new home page (on live by hand).
+Each line: key, then the text exactly as served. Source: moonlight/words.json.
+
+== moonlight/department_pages.py (9)
+department_pages.BRAND	'Moonlight'
+department_pages.BETA	'Beta: these lists are subject to review and change.'
+department_pages.NOT_LINES/0	'Approved means approved in at least one country, according to the database. Nothing here says how well any medicine works.'
+department_pages.NOT_LINES/1	'A trial is not a prediction that a medicine works. Whether you can join is for the trial team to decide.'
+department_pages.NOT_LINES/2	'Not every trial is listed. This is not advice to join one.'
+department_pages.HOME_ROW	'<li><a class="home-row" href="/departments"><span><b>Departments</b> <span class="home-count">· {n} specialties · A\xa0to\xa0Z</span></span></a></li>'
+department_pages._HOME_ROWS	'<ul class="home-rows">'
+department_pages.DISEASES_LINE	'<p class="dv-way">Browse diseases by <a href="/departments">department</a>.</p>'
+department_pages.TRIALS_LINE	'<p class="dv-way">Browse diseases by <a href="/departments">hospital department</a> (beta).</p>'
+
+== moonlight/alerts.py (3)
+alerts.SAFETY	'For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.'
+alerts.TRIAL_LINES/0	'A trial is not a prediction that a medicine works. Whether you can join is for the trial team to decide.'
+alerts.TRIAL_LINES/1	'Not every trial is listed. This is not advice to join one.'
+
+== moonlight/home_v3.py (6)
+home_v3.PAGE_ONE	'{n} page'
+home_v3.KINDS/0/1	'Diseases'
+home_v3.KINDS/1/1	'Medicines'
+home_v3.KINDS/2/1	'Proteins'
+home_v3.KINDS/3/1	'Departments'
+home_v3.KINDS/4/1	'Clinical trials'
 
 == moonlight/site_chrome.py (5)
 site_chrome.SEARCH_WORD	'Search'
@@ -9,7 +33,7 @@ site_chrome.SOURCES_LINK	'<a href="/?guide=1">Sources</a>'
 site_chrome.SEARCH_LINK	'<a class="search-btn" href="/" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/></svg></a>'
 site_chrome.RELEASE_LINE	'Data: Open Targets release {release}'
 
-== moonlight/disease_page.py (126)
+== moonlight/disease_page.py (124)
 disease_page.RECRUITING_US	'United States'
 disease_page.DISEASE_LINE	'What open research data says about medicines and this disease. Nothing here is medical advice.'
 disease_page.APPROVED_WORDS	'Already approved for this disease in at least one country, according to the database. Nothing here says how well any of them works. Listed A to Z.'
@@ -114,8 +138,6 @@ disease_page.SEO4_R	'Explore trials recruiting now for {name}.'
 disease_page.SEO4_NONE	'Explore research leads for {name}, from public data.'
 disease_page.W_FIRST1	'No medicine is listed as approved for this exact name in Open Targets. {t} medicines are in trials for it.'
 disease_page.W_FIRST1_ONE	'No medicine is listed as approved for this exact name in Open Targets. 1 medicine is in trials for it.'
-disease_page.W209	'{t} medicines in trials for {name}, according to Open Targets and ClinicalTrials.gov. Not medical advice.'
-disease_page.W209_ONE	'1 medicine in trials for {name}, according to Open Targets and ClinicalTrials.gov. Not medical advice.'
 disease_page.W206	'New clues are worked out in your browser. Scripts are turned off here, so they cannot be shown.'
 disease_page.W207	'Breadcrumb'
 disease_page.W208/0	'How we know:'
@@ -175,8 +197,7 @@ disease_index.S_TITLE	'Search diseases'
 disease_index.BROWSE_DISEASES	'Browse diseases, A to Z'
 disease_index.BROWSE_MEDICINES	'Browse medicines, A to Z'
 
-== moonlight/corrections_page.py (16)
-corrections_page.HEADING	"Every change we made by hand to the database's list, with the label we read. If you find a mistake, tell us."
+== moonlight/corrections_page.py (15)
 corrections_page.CONFIRMED_LINE	'Source record opens the label we read.'
 corrections_page.SOURCE_CHANGED_LINE	'Source record link changed'
 corrections_page.NOTE_ADDED_LINE	'Note added to the card'
@@ -548,14 +569,10 @@ privacy_page.AGENT_RECORDS	'Each call an assistant makes through the MCP address
 privacy_page.RETENTION_LINK_TEXT	'privacy policy'
 privacy_page.TERMS_4_LINK_TEXT	'Sources page'
 
-== moonlight/engine.py (46)
+== moonlight/engine.py (38)
 engine.JAPAN_LINE	'Approved in Japan, according to the database. Moonlight could not find the exact record for this disease.'
-engine.PMDA_LINE	'Approved in Japan (English summary, {year}). The full label is in Japanese.'
 engine.NO_REGULATOR_LINE	'The database lists this as approved, but gives no regulator record for it.'
 engine.OPPOSITE_LINE	'Opposite way to the approved medicines for this disease.'
-engine.OPPOSITE_BOX_LABEL	'These push the opposite way to the approved medicines for this disease.'
-engine.WRONG_APPROVALS_BOX_LABEL	'The database lists these as approved for this disease. They look like mistakes.'
-engine.NO_REGULATOR_BOX_LABEL	'The database lists these as approved, but gives no regulator record for them.'
 engine.WRONG_WARNING	'A doctor has told us this looks like a mistake in the database.'
 engine.CORRECTION_NOTE	'A doctor confirmed this looks wrong.'
 engine.SECOND_NOTE	'This looks like a mistake in the database. The official label is for a different disease.'
@@ -575,11 +592,7 @@ engine.NEW_IN_TRIALS_LABEL	'New medicines being tested for this disease. The dat
 engine.ADDED_LINE	'This approval is missing from the database. We added it from the official label.'
 engine.WITHDRAWAL_LINE	'The database records a withdrawal of this medicine in at least one country or region. That does not mean it is withdrawn everywhere.'
 engine.LIMITED_LINE	'The label covers only some people with this disease.'
-engine.WIDER_LABEL_LINE	'The label names {group}, which includes this disease.'
 engine.HAND_WITHDRAWAL_LINE	'The maker or a regulator has withdrawn this medicine from the market.'
-engine.REGION_LINES/US	'Its approval was withdrawn in the US. It may still be sold elsewhere.'
-engine.REGION_LINES/EU	'Its approval was withdrawn in the EU. It may still be sold elsewhere.'
-engine.DISCONTINUED_LINE	'The maker stopped selling it. Its approval was never withdrawn.'
 engine.EVIDENCE_START	'Linked to this disease by: '
 engine.EVIDENCE_NAMES/genetic_association	'inherited gene changes'
 engine.EVIDENCE_NAMES/somatic_mutation	'gene changes found in tumours'
@@ -700,6 +713,24 @@ what_changed._MEDICINE_KINDS/1/2	'no longer in trials for'
 what_changed._MEDICINE_KINDS/2/2	'newly listed as approved for'
 what_changed._MEDICINE_KINDS/3/2	'no longer listed as approved for'
 what_changed._MEDICINE_KINDS/4/2	'moved from approved to in trials for'
+
+== moonlight/departments.json (16)
+departments.json/departments/0/name	'Cardiology'
+departments.json/departments/1/name	'Neurology'
+departments.json/departments/2/name	'Psychiatry'
+departments.json/departments/3/name	'Nephrology and urology'
+departments.json/departments/4/name	'Haematology'
+departments.json/departments/5/name	'Immunology'
+departments.json/departments/6/name	'Endocrinology and metabolism'
+departments.json/departments/7/name	'Gastroenterology and hepatology'
+departments.json/departments/8/name	'Pulmonology'
+departments.json/departments/9/name	'Dermatology'
+departments.json/departments/10/name	'Oncology'
+departments.json/departments/11/name	'Infectious diseases'
+departments.json/departments/12/name	'Ophthalmology'
+departments.json/departments/13/name	'Rheumatology and orthopaedics'
+departments.json/departments/14/name	'Obstetrics and gynaecology'
+departments.json/departments/15/name	'Ear, nose and throat'
 
 == moonlight/mcp_words.json (273)
 mcp_words.json/instructions/0	"Moonlight's tools return its pages on diseases, medicines and proteins, read from its own copy of {release} and the trials register, for research and learning, not medical advice; each answer changes nothing and stops at 20,000 tokens."
@@ -976,29 +1007,9 @@ mcp_words.json/prompts/3	'Which medicines act on PDE4D, a protein linked to frag
 mcp_words.json/prompts/4	'What has Moonlight corrected by hand, and why?'
 mcp_words.json/prompts/5	'Search Moonlight for migraine.'
 
-== moonlight/mcp_shape_words.json (2)
-mcp_shape_words.json/words/0/text	'The 3D model loads from AlphaFold DB (EMBL-EBI) when you tap.'
-mcp_shape_words.json/words/1/text	'AlphaFold DB, CC BY 4.0'
-
 == moonlight/mcp_shape_image_words.json (1)
 mcp_shape_image_words.json/credit/text	'Shape: AlphaFold DB model, CC BY 4.0. Turn it in 3D: {url}.'
 
-== moonlight/shape3d_words.json (11)
-shape3d_words.json/words/0/text	'View in 3D'
-shape3d_words.json/words/1/text	'Loads from AlphaFold DB (EMBL-EBI).'
-shape3d_words.json/words/2/text	'Loading the shape from AlphaFold DB…'
-shape3d_words.json/words/3/text	'The 3D shape could not be loaded. The drawing above is still there.'
-shape3d_words.json/words/4/text	"{symbol}'s predicted shape in 3D"
-shape3d_words.json/words/5/text	'Drag to turn it. Pinch or scroll to zoom. On a keyboard: arrow keys turn it, + and − zoom.'
-shape3d_words.json/words/6/text	'The colours show how sure AlphaFold is about each part:'
-shape3d_words.json/words/7/text	'Very sure (score above 90)'
-shape3d_words.json/words/8/text	'Fairly sure (70 to 90)'
-shape3d_words.json/words/9/text	'Not very sure (50 to 70)'
-shape3d_words.json/words/10/text	'Unsure: this part may be floppy (below 50)'
-
-== moonlight/protein_shape_words.json (5)
-protein_shape_words.json/words/0/text	"A line drawing of the whole of {symbol}'s predicted shape"
+== moonlight/protein_shape_words.json (2)
 protein_shape_words.json/words/1/text	'A computer prediction of the shape of {symbol}, from the AlphaFold database. It was not measured in a lab.'
-protein_shape_words.json/words/2/text	'Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.'
 protein_shape_words.json/words/3/text	'See the shape larger'
-protein_shape_words.json/words/4/text	'Close'

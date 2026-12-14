@@ -1,5 +1,873 @@
 [
  {
+  "key": "department_pages.BRAND",
+  "file": "moonlight/department_pages.py",
+  "text": "Moonlight",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "department_pages.BETA",
+  "file": "moonlight/department_pages.py",
+  "text": "Beta: these lists are subject to review and change.",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "department_pages.KIND",
+  "file": "moonlight/department_pages.py",
+  "text": "Hospital department",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.INDEX_TITLE",
+  "file": "moonlight/department_pages.py",
+  "text": "Departments",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.INDEX_LINE",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases grouped by hospital department. Each shows how many of its diseases have an approved medicine and how many have a trial recruiting.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.A_LABEL",
+  "file": "moonlight/department_pages.py",
+  "text": "with an approved medicine",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.T_LABEL",
+  "file": "moonlight/department_pages.py",
+  "text": "with a trial recruiting",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.A_COL",
+  "file": "moonlight/department_pages.py",
+  "text": "Approved medicines",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.T_COL",
+  "file": "moonlight/department_pages.py",
+  "text": "Trials recruiting",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.NAME_COL",
+  "file": "moonlight/department_pages.py",
+  "text": "Disease",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.NOT_TITLE",
+  "file": "moonlight/department_pages.py",
+  "text": "What this does not mean",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.STRIP_KEY",
+  "file": "moonlight/department_pages.py",
+  "text": "Each column is a disease, A to Z. Top half: with an approved medicine. Bottom half: with a trial recruiting.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.STRIP_LABEL",
+  "file": "moonlight/department_pages.py",
+  "text": "{n} diseases, A to Z. {a} with an approved medicine. {t} with a trial recruiting.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.LETTERS_LABEL",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases by first letter",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIPS_LABEL",
+  "file": "moonlight/department_pages.py",
+  "text": "Show",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIPS/0/1",
+  "file": "moonlight/department_pages.py",
+  "text": "All",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIPS/1/1",
+  "file": "moonlight/department_pages.py",
+  "text": "With an approved medicine",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIPS/2/1",
+  "file": "moonlight/department_pages.py",
+  "text": "With a trial recruiting",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIPS/3/1",
+  "file": "moonlight/department_pages.py",
+  "text": "Both",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIPS/4/1",
+  "file": "moonlight/department_pages.py",
+  "text": "Neither",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.ORDER",
+  "file": "moonlight/department_pages.py",
+  "text": "Order",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.ORDERS/1/1",
+  "file": "moonlight/department_pages.py",
+  "text": "Approved medicines",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.ORDERS/2/1",
+  "file": "moonlight/department_pages.py",
+  "text": "Trials recruiting",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.SHOWING",
+  "file": "moonlight/department_pages.py",
+  "text": "Showing {n} {d} starting with {letter}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIP_WORDS/approved",
+  "file": "moonlight/department_pages.py",
+  "text": "with an approved medicine",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIP_WORDS/recruiting",
+  "file": "moonlight/department_pages.py",
+  "text": "with a trial recruiting",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIP_WORDS/both",
+  "file": "moonlight/department_pages.py",
+  "text": "with an approved medicine and a trial recruiting",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CHIP_WORDS/neither",
+  "file": "moonlight/department_pages.py",
+  "text": "with no approved medicine and no trial recruiting",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.GAP",
+  "file": "moonlight/department_pages.py",
+  "text": "Some diseases are not in any department yet, so one may be missing here. The full list is in",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.GAP_LINK",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases A to Z",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.INDEX_GAP",
+  "file": "moonlight/department_pages.py",
+  "text": "A disease can sit in more than one department. Some are not in any department yet; the full list is in",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.MEDICINES_SOURCE",
+  "file": "moonlight/department_pages.py",
+  "text": "Medicines from Open Targets {release}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.CRUMB_HOME",
+  "file": "moonlight/department_pages.py",
+  "text": "Moonlight",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/cardiology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the heart and blood vessels.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/neurology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the brain, spinal cord and nerves.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/psychiatry",
+  "file": "moonlight/department_pages.py",
+  "text": "Conditions of mood, thought and behaviour.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/nephrology-urology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the kidneys, urinary tract and male reproductive system.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/haematology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the blood and bone marrow.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/immunology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the immune system.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/endocrinology-metabolism",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the hormone glands, nutrition and metabolism.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/gastroenterology-hepatology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the digestive system, liver and bile ducts.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/pulmonology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the lungs, airways and chest.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/dermatology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the skin, hair and nails.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/oncology",
+  "file": "moonlight/department_pages.py",
+  "text": "Cancers and benign tumours.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/infectious-diseases",
+  "file": "moonlight/department_pages.py",
+  "text": "Infections caused by bacteria, viruses, fungi and parasites.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/ophthalmology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the eye and vision.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/rheumatology-orthopaedics",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the joints, muscles, bones and connective tissue.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/obstetrics-gynaecology",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of pregnancy, the female reproductive system and the breast.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.PLAIN/ear-nose-throat",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases of the ear, nose and throat.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.NOT_FIRST",
+  "file": "moonlight/department_pages.py",
+  "text": "Approved means approved in at least one country, according to the database. Nothing here says how well any medicine works.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.NOT_LINES/0",
+  "file": "moonlight/department_pages.py",
+  "text": "Approved means approved in at least one country, according to the database. Nothing here says how well any medicine works.",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "department_pages.NOT_LINES/1",
+  "file": "moonlight/department_pages.py",
+  "text": "A trial is not a prediction that a medicine works. Whether you can join is for the trial team to decide.",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "department_pages.NOT_LINES/2",
+  "file": "moonlight/department_pages.py",
+  "text": "Not every trial is listed. This is not advice to join one.",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "department_pages.INDEX_DESCRIPTION",
+  "file": "moonlight/department_pages.py",
+  "text": "Browse diseases by speciality, with their approved medicines and trials recruiting now.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.DEPARTMENT_DESCRIPTION",
+  "file": "moonlight/department_pages.py",
+  "text": "Explore diseases in {name}, with their approved medicines and trials recruiting now.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "department_pages.HOME_ROW",
+  "file": "moonlight/department_pages.py",
+  "text": "<li><a class=\"home-row\" href=\"/departments\"><span><b>Departments</b> <span class=\"home-count\">· {n} specialties · A to Z</span></span></a></li>",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "department_pages._HOME_ROWS",
+  "file": "moonlight/department_pages.py",
+  "text": "<ul class=\"home-rows\">",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "department_pages.DISEASES_LINE",
+  "file": "moonlight/department_pages.py",
+  "text": "<p class=\"dv-way\">Browse diseases by <a href=\"/departments\">department</a>.</p>",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "department_pages.TRIALS_LINE",
+  "file": "moonlight/department_pages.py",
+  "text": "<p class=\"dv-way\">Browse diseases by <a href=\"/departments\">hospital department</a> (beta).</p>",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "alerts.SAFETY",
+  "file": "moonlight/alerts.py",
+  "text": "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "alerts.FORM_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "Weekly alert for {department}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.FORM_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "One email a week with this department's newly listed approvals and newly recruiting trials. No email in a week with nothing new.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.FORM_LABEL",
+  "file": "moonlight/alerts.py",
+  "text": "Your email address",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.FORM_BUTTON",
+  "file": "moonlight/alerts.py",
+  "text": "Sign up",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.FORM_SMALL",
+  "file": "moonlight/alerts.py",
+  "text": "Moonlight sends one email to confirm, and nothing else until you confirm. Every alert has a link that stops it and deletes your address.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.FORM_PRIVACY",
+  "file": "moonlight/alerts.py",
+  "text": "How Moonlight keeps your address",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.SENT_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "Check your inbox",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.SENT_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "If the address is right and not already signed up, an email is on its way. Open it and press Confirm to start your weekly alert. The link works for 7 days.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.BAD_EMAIL_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "That email address does not look right",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.BAD_EMAIL_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "Go back and check it, then sign up again.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.SLOW_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "Please try again later",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.SLOW_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "There have been many sign-ups from here in the last hour.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.DOWN_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "Sign-up is not working just now",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.DOWN_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "Please try again later.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.NOT_WORKING_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "This is not working just now",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.NOT_WORKING_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "Nothing has changed. Please try again later.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRM_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "Confirm your weekly alert",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRM_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "Press Confirm to start your weekly alert.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRM_BUTTON",
+  "file": "moonlight/alerts.py",
+  "text": "Confirm",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRMED_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "Your alert is on",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRMED_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "You will get an email in any week with something new in your department. Every email has a link that stops it.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.STOP_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "Stop your weekly alert",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.STOP_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "Press Stop and Moonlight deletes your address straight away. All your alerts stop.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.STOP_BUTTON",
+  "file": "moonlight/alerts.py",
+  "text": "Stop",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.STOPPED_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "Your alert is stopped",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.STOPPED_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "Moonlight has deleted your address. You will get no more alerts.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.DEAD_TITLE",
+  "file": "moonlight/alerts.py",
+  "text": "This link no longer works",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.DEAD_CONFIRM_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "It may be more than 7 days old, or already used. You can sign up again on any department page.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.DEAD_STOP_LINE",
+  "file": "moonlight/alerts.py",
+  "text": "If you pressed stop before, your address is already deleted.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRM_SUBJECT",
+  "file": "moonlight/alerts.py",
+  "text": "Confirm your Moonlight alert for {department}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRM_MAIL_LINES/0",
+  "file": "moonlight/alerts.py",
+  "text": "Someone asked for a weekly Moonlight alert for {department} to be sent to this address.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRM_MAIL_LINES/1",
+  "file": "moonlight/alerts.py",
+  "text": "To start it, open this link and press Confirm:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.CONFIRM_MAIL_IGNORE",
+  "file": "moonlight/alerts.py",
+  "text": "If it was not you, do nothing. This alert does not start, and the request is deleted after 7 days.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.WEEKLY_SUBJECT",
+  "file": "moonlight/alerts.py",
+  "text": "{department}: new on Moonlight this week",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.WEEKLY_INTRO",
+  "file": "moonlight/alerts.py",
+  "text": "New on Moonlight this week in {department}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.APPROVED_HEAD",
+  "file": "moonlight/alerts.py",
+  "text": "Newly listed as approved",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.APPROVED_ITEM",
+  "file": "moonlight/alerts.py",
+  "text": "{medicine}, for {disease}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.APPROVED_NOTE",
+  "file": "moonlight/alerts.py",
+  "text": "Approved means approved in at least one country, according to the database. A new listing is not always a new approval.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.TRIALS_HEAD",
+  "file": "moonlight/alerts.py",
+  "text": "Newly recruiting trials",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.TRIALS_ITEM",
+  "file": "moonlight/alerts.py",
+  "text": "{title} ({nct}), for {disease}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.MORE",
+  "file": "moonlight/alerts.py",
+  "text": "and {n} more on the department page",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.DEPARTMENT_LINK",
+  "file": "moonlight/alerts.py",
+  "text": "See the {department} page",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.WHY_YOU_GET_THIS",
+  "file": "moonlight/alerts.py",
+  "text": "You get this because you signed up for {department} alerts on Moonlight.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.STOP_LINK",
+  "file": "moonlight/alerts.py",
+  "text": "Stop all your Moonlight alerts and delete your address",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts.TRIAL_LINES/0",
+  "file": "moonlight/alerts.py",
+  "text": "A trial is not a prediction that a medicine works. Whether you can join is for the trial team to decide.",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "alerts.TRIAL_LINES/1",
+  "file": "moonlight/alerts.py",
+  "text": "Not every trial is listed. This is not advice to join one.",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "alerts_privacy.HEADING",
+  "file": "moonlight/alerts_privacy.py",
+  "text": "Alerts",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "alerts_privacy.LINE",
+  "file": "moonlight/alerts_privacy.py",
+  "text": "Moonlight keeps only your email address and the departments you chose, and sends the alerts through Resend. An unconfirmed address is deleted after 7 days, and pressing stop deletes yours at once. Your address is never used for anything else.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.MOON",
+  "file": "moonlight/home_v3.py",
+  "text": "Tonight's moon",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.TRY",
+  "file": "moonlight/home_v3.py",
+  "text": "Try",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.EXAMPLE",
+  "file": "moonlight/home_v3.py",
+  "text": "For example",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.ON_ITS_PAGE",
+  "file": "moonlight/home_v3.py",
+  "text": "On its page:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.NEW_CLUES",
+  "file": "moonlight/home_v3.py",
+  "text": "new clues",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.NEW_CLUES_LINE",
+  "file": "moonlight/home_v3.py",
+  "text": "Medicines approved for some other disease that act on a protein linked to this one. Connections worth reading about, never treatments.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.BROWSE",
+  "file": "moonlight/home_v3.py",
+  "text": "Or browse",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.PAGES",
+  "file": "moonlight/home_v3.py",
+  "text": "{n} pages",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.SPECIALTIES",
+  "file": "moonlight/home_v3.py",
+  "text": "{n} specialties",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.RECRUITING",
+  "file": "moonlight/home_v3.py",
+  "text": "{n} recruiting",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
+ },
+ {
+  "key": "home_v3.PAGE_ONE",
+  "file": "moonlight/home_v3.py",
+  "text": "{n} page",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "home_v3.KINDS/0/1",
+  "file": "moonlight/home_v3.py",
+  "text": "Diseases",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "home_v3.KINDS/1/1",
+  "file": "moonlight/home_v3.py",
+  "text": "Medicines",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "home_v3.KINDS/2/1",
+  "file": "moonlight/home_v3.py",
+  "text": "Proteins",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "home_v3.KINDS/3/1",
+  "file": "moonlight/home_v3.py",
+  "text": "Departments",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "home_v3.KINDS/4/1",
+  "file": "moonlight/home_v3.py",
+  "text": "Clinical trials",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
   "key": "site_chrome.SEARCH_WORD",
   "file": "moonlight/site_chrome.py",
   "text": "Search",
@@ -766,15 +1634,15 @@
   "key": "disease_page.W209",
   "file": "moonlight/disease_page.py",
   "text": "{t} medicines in trials for {name}, according to Open Targets and ClinicalTrials.gov. Not medical advice.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-04"
  },
  {
   "key": "disease_page.W209_ONE",
   "file": "moonlight/disease_page.py",
   "text": "1 medicine in trials for {name}, according to Open Targets and ClinicalTrials.gov. Not medical advice.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-04"
  },
  {
   "key": "disease_page.W206",
@@ -1172,7 +2040,7 @@
   "key": "corrections_page.HEADING",
   "file": "moonlight/corrections_page.py",
   "text": "Every change we made by hand to the database's list, with the label we read. If you find a mistake, tell us.",
-  "signed_by": "",
+  "signed_by": "Kashish",
   "signed_on": ""
  },
  {
@@ -3825,8 +4693,8 @@
   "key": "engine.PMDA_LINE",
   "file": "moonlight/engine.py",
   "text": "Approved in Japan (English summary, {year}). The full label is in Japanese.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-11-27"
  },
  {
   "key": "engine.NO_REGULATOR_LINE",
@@ -3846,22 +4714,22 @@
   "key": "engine.OPPOSITE_BOX_LABEL",
   "file": "moonlight/engine.py",
   "text": "These push the opposite way to the approved medicines for this disease.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-11-23"
  },
  {
   "key": "engine.WRONG_APPROVALS_BOX_LABEL",
   "file": "moonlight/engine.py",
   "text": "The database lists these as approved for this disease. They look like mistakes.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-11-24"
  },
  {
   "key": "engine.NO_REGULATOR_BOX_LABEL",
   "file": "moonlight/engine.py",
   "text": "The database lists these as approved, but gives no regulator record for them.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-11-24"
  },
  {
   "key": "engine.WRONG_WARNING",
@@ -4000,8 +4868,8 @@
   "key": "engine.WIDER_LABEL_LINE",
   "file": "moonlight/engine.py",
   "text": "The label names {group}, which includes this disease.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-11-26"
  },
  {
   "key": "engine.HAND_WITHDRAWAL_LINE",
@@ -4014,22 +4882,22 @@
   "key": "engine.REGION_LINES/US",
   "file": "moonlight/engine.py",
   "text": "Its approval was withdrawn in the US. It may still be sold elsewhere.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-11-26"
  },
  {
   "key": "engine.REGION_LINES/EU",
   "file": "moonlight/engine.py",
   "text": "Its approval was withdrawn in the EU. It may still be sold elsewhere.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-11-26"
  },
  {
   "key": "engine.DISCONTINUED_LINE",
   "file": "moonlight/engine.py",
   "text": "The maker stopped selling it. Its approval was never withdrawn.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Kashish",
+  "signed_on": "2026-11-26"
  },
  {
   "key": "engine.EVIDENCE_START",
@@ -4826,6 +5694,118 @@
   "key": "what_changed._MEDICINE_KINDS/4/2",
   "file": "moonlight/what_changed.py",
   "text": "moved from approved to in trials for",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/0/name",
+  "file": "moonlight/departments.json",
+  "text": "Cardiology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/1/name",
+  "file": "moonlight/departments.json",
+  "text": "Neurology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/2/name",
+  "file": "moonlight/departments.json",
+  "text": "Psychiatry",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/3/name",
+  "file": "moonlight/departments.json",
+  "text": "Nephrology and urology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/4/name",
+  "file": "moonlight/departments.json",
+  "text": "Haematology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/5/name",
+  "file": "moonlight/departments.json",
+  "text": "Immunology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/6/name",
+  "file": "moonlight/departments.json",
+  "text": "Endocrinology and metabolism",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/7/name",
+  "file": "moonlight/departments.json",
+  "text": "Gastroenterology and hepatology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/8/name",
+  "file": "moonlight/departments.json",
+  "text": "Pulmonology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/9/name",
+  "file": "moonlight/departments.json",
+  "text": "Dermatology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/10/name",
+  "file": "moonlight/departments.json",
+  "text": "Oncology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/11/name",
+  "file": "moonlight/departments.json",
+  "text": "Infectious diseases",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/12/name",
+  "file": "moonlight/departments.json",
+  "text": "Ophthalmology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/13/name",
+  "file": "moonlight/departments.json",
+  "text": "Rheumatology and orthopaedics",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/14/name",
+  "file": "moonlight/departments.json",
+  "text": "Obstetrics and gynaecology",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "departments.json/departments/15/name",
+  "file": "moonlight/departments.json",
+  "text": "Ear, nose and throat",
   "signed_by": "",
   "signed_on": ""
  },
@@ -6744,15 +7724,15 @@
   "key": "mcp_shape_words.json/words/0/text",
   "file": "moonlight/mcp_shape_words.json",
   "text": "The 3D model loads from AlphaFold DB (EMBL-EBI) when you tap.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-11"
  },
  {
   "key": "mcp_shape_words.json/words/1/text",
   "file": "moonlight/mcp_shape_words.json",
   "text": "AlphaFold DB, CC BY 4.0",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-11"
  },
  {
   "key": "mcp_shape_image_words.json/credit/text",
@@ -6765,85 +7745,85 @@
   "key": "shape3d_words.json/words/0/text",
   "file": "moonlight/shape3d_words.json",
   "text": "View in 3D",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/1/text",
   "file": "moonlight/shape3d_words.json",
   "text": "Loads from AlphaFold DB (EMBL-EBI).",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/2/text",
   "file": "moonlight/shape3d_words.json",
   "text": "Loading the shape from AlphaFold DB…",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/3/text",
   "file": "moonlight/shape3d_words.json",
   "text": "The 3D shape could not be loaded. The drawing above is still there.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/4/text",
   "file": "moonlight/shape3d_words.json",
   "text": "{symbol}'s predicted shape in 3D",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/5/text",
   "file": "moonlight/shape3d_words.json",
   "text": "Drag to turn it. Pinch or scroll to zoom. On a keyboard: arrow keys turn it, + and − zoom.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/6/text",
   "file": "moonlight/shape3d_words.json",
   "text": "The colours show how sure AlphaFold is about each part:",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/7/text",
   "file": "moonlight/shape3d_words.json",
   "text": "Very sure (score above 90)",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/8/text",
   "file": "moonlight/shape3d_words.json",
   "text": "Fairly sure (70 to 90)",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/9/text",
   "file": "moonlight/shape3d_words.json",
   "text": "Not very sure (50 to 70)",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "shape3d_words.json/words/10/text",
   "file": "moonlight/shape3d_words.json",
   "text": "Unsure: this part may be floppy (below 50)",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "protein_shape_words.json/words/0/text",
   "file": "moonlight/protein_shape_words.json",
   "text": "A line drawing of the whole of {symbol}'s predicted shape",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "protein_shape_words.json/words/1/text",
@@ -6856,8 +7836,8 @@
   "key": "protein_shape_words.json/words/2/text",
   "file": "moonlight/protein_shape_words.json",
   "text": "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  },
  {
   "key": "protein_shape_words.json/words/3/text",
@@ -6870,7 +7850,7 @@
   "key": "protein_shape_words.json/words/4/text",
   "file": "moonlight/protein_shape_words.json",
   "text": "Close",
-  "signed_by": "",
-  "signed_on": ""
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-13"
  }
 ]
