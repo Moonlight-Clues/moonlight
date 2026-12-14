@@ -194,10 +194,11 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     # REMAP1 (MAIN 13, 13 Dec): C-430 and C-431 are the two samarium trial remaps.
     # DEUT2 (MAIN 13, 13 Dec): C-432 is deuruxolitinib phosphate's salt row.
     # OBS34 (MAIN 13, 13 Dec): C-433 is the Fowler syndrome trial drop, signed by Shreshth.
-    fold1 = "|".join([f"C-{n}" for n in range(312, 387)] + ["C-425", "C-430", "C-431", "C-432", "C-433"])
+    # CORR8b (14 Dec): C-590 is imiglucerase on thrombocytopenia (different disease red box).
+    fold1 = "|".join([f"C-{n}" for n in range(312, 387)] + ["C-425", "C-430", "C-431", "C-432", "C-433", "C-590"])
     now, rows = re.subn(r'<tr class="row"><td class="ident"><span class="cid">Correction (?:%s)</span>.*?</tr>\n?'
                         % fold1, "", now, flags=re.S)
-    assert rows == 80
+    assert rows == 81
     # Ticket CORR3: source_overrides.json (98) and card_notes.json are rows too, with no permanent id (an
     # empty first cell). Set aside, nothing else. LBL1 wrote 2 notes; COMBO1 appended 10; COMBO2 appended 5 (17).
     # CORR4a appended 3 source-override rows (valsartan/CHF, atorvastatin/MI, ezetimibe/familial
@@ -208,8 +209,9 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
     # CORR6 appended 7 source-override rows (iron dextran/anaemia, diphenhydramine on dizziness, nausea and
     # vomiting, ramipril/coronary artery disorder, aspirin/myalgia, loratadine/perennial allergic rhinitis),
     # so 120 + 7 = 127.
+    # CORR8b appended 2 diagnostic card notes (mannitol and methacholine on asthma; signed Shreshth 2026-12-14), so 127 + 2 = 129.
     now, rows = re.subn(r'<tr class="row"><td class="ident"></td>.*?</tr>\n?', "", now, flags=re.S)
-    assert rows == 127
+    assert rows == 129
     # CL6: the recording stays as it was (links in --teal, AA fail). The day sheet now links in
     # --teal-text; the same two changes are made to the recording as it is loaded.
     before = (FIX / "corrections_before.html").read_text(encoding="utf-8")
