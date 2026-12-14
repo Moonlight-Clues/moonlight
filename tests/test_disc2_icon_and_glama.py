@@ -10,6 +10,7 @@ import struct
 
 from fastapi.testclient import TestClient
 
+import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 from moonlight import api, mcp_service
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -34,7 +35,7 @@ def test_icon_is_180_square_rgb_without_alpha():
 
 
 def test_homepage_is_unchanged_and_names_no_icon():
-    home = (ROOT / "web" / "index.html").read_bytes()
+    home = handnote1_restore.restore((ROOT / "web" / "index.html").read_bytes().decode("utf-8")).encode("utf-8")
     assert hashlib.sha256(home).hexdigest() == HOME_SHA256
     assert b"apple-touch-icon" not in home
 

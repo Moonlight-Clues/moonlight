@@ -38,6 +38,7 @@ import first1_restore  # noqa: E402
 import test_ot2_pinned_pages_26_12 as ot2  # noqa: E402
 import title1_restore  # noqa: E402
 import ui3_restore  # noqa: E402
+import handnote1_restore  # ticket HANDNOTE1: the newest change, undone first (tests/handnote1_restore.py)
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
 from moonlight.engine import PARENT, Neighbour, sort_into_tabs  # noqa: E402
@@ -385,7 +386,7 @@ def test_with_the_switch_off_the_pinned_pages_match_main(pinned, monkeypatch, no
     monkeypatch.setattr(
         chrome, "sha",
         lambda text: real(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(
-            ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text)))))))))
+            ui3_restore.restore(corr3_restore.restore(title1_restore.restore(handnote1_restore.restore(text))))))))))
     found = ot2.draw(pinned, monkeypatch)
     pins = __import__("json").loads(ot2.PINS.read_text(encoding="utf-8"))
     assert found == pins
