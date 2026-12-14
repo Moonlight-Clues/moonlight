@@ -1,0 +1,12 @@
+{
+ "ticket": "APP4",
+ "signed": false,
+ "note": "The disease panel on the shared frame (moonlight/app/panels/disease.py), for moonlight_get_disease. UNSIGNED. Every other word on it is the site's own, read from its own place: the tab names (disease_page.TAB_NAMES), the Approved meaning line (disease_page.APPROVED_WORDS, its order note and its empty state, the one Barth syndrome shows), the folded boxes' titles, the In trials words, the New clues tab's own line (web/index.html), and the frame's Full page. show_all and the two new clue counts are the site's own wording (disease_page.py's Show all {n}; web/index.html's new clue and new clues, ticket G15).",
+ "words": [
+  {"key": "show_all", "text": "Show all {n}", "signed": false},
+  {"key": "new_clues_one", "text": "1 new clue", "signed": false},
+  {"key": "new_clues_many", "text": "{n} new clues", "signed": false},
+  {"key": "clues_link", "text": "Read them on the full page", "signed": false},
+  {"key": "follow_up", "text": "Tell me more about the disease {name}.", "signed": false}
+ ]
+}
