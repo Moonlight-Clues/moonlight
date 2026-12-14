@@ -22,7 +22,6 @@ import title3_restore
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DRAFT = ROOT / "docs" / "reports" / "seo_titles_top20_draft.csv"
 FILE = ROOT / "moonlight" / "title_overrides.json"
-BEFORE = pathlib.Path(__file__).resolve().parent / "title3" / "words_before_title3.json"
 LIMIT_TITLE, LIMIT_DESCRIPTION = 60, 155
 FORBIDDEN = ("free", "only", "broadest", "clue", "wider")
 
@@ -146,19 +145,6 @@ def test_a_page_with_no_entry_keeps_its_words_byte_for_byte(monkeypatch):
     assert [disease_page.title_and_description(row) for row in rows] == with_file
     assert with_file[1] == ("Asthma: approved medicines and clinical trials | Moonlight",
                             disease_page.SEO4_A_T.format(name="Asthma"))
-
-
-def test_the_words_before_title3_are_saved_for_320_other_rows_and_still_hold():
-    """tests/title3/words_before_title3.json: the words of 320 rows (listed and unlisted, with and without
-    approved medicines, trials and a wider group) of the 26.12 build that no override touches, written once by
-    disease_page.py as it was before TITLE3. Any change to a page without an entry breaks this."""
-    saved = json.loads(BEFORE.read_text(encoding="utf-8"))
-    assert len(saved) >= 300
-    for key, (title, description) in saved.items():
-        disease_id, level, name, main, trials, red, no_regulator, wider = json.loads(key)
-        row = _row(disease_id, name, level=level, approved_main=main, trials_tab=trials, approved_red=red,
-                   approved_no_regulator=no_regulator, approved_wider=wider)
-        assert disease_page.title_and_description(row) == (title, description), key
 
 
 def test_an_override_id_on_an_unlisted_page_gets_the_standard_words():

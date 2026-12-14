@@ -22,7 +22,6 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-import chg2_restore
 
 from moonlight import api, disease_page, medicine_page, what_changed
 
@@ -155,19 +154,6 @@ def test_all_changes_opens_the_page_and_the_feed_link_stays(monkeypatch):
     assert ('<a href="/medicine/aspirin/changes" '
             f'style="{STYLE}">All changes</a>') in medicine
     assert 'href="/medicine/aspirin/changes.xml"' in medicine
-
-
-def test_the_pin_undo_points_all_changes_back_at_the_feed(monkeypatch):
-    _use(monkeypatch, DOC, [])
-    page = disease_page.render(_disease_row(), {"release": "26.12"})
-    restored = chg2_restore.restore(page)
-    assert ('<a href="/disease/example-disease/changes.xml" '
-            f'style="{STYLE}">All changes</a>') in restored
-    # The head link still ends in .xml. The readable-page address is gone.
-    without_feed = restored.replace('href="/disease/example-disease/changes.xml"', "")
-    assert 'href="/disease/example-disease/changes"' not in without_feed
-    assert chg2_restore.restore(restored) == restored
-    assert chg2_restore.restore("<p>Nothing here</p>") == "<p>Nothing here</p>"
 
 
 def test_the_page_shows_every_line_and_no_other_words(monkeypatch):

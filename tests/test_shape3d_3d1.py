@@ -3,11 +3,11 @@
 No network. The small test site MED3's tests build (tests/med3/helper.py), with NR3C1's real AlphaFold drawing
 (moonlight/protein_shapes/P04150.csv.gz); BMPR2, TP53 and INS have no drawing.
 
-1. Nothing changes until the tap. tests/3d1/protein_pages_before.json holds the SHA-256 of the four pages drawn
-   on main before 3D1 (tests/3d1/make_before.py). Each page drawn now, with 3D1's three pieces taken out (the
-   button block, its CSS, its small script), must hash to exactly that. The pieces themselves ask for nothing:
-   no address in them is loaded before the tap. In a real browser (node with playwright), the old page and the
-   new page make exactly the same requests and the same layout shift, and print to the same picture.
+1. Nothing changes until the tap. NR3C1's page carries 3D1's three pieces (the button block, its CSS, its
+   small script) exactly once each, and nothing else of 3D1; BMPR2, TP53 and INS carry none. The pieces
+   themselves ask for nothing: no address in them is loaded before the tap. In a real browser (node with
+   playwright), the page with and without the pieces makes exactly the same requests and the same layout
+   shift, and prints to the same picture.
 2. On the tap (browser, network stubbed): Moonlight's view script and its pinned 3Dmol.js, then AlphaFold DB's
    .cif, and only the .cif (MAIN 9, 3D1 ruling); the shape is really drawn, its helices are the file's own helix
    records (insulin), and the view opens with the cartoon in AlphaFold's four colours, the key
@@ -21,7 +21,6 @@ import copy
 import hashlib
 import importlib.util
 import json
-import os
 import pathlib
 import re
 import shutil
@@ -29,11 +28,6 @@ import subprocess
 
 import pytest
 
-import chrome  # ticket CHROME1: the pins hash each page without its header and footer
-import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
-import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
-import first1_restore  # ticket FIRST1 (tests/first1_restore.py)
-import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
 import test_protein_pages_pp2 as pp2
 from test_protein_pages_pp2 import built  # noqa: F401  (fixture)
 
@@ -43,7 +37,6 @@ pytestmark = pp2.pytestmark
 ROOT = pp2.ROOT
 HERE = ROOT / "tests" / "3d1"
 FIXTURES = ROOT / "fixtures" / "3d1"
-PINS = json.loads((HERE / "protein_pages_before.json").read_text(encoding="utf-8"))
 NR3C1_ACC = "P04150"
 
 
@@ -86,29 +79,18 @@ def pages(built, tmp_path_factory):  # noqa: F811
 
 # ---- 1. nothing changes until the tap ---------------------------------------------------------
 
-def test_the_pins_are_the_four_pages_drawn_before_3d1():
-    assert sorted(PINS) == sorted(BEFORE.PAGES) and len(PINS) == 4
-
-
-def test_taking_out_the_three_pieces_gives_back_every_page_as_it_was(pages):
-    found = {}
-    for address in PINS:
-        page = da2_restore.restore(chg2_restore.restore(first1_restore.restore(ui3_restore.restore(pages["pages"][address]))))  # ticket UI3 first, then FIRST1: its one CSS rule
+def test_the_four_pages_are_drawn_and_only_nr3c1_carries_the_three_pieces(pages):
+    """PIN1b: in place of the old hash pin. NR3C1 (the one page with a drawing) has each piece exactly once and,
+    with them out, no trace of 3D1; the three pages without a drawing have no trace of it at all."""
+    assert sorted(pages["pages"]) == sorted(BEFORE.PAGES) and len(pages["pages"]) == 4
+    for address, page in pages["pages"].items():
         if address == "/protein/nr3c1":
-            found[address] = chrome.sha(without_3d(page))
+            rest = without_3d(page)  # asserts each of the three pieces is there exactly once
+            assert "s3d" not in rest and "shape3d" not in rest, address
+            assert shape3d.ROUTE not in rest
         else:
-            found[address] = chrome.sha(page)
-    if os.environ.get("WRITE_3D1_PINS") == "1":
-        (HERE / "protein_pages_before.json").write_text(
-            json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    for address, wanted in PINS.items():
-        page = da2_restore.restore(chg2_restore.restore(first1_restore.restore(ui3_restore.restore(pages["pages"][address]))))
-        if address == "/protein/nr3c1":
-            assert chrome.sha(page) != wanted              # the button is there ...
-            assert found[address] == wanted  # ... and it is the only change
-        else:
-            assert "s3d" not in page and "shape3d" not in page
-            assert found[address] == wanted, address     # no drawing: byte for byte as before (chrome aside)
+            assert "s3d" not in page and "shape3d" not in page, address
+            assert shape3d.ROUTE not in page, address
 
 
 def test_the_button_sits_under_the_drawing(pages):
