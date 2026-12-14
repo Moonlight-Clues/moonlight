@@ -513,7 +513,9 @@ def test_browser_barth_syndrome_shows_the_empty_state_then_its_box(probe):
         assert first["all"] is None
     (empty,) = _runs(probe, "empty")
     assert empty["first"]["empty"] == [disease_page.APPROVED_EMPTY]
-    assert empty["first"]["boxes"] == [disease_page.WIDER_TITLE] and len(empty["first"]["rows"]) == 3
+    _frame, _panels, disease = modules()
+    assert disease.FIRST == 2  # ticket APP6: the first view's row count
+    assert empty["first"]["boxes"] == [disease_page.WIDER_TITLE] and len(empty["first"]["rows"]) == disease.FIRST
 
 
 def test_browser_the_section_asked_for_opens_its_tab(probe):
