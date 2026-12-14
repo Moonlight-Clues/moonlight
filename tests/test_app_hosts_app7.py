@@ -408,12 +408,14 @@ def test_browser_one_console_line_for_the_tester(probe):
 
 def test_browser_no_sideways_scroll_and_a_short_first_view(probe):
     from moonlight.app import frame
+    wide, tall = [], []
     for run in probe["runs"]:
-        assert run["scrollW"] <= run["clientW"], _where(run)
-        if run.get("opened"):
-            assert run["opened"]["scrollW"] <= run["opened"]["clientW"], _where(run)
-        if run["width"] == 390:
-            assert run["height"] <= frame.FIRST_VIEW, (_where(run), run["height"])
+        for look in (run, run.get("opened"), run.get("trialsTab")):
+            if look and look["scrollW"] > look["clientW"]:
+                wide.append(_where(run))
+        if run["width"] == 390 and run["height"] > frame.FIRST_VIEW:
+            tall.append((_where(run), run["height"]))
+    assert wide == [] and tall == [], (wide, tall)
 
 
 def test_browser_every_link_and_button_is_a_44px_tap(probe):

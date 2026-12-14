@@ -38,7 +38,7 @@ PAGE = data_json.SITE + "/medicine/"
 DAILYMED = "https://dailymed.nlm.nih.gov/"
 TAB = "?tab=approved#tabs"  # the medicine page's Approved tab, as its tile links it (medicine_page)
 UNKNOWN_TYPE = "Unknown"  # Open Targets' own word for a medicine of no known type: no type line
-DRAWING = 72  # px, the drawing beside the name, so the first view stays short
+DRAWING = 48  # px, the drawing beside the name: no taller than the name and type, so the first view stays short
 SHOWN = 3  # approved diseases shown at first (APP7 C3)
 MOST = 10  # approved diseases "Show all" opens
 # The page's tiles, in the page's order: (count key, the word for 1, the word for any other number).
@@ -66,6 +66,8 @@ CSS = (
     ".md-list{margin:12px 0 0}"
     ".md-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}"
     ".md-h{margin:0;font-size:13px;line-height:20px;font-weight:650;color:var(--muted)}"
+    # Show all keeps its 44px tap but takes only the heading's 20px of the row, so the list stays in the first view
+    ".mf .md-head .md-all{margin:-12px 0}"
     ".md-rows{list-style:none;margin:0;padding:0}"
     ".md-rows li{display:inline;margin:0;padding:0}"
     ".md-rows li+li::before{content:' \\00B7  ';color:var(--muted)}"
