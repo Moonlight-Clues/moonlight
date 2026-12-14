@@ -158,6 +158,8 @@ CSS = (
     f".mf-src summary{{display:inline-block;padding:{(TAP - 20) // 2}px 0;line-height:20px;cursor:pointer;"
     "color:var(--teal-text);font-weight:650}"
     ".mf-src ul{list-style:none;margin:0 0 4px;padding:0}"
+    # A closed box's list is not drawn at all (not clipped), so its links are neither tappable nor read out
+    ".mf details:not([open])>:not(summary){display:none}"
     ".mf-src li{margin:0;padding:0}.mf-src li+li{margin-top:4px}"
     f".mf a.mf-src-link{{display:block;padding:{ROW_PAD} 0;line-height:1.45;font-weight:600}}"
     ".mf-src-name{display:block;padding:4px 0;font-weight:600}"

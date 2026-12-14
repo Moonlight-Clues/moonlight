@@ -39,7 +39,8 @@ CSS = (
     "font-size:15px;line-height:1.45}"
     ".cl-pair .lab{color:var(--muted);font-size:13px}"
     # The link fills its 44px line top to bottom, padding only sideways, so no tap box crosses into a neighbour
-    ".cl-val{font-weight:600}.mf a.cl-val{align-self:stretch;display:flex;align-items:center;padding:0 2px}"
+    ".cl-val{font-weight:600}.mf a.cl-val{align-self:stretch;display:flex;align-items:center;min-height:44px;"
+    "padding:0 2px}"
     # The standing's line is the headline (16/650); with no short title, the meaning line takes its place.
     ".cl-standing{margin:0;font-size:16px;line-height:1.35;font-weight:650}"
     ".cl-means{margin:4px 0 0;font-size:15px;line-height:1.45}"
