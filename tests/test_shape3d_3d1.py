@@ -220,7 +220,8 @@ def test_the_button_has_a_clear_label_and_says_what_the_tap_does():
 
 def test_the_words_are_the_ticket_s_and_all_unsigned():
     data = json.loads(shape3d.WORDS_FILE.read_text(encoding="utf-8"))
-    assert data["ticket"] == "3D1" and all(w["signed"] is False for w in data["words"])
+    # Ticket HOME3 (MAIN 13, 13 Dec 2026): Shreshth signed every one of them, as the home page shows them all.
+    assert data["ticket"] == "3D1" and all(w["signed"] is True for w in data["words"])
     words = {w["key"]: w["text"] for w in data["words"]}
     assert words["button"] == "View in 3D"
     assert words["note"] == "Loads from AlphaFold DB (EMBL-EBI)."
