@@ -62,9 +62,10 @@ Moonlight is independent of every source above.
 Moonlight has a read-only agent service, so an AI assistant can read its pages.
 
 - **Address:** `https://mcp.moonlightclues.com/mcp` (streamable HTTP).
-- **Registry name:** `com.moonlightclues/moonlight` v1.1.0, the one real listing.
+- **Registry name:** `com.moonlightclues/moonlight` v1.2.0, the one real listing.
 - **Tools:** `moonlight_search`, `moonlight_get_disease`, `moonlight_get_medicine`, `moonlight_get_protein`, `moonlight_list_corrections`, `moonlight_get_status`, `moonlight_find_trials`, `moonlight_get_trial`, `moonlight_check_claim` and `moonlight_show_protein_shape`. <!-- UNSIGNED (AG3): tool names, D1 -->
 - **The Add page:** [/add](https://moonlightclues.com/add) shows the setup steps for Claude, Claude Code, ChatGPT, VS Code, Cursor and any other assistant, lists the ten tools, and six example prompts.
+- **MCP Apps:** in a chat that supports MCP Apps, `moonlight_get_disease`, `moonlight_get_medicine`, `moonlight_find_trials`, `moonlight_check_claim` and `moonlight_show_protein_shape` also show a panel. The text answer is the same with or without it.
 
 The registry file is [server.json](server.json). CI checks it with `mcp-publisher validate`. Nothing in this repository publishes it: a person does, after Kashish signs ([docs/REGISTRY_PUBLISH.md](docs/REGISTRY_PUBLISH.md)).
 

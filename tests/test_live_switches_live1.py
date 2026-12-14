@@ -211,7 +211,8 @@ def test_the_live_set_is_read_from_both_deploy_files():
     assert len(live1_site.switches(site)) == 24 and "GEMINI_API_KEY" not in site
     assert site["CANONICAL_HOST"] == "moonlightclues.com"
     assert {"DOCTOR_VIEW_ENABLED", "HOME_V3_ENABLED", "DOCTOR_ALERTS_ENABLED"} <= set(site)
-    assert len(live1_site.switches(mcp)) == 15 and mcp["MOONLIGHT_FIRESTORE_CACHE"] == "0"
+    # the MCP: 16 switches since ticket APP8 added MCP_APP_ENABLED (was 15)
+    assert len(live1_site.switches(mcp)) == 16 and mcp["MOONLIGHT_FIRESTORE_CACHE"] == "0"
     assert "DATA_JSON_ENABLED" in mcp and "DATA_JSON_ENABLED" not in site
 
 
