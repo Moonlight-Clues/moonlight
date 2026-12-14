@@ -223,6 +223,23 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
                             "a{color:var(--teal-text);text-underline-offset:3px}", 1)
     # FOLD1 item 3: names.json writes "Human Coagulation Factor VIII" (the "Viii" slip)
     before = before.replace("Human Coagulation Factor Viii", "Human Coagulation Factor VIII")
+    # CORRCSS1 (MAIN 13): Correction and Source columns keep whole words; Card takes the rest.
+    corrcss1_old = ("table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px}\n"
+                    "th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}\n"
+                    "th{font-size:12px;color:var(--muted);font-weight:700}\n"
+                    "td.date{white-space:nowrap}")
+    corrcss1_desktop = ("@media(min-width:701px){\n"
+                        "th:first-child,td.ident{overflow-wrap:normal;word-break:normal}\n"
+                        "td.ident .cid{white-space:nowrap}\n"
+                        "td.date{white-space:nowrap}\n"
+                        "th:nth-child(3),td.disease{width:16%;overflow-wrap:break-word;word-break:normal}\n"
+                        "th:nth-child(4),td.medicine{width:16%;overflow-wrap:break-word;word-break:normal}\n"
+                        "th:nth-child(5),td.shows{overflow-wrap:break-word}\n"
+                        "td.source{white-space:nowrap;overflow-wrap:normal}\n"
+                        "}\n")
+    assert corrcss1_old in before
+    assert corrcss1_desktop.strip() not in before
+    before = before.replace("@media(max-width:700px){", corrcss1_desktop + "@media(max-width:700px){", 1)
     assert now == chrome.without_chrome(before)
 
 
