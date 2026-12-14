@@ -298,9 +298,16 @@ a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .safety-inner{padding:11px 0;font-size:12px;line-height:1.45;color:#F4F0E9}
 .main{padding:28px 0 58px}
 h1{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;font-size:clamp(20px,4.5vw,28px);line-height:1.25;font-weight:650;margin:0 0 20px}
-table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px}
-th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+table{width:100%;table-layout:fixed;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
 th{font-size:12px;color:var(--muted);font-weight:700}
+th:first-child,td.ident{width:12em;overflow-wrap:normal;word-break:normal}
+th:nth-child(2),td.date{width:7em}
+th:nth-child(3),td.disease{width:9%}
+th:nth-child(4),td.medicine{width:9%}
+th:nth-child(5),td.shows{overflow-wrap:anywhere}
+th:last-child,td.source{width:7.5em;white-space:nowrap;overflow-wrap:normal}
+td.disease,td.medicine{overflow-wrap:anywhere}
 td.date{white-space:nowrap}
 .site-footer{border-top:1px solid var(--line);padding:24px 0 36px;font-size:12px;color:var(--muted)}
 @media(max-width:700px){
