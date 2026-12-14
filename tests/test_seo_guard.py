@@ -185,3 +185,22 @@ def test_indexable_pages_do_not_link_404_or_noindex_without_nofollow(client, bui
                 bad_links.append((address, href, "noindex"))
     assert not tab_hits, tab_hits[:8]
     assert not bad_links, bad_links[:12]
+
+def test_protein_clue_rows_with_the_same_name_and_one_url_none_sort_without_error(monkeypatch):
+    from moonlight import data_json, protein_page
+
+    rows = [{"disease": "Same name", "slug": "noindex-one", "medicines": []},
+            {"disease": "Same name", "slug": "indexable-one", "medicines": []}]
+    monkeypatch.setattr(protein_page, "clues_answer", lambda *a, **k: {"rows": rows, "ending": "end"})
+    monkeypatch.setattr(protein_page, "diseases_named", lambda pages, ids: {})
+    monkeypatch.setattr(data_json, "_protein_disease_url",
+                        lambda pages, slug, tab="": None if slug == "noindex-one" else data_json._disease_url(slug, tab))
+
+    class Proteins:
+        def clue_rows(self, _id):
+            return []
+
+    tabs = data_json.protein_tabs({"id": "P1", "slug": "p1"}, [], [], [], None, None, Proteins(), None)
+    urls = [r["url"] for r in tabs["new_clues"]["rows"]]
+    assert sorted(urls, key=lambda u: u or "") == urls
+    assert urls == [None, f"{HOST}/disease/indexable-one?tab=clues"]

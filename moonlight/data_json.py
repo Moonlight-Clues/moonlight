@@ -659,7 +659,7 @@ def protein_tabs(row: dict, entries: List[dict], main: List[dict], wide: List[di
                                   "url": f"{SITE}/medicine/{m['slug']}" if m.get("slug") else None,
                                   "direction": m["direction"]} for m in r["medicines"]])
                  for r in answer["rows"]]
-        clues.sort(key=lambda r: (r["name"].casefold(), r["url"]))  # A to Z, as clues_answer gives them
+        clues.sort(key=lambda r: (r["name"].casefold(), r["url"] or ""))  # A to Z, as clues_answer gives them
         clue_tab = _tab(clues, page)
         clue_tab["ending"] = answer["ending"] if clues else None
     return {"medicines": _tab(medicine_rows, page), "diseases": _tab(disease_rows, page), "new_clues": clue_tab}
