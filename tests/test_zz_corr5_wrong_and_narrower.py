@@ -207,7 +207,7 @@ def test_the_same_unlink_twice_is_refused(monkeypatch):
 def test_the_narrower_list_reads_and_holds_the_new_rows():
     entries = {(entry.medicine_id, entry.disease_id): entry for entry in narrower_by_hand()}
     # NARROW1's 35, CORR6's 13 and CORR5's 53. CORR7 took one out (clavulanic acid) and put one in (deferiprone).
-    assert len(entries) == 101
+    assert len(entries) == 105  # CORR8b added four narrower rows (unsigned)
     for medicine, disease, subtype in NEW_NARROWER:
         assert entries[(medicine, disease)].subtype == subtype
     for pair in NARROWER_LEFT_OUT:

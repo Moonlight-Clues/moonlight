@@ -349,7 +349,8 @@
     {"id": "C-577"},
     {"id": "C-578"},
     {"id": "C-579"},
-    {"id": "C-580"}
+    {"id": "C-580"},
+    {"id": "C-590"}
   ],
   "approvals": [
     {"id": "C-025"},
@@ -806,7 +807,8 @@
     {"medicine_id": "CHEMBL1201631", "disease_id": "MONDO_0005148"},
     {"medicine_id": "CHEMBL4594581", "disease_id": "MONDO_0005148"},
     {"medicine_id": "CHEMBL877", "disease_id": "MONDO_0010602"},
-    {"medicine_id": "CHEMBL4297760", "disease_id": "MONDO_0008294"}
+    {"medicine_id": "CHEMBL4297760", "disease_id": "MONDO_0008294"},
+    {"medicine_id": "CHEMBL53463", "disease_id": "MONDO_0016982"}
   ],
   "abbreviations": [
     {"abbreviation": "DCMP"}
@@ -1507,7 +1509,9 @@
     {"medicine_id": "CHEMBL1747", "disease_id": "MONDO_0005642"},
     {"medicine_id": "CHEMBL3137301", "disease_id": "MONDO_0005009"},
     {"medicine_id": "CHEMBL1162", "disease_id": "MONDO_0011438"},
-    {"medicine_id": "CHEMBL1200934", "disease_id": "MONDO_0011438"}
+    {"medicine_id": "CHEMBL1200934", "disease_id": "MONDO_0011438"},
+    {"medicine_id": "CHEMBL689", "disease_id": "MONDO_0004979"},
+    {"medicine_id": "CHEMBL978", "disease_id": "MONDO_0004979"}
   ],
   "narrower_hand": [
     {"medicine_id": "CHEMBL1201823", "disease_id": "MONDO_0011429"},
@@ -1610,7 +1614,11 @@
     {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0005178"},
     {"medicine_id": "CHEMBL1504", "disease_id": "MONDO_0007004"},
     {"medicine_id": "CHEMBL638", "disease_id": "MONDO_0002026"},
-    {"medicine_id": "CHEMBL70927", "disease_id": "MONDO_0011382"}
+    {"medicine_id": "CHEMBL70927", "disease_id": "MONDO_0011382"},
+    {"medicine_id": "CHEMBL428880", "disease_id": "MONDO_0005642"},
+    {"medicine_id": "CHEMBL384467", "disease_id": "MONDO_0004496"},
+    {"medicine_id": "CHEMBL131", "disease_id": "MONDO_0004496"},
+    {"medicine_id": "CHEMBL635", "disease_id": "MONDO_0004496"}
   ],
   "source_unlinks": [
     {"medicine_id": "CHEMBL998", "disease_id": "MONDO_0024332", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a90b899-7746-43dc-ac8a-e754428eb30c"}
