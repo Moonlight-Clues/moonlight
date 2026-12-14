@@ -39,8 +39,6 @@ ROOT = HERE.parent
 SETTING = "MCP_APP_ENABLED"
 WIDTHS = (320, 390, 768)
 SERVER_INFO = "io.modelcontextprotocol/serverInfo"
-MEDICINE_TOOL = "moonlight_get_medicine"  # APP5: the medicine panel's tool and address
-MEDICINE_URI = "ui://moonlight/app/medicine.html"
 
 
 def app_modules():
@@ -155,10 +153,6 @@ def test_switch_on_the_shape_tool_names_the_frame_and_its_text_is_unchanged(buil
     # tools/list: only the shape tool's _meta changes, to the frame's panel
     assert [t["name"] for t in on["tools"]] == [t["name"] for t in off["tools"]]
     for before, after in zip(off["tools"], on["tools"]):
-        if after["name"] == MEDICINE_TOOL:  # APP5 (Kashish, 14 Dec 2026): the medicine panel names itself too
-            assert after["_meta"]["ui"]["resourceUri"] == MEDICINE_URI
-            assert {k: v for k, v in after.items() if k != "_meta"} == {k: v for k, v in before.items() if k != "_meta"}
-            continue
         if after["name"] != protein.TOOL:
             assert after == before
             continue
@@ -192,31 +186,11 @@ def test_switch_on_the_shape_tool_names_the_frame_and_its_text_is_unchanged(buil
     assert data["follow_up"] and rows[0][2] in data["follow_up"]
 
 
-def without_the_medicine_panel(found):
-    """APP5 (Kashish, 14 Dec 2026): what the server shows with the medicine panel's resource and its tool's _meta
-    taken out, so APP1's checks stay about APP1's own panel."""
-    found = json.loads(json.dumps(found))
-    for tool in found["tools"]:
-        if tool["name"] == MEDICINE_TOOL:
-            tool.pop("_meta", None)
-    resources = found["resources"]
-    if isinstance(resources, dict):
-        resources["resources"] = [r for r in resources["resources"] if r["uri"] != MEDICINE_URI]
-        if not resources["resources"]:  # the medicine panel was the one resource: no resources at all
-            found["resources"] = None
-            found["capabilities"].pop("resources", None)
-    return found
-
-
 def test_switch_on_with_no_shape_tool_adds_nothing(built, clean):
     rows = site(built, clean, app_on=None)
     off = seen(mcp_server.build(), symbols_of(rows))
     clean.setenv(SETTING, "1")
-    on = seen(mcp_server.build(), symbols_of(rows))
-    # APP5: no panel other than the medicine panel; the answers called here are all as before
-    assert on["calls"] == off["calls"]
-    assert on["resources"]["resources"] and off["resources"][0] == "error"
-    assert without_the_medicine_panel(on) == {**without_the_medicine_panel(off), "resources": None}
+    assert seen(mcp_server.build(), symbols_of(rows)) == off
 
 
 def test_a_panel_that_cannot_be_built_leaves_its_tool_as_it_was(built, clean):
@@ -296,11 +270,10 @@ def test_panels_are_found_by_scanning_the_folder():
 def test_every_words_file_is_unsigned_and_not_in_words1():
     folder = ROOT / "moonlight" / "app" / "words"
     files = sorted(folder.glob("*.json"))
-    tickets = {"frame.json": "APP1", "medicine.json": "APP5", "protein.json": "APP1"}  # APP5 (Kashish, 14 Dec 2026)
-    assert [f.name for f in files] == sorted(tickets)
+    assert [f.name for f in files] == ["frame.json", "protein.json"]
     for path in files:
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert data["signed"] is False and data["ticket"] == tickets[path.name]
+        assert data["signed"] is False and data["ticket"] == "APP1"
         assert data["words"] and all(w["signed"] is False for w in data["words"])
     words1 = HERE / "test_words_words1.py"
     if words1.exists():
