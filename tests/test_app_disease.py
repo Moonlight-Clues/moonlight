@@ -1,7 +1,7 @@
 """Ticket APP4. The disease panel on the APP1 frame, for moonlight_get_disease (behind MCP_APP_ENABLED, off).
 
 Behaviour:
-    - switch on: moonlight_get_disease names the panel (ui://moonlight/app/disease.html, no outside origin), and
+    - switch on: moonlight_get_disease names the panel (ui://moonlight/app/disease-2.html, no outside origin), and
       every answer's content and structuredContent are the same bytes as with the switch off; the panel's data is in
       _meta only;
     - the data is the same whatever section or limit the call asked for: the first 10 rows of Approved and of In
@@ -108,7 +108,7 @@ def test_the_panel_is_found_by_scanning_and_reaches_nothing():
     assert "disease" in panels.names()
     assert disease.PANEL in panels.all_panels()
     assert disease.PANEL.tool == TOOL == disease.TOOL
-    assert disease.PANEL.uri == "ui://moonlight/app/disease.html"
+    assert disease.PANEL.uri == "ui://moonlight/app/disease-2.html"
     assert disease.PANEL.csp == {}
     assert disease.PANEL.words == "disease.json"
     assert "const PANEL=" in disease.PANEL.script
@@ -448,7 +448,8 @@ def test_browser_two_rows_then_show_all_up_to_10_then_the_full_page(probe):
     for run in _runs(probe, "big"):
         first, opened = run["first"], run["all"]
         assert first["rows"] == names[:2]  # ticket APP6: two rows, so the first view stays short
-        assert first["all"]["text"] == f"Show all {panel['approved']['total']}" and first["all"]["h"] >= 44
+        # ticket APP7 C2: the open tab's own count (18 approved), not the rows with its boxes (25)
+        assert first["all"]["text"] == f"Show all {panel['approved']['main']}" and first["all"]["h"] >= 44
         assert opened["rows"] == names[:10] and opened["all"] is None
         assert {"text": "Full page", "url": panel["approved"]["page"]} in opened["rowLinks"]  # past 10: the page
         assert run["trials"]["rows"] == [r["name"] for r in panel["in_trials"]["rows"][:2]]

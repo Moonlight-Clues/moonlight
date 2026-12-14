@@ -35,7 +35,7 @@ pytestmark = helper.MARKS
 
 SETTING = "MCP_APP_ENABLED"
 TOOL = "moonlight_get_medicine"
-URI = "ui://moonlight/app/medicine.html"
+URI = "ui://moonlight/app/medicine-2.html"
 KEY = "moonlight/app"
 WIDTHS = (320, 390, 768)
 # Three medicines of the small site, one for each shape of the panel.
@@ -235,7 +235,7 @@ def test_the_words_file_is_app5_s_and_signed():
     assert all(w["signed"] is True for w in data["words"])
     assert "approved_list" not in medicine.WORDS and "more" not in medicine.WORDS
     text = frame.html_text(medicine.PANEL)
-    assert f"<summary>{medicine_page.W52}</summary>" in text
+    assert f'<h2 class="md-h" id="md-h">{medicine_page.W52}</h2>' in text  # APP7 C3: a heading, never folded
     assert frame.SAFETY_LINE in text
 
 
@@ -286,8 +286,12 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
         list:!q("#md-list").hidden,rows:[...document.querySelectorAll("#md-rows li")].map((li)=>li.textContent),
         links:[...document.querySelectorAll("a")].filter(vis).map((a)=>({id:a.id,text:a.textContent,...box(a)}))}});
     const m=await measure();
-    if(m.list){await frame.click("#md-list summary");await page.waitForTimeout(100);
-      const open=await measure();m.openLinks=open.links;m.scrollWOpen=open.scrollW}
+    m.allText=await frame.evaluate(()=>{const b=document.getElementById("md-all");return b.hidden?"":b.textContent});
+    m.listHead=await frame.evaluate(()=>{const h=document.getElementById("md-h");const r=h.getBoundingClientRect();
+      return {text:h.textContent,h:r.height,w:r.width}});
+    if(m.list&&m.allText){await frame.click("#md-all");await page.waitForTimeout(100);
+      const open=await measure();m.openLinks=open.links;m.scrollWOpen=open.scrollW;m.openRows=open.rows;
+      m.openCut=await frame.evaluate(()=>[...document.querySelectorAll("#md-more .mf-cut > *")].map((e)=>e.textContent))}
     else{m.openLinks=m.links;m.scrollWOpen=m.scrollW}
     if(m.warn){await frame.click("#md-warn-link");await page.waitForTimeout(100)}
     m.frameUrl=frame.url();m.opened=await page.evaluate(()=>window.__opened);m.outside=outside;
@@ -385,6 +389,24 @@ def test_browser_every_link_is_a_44px_tap(probe):
     for run in _runs(probe):
         for link in run["links"] + run["openLinks"]:
             assert link["h"] >= 44, (run["name"], run["width"], run["mode"], link)
+
+
+def test_browser_the_approved_list_is_a_heading_three_links_then_show_all(probe):
+    """Ticket APP7 C3: under "diseases it is approved for" (a heading, never folded, on a phone too), up to 3 disease
+    links, then "Show all {n}" (n the medicine's approved count), which opens up to 10, then the cut line."""
+    for run in _runs(probe):
+        meta = probe["calls"][run["name"]]["_meta"][KEY]["panel"]
+        rows = [r["name"] for r in meta["approved"]]
+        n = meta["more"]["n"] if meta["more"] else len(rows)
+        assert run["listHead"]["text"] == medicine_page.W52 and run["listHead"]["h"] > 0, (run["name"], run["width"])
+        assert run["rows"] == rows[:3], (run["name"], run["width"])
+        if n > 3:
+            assert run["allText"] == f"Show all {n:,}"
+            assert run["openRows"] == rows[:10]
+            if n > len(run["openRows"]):
+                assert run["openCut"] == [f"Showing {len(run['openRows'])} of {n:,}.", "Full page"]
+        else:
+            assert run["allText"] == ""
 
 
 def test_browser_nothing_is_loaded_from_outside(probe):

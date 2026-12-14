@@ -12,9 +12,11 @@ What it shows, top to bottom (the frame's header and safety line above it, its f
     boxed warning   medicine_page.BOXED_WARNING_LINE, red, with the official label's link (the medicine's
                     boxed_warning_source), named DailyMed when it is a DailyMed address, else the page's "Source record"
     withdrawal      the answer's own withdrawal line, when it has one (as the medicine page shows it)
-    approved        the answer's Approved rows in the main box (the exact diseases), folded under medicine_page.W52,
-                    each its own 44px row; a list cut short ends with protein_page.P9 "Showing {k} of {n}." beside
-                    a Full page link to the medicine page's Approved tab (ticket APP6)
+    approved        under medicine_page.W52 (always shown, on a phone too: ticket APP7 C3), up to SHOWN of the
+                    answer's Approved rows in the main box (the exact diseases) as links in one line, then
+                    "Show all {n}" (medicine_page.SHOW_ALL, n the medicine's approved count), which opens up to MOST
+                    rows, each its own 44px row; a list cut short ends with protein_page.P9 "Showing {k} of {n}."
+                    beside a Full page link to the medicine page's Approved tab (ticket APP6)
 
 The panel's data goes only in the result's _meta (frame.DATA_KEY): the text answer is unchanged. The drawing is
 inline in that data: the panel loads nothing, so its CSP names no origin.
@@ -28,7 +30,7 @@ from moonlight import api, data_json, drawings, medicine_page
 from moonlight.app import frame
 
 TOOL = "moonlight_get_medicine"
-URI = "ui://moonlight/app/medicine.html"
+URI = "ui://moonlight/app/medicine-2.html"  # APP7 A2: a new address, since hosts cache by URI
 CSP: dict = {}  # nothing is fetched: the drawing comes in the result's _meta
 WORDS_FILE = "medicine.json"
 WORDS = frame.load_words(WORDS_FILE)
@@ -36,7 +38,9 @@ PAGE = data_json.SITE + "/medicine/"
 DAILYMED = "https://dailymed.nlm.nih.gov/"
 TAB = "?tab=approved#tabs"  # the medicine page's Approved tab, as its tile links it (medicine_page)
 UNKNOWN_TYPE = "Unknown"  # Open Targets' own word for a medicine of no known type: no type line
-DRAWING = 112  # px, the drawing beside the name, so the first view stays short
+DRAWING = 72  # px, the drawing beside the name, so the first view stays short
+SHOWN = 3  # approved diseases shown at first (APP7 C3)
+MOST = 10  # approved diseases "Show all" opens
 # The page's tiles, in the page's order: (count key, the word for 1, the word for any other number).
 TILES = (("approved", medicine_page.M1, medicine_page.W52),
          ("in_trials", medicine_page.M2, medicine_page.W53),
@@ -46,26 +50,31 @@ TILES = (("approved", medicine_page.M1, medicine_page.W52),
 CSS = (
     ".md-top{display:flex;gap:12px;align-items:flex-start}"
     ".md-id{flex:1;min-width:0}"
-    ".md-id h1{font-size:20px;line-height:1.3;margin:0}"
-    ".md-type{margin:2px 0 0;font-size:14px;color:var(--muted)}"
+    ".md-type{margin:4px 0 0;font-size:13px;color:var(--muted)}"
     f".md-pic{{flex:none;width:{DRAWING}px}}"
     ".md-pic svg{display:block;width:100%;height:auto;color:var(--teal-text)}"
     ".md-pic svg path{stroke-width:1.1px}"
-    ".md-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 0;padding:0;"
+    ".md-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;"
     "list-style:none}"
-    ".md-tile{margin:0;padding:4px 8px;border:1px solid var(--line);border-radius:10px}"
-    ".md-n{display:block;font-size:18px;font-weight:750;line-height:1.2}"
-    ".md-lab{display:block;font-size:12px;line-height:1.3;color:var(--muted)}"
-    ".md-warn{margin:6px 0 0;padding:2px 0 0 10px;border-left:4px solid var(--red);color:var(--red);"
-    "font-size:14px;font-weight:650;line-height:1.4}"
-    f".mf .md-warn a{{display:inline-flex;align-items:center;vertical-align:middle;min-height:{frame.TAP}px}}"
-    ".md-note{margin:8px 0 0;font-size:13px;color:var(--muted)}"
-    ".md-list{margin:2px 0 0}"
-    f".md-list summary{{display:flex;align-items:center;min-height:{frame.TAP}px;cursor:pointer;"
-    "color:var(--teal-text);font-weight:650}"
-    ".md-list ul{list-style:none;margin:0;padding:0}"
-    ".md-list li{margin:0;padding:0;border-top:1px solid var(--line)}"
-    f".md-plain{{display:flex;align-items:center;min-height:{frame.TAP}px}}"
+    ".md-tile{margin:0;padding:6px 8px;border:1px solid var(--line);border-radius:10px}"
+    ".md-n{display:block;font-size:20px;font-weight:700;line-height:24px}"
+    ".md-lab{display:block;font-size:12px;line-height:16px;color:var(--muted)}"
+    ".md-warn{margin:12px 0 0;padding:0 0 0 10px;border-left:3px solid var(--red);color:var(--red);"
+    "font-size:14px;font-weight:650;line-height:1.45}"
+    f".mf .md-warn a{{padding:{frame.INLINE_PAD} 0}}"
+    ".md-note{margin:12px 0 0;font-size:13px;color:var(--muted)}"
+    ".md-list{margin:12px 0 0}"
+    ".md-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}"
+    ".md-h{margin:0;font-size:13px;line-height:20px;font-weight:650;color:var(--muted)}"
+    ".md-rows{list-style:none;margin:0;padding:0}"
+    ".md-rows li{display:inline;margin:0;padding:0}"
+    ".md-rows li+li::before{content:' \\00B7  ';color:var(--muted)}"
+    f".mf .md-rows a.mf-row{{display:inline;padding:{frame.INLINE_PAD} 0;line-height:inherit}}"
+    ".md-rows.md-open li{display:block;border-top:1px solid var(--line)}"
+    ".md-rows.md-open li::before{content:none}"
+    f".mf .md-rows.md-open a.mf-row{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
+    ".md-plain{font-weight:600}"
+    f".md-open .md-plain{{display:block;padding:{frame.ROW_PAD} 0}}"
     ".md-list .mf-cut{border-top:1px solid var(--line)}"
 )
 
@@ -81,15 +90,17 @@ def body_html() -> str:
         '<ul class="md-tiles" id="md-tiles" hidden></ul>'
         '<p class="md-warn" id="md-warn" hidden><span id="md-warn-line"></span> <a id="md-warn-link"></a></p>'
         '<p class="md-note" id="md-withdrawal" hidden></p>'
-        f'<details class="md-list" id="md-list" hidden><summary>{esc(medicine_page.W52)}</summary>'
-        '<ul id="md-rows"></ul><div id="md-more"></div></details>')
+        '<section class="md-list" id="md-list" hidden><div class="md-head">'
+        f'<h2 class="md-h" id="md-h">{esc(medicine_page.W52)}</h2>'
+        '<button type="button" class="md-all mf-tb" id="md-all" aria-controls="md-rows" hidden></button></div>'
+        '<ul class="md-rows" id="md-rows"></ul><div id="md-more"></div></section>')
 
 
 # The panel's script. It draws only what the frame hands it from the result's _meta. The drawing is taken in only
 # when it is the plain shapes DR1 draws: no script, no link, no style, nothing that could reach out.
 SCRIPT = r"""
 const PANEL=(()=>{
-const PAGE=__PAGE__,$=kit.$;
+const PAGE=__PAGE__,SHOWN=__SHOWN__,MOST=__MOST__,SHOW_ALL=__SHOW_ALL__,$=kit.$;
 const PARTS=["svg","g","path","text","tspan","circle","title"];
 function drawing(svg){
   if(typeof svg!=="string"||!svg)return null;
@@ -119,23 +130,32 @@ return {show(d){
     $("md-warn-line").textContent=w.line;wl.textContent=w.link;warn.hidden=false}
   else{warn.hidden=true;wl.textContent=""}
   $("md-withdrawal").textContent=text(d.withdrawal);$("md-withdrawal").hidden=!text(d.withdrawal);
-  const ul=$("md-rows");ul.replaceChildren();
-  for(const r of Array.isArray(d.approved)?d.approved:[]){
-    if(!r||typeof r.name!=="string"||!r.name)continue;
-    const li=document.createElement("li");let el;
-    if(r.url&&kit.ok(r.url,"https://")){el=document.createElement("a");el.className="mf-row";kit.link(el,r.url)}
-    else{el=document.createElement("span");el.className="md-plain"}
-    el.textContent=r.name;li.appendChild(el);ul.appendChild(li)}
-  const m=d.more,box=$("md-more");box.replaceChildren();
-  if(m&&Number.isInteger(m.k)&&Number.isInteger(m.n)&&m.k<m.n&&kit.ok(m.page,PAGE))box.appendChild(kit.cut(m.k,m.n,m.page));
-  $("md-list").hidden=!ul.children.length;
+  const rows=(Array.isArray(d.approved)?d.approved:[]).filter((r)=>r&&typeof r.name==="string"&&r.name);
+  const m=d.more,cutOk=m&&Number.isInteger(m.k)&&Number.isInteger(m.n)&&m.k<m.n&&kit.ok(m.page,PAGE);
+  const total=cutOk?m.n:rows.length;
+  // Up to SHOWN diseases in one line, then "Show all {n}"; open, up to MOST rows, then the cut line (APP7 C3).
+  const draw=(open)=>{const ul=$("md-rows"),shown=rows.slice(0,open?MOST:SHOWN);
+    ul.className="md-rows"+(open?" md-open":"");ul.replaceChildren();
+    for(const r of shown){const li=document.createElement("li");let el;
+      if(r.url&&kit.ok(r.url,"https://")){el=document.createElement("a");el.className="mf-row";kit.link(el,r.url)}
+      else{el=document.createElement("span");el.className="md-plain"}
+      el.textContent=r.name;li.appendChild(el);ul.appendChild(li)}
+    const all=$("md-all");all.hidden=open||total<=shown.length;
+    all.textContent=SHOW_ALL.replace("{n}",kit.num(total));all.setAttribute("aria-expanded",open?"true":"false");
+    const box=$("md-more");box.replaceChildren();
+    if(cutOk&&(open||rows.length<=SHOWN)&&shown.length<m.n)box.appendChild(kit.cut(shown.length,m.n,m.page))};
+  $("md-all").onclick=()=>{draw(true);const f=$("md-rows").querySelectorAll("li")[SHOWN];
+    const a=f&&f.querySelector("a");if(a)a.focus()};
+  draw(false);
+  $("md-list").hidden=!rows.length;
   return true}};
 })();
 """
 
 
 def script() -> str:
-    return frame.fill(SCRIPT, {"__PAGE__": PAGE}).strip()
+    return frame.fill(SCRIPT, {"__PAGE__": PAGE, "__SHOWN__": SHOWN, "__MOST__": MOST,
+                               "__SHOW_ALL__": medicine_page.SHOW_ALL}).strip()
 
 
 def type_line(row: dict) -> Optional[str]:

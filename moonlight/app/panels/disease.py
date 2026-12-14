@@ -1,9 +1,9 @@
 """Ticket APP4. The disease panel on the shared frame, for moonlight_get_disease.
 
 Three tabs, as the disease page has them: Approved, In trials and New clues, each named as the page names it with
-the page's own count. Approved and In trials show their first 2 rows; "Show all {n}" (medicine_page.SHOW_ALL) shows up to
-10, and a list cut short ends with "Showing {k} of {n}." (protein_page.P9) beside a Full page link to the tab's own
-address on the full page (ticket APP6). New clues shows its count (in the singular for one), the New clues tab's own
+the page's own count. Approved and In trials show their first 2 rows; "Show all {n}" (medicine_page.SHOW_ALL, n the
+open tab's own count: ticket APP7 C2) shows up to 10, and a list cut short ends with "Showing {k} of {n}."
+(protein_page.P9) beside a Full page link to the tab's own address on the full page (ticket APP6). New clues shows its count (in the singular for one), the New clues tab's own
 line and a link to that tab on the full page, and no rows.
 
 A row is drawn as the page draws its card, from the .json route's own full rows: the medicine's name (a link to its
@@ -29,7 +29,7 @@ from moonlight import api, data_json, disease_page, medicine_page
 from moonlight.app import frame
 
 TOOL = "moonlight_get_disease"
-URI = "ui://moonlight/app/disease.html"
+URI = "ui://moonlight/app/disease-2.html"  # APP7 A2: a new address, since hosts cache by URI
 CSP: dict = {}  # it reaches nothing: every row comes in the result's _meta
 WORDS_FILE = "disease.json"
 WORDS = frame.load_words(WORDS_FILE)
@@ -68,35 +68,32 @@ SCRIPT_WORDS = {
 }
 
 CSS = (
-    f".dp-tabs{{display:flex;gap:4px;margin:0 0 4px;border-bottom:1px solid var(--line)}}"
-    f".dp-tab{{flex:1 1 0;min-width:0;min-height:{frame.TAP}px;padding:0 6px;border:0;border-bottom:3px solid "
-    "transparent;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:650;"
-    "cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
-    ".dp-tab[aria-selected=true]{color:var(--navy);border-bottom-color:var(--teal)}"
+    ".dp-tabs{display:flex;margin:0 0 12px;border-bottom:1px solid var(--line)}"
+    f".dp-tab{{flex:1 1 0;min-width:0;height:{frame.TAP}px;margin:0 0 -1px;padding:0 4px;border:0;"
+    "border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:14px;"
+    "line-height:20px;font-weight:500;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+    ".dp-tab[aria-selected=true]{color:var(--navy);font-weight:650;border-bottom-color:var(--teal-text)}"
     ".dp-tab:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}"
-    ".dp-words{margin:0 0 4px;font-size:12px;line-height:1.35;color:var(--muted)}"
-    ".dp-empty{margin:4px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;"
-    "font-weight:700;line-height:1.3}"
+    ".dp-words{margin:0 0 4px;font-size:12px;line-height:1.4;color:var(--muted)}"
+    ".dp-empty{margin:4px 0 8px;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;"
+    "font-weight:650;line-height:1.35}"
     ".dp-rows{list-style:none;margin:0;padding:0}"
     ".dp-row{margin:0;padding:0;border-top:1px solid var(--line)}"
-    ".dp-box{margin:10px 0 2px;font-size:12px;font-weight:700;color:var(--muted)}"
-    ".dp-top{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}"
-    f".dp-name{{display:inline-flex;align-items:center;min-height:{frame.TAP}px;margin-right:auto;font-weight:700;"
-    "font-size:15px}"
+    ".dp-box{margin:12px 0 0;padding:0 0 4px;font-size:12px;font-weight:650;color:var(--muted)}"
+    ".dp-top{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}"
+    f".mf .dp-name{{margin-right:auto;padding:{frame.ROW_PAD} 0;font-size:15px;line-height:1.45;font-weight:600}}"
+    "span.dp-name{color:var(--navy)}"
     ".dp-phase{font-size:12px;color:var(--muted)}"
-    f".dp-more{{min-height:{frame.TAP}px;padding:0 2px;border:0;background:transparent;color:var(--teal-text);"
-    "font:inherit;font-size:12px;font-weight:650;cursor:pointer}"
+    f".mf .dp-more{{padding:{(frame.TAP - 16) // 2}px 0;border:0;background:transparent;color:var(--teal-text);"
+    "font:inherit;font-size:12px;line-height:16px;font-weight:650;cursor:pointer}"
     ".dp-more::after{content:' \\25BE'}.dp-more[aria-expanded=true]::after{content:' \\25B4'}"
     ".dp-detail{padding:0 0 4px}"
-    ".dp-srcs{display:flex;flex-wrap:wrap;gap:0 14px}"
-    f".mf a.dp-src{{display:inline-flex;align-items:center;min-height:{frame.TAP}px;font-size:12px}}"
-    ".dp-red{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--red)}"
+    ".dp-srcs{display:flex;flex-wrap:wrap;gap:0 16px}"
+    f".mf a.dp-src{{display:block;padding:{frame.ROW_PAD} 0;font-size:12px;line-height:1.45;font-weight:600}}"
+    ".dp-red{margin:0 0 4px;font-size:13px;line-height:1.4;font-weight:650;color:var(--red)}"
     ".dp-grey{margin:0 0 4px;font-size:12px;line-height:1.4;color:var(--muted)}"
-    f".dp-all{{min-height:{frame.TAP}px;margin:2px 0 0;padding:0 14px;border:1px solid var(--teal);"
-    "border-radius:999px;background:transparent;color:var(--teal-text);font:inherit;font-size:13px;"
-    "font-weight:650;cursor:pointer}"
-    ".dp-count{margin:2px 0 4px;font-size:15px;font-weight:700}"
-    ".dp-count b{font-size:20px}"
+    ".dp-count{margin:0 0 4px;font-size:15px;font-weight:650}"
+    ".dp-count b{font-size:20px;font-weight:700}"
 )
 
 
@@ -160,7 +157,7 @@ function rowsPart(p,t,note){
   const holder=el("div");p.appendChild(holder);
   const draw=(shown)=>{holder.replaceChildren(list(t,shown));
     if(note&&shown>FIRST)holder.appendChild(el("p","dp-words",note));
-    if(shown<t.rows.length){const b=el("button","dp-all",W.show_all.replace("{n}",num(t.total)));b.type="button";
+    if(shown<t.rows.length){const b=el("button","dp-all mf-tb",W.show_all.replace("{n}",num(isNum(t.count)&&t.count>0?t.count:t.total)));b.type="button";
       b.addEventListener("click",()=>{draw(ROWS);const n=holder.querySelectorAll(".dp-row")[FIRST];
         const f=n&&n.querySelector("a");if(f)f.focus()});holder.appendChild(b)}
     else if(shown>FIRST&&t.total>t.rows.length&&kit.ok(t.page,PAGE))holder.appendChild(kit.cut(shown,t.total,t.page))};
@@ -196,7 +193,8 @@ return {show(d){
   const counts={approved:d.approved.main,in_trials:d.in_trials.count,new_clues:d.new_clues.count};
   for(const k of KEYS){$("dp-tab-"+k).textContent=W.tabs[k]+(isNum(counts[k])?" ("+num(counts[k])+")":"");
     $("dp-panel-"+k).replaceChildren()}
-  approved($("dp-panel-approved"),d.approved);trials($("dp-panel-in_trials"),d.in_trials);
+  approved($("dp-panel-approved"),{...d.approved,count:d.approved.main});
+  trials($("dp-panel-in_trials"),d.in_trials);
   clues($("dp-panel-new_clues"),d.new_clues);
   wire();pick(KEYS.includes(d.open)?d.open:"approved");return true}};
 })();

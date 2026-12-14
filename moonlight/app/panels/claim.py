@@ -20,7 +20,7 @@ from moonlight import claim_check, data_json, disease_page
 from moonlight.app import frame
 
 TOOL = claim_check.TOOL  # moonlight_check_claim
-URI = "ui://moonlight/app/claim.html"
+URI = "ui://moonlight/app/claim-2.html"  # APP7 A2: a new address, since hosts cache by URI
 CSP: dict = {}  # the panel asks no one: every link opens through the host
 WORDS_FILE = "claim.json"
 WORDS = frame.load_words(WORDS_FILE)
@@ -32,18 +32,22 @@ TITLES = {"approved": disease_page.TAB_NAMES["approved"], "approved_narrower": d
           "new_clue": disease_page.TAB_NAMES["clues"]}
 
 CSS = (
-    ".cl-pair{margin:0 0 6px}.cl-pair p{margin:0;font-size:15px;font-weight:650;line-height:1.35}"
-    ".cl-pair .lab{color:var(--muted);font-weight:500}"
-    ".cl-h{margin:4px 0 0;line-height:1.2;font-size:12px;font-weight:700;color:var(--muted)}"
-    ".cl-standing{margin:0;font-size:16px;font-weight:700}"
-    ".cl-means{margin:2px 0 0;font-size:13px;line-height:1.35}"
+    # The pair (APP7 C5): one line each, the label 13 muted, the name 15/600 (a link where it has a page).
+    ".cl-pair{margin:0 0 12px}.cl-pair p{margin:0;font-size:15px;line-height:1.45}"
+    ".cl-pair .lab{color:var(--muted);font-size:13px}"
+    f".cl-val{{font-weight:600}}.mf a.cl-val{{padding:{frame.INLINE_PAD} 0}}"
+    # The standing's line is the headline (16/650); with no short title, the meaning line takes its place.
+    ".cl-standing{margin:0;font-size:16px;line-height:1.35;font-weight:650}"
+    ".cl-means{margin:4px 0 0;font-size:15px;line-height:1.45}"
+    ".cl-standing[hidden]+.cl-means{margin:0;font-size:16px;line-height:1.35;font-weight:650}"
+    ".cl-h{margin:12px 0 0;font-size:13px;line-height:1.45;font-weight:500;color:var(--muted)}"
     ".cl-list{list-style:none;margin:0;padding:0}.cl-list li{margin:0;padding:0}"
     ".cl-none,.cl-note,.cl-msg{margin:0;font-size:13px}.cl-none,.cl-note{color:var(--muted)}"
-    ".cl-check{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}"
-    ".cl-check .meta{color:var(--muted);font-size:12px}.cl-check q{display:block;margin-top:2px}"
-    ".cl-more summary{display:inline-flex;align-items:center;min-height:" + str(frame.TAP) + "px;cursor:pointer;"
+    ".cl-check{padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}"
+    ".cl-check .meta{display:block;color:var(--muted);font-size:13px}.cl-check q{display:block;margin-top:4px}"
+    f".cl-more summary{{display:inline-block;padding:{(frame.TAP - 20) // 2}px 0;line-height:20px;cursor:pointer;"
     "color:var(--teal-text);font-size:14px;font-weight:650}"
-    ".cl-empty h1{font-size:18px;margin:0 0 4px}.cl-empty p{margin:4px 0 0;font-size:14px}"
+    ".cl-empty h1{margin:0 0 4px}.cl-empty p{margin:4px 0 0;font-size:15px}"
 )
 
 
@@ -76,8 +80,9 @@ const PANEL=(()=>{
 const W=__WORDS__,$=kit.$;
 function name(el,text,url){
   el.replaceChildren();
-  if(url&&kit.ok(url,"https://")){const a=document.createElement("a");a.className="mf-row";kit.link(a,url);
-    a.textContent=text;el.appendChild(a)}else el.textContent=text}
+  if(url&&kit.ok(url,"https://")){const a=document.createElement("a");a.className="cl-val";kit.link(a,url);
+    a.textContent=text;el.appendChild(a)}else{const s=document.createElement("span");s.className="cl-val";
+    s.textContent=text;el.appendChild(s)}}
 function shortName(url){
   const nct=/NCT\d{8}/.exec(url);let host="";
   try{host=new URL(url).hostname.replace(/^www\./,"")}catch(e){}

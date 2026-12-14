@@ -292,7 +292,9 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     france_line = panel_data(find(switch_on(monkeypatch), "multiple sclerosis"))["scopes"]
     france_line = next(s["line"] for s in france_line if s["name"] == "France")
     assert one["filtered"]["count"] == france_line != first["count"]
-    assert one["filtered"]["more"] == (f"Show all {len(france)}" if len(france) > 1 else "")
+    france_n = next(s["n"] for s in panel_data(find(switch_on(monkeypatch), "multiple sclerosis"))["scopes"]
+                    if s["name"] == "France")
+    assert one["filtered"]["more"] == (f"Show all {france_n:,}" if len(france) > 1 else "")  # APP7 C4: true total
 
     # taps open the right places, through the host, and the panel never navigates
     nct = one["first"]["ids"][0]
@@ -305,8 +307,8 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     assert empty["first"]["note"].startswith("No trials are recruiting for ")
     assert empty["first"]["caution"]
 
-    # 1,205 trials: only the answer's 50 are read, and Show all stops at 10
-    assert len(breast["first"]["ids"]) == 1 and breast["first"]["more"] == "Show all 10"
+    # 1,205 trials: only the answer's 50 are read; Show all names the true total (APP7 C4) and opens 10
+    assert len(breast["first"]["ids"]) == 1 and breast["first"]["more"] == "Show all 1,205"
     assert len(breast["all"]["ids"]) == 10
     # ticket APP6: past 10 of 1,205, "Showing 10 of 1,205." beside the Full page link (protein_page.P9)
     assert breast["first"]["cut"] == [] and breast["all"]["cut"] == ["Showing 10 of 1,205.", "Full page"]

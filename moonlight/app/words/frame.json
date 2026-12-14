@@ -1,7 +1,7 @@
 {
  "ticket": "APP1",
  "signed": true,
- "note": "Signed by Shreshth on 14 Dec 2026 (MAIN 14's APP6, the sheet \"Words for Shreshth to sign\"): every word below is in moonlight/words.json. The shared frame of every Moonlight MCP Apps panel (moonlight/app/frame.py, behind MCP_APP_ENABLED on the MCP service only). The safety line is not here: the frame bakes in data_json.SAFETY_LINE, the same constant every tool answer starts with. The footer shows the release name alone (\"Open Targets 26.12\"), and a list cut short shows protein_page.P9 beside Full page (ticket APP6).",
+ "note": "Signed by Shreshth on 14 Dec 2026 (MAIN 14's APP6, the sheet \"Words for Shreshth to sign\"): every word below is in moonlight/words.json. The shared frame of every Moonlight MCP Apps panel (moonlight/app/frame.py, behind MCP_APP_ENABLED on the MCP service only). The safety line is not here: the frame bakes in data_json.SAFETY_LINE, the same constant every tool answer starts with. The footer has no release line (ticket APP7 B7: deleted, with its data field), and a list cut short shows protein_page.P9 beside Full page (ticket APP6).",
  "words": [
   {"key": "wordmark", "text": "Moonlight", "signed": true},
   {"key": "full_page", "text": "Full page", "signed": true},
