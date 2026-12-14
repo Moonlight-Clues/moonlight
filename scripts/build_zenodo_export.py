@@ -560,7 +560,8 @@ def proteins(out, api, data_json, protein_page, cleaner) -> dict:
         row = prots.by_slug(slug)
         if row is None or not protein_page.is_listed(row):
             continue
-        answer = data_json.protein_answer(row, prots.record, api._protein_medicines, api._pages, prots, True)
+        answer = data_json.protein_answer(row, prots.record, api._protein_medicines, api._pages, prots,
+                                          api._page_medicine_links())
         # Ticket PROT1. uniprot_id is the Swiss-Prot accession and can be set with no shape file.
         # Ticket PROT2. Where Open Targets names two, it is the one the shape drawing uses.
         # The AlphaFold link stays the accession of the pinned shape file (protein_shape_ids.json).

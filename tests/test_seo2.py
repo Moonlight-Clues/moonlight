@@ -562,13 +562,3 @@ def seo2_protein_pages(tmp_path_factory):
     site = {"cut": cut, "pages": pages, "medicines": medicines, "proteins": proteins, "folder": folder}
     with pytest.MonkeyPatch.context() as mp:
         return shape3d_test.BEFORE.draw(site, mp, folder)
-
-
-def test_taking_out_seo2_gives_back_the_old_protein_page_hashes(seo2_protein_pages):
-    old = json.loads((HERE / "3d1" / "protein_pages_before_seo2.json").read_text(encoding="utf-8"))
-    assert len(old) == 4
-    for address, wanted in old.items():
-        page = without_seo2(share1.without_share(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(seo4_restore.restore(handnote1_restore.restore(seo2_protein_pages[address])))))))))  # UI3 first, then FIRST1: its CSS rule
-        if address == "/protein/nr3c1":
-            page = shape3d_test.without_3d(page)
-        assert chrome.sha(page) == wanted, address

@@ -603,8 +603,8 @@ def medicine_tabs(row: dict) -> dict:
 
 def protein_answer(row: dict, record: dict, medicines: Optional[medicine_page.Medicines],
                    pages: Optional[disease_page.Pages], proteins: Optional[protein_page.Proteins] = None,
-                   linked: bool = True) -> dict:
-    """linked: MEDICINE_PAGES_ENABLED is on, so a medicine's row has its page's address (as on the page).
+                   medicine_links: Optional[Dict[str, str]] = None) -> dict:
+    """medicine_links: id -> slug for indexable medicine pages (ticket LINK1), as on the HTML page.
     proteins: proteins.sqlite, for the clue box's rows; None leaves that part absent (null)."""
     entries = protein_page.medicine_entries(row, medicines)
     named = protein_page.diseases_named(pages, [d for d, _rank, _wide in row["diseases"]])
@@ -618,34 +618,48 @@ def protein_answer(row: dict, record: dict, medicines: Optional[medicine_page.Me
     # proteinIds, source uniprot_swissprot), or None. Shape drawings stay in protein_shape_ids.json.
     # "alphafold_file" is not added here.
     answer["uniprot_id"] = row.get("uniprot_id") or None
-    answer["tabs"] = protein_tabs(row, entries, main, wide, medicines, pages, proteins, linked)
+    answer["tabs"] = protein_tabs(row, entries, main, wide, medicines, pages, proteins, medicine_links)
     return answer
+
+
+def _protein_disease_url(pages: Optional[disease_page.Pages], slug: str, tab: str = "") -> Optional[str]:
+    if pages is None:
+        return _disease_url(slug, tab)
+    found = pages.by_slug(slug)
+    if found is not None and not disease_page.serves_noindex(found):
+        return _disease_url(slug, tab)
+    return None
 
 
 def protein_tabs(row: dict, entries: List[dict], main: List[dict], wide: List[dict],
                  medicines: Optional[medicine_page.Medicines], pages: Optional[disease_page.Pages],
-                 proteins: Optional[protein_page.Proteins], linked: bool) -> dict:
+                 proteins: Optional[protein_page.Proteins], medicine_links: Optional[Dict[str, str]]) -> dict:
     """The rows of /protein/<slug>'s three parts: its medicines (A to Z), its diseases (the page's order,
     then the wide-groups box) and the clue box (A to Z by disease, the medicines inside A to Z)."""
     page = f"/protein/{row['slug']}"
     medicine_rows = []
     for entry in entries:
         found = entry["row"]
-        medicine_rows.append(_row(found["name"], found["id"], f"{SITE}/medicine/{found['slug']}" if linked else None,
+        url = (f"{SITE}/medicine/{found['slug']}"
+               if medicine_links is not None and found["id"] in medicine_links else None)
+        medicine_rows.append(_row(found["name"], found["id"], url,
                                   [], None, [], hand_entries(found["id"], None), box="main",
                                   direction=entry["direction"] or "unknown"))
-    disease_rows = [_row(disease_page.display_name(e["id"], e["name"]), e["id"], _disease_url(e["slug"]), [], None, [], [],
+    disease_rows = [_row(disease_page.display_name(e["id"], e["name"]), e["id"],
+                         _protein_disease_url(pages, e["slug"]), [], None, [], [],
                          box=box) for box, part in (("main", main), ("wide_groups", wide)) for e in part]
-    answer = protein_page.clues_answer(row, proteins, medicines, pages, linked) if proteins is not None else None
+    answer = protein_page.clues_answer(row, proteins, medicines, pages, medicine_links) if proteins is not None else None
     clue_tab = None
     if answer is not None:
         named = protein_page.diseases_named(pages, [d for d, _m in proteins.clue_rows(row["id"])])
         id_of = {slug: disease_id for disease_id, (slug, _name) in named.items()}
-        clues = [_row(r["disease"], id_of.get(r["slug"]), _disease_url(r["slug"], "clues"), [], None, [], [], box="main",
-                      medicines=[{"name": m["name"], "url": f"{SITE}/medicine/{m['slug']}" if m.get("slug") else None,
+        clues = [_row(r["disease"], id_of.get(r["slug"]), _protein_disease_url(pages, r["slug"], "clues"),
+                      [], None, [], [], box="main",
+                      medicines=[{"name": m["name"],
+                                  "url": f"{SITE}/medicine/{m['slug']}" if m.get("slug") else None,
                                   "direction": m["direction"]} for m in r["medicines"]])
                  for r in answer["rows"]]
-        clues.sort(key=lambda r: (r["name"].casefold(), r["url"]))  # A to Z, as clues_answer gives them
+        clues.sort(key=lambda r: (r["name"].casefold(), r["url"] or ""))  # A to Z, as clues_answer gives them
         clue_tab = _tab(clues, page)
         clue_tab["ending"] = answer["ending"] if clues else None
     return {"medicines": _tab(medicine_rows, page), "diseases": _tab(disease_rows, page), "new_clues": clue_tab}

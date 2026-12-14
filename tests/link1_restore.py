@@ -100,4 +100,18 @@ def restore_bytes(body: bytes) -> bytes:
             return api.medicine_json(slug, section, detail, cursor).body
         finally:
             data_json.medicine_tabs = saved
+    if kind == "protein" and slug and api._proteins is not None:
+        saved_links = api._page_medicine_links
+        saved_pdu = data_json._protein_disease_url
+        api._page_medicine_links = lambda: api._medicines.links() if api._medicines is not None else None
+
+        def _old_protein_disease_url(pages, slug, tab: str = ""):
+            return data_json._disease_url(slug, tab)
+
+        data_json._protein_disease_url = _old_protein_disease_url
+        try:
+            return api.protein_json(slug, section, detail, cursor).body
+        finally:
+            api._page_medicine_links = saved_links
+            data_json._protein_disease_url = saved_pdu
     return body

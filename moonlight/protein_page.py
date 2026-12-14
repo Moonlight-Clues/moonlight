@@ -416,33 +416,43 @@ def _direction(direction) -> str:
     return parts.get("direction-" + str(direction), parts["direction-unknown"])
 
 
-def _disease_link(entry: dict) -> str:
+def _disease_link(entry: dict, pages: Optional[disease_page.Pages]) -> str:
     shown = disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or "")
-    return f'<a href="/disease/{esc(entry["disease_slug"])}">{esc(shown)}</a>'
+    slug = entry.get("disease_slug")
+    if slug and pages is not None:
+        row = pages.by_slug(slug)
+        if row is not None and not disease_page.serves_noindex(row):
+            return f'<a href="/disease/{esc(slug)}">{esc(shown)}</a>'
+        return esc(shown)
+    if medicine_page.disease_may_link(entry):
+        return f'<a href="/disease/{esc(slug)}">{esc(shown)}</a>'
+    return esc(shown)
 
 
-def _disease_list(entries: List[dict]) -> str:
+def _disease_list(entries: List[dict], pages: Optional[disease_page.Pages]) -> str:
     """A medicine's Approved diseases as links: the first few, then the rest behind "Show more"."""
     first, rest = entries[:DISEASES_PER_MEDICINE], entries[DISEASES_PER_MEDICINE:]
-    out = ", ".join(_disease_link(e) for e in first)
+    out = ", ".join(_disease_link(e, pages) for e in first)
     if rest:
         out += (f'<details class="mfor-rest"><summary>{SHOW_MORE}</summary>'
-                + ", ".join(_disease_link(e) for e in rest) + "</details>")
+                + ", ".join(_disease_link(e, pages) for e in rest) + "</details>")
     return out
 
 
-def _medicine_row(entry: dict, linked: bool) -> str:
+def _medicine_row(entry: dict, medicine_links: Optional[Dict[str, str]],
+                  pages: Optional[disease_page.Pages]) -> str:
     row = entry["row"]
     name = esc(row["name"])
+    linked = medicine_links is not None and row["id"] in medicine_links
     name = (f'<a href="/medicine/{esc(row["slug"])}">{CAPSULE_GLYPH}<span>{name}</span></a>' if linked
             else f'<span class="plain">{CAPSULE_GLYPH}<span>{name}</span></span>')
     main, wide = medicine_page.split_approved(row["diseases"], row["extra"].get("wide_groups"))
     out = (f'<li class="mrow" data-medicine="{esc(row["id"])}"><p class="mname">{name}'
            f'{_direction(entry["direction"])}</p>{medicine_page.forms_line(row).replace(" id=" + chr(34) + "forms" + chr(34), "")}')
     if main:
-        out += f'<p class="mfor" data-part="approved"><span class="lab">{P1}</span> {_disease_list(main)}</p>'
+        out += f'<p class="mfor" data-part="approved"><span class="lab">{P1}</span> {_disease_list(main, pages)}</p>'
     if wide:
-        out += f'<p class="mfor" data-part="wider"><span class="lab">{WIDER_TITLE}:</span> {_disease_list(wide)}</p>'
+        out += f'<p class="mfor" data-part="wider"><span class="lab">{WIDER_TITLE}:</span> {_disease_list(wide, pages)}</p>'
     return out + "</li>"
 
 
@@ -459,37 +469,44 @@ def _show_more(box_id: str, inside: str) -> str:
     return f'<details class="show-rest" id="{box_id}"><summary>{SHOW_MORE}</summary>{inside}</details>'
 
 
-def medicines_section(row: dict, entries: List[dict], linked: bool) -> str:
+def medicines_section(row: dict, entries: List[dict], medicine_links: Optional[Dict[str, str]],
+                      pages: Optional[disease_page.Pages] = None) -> str:
     head = (f'<section class="section" id="medicines" aria-labelledby="medicines-title">'
             f'<h2 id="medicines-title">{W81}</h2>')
     if not entries:
         return head + f'<p class="section-desc" id="no-medicines">{esc(P2.format(symbol=row["symbol"]))}</p></section>'
     first, rest = entries[:MEDICINES_SHOWN], entries[MEDICINES_SHOWN:]
     out = (head + f'<p class="section-desc">{W99}</p><p class="doctor-line">{DOCTOR_LINE}</p>'
-           f'<ul class="mrows" id="medicine-rows">{"".join(_medicine_row(e, linked) for e in first)}</ul>')
+           f'<ul class="mrows" id="medicine-rows">{"".join(_medicine_row(e, medicine_links, pages) for e in first)}</ul>')
     if rest:
-        out += _show_more("medicines-rest", f'<ul class="mrows">{"".join(_medicine_row(e, linked) for e in rest)}</ul>')
+        out += _show_more("medicines-rest",
+                          f'<ul class="mrows">{"".join(_medicine_row(e, medicine_links, pages) for e in rest)}</ul>')
     return out + "</section>"
 
 
-def _disease_row(entry: dict) -> str:
+def _disease_row(entry: dict, pages: Optional[disease_page.Pages]) -> str:
     shown = disease_page.display_name(entry.get("id") or "", entry.get("name") or "")
-    return (f'<li class="trow" data-disease="{esc(entry["id"])}"><a href="/disease/{esc(entry["slug"])}">'
-            f'{DISEASE_GLYPH}<span>{esc(shown)}</span></a></li>')
+    inner = f'{DISEASE_GLYPH}<span>{esc(shown)}</span>'
+    if pages is not None:
+        found = pages.by_slug(entry["slug"])
+        if found is not None and not disease_page.serves_noindex(found):
+            inner = f'<a href="/disease/{esc(entry["slug"])}">{inner}</a>'
+    return f'<li class="trow" data-disease="{esc(entry["id"])}">{inner}</li>'
 
 
-def diseases_section(row: dict, main: List[dict], wide: List[dict]) -> str:
+def diseases_section(row: dict, main: List[dict], wide: List[dict],
+                     pages: Optional[disease_page.Pages] = None) -> str:
     out = (f'<section class="section" id="diseases" aria-labelledby="diseases-title"><h2 id="diseases-title">{W80}</h2>'
            f'<p class="section-desc">{esc(P3.format(symbol=row["symbol"]))}</p>')
     if main:
         first, rest = main[:DISEASES_SHOWN], main[DISEASES_SHOWN:]
-        out += f'<ul class="trows" id="disease-rows">{"".join(_disease_row(e) for e in first)}</ul>'
+        out += f'<ul class="trows" id="disease-rows">{"".join(_disease_row(e, pages) for e in first)}</ul>'
         out += _print_showing(len(first), len(main))
         if rest:
-            out += _show_more("diseases-rest", f'<ul class="trows">{"".join(_disease_row(e) for e in rest)}</ul>')
+            out += _show_more("diseases-rest", f'<ul class="trows">{"".join(_disease_row(e, pages) for e in rest)}</ul>')
     if wide:
         out += (f'<details class="wider-box" id="wide-box"><summary>{P4} <span data-part="tap">{TAP_OPEN}</span>'
-                f'</summary><ul class="trows" id="wide-rows">{"".join(_disease_row(e) for e in wide)}</ul></details>')
+                f'</summary><ul class="trows" id="wide-rows">{"".join(_disease_row(e, pages) for e in wide)}</ul></details>')
     return out + "</section>"
 
 
@@ -681,10 +698,11 @@ if(box){box.addEventListener("toggle",clues);clues()}
 # ------------------------------------------------------------------- the page
 
 def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicines],
-           pages: Optional[disease_page.Pages], medicine_links: bool = True,
+           pages: Optional[disease_page.Pages], medicine_links: Optional[Dict[str, str]] = None,
            fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
-    """The whole page for one proteins.sqlite row. medicine_links False (MEDICINE_PAGES_ENABLED
-    off): the medicines are named without links, as there is no page to go to."""
+    """The whole page for one proteins.sqlite row. medicine_links None (MEDICINE_PAGES_ENABLED
+    off): the medicines are named without links. Otherwise medicine id -> slug for indexable
+    pages only (ticket LINK1), the same map disease pages use."""
     entries = medicine_entries(row, medicines)
     named = diseases_named(pages, [d for d, _rank, _wide in row["diseases"]])
     main, wide = disease_rows(row, named)
@@ -701,8 +719,8 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
       {figure}
       {_uniprot(row)}
       {_how_we_know(how_record)}
-      {medicines_section(row, entries, medicine_links)}
-      {diseases_section(row, main, wide)}
+      {medicines_section(row, entries, medicine_links, pages)}
+      {diseases_section(row, main, wide, pages)}
       {clue_box(row)}
     </div>
     {_foot_actions()}
@@ -720,7 +738,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
 
 
 def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_page.Medicines],
-                 pages: Optional[disease_page.Pages], medicine_links: bool = True) -> dict:
+                 pages: Optional[disease_page.Pages], medicine_links: Optional[Dict[str, str]] = None) -> dict:
     """/api/protein-clues: one link row per disease, A to Z, with the medicines inside (A to Z) and
     each medicine's direction on this protein. No points. The catch ending is said once."""
     from moonlight import explain
@@ -739,7 +757,8 @@ def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_pag
                 names[medicine_id] = (found["name"], found["slug"]) if found else ("", "")
             name, slug = names[medicine_id]
             if name:
-                inside.append({"name": name, "slug": slug if medicine_links else None,
+                inside.append({"name": name,
+                               "slug": slug if medicine_links and medicine_id in medicine_links else None,
                                "direction": direction.get(medicine_id) or "unknown"})
         if not inside:
             continue

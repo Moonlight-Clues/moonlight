@@ -261,12 +261,20 @@ def test_d4_rows_match_20_saved_pages_row_for_row(site, built, tmp_path):  # noq
                 (i, ("https://moonlightclues.com" + html.unescape(h)) if h else None) for i, h in trials], page_path
             checked += len(rows)
         else:
-            drawn = re.findall(r'<li class="mrow" data-medicine="([^"]+)"><p class="mname"><a href="([^"]+)"', page)
+            medicines_on_page = []
+            for mid, body in re.findall(r'<li class="mrow" data-medicine="([^"]+)"><p class="mname">(.*?)</p>', page):
+                href = re.search(r'<a href="([^"]+)"', body)
+                medicines_on_page.append((mid, href.group(1) if href else None))
             rows = every_row(site, path, "medicines")
-            assert [(r["id"], r["url"]) for r in rows] == [(i, "https://moonlightclues.com" + h) for i, h in drawn]
-            drawn = re.findall(r'<li class="trow" data-disease="([^"]+)"><a href="([^"]+)"', page)
+            assert [(r["id"], r["url"]) for r in rows] == [
+                (i, ("https://moonlightclues.com" + html.unescape(h)) if h else None) for i, h in medicines_on_page]
+            diseases_on_page = []
+            for did, body in re.findall(r'<li class="trow" data-disease="([^"]+)">(.*?)</li>', page):
+                href = re.search(r'<a href="([^"]+)"', body)
+                diseases_on_page.append((did, href.group(1) if href else None))
             rows = every_row(site, path, "diseases")
-            assert [(r["id"], r["url"]) for r in rows] == [(i, "https://moonlightclues.com" + h) for i, h in drawn]
+            assert [(r["id"], r["url"]) for r in rows] == [
+                (i, ("https://moonlightclues.com" + html.unescape(h)) if h else None) for i, h in diseases_on_page]
             assert all(DISEASE_ID.fullmatch(r["id"]) for r in rows)
             checked += len(drawn)
         tabs = site.get(path).json()["tabs"]
