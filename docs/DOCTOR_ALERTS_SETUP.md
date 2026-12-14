@@ -32,6 +32,7 @@ before the switch goes on.
 
 `python -m moonlight.alerts_job` sends each department's weekly email and runs `delete_expired`. No schedule is
 set in the repo; a Cloud Scheduler job can run it later. The first run keeps what it sees and sends nothing.
+The weekly job needs `DOCTOR_VIEW_ENABLED=1` on its job, as the service has.
 
 ## The daily clean-up (ticket DOCTOR3b)
 
