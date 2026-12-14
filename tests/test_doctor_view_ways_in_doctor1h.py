@@ -191,6 +191,18 @@ def test_the_sitemap_index_names_it_only_while_on(site, monkeypatch, tmp_path):
     assert "sitemap-departments" not in off.get("/sitemap.xml").text
 
 
+def test_the_sitemap_index_omits_departments_when_the_view_is_missing(monkeypatch, tmp_path):
+    (tmp_path / "sitemap.xml").write_text('<?xml version="1.0"?><sitemapindex xmlns="x"></sitemapindex>')
+    monkeypatch.setattr(api, "SITEMAP_DIR", tmp_path)
+    monkeypatch.setenv("SITEMAP_ENABLED", "1")
+    monkeypatch.setenv(dep.SETTING, "1")
+    monkeypatch.setattr(dv, "current", lambda *args, **kwargs: None)
+    api.forget_answers()
+    client = TestClient(api.app, follow_redirects=False)
+    assert "sitemap-departments" not in client.get("/sitemap.xml").text
+    assert client.get("/sitemap-departments.xml").status_code == 404
+
+
 # ---------------------------------------------------------------- the homepage
 
 def test_off_the_home_page_is_byte_for_byte_what_it_was(site):

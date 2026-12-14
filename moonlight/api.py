@@ -3085,7 +3085,7 @@ def sitemap_index() -> Response:
         parts.append(_PROTEINS_SITEMAP)  # ticket PP-3: drawn here from the same rows as /proteins
     if trials_page.enabled() and _trials_index() is not None:
         parts.append(_TRIALS_SITEMAP)  # ticket TRIALS1d: /trials only
-    if departments.enabled():
+    if departments.enabled() and doctor_view.current(_pages, ot_copy.current(), _trials_index()) is not None:
         parts.append("sitemap-departments.xml")  # ticket DOCTOR1h: /departments and the 16 clean addresses
     body = answer.body.decode("utf-8")
     if parts and "</sitemapindex>" in body:
