@@ -45,6 +45,17 @@ def test_each_seo4_description_variant(approved_main, trials_tab, recruiting, ex
     assert disease_page.search_description(row, recruiting) == expected.format(name="Test disease")
 
 
+def test_seo4_description_name_lowercases_display_capital_mid_sentence():
+    row = _row(id="MONDO_0001234", name="breast cancer", trials_tab=1)
+    assert disease_page.display_name(row["id"], row["name"]) == "Breast cancer"
+    assert disease_page.search_description(row) == disease_page.SEO4_T.format(name="breast cancer")
+
+
+def test_seo4_description_name_keeps_acronym_and_stored_proper_noun():
+    assert disease_page.seo4_description_name("MONDO_0005078", "HIV infection") == "HIV infection"
+    assert disease_page.seo4_description_name("MONDO_0004784", "Crohn's disease") == "Crohn's disease"
+
+
 def test_barth_syndrome_gets_t_plus_r_description():
     row = _row(id=BARTH, name="Barth syndrome", trials_tab=1, slug="barth-syndrome")
     recruiting = api._recruiting(BARTH, trials.Trials.open(FIXTURES / "two_trials.sqlite"),

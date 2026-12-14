@@ -388,7 +388,7 @@ def test_on_the_sitemap_names_exactly_the_pages_the_index_lists(site, built, tmp
     part = site.get("/sitemap-medicines.xml")
     assert part.status_code == 200 and part.headers["content-type"].startswith("application/xml")
     in_sitemap = set(re.findall(r"<loc>https://moonlightclues.com/medicine/([^<]+)</loc>", part.text))
-    listed = {r["slug"] for r in medicine_rows(built) if r["page_listed"]}
+    listed = {r["slug"] for r in medicine_page.listed_rows(medicine_page.Medicines.open(built["medicines"]))}
     assert in_sitemap == listed and listed
     on_index = set()
     for key in re.findall(r'href="/medicines/([a-z]|0-9)"', site.get("/medicines").text):

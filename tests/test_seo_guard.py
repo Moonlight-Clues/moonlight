@@ -1,0 +1,192 @@
+"""Ticket SEOGUARD1. Standing SEO guard on the LIVE1 proof site (tests/live1_site.py).
+
+Runs with every live switch and hand list, on the 18-disease proof build, the same way
+tests/test_live_switches_live1.py does. Other known faults are xfail here and listed in
+docs/SEOGUARD1_FOUND.md for MAIN.
+"""
+
+import re
+import xml.etree.ElementTree as ET
+
+import pytest
+
+import live1_site
+from test_live_switches_live1 import TODAY
+
+from moonlight import api, disease_page, medicine_page, trials
+
+pytest_plugins = ("test_live_switches_live1",)
+pytestmark = live1_site.HAND_LIST_MARKS
+
+HOST = disease_page.SITE
+_NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+_PAGE = re.compile(
+    r"^/(?:disease|medicine|protein|diseases|medicines|proteins|corrections|privacy|guide|trials|search|"
+    r"departments)(?:/|$)|^/changes\.xml$|^/(?:disease|medicine)/[^/]+/changes\.xml$"
+)
+_HREF = re.compile(r'href="([^"]*)"')
+_CROSS_TAB = re.compile(r'href="(/[^"]*\?[^"]*\btab=)')
+
+
+def _noindex(response) -> bool:
+    if response.status_code != 200:
+        return False
+    robots = response.headers.get("x-robots-tag", "")
+    if "noindex" in robots.casefold():
+        return True
+    return 'content="noindex' in response.text.casefold()
+
+
+def _body(page: str) -> str:
+    page = re.sub(r"(?is)<header\b.*?</header>", " ", page)
+    page = re.sub(r"(?is)<footer\b.*?</footer>", " ", page)
+    return page
+
+
+def _anchor_has_nofollow(body: str, href: str) -> bool:
+    quoted = re.escape(href)
+    for tag in re.findall(rf"<a\b[^>]*\bhref=\"{quoted}\"[^>]*>", body, re.I):
+        if re.search(r'\brel="[^"]*nofollow', tag, re.I):
+            return True
+    return False
+
+
+def _sitemap_parts(client):
+    """Every sitemap part named by the index (including medicines, proteins, trials, departments)."""
+    index = client.get("/sitemap.xml").text
+    parts = re.findall(r"<loc>([^<]+)</loc>", index)
+    out = []
+    for loc in parts:
+        path = loc.removeprefix(HOST)
+        if path.endswith(".xml"):
+            out.append(path)
+    return out
+
+
+def _all_sitemap_page_paths(client):
+    """Every page URL named in any sitemap (not part files themselves)."""
+    found = []
+    for path in _sitemap_parts(client):
+        text = client.get(path).text
+        root = ET.fromstring(text)
+        if root.tag.endswith("sitemapindex"):
+            continue
+        for loc in root.findall(".//s:loc", _NS):
+            url = (loc.text or "").removeprefix(HOST)
+            found.append(url.split("?", 1)[0])
+    return found
+
+
+def _meta(html: str, name: str) -> str:
+    found = re.findall(rf'<meta name="{re.escape(name)}" content="([^"]*)"', html)
+    return found[0] if found else ""
+
+
+def _expects_meta_description(path: str) -> bool:
+    """Medicine and protein A–Z letter pages are indexable but have no meta description by design."""
+    if path in ("/medicines/0-9", "/proteins/0-9"):
+        return False
+    if re.fullmatch(r"/(?:medicines|proteins)/[a-z]", path):
+        return False
+    return True
+
+
+def _canonicals(html: str):
+    return re.findall(r'<link rel="canonical" href="([^"]*)">', html)
+
+
+def _indexable_medicine_slugs(client, built):
+    slugs = set()
+    for row in medicine_page.Medicines.open(built["medicines"])._all(
+            "select slug from medicine where page = ?", (medicine_page.FULL,)):
+        address = f"/medicine/{row['slug']}"
+        if not _noindex(client.get(address)):
+            slugs.add(row["slug"])
+    return slugs
+
+
+def test_every_sitemap_url_returns_200_and_is_indexable(client):
+    paths = _all_sitemap_page_paths(client)
+    assert paths, "the sitemaps named no page"
+    for path in paths:
+        answer = client.get(path)
+        assert answer.status_code == 200, path
+        assert not _noindex(answer), path
+
+
+def test_sitemap_medicine_urls_match_indexable_medicine_pages(client, built):
+    text = client.get("/sitemap-medicines.xml").text
+    in_sitemap = set(re.findall(rf"{re.escape(HOST)}/medicine/([^<]+)</loc>", text))
+    indexable = _indexable_medicine_slugs(client, built)
+    assert in_sitemap == indexable and in_sitemap
+
+
+def test_indexable_pages_have_canonical_title_and_description(client, built):
+    paths = [p for p in _all_sitemap_page_paths(client) if not _noindex(client.get(p))]
+    pages = disease_page.Pages.open(built["pages"])
+    register = trials.Trials.open()
+    titles = {}
+    bad = []
+    for path in paths:
+        page = client.get(path)
+        assert page.status_code == 200
+        html = page.text
+        canonicals = _canonicals(html)
+        assert canonicals == [HOST + path], (path, canonicals)
+        title_m = re.search(r"<title>([^<]*)</title>", html)
+        assert title_m and title_m.group(1).strip(), path
+        title = title_m.group(1).strip()
+        assert title not in titles, (path, titles[title])
+        titles[title] = path
+        description = _meta(html, "description")
+        if _expects_meta_description(path):
+            assert description, path
+        if path.startswith("/disease/"):
+            slug = path.removeprefix("/disease/")
+            row = pages.by_slug(slug)
+            if row is not None and row["level"] == disease_page.LISTED:
+                recruiting = api._recruiting(row["id"], register, today=TODAY) if register is not None else None
+                _t, expected = disease_page.title_and_description(row, recruiting)
+                if expected is not None and description != expected:
+                    bad.append((path, description, expected))
+    if register is not None:
+        register.close()
+    assert not bad, f"{len(bad)} disease descriptions disagree with SEO4, e.g. {bad[:3]}"
+
+
+def test_robots_txt_names_sitemap_and_every_part_returns_200(client):
+    robots = client.get("/robots.txt").text
+    assert "/sitemap.xml" in robots
+    for part in _sitemap_parts(client):
+        answer = client.get(part)
+        assert answer.status_code == 200, part
+
+
+@pytest.mark.xfail(
+    reason="LINK1 / TRIALS1d: indexable disease pages link noindex /trials/<slug> without rel=nofollow (see docs/SEOGUARD1_FOUND.md)",
+    strict=True,
+)
+def test_indexable_pages_do_not_link_404_or_noindex_without_nofollow(client, built):
+    pages = [p for p in _all_sitemap_page_paths(client) if _PAGE.match(p) and not _noindex(client.get(p))]
+    tab_hits = []
+    bad_links = []
+    checked = {}
+    for address in pages:
+        response = client.get(address)
+        body = _body(response.text)
+        for href in _HREF.findall(body):
+            if _CROSS_TAB.search(f'href="{href}"'):
+                tab_hits.append((address, href))
+        for href in _HREF.findall(body):
+            path = href.split("#", 1)[0]
+            if not _PAGE.match(path.split("?", 1)[0]):
+                continue
+            if path not in checked:
+                checked[path] = client.get(path)
+            target = checked[path]
+            if target.status_code == 404:
+                bad_links.append((address, href, 404))
+            elif _noindex(target) and not _anchor_has_nofollow(body, href):
+                bad_links.append((address, href, "noindex"))
+    assert not tab_hits, tab_hits[:8]
+    assert not bad_links, bad_links[:12]

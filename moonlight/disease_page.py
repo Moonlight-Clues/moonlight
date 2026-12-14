@@ -542,6 +542,27 @@ def _display_names() -> Dict[str, str]:
     return found
 
 
+def seo4_description_name(disease_id: str, database_name: str, *, label: Optional[str] = None) -> str:
+    """The disease name inside an SEO4 meta description (ticket SEOGUARD1).
+
+    Mid-sentence casing: lower-case the first letter unless the stored name starts with
+    an acronym (HIV, IPEX) or a proper noun already capitalised in display_names.json or
+    Open Targets' name (Crohn's). Display titles are unchanged; only descriptions use this."""
+    shown = label if label is not None else display_name(disease_id, database_name)
+    if not shown:
+        return shown
+    stored = _display_names().get(disease_id) or database_name or ""
+    first = shown.split()[0]
+    stored_first = (stored.split() or [""])[0]
+    if len(first) >= 2 and first.isupper() and first.isascii() and first.isalpha():
+        return shown
+    if stored_first and stored_first[0].isupper():
+        return shown
+    if shown[0].isupper():
+        return shown[0].lower() + shown[1:]
+    return shown
+
+
 def display_name(disease_id: str, database_name: str) -> str:
     """The name a disease page, a medicine or protein list, the title and the A to Z list show.
 
@@ -1446,7 +1467,7 @@ def search_description(row: dict, recruiting: Optional[dict] = None, *, label: O
     The name is the page's shown name (display_name), as in the title."""
     if row["level"] != LISTED:
         return None
-    name = label if label is not None else display_name(row["id"], row["name"])
+    name = seo4_description_name(row["id"], row["name"], label=label)
     a, t, r = row["approved_main"] >= 1, row["trials_tab"] >= 1, _recruiting_now(recruiting)
     if a and t and r:
         return SEO4_A_T_R.format(name=name)
