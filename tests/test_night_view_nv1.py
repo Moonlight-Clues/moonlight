@@ -229,14 +229,13 @@ def test_the_day_corrections_page_is_the_old_page_apart_from_tags_button_and_scr
                     "th{font-size:12px;color:var(--muted);font-weight:700}\n"
                     "td.date{white-space:nowrap}")
     corrcss1_desktop = ("@media(min-width:701px){\n"
-                        "table{table-layout:fixed}\n"
-                        "th:first-child,td.ident{width:11.5em;overflow-wrap:normal;word-break:normal}\n"
-                        "td.ident .cid,.from{white-space:nowrap}\n"
-                        "th:nth-child(2),td.date{width:8.5em;white-space:nowrap}\n"
+                        "th:first-child,td.ident{overflow-wrap:normal;word-break:normal}\n"
+                        "td.ident .cid{white-space:nowrap}\n"
+                        "td.date{white-space:nowrap}\n"
                         "th:nth-child(3),td.disease{width:16%;overflow-wrap:break-word;word-break:normal}\n"
                         "th:nth-child(4),td.medicine{width:16%;overflow-wrap:break-word;word-break:normal}\n"
-                        "th:nth-child(5),td.shows{overflow-wrap:anywhere}\n"
-                        "th:last-child,td.source{width:9em;white-space:nowrap;overflow-wrap:normal}\n"
+                        "th:nth-child(5),td.shows{overflow-wrap:break-word}\n"
+                        "td.source{white-space:nowrap;overflow-wrap:normal}\n"
                         "}\n")
     assert corrcss1_old in before
     assert corrcss1_desktop.strip() not in before

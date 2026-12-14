@@ -304,14 +304,13 @@ th{font-size:12px;color:var(--muted);font-weight:700}
 td.date{white-space:nowrap}
 .site-footer{border-top:1px solid var(--line);padding:24px 0 36px;font-size:12px;color:var(--muted)}
 @media(min-width:701px){
-table{table-layout:fixed}
-th:first-child,td.ident{width:11.5em;overflow-wrap:normal;word-break:normal}
-td.ident .cid,.from{white-space:nowrap}
-th:nth-child(2),td.date{width:8.5em;white-space:nowrap}
+th:first-child,td.ident{overflow-wrap:normal;word-break:normal}
+td.ident .cid{white-space:nowrap}
+td.date{white-space:nowrap}
 th:nth-child(3),td.disease{width:16%;overflow-wrap:break-word;word-break:normal}
 th:nth-child(4),td.medicine{width:16%;overflow-wrap:break-word;word-break:normal}
-th:nth-child(5),td.shows{overflow-wrap:anywhere}
-th:last-child,td.source{width:9em;white-space:nowrap;overflow-wrap:normal}
+th:nth-child(5),td.shows{overflow-wrap:break-word}
+td.source{white-space:nowrap;overflow-wrap:normal}
 }
 @media(max-width:700px){
   thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
