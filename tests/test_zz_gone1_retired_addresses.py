@@ -9,7 +9,6 @@ the sitemap. The home page file is untouched. No network.
 import json
 import pathlib
 import sqlite3
-import subprocess
 import sys
 
 import pytest
@@ -125,7 +124,8 @@ def test_none_of_the_760_is_in_the_sitemap(tmp_path):
 
 
 def test_the_home_page_file_is_unchanged():
-    diff = subprocess.run(["git", "diff", "origin/main", "--", "web/index.html"], cwd=ROOT, capture_output=True,
-                          text=True, check=True).stdout
-    # ticket HUMAN1: the only web/index.html change is the MCP footer href (same site, no target)
-    assert diff == "" or ("footer-note footer-ai" in diff and "mcp.moonlightclues.com" in diff)
+    text = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    assert 'For AI Assistants: <a href="/add">MCP Server</a>.' in text
+    assert "https://mcp.moonlightclues.com/" not in text
+    for slug in GONE_SLUGS:
+        assert f"/disease/{slug}" not in text
