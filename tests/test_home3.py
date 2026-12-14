@@ -628,6 +628,9 @@ def test_in_a_browser_the_tap_opens_the_live_model_in_the_card(drawn, name):
     assert back["still"] and back["button"] and not back["live"] and back["active"] == "home-3d-open"
     assert r["again"]["live"] and r["againRequests"] == 0
     assert r["afterClose"]["still"] and r["afterClose"]["active"] == "home-3d-open"
+    # Close and Escape put the drawing back at the size it had before the tap.
+    assert abs(back["stillWidth"] - r["before"]["still"]["width"]) <= 2, (back["stillWidth"], r["before"]["still"])
+    assert abs(r["afterClose"]["stillWidth"] - r["before"]["still"]["width"]) <= 2, r["afterClose"]["stillWidth"]
 
 
 def test_in_a_browser_if_the_model_cannot_load_the_drawing_stays_and_says_so(drawn):

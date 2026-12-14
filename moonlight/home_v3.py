@@ -221,7 +221,9 @@ def asset(name: str) -> Optional[tuple]:
 JS = (
     '(function(){var b=document.getElementById("home-3d-open");if(!b)return;var asked=false;'
     'b.addEventListener("click",function(){if(window.MoonlightHome3D)return window.MoonlightHome3D(b);if(asked)return;'
-    'asked=true;var box=b.parentNode,msg=box.querySelector(".s3d-msg");box.classList.add("s3d-busy");'
+    'asked=true;var box=b.parentNode,msg=box.querySelector(".s3d-msg"),'
+    'pic=document.querySelector("#"+b.getAttribute("aria-controls")+" svg");'
+    'if(pic)b.setAttribute("data-w",pic.getBoundingClientRect().width);box.classList.add("s3d-busy");'
     'msg.textContent=b.getAttribute("data-loading");'
     'var s=document.createElement("script");s.src=b.getAttribute("data-view");s.async=true;'
     's.onload=function(){box.classList.remove("s3d-busy");if(window.MoonlightHome3D)window.MoonlightHome3D(b);else s.onerror()};'

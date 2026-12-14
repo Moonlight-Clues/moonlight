@@ -34,8 +34,10 @@ window.MoonlightHome3D=function(button){
   var box=button.parentNode,msg=box.querySelector(".s3d-msg"),base=button.getAttribute("data-model"),
       symbol=button.getAttribute("data-symbol")||"",still=document.getElementById(button.getAttribute("aria-controls"));
   if(button.getAttribute("aria-busy")==="true"||!still)return;
-  // The drawing's size at rest, read before the loading line shows: that line takes height from the drawing.
-  var pic=still.querySelector("svg"),rest=pic?pic.getBoundingClientRect().width:0;
+  // The drawing's size as it was tapped: on the first tap the card's small script read it before the loading line
+  // showed (that line changes the card's height); on later taps it is read here, before anything changes.
+  var pic=still.querySelector("svg"),rest=+button.getAttribute("data-w")||(pic?pic.getBoundingClientRect().width:0);
+  button.removeAttribute("data-w");
   function show(v){
     if(rest){v.stage.style.width=Math.round(rest)+"px";v.stage.style.margin="0 auto"}
     still.hidden=true;box.hidden=true;v.live.hidden=false;v.controls.hidden=false;

@@ -114,6 +114,7 @@ const TAPPED = `(() => {
   return {
     live: vis(document.getElementById('home-3d-live')), controls: vis(document.getElementById('home-3d-controls')),
     still: vis(document.querySelector('#home-3d-still svg')), button: vis(document.getElementById('home-3d-open')),
+    stillWidth: vis(document.querySelector('#home-3d-still svg')) ? document.querySelector('#home-3d-still svg').getBoundingClientRect().width : 0,
     inCard: !!s && !!s.closest('.h3-pro'), stageWidth: s ? s.getBoundingClientRect().width : 0,
     atoms: s ? +s.getAttribute('data-atoms') || 0 : 0, canvas: !!s && !!s.querySelector('canvas'),
     label: s ? s.getAttribute('aria-label') : null, touch: s ? getComputedStyle(s).touchAction : null,
