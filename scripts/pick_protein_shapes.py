@@ -18,6 +18,9 @@ LISTED protein (the ticket: the listed proteins' files), and keeps:
     two or more Swiss-Prot accessions          no shape: which one is the page's protein is not
       with a file                              guessed. Counted, and named in the output.
 
+Ticket SHAPEPIN1 (MAIN 14): EXTRA names proteins pinned even when they are not listed (TP53), each with
+its one accession. It is kept whenever its file is in the source, so a rerun keeps it.
+
 It writes protein_shape_ids.json ({"ids": {ENSG: accession}}) and copies each kept file, and
 CREDIT.txt with its count line made true, into --out-dir. Files already there that are not
 kept are removed, so the folder always holds exactly the pinned files.
@@ -42,6 +45,8 @@ DEFAULT_IDS = ROOT / "moonlight" / "protein_shape_ids.json"
 SWISSPROT = "uniprot_swissprot"
 BATCH = 100
 DATA_PV1 = "2c70f33505fbca71af06bbc55a28bf09575d56fc"
+# Ticket SHAPEPIN1 (MAIN 14): pinned even when unlisted. Open Targets id -> its Swiss-Prot accession.
+EXTRA = {"ENSG00000141510": "P04637"}  # TP53
 COUNT_LINE = re.compile(r"^This folder holds [0-9,]+ files named .*$", re.M)
 
 # Ticket OT2: on 26.12, targets(ensemblIds:) answers a page, {count, rows}, asked by page size.
@@ -101,7 +106,10 @@ def pick(ids: Iterable[str], accessions: Dict[str, List[str]], have: set) -> dic
             none.append(protein_id)
         else:
             two[protein_id] = with_file
-    return {"ids": kept, "no_file": none, "more_than_one": two}
+    for protein_id, acc in EXTRA.items():  # SHAPEPIN1: kept even when not listed
+        if protein_id not in kept and acc in have:
+            kept[protein_id] = acc
+    return {"ids": dict(sorted(kept.items())), "no_file": none, "more_than_one": two}
 
 
 def write(result: dict, source: pathlib.Path, out_dir: pathlib.Path, ids_file: pathlib.Path, ot_release: str) -> None:

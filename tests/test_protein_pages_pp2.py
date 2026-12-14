@@ -574,4 +574,5 @@ def test_the_pinned_shape_ids_agree_with_nb14_s_accession_file():
     # NB-14's accession; the 20 others are proteins 26.12 newly lists, which NB-14's file does not hold.
     listed_by_nb14 = {protein_id: acc for protein_id, acc in ids.items() if protein_id in rows}
     assert all(rows[protein_id] == acc for protein_id, acc in listed_by_nb14.items())
-    assert len(ids) == 970 and len(listed_by_nb14) == 950
+    # Ticket SHAPEPIN1 (MAIN 14) adds TP53, not in NB-14's file.
+    assert len(ids) == 971 and len(listed_by_nb14) == 950
