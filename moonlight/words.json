@@ -2170,6 +2170,13 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "corrections_page.TREE_CUT_LINE",
+  "file": "moonlight/corrections_page.py",
+  "text": "Disease link removed",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-14"
+ },
+ {
   "key": "medicine_page.PROTEIN_KINDS/0",
   "file": "moonlight/medicine_page.py",
   "text": "Antibody",
