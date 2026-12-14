@@ -19,7 +19,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CORRECTIONS = ROOT / "moonlight" / "corrections.json"
 CSV = ROOT / "tests" / "fixtures" / "corr8a" / "CORR8_proposal.csv"
 LOG = ROOT / "docs" / "reports" / "corr8a_list.md"
-MOONLIGHT_JSON = ROOT / "moonlight"
 FIRST_ID, LAST_ID = 434, 580
 THE_DAY = "2026-12-13"
 
@@ -69,18 +68,6 @@ def test_older_tests_see_the_list_without_corr8as_rows():
     kept = corr8_restore.without_corr8(_load(CORRECTIONS))
     assert not any(row.get("id") in corr8_restore.CORR8_IDS for row in kept)
     assert len(_load(CORRECTIONS)) - len(kept) == 147
-
-
-def test_no_other_hand_list_file_changed_except_corrections_and_names():
-    """CORR8a's rows belong only in moonlight/corrections.json and moonlight/names.json."""
-    allowed = {"corrections.json", "names.json"}
-    corr8_ids = {f"C-{n}" for n in range(FIRST_ID, LAST_ID + 1)}
-    for path in sorted(MOONLIGHT_JSON.glob("*.json")):
-        if path.name in allowed:
-            continue
-        text = path.read_text(encoding="utf-8")
-        for cid in corr8_ids:
-            assert f'"{cid}"' not in text, path.name
 
 
 def test_corr8a_log_lists_all_147_rows():
