@@ -143,7 +143,7 @@ def test_indexable_pages_have_canonical_title_and_description(client, built):
             assert description, path
         if path.startswith("/disease/"):
             slug = path.removeprefix("/disease/")
-            row = pages.by_slug(slug)
+            row = pages.by_slug(slug) if slug else None
             if row is not None and row["level"] == disease_page.LISTED:
                 recruiting = api._recruiting(row["id"], register, today=TODAY) if register is not None else None
                 _t, expected = disease_page.title_and_description(row, recruiting)
@@ -162,10 +162,6 @@ def test_robots_txt_names_sitemap_and_every_part_returns_200(client):
         assert answer.status_code == 200, part
 
 
-@pytest.mark.xfail(
-    reason="LINK1 / TRIALS1d: indexable disease pages link noindex /trials/<slug> without rel=nofollow (see docs/SEOGUARD1_FOUND.md)",
-    strict=True,
-)
 def test_indexable_pages_do_not_link_404_or_noindex_without_nofollow(client, built):
     pages = [p for p in _all_sitemap_page_paths(client) if _PAGE.match(p) and not _noindex(client.get(p))]
     tab_hits = []

@@ -547,7 +547,7 @@ q.addEventListener("keydown",function(e){if(e.key==="Escape")live.innerHTML=""})
 
 def _pick_list(found: Sequence[Tuple[str, str, int]], country: str, limit: int, site: Site) -> str:
     items = "".join(
-        f'<li><a class="t-match" href="{esc(_href(site.diseases[d][0], country))}"><span class="t-name">{esc(name)}</span>'
+        f'<li><a class="t-match" href="{esc(_href(site.diseases[d][0], country))}" rel="nofollow"><span class="t-name">{esc(name)}</span>'
         f'<span class="t-n">{esc(PICK_COUNT.format(n=num(count)))}</span></a></li>'
         for d, name, count in found[:limit])
     return f'<ul class="t-matches">{items}</ul>' if items else ""
@@ -619,7 +619,7 @@ def landing(index: Index, site: Site, query: str = "", country: str = "", indexa
     us = index.countries.get(disease_page.RECRUITING_US, 0)
     fact = (US_LINE.format(n=num(us)) if us else "") + CHECKED.format(date=date)
     chips = "".join(
-        f'<li><a class="t-chip" href="{esc(_href(site.diseases[d][0], country))}"><b>{esc(site.diseases[d][1])}</b> '
+        f'<li><a class="t-chip" href="{esc(_href(site.diseases[d][0], country))}" rel="nofollow"><b>{esc(site.diseases[d][1])}</b> '
         f'<span class="t-n">{num(count)}</span></a></li>' for d, count in top_diseases(index, site))
     chips = (f'<div><div class="t-label">{CHIPS_LABEL}</div><ul class="t-chips">{chips}</ul></div>' if chips else "")
     options = _country_options(index.countries, [c for c in index.known_countries if c not in index.countries],

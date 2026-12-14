@@ -216,6 +216,7 @@ def test_every_medicine_is_a_full_medicine_page_that_names_this_protein_and_back
     section = element(page, "medicines")
     on_page = re.findall(r'<li class="mrow" data-medicine="([^"]+)"', section)
     expected = full_medicine_pages_on(built, NR3C1)
+    indexable = medicine_page.Medicines.open(built["medicines"]).indexable_links()
     assert len(expected) == 41
     assert sorted(on_page) == sorted(expected)
     # A to Z by name, the first 20 shown, the rest behind "Show more" with no number
@@ -226,7 +227,11 @@ def test_every_medicine_is_a_full_medicine_page_that_names_this_protein_and_back
     badges = disease_page.live_parts()
     for medicine_id, row in expected.items():
         item = re.search(rf'<li class="mrow" data-medicine="{medicine_id}">.*?</li>', section, re.S).group(0)
-        assert hrefs(item, "/medicine/")[0] == row["slug"]
+        if medicine_id in indexable:
+            assert hrefs(item, "/medicine/")[0] == row["slug"]
+        else:
+            assert 'href="/medicine/' not in item
+            assert f'<span class="plain">{medicine_page.CAPSULE_GLYPH}' in item or 'class="plain"' in item
         direction = next(p["direction"] for p in row["proteins"] if p["id"] == NR3C1)
         assert badges.get("direction-" + str(direction), badges["direction-unknown"]) in item
         # the medicine page itself names NR3C1 among its proteins
@@ -300,12 +305,14 @@ def test_clue_rows_are_the_medicine_pages_clue_rows_through_this_protein(site, b
     rows = answer["rows"]
     assert len(rows) == 4
     assert [r["disease"] for r in rows] == sorted((r["disease"] for r in rows), key=str.casefold)
+    indexable = medicine_page.Medicines.open(built["medicines"]).indexable_links()
     got = {(r["slug"], m["slug"]) for r in rows for m in r["medicines"]}
     expected = set()
     for row in full_medicine_pages_on(built, NR3C1).values():
+        med_slug = row["slug"] if row["id"] in indexable else None
         for clue in medicine_page.clues_answer(row)["rows"]:
             if any(p["symbol"] == "NR3C1" for p in clue["proteins"]):
-                expected.add((clue["slug"], row["slug"]))
+                expected.add((clue["slug"], med_slug))
     assert got == expected
     for r in rows:  # no points, only the words a medicine page's row has
         assert set(r) == {"disease", "slug", "medicines"}
@@ -428,8 +435,9 @@ def test_wide_groups_are_in_their_own_box(built):
     first = sorted(row["diseases"], key=lambda d: d[1])[0][0]
     row["diseases"] = [(d, rank, d == first) for d, rank, _wide in row["diseases"]]
     pages = disease_page.Pages.open(built["pages"])
-    page = protein_page.render(row, {"release": "26.09"}, medicines=medicine_page.Medicines.open(built["medicines"]),
-                               pages=pages)
+    medicines = medicine_page.Medicines.open(built["medicines"])
+    page = protein_page.render(row, {"release": "26.09"}, medicines=medicines, pages=pages,
+                               medicine_links=medicines.indexable_links())
     slug = pages.slug_of(first)
     assert slug not in hrefs(element(page, "disease-rows", "ul"), "/disease/")
     box = element(page, "wide-box", "details")

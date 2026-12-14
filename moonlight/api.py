@@ -2557,7 +2557,7 @@ def protein_page_route(slug: str):
                                    noindex=True)
         return _no_protein_page()
     body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
-                               medicine_links=_medicine_pages_on(), **_index_extras())
+                               medicine_links=_page_medicine_links(), **_index_extras())
     return _disease_answer(body, noindex=not protein_page.is_listed(row))
 
 
@@ -2594,7 +2594,7 @@ def protein_clues(id: str = "") -> dict:
     if row is None:
         raise HTTPException(status_code=404, detail="Not Found")
     return protein_page.clues_answer(row, proteins, _protein_medicines, _pages,
-                                     medicine_links=_medicine_pages_on())
+                                     medicine_links=_page_medicine_links())
 
 
 # Ticket TRIALS1. The trials page, /trials (design TRIALS-D1, direction A; data TRIALS0). OFF unless TRIALS_PAGE_ENABLED is
