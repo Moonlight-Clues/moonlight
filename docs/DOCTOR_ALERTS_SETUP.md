@@ -40,3 +40,45 @@ no weekly record and reads no site files. It deletes unconfirmed sign-ups older 
 line holds even in a week the weekly job doesn't run. Set it up as a daily Cloud Scheduler run, with the same
 settings and service account as the weekly job. No schedule is set in the repo. With `DOCTOR_ALERTS_ENABLED`
 off it deletes nothing.
+
+## The weekly Cloud Run job and its schedule (ticket ALERTS4)
+
+Cloud Build moves both jobs, `moonlight-alerts-daily` and `moonlight-alerts-weekly`, to each new build's
+image after the deploy (region `asia-south1`). A job that does not exist yet is skipped with a notice, so
+the build never fails for it. Create the weekly job once, in Cloud Shell, as a whole copy of the daily job:
+same image, service account, settings and secret reference (the secret is `resend-api-key`), with the one
+difference that the weekly job has no `--expire-only` argument. Never `cat` or print `weekly.yaml`.
+
+```
+REGION=asia-south1
+
+# 1. Export the daily job.
+gcloud run jobs describe moonlight-alerts-daily --region=$REGION --format=export > weekly.yaml
+
+# 2. Rename it and delete the "--expire-only" argument line, then check: this must print 0.
+sed -i -e 's/moonlight-alerts-daily/moonlight-alerts-weekly/' -e '/expire-only/d' weekly.yaml
+grep -c expire-only weekly.yaml
+
+# 3. Create the weekly job from the copy, then remove the file.
+gcloud run jobs replace weekly.yaml --region=$REGION
+rm weekly.yaml
+```
+
+If the check in step 2 does not print 0, stop and do not run step 3. Nothing here sets or changes a setting by
+hand, so no key is typed or printed.
+
+Then the Cloud Scheduler entry, Mondays at 04:17 UTC. First read where the daily entry lives: run
+`gcloud scheduler jobs list --location=asia-south1`; if the daily entry is not there, try
+`--location=europe-west1`. Use that same location below as `SCHED_LOCATION`.
+
+```
+SCHED_LOCATION=asia-south1   # or europe-west1, whichever list showed the daily entry
+PROJECT_ID=$(gcloud config get-value project)
+SCHED_SA=$(gcloud scheduler jobs describe moonlight-alerts-daily --location=$SCHED_LOCATION --format="value(httpTarget.oauthToken.serviceAccountEmail)")
+gcloud scheduler jobs create http moonlight-alerts-weekly --location=$SCHED_LOCATION --schedule="17 4 * * 1" --time-zone=UTC \
+  --uri="https://$REGION-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/$PROJECT_ID/jobs/moonlight-alerts-weekly:run" \
+  --http-method=POST --oauth-service-account-email="$SCHED_SA"
+```
+
+Check: `gcloud run jobs execute moonlight-alerts-weekly --region=$REGION --wait`. The first run keeps what it
+sees and sends nothing.
