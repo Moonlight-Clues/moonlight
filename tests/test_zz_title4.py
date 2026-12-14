@@ -19,7 +19,6 @@ import title3_restore
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILE = ROOT / "moonlight" / "title_overrides.json"
 DRAFT = ROOT / "docs" / "reports" / "seo_titles_top20_draft.csv"
-BEFORE = pathlib.Path(__file__).resolve().parent / "title3" / "words_before_title3.json"
 LIMIT_TITLE, LIMIT_DESCRIPTION = 60, 155
 FORBIDDEN = ("free", "only", "broadest", "clue", "wider")
 
@@ -212,13 +211,6 @@ def test_when_a_list_the_words_rely_on_is_empty_the_standard_words_stand():
         _row(disease_id, "Parkinson disease", approved_main=0, trials_tab=5))
     assert title == "Parkinson disease: medicines in clinical trials | Moonlight"
     assert description == disease_page.SEO4_T.format(name="Parkinson disease")
-
-
-def test_prinzmetal_is_no_longer_in_the_words_before_title3_lock():
-    """TITLE4 gives Prinzmetal angina an override, so TITLE3's untouched-row lock cannot hold it."""
-    saved = json.loads(BEFORE.read_text(encoding="utf-8"))
-    assert all(json.loads(key)[0] != "MONDO_0006021" for key in saved)
-    assert "MONDO_0006021" in OVERRIDES
 
 
 def test_title3_restore_off_still_turns_title4_words_off(monkeypatch):

@@ -3,9 +3,6 @@
 The 18 proof diseases are built by P4's own build from the cut of the 26.09
 copy (tests/fixtures/pages_p4/proof_cut_26_09.sqlite.xz), with every hand list
 on. Nothing here touches the network.
-
-make_before.py (run once on main, before MED3) uses only the parts of this
-file that exist on main, so it can draw "today's" disease pages.
 """
 
 import hashlib
@@ -26,7 +23,6 @@ CUT_26_12 = FIX / "proof_cut_26_12.sqlite.xz"  # ticket OT2: the same 18 disease
 # 26.09 search file, as it reads the 26.09 medicine facts.
 SEARCH_26_09 = ROOT / "tests" / "fixtures" / "disease_search_26_09.sqlite"
 LIVE = FIX / "live_answers.json.gz"
-BEFORE = pathlib.Path(__file__).resolve().parent / "disease_pages_before.json"
 FIXED_FINGERPRINT = "000000000000"
 # Every address a disease page answers at: the three tabs, and A to Z.
 VIEWS = ("", "?tab=approved&order=az", "?tab=trials", "?tab=clues")
