@@ -280,10 +280,10 @@ def result_data(answer: dict, panel_data: Optional[dict]) -> Optional[dict]:
     follow-up the panel offers, and the panel's own data. None when the panel has nothing to show."""
     if not isinstance(answer, dict) or not isinstance(panel_data, dict):
         return None
-    page = answer.get("url")
+    panel_data = dict(panel_data)
+    page = panel_data.pop("open_page", None) or answer.get("url")  # APP3: the claim answer has no url of its own
     if not isinstance(page, str) or not page.startswith(SITE + "/"):
         return None
-    panel_data = dict(panel_data)
     follow_up = panel_data.pop("follow_up", "")
     release = answer.get("release")
     return {"page": page, "release": release if isinstance(release, str) else "", "sources": _sources(answer),

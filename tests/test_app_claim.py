@@ -240,3 +240,36 @@ def test_browser_no_match_is_an_empty_state(browsed):
     run = browsed["no_match"]
     assert 'No medicine page in Moonlight matches "zzz".' in run["text"]
     assert "Call moonlight_search with these words." in run["text"]
+
+
+# ---------------------------------------------------------------- the real frame, on a real answer
+sys.path.insert(0, str(HERE / "med3"))
+import test_mcp_server_ag3 as ag3  # noqa: E402  (its small site)
+from test_zz_check1_claim import call, on, site  # noqa: E402,F401  (call and on: helpers; site: the fixture)
+
+built = ag3.built
+
+
+def test_the_real_frame_hands_back_the_panels_data_for_a_real_claim_answer(site, monkeypatch):
+    """frame.result_data on moonlight_check_claim's own answer (no top-level url): the panel's open_page is the
+    page, and the panel's data comes back whole, as the answer's own fields."""
+    from moonlight import api
+    frame, claim = mods()
+    on(monkeypatch)
+    slug = api._pages._all("select slug from page where slug is not null order by slug", ())[0]["slug"]
+    page = claim_check.page_answer(api._pages.by_slug(slug))
+    shown = next(one for tab in ("approved", "in_trials", "new_clues")
+                 for one in (page["tabs"][tab] or {}).get("rows") or [] if api._medicines.by_id(one.get("id")))
+    got = call([(claim_check.TOOL, {"medicine": shown["id"], "disease": page["id"]})])[0]
+    assert got["kind"] == "claim_check" and "url" not in got
+    panel = claim.data(got)
+    out = frame.result_data(got, panel)
+    assert out is not None
+    assert out["page"] == panel["open_page"] and out["page"].startswith(data_json.SITE + "/disease/" + slug)
+    assert out["panel"]["standing"] == got["standing"]["value"] and out["panel"]["means"] == got["standing"]["means"]
+    assert out["panel"]["medicine"]["name"] == got["medicine"]["name"]
+    assert "open_page" not in out["panel"] and out["release"] == got["release"]
+    assert [s["name"] for s in out["sources"]] == [s["name"] for s in got["sources"]]
+    # an answer that has a url (the protein tool) still gives its url, and a panel's own "page" key is left alone
+    assert frame.result_data({"url": data_json.SITE + "/protein/x"}, {"page": "p"})["panel"] == {"page": "p"}
+    assert frame.result_data(got, {**panel, "open_page": "https://evil.example/x"}) is None
