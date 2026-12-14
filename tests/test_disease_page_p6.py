@@ -343,7 +343,7 @@ def test_title_description_canonical_and_robots_of_a_listed_page(site):
     # TITLE1: the old title was 74 characters. The name and ": approved medicines" stay.
     assert "<title>Pulmonary arterial hypertension: approved medicines</title>" in page
     assert _meta(page, "description") == (
-        "Explore medicines approved for Pulmonary arterial hypertension, medicines in clinical trials, "
+        "Explore medicines approved for pulmonary arterial hypertension, medicines in clinical trials, "
         "and trials recruiting now.")
     assert '<link rel="canonical" href="https://moonlightclues.com/disease/pulmonary-arterial-hypertension">' in page
     assert _meta(page, "robots") == "index"
@@ -356,7 +356,7 @@ def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
     assert "<title>Heritable pulmonary arterial hypertension | Moonlight</title>" in page
     # SEO2b: this sentence is over 155 characters, so the wider-group clause is left out.
     assert _meta(page, "description") == (
-        "Explore medicines in clinical trials for Heritable pulmonary arterial hypertension, "
+        "Explore medicines in clinical trials for heritable pulmonary arterial hypertension, "
         "and trials recruiting now.")
     assert '<meta property="og:url" content="https://moonlightclues.com/disease/heritable-pulmonary-arterial-hypertension">' in page
     assert '<meta property="og:type" content="website">' in page
@@ -367,12 +367,12 @@ def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
 def test_c3g_and_ra_descriptions(site):
     _, c3g = get(site, "/disease/complement-3-glomerulopathy")
     assert _meta(c3g, "description") == (
-        "Explore medicines approved for Complement 3 glomerulopathy, medicines in clinical trials, "
+        "Explore medicines approved for complement 3 glomerulopathy, medicines in clinical trials, "
         "and trials recruiting now.")
     _, ra = get(site, "/disease/rheumatoid-arthritis")
     # FOLD1 (MAIN 8): 51 -> 48 approved and 310 -> 308 in trials, salt and ester cards folded
     assert _meta(ra, "description") == (
-        "Explore medicines approved for Rheumatoid arthritis, medicines in clinical trials, "
+        "Explore medicines approved for rheumatoid arthritis, medicines in clinical trials, "
         "and trials recruiting now.")
 
 

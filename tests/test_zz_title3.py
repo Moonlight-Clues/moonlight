@@ -145,7 +145,7 @@ def test_a_page_with_no_entry_keeps_its_words_byte_for_byte(monkeypatch):
     assert disease_page.title_overrides() == {}
     assert [disease_page.title_and_description(row) for row in rows] == with_file
     assert with_file[1] == ("Asthma: approved medicines and clinical trials | Moonlight",
-                            disease_page.SEO4_A_T.format(name="Asthma"))
+                            disease_page.SEO4_A_T.format(name="asthma"))
 
 
 def test_the_words_before_title3_are_saved_for_320_other_rows_and_still_hold():
@@ -158,6 +158,10 @@ def test_the_words_before_title3_are_saved_for_320_other_rows_and_still_hold():
         disease_id, level, name, main, trials, red, no_regulator, wider = json.loads(key)
         row = _row(disease_id, name, level=level, approved_main=main, trials_tab=trials, approved_red=red,
                    approved_no_regulator=no_regulator, approved_wider=wider)
+        # CASE1: the saved words keep their capital; only the name inside the description is lower case now.
+        if description:
+            shown = disease_page.display_name(disease_id, name)
+            description = description.replace(shown, disease_page._mid_sentence(shown, name), 1)
         assert disease_page.title_and_description(row) == (title, description), key
 
 
