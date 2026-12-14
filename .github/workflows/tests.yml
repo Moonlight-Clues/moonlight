@@ -232,7 +232,9 @@ jobs:
 
       - name: Install Playwright with Chromium
         run: |
-          npx playwright install --with-deps chromium
+          # The runner image's Microsoft apt source answers 403 and fails apt-get update; nothing here uses it.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
+          npx playwright install --with-deps chromium || { sleep 15; npx playwright install --with-deps chromium; }
 
       - name: Check the browser tests can really run (not skip)
         run: |

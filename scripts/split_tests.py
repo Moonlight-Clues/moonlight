@@ -8,7 +8,7 @@
     python3 scripts/split_tests.py check                  # fail unless plain parts + browser = every file once
 
 Every tests/test_*.py file is in exactly one place: the browser job (a file whose text
-mentions playwright, axe-core or chromium) or one of the plain parts. Nothing is dropped.
+mentions playwright, axe-core or chromium, or is on BROWSER_EXTRA) or one of the plain parts. Nothing is dropped.
 A file on SERIAL holds one test that is too slow to share the CPUs (over 120 s alone in
 test_times.json; under -n auto it hits the 300 s limit). A part runs its SERIAL files first in a
 pytest call with no -n, then the rest with -n auto. A SERIAL file is still in exactly one part.
@@ -30,6 +30,10 @@ SERIAL = [
     "tests/test_ot2_lost_protein_pages.py",  # one test, 213 s in the recorded run, about 245 s alone
     "tests/test_ot2b_obsolete_ids.py",  # one test, 155 s in the recorded run
 ]
+# Files that never say "playwright" themselves but run browser tests in a child pytest, so they
+# need the browser job's Playwright (tests/test_salt_parents_pins_3_23.py reruns 32 pinned tests,
+# two of them browser tests, and skipped them in a part with no browser).
+BROWSER_EXTRA = ["tests/test_salt_parents_pins_3_23.py"]
 BROWSER_WORDS = ("playwright", "axe-core", "axe.min.js", "chromium")
 
 
@@ -38,6 +42,8 @@ def all_files():
 
 
 def is_browser(path):
+    if path in BROWSER_EXTRA:
+        return True
     text = (ROOT / path).read_text(encoding="utf-8", errors="replace").lower()
     return any(word in text for word in BROWSER_WORDS)
 
@@ -105,6 +111,7 @@ def main(argv):
     elif cmd == "check":
         parts = int(argv[2]) if len(argv) > 2 else 4
         assert set(SERIAL) <= set(plain_files()), "a SERIAL file is missing or is a browser file"
+        assert set(BROWSER_EXTRA) <= set(all_files()), "a BROWSER_EXTRA file is missing"
         placed = browser_files() + [
             f for n in range(1, parts + 1) for kind in ("serial", "parallel") for f in _part(kind, n, parts)]
         assert sorted(placed) == all_files(), "a test file is missing or in two places"
