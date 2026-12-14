@@ -307,7 +307,7 @@ td.date{white-space:nowrap}
 table{table-layout:fixed}
 th:first-child,td.ident{width:11.5em;overflow-wrap:normal;word-break:normal}
 td.ident .cid,.from{white-space:nowrap}
-th:nth-child(2),td.date{width:8em;white-space:nowrap}
+th:nth-child(2),td.date{width:8.5em;white-space:nowrap}
 th:nth-child(3),td.disease{width:16%;overflow-wrap:break-word;word-break:normal}
 th:nth-child(4),td.medicine{width:16%;overflow-wrap:break-word;word-break:normal}
 th:nth-child(5),td.shows{overflow-wrap:anywhere}
