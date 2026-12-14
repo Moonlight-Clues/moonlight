@@ -1,7 +1,7 @@
 """Ticket APP4. The disease panel on the shared frame, for moonlight_get_disease.
 
 Three tabs, as the disease page has them: Approved, In trials and New clues, each named as the page names it with
-the page's own count. Approved and In trials show their first 3 rows; "Show all {n}" (medicine_page.SHOW_ALL) shows up to
+the page's own count. Approved and In trials show their first 2 rows; "Show all {n}" (medicine_page.SHOW_ALL) shows up to
 10, and a list cut short ends with "Showing {k} of {n}." (protein_page.P9) beside a Full page link to the tab's own
 address on the full page (ticket APP6). New clues shows its count (in the singular for one), the New clues tab's own
 line and a link to that tab on the full page, and no rows.
@@ -35,7 +35,7 @@ WORDS_FILE = "disease.json"
 WORDS = frame.load_words(WORDS_FILE)
 PAGE = data_json.SITE + "/disease/"
 MEDICINE = data_json.SITE + "/medicine/"
-FIRST = 3  # rows shown at first
+FIRST = 2  # rows shown at first (ticket APP6: 3 made the first view too tall)
 ROWS = 10  # rows "Show all" shows, and the rows a tab carries in _meta
 TABS = (("approved", "approved"), ("in_trials", "trials"), ("new_clues", "clues"))  # data key, page key
 
@@ -127,7 +127,7 @@ function label(url){try{const u=new URL(url),study=/^\/study\/(NCT\d{8})$/.exec(
   return study?study[1]:u.hostname.replace(/^www\./,"")}catch(e){return ""}}
 let made=0;
 // A row: its name (a link to its medicine page), its phase, and a Sources toggle on one line; its red line always
-// under it; its grey lines and source links folded under the toggle, so three rows fit the first view.
+// under it; its grey lines and source links folded under the toggle, so two rows fit the first view.
 function row(r){
   const li=el("li","dp-row"),top=el("div","dp-top");
   if(typeof r.url==="string"&&kit.ok(r.url,MEDICINE)){const a=el("a","dp-name",r.name);kit.link(a,r.url);top.appendChild(a)}

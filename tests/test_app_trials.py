@@ -265,7 +265,7 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     one, narrow, empty, breast = out
     assert all(r["outside"] == [] for r in out)
 
-    # the first view: the count line, the filter, the first trial, Show all, the caution; at most 460 px at 390 wide (CI: +20)
+    # the first view: the count line, the filter, the first trial, Show all, the caution; at most 460 px at 390 wide
     first = one["first"]
     assert first["count"] == f"5 trials are recruiting. 1 more is by invitation only. Checked on {DATE}."
     assert len(first["ids"]) == 1 and len(first["titles"]) == 1 and first["more"] == "Show all 6"

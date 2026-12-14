@@ -29,9 +29,10 @@ FIRST = 1  # trials in the first view (the frame's first view at 390 wide)
 MOST = 10  # trials "Show all" opens
 
 CSS = (
-    ".tp-count{margin:0 0 6px;font-size:14px}"
+    ".tp-count{margin:0 0 4px;font-size:14px}"
     ".tp-pick{display:flex;align-items:center;gap:8px;margin:0 0 4px}"
     ".tp-pick label{font-size:13px;color:var(--muted)}"
+    ".tp-pick .tp-more{flex:none}"
     f".tp-pick select{{flex:1;min-width:0;min-height:{frame.TAP}px;padding:0 8px;border:1px solid var(--line);"
     "border-radius:8px;background:var(--paper);color:var(--navy);font:inherit;font-size:14px}"
     ".tp-list{list-style:none;margin:0;padding:0}"
@@ -52,9 +53,9 @@ def body_html() -> str:
     return (
         '<p class="tp-count" id="tp-count"></p>'
         f'<div class="tp-pick" id="tp-pick"><label for="tp-country">{esc(trials_page.COUNTRY_LABEL)}</label>'
-        '<select id="tp-country"></select></div>'
-        '<ol class="tp-list" id="tp-list"></ol>'
-        f'<button type="button" class="tp-more" id="tp-more" hidden></button><div id="tp-cut"></div>'
+        '<select id="tp-country"></select>'
+        '<button type="button" class="tp-more" id="tp-more" hidden></button></div>'
+        '<ol class="tp-list" id="tp-list"></ol><div id="tp-cut"></div>'
         '<p class="tp-note" id="tp-note" hidden></p>'
         '<p class="tp-caution" id="tp-caution" role="note"></p>')
 

@@ -7,7 +7,7 @@ Behaviour only, no pinned bytes:
       tool names it, its result carries the panel's data, and the text answer is unchanged, byte for byte;
     - the safety line is baked into the HTML, the same constant the tools return, directly under the header;
     - in a real browser (Playwright, a small host page that speaks the MCP Apps protocol) at 320, 390 and 768 px,
-      light and dark: no sideways scroll, the first view at most 460 px tall at 390 (CI: +20, its fonts), every link at least 44 px tall,
+      light and dark: no sideways scroll, the first view at most 460 px tall at 390, every link at least 44 px tall,
       links open only through the host, "Ask a follow-up" only where the host accepts messages.
 
 No network: the small site of tests/med3/helper.py with every outside request refused, mcp's in-process Client,
@@ -42,10 +42,9 @@ SERVER_INFO = "io.modelcontextprotocol/serverInfo"
 
 
 def first_view_limit():
-    """Ticket APP6: the first view at 390 wide is at most frame.FIRST_VIEW px locally; CI's fonts draw about 17 px
-    taller, so in CI (where the browser tests run) it may be frame.CI_FONT_EXTRA more."""
+    """Ticket APP6: the first view at 390 wide is at most frame.FIRST_VIEW (460) px, here and in CI alike."""
     from moonlight.app import frame
-    return frame.FIRST_VIEW + (frame.CI_FONT_EXTRA if os.environ.get("CI") else 0)
+    return frame.FIRST_VIEW
 
 
 def app_modules():

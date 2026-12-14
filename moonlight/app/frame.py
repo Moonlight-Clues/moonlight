@@ -18,8 +18,8 @@ Shared script (one inline module, after the pinned MCP Apps client, as mcp_shape
     - the panel's data comes only from the tool result's _meta[DATA_KEY]; the model never sees it.
 
 Tap rule: a row link (a.mf-row) fills its 44px row; a source link has a 44px tap area and spacing between links.
-First view: at most FIRST_VIEW px tall at 390px wide, measured locally (ticket APP6); CI's fonts draw about
-CI_FONT_EXTRA px taller, so the browser tests, which run only in CI, allow FIRST_VIEW + CI_FONT_EXTRA.
+First view: at most FIRST_VIEW px tall at 390px wide, light and dark (ticket APP6). Fonts differ by machine (CI's
+draw about 17 px taller), so each panel aims near 430 px, well under the limit, wherever it is drawn.
 A list cut short (ticket APP6): protein_page.P9 "Showing {k} of {n}." beside a "Full page" link (kit.cut).
 
 No CDN, ever: every script is inline. A pinned file whose hash is not pin.json's is never served (NotServed).
@@ -42,8 +42,7 @@ SAFETY_LINE = data_json.SAFETY_LINE  # the same constant the tools return
 SITE = data_json.SITE
 HEADER = 44
 TAP = 44
-FIRST_VIEW = 460  # px, at 390px wide, measured locally (ticket APP6)
-CI_FONT_EXTRA = 20  # px: CI's fonts run about 17 px taller than local, so CI allows FIRST_VIEW + this (480)
+FIRST_VIEW = 460  # px, at 390px wide (ticket APP6); panels aim near 430, since fonts differ by machine
 
 # The frame's own palettes. A host's CSS variables never reach here, so both are spelled out. The names are the
 # site's (web/index.html), so 3D1's view and PV-1's drawing read them as they do on the site.

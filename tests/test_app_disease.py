@@ -10,9 +10,9 @@ Behaviour:
     - every word is the page's own (disease_page.py, web/index.html) but the few in words/disease.json, UNSIGNED;
     - Barth syndrome (no approved medicine) gets the page's own empty state;
     - in a real browser (Playwright, a small host page that speaks the MCP Apps protocol) at 320, 390 and 768 px,
-      light and dark: three tabs with the page's counts, 3 rows, "Show all {n}" shows up to 10 and then the full
+      light and dark: three tabs with the page's counts, 2 rows, "Show all {n}" shows up to 10 and then the full
       page, the red mistake line in red, "1 new clue" in the singular, no sideways scroll, the first view at most
-      460 px tall at 390 (CI: +20, its fonts), every link at least 44 px tall and opened only through the host.
+      460 px tall at 390, every link at least 44 px tall and opened only through the host.
 
 No network: the small site of tests/med3/helper.py with every outside request refused, mcp's in-process Client,
 the TRIALSYN1 pages file for Barth syndrome, and a browser that answers every request itself.
@@ -442,16 +442,16 @@ def test_browser_three_tabs_with_the_page_s_counts_approved_open(probe):
         assert run["first"]["open"] == "dp-panel-approved"
 
 
-def test_browser_three_rows_then_show_all_up_to_10_then_the_full_page(probe):
+def test_browser_two_rows_then_show_all_up_to_10_then_the_full_page(probe):
     panel = probe["big"]["_meta"]["moonlight/app"]["panel"]
     names = [r["name"] for r in panel["approved"]["rows"]]
     for run in _runs(probe, "big"):
         first, opened = run["first"], run["all"]
-        assert first["rows"] == names[:3]
+        assert first["rows"] == names[:2]  # ticket APP6: two rows, so the first view stays short
         assert first["all"]["text"] == f"Show all {panel['approved']['total']}" and first["all"]["h"] >= 44
         assert opened["rows"] == names[:10] and opened["all"] is None
         assert {"text": "Full page", "url": panel["approved"]["page"]} in opened["rowLinks"]  # past 10: the page
-        assert run["trials"]["rows"] == [r["name"] for r in panel["in_trials"]["rows"][:3]]
+        assert run["trials"]["rows"] == [r["name"] for r in panel["in_trials"]["rows"][:2]]
 
 
 def test_browser_the_approved_meaning_line(probe):
