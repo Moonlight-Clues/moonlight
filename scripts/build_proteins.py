@@ -11,6 +11,7 @@
                                                [--uniprot moonlight/protein_uniprot.json]
                                                [--render 20]
     python scripts/build_proteins.py addresses [--pages F] [--medicines F] [--copy F] [--addresses F] [--symbols F]
+    python scripts/build_proteins.py synonyms  [--addresses F] [--out moonlight/protein_synonyms.json]
 
 The hard rule, as for medicine pages (DW1): a protein page never disagrees with a disease
 page or a medicine page. So the rows are read from the two files those pages are drawn
@@ -58,6 +59,12 @@ diseases' and medicines' are. The slug is the symbol in small letters; when two 
 copy share that, each gets it plus its id in small letters ("cd99-ensg00000002586", PP-1
 answer 6). The image's build only reads the file: `addresses` adds the new ones.
 
+`synonyms` (ticket SEARCHP1, run by hand, never by the image build): moonlight/protein_synonyms.json,
+each pinned protein's Open Targets symbolSynonyms and nameSynonyms (HGNC and UniProt names), asked of
+Open Targets' GraphQL API at its pinned 26.12 address. It stops, writing nothing, when that API is not
+at ot_pin.json's release or answers with errors. The one search (moonlight/one_search.py) finds a
+protein by them and never shows them.
+
 `check` reads the three files back. Every protein, both ways (each disease and medicine on a
 protein's row shows that protein, and each disease page and full medicine page that shows a
 protein is on its row), then --render N proteins drawn as the site draws the disease and
@@ -97,6 +104,14 @@ DEFAULT_SYMBOLS = ROOT / "moonlight" / "protein_symbols.json"
 # Ticket PROT2 reads that shape list only to store its accession when Open Targets names two or more
 # and the accession is one of those ids.
 DEFAULT_UNIPROT = ROOT / "moonlight" / "protein_uniprot.json"
+# Ticket SEARCHP1. Open Targets id -> its symbol and name synonyms, for the one search only.
+DEFAULT_SYNONYMS = ROOT / "moonlight" / "protein_synonyms.json"
+OT_PIN = ROOT / "moonlight" / "ot_pin.json"
+GRAPHQL = "https://api.2612.platform.opentargets.org/graphql"  # ticket OT2's pinned 26.12 address
+SYNONYM_BATCH = 100
+SYNONYM_QUERY = ("query($ids:[String!]!,$size:Int!){targets(ensemblIds:$ids,page:{index:0,size:$size})"
+                 "{count rows{id approvedSymbol symbolSynonyms{label source} nameSynonyms{label source}}}}")
+RELEASE_QUERY = "{meta{dataVersion{year month}}}"
 DEFAULT_SHAPES = ROOT / "moonlight" / "protein_shape_ids.json"
 SWISSPROT = "uniprot_swissprot"
 
@@ -715,6 +730,61 @@ def check_rendered(pages: pathlib.Path, medicines: pathlib.Path, stored: Dict[st
     return problems
 
 
+# ------------------------------------------------------------ synonyms
+
+def _post(body: dict) -> dict:
+    """The one network call of `synonyms`. Tests replace it."""
+    import requests  # only `synonyms` asks the network
+
+    answer = requests.post(GRAPHQL, json=body, timeout=60)
+    answer.raise_for_status()
+    return answer.json()
+
+
+def synonyms_of(ids, release: str, post: Callable[[dict], dict] = None) -> Dict[str, List[str]]:
+    """Ticket SEARCHP1. id -> its symbolSynonyms then nameSynonyms labels, in Open Targets' order, each
+    once (small letters and spaces aside), without the protein's own symbol. BuildError (nothing is
+    written) when the API is at another release than `release` or answers with errors."""
+    post = post or _post
+    version = post({"query": RELEASE_QUERY, "variables": {}})["data"]["meta"]["dataVersion"]
+    if f"{version['year']}.{version['month']}" != release:
+        raise BuildError(f"Open Targets is at {version['year']}.{version['month']}, the copy at {release}: stop")
+    ids = sorted(set(ids))
+    found: Dict[str, List[str]] = {}
+    for start in range(0, len(ids), SYNONYM_BATCH):
+        part = ids[start:start + SYNONYM_BATCH]
+        data = post({"query": SYNONYM_QUERY, "variables": {"ids": part, "size": len(part)}})
+        if data.get("errors"):
+            raise BuildError(f"Open Targets answered with errors: {data['errors']}")
+        targets = (data.get("data") or {}).get("targets") or {}
+        for target in targets.get("rows") or []:
+            seen = {" ".join((target.get("approvedSymbol") or "").split()).casefold()}
+            kept = []
+            for item in (target.get("symbolSynonyms") or []) + (target.get("nameSynonyms") or []):
+                label = " ".join((item.get("label") or "").split())
+                if label and label.casefold() not in seen:
+                    seen.add(label.casefold())
+                    kept.append(label)
+            if kept:
+                found[target["id"]] = kept
+    return found
+
+
+def write_synonyms(found: Dict[str, List[str]], out: pathlib.Path, release: str) -> None:
+    """One protein a line, sorted, so a new release's change reads line by line."""
+    head = {"ticket": "SEARCHP1", "release": release,
+            "note": ("Open Targets id -> the protein's symbolSynonyms and nameSynonyms (HGNC and UniProt names), from "
+                     "Open Targets " + release + " target. Written by scripts/build_proteins.py synonyms. The one "
+                     "search finds a protein by them and never shows them.")}
+    lines = [f" {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(found.items())]
+    text = json.dumps(head, indent=1, ensure_ascii=False)[:-2] + ',\n "synonyms": {\n' + ",\n".join(
+        " " + line for line in lines) + "\n }\n}\n"
+    json.loads(text)  # never write a file that does not read back
+    temporary = out.with_name(out.name + ".part")
+    temporary.write_text(text, encoding="utf-8")
+    temporary.replace(out)
+
+
 # ------------------------------------------------------------------- main
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -736,7 +806,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--uniprot", type=pathlib.Path, default=DEFAULT_UNIPROT,
                            help="Swiss-Prot accessions from Open Targets target proteinIds (ticket PROT1); "
                                 "a shape-file accession is kept when Open Targets names two (ticket PROT2)")
+    p = sub.add_parser("synonyms")  # ticket SEARCHP1
+    p.add_argument("--addresses", type=pathlib.Path, default=DEFAULT_ADDRESSES)
+    p.add_argument("--out", type=pathlib.Path, default=DEFAULT_SYNONYMS)
     args = parser.parse_args(argv)
+    if args.command == "synonyms":
+        release = json.loads(OT_PIN.read_text(encoding="utf-8"))["release"]
+        ids = json.loads(args.addresses.read_text(encoding="utf-8"))["slugs"]
+        found = synonyms_of(ids, release)
+        write_synonyms(found, args.out, release)
+        print(f"synonyms: {len(found)} of {len(ids)} pinned proteins have one, "
+              f"{sum(len(v) for v in found.values())} names, release {release}")
+        return 0
     if args.command == "build":
         record = build(args.pages, args.medicines, args.copy, args.out, addresses=args.addresses,
                        symbols=args.symbols, uniprot=args.uniprot)
