@@ -28,7 +28,7 @@ CARD = {
     "name": "com.moonlightclues/moonlight",
     "title": "Moonlight",
     "description": "Search diseases, medicines and proteins, find recruiting trials, and see a medicine's sources.",
-    "version": "1.1.0",
+    "version": "1.2.0",  # ticket APP8 (was 1.1.0)
     "websiteUrl": "https://moonlightclues.com",
     "repository": {
         "url": "https://github.com/Moonlight-Clues/moonlight",

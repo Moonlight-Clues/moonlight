@@ -396,6 +396,25 @@ gcloud iam service-accounts delete moonlight-mcp@$PROJECT_ID.iam.gserviceaccount
 
 Check the main site afterwards: `/api/version` on moonlightclues.com answers as before.
 
+### The MCP app's panels: MCP_APP_ENABLED (ticket APP8)
+
+`MCP_APP_ENABLED` is `"1"` in `deploy/mcp-service.yaml`, so the merge that adds it turns it on
+(section 1, "How it is deployed now"). On, five tools (`moonlight_get_disease`,
+`moonlight_get_medicine`, `moonlight_find_trials`, `moonlight_check_claim` and
+`moonlight_show_protein_shape`) name a panel in `tools/list` and carry its data in their
+result's `_meta`, and the panels are served as `ui://` resources (`moonlight/app/`). Hosts that
+support MCP Apps draw the panel; others ignore it. The text answers (`content` and
+`structuredContent`) are the same, byte for byte, with it on or off. The main site does not read it.
+
+**Turn the panels off:**
+
+```bash
+gcloud run services update moonlight-mcp --update-env-vars=MCP_APP_ENABLED=0 --region=asia-south1
+```
+
+This makes a new revision with the switch off. The next merge to main puts the file's `"1"`
+back, so also set it to `"0"` in `deploy/mcp-service.yaml` in a pull request.
+
 ## 5. Spending alert (D6; MP sets it up only with Shreshth's go)
 
 A Cloud billing budget that emails when the MCP's cost passes a line Shreshth picks.

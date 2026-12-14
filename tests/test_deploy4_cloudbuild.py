@@ -58,6 +58,7 @@ MCP_ON = {
     "DESCRIPTION_CREDITS_ENABLED": "1", "NARROWER_HAND_LIST_ENABLED": "1", "TRIALS_FAMILY_FIX_ENABLED": "1",
     "MCP_CLIENT_NAMES_ENABLED": "1",
     "MCP_CLAIM_CHECK_ENABLED": "1", "MCP_SHAPE_VIEW_ENABLED": "1", "MCP_SHAPE_IMAGE_ENABLED": "1",
+    "MCP_APP_ENABLED": "1",  # ticket APP8
 }
 
 
@@ -235,10 +236,10 @@ def test_website_file_gives_its_21_switches():
     assert len(line.split(",")) == 21
 
 
-def test_mcp_file_gives_its_15_switches():
+def test_mcp_file_gives_its_16_switches():  # ticket APP8 added MCP_APP_ENABLED (was 15)
     line = efd.switches_line(MCP_YAML.read_text(encoding="utf-8"))
     assert _pairs(line) == MCP_ON
-    assert len(line.split(",")) == 15
+    assert len(line.split(",")) == 16
 
 
 def test_only_enabled_names_are_printed():
