@@ -43,7 +43,7 @@ def test_the_ipex_row_gets_the_trials_only_sentence(monkeypatch):
     shown = disease_page.display_name(row["id"], row["name"])
     title, description = title_and_description(row)
     assert title.endswith(f" | {disease_page.BRAND}")
-    assert description == disease_page.SEO4_T.format(name=shown)
+    assert description == disease_page.SEO4_T.format(name=disease_page._mid_sentence(shown, row["name"]))
     assert len(description) < LIMIT
     _both_tags(description, row["slug"])
 
@@ -61,7 +61,7 @@ def test_a_page_with_no_approvals_or_trials_gets_the_none_sentence():
     row = _row(id="MONDO_0005148", name="gout", slug="gout", approved_wider=2, trials_tab=0)
     shown = disease_page.display_name(row["id"], row["name"])
     _, description = title_and_description(row)
-    assert description == disease_page.SEO4_NONE.format(name=shown)
+    assert description == disease_page.SEO4_NONE.format(name=disease_page._mid_sentence(shown, row["name"]))
 
 
 def test_a_long_name_trials_only_title_is_shortened(monkeypatch):
@@ -71,5 +71,5 @@ def test_a_long_name_trials_only_title_is_shortened(monkeypatch):
     shown = disease_page.display_name(row["id"], row["name"])
     title, description = title_and_description(row)
     assert title == shown
-    assert description == disease_page.SEO4_T.format(name=shown)
+    assert description == disease_page.SEO4_T.format(name=disease_page._mid_sentence(shown, row["name"]))
     _both_tags(description, row["slug"])

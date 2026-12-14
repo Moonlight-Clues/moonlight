@@ -51,7 +51,7 @@ def test_an_empty_main_list_names_the_disease_from_the_row(trials, wider, narrow
     assert title == _title(row)
     shown = disease_page.display_name(row["id"], row["name"])
     assert description == disease_page.search_description(row, label=shown)
-    assert shown in description
+    assert disease_page._mid_sentence(shown, row["name"]) in description
     assert description.startswith("Explore ")
 
 
@@ -64,10 +64,11 @@ def test_red_and_no_regulator_pages_use_seo4_trials_or_none(red, no_regulator, t
     assert title == _title(row)
     shown = disease_page.display_name(row["id"], row["name"])
     assert description == disease_page.search_description(row, label=shown)
+    mid = disease_page._mid_sentence(shown, row["name"])
     if trials < 1:
-        assert description == disease_page.SEO4_NONE.format(name=shown)
+        assert description == disease_page.SEO4_NONE.format(name=mid)
     else:
-        assert description == disease_page.SEO4_T.format(name=shown)
+        assert description == disease_page.SEO4_T.format(name=mid)
 
 
 @pytest.mark.parametrize("main,trials", [(1, 0), (1, 4), (2, 79), (11, 79)])
@@ -77,7 +78,7 @@ def test_a_main_approval_keeps_its_description_and_its_title(main, trials):
     assert title == _title(row)
     shown = disease_page.display_name(row["id"], row["name"])
     assert description == disease_page.search_description(row, label=shown)
-    assert shown in description
+    assert disease_page._mid_sentence(shown, row["name"]) in description
 
 
 def test_a_kept_but_unlisted_disease_page_still_has_no_description():
@@ -102,7 +103,7 @@ def test_every_listed_description_contains_the_disease_name():
                             assert row["level"] != LISTED
                             continue
                         shown = disease_page.display_name(row["id"], name)
-                        assert shown in description
+                        assert disease_page._mid_sentence(shown, name) in description
 
 
 def test_no_two_listed_pages_share_a_meta_description(monkeypatch):
@@ -158,7 +159,7 @@ def test_no_two_listed_pages_share_a_meta_description(monkeypatch):
         if description is None:
             continue
         shown = disease_page.display_name(row["id"], row["name"])
-        assert shown in description, row["slug"]
+        assert disease_page._mid_sentence(shown, row["name"]) in description, row["slug"]
         assert description not in by_description, (row["slug"], by_description[description])
         by_description[description] = f"disease:{row['slug']}"
     saved.close()

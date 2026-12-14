@@ -144,7 +144,7 @@ def test_a_page_with_no_entry_keeps_its_words_byte_for_byte(monkeypatch):
     assert disease_page.title_overrides() == {}
     assert [disease_page.title_and_description(row) for row in rows] == with_file
     assert with_file[1] == ("Asthma: approved medicines and clinical trials | Moonlight",
-                            disease_page.SEO4_A_T.format(name="Asthma"))
+                            disease_page.SEO4_A_T.format(name="asthma"))
 
 
 def test_an_override_id_on_an_unlisted_page_gets_the_standard_words():
