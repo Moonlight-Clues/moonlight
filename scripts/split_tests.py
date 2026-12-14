@@ -103,7 +103,8 @@ def main(argv):
             mine = [f for f in mine if f in SERIAL]
         elif cmd == "parallel":
             mine = [f for f in mine if f not in SERIAL]
-        print("\n".join(mine))
+        if mine:  # an empty part prints nothing, so a workflow's `[ -s file ]` test is false
+            print("\n".join(mine))
     elif cmd == "browser":
         print("\n".join(browser_files()))
     elif cmd == "record":
