@@ -1963,7 +1963,7 @@ def protein_json(slug: str, section: str = "", detail: str = "", cursor: str = "
     if row is None:
         return _data_404()
     return _data_shaped(data_json.protein_answer(row, proteins.record, _protein_medicines, _pages, proteins,
-                                                 _medicine_pages_on()), section, detail, cursor, rows)
+                                                 _page_medicine_links()), section, detail, cursor, rows)
 
 
 @app.get("/disease/{slug}", response_class=HTMLResponse)

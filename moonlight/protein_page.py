@@ -470,7 +470,7 @@ def _show_more(box_id: str, inside: str) -> str:
 
 
 def medicines_section(row: dict, entries: List[dict], medicine_links: Optional[Dict[str, str]],
-                      pages: Optional[disease_page.Pages]) -> str:
+                      pages: Optional[disease_page.Pages] = None) -> str:
     head = (f'<section class="section" id="medicines" aria-labelledby="medicines-title">'
             f'<h2 id="medicines-title">{W81}</h2>')
     if not entries:
@@ -495,7 +495,7 @@ def _disease_row(entry: dict, pages: Optional[disease_page.Pages]) -> str:
 
 
 def diseases_section(row: dict, main: List[dict], wide: List[dict],
-                     pages: Optional[disease_page.Pages]) -> str:
+                     pages: Optional[disease_page.Pages] = None) -> str:
     out = (f'<section class="section" id="diseases" aria-labelledby="diseases-title"><h2 id="diseases-title">{W80}</h2>'
            f'<p class="section-desc">{esc(P3.format(symbol=row["symbol"]))}</p>')
     if main:
