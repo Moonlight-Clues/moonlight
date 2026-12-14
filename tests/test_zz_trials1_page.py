@@ -446,7 +446,9 @@ def test_the_disease_pages_panel_links_to_the_trials_page():
     off = disease_page.recruiting_panel(recruiting, True)
     on = disease_page.recruiting_panel(recruiting, True, trials_href=addr(MS))
     assert "See these on the trials page →" not in off
-    assert re.search(r'<a class="r-trials" href="/trials/multiple-sclerosis"[^>]*>See these on the trials page →</a>', on)
+    assert re.search(
+        r'<a class="r-trials" href="/trials/multiple-sclerosis"[^>]*rel="nofollow"[^>]*>'
+        r'See these on the trials page →</a>', on)
     assert on.index("recruiting-caution") < on.index("See these on the trials page") < on.index('id="recruiting-list"')
 
 

@@ -26,7 +26,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import chrome  # ticket CHROME1 (tests/chrome.py)
-from moonlight import add_page, api, guide_page, privacy_page, site_chrome
+from moonlight import add_page, alerts_privacy, api, guide_page, privacy_page, site_chrome
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ON = "AGENTS_PAGE_ENABLED"
@@ -35,6 +35,8 @@ NAME = "com.moonlightclues/moonlight"
 SAFETY = ("For learning and research exploration, not medical advice. "
           "Never start, stop or change any medicine without a doctor.")
 BANNED = ("only", "broadest", "free", "official", "partner")
+# Signed by Shreshth; a limit, not a claim (MAIN 13, 14 Dec)
+ONLY_EXCEPTION = alerts_privacy.LINE
 CONTACT = "hello@moonlightclues.com"
 CLIENTS = ["Claude", "Claude Code", "ChatGPT", "VS Code", "Cursor", "Any other assistant"]
 
@@ -61,6 +63,8 @@ def _add(monkeypatch):
 
 
 def _banned(text):
+    if ONLY_EXCEPTION in text:
+        text = text.replace(ONLY_EXCEPTION, " ")
     for word in BANNED:
         assert not re.search(rf"\b{re.escape(word)}\b", text, re.I), word
 
