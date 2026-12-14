@@ -174,7 +174,7 @@ def test_the_words_are_in_the_page_exactly():
     assert "Trial details checked " in PAGE
     # HP-1 (MAIN 8): the data words end in a "Sources" link to the guide. CHROME1: the footer's words and links are
     # tests/chrome.py's, checked in tests/test_chrome.py; the page's footer is exactly those.
-    assert chrome.footer_of(PAGE) == chrome.footer()  # ticket 2.66, FTR1
+    assert chrome.footer_of(PAGE) == chrome.footer(agents_page=True)  # ticket 2.66, FTR1; HUMAN1: AI line in file
 
 
 def test_the_new_code_writes_with_textcontent_only():

@@ -34,7 +34,7 @@ LENGTH = 12
 PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"
 # Ticket FTR2. The footer's Dataset link and its MCP Server link (Shreshth's words, 8 Dec).
 DATA_URL = "https://doi.org/10.5281/zenodo.24960362"
-MCP_PAGE_URL = "https://mcp.moonlightclues.com/"
+MCP_PAGE_URL = "/add"
 
 
 # Ticket CL2. Built into the image from the files above, never in git.

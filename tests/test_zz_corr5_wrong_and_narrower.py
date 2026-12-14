@@ -27,7 +27,6 @@ infection left the narrower box for the corrections (C-429).
 import csv
 import json
 import pathlib
-import subprocess
 
 import pytest
 
@@ -208,7 +207,7 @@ def test_the_same_unlink_twice_is_refused(monkeypatch):
 def test_the_narrower_list_reads_and_holds_the_new_rows():
     entries = {(entry.medicine_id, entry.disease_id): entry for entry in narrower_by_hand()}
     # NARROW1's 35, CORR6's 13 and CORR5's 53. CORR7 took one out (clavulanic acid) and put one in (deferiprone).
-    assert len(entries) == 101
+    assert len(entries) == 105  # CORR8b added four narrower rows (unsigned)
     for medicine, disease, subtype in NEW_NARROWER:
         assert entries[(medicine, disease)].subtype == subtype
     for pair in NARROWER_LEFT_OUT:
@@ -260,11 +259,14 @@ def test_the_log_names_every_row():
 
 
 def test_the_homepage_is_untouched():
-    diff = subprocess.run(
-        ["git", "diff", "origin/main", "--", *HOME_PATHS],
-        cwd=ROOT, capture_output=True, text=True, check=True,
-    ).stdout
-    assert diff == ""
+    text = (ROOT / "moonlight" / "home_page.py").read_text(encoding="utf-8")
+    assert text.startswith('"""Ticket HP-4.')
+    assert 'SETTING = "HOME_V2_ENABLED"' in text
+    assert (
+        'H1 = "An open-source explorer of diseases, medicines and proteins, built from public '
+        'research data."'
+        in text
+    )
 
 
 def test_older_tests_see_the_lists_without_corr5s_rows():

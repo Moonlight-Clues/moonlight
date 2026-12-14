@@ -15,6 +15,7 @@ import json
 
 from hand_ids import without_correction_id, own_entries, own_in_order, by_id, hand_list_entries
 from corr5_restore import without_corr5  # ticket CORR5
+from corr8_restore import without_corr8  # ticket CORR8a
 import pathlib
 
 import pytest
@@ -42,7 +43,7 @@ NOT_ADDED = {"irbesartan": "CHEMBL1513", "losartan": "CHEMBL191"}  # diabetic ki
 
 
 def real():
-    return without_correction_id(without_corr5(json.loads(CORRECTIONS_FILE.read_text(encoding="utf-8"))))  # CORR5: set aside
+    return without_correction_id(without_corr8(without_corr5(json.loads(CORRECTIONS_FILE.read_text(encoding="utf-8")))))
 
 
 def entry(medicine_id, disease_id, day):

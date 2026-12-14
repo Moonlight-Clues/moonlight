@@ -69,14 +69,11 @@ def test_the_file_holds_one_row_c433_for_fowler_and_nct02428881_signed_by_shresh
     assert engine.dropped_trials(RETENTION) == frozenset()
 
 
-def test_c433_is_in_the_correction_number_sequence_and_the_next_number_is_c434():
+def test_c433_is_in_the_correction_number_sequence_and_the_next_free_id_is_after_corr8a():
     found = correction_ids.identities()
     assert found[f"trial_drops|{FOWLER}|{NCT}"] == "C-433"
     assert "C-433" not in [v for k, v in found.items() if not k.startswith("trial_drops|")]
-    # CORR8c holds C-581..C-589. C-590 is the imiglucerase row in CORR8b (PR 493),
-    # not on this branch yet, so the next id here is still C-590. Once both are on
-    # main it is C-591. C-434..C-580 stay empty for CORR8a.
-    assert correction_ids.next_id() == "C-590"
+    assert correction_ids.next_id() == "C-591"  # CORR8a C-434..C-580; CORR8b C-590; C-581..C-589 for CORR8c
 
 
 def test_unsigned_nothing_changes():

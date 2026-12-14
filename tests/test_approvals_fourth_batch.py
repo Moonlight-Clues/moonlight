@@ -209,6 +209,14 @@ def load(file):
     return without_correction_id(json.loads(file.read_text(encoding="utf-8")))
 
 
+def load_corrections():
+    from corr8_restore import without_corr5_and_corr8
+
+    return without_correction_id(
+        without_corr5_and_corr8(json.loads(CORRECTIONS_FILE.read_text(encoding="utf-8")))
+    )
+
+
 def saved_rows(disease_id, folders=SAVED_LISTS):
     answer = load(folders[disease_id] / f"{disease_id}.response.json")
     assert answer["data"]["disease"]["id"] == disease_id
@@ -373,8 +381,8 @@ def test_none_is_hidden_by_the_older_withdrawn_flag(entry, warnings):
 
 def test_the_new_entries_clash_with_no_existing_rule():
     ids = {entry["medicine_id"] for entry in ALL_NEW} | {SELADELPAR_TABLET, AVATROMBOPAG_TABLET}
-    for file in (CORRECTIONS_FILE, LEFT_OUT_FILE):
-        assert not [one for one in load(file) if one["medicine_id"] in ids]
+    assert not [one for one in load_corrections() if one["medicine_id"] in ids]
+    assert not [one for one in load(LEFT_OUT_FILE) if one["medicine_id"] in ids]
     assert engine.approvals_left_out() == []
 
 
@@ -382,8 +390,8 @@ def test_no_entry_in_the_whole_file_clashes_or_is_written_twice():
     entries = load(APPROVALS_FILE)
     pairs = [(entry["medicine_id"], entry["disease_id"]) for entry in entries]
     assert len(set(pairs)) == len(pairs)
-    for file in (CORRECTIONS_FILE, LEFT_OUT_FILE):
-        assert not set(pairs) & {(one["medicine_id"], one["disease_id"]) for one in load(file)}
+    assert not set(pairs) & {(one["medicine_id"], one["disease_id"]) for one in load_corrections()}
+    assert not set(pairs) & {(one["medicine_id"], one["disease_id"]) for one in load(LEFT_OUT_FILE)}
 
 
 def test_each_label_link_is_the_tickets_and_a_regulators():

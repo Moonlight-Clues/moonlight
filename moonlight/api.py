@@ -199,6 +199,7 @@ from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
+from moonlight import home_v3  # ticket HOME3
 from moonlight import shape3d  # ticket 3D1
 from moonlight import guide_page  # ticket HP-6
 from moonlight import add_page, privacy_page  # tickets AG7, AG7b
@@ -1708,7 +1709,9 @@ def page(request: Request, disease: str = ""):
     # Ticket HP-1 (MAIN 8): the one header and the one footer, like every page. Every switch off and no facts:
     # the page is byte for byte the file. Drawn first, so HP-4's home (below) keeps them.
     text = site_chrome.with_home_chrome(text, **_index_extras())
-    if _home_v2_on():
+    if _home_v3_on():  # ticket HOME3: the new home; DOCTOR1h's row is a card here, so with_home_row is not called
+        text = _home_v3(text)
+    elif _home_v2_on():
         sky = moon.svg(_now_utc()) if _home_sky_on() else None  # ticket HP-8: the moon at this request
         text = home_page.render(text, _home_rows(), proteins=protein_shape.enabled(), moon_svg=sky,
                                 trials=_trials_home_count())  # ticket HP-4; TRIALS1
@@ -1743,6 +1746,30 @@ HOME_SKY_SETTING = home_page.SKY_SETTING
 
 def _home_sky_on() -> bool:
     return home_page.enabled_value(os.environ.get(HOME_SKY_SETTING))
+
+
+# Ticket HOME3. The new home page (canvas "HOME3: home page study"), OFF unless HOME_V3_ENABLED is 1, true, on or
+# yes. Off: the home page is exactly as before. On: home_v3.py draws it, with or without HOME_V2_ENABLED and
+# HOME_SKY_ENABLED; every count on it is read from the build here, never typed.
+HOME_V3_SETTING = home_v3.SETTING
+
+
+def _home_v3_on() -> bool:
+    return home_v3.enabled_value(os.environ.get(HOME_V3_SETTING))
+
+
+def _home_v3(text: str) -> str:
+    rows = {kind.lower(): n for kind, n, _ in _home_rows()}
+    found = home_v3.cards(diseases=rows.get("diseases"), medicines=rows.get("medicines"),
+                          proteins=rows.get("proteins"), departments=_departments_home_count(),
+                          trials=_trials_home_count())
+    proteins = _proteins if _protein_pages_on() else None
+    links = home_v3.try_links(_pages, _medicines.links() if _medicine_pages_on() and _medicines is not None else None,
+                              proteins.links() if proteins is not None else None)
+    disease = home_v3.disease_example(_pages)
+    protein = home_v3.protein_example(disease, proteins)
+    return home_v3.render(text, proteins=protein_shape.enabled(), moon_svg=moon.svg(_now_utc()), found=found,
+                          links=links, disease=disease, protein=protein)
 
 
 def _now_utc() -> datetime.datetime:
@@ -2538,6 +2565,17 @@ def protein_page_route(slug: str):
 # (its name holds a hash of its content) and the pinned 3Dmol.js file (its name holds the version), and
 # 3Dmol.js's licence files. Only those names. Behind PROTEIN_PAGES_ENABLED, as the protein pages are.
 # The names never change for other content, so browsers may keep them for a year.
+# Ticket HOME3. The one script the home page's "View in 3D" loads on the tap (its name holds a hash of its content).
+# Only with HOME_V3_ENABLED and PROTEIN_PAGES_ENABLED on; the library comes from /shape3d/, as on a protein page.
+@app.get("/home3d/{name}", include_in_schema=False)
+def home3d_file(name: str):
+    found = home_v3.asset(name) if _home_v3_on() and _protein_pages_on() else None
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    body, media = found
+    return Response(body, media_type=media, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
 @app.get("/shape3d/{name}", include_in_schema=False)
 def shape3d_file(name: str):
     found = shape3d.asset(name) if _protein_pages_on() else None

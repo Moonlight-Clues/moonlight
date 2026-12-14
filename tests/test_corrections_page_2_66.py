@@ -243,7 +243,7 @@ def test_the_footer_links_to_it_at_the_end_of_the_last_line():
     page's footer is exactly tests/chrome.py's."""
     page = PAGE_FILE.read_text(encoding="utf-8")
     footer = chrome.footer_of(page)
-    assert footer == chrome.footer() and chrome.FOOTER_PIECES["corrections"] in footer
+    assert footer == chrome.footer(agents_page=True) and chrome.FOOTER_PIECES["corrections"] in footer
     # HP-1 (MAIN 8): "Trial details checked" is page content now, above the footer.
     assert 'id="trials-checked-line"' not in footer and page.index('id="trials-checked-line"') < page.index(
         '<footer class="site-footer"')

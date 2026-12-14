@@ -233,7 +233,9 @@ def test_credit_line_and_no_endorsement(shapes):
 def test_every_word_is_unsigned_until_kashish_signs():
     words = json.loads((ROOT / "moonlight" / "protein_shape_words.json").read_text(encoding="utf-8"))
     assert words["ticket"] == "PV-1"
-    assert all(w["signed"] is False for w in words["words"])
+    # Ticket HOME3 (MAIN 13, 13 Dec 2026): Shreshth signed the three the home page shows; the rest wait.
+    assert {w["key"]: w["signed"] for w in words["words"]} == {"title": True, "caption": False, "credit": True,
+                                                               "open": False, "close": True}
     assert {w["key"] for w in words["words"]} == {"title", "caption", "credit", "open", "close"}
 
 

@@ -16,6 +16,9 @@
 #                                   the update of $_SERVICE_NAME.
 #   6 MCP                           the same guard, then moonlight-mcp gets the same image
 #                                   and switches from /workspace/mcp_switches.
+#   7 Alerts jobs (ALERTS4)         the same guard, then the Cloud Run jobs moonlight-alerts-daily and
+#                                   moonlight-alerts-weekly (asia-south1) get the same image. A job that
+#                                   does not exist yet is skipped with a notice, never a failed build.
 #
 # Steps run one after another, each only once the one before has succeeded. A failed step
 # fails the build, and Cloud Build names it. If a deploy file cannot be read, Switches fails
@@ -88,6 +91,15 @@
       "args": [
         "-c",
         "set -euo pipefail\nif [ ! -f /workspace/deploy-ok ]; then echo \"Not deploying: a newer commit is on main.\"; exit 0; fi\nSWITCHES=$$(cat /workspace/mcp_switches)\ngcloud run services update moonlight-mcp --platform=managed --image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA --update-env-vars=\"$$SWITCHES\" --region=$_DEPLOY_REGION --quiet\n"
+      ]
+    },
+    {
+      "id": "Alerts jobs",
+      "name": "gcr.io/google.com/cloudsdktool/cloud-sdk:slim",
+      "entrypoint": "bash",
+      "args": [
+        "-c",
+        "set -euo pipefail\nif [ ! -f /workspace/deploy-ok ]; then echo \"Not deploying: a newer commit is on main.\"; exit 0; fi\nfor job in moonlight-alerts-daily moonlight-alerts-weekly; do\n  if gcloud run jobs describe $$job --region=asia-south1 --format=\"value(name)\" >/dev/null 2>&1; then\n    gcloud run jobs update $$job --image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA --region=asia-south1 --quiet\n  else\n    echo \"NOTICE: Cloud Run job $$job does not exist yet in asia-south1; skipped.\"\n  fi\ndone\n"
       ]
     }
   ],
