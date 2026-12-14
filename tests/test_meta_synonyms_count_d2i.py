@@ -70,7 +70,7 @@ def test_a_listed_page_with_only_box_approvals_has_a_description(pages, red, no_
                  approved_wider=wider)
     row["name"] = row["facts"]["disease"]["name"] = "inflammatory bowel disease"
     _, description = title_and_description(row)
-    assert description == disease_page.SEO4_T.format(name="Inflammatory bowel disease")
+    assert description == disease_page.SEO4_T.format(name="inflammatory bowel disease")
     assert NOT_TRUE_HERE not in description
     assert "approved for" not in description.lower()
     assert "clue" not in description.lower()
@@ -78,7 +78,7 @@ def test_a_listed_page_with_only_box_approvals_has_a_description(pages, red, no_
 
 def test_one_medicine_in_trials_reads_singular(pages):
     _, description = title_and_description(shaped(pages, approved_no_regulator=1, trials_tab=1))
-    assert description == disease_page.SEO4_T.format(name="Heritable pulmonary arterial hypertension")
+    assert description == disease_page.SEO4_T.format(name="heritable pulmonary arterial hypertension")
     assert description.startswith("Explore medicines in clinical trials for ")
 
 
@@ -97,7 +97,7 @@ def test_the_page_writes_both_tags_with_the_same_words(built, pages):
 
 
 def test_every_other_shape_keeps_its_words_exactly(pages):
-    shown = "Heritable pulmonary arterial hypertension"
+    shown = "heritable pulmonary arterial hypertension"
     assert title_and_description(shaped(pages, approved_wider=13, trials_tab=1))[1] == (
         disease_page.SEO4_T.format(name=shown))
     assert title_and_description(shaped(pages))[1] == disease_page.SEO4_T.format(name=shown)

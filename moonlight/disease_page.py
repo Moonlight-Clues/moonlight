@@ -1438,6 +1438,16 @@ def _seo4_sentences(name: str) -> Tuple[str, ...]:
             SEO4_R.format(name=name), SEO4_NONE.format(name=name))
 
 
+def _mid_sentence(shown: str, database_name: str) -> str:
+    """Ticket CASE1. A disease name inside a sentence: the first letter in lower case, unless the
+    first word is an acronym (HIV, IPEX, IgA) or the database's own name already starts with a
+    capital (a proper noun: Crohn's). Titles do not use this."""
+    first = shown.split(" ", 1)[0] if shown else ""
+    if not first or any(ch.isupper() for ch in first[1:]) or (database_name or "")[:1].isupper():
+        return shown
+    return shown[0].lower() + shown[1:]
+
+
 def search_description(row: dict, recruiting: Optional[dict] = None, *, label: Optional[str] = None) -> Optional[str]:
     """Ticket SEO4. One listed disease meta description from the page's own A/T/R flags.
 
@@ -1446,7 +1456,7 @@ def search_description(row: dict, recruiting: Optional[dict] = None, *, label: O
     The name is the page's shown name (display_name), as in the title."""
     if row["level"] != LISTED:
         return None
-    name = label if label is not None else display_name(row["id"], row["name"])
+    name = _mid_sentence(label if label is not None else display_name(row["id"], row["name"]), row["name"])
     a, t, r = row["approved_main"] >= 1, row["trials_tab"] >= 1, _recruiting_now(recruiting)
     if a and t and r:
         return SEO4_A_T_R.format(name=name)
