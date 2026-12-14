@@ -49,14 +49,15 @@ TILES = (("approved", medicine_page.M1, medicine_page.W52),
 
 CSS = (
     ".md-top{display:flex;gap:12px;align-items:flex-start}"
-    ".md-id{flex:1;min-width:0}"
-    ".md-type{margin:4px 0 0;font-size:13px;color:var(--muted)}"
+    # The type beside the name, on the name's line where it fits, so the first view stays short
+    ".md-id{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}"
+    ".md-type{margin:0;font-size:13px;color:var(--muted)}"
     f".md-pic{{flex:none;width:{DRAWING}px}}"
     ".md-pic svg{display:block;width:100%;height:auto;color:var(--teal-text)}"
     ".md-pic svg path{stroke-width:1.1px}"
     ".md-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;"
     "list-style:none}"
-    ".md-tile{margin:0;padding:6px 8px;border:1px solid var(--line);border-radius:10px}"
+    ".md-tile{margin:0;padding:4px 8px;border:1px solid var(--line);border-radius:10px}"
     ".md-n{display:block;font-size:20px;font-weight:700;line-height:24px}"
     ".md-lab{display:block;font-size:12px;line-height:16px;color:var(--muted)}"
     ".md-warn{margin:12px 0 0;padding:0 0 0 10px;border-left:3px solid var(--red);color:var(--red);"
@@ -66,13 +67,13 @@ CSS = (
     ".md-list{margin:12px 0 0}"
     ".md-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}"
     ".md-h{margin:0;font-size:13px;line-height:20px;font-weight:650;color:var(--muted)}"
-    # Show all keeps its 44px tap but takes only the heading's 20px of the row, so the list stays in the first view
-    ".mf .md-head .md-all{margin:-12px 0}"
-    ".md-rows{list-style:none;margin:0;padding:0}"
-    ".md-rows li{display:inline;margin:0;padding:0}"
-    ".md-rows li+li::before{content:' \\00B7  ';color:var(--muted)}"
-    f".mf .md-rows a.mf-row{{display:inline;padding:{frame.INLINE_PAD} 0;line-height:inherit}}"
-    ".md-rows.md-open li{display:block;border-top:1px solid var(--line)}"
+# Up to three names on a line, each a 44px tap in its own 44px row (never covering the next line's), then Show all
+    ".md-rows{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center}"
+    ".md-rows li{display:flex;align-items:center;margin:0;padding:0;min-width:0}"
+    ".md-rows li+li::before{content:'\\00B7';margin:0 .4em;color:var(--muted)}"
+    f".mf .md-rows a.mf-row{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
+    ".md-rows li.md-all-li::before{content:none}.md-rows li.md-all-li{margin-left:12px}"
+    ".md-rows.md-open li{display:block;flex:0 0 100%;border-top:1px solid var(--line)}"
     ".md-rows.md-open li::before{content:none}"
     f".mf .md-rows.md-open a.mf-row{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
     ".md-plain{font-weight:600}"
@@ -94,8 +95,8 @@ def body_html() -> str:
         '<p class="md-note" id="md-withdrawal" hidden></p>'
         '<section class="md-list" id="md-list" hidden><div class="md-head">'
         f'<h2 class="md-h" id="md-h">{esc(medicine_page.W52)}</h2>'
-        '<button type="button" class="md-all mf-tb" id="md-all" aria-controls="md-rows" hidden></button></div>'
-        '<ul class="md-rows" id="md-rows"></ul><div id="md-more"></div></section>')
+        '</div><ul class="md-rows" id="md-rows"></ul>'
+        '<button type="button" class="md-all mf-tb" id="md-all" aria-controls="md-rows" hidden></button><div id="md-more"></div></section>')
 
 
 # The panel's script. It draws only what the frame hands it from the result's _meta. The drawing is taken in only
@@ -136,17 +137,20 @@ return {show(d){
   const m=d.more,cutOk=m&&Number.isInteger(m.k)&&Number.isInteger(m.n)&&m.k<m.n&&kit.ok(m.page,PAGE);
   const total=cutOk?m.n:rows.length;
   // Up to SHOWN diseases in one line, then "Show all {n}"; open, up to MOST rows, then the cut line (APP7 C3).
+  const all=$("md-all");
   const draw=(open)=>{const ul=$("md-rows"),shown=rows.slice(0,open?MOST:SHOWN);
     ul.className="md-rows"+(open?" md-open":"");ul.replaceChildren();
     for(const r of shown){const li=document.createElement("li");let el;
       if(r.url&&kit.ok(r.url,"https://")){el=document.createElement("a");el.className="mf-row";kit.link(el,r.url)}
       else{el=document.createElement("span");el.className="md-plain"}
       el.textContent=r.name;li.appendChild(el);ul.appendChild(li)}
-    const all=$("md-all");all.hidden=open||total<=shown.length;
+    const hold=document.createElement("li");hold.className="md-all-li";hold.appendChild(all);
+    all.hidden=open||total<=shown.length;
+    if(all.hidden)$("md-list").appendChild(all);else ul.appendChild(hold);
     all.textContent=SHOW_ALL.replace("{n}",kit.num(total));all.setAttribute("aria-expanded",open?"true":"false");
     const box=$("md-more");box.replaceChildren();
     if(cutOk&&(open||rows.length<=SHOWN)&&shown.length<m.n)box.appendChild(kit.cut(shown.length,m.n,m.page))};
-  $("md-all").onclick=()=>{draw(true);const f=$("md-rows").querySelectorAll("li")[SHOWN];
+  all.onclick=()=>{draw(true);const f=$("md-rows").querySelectorAll("li")[SHOWN];
     const a=f&&f.querySelector("a");if(a)a.focus()};
   draw(false);
   $("md-list").hidden=!rows.length;

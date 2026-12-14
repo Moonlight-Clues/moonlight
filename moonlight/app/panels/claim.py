@@ -33,7 +33,10 @@ TITLES = {"approved": disease_page.TAB_NAMES["approved"], "approved_narrower": d
 
 CSS = (
     # The pair (APP7 C5): one line each, the label 13 muted, the name 15/600 (a link where it has a page).
-    ".cl-pair{margin:0 0 12px}.cl-pair p{margin:0;font-size:15px;line-height:1.45}"
+    ".cl-pair{margin:0 0 12px}"
+    # One line each, its link a 44px tap in its own 44px row, so the two links never cover each other (APP7 C5)
+    ".cl-pair p{display:flex;flex-wrap:wrap;align-items:center;column-gap:.3em;min-height:44px;margin:0;"
+    "font-size:15px;line-height:1.45}"
     ".cl-pair .lab{color:var(--muted);font-size:13px}"
     f".cl-val{{font-weight:600}}.mf a.cl-val{{padding:{frame.INLINE_PAD} 0}}"
     # The standing's line is the headline (16/650); with no short title, the meaning line takes its place.

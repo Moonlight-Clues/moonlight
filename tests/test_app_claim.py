@@ -180,7 +180,7 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
       return {text:document.getElementById("mf-body").innerText,scrollW:d.scrollWidth,clientW:d.clientWidth,
         height:Math.ceil(document.getElementById("mf").getBoundingClientRect().height),
         links:[...document.querySelectorAll("#mf-body a")].filter(vis).map((a)=>({text:a.textContent,href:a.getAttribute("href"),h:a.getBoundingClientRect().height})),
-        ids:["cl-medicine","cl-disease"].map((i)=>document.getElementById(i).innerText)}});
+        ids:["cl-medicine","cl-disease"].map((i)=>document.getElementById(i).textContent)}});
     if(m.links.length){await frame.click("#mf-body a:visible");await page.waitForTimeout(100)}
     m.opened=await page.evaluate(()=>window.__opened);m.outside=outside;m.name=run.name;m.width=run.width;
     out.push(m);await ctx.close()}

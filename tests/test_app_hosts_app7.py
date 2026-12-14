@@ -265,13 +265,13 @@ const LOOK=()=>{
     tiles:all(".md-tile").map((t)=>({...box(t),...st(t,"borderTopWidth","borderTopLeftRadius"),n:st(t.querySelector(".md-n"),"fontSize","fontWeight"),lab:st(t.querySelector(".md-lab"),"fontSize","color")})),
     warn:q("#md-warn")&&!q("#md-warn").hidden?{...st(q("#md-warn"),"borderLeftWidth","borderLeftColor","color","fontSize","fontWeight","lineHeight"),line:box(q("#md-warn-line")),link:box(q("#md-warn-link"))}:null,
     mdHead:q("#md-h")?{text:q("#md-h").textContent,...box(q("#md-h"))}:null,
-    mdRows:all("#md-rows li").map((li)=>li.textContent),
+    mdRows:all("#md-rows li:not(.md-all-li)").map((li)=>li.textContent),
     // C4
     trials:all("#tp-list li").map((li)=>({first:li.firstElementChild.className,title:st(li.querySelector(".tp-title"),"fontSize","fontWeight"),
       titleBox:box(li.querySelector(".tp-title span")),meta:li.querySelector(".tp-meta").textContent,metaSt:st(li.querySelector(".tp-meta"),"fontSize","color"),
       metaBox:box(li.querySelector(".tp-meta"))})),
     // C5
-    pair:["cl-medicine","cl-disease"].map((id)=>q("#"+id)?{text:q("#"+id).innerText,...box(q("#"+id)),
+    pair:["cl-medicine","cl-disease"].map((id)=>q("#"+id)?{text:q("#"+id).textContent,...box(q("#"+id)),
       lab:st(q("#"+id+" .lab"),"fontSize","color"),val:st(q("#"+id+" .cl-val"),"fontSize","fontWeight","color")}:null),
     standing:q("#cl-label")?st(q("#cl-label"),"fontSize","fontWeight"):null,
     muted:st(document.body,"color")}};
@@ -539,7 +539,7 @@ def test_browser_c5_claim_pair_one_line_each_and_the_standing_headline(probe):
         medicine, disease = run["pair"]
         assert medicine["text"] == "Medicine: Metformin" and disease["text"] == "Disease: Barth syndrome"
         for one in (medicine, disease):
-            assert one["h"] <= 15 * 1.45 + 1, (_where(run), one)  # one line each
+            assert 44 <= one["h"] <= 45, (_where(run), one)  # one line each, a 44px row, so its link is a whole tap
             assert one["lab"]["fontSize"] == "13px" and one["val"]["fontSize"] == "15px"
             assert one["val"]["fontWeight"] == "600" and one["val"]["color"] == LINK[run["mode"]]
         assert run["standing"] == {"fontSize": "16px", "fontWeight": "650"}
