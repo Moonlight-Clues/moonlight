@@ -1,0 +1,8 @@
+{
+ "ticket": "APP1",
+ "signed": false,
+ "note": "The protein panel on the shared frame (moonlight/app/panels/protein.py), for moonlight_show_protein_shape. UNSIGNED. Every other word on it is already signed and read from its own file: Full name (protein_page.W84), UniProt id (protein_page.P10), SHAPE2's two lines (mcp_shape_words.json) and 3D1's button, loading, error, key and close words (shape3d_words.json).",
+ "words": [
+  {"key": "follow_up", "text": "Tell me more about the protein {symbol}.", "signed": false}
+ ]
+}

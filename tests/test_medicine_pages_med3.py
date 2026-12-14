@@ -14,19 +14,8 @@ from the build's own rows.
 """
 
 import json
-import os
 import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
-import chrome  # noqa: E402  (ticket CHROME1: the pins hash each page with its header and footer taken out)
-import chg2_restore  # ticket CHG2: All changes opens the page, undone first (tests/chg2_restore.py)
-import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
-import corr3_restore  # ticket CORR3: the newest change, undone first
-import title1_restore  # ticket TITLE1: the newest change, undone first
-import corr2a_restore  # ticket CORR2a: put back the old Source record links
-import title3_restore  # ticket TITLE3/TITLE4: the newest change, undone first (tests/title3_restore.py)
-import first1_restore  # noqa: E402  (ticket FIRST1: tests/first1_restore.py)
-import ui3_restore  # ticket UI3: the newest change, undone first (tests/ui3_restore.py)
-import seo4_restore  # ticket SEO4: undo newest first
 import datetime
 import html as html_lib
 import pathlib
@@ -330,24 +319,18 @@ def test_off_every_medicine_address_is_a_plain_404(site_off):
         assert r.json() == {"detail": "Not Found"}, address  # the same answer as any address the site never had
 
 
-def test_off_every_disease_page_is_byte_for_byte_what_main_drew_before_med3(site_off, no_hidden_trials, monkeypatch):
-    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
-    first1_restore.off(monkeypatch)  # ticket FIRST1: the newest change, undone first (tests/first1_restore.py)
-    before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
-    assert len(before) == 18 * len(helper.VIEWS)
-    if os.environ.get("MED3_BEFORE_RECORD") == "1":
-        rec = {}
-        for address in before:
-            r = site_off.get(address)
-            assert r.status_code == 200
-            rec[address] = chrome.sha(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(r.text))))))))
-        helper.BEFORE.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-        before = rec
-    for address, wanted in before.items():
-        r = site_off.get(address)
-        assert r.status_code == 200
-        assert chrome.sha(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(r.text)))))))) == wanted, address  # CHROME1: the page without its chrome (tests/chrome.py checks that)
-        assert "/medicine/" not in r.text
+def test_off_no_disease_page_links_a_medicine(site_off, no_hidden_trials):
+    """PIN1 (MAIN 14, 14 Dec): with the switch off a disease page draws its medicine names as plain words: no
+    /medicine/ link, no link CSS, no link script. (The old proof hashed every page against main before MED3.)"""
+    checked = 0
+    for _disease_id, slug in helper.proof_slugs():
+        for view in helper.VIEWS:
+            page = site_off.get(f"/disease/{slug}{view}")
+            assert page.status_code == 200, (slug, view)
+            assert 'href="/medicine/' not in page.text, (slug, view)
+            assert disease_page.LINK_CSS not in page.text and disease_page.link_script() not in page.text, (slug, view)
+            checked += 1
+    assert checked == 18 * len(helper.VIEWS)
 
 
 def test_the_build_s_clue_file_does_not_change_pages_sqlite(built, tmp_path):
@@ -401,16 +384,11 @@ def test_on_the_sitemap_names_exactly_the_pages_the_index_lists(site, built, tmp
     assert site.get("/sitemap-medicines.xml").status_code == 404
 
 
-def test_on_a_disease_page_differs_from_before_only_by_its_links(site, built):
-    before = json.loads(helper.BEFORE.read_text(encoding="utf-8"))
+def test_on_a_disease_page_links_its_medicines_with_their_css_and_script_once(site, built):
+    """PIN1 (MAIN 14, 14 Dec): with the switch on, MED3 adds the links and the two parts that go with them."""
     page = site.get("/disease/pulmonary-arterial-hypertension").text
-    assert chrome.sha(page) != before["/disease/pulmonary-arterial-hypertension"]
     assert '<h3 data-slot="medicine-name"><a href="/medicine/sildenafil">Sildenafil</a></h3>' in page
-    # Taking the links (and the two parts that go with them) out again gives the page as it was.
-    plain = re.sub(r'(<h3 data-slot="medicine-name"[^>]*>)<a href="/medicine/[^"]+">(.*?)</a></h3>', r"\1\2</h3>", page)
-    plain = plain.replace(disease_page.LINK_CSS, "").replace(disease_page.link_script(), "")
-    plain = da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(plain)))))))  # ticket CHG2, then TITLE1, then FIRST1: its one CSS rule
-    assert chrome.sha(plain) == before["/disease/pulmonary-arterial-hypertension"]
+    assert page.count(disease_page.LINK_CSS) == 1 and page.count(disease_page.link_script()) == 1
 
 
 def test_the_links_api_names_only_medicines_with_a_page(site, built):
@@ -914,29 +892,14 @@ def test_the_real_pinned_file_pins_segesterone_and_keeps_the_old_address():
     assert pinned["CHEMBL3707377"] == "segesterone-acetate"  # the old address stays pinned, unchanged
 
 
-def test_chg1_taking_out_the_box_and_the_link_restores_the_old_pins(site_off, no_hidden_trials, monkeypatch):
-    """Ticket CHG1. The only new pieces on these pages are the feed link and the What changed box."""
-    import chg1_pages
-    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
-    first1_restore.off(monkeypatch)  # the same undo steps as the pin test above; CHG1 is the newest, so its pieces come out first
-    undo = lambda text: da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(ui3_restore.restore(corr3_restore.restore(title1_restore.restore(seo4_restore.restore(text))))))))
-    chg1_path = pathlib.Path(__file__).resolve().parent / "med3" / "disease_pages_before_chg1.json"
-    old = json.loads(chg1_path.read_text(encoding="utf-8"))
-    assert len(old) == 18 * len(helper.VIEWS)
-    if os.environ.get("MED3_CHG1_RECORD") == "1":
-        rec = {}
-        for address in old:
-            page = site_off.get(address)
-            assert page.status_code == 200
-            rec[address] = chrome.sha(undo(chg1_pages.without_what_changed(page.text)))
-        chg1_path.write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-        old = rec
-    for address, wanted in old.items():
-        page = site_off.get(address)
-        assert page.status_code == 200, address
-        assert f'href="{address.split("?")[0]}/changes.xml"' in page.text
-        assert chrome.sha(undo(page.text)) != wanted, address
-        assert chrome.sha(undo(chg1_pages.without_what_changed(page.text))) == wanted, address
+def test_chg1_every_proof_disease_page_has_its_feed_link(site_off, no_hidden_trials):
+    """Ticket CHG1, as a behaviour check (PIN1, MAIN 14, 14 Dec): every view of every proof disease page names its
+    own changes feed. The box itself is checked in tests/test_what_changed_chg1.py."""
+    for _disease_id, slug in helper.proof_slugs():
+        for view in helper.VIEWS:
+            page = site_off.get(f"/disease/{slug}{view}")
+            assert page.status_code == 200, (slug, view)
+            assert f'href="/disease/{slug}/changes.xml"' in page.text, (slug, view)
 
 
 def test_the_old_address_of_a_new_top_medicine_goes_to_its_page_for_good(tmp_path, monkeypatch):

@@ -1,9 +1,8 @@
 """Ticket DISC2. /apple-touch-icon.png at the site root, and glama.json at the repo root.
 
-No <link> tag is added anywhere: web/index.html must stay byte for byte as it was.
+No <link> tag is added anywhere: the home page names no icon.
 """
 
-import hashlib
 import json
 import pathlib
 import struct
@@ -14,7 +13,6 @@ from moonlight import api, mcp_service
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ICON = ROOT / "moonlight" / "apple-touch-icon.png"
-HOME_SHA256 = "59d6361d5bbcd6f799df7c2a419e3f34460ca5dfbfc71fdff6cfe5552e3f1397"  # web/index.html after HUMAN1
 client = TestClient(api.app)
 
 
@@ -33,10 +31,12 @@ def test_icon_is_180_square_rgb_without_alpha():
     assert color_type == 2  # truecolour, no alpha channel
 
 
-def test_homepage_is_unchanged_and_names_no_icon():
-    home = (ROOT / "web" / "index.html").read_bytes()
-    assert hashlib.sha256(home).hexdigest() == HOME_SHA256
-    assert b"apple-touch-icon" not in home
+def test_homepage_names_no_icon():
+    """PIN1 (MAIN 14, 14 Dec): the old check also hashed web/index.html; tests/test_frozen_files.py guards the home
+    page now. DISC2's own behaviour: no page links the icon."""
+    home = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    assert "apple-touch-icon" not in home
+    assert "apple-touch-icon" not in client.get("/").text
 
 
 def test_glama_json_is_exactly_schema_and_maintainers():

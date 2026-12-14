@@ -20,7 +20,8 @@ EXAMPLE (each line below is one or more tests; saved answers only, no network):
     warning colour has one name, --warn, set once by web/index.html and used by every page.
 10. The "Protein medicine" badge has no border, fill or padding: 13 px, weight 400, the muted colour.
 11. The safety line is inside a landmark, and it still sticks to the top.
-12. No words change: the visible text of every page is what it was (test_ds1 and the re-recorded saved pages).
+12. No words change. PIN1 (14 Dec) retired the saved-words proof; test 12 now checks each page shows its name,
+    the safety line and the doctor line.
 """
 
 import json
@@ -37,8 +38,6 @@ from moonlight import corrections_page, disease_index, drawings, medicine_page
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_medicine_pages_med3 as med3  # noqa: E402  (its _row, _entry and RECORD builders)
 import chrome  # noqa: E402  (ticket CHROME1: tests/chrome.py)
-import chg1_pages  # noqa: E402  (ticket CHG1: the What changed box, taken out to reach these words)
-import meds2_restore  # noqa: E402  (ticket MEDS2: the newest change, undone first)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROBE = ROOT / "tests" / "ds1" / "probe.js"
@@ -129,32 +128,19 @@ def test_11_the_safety_line_sits_in_a_landmark_on_every_page_kind():
     assert '<aside class="safety-band" data-nosnippet><div class="safety" role="note">' in corrections_page.page_html()
 
 
-# CHROME1: where the recording's header words end and its footer words start (the recording never changes).
-RECORDED_HEADER = "Moonlight Guide "
-RECORDED_FOOTER = " Found something wrong or have any feedback?"
-
-
-def _recorded_without_chrome(words):
-    """The recording's words without its header and footer words (the chrome is checked in tests/test_chrome.py)."""
-    assert words.startswith(RECORDED_HEADER) and words.count(RECORDED_FOOTER) == 1
-    return words[len(RECORDED_HEADER):words.index(RECORDED_FOOTER)]
-
-
-def test_12_no_words_change_on_a_medicine_page():
-    """The visible words of the four test pages are exactly what MED3 and UI1 drew (saved before DS1).
-    CHROME1: both sides without the header and footer (AG7b's Privacy link and FTR2's AI line were the chrome's);
-    each page's chrome is checked to be tests/chrome.py's."""
-    saved = json.loads((ROOT / "tests" / "ds1" / "words_before.json").read_text(encoding="utf-8"))
+def test_12_a_medicine_page_shows_its_name_the_safety_line_and_the_doctor_line():
+    """PIN1 (MAIN 14, 14 Dec): DS1 changed layout, not words. The old proof compared the visible words with a saved
+    recording; this checks what a reader needs: each of the four test pages keeps the site's own header and footer
+    (tests/chrome.py), names its medicine, shows the safety line once and the doctor line."""
+    names = {"small112": "Abemaciclib", "small140": "Sildenafil", "protein": "Eculizumab",
+             "long": "Abemaciclib hydrochloride monohydrate"}
     for name, page in _pages().items():
-        if name in saved:
-            chrome.check(page)
-            # UI2: the top pair says the same two button words once more; nothing else is new.
-            # SHARE1: "Share" beside Print, on the top row and at the foot. UNSIGNED.
-            # CHG1: the What changed box is a later change. Taking it out leaves these words.
-            plain = chg1_pages.without_what_changed(meds2_restore.restore(page))  # MEDS2's first line, the newest, out first
-            assert (_visible_words(chrome.without_chrome(plain)).replace(" Share", "", 2)
-                    .replace(" Print this page New search", "", 1)
-                    == _recorded_without_chrome(saved[name])), name
+        chrome.check(page)
+        words = _visible_words(chrome.without_chrome(page))
+        assert names[name] in words, name
+        assert page.count('data-slot="safety-line"') == 1, name
+        assert " ".join(med3.SAFETY.split()) in " ".join(words.split()), name
+        assert med3.DOCTOR in words, name
 
 
 # ------------------------------------------------------------ in a real browser

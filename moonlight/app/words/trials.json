@@ -1,0 +1,14 @@
+{
+ "ticket": "APP2",
+ "signed": false,
+ "note": "The trials panel (moonlight/app/panels/trials.py), for moonlight_find_trials. UNSIGNED. Every other word on it is read from where it is already signed: 'All countries ({n})', 'Checked on {date}.' and 'Started {year}' (trials_page.py), '{n} more are by invitation only.' (disease_page.py), 'Phase not given' and the phases (the answer), and the caution and the empty-state sentence (the answer's own caution and note).",
+ "words": [
+  {"key": "count_one", "text": "1 trial is recruiting.", "signed": false},
+  {"key": "count_many", "text": "{n} trials are recruiting.", "signed": false},
+  {"key": "country_label", "text": "Country", "signed": false},
+  {"key": "country_option", "text": "{country} ({n})", "signed": false},
+  {"key": "show_all", "text": "Show all {n}", "signed": false},
+  {"key": "show_fewer", "text": "Show fewer", "signed": false},
+  {"key": "follow_up", "text": "Tell me more about the trials for {disease}.", "signed": false}
+ ]
+}

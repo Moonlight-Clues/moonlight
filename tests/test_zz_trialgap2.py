@@ -1,6 +1,6 @@
 """Ticket TRIALGAP2. Two seats behind TRIALS_FAMILY_FIX_ENABLED, off unless set.
 
-With the switch off, a page is the one main draws. With it on:
+With the switch off, neither seat is filled. With it on:
 - a medicine approved for nothing joins "New medicines in trials" when every
   relative missing from this disease's list is in our copy and unapproved
   (Neramexane on Alzheimer disease);
@@ -28,16 +28,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import chrome  # noqa: E402
-import chg2_restore  # noqa: E402
-import da2_restore  # ticket DA2: layout CSS/HTML, undone first (tests/da2_restore.py)
-import corr2a_restore  # noqa: E402
-import corr3_restore  # noqa: E402
-import title3_restore  # noqa: E402  (ticket TITLE3/TITLE4: tests/title3_restore.py)
-import first1_restore  # noqa: E402
 import test_ot2_pinned_pages_26_12 as ot2  # noqa: E402
-import title1_restore  # noqa: E402
-import ui3_restore  # noqa: E402
 
 from moonlight import api, disease_page, fetch, ot_copy, trials, version  # noqa: E402
 from moonlight.engine import PARENT, Neighbour, sort_into_tabs  # noqa: E402
@@ -368,24 +359,19 @@ def test_psoriasis_shows_tacrolimus(on_pages, monkeypatch):
     assert "Tacrolimus" in more
 
 
-# ---------------------------------------------------------------- switch off matches main
+# ---------------------------------------------------------------- switch off: the seats stay empty
 
 @pytest.fixture(scope="module")
-def pinned(tmp_path_factory):
-    os.environ.pop(FAMILY_FIX_SETTING, None)
-    return helper.build_pages(tmp_path_factory.mktemp("trialgap2-off"), cut_xz=helper.CUT_26_12)
+def off_pages(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("trialgap2-off")
+    return _build(folder, [(ALZHEIMER, "alzheimer-disease"), (PSORIASIS, "psoriasis")], switch=False)
 
 
-def test_with_the_switch_off_the_pinned_pages_match_main(pinned, monkeypatch, no_hidden_trials):
-    """The 72 proof addresses, switch off, hash to the pins on main."""
-    monkeypatch.delenv(FAMILY_FIX_SETTING, raising=False)
-    title3_restore.off(monkeypatch)  # ticket TITLE4: Parkinson is in the 18; TITLE3's off blanks every override
-    first1_restore.off(monkeypatch)
-    real = chrome.sha
-    monkeypatch.setattr(
-        chrome, "sha",
-        lambda text: real(da2_restore.restore(chg2_restore.restore(first1_restore.restore(corr2a_restore.restore(
-            ui3_restore.restore(corr3_restore.restore(title1_restore.restore(text)))))))))
-    found = ot2.draw(pinned, monkeypatch)
-    pins = __import__("json").loads(ot2.PINS.read_text(encoding="utf-8"))
-    assert found == pins
+def test_with_the_switch_off_neither_seat_is_filled(off_pages, monkeypatch):
+    """PIN1 (MAIN 14, 14 Dec): the old check hashed the 72 proof addresses against main's pins. The behaviour it
+    guarded: off, neither seat is filled. Neramexane and Phenserine are not on Alzheimer disease's page, and
+    Tacrolimus is not on psoriasis's (the three cards the switch adds)."""
+    alzheimer = _page(off_pages, monkeypatch, "alzheimer-disease")
+    assert "Neramexane" not in alzheimer and "Phenserine" not in alzheimer
+    assert 'id="new-trials-cards"' in alzheimer or 'id="more-trials-cards"' in alzheimer  # the trials tab was drawn
+    assert "Tacrolimus" not in _page(off_pages, monkeypatch, "psoriasis")

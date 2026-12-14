@@ -1252,6 +1252,8 @@ def build() -> MCPServer:
         made.add_prompt(Prompt.from_function(lambda text=text: text, name=name, description=text))
     for tool in made._tool_manager.list_tools():  # ticket ANN1: annotations.title is the tool's own title, no new words
         tool.annotations = TOOL_NOTE.model_copy(update={"title": tool.title})
+    from moonlight.app import hook as app_hook  # ticket APP1: the MCP app's panels, only while MCP_APP_ENABLED is on
+    app_hook.attach(made)
     return made
 
 
