@@ -1,8 +1,7 @@
 """Ticket SEOGUARD1. Standing SEO guard on the LIVE1 proof site (tests/live1_site.py).
 
 Runs with every live switch and hand list, on the 18-disease proof build, the same way
-tests/test_live_switches_live1.py does. Other known faults are xfail here and listed in
-docs/SEOGUARD1_FOUND.md for MAIN.
+tests/test_live_switches_live1.py does.
 """
 
 import re
