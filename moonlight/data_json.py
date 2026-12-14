@@ -622,12 +622,12 @@ def protein_answer(row: dict, record: dict, medicines: Optional[medicine_page.Me
     return answer
 
 
-def _protein_disease_url(pages: Optional[disease_page.Pages], slug: str) -> Optional[str]:
+def _protein_disease_url(pages: Optional[disease_page.Pages], slug: str, tab: str = "") -> Optional[str]:
     if pages is None:
-        return _disease_url(slug)
+        return _disease_url(slug, tab)
     found = pages.by_slug(slug)
     if found is not None and not disease_page.serves_noindex(found):
-        return _disease_url(slug)
+        return _disease_url(slug, tab)
     return None
 
 
@@ -653,8 +653,8 @@ def protein_tabs(row: dict, entries: List[dict], main: List[dict], wide: List[di
     if answer is not None:
         named = protein_page.diseases_named(pages, [d for d, _m in proteins.clue_rows(row["id"])])
         id_of = {slug: disease_id for disease_id, (slug, _name) in named.items()}
-        clues = [_row(r["disease"], id_of.get(r["slug"]), _protein_disease_url(pages, r["slug"]), [], None, [], [],
-                      box="main",
+        clues = [_row(r["disease"], id_of.get(r["slug"]), _protein_disease_url(pages, r["slug"], "clues"),
+                      [], None, [], [], box="main",
                       medicines=[{"name": m["name"],
                                   "url": f"{SITE}/medicine/{m['slug']}" if m.get("slug") else None,
                                   "direction": m["direction"]} for m in r["medicines"]])
