@@ -228,10 +228,10 @@ def _pairs(line):
     return dict(item.split("=", 1) for item in line.split(","))
 
 
-def test_website_file_gives_its_20_switches():
+def test_website_file_gives_its_21_switches():
     line = efd.switches_line(MAIN_YAML.read_text(encoding="utf-8"))
     assert _pairs(line) == WEBSITE_ON
-    assert len(line.split(",")) == 20
+    assert len(line.split(",")) == 21
 
 
 def test_mcp_file_gives_its_15_switches():

@@ -101,7 +101,7 @@ spec:
         - name: HOME_V2_ENABLED
           value: "on"
         - name: HOME_V3_ENABLED
-          value: "1"
+          value: "on"
         - name: HOME_SKY_ENABLED
           value: "on"
         - name: AGENTS_PAGE_ENABLED
