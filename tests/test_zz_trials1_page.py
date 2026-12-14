@@ -187,7 +187,9 @@ def test_landing_has_the_steps_the_promise_and_the_gold_band(site):
 def test_landing_chips_are_the_top_diseases_with_counts(site):
     client, rows = site
     page = client.get("/trials").text
-    chips = re.findall(r'<a class="t-chip" href="([^"]+)"><b>([^<]+)</b> <span class="t-n">([^<]+)</span></a>', page)
+    chips = re.findall(
+        r'<a class="t-chip" href="([^"]+)"(?: rel="nofollow")?><b>([^<]+)</b> <span class="t-n">([^<]+)</span></a>',
+        page)
     counts = {d: len(recruiting_of(rows, d)) for d in helper.DISEASES
               if recruiting_of(rows, d) and d not in trials_page.CHIP_BROAD_GROUPS}  # TRIALS1b: Shreshth's choice, 10 Dec
     order = sorted(counts, key=lambda d: (-counts[d], d))
@@ -227,7 +229,7 @@ def test_landing_works_with_scripts_off(site):
 def test_a_typed_name_lists_the_diseases_to_pick_with_their_counts(site):
     client, rows = site
     page = client.get("/trials?q=multiple+sclerosis").text
-    row = re.search(r'<a class="t-match" href="([^"]+)"><span class="t-name">([^<]+)</span>'
+    row = re.search(r'<a class="t-match" href="([^"]+)"(?: rel="nofollow")?><span class="t-name">([^<]+)</span>'
                     r'<span class="t-n">([^<]+)</span></a>', page)
     assert row.group(1) == addr(MS)
     assert row.group(2) == "Multiple sclerosis"
