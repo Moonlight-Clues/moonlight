@@ -271,10 +271,13 @@ def _words(text):
 
 def _name_words(text):
     """The words of a treatment name that can count as a sponsor word: as _words, but a word directly followed by
-    digits, with or without a hyphen, is part of a product code and does not count (ITM-11, DBV712; Kashish, 15 Dec
-    2026)."""
+    digits, with or without a hyphen (ITM-11, DBV712), or by a hyphen and a single letter (Orca-T), is part of a
+    product code and does not count (Kashish, 15 Dec 2026)."""
     return {m.group(0).casefold() for m in re.finditer(r"[^\W_]+", text)
-            if sum(c.isalpha() for c in m.group(0)) >= 2 and not re.match(r"-?\d", text[m.end():])}
+            if sum(c.isalpha() for c in m.group(0)) >= 2 and not re.match(PRODUCT_CODE, text[m.end():])}
+
+
+PRODUCT_CODE = r"-?\d|-[^\W\d_](?![^\W_])"
 
 
 def _hash(word):
@@ -304,7 +307,8 @@ def test_the_sponsor_word_check_catches_a_sponsor_word_and_lets_common_words_thr
     assert _words("ITM-11 and 5 mg, 2 x") == {"itm", "and", "mg"}
     # a sponsor word directly followed by digits is part of a product code and does not count
     assert _name_words("ITM-11") == set() and _name_words("ITM11 by ITM") == {"itm11", "by", "itm"}
-    assert _name_words("Orca-T") == {"orca"} and _name_words("ITM -11") == {"itm"}
+    assert _name_words("Orca-T") == set() and _name_words("ITM -11") == {"itm"}
+    assert _name_words("Orca-Tx") == {"orca", "tx"} and _name_words("Orca T") == {"orca"}
 
 
 def test_the_build_keeps_no_sponsor_contact_person_or_location_name():
