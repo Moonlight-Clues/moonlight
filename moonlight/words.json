@@ -8435,6 +8435,20 @@
   "signed_on": "2026-12-15"
  },
  {
+  "key": "expanded_access_page.HOME_TILE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Expanded access",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.HOME_TILE_LINE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "{n} records",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
   "key": "expanded_access_page.LEFT_OUT_LINE",
   "file": "moonlight/expanded_access_page.py",
   "text": "Expanded access record {nct} left out",

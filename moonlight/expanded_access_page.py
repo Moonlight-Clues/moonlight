@@ -74,6 +74,10 @@ CORRECTIONS_LINK = "Corrections page"
 TRIALS_WAY = ("{link}: treatments still being studied that a company or hospital has told ClinicalTrials.gov it may "
               "provide outside a trial.")
 TRIALS_WAY_LINK = "Expanded access records"
+# The home page's sixth "Or browse" tile (EXP1 canvas, pass EXP1c, "Home browse grid"), drawn by home_v3.py while this
+# switch is on: its name, and its line with the count of records this page shows. Signed by Shreshth 2026-12-15 (EA4).
+HOME_TILE = "Expanded access"
+HOME_TILE_LINE = "{n} records"
 # The /corrections row of a Reject: its card line, then the decisions file's own reason, dated 15 Dec 2026. No names
 # (ticket EAW1).
 LEFT_OUT_LINE = "Expanded access record {nct} left out"

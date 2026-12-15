@@ -221,7 +221,7 @@ def test_the_example_card_is_doxapram_with_its_gold_letters_a_to_j(guide):
     assert "Forms: Doxapram, Doxapram Hydrochloride" in words
     assert "8 records" in words  # ticket 3.10, Q15: the count says records
     assert "Doxapram → KCNK3 → Pulmonary arterial hypertension" in words
-    assert "79 / 100 points" in words and "Down" in words
+    assert "79 / 100 points" in words and "Turns it down" in words  # GROUP1's words, EA4
     # Ticket 3.69 (row 5.9): the guide card no longer has the grey direction line.
     assert "The data does not say which direction this disease needs." not in words
 

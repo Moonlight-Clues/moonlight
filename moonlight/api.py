@@ -1772,7 +1772,7 @@ def _home_v3(text: str) -> str:
     rows = {kind.lower(): n for kind, n, _ in _home_rows()}
     found = home_v3.cards(diseases=rows.get("diseases"), medicines=rows.get("medicines"),
                           proteins=rows.get("proteins"), departments=_departments_home_count(),
-                          trials=_trials_home_count())
+                          trials=_trials_home_count(), expanded_access=_expanded_access_home_count())
     proteins = _proteins if _protein_pages_on() else None
     links = home_v3.try_links(_pages, _medicines.links() if _medicine_pages_on() and _medicines is not None else None,
                               proteins.links() if proteins is not None else None)
@@ -1784,6 +1784,14 @@ def _home_v3(text: str) -> str:
 
 def _now_utc() -> datetime.datetime:
     return datetime.datetime.now(datetime.timezone.utc)
+
+
+def _expanded_access_home_count() -> Optional[int]:
+    """Pass EXP1c: how many records /expanded-access shows (EA1's data), for the home page's Expanded access card;
+    None (no card) while EXPANDED_ACCESS_ENABLED is off. Read only with the switch on."""
+    if not expanded_access.enabled():
+        return None
+    return len(expanded_access.current().entries)
 
 
 def _departments_home_count() -> Optional[int]:
@@ -2695,6 +2703,31 @@ def expanded_access_route():
     data = expanded_access.current()
     expanded_access_page.check(data)
     return _disease_answer(expanded_access_page.page(data, _ea_site(data)), noindex=True)
+
+
+# Ticket EA4. Two more addresses for the list page, only while EXPANDED_ACCESS_ENABLED is on (off: the plain 404, as
+# before). /expandedaccess answers 301 to /expanded-access. /expanded-access/<department> answers 301 to that department's
+# section, /expanded-access#<department>, for each section the list page draws (its departments with a record, and Other
+# when it has one); any other name is the plain 404. In no sitemap.
+EXPANDED_ACCESS_SHORT = "/expandedaccess"
+
+
+@app.get(EXPANDED_ACCESS_SHORT, include_in_schema=False)
+def expanded_access_short():
+    if not expanded_access.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    return RedirectResponse(_public_url(expanded_access_page.PATH), status_code=301)
+
+
+@app.get(expanded_access_page.PATH + "/{department}", include_in_schema=False)
+def expanded_access_department(department: str):
+    if not expanded_access.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    data = expanded_access.current()
+    drawn = {slug for slug, _, _ in expanded_access_page.sections(data, _ea_site(data))}
+    if department not in drawn:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return RedirectResponse(_public_url(f"{expanded_access_page.PATH}#{department}"), status_code=301)
 
 
 # Ticket TRIALS1. The trials page, /trials (design TRIALS-D1, direction A; data TRIALS0). OFF unless TRIALS_PAGE_ENABLED is

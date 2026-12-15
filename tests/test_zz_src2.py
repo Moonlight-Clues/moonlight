@@ -75,15 +75,17 @@ LICENCES = ("CC BY 4.0", "CC BY-SA 3.0", "CC0 1.0", "Public Data License 1.0")
 # credits switch off or on, and add_page.render(fingerprint="fp", paper_url="https://example.invalid/p",
 # release="26.12", proteins_on). Keyed (credits, medicines, proteins). Taken under pytest, where conftest's
 # approval_years.load() is {} (ticket 3.22), so the medicine example shows no first-approved year.
-MAIN_GUIDE = {  # GROUP1 (15 Dec 2026): the medicines-on pins follow the medicine page's new protein box CSS
-    (False, False, False): "c0cec9b7b27114154e332c991ef09f3ff9926db93063d6e0642a49626fff479d",
-    (False, False, True): "d1475aa383c5e121af60714e1b914efc6a5f4c0451d5ac66aa4f77132e7c200b",
-    (False, True, False): "d075160e801e9daa0672066a4580709af9133a7e653fe9eac4972e1a6e931461",
-    (False, True, True): "fa980e901f8afb4cd470560f6ffdca873c4c52962f347b11424d40879eb82c51",
-    (True, False, False): "87fe18b62d3b59fd2c19bf7be750abd687ffe8825e631381f014ad287c33e638",
-    (True, False, True): "e342accb14773069370c8be91951e4724e4bac12b3bf565a0a89dc79aded9f44",
-    (True, True, False): "355f38bbddc15a88ae71d7dfaa2182e7eadab4d7cfe0db46e96a256205da6374",
-    (True, True, True): "f52dcf00231dacd325d02d4e3d86d0c3a83f3ae395de000f1800f22aaa8886d5",
+MAIN_GUIDE = {  # GROUP1 (15 Dec 2026): the medicines-on pins follow the medicine page's new protein box CSS.
+    # EA4 (Kashish, 15 Dec 2026): every pin follows the guide card's badge, "Down" -> "Turns it down" (GROUP1's words,
+    # signed Shreshth 15 Dec), read from web/index.html's "How to read a card" picture.
+    (False, False, False): "78c5a141fd102f88d53f6e112afc94e4cc21653b799d16cc7b6dc42f4f957cfa",
+    (False, False, True): "52670936bc46a64700ab41e4c86ee91cc5b4d83b7ac6491d68d0ccf9d81fca4f",
+    (False, True, False): "4a022e2519ca11076b8ea1dd07f853ef9e8bab0bae4c7f63bc1428dd6a11a244",
+    (False, True, True): "717ace72e0e1a2cd82751d9b705b74bece937a406c4a0107cc4c5b69dc738476",
+    (True, False, False): "c3c266796ac7989c604e8375cea9862d4ae40ec6e7dd2b985b488d6d6c216351",
+    (True, False, True): "e084e981ab4e029f32c1b58204c13b28a26d689d569e90fb3902dc6967692965",
+    (True, True, False): "cc8b0ac7c58232d56ed12b465e2328c88e1f0ecc8186e425bf29895b5566c1ba",
+    (True, True, True): "8c05b266947a61062b7613a1cad0ccdc4a4c3c7c6dffa17eab79bf2daa8c170e",
 }
 MAIN_ADD = {  # keyed proteins_on; the credits switch never changes /add (SRC1)
     False: "073c94ac81416c97803d7c17bba84d8673d334da7b18eb5105c5d39ff287a406",

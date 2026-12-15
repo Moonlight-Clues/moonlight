@@ -27,6 +27,12 @@ tests/test_home3.py. Reused as they stand, and signed in the same ticket: protei
 disease_page.W107 and W108, shape3d's button, note and view words, and protein_shape's credit line. The last two
 are marked "signed": true in shape3d_words.json and protein_shape_words.json (title, credit and close there).
 From 760 px the two example cards are one height: the drawing is capped, centred and as large as fits.
+
+Pass EXP1c of the EXP1 canvas ("Home browse grid"): while EXPANDED_ACCESS_ENABLED is on, a sixth card, Expanded access,
+after Clinical trials, its count the records /expanded-access shows. Its two lines are expanded_access_page's, signed
+by Shreshth 2026-12-15 (words.json). With six cards, from 360 px it sits beside Clinical
+trials on the bottom row (under 360 px both are full width, Clinical trials exactly as before) and from 760 px the cards
+are 3 by 2. Those rules (SIX_CSS) are added only while the card is drawn: switch off, the page is as it was.
 """
 
 import hashlib
@@ -35,7 +41,8 @@ import json
 import pathlib
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from moonlight import department_pages, disease_page, home_page, protein_page, protein_shape, shape3d
+from moonlight import (department_pages, disease_page, expanded_access_page, home_page, protein_page, protein_shape,
+                       shape3d)
 from moonlight.disease_page import num
 
 SETTING = "HOME_V3_ENABLED"
@@ -87,7 +94,8 @@ class Card(NamedTuple):
 
 
 def cards(diseases: Optional[int] = None, medicines: Optional[int] = None, proteins: Optional[int] = None,
-          departments: Optional[int] = None, trials: Optional[int] = None) -> List[Card]:
+          departments: Optional[int] = None, trials: Optional[int] = None,
+          expanded_access: Optional[int] = None) -> List[Card]:
     """The "Or browse" cards, in the signed order. A section that is off (None) has no card."""
     counts = {"diseases": diseases, "medicines": medicines, "proteins": proteins, "departments": departments,
               "trials": trials}
@@ -103,6 +111,9 @@ def cards(diseases: Optional[int] = None, medicines: Optional[int] = None, prote
         else:
             line = (PAGE_ONE if n == 1 else PAGES).format(n=num(n))
         out.append(Card(name, line, href))
+    if expanded_access is not None:  # pass EXP1c: expanded_access_page's words, signed Shreshth 2026-12-15
+        out.append(Card(expanded_access_page.HOME_TILE,
+                        expanded_access_page.HOME_TILE_LINE.format(n=num(expanded_access)), expanded_access_page.PATH))
     return out
 
 
@@ -455,6 +466,14 @@ __COLOURS__
 </style>
 """.replace("__COLOURS__", "".join(".h3-pro " + rule + "}" for rule in protein_shape._colour_css().split("}") if rule))
 
+# Pass EXP1c: the grid with the Expanded access card, added to the style above only while that card is drawn. Six
+# cards: under 360 px the last two (Clinical trials, Expanded access) are full width, so Clinical trials is today's
+# tile; from 360 px they share the bottom row; from 760 px three across, two rows.
+SIX_CSS = """/* Pass EXP1c (EXP1 canvas, "Home browse grid"): the sixth card. */
+@media (max-width:359.98px){.h3-br.h3-n6 li:nth-last-child(-n+2){grid-column:1/-1}}
+@media (min-width:760px){.h3-br.h3-n6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
+"""
+
 # The night view's own style element (screen only, switched by the sun and moon button) gets these. #home: they
 # must beat the day rules of the home-v3 style element, which comes later in the page.
 NIGHT_CSS = """/* Ticket HOME3: the night sky is the night band, the header's colour at night. */
@@ -488,5 +507,8 @@ def render(page: str, *, proteins: bool, moon_svg: str, found: Sequence[Card], l
     page = page[:close] + NIGHT_CSS + page[close:]
     page = page.replace(home_page.OLD_TITLE, f"<title>{title}</title>", 1)
     page = page.replace(home_page.OLD_TAGLINE, f'<p class="tagline">{tagline}</p>', 1)
-    page = page.replace(home_page.HEAD_END, CSS + home_page.HEAD_END, 1)
+    css = CSS
+    if any(card.href == expanded_access_page.PATH for card in found):
+        css = css.replace("</style>\n", SIX_CSS + "</style>\n", 1)
+    page = page.replace(home_page.HEAD_END, css + home_page.HEAD_END, 1)
     return page.replace(home_page.OLD_SUBMIT, home_page.NEW_SUBMIT, 1)

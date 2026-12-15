@@ -839,7 +839,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
         <div class="path"><span class="path-node">Doxapram</span><span class="path-arrow" aria-hidden="true">→</span><span class="path-node protein-node">KCNK3</span><span class="path-arrow" aria-hidden="true">→</span><span class="path-node">Pulmonary arterial hypertension</span></div>
         <div class="protein-list"><div class="protein-row">
           <span class="protein-id">KCNK3</span>
-          <span class="protein-facts"><span class="kp"><span class="direction" title="The medicine turns this protein down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>Down</span><span class="k" aria-label="C">C</span></span><span class="kp"><span class="score">79 / 100 points</span><span class="k" aria-label="D">D</span></span></span>
+          <span class="protein-facts"><span class="kp"><span class="direction" title="The medicine turns this protein down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>Turns it down</span><span class="k" aria-label="C">C</span></span><span class="kp"><span class="score">79 / 100 points</span><span class="k" aria-label="D">D</span></span></span>
           <p class="protein-function">K(+) channel that conducts voltage-dependent outward rectifying currents upon membrane depolarization.<span class="k" aria-label="E">E</span></p>
           <p class="protein-evidence" data-guide-evidence="genetic_association literature"><span class="k" aria-label="F">F</span></p>
         </div></div>
@@ -1102,8 +1102,8 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
 <template id="protein-evidence-template"><p class="protein-evidence" data-slot="protein-evidence"></p></template>
 
 <!-- What the medicine does to the protein. All four badges share one neutral style. -->
-<template id="direction-up"><span class="direction" data-slot="direction" title="The medicine turns this protein up"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 13V3m-4 4 4-4 4 4"/></svg>Up</span></template>
-<template id="direction-down"><span class="direction" data-slot="direction" title="The medicine turns this protein down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>Down</span></template>
+<template id="direction-up"><span class="direction" data-slot="direction" title="The medicine turns this protein up"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 13V3m-4 4 4-4 4 4"/></svg>Turns it up</span></template>
+<template id="direction-down"><span class="direction" data-slot="direction" title="The medicine turns this protein down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M8 3v10m-4-4 4 4 4-4"/></svg>Turns it down</span></template>
 <template id="direction-mixed"><span class="direction" data-slot="direction" title="The data says the medicine turns this protein both up and down"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 16 16"><path d="M5 13V3M2 6l3-3 3 3m3-3v10m-3-3 3 3 3-3"/></svg>Mixed</span></template>
 <template id="direction-unknown"><span class="direction" data-slot="direction" title="The data does not say if the medicine turns this protein up or down">Unknown</span></template>
 
@@ -2619,7 +2619,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     for (const pieces of machines.values()) {
       const line = document.createElement("p");
       line.className = "machine-note";
-      line.textContent = listed(pieces) + " are pieces of one machine, counted once.";
+      line.textContent = listed(pieces) + " work as one.";
       part(el, "machines").append(line);
     }
 
