@@ -11,7 +11,7 @@ moonlight/expanded_access.json            every expanded access record in the Cl
                                           who it covers, status, last confirmed month, linked trials; no
                                           title, sponsor, contact, person or location name). Its read_date
                                           is the pin date.
-moonlight/expanded_access_decisions.csv   the decisions file (Sidha, Kashish and Shreshth, v4, 15 Dec
+moonlight/expanded_access_decisions.csv   the decisions file (Sidha, Kashish and Shreshth, v5, 15 Dec
                                           2026). It decides everything:
     Final decision  "Include"            shown
                     "Include with flag"  shown, with no page: on the list page only
@@ -23,12 +23,14 @@ moonlight/expanded_access_decisions.csv   the decisions file (Sidha, Kashish and
     Label           the rollover line under "who it covers"; a label that starts "CHECK:" shows nothing
     A record the file does not name is waiting.
 moonlight/expanded_access_pages.json      each "Pages to show" name with its Open Targets 26.12 id,
-                                          pinned by python -m moonlight.expanded_access_pins. A decided
-                                          page name with no pinned id stops the app: nothing is guessed.
+                                          pinned by python -m moonlight.expanded_access_pins. A name the
+                                          tool cannot match to exactly one id is listed under "unmatched"
+                                          and gets no page (v5: Disease: Monkeypox); a decided page name in
+                                          neither list stops the app: nothing is guessed.
 
 A shown record is one the file includes whose status is AVAILABLE or TEMPORARILY_NOT_AVAILABLE and
 whose last confirmed month is at most 24 months before the pin date's month. One confirmed more than 12
-months before carries the amber note (the study's own count: 19 of the 138 on 15 Dec 2026).
+months before carries the amber note (19 of the 163 on 15 Dec 2026, with decisions file v5).
 
 Names (treatments and conditions, the register's and the file's): the first letter made a capital, a
 trailing full stop dropped, and quote marks dropped.
@@ -185,6 +187,11 @@ def read_pins(path: pathlib.Path = PAGES_FILE) -> Dict[str, str]:
     return dict(json.loads(path.read_text(encoding="utf-8"))["pages"])
 
 
+def read_unmatched(path: pathlib.Path = PAGES_FILE) -> Dict[str, str]:
+    """Names the pins tool could not match to exactly one id, with why: they get no page."""
+    return dict(json.loads(path.read_text(encoding="utf-8")).get("unmatched", {}))
+
+
 # ---------------------------------------------------------------- what is shown
 
 @dataclasses.dataclass(frozen=True)
@@ -240,9 +247,12 @@ def _is_current(record: Mapping, pin_date: str) -> bool:
 
 
 def build(decisions: Mapping[str, Decision], records: Mapping[str, dict], pins: Mapping[str, str],
-          pin_date: str) -> Data:
+          pin_date: str, unmatched: Iterable[str] = ()) -> Data:
+    """unmatched: page names the pins tool recorded as not exactly one id; they get no page. Any other name with no
+    pin stops the app."""
+    unmatched = frozenset(unmatched) - set(pins)
     missing = sorted({f"{kind}: {name}" for d in decisions.values() for kind, name in d.pages}
-                     - set(pins))
+                     - set(pins) - unmatched)
     if missing:
         raise DecisionsError("Pages to show names with no pinned id (run python -m moonlight.expanded_access_pins):\n"
                              + "\n".join(missing))
@@ -252,7 +262,7 @@ def build(decisions: Mapping[str, Decision], records: Mapping[str, dict], pins: 
         if decision.decision not in SHOWN_DECISIONS or record is None or not _is_current(record, pin_date):
             continue
         flagged = decision.decision == FLAG
-        pages = () if flagged else decision.pages
+        pages = () if flagged else tuple(p for p in decision.pages if f"{p[0]}: {p[1]}" not in unmatched)
         treatments = ((clean_name(decision.treatment_shown),) if decision.treatment_shown
                       else _clean_all(record["treatments"]))
         diseases = [(pins[f"{kind}: {name}"], name) for kind, name in pages if kind == DISEASE]
@@ -282,7 +292,7 @@ def build(decisions: Mapping[str, Decision], records: Mapping[str, dict], pins: 
 def current() -> Data:
     """The data from the three files, read once. A file that cannot be read as it must be raises."""
     pin_date, records = read_records()
-    return build(read_decisions(), records, read_pins(), pin_date)
+    return build(read_decisions(), records, read_pins(), pin_date, read_unmatched())
 
 
 def state_of(nct: str, data: Optional[Data] = None) -> str:

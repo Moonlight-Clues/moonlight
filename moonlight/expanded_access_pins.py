@@ -33,6 +33,17 @@ SOURCES = {
 def resolve(wanted: Iterable[Tuple[str, str]], rows: Mapping[str, Iterable[Tuple[str, str]]]) -> Dict[str, str]:
     """wanted: (kind, name) pairs. rows: kind -> (id, name) pairs from the release.
     Returns "Kind: name" -> id. ValueError naming every name with no id or more than one."""
+    found, problems = resolve_some(wanted, rows)
+    if problems:
+        raise ValueError("Pages to show names that are not exactly one Open Targets id:\n"
+                         + "\n".join(f"{name} -> {why}" for name, why in problems.items()))
+    return found
+
+
+def resolve_some(wanted: Iterable[Tuple[str, str]],
+                 rows: Mapping[str, Iterable[Tuple[str, str]]]) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """As resolve, but returns (found, unmatched): unmatched is "Kind: name" -> why ("no id", or the ids when more
+    than one). Nothing is guessed: an unmatched name gets no page."""
     by_name: Dict[str, Dict[str, set]] = {}
     for kind, pairs in rows.items():
         table = by_name.setdefault(kind, collections.defaultdict(set))
@@ -40,16 +51,14 @@ def resolve(wanted: Iterable[Tuple[str, str]], rows: Mapping[str, Iterable[Tuple
             if isinstance(ident, str) and isinstance(name, str):
                 table[name.strip().casefold()].add(ident)
     found: Dict[str, str] = {}
-    problems: List[str] = []
+    problems: Dict[str, str] = {}
     for kind, name in sorted(set(wanted)):
         ids = sorted(by_name.get(kind, {}).get(name.strip().casefold(), ()))
         if len(ids) != 1:
-            problems.append(f"{kind}: {name} -> {ids or 'no id'}")
+            problems[f"{kind}: {name}"] = ", ".join(ids) if ids else "no id"
         else:
             found[f"{kind}: {name}"] = ids[0]
-    if problems:
-        raise ValueError("Pages to show names that are not exactly one Open Targets id:\n" + "\n".join(problems))
-    return dict(sorted(found.items()))
+    return dict(sorted(found.items())), dict(sorted(problems.items()))
 
 
 def wanted_pages(decisions: Sequence["expanded_access.Decision"]) -> List[Tuple[str, str]]:
@@ -57,14 +66,16 @@ def wanted_pages(decisions: Sequence["expanded_access.Decision"]) -> List[Tuple[
     return [page for decision in decisions for page in decision.pages]
 
 
-def content(pages: Mapping[str, str]) -> dict:
+def content(pages: Mapping[str, str], unmatched: Optional[Mapping[str, str]] = None) -> dict:
     return {"about": ("Ticket EA1. Each name in the decisions file's 'Pages to show' column, with its Open Targets "
-                      f"{RELEASE} id, matched exactly by python -m moonlight.expanded_access_pins."),
-            "release": RELEASE, "sources": SOURCES, "pages": dict(pages)}
+                      f"{RELEASE} id, matched exactly by python -m moonlight.expanded_access_pins. 'unmatched' holds "
+                      "the names that are not exactly one id in the release, with why: they get no page and nothing "
+                      "is guessed; a name in neither list stops the app."),
+            "release": RELEASE, "sources": SOURCES, "pages": dict(pages), "unmatched": dict(unmatched or {})}
 
 
-def write(path: pathlib.Path, pages: Mapping[str, str]) -> None:
-    path.write_text(json.dumps(content(pages), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+def write(path: pathlib.Path, pages: Mapping[str, str], unmatched: Optional[Mapping[str, str]] = None) -> None:
+    path.write_text(json.dumps(content(pages, unmatched), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def _parquet_rows(path: pathlib.Path) -> List[Tuple[str, str]]:
@@ -79,10 +90,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--out", type=pathlib.Path, default=expanded_access.PAGES_FILE)
     args = parser.parse_args(argv)
     decisions = expanded_access.read_decisions()
-    pages = resolve(wanted_pages(decisions.values()), {"Disease": _parquet_rows(args.diseases),
-                                                       "Medicine": _parquet_rows(args.molecules)})
-    write(args.out, pages)
-    print(f"wrote {args.out}: {len(pages)} names")
+    pages, unmatched = resolve_some(wanted_pages(decisions.values()), {"Disease": _parquet_rows(args.diseases),
+                                                                     "Medicine": _parquet_rows(args.molecules)})
+    write(args.out, pages, unmatched)
+    print(f"wrote {args.out}: {len(pages)} names matched, {len(unmatched)} unmatched")
+    for name, why in unmatched.items():
+        print(f"UNMATCHED {name} -> {why}", file=sys.stderr)
     return 0
 
 
