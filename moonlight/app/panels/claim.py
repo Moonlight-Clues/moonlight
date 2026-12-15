@@ -23,7 +23,6 @@ answer's phase), are words/claim.json's, signed by Shreshth on 15 Dec 2026.
 """
 
 import html
-import json
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -35,10 +34,6 @@ URI = "ui://moonlight/app/claim-3.html"  # APP9: a new address, since hosts cach
 CSP: dict = {}  # the panel asks no one: every link opens through the host
 WORDS_FILE = "claim.json"
 WORDS = frame.load_words(WORDS_FILE)
-# APP10: words waiting for a signature live in app/holding/, outside words.json (see that file's note).
-HOLDING = {w["key"]: w["text"] for w in json.loads(
-    (frame.HERE / "holding" / "claim_unsigned.json").read_text(encoding="utf-8"))["words"]}
-CORRECTIONS_URL = data_json.SITE + "/corrections"
 SHOWN_LINKS = 3  # source links shown at once; the rest fold, so the line stays one line
 EMPTY_CODES = ("no_match", "no_match_choices")
 NO_MATCH = "no_match"
@@ -102,9 +97,7 @@ CSS = (
     "font-weight:650;color:var(--muted)}"
     ".cl-check{padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}"
     ".cl-check:last-child{border-bottom:0}"
-    ".cl-check .meta{display:flex;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:13px}"
-    f".cl-check .meta a{{display:flex;align-items:center;min-height:{frame.TAP}px;padding:0 2px;font-weight:600}}"
-    ".cl-check q{display:block;margin-top:4px}"
+    ".cl-check .meta{display:block;color:var(--muted);font-size:13px}.cl-check q{display:block;margin-top:4px}"
 )
 
 
@@ -157,9 +150,7 @@ function checks(list){const box=$("cl-checks");box.replaceChildren();
     const div=document.createElement("div");div.className="cl-check";
     const meta=document.createElement("span");meta.className="meta";
     meta.appendChild(document.createTextNode(when(c.date)));
-    if(/^C-\d+$/.test(text(c.id))){
-      if(c.date)meta.appendChild(document.createTextNode(" · "));
-      const a=document.createElement("a");kit.link(a,W.corrections+"#"+c.id);a.textContent=c.id;meta.appendChild(a)}
+    if(text(c.id)){if(c.date)meta.appendChild(document.createTextNode(" \u00b7 "));meta.appendChild(document.createTextNode(text(c.id)))}
     div.appendChild(meta);
     if(c.link&&kit.ok(c.link,"https://")){const a=document.createElement("a");a.className="mf-row";
       kit.link(a,c.link);a.textContent=text(c.link_name)||c.link;div.appendChild(a)}
@@ -180,7 +171,7 @@ return {show(d){
 
 
 def script() -> str:
-    return frame.fill(SCRIPT, {"__WORDS__": {"more": WORDS["more_links"], "read": HOLDING["read_by_hand"], "corrections": CORRECTIONS_URL,
+    return frame.fill(SCRIPT, {"__WORDS__": {"more": WORDS["more_links"], "read": WORDS["read_on"],
                                               "shown": SHOWN_LINKS, "red": list(RED)},
                                "__MARKS__": MARK_SHAPES}).strip()
 

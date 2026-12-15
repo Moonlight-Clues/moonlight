@@ -7898,9 +7898,9 @@
  {
   "key": "app/words/claim.json/words/1/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "read {date}",
+  "text": "Read by hand on {date}",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/claim.json/words/2/text",

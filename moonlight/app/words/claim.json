@@ -4,7 +4,7 @@
  "note": "Signed by Shreshth on 15 Dec 2026 (MAIN 14's APP9) for the words new in APP9, and on 14 Dec 2026 (APP6) for the rest: every word below is in moonlight/words.json. The claim panel (moonlight/app/panels/claim.py), for moonlight_check_claim. Ticket APP9: a mark, a headline and one small line per standing. The headlines for approved, approved_narrower, approved_wider_group and in_trials are the disease page's own (disease_page.TAB_NAMES, NARROWER_TITLE, WIDER_TITLE); in_trials' small line is the answer's phase. The rows' labels are medicine_page.W47, disease_page.W106 and the frame's Sources; a source is named FDA, EMA or PMDA (data_json's sources), DailyMed (medicine.json), a trial number, else its link's host.",
  "words": [
   {"key": "hand_checks", "text": "Hand check", "signed": true},
-  {"key": "read_on", "text": "read {date}", "signed": true},
+  {"key": "read_on", "text": "Read by hand on {date}", "signed": true},
   {"key": "more_links", "text": "More links ({count})", "signed": true},
   {"key": "empty_title", "text": "No match", "signed": true},
   {"key": "head_new_clue", "text": "New clue", "signed": true},
