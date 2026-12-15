@@ -37,6 +37,7 @@
 #   app's name (moonlight/mcp_counts.py: letters, digits, dot and dash, at most 40); tool-call lines never do.
 # - Ticket DEPLOY4: three switches, "1" as Shreshth turned them on live (18:23 IST, 11 Dec 2026): MCP_CLAIM_CHECK, MCP_SHAPE_VIEW and MCP_SHAPE_IMAGE (each _ENABLED).
 # - Ticket APP8: MCP_APP_ENABLED "1", the MCP app's panels, on (moonlight/app/; docs/MCP_SERVICE.md, section 4).
+# - Ticket EA5: EXPANDED_ACCESS_ENABLED "1", turned on live by Sidha, 15 Dec 2026.
 # - 60 calls a minute per client is in the app (moonlight/mcp_service.py), counted in
 #   each instance: with 3 instances, up to 180 calls a minute per client.
 # - the label moonlight-service=mcp, on the service and its revisions, so a billing
@@ -110,6 +111,9 @@ spec:
         - name: MCP_SHAPE_IMAGE_ENABLED
           value: "1"
         - name: MCP_APP_ENABLED
+          value: "1"
+        # Ticket EA5: EXPANDED_ACCESS_ENABLED turned on live by Sidha, 15 Dec 2026.
+        - name: EXPANDED_ACCESS_ENABLED
           value: "1"
         resources:
           limits:

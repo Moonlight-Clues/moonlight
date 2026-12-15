@@ -206,13 +206,13 @@ def _moved(client, path, status, where):
 
 def test_the_live_set_is_read_from_both_deploy_files():
     site, mcp = live1_site.website(), live1_site.mcp()
-    # the website: 20 *_ENABLED switches and DISEASE_ADDRESS_REDIRECTS on the service, plus the ticket's three;
+    # the website: 20 *_ENABLED switches and DISEASE_ADDRESS_REDIRECTS on the service, plus the ticket's three, plus EXPANDED_ACCESS_ENABLED (ticket EA5);
     # the key is a secret, never a value here
-    assert len(live1_site.switches(site)) == 24 and "GEMINI_API_KEY" not in site
+    assert len(live1_site.switches(site)) == 25 and "GEMINI_API_KEY" not in site
     assert site["CANONICAL_HOST"] == "moonlightclues.com"
     assert {"DOCTOR_VIEW_ENABLED", "HOME_V3_ENABLED", "DOCTOR_ALERTS_ENABLED"} <= set(site)
-    # the MCP: 16 switches since ticket APP8 added MCP_APP_ENABLED (was 15)
-    assert len(live1_site.switches(mcp)) == 16 and mcp["MOONLIGHT_FIRESTORE_CACHE"] == "0"
+    # the MCP: 17 switches since ticket EA5 added EXPANDED_ACCESS_ENABLED (was 16)
+    assert len(live1_site.switches(mcp)) == 17 and mcp["MOONLIGHT_FIRESTORE_CACHE"] == "0"
     assert "DATA_JSON_ENABLED" in mcp and "DATA_JSON_ENABLED" not in site
 
 
@@ -309,7 +309,7 @@ def test_alerts_pages_with_a_fake_store_and_mailer(live, client):
 def test_sitemaps(client):
     index = _ok(client, "/sitemap.xml", "application/xml").text
     for name in ("sitemap-1.xml", "sitemap-medicines.xml", "sitemap-proteins.xml", "sitemap-trials.xml",
-                 "sitemap-departments.xml"):
+                 "sitemap-departments.xml", "sitemap-expanded-access.xml"):
         _ok(client, f"/{name}", "application/xml")
         assert f"{SITE}/{name}" in index, name
 

@@ -22,6 +22,7 @@ from moonlight import disease_page, expanded_access
 from moonlight.disease_page import BRAND, day_words, esc, num
 
 PATH = "/expanded-access"
+CANONICAL = disease_page.SITE + PATH  # ticket EA5
 WORDS_FILE = pathlib.Path(__file__).resolve().parent / "expanded_access_words.json"
 REGISTER = "https://clinicaltrials.gov/study/"
 SHOWN_NAMES = 2               # names before "and N more"
@@ -375,11 +376,17 @@ def _trials_band_button() -> str:
 
 
 def page(data: "expanded_access.Data", site: Site) -> str:
-    """The whole page. noindex while it is new, and in no sitemap."""
-    head = disease_page._head(f"{TITLE} | {BRAND}", DESCRIPTION, None, "noindex", extra_css=CSS)
+    """The whole page. Ticket EA5: indexable, with its canonical address, and in sitemap-expanded-access.xml."""
+    head = disease_page._head(f"{TITLE} | {BRAND}", DESCRIPTION, CANONICAL, "index", extra_css=CSS)
     footer = disease_page._footer(**site.extras)
     return disease_page._shell(head, body(data, site), footer, ' data-page="expanded-access"',
                                disease_page._umami_only() + SCRIPT)
+
+
+def sitemap_text() -> str:
+    """sitemap-expanded-access.xml (ticket EA5): /expanded-access and nothing else."""
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"<url><loc>{esc(CANONICAL)}</loc></url>\n</urlset>\n")
 
 
 # ---------------------------------------------------------------- the trials page's one line
