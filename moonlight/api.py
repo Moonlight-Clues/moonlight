@@ -169,7 +169,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, trial_synonyms, version
-from moonlight import hand_list_moves, medicine_names, not_diseases, site_chrome
+from moonlight import hand_list_moves, medicine_names, not_diseases, page_limit, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -705,6 +705,7 @@ BLOCKED_AI_BOTS = (
     "Reflectionbot",
     "DataForSeoBot",
     "MJ12bot",
+    "ElevenlabsCrawler",  # BOT3 (MAIN 14). ElevenlabsBot is not on the list and stays allowed.
 )
 _BLOCKED_AI_BOTS_LOWER = tuple(name.lower() for name in BLOCKED_AI_BOTS)
 # Never answered 403 by name: robots.txt, and Glama's ownership claim file (its checker must always read it).
@@ -732,6 +733,10 @@ class _BlockAiBots:
         await self.inner(scope, receive, send)
 
 
+# Ticket BOT3 (MAIN 14). Per-address hourly limit on the entity pages (moonlight/page_limit.py),
+# off unless RATE_LIMIT_ENABLED is set. Added before _BlockAiBots, so it sits inside it: a blocked
+# crawler gets its 403 and is never counted. It sits outside every page and redirect middleware.
+app.add_middleware(page_limit.PageLimit)
 app.add_middleware(_BlockAiBots)
 
 # Added after every other middleware, so it is the outermost: redirects,
