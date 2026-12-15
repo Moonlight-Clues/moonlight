@@ -286,9 +286,8 @@ function read() {
       out[key + "Open"] = await page.evaluate(read);
       await page.selectOption("#recruiting-country", { value: "" });
       out[key + "All"] = await page.evaluate(read);
-      // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap until every row is on screen.
-      for (let more = await page.$("#recruiting-show-all"); more && await more.isVisible(); more = await page.$("#recruiting-show-all")) {
-        await more.click(); out[key + "All"] = await page.evaluate(read); }
+      const more = await page.$("#recruiting-show-all");
+      if (more) { await more.click(); out[key + "All"] = await page.evaluate(read); }
     }
     await go("pah");
     await page.selectOption("#recruiting-country", { value: "Germany" });
@@ -346,10 +345,10 @@ def test_example_pah_list_recruiting_rows_then_by_invitation_rows_w20(seen):
     rows = seen["pahOpen"]["rows"]
     rec = pah_block()
     us = [t for t in rec["trials"] if "United States" in t["countries"]]
-    assert [r["nct"] for r in rows] == [t["nct_id"] for t in us][:10]  # R2-STYLE (MAIN 14): 10 at a time
+    assert [r["nct"] for r in rows] == [t["nct_id"] for t in us][:20]
     statuses = [t["status"] for t in us]
     assert statuses == [R] * 21 + [INV] * 2
-    assert len(rows) == 10  # R2-STYLE (MAIN 14): the first 10 (was 20)
+    assert len(rows) == 20  # the first 20, as before
     pah_all = seen["pahAll"]["rows"]
     invited = [r for r in pah_all if r["invite"] is not None]
     assert [r["nct"] for r in invited] == [t["nct_id"] for t in rec["trials"] if t["status"] == INV]

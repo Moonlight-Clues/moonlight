@@ -162,8 +162,7 @@ async function oneSearch(browser, name, answer) {
       : box === "new-trials-box" ? "#new-trials-show-all" : null;  // ticket T14b
     if (showAllId) {
       const showAll = page.locator(showAllId);
-      // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap until every card is on screen.
-      while (await showAll.count() && await showAll.isVisible()) await showAll.click();
+      if (await showAll.count() && await showAll.isVisible()) await showAll.click();
     }
     out.places[place] = await page.evaluate(readCards, [cardsId, process.argv[5], process.argv[6]]);
     if (SHOTS && name === "ra" && place === "wrong_box")

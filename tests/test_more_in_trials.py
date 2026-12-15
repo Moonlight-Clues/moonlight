@@ -719,8 +719,7 @@ async function oneSearch(browser, answer) {
     await page.waitForTimeout(300);  // the box tells the page it was opened a moment later
   }
   const showAll = page.locator("#more-trials-show-all");  // ticket 2.T14
-  // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap it until every card is on screen.
-  while (out.closed.boxShown && await showAll.count() && await showAll.isVisible()) await showAll.click();  // ticket 2.T14
+  if (out.closed.boxShown && await showAll.count() && await showAll.isVisible()) await showAll.click();  // ticket 2.T14
   if (out.closed.boxShown) {
     out.tapped = await page.evaluate(readTrials);
     if (out.tapped.boxOpen) {  // ticket 2.T14: the summary still folds the box
@@ -791,8 +790,8 @@ def test_browser_the_box_is_folded_under_the_list_with_its_label_and_count(seen)
     closed = seen["example"]["closed"]
     assert closed["boxShown"] and closed["boxOpen"] and closed["boxIsAfterTheList"]  # ticket 2.T14
     assert closed["summary"] == LABEL + " (26) Tap to close"  # ticket 2.T14
-    assert closed["boxCardsOnScreen"] == 10  # ticket 2.T14; R2-STYLE: 10 at a time
-    assert closed["showAll"] == "Show 10 more"  # ticket 2.T14; R2-STYLE: was "Show all 26"
+    assert closed["boxCardsOnScreen"] == 20  # ticket 2.T14
+    assert closed["showAll"] == "Show all 26"  # ticket 2.T14
     tapped = seen["example"]["tapped"]
     assert tapped["boxOpen"] and tapped["boxCardsOnScreen"] == 26
     assert tapped["showAll"] is None  # ticket 2.T14
@@ -855,8 +854,8 @@ def test_browser_an_empty_list_with_a_box_opens_the_box_and_drops_the_sentence(s
     closed = seen["empty_list"]["closed"]
     assert closed["list"] == []
     assert not closed["noteShown"] and closed["noteWords"] == ""
-    assert closed["boxShown"] and closed["boxOpen"] and closed["boxCardsOnScreen"] == 10  # ticket 2.T14; R2-STYLE
-    assert closed["showAll"] == "Show 10 more"  # ticket 2.T14; R2-STYLE: was "Show all 26"
+    assert closed["boxShown"] and closed["boxOpen"] and closed["boxCardsOnScreen"] == 20  # ticket 2.T14
+    assert closed["showAll"] == "Show all 26"  # ticket 2.T14
     assert closed["summary"].endswith("Tap to close")
 
 

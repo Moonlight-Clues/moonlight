@@ -275,9 +275,7 @@ async function gotoTab(page, id, tab) {
     out.pahOpenGermany = await page.evaluate(read);
     await page.selectOption("#recruiting-country", { value: "" });
     out.pahOpenAll = await page.evaluate(read);
-    // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap until every row is on screen.
-    while (await page.locator("#recruiting-show-all").count() && await page.locator("#recruiting-show-all").isVisible())
-      await page.click("#recruiting-show-all");
+    await page.click("#recruiting-show-all");
     out.pahOpenAllShown = await page.evaluate(read);
     out.umamiAfterChange = umami.length - requestsBefore;
     out.addressSame = addressBefore === await page.evaluate(() => location.href);
@@ -438,7 +436,7 @@ def test_pah_open_rows_match_the_api_for_united_states(seen):
     rec, p = rec_of(seen, "pah"), seen["pahOpenUS"]
     want = rows_for(rec, "United States")
     assert p["button"] == "Hide the trials" and p["expanded"] == "true"
-    assert p["rowsShown"] == min(10, len(want))  # R2-STYLE (MAIN 14): 10 at a time (was 20)
+    assert p["rowsShown"] == min(20, len(want))
     for row, item in zip(p["rows"], want):
         assert row["nct"] == item["nct_id"]
         assert row["phase"] == phase_words(item["phases"])
@@ -447,14 +445,14 @@ def test_pah_open_rows_match_the_api_for_united_states(seen):
         assert row["link"] == "Sites and contacts on ClinicalTrials.gov"
         assert row["href"] == item["url"]
         assert row["target"] == "_blank" and "noopener" in row["rel"] and row["tag"] == "A"
-    assert p["showAll"] == ("Show %d more" % min(10, len(want) - 10) if len(want) > 10 else None)  # was "Show all %d"
+    assert p["showAll"] == ("Show all %d" % len(want) if len(want) > 20 else None)
 
 
-def test_pah_open_all_countries_shows_first_10_then_show_10_more(seen):  # R2-STYLE: was 20 and "Show all"
+def test_pah_open_all_countries_shows_first_20_then_show_all(seen):
     rec, p = rec_of(seen, "pah"), seen["pahOpenAll"]
     assert p["picked"] == "" and p["number"] == str(rec["total"])
     assert p["fact"] == expected_fact(rec, None)
-    assert p["rowsShown"] == 10 and p["showAll"] == "Show %d more" % min(10, rec["total"] - 10)
+    assert p["rowsShown"] == 20 and p["showAll"] == "Show all %d" % rec["total"]
     assert seen["pahOpenAllShown"]["rowsShown"] == rec["total"]
     assert seen["pahOpenAllShown"]["showAll"] is None
 

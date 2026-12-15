@@ -11,6 +11,7 @@ No network. Made-up rows drawn by the page code itself, and the small site PP-2'
 protein pages through the app). The browser checks (widths, night, fonts) are in the ticket's report.
 """
 
+import hashlib
 import json
 import pathlib
 import re
@@ -105,20 +106,18 @@ def test_a_disease_page_shows_10_proteins_then_steps():
     assert "Show more proteins" not in section and 'class="more-proteins"' not in section
 
 
-def test_a_disease_pages_trial_boxes_step_with_scripts_off_and_the_script_steps_too():
+def test_the_trial_boxes_and_recruiting_now_wait_for_the_frozen_page():
+    """web/index.html draws a disease page's trial boxes and Recruiting now again, and it is frozen (GUARD1:
+    only Shreshth's exact words unfreeze it). Until then those lists keep 20 and "Show all {n}", on the server
+    as in the script, so the page does not change under the reader when the script runs."""
     cards = [f'<article class="card">{n}</article>' for n in range(23)]
     box = disease_page._trial_box("more-trials-box", "Title", cards, "more-trials-count")
-    assert element(box, "more-trials-cards").count('<article class="card"') == 10
-    assert _summaries(box)[1:] == ["Show 10 more", "Show 3 more"]  # [0] is the box's own title
-    assert 'id="more-trials-show-all"' in box  # the script removes it by this id before drawing its own
-    assert "Show all" not in box
-    page = HOME.read_text(encoding="utf-8")
-    script = page[page.index("<script>"):]
-    assert '"Show all " +' not in script and "Show all " not in script
-    assert "function stepThrough(" in script
-    for list_id in ("more-trials-show-all", "new-trials-show-all", "ctgov-only-show-all", "recruiting-show-all"):
-        assert list_id in script
-    assert "const RECRUITING_FIRST = 10;" in script
+    assert element(box, "more-trials-cards").count('<article class="card"') == 23
+    assert '<button type="button" id="more-trials-show-all" class="show-all">Show all 23</button>' in box
+    assert 'class="r2-more"' not in box
+    import test_frozen_files
+    digest = hashlib.sha256(HOME.read_bytes()).hexdigest()
+    assert digest == test_frozen_files.FROZEN["web/index.html"]
 
 
 # ------------------------------------------------------------------ 1. one style on three pages

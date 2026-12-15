@@ -75,10 +75,12 @@ def serves_noindex(row: dict) -> bool:
     return row.get("level") != LISTED
 
 
-# Ticket R2-STYLE: a list shows r2_style.STEP rows, then the shared "Show {k} more" (it replaces "Show more
-# proteins" and a trial box's "Show all {n}"; tickets D-1 row 19, 2.T14, T14b, T8).
+# Ticket R2-STYLE: the proteins list shows r2_style.STEP rows, then the shared "Show {k} more" (it replaces
+# "Show more proteins", D-1 row 19).
 TOP_PROTEINS = r2_style.STEP
-MORE_SHOWN = r2_style.STEP
+# The trial boxes are drawn again by web/index.html, a frozen file (GUARD1): they keep 20 and "Show all {n}"
+# until it is unfrozen (tickets 2.T14, T14b, T8).
+MORE_SHOWN = 20
 RECRUITING_US = "United States"
 
 # ---------------------------------------------------------------- words
@@ -1098,17 +1100,17 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
 
 
 def _trial_box(box_id: str, title: str, cards: List[str], count_id: str) -> str:
-    # Ticket R2-STYLE: the first MORE_SHOWN cards, then the shared steps. The first step keeps the old button's
-    # id, which web/index.html's script removes before it draws the box again with its own steps.
-    cards_id = box_id.replace("-box", "-cards")
-    after = r2_style.more_steps(cards_id, cards[MORE_SHOWN:], "div", "cards",
-                                rest_id=box_id.replace("-box", "-show-all"))
+    after = ""
+    if len(cards) > MORE_SHOWN:
+        after = (f'<button type="button" id="{box_id.replace("-box", "-show-all")}" class="show-all">Show all '
+                 f'{len(cards)}</button>')
     caution = f'<p class="doctor-line" data-part="caution">{CAUTION_LINE}</p>'
     if not cards:
         return (f'<details class="wider-box" id="{box_id}" hidden><summary>{TRIANGLE_SVG}{title} (<span id="{count_id}"></span>) '
                 f'<span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
                 f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
-    return _box(box_id, title, len(cards), "".join(cards[:MORE_SHOWN]), True, caution, count_id, after=after)
+    box = _box(box_id, title, len(cards), "".join(cards), True, caution, count_id)
+    return box.replace("</div></details>", "</div>" + after + "</details>") if after else box
 
 
 def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]:
@@ -1129,20 +1131,21 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
     note = "" if (studied or more or new) else NOT_STUDIED
     only = facts.get("ctgov_only") or None
     only_items = only.get("cards") if only and isinstance(only.get("cards"), list) else []
-    only_cards = [ctgov_only_card(item, only.get("line")) for item in only_items]
+    only_cards = [ctgov_only_card(item, only.get("line"), place >= MORE_SHOWN) for place, item in enumerate(only_items)]
     if only_cards:
         # Ticket D2-H/D2-I: medicines (the cards in the box) first, trials second, as web/index.html writes it.
         trial_words = "1 trial" if only.get("trials") == 1 else f'{esc(only.get("trials"))} trials'
         trials_words = ("1 medicine" if len(only_cards) == 1 else f"{len(only_cards)} medicines") + ", " + trial_words
-        after = r2_style.more_steps("ctgov-only-cards", only_cards[MORE_SHOWN:], "div", "cards",
-                                    rest_id="ctgov-only-show-all")  # R2-STYLE
+        after = ""
+        if len(only_cards) > MORE_SHOWN:
+            after += f'<button type="button" id="ctgov-only-show-all" class="show-all">Show all {len(only_cards)}</button>'
         if only.get("more_url"):
             after += (f'<a id="ctgov-only-more" class="all-studies" href="{esc(only["more_url"])}">All '
                       f'{esc(only.get("trials"))} trials on ClinicalTrials.gov</a>')
         only_box = (f'<details class="wider-box" id="ctgov-only-box" open><summary>{TRIANGLE_SVG}{CTGOV_ONLY_TITLE} '
                     f'(<span id="ctgov-only-trials">{trials_words}</span>)</summary>'
                     f'<p class="trials-count" id="ctgov-only-note">{esc(only.get("note") or "")}</p>'
-                    f'<div class="cards" id="ctgov-only-cards">{"".join(only_cards[:MORE_SHOWN])}</div>{after}</details>')
+                    f'<div class="cards" id="ctgov-only-cards">{"".join(only_cards)}</div>{after}</details>')
     else:
         only_box = (f'<details class="wider-box" id="ctgov-only-box" hidden><summary>{TRIANGLE_SVG}{CTGOV_ONLY_TITLE} '
                     f'(<span id="ctgov-only-trials"></span>)</summary><p class="trials-count" id="ctgov-only-note">'
@@ -1156,9 +1159,9 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
         f'{all_line}<p class="filter-note" id="studied-note">{note}</p>'
         f'<div class="cards" id="studied-cards">{"".join(studied_card(c, disease_name) for c in studied)}</div>'
         + _trial_box("more-trials-box", MORE_TRIALS_TITLE,
-                     [trial_box_card(c) for c in more], "more-trials-count")
+                     [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(more)], "more-trials-count")
         + _trial_box("new-trials-box", NEW_TRIALS_TITLE,
-                     [trial_box_card(c) for c in new], "new-trials-count")
+                     [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(new)], "new-trials-count")
         + only_box + "</section>")
     return panel, len(studied) + len(more) + len(new) + len(only_cards)
 

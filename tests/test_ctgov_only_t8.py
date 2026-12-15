@@ -180,8 +180,7 @@ function readBox() {
       await page.screenshot({ path: process.argv[3], fullPage: false });
     }
     if (out[name].open.showAll) {
-      // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap until every card is on screen.
-      while (await page.locator("#ctgov-only-show-all").count()) await page.click("#ctgov-only-show-all");
+      await page.click("#ctgov-only-show-all");
       out[name].shown = await page.evaluate(readBox);
     }
     await page.click("#print-page");
@@ -241,9 +240,9 @@ def test_the_box_opens_with_twenty_then_show_all_and_the_tab_counts_them(seen):
     assert opened["note"] == NOTE
     assert opened["names"][0] == "Listed drug 1"
     assert opened["lines"][0] == LINE
-    assert opened["onScreen"][:10] == [True] * 10  # R2-STYLE (MAIN 14): 10 at a time (was 20)
-    assert opened["onScreen"][10:] == [False] * 15
-    assert opened["showAll"] == "Show 10 more"  # R2-STYLE: was "Show all 25"
+    assert opened["onScreen"][:20] == [True] * 20
+    assert opened["onScreen"][20:] == [False] * 5
+    assert opened["showAll"] == "Show all 25"
     assert opened["showAllHeight"] >= 44
     assert opened["count"] == "(" + str(opened["cardCount"]) + ")"
     assert opened["cardCount"] == 25

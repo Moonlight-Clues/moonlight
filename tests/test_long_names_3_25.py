@@ -138,8 +138,7 @@ async function oneSearch(browser, id, answer) {
   // no height, so the wrap check below has to happen after Show all. The assertions
   // are unchanged.
   const showAll = page.locator("#new-trials-show-all");
-  // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap until every card is on screen.
-  while (await showAll.count() && await showAll.isVisible()) await showAll.click();
+  if (await showAll.count() && await showAll.isVisible()) await showAll.click();
   out.newBox = await page.evaluate(() => [...document.querySelectorAll("#new-trials-cards > .card")].map(card => {
     const h3 = card.querySelector(".card-title h3");
     const line = parseFloat(getComputedStyle(h3).lineHeight) || parseFloat(getComputedStyle(h3).fontSize) * 1.2;

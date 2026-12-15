@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 PAH_PAGE_FILE = ROOT / "fixtures" / "labels_read" / "2.52" / "page_answers" / "MONDO_0015924.clues.json"
 PAH_RECRUITING_FILE = ROOT / "fixtures" / "recruiting_r3" / "pah.json"
-FIRST = 10  # R2-STYLE (MAIN 14): 10 at a time, "Show {k} more" (was 20 and "Show all {n}")
+FIRST = 20
 
 
 def build_answers():
@@ -159,9 +159,8 @@ async function gotoTab(page, id, tab) {
     out.countries = {};
     for (const value of ["United States", "Portugal", "", "Germany"]) {
       await page.selectOption("#recruiting-country", { value });
-      // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap until every row is on screen.
-      for (let all = await page.$("#recruiting-show-all"); all && await all.isVisible(); all = await page.$("#recruiting-show-all"))
-        await all.click();
+      const all = await page.$("#recruiting-show-all");
+      if (all) await all.click();
       out.countries[value] = await page.evaluate(read);
     }
     out.newRequests = requests.slice(before);
@@ -311,24 +310,24 @@ def test_the_two_css_rules_name_select():
 
 def test_focus_after_show_all_in_recruiting_now(seen):
     want = pah_trials(seen, "United States")
-    assert len(want) == 21 and seen["recruitingShowAllText"] == "Show 10 more"  # R2-STYLE: was "Show all 21"
+    assert seen["recruitingShowAllText"] == "Show all %d" % len(want) == "Show all 21"
     f = seen["focusRecruiting"]
     assert f["tag"] != "BODY"
     assert f["where"] == "recruiting" and f["index"] == FIRST and f["isRowLink"] and f["tag"] == "A"
     assert f["nct"] == want[FIRST]["nct_id"]
-    assert len(seen["recruitingAfter"]["rows"]) == 2 * FIRST  # R2-STYLE: one tap adds the next 10
+    assert len(seen["recruitingAfter"]["rows"]) == 21
 
 
 @pytest.mark.parametrize("box,list_key,total", [
     ("more-trials", "more_in_trials", 48), ("new-trials", "new_in_trials", 27)])
 def test_focus_after_show_all_in_the_trial_boxes(seen, box, list_key, total):
     cards = seen["_answers"]["pah"][list_key]
-    assert len(cards) == total and seen[box + "Text"] == "Show 10 more"  # R2-STYLE: was "Show all %d" % total
+    assert len(cards) == total and seen[box + "Text"] == "Show all %d" % total
     f = seen["focus:" + box]
     assert f["tag"] != "BODY"
     assert f["where"] == box + "-cards" and f["index"] == FIRST and f["shown"]
     assert f["name"] == cards[FIRST]["medicine"]
-    assert seen[box + "Shown"] == 2 * FIRST  # R2-STYLE: one tap adds the next 10
+    assert seen[box + "Shown"] == total
 
 
 # ---- 4. Screen readers ----

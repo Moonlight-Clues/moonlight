@@ -61,21 +61,12 @@ body[data-page="disease"] #found :is(.trow>a,.mrow .mname>a){color:var(--teal-te
 body[data-page="disease"] #found :is(.trow>a,.mrow .mname>a):hover{text-decoration:underline;text-underline-offset:3px}
 body[data-page="disease"] #found :is(.tmeta,.mrow .forms,.mrow .mfor .lab){font-size:12.5px;color:var(--muted)}
 body[data-page="disease"] #found .crow>a{font-size:13.5px;font-weight:600}
-/* A medicine page's Approved list is a list of disease rows too: one box, the same rows, its lines quiet. */
-body[data-kind="medicine"] #panel-approved .cards{display:block;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:0 16px}
-body[data-kind="medicine"] #panel-approved .cards:empty{display:none}
-body[data-kind="medicine"] #panel-approved .card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:6px 0 10px;margin:0}
-body[data-kind="medicine"] #panel-approved .card:first-child{border-top:0}
-body[data-kind="medicine"] #panel-approved .card h3[data-slot="disease-name"]{font-size:15.5px;line-height:1.35;font-weight:500;margin:0}
-body[data-kind="medicine"] #panel-approved .card h3[data-slot="disease-name"] a{color:var(--teal-text);text-decoration:none}
-body[data-kind="medicine"] #panel-approved .card .proof-note{background:none;border:0;border-radius:0;padding:0;margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
-body[data-kind="medicine"] #panel-approved .card .card-foot{margin-top:4px;font-size:13px}
 /* Direction labels: up, down and mixed are one pill; Unknown (no arrow) is plain words. */
 body[data-page="disease"] #found .direction{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--mist);color:var(--teal-text);border-radius:999px;padding:5px 10px;font-size:12.5px;line-height:1.1;font-weight:600;white-space:nowrap}
 body[data-page="disease"] #found .direction svg{width:12px;height:12px;flex:none}
 body[data-page="disease"] #found .direction:not(:has(svg)){background:none;color:var(--muted);font-weight:400;padding:5px 0}
 /* Fold buttons: every folded box's handle, and a group's "Show the n proteins". */
-body[data-page="disease"] #found details.wider-box{border:1px solid var(--line);border-style:solid;border-radius:12px;background:var(--paper);padding:0 14px;margin:12px 0 0}
+body[data-page="disease"] #found details.wider-box{border-radius:12px;padding:0 14px;margin:12px 0 0}
 body[data-page="disease"] #found details.wider-box[open]{padding-bottom:12px}
 body[data-page="disease"] #found details.wider-box>summary{display:block;position:relative;min-height:52px;box-sizing:border-box;padding:14px 0 12px 26px;font-size:15px;line-height:1.35;font-weight:650;color:var(--navy);cursor:pointer;list-style:none}
 body[data-page="disease"] #found details.wider-box>summary .tri{position:absolute;left:0;top:16px;width:16px;height:16px;margin:0;color:var(--teal)}
@@ -90,14 +81,12 @@ body[data-page="disease"] #found details.r2-more[open]>summary{display:none}
 body[data-page="disease"] #found :is(.trows,.mrows,.plist,.cards):has(+details.r2-more[open]){border-bottom-left-radius:0;border-bottom-right-radius:0}
 body[data-page="disease"] #found details.r2-more>.r2-more-rows{margin:0;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
 body[data-page="disease"] #found details.r2-more>.r2-more-rows:not(.cards)>:first-child{border-top:1px solid var(--line)}
-body[data-kind="medicine"] #panel-approved details.r2-more>.cards>.card:first-child{border-top:1px solid var(--line)}
 body[data-page="disease"] #found .cards.r2-more-rows{margin-top:15px}
-body[data-kind="medicine"] #panel-approved .cards.r2-more-rows{margin-top:0}
 body[data-page="disease"] #found .r-list .r2-more-btn{margin-top:12px}
 /* Print, Share and New search: one row, under the summary, the same at every width. */
 body[data-page="disease"] #found .page-actions{position:static;display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;margin:16px 0 0}
 body[data-page="disease"] #found .page-actions .print-line{display:flex;margin:0}
-body[data-page="disease"] #found .page-actions .ghost-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;min-width:44px;min-height:44px;height:auto;margin:0;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--teal-text);font-family:inherit;font-size:12px;line-height:1.2;font-weight:600;text-decoration:none;cursor:pointer}
+body[data-page="disease"] #found .page-actions .ghost-btn{display:inline-flex;align-items:center;justify-content:flex-start;flex:none;box-sizing:border-box;min-width:44px;min-height:44px;height:auto;margin:0;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--teal-text);font-family:inherit;font-size:12px;line-height:1.2;font-weight:600;text-decoration:none;cursor:pointer}
 body[data-page="disease"] #found .page-actions .ghost-btn:hover{background:var(--mist)}
 body[data-page="disease"] #found .page-actions [hidden]{display:none}
 body[data-page="disease"]:has(#found .page-actions) #breadcrumb .crumbs{margin-bottom:0}

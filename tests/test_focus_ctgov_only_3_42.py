@@ -13,7 +13,7 @@ import subprocess
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FIRST = 10  # R2-STYLE (MAIN 14): 10 at a time, "Show {k} more" (was 20 and "Show all {n}")
+FIRST = 20
 TOTAL = 25
 
 BROWSER = r"""
@@ -102,9 +102,9 @@ def seen(tmp_path_factory):
 
 def test_focus_after_show_all_in_the_ctgov_only_box(seen):
     assert seen["errors"] == []
-    assert seen["buttonText"] == "Show 10 more"  # R2-STYLE: was "Show all %d" % TOTAL
+    assert seen["buttonText"] == "Show all %d" % TOTAL
     f = seen["focus"]
     assert f["tag"] != "BODY"
     assert f["inList"] and f["index"] == FIRST and f["visible"]
     assert f["name"] == "Listed drug %d" % (FIRST + 1)
-    assert seen["shown"] == 2 * FIRST  # R2-STYLE: one tap adds the next 10 (was every card)
+    assert seen["shown"] == TOTAL

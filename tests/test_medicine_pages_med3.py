@@ -198,10 +198,7 @@ def approved_on_disease_page(page):
 def trials_on_disease_page(page):
     found = []
     for box in ("studied-cards", "more-trials-cards", "new-trials-cards"):
-        # Ticket R2-STYLE: a box's rows past the first 10 sit in its "Show {k} more" steps (<box>-show-all).
-        rest = box.replace("-cards", "-show-all")
-        fragment = element(page, box) + (element(page, rest) if f'id="{rest}"' in page else "")
-        for card in cards_in(fragment):
+        for card in cards_in(element(page, box)):
             link = re.search(r'<h3 data-slot="medicine-name"[^>]*><a href="/medicine/([^"]+)">', card)
             found.append(link.group(1) if link else None)
     return found
