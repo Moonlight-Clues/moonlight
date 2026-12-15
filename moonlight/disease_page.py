@@ -112,7 +112,7 @@ NO_SOURCE = "The database gives no source link for this medicine."
 NO_STUDY = "No study of this disease was found for this medicine."
 NO_PATH = ("This medicine does not act on one of the 25 proteins most linked to this disease, so no path is "
            "shown.")
-MACHINE = " are pieces of one machine, counted once."
+MACHINE = " work as one."
 W212 = "Medicines left out of this page"  # Kashish, decision 6 A, 3 Dec
 LEFT_OUT_TITLE = W212
 LEFT_OUT_WORDS = "Counts only. No medicine names are displayed here."
@@ -294,9 +294,29 @@ def share_script() -> str:
     return "<script>\n(function(){\n\"use strict\";\n" + words + _SHARE_JS + "})();\n</script>\n"
 
 
+# Ticket GROUP1 (signed Shreshth 2026-12-15): the words on the up and down badges of the disease, medicine and
+# protein pages. web/index.html (the home page, frozen) keeps its own; these pages put these in their place.
+TURNS = {"up": "Turns it up", "down": "Turns it down"}
+_old_machine_note = '" are pieces of one machine, counted once."'
+
+
+def _turns_words(page: str) -> str:
+    """web/index.html with GROUP1's words: the up and down badges' last word swapped for TURNS, in both templates,
+    and the note its script writes under a card's proteins that work as one swapped for MACHINE."""
+    if page.count(_old_machine_note) != 1:
+        raise RuntimeError("web/index.html's script has no note on proteins that work as one to put the words on")
+    page = page.replace(_old_machine_note, json.dumps(MACHINE))
+    for kind, words in TURNS.items():
+        page, n = re.subn(rf'(<template id="direction-{kind}">.*?</svg>){kind.capitalize()}(</span></template>)',
+                          lambda m: m.group(1) + words + m.group(2), page, count=1, flags=re.S)
+        if n != 1:
+            raise RuntimeError(f"web/index.html has no direction-{kind} badge to put the words on")
+    return page
+
+
 def live_parts() -> Dict[str, str]:
     """The pieces of web/index.html this page reuses, read once."""
-    page = PAGE_FILE.read_text(encoding="utf-8")
+    page = _turns_words(PAGE_FILE.read_text(encoding="utf-8"))
     parts = {
         "style": _one(r"<style>(.*?)</style>", page),
         "night": _one(r"(<!-- night:start -->.*?<!-- night:end -->)", page),  # NV1

@@ -42,7 +42,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
 from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names
-from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, PROTEIN_GLYPH, SITE, STAR,
+from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, SITE, STAR,
                                     TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, esc, listed, num)
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -92,8 +92,9 @@ W161 = "Read this clue on its page →"  # UNSIGNED
 M10 = "No disease page lists {name} as a new clue."  # UNSIGNED
 W44 = "Proteins it acts on"  # UNSIGNED
 W68 = "Medicines work by acting on proteins. Source: Open Targets."  # UNSIGNED
-W69 = "A machine of {n} proteins. It counts once."  # UNSIGNED
+W69 = "{n} proteins that work as one"  # signed Shreshth 2026-12-15 (ticket GROUP1)
 W70 = "Show the {n} proteins"  # UNSIGNED
+W70_OPEN = "Show fewer"  # signed Shreshth 2026-12-15 (ticket GROUP1): an open group's button
 W114 = "The database names no protein for this medicine."  # UNSIGNED
 # Ticket NP1 (Shreshth chose option A): a medicine with no protein row whose mechanism names a protein of
 # another living thing. The organism comes from ChEMBL_37 (target_organisms.json), its plain word from
@@ -171,7 +172,7 @@ SHOW_ALL = "Show all {n}"
 SOURCE_RECORD = "Source record"
 FORMS = "Forms: "
 PRINT = disease_page.PRINT
-DIRECTION_WORDS = {"up": "Up", "down": "Down", "mixed": "Mixed", "unknown": "Unknown"}
+DIRECTION_WORDS = {"up": "Turns it up", "down": "Turns it down", "mixed": "Mixed", "unknown": "Unknown"}
 
 CAPSULE_GLYPH = ('<svg class="g" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.6" y="5" width="12.8" height="6" '
                  'rx="3" fill="none" stroke="currentColor" stroke-width="2"></rect><path d="M8 5v6" '
@@ -227,10 +228,32 @@ details.show-rest[open]>summary{display:none}
 details.show-rest[open]{margin-top:17px}
 details.show-rest[open]>.trows,details.show-rest[open]>.plist{margin-top:-5px}
 .wider-first{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 12px}
-.ppiece{padding:8px 0 0}
-details.machine{margin:6px 0 0}
-details.machine>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text);font-size:13px;font-weight:650}
-.prow .pdir{margin:5px 0 0}
+/* ---- Ticket GROUP1: the Proteins it acts on box (proteins-mock-2 and proteins-mock-desktop). A row spans the box at
+   every width (no two-column .prow grid here); an open group is one column at every width (Kashish, 15 Dec 2026: the
+   page's column is 760 px, too narrow for two); no glyph; the direction is plain words. ---- */
+#proteins .prow{display:block;padding:14px 20px}
+#proteins .prow[data-kind="one"]{display:flex;align-items:flex-start;justify-content:space-between;gap:4px 16px}
+#proteins .prow[data-kind="one"] .pname{display:block;flex:1 1 auto;min-width:0}
+#proteins .pname b{display:block;font-size:17px;line-height:1.3}
+#proteins .pname .full{display:block;font-size:14px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+#proteins .prow[data-kind="one"]>.pdir{flex:none;margin:2px 0 0}
+#proteins .pdir{margin:0}
+#proteins .direction{border:0;background:none;padding:0;border-radius:0;color:var(--muted);font-size:14px;font-weight:500;gap:4px}
+#proteins .psym a,#proteins .pname b a{color:var(--teal-text);text-decoration:none}
+#proteins .psym a:hover,#proteins .pname b a:hover{text-decoration:underline;text-underline-offset:3px}
+#proteins .ghead{margin:0;font-size:17px;font-weight:750;line-height:1.3;color:var(--navy);text-wrap:pretty}
+#proteins .prow[data-kind="group"]>.pdir{margin:3px 0 0}
+details.machine{margin:2px 0 0}
+details.machine>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text);font-size:15px;font-weight:650}
+details.machine>summary::-webkit-details-marker{display:none}
+details.machine[open] .shut,details.machine:not([open]) .opened{display:none}
+.pgroup{list-style:none;margin:4px 0 0;padding:0}
+.pgroup li{display:flex;align-items:baseline;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);break-inside:avoid}
+.pgroup .psym{flex:0 0 5.6em;font-size:15px;font-weight:750;overflow-wrap:anywhere}
+.pgroup .psym a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
+.pgroup .pfull{flex:1 1 0;min-width:0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.pgroup .pfull .pdir{display:block;margin:3px 0 0}
+.pgroup .pfull .direction{font-size:13px}
 .short-sources{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
 .short-sources a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .short-label{font-size:13px;font-weight:700;margin:16px 0 0}
@@ -708,19 +731,36 @@ def _direction(direction) -> str:
     return parts.get("direction-" + str(direction), parts["direction-unknown"])
 
 
-def _protein_name(protein: dict, names: Dict[str, str]) -> str:
-    full = names.get(protein.get("id") or "")
-    full = f'<span class="full">{esc(full)}</span>' if full else ""
-    return (f'<p class="pname">{PROTEIN_GLYPH}<b>{disease_page.protein_symbol(protein, or_id=True)}</b>{full}</p>'
-            f'<p class="pdir">{_direction(protein.get("direction"))}</p>')
+def _full_name(protein: dict, names: Dict[str, str]) -> str:
+    return esc(names.get(protein.get("id") or "") or "")
 
 
 def _protein_row(pieces: List[dict], names: Dict[str, str]) -> str:
+    """Ticket GROUP1. A protein alone: its symbol and full name on the left, its direction at the right edge.
+    A group: its heading, then its direction when every protein in it has the same one, then the button.
+    Open, one line per protein: the symbol and the full name, with the protein's own direction under the
+    name only when the group's directions differ. The button's words switch with CSS, so scripts can be off."""
     if len(pieces) == 1 and not pieces[0].get("piece_of_machine"):
-        return f'<div class="prow">{_protein_name(pieces[0], names)}</div>'
-    inside = "".join(f'<div class="ppiece">{_protein_name(p, names)}</div>' for p in pieces)
-    return (f'<div class="prow"><p class="pname">{PROTEIN_GLYPH}<b>{W69.format(n=len(pieces))}</b></p>'
-            f'<details class="machine"><summary>{W70.format(n=len(pieces))}</summary>{inside}</details></div>')
+        p = pieces[0]
+        full = _full_name(p, names)
+        full = f'<span class="full">{full}</span>' if full else ""
+        return (f'<div class="prow" data-kind="one"><p class="pname"><b>{disease_page.protein_symbol(p, or_id=True)}'
+                f'</b>{full}</p><p class="pdir">{_direction(p.get("direction"))}</p></div>')
+    directions = {str(p.get("direction") or "unknown") for p in pieces}
+    same = len(directions) == 1
+    head = f'<p class="ghead">{W69.format(n=len(pieces))}</p>'
+    if same:
+        head += f'<p class="pdir">{_direction(next(iter(directions)))}</p>'
+    items = []
+    for p in pieces:
+        full = _full_name(p, names)
+        under = "" if same else f'<span class="pdir">{_direction(p.get("direction"))}</span>'
+        items.append(f'<li><b class="psym">{disease_page.protein_symbol(p, or_id=True)}</b>'
+                     f'<span class="pfull">{full}{under}</span></li>')
+    return (f'<div class="prow" data-kind="group">{head}<details class="machine"><summary>'
+            f'<span class="shut">{W70.format(n=len(pieces))}<span aria-hidden="true"> ▾</span></span>'
+            f'<span class="opened">{W70_OPEN}<span aria-hidden="true"> ▴</span></span></summary>'
+            f'<ul class="pgroup">{"".join(items)}</ul></details></div>')
 
 
 @functools.lru_cache(maxsize=1)

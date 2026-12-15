@@ -700,9 +700,9 @@ def test_proteins_show_10_then_show_all_and_a_machine_counts_once():
     assert "Medicines work by acting on proteins. Source: Open Targets." in text_of(section)
     assert len(re.findall(r'<div class="prow"', element(page, "protein-rows"))) == 10
     assert "Show all 12" in text_of(element(page, "proteins-rest"))
-    assert "A machine of 3 proteins. It counts once." in text_of(section)
+    assert "3 proteins that work as one" in text_of(section)  # GROUP1: words signed by Shreshth 2026-12-15
     assert "Show the 3 proteins" in text_of(section)
-    assert "protein one" in text_of(section) and "Down" in text_of(section) and "Up" in text_of(section)
+    assert "protein one" in text_of(section) and "Turns it down" in text_of(section) and "Turns it up" in text_of(section)
     assert "12 proteins it acts on" in text_of(element(page, "tiles"))
     none = medicine_page.render(_row(), RECORD)
     assert "The database names no protein for this medicine." in text_of(element(none, "proteins"))

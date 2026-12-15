@@ -1080,9 +1080,23 @@
  {
   "key": "disease_page.MACHINE",
   "file": "moonlight/disease_page.py",
-  "text": " are pieces of one machine, counted once.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "text": " work as one.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "disease_page.TURNS/up",
+  "file": "moonlight/disease_page.py",
+  "text": "Turns it up",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "disease_page.TURNS/down",
+  "file": "moonlight/disease_page.py",
+  "text": "Turns it down",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "disease_page.W212",
@@ -2361,9 +2375,9 @@
  {
   "key": "medicine_page.W69",
   "file": "moonlight/medicine_page.py",
-  "text": "A machine of {n} proteins. It counts once.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "text": "{n} proteins that work as one",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "medicine_page.W70",
@@ -2371,6 +2385,13 @@
   "text": "Show the {n} proteins",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
+ },
+ {
+  "key": "medicine_page.W70_OPEN",
+  "file": "moonlight/medicine_page.py",
+  "text": "Show fewer",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "medicine_page.W114",
@@ -2704,9 +2725,16 @@
  {
   "key": "medicine_page.DIRECTION_WORDS/down",
   "file": "moonlight/medicine_page.py",
-  "text": "Down",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "text": "Turns it down",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "medicine_page.DIRECTION_WORDS/up",
+  "file": "moonlight/medicine_page.py",
+  "text": "Turns it up",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "medicine_page.DIRECTION_WORDS/mixed",
@@ -5210,9 +5238,9 @@
  {
   "key": "data_json.MEDICINE_COUNTS/proteins",
   "file": "moonlight/data_json.py",
-  "text": "Proteins it acts on. The pieces of one machine count once.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "text": "Proteins it acts on. Proteins that work as one count once.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "data_json.PROTEIN_COUNTS/medicines",
