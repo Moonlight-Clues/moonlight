@@ -7863,72 +7863,107 @@
  {
   "key": "app/words/claim.json/words/0/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "Medicine:",
+  "text": "Hand check",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-14"
  },
  {
   "key": "app/words/claim.json/words/1/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "Disease:",
+  "text": "read {date}",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-14"
  },
  {
   "key": "app/words/claim.json/words/2/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "Trial phase:",
+  "text": "More links ({count})",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-14"
  },
  {
   "key": "app/words/claim.json/words/3/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "Source links",
+  "text": "No match",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-14"
  },
  {
   "key": "app/words/claim.json/words/4/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "No source links for this pair.",
+  "text": "New clue",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/claim.json/words/5/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "More links ({count})",
+  "text": "Looks like a mistake",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/claim.json/words/6/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "Hand check",
+  "text": "No regulator record",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/claim.json/words/7/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "read {date}",
+  "text": "Left out of this page",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/claim.json/words/8/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "No match",
+  "text": "Not on this page",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/claim.json/words/9/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "What does Moonlight show about {medicine} and {disease}?",
+  "text": "in at least one country",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "app/words/claim.json/words/10/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "approved for another disease, no recorded link to this one",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "app/words/claim.json/words/11/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "in the database; the official label is for a different disease",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "app/words/claim.json/words/12/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "the database lists it as approved",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "app/words/claim.json/words/13/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "no tab or box lists this medicine",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "app/words/claim.json/words/14/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Moonlight could not find that medicine or disease",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/disease.json/words/0/text",
@@ -7945,46 +7980,25 @@
   "signed_on": "2026-12-14"
  },
  {
-  "key": "app/words/disease.json/words/2/text",
-  "file": "moonlight/app/words/disease.json",
-  "text": "Read them on the full page",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
- },
- {
-  "key": "app/words/disease.json/words/3/text",
-  "file": "moonlight/app/words/disease.json",
-  "text": "What else does Moonlight show about {name}?",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
- },
- {
   "key": "app/words/frame.json/words/0/text",
-  "file": "moonlight/app/words/frame.json",
-  "text": "Moonlight",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
- },
- {
-  "key": "app/words/frame.json/words/1/text",
-  "file": "moonlight/app/words/frame.json",
-  "text": "Full page",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
- },
- {
-  "key": "app/words/frame.json/words/2/text",
   "file": "moonlight/app/words/frame.json",
   "text": "Sources",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-14"
  },
  {
-  "key": "app/words/frame.json/words/3/text",
+  "key": "app/words/frame.json/words/1/text",
   "file": "moonlight/app/words/frame.json",
-  "text": "Ask a follow-up",
+  "text": "See the full page",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "app/words/frame.json/words/2/text",
+  "file": "moonlight/app/words/frame.json",
+  "text": "Not medical advice.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/medicine.json/words/0/text",
@@ -7996,16 +8010,9 @@
  {
   "key": "app/words/medicine.json/words/1/text",
   "file": "moonlight/app/words/medicine.json",
-  "text": "What else does Moonlight show about {name}?",
+  "text": "Diseases it is approved for",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
- },
- {
-  "key": "app/words/protein.json/words/0/text",
-  "file": "moonlight/app/words/protein.json",
-  "text": "What else does Moonlight show about {name}?",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "signed_on": "2026-12-15"
  },
  {
   "key": "app/words/trials.json/words/0/text",
@@ -8032,13 +8039,6 @@
   "key": "app/words/trials.json/words/3/text",
   "file": "moonlight/app/words/trials.json",
   "text": "Show fewer",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
- },
- {
-  "key": "app/words/trials.json/words/4/text",
-  "file": "moonlight/app/words/trials.json",
-  "text": "What else does Moonlight show about trials for {disease}?",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-14"
  }

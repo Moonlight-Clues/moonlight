@@ -35,7 +35,7 @@ pytestmark = helper.MARKS
 
 SETTING = "MCP_APP_ENABLED"
 TOOL = "moonlight_get_medicine"
-URI = "ui://moonlight/app/medicine-2.html"
+URI = "ui://moonlight/app/medicine-3.html"
 KEY = "moonlight/app"
 WIDTHS = (320, 390, 768)
 # Three medicines of the small site, one for each shape of the panel.
@@ -167,7 +167,7 @@ def test_albuterol_name_type_drawing_tiles_warning_and_approved_diseases(both):
     # approved diseases: the answer's Approved rows in the main box, in the answer's order
     rows = [r for r in answer["tabs"]["approved"]["rows"] if r["box"] == "main"]
     assert rows and shown["approved"] == [{"name": r["name"], "url": r["url"]} for r in rows]
-    assert data["follow_up"] == f"What else does Moonlight show about {answer['name']}?"
+    assert set(data) == {"page", "panel"}  # ticket APP9: no follow-up
 
 
 def test_an_antibody_has_no_drawing_and_keeps_its_warning(both):
@@ -220,23 +220,27 @@ def test_a_list_cut_short_says_so_and_a_later_part_shows_no_list():
     answer = {"url": page, "counts": {"approved": {"n": 5}}, "tabs": {"approved": {"cursor": "0", "rows": rows}}}
     shown, more = medicine.approved(answer)
     assert [r["name"] for r in shown] == ["D0", "D1", "D2"]
-    # ticket APP6: protein_page.P9 "Showing 3 of 5." beside a Full page link to the page's Approved tab
-    assert more == {"k": 3, "n": 5, "page": page + "?tab=approved#tabs"}
+    # ticket APP9: the count the Show all button names; the footer's See the full page opens the page itself
+    assert more == {"n": 5}
     assert medicine.approved(dict(answer, counts={"approved": {"n": 3}}))[1] is None  # not cut short: no line
     answer["tabs"]["approved"]["cursor"] = "25"
     assert medicine.approved(answer) == ([], None)
 
 
+APPROVED_HEADING = "Diseases it is approved for"
+
+
 def test_the_words_file_is_app5_s_and_signed():
-    """Ticket APP6: signed by Shreshth on 14 Dec 2026; the approved list's heading is medicine_page.W52 now."""
+    """Ticket APP9: the approved list's heading is "Diseases it is approved for", signed by Shreshth 15 Dec 2026;
+    the long safety line stays in the tool's text answer, not on the panel."""
     frame, medicine = panel_module()
     data = json.loads((frame.WORDS_DIR / "medicine.json").read_text(encoding="utf-8"))
     assert data["ticket"] == "APP5" and data["signed"] is True
     assert all(w["signed"] is True for w in data["words"])
-    assert "approved_list" not in medicine.WORDS and "more" not in medicine.WORDS
+    assert [w["key"] for w in data["words"]] == ["label_link", "approved_heading"]
+    assert medicine.WORDS["approved_heading"] == APPROVED_HEADING
     text = frame.html_text(medicine.PANEL)
-    assert f'<h2 class="md-h" id="md-h">{medicine_page.W52}</h2>' in text  # APP7 C3: a heading, never folded
-    assert frame.SAFETY_LINE in text
+    assert f'<h2 class="md-h" id="md-h">{APPROVED_HEADING}</h2>' in text  # a heading, never folded
 
 
 # ---------------------------------------------------------------- in a real browser
@@ -291,7 +295,7 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
       return {text:h.textContent,h:r.height,w:r.width}});
     if(m.list&&m.allText){await frame.click("#md-all");await page.waitForTimeout(100);
       const open=await measure();m.openLinks=open.links;m.scrollWOpen=open.scrollW;m.openRows=open.rows;
-      m.openCut=await frame.evaluate(()=>[...document.querySelectorAll("#md-more .mf-cut > *")].map((e)=>e.textContent))}
+      m.openCut=await frame.evaluate(()=>[...document.querySelectorAll("#md-more .mf-cut")].map((e)=>e.textContent))}
     else{m.openLinks=m.links;m.scrollWOpen=m.scrollW}
     if(m.warn){await frame.click("#md-warn-link");await page.waitForTimeout(100)}
     m.frameUrl=frame.url();m.opened=await page.evaluate(()=>window.__opened);m.outside=outside;
@@ -392,19 +396,19 @@ def test_browser_every_link_is_a_44px_tap(probe):
 
 
 def test_browser_the_approved_list_is_a_heading_three_links_then_show_all(probe):
-    """Ticket APP7 C3: under "diseases it is approved for" (a heading, never folded, on a phone too), up to 3 disease
+    """Ticket APP9: under "Diseases it is approved for" (a heading, never folded, on a phone too), up to 3 disease
     links, then "Show all {n}" (n the medicine's approved count), which opens up to 10, then the cut line."""
     for run in _runs(probe):
         meta = probe["calls"][run["name"]]["_meta"][KEY]["panel"]
         rows = [r["name"] for r in meta["approved"]]
         n = meta["more"]["n"] if meta["more"] else len(rows)
-        assert run["listHead"]["text"] == medicine_page.W52 and run["listHead"]["h"] > 0, (run["name"], run["width"])
+        assert run["listHead"]["text"] == APPROVED_HEADING and run["listHead"]["h"] > 0, (run["name"], run["width"])
         assert run["rows"] == rows[:3], (run["name"], run["width"])
         if n > 3:
             assert run["allText"] == f"Show all {n:,}"
             assert run["openRows"] == rows[:10]
             if n > len(run["openRows"]):
-                assert run["openCut"] == [f"Showing {len(run['openRows'])} of {n:,}.", "Full page"]
+                assert run["openCut"] == [f"Showing {len(run['openRows'])} of {n:,}."]
         else:
             assert run["allText"] == ""
 

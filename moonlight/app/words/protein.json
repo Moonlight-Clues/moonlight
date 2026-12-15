@@ -1,8 +1,6 @@
 {
  "ticket": "APP1",
  "signed": true,
- "note": "Signed by Shreshth on 14 Dec 2026 (MAIN 14's APP6, the sheet \"Words for Shreshth to sign\"): every word below is in moonlight/words.json. The protein panel on the shared frame (moonlight/app/panels/protein.py), for moonlight_show_protein_shape. Every other word on it is read from its own file: Full name (protein_page.W84), UniProt id (protein_page.P10), SHAPE2's two lines (mcp_shape_words.json) and 3D1's button, loading, error, key and close words (shape3d_words.json).",
- "words": [
-  {"key": "follow_up", "text": "What else does Moonlight show about {name}?", "signed": true}
- ]
+ "note": "Signed by Shreshth on 15 Dec 2026 (MAIN 14's APP9) for the words new in APP9, and on 14 Dec 2026 (APP6) for the rest: every word below is in moonlight/words.json. The protein panel (moonlight/app/panels/protein.py), for moonlight_show_protein_shape. It has no words of its own: Full name (protein_page.W84), UniProt id (protein_page.P10), SHAPE2's two lines (mcp_shape_words.json), 3D1's words (shape3d_words.json) and the no-shape message (the answer's own).",
+ "words": []
 }

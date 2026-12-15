@@ -1,18 +1,19 @@
-"""Ticket APP2. The trials panel on the shared frame, for moonlight_find_trials.
+"""Ticket APP2 (layout: ticket APP9, after app9-mock.html). The trials panel on the shared frame, for
+moonlight_find_trials.
 
 Data: the answer's own trials (at most 50, with their countries); no new field is asked of anything. It shows:
     the count line, with the checked date (the website's own "Checked on {date}.")
     a country filter inside the panel: "All countries ({n})", then "{Country} ({n})", most trials first. Ticket
     APP6: the counts are the disease's whole list in the trials file the tool reads (trials_page.counted), not only
     the 50 trials in the answer, and picking a country changes the count line to that country's own
-    the first trial, one block (ticket APP7 C4): its title (a link, two lines at most), then one line: its number
-    (a link) · phase · start year; "Show all {n}" (medicine_page.SHOW_ALL, n the true total for the country picked)
-    opens up to 10; a list cut short ends with "Showing {k} of {n}." (protein_page.P9) beside a Full page link to
-    the trials page
-    the caution line (the answer's own)
-    the empty state: the answer's own note ("No trials are recruiting for ...")
-Taps: the trial number opens ClinicalTrials.gov; the title row opens the trial's place on the Moonlight trials page.
-Every link goes through the frame's host-only link opener. The panel reads nothing from the network.
+    the first FIRST trials, one block each: its title (a link, two lines at most), then one line: its number (a
+    link) · phase · start year; "Show all {n}" (medicine_page.SHOW_ALL, n the true total for the country picked)
+    opens up to MOST, then "Show fewer" (both at the right end of the Country row, so three trials fit the
+    first view); a list cut short ends with "Showing {k} of {n}." (protein_page.P9)
+    the empty state: the checked date alone, the country asked for with its 0, and the answer's own note
+No caution paragraph in the panel (APP9): the tool's text answer keeps it. The frame's "See the full page" opens the
+trials page. Taps: the trial number opens ClinicalTrials.gov; the title opens the trial's place on the Moonlight
+trials page. Every link goes through the frame's host-only link opener. The panel reads nothing from the network.
 """
 
 import html
@@ -22,34 +23,37 @@ from moonlight import api, data_json, disease_page, mcp_server, medicine_page, t
 from moonlight.app import frame
 
 TOOL = mcp_server.TRIALS_TOOL  # moonlight_find_trials
-URI = "ui://moonlight/app/trials-2.html"  # APP7 A2: a new address, since hosts cache by URI
+URI = "ui://moonlight/app/trials-3.html"  # APP9: a new address, since hosts cache by URI
 CSP: dict = {}  # nothing outside is reached
 WORDS_FILE = "trials.json"
 WORDS = frame.load_words(WORDS_FILE)
 REGISTER = "https://clinicaltrials.gov/"
-FIRST = 1  # trials in the first view (the frame's first view at 390 wide)
+FIRST = 3  # trials in the first view (APP9)
 MOST = 10  # trials "Show all" opens
 
 CSS = (
-    ".tp-count{margin:0 0 4px;font-size:15px}"
-    ".tp-pick{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0 0 4px}"
-    ".tp-pick label{font-size:13px;color:var(--muted)}"
-    ".tp-pick .tp-more{flex:none;margin-left:auto}"
-    f".tp-pick select{{flex:1;min-width:0;height:{frame.TAP}px;padding:0 8px;border:1px solid var(--line);"
-    f"border-radius:8px;background:{frame.SURFACE};color:var(--navy);font:inherit;font-size:14px}}"
+    ".tp-count{margin:8px 0 4px;font-size:15px}"
+    # "Show all {n}" / "Show fewer" at the right end of the Country row, so three trials fit the first view
+    ".tp-pick{display:flex;flex-wrap:nowrap;align-items:center;gap:0 10px;margin:0 0 4px}"
+    ".mf .tp-pick .tp-more{flex:none;margin-left:auto}"
+    ".tp-pick label{flex:none;font-size:13px;color:var(--muted)}"
+    f".tp-pick select{{flex:0 1 auto;min-width:0;max-width:100%;min-height:{frame.TAP}px;padding:0 12px;"
+    f"border:1px solid var(--line);border-radius:8px;background:{frame.SURFACE};color:var(--navy);font:inherit;"
+    "font-size:14px}"
+    # Under 360px the Country box keeps its whole label, count and all: Show all drops below the row there.
+    "@media (max-width:359px){.tp-pick{flex-wrap:wrap}.tp-pick select{flex:none}}"
     ".tp-list{list-style:none;margin:0;padding:0}"
-    ".tp-list li{margin:0;padding:0;border-top:1px solid var(--line)}"
+    ".tp-list li{margin:0;padding:0;border-bottom:1px solid var(--line)}.tp-list li:last-child{border-bottom:0}"
     # The title and the meta line are each at least 44px tall and their links fill them, padding only sideways:
-    # no tap box crosses into a neighbour (APP7, MAIN 14's fix on PR 519)
-    f".mf a.tp-title{{display:flex;align-items:center;min-height:{frame.TAP}px;padding:0;font-size:15px;"
-    "line-height:1.45;font-weight:600}"
+    # no tap box crosses into a neighbour (APP7)
+    f".mf a.tp-title{{display:flex;align-items:center;min-height:{frame.TAP}px;padding:4px 0 0;font-size:15px;"
+    "line-height:1.3;font-weight:600}"
     ".tp-title span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
     f".tp-meta{{display:flex;flex-wrap:wrap;align-items:center;min-height:{frame.TAP}px;margin:0;font-size:13px;"
     "line-height:1.45;color:var(--muted)}"
-    ".mf .tp-nct{align-self:stretch;display:flex;align-items:center;padding:0 2px;font-weight:600}"
+    ".mf .tp-nct{align-self:stretch;display:flex;align-items:center;padding:0 2px 0 0;font-weight:600}"
     ".tp-meta span::before{content:'\\00B7';margin:0 .4em}"
-    ".tp-note{margin:4px 0 0;font-size:15px}"
-    ".tp-caution{margin:12px 0 0;font-size:12px;color:var(--muted)}"
+    ".tp-note{margin:0;padding:10px 0 12px;font-size:15px}"
 )
 
 
@@ -61,8 +65,7 @@ def body_html() -> str:
         '<select id="tp-country"></select>'
         '<button type="button" class="tp-more mf-tb" id="tp-more" hidden></button></div>'
         '<ol class="tp-list" id="tp-list"></ol><div id="tp-cut"></div>'
-        '<p class="tp-note" id="tp-note" hidden></p>'
-        '<p class="tp-caution" id="tp-caution" role="note"></p>')
+        '<p class="tp-note" id="tp-note" hidden></p>')
 
 
 # The panel's script. It draws only what the frame hands it; a link is made only by kit.link (host-opened).
@@ -93,7 +96,8 @@ function draw(){
   more.textContent=open?W.show_fewer:W.show_all.replace("{n}",cell(total));
   more.setAttribute("aria-expanded",open?"true":"false");
   const s=scope(),box=$("tp-cut");box.replaceChildren();
-  if(s&&(open||list.length<=FIRST)&&shown.length<s.n&&kit.ok(s.page,PAGE))box.appendChild(kit.cut(shown.length,s.n,s.page))}
+  if(s&&(open||list.length<=FIRST)&&shown.length<s.n)box.appendChild(kit.cut(shown.length,s.n));
+  if(s&&kit.ok(s.page,PAGE))kit.page(s.page)}
 function pick(keep){const sel=$("tp-country");sel.replaceChildren();
   for(const [name,s] of scopes){const o=document.createElement("option");o.value=name;
     o.textContent=name===""?W.all_countries.replace("{n}",cell(s.n))
@@ -104,8 +108,8 @@ function wire(){if(wired)return;wired=true;
   $("tp-country").addEventListener("change",()=>{open=false;line();draw()});
   $("tp-more").addEventListener("click",()=>{open=!open;draw()})}
 return {show(d){
-  if(!d||typeof d!=="object"||typeof d.count_line!=="string"||!Array.isArray(d.trials)||
-     typeof d.caution!=="string"||!Array.isArray(d.scopes))return false;
+  if(!d||typeof d!=="object"||typeof d.count_line!=="string"||!Array.isArray(d.trials)||!Array.isArray(d.scopes))
+    return false;
   const got=new Map();
   for(const s of d.scopes){if(!s||typeof s.name!=="string"||!Number.isInteger(s.n)||typeof s.line!=="string"||
      !kit.ok(s.page,PAGE))return false;got.set(s.name,{n:s.n,line:s.line,page:s.page})}
@@ -120,11 +124,15 @@ return {show(d){
   all=good;open=false;scopes=got;
   first={value:typeof d.country==="string"&&got.has(d.country)?d.country:"",line:d.count_line};
   $("tp-count").textContent=d.count_line;
-  $("tp-caution").textContent=d.caution;
   const note=$("tp-note");note.hidden=!d.note;note.textContent=d.note||"";
-  const none=!all.length;$("tp-pick").hidden=none;
-  if(none){$("tp-list").replaceChildren();$("tp-more").hidden=true;$("tp-cut").replaceChildren()}
-  else{pick(first.value);wire();draw()}
+  const none=!all.length;
+  if(none){$("tp-list").replaceChildren();$("tp-more").hidden=true;$("tp-cut").replaceChildren();
+    // the empty state: the country asked for, with its 0, as the only choice
+    const asked=typeof d.country==="string"&&d.country?d.country:"",sel=$("tp-country");sel.replaceChildren();
+    if(asked){const o=document.createElement("option");o.value=asked;
+      o.textContent=W.country_option.replace("{country}",asked).replace("{n}",cell(0));sel.appendChild(o)}
+    $("tp-pick").hidden=!asked}
+  else{$("tp-pick").hidden=false;pick(first.value);wire();draw()}
   return true}};
 })();
 """
@@ -139,6 +147,8 @@ def script() -> str:
 
 def _line(n: int, invited: int, day: str) -> str:
     say = WORDS["count_one"] if n == 1 else WORDS["count_many"].format(n=trials_page.num(n))
+    if n == 0 and invited == 0:  # the empty state (APP9): the checked date alone
+        return trials_page.CHECKED.format(date=day)
     return f"{say} {disease_page._invitation_words(invited)}{trials_page.CHECKED.format(date=day)}"
 
 
@@ -196,16 +206,13 @@ def data(answer: dict) -> Optional[dict]:
         return None
     try:
         trials = [_trial(row) for row in answer["trials"]]
-        out = {"count_line": _count_line(answer), "trials": trials, "caution": answer["caution"],
+        out = {"count_line": _count_line(answer), "trials": trials,
                "note": answer.get("note") if isinstance(answer.get("note"), str) and not trials else "",
                "country": answer.get("country") if isinstance(answer.get("country"), str) else "",
                "scopes": _scopes(answer) if trials else []}
-        name = answer["disease"]["name"]
     except (KeyError, TypeError, ValueError):
         return None
-    if not isinstance(out["caution"], str) or not isinstance(name, str):
-        return None
-    return {**out, "follow_up": WORDS["follow_up"].format(disease=name)}
+    return out  # the footer opens the answer's own url: the trials page, for the country asked
 
 
 PANEL = frame.Panel(tool=TOOL, uri=URI, name="moonlight_app_trials", body=body_html(), script=script(),

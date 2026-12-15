@@ -1,31 +1,33 @@
-"""Ticket APP1. The protein panel on the shared frame, for moonlight_show_protein_shape.
+"""Ticket APP1 (layout: ticket APP9). The protein panel on the shared frame, for moonlight_show_protein_shape.
 
 SHAPE2's panel (moonlight/mcp_shape_view.py), moved onto the frame: the same data (mcp_shape_view.panel_data), PV-1's
 still drawing, the symbol, full name and UniProt id, SHAPE2's two signed lines, and the same 3D behaviour: only the
 "View in 3D" tap loads anything, through 3D1's view (shape3d/view.js) and the pinned 3Dmol.js, both inline, which ask
 AlphaFold DB for the model's .cif. The CSP stays AlphaFold DB only.
 
-New on the frame: the safety line under the header, the dark palette (the still's colours worked out for night as
-for day), and the frame's header and footer. The symbol is not a link any more: the header's "Full page" is.
-mcp_shape_view.py itself is unchanged; with MCP_APP_ENABLED off its panel is served exactly as before.
-
-Ticket APP7 C1: a protein with no pinned shape (TP53) gets the panel too: the answer's own no_shape message, and the
-band's Full page link to the protein's page. Never the band with nothing under it.
+Ticket APP9 (after app9-mock.html), three states:
+    shape       the symbol, Full name and UniProt id on the left, PV-1's still on the right; SHAPE2's "loads from
+                AlphaFold DB (EMBL-EBI) when you tap" line; then the outlined "View in 3D" button beside SHAPE2's
+                credit (AlphaFold DB, CC BY 4.0, a link to the AlphaFold DB entry)
+    3D          after the tap, 3D1's view as it is (its dialog, its signed hint, its key and Close)
+    no shape    the symbol (from the answer's own message) and that message (APP7 C1)
+The frame's "See the full page" opens the protein's page. mcp_shape_view.py itself is unchanged; with
+MCP_APP_ENABLED off its panel is served exactly as before.
 """
 
 import html
 from typing import Optional
 
-from moonlight import data_json, mcp_shape_view, protein_page, protein_shape, shape3d
+from moonlight import data_json, mcp_server, mcp_shape_view, protein_page, protein_shape, shape3d
 from moonlight.app import frame
 
 TOOL = mcp_shape_view.TOOL  # moonlight_show_protein_shape
-URI = "ui://moonlight/app/protein-2.html"  # APP7 A2: a new address, since hosts cache by URI
+URI = "ui://moonlight/app/protein-3.html"  # APP9: a new address, since hosts cache by URI
 CSP = {"connectDomains": [mcp_shape_view.ALPHAFOLD_ORIGIN]}  # AlphaFold DB only, as SHAPE2
 WORDS_FILE = "protein.json"
 WORDS = frame.load_words(WORDS_FILE)
 PAGE = data_json.SITE + "/protein/"
-STILL = 132  # px, the drawing beside the names, so the first view stays short
+STILL = 120  # px, the drawing beside the names (APP9)
 # By night the site keeps the shape's gold share at 60% (AF1); by day it is 50% (mcp_shape_view.GOLD_SHARE).
 NIGHT_GOLD_SHARE = 60
 
@@ -54,20 +56,24 @@ def still_css() -> str:
 
 
 CSS = (
-    ".pp-top{display:flex;gap:12px;align-items:flex-start}"
+    ".pp-top{display:flex;gap:10px;align-items:flex-start}"
     ".pp-id{flex:1;min-width:0}"
-    ".pp-id h1{font-size:18px;line-height:1.3;margin:0;font-weight:650}"
-    ".pp-line{margin:4px 0 0;font-size:13px}.pp-line .lab{color:var(--muted)}"
-    ".pp-none{margin:0;font-size:15px;line-height:1.45}"
-    f".pp-still{{flex:none;width:{STILL}px}}"
+    ".pp-line{margin:0;font-size:15px}.pp-line .lab{color:var(--muted);font-size:13px}"
+    ".pp-none{margin:0;padding:10px 0 12px;font-size:15px;line-height:1.45}"
+    f".pp-still{{flex:none;width:{STILL}px;margin-top:8px}}"
     ".pp-still svg{display:block;width:100%;height:auto;aspect-ratio:1}"
     "body.mf-open{min-height:600px}"
     + shape3d.CSS.strip()
-    + ".s3d{margin:0}.mf .s3d-open{min-height:44px;align-items:center}.s3d-note{margin:8px 0 0}"
+    # The button (APP9): outlined, 14px, its 44px tap its own box; the credit beside it, a 44px muted link
+    + ".s3d{margin:0;max-width:none}.s3d-note{margin:10px 0 8px;font-size:13px;line-height:1.45}"
+    f".mf .s3d-open{{min-height:{frame.TAP}px;padding:0;align-items:center}}"
+    f".mf .s3d-face{{min-height:{frame.TAP}px;padding:0 14px;border:1px solid var(--teal-text);border-radius:8px;"
+    "font-size:14px;line-height:20px;gap:6px}"
     ".pp-fail{margin:4px 0 0;font-size:14px}"
-    f".mf .pp-fail a,.mf .pp-credit a{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
-    ".pp-credit{margin:0;font-size:12px}.mf .pp-credit a{color:var(--muted)}"
-    ".pp-act{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 16px}"
+    f".mf .pp-fail a{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
+    ".pp-credit{margin:0;font-size:13px}"
+    f".mf .pp-credit a{{display:flex;align-items:center;min-height:{frame.TAP}px;color:var(--muted);font-weight:400}}"
+    ".pp-act{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 12px;margin-bottom:10px}"
     + still_css()
 )
 
@@ -77,7 +83,7 @@ def body_html() -> str:
     esc = html.escape
     words = mcp_shape_view.WORDS  # SHAPE2's two signed lines
     return (
-        '<p class="pp-none" id="pp-none" hidden></p>'
+        '<div id="pp-empty" hidden><h1 id="pp-none-symbol"></h1><p class="pp-none" id="pp-none"></p></div>'
         '<div id="pp-shape"><div class="pp-top"><div class="pp-id">'
         '<h1 id="pp-symbol"></h1>'
         f'<p class="pp-line" id="pp-full"><span class="lab">{esc(protein_page.W84)}</span> '
@@ -121,8 +127,9 @@ function wire(){
 return {show(d){
   if(d&&typeof d==="object"&&d.mode==="no_shape"){
     if(typeof d.message!=="string"||!d.message)return false;
-    $("pp-none").textContent=d.message;$("pp-none").hidden=false;$("pp-shape").hidden=true;return true}
-  $("pp-none").hidden=true;$("pp-shape").hidden=false;
+    $("pp-none-symbol").textContent=typeof d.symbol==="string"?d.symbol:"";$("pp-none-symbol").hidden=!d.symbol;
+    $("pp-none").textContent=d.message;$("pp-empty").hidden=false;$("pp-shape").hidden=true;return true}
+  $("pp-empty").hidden=true;$("pp-shape").hidden=false;
   if(!d||typeof d!=="object"||!kit.ok(d.page,PAGE)||!kit.ok(d.model,MODEL)||!kit.ok(d.entry,ENTRY)||
      !/^[A-Z0-9]{6,10}$/.test(d.uniprot||"")||typeof d.symbol!=="string")return false;
   const pic=still(d.still_svg);if(!pic)return false;
@@ -154,12 +161,20 @@ def libraries():
     return ((notices, library), ("", shape3d.VIEW_JS))
 
 
+def _symbol_in(message: str) -> Optional[str]:
+    """The symbol in a no_shape message, read back through the message's own signed template."""
+    before, _, after = mcp_server.SHAPE_WORDS["errors"]["no_shape"]["message"].partition("{symbol}")
+    if not _ or not message.startswith(before) or not message.endswith(after) or len(message) <= len(before + after):
+        return None
+    return message[len(before):len(message) - len(after)]
+
+
 def no_shape(answer: dict) -> Optional[dict]:
-    """Ticket APP7 C1. A no_shape answer's panel: its own message, and its page (the band's Full page)."""
+    """Ticket APP7 C1, APP9. A no_shape answer's panel: the symbol, its own message, and its page (the footer's)."""
     message, url = answer.get("message"), answer.get("url")
     if not isinstance(message, str) or not message or not isinstance(url, str) or not url.startswith(PAGE):
         return None
-    return {"mode": "no_shape", "message": message, "open_page": url}
+    return {"mode": "no_shape", "symbol": _symbol_in(message), "message": message, "open_page": url}
 
 
 def data(answer: dict) -> Optional[dict]:
@@ -176,7 +191,7 @@ def data(answer: dict) -> Optional[dict]:
     found = mcp_shape_view.panel_data(url[len(PAGE):])
     if found is None:
         return None
-    return {**found, "follow_up": WORDS["follow_up"].format(name=found["symbol"])}
+    return found
 
 
 PANEL = frame.Panel(tool=TOOL, uri=URI, name="moonlight_app_protein", body=body_html(), script=script(),

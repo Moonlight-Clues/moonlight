@@ -5,11 +5,12 @@ Behaviour only, no pinned bytes:
       server gives with the hook taken out;
     - switch on: the protein panel moves onto the frame (its own ui:// resource, AlphaFold-only CSP), the shape
       tool names it, its result carries the panel's data, and the text answer is unchanged, byte for byte;
-    - the safety line is baked into the HTML, the same constant the tools return, inside the band under the header
-      row (ticket APP7 B3);
+    - ticket APP9: no band, wordmark, "Full page", safety line, footer Sources or "Ask a follow-up" in the panel (the
+      tool's text answer still starts with the safety line, unchanged); one footer line after a thin rule: "See the
+      full page" left (the panel's own page) and "Not medical advice." right, 12px muted;
     - in a real browser (Playwright, a small host page that speaks the MCP Apps protocol) at 320, 390 and 768 px,
       light and dark: no sideways scroll, the first view at most 460 px tall at 390, every link at least 44 px tall,
-      links open only through the host, "Ask a follow-up" only where the host accepts messages.
+      links open only through the host, and no follow-up is sent even where the host accepts messages.
 
 No network: the small site of tests/med3/helper.py with every outside request refused, mcp's in-process Client,
 and a browser that answers every request itself.
@@ -189,18 +190,17 @@ def test_switch_on_the_shape_tool_names_the_frame_and_its_text_is_unchanged(buil
             answer = after["structuredContent"]
             assert answer["error"] == "no_shape"
             assert after["_meta"][frame.DATA_KEY] == {
-                "page": answer["url"], "sources": [], "follow_up": "",
-                "panel": {"mode": "no_shape", "message": answer["message"]}}
+                "page": answer["url"],
+                "panel": {"mode": "no_shape", "symbol": rows[1][2], "message": answer["message"]}}
         elif key.startswith("get ") or key != "shape " + rows[0][2]:
             assert after == before, key  # get_protein, no protein: all as before
     meta = on["calls"]["shape " + rows[0][2]]["_meta"]
     assert meta["ui"] == {"resourceUri": protein.URI}
     data = meta[frame.DATA_KEY]
     answer = on["calls"]["shape " + rows[0][2]]["structuredContent"]
-    assert data["page"] == answer["url"] and "release" not in data  # ticket APP7 B7: no release line
-    assert [s["name"] for s in data["sources"]] == [s["name"] for s in answer["sources"]]
+    assert set(data) == {"page", "panel"}  # APP7 B7: no release; APP9: no sources and no follow-up
+    assert data["page"] == answer["url"]
     assert data["panel"]["symbol"] == rows[0][2] and data["panel"]["uniprot"] == real_accession()
-    assert data["follow_up"] and rows[0][2] in data["follow_up"]
 
 
 def test_switch_on_with_no_shape_tool_adds_nothing(built, clean):
@@ -229,15 +229,29 @@ def page():
     return frame.html_text(protein.PANEL)
 
 
-def test_the_safety_line_is_baked_in_inside_the_band_and_is_the_tools_own():
-    """Ticket APP7 B3: one band, the header row then the safety line, word for word."""
-    _app, frame, *_ = app_modules()
-    text = page()
-    assert frame.SAFETY_LINE == mcp_server.SAFETY_LINE == data_json.SAFETY_LINE
-    band = text[text.index('<header class="mf-band"'):text.index("</header>")]
-    row_end = band.index("</div>") + len("</div>")
-    assert band[row_end:] == '<p class="mf-safety" id="mf-safety" role="note">' + frame.SAFETY_LINE + "</p>"
-    assert text.count(frame.SAFETY_LINE) == 1
+def test_the_removed_parts_are_absent_and_the_footer_is_one_line():
+    """Ticket APP9: no band, wordmark, Full page, safety line, footer Sources or Ask a follow-up, and none of their
+    code; the footer is See the full page and Not medical advice. The tools' own safety line is unchanged."""
+    _app, frame, _hook, panels, _protein = app_modules()
+    assert mcp_server.SAFETY_LINE == data_json.SAFETY_LINE
+    assert not hasattr(frame, "SAFETY_LINE") and not hasattr(frame, "HEADER")
+    assert set(frame.WORDS) == {"sources", "full_page", "not_advice"}
+    assert (frame.WORDS["full_page"], frame.WORDS["not_advice"]) == ("See the full page", "Not medical advice.")
+    assert "band" not in frame.LIGHT and "band" not in frame.DARK
+    for panel in panels.all_panels():
+        text = frame.html_text(panel)
+        assert data_json.SAFETY_LINE not in text and "<title>" not in text
+        for gone in ("mf-band", "mf-head", "mf-mark", "mf-full", "mf-safety", "mf-src", "mf-ask",
+                     "Ask a follow-up", ">Full page<", ">Moonlight<"):
+            assert gone not in text, (panel.name, gone)
+        own = frame.frame_js() + frame.FRAME_START + panel.script  # the frame's and the panel's own code
+        for gone in ("follow", "sendFollowUpMessage", "sendMessage", "sources("):
+            assert gone not in own, (panel.name, gone)
+        foot = text[text.index('<footer class="mf-foot"'):text.index("</footer>")]
+        assert foot == ('<footer class="mf-foot" id="mf-foot" hidden><a class="mf-page" id="mf-page" hidden>'
+                        'See the full page</a><span class="mf-nma">Not medical advice.</span>')
+        assert "follow_up" not in panel.script
+    assert "max(10px,var(--safe-b,0px))" in frame.CSS  # the bottom padding
 
 
 def test_one_self_contained_file_no_cdn():
@@ -286,8 +300,8 @@ def test_panels_are_found_by_scanning_the_folder():
 
 
 def test_every_words_file_is_signed_and_in_words1():
-    """Ticket APP6: every app word signed by Shreshth on 14 Dec 2026, each file in WORDS1's JSONS and each word a
-    row of moonlight/words.json."""
+    """Ticket APP6 and APP9: every app word signed by Shreshth (14 Dec 2026, or 15 Dec 2026 for APP9's), each file in
+    WORDS1's JSONS and each word a row of moonlight/words.json."""
     folder = ROOT / "moonlight" / "app" / "words"
     files = sorted(folder.glob("*.json"))
     assert {"frame.json", "protein.json"} <= {f.name for f in files}
@@ -298,11 +312,12 @@ def test_every_words_file_is_signed_and_in_words1():
         assert data["signed"] is True
         if path.name in ("frame.json", "protein.json"):
             assert data["ticket"] == "APP1"
-        assert data["words"] and all(w["signed"] is True for w in data["words"])
+        assert all(w["signed"] is True for w in data["words"])
         assert f'"app/words/{path.name}"' in words1
         for i, w in enumerate(data["words"]):
             row = rows[f"app/words/{path.name}/words/{i}/text"]
-            assert row["text"] == w["text"] and row["signed_by"] == "Shreshth" and row["signed_on"] == "2026-12-14"
+            assert row["text"] == w["text"] and row["signed_by"] == "Shreshth"
+            assert row["signed_on"] in ("2026-12-14", "2026-12-15")
     assert '"drawing_words.json"' not in words1  # its other words stay out of WORDS1
 
 
@@ -319,7 +334,7 @@ def test_the_footer_has_no_release_line():
 def test_the_frame_s_words_are_on_the_page():
     _app, frame, *_ = app_modules()
     text = page()
-    for key in ("wordmark", "full_page", "sources", "ask"):
+    for key in ("full_page", "not_advice"):
         assert frame.WORDS[key] in text
 
 
@@ -330,7 +345,8 @@ def test_an_error_answer_has_no_panel_data_but_no_shape_has_its_message():
     page_url = data_json.SITE + "/protein/tp53"
     said = {"error": "no_shape", "message": "Moonlight has no 3D shape pinned for TP53.", "how_to_fix": "x",
             "url": page_url}
-    assert protein.data(said) == {"mode": "no_shape", "message": said["message"], "open_page": page_url}
+    assert protein.data(said) == {"mode": "no_shape", "symbol": "TP53", "message": said["message"],
+                                  "open_page": page_url}
     assert frame.result_data(said, protein.data(said))["page"] == page_url
     assert protein.data(dict(said, url="https://example.com/protein/tp53")) is None
     assert protein.data(dict(said, message="")) is None
@@ -372,29 +388,26 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
       outside.push(u);return r.abort()});
     await page.goto("http://app.test/host.html#"+encodeURIComponent(JSON.stringify(run)));
     const frame=page.frames().find((fr)=>fr.url().endsWith("/panel.html"));
-    await frame.waitForSelector(run.expectShown?"#mf-body:not([hidden])":"#mf-safety",{timeout:20000});
+    await frame.waitForSelector(run.expectShown?"#mf-body:not([hidden])":"#mf",{state:"attached",timeout:20000});
     await page.waitForTimeout(300);
     const m=await frame.evaluate(()=>{
       const box=(el)=>{const r=el.getBoundingClientRect();return {t:r.top,b:r.bottom,h:r.height,w:r.width,l:r.left}};
       const vis=(el)=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=="hidden"};
-      const d=document.documentElement,s=document.getElementById("mf-safety"),cs=getComputedStyle(s);
+      const d=document.documentElement,foot=document.getElementById("mf-foot"),nma=document.querySelector(".mf-nma");
+      const pg=document.getElementById("mf-page"),st=(el)=>{const c=getComputedStyle(el);
+        return {fontSize:c.fontSize,color:c.color,fontWeight:c.fontWeight}};
       return {theme:d.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,
         scrollW:d.scrollWidth,clientW:d.clientWidth,height:Math.ceil(document.getElementById("mf").getBoundingClientRect().height),
-        header:box(document.querySelector(".mf-head")),safety:box(s),safetyText:s.textContent,
-        band:box(document.getElementById("mf-band")),bandBg:getComputedStyle(document.getElementById("mf-band")).backgroundColor,
-        safetyColor:cs.color,safetyWeight:cs.fontWeight,safetySize:cs.fontSize,shown:!document.getElementById("mf-body").hidden,
-        ask:!document.getElementById("mf-ask").hidden,
+        shown:!document.getElementById("mf-body").hidden,footShown:vis(foot),
+        foot:box(foot),footBorder:getComputedStyle(foot).borderTopWidth+" "+getComputedStyle(foot).borderTopStyle,
+        footPadB:getComputedStyle(foot).paddingBottom,page:vis(pg)?{...box(pg),text:pg.textContent,...st(pg)}:null,
+        nma:vis(nma)?{...box(nma),text:nma.textContent,...st(nma)}:null,
+        text:document.body.innerText,buttons:[...document.querySelectorAll("button")].filter(vis).map((b)=>b.textContent),
         links:[...document.querySelectorAll("a")].filter(vis).map((a)=>({id:a.id,cls:a.className,href:a.getAttribute("href"),...box(a)}))}});
-    // the sources, unfolded: each link a 44px tap area, with space between them
-    m.sources=[];m.scrollWOpen=m.scrollW;
-    if(m.shown){await frame.click("#mf-src summary");await page.waitForTimeout(100);
-      m.sources=await frame.evaluate(()=>[...document.querySelectorAll("#mf-src-list a")].map((a)=>{const r=a.getBoundingClientRect();return {t:r.top,b:r.bottom,h:r.height}}));
-      m.scrollWOpen=await frame.evaluate(()=>document.documentElement.scrollWidth);
-      await frame.click("#mf-src summary")}
-    // a tap on Full page asks the host and never navigates the panel
-    if(m.shown){await frame.click("#mf-full");await page.waitForTimeout(100)}
+    m.scrollWOpen=m.scrollW;
+    // a tap on See the full page asks the host and never navigates the panel
+    if(m.shown){await frame.click("#mf-page");await page.waitForTimeout(100)}
     m.frameUrl=frame.url();
-    if(m.ask){await frame.click("#mf-ask");await page.waitForTimeout(100)}
     m.opened=await page.evaluate(()=>window.__opened);m.messages=await page.evaluate(()=>window.__messages);
     m.sizes=await page.evaluate(()=>window.__sizes);m.outside=outside;
     out.push(Object.assign({width:run.width,mode:run.mode,name:run.name},m));
@@ -438,11 +451,6 @@ def probe(built, tmp_path_factory):
             api.forget_answers()
     mcp_server.refresh()
     (folder / "panel.html").write_text(html_text, encoding="utf-8")
-    linked = json.loads(json.dumps(result))
-    linked["_meta"][frame.DATA_KEY]["sources"] = [
-        {"name": "Open Targets", "used_for": "Diseases, medicines, proteins, links",
-         "url": "https://platform.opentargets.org/"},
-        {"name": "AlphaFold DB (EMBL-EBI)", "used_for": "Protein shapes", "url": "https://alphafold.ebi.ac.uk/"}]
     runs = []
     for width in WIDTHS:
         for mode in ("light", "dark"):
@@ -454,9 +462,6 @@ def probe(built, tmp_path_factory):
     runs.append({"name": "message", "width": 390, "mode": "light", "scheme": "light",
                  "caps": {"openLinks": {}, "message": {}}, "ctx": {"theme": "light"}, "result": result,
                  "expectShown": True})
-    for mode in ("light", "dark"):
-        runs.append({"name": "linked", "width": 320, "mode": mode, "scheme": mode, "caps": {"openLinks": {}},
-                     "ctx": {"theme": mode}, "result": linked, "expectShown": True})
     error = {"content": [{"type": "text", "text": "{}"}], "isError": False}
     runs.append({"name": "nodata", "width": 390, "mode": "light", "scheme": "light", "caps": {}, "ctx": {},
                  "result": error, "expectShown": False})
@@ -475,10 +480,9 @@ def _runs(probe, name=None):
     return [r for r in probe["runs"] if name is None or r["name"] == name]
 
 
-RED = {"light": "rgb(179, 38, 30)", "dark": "rgb(255, 138, 128)"}
+MUTED = {"light": "rgb(86, 104, 119)", "dark": "rgb(167, 179, 193)"}
+LINK = {"light": "rgb(47, 119, 120)", "dark": "rgb(121, 199, 194)"}
 PAPER = {"light": "rgb(255, 255, 255)", "dark": "rgb(31, 31, 30)"}  # ticket APP7 B2: the host gives no surface
-BAND = {"light": "rgb(16, 31, 49)", "dark": "rgb(19, 35, 58)"}
-BAND_TEXT = "rgb(245, 240, 232)"
 
 
 def test_browser_theme_from_the_host_else_the_device(probe):
@@ -487,22 +491,27 @@ def test_browser_theme_from_the_host_else_the_device(probe):
         assert run["bg"] == PAPER[run["mode"]]
 
 
-def test_browser_safety_line_inside_the_band_under_the_header_row(probe):
-    """Ticket APP7 B3: one navy band; the 44px row, then the safety line in the band's light text, weight 500."""
+def test_browser_no_band_no_safety_line_and_one_footer_line(probe):
+    """Ticket APP9: the panel starts with its body; the footer is one line after a thin rule: See the full page at
+    the left (a link), Not medical advice. at the right, 12px muted; bottom padding 10px with no safe area."""
     for run in _runs(probe):
-        assert run["safetyText"] == mcp_server.SAFETY_LINE
-        assert run["header"]["h"] == 44
-        assert abs(run["safety"]["t"] - run["header"]["b"]) < 1
-        assert abs(run["band"]["b"] - run["safety"]["b"]) < 1 and abs(run["band"]["t"] - run["header"]["t"]) < 1
-        assert run["bandBg"] == BAND[run["mode"]], (run["name"], run["mode"])
-        assert run["safetyColor"] == BAND_TEXT, (run["name"], run["mode"])
-        assert int(run["safetyWeight"]) == 500 and run["safetySize"] == "12.5px"
+        if not run["shown"]:
+            continue
+        where = (run["name"], run["width"], run["mode"])
+        assert mcp_server.SAFETY_LINE not in run["text"] and "Moonlight\n" not in run["text"], where
+        assert run["buttons"] == ["View in 3D"], where  # no Ask a follow-up
+        assert run["footShown"] and run["footBorder"] == "1px solid" and run["footPadB"] == "10px", where
+        page, nma = run["page"], run["nma"]
+        assert page["text"] == "See the full page" and page["color"] == LINK[run["mode"]], where
+        assert nma["text"] == "Not medical advice." and nma["fontSize"] == "12px" and nma["color"] == MUTED[run["mode"]]
+        assert page["l"] < nma["l"] and nma["l"] + nma["w"] <= run["clientW"] - 15, where  # left and right
+        assert abs((page["t"] + page["h"] / 2) - (nma["t"] + nma["h"] / 2)) < 2, where  # one line
+        assert page["h"] >= 44, where
 
 
 def test_browser_no_sideways_scroll(probe):
     for run in _runs(probe):
         assert run["scrollW"] <= run["clientW"], (run["name"], run["width"], run["mode"])
-        assert run["scrollWOpen"] <= run["clientW"], (run["name"], run["width"], run["mode"])
 
 
 def test_browser_first_view_at_most_460_at_390(probe):
@@ -518,28 +527,18 @@ def test_browser_every_link_is_a_44px_tap(probe):
             assert link["h"] >= 44, (run["name"], run["width"], run["mode"], link)
 
 
-def test_browser_source_links_are_44px_with_space_between(probe):
-    for run in _runs(probe, "linked"):
-        assert len(run["sources"]) == 2
-        for link in run["sources"]:
-            assert link["h"] >= 44
-        assert run["sources"][1]["t"] - run["sources"][0]["b"] >= 4
-
-
 def test_browser_links_open_only_through_the_host(probe):
     for run in _runs(probe, "host"):
-        assert run["opened"] == [probe["result"]["structuredContent"]["url"]]
+        assert run["opened"] == [probe["result"]["structuredContent"]["url"]]  # See the full page: the protein's page
         assert run["frameUrl"].endswith("/panel.html")
         assert run["outside"] == []  # nothing loaded from anywhere before a tap on View in 3D
 
 
-def test_browser_ask_a_follow_up_only_where_the_host_accepts_messages(probe):
-    for run in _runs(probe, "host") + _runs(probe, "device"):
-        assert run["ask"] is False and run["messages"] == []
+def test_browser_no_follow_up_even_where_the_host_accepts_messages(probe):
+    for run in _runs(probe):
+        assert run["messages"] == [], run["name"]
     (asked,) = _runs(probe, "message")
-    assert asked["ask"] is True
-    follow = probe["result"]["_meta"]["moonlight/app"]["follow_up"]
-    assert asked["messages"] == [{"role": "user", "content": [{"type": "text", "text": follow}]}]
+    assert asked["shown"] and "Ask a follow-up" not in asked["buttons"]
 
 
 def test_browser_resize_notices_are_sent(probe):
@@ -547,7 +546,7 @@ def test_browser_resize_notices_are_sent(probe):
         assert run["sizes"] and run["sizes"][-1]["height"] > 0
 
 
-def test_browser_no_data_shows_only_the_frame_and_the_safety_line(probe):
+def test_browser_no_data_shows_nothing_but_the_empty_frame(probe):
     (run,) = _runs(probe, "nodata")
-    assert run["shown"] is False and run["links"] == []
-    assert run["safetyText"] == mcp_server.SAFETY_LINE
+    assert run["shown"] is False and run["links"] == [] and not run["footShown"]
+    assert run["text"].strip() == ""
