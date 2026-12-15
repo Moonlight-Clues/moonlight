@@ -1,0 +1,293 @@
+{
+ "ticket": "SCI0",
+ "inputs": {
+  "listed_pages": "https://moonlightclues.com/sitemap-proteins.xml, sha256 2ec6641bd6ef36307fa6648fd5564b940c112e08d771984af4b6fd5d44810913",
+  "uniprot": "UniProt release 2026_04, uniprot_sprot_human.dat.gz, sha256 01a6dff2d9cd50910e30e8f6389f236880a1ef3bf4fb3459c667c3e25a9c4cda",
+  "tractability": "Open Targets 26.12 output/target_tractability/00000000.parquet, sha1 59fa5db55a0eb26dd390a045b30b58df9ff047d1",
+  "accession_rule": "moonlight/protein_uniprot.json ids; more_than_one -> protein_shape_ids.json accession when it is one of them"
+ },
+ "uniprot_entries_in_file": 20429,
+ "listed_pages": 998,
+ "with_accession": 996,
+ "more_than_one_not_resolved": [],
+ "no_accession": [
+  "ENSG00000106123",
+  "ENSG00000211897"
+ ],
+ "accession_not_in_file": [],
+ "accession_is_secondary_in_file": [],
+ "with_lab_structures": 845,
+ "with_binding_sites": 484,
+ "with_alphafold_id": 987,
+ "alphafold_id_differs_from_accession": [],
+ "with_all_three": 415,
+ "with_none": 2,
+ "pdb_lines_total": 39668,
+ "pdb_lines_by_method": {
+  "EM": 21722,
+  "X-ray": 17232,
+  "NMR": 682,
+  "Other": 21,
+  "Neutron": 11
+ },
+ "binding_sites_total": 3287,
+ "added_size": {
+  "json_bytes_per_protein": {
+   "proteins": 996,
+   "total": 1630777,
+   "min": 40,
+   "median": 513.5,
+   "mean": 1637.3,
+   "p90": 5459,
+   "max": 45093
+  },
+  "json_bytes_all_one_file": 1631774,
+  "json_bytes_all_gzip9": 275687,
+  "sqlite_bytes_added": 2412544,
+  "largest": [
+   [
+    45093,
+    "ca2"
+   ],
+   [
+    23204,
+    "f2"
+   ],
+   [
+    20172,
+    "kras"
+   ],
+   [
+    19359,
+    "esr1"
+   ],
+   [
+    18434,
+    "ttr"
+   ],
+   [
+    16344,
+    "pde10a"
+   ],
+   [
+    15645,
+    "egfr"
+   ],
+   [
+    15194,
+    "pparg"
+   ],
+   [
+    13569,
+    "hbb"
+   ],
+   [
+    13526,
+    "hba2"
+   ]
+  ]
+ },
+ "tractability": {
+  "rows": 528332,
+  "targets": 18869,
+  "listed_proteins_with_rows": 993,
+  "labels": [
+   {
+    "modality": "SM",
+    "category": "Approved Drug",
+    "true_all_targets": 780,
+    "listed_rows": 993,
+    "true_listed": 733
+   },
+   {
+    "modality": "SM",
+    "category": "Advanced Clinical",
+    "true_all_targets": 312,
+    "listed_rows": 993,
+    "true_listed": 50
+   },
+   {
+    "modality": "SM",
+    "category": "Phase 1 Clinical",
+    "true_all_targets": 18,
+    "listed_rows": 993,
+    "true_listed": 3
+   },
+   {
+    "modality": "SM",
+    "category": "Structure with Ligand",
+    "true_all_targets": 4540,
+    "listed_rows": 993,
+    "true_listed": 694
+   },
+   {
+    "modality": "SM",
+    "category": "High-Quality Ligand",
+    "true_all_targets": 2352,
+    "listed_rows": 993,
+    "true_listed": 697
+   },
+   {
+    "modality": "SM",
+    "category": "High-Quality Pocket",
+    "true_all_targets": 982,
+    "listed_rows": 993,
+    "true_listed": 174
+   },
+   {
+    "modality": "SM",
+    "category": "Med-Quality Pocket",
+    "true_all_targets": 552,
+    "listed_rows": 993,
+    "true_listed": 66
+   },
+   {
+    "modality": "SM",
+    "category": "Druggable Family",
+    "true_all_targets": 2292,
+    "listed_rows": 993,
+    "true_listed": 657
+   },
+   {
+    "modality": "AB",
+    "category": "Approved Drug",
+    "true_all_targets": 69,
+    "listed_rows": 993,
+    "true_listed": 69
+   },
+   {
+    "modality": "AB",
+    "category": "Advanced Clinical",
+    "true_all_targets": 192,
+    "listed_rows": 993,
+    "true_listed": 48
+   },
+   {
+    "modality": "AB",
+    "category": "Phase 1 Clinical",
+    "true_all_targets": 20,
+    "listed_rows": 993,
+    "true_listed": 9
+   },
+   {
+    "modality": "AB",
+    "category": "UniProt loc high conf",
+    "true_all_targets": 3236,
+    "listed_rows": 993,
+    "true_listed": 372
+   },
+   {
+    "modality": "AB",
+    "category": "GO CC high conf",
+    "true_all_targets": 4628,
+    "listed_rows": 993,
+    "true_listed": 622
+   },
+   {
+    "modality": "AB",
+    "category": "UniProt loc med conf",
+    "true_all_targets": 2920,
+    "listed_rows": 993,
+    "true_listed": 284
+   },
+   {
+    "modality": "AB",
+    "category": "UniProt SigP or TMHMM",
+    "true_all_targets": 6780,
+    "listed_rows": 993,
+    "true_listed": 590
+   },
+   {
+    "modality": "AB",
+    "category": "GO CC med conf",
+    "true_all_targets": 2345,
+    "listed_rows": 993,
+    "true_listed": 39
+   },
+   {
+    "modality": "AB",
+    "category": "Human Protein Atlas loc",
+    "true_all_targets": 1633,
+    "listed_rows": 993,
+    "true_listed": 141
+   },
+   {
+    "modality": "PR",
+    "category": "Approved Drug",
+    "true_all_targets": 0,
+    "listed_rows": 993,
+    "true_listed": 0
+   },
+   {
+    "modality": "PR",
+    "category": "Advanced Clinical",
+    "true_all_targets": 2,
+    "listed_rows": 993,
+    "true_listed": 2
+   },
+   {
+    "modality": "PR",
+    "category": "Phase 1 Clinical",
+    "true_all_targets": 2,
+    "listed_rows": 993,
+    "true_listed": 1
+   },
+   {
+    "modality": "PR",
+    "category": "Literature",
+    "true_all_targets": 269,
+    "listed_rows": 993,
+    "true_listed": 80
+   },
+   {
+    "modality": "PR",
+    "category": "UniProt Ubiquitination",
+    "true_all_targets": 2692,
+    "listed_rows": 993,
+    "true_listed": 211
+   },
+   {
+    "modality": "PR",
+    "category": "Database Ubiquitination",
+    "true_all_targets": 11521,
+    "listed_rows": 993,
+    "true_listed": 605
+   },
+   {
+    "modality": "PR",
+    "category": "Half-life Data",
+    "true_all_targets": 8182,
+    "listed_rows": 993,
+    "true_listed": 499
+   },
+   {
+    "modality": "PR",
+    "category": "Small Molecule Binder",
+    "true_all_targets": 3047,
+    "listed_rows": 993,
+    "true_listed": 727
+   },
+   {
+    "modality": "OC",
+    "category": "Approved Drug",
+    "true_all_targets": 211,
+    "listed_rows": 993,
+    "true_listed": 209
+   },
+   {
+    "modality": "OC",
+    "category": "Advanced Clinical",
+    "true_all_targets": 259,
+    "listed_rows": 993,
+    "true_listed": 143
+   },
+   {
+    "modality": "OC",
+    "category": "Phase 1 Clinical",
+    "true_all_targets": 9,
+    "listed_rows": 993,
+    "true_listed": 4
+   }
+  ]
+ }
+}
