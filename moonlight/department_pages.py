@@ -223,11 +223,13 @@ body[data-page="departments"] .safety-inner span{text-wrap:pretty}
 
 # DEPT1 (MAIN 14): /departments only, so the department pages are drawn byte for byte as before. The band is /diseases'
 # own (disease_index.IX_CSS); these lines fit the Doctor View pieces in it: the band sits under the header as /diseases'
-# does, and the Beta line is one quiet line in the band's muted text, as .ix-nums, not a boxed outline.
+# does, and the Beta line is one quiet line in the band's muted text, as .ix-nums, not a boxed outline. From 1100 px the
+# page, header, safety line and footer are 1016 wide, as REFRESH1 makes /diseases (MAIN 14, DEPT1 round 2).
 index_css = """
 body[data-page="departments"] .main:has(.dx-band){padding-top:0}
 .ix-band .dv-crumb{margin:0}
 .ix-band p.dv-beta{margin:6px 0 0;padding:0;border:0;font-size:13px;line-height:1.5;color:#C4D2D9;max-width:40ch}
+@media(min-width:1100px){body:has(.dx-band) main.wrap,body:has(.dx-band) .site-header .wrap,body:has(.dx-band) .safety-inner,body:has(.dx-band) .site-footer .wrap{max-width:1016px}}
 """
 
 SCRIPT = """<script>(function(){

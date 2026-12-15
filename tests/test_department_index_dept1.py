@@ -65,3 +65,12 @@ def test_a_department_page_keeps_its_own_hero():
     page = _dept()
     assert '<section class="t-sky dv-hero"' in page and 'class="ix-band' not in page
     assert '<h1 class="dv-h1" id="dv-h1">Cardiology</h1>' in page
+
+
+def test_from_1100px_the_index_is_as_wide_as_diseases():
+    # MAIN 14, DEPT1 round 2: the 1016 px REFRESH1 gives /diseases, for the page, header, safety line and footer.
+    assert ("@media(min-width:1100px){.results.ix-page{max-width:1016px}body:has(.ix-page) .site-header .wrap,"
+            "body:has(.ix-page) .safety-inner,body:has(.ix-page) .site-footer .wrap{max-width:1016px}}") in disease_index.IX_CSS
+    assert ("@media(min-width:1100px){body:has(.dx-band) main.wrap,body:has(.dx-band) .site-header .wrap,"
+            "body:has(.dx-band) .safety-inner,body:has(.dx-band) .site-footer .wrap{max-width:1016px}}") in dp.index_css
+    assert dp.index_css in _index() and dp.index_css not in _dept()
