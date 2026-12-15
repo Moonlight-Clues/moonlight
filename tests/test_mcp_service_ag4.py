@@ -414,7 +414,8 @@ def test_runbook_has_the_domain_steps_and_the_exact_dns_record():
 # which added the 12 switches already on live (11 Dec 2026). Was 4106dec7... at 2a94778.
 # Ticket DEPLOY3 added DESCRIPTION_CREDITS, NARROWER_HAND_LIST and TRIALS_FAMILY_FIX; was aec27ba5... before.
 # Ticket GUARD1 recorded HOME_V3_ENABLED, on live since 14 Dec 2026; was 669ef652... before.
-MAIN_SERVICE_SHA256 = "9690386c92ddb2c5c06d1fa20a2500b6df42476fd776aceb315e99c9c966226f"
+# Ticket EA5 recorded EXPANDED_ACCESS_ENABLED, turned on live by Sidha, 15 Dec 2026; was 9690386c... before.
+MAIN_SERVICE_SHA256 = "d09825f13f4a46c3433d2bea3f149bfae679fbfd6b1d96dca9ddc396c76df19d"
 
 
 def test_main_service_snapshot_is_unchanged():

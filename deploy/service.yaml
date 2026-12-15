@@ -128,6 +128,9 @@ spec:
           value: "1"
         - name: MCP_SHAPE_IMAGE_ENABLED
           value: "1"
+        # Ticket EA5: EXPANDED_ACCESS_ENABLED turned on live by Sidha, 15 Dec 2026.
+        - name: EXPANDED_ACCESS_ENABLED
+          value: "1"
         - name: GEMINI_API_KEY
           valueFrom:
             secretKeyRef:

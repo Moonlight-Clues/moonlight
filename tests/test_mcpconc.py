@@ -14,7 +14,8 @@ MCP_YAML = ROOT / "deploy" / "mcp-service.yaml"
 
 # sha256 of deploy/mcp-service.yaml after MCPCONC (containerConcurrency 10). Was 5b6ee2cc… with 80.
 # Ticket APP8 added MCP_APP_ENABLED "1" and its header line; was 09a65125... after MCPCONC.
-MCP_SERVICE_SHA256 = "d23f66a9683ae3c66c56dd0768216f865c612bdb6c44a975f02ed838b56af7f5"
+# Ticket EA5 added EXPANDED_ACCESS_ENABLED "1" and its header line; was d23f66a9... after APP8.
+MCP_SERVICE_SHA256 = "9ca0ff222397d62f26dc902165fadb7050be3c97bc15ad24880e0a5872f2d537"
 
 
 def test_mcp_service_yaml_is_pinned():
