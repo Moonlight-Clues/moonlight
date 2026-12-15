@@ -2191,6 +2191,41 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/0",
+  "file": "moonlight/corrections_page.py",
+  "text": "Reads as a study, not an offer of access",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/1",
+  "file": "moonlight/corrections_page.py",
+  "text": "A device, not a medicine",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/2",
+  "file": "moonlight/corrections_page.py",
+  "text": "Written for one patient, not open to others",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/3",
+  "file": "moonlight/corrections_page.py",
+  "text": "The record names two different diseases",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/4",
+  "file": "moonlight/corrections_page.py",
+  "text": "Left out on a person's reading",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
   "key": "medicine_page.PROTEIN_KINDS/0",
   "file": "moonlight/medicine_page.py",
   "text": "Antibody",

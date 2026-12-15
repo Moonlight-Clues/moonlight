@@ -534,3 +534,33 @@ def test_the_homepage_and_web_index_are_untouched():
 def test_the_page_is_in_no_sitemap():
     source = (ROOT / "moonlight" / "api.py").read_text(encoding="utf-8")
     assert "sitemap" not in source[source.index("def expanded_access_route"):][:600]
+
+
+# ---------------------------------------------------------------- the five signed reasons
+
+def test_the_five_leave_out_reasons_are_signed_by_shreshth_in_words_json():
+    from moonlight import corrections_page
+    rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
+    assert corrections_page.EXPANDED_ACCESS_REASONS == (
+        "Reads as a study, not an offer of access", "A device, not a medicine",
+        "Written for one patient, not open to others", "The record names two different diseases",
+        "Left out on a person's reading")
+    for n, text in enumerate(corrections_page.EXPANDED_ACCESS_REASONS):
+        row = rows[f"corrections_page.EXPANDED_ACCESS_REASONS/{n}"]
+        assert (row["text"], row["signed_by"], row["signed_on"]) == (text, "Shreshth", "2026-12-15")
+    unsigned = {r["text"] for r in eap.unsigned_rows()}
+    assert not unsigned & set(corrections_page.EXPANDED_ACCESS_REASONS)
+
+
+def _left_out_data(reason):
+    nct = "NCT09999998"
+    decision = ea.Decision(nct, ea.REJECT, reason, "", "", ())
+    return ea.build({nct: decision}, {nct: _record(nct)}, {}, "2026-12-15")
+
+
+def test_a_left_out_reason_that_is_not_one_of_the_five_stops_the_app():
+    eap.check_reasons(_left_out_data("A device, not a medicine"))
+    with pytest.raises(RuntimeError, match="NCT09999998"):
+        eap.check_reasons(_left_out_data("A device"))
+    with pytest.raises(RuntimeError):
+        eap.corrections_rows(_left_out_data("Reads like a regular study, not expanded access"))

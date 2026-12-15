@@ -278,6 +278,19 @@ def rows() -> List[Row]:
     return [row for _, _, row in found]
 
 
+# Ticket EA1. The reasons an expanded access record is left out, signed by Shreshth on 2026-12-15 (words.json). A
+# Reject row of moonlight/expanded_access_decisions.csv must give one of these, word for word: any other reason stops
+# the app at start-up while EXPANDED_ACCESS_ENABLED is on (expanded_access_page.check_reasons), so no unsigned reason
+# is ever shown. Off, nothing reads them.
+EXPANDED_ACCESS_REASONS = (
+    "Reads as a study, not an offer of access",
+    "A device, not a medicine",
+    "Written for one patient, not open to others",
+    "The record names two different diseases",
+    "Left out on a person's reading",
+)
+
+
 def expanded_access_rows() -> List[Row]:
     """Ticket EA1. Each Reject of the expanded access decisions file, as a row: only while EXPANDED_ACCESS_ENABLED
     is on (off, the page is byte for byte what it was). Drawn on this page only: rows() and the MCP answer built

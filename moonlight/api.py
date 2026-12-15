@@ -431,11 +431,11 @@ async def _check_hand_lists(_app: FastAPI):
     hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
     pmda_summaries()
     # Ticket EA1. With EXPANDED_ACCESS_ENABLED on, the app does not start while any of its words is unsigned
-    # (moonlight/expanded_access_words.json holds a row), or while its three files cannot be read as they must be.
+    # (moonlight/expanded_access_words.json holds a row), while a left-out reason is not one of the five signed ones, or
+    # while its three files cannot be read as they must be.
     # Off, nothing of it is read.
     if expanded_access.enabled():
-        expanded_access_page.check_words()
-        expanded_access.current()
+        expanded_access_page.check(expanded_access.current())
     # Ticket 2.66. The public corrections page, built once from the lists.
     # An entry with no name in names.json, or no link, stops the app here:
     # the page never shows an ID or an empty link.
@@ -2654,8 +2654,8 @@ def _ea_site(data: expanded_access.Data) -> expanded_access_page.Site:
 def expanded_access_route():
     if not expanded_access.enabled():
         raise HTTPException(status_code=404, detail="Not Found")
-    expanded_access_page.check_words()
     data = expanded_access.current()
+    expanded_access_page.check(data)
     return _disease_answer(expanded_access_page.page(data, _ea_site(data)), noindex=True)
 
 

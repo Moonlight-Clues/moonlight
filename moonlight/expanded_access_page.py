@@ -99,6 +99,24 @@ def check_words() -> None:
                            f"switch can go on.")
 
 
+def check_reasons(data: Optional["expanded_access.Data"] = None) -> None:
+    """Every left-out record's reason is one of the five signed reasons (corrections_page.EXPANDED_ACCESS_REASONS,
+    signed by Shreshth 2026-12-15), word for word; any other stops the app with the records that give it."""
+    from moonlight import corrections_page
+    data = data or expanded_access.current()
+    wrong = [f"{item.nct}: {item.reason!r}" for item in data.left_out
+             if item.reason not in corrections_page.EXPANDED_ACCESS_REASONS]
+    if wrong:
+        raise RuntimeError("A left-out expanded access record gives a reason that is not one of the five signed "
+                           "reasons (corrections_page.EXPANDED_ACCESS_REASONS):\n" + "\n".join(wrong))
+
+
+def check(data: Optional["expanded_access.Data"] = None) -> None:
+    """Both gates: no unsigned word, and every left-out reason signed."""
+    check_words()
+    check_reasons(data)
+
+
 # ---------------------------------------------------------------- the site's facts, handed in by api.py
 
 class Site:
@@ -381,6 +399,7 @@ def corrections_rows(data: Optional["expanded_access.Data"] = None) -> List[Tupl
     """(date, disease, medicine, lines, source) for each Reject: the register's conditions and treatment names, the
     card line, the decisions file's reason and who decided; the source is the register record."""
     data = data or expanded_access.current()
+    check_reasons(data)
     return [(DECIDED_ON, "; ".join(item.conditions), "; ".join(item.treatments),
              (LEFT_OUT_LINE.format(nct=item.nct), item.reason, DECIDED_BY), REGISTER + item.nct)
             for item in data.left_out]
