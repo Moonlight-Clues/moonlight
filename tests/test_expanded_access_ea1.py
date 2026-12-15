@@ -74,7 +74,7 @@ def _listed_site(data):
 def test_the_decisions_file_is_the_v5_file_with_its_180_rows():
     """Expanded_access_decisions_v5.csv, byte for byte (Kashish, 15 Dec 2026: v5 replaces v4)."""
     assert hashlib.sha256(ea.DECISIONS_FILE.read_bytes()).hexdigest() == (
-        "562fbd7ac8ffb5671c9c54dd53326c2bc31e84eb8c840197d50783985f5e6de5")
+        "804951c318ff4054b2e4218a80563f75f19977fd28f52c0d481e0ff815638e85")
     assert len(ROWS) == 180
     assert {k: len(v) for k, v in BY_DECISION.items()} == {
         "Include": 146, "Include with flag": 17, "Look closer": 0, "Reject": 17}
@@ -260,6 +260,53 @@ def test_the_pinned_file_keeps_only_the_named_fields_and_no_names_of_people_or_s
         assert word not in text.split('"records"')[1], word
 
 
+SPONSOR_WORDS = FIXTURES / "sponsor_words.json"
+COMMON_WORDS = ("inc", "ltd", "llc", "the", "of", "and", "therapeutics", "pharma", "biosciences", "foundation")
+
+
+def _words(text):
+    """The words of a name: runs of letters and digits, casefolded, each with two or more letters."""
+    return {w for w in (part.casefold() for part in re.findall(r"[^\W_]+", text)) if sum(c.isalpha() for c in w) >= 2}
+
+
+def _name_words(text):
+    """The words of a treatment name that can count as a sponsor word: as _words, but a word directly followed by
+    digits, with or without a hyphen, is part of a product code and does not count (ITM-11, DBV712; Kashish, 15 Dec
+    2026)."""
+    return {m.group(0).casefold() for m in re.finditer(r"[^\W_]+", text)
+            if sum(c.isalpha() for c in m.group(0)) >= 2 and not re.match(r"-?\d", text[m.end():])}
+
+
+def _hash(word):
+    return hashlib.sha256(word.encode("utf-8")).hexdigest()
+
+
+def test_no_shown_treatment_name_holds_a_word_of_its_records_sponsor_name():
+    """MAIN 14: no shown treatment name may contain any word of two or more letters from its record's sponsor name,
+    other than common words. The sponsor words are kept as hashes only (fixtures/expanded_access_ea1)."""
+    sponsors = json.loads(SPONSOR_WORDS.read_text(encoding="utf-8"))["records"]
+    assert set(sponsors) == {r["Record"] for r in ROWS}
+    common = {_hash(w) for w in COMMON_WORDS}
+    found = []
+    for entry in ea.current().entries:
+        theirs = set(sponsors[entry.nct]) - common
+        for name in entry.treatments:
+            if {_hash(w) for w in _name_words(name)} & theirs:
+                found.append(f"{entry.nct}: {name}")
+    assert not found, found
+
+
+def test_the_sponsor_word_check_catches_a_sponsor_word_and_lets_common_words_through():
+    common = {_hash(w) for w in COMMON_WORDS}
+    theirs = {_hash(w) for w in _words("Hope Biosciences, Inc.")} - common
+    assert {_hash(w) for w in _words("HB-adMSCs - Hope Biosciences stem cells")} & theirs
+    assert not {_hash(w) for w in _words("Adipose derived stem cells (Biosciences Inc)")} & theirs
+    assert _words("ITM-11 and 5 mg, 2 x") == {"itm", "and", "mg"}
+    # a sponsor word directly followed by digits is part of a product code and does not count
+    assert _name_words("ITM-11") == set() and _name_words("ITM11 by ITM") == {"itm11", "by", "itm"}
+    assert _name_words("Orca-T") == {"orca"} and _name_words("ITM -11") == {"itm"}
+
+
 def test_the_build_keeps_no_sponsor_contact_person_or_location_name():
     study = json.loads((FIXTURES / "study_with_people.json").read_text(encoding="utf-8"))
     record = build_trials.expanded_access_record(study)
@@ -367,9 +414,13 @@ def test_a_row_has_its_five_parts_and_the_rollover_and_amber_lines(on):
     assert "For people who took part in an earlier study." in roll and "Confirmed December 2026" in roll
     old = eap.row(by["NCT06048081"], site)
     assert "Confirmed September 2025 <span class=\"ea-am\">over a year ago</span>" in old
+    assert re.search(r"\.ea-am\{[^}]*white-space:nowrap", eap.CSS)
     assert '<a href="/medicine/chembl' in old
-    none = eap.row(by["NCT02632994"], site)
-    assert "Not given in the record" in none and "and 2 more" in none
+    none = eap.row(by["NCT02632994"], site)  # v6 names its treatment; the register says nothing of who it covers
+    assert "Study drugs from earlier trials" in none and "Not given in the record" in none
+    many = ea.build({"NCT00000001": _decision("NCT00000001")},
+                    {"NCT00000001": _record("NCT00000001", treatments=("a1", "b2", "c3", "d4"))}, {}, "2026-12-15")
+    assert "and 2 more" in eap.row(many.entries[0], site)  # no record in v6 has more than two treatments
     held = eap.row(by["NCT05959239"], site)  # a CHECK: label shows nothing
     assert "ea-roll" not in held and "CHECK" not in held
 

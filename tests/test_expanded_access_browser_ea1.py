@@ -97,3 +97,9 @@ def test_with_scripts_off_every_record_is_readable_and_the_filter_box_stays_hidd
     assert off["scrollWidth"] <= off["clientWidth"]
     assert off["small"] == [] and off["cut"] == []
     assert off["filterShown"] is False
+
+
+def test_the_amber_note_stays_on_one_line(result):
+    """MAIN 14: "over a year ago" is never broken across lines (white-space: nowrap)."""
+    for view in _views(result):
+        assert view["ambers"] > 0 and view["amberBroken"] == [], (view["width"], view["font"], view["amberBroken"])

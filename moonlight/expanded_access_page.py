@@ -279,7 +279,7 @@ CSS = """
 .ea-who{margin-top:4px}
 .ea-roll{display:block;color:var(--navy);font-weight:650;margin-top:1px}
 .ea-mu{color:var(--muted)}
-.ea-am{color:var(--ea-amber);background:var(--ea-amber-bg);border-radius:4px;padding:0 4px;font-weight:650}
+.ea-am{color:var(--ea-amber);background:var(--ea-amber-bg);border-radius:4px;padding:0 4px;font-weight:650;white-space:nowrap}
 .ea-nct{display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:14px;white-space:nowrap}
 .ea-paused{margin-top:12px}
 .ea-paused h3{font-size:15px;margin:0 0 6px}
@@ -296,7 +296,7 @@ CSS = """
 .ea-sky{margin-top:-44px;padding:30px 0 34px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:36px;align-items:center}
 .ea-big{grid-column:2;grid-row:1/3}.ea-tools{grid-column:1}
 .ea-sky h1{font-size:40px}.ea-number{font-size:112px}.ea-number-line{font-size:22px}
-.ea-head,.ea-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr) 116px 138px;column-gap:14px;align-items:start}
+.ea-head,.ea-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr) 132px 138px;column-gap:14px;align-items:start}
 .ea-head{padding:0 12px 6px;font-size:12px;color:var(--muted);font-weight:650}
 .ea-row{padding:10px 0}
 .ea-dis,.ea-who{margin-top:0}.ea-who,.ea-date{font-size:13px}.ea-nct{margin-top:-12px}

@@ -27,6 +27,9 @@ function measure(args) {
     const off = r.left < -1 || r.right > doc.clientWidth + 1;
     if (clipsX || clipsY || spills || off) out.cut.push(`${el.className || el.tagName}: ${el.textContent.trim().slice(0, 40)}`);
   }
+  const ambers = [...document.querySelectorAll('.ea-am')].filter(a => a.getBoundingClientRect().height > 0);
+  out.ambers = ambers.length;
+  out.amberBroken = ambers.filter(a => a.getClientRects().length !== 1).map(a => a.textContent);
   const probe = document.querySelector('.ea-med');
   out.usedFont = probe ? getComputedStyle(probe).fontFamily : '';
   const seen = [...document.querySelectorAll('.ea-row')].filter(r => r.getBoundingClientRect().height > 0);
