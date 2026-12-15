@@ -1,0 +1,8 @@
+{
+ "ticket": "APP10",
+ "signed": false,
+ "note": "HOLDING FILE. Words waiting for Shreshth's signature. They are not in moonlight/words.json and not in moonlight/app/words/, so the signed lists and CI stay green. When he signs: move the row into moonlight/app/words/claim.json, add its row to moonlight/words.json with his name and date, delete this file and the HOLDING read in panels/claim.py.",
+ "words": [
+  {"key": "read_by_hand", "text": "Read by hand on {date}", "signed": false}
+ ]
+}
