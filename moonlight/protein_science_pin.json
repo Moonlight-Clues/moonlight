@@ -1,0 +1,13 @@
+{
+ "ticket": "SCI1a",
+ "note": "UniProtKB/Swiss-Prot, Homo sapiens: UniProt's human reviewed file, flat-file format. EBI keeps only the current release of this file, so the address is current_release; the sha256 and bytes pin release 2026_04, and scripts/build_protein_science.py stops when the file it reads is not this one.",
+ "source": "UniProtKB/Swiss-Prot, Homo sapiens (reviewed)",
+ "release": "2026_04",
+ "release_date": "2026-11-04",
+ "url": "https://ftp.ebi.ac.uk/pub/databases/uniprot/current_release/knowledgebase/taxonomic_divisions/uniprot_sprot_human.dat.gz",
+ "sha256": "01a6dff2d9cd50910e30e8f6389f236880a1ef3bf4fb3459c667c3e25a9c4cda",
+ "bytes": 119015991,
+ "entries": 20429,
+ "licence": "CC BY 4.0",
+ "open_targets_release": "26.12"
+}
