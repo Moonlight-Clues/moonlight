@@ -74,10 +74,10 @@ def main():
         "panels": files,
         "runs": runs,
         "canvas": 600,
+        "canvasHeight": 500,
         "panelWidth": 390,
         "scale": 2,
         "background": "#FAF9F5",
-        "padding": 32,
     }
     nm = os.environ.get("HOST2_NODE_MODULES")
     if nm:
@@ -85,8 +85,9 @@ def main():
     plan_path = tmp / "plan.json"
     plan_path.write_text(json.dumps(plan), encoding="utf-8")
     done = subprocess.run([node_bin, str(HERE / "probe.js"), str(plan_path)], cwd=str(ROOT), capture_output=True, text=True)
-    if done.returncode:
+    if done.stderr:
         sys.stderr.write(done.stderr)
+    if done.returncode:
         raise SystemExit(done.returncode)
     for stem, _panel in FIXTURES:
         png = DIR / f"{stem}.png"

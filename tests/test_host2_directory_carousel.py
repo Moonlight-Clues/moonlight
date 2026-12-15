@@ -29,12 +29,12 @@ def test_unknown_name_returns_404():
     assert client.get("/directory/disease-approved.png.evil").status_code == 404
 
 
-def test_each_png_is_1200_pixels_wide():
+def test_each_png_is_1200_by_1000():
     for name in directory_png.NAMES:
         data = (directory_png.DIR / f"{name}.png").read_bytes()
         assert data[:8] == b"\x89PNG\r\n\x1a\n"
         width, height = struct.unpack(">II", data[16:24])
-        assert width == 1200, (name, width)
+        assert (width, height) == (1200, 1000), (name, width, height)
 
 
 def test_each_fixture_sits_beside_its_png():
