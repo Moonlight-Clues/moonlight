@@ -32,3 +32,6 @@ key.pem
 label_check_first*
 docs/reports/trial_synonyms.csv
 docs/reports/label_check.csv
+
+# Ticket HOST2: ephemeral panel HTML while building directory carousel PNGs.
+.directory-build/
