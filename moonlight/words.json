@@ -7898,9 +7898,9 @@
  {
   "key": "app/words/claim.json/words/1/text",
   "file": "moonlight/app/words/claim.json",
-  "text": "read {date}",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-14"
+  "text": "Read by hand on {date}",
+  "signed_by": "",
+  "signed_on": ""
  },
  {
   "key": "app/words/claim.json/words/2/text",
@@ -7992,6 +7992,97 @@
   "text": "Moonlight could not find that medicine or disease",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-15"
+ },
+ {
+  "key": "app/words/claim.json/words/15/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Correction",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/16/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Confirmed entry",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/17/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Source override",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/18/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Narrower-disease entry",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/19/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Limit",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/20/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Wider-group label",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/21/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Withdrawal",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/22/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Left-out entry",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/23/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Card note",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/24/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Trial-gap allowance",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/25/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Trial-synonym allowance",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/26/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "Approval",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
+  "key": "app/words/claim.json/words/27/text",
+  "file": "moonlight/app/words/claim.json",
+  "text": "PMDA summary",
+  "signed_by": "",
+  "signed_on": ""
  },
  {
   "key": "app/words/disease.json/words/0/text",

@@ -141,12 +141,15 @@ function links(list){const box=$("cl-links");box.replaceChildren();
     b.addEventListener("click",()=>{b.remove();good.slice(W.shown).forEach((l)=>box.appendChild(one(l)))});
     box.appendChild(b)}
   $("cl-sources").hidden=!good.length}
+function when(iso){if(!iso)return"";const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso)),t=m&&new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+  const day=t&&!isNaN(t)?t.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):String(iso);
+  return W.read.replace("{date}",day)}
 function checks(list){const box=$("cl-checks");box.replaceChildren();
   for(const c of Array.isArray(list)?list:[]){
     if(!c||typeof c!=="object")continue;
     const div=document.createElement("div");div.className="cl-check";
     const meta=document.createElement("span");meta.className="meta";
-    meta.textContent=[text(c.list).replace(/_/g," "),text(c.id),c.date?W.read.replace("{date}",c.date):""]
+    meta.textContent=[when(c.date),[W.lists[c.list]||text(c.list).replace(/_/g," "),text(c.id)].filter(Boolean).join(" ")]
       .filter(Boolean).join(" · ");
     div.appendChild(meta);
     if(c.link&&kit.ok(c.link,"https://")){const a=document.createElement("a");a.className="mf-row";
@@ -169,6 +172,7 @@ return {show(d){
 
 def script() -> str:
     return frame.fill(SCRIPT, {"__WORDS__": {"more": WORDS["more_links"], "read": WORDS["read_on"],
+                                              "lists": {k[5:]: v for k, v in WORDS.items() if k.startswith("list_")},
                                               "shown": SHOWN_LINKS, "red": list(RED)},
                                "__MARKS__": MARK_SHAPES}).strip()
 
