@@ -77,6 +77,7 @@ def main():
         "panelWidth": 390,
         "scale": 2,
         "background": "#FAF9F5",
+        "padding": 32,
     }
     nm = os.environ.get("HOST2_NODE_MODULES")
     if nm:
