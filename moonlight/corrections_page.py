@@ -278,6 +278,31 @@ def rows() -> List[Row]:
     return [row for _, _, row in found]
 
 
+# Ticket EA1. The reasons an expanded access record is left out, signed by Shreshth on 2026-12-15 (words.json). A
+# Reject row of moonlight/expanded_access_decisions.csv must give one of these, word for word: any other reason stops
+# the app at start-up while EXPANDED_ACCESS_ENABLED is on (expanded_access_page.check_reasons), so no unsigned reason
+# is ever shown. Off, nothing reads them.
+EXPANDED_ACCESS_REASONS = (
+    "Reads as a study, not an offer of access",
+    "A device, not a medicine",
+    "Written for one patient, not open to others",
+    "The record names two different diseases",
+    "Left out on a person's reading",
+)
+
+
+def expanded_access_rows() -> List[Row]:
+    """Ticket EA1. Each Reject of the expanded access decisions file, as a row: only while EXPANDED_ACCESS_ENABLED
+    is on (off, the page is byte for byte what it was). Drawn on this page only: rows() and the MCP answer built
+    from it do not hold them. They are all dated 15 Dec 2026, so they sort above older rows; among rows of one date
+    they come after the hand lists' rows."""
+    from moonlight import expanded_access, expanded_access_page  # only read with the switch on
+    if not expanded_access.enabled():
+        return []
+    return [Row(date, disease, medicine, lines, source)
+            for date, disease, medicine, lines, source in expanded_access_page.corrections_rows()]
+
+
 _STYLE = """
 @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/space-grotesk-latin-wght-normal.woff2) format("woff2")}
 :root{--cream:#F5F0E8;--navy:#101F31;--teal:#429D9A;--teal-text:#2F7778;--gold:#E9B45B;--paper:#FFFFFF;--line:#D5E0E2;--muted:#566877}
@@ -356,7 +381,11 @@ def page_html(fingerprint: str = "", paper_url: str = "", release: str = "") -> 
     e = html.escape
     chrome = site_chrome.parts()
     body = []
-    for row in rows():
+    shown = rows()
+    extra = expanded_access_rows()  # ticket EA1: [] while the switch is off
+    if extra:
+        shown = sorted(shown + extra, key=lambda row: row.date, reverse=True)  # stable: newest first
+    for row in shown:
         cells = (("date", e(row.shown_date)), ("disease", e(row.disease)),
                  ("medicine", e(row.medicine)), ("shows", "<br>".join(e(l) for l in row.lines)))
         tds = _ident_cell(row) + "".join(f'<td class="{cls}" data-label="{e(label)}">{text}</td>'

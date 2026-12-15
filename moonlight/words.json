@@ -2191,6 +2191,41 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/0",
+  "file": "moonlight/corrections_page.py",
+  "text": "Reads as a study, not an offer of access",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/1",
+  "file": "moonlight/corrections_page.py",
+  "text": "A device, not a medicine",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/2",
+  "file": "moonlight/corrections_page.py",
+  "text": "Written for one patient, not open to others",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/3",
+  "file": "moonlight/corrections_page.py",
+  "text": "The record names two different diseases",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "corrections_page.EXPANDED_ACCESS_REASONS/4",
+  "file": "moonlight/corrections_page.py",
+  "text": "Left out on a person's reading",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
   "key": "medicine_page.PROTEIN_KINDS/0",
   "file": "moonlight/medicine_page.py",
   "text": "Antibody",
@@ -8069,5 +8104,292 @@
   "text": "Show fewer",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-14"
+ },
+ {
+  "key": "expanded_access_page.TITLE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Expanded access records",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.DESCRIPTION",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Treatments still being studied that a company or hospital has told ClinicalTrials.gov it may provide outside a trial. A public register, not an offer.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.H1_START",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Expanded access records.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.H1_GOLD",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "A public register, not an offer.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.SUB",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Treatments still being studied that a company or hospital has told ClinicalTrials.gov it may provide outside a trial.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.NUMBER_LINE_ONE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "record shown here, listed as available.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.NUMBER_LINE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "records shown here, each listed as available.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.TEMPORARY_LINE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "{n} more shown, listed as temporarily not available.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.CHECKED",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Checked on {date}. A record not confirmed in two years is left out.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.FILTER_LABEL",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Filter by treatment or disease",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.FILTER_HINT",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Type a name",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.CLEAR",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Clear",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.NO_MATCH",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "No record matches “{q}”.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.BY_DEPARTMENT",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "By department",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.NOT_TITLE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "What this does not mean",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.NOT_LINES/0",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "These are records in a public register. They are not offers of treatment.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.NOT_LINES/1",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "A record says a company or hospital may provide a treatment outside a trial. It does not say who would be accepted.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.NOT_LINES/2",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Moonlight cannot tell you whether a record is still open.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.NOT_LINES/3",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Only a doctor can ask for it for their patient.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.PLACE_NOTE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "A record that names several diseases is listed under each department those diseases belong to. Records Moonlight could not place are under Other.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.OTHER",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Other",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.HEADS/0",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Treatment",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.HEADS/1",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Disease",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.HEADS/2",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Who the record covers",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.HEADS/3",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Last confirmed",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.HEADS/4",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Register record",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.WHO/individual",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "One patient at a time",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.WHO/intermediate",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "A group of patients",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.WHO/treatment",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "A wider group of patients",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.WHO_NONE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Not given in the record",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.CONFIRMED",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Confirmed {month}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.OLD",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "over a year ago",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.MORE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "and {n} more",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.TEMPORARY_HEADING",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Temporarily not available",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.SPONSORED_TITLE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "sponsored listings.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.SPONSORED_LINE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "No record pays to be listed here or to be shown higher.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.SOURCE_NOTE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Records from ClinicalTrials.gov, checked on {date}. A record is shown only after a person has read it. Some records are left out by hand. Each one is on the {corrections}, with the reason.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.CORRECTIONS_LINK",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Corrections page",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.TRIALS_WAY",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "{link}: treatments still being studied that a company or hospital has told ClinicalTrials.gov it may provide outside a trial.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.TRIALS_WAY_LINK",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Expanded access records",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_page.LEFT_OUT_LINE",
+  "file": "moonlight/expanded_access_page.py",
+  "text": "Expanded access record {nct} left out",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  }
 ]

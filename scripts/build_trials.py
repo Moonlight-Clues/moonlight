@@ -115,7 +115,13 @@ cache give byte-identical files.
 
     python scripts/build_trials.py --ot-parquet clinical_report.parquet \
         --cache /path/to/cache [--offline] [--run-date 2026-11-26] \
-        [--out moonlight/trials.sqlite] [--keep-from old_trials.sqlite]
+        [--out moonlight/trials.sqlite] [--keep-from old_trials.sqlite] \
+        [--expanded-access-out moonlight/expanded_access.json [--expanded-access-only]]
+
+Ticket EA1: expanded access records (studyType EXPANDED_ACCESS) are still left out of
+trials.sqlite. With --expanded-access-out they are kept in their own pinned file instead,
+read from the whole register (see build_expanded_access below). The file is committed, so a
+refresh is a pull request a person reads.
 """
 
 import argparse
@@ -631,6 +637,195 @@ def fetch_register_conditions(cache: pathlib.Path, offline: bool,
             return found
 
 
+# ------------------------------------------- ticket EA1: expanded access records, kept apart
+
+# Ticket EA1. Expanded access records are not dropped any more: they are kept in their own pinned
+# file, moonlight/expanded_access.json, never in trials.sqlite (which stays interventional only, as
+# before, byte for byte). The register is read whole for them, not only the NCT numbers Open Targets
+# links (Open Targets 26.12 holds 751 of the register's expanded access records; the decisions file
+# names 68 it does not). Field names checked against a live answer on 2026-12-15 (NCT04233047,
+# NCT06761976, NCT05099172).
+#
+# What is kept of each record, and nothing else (no title, no sponsor, contact, official, person,
+# site or location name):
+#     nct_id         the record's NCT number
+#     treatments     the register's intervention names, in its order, as sent
+#     conditions     the register's condition names, in its order, as sent
+#     access_types   who the record covers: "individual", "intermediate", "treatment", the ones the
+#                    register marks true, in that order ([] when it gives none)
+#     status         overallStatus, as sent (AVAILABLE, TEMPORARILY_NOT_AVAILABLE, ...)
+#     last_confirmed statusVerifiedDate's month, "2026-11"
+#     linked_trials  the NCT numbers of the studies whose expandedAccessInfo.nctId names this record,
+#                    sorted ([] when none)
+EXPANDED_ACCESS_OUT = ROOT / "moonlight" / "expanded_access.json"
+EXPANDED_ACCESS_FILTER = "AREA[StudyType]EXPANDED_ACCESS"
+EXPANDED_ACCESS_FIELDS = (
+    "protocolSection.identificationModule.nctId",
+    "protocolSection.statusModule.overallStatus",
+    "protocolSection.statusModule.statusVerifiedDate",
+    "protocolSection.designModule.studyType",
+    "protocolSection.designModule.expandedAccessTypes",
+    "protocolSection.armsInterventionsModule.interventions.name",
+    "protocolSection.conditionsModule.conditions",
+)
+EXPANDED_ACCESS_LINK_FILTER = "AREA[HasExpandedAccess]true"
+EXPANDED_ACCESS_LINK_FIELDS = (
+    "protocolSection.identificationModule.nctId",
+    "protocolSection.statusModule.expandedAccessInfo",
+)
+ACCESS_TYPES = ("individual", "intermediate", "treatment")
+EXPANDED_ACCESS_KEYS = ("nct_id", "treatments", "conditions", "access_types", "status",
+                        "last_confirmed", "linked_trials")
+_MONTH = re.compile(r"^(\d{4})-(\d{2})")
+
+
+def paged_url(advanced: str, fields: Sequence[str], page_token: Optional[str] = None) -> str:
+    """Ticket EA1. One page of the register's studies matching an advanced filter, these fields only."""
+    query = [("filter.advanced", advanced), ("fields", ",".join(fields)),
+             ("pageSize", str(PAGE_SIZE)), ("format", "json")]
+    if page_token:
+        query.append(("pageToken", page_token))
+    return API + "?" + urllib.parse.urlencode(query, safe=",")
+
+
+def fetch_paged(folder: pathlib.Path, advanced: str, fields: Sequence[str], offline: bool,
+                fetcher: Fetcher) -> List[dict]:
+    """Ticket EA1. Every study the filter matches, following nextPageToken. Each page is saved,
+    gzip'd, with its token, filter and field list, so --offline rebuilds the same answer."""
+    studies: List[dict] = []
+    token: Optional[str] = None
+    number = 0
+    while True:
+        file = folder / f"page_{number:05d}.json.gz"
+        saved = read_gzip_json(file) if file.exists() else None
+        reusable = (isinstance(saved, dict) and saved.get("token") == token
+                    and saved.get("filter") == advanced and saved.get("fields") == list(fields))
+        if not reusable:
+            if offline:
+                raise FileNotFoundError(f"offline, and page {number} is not saved in {file}")
+            saved = {"token": token, "filter": advanced, "fields": list(fields),
+                     "response": fetcher.json(paged_url(advanced, fields, token))}
+            write_gzip_json(file, saved)
+        studies.extend(saved["response"].get("studies") or [])
+        token = saved["response"].get("nextPageToken")
+        number += 1
+        if not token:
+            return studies
+
+
+def _strings(value) -> List[str]:
+    return [item for item in value if isinstance(item, str) and item] if isinstance(value, list) else []
+
+
+def expanded_access_record(study: dict) -> Optional[dict]:
+    """Ticket EA1. The kept fields of one expanded access record, or None when the study is not one.
+    Only the keys in EXPANDED_ACCESS_KEYS: nothing else the register sends is copied."""
+    section = study.get("protocolSection") if isinstance(study, dict) else None
+    if not isinstance(section, dict):
+        return None
+    design = section.get("designModule") or {}
+    if design.get("studyType") != EXPANDED_ACCESS:
+        return None
+    nct = ((section.get("identificationModule") or {}).get("nctId") or "").strip().upper()
+    if not _NCT.match(nct):
+        return None
+    status_module = section.get("statusModule") or {}
+    month = _MONTH.match(str(status_module.get("statusVerifiedDate") or ""))
+    types = design.get("expandedAccessTypes") if isinstance(design.get("expandedAccessTypes"), dict) else {}
+    arms = section.get("armsInterventionsModule") or {}
+    names = [(item or {}).get("name") for item in arms.get("interventions") or [] if isinstance(item, dict)]
+    return {
+        "nct_id": nct,
+        "treatments": _strings(names),
+        "conditions": _strings((section.get("conditionsModule") or {}).get("conditions")),
+        "access_types": [kind for kind in ACCESS_TYPES if types.get(kind) is True],
+        "status": _as_sent(status_module.get("overallStatus")),
+        "last_confirmed": f"{month.group(1)}-{month.group(2)}" if month else None,
+        "linked_trials": [],
+    }
+
+
+def expanded_access_links(studies: Iterable[dict]) -> Dict[str, List[str]]:
+    """Ticket EA1. Expanded access NCT number -> the sorted NCT numbers of the studies that name it
+    in statusModule.expandedAccessInfo.nctId."""
+    found: Dict[str, set] = {}
+    for study in studies:
+        section = (study or {}).get("protocolSection") or {}
+        own = ((section.get("identificationModule") or {}).get("nctId") or "").strip().upper()
+        info = (section.get("statusModule") or {}).get("expandedAccessInfo") or {}
+        target = (info.get("nctId") or "").strip().upper() if isinstance(info, dict) else ""
+        if _NCT.match(own) and _NCT.match(target) and own != target:
+            found.setdefault(target, set()).add(own)
+    return {nct: sorted(ids) for nct, ids in found.items()}
+
+
+def expanded_access_file(studies: Iterable[dict], link_studies: Iterable[dict], version: dict,
+                         run_date: str) -> dict:
+    """Ticket EA1. The pinned file's whole content: the read's date and source, then every expanded
+    access record the register holds, in NCT order."""
+    datetime.date.fromisoformat(run_date)
+    links = expanded_access_links(link_studies)
+    records: Dict[str, dict] = {}
+    for study in studies:
+        record = expanded_access_record(study)
+        if record is not None:
+            record["linked_trials"] = links.get(record["nct_id"], [])
+            records[record["nct_id"]] = record
+    kept = [records[nct] for nct in sorted(records)]
+    statuses: Dict[str, int] = {}
+    for record in kept:
+        statuses[str(record["status"])] = statuses.get(str(record["status"]), 0) + 1
+    return {"about": ("Ticket EA1. Every expanded access record in the ClinicalTrials.gov register, "
+                      "read by scripts/build_trials.py --expanded-access-out. No title, sponsor, contact, "
+                      "person or location name is kept."),
+            "read_date": run_date,
+            "ctgov_api_version": version.get("apiVersion"),
+            "ctgov_data_timestamp": version.get("dataTimestamp"),
+            "source": paged_url(EXPANDED_ACCESS_FILTER, EXPANDED_ACCESS_FIELDS),
+            "links_source": paged_url(EXPANDED_ACCESS_LINK_FILTER, EXPANDED_ACCESS_LINK_FIELDS),
+            "counts": {"records": len(kept), "by_status": dict(sorted(statuses.items()))},
+            "records": kept}
+
+
+def write_expanded_access(path: pathlib.Path, content: dict) -> None:
+    """One record a line, keys in a fixed order, so a refresh reads as a small diff."""
+    head = {key: content[key] for key in content if key != "records"}
+    lines = ["{"]
+    for key, value in head.items():
+        lines.append(f"  {json.dumps(key)}: {json.dumps(value, ensure_ascii=False, sort_keys=True)},")
+    rows = [json.dumps({key: record[key] for key in EXPANDED_ACCESS_KEYS}, ensure_ascii=False)
+            for record in content["records"]]
+    lines.append('  "records": [')
+    lines.append(",\n".join("    " + row for row in rows))
+    lines.append("  ]")
+    lines.append("}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def build_expanded_access(cache: pathlib.Path, offline: bool, fetcher: Fetcher, out: pathlib.Path,
+                          run_date: str) -> dict:
+    """Ticket EA1. Read the register's expanded access records and the studies that link to them,
+    and write the pinned file."""
+    version_file = cache / "ctgov_version.json"
+    if version_file.exists():
+        version = json.loads(version_file.read_text(encoding="utf-8"))
+    elif offline:
+        raise FileNotFoundError(f"offline, and {version_file} is not saved")
+    else:
+        version = fetcher.json(VERSION_API)
+        write_json_file(version_file, version)
+    studies = fetch_paged(cache / "ctgov_expanded_access", EXPANDED_ACCESS_FILTER,
+                          EXPANDED_ACCESS_FIELDS, offline, fetcher)
+    linking = fetch_paged(cache / "ctgov_expanded_access_links", EXPANDED_ACCESS_LINK_FILTER,
+                          EXPANDED_ACCESS_LINK_FIELDS, offline, fetcher)
+    content = expanded_access_file(studies, linking, version, run_date)
+    write_expanded_access(out, content)
+    return content
+
+
 # ------------------------------------------------------------------ the rows
 
 def _date(value) -> Optional[dict]:
@@ -1081,7 +1276,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--keep-from", type=pathlib.Path,
                         help="an earlier trials file whose studies and meta row are kept "
                              "byte for byte; only countries and study_diseases are added")
+    parser.add_argument("--expanded-access-out", type=pathlib.Path,
+                        help="ticket EA1: also write the register's expanded access records to this "
+                             f"pinned file (normally {EXPANDED_ACCESS_OUT.relative_to(ROOT)})")
+    parser.add_argument("--expanded-access-only", action="store_true",
+                        help="ticket EA1: write only the expanded access file, then stop (no Open Targets "
+                             "file and no trials file needed)")
     args = parser.parse_args(argv)
+    if args.expanded_access_only and args.expanded_access_out is None:
+        parser.error("--expanded-access-only needs --expanded-access-out")
     try:
         use_release(args.release or release_from_environment())  # ticket OT2a
     except ValueError as error:
@@ -1091,6 +1294,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"{datetime.datetime.now().isoformat(timespec='seconds')} {text}", flush=True)
 
     started = time.monotonic()
+    if args.expanded_access_out is not None:  # ticket EA1: kept apart, before anything else
+        try:
+            content = build_expanded_access(args.cache, args.offline, Fetcher(log=log),
+                                            args.expanded_access_out, args.run_date)
+        except StopAndAsk as error:
+            log(f"STOP AND ASK: {error}")
+            return 3
+        log(f"wrote {args.expanded_access_out}: {canonical(content['counts'])}")
+        if args.expanded_access_only:
+            return 0
     ids, ot_counts = ot_ids(args.cache, args.ot_parquet)
     log(f"Open Targets {OT_RELEASE}: {len(ids)} NCT numbers linked to a disease {ot_counts}")
     fetcher = Fetcher(log=log)
