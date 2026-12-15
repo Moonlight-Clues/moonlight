@@ -138,9 +138,9 @@ Where things really live today (the six steps above are the idea; this is the co
   person or location name; expanded_access_decisions.csv (v5) decides each record, its "Pages to show" names
   pinned to Open Targets 26.12 ids in expanded_access_pages.json, an unmatched name getting no page; /expanded-access,
   one line on /trials, and each Reject on /corrections with one of the five reasons signed by Shreshth 2026-12-15
-  in words.json; ticket EAW1: the page's words signed by Shreshth 2026-12-15 in words.json, except the three "What
-  this does not mean" lines, UNSIGNED in expanded_access_words.json until Kashish signs, and the app does not start
-  while that file holds a row; no names on its /corrections rows; off, the plain 404 and every page byte for byte as before, unless EXPANDED_ACCESS_ENABLED is set),
+  in words.json; ticket EAW1: the page's words signed by Shreshth 2026-12-15 in words.json, and its four "What
+  this does not mean" lines signed by Kashish 2026-12-15 in words.json; expanded_access_words.json is empty, and the
+  app does not start while that file holds a row; no names on its /corrections rows; off, the plain 404 and every page byte for byte as before, unless EXPANDED_ACCESS_ENABLED is set),
   version.py (which build is live),
   what_changed.py (ticket CHG1: the What changed box and the Atom feeds. The Open
   Targets lines are written at image build by scripts/build_changes.py from the pages
